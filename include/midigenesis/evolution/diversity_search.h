@@ -34,7 +34,9 @@ namespace mg::evo {
 
 using Descriptor = std::vector<double>;
 
-// Euclidean distance; +infinity when the sizes differ.
+// Euclidean distance; +infinity when the sizes differ. MG-3527 (descriptor rule v2): a NaN value marks an unknown axis;
+// such an axis is left out on both sides and the sum over the k known axes is scaled by n / k (0 when no axis is known).
+// Without NaN values the result is the plain Euclidean distance, bit for bit.
 double descriptorDistance(const Descriptor& a, const Descriptor& b);
 
 // ---------------- novelty archive ----------------
@@ -71,7 +73,8 @@ inline constexpr std::size_t kMaxGridCells = 1000000;
 class QdGrid {
 public:
     // Errors (diversity.bad_grid): empty or mismatched sizes, lo >= hi, non-finite bounds, bins < 1, > kMaxGridCells cells.
-    static Result<QdGrid> make(std::vector<double> lo, std::vector<double> hi, std::vector<int> bins);
+    // MG-3527: unknownBin adds one bin per dimension (index bins) that holds a NaN (unknown) value (descriptor rule v2).
+    static Result<QdGrid> make(std::vector<double> lo, std::vector<double> hi, std::vector<int> bins, bool unknownBin = false);
     // Per dimension: bin = floor((x - lo) / (hi - lo) * bins) clamped to [0, bins - 1]; cell = row-major index
     // (dimension 0 most significant). Errors: diversity.bad_descriptor (size mismatch or non-finite value).
     Result<std::size_t> cellOf(const Descriptor& d) const;
@@ -88,7 +91,9 @@ public:
 private:
     std::vector<double> lo_, hi_;
     std::vector<int> bins_;
+    bool unknownBin_ = false;
     std::size_t cells_ = 0;
+    std::size_t radix(std::size_t i) const { return static_cast<std::size_t>(bins_[i]) + (unknownBin_ ? 1u : 0u); }
     std::map<std::size_t, QdElite> elites_;
 };
 
@@ -116,6 +121,9 @@ struct DiversityConfig {
     std::vector<int> gridBins;
     std::uint64_t seed = 1;
     double timeBudgetSeconds = 0;  // 0 = unlimited (results then depend only on the seed)
+    // MG-3527: "v1" (default; unchanged) or "v2". Under v2 an absent or unknown descriptor value is NaN: it is left out
+    // of distances, falls in a dedicated unknown grid bin, and the report records descriptor_rule and unknown_axes.
+    std::string descriptorRule = "v1";
 };
 
 template <class G>
@@ -154,6 +162,10 @@ struct DiversityReport {
     // MG-1245: the screen of the final set against approved references; written as reference_screen only when the
     // search was given references (without references the report is unchanged).
     Json referenceScreen;
+    // MG-3527: written only under descriptor rule v2 (absent means v1, so v1 reports are unchanged): the rule, and per
+    // final-set member its unknown descriptor axes [{"id", "axes": [metric ids]}].
+    std::string descriptorRule;
+    Json unknownAxes;
     Json toJson() const;
 };
 
@@ -182,7 +194,7 @@ Result<DiversityResult<G>> runDiversitySearch(const G& seed, const SearchProblem
     rep.method = diversityMethodName(cfg.method);
     rep.stopReason = "evaluations";
     bool hasGrid = !cfg.gridBins.empty();
-    QdGrid grid = hasGrid ? QdGrid::make(cfg.gridLow, cfg.gridHigh, cfg.gridBins).take() : QdGrid{};
+    QdGrid grid = hasGrid ? QdGrid::make(cfg.gridLow, cfg.gridHigh, cfg.gridBins, cfg.descriptorRule == "v2").take() : QdGrid{};
     std::map<std::size_t, SearchIndividual<G>> eliteGenomes;
     int evals = 0;
     bool haveBest = false;
@@ -312,9 +324,11 @@ Result<DiversityResult<G>> runDiversitySearch(const G& seed, const SearchProblem
 
 // ---------------- Composition wrapper ----------------
 using DescriptorFn = std::function<Descriptor(const Composition&)>;
-// Normalized values of round-1 baseline metrics (public analysis API); unknown values become 0.5 (documented).
-// Error diversity.unknown_metric for ids outside the baseline catalog; diversity.bad_config when empty.
-Result<DescriptorFn> baselineMetricDescriptor(const std::vector<std::string>& metricIds);
+// Normalized values of round-1 baseline metrics (public analysis API). Rule "v1" (default): an absent or non-finite
+// value becomes 0.5 and an unknown metric gives its stored value. Rule "v2" (MG-3527): absent, unknown or non-finite
+// gives NaN (an unknown axis). Error diversity.unknown_metric for ids outside the baseline catalog; diversity.bad_config
+// when empty or for another rule name.
+Result<DescriptorFn> baselineMetricDescriptor(const std::vector<std::string>& metricIds, const std::string& rule = "v1");
 
 // MG-1245: what the search does with a final-set candidate the reference screen flags.
 enum class ReferencePolicy { Flag, Exclude };

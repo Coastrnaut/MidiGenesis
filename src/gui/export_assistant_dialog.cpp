@@ -167,7 +167,9 @@ void ExportAssistantDialog::refreshPlan() {
         run_->setEnabled(false);
         return;
     }
-    auto plan = exporter::planAssistantExport(doc_->comp(), QDir::fromNativeSeparators(folder_->text().trimmed()).toStdString(), c);
+    // MG-3701: planned with the instrument source of the run, so SoundFont records are listed and the shown plan matches.
+    auto plan = exporter::planAssistantExport(doc_->comp(), QDir::fromNativeSeparators(folder_->text().trimmed()).toStdString(), c,
+                                              backend_ ? backend_() : nullptr);
     if (!plan) {
         setStatus(recoveryStatus(plan.error().code, plan.error().message, QDir::fromNativeSeparators(folder_->text().trimmed())));
         run_->setEnabled(false);

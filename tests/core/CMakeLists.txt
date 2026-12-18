@@ -98,6 +98,18 @@ target_link_libraries(song_metrics_check PRIVATE mg_core)
 mg_apply_flags(song_metrics_check)
 add_test(NAME core.song_metrics COMMAND mg_core_tests song_metrics_check)
 set_tests_properties(core.song_metrics PROPERTIES PASS_REGULAR_EXPRESSION "song_metrics_check: OK")
+# MG-3527: missing inputs read as unknown (mg.metrics.v2), composites leave them out, the v1 -> v2 migration table.
+mg_test_program(mg_core_tests metric_unknown_inputs_check core_standalone/metric_unknown_inputs_check.cpp)
+target_link_libraries(metric_unknown_inputs_check PRIVATE mg_core)
+mg_apply_flags(metric_unknown_inputs_check)
+add_test(NAME core.metric_unknown_inputs COMMAND mg_core_tests metric_unknown_inputs_check)
+set_tests_properties(core.metric_unknown_inputs PROPERTIES PASS_REGULAR_EXPRESSION "metric_unknown_inputs_check: OK")
+# MG-3527: diversity search descriptor rule v1 (default, unchanged) and v2, side by side on a planted search.
+mg_test_program(mg_core_tests diversity_descriptor_rule_check core_standalone/diversity_descriptor_rule_check.cpp)
+target_link_libraries(diversity_descriptor_rule_check PRIVATE mg_core)
+mg_apply_flags(diversity_descriptor_rule_check)
+add_test(NAME core.diversity_descriptor_rule COMMAND mg_core_tests diversity_descriptor_rule_check)
+set_tests_properties(core.diversity_descriptor_rule PROPERTIES PASS_REGULAR_EXPRESSION "diversity_descriptor_rule_check: OK")
 
 # MG-1248..MG-1253: literature metric family, planted known answers and planted failures per metric (Qt-free).
 mg_test_program(mg_core_tests literature_metrics_check core_standalone/literature_metrics_check.cpp)
@@ -399,6 +411,16 @@ target_link_libraries(role_tool_use_check PRIVATE mg_mcp)
 mg_apply_flags(role_tool_use_check)
 add_test(NAME core.role_tool_use COMMAND mg_core_tests role_tool_use_check)
 set_tests_properties(core.role_tool_use PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_use_check: OK")
+# MG-3531 (RP-759 AC-3) core.propose_change_fuzz: seed 3531, 512 generated inputs to the in-app song_propose_change tool
+# of a composer-session role on a song with a locked track; the song never changes without the person. The planted run
+# approves one staged change and must catch it.
+mg_test_program(mg_core_tests propose_change_fuzz_check core_standalone/propose_change_fuzz_check.cpp)
+target_link_libraries(propose_change_fuzz_check PRIVATE mg_mcp)
+mg_apply_flags(propose_change_fuzz_check)
+add_test(NAME core.propose_change_fuzz COMMAND mg_core_tests propose_change_fuzz_check)
+set_tests_properties(core.propose_change_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "propose_change_fuzz_check: OK")
+add_test(NAME core.propose_change_fuzz_planted COMMAND mg_core_tests propose_change_fuzz_check planted)
+set_tests_properties(core.propose_change_fuzz_planted PROPERTIES PASS_REGULAR_EXPRESSION "propose_change_fuzz_check: planted fault caught")
 # MG-614: generation specialists in the AI song session (per-track windows, guard facts, fair budget; mock only).
 mg_test_program(mg_core_tests specialist_roles_check core_standalone/specialist_roles_check.cpp)
 target_link_libraries(specialist_roles_check PRIVATE mg_mcp)
@@ -1277,7 +1299,8 @@ target_link_libraries(r6_critique_match_check PRIVATE mg_core)
 mg_apply_flags(r6_critique_match_check)
 add_test(NAME core.r6_critique_match COMMAND mg_core_tests r6_critique_match_check "${PROJECT_SOURCE_DIR}"
          "${CMAKE_BINARY_DIR}/r6_critique_match")
-set_tests_properties(core.r6_critique_match PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_match_check: OK")
+# RUN_SERIAL: its SC-005 timing budget (600 statements in 1 s) missed under parallel load on windows-ci (1.19 s at -j 4).
+set_tests_properties(core.r6_critique_match PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_match_check: OK" RUN_SERIAL TRUE)
 # MG-747: critique check and commentary guard: planted contradicted/unsupported statements marked and counted,
 # supported text byte-identical, nothing removed; the critic's mock commentary and diff claims through the guard.
 mg_test_program(mg_core_tests r6_commentary_guard_check r6/critique/check/guard_check.cpp)
@@ -1595,6 +1618,12 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-3526: the bench part of attempt records and the cells reader.
+mg_test_program(mg_core_tests factory_cells_check core_standalone/factory_cells_check.cpp)
+target_link_libraries(factory_cells_check PRIVATE mg_core)
+mg_apply_flags(factory_cells_check)
+add_test(NAME core.factory_cells COMMAND mg_core_tests factory_cells_check)
+set_tests_properties(core.factory_cells PROPERTIES PASS_REGULAR_EXPRESSION "factory_cells_check: OK" TIMEOUT 300)
 # MG-3690: interleaved, order-seeded factory runs over a planted route (no model, no connection).
 mg_test_program(mg_core_tests factory_interleave_check core_standalone/factory_interleave_check.cpp)
 target_link_libraries(factory_interleave_check PRIVATE mg_core)
@@ -1768,3 +1797,10 @@ target_link_libraries(review_stdio_check PRIVATE mg_core)
 mg_apply_flags(review_stdio_check)
 add_test(NAME core.review_stdio COMMAND mg_core_tests review_stdio_check)
 set_tests_properties(core.review_stdio PROPERTIES PASS_REGULAR_EXPRESSION "review_stdio_check: OK" TIMEOUT 120)
+
+# MG-3556: a note's release velocity is kept through import, edit, save and export on the person's own imports.
+mg_test_program(mg_core_tests release_velocity_check core_standalone/release_velocity_check.cpp)
+target_link_libraries(release_velocity_check PRIVATE mg_core)
+mg_apply_flags(release_velocity_check)
+add_test(NAME core.release_velocity_round_trip COMMAND mg_core_tests release_velocity_check)
+set_tests_properties(core.release_velocity_round_trip PROPERTIES PASS_REGULAR_EXPRESSION "release_velocity_check: OK" TIMEOUT 300)

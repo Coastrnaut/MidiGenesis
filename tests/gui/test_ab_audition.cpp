@@ -968,7 +968,7 @@ private slots:
 
         const std::string head = s.snapshot("main").value().revision.id.str();
         track->setCurrentIndex(track->findText("Lead"));
-        QVERIFY(!whole->isChecked() && !whole->isEnabled());  // amendment 001: no setting works on the whole song
+        QVERIFY(!whole->isChecked() && whole->isEnabled());  // MG-3560: the listening settings work on the whole song
         from->setValue(3);
         to->setValue(6);
         seed->setValue(7);
@@ -1033,10 +1033,13 @@ private slots:
         QCOMPARE(setting->itemText(1), QString("Repeats the motif of the bar before (both sides join the bars around them)"));
         auto offered = [&](int row) { return setting->model()->flags(setting->model()->index(row, 0)).testFlag(Qt::ItemIsEnabled); };
         track->setCurrentIndex(track->findText("Lead"));
-        // Bars 3-6: both settings work; only the whole song is greyed out, and the text says why.
+        QCOMPARE(setting->itemText(2), QString("Fits the other tracks (no new note clashes with them)"));
+        QCOMPARE(setting->itemText(3), QString("Repeats the song's motif at every section (both sides fit the other tracks)"));
+        // Bars 3-6: every setting works; the joining settings can't work on the whole song, and the text says why. The
+        // whole song stays a choice for the listening settings (MG-3560).
         from->setValue(3);
         to->setValue(6);
-        QVERIFY(offered(0) && offered(1) && make->isEnabled() && !whole->isEnabled());
+        QVERIFY(offered(0) && offered(1) && offered(2) && offered(3) && make->isEnabled() && whole->isEnabled());
         QVERIFY2(reason->text().contains("The whole song has no bars around it to join; choose bars"), qPrintable(reason->text()));
         // From bar 1 there is no bar before: the motif is greyed out, the joining is not.
         from->setValue(1);

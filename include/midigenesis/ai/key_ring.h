@@ -59,6 +59,19 @@ bool keyRingHardStopReached(std::string_view utcNow, std::string_view stopUtc);
 // "12.345678 USD" (six decimals, never rounded up or down beyond the micro unit).
 std::string formatMicrosUsd(std::int64_t micros);
 
+// MG-3528: the provider terms that apply to a paid key: their version or date, where they were read and when they were
+// recorded (session clock, UTC). Typed in by the person; never fetched. Optional in mg.keyring_ledger/1 and written only
+// when set, so a ledger without terms keeps its bytes. Contract: specs/3528-mg-3528-provider-terms-version.
+struct KeyTerms {
+    std::string version;
+    std::string source;
+    std::string recordedAt;
+};
+inline constexpr std::size_t kMaxTermsText = 200;
+// 1..200 characters, no control characters, not blank, not key-shaped (starts with "sk-", or 40+ characters of only
+// A-Z a-z 0-9 - _). Error keyring.terms_invalid naming `what` (version or source); the value is never repeated.
+Status validateKeyTerms(std::string_view text, std::string_view what);
+
 struct RingKey {
     std::string label;
     std::int64_t capMicros = kDefaultKeyCapMicros;
@@ -66,6 +79,7 @@ struct RingKey {
     std::int64_t reservedMicros = 0;  // uncertain requests keep their worst case here until resolved
     bool exhausted = false;           // credit-exhausted refusal seen; cleared only by clearExhausted (a person action)
     bool removed = false;             // removed keys keep their spend and never become active
+    std::optional<KeyTerms> terms;    // MG-3528: required before a preflight reserves on this key
     std::int64_t remainingMicros() const { return capMicros - spentMicros - reservedMicros; }
 };
 
@@ -104,6 +118,10 @@ struct KeyRingLedger {
 Status addKey(KeyRingLedger& l, std::string_view label, std::int64_t capMicros = kDefaultKeyCapMicros, bool ownerOverride = false);
 Status setCap(KeyRingLedger& l, std::string_view label, std::int64_t capMicros, bool ownerOverride = false);
 Status clearExhausted(KeyRingLedger& l, std::string_view label);
+// MG-3528: records (replaces) the terms of a live key. Errors keyring.unknown_label, keyring.terms_invalid.
+Status setKeyTerms(KeyRingLedger& l, std::string_view label, std::string_view version, std::string_view source, std::string recordedAt);
+// The preflight refusal text of MG-3528 (keyring.terms_missing), naming the fix.
+std::string termsMissingText(std::string_view label);
 
 // Serialised form mg.keyring_ledger/1 (closed objects; no key text exists to serialise).
 Json ledgerToJson(const KeyRingLedger& l);
@@ -116,7 +134,7 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l);
 // Person-facing view of the ring (MG-872 `studio keys list` and the keys panel): keys[] = {label, active, cap_usd,
 // spent_usd, reserved_usd, remaining_usd, exhausted, removed, credential_present}, active, combined_cap_usd,
 // combined_spent_usd, combined_reserved_usd, combined_remaining_usd, rollovers[] (rolloverRecordJson). Labels and
-// amounts only. `has` may be empty (every credential_present false).
+// amounts only; MG-3528: terms {version, source, recorded_at} when recorded. `has` may be empty (every credential_present false).
 Json keyRingView(const KeyRingLedger& l, const std::function<bool(const std::string&)>& has);
 
 // ---------------- decision (pure) ----------------
@@ -175,6 +193,8 @@ public:
     Status add(const std::string& label, std::int64_t capMicros = kDefaultKeyCapMicros, bool ownerOverride = false);
     Status setKeyCap(const std::string& label, std::int64_t capMicros, bool ownerOverride = false);
     Status clearKeyExhausted(const std::string& label);
+    // MG-3528: records the terms of a key, stamped with the session clock, and persists.
+    Status recordTerms(const std::string& label, const std::string& version, const std::string& source);
     // Deletes the credential first (vault), then marks the key removed (spend kept). When it was the active key, the
     // next usable key becomes active with an announced key_removed record.
     Status removeKey(const std::string& label, KeyVault& vault);

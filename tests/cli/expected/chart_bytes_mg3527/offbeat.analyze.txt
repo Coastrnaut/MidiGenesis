@@ -1,0 +1,135 @@
+exit 0
+--- stdout
+{
+ "command": "chart analyze",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "composite": {
+   "basis": "derived:rnb",
+   "coverage": 0.6499999999999998,
+   "excluded": [
+    "harmony.cadence_strength",
+    "harmony.chord_tone_ratio",
+    "longform.energy_arc_fit",
+    "longform.final_resolution",
+    "longform.theme_recurrence"
+   ],
+   "name": "C_W",
+   "profile_version": "funk-v1",
+   "value": 0.5473075480949497,
+   "weights": "funk"
+  },
+  "diagnostics": 0,
+  "dialect": "funk",
+  "interpretation": "Observations only. Melody and loop flags are hypotheses. Likeness is limited to the selected references.",
+  "key_estimate": {
+   "scale": "mixolydian",
+   "status": "declared",
+   "tonic_pc": 9
+  },
+  "leads": [
+   {
+    "lane": "GTS",
+    "moves": 0,
+    "onsets": 0,
+    "possible_arpeggio_only": "unknown",
+    "stepwise_share": "unknown"
+   },
+   {
+    "lane": "SOLO",
+    "moves": 0,
+    "onsets": 0,
+    "possible_arpeggio_only": "unknown",
+    "stepwise_share": "unknown"
+   },
+   {
+    "lane": "LEAD",
+    "moves": 7,
+    "onsets": 8,
+    "possible_arpeggio_only": false,
+    "stepwise_share": 0.5714285714285714
+   }
+  ],
+  "likeness": {
+   "maximum_reference_overlap": "unknown",
+   "references": []
+  },
+  "loop_bars": {
+   "status": "unknown"
+  },
+  "metrics": {
+   "arrangement.density_balance": 0.0,
+   "arrangement.instrumentation_coverage": 0.1111111111111111,
+   "arrangement.polyphony": 0.09375,
+   "arrangement.register_collisions": 0.0,
+   "arrangement.role_separation": 1.0,
+   "arrangement.section_contrast": "unknown",
+   "expression.articulation_variety": 1.0,
+   "expression.dynamic_arc_fit": "unknown",
+   "expression.microtiming": 1.0,
+   "expression.velocity_arc": 0.2042985718676307,
+   "expression.velocity_range": 0.11023622047244094,
+   "harmony.cadence_strength": "unknown",
+   "harmony.chord_tone_ratio": "unknown",
+   "harmony.chromaticism": 0.0,
+   "harmony.dissonance_rate": 0.0,
+   "harmony.harmonic_rhythm_regularity": "unknown",
+   "harmony.scale_alignment": 1.0,
+   "harmony.voice_leading_smoothness": "unknown",
+   "longform.energy_arc_fit": "unknown",
+   "longform.final_resolution": "unknown",
+   "longform.form_balance": 0.0,
+   "longform.repetition_balance": 0.3333333333333333,
+   "longform.tension_resolution": "unknown",
+   "longform.theme_recurrence": "unknown",
+   "longform.transition_smoothness": "unknown",
+   "melody.contour_variety": 0.2857142857142857,
+   "melody.interval_entropy": 0.37259990663455644,
+   "melody.leap_recovery": "unknown",
+   "melody.motif_recurrence": 0.0,
+   "melody.phrase_development": "unknown",
+   "melody.pitch_entropy": 0.6710360461917368,
+   "melody.range_usage": 0.375,
+   "melody.stepwise_ratio": 0.5714285714285714,
+   "rhythm.accent_alignment": "unknown",
+   "rhythm.density_consistency": 1.0,
+   "rhythm.diversity": 0.287706856188877,
+   "rhythm.groove_consistency": 0.875,
+   "rhythm.meter_coherence": 0.0,
+   "rhythm.syncopation": 0.7166666666666668
+  },
+  "patterns": [
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "lead"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "bass"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "kit"
+   }
+  ],
+  "schema": "mg.chart.analysis/1",
+  "sections": [
+   {
+    "bars": 2,
+    "first_bar": 1,
+    "notes_per_bar": 12.0,
+    "onsets": 24,
+    "section": "A"
+   }
+  ]
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
+--- stderr

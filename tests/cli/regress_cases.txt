@@ -1,5 +1,7 @@
 # MG-3681: the guarded column of specs/3681-mg-3681-product-regression-suite/contracts/cases.md, one ctest per line.
 # regress.labels checks that each exists and carries no full, tier_extended, history or windows_only label.
+# "windows: NAME" marks a guard registered on Windows only (tests/cli/CMakeLists.txt: MG_EXPERIMENT_PYTHON AND WIN32):
+# required on a Windows host, skipped elsewhere.
 regress.join_first_pass
 regress.credit_only
 regress.short_evidence
@@ -23,5 +25,5 @@ export.bundle_safety
 core.revision_store_lease
 core.factory_run
 core.factory_watch
-core.experiment_arm
-cli.experiment_atomic_bundles
+windows: core.experiment_arm
+windows: cli.experiment_atomic_bundles

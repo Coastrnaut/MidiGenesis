@@ -275,6 +275,19 @@ with tempfile.TemporaryDirectory() as tmp:
         p = {"source": {"path": s.name, "sha256": sha(s)}, "midi": {"path": m.name, "sha256": sha(m)}}
         (tmp/(name + ".json")).write_text(json.dumps(dict(c, final=p, parent=dict(pair, spans=[[1, 400]]))), encoding="utf-8")
         return run(tmp/(name + ".json"))
+    # MG-3628 T004 (SC-2 report-only, owner Q2 2026-12-18): a moved hook onset and a nudge of about 16 ms (0.11 of a
+    # sixteenth at 92-102 bpm) in the closing hook statement are reported as moved onsets, never a cause; the hook
+    # stays "not judged". MG-3607's identity check still fails such moves (core.chart_identity, onset_shift_too_far,
+    # onset_shift_in_hook); FR-3 as amended for decisions 128 and 136 keeps them out of the verdict.
+    assert end in base
+    for name, line in (("hook_onset", end.replace("1:0.7:A3:94", "1.5:0.7:A3:94")),
+                       ("nudge16", end.replace("2:0.6:C#4:80", "2.11:0.6:C#4:80"))):
+        rc, v = candidate(name, base.replace(end, line))
+        assert v["verdict"] != "error" and v["records"][1]["reference"] == "original", v["verdict"]
+        assert v["records"][1]["onsets_moved"] >= 1 and v["records"][1]["pitches_changed"] == 0, (name, v["records"][1])
+        assert not any(w in x.lower() for x in v["causes"] for w in ("onset", "nudge", "timing", "hook")), (name, v["causes"])
+        assert all(x.startswith(guards) for x in v["causes"]), (name, v["causes"])
+        assert v["hook"].startswith("not judged"), v["hook"]
     # MG-3628 T009 (SC-2): a lost metric. One section only: longform.transition_smoothness becomes unknown, so the
     # verdict is inconclusive and names the term against both records.
     lines = base.splitlines()

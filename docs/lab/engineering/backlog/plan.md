@@ -10283,3 +10283,19 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3710 — Cross-genre CHART v2: Lakh plus GigaMIDI statistics, profiles and their gate run
 
 **Dependency:** MG-3709. **Spec slug:** mg-3710-cross-genre-chart-v2. **Scope:** Run MG-3704 scoring, MG-3705 statistics and MG-3706 profiles on the Lakh+GigaMIDI corpus; own funk and industrial profiles only where at least 200 files pass; an MG-3707-style gate run under the same frozen rules before any v2 profile is a target. **Acceptance:** v2 statistics and range-<genre>-v2 profiles versioned beside v1 (v1 unchanged); gate record per v2 profile; v2 never replaces v1 mid-stream; licence hold from release packaging (CC BY-NC).
+
+#### MG-3711 — Plan fields round-trip through exported MIDI (split from MG-2119 AC-5)
+
+**Dependency:** MG-2119. **Spec slug:** mg-3711-midi-plan-roundtrip. **Scope:** Write the chord map, section energy and tension, motifs and roles as mg: meta events in the SMF writer and restore them in the reader, with a deliberate, versioned fixture-hash change for every affected golden. **Acceptance:** Round-trip test restores every plan field; old files without the events still load; golden hash migration listed explicitly; Qt-free core.
+
+#### MG-3712 — Catalogue Electric Bass (picked) and Distortion Guitar with realistic ranges
+
+**Dependency:** MG-3702. **Spec slug:** mg-3712-catalogue-bass-guitar-ranges. **Scope:** Add Electric Bass (picked) and Distortion Guitar (GM programs as numbered in MGL PROGRAM, checked against the existing catalogue convention) to the instrument catalogue with realistic ranges (5-string bass low B0; 24-fret electric guitar high E6) so the range gate stops falling back to the synth_bass and nylon_guitar role defaults for them; review the other uncatalogued GM bass and guitar programs at the same time. **Acceptance:** Range gate reports the new instrument names and ranges for these programs; notes inside the realistic range pass and notes outside still fail; existing catalogued instruments and fixture hashes unchanged or changed deliberately with a listed migration; Qt-free core.
+
+#### MG-3713 — Translation fidelity test set: MGChart and MIDI round trips with exact note equivalence
+
+**Dependency:** MG-3712, MG-3709. **Spec slug:** mg-3713-translation-fidelity-set. **Scope:** A registered test set (the 400 funk originals plus fold-0 known songs from the combined Lakh + GigaMIDI corpus) and a C++ runner: MGChart -> MIDI -> MGChart for chart-sourced songs and MIDI -> MGChart -> MIDI for MIDI-sourced songs, comparing notes exactly (pitch, onset, duration, velocity, channel and track), plus track- and meta-level content; report every loss at note, track and meta level with its reason code. **Acceptance:** Set membership and pass rules fixed by research before any result; byte-identical reruns; one loss report with counts per reason and per level; baseline run once on the MG-3712 scorer build; only aggregate counts and hashes committed, dataset files and per-song rows stay in MidiGenesis-tmp; planted synthetic losses detected.
+
+#### MG-3714 — Whole-song MIDI to MGChart importer
+
+**Dependency:** MG-3712. **Spec slug:** mg-3714-midi-to-mgchart-importer. **Scope:** A Qt-free importer that turns a whole MIDI song (format 0 or 1, any PPQ, tempo map, time signatures, drums, programs, multiple parts) into one MGChart, with a CLI command and MCP tool; every note, part (channel, program, drum flag), tempo change and time signature carried over, and anything the MGChart format cannot hold refused or reported with a reason code, never silently dropped. **Acceptance:** MIDI -> MGChart -> MIDI keeps an identical (pitch, onset, duration, velocity) multiset per part plus tempo map and time signatures on planted fixtures (format 0 and 1, odd PPQ, tempo and meter changes, drums, overlapping notes); unrepresentable content reported per reason; byte-identical reruns; Qt-free core.

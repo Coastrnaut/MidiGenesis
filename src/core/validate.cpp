@@ -107,6 +107,8 @@ std::vector<Diagnostic> validateComposition(const Composition& c, const Validati
             if (!idsClean && (!ids.insert(n->id).second || n->id == 0)) add(Severity::Error, "score.duplicate_id", "note id duplicated or zero", t.id, n->id, n->start);
             if (n->pitch < 0 || n->pitch > 127) add(Severity::Error, "score.invalid_pitch", "pitch outside 0..127", t.id, n->id, n->start);
             if (n->velocity < 1 || n->velocity > 127) add(Severity::Error, "score.invalid_velocity", "velocity outside 1..127", t.id, n->id, n->start);
+            if (n->releaseVelocity < 0 || n->releaseVelocity > 127)  // MG-3556: 0 = none
+                add(Severity::Error, "score.invalid_velocity", "release velocity outside 0..127", t.id, n->id, n->start);
             if (n->start < 0) add(Severity::Error, "score.negative_time", "note starts before tick 0", t.id, n->id, n->start);
             if (n->duration <= 0) add(Severity::Error, "score.invalid_duration", "non-positive duration (hanging or zero note)", t.id, n->id, n->start);
             if (n->duration > opt.maxDuration) add(Severity::Error, "score.extreme_duration", "duration exceeds limit (hanging note)", t.id, n->id, n->start);

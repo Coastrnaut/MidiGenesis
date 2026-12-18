@@ -30,3 +30,5 @@ include("${PROJECT_SOURCE_DIR}/tests/docs/bench_field_name/bench_field_name.cmak
 include("${PROJECT_SOURCE_DIR}/tests/docs/soundfont_limits/soundfont_limits.cmake")
 # MG-3532: each failure, cancel and recovery path names its test and guide section (docs.failure_paths).
 include("${PROJECT_SOURCE_DIR}/tests/docs/failure_paths/failure_paths.cmake")
+# MG-3531: the 19 end-user flows of the area-7 audit name their tests or why they are open (docs.user_flows).
+include("${PROJECT_SOURCE_DIR}/tests/docs/user_flows/user_flows.cmake")

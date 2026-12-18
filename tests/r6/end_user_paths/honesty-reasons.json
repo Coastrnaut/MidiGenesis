@@ -19,9 +19,10 @@
         "factory_reprove.cmake",
         "chart_lead_title.cmake",
         "chart_calibrate.cmake",
-        "chart_legacy_reader.cmake"
+        "chart_legacy_reader.cmake",
+        "factory_cells.cmake"
       ],
-      "reason": "MG-3680 factory reprove, MG-3684 chart lead-title, MG-3683 chart calibrate and MG-3683 amendment 001 legacy reader drivers. Every failed check ends in message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing code or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+      "reason": "MG-3680 factory reprove, MG-3684 chart lead-title, MG-3683 chart calibrate and MG-3683 amendment 001 legacy reader and MG-3526 factory cells drivers. Every failed check ends in message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing code or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "cli-nollm",
@@ -598,6 +599,20 @@
         "gate_family_parity_test.cmake"
       ],
       "reason": "MG-1202 gate preset family drivers (manifest family key, resume refusal and pins digest; VS and Ninja family parity). Each counts its failed checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any check failed; only a run where every check passed prints its summary line last (`gate_preset_family_manifest: OK`, `gate_family_parity: OK`), which is the pass pattern, and each also has the FAIL_REGULAR_EXPRESSION \"FAIL \"."
+    },
+    {
+      "id": "mg-3465-gate-quiet",
+      "programs": [
+        "quiet_test.cmake"
+      ],
+      "reason": "MG-3465 gate quiet-marker driver. It counts its failed checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any check failed; only a run where every check passed prints its summary line last (`gate_quiet: OK`), which is the pass pattern, and it also has the FAIL_REGULAR_EXPRESSION \"FAIL \"."
+    },
+    {
+      "id": "mg-3693-gate-build-manifest",
+      "programs": [
+        "gate_build_manifest_test.cmake"
+      ],
+      "reason": "MG-3693 gate manifest build block and cmake/drop_match.cmake on planted inputs. The driver counts its failed checks, prints each as \"FAIL <check>\" (the FAIL_REGULAR_EXPRESSION) and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any check failed; only a run where every check passed prints `gate_build_manifest: OK` last, which is the pass pattern."
     },
     {
       "id": "c-r8-2-drivers",

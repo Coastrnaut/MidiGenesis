@@ -23,11 +23,13 @@ std::string readFile(const std::string& path) {
 // Chore C48-2: on a math runtime with a runtime pin set (tests/fixtures/runtime-pins/<label>, recorded on that runtime)
 // the snapshot is compared exactly with the set's metrics/baseline_v1.txt (core.r7_stats_runtime_pins checks that every
 // decision there equals the frozen Windows baseline); everywhere else with the frozen baseline, byte for byte.
+// MG-3527: the current oracle is baseline_v2.txt. On a runtime whose pin set has only the v1 record, the v2 file is
+// pending (recorded on that runtime, never derived), so the comparison is skipped there; empty means pending.
 std::string frozenPath() {
-    const std::string base = std::string(MG_FIXTURE_DIR) + "/metrics/baseline_v1.txt";
+    const std::string base = std::string(MG_FIXTURE_DIR) + "/metrics/baseline_v2.txt";
     const auto set = testfx::runtimePinSetFor(testfx::repoRootAbove(MG_FIXTURE_DIR), platform::mathRuntime());
     if (!set.empty() && std::filesystem::is_regular_file(set / "metrics" / "baseline_v1.txt"))
-        return (set / "metrics" / "baseline_v1.txt").string();
+        return std::filesystem::is_regular_file(set / "metrics" / "baseline_v2.txt") ? (set / "metrics" / "baseline_v2.txt").string() : std::string();
     return base;
 }
 std::string replaceFirst(std::string s, const std::string& from, const std::string& to) {
@@ -42,6 +44,7 @@ class TestMetricRegistry : public QObject {
 private slots:
     // US2: the 39 baseline values on the reference fixtures are byte-identical to the frozen fixture.
     void baselineSnapshotMatchesFrozenFixture() {
+        if (frozenPath().empty()) QSKIP("runtime pin set has no metrics/baseline_v2.txt yet (pending, MG-3527)");
         std::string frozen = readFile(frozenPath());
         QVERIFY2(!frozen.empty(), "frozen baseline fixture missing");
         std::string now = baselineSnapshot(testfx::metricReferenceFixtures());
@@ -49,7 +52,7 @@ private slots:
         for (auto& d : diffs) qWarning("%s", d.c_str());
         QVERIFY(diffs.empty());
         // header carries schema version and the baseline count; 7 fixtures x 39 metrics
-        QVERIFY(now.rfind("# mg.metrics baseline snapshot schema=mg.metrics.v1 baseline_metrics=39 fixtures=7\n", 0) == 0);
+        QVERIFY(now.rfind("# mg.metrics baseline snapshot schema=mg.metrics.v2 baseline_metrics=39 fixtures=7\n", 0) == 0);
         QCOMPARE(std::count(now.begin(), now.end(), '\n'), std::ptrdiff_t(1 + 7 * 39));
     }
     void snapshotDiffNamesMutations() {
@@ -150,14 +153,14 @@ private slots:
         QCOMPARE(metricCount(), ids.size());
         QVERIFY(metricCount() >= 39);
         QVERIFY(findMetricSpec("no.such.metric") == nullptr);
-        QCOMPARE(std::string(kMetricSchemaVersion), std::string("mg.metrics.v1"));
+        QCOMPARE(std::string(kMetricSchemaVersion), std::string("mg.metrics.v2"));
         auto j = Json::parse(registryJson());
         QVERIFY(j.ok());
-        QCOMPARE(j.value()["schema"].asString(), std::string("mg.metrics.v1"));
+        QCOMPARE(j.value()["schema"].asString(), std::string("mg.metrics.v2"));
         QCOMPARE(std::size_t(j.value()["count"].asInt()), metricCount());
         QCOMPARE(j.value()["metrics"].size(), metricCount());
         std::string md = registryMarkdown();
-        QVERIFY(md.find("mg.metrics.v1") != std::string::npos);
+        QVERIFY(md.find("mg.metrics.v2") != std::string::npos);
         QVERIFY(md.find("not measures of musical taste") != std::string::npos);
         for (const auto& s : metricRegistry()) QVERIFY2(md.find("`" + s.id + "`") != std::string::npos, s.id.c_str());
     }

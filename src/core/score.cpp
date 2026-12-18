@@ -188,6 +188,7 @@ Json toJson(const Composition& c) {
             JsonArray a{Json(static_cast<std::int64_t>(n.id)), Json(static_cast<std::int64_t>(n.start)),
                         Json(static_cast<std::int64_t>(n.duration)), Json(n.pitch), Json(n.velocity),
                         Json(static_cast<int>(n.articulation)), Json(n.locked), Json(n.motifId)};
+            if (n.releaseVelocity != 0) a.push_back(Json(n.releaseVelocity));  // MG-3556: only when kept (existing bytes unchanged)
             notes.push(Json(std::move(a)));
         }
         e["notes"] = notes;
@@ -392,6 +393,10 @@ Result<Composition> compositionFromJson(const Json& raw) {
             if (a.size() > 5) note.articulation = static_cast<Articulation>(std::clamp<std::int64_t>(a[5].asInt(), 0, 5));
             if (a.size() > 6) note.locked = a[6].asBool();
             if (a.size() > 7) note.motifId = a[7].asString();
+            if (a.size() > 8) {  // MG-3556: release velocity
+                note.releaseVelocity = static_cast<int>(a[8].asInt());
+                if (!inRange(note.releaseVelocity, 1, 127)) return R::fail("schema.note", "note release velocity outside 1..127");
+            }
             if (!inRange(note.pitch, 0, 127) || !inRange(note.velocity, 1, 127) || note.duration <= 0 || note.start < 0)
                 return R::fail("schema.note", "note field out of range");
             tr.notes.push_back(note);

@@ -1805,6 +1805,10 @@ Output schema (`result`):
           },
           "spent_usd": {
             "type": "number"
+          },
+          "terms": {
+            "description": "MG-3528: the provider terms recorded for the key (version, source, recorded_at); absent when none",
+            "type": "object"
           }
         },
         "required": [
@@ -2234,6 +2238,100 @@ Output schema (`result`):
     "label",
     "cap_usd",
     "exhausted"
+  ],
+  "type": "object"
+}
+```
+
+## studio keys terms
+
+record the provider terms that apply to a key: --version (version or date) and --source (where they were read); a paid request on the key ring refuses a key without terms (keyring.terms_missing). Never key text
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio keys terms nosuch --version 2026-11-01 --source terms-page --ledger {outdir}/keyring-ledger.json --json` -> exit 7: an unknown label is refused with keyring.unknown_label
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the key label (1-32 characters A-Z a-z 0-9 . _ -, not starting with sk-)",
+      "items": {
+        "maxLength": 32,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "ledger": {
+      "description": "key-ring ledger file (default: the studio ledger)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "source": {
+      "description": "where the terms were read (a URL or a document name); never key text",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "version": {
+      "description": "the version or date of the provider terms that apply to the key",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "args",
+    "version",
+    "source"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "label": {
+      "type": "string"
+    },
+    "terms": {
+      "properties": {
+        "recorded_at": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "source",
+        "recorded_at"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "label",
+    "terms"
   ],
   "type": "object"
 }

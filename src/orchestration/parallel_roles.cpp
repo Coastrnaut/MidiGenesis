@@ -20,6 +20,126 @@ namespace ai = mg::ai;
 
 // ---------------- shared budget ----------------
 
+namespace {
+// MG-3523: the job whose share this thread's reservations use (set by SharedBudget::ShareHolderScope).
+thread_local const SharedBudget* tlShareBudget = nullptr;
+thread_local std::string tlShareKey;
+}  // namespace
+
+SharedBudget::ShareHolderScope::ShareHolderScope(const SharedBudget& budget, std::string key)
+    : prevBudget_(tlShareBudget), prevKey_(tlShareKey) {
+    tlShareBudget = &budget;
+    tlShareKey = std::move(key);
+}
+
+SharedBudget::ShareHolderScope::~ShareHolderScope() {
+    tlShareBudget = prevBudget_;
+    tlShareKey = std::move(prevKey_);
+}
+
+Status SharedBudget::enableRoleShares(const std::vector<std::string>& keys) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (sharesOn_) return Status::fail("orch.parallel.shares", "role shares are already on for this budget");
+    if (keys.empty()) return Status::fail("orch.parallel.shares", "role shares need at least one job");
+    if (usage_.calls > 0) return Status::fail("orch.parallel.shares", "role shares must be turned on before the first reservation");
+    std::set<std::string> seen;
+    for (const auto& k : keys)
+        if (!seen.insert(k).second) return Status::fail("orch.parallel.shares", "job " + k + " appears twice");
+    const auto n = static_cast<std::int64_t>(keys.size());
+    holders_.clear();
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+        Holder h;
+        h.key = keys[i];
+        const auto idx = static_cast<std::int64_t>(i);
+        auto first = [&](std::int64_t limit) { return limit / n + (idx < limit % n ? 1 : 0); };
+        h.calls.first = h.calls.fin = limits_.maxCalls > 0 ? first(limits_.maxCalls) : 0;
+        h.tokens.first = h.tokens.fin = limits_.maxTokens > 0 ? first(limits_.maxTokens) : 0;
+        holders_.push_back(std::move(h));
+    }
+    sharesOn_ = true;
+    return okStatus();
+}
+
+bool SharedBudget::roleSharesOn() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return sharesOn_;
+}
+
+void SharedBudget::finishShare(const std::string& key) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!sharesOn_) return;
+    std::size_t idx = holders_.size();
+    for (std::size_t i = 0; i < holders_.size(); ++i)
+        if (holders_[i].key == key) idx = i;
+    if (idx == holders_.size() || holders_[idx].ended) return;
+    holders_[idx].ended = true;
+    ended_.push_back(key);
+    std::vector<std::size_t> receivers;
+    for (std::size_t i = 0; i < holders_.size(); ++i)
+        if (!holders_[i].ended) receivers.push_back(i);
+    auto move = [&](std::int64_t limit, Share Holder::*dim) {
+        if (limit <= 0) return;
+        Share& from = holders_[idx].*dim;
+        const std::int64_t rest = std::max<std::int64_t>(0, from.fin - from.used - from.open);
+        if (rest == 0) return;
+        if (receivers.empty()) {
+            from.stranded += rest;
+            return;
+        }
+        from.out += rest;
+        from.fin -= rest;
+        const auto n = static_cast<std::int64_t>(receivers.size());
+        for (std::size_t r = 0; r < receivers.size(); ++r) {
+            const std::int64_t part = rest / n + (static_cast<std::int64_t>(r) < rest % n ? 1 : 0);
+            Share& to = holders_[receivers[r]].*dim;
+            to.in += part;
+            to.fin += part;
+        }
+    };
+    move(limits_.maxCalls, &Holder::calls);
+    move(limits_.maxTokens, &Holder::tokens);
+}
+
+Json SharedBudget::roleSharesJson(const std::map<std::string, std::string>& roles) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!sharesOn_) return Json();
+    Json j = Json::object();
+    j["schema"] = "mg.role_shares/1";
+    Json order = Json::array(), ended = Json::array();
+    for (const auto& h : holders_) order.push(Json(h.key));
+    for (const auto& k : ended_) ended.push(Json(k));
+    j["order"] = order;
+    j["end_order"] = ended;
+    j["rule"] = kRoleSharesRule;
+    Json dims = Json::object();
+    auto dim = [&](const char* name, std::int64_t limit, Share Holder::*d) {
+        if (limit <= 0) return;
+        Json o = Json::object();
+        o["limit"] = limit;
+        Json arr = Json::array();
+        for (const auto& h : holders_) {
+            const Share& x = h.*d;
+            Json e = Json::object();
+            e["key"] = h.key;
+            const auto it = roles.find(h.key);
+            e["role"] = it == roles.end() ? std::string() : it->second;
+            e["first"] = x.first;
+            e["used"] = x.used;
+            e["moved_in"] = x.in;
+            e["moved_out"] = x.out;
+            e["final"] = x.fin;
+            e["stranded"] = x.stranded;
+            arr.push(e);
+        }
+        o["jobs"] = arr;
+        dims[name] = o;
+    };
+    dim("calls", limits_.maxCalls, &Holder::calls);
+    dim("tokens", limits_.maxTokens, &Holder::tokens);
+    j["dimensions"] = dims;
+    return j;
+}
+
 SharedBudget::SharedBudget(SharedBudgetLimits limits, Clock clock) : limits_(limits), clock_(std::move(clock)) {
     if (!clock_) {
         clock_ = [] {
@@ -42,6 +162,20 @@ Result<SharedBudget::Ticket> SharedBudget::reserve(std::int64_t worstCaseTokens)
     if (cancelled_) return refuse("orch.parallel.cancelled", "the batch was cancelled; no further call is started");
     if (limits_.maxWallMs > 0 && now - start_ >= limits_.maxWallMs)
         return refuse("orch.parallel.budget_time", "the shared time budget of " + std::to_string(limits_.maxWallMs) + " ms is used up");
+    int holder = -1;
+    if (sharesOn_) {  // MG-3523: the job's share first, then the total
+        if (tlShareBudget == this)
+            for (std::size_t i = 0; i < holders_.size(); ++i)
+                if (holders_[i].key == tlShareKey) holder = static_cast<int>(i);
+        if (holder < 0) return refuse(kRoleShareRefused, "the request names no job of this batch");
+        const Holder& h = holders_[static_cast<std::size_t>(holder)];
+        if (h.ended) return refuse(kRoleShareRefused, "job " + h.key + " has ended");
+        if (limits_.maxCalls > 0 && h.calls.used + 1 > h.calls.fin)
+            return refuse(kRoleShareRefused, "job " + h.key + " (calls): share left " + std::to_string(h.calls.fin - h.calls.used) + ", request 1");
+        if (limits_.maxTokens > 0 && h.tokens.used + h.tokens.open + want > h.tokens.fin)
+            return refuse(kRoleShareRefused, "job " + h.key + " (tokens): share left " +
+                                                 std::to_string(h.tokens.fin - h.tokens.used - h.tokens.open) + ", request " + std::to_string(want));
+    }
     if (limits_.maxCalls > 0 && usage_.calls >= limits_.maxCalls)
         return refuse("orch.parallel.budget_calls", "the shared budget of " + std::to_string(limits_.maxCalls) + " calls is used up");
     if (limits_.maxTokens > 0 && usage_.tokens + usage_.reservedTokens + want > limits_.maxTokens)
@@ -49,13 +183,23 @@ Result<SharedBudget::Ticket> SharedBudget::reserve(std::int64_t worstCaseTokens)
     ++usage_.calls;
     usage_.reservedTokens += want;
     usage_.peakTokens = std::max(usage_.peakTokens, usage_.tokens + usage_.reservedTokens);
-    return Ticket{next_++, want};
+    if (holder >= 0) {
+        Holder& h = holders_[static_cast<std::size_t>(holder)];
+        if (limits_.maxCalls > 0) ++h.calls.used;
+        if (limits_.maxTokens > 0) h.tokens.open += want;
+    }
+    return Ticket{next_++, want, holder};
 }
 
 void SharedBudget::settle(const Ticket& ticket, std::optional<std::int64_t> actualTokens) {
     std::lock_guard<std::mutex> lock(mutex_);
     usage_.reservedTokens -= ticket.tokens;
     usage_.tokens += actualTokens ? std::max<std::int64_t>(0, *actualTokens) : ticket.tokens;
+    if (sharesOn_ && limits_.maxTokens > 0 && ticket.holder >= 0 && static_cast<std::size_t>(ticket.holder) < holders_.size()) {
+        Share& t = holders_[static_cast<std::size_t>(ticket.holder)].tokens;  // MG-3523: charged to its job, even after it ended
+        t.open -= ticket.tokens;
+        t.used += actualTokens ? std::max<std::int64_t>(0, *actualTokens) : ticket.tokens;
+    }
     usage_.peakTokens = std::max(usage_.peakTokens, usage_.tokens + usage_.reservedTokens);
 }
 
@@ -81,8 +225,9 @@ ai::StructuredResponse SharedBudgetProvider::send(const ai::StructuredRequest& r
     auto ticket = budget_.reserve(inputEstimate_ + std::max(0, req.maxTokens));
     if (!ticket.ok()) {
         const bool cancelled = ticket.error().code == "orch.parallel.cancelled";
+        const bool share = ticket.error().code == kRoleShareRefused;  // MG-3523
         return ai::failedResponse(*this, ai::makeFailure(cancelled ? ai::FailureKind::Cancelled : ai::FailureKind::LimitExceeded,
-                                                         cancelled ? "budget.cancelled" : kSharedBudgetExhausted,
+                                                         cancelled ? "budget.cancelled" : share ? kRoleShareRefused : kSharedBudgetExhausted,
                                                          ticket.error().message + "; nothing was sent"));
     }
     ++sent_;
@@ -164,7 +309,7 @@ struct WorkerResult {
 };
 
 JobOutcome outcomeForError(const std::string& code) {
-    if (code == kSharedBudgetExhausted || code.rfind("orch.parallel.budget_", 0) == 0) return JobOutcome::BudgetExhausted;
+    if (code == kSharedBudgetExhausted || code == kRoleShareRefused || code.rfind("orch.parallel.budget_", 0) == 0) return JobOutcome::BudgetExhausted;
     if (code == "orch.parallel.cancelled" || code == "budget.cancelled") return JobOutcome::Cancelled;
     return JobOutcome::Failed;
 }
@@ -230,6 +375,13 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
                 return R::fail("orch.parallel.dependent", "plan tasks " + jobs[a].key + " and " + jobs[b].key +
                                                               " depend on each other and cannot run in one parallel batch");
 
+    if (options.roleShares) {  // MG-3523
+        std::vector<std::string> order;
+        for (const auto& j : jobs) order.push_back(j.key);
+        auto on = budget.enableRoleShares(order);
+        if (!on.ok()) return on.error();
+    }
+
     // ---- workers: compute only, results by job index ----
     std::vector<WorkerResult> results(jobs.size());
     std::atomic<std::size_t> nextJob{0};
@@ -239,19 +391,21 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
             if (i >= jobs.size()) return;
             WorkerResult& out = results[i];
             out.ran = true;
+            std::optional<SharedBudget::ShareHolderScope> holder;
+            if (options.roleShares) holder.emplace(budget, jobs[i].key);
             try {
                 const ws::Snapshot snapshot = base;  // the task's own copy of the immutable base version
                 auto value = jobs[i].work(snapshot, budget);
-                if (!value.ok()) {
+                if (!value.ok())
                     out.error = value.error();
-                    continue;
-                }
-                out.ingest = ingestRoleResultJson(snapshot.envelope.score, jobs[i].scope, value.value());
+                else
+                    out.ingest = ingestRoleResultJson(snapshot.envelope.score, jobs[i].scope, value.value());
             } catch (const std::exception&) {
                 out.error = Error{"orch.parallel.exception", "the role's work failed with an exception"};
             } catch (...) {
                 out.error = Error{"orch.parallel.exception", "the role's work failed with an exception"};
             }
+            if (options.roleShares) budget.finishShare(jobs[i].key);  // MG-3523: any outcome
         }
     };
     {
@@ -380,6 +534,11 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
         }
     }
     report.budget = budget.usage();
+    if (options.roleShares) {  // MG-3523
+        std::map<std::string, std::string> roles;
+        for (const auto& j : jobs) roles[j.key] = j.role;
+        report.roleShares = budget.roleSharesJson(roles);
+    }
     return report;
 }
 

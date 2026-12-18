@@ -197,7 +197,9 @@ std::vector<MetricValue> computeIntervalMetrics(const Composition& c) {
         std::vector<int> s(iv.begin(), iv.begin() + static_cast<std::ptrdiff_t>(std::min(iv.size(), kMaxIntervals)));
         std::size_t L = longestNonOverlappingRepeat(s);
         double maxL = double(s.size() / 2);
-        out.push_back(knownValue(specs[3], double(L), double(L) / maxL, ci, "longest repeated interval figure " + std::to_string(L) + " intervals (max possible " + std::to_string(s.size() / 2) + ")"));
+        out.push_back(knownValue(specs[3], double(L), double(L) / maxL, ci, "longest repeated interval figure " + std::to_string(L) + " intervals (max possible " + std::to_string(s.size() / 2) + ")" +
+                                     // MG-3527: the measured scope when the cap applied (value unchanged)
+                                     (iv.size() > s.size() ? " (first " + std::to_string(s.size()) + " of " + std::to_string(iv.size()) + " intervals)" : std::string())));
     }
     // gap fill
     std::size_t leaps = 0, filled = 0;

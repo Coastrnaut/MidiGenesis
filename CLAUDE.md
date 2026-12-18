@@ -92,6 +92,10 @@ Engineering plans, round folders, release, security, research register and repor
   statistics with the dataset's attribution are kept. It is downloaded once, on the owner's instruction; the build,
   tests and gates never download it. A score derived from it is never optimised against until research's damaging-edit
   (gameability) check passes, and it rewards no move toward the typical value (one-sided range terms only).
+  Owner exception (decision 260, 2026-12-18, lead session: "approved"): one exploratory experiment, E-pre, before that
+  check: 8 v1 titles, score-aware edits against the unlocked prototype, labelled E-pre exploratory, never v4 or an
+  improvement claim, analysed as a gaming dataset after the lock. Research ranks the titles and Music sees only the 8 ids;
+  the CHART is read in report mode only and never set as a target. Every other part of this rule still holds.
 - Implement MGL, musical tool registry/MCP, 20 role profiles, localized critique, >=250 strategies and >=100 metrics. Enforce track/chord/note locks, transactional changes and user approvals. Preserve historical fixture hashes or version changes explicitly.
 - Preserve the MIT license. No artist imitation, no copied songs.
 - **Commit regularly: one scoped commit after each completed task** (not batched at the end).

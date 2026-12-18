@@ -201,6 +201,15 @@ set a key's cap (--cap-usd, above 200 US dollars only with --owner-override) or 
 - Answer fields: `cap_usd`, `exhausted`, `label`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
+### studio keys terms
+
+record the provider terms that apply to a key: --version (version or date) and --source (where they were read); a paid request on the key ring refuses a key without terms (keyring.terms_missing). Never key text
+
+- Side effect: write
+- Needs: base revision none
+- Answer fields: `label`, `terms`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
+
 ### studio role list
 
 the 20 role profiles with their curated tool counts (no new role)

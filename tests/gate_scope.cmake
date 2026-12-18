@@ -51,8 +51,8 @@ set(MG_GATE_RESERVED_DOCS "")
 set(MG_GATE_FULL_DOCS "")
 set(MG_GATE_FULL_GOVERNANCE
     build_token cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
-    gate_core_step_dropped_list_selftest gate_family_parity gate_preset_family_manifest
-    gate_unknown_option gate_waiver job_run lab_bin_drop ledger_archived_rows ledger_batch
+    gate_build_manifest gate_core_step_dropped_list_selftest gate_family_parity gate_preset_family_manifest
+    gate_quiet gate_unknown_option gate_waiver job_run lab_bin_drop ledger_archived_rows ledger_batch
     ledger_crash_safety ledger_validator qt_attribution r6_agent_slot_cmake r6_agent_slot_refusals
     r6_experiment_scaffold r6_fuzz_oracle_selftest r6_gate_known_flaky r6_gate_redact_home
     r6_gate_workflow_manifest_equal r6_gate_workflow_resume r6_ledger_cpp_bind_diff
@@ -129,7 +129,7 @@ set(MG_GATE_DOCS
     r6_cli_cookbook_runs r6_engines_determinism_scope r6_model_reference_pickup
     r6_operator_desktop_walkthrough r6_operator_guide_commands r6_operator_walkthrough_no_settings
     r6_readme_loopback_wording r6_spec215_soft_tempo r6_studio_action_audit song_album_guide_mg640
-    song_album_guide_negative soundfont_limits failure_paths)
+    song_album_guide_negative soundfont_limits failure_paths user_flows)
 endmacro()
 
 function(_mg_gate_scope_starts out name)

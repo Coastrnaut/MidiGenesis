@@ -13,6 +13,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/time.h"
+#include "midigenesis/generators/listen_context.h"
 #include "midigenesis/generators/motif_context.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/region_context.h"
@@ -421,6 +422,8 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
     const bool hasRegister = spec.registerLow.has_value() || spec.registerHigh.has_value();
     if ((spec.motif || hasRegister) && !spec.contextAware)  // MG-1062: context-only options
         return R::fail("regen.context_required", "the motif option and a hard register need the context arm");
+    if (spec.songMotif && !spec.listen)  // MG-3560
+        return R::fail("regen.listen_required", "the song's motif option needs the listening option");
     if (hasRegister && (!spec.registerLow || !spec.registerHigh || *spec.registerLow < 0 || *spec.registerHigh > 127 ||
                         *spec.registerLow > *spec.registerHigh))
         return R::fail("regen.bad_register", "a hard register needs 0 <= low <= high <= 127");
@@ -509,6 +512,23 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
                 rep.registerFolded += mo.value().folded;
                 rep.leftOutRegister += mo.value().leftOut;
             }
+        }
+        const bool pitched = t.role != TrackRole::Drums && t.role != TrackRole::Percussion;
+        if (spec.listen && pitched) {  // MG-3560: the song's motif, then fit the other tracks (motif notes already fit)
+            auto listened = listenedTracks(c, id);  // the tracks made in this request are not listened to
+            std::erase_if(listened, [&](const Track* o) { return contains(tracks, o->id); });
+            std::vector<bool> motifMask;
+            if (spec.songMotif) {
+                const auto placed = placeSongMotif(candidates, motifMask, songMotif(c, id), c, a, b, in.low, in.high, listened);
+                rep.songMotifPlaced += placed.placed;
+                rep.songMotifLeftOut += placed.leftOut;
+            }
+            const auto fit = fitToOtherTracks(candidates, listened, in.low, in.high, motifMask);
+            rep.listenMoved += fit.moved;
+            rep.listenLeftOut += fit.leftOut;
+            std::stable_sort(candidates.begin(), candidates.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
+        }
+        if (spec.contextAware || spec.listen) {  // the same protection after the steps that move notes
             std::erase_if(candidates, [&](const Note& n) {
                 Note probe = n;
                 probe.duration = std::min(n.duration, b - n.start);
