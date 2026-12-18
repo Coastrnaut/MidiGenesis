@@ -212,7 +212,7 @@ IQR and per-position microtiming.
   give, per Groove style, over its windows: ghost-note share and velocity gap (snare 38 and 40; ghost = velocity < 0.5 x
   the window's median snare velocity; gap = median non-ghost minus median ghost velocity, unknown without ghosts or
   without non-ghosts; a window without snare hits is unknown), hi-hat velocity IQR (42, 46 and 44; type 7; unknown with
-  fewer than 2 hits), and microtiming per 16th position 0..15 for kick (35, 36), snare (37, 38, 40) and hat (42, 44, 46):
+  fewer than 2 hits), and microtiming per 16th position 0..15 for kick (35, 36), snare (38, 40, as the addendum defines snare) and hat (42, 44, 46):
   mean and sample SD (n - 1 divisor; null with fewer than 2 onsets) in ms of each onset's offset from the nearest 16th grid point (positive = late), on 4/4 bars only (other
   onsets skipped and counted as `non_4_4_onsets`). Each is summarised by its
   median and P5-P95 over windows (ghost share, gap, IQR) or pooled over onsets (microtiming: n, mean, SD per position),
