@@ -121,8 +121,8 @@ A ledger written before this feature (no terms anywhere) loads, lists and saves 
 - **FR-007**: When every key a preflight could use has terms, the preflight's behaviour and records are unchanged.
 - **FR-008**: No part of any key is read, stored, logged or shown by this feature; tests use labels only and never key
   text.
-- **FR-010**: The GUI keys panel is not changed in this feature; its refusals show the FR-006 message.
 - **FR-009**: The CLI subscription route and the factory runner are not changed (they do not use the key ring).
+- **FR-010**: The GUI keys panel is not changed in this feature; its refusals show the FR-006 message.
 
 ### Key Entities
 
