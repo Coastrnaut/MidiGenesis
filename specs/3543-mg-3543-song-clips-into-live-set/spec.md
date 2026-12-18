@@ -91,7 +91,8 @@ observable pass sign.
 - **FR-001**: The study MUST state its question and answer it on file evidence only, marking every Live behaviour
   as untested.
 - **FR-002**: Every finding MUST name its source: a public page (URL), a repository path, or the private prototype
-  report (described in words; no private file, song name, song data or path inside the private folders is committed).
+  report (described in words). No private file, song title or song data is committed; only the private study
+  folder is named, so the owner can find the trial file.
 - **FR-003**: The study MUST list what only Live can prove, the risks with mitigations, and the decision it would
   change (MG-295's exclusion of .als generation).
 - **FR-004**: The study MUST describe what a build would do and refuse, its inputs and outputs, its place under the
