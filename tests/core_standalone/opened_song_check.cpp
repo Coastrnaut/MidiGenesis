@@ -97,7 +97,7 @@ int theFourthLowestNoteDecides() {
 }
 
 int lowNotesAreNoLongerReported() {
-    const Composition closed = bassSong({24, 24, 24, 24, 31, 36});
+    const Composition closed = bassSong({24, 24, 24, 24, 31, 36}, 33);  // MG-3712: a 4-string bass; PROGRAM 34 now reaches B0
     Composition opened = closed;
     OS_CHECK(!theory::setTuningFromNotes(opened).empty());
     OS_CHECK(opened.tracks == closed.tracks);  // no note changes

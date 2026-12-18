@@ -15,6 +15,8 @@
 - [X] T006 [US3] tests/core_standalone/gate_reasons_check.cpp: the "uncatalogued bass program" examples move from 39 to 87 (FR-007; deliberate test change)
 - [X] T007 [US3] Equivalence run outside the repository (plan.md); commit specs/3712-.../evidence/equivalence.md with "equal" or the changed metric ids and reasons, plus the fix35 count (FR-006, SC-004)
 
+- [X] T009 [US3] ai.song_layers, core.low_tuning_everywhere and core.opened_song: their untuned "4-string bass" examples move from PROGRAM 34 to 33 (FR-007; found by the product guards)
+
 ## Phase 3: Polish
 
 - [ ] T008 Build Release (the configure-time Qt-free link guard and governance.qt_free_core cover FR-008); run the quickstart tests and the analysis, gate, chart and theory areas; list any changed fixture or golden hash (FR-007)
