@@ -92,6 +92,7 @@ class TestFsaRoute : public QObject {
         QDir().mkpath(d);
         ai::KeyRingLedger l;
         if (!ai::addKey(l, "k1", k1CapMicros, overrideCap).ok() || !ai::addKey(l, "k2").ok()) return {};
+        for (auto& k : l.keys) k.terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-01T00:00:00.000Z"};  // MG-3528
         l.keys[0].spentMicros = k1SpentMicros;
         const QString file = QDir(d).filePath("keyring-ledger.json");
         return ai::saveKeyRingLedger(file.toStdString(), l).ok() ? file : QString();

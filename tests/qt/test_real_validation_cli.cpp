@@ -580,6 +580,7 @@ void TestRealValidationCli::midiParityAcrossBackends() {
         QDir().mkpath(path("par-ring"));
         ai::KeyRingLedger l;
         QVERIFY(ai::addKey(l, "k1", 200'000'000, false).ok());
+        for (auto& k : l.keys) k.terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-01T00:00:00.000Z"};  // MG-3528
         ringLedger = QDir(path("par-ring")).filePath("keyring-ledger.json");
         QVERIFY(ai::saveKeyRingLedger(ringLedger.toStdString(), l).ok());
     }
