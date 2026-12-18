@@ -136,7 +136,7 @@ A merge leaves out tempo, metre and key changes of the incoming branch and doesn
 
 ## Tests per requirement (T021)
 
-All are written, not run (BUILD-1000: run deferred to the final test run).
+All were written before they were run (BUILD-1000); all run and pass on 2026-12-18 (tasks.md, "Converge (2026-12-18)").
 
 | Requirement | First half | Test | Second half and its test |
 |---|---|---|---|
@@ -151,4 +151,4 @@ All are written, not run (BUILD-1000: run deferred to the final test run).
 | FR-007 | two of one name: nothing changed and both listed | `section_place_check`, test_orch_state "VERSE, bar 2", studio_edit_core_check TwoChoruses, test_mcp_evolution | "NAME, bar N" accepted: the same tests, the hit cases |
 | FR-008 | unlock one of two | `locked_bars_workspace_check` twoOfOneName() | the other stays protected: `locked_bars_workspace_check` twoOfOneName() |
 | FR-009 | the outline marks only the locked one | test_composer_workbench outlineTellsSectionsOfOneNameApart | the bar is shown for shared names: the same slot |
-| FR-010 | songs without locks unchanged | T020, by hand, not tried | stored lock fingerprints unchanged: none new; the stored list keeps names only (`locked_bars_workspace_check` twoOfOneName()) |
+| FR-010 | songs without locks unchanged | T020: `lockfree_versions_check --list`, equal before (27e208a51) and after (2026-12-18) | stored lock fingerprints unchanged: none new; the stored list keeps names only (`locked_bars_workspace_check` twoOfOneName()) |

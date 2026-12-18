@@ -46,7 +46,7 @@ Tests are written and compiled, not run: the one full run comes later. `[P]`: ot
 ## Phase 6: Polish
 
 - [x] T019 [P] One sentence each in `docs/cli/README.md` and the guide of the AI tools (FR-004, FR-007)
-- [ ] T020 Ten projects without locks, before and after, by hand: same versions and fingerprints (FR-010, SC-003). Not tried by anyone.
+- [X] T020 Ten projects without locks, before and after, by hand: same versions and fingerprints (FR-010, SC-003). Done 2026-12-18 with `tests/core_standalone/lockfree_versions_check.cpp` (`core.lockfree_versions`), see "Converge (2026-12-18)".
 - [x] T021 A test named for each half of every MUST, as a table in spec.md
 
 ## Order
@@ -70,3 +70,10 @@ Checked against spec.md FR-001..FR-010 and SC-001..SC-004 and plan.md D1..D8: ev
 - Not run: every test of this feature (BUILD-1000 rule 1). Compiled only.
 - Limit kept in plan.md D8: a track's name, instrument, volume setting and controllers are one merge item, so keeping the current track keeps them together.
 - Finding (not this feature): a merge leaves out the incoming branch's tempo, metre and key without saying so; and MG-3562 (compile --base loses controllers silently).
+
+## Converge (2026-12-18)
+
+- **T020 / SC-003 / FR-010**: `lockfree_versions_check --list` takes ten songs without locks (1-3 pitched tracks, drums in five, two sections called "Chorus" in five, chords) through the same changes as the studio: notes, key, tempo, metre, a controller, two sections of one name, an approval, constraints, a draft branch and its merge, undo, redo and restore, with a fixed clock and fixed ids. It lists every version on both branches with its envelope, score, lock, constraint and plan hashes, parents and token (431 lines, 250 versions). Built from 27e208a51 (the revision before the MG-3561 code, 3cb447cd9^) and from 25c2cb062 plus this test, the two listings are byte-equal (SHA-256 745937345ee641225a177d400f211e5fcf3df3678cc17b1f862f64ff3dd8e4da both); no change was refused. The listings were compared in a scratch folder outside the repository; the test stays in the suite as `core.lockfree_versions` (no change of a song without locks is refused) and can repeat the comparison at any two revisions.
+- **Tests that were written, not run**: all run and pass on 25c2cb062: `core.locked_bars_workspace`, `core.section_place`, `core.lockfree_versions`, `test_orch_state`, `core.r6_studio_edit_ops`, `core.r6_studio_locks`, `cli.r6_studio_edit`, `test_mcp_evolution`, `test_composer_workbench`, `test_composer_workbench_core`, with the other lock, merge and workspace tests (161 of 161 passed). They had also passed in gates 4 and 6 (ledger notes).
+- Guard rail (lead, 2026-12-18): locks never change existing song bytes or scores. Songs without locks: same versions and fingerprints (above). Songs with locks: a change is refused or stored as asked; nothing is rewritten.
+- No unbuilt work remains.
