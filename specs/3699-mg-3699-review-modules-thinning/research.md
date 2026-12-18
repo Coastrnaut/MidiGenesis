@@ -33,7 +33,7 @@
 - Rationale: identical leftmost, lazy semantics with no regex engine differences (ECMAScript `.` also excludes \r).
 
 ## D7. Shared header
-- Decision: py_values.h holds the moved utilities as inline functions in `mgevidence::py`.
+- Decision: py_values.h holds the moved utilities as inline functions in `mgevidence::pysem` (mgevidence::py is pyvalue.h's).
 - Rationale: one copy; MG-3696's fixture guards the move.
 
 ## D8. Python-only paths

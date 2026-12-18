@@ -254,6 +254,32 @@ def cases():
     add("edit_fields.bad_value", "experiment", "edit_fields",
         dict(evidence=[dict(lane="A", section=1, events=[dict(changed_fields=["pitch"], before=dict(pitch="x"))])]))
     add("edit_fields.missing_contact", "experiment", "edit_fields", dict(evidence=[], semitones=dict(examples=[{}])))
+    # more edge cases: float counts and onsets, non-ASCII text, negative rank index, other inputs
+    add("scope_cost.float_counts", cr, "scope_cost", dict(indexed, after_count=6.0))
+    add("scope_cost.float_zero", cr, "scope_cost", dict(indexed, after_count=3.5, before_count=5))
+    add("expanded_cost.floats", cr, "expanded_cost", [dict(lane="A", cost=cost(1.0, 0, 0, velocity=0.5))])
+    add("compare.basis_differs", cr, "compare", base, ref, dict(good, basis="c"), ref)
+    add("compare.excluded_order", cr, "compare", base, ref, dict(good, excluded=["x"]), ref)
+    add("name_overlap.non_ascii", cr, "name_overlap", "\u00e9 chart.write.overlap \u2013 pitch 60 at absolute tick 1480",
+        bundle, "A", 1, scope)
+    add("name_overlap.default_lane", cr, "name_overlap", msg, dict(bundle=[dict(lane="A", section=1, index=3)]), "A", 1, scope)
+    add("near_ties.negative_index", cr, "near_ties", rows, [0, 1], .5)
+    add("lead_selection.indices_not_list", cr, "lead_selection", dict(sel, indices=2), lscope, line, "L")
+    add("lead_selection.float_index", cr, "lead_selection", dict(sel, indices=[2.0]), lscope, line, "L")
+    fl = [dict(event(1, "F", 1, 0, 60), start=10.5), dict(event(2, "F", 1, 130, 72), start=-7.25, duration=60.0)]
+    add("observations.float_start", "catalog_review", "observations", [fl, b1])
+    add("observations.str_sections", "catalog_review", "observations",
+        [[dict(e, section="b") for e in a1], [dict(e, section="a") for e in a2]])
+    add("grid.offbeat_metre", "morph", "grid_diagnostics", "pc_brush_accents", cands,
+        [dict(start=0, numerator=3, denominator=4), dict(start=1440, numerator=6, denominator=8)], 3000)
+    add("choose.focus_pins", "morph", "choose_profiles", controls, "both", ["ex_accent_shaping"],
+        [dict(strategy="ex_accent_shaping", strength=1.0)])
+    add("match.overwrite", "deliver_review", "match", catalogue,
+        dict(evidence=[dict(events=[dict(index=1, id="e1", before=note(60, 0), after=note(62, 0)),
+                                    dict(index=1, id="e1", before=note(60, 0), after=note(60, 0))])]))
+    add("edit_fields.float", "experiment", "edit_fields",
+        dict(evidence=[dict(lane="A", section=1, events=[dict(changed_fields=["velocity"], before=dict(velocity=1.5),
+                                                              after=dict(velocity=1))])]))
     return out
 
 
