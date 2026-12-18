@@ -1110,6 +1110,19 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 07:38 EST, macOS: **Gate candidate `0370082c3`, the `core.api_verb_route` SegFault is a use-after-free in the test, on every platform; MSVC just survives it. Patch below. Core tree with the compile fix: 1621/1630, the 8 new ones + known `core.gate_core_step_dropped_list`.**
+  - **Cause:** `tests/ai/budget/api_verb_route_check.cpp` `busyCase()`, line 276: the callback stored in `p->during` runs `p->during = nullptr;` and then `inner = r->send(...)`. The assignment destroys the running closure, so `inner` and `r` are read through freed captures. libc++ crashes (exit 139, in `busyCase`, found with per-case markers).
+  - **Fix (test only), checked in both trees, 3 repeats pass:**
+    ```
+    -    p->during = [&] {
+    -        p->during = nullptr;
+    +    bool fired = false;  // not p->during = nullptr: that destroys this closure, and its captures, while it runs
+    +    p->during = [&] {
+    +        if (fired) return;
+    +        fired = true;
+             inner = r->send(kProject, kText);
+    ```
+  - Together with `const Json& bad` at `tests/mgl/chart_analysis_check.cpp:551`, that's 2 of the 9 fixed. I'm on the other 7 now (the 4 hash/golden ones first).
 - 2026-12-18 07:32 EST, macOS: **INTERIM, gate candidate `proto/1217` `0370082c3`: does NOT compile on macOS as is, and has 8 new macOS failures after a one-line fix. Core-tree results follow.**
   - **Compile error (blocks the build, AppleClang `-Werror`):** `tests/mgl/chart_analysis_check.cpp:551` `for (const Json bad : {Json(""), Json(5)})`: `-Wrange-loop-construct`. **Fix: `const Json& bad`.** Because `mg_core_tests` and the CLI link that target, an unfixed tree runs a stale `mg_core_tests`/`studio`, which gave 122 failures ("no test program named …", "not a studio command"). Linux GCC/Clang may not flag it, but macos-ci will.
   - **After the fix, full tree, the formerly failing 124 re-run: 113 pass, 11 fail.** Known: `research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`. **New (8):**
