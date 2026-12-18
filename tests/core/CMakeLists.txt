@@ -1588,6 +1588,12 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-3690: interleaved, order-seeded factory runs over a planted route (no model, no connection).
+mg_test_program(mg_core_tests factory_interleave_check core_standalone/factory_interleave_check.cpp)
+target_link_libraries(factory_interleave_check PRIVATE mg_core)
+mg_apply_flags(factory_interleave_check)
+add_test(NAME core.factory_interleave COMMAND mg_core_tests factory_interleave_check)
+set_tests_properties(core.factory_interleave PROPERTIES PASS_REGULAR_EXPRESSION "factory_interleave_check: OK" TIMEOUT 300)
 
 # MG-3681 follow-up: a fallback route is refused (factory.route_mismatch); tier_gate, never full or windows_only.
 mg_test_program(mg_core_tests regress_route_check core_standalone/regress_route_check.cpp)

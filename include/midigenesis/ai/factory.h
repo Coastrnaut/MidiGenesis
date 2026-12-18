@@ -15,6 +15,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <tuple>
 #include <string>
 #include <vector>
 
@@ -154,6 +155,11 @@ struct RunOptions {
     // profiles or --dialect) and the sha256 of the running program file ("unknown" when it cannot be read).
     std::string dialect = "unknown";
     std::string programSha256 = "unknown";
+    // MG-3690: send only this cell, and only when it has no attempt yet (an interleave drives one position at a time).
+    std::optional<int> onlyCell;
+    // MG-3690: the interleave pin of this run ({name, order_seed, order_sha256, positions [{cell, position}]}), pinned in
+    // run.json so consent covers it; null for a plain run (a later plain run keeps a planned pin).
+    Json interleave;
 };
 
 struct RunResult {
@@ -171,7 +177,7 @@ struct RunResult {
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
                      const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev",
                      const std::string& poolSchema = kCellsSchema, const std::string& protocolSha256 = "",
-                     const std::string& pinLockSha256 = "");
+                     const std::string& pinLockSha256 = "", const Json& interleave = Json());
 // MG-3679: the arm envelope of a run folder (mg.arm.envelope/1, ai/arm_envelope.h), written as envelope.json at the end of
 // every run or rerun invocation (never by plan or a dry run). routeIdentity: the route's identity (flags, CLI version).
 Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& routeIdentity, std::int64_t now);
@@ -256,5 +262,66 @@ Result<WatchResult> watchOnce(const std::filesystem::path& runDir, std::int64_t 
 // FR-007: the needs-a-person list: [{kind, cell, what, next}]. Decides nothing.
 Result<Json> attention(const std::filesystem::path& runDir, std::int64_t now, std::int64_t stallSeconds = kDefaultStallSeconds,
                        const Liveness& live = {});
+
+// ---- MG-3690: interleaved, order-seeded runs (specs/3690-mg-3690-factory-interleaved-order) ----------------------------
+inline constexpr const char* kInterleaveSchema = "mg.factory.interleave/1";
+inline constexpr const char* kOrderSchema = "mg.factory.order/1";
+inline constexpr int kMinInterleaveRuns = 2;
+inline constexpr int kMaxInterleaveRuns = 16;
+
+struct InterleaveRun {
+    std::string name;
+    std::filesystem::path arm, pool, run;  // resolved against the plan file's folder
+};
+struct Interleave {
+    std::int64_t orderSeed = 0;
+    std::vector<InterleaveRun> runs;
+    std::string sha256;  // of the plan file bytes
+};
+// Errors: factory.interleave (shape), io.*.
+Result<Interleave> readInterleave(const std::filesystem::path& file);
+Result<Interleave> parseInterleave(const Json& j, const std::filesystem::path& baseDir, const std::string& sha256);
+
+struct OrderPosition {
+    int position = 0;  // 1..N
+    int run = 0;       // index into Interleave::runs
+    int cell = 0;      // cell number
+};
+// One seeded permutation of the pairs in their canonical order (SplitMix64, Fisher-Yates from the last index down).
+std::vector<OrderPosition> makeOrder(std::int64_t seed, const std::vector<std::pair<int, int>>& pairs);
+// sha256 of the canonical JSON {order_seed, positions [{position, run (name), cell}]}.
+std::string orderSha256(std::int64_t seed, const Json& positions);
+
+struct LoadedRun {
+    Arm arm;
+    std::vector<Cell> cells;
+    std::string poolSha256;
+    std::string poolSchema = kCellsSchema;
+    std::string dialect = "unknown";
+};
+using RunLoader = std::function<Result<LoadedRun>(const InterleaveRun&)>;
+
+struct InterleaveOptions {
+    std::filesystem::path outDir;
+    bool dryRun = false;
+    std::optional<int> capCells;  // sends in this invocation, across all runs
+    RunOptions base;              // clock, usage, print, liveness, heartbeat, attended, programSha256
+};
+struct InterleaveResult {
+    std::string state;  // planned | done | paused | stopped | incomplete
+    std::string code;
+    std::string message;
+    int exitCode = 0;   // 0 done, 3 a cell open, 4 paused or cap, 5 stopped
+    int sends = 0;
+    int handled = 0;    // positions whose cell has an attempt
+    int positions = 0;
+    std::string orderSha256;
+    std::vector<std::tuple<std::string, std::string, std::string, int>> plans;  // name, label, plan sha256, cells
+};
+// Plans every run (interleave pin), writes or checks outDir/order.json, then (unless dryRun) sends one open position at a
+// time through runFactory(onlyCell). Errors: factory.interleave, factory.order_changed, factory.out_repo, and any refusal
+// of a run's plan or first send at its position (factory.mixed, consent.required, factory.route_unavailable, ...).
+Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& load, const RouteResolver& resolve,
+                                       const InterleaveOptions& opt);
 
 }  // namespace mg::ai::factory
