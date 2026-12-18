@@ -10,7 +10,8 @@
 statistics only). Ledger acceptance: "Profile versioned and hash-pinned; no typicality-band reward (a move toward the
 median inside the range never raises the score); existing funk v1 and industrial outputs byte-identical; research's
 C1-C10 damaging-edit check run and reported". Rules source, frozen by research: `quality-metrics/research-lakh.md`
-(sha256 `4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91`, kept outside the repository in
+(sha256 `4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91`; with amendments 1-3 in sections 10-12,
+`2034d69fb71f1471e0c2d24454ca934fd3829a68565ebae4f5e5898cc9843601`, kept outside the repository in
 MidiGenesis-tmp/steer-dialogue): section 3 (metric screen) and section 4 (profile form); operators from section 9 and
 `quality-metrics/research.md` section 4.4 (sha256 `bc0ba35f54cf0dcc0a7cf977a25cc121cf893b7d536307c424eaf0cf985afdda`).
 Later rule changes come only as dated amendments in `amendments/NNN.md`, never as edits after results are seen.
@@ -79,8 +80,8 @@ decision; research's frozen rules win where they speak.
 - Q: Does the score-bounds search (suggest), the headroom report or the evolution critic accept a range profile? → A:
   analysis and chart analysis score it; suggest refuses it with "Range profiles unsupported" (as MG-3683 refuses banded
   profiles); every optimisation path refuses it until MG-3707's passing gate record exists.
-- Q: More than 8 terms pass the screen? → A: keep the first 8 by the declaration's priority order (research's family
-  order: form, groove, development, texture, tension and harmony; within a family the declaration's order). Fewer than 3
+- Q: More than 8 terms pass the screen? → A: keep the first 8 in the section 12 order (round-robin across families,
+  research-lakh.md amendment 3; see the wording note below). Fewer than 3
   terms survive → no profile for that genre; the screen record says why.
 - Q: Where does the genre median G of operator C10 come from? → A: from the statistics file: the genre's fitting-fold
   P50 of the lead lane's median MIDI pitch under the declared MIDI lead rule (field required by FR-002). Without it the
@@ -106,9 +107,8 @@ decision; research's frozen rules win where they speak.
   faithful conversion of that file: `low` → side `lower`, `high` → side `upper`, reason copied verbatim; `excluded` and
   `none` rows are recorded but can never become terms. Only `low` and `high` metrics are eligible, and only if they pass
   the section 3 screen. `declared_utc` is the commit time 2026-12-18T16:44Z, and the resource records the source file's
-  sha256 and commit. The file has no family or priority columns, so the priority order (FR-010, FR-013) is research's
-  family order (form, groove, development, texture, tension and harmony, then melody), taking the family from the
-  metric registry, with ties broken by the file's row order. Research accepted the design notes, including the release
+  sha256 and commit. The file has no family or priority columns. The priority order (FR-010, FR-013) is the section 12
+  round-robin order, with families assigned by id prefix (amendment 3 note below). Research accepted the design notes, including the release
   packaging hold.
 - Wording note (ownership change, relayed by the lead 2026-12-18; no FR or SC id changed): MG-3704 implements the
   declared lead-lane rule as one shared, Qt-free function, because the stage 1 Lakh scoring needs it before MG-3706
@@ -118,6 +118,24 @@ decision; research's frozen rules win where they speak.
   the C10 genre median refer to it, and FR-007 accepts a lead-lane metric only when the statistics record that rule
   name. If the shared function's wording or name ever differs from this text, MG-3706 refuses (`range.statistics_field`
   naming `lead_rule`) instead of mixing rules.
+- Wording note (research-lakh.md amendment 3, section 12, relayed by the lead 2026-12-18; no FR or SC id changed): the
+  term order is **round-robin across families**. The file with amendments 1-3 has sha256 `2034d69fb71f1471e0c2d24454ca934fd3829a68565ebae4f5e5898cc9843601` and is accepted beside
+  the pin 4478ee85…, whose sections 1-9 are unchanged.
+  - Families are assigned by metric id prefix (section 12):
+    - form: form.*, longform.*, seam.*, arrangement.section_contrast and song.section_contrast;
+    - groove: groove.* and rhythm.*;
+    - development: development.*, melody.motif_recurrence and interval.longest_repeat;
+    - texture: texture.* and the other arrangement.* metrics;
+    - tension/harmony: tension.*, harmony.*, voice.* and song.melody_*;
+    - melody: the other melody.*, pitch.* and interval.* metrics.
+  - The **section 12 order** of a set of metrics is built in rounds over the families form, groove, development, texture,
+    tension/harmony, melody. Each round takes the next metric of each family in lakh-range-sides-v1.tsv row order,
+    skipping a family that has none left.
+  - FR-010 computes this order over the metrics that pass FR-004..FR-009 and keeps the earliest metric of each
+    |rho| > 0.8 cluster.
+  - FR-013 then computes it over the cluster survivors and keeps the first 8.
+  - Wherever this spec says "priority order", it means the section 12 order. This replaces the plain family order of the
+    earlier notes.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -265,7 +283,8 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
   eligible files. The C0 noise floor is the largest |difference| over the C0 reruns, at least 1e-6.
 - **FR-010**: Among the metrics that pass FR-004..FR-009, clusters are the connected components of the graph whose edges
   join pairs with |Spearman| > 0.8 (Spearman from the statistics file; a missing pair counts as no edge and is listed).
-  The screen MUST keep one metric per cluster, the one earliest in the declaration's priority order.
+  The screen MUST keep one metric per cluster, the one earliest in the section 12 order (round-robin across
+  families, research-lakh.md amendment 3).
 - **FR-011**: The screen MUST write one aggregate-only record (`mg.range_screen/1`, no per-file rows or file names) naming, per declared metric, every rule's outcome, the
   first failing rule with its operator, seed, set and share where relevant, and the sha256 of every input.
 
@@ -274,11 +293,11 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
 - **FR-012**: Each term MUST be one-sided as declared: lower side bound = fitting-fold P5, upper side bound = fitting-fold
   P95, width = fitting-fold P75 - P25; term = 1 on the good side of the bound, falling linearly to 0 over one width
   beyond it; a value nearer the median MUST never score higher than a value elsewhere on the good side.
-- **FR-013**: A profile MUST hold at most 8 terms (declaration priority order) and at least 3, with equal weights; the
+- **FR-013**: A profile MUST hold at most 8 terms (the first 8 cluster survivors in the section 12 order) and at least 3, with equal weights; the
   composite MUST be the mean over all terms, an unknown term scoring 0 and being listed.
 - **FR-014**: The profile document (`mg.range_profile/1`) MUST record: name, version, genre, label tier, fitting folds,
   per term (metric, side, reason, bound, width, bound CI (reported only, never used in scoring), n), the sha256 of the declaration, statistics file, screen
-  record and E-41 file, the frozen rules sha256 (4478ee85…), the quantile rule, the dataset attribution (Lakh MIDI
+  record and E-41 file, the frozen rules sha256 (4478ee85…, and 2034d69f… with amendments 1-3), the quantile rule, the dataset attribution (Lakh MIDI
   Dataset CC-BY 4.0, Million Song Dataset, tagtraum CD2/CD2C labels research-only and non-commercial) and the sentence
   "outside the human range of transcriptions in this genre; not a quality measure".
 - **FR-015**: Each built profile MUST be committed as a pinned resource (manifest sha256) and loadable by its name; a

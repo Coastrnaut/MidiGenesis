@@ -9,12 +9,12 @@
 | declared_utc | string | ISO-8601 UTC; must precede the statistics' computed_utc (FR-003) |
 | author | string | `research` |
 | source | object | {path: docs/lab/research-review-audit/lakh-range-sides-v1.tsv, commit: 8dab39e11a, sha256: 20579869…} |
-| rules_sha256 | string | 4478ee85… (research-lakh.md) |
-| terms[] | array | ordered by priority |
+| rules_sha256 | string | 4478ee85… (research-lakh.md sections 1-9); amended_rules_sha256 2034d69f… (amendments 1-3) |
+| terms[] | array | in sides-file row order; `family` assigned by id prefix per research-lakh.md section 12 |
 | terms[].metric | string | registered metric id |
 | terms[].side | enum | `lower` or `upper` (from `low`/`high`); `excluded` and `none` rows kept in `not_terms[]` |
 | terms[].reason | string | one line, non-empty |
-| terms[].family | enum | form, groove, development, texture, tension_harmony, melody |
+| terms[].family | enum | form, groove, development, texture, tension_harmony, melody (by id prefix, section 12: form = form.*, longform.*, seam.*, arrangement.section_contrast, song.section_contrast; groove = groove.*, rhythm.*; development = development.*, melody.motif_recurrence, interval.longest_repeat; texture = texture.*, other arrangement.*; tension_harmony = tension.*, harmony.*, voice.*, song.melody_*; melody = other melody.*, pitch.*, interval.*) |
 
 ## Genre statistics (input from MG-3705; fields consumed)
 
@@ -38,7 +38,7 @@ Header lines (`#`) name the generator rule (R2), the operator readings (R3), the
 | metrics[].rules | map rule id (S1..S9) → `pass`, `fail`, `n/a` |
 | metrics[].first_failure | {rule, operator?, seed?, set?, count, denominator, share} or null |
 | metrics[].c0_noise_floor | per set and seed |
-| kept_order | metric ids of the profile, ≤ 8 |
+| kept_order | metric ids of the profile, ≤ 8, in the section 12 round-robin order over the cluster survivors |
 
 Rule ids: S1 excluded list/velocity/E-41 failures; S2 unknown ≤ 10%; S3 IQR > 0 and mode ≤ 80%; S4 determinism;
 S5 edit robustness; S6 Spearman cluster; S7 chart-only preconditions; S8 velocity-dependent; S9 transpose/tempo holds.
