@@ -17,3 +17,54 @@ Prerequisites: the scratch worktree `<scratch>/rpw` of research/paper 306462d32 
 5. `git status --short` in `<scratch>/rpw` must be empty.
 
 Expected: see SC-001..SC-004.
+
+## Result
+
+Run 2026-12-18 (about 06:30-07:20 EST) on the detached scratch worktree of research/paper 306462d32, which contains
+10779d87b, 8f50caf6a and 9aa264845. All offline with `python -I`; no network, no spend, a made-up key only; the
+scratch tree was restored after every run (`git status --short` empty).
+
+Matcher (findings 1-2), old `match_lines` from `8f50caf6a^` against `reread_audit.py selftest` at 306462d32:
+
+| Planted case | Wanted | Old | New |
+|---|---|---|---|
+| co-author in a citation | none | hit (fail) | none (pass) |
+| co-author in another work's entry | none | hit (fail) | none (pass) |
+| neighbour in a list of citations | none | hit (fail) | none (pass) |
+| name alone | name | none (fail) | name (pass) |
+| citation; citation over two lines; own entry; longer name; same surname and year (unclear) | as listed in the self-test | - | pass |
+
+Search client (finding 8), the new file's planted calls through the old `request()` from `10779d87b^`, and
+`oa.py selftest` at 306462d32:
+
+| Planted call | Old | New |
+|---|---|---|
+| no key | sent (fail) | refused, nothing sent (pass) |
+| right after a 429 | sent (fail) | refused (pass) |
+| a refusal does not end the wait | sent (fail) | refused (pass) |
+| page too large (200) | sent (fail) | refused (pass) |
+| unreadable reply | JSON error, cost not booked (fail) | booked as unreadable (pass) |
+| good reply; call after the wait | booked (pass) | booked (pass) |
+
+The new self-test also passes its 13 spend-cap cases and "key never printed or logged".
+
+Register fields (findings 4, 5a, 7), generator from `9aa264845^` against 306462d32:
+
+- Planted null `music_domain` in a scratch copy of `C01.json`: old exit 0; new exit 1 with
+  "integrate: a music_domain value is not true or false, see validation-report.md".
+- Current inputs: the new validation report lists 111 link-field problems (all "read in an arXiv copy, but the
+  version does not say so") and 35 shared-author pairs in 26 reasons; the old report has neither section.
+- `test_integrate_redteam.py`: ok.
+
+Counting (AC-2): `evidence-register.json` (501 links, 392 verified) and `claim-evidence-matrix.csv` byte-identical
+between `9aa264845^` and 306462d32; `reread_audit.py counts` and plain `cites C01`..`C20` byte-identical between
+`8f50caf6a^` and 306462d32. No counted link changed.
+
+Left with research under RP-735 (not citation-matcher faults; reversible lead decision): each cached file's real
+format in the manifest (finding 3); reference list against the register (5b); manuscript file:line statements by
+tool (6); licence and origin notes (9).
+
+`scripts/experiments/citations.py` is not changed and no hashing was added.
+
+Recording: MG-3537 is recorded from a gate whose revision contains the three research/paper commits (lead
+2026-12-18); it is not in the 09:00 record.
