@@ -10,4 +10,12 @@
 
 ## Recorded results
 
-(filled in after implementation)
+- `mg_core_tests chart_format3_check` printed `chart_format3_check: OK`. The MG-3695 block passed:
+  - CHART 3 gave warnings on lines 6 (SOUND) and 8 (PROGRAM), was accepted with 0 errors, and reported rules `/6`;
+  - a SOUND line with 200 gave only `chart.range.value`;
+  - CHART 2 gave no warning and reported rules `/4`;
+  - the MIDI was identical with and without the lines, for CHART 2 and CHART 3.
+- Targeted ctest (`chart|mgl|nollm|factory|^catalog\.`): 289/289 passed, including core.chart_reference and
+  core.chart_format3.
+- `ctest --preset agent-ninja-product`: 2361/2361 passed (export.musicxml_xsd skipped as usual).
+- After merging origin/proto/1217 at 022bec9ac: rebuilt, and re-ran the targeted tests (see the T006 commit).
