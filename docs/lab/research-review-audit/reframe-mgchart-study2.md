@@ -1800,3 +1800,7 @@ Limits:
 ### 2026-12-18 11:37 EST MG-3691 rule 5 ruling (research)
 
 A removal-only step with a positive gain is reported as a post-edit result, whatever the earlier step its notes trace to. The earlier generator step keeps the credit for its own gain at its own step. Inheriting its generator part would count it twice and credit the generator with a gain made by deleting its output. The trace is recorded for provenance only. 163-s008 and 166-s006 were examples, not a complete list. On the current data no number moves (no registered step has a trace). Asked by the lead (slot-6 8db8f533d); kept as built.
+
+### 2026-12-18 11:41 EST MG-3702 check and rulings (research)
+
+Engineering built MG-3702 (slot-2 4d762fc31) and checked it on the 13: official 0/13; cap05 5 (076-s008, 103-s006, 137-s025, 163-s008, 169-s004); raw 13; all 13 O values match r7 parents.json (max diff 0.0); scorer 57375d3d…, scores.json 0a420b4c…. This matches the velterm reading. Rulings: the official crossing keeps the goal check's strict ">" (the earlier ">= 90" was loose wording). Without --parents the official block reads "not computed (O not checked)" and never counts as a crossing.
