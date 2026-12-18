@@ -74,11 +74,14 @@ revision (the MIDI file and its sha256) as separate fields, next to the free tex
   that sha256, else `evidence.issue.revision_changed`; no recorded MIDI, `evidence.issue.no_revision`.
 - **FR-003**: The range MUST satisfy 0 <= from < to <= song length in seconds (from the MIDI file's tempo map), else
   `evidence.issue.range`.
-- **FR-004**: A missing text, range or renderer MUST be a usage error; nothing is written on any refusal.
+- **FR-004**: A missing text, range or renderer MUST be a usage error; nothing is written on any refusal. The text is 1
+  to 2000 characters, the renderer 1 to 200 and `where` at most 200; `--heard-utc` is `YYYY-MM-DDTHH:MM:SSZ` (any valid
+  time; a malformed one is a usage error).
 - **FR-005**: `mg_evidence issue-report list --song DIR` MUST return every listen event of the song in record order with
   its text, excerpt, renderer, heard time, revision, author and record time; a field an older event lacks is `absent`.
 - **FR-006**: The song record MUST still pass the factory record check after a report (append through the record API).
-- **FR-007**: No network or provider contact; nothing but the song's event log is written.
+- **FR-007**: No network or provider contact; nothing but the song's event log is written. A report holding a
+  secret-looking value is refused by the record's secret scan (`evidence.issue.record`) and nothing is written.
 
 ### Key Entities
 

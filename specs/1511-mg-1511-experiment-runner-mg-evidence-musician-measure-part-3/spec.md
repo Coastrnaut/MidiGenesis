@@ -73,7 +73,10 @@ sha256 of every completed song's MIDI file.
 
 - **FR-001**: The runner MUST offer `mg_evidence library-export` taking song folders (`--song DIR`, repeatable, or
   `--songs PARENT` for every direct sub-folder of PARENT that holds a `record.json`), a library folder (`--out LIB`) and
-  an optional batch name (`--batch NAME`, default `batch-<UTC time>`).
+  an optional batch name (`--batch NAME`, default `batch-<UTC time>`). Rows follow the `--song` order given, or the
+  sub-folder names of PARENT in byte order. With `--songs`, a sub-folder without `record.json` is not a song and is
+  skipped; a folder named with `--song` that has no readable record is a song, classed ambiguous `record_unreadable`.
+  Two songs with the same folder name are refused as a usage error (their exported file names would clash).
 - **FR-002**: Every song MUST land in exactly one class with one reason code, by these rules, first match wins:
   1. record unreadable → ambiguous `record_unreadable`; record chain or file problems → ambiguous `record_broken`;
   2. state `held` → refused `held`; the last result outcome `refused` → refused `provider_refused`;

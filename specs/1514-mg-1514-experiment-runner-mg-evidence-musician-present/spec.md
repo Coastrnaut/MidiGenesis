@@ -77,6 +77,8 @@ against the earlier version (notes added and removed, bar count changed) and the
 - **FR-004**: With `--before`, each section MUST list `deltas` {notes_added, notes_removed, bars_before, bars_after},
   notes compared as (lane, position from the section start, pitch, length, velocity); a section missing from the earlier
   version gets the unknown `new_section` and no deltas.
+- **FR-004a**: When the earlier chart cannot be read or built, the whole report MUST be refused
+  (`evidence.song_report.chart`, naming the earlier chart); deltas are never given against a partial build.
 - **FR-005**: Each section MUST list `unknowns` (empty when nothing is unknown); without `--before` it is
   `no_earlier_version`.
 - **FR-006**: The report (schema `mg.evidence.song_report/1`) MUST be printed as a table without `--json`, as the envelope

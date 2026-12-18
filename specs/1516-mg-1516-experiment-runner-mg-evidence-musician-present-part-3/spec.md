@@ -76,7 +76,10 @@ the space available on the disk afterwards.
 - **FR-003**: The cleanup report (`mg.evidence.fragments_cleanup/1`) MUST state `removed` (names and bytes), `freed_bytes`,
   `kept_reuse`, `kept_recorded`, `skipped`, `missing_marked`, `dry_run` and `available_bytes`: the space available to
   the user on the workspace's disk, read after the cleanup.
-- **FR-004**: The text output MUST end with one line stating the freed and the available space in bytes and MiB.
+- **FR-004**: The text output MUST end with one line stating the freed and the available space in bytes and MiB
+  (bytes / 1048576, one decimal).
+- **FR-004a**: A missing reuse list is an empty list. A dry run fills every field as a real cleanup would, deletes
+  nothing, and reads the space available as it is (freed_bytes is what would be freed).
 - **FR-005**: An unreadable reuse list or song record MUST refuse the cleanup before anything is deleted
   (`evidence.fragments.reuse_unreadable`, `evidence.fragments.record_unreadable`).
 - **FR-006**: No network or provider contact.
@@ -98,3 +101,5 @@ the space available on the disk afterwards.
 
 - "The studio" in the acceptance is the musician-facing experiment runner here; a studio window for it is out of scope.
 - The workspace is a song folder or any folder the musician names; fragments are kept flat in `fragments/`.
+- One musician cleans a workspace at a time; a file another program adds during a cleanup may or may not be removed and
+  is reported as it was found.

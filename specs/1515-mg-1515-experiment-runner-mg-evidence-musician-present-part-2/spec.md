@@ -71,8 +71,10 @@ outcome of the last one).
   read-only and give one row per song: folder name, state, cause class, failure code, failure message (when recorded),
   repair_tried, repairs, last_repair_outcome.
 - **FR-002**: The cause class MUST come from this fixed list: `none`, `refused_by_model`, `spend`, `rate_limit`,
-  `timeout`, `malformed`, `uncertain`, `interrupted`, `held`, `not_sent`, `record_broken`, `other`. Rules, from the last
-  result: outcome `timeout` → timeout; `uncertain` → uncertain; `refused` → spend when the code names spend, credit,
+  `timeout`, `malformed`, `uncertain`, `interrupted`, `held`, `not_sent`, `record_broken`, `other`. Precedence, first
+  match wins: record unreadable or with problems → record_broken; state `replied` or `delivered` → none; state `held` →
+  held; state `planned` → not_sent; a send with no result after it → interrupted; else from the last result (words in
+  the code matched without regard to case): outcome `timeout` → timeout; `uncertain` → uncertain; `refused` → spend when the code names spend, credit,
   billing or a usage limit, rate_limit when it names a rate limit or overload, else refused_by_model; `failed` →
   malformed when the code names a malformed, empty or unparsable reply, else other.
 - **FR-003**: A repair MUST be counted for every `repair` event and every send whose attempt is `repair-N`;
