@@ -86,9 +86,18 @@ Result<ControlResponseReport> controlResponse(const GeneratorRegistry& reg, cons
     auto info = reg.info(id);
     if (!info) return R::fail("control.unknown_engine", "no engine " + id);
     const auto& ps = info.value().params;
+    // The shared op-parameter validator (as chart-morph --params): an unknown name, a value outside the range or a
+    // fraction for a whole-number parameter is refused before anything runs.
     auto spec = std::find_if(ps.begin(), ps.end(), [&](const ParamSpec& p) { return p.name == param; });
-    if (spec == ps.end()) return R::fail("control.unknown_param", id + " has no parameter " + param);
-    if (values.empty()) values = {spec->min, spec->def, spec->max};
+    if (spec == ps.end()) return checkStrategyParam(info.value(), param, 0.0).error();  // params.unknown
+    for (double v : values)
+        if (auto st = checkStrategyParam(info.value(), param, v); !st) return st.error();
+    if (values.empty()) {
+        values = {spec->min, spec->def, spec->max};
+        // A narrow whole-number range is probed at every value (rg_hemiola's variant changes output at 1 only).
+        if (spec->integer && spec->max - spec->min <= 8)
+            for (double v = spec->min + 1; v < spec->max; v += 1) values.push_back(v);
+    }
     ControlResponseReport rep;
     rep.engine = id;
     rep.param = param;
