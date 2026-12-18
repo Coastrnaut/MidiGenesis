@@ -60,3 +60,8 @@ MVP: US1 (ownership). Then US2-US4 (P1), US5, drills and docs.
 - STOP, PAUSE, QUIET and gate.lock are read without throwing; an unreadable file holds the run.
 - T014: the CLI route drills cover the usage-limit, refusal and malformed fixtures and `hang_tree` (job-object start
   window, known limitation in docs/cli/README.md), plus consent stale by binary and the age-limit range.
+
+## Phase 8: Convergence
+
+- [ ] T016 List a stale consent (status code consent.stale: age, CLI version or binary) in `factory status --attention` with `factory consent` as the next command, in src/ai/factory/factory_watch.cpp per FR-003 (partial)
+- [ ] T017 Judge the attention usage item by `sends_seen` when the reading has one, and list an unsettled receipt (status code factory.usage_unsettled), in src/ai/factory/factory_watch.cpp per FR-010 / FR-004 (partial)
