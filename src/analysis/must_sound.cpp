@@ -4,6 +4,7 @@
 #include "midigenesis/analysis/must_sound.h"
 
 #include <algorithm>
+#include <iterator>
 #include <charconv>
 #include <cmath>
 #include <cstdio>

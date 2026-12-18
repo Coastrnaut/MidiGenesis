@@ -126,11 +126,12 @@ CatalogInfo soundCheckCatalog() {
         "proven": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "cells an MG-3608 receipt proves audible: [{track, key, velocity, cc7, cc11, gate_ticks}]"},
         "report_only": {"type": "boolean", "description": "mark the sections non-blocking (diagnostics); counts and status unchanged"},
         "enforce": {"type": "boolean", "description": "refuse (exit 7) a fail or pending status"}}})json");
-    c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "schema", "status", "mode", "keymap_sha256", "report_only"], "properties": {
+    c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "schema", "status", "mode", "report_only"], "properties": {
         "outcome": {"type": "string", "enum": ["pass", "fail", "pending"]}, "schema": {"type": "string", "enum": ["mg.sound.check/1"]}, "status": {"type": "string", "enum": ["pass", "fail", "pending"]},
         "mode": {"type": "string", "enum": ["relative", "absolute"]}, "reason": {"type": "string"},
-        "keymap_sha256": {"type": ["string", "null"]}, "keymap_sources": {}, "report_only": {"type": "boolean"},
-        "silent": {"type": ["object", "null"]}, "lengths": {"type": "object"}, "absolute": {"type": ["object", "null"]}}})json");
+        "report_only": {"type": "boolean"}, "lengths": {"type": "object"}}})json");
+    // keymap_sha256 (string or null), keymap_sources, silent and absolute (object or null) are always written but left
+    // out of the schema: the catalog's schema subset has one type per property.
     c.outcomes = {"pass", "fail", "pending"};
     c.sideEffect = "read";
     c.baseRevision = "none";
