@@ -11,6 +11,8 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/ai/cli_send_guard.h"
+#include "midigenesis/ai/factory_ask.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 
@@ -59,7 +61,8 @@ int refuse(std::ostream& err, const std::string& code, const std::string& messag
 }
 
 const char* kUsage =
-    "usage: factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose study|pilot|smoke|dev|conformance]\n"
+    "usage: factory ask --arm ARM.json --run NEW_DIR --sentence \"make 12 funk songs ...\" [--seed S]\n"
+    "       factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose study|pilot|smoke|dev|conformance]\n"
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH]\n"
     "       factory release --run DIR --author NAME\n"
@@ -87,6 +90,45 @@ std::optional<double> percent(const std::string& s) {
     }
 }
 
+// MG-3665 "ask for N songs", the runner half: one sentence ("make 12 funk songs with a long intro") becomes an MG-3653
+// brief pool of that kind, a cell list carrying the person's other words on every brief, and a planned run with a pilot
+// of min(4, N). Nothing is sent: the plan is shown once for one approval (factory consent, owner decision 201), then
+// factory run sends the pilot and waits for factory release (FR-017).
+int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std::int64_t now, std::ostream& out, std::ostream& err) {
+    if (!opt.count("--arm") || !opt.count("--sentence")) return refuse(err, "cli.usage", "ask needs --arm ARM.json and --sentence TEXT");
+    auto req = mg::ai::parseBatchRequest(opt["--sentence"]);
+    if (!req.ok()) return refuse(err, req.error().code, req.error().message);
+    if (!req.value())
+        return refuse(err, "factory.ask.not_batch",
+                      "the sentence names no count of songs of a known kind (for example \"make 12 funk songs\"); nothing was planned");
+    const auto& b = *req.value();
+    auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
+    if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
+    std::uint64_t seed = static_cast<std::uint64_t>(now);
+    if (opt.count("--seed")) {
+        auto s = number(opt["--seed"]);
+        if (!s) return refuse(err, "cli.usage", "--seed is a whole number");
+        seed = static_cast<std::uint64_t>(*s);
+    }
+    auto plan = mg::ai::planAsk(b, arm.value(), run, seed);
+    if (!plan.ok()) return refuse(err, plan.error().code, plan.error().message);
+    const int pilot = plan.value().pilot;
+    const auto& a = arm.value();
+    out << "songs " << b.count << " (" << b.profile << ")" << (b.note.empty() ? "" : ", note: " + b.note) << "\n";
+    out << "pilot " << pilot << (pilot < b.count ? "; the other " + std::to_string(b.count - pilot) + " wait for factory release" : "; no release step")
+        << "\n";
+    out << "arm " << a.route << " " << a.model << " sheet " << a.sheet << " label " << a.label << "\n";
+    out << "jobs " << fac::kDefaultJobs << " (at most " << fac::kMaxJobs << ")\n";
+    if (a.route == "cli")
+        out << "guard: pause at " << a.pauseLimit << "% of the five-hour window, stop at " << mg::ai::kCliWeeklyStopPercent
+            << "% of the week; consent before the first send\n";
+    out << "worst case: " << b.count << " sends of at most " << a.maxTokens << " output tokens each; nothing is resent\n";
+    out << "plan sha256 " << plan.value().planSha256 << "\n";
+    out << "nothing was sent. Approve once: factory consent --run " << opt["--run"] << " --plan-sha256 " << plan.value().planSha256
+        << "\nthen: factory run --arm " << opt["--arm"] << " --pool " << (run / "cells.json").generic_string() << " --run " << opt["--run"] << "\n";
+    return 0;
+}
+
 }  // namespace
 
 HostRoutes mockOnlyRoutes() {
@@ -106,7 +148,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
                                                  "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
-                                                 "--stall-minutes", "--stall-seconds"};
+                                                 "--stall-minutes", "--stall-seconds", "--sentence", "--seed"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
@@ -120,6 +162,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     const fs::path run = pathFromUtf8(opt["--run"]);
     const std::int64_t now = static_cast<std::int64_t>(std::time(nullptr));
 
+    if (sub == "ask") return askCommand(opt, run, now, out, err);
     if (sub == "usage") {
         auto f = percent(opt["--five-hour"]), w = percent(opt["--weekly"]);
         if (!f || !w) return refuse(err, "cli.usage", "--five-hour P and --weekly P are percentages 0..100");
@@ -272,7 +315,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
 }
 
 bool isFactoryBatchCommand(const std::string& sub) {
-    static const std::set<std::string> kBatch = {"plan",   "run",   "rerun", "usage", "consent", "release",
+    static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release",
                                                  "status", "watch", "pause", "resume", "stop"};
     return kBatch.count(sub) > 0;
 }
