@@ -10287,3 +10287,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3711 — Plan fields round-trip through exported MIDI (split from MG-2119 AC-5)
 
 **Dependency:** MG-2119. **Spec slug:** mg-3711-midi-plan-roundtrip. **Scope:** Write the chord map, section energy and tension, motifs and roles as mg: meta events in the SMF writer and restore them in the reader, with a deliberate, versioned fixture-hash change for every affected golden. **Acceptance:** Round-trip test restores every plan field; old files without the events still load; golden hash migration listed explicitly; Qt-free core.
+
+#### MG-3712 — Catalogue Electric Bass (picked) and Distortion Guitar with realistic ranges
+
+**Dependency:** MG-3702. **Spec slug:** mg-3712-catalogue-bass-guitar-ranges. **Scope:** Add Electric Bass (picked) and Distortion Guitar (GM programs as numbered in MGL PROGRAM, checked against the existing catalogue convention) to the instrument catalogue with realistic ranges (5-string bass low B0; 24-fret electric guitar high E6) so the range gate stops falling back to the synth_bass and nylon_guitar role defaults for them; review the other uncatalogued GM bass and guitar programs at the same time. **Acceptance:** Range gate reports the new instrument names and ranges for these programs; notes inside the realistic range pass and notes outside still fail; existing catalogued instruments and fixture hashes unchanged or changed deliberately with a listed migration; Qt-free core.

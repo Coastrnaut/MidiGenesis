@@ -183138,9 +183138,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3712",
+      "name": "Catalogue Electric Bass (picked) and Distortion Guitar with realistic ranges",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3702"
+      ],
+      "slug": "mg-3712-catalogue-bass-guitar-ranges",
+      "spec_path": "specs/3712-mg-3712-catalogue-bass-guitar-ranges",
+      "scope": "Add Electric Bass (picked) and Distortion Guitar (GM programs as numbered in MGL PROGRAM, checked against the existing catalogue convention) to the instrument catalogue with realistic ranges (5-string bass low B0; 24-fret electric guitar high E6) so the range gate stops falling back to the synth_bass and nylon_guitar role defaults for them; review the other uncatalogued GM bass and guitar programs at the same time",
+      "acceptance": "Range gate reports the new instrument names and ranges for these programs; notes inside the realistic range pass and notes outside still fail; existing catalogued instruments and fixture hashes unchanged or changed deliberately with a listed migration; Qt-free core",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T18:04:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Found by Music in the funk v4 fix35 diagnostics (2026-12-18): about 93 of 100 range faults in 31 titles come from programs falling back to role defaults, not from musical faults. Full Spec Kit."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T18:02:11+00:00",
+  "updated_utc": "2026-12-18T18:04:21+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -183356,7 +183384,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2425,
+    "count": 2426,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
