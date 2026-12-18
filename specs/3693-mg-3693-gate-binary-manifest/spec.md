@@ -21,6 +21,24 @@ tested (Codex final handoff, action 13). The Release build uses reproducible lin
 same compiler should give the same bytes. This feature makes that comparison possible and records enough to explain a
 mismatch.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run; each answer is the recommended default, recorded as a reversible lead-agent decision.
+
+- Q: Which files count as built binaries: only the product executables, or every executable and DLL in the Release
+  output folder (test programs and copied Qt DLLs included)? → A: Every `.exe` and `.dll` directly in the folder. A drop
+  is compared by name, so extra gate entries never hurt, and a narrower list would need a second list to maintain.
+- Q: When is the build block refreshed during a run? → A: Each time the manifest is written, so it always describes the
+  output folder as the run left it at that point (hashing the folder takes a few seconds).
+- Q: How short may the commit taken from a drop folder name be? → A: At least 7 hex characters; it matches a manifest
+  whose full commit starts with it. Shorter or non-hex is a refusal (exit 3).
+- Q: Which `SHA256SUMS` line forms are accepted? → A: `<64 hex> *<path>` and `<64 hex>  <path>` (binary and text
+  marks of sha256sum); any other non-empty line is a refusal naming the line number.
+- Q: Which manifest is "most recent" when several passed gates of one commit all differ? → A: The one whose last step
+  finished latest (`finished_utc`), then the run id as a tie-break.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The gate manifest says what was built and with what (Priority: P1)
@@ -83,11 +101,11 @@ commit and reports `match`, `differs` (naming each file that is missing or has a
 ### Edge Cases
 
 - Several passed gates of the same commit: `match` when any one of them matches all drop binaries; otherwise `differs`
-  against the most recent one.
+  against the most recent one (latest last-step `finished_utc`, then run id).
 - A drop's non-binary files (scripts, README) are not compared.
 - Binaries in the gate but not in the drop do not make a drop differ (a drop carries a subset).
-- A short commit in the drop folder name matches a manifest whose full commit starts with it; an explicit commit
-  argument overrides the folder name.
+- A short commit (at least 7 hex characters) in the drop folder name matches a manifest whose full commit starts with
+  it; an explicit commit argument overrides the folder name; a shorter or non-hex commit is refused (exit 3).
 - A failed or incomplete gate run is never matched (only manifests whose every requested step finished with exit 0).
 - A resumed gate keeps one `build` block, refreshed each time the manifest is written.
 
@@ -105,13 +123,15 @@ commit and reports `match`, `differs` (naming each file that is missing or has a
 - **FR-004**: `qt_version` MUST be the version of the Qt package the build cache names, else `unknown`.
 - **FR-005**: `binaries` MUST list every file ending in `.exe` or `.dll` directly in the preset family's Release output
   folder, sorted by name, with its sha256; nothing else.
+- **FR-011**: The build block MUST be recomputed each time the manifest is written.
 - **FR-006**: `clean_tree` MUST be the opposite of `worktree_dirty`; `commit` equals `source_revision`.
 - **FR-007**: A drop-match command MUST read a drop folder's `SHA256SUMS`, take the commit from an argument or the folder
   name `build-proto-<sha>`, read the passed gate manifests with a `build` block for that commit from an evidence folder
   (default `.autonomy/evidence`), and report `match` (exit 0), `differs` (exit 1) or `no gate` (exit 2), with the
   manifest path and each differing file.
-- **FR-008**: The command MUST refuse (exit 3) on a missing drop folder, a missing or malformed `SHA256SUMS` line, or no
-  commit; it MUST never report `match` then.
+- **FR-008**: The command MUST refuse (exit 3) on a missing drop folder, a missing `SHA256SUMS`, a line that is not
+  `<64 hex> *<path>` or `<64 hex>  <path>` (naming the line number), or no commit of at least 7 hex characters; it MUST
+  never report `match` then.
 - **FR-009**: Both parts MUST stay offline, run no build, never write the evidence folder or the drop, and add no
   Python.
 - **FR-010**: Tests MUST use planted repositories, build outputs, caches, evidence and drops only; no real gate run.
