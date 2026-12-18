@@ -14,7 +14,7 @@
 
 ## Phase 3: Checks
 
-- [ ] T005 Build Release; run core.key_not_estimable, core.brief_adherence, cli.adherence, cli.r6_studio_adherence, the key estimate and chart analysis tests and `ctest --preset agent-ninja-product`; record results in quickstart.md
+- [X] T005 Build Release; run core.key_not_estimable, core.brief_adherence, cli.adherence, cli.r6_studio_adherence, the key estimate and chart analysis tests and `ctest --preset agent-ninja-product`; record results in quickstart.md
 
 ## Dependencies
 
