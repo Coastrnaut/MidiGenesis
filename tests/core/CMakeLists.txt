@@ -1619,6 +1619,12 @@ target_link_libraries(factory_reprove_check PRIVATE mg_core)
 mg_apply_flags(factory_reprove_check)
 add_test(NAME core.factory_reprove COMMAND mg_core_tests factory_reprove_check)
 set_tests_properties(core.factory_reprove PROPERTIES PASS_REGULAR_EXPRESSION "factory_reprove_check: OK" TIMEOUT 300)
+# MG-3686: forward and historical provenance records, the step chain and the check codes (planted data only).
+mg_test_program(mg_core_tests factory_provenance_check core_standalone/factory_provenance_check.cpp)
+target_link_libraries(factory_provenance_check PRIVATE mg_core)
+mg_apply_flags(factory_provenance_check)
+add_test(NAME core.factory_provenance COMMAND mg_core_tests factory_provenance_check)
+set_tests_properties(core.factory_provenance PROPERTIES PASS_REGULAR_EXPRESSION "factory_provenance_check: OK" TIMEOUT 300)
 # MG-3669: runner lock, restart recovery, events.log, status.tsv, watch, stall alarm and the needs-a-person list.
 mg_test_program(mg_core_tests factory_watch_check core_standalone/factory_watch_check.cpp)
 target_link_libraries(factory_watch_check PRIVATE mg_core)

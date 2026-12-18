@@ -619,11 +619,69 @@ def with_trace(block, trace):
     return block
 
 
+class LockChain:
+    """MG-3687: the occurrence lock of a review plan, checked for one candidate before it is scored. After every step
+    the new chart is exported with its MG-3677 lineage (the previous step's sidecar and the step's edit trace) and joined;
+    `occurrences lock-check` then reads the whole join chain. A refusal raises ValueError with the code. A step without a
+    trace passes only when the chart bytes are unchanged (chart.lock.untraced otherwise). Hashing goes through the CLI
+    and review-serve, never Python."""
+    def __init__(self, runner):
+        self.runner, self.sidecar, self.chart, self.joins = runner, runner.lock["sidecar"], runner.lock["chart"], []
+
+    def step(self, after, traced):
+        r, n = self.runner, len(self.joins)
+        after_hash = ev.file_hash(after)
+        if traced is None:
+            require(after_hash == self.chart, "chart.lock.untraced: a step changed the chart without an edit trace")
+            return
+        trace, side, join = (r.work / ("lock%d.%s.json" % (n, k)) for k in ("trace", "occ", "join"))
+        mid = r.work / ("lock%d.mid" % n)
+        for f in (side, join, mid):
+            f.unlink(missing_ok=True)
+        trace.write_text(json.dumps(traced, allow_nan=False), encoding="utf-8")
+        credit = ("--credit", r.credit) if r.credit is not None else ()
+        r.call(r.cli, "midi-export", after, "--dialect", r.dialect, "--out", mid, *credit, "--occurrences", side,
+               "--lineage-sidecar", self.sidecar, "--lineage-trace", trace, binary=True)
+        r.call(r.cli, "occurrences", "join", "--trace", trace, "--before", self.sidecar, "--after", side,
+               "--out", join, binary=True)
+        self.joins.append(json.loads(join.read_text(encoding="utf-8")))
+        self.sidecar, self.chart = side, after_hash
+
+    def check(self):
+        if not self.joins:
+            return
+        r = self.runner
+        chain = r.work / "lock.chain.json"
+        chain.write_text(json.dumps(self.joins, allow_nan=False), encoding="utf-8")
+        r.call(r.cli, "occurrences", "lock-check", "--lock", r.lock["path"], "--join", chain, binary=True)
+
+
+def lock_setup(runner, ref, base):
+    """MG-3687: pin the plan's occurrence lock and export the base chart's sidecar once (with the run's credit)."""
+    path = ev.safe(Path(ref["path"]))
+    require(path.is_file() and ev.file_hash(path) == ref["sha256"], "stale occurrence lock")
+    sidecar, mid = runner.work / "lock-base.occ.json", runner.work / "lock-base.mid"
+    credit = ("--credit", runner.credit) if runner.credit is not None else ()
+    runner.call(runner.cli, "midi-export", base, "--dialect", runner.dialect, "--out", mid, *credit,
+                "--occurrences", sidecar, binary=True)
+    return dict(path=path.resolve(), sidecar=sidecar.resolve(), chart=ev.file_hash(base))
+
+
+def traced(result):
+    """The object to hand MG-3677 as a lineage trace, or None when the result carries no edit trace."""
+    if isinstance(result, dict) and (isinstance(result.get("edit_trace"), dict) or
+                                     any(isinstance(s, dict) and isinstance(s.get("edit_trace"), dict)
+                                         for s in result.get("scopes", []) or [])):
+        return result
+    return None
+
+
 def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile):
     current = base
     lane = part["request"]["lane"]
     section = part["request"]["section"]
     changes = []
+    guard = LockChain(runner) if getattr(runner, "lock", None) else None   # MG-3687, opt-in
     alt = None
     replaced = None
     if isinstance(edit,dict) and "replace" in edit:
@@ -631,6 +689,8 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         out = runner.work / "replace.mgchart"
         data, answer, replaced = runner.replace(base, edit["replace"], out)
         current = out
+        if guard:
+            guard.step(out, traced(answer))
         for scope in answer["scopes"]:
             code, number_ = scope["lane"], scope["section"]
             after = runner.extract(current, code, number_)["request"]["notes"]
@@ -681,6 +741,8 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
                 out.write_bytes(data)
                 changes.append(copy.deepcopy(change))
                 current=out
+                if guard:
+                    guard.step(out, traced(change))
                 runner.reused+=1
                 continue
         scope = original if not i else runner.extract(current, code, number_)
@@ -691,6 +753,8 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         except ValueError as error:
             raise ValueError(name_overlap(str(error), edit, code, number_, original)) from error
         current = out
+        if guard:
+            guard.step(out, traced(proposal))
         changes.append(dict(section=number_, lane=code, added=proposal["added"], removed=proposal["removed"],
                             locked_count=len(scope["request"]["locked_notes"]),
                             **ev.detail(original, after, proposal, runner.plan, step)))
@@ -711,6 +775,8 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     if alt is not None:
         require(alt==data, "supplied TAKE differs from verified edits or original source")
     ev.timing_guards(runner.plan,runner.scopes,changes,runner.original_tracks)
+    if guard:
+        guard.check()   # MG-3687: before any scoring
     scores, metrics = runner.score(current, lead, track)
     require(scores["midi_tracks"] == baseline["midi_tracks"], "exported track count changed")
     ev.protected(runner.original_tracks, runner.tracks, changes)
@@ -1094,6 +1160,8 @@ def review(args):
             report["credit_override"] = args.credit is not None
             base = work / "original.mgchart"
             base.write_bytes(original)
+            if "occurrence_lock" in plan:
+                runner.lock = lock_setup(runner, plan["occurrence_lock"], base)
             part = runner.scope(base, args.lane, args.section)
             if args.scope_only:
                 for e in edits:
