@@ -85,6 +85,13 @@ Engineering plans, round folders, release, security, research register and repor
   offline paths are unchanged. In experiments, CLI cells stay a separate arm.
 - No specialized neural music models, training, tokenizer expansion or distillation in active scope. Preserve historical specs/evidence; remove obsolete runtime candidates and paths with migration tests (MG-138). Claude via official API or local stdio MCP, local Qwen optional. Core remains Qt/network-free.
 - Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/lab/engineering/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
+  Owner amendment 2026-12-18 (lead session: "yes, approve the amendment and start the lakh scoring, download the dataset
+  yourself into midigenesis tmp"): the Lakh MIDI Dataset (and similar collections the owner approves) may be scored
+  offline to derive metric statistics for a cross-genre CHART score. The files stay outside every repository, in
+  MidiGenesis-tmp, are never committed, shared, rendered or used to generate, copy or imitate music, and only aggregate
+  statistics with the dataset's attribution are kept. It is downloaded once, on the owner's instruction; the build,
+  tests and gates never download it. A score derived from it is never optimised against until research's damaging-edit
+  (gameability) check passes, and it rewards no move toward the typical value (one-sided range terms only).
 - Implement MGL, musical tool registry/MCP, 20 role profiles, localized critique, >=250 strategies and >=100 metrics. Enforce track/chord/note locks, transactional changes and user approvals. Preserve historical fixture hashes or version changes explicitly.
 - Preserve the MIT license. No artist imitation, no copied songs.
 - **Commit regularly: one scoped commit after each completed task** (not batched at the end).
