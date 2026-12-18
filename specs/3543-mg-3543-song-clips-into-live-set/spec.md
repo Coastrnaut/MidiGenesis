@@ -1,131 +1,121 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Song clips into a saved Ableton Live set (study)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3543-ableton-study` (folder `specs/3543-mg-3543-song-clips-into-live-set`)
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
-**Status**: Draft
+**Status**: Draft (study)
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-3543. Study only: can a MidiGenesis song be placed as clips into a copy of the owner's saved Ableton
+Live 12 set, so that the owner's instruments, effects and mix stay as set up, and what would a build need? A private
+file-level prototype (December 12) says it looks feasible. Building it would change MG-295's decision ("no
+automatic DAW control, project file (.als) generation or plugin hosting"). Ledger acceptance: the owner's trial in
+Live decides; until then nothing is built and the item stays a study.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The owner learns whether it can work and what it would cost (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The owner composes albums with one Live template (one MIDI track per lane, his own instruments) and today gets each
+song in by importing a MIDI file by hand. He wants to know, before anything is built, whether MidiGenesis could
+write each song straight into a copy of that template, what is known, what only Live can prove, what the risks are,
+and roughly what a build would take.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the whole purpose of the study; it decides whether a build is worth starting.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a reader with no access to the private prototype can answer, from the study alone: is it
+feasible on file evidence, which facts are untested in Live, what are the risks, what decision changes, what would
+the build refuse, and what is the size estimate.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the study, **When** the owner reads the answer, **Then** it states feasibility on file evidence only
+   and says plainly that nothing was tested in Live.
+2. **Given** each finding, **When** a reviewer checks its origin, **Then** it names its source: a public page, a
+   repository file, or the private prototype (described, not committed).
+3. **Given** the study, **When** the owner looks for the risks, **Then** each risk has a stated mitigation or a
+   reason it cannot be mitigated without Live.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The owner decides with one short, optional trial (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the trial steps fit in about five minutes, need no saving in Live, and each step has an
+observable pass sign.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the trial protocol, **When** the owner chooses to run it, **Then** he knows exactly what to open, what
+   to look for (no warning, lane count, locators, tempo, metre change) and that he closes without saving.
+2. **Given** the owner does not run the trial, **When** the item is reviewed, **Then** it stays a study: nothing is
+   built, and no document claims Live support.
+3. **Given** the trial result, **When** it is recorded, **Then** the next step follows the decision rule in the study
+   (build, adjust, or close) and MG-295's decision is changed only by an owner decision.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The safe path stays available (Priority: P2)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the study names the existing plain MIDI import route and what it already gives.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the study, **When** the owner wants songs in Live today, **Then** it points to the plain MIDI import
+   route and the per-lane file fallback, with what public sources say about track order, names, channels, tempo and
+   markers.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The owner's template is saved by a newer or older Live version than the one the study read.
+- A lane is renamed, duplicated, frozen or missing in the template.
+- The song uses a metre or tempo change (all factory sets read were 4/4).
+- Drum or articulation keys do not match the instrument loaded on a lane.
+- The template references samples outside its project folder.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The study MUST state its question and answer it on file evidence only, marking every Live behaviour
+  as untested.
+- **FR-002**: Every finding MUST name its source: a public page (URL), a repository path, or the private prototype
+  report (described in words; no private file, song name, song data or path inside the private folders is committed).
+- **FR-003**: The study MUST list what only Live can prove, the risks with mitigations, and the decision it would
+  change (MG-295's exclusion of .als generation).
+- **FR-004**: The study MUST describe what a build would do and refuse, its inputs and outputs, its place under the
+  constitution (Qt-free core, no network, no download), the unanswered dependency question (reading and writing the
+  compressed set file), the tests possible without Live, and a size estimate marked as an estimate.
+- **FR-005**: The study MUST give a trial protocol of about five minutes with observable pass signs, optional for the
+  owner, with no save in Live, and a decision rule for each outcome.
+- **FR-006**: The study MUST name the existing plain MIDI import route as the safe path, with public-source answers
+  on track order, names, channels, tempo and markers, and the per-lane fallback.
+- **FR-007**: No product code, test, CMake file or docs/ file is added or changed; the study lives in this spec
+  folder only.
+- **FR-008**: No document claims a tested Live setup. Owner rule (2026-12-09, Round 8 amendment 001): DAW work is
+  automated with REAPER scripts and no manual Ableton step is required, so the trial is the owner's free choice and
+  never a gate step.
+- **FR-009**: The item stays a study (not recorded pass) until the owner's trial outcome is recorded; the spec folder
+  records the study, not a delivered feature.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Template set**: the owner's saved Live set, one MIDI track per album lane, instruments loaded, arrangement empty.
+- **Song copy**: a copy of the template with the song's notes as arrangement clips, tempo, metre and locators.
+- **Lane table**: which song part goes to which template track, with key changes per lane.
+- **Trial file**: a set with named lanes, no instruments and one song, for the owner's optional check.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of findings carry a source label (public, repository or private prototype).
+- **SC-002**: 0 statements claim Live behaviour as tested.
+- **SC-003**: the trial protocol has at most 5 look-for items and takes about 5 minutes.
+- **SC-004**: 0 files outside this spec folder are added or changed.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The owner runs Live 12.4 (repository record: docs/guides/professional.md DAW table).
+- The private prototype report (December 12) is read in full by the study author; only its findings are summarized.
+- Public pages that were seen only as search summaries are marked as such and treated as weaker evidence.
+- Reversible lead decision: the trial stays optional and owner-initiated, consistent with Round 8 amendment 001.
