@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_import.h"
 #include "midigenesis/midi/smf.h"
@@ -379,7 +380,7 @@ MG_TEST_MAIN(chart_import_check) {
         {  // over the tool's 1 MiB chart limit: 4096 notes per lane across many lanes and bars
             Trk t;
             t.tempo(0, 500000);
-            for (int i = 0; i < 70000; ++i) t.note(i * 7, 5, i % 16 == 9 ? 0 : i % 16, 24 + (i * 5) % 96, 1 + i % 127);
+            for (int i = 0; i < 72000; ++i) t.note(i * 7, 5, i % 16 == 9 ? 0 : i % 16, 24 + (i * 5) % 96, 1 + i % 127);
             const auto big = smf(1, 480, {t});
             const std::string enc = b64(big);
             check(enc.size() <= 1048576u, "large fixture fits the tool input (" + std::to_string(enc.size()) + " chars)");

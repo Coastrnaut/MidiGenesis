@@ -165,7 +165,7 @@ std::vector<Part> partsOf(const Song& s, std::map<std::string, Loss>* losses) {
     }
     std::vector<Part> out;
     for (auto& [ch, p] : by) {
-        std::sort(p.notes.begin(), p.notes.end());
+        std::stable_sort(p.notes.begin(), p.notes.end());
         out.push_back(std::move(p));
     }
     std::set<std::size_t> used;
@@ -437,7 +437,7 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
     const auto mapKey = [](const std::vector<MetaEv>& m) {
         std::vector<std::tuple<std::int64_t, int, std::vector<std::uint8_t>>> v;
         for (const auto& e : m) v.emplace_back(e.tick, e.kind, e.data);
-        std::sort(v.begin(), v.end());
+        std::stable_sort(v.begin(), v.end());
         return v;
     };
     std::vector<MetaEv> srcMap;
@@ -450,7 +450,7 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
         const auto key = [](const std::vector<SrcNote>& ns) {
             std::vector<std::tuple<std::int64_t, std::int64_t, int, int>> v;
             for (const auto& n : ns) v.emplace_back(n.onset, n.duration, n.pitch, n.velocity);
-            std::sort(v.begin(), v.end());
+            std::stable_sort(v.begin(), v.end());
             return v;
         };
         if (backParts[i].channel != parts[i].channel || backParts[i].program != parts[i].program)
