@@ -214,7 +214,7 @@ never paired and are counted in `counts.ambiguous_a` and `counts.ambiguous_b`.
 `midigenesis events hook FINAL.mid --map MAP.json --o-sha256 HEX --json`
 measures how many hook occurrences of a frozen hook map survive in the final
 file: the lead's highest note per onset (drum channel 10 left out), the first
-note within an eighth of a beat of each hook tick. It prints `exact`,
+note within an eighth of a quarter note of each hook tick. It prints `exact`,
 `transposed`, `lost`, the first five `lost_at` lines and every line in
 `lost_lines`, `survival` and `label` (`lead/hook replaced` at 0), the same
 numbers as the review scripts. A map for another original reads
