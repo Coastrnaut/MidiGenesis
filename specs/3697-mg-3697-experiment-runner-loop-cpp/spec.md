@@ -66,6 +66,19 @@ C++ and keeps the **work** in Python as small named steps that the loop calls.
     tasks.md.
 - Q: Which server? → A: `mg_evidence review-serve`, the server slice 1 uses, with new `runner.*` operations. The
   ledger's "studio command" wording is met by the server's command, as in slice 1.
+- Q: How does the recorder script the old loop, and why does the same script drive the new one? → A: The recorder
+  replaces module names on experiment.py: `time.monotonic`, `q.Pressure`, `compare`, `cpu_seconds`, `process_cpu`
+  and `uuid.uuid4`. The new step script looks these names up on the module at call time, as the old loop did, so
+  the same replacements drive both loops. The thread pool runs one worker in the recorded scripts, so the completion
+  order is fixed.
+- Q: Does the old loop stay as a fallback after the swap? → A: No. It is removed in this slice once the fixture is
+  committed and replays green. If the server is missing, `run()` fails as slice 1's wrappers do.
+- Q: Which errors must still happen before the server starts? → A: Argument errors and JSON load errors (missing
+  file, duplicate key, `--status` on an empty workspace) are raised before the server starts. This keeps
+  `entry_points_test.py` byte-identical, because it runs with an empty `--bin-dir`.
+- Q: Which tests are "the review tests" of SC-003? → A: Every `*_test.py` and `test_*.py` under
+  `scripts/experiments/review/tests/`, together with the CTest entries that run them and the `cli.experiment_*`
+  tests. None of these files may be edited, and `entry_points.expected.json` must not change.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -140,7 +153,9 @@ recommendation and coverage before and after the swap.
   `handoff`, the C++ answers with a "call" action naming the helper and its arguments. The script calls the Python
   helper and returns its answer or its exception.
 - **Server failure.** If the review server is missing or stops, `run()` raises the same RuntimeError that slice 1's
-  wrappers raise. It never falls back to the old loop.
+  wrappers raise. It never falls back to the old loop, which is removed in this slice.
+- **Errors before the server.** Argument errors and JSON load errors are raised before the server starts, with the
+  old messages and exit codes.
 - **Out of scope.** `scaffold`, `step_edits` and `scaffold_main` stay in Python; the ledger lists them for this slice,
   but they depend on `run()` only as callers (see Kept in Python).
 
@@ -221,7 +236,8 @@ recommendation and coverage before and after the swap.
 
 - **SC-001**: 100% of the planted scripts of FR-006 replay byte-identically, time fields included.
 - **SC-002**: The dev-fixture run differs only in the fields listed in FR-007.
-- **SC-003**: All review tests, `cli.experiment_*` tests and arm's tests pass with no edit to a test file.
+- **SC-003**: Every `*_test.py` and `test_*.py` under scripts/experiments/review/tests/ and every `cli.experiment_*`
+  test passes with no edit to a test file, and `entry_points.expected.json` is unchanged.
 - **SC-004**: `run()` is at most 120 lines, and experiment.py shrinks by at least 200 lines.
 - **SC-005**: No Music-lane number moves on the dev-fixture run (FR-008).
 
