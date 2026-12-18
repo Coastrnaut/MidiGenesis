@@ -20,8 +20,10 @@ function(ev name)
     file(READ "${WORK}/${name}.out" out)
     file(READ "${WORK}/${name}.err" err)
     file(SHA256 "${WORK}/${name}.out" sha)
-    file(READ "${WORK}/${name}.out" hex HEX)
-    if(hex MATCHES "^(..)*0d")
+    # MG-3704: a plain search for the CR byte; the old regex "^(..)*0d" over the hex text overflowed CMake's regex
+    # stack (cmake.exe crashed) once the --help listing grew past about 16 KB.
+    string(FIND "${out}" "\r" crpos)
+    if(crpos GREATER -1)
         set(cr TRUE)
     else()
         set(cr FALSE)

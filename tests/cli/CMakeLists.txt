@@ -1130,6 +1130,15 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_studio_metric_card PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_metric_card: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-3703: `studio metrics batch` through the Qt-free studio host: every cell equals `midigenesis analyze --all`, byte-identical
+# reruns (also --jobs 4 and another working folder), refusals and exit codes (cmake -P, offline, repository fixtures).
+if(TARGET midigenesis AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.metrics_batch
+        COMMAND ${CMAKE_COMMAND} "-DANALYZE=$<TARGET_FILE:midigenesis>" "-DSTUDIO=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/metrics_batch"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/metrics_batch/metrics_batch_cli.cmake")
+    set_tests_properties(cli.metrics_batch PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_cli: OK" TIMEOUT 900)
+endif()
 # MG-733: `studio metrics card --results/--markdown` through the real midigenesis_ws from the repository root
 # (cited result fields, refusals, byte-identical runs, Markdown pages; cmake -P, offline).
 if(TARGET midigenesis_ws)

@@ -181,6 +181,7 @@
         "memory_budget_smoke.cmake",
         "merge_driver.cmake",
         "metricfamilyoracle.cmake",
+        "metrics_batch_cli.cmake",
         "midi_export_negative.cmake",
         "midi_export_test.cmake",
         "msvc_flags_guard_test.cmake",

@@ -516,6 +516,15 @@ the validity card of a registered metric (<id> or --all; no song needed)
 - Answer fields: `card`, `cards`, `count`, `definition`, `family`, `id`, `kind`, `pages`, `relations`, `results`, `schema`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation, 7 refused
 
+### studio metrics batch
+
+every registered metric of many song files as one table (analyze --all values; no song needed)
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `failed`, `interpretation`, `jobs`, `metric_count`, `out`, `rows`, `schema`, `scored`, `scorer_sha256`, `source_commit`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation, 7 refused
+
 ### studio screen
 
 near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice] --score FILE)

@@ -430,14 +430,16 @@ struct Parsed {
 };
 
 // yesNo (MG-3548): options that mean yes when they stand alone and take a value only when it is true or false.
-Parsed parse(const std::vector<std::string>& args, const std::vector<std::string>& extraFlags = {}, const std::vector<std::string>& yesNo = {}) {
+Parsed parse(const std::vector<std::string>& args, const std::vector<std::string>& extraFlags = {}, const std::vector<std::string>& yesNo = {},
+             const std::vector<std::string>& valueOptions = {}) {
     Parsed p;
     for (std::size_t i = 1; i < args.size(); ++i) {
         const std::string& s = args[i];
         if (s.size() > 2 && s.rfind("--", 0) == 0) {
             const std::string k = s.substr(2);
             if (p.opts.count(k)) p.repeated.insert(k);
-            if (kFlags.count(k) || std::find(extraFlags.begin(), extraFlags.end(), k) != extraFlags.end()) {
+            const bool takesValue = std::find(valueOptions.begin(), valueOptions.end(), k) != valueOptions.end();  // MG-3703
+            if (!takesValue && (kFlags.count(k) || std::find(extraFlags.begin(), extraFlags.end(), k) != extraFlags.end())) {
                 p.opts[k] = "true";
             } else if (std::find(yesNo.begin(), yesNo.end(), k) != yesNo.end()) {
                 const bool given = i + 1 < args.size() && (args[i + 1] == "true" || args[i + 1] == "false");
@@ -585,7 +587,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
     // MG-917: a command's own value-less options and its own --input file (CommandRow::flags, inputIsFile).
     std::optional<std::string> fileInput;
     if (const CommandRow* pre = registry.match(p.words)) {
-        p = parse(args, pre->flags, yesNoOptions(*pre));
+        p = parse(args, pre->flags, yesNoOptions(*pre), pre->valueOptions);
         if (pre->inputIsFile && p.has("input")) {
             fileInput = p.get("input");
             p.opts.erase("input");
@@ -906,6 +908,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                     if (p.has(k)) params[k] = p.get(k);
             for (const auto& f : row->flags)
                 if (p.has(f)) params[f] = true;
+            for (const auto& v : row->valueOptions)  // MG-3703: after the generic mapping (--list is a flag elsewhere)
+                if (p.has(v)) {
+                    std::string name(v);
+                    std::replace(name.begin(), name.end(), '-', '_');
+                    params[name] = p.get(v);
+                }
         }
 
         // ---- MG-891: realisation options of analyze and snapshot; MGL plan inputs only, checked before the schema ----
