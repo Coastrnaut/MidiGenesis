@@ -12,6 +12,16 @@
 
 EBR-007 is the finding that build inputs changed after the MG-769 evidence build was recorded. The MG-769 record (`docs/lab/engineering/rounds/round6/evidence-build.json`, made on 3190b5597) is frozen. MG-3585 adds a new record beside it for a build at 2966226db; the MG-769 record stays what the live check reads, and the gates run under the owner's EBR-007 waiver until the owner moves the check out of the gate. The record already exists; nothing held it to its acceptance until now, so a later edit to either file could pass unnoticed.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (autonomous run).
+
+- Q: Where does the check run? → A: As a product evidence test (judged by its exit code), so the gate and every CI run hold it.
+- Q: Is a missing source commit a pass or a fail? → A: A fail ("history missing"); a check that cannot run must not look green.
+- Q: Does the check require the `checked` list? → A: No; the record is held, and filling the list is part of making it live (owner and research).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The frozen MG-769 record cannot change silently (Priority: P1)

@@ -1,113 +1,46 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Evidence-build record for build inputs changed after EBR-007
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3585-evidence-build-record` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One CMake script check, `evidence.mg3585_record`, reads the two records and the repository with git and fails on any
+mismatch (FR-001..FR-003). A planted mode runs the same check on four edited copies in the build folder and expects each
+to fail (FR-005). Nothing in the records, the waiver or `mg_evidence` changes (FR-004).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language**: CMake 3.25 script (`cmake -P`), git | **Testing**: CTest, label evidence, exit-code judged
+**Constraints**: no Python (repo rule), never reads out/r6-holdout, no network; LF-normalised digest for the MG-769 file
+**Scale**: 1 script, 1 registration
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Plan |
+|---|---|
+| V. Honest verification | planted copies prove the check can fail; missing history fails |
+| Frozen records | read only; no record edit |
+| Holdout | only the committed hash file the record names is hashed at the source commit |
 
-[Gates determined based on constitution file]
+Gate: pass (re-checked after design).
+
+## Design
+
+- Inputs: `-DROOT` (repo), `-DGIT`, `-DWORK`, optional `-DREC`/`-DBASE` (paths of the two records, defaulting to the
+  committed ones), `-DMODE=check|planted`.
+- check: `string(JSON)` reads the MG-3585 record. FR-001: `file(READ)` the MG-769 file, replace CRLF by LF,
+  `string(SHA256)`, compare with `supersedes.sha256`; `supersedes.path` must be the MG-769 path. FR-002: schema,
+  feature, 40-hex source commit, `git merge-base --is-ancestor <sc> HEAD` (rc 0), configuration names exactly the three
+  with `build_type` Release, `held.status` starting "recorded, not live". FR-003: `git show <sc>:<path>` into a WORK file
+  for `fixture_set.path` and `holdout_hash_file.path`, `file(SHA256)`, compare. Missing commit: fail "history missing".
+  Prints `mg3585_record: OK`.
+- planted: write four copies into WORK (MG-769 file with a changed byte; record with a wrong fixture digest; with a
+  wrong source commit; with one configuration removed), run the script in check mode on each with `execute_process`,
+  require a non-zero exit and the named field in the output.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tests/evidence/mg3585_record/mg3585_record.cmake   # NEW
+tests/evidence/CMakeLists.txt                       # two add_test lines
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
