@@ -147,5 +147,5 @@ removed only after T003's fixture is committed (spec Clarifications).
 
 ## Phase 7: Convergence
 
-- [ ] T020 Rewrite contracts/review-serve-runner.md and data-model.md to the implemented protocol (runner.begin fields, one event per runner.step, the action and spec forms, the coroutine engine) per plan: protocol (contradicts)
-- [ ] T021 Record in plan.md and research.md that the engine calls the rows helpers through experiment.py's Python wrappers (the `when` dict keeps its insertion order there), not experiment_rows directly, per plan: structure decision (contradicts)
+- [x] T020 Rewrite contracts/review-serve-runner.md and data-model.md to the implemented protocol (runner.begin fields, one event per runner.step, the action and spec forms, the coroutine engine) per plan: protocol (contradicts)
+- [x] T021 Record in plan.md and research.md that the engine calls the rows helpers through experiment.py's Python wrappers (the `when` dict keeps its insertion order there), not experiment_rows directly, per plan: structure decision (contradicts)

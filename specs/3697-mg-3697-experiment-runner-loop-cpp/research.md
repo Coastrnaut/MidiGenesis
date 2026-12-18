@@ -82,3 +82,12 @@
   - The first failing check decides the error message, so the order must not change.
   - entry_points_test runs with an empty bin dir, so its expected errors must appear without the server.
   - The `--status` check on an empty workspace loads JSON first, as before.
+
+## R7: Reaching the rows decisions (implementation)
+
+- **Decision**: the engine calls experiment.py's rows wrappers through call actions; it does not link experiment_rows
+  directly.
+- **Rationale**: the wrappers' answers are Python dicts whose insertion order reaches the report bytes. The engine
+  holds mg::Json objects, which are sorted by key, so a direct call would change the output order.
+- **Alternatives considered**: calling experiment_rows in C++ and sending the answers as ordered text. Rejected: it
+  doubles the order bookkeeping, and the wrappers already exist and are tested by core.experiment_rows_equiv.

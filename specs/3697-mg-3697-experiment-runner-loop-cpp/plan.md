@@ -32,7 +32,8 @@ Equivalence is shown in two ways:
 
 **Language/Version**: C++20 (MSVC, GCC, Clang); Python 3.12 for the step script and the test.
 **Primary Dependencies**: mg_core (mg::Json); mg_evidence_lib (canonjson: parseJson, pyFloatRepr; pyfmt: pyRound); slice 1's
-experiment_rows unit (choose, account, group_results, record, link_records, conditions).
+experiment_rows unit, reached through experiment.py's Python wrappers (choose, account, group_results, record,
+link_records, conditions).
 **Storage**: the run's workspace files, unchanged; one committed test fixture.
 **Testing**:
 - new: CTest `core.experiment_runner_equiv` (Python `-I -B`);
@@ -86,8 +87,13 @@ scripts/experiments/review/tests/runner_equiv.expected.json  new: the old loop's
 tests/cli/CMakeLists.txt                    register core.experiment_runner_equiv
 ```
 
-**Structure Decision**: the engine sits beside slice 1's experiment_rows in tools/evidence and calls it directly, so a
-ranking or group decision is computed once, in one place.
+**Structure Decision**: the engine sits beside slice 1's experiment_rows in tools/evidence. It reaches the rows
+decisions through call actions to experiment.py's wrappers (choose, account, group_results, record, link_records,
+conditions), which call the `rows.*` ops. A ranking or group decision is therefore still computed once, in
+experiment_rows. The wrappers return Python dicts whose key order is the order the old code built them in; mg::Json
+objects are sorted, so a direct C++ call would lose that order. Implementation note: the engine is a C++20 coroutine
+(see data-model.md), not a thread, because `<thread>` does not compile in mg_evidence_lib, whose include path puts
+tools/ledger/process.h ahead of the CRT header.
 
 ## Design decisions
 

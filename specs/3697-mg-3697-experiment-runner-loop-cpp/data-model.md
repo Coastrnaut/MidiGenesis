@@ -2,44 +2,63 @@
 
 ## Session (C++, one per run)
 
+A `Runner` holds the old loop's locals and is driven as a C++20 coroutine: the control flow of `run()` is kept as
+written, and it suspends wherever the old loop read the clock, the CPU or the cancel file, waited for workers, or needed
+a helper's answer. runner.begin starts it, each runner.step resumes it with one event, and runner.end destroys it.
+
 | Field | Meaning |
 |-------|---------|
-| id | session id returned by runner.begin |
-| phase | prologue, round 1..3, final, verify, done |
-| budget | workers, seconds, reserve, limit, top, minimum_gain, max_wait |
-| clock | start, deadline, stop_at, last_save, checkpoint (all from `now` events) |
-| cpu | cpu_start, cpu_scope, own_start |
+| begin | the runner.begin request (plan, max_wait, stops, guards, none) |
+| clock | start, deadline, stop_at, last save and checkpoint times, all from `now` readings |
 | rows | ordered ids, plus a mirror of each row's values (used for decisions only) |
 | cache | key -> first id with that key (aliasing) |
 | todo, active | ids waiting and ids dispatched in the current round |
 | stop | the stop reason chosen, or none |
 | checked | key -> verification entry (shared by aliases) |
-| pending_call | the helper call whose answer the engine waits for |
 
-State transitions: prologue → round 1 → round 2 → round 3 → final → verify → done. Any stop goes from any state
-straight to done through a final save. The fixed timing ceiling goes from the prologue to done.
+Phases: prologue, rounds 1..3, final, verification, done. Any stop goes from any phase straight to done through a final
+save. The fixed timing ceiling goes from the prologue to done.
 
-## Event (Python → C++)
+## Event (Python -> C++, one per runner.step)
 
-{"session", "events":[...]}. Each event is one of:
-- {"now":T}
-- {"cpu":[seconds, scope], "own":S}
-- {"cancelled":bool}
-- {"capacity":[why|null, waited]}
-- {"done":[{"id", "ok":details} | {"id", "raises":{"type","text"}}]}
-- {"answer":value} or {"raises":{"type","text"}}, answering the pending call
+- {"answer":X}: the reading or helper answer that was asked for (`now`, `unknown`, `cancelled`, a call's return value)
+- {"raises":{"types":[class names of the exception's MRO],"text":str(e)}}: the helper asked for raised
+- {"done":[{"id","ok":[details,baseline,bound]} | {"id","raises":{"types","text"}}]}: the workers finished during a poll
 
-## Action (C++ → Python, ordered list in one reply)
+## Action (C++ -> Python, ordered list)
 
-- {"edit":PATH, "set":{k:v,...} in order} / {"edit":PATH,"setdefault_from":PATH2,"skip":[...]} /
-  {"edit":PATH,"copy":{k:PATH2}} / {"edit":PATH,"append":V}
-- {"write":NAME, "of":PATH}: atomic write of a Python object, for example result.json of the report
-- {"dispatch":[{"id","cap"}]}: submit compare for these ids with these caps
-- {"poll":0.2}: wait on active futures with this timeout, then send `done`
-- {"read":["now"|"cpu"|"cancelled"|"capacity"]}: read these, in this order, and send them
-- {"call":NAME, "args":[...]}: call a Python helper and send its answer
-- {"return":PATH}: run() returns this object
-- {"raise":{"type","message"}}
+PATH is a list of keys and indexes whose head is a name in the driver's variables (`report`, `rows`, `plan`, a name
+bound by `as` or `let`, ...).
 
-PATH is a list starting at "report", "rows", "row:<id>" or "answer". Validation: an unknown op, a bad PATH or an
-unknown session is a protocol error.
+| Action | Effect |
+|--------|--------|
+| {"set":PATH,"to":{k:SPEC,...}} | assigns the keys in order |
+| {"update":PATH,"from":PATH} | dict.update |
+| {"setdefault":PATH,"from":PATH,"skip":[k]} | setdefault of every key of the source not in skip |
+| {"append":PATH,"value":SPEC} | list.append |
+| {"let":NAME,"value":SPEC} | binds a driver variable |
+| {"lock":true} | takes the workspace lock for the rest of the run |
+| {"pool":N or null} | opens the thread pool (null: none) |
+| {"dispatch":ID,"args":[SPEC]} | submits compare with these arguments |
+| {"read":"now"/"unknown"/"cancelled"} | reads monotonic time, the unknown-pressure answer or the cancel file; waits |
+| {"poll":SECONDS} | waits on the active futures, then sends `done`; waits |
+| {"call":NAME,"args":[SPEC],"kw":{k:SPEC},"as":NAME,"wait":true,"keys":true} | calls a helper; with `as` binds the result; with `wait` sends it back (`keys`: only its keys) |
+| {"return":PATH} | run() returns this object |
+| {"raise":{"type","message"}} / {"reraise":true} | run() raises |
+
+A call NAME starting with `@` is a method of the first argument; any other name is looked up in the driver's variables,
+then on the module (so test doubles installed there take effect), then in builtins. Dotted names resolve attribute by
+attribute.
+
+## Spec (a value built by Python from the driver's variables)
+
+| Spec | Value |
+|------|-------|
+| {"$":PATH} | the object at PATH, by reference |
+| {"/":[A,B]} | A / B as paths |
+| {"**":[A,B]} | dict(A, **B) |
+| {"()":[NAME,ARG...]} | an inline call |
+| {".":[A,NAME]} | an attribute |
+| {"set":[...]} | a set |
+| {"-":[A,B]} | {k: A[k] - B.get(k, 0)} |
+| any other JSON | itself |
