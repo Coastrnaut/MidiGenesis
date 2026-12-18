@@ -82,8 +82,8 @@ absent.
    that no previous row carries.
 3. **Given** a note the trace marks as removed and a new note at the same position and pitch, **When** exported with
    the lineage, **Then** the new note does not inherit the removed note's logical id.
-4. **Given** a lineage whose previous sidecar does not describe the trace's before side, **When** exported, **Then**
-   the export refuses with a named reason and writes no sidecar.
+4. **Given** a lineage whose previous sidecar lacks a note the trace names on its before side, **When** exported,
+   **Then** the export refuses with a named reason and writes no sidecar.
 
 ---
 
@@ -102,7 +102,7 @@ trimmed occurrence one logical id on both sides, added ones an after id only, re
 
 1. **Given** a trace and the before and after sidecars, **When** joined, **Then** every occurrence gets the logical
    ids of its before and after notes, and the output repeats byte for byte.
-2. **Given** a sidecar whose MIDI sha256 does not match the trace's file, **When** joined, **Then** the join refuses
+2. **Given** a sidecar that lacks a note the trace names on that side, **When** joined, **Then** the join refuses
    with a named reason.
 
 ---
@@ -134,7 +134,7 @@ name the occurrence id scheme.
 - An unterminated note: its note-off id is empty and the row says so.
 - A lineage trace that pairs one previous note with two new notes: the export refuses (a logical id is never
   duplicated).
-- A previous sidecar whose MIDI sha256 differs from the trace's before file: refused by name.
+- A previous sidecar that lacks a note the trace names: refused by name.
 - Paths inside out/r6-holdout are refused, as for every other command.
 
 ## Requirements *(mandatory)*
@@ -156,11 +156,11 @@ name the occurrence id scheme.
 - **FR-006**: With a lineage (a previous sidecar and an edit trace), a note the trace links to a previous note MUST
   take that note's logical id; a note whose events id is unchanged and not consumed by a removed or changed occurrence
   MUST keep its previous logical id; an added note MUST get a new one; a removed note's logical id MUST NOT appear.
-- **FR-007**: A lineage MUST be refused by name when the previous sidecar's MIDI sha256 does not match the trace's
-  before side, when a trace occurrence names a note the previous sidecar lacks, or when any logical id would be given
-  to two notes.
+- **FR-007**: A lineage MUST be refused by name when a trace occurrence's before id is missing from the previous
+  sidecar, when its after id is missing from the new export, or when any logical id would be given to two notes. (An
+  edit trace names no MIDI file hash, so the ids are the check.)
 - **FR-008**: A join command MUST annotate each occurrence of an edit trace with the before and after logical ids from
-  the two sidecars, refusing by name a sidecar that does not describe the trace's file.
+  the two sidecars, refusing by name a sidecar that lacks a note the trace names on its side.
 - **FR-009**: Every sidecar and join output MUST be byte-identical for the same inputs.
 - **FR-010**: The MG-3649 trace MUST name its matcher (schema and mode) and its id scheme in two additive fields; the
   trace schema stays mg.edit.trace/1. The matcher object
