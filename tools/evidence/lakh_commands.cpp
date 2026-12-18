@@ -14,10 +14,10 @@
 #include "lakh.h"
 
 #include "midigenesis/analysis/lead_lane_rule.h"
-#include "midigenesis/midi/song_open.h"
-#include "midigenesis/theory/opened_song.h"
+#include "midigenesis/analysis/metrics_batch.h"
 
 #include <algorithm>
+#include <sstream>
 #include <system_error>
 
 namespace mgevidence {
@@ -75,22 +75,22 @@ struct Lead {
 };
 Lead leadOf(const fs::path& file) {
     Lead l;
-    auto opened = mg::midi::openSongFile(pathToUtf8(file));
-    if (!opened) {
+    std::ostringstream notes;  // loader notes are not needed here
+    auto song = mg::analysis::openSongForAnalysis(pathToUtf8(file), notes);  // MG-3703: the loader of the batch scorer
+    if (!song) {
         l.loadFailed = true;
         return l;
     }
-    mg::midi::OpenedSong song = std::move(opened).take();
-    mg::theory::completeOpenedSong(song.song, song.report.tracksWithoutProgram);
-    const auto choice = mg::analysis::leadLaneByRule(song.song);
+    const auto choice = mg::analysis::leadLaneByRule(song.value());
     if (!choice.track) return l;
-    const auto& tracks = song.song.tracks;
+    const auto& tracks = song.value().tracks;
     const std::string& name = tracks[*choice.track].name;
     l.track = std::to_string(*choice.track);
     l.median = Json(*choice.medianPitch).dump();
     l.name = name;
-    const bool plain = !name.empty() && name.find_first_of("\t\r\n") == std::string::npos;
-    l.mapped = plain && std::count_if(tracks.begin(), tracks.end(), [&](const mg::Track& t) { return t.name == name; }) == 1;
+    // Mapped only when --melody-track NAME selects exactly this track (and the name fits one TSV cell).
+    l.mapped = name.find_first_of("\t\r\n") == std::string::npos &&
+               mg::analysis::melodyTrackByName(song.value(), name) == &tracks[*choice.track];
     return l;
 }
 
