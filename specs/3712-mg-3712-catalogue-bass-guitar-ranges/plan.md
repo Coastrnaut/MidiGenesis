@@ -1,113 +1,45 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: GM bass and guitar catalogue ranges (MG-3712)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3712-catalogue-ranges` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add a second, range-only list of catalogue entries in src/theory/voice_counterpoint_instruments.cpp for the 12
+uncatalogued General MIDI guitar and bass programs. Program lookups (`instrumentForTrack`, so `instrumentInSong` and the
+range gate) and name lookups (`findInstrument`) search the existing list first, then the new one; the orchestrator's
+range review uses the same program lookup. `instruments()` (the list generation, mutations, the editor and arrangement
+names read) is unchanged (FR-009). Tests: a new Qt-free check with planted notes at both ends of each new range and one
+semitone beyond, gate text, unchanged existing entries; the MG-618 check's "uncatalogued bass program" examples move
+from 39 (now catalogued) to 87.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, Qt-free core (mg_core_theory, mg_core_analysis)
+**Testing**: new `core.mg_3712_catalogue_ranges` (Qt-free check program); existing `gate_reasons_check`, theory,
+analysis, chart and gate suites
+**Constraints**: existing entries and `instruments()` unchanged; no generation change; ranges cited (research.md)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core: only src/theory and src/orchestration (already core-side) change. PASS
+- Evidence and provenance: every range cites an outside reference; no song-tuned values. PASS
+- No fabricated listening or metric claims: the equivalence check reports measured equality only. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/theory/theory.h                    # declare gmRangeInstruments()
+src/theory/voice_counterpoint_instruments.cpp          # the 12 entries; lookups search both lists
+src/orchestration/orchestrator.cpp                     # program lookup through instrumentForTrack
+tests/core_standalone/catalogue_ranges_check.cpp       # planted notes, gate text, unchanged entries
+tests/core_standalone/gate_reasons_check.cpp           # uncatalogued-program examples 39 -> 87
+tests/<registration>                                    # core.mg_3712_catalogue_ranges
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Equivalence check (FR-006, outside the repository)
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+`studio metrics batch --all` with `MidiGenesis-tmp/lakh-run/bin-d9a2b42187` (before) and this branch's build (after) on
+the first 200 data rows of `lakh-run/select/sample1000.tsv` and the 200 `funk/music-work/v4-plan/parents-v4/<NNN>/song.mid`
+files; outputs in the agent's scratch folder; the metric columns are compared; the committed result
+(`evidence/equivalence.md`) holds only "equal" or the changed metric ids with the reason, plus the fix35 count.
+If tables differ, the main drop build-proto-08098016e is scored too, to separate MG-3712 from other commits since d9a2b42.
