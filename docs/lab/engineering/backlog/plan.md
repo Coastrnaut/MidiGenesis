@@ -10223,3 +10223,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3695 — CHART 3 warning for directives with no MIDI effect
 
 **Dependency:** MG-3682. **Spec slug:** mg-3695-chart-directive-no-effect. **Scope:** MGChart checker (Qt-free core). **Acceptance:** AC-1: in CHART 3 a SOUND or PROGRAM line (and any other directive the MG-3682 reference lists as having no MIDI effect) gives warning chart.directive.no_effect naming the line. | AC-2: CHART 2 output is byte-identical; the MIDI is unchanged in both versions; warnings never hold delivery. | AC-3: the MG-3682 reference names the code.
+
+#### MG-3696 — Thin experiment.py and morph_stdio.py into short step scripts over studio commands (MG-3618 follow-up)
+
+**Dependency:** MG-3618, MG-3629. **Spec slug:** mg-3696-experiment-script-thinning. **Scope:** scripts/experiments/review/experiment.py and morph_stdio.py (moved under decision 109, not thinned) become plain step scripts of about 50-120 lines calling studio commands; logic moves into Qt-free C++ behind studio commands; MCP stdio lifecycle unchanged. **Acceptance:** AC-1: each script is a plain step script within the readable-Python limit, with logic behind studio commands. AC-2: mcp.chart_cli_parity and the experiment tests pass unchanged; outputs byte-identical on planted inputs. AC-3: no Music-lane number moves.

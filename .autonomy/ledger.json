@@ -181029,9 +181029,38 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3696",
+      "name": "Thin experiment.py and morph_stdio.py into short step scripts over studio commands (MG-3618 follow-up)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3618",
+        "MG-3629"
+      ],
+      "slug": "mg-3696-experiment-script-thinning",
+      "spec_path": "specs/3696-mg-3696-experiment-script-thinning",
+      "scope": "scripts/experiments/review/experiment.py and morph_stdio.py (moved under decision 109, not thinned) become plain step scripts of about 50-120 lines calling studio commands; logic moves into Qt-free C++ behind studio commands; MCP stdio lifecycle unchanged",
+      "acceptance": "AC-1: each script is a plain step script within the readable-Python limit, with logic behind studio commands. AC-2: mcp.chart_cli_parity and the experiment tests pass unchanged; outputs byte-identical on planted inputs. AC-3: no Music-lane number moves",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T08:04:11+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-18 (rule 8 follow-up of passed MG-3618; MG-3629 T007 moved here by amendment 003)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T06:02:06+00:00",
+  "updated_utc": "2026-12-18T08:04:23+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -181212,6 +181241,24 @@
       "to": "paper/archive/reread-audit",
       "note": "owner 2026-12-07 paper archive move (lab-archive-moves decision); research step 2 at 222bde1bd",
       "utc": "2026-12-07T20:57:33+00:00"
+    },
+    {
+      "from": "specs/3640-mg-3640-e1-rule-hashes",
+      "to": "specs/3640-mg-3640-entropy-rule-and-rule-hashes",
+      "note": "lead: folder name on proto/1217 (pre-gate sweep)",
+      "utc": "2026-12-18T07:10:33+00:00"
+    },
+    {
+      "from": "specs/3662-mg-3662-factory-usage",
+      "to": "specs/3662-mg-3662-usage-reader",
+      "note": "lead: folder name on proto/1217 (pre-gate sweep)",
+      "utc": "2026-12-18T07:10:36+00:00"
+    },
+    {
+      "from": "specs/3665-mg-3665-factory-ask-n",
+      "to": "specs/3665-mg-3665-ask-for-n",
+      "note": "lead: folder name on proto/1217 (pre-gate sweep)",
+      "utc": "2026-12-18T07:10:38+00:00"
     }
   ],
   "round8": {
@@ -181229,7 +181276,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2409,
+    "count": 2410,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
