@@ -62,6 +62,7 @@ public:
         o.response = chain.value()->send(req);
         Json cell;
         if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter())) cell = cli->lastCellRecord();
+        if (cell.isObject() && cell["cost_estimate_usd"].isNumber()) o.costUsdEq = cell["cost_estimate_usd"].asDouble();  // amendment 002
         auto stream = platform::readLimited(attemptDir / "stream.jsonl", std::size_t{64} << 20);
         if (stream.ok()) o.turns = fac::assistantTurnTexts(stream.value());
         o.identity = Json(JsonObject{{"route", Json("cli")},

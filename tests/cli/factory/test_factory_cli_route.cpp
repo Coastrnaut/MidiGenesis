@@ -174,6 +174,52 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         check(age.code == 2 && age.err.contains("--consent-max-age-hours is 1..168"), "an age limit outside 1..168 is refused");
     }
 
+    // MG-3656 amendment 002: the USD-eq cap with the fake claude. Typed-in readings never settle, so each send counts at
+    // the worst case (1): under a cap of 2 two cells are sent and the third is refused before it starts.
+    {
+        const QString runU = d + "/runU";
+        const QStringList capArgs = {"--cap-usd-eq", "2", "--cell-worst-usd-eq", "1"};
+        Out bad = run(ws, QStringList{"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", d + "/runBad",
+                                      "--cap-usd-eq", "2"});
+        check(bad.code == 2 && bad.err.contains("factory.cap_usd") && !QDir(d + "/runBad").exists(), "a cap without its worst case: refused");
+        Out planU = run(ws, QStringList{"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runU} + capArgs);
+        const QJsonObject pinU = QJsonDocument::fromJson(read(runU + "/run.json")).object();
+        check(planU.code == 0 && planU.out.contains("cap usd-eq 2 (worst case 1 per cell)") &&
+                  pinU.value("caps").toObject().value("usd_eq").toDouble() == 2, "plan prints and pins the cap");
+        const QString shaU = planSha(planU.out);
+        check(shaU.size() == 64 && run(ws, {"factory", "consent", "--run", runU, "--plan-sha256", shaU}).code == 0 &&
+                  QJsonDocument::fromJson(read(runU + "/consent.json")).object().value("caps").toObject().value("cell_worst_usd_eq").toDouble() == 1,
+              "the consent records the plan with its cap");
+        const QStringList runUArgs = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runU, "--jobs", "1",
+                                      "--fake-claude", fake};
+        Out other = run(ws, QStringList(runUArgs) << "--cap-usd-eq" << "9" << "--cell-worst-usd-eq" << "1", "success.jsonl");
+        check(other.code == 2 && other.err.contains("factory.cap_usd") && !QDir(runU + "/cells/001/attempt-1").exists(),
+              "a run naming another cap: refused, nothing sent");
+        for (int i = 0; i < 2; ++i) {
+            QThread::msleep(1100);
+            (void)run(ws, {"factory", "usage", "--run", runU, "--five-hour", "10", "--weekly", "20"});
+            Out sent = run(ws, runUArgs, "success.jsonl");
+            check(sent.code == 4 && sent.out.contains("factory.usage_unsettled"), "a typed-in send: unsettled, paused");
+        }
+        const QJsonObject ru = record(runU, 1, 1);
+        check(ru.value("cost_usd_eq").toDouble() == 0.0012 && !ru.value("budget").toObject().value("settled").toBool(true),
+              "the record holds the reported cost and an unsettled receipt");
+        QThread::msleep(1100);
+        (void)run(ws, {"factory", "usage", "--run", runU, "--five-hour", "10", "--weekly", "20"});
+        Out capped = run(ws, runUArgs, "success.jsonl");
+        check(capped.code == 4 && capped.out.contains("factory.cap_usd") && !QDir(runU + "/cells/003/attempt-1").exists(),
+              "two worst-case sends reach the cap of 2: the third is refused before it starts (exit 4)");
+        Out replan = run(ws, QStringList{"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runU,
+                                         "--cap-usd-eq", "3", "--cell-worst-usd-eq", "1"});
+        check(replan.code == 0 && planSha(replan.out) != shaU, "a re-planned cap is a new plan sha256");
+        Out stale = run(ws, runUArgs, "success.jsonl");
+        check(stale.code == 4 && stale.out.contains("consent.stale") && !QDir(runU + "/cells/003/attempt-1").exists(),
+              "the old consent does not cover the new cap; nothing sent");
+        Out planN = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", d + "/runN"});
+        check(!QJsonDocument::fromJson(read(d + "/runN/run.json")).object().contains("caps") && planSha(planN.out) == sha,
+              "no cap: nothing pinned and the plan sha256 is the one planned before");
+    }
+
     // a two-turn reply is flagged and joined
     const QString run2 = d + "/run2";
     QStringList two = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2, "--fake-claude", fake};
