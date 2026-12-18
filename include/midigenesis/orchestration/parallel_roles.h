@@ -17,6 +17,7 @@
 // does not touch only percussion-channel tracks. ParallelOptions::contextCheck = false restores the footprint-only rule.
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -35,6 +36,12 @@ namespace mg::orch {
 inline constexpr int kDefaultParallelWorkers = 4;
 inline constexpr int kMaxParallelWorkers = 16;
 inline constexpr const char* kSharedBudgetExhausted = "budget.shared_exhausted";
+// MG-3523 (contract specs/3523-mg-3523-unused-role-budget/contracts/role-shares.md): a request over its job's share.
+inline constexpr const char* kRoleShareRefused = "budget.role_share";
+inline constexpr const char* kRoleSharesRule =
+    "first share = limit / jobs rounded down, the remainder one each to the first jobs in plan order; when a job ends, its "
+    "rest (share - used - open) is split evenly among the jobs not yet ended, the remainder one each in plan order; ended "
+    "jobs receive nothing; a rest with no job left to receive it is stranded (never used)";
 
 struct SharedBudgetLimits {
     std::int64_t maxCalls = 0;   // 0 = unlimited (every dimension)
@@ -51,6 +58,9 @@ struct SharedBudgetUsage {
 };
 
 // Thread-safe shared budget (one mutex). Nothing here sends anything.
+// MG-3523: opt-in per-job shares of the limited dimensions (calls, tokens). With shares on, every reservation is first
+// checked against the share of the job named by the calling thread's ShareHolderScope (no holder or an ended holder is
+// refused with kRoleShareRefused), then against the total; finishShare moves an ended job's rest by kRoleSharesRule.
 class SharedBudget {
 public:
     using Clock = std::function<std::int64_t()>;  // milliseconds; default: steady clock
@@ -58,7 +68,28 @@ public:
     struct Ticket {
         std::uint64_t id = 0;
         std::int64_t tokens = 0;
+        int holder = -1;  // MG-3523: index of the job whose share the reservation charges; -1 without shares
     };
+    // MG-3523: names the job whose share this thread's reservations use, until the scope ends (restores the previous).
+    class ShareHolderScope {
+    public:
+        ShareHolderScope(const SharedBudget& budget, std::string key);
+        ~ShareHolderScope();
+        ShareHolderScope(const ShareHolderScope&) = delete;
+        ShareHolderScope& operator=(const ShareHolderScope&) = delete;
+
+    private:
+        const SharedBudget* prevBudget_;
+        std::string prevKey_;
+    };
+    // MG-3523: turn shares on for these jobs (plan order). Errors orch.parallel.shares: empty, duplicate key, a
+    // reservation was already granted, shares already on.
+    Status enableRoleShares(const std::vector<std::string>& keys);
+    bool roleSharesOn() const;
+    // MG-3523: the job ended (any outcome); its rest moves to the jobs not yet ended. Unknown or ended keys: no effect.
+    void finishShare(const std::string& key);
+    // MG-3523: the mg.role_shares/1 block (roles: key -> role name for the report); null when shares are off.
+    Json roleSharesJson(const std::map<std::string, std::string>& roles = {}) const;
     // Errors: orch.parallel.cancelled, orch.parallel.budget_time, orch.parallel.budget_calls, orch.parallel.budget_tokens.
     Result<Ticket> reserve(std::int64_t worstCaseTokens);
     // Converts the reservation into usage: reported tokens, or the whole reservation when unknown (nullopt).
@@ -76,6 +107,18 @@ private:
     SharedBudgetUsage usage_;
     std::uint64_t next_ = 1;
     bool cancelled_ = false;
+    // MG-3523
+    struct Share {
+        std::int64_t first = 0, used = 0, open = 0, in = 0, out = 0, fin = 0, stranded = 0;
+    };
+    struct Holder {
+        std::string key;
+        bool ended = false;
+        Share calls, tokens;
+    };
+    bool sharesOn_ = false;
+    std::vector<Holder> holders_;     // plan order
+    std::vector<std::string> ended_;  // end order
 };
 
 // One per worker: every send reserves one call and inputEstimate + req.maxTokens tokens before the inner provider is
@@ -140,12 +183,16 @@ struct BatchReport {
     std::optional<std::string> mergedBranch, mergedRevision, mergedHash;
     bool baseMoved = false;
     SharedBudgetUsage budget;
+    // MG-3523: the mg.role_shares/1 block when ParallelOptions::roleShares was on; not part of digest().
+    std::optional<Json> roleShares;
     // SHA-256 over the deterministic content (keys, outcomes, result hashes, cells, findings counts, error codes,
     // merged content hash, baseMoved); ids and times are excluded.
     std::string digest() const;
 };
 
 struct ParallelOptions {
+    // MG-3523: per-job shares of the shared budget (off by default; see SharedBudget).
+    bool roleShares = false;
     int workers = kDefaultParallelWorkers;
     // Store every merged result as its own MG-363 candidate (default). A caller whose durable result is the merged draft
     // itself (MG-375 full-song stages) may turn this off; conflicting results are always stored (never lost).
