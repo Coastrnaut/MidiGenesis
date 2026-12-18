@@ -1455,3 +1455,11 @@ Music has answered 11/11 fresh A/B items. Research's R9-32 and industrial-O asks
 - 226: MG-3682, MG-1037/1038, MG-791 and MG-1106 start after the factory chain.
 
 Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration method; research signs its freeze.
+
+**R10-1: funk V2 provenance answered (Codex round 10, de4a855b6, steer-dialogue/codex-r10-de4a855b6.md).**
+- Codex Music A revised, coordinated and delivered V2 with three workers plus Music B's submissions.
+  - B worker threads: 01a27c7b-ef19-7d60-8dee-b665e62bb635, 01a27c7c-0ce1-7101-b0e6-14f459dff944 and a third.
+  - The owner's instruction to B was at 20:32:03; B completed 80 at 22:00:30.
+- There is no evidence of owner hand editing.
+- The paper's O definition becomes: "the V2 revision of 12-15, made by the Codex Music sessions (A coordinating, three workers, B submissions) under the owner's instruction".
+- The per-title V1→V2 record (decision 225, N1) still has to list the transform per title. Codex says each title's edits were individually specified.
