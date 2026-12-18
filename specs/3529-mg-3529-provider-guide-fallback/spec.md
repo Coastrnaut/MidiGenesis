@@ -20,6 +20,21 @@ What is missing is the second half of AC-1: the guide does not name the code or 
 "Source facts" table names `chooseOffline` (the person's choice to continue offline) but neither the refused automatic
 switch nor the announced fallback. This feature is documentation only.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (lead-agent defaults, reversible):
+
+- Q: Does "remote provider" in AC-1 exclude a switch to a local model? → A: No. The guide says no provider change of any
+  kind happens by itself (remote or local), because the ledger scope is exactly an automatic change to a local model and
+  the code refuses every automatic switch.
+- Q: Should the Source facts rows name a registered test or a test function? → A: The test function
+  (`<file>::<function>`), which the guide fact check accepts and which points to the exact case; the registered test
+  that runs it is `core.online_offer`.
+- Q: Where do the statements go? → A: In the "What is the same for all of them" paragraph of the provider operations
+  section, which already states both rules; it gains a pointer to the two Source facts rows instead of a new paragraph.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader checks that no switch is silent (Priority: P1)
