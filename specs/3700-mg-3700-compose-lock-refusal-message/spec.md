@@ -86,7 +86,7 @@ A person runs compose on a song in which they locked a bar. Compose refuses and 
 
 ### Measurable Outcomes
 
-- **SC-001**: On the workbench fixture, compose refuses with exit 7, the message contains "bar 2" and "Am", and the song's history is unchanged.
+- **SC-001**: On the workbench fixture, compose refuses with exit 7, the message contains "bar 2" and "Am", and the song's history listing (every branch, every version) is identical before and after.
 - **SC-002**: Every existing compose test passes unchanged (no pinned hash changes).
 - **SC-003**: The planted old message fails the test's message check.
 
