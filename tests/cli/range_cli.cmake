@@ -64,6 +64,22 @@ studio(2 "studio.usage" range screen --genre Rock --out "${WORK}/s.json")
 studio(3 "studio.io.range" range build --declaration "${WORK}/none.json" --statistics "${WORK}/none.json" --screen "${WORK}/none.json"
        --e41 "${WORK}/none.json" --genre Rock --out "${WORK}/p.json")
 
+# Decision 260: `midigenesis analyze MIDI --range-profile-file P` reports a prototype profile from a file, labelled
+# prototype/unlocked, report only; the same name as --weights is still refused as a target by suggest (above).
+file(WRITE "${WORK}/proto.json" "{\"schema\": \"mg.range_profile/1\", \"name\": \"range-rnb\", \"version\": \"range-rnb\", \"genre\": \"RnB\", \"prototype\": true,
+ \"terms\": [{\"metric\": \"rhythm.syncopation\", \"side\": \"upper\", \"bound\": 0.9, \"width\": 0.2},
+ {\"metric\": \"harmony.scale_alignment\", \"side\": \"lower\", \"bound\": 0.2, \"width\": 0.2},
+ {\"metric\": \"melody.range_usage\", \"side\": \"upper\", \"bound\": 1.0, \"width\": 0.3}]}\n")
+execute_process(COMMAND "${CLI}" analyze "${MIDI}" --all --range-profile-file "${WORK}/proto.json" OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+if(NOT _rc EQUAL 0 OR NOT _out MATCHES "\"range_report\"" OR NOT _out MATCHES "prototype, unlocked: range-rnb sha256 [0-9a-f]+; report only, never a target"
+   OR NOT _out MATCHES "\"composite\": [0-9]")
+    fail("analyze --range-profile-file: exit ${_rc}\n${_out}\n${_err}")
+endif()
+execute_process(COMMAND "${CLI}" analyze "${MIDI}" --range-profile-file "${WORK}/missing.json" OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+if(NOT _rc EQUAL 3)
+    fail("analyze --range-profile-file missing: exit ${_rc}")
+endif()
+
 if(_failures)
     message(FATAL_ERROR "range_cli: ${_failures} failure(s)")
 endif()

@@ -41,6 +41,7 @@
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/metrics_batch.h"
+#include "midigenesis/analysis/range_profile.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
 #include "midigenesis/arrange/song_from_source.h"
@@ -136,7 +137,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
-        {"analyze", {{"weights", "brief", "melody-track"}, {"all", "weight-details"}}},
+        {"analyze", {{"weights", "brief", "melody-track", "range-profile-file"}, {"all", "weight-details"}}},
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
         {"events", {{"tolerance", "match", "map", "o-sha256"}, {"json"}}},
         {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "params", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
@@ -872,6 +873,24 @@ int cmdAnalyze(const Args& a) {
                                            {"source", Json(source)}});
     } else {
         out["compositeError"] = w.error().message;
+    }
+    if (a.has("range-profile-file")) {  // MG-3706 (decision 260): report only, from a profile file (prototype or unlocked)
+        auto text = readText(a.get("range-profile-file"), 4 * 1024 * 1024);
+        if (!text) return fail(3, "[range.profile_file] " + text.error().message);
+        auto profile = analysis::readRangeProfileDocument(text.value());
+        if (!profile) return fail(4, "[" + profile.error().code + "] " + profile.error().message);
+        Json flat = Json::object();  // metric id -> value (null when unknown), the whole registry plus the chosen melody line
+        if (!all)
+            for (const auto& r : analysis::registryReport(c.value()).values) flat[r.id] = r.unknown ? Json() : Json(r.value);
+        for (const auto& [id, e] : m.asObject()) flat[id] = e["unknown"].asBool() ? Json() : e["value"];
+        const Json doc = Json::parse(text.value()).value();
+        const bool prototype = doc["prototype"].isBool() && doc["prototype"].asBool();
+        Json r = analysis::rangeTermReport(flat, profile.value(), analysis::RangeGateState{}, doc["diagnostics"]);
+        r["source"] = "file";
+        r["prototype"] = prototype;
+        r["profile_label"] = std::string(prototype ? "prototype, unlocked" : "unlocked file") + ": " + profile.value().name + " sha256 " +
+                             profile.value().sha256.substr(0, 12) + "; report only, never a target";
+        out["range_report"] = std::move(r);
     }
     const auto gate = analysis::hardGate(c.value(), {});
     out["hardGatePassed"] = gate.passed;

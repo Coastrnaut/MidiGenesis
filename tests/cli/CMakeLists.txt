@@ -1677,6 +1677,7 @@ if(TARGET midigenesis_studio_core AND TARGET midigenesis)
     add_test(NAME cli.range
         COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DCLI=$<TARGET_FILE:midigenesis>"
                 "-DCHART=${PROJECT_SOURCE_DIR}/tests/fixtures/chart/funk-002.mgchart" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/range_cli"
+                "-DMIDI=${PROJECT_SOURCE_DIR}/tests/daw/fixtures/fresh_export/song.mid"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/range_cli.cmake")
     set_tests_properties(cli.range PROPERTIES PASS_REGULAR_EXPRESSION "range_cli: OK" TIMEOUT 300)
 endif()
