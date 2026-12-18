@@ -2800,6 +2800,39 @@ midigenesis factory state DIR [--json]
   problem (`factory.record_mismatch`, `factory.record_unrecorded`, `factory.record_chain`). Every path passes the holdout
   guard.
 
+
+### Re-proof on the gated build (`factory reprove`, MG-3680)
+
+Before a prototype song or title step counts on a gated build, the same archived bytes must give the same results there.
+`factory reprove` repeats only the deterministic work; it makes no model call, opens no network connection, starts no other
+program and writes nothing except its report.
+
+```
+midigenesis factory reprove --plan PLAN.json --out DIR [--json]
+```
+
+- The plan (`mg.factory.reprove.plan/1`) lists items; paths are relative to the plan's folder:
+  - `{"id", "kind": "song", "dir", "attempt"?, "catalogues"?, "parent_chart"?, "binding"?, "coverage"?, "pins"? {NAME: FILE},
+    "credit"? (default `MG Chart`), "scored_build"? {id, program_sha256}}`: each attempt (or the one named) runs the
+    post-step again in memory on its archived `reply.txt`, with the dialect, kind, parent, rule set and owner order its
+    `post.json` records and the inputs the item supplies.
+  - `{"id", "kind": "step", "dialect", "chart", "midi", "binding", "verdict"? (default `verdict.json` beside the binding),
+    "reverdict"?, "made_build" {id, program_sha256}, "purpose"?, "credit"?}`: the MIDI is built again from the chart and
+    compared byte for byte, the mg.binding/1 record is checked against the bytes, and a verdict that accept.py made on this
+    build (`reverdict`) is compared with the archived one.
+- Comparison: numbers match when they differ by at most 1e-12 of their size (`|a-b| <= 1e-12 x max(1,|a|,|b|)`); text,
+  hashes, true/false, empty values, keys and list lengths must be equal. Catalogue inputs compare by their hashes.
+- A result is `reproved` or `quarantined` with codes: `reprove.score_differs`, `reprove.decision_differs` (with each
+  difference's JSON path and both values, at most 200), `reprove.input_mismatch` (a missing or different input, reply or
+  verdict; the re-run is skipped), `reprove.record_problem` (the song record does not check clean), `reprove.midi_differs`,
+  `reprove.binding`, `reprove.not_rescored` (no fresh verdict) and `reprove.build_split` (made on one build, scored on
+  another; listed in `build_splits` with both builds and kept quarantined until parity is shown).
+- Every result names its builds as `{id: version@commit, program_sha256}`: `made` (the song record header, or the step's
+  `made_build`), `scored` (the binding's build, or a song's `scored_build`) and `reproved` (this program). The source's
+  purpose is copied unchanged (`purpose_changed: false`): a dev record stays dev.
+- The report `DIR/reprove.json` (`mg.factory.reprove/1`) is written once into a new folder that is not inside a song
+  folder. Exit 0 every result reproved, 5 any quarantined, 2 usage, 3 input or output failure.
+
 ## Campaigns
 
 A campaign is a list of compose and evolve jobs that `midigenesis campaign` runs one after another without
