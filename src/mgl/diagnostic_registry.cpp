@@ -61,6 +61,7 @@ const Row kRows[] = {
     {"mgl.clone.unknown_theme", 'e', 'n', "the plan has no theme '{x}'", kClone},
     {"mgl.clone.unknown_track", 'e', 'n', "the plan has no track '{x}'", kClone},
     {"mgl.clone.via_phrase", 'e', 'n', "track '{x}' plays theme '{x}' in section '{x}' through phrase '{x}'; give that cell its own phrase first. Nothing was changed", kClone},
+    {"mgl.compile.base_controllers_dropped", 'w', 's', "track '{x}' loses {n} controller event(s) of the base song: {x}", kBase},  // MG-3562
     {"mgl.compile.clipped", 'w', 's', "{n} engine notes outside their section were dropped or shortened to the section end",
      "defensive: the engine registry already confines engine output to the requested bars (MG-051), so no shipped engine reaches it"},
     {"mgl.compile.density_strong_beats", 'n', 'a', "", ""},

@@ -37,12 +37,19 @@
 #include "notification_area.h"
 #include "offline_fallback_panel.h"
 #include "cost_token_panel.h"
+#include "factory_panel.h"
+#include "factory_run_page.h"
+#include "midigenesis/qt/factory_cli_route.h"
 #include "accessible_alerts.h"
 #include "ai_connection_wiring.h"
 
 #include "ai_song_flow.h"
 #include "composer_session.h"
 #include <QDir>
+#include <QPointer>
+#include <QThread>
+#include <QStandardPaths>
+#include <optional>
 #include "approval_inbox_panel.h"
 #include "compare_dock.h"
 #include "quick_start_wizard.h"
@@ -116,6 +123,8 @@
 #include "pianoroll_raster.h"
 #include "roll_audition_bridge.h"
 #include "simple_compose_page.h"
+#include "ai_new_song_window.h"
+#include "factory_ask_view.h"
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
 
@@ -962,6 +971,41 @@ void StudioShell::buildShellDocks() {
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
 }
 
+namespace {
+// MG-3661: the Song factory Run page's route resolver. The scripted mock (never a real model), or Claude Code through
+// MG-3665's shared route (mg::qt::makeFactoryCliRoute) with the program of the studio's connected route, whose version
+// must equal the arm's. Any other route is refused; nothing is sent and nothing falls back. The runner may call this on
+// its worker thread, so the connected route is read on the window's thread.
+ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
+    QPointer<QWidget> win(window);
+    return [win](const ai::factory::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<ai::factory::Route>> {
+        using R = Result<std::unique_ptr<ai::factory::Route>>;
+        if (arm.route == "mock") return ai::factory::makeMockRoute(arm);
+        if (arm.route != "cli")
+            return R::fail("factory.route_unavailable", "the " + arm.route + " route is not in the studio yet; nothing was sent");
+        std::optional<qt::CliProgram> program;
+        auto read = [&] {
+            auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
+            auto route = wiring ? wiring->cliRoute() : nullptr;
+            if (route && route->connected() && route->program()) program = *route->program();
+        };
+        if (!win || QThread::currentThread() == win->thread()) read();
+        else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
+        if (!program) return R::fail("factory.cli_missing", "Claude Code is not connected in the studio; connect it first. Nothing was sent");
+        if (program->cliVersion != arm.cliVersion)
+            return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the connected program is " +
+                                                      program->cliVersion + "; a new version is a new factory arm label. Nothing was sent");
+        qt::FactoryCliRouteFacts f;
+        f.program = *program;
+        f.model = arm.model;
+        f.effort = arm.effort;
+        f.maxTokens = arm.maxTokens;
+        f.timeoutMs = arm.wallLimitS * 1000;
+        return R(qt::makeFactoryCliRoute(std::move(f)));
+    };
+}
+}  // namespace
+
 void StudioShell::consolidateDocks() {
     // MG-399: one AI providers dock (Models setup + Provider studio) and one AI composer dock (Composer session +
     // workbench) holding the existing widgets; the old docks keep a placeholder and are never shown in this shell.
@@ -1121,7 +1165,29 @@ void StudioShell::consolidateDocks() {
         // MG-3589 T010: with Claude Code as the chosen AI, Create on the simple page goes to the AI verbs panel (Create
         // verb, the typed description as the sentence, prepared for its preview); the local path is unchanged.
         if (composePage_) {
-            composePage_->setAiCreateHandler([composer, verbsHost](const QString& sentence) -> QString {
+            composePage_->setAiCreateHandler([this, composer, verbsHost](const QString& sentence) -> QString {
+                // MG-3665: "make 12 funk songs ..." -> the batch view (plan, one approval, pilot, Release); any other
+                // sentence keeps MG-3660's routing below.
+                auto batch = ai::parseBatchRequest(sentence.toStdString());
+                if (!batch.ok())
+                    return tr("[%1] %2").arg(QString::fromStdString(batch.error().code), QString::fromStdString(batch.error().message));
+                if (batch.value()) return openFactoryAsk(*batch.value());
+                // MG-3660: no song open -> the new-song window (an in-memory song until the AI's reply is applied).
+                if (!w_->document()->workspaceService()) {
+                    if (!newSong_) {
+                        newSong_ = new AiNewSongWindow(w_->document(), newSongFolder(), w_);
+                        // Forget the window at once when it finishes, so a Create right after Close opens a fresh one
+                        // instead of reusing a window whose deletion is already queued.
+                        AiNewSongWindow* made = newSong_;
+                        connect(made, &QDialog::finished, this, [this, made](int) {
+                            if (newSong_ == made) newSong_ = nullptr;
+                            made->deleteLater();
+                        });
+                        connect(newSong_, &AiNewSongWindow::songStored, this, [this](const QString&) { followStoredSong(); });
+                    }
+                    newSong_->prepareCreate(sentence);
+                    return QString();
+                }
                 QWidget* host = verbsHost->ensurePanel();
                 auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
                 if (!verbs) return tr("Open or start a song first: the AI verbs need a song workspace.");
@@ -1131,6 +1197,16 @@ void StudioShell::consolidateDocks() {
                 verbs->setSentence(sentence);
                 (void)verbs->prepare();
                 return QString();
+            });
+            // MG-3660: the named reason a chosen AI cannot be used now (shown with ai.backend.unavailable).
+            composePage_->setAiUnavailableReason([this](const std::string& route) -> QString {
+                if (route == "api") {
+                    if (StudioAiConnection* c = findStudioAiConnection(w_)) {
+                        if (!c->verbApiUnavailable().isEmpty()) return c->verbApiUnavailable();
+                    }
+                    return tr("no Claude API key or spending cap is set up");
+                }
+                return tr("its program was not found or it is not connected");
             });
             // MG-3603 (proof E): Brief and Write show the brief editor in the AI verbs panel; Write prepares its preview
             // (or, with no AI connected, the announced offline song). Nothing is sent from here.
@@ -1245,6 +1321,13 @@ void StudioShell::consolidateDocks() {
         };
         connect(fallback, &OfflineFallbackPanel::statusPosted, this, post);
         connect(costs, &CostTokenPanel::statusPosted, this, post);
+        // MG-3661: the song factory (pools, prompt sheets, songs; the batch runner's page when it is in the build).
+        auto* factoryPanel = new FactoryPanel(composer);
+        // The Run page runs the same runner as `midigenesis_ws factory` on MG-3665's shared Claude Code route
+        // (mg::qt::makeFactoryCliRoute), through the studio's connected route (no second path, no program started here).
+        factoryPanel->setRunPage(new FactoryRunPage(factoryPanelRoutes(w_), factoryPanel));
+        addTab(factoryPanel, "song_factory", tr("Song factory"));
+        connect(factoryPanel, &FactoryPanel::statusPosted, this, post);
     }
     // The four Models controls proven identical to Provider studio controls (parity tests) are hidden here only.
     // Look-alike pairs with different meaning stay visible; the Setup one says where it belongs.
@@ -1686,6 +1769,42 @@ void StudioShell::setConnectionFlow(std::unique_ptr<AiConnectionFlow> flow) {
 }
 
 StudioAiConnection* StudioShell::aiConnection() const { return findStudioAiConnection(w_); }
+
+AiNewSongWindow* StudioShell::newSongWindow() const { return newSong_; }
+FactoryAskView* StudioShell::factoryAskView() const { return askView_; }
+
+QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
+    if (askView_ && askView_->running())
+        return tr("A batch is already being made; wait for it, or pause or stop it, before asking for another.");
+    auto env = FactoryAskView::envFor(w_);
+    if (!env) return tr("No AI is set up for a batch of songs; nothing was planned or sent.");
+    env->openSong = [this](const QString& title, const std::string& chartText, chart::Dialect dialect) -> QString {
+        auto stored = AiNewSongWindow::storeChartSong(w_->document(), newSongFolder(), title, chartText, dialect, "claude");
+        if (!stored.ok()) return QString::fromStdString(stored.error().message);
+        followStoredSong();
+        return QString();
+    };
+    if (askView_) {  // a new request plans again in a new view (the old plan is discarded; it sent nothing more)
+        askView_->close();
+        askView_->deleteLater();
+    }
+    askView_ = new FactoryAskView(std::move(*env), w_);
+    FactoryAskView* made = askView_;
+    connect(made, &QDialog::finished, this, [this, made](int) {
+        if (made->running()) return;  // keep the view while its runner works
+        if (askView_ == made) askView_ = nullptr;
+        made->deleteLater();
+    });
+    (void)made->plan(request);  // a refusal is shown in the view, with its code
+    made->show();
+    made->raise();
+    return QString();
+}
+
+QString StudioShell::newSongFolder() const {
+    if (!newSongFolder_.isEmpty()) return newSongFolder_;
+    return QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(QStringLiteral("MidiGenesis"));
+}
 
 bool StudioShell::connectAi() {
     if (!flow_) return false;

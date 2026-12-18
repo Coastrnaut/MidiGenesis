@@ -212,6 +212,43 @@ file(REMOVE "${WORK}/root/jobs/${CELL}/fx-state.tsv")
 run(out 0 "${CORE}" studio audibility receipt --root "${WORK}/root" --receipts "${WORK}/nofx" --json)
 expect("${out}" "unavailable" "no session FX state" result receipts 0 verdict)
 
+# Amendment 002, the legacy adapter: a planted dev export shaped like the calibration events.tsv (one -180 dBFS floor
+# row, one 1.99 s gate row, one other row) is judged with --legacy and --rendered 0.6: the selected rows are unavailable
+# for the stated reasons, the export is only read, nothing is written next to it, and --legacy needs --rendered.
+file(MAKE_DIRECTORY "${WORK}/legacy-export")
+string(CONCAT _lx "title\ttrack\ttick\tattack_seconds\tduration\twritten\ttrigger\tvelocity\tcontrollers\troute\tpeak_dbfs\ttrue_peak_dbtp\t"
+    "final\tcaution\tat_attack\tnext_ms\tnext_value\tminimum\tmaximum\tgate_seconds\topening_swell\tplateau\tid\twav_sha256\n"
+    "dev1\tLane A\t100\t1.0\t462\t73\t73\t95\t{'-1': 8192}\tinstrument\t-180.0\t\tunavailable\t\t\t\t\t\t\t0.55\tFalse\tunmeasured\tr1\t\n"
+    "dev3\tLane C\t300\t3.0\t2862\t37\t37\t86\t{}\tinstrument\t-70.9\t\tunavailable\tswell\t\t1.39\t1\t1\t24\t1.9875\tTrue\tunmeasured\tr3\t\n"
+    "dev4\tLane D\t400\t4.0\t96\t60\t60\t90\t{}\tinstrument\t-12.0\t-11.9\tmeasured\t\t\t\t\t\t\t0.1\tFalse\twithin measured interval\tr5\t\n")
+file(CONFIGURE OUTPUT "${WORK}/legacy-export/events.tsv" CONTENT "${_lx}" @ONLY NEWLINE_STYLE UNIX)
+file(SHA256 "${WORK}/legacy-export/events.tsv" _lx_before)
+run(out 2 "${CORE}" studio audibility receipt --root "${WORK}/legacy-root" --legacy "${WORK}/legacy-export/events.tsv" --json)
+run(out 0 "${CORE}" studio audibility receipt --root "${WORK}/legacy-root" --legacy "${WORK}/legacy-export/events.tsv" --rendered 0.6
+    --rows "dev1:73:95,dev3:37" --clock 2026-12-17T03:00:00Z --json)
+expect("${out}" "2" "legacy rows unavailable" result unavailable)
+expect("${out}" "0" "legacy rows pass" result pass)
+expect("${out}" "2" "legacy receipts created" result created)
+string(JSON _r0 GET "${out}" result receipts 0 reasons)
+string(JSON _r1 GET "${out}" result receipts 1 reasons)
+if(NOT _r0 MATCHES "digital silence" OR NOT _r1 MATCHES "render ends before the window ends")
+    fail("legacy reasons: '${_r0}' / '${_r1}'")
+endif()
+string(JSON _rf GET "${out}" result receipts 0 receipt)
+file(READ "${WORK}/legacy-root/receipts/${_rf}" _rb)
+expect("${_rb}" "recorded" "legacy receipt measured_from" measured_from)
+expect("${_rb}" "legacy-calibration" "legacy receipt template" setup reaper_version)
+file(SHA256 "${WORK}/legacy-export/events.tsv" _lx_after)
+file(GLOB _lx_files "${WORK}/legacy-export/*")
+list(LENGTH _lx_files _lx_n)
+if(NOT _lx_before STREQUAL _lx_after OR NOT _lx_n EQUAL 1)
+    fail("the legacy export folder changed")
+endif()
+run(out 0 "${CORE}" studio audibility receipt --root "${WORK}/legacy-root" --legacy "${WORK}/legacy-export/events.tsv" --rendered 0.6 --json)
+expect("${out}" "3" "every legacy row is unavailable" result unavailable)
+run(out 7 "${CORE}" studio audibility receipt --root "${WORK}/legacy-export/r" --legacy "${WORK}/legacy-export/events.tsv" --rendered 0.6 --json)
+expect("${out}" "studio.refused.audibility.root" "legacy root inside the export folder" error code)
+
 if(_failures)
     message(FATAL_ERROR "audibility: ${_failures} failure(s)")
 endif()

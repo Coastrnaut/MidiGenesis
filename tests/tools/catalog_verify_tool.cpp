@@ -2,9 +2,12 @@
 // matrix). Qt-free, deterministic, synthetic fixtures only (no chart, private song or MIDI file is read).
 //   profiles [OUT.tsv]       every existing-part profile on four synthetic lanes: changed fields per original event,
 //                            no-ops, refusals; changed fields must stay inside the declared fields, attacks one-to-one
-//   params [OUT.tsv]         strategy parameters agree across registry.run, checkParamValue and editPerformance
+//   params [OUT.tsv|-] [ROOT [--write]]
+//                            strategy parameters agree across registry.run, checkParamValue and editPerformance
 //                            (min, max, outside, NaN, fraction, unknown, missing = default); every morph policy key in
-//                            the MCP schema agrees with applyPolicy (schema-invalid requests are refused)
+//                            the MCP schema agrees with applyPolicy (schema-invalid requests are refused). With ROOT,
+//                            the per-parameter contract and effect file tests/catalog/parameter-contracts.tsv
+//                            (fingerprints at min, default and max on the catalogue fixture) must be fresh.
 //   defects                  regressions for the F05 (MG-3612) defects: each reproducer refuses or runs cleanly
 //   matrix ROOT [--write]    per-id matrix: fixture hash, replay, state isolation, serial vs 4 threads, edge sweep;
 //                            observed throws equal tests/catalog/verification-exceptions.json (kinds: throws,
@@ -28,7 +31,9 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/catalog_metadata.h"
+#include "midigenesis/generators/control_response.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/inplace_repitch.h"
 #include "midigenesis/generators/performance_edit.h"
 #include "midigenesis/theory/theory.h"
 #include "../../src/mcp/tools/performance_policy_schema.h"
@@ -291,7 +296,111 @@ int profiles(const std::string& outPath) {
 }
 
 // ---------------- F08 parameter contracts ----------------
-int params(const std::string& outPath) {
+// MG-3615 (FR-007a): one row per parameter of every registered strategy: audited unit, bounds, default and the effect
+// on the catalogue fixture (fingerprint prefixes at min, default and max). Deterministic (FR-011).
+std::string effectTable(const GeneratorRegistry& reg) {
+    auto list = reg.list(true);
+    std::sort(list.begin(), list.end(), [](const auto& a, const auto& b) { return a.id < b.id; });
+    auto num = [](double v) {
+        std::ostringstream o;
+        o << v;
+        return o.str();
+    };
+    auto short_ = [](const Outcome& o) { return o.kind == Outcome::Ok ? o.fp.substr(0, 12) : o.kind == Outcome::Refused ? o.code : std::string("threw"); };
+    std::string tsv = "id\tparam\tunit\tmin\tmax\tdefault\tinteger\tenabled\tfp_min\tfp_default\tfp_max\teffect\n";
+    for (const auto& s : list) {
+        const bool enabled = reg.enabled(s.id);
+        const auto base = catalogFixtureInput(s);
+        for (const auto& p : s.params) {
+            std::string fmin = "-", fdef = "-", fmax = "-", effect = "disabled: not run";
+            if (enabled) {
+                auto at = [&](double v) {
+                    auto in = base;
+                    in.params[p.name] = v;
+                    return runOnce(reg, s.id, in);
+                };
+                const auto lo = at(p.min), def = at(p.def), hi = at(p.max);
+                fmin = short_(lo);
+                fdef = short_(def);
+                fmax = short_(hi);
+                if (lo.kind != Outcome::Ok || def.kind != Outcome::Ok || hi.kind != Outcome::Ok)
+                    effect = "refused";
+                else if (lo.fp != def.fp || hi.fp != def.fp)
+                    effect = "changes output";
+                else if ([&] {
+                             // MG-3645 (Music R7 §4): interior values too, not only the bounds (rg_hemiola variant
+                             // changes output at 1 only): quarter points, and every whole value of a narrow integer range.
+                             std::vector<double> inner;
+                             for (int k = 1; k <= 3; ++k) inner.push_back(p.min + (p.max - p.min) * k / 4.0);
+                             if (p.integer || p.max - p.min <= 8)
+                                 for (double v = std::ceil(p.min); v <= p.max && v - p.min <= 8; v += 1) inner.push_back(v);
+                             for (double v : inner) {
+                                 if (p.integer) v = std::round(v);
+                                 if (v <= p.min || v >= p.max || v == p.def) continue;
+                                 const auto o = at(v);
+                                 if (o.kind == Outcome::Ok && o.fp != def.fp) return true;
+                             }
+                             return false;
+                         }())
+                    effect = "changes output at an interior value";
+                else
+                    effect = "no observable effect on the fixture";
+                // MG-1545 / Music P9: a declared control effect set is checked against the measurement over the whole
+                // range (catalog --control's default values); a change outside the declaration is written UNDECLARED.
+                if (const auto fx = declaredControlEffects(s.id, p.name); !fx.empty()) {
+                    std::vector<double> probe{p.min, p.max};
+                    if (p.integer)
+                        for (double v = p.min + 1; v < p.max && v - p.min <= 8; v += 1) probe.push_back(v);
+                    const auto rep = controlResponse(reg, s.id, base, p.name, probe, fx, kCatalogFixtureSeed);
+                    std::string declaredList;
+                    for (const auto& f : fx) declaredList += (declaredList.empty() ? "" : ",") + f;
+                    effect += "; declares " + declaredList;
+                    if (!rep) effect += "; control check refused " + rep.error().code;
+                    else if (!rep.value().undeclaredEffects.empty()) {
+                        std::string u;
+                        for (const auto& f : rep.value().undeclaredEffects) u += (u.empty() ? "" : ",") + f;
+                        effect += "; UNDECLARED " + u;
+                    }
+                }
+            }
+            tsv += s.id + "\t" + p.name + "\t" + paramUnit(s.id, p.name) + "\t" + num(p.min) + "\t" + num(p.max) + "\t" + num(p.def) +
+                   "\t" + (p.integer ? "true" : "false") + "\t" + (enabled ? "true" : "false") + "\t" + fmin + "\t" + fdef + "\t" + fmax +
+                   "\t" + effect + "\n";
+        }
+        // MG-3645: one row for the in-place re-pitch mode: fp_min on a chord lane (two attacks of two voices per bar), fp_default on a single-note
+        // line lane (catalogue fixture context, seed kCatalogFixtureSeed, defaults); fp_max unused.
+        if (enabled && repitchEditor(s.id)) {
+            auto lane = [&](bool chords) {
+                std::vector<Note> v;
+                StableId nid = 1;
+                const int voicings[4][4] = {{50, 57, 62, 65}, {46, 53, 58, 62}, {53, 57, 60, 65}, {48, 55, 60, 64}};
+                const int line[] = {62, 65, 69, 67, 65, 64, 62, 60, 58, 60, 62, 64, 65, 67, 69, 70};
+                for (int bar = 0; bar < base.bars; ++bar)
+                    for (int i = 0; i < 4; ++i)
+                        if (chords)
+                            v.push_back({nid++, base.ctx.barTick(base.startBar + bar) + (i / 2) * 960, 900, voicings[bar % 4][i], 80});
+                        else
+                            v.push_back({nid++, base.ctx.barTick(base.startBar + bar) + i * 480, 400, line[(bar * 4 + i) % 16], 80});
+                RandomStream rng(kCatalogFixtureSeed);
+                auto run = guarded([&] { return editPerformance(reg, s.id, v, base, rng, nullptr); });
+                int moved = 0;
+                if (run.kind == Outcome::Ok)
+                    for (std::size_t i = 0; i < v.size() && i < run.notes.size(); ++i) moved += run.notes[i].pitch != v[i].pitch;
+                return std::pair{run, moved};
+            };
+            const auto [chordRun, chordMoved] = lane(true);
+            const auto [lineRun, lineMoved] = lane(false);
+            std::string effect;
+            if (chordRun.kind != Outcome::Ok || lineRun.kind != Outcome::Ok) effect = "in-place: refused on a fixture lane";
+            else if (chordMoved || lineMoved) effect = "in-place: re-pitches existing notes";
+            else effect = "in-place: no pitch change on the fixture lanes";
+            tsv += s.id + "\tin_place\tmode\t-\t-\t-\t-\ttrue\t" + short_(chordRun) + "\t" + short_(lineRun) + "\t-\t" + effect + "\n";
+        }
+    }
+    return tsv;
+}
+
+int params(const std::string& outPath, const std::string& root = {}, bool write = false) {
     const auto& reg = GeneratorRegistry::builtin();
     std::string tsv = "id\tparam\tunit\tcase\tvalue\trun\tcheck\tedit\tagreement\n";
     int cases = 0, disagreements = 0, documented = 0;
@@ -444,11 +553,39 @@ int params(const std::string& outPath) {
     // Illegal pairs: two catalogue actions at once, join_touching without its selector.
     probe("two actions", JsonObject{{"ax_register_exchange", JsonArray{48, 60}}, {"tr_dropout", JsonArray{0, 60}}}, true);
     probe("join_touching alone", JsonObject{{"join_touching", true}}, true);
-    if (!outPath.empty() && !writeFile(outPath, tsv)) return 1;
+    if (!outPath.empty() && outPath != "-" && !writeFile(outPath, tsv)) return 1;
+    bool effectsOk = true;
+    if (!root.empty()) {
+        const auto table = effectTable(reg);
+        if (table != effectTable(reg)) {
+            effectsOk = false;
+            std::printf("params: the contract and effect table differs between two derivations (nondeterministic)\n");
+        }
+        if (table.find("; UNDECLARED ") != std::string::npos || table.find("; control check refused ") != std::string::npos) {
+            effectsOk = false;
+            std::printf("params: a parameter changes a field its contract does not declare (see the effect column)\n");
+        }
+        const auto file = fs::path(root) / "tests" / "catalog" / "parameter-contracts.tsv";
+        if (write && !writeFile(file, table)) return 1;
+        std::string committed;
+        if (!readFile(file, committed) || committed != table) {
+            effectsOk = false;
+            std::printf("params: tests/catalog/parameter-contracts.tsv is stale (run catalog_verify_tool params - ROOT --write)\n");
+        }
+        std::map<std::string, int> byEffect;
+        int rows = -1;  // header
+        for (std::size_t at = 0, next; (next = table.find('\n', at)) != std::string::npos; at = next + 1) {
+            ++rows;
+            if (rows > 0) ++byEffect[table.substr(table.rfind('\t', next) + 1, next - table.rfind('\t', next) - 1)];
+        }
+        std::printf("params: %d parameter rows", rows);
+        for (const auto& [effect, n] : byEffect) std::printf(", %s %d", effect.c_str(), n);
+        std::printf("%s\n", effectsOk ? ", effect table fresh" : "");
+    }
     std::printf("params: %d strategy cases, %d disagreements, %d documented fraction divergences (MG-621)\n", cases, disagreements, documented);
     std::printf("policy: %d cases, %d disagreements, %d semantic refusals of schema-valid values, %d scratch copies touched before refusal\n",
                 policyCases, policyDisagree, semantic, scratchMutations);
-    const bool ok = !disagreements && !policyDisagree;
+    const bool ok = !disagreements && !policyDisagree && effectsOk;
     std::printf("params: %s\n", ok ? "contracts agree across interfaces" : "FAILED");
     return ok ? 0 : 1;
 }
@@ -559,6 +696,7 @@ int matrix(const std::string& root, bool write) {
     }
     int failures = 0, gaps = 0, edgeRuns = 0, edgeRefused = 0, throwsSeen = 0, skipped = 0;
     std::set<std::string> matched;
+    std::map<std::string, int> statusCount;
     JsonArray rows;
     for (const auto& s : list) {
         JsonObject checks;
@@ -651,7 +789,10 @@ int matrix(const std::string& root, bool write) {
         const auto klass = catalogClass(s.id);
         if (klass == "profile") tests.emplace_back("catalog.f06_profiles");
         if (klass == "selector" || klass == "action") tests.emplace_back("catalog.f08_params (policy)");
-        rows.emplace_back(JsonObject{{"id", s.id}, {"class", klass}, {"enabled", enabled}, {"checks", std::move(checks)},
+        // MG-3616: one explicit status per entry (failures fail the check and are never committed).
+        const std::string status = !enabled ? "not executed" : rowGaps.empty() ? "verified" : "verified with gaps";
+        ++statusCount[status];
+        rows.emplace_back(JsonObject{{"id", s.id}, {"class", klass}, {"enabled", enabled}, {"status", status}, {"checks", std::move(checks)},
                                      {"tests", std::move(tests)}, {"gaps", std::move(rowGaps)}});
     }
     for (const auto& [key, e] : expected)
@@ -660,6 +801,7 @@ int matrix(const std::string& root, bool write) {
             std::printf("matrix: declared exception %s did not occur\n", key.c_str());
         }
     const Json doc = JsonObject{{"schema", "midigenesis.catalog-verification-matrix"}, {"schema_version", 1},
+                                {"scope", "Catalogue behaviour only: no music quality judgement and no music selection authority."},
                                 {"denominator", static_cast<std::int64_t>(list.size())},
                                 {"edge_contexts", [] {
                                      JsonArray a;
@@ -675,13 +817,15 @@ int matrix(const std::string& root, bool write) {
         ++failures;
         std::printf("matrix: tests/catalog/verification-matrix.json is stale (run catalog_verify_tool matrix ROOT --write)\n");
     }
+    std::printf("matrix status: verified %d, verified with gaps %d, not executed %d\n", statusCount["verified"],
+                statusCount["verified with gaps"], statusCount["not executed"]);
     std::printf("matrix: %zu ids, %d edge runs (%d refused, %d threw, %d skipped as declared), %d gaps, %d failures%s\n", list.size(),
                 edgeRuns, edgeRefused, throwsSeen, skipped, gaps, failures, failures ? "" : ", matrix fresh");
     return failures ? 1 : 0;
 }
 
 int usage() {
-    std::fprintf(stderr, "usage: catalog_verify_tool profiles [OUT.tsv] | params [OUT.tsv] | defects | matrix ROOT [--write]\n");
+    std::fprintf(stderr, "usage: catalog_verify_tool profiles [OUT.tsv] | params [OUT.tsv|-] [ROOT [--write]] | defects | matrix ROOT [--write]\n");
     return 2;
 }
 
@@ -694,6 +838,7 @@ MG_TEST_MAIN_ARGS(catalog_verify_tool, int argc, char** argv) {
         if (cmd == "profiles" && argc <= 3) return profiles(argc == 3 ? argv[2] : "");
         if (cmd == "defects" && argc == 2) return defects();
         if (cmd == "params" && argc <= 3) return params(argc == 3 ? argv[2] : "");
+        if (cmd == "params" && (argc == 4 || (argc == 5 && std::string(argv[4]) == "--write"))) return params(argv[2], argv[3], argc == 5);
         if (cmd == "matrix" && (argc == 3 || (argc == 4 && std::string(argv[3]) == "--write"))) return matrix(argv[2], argc == 4);
     } catch (const std::exception& e) {
         std::printf("catalog_verify_tool: %s\n", e.what());

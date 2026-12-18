@@ -1,3 +1,4 @@
+#include "midigenesis/generators/inplace_repitch.h"
 #include "midigenesis/generators/performance_edit.h"
 
 #include "performance_curves.h"
@@ -28,7 +29,7 @@
 namespace mg::gen {
 Json policyEditors() {
     return JsonObject{
-        {"match","intersect pitch, pitch_class, velocity, duration, window, voice, catalogue (vl_common_tone, vl_register_aware, vl_spacing_targets, vl_assignment_motion, vl_contrary_outer, expect_repetition_avoidance, ii_guitar_voicing, search_interval_budget, expect_leap_compensation, expect_implication_realization, expect_controlled_surprise), fragment or outside_fragment [first,count], xenakis_sieve membership"},
+        {"match","intersect pitch, pitch_class, velocity, duration, window, voice, catalogue (vl_common_tone, vl_register_aware, vl_spacing_targets, vl_assignment_motion, vl_contrary_outer, expect_repetition_avoidance, ii_guitar_voicing, search_interval_budget, expect_leap_compensation, expect_implication_realization, expect_controlled_surprise), fragment or outside_fragment [first,count], xenakis_sieve membership, indices [1-based note indices of the lane and section] (MG-3641)"},
         {"ax_register_exchange","[lower,upper] swap two disjoint octave bands starting at these MIDI keys"},
         {"motif_fragmentation","[first,count] retain selected onset groups, optionally transpose survivors"},
         {"tr_dropout","[from_tick,min_key] remove selected upper attacks from local tick onward"},
@@ -199,6 +200,7 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
         return invalid("remove_matched requires true and only a nonempty match predicate");
     std::map<int,std::set<int>> voices;
     std::set<int> fragment;
+    std::set<int> pickedIndices;  // MG-3641: match.indices scopes an action (for example a transpose) to chosen notes
     if (policy.contains("match")) {
         if (!match.isObject() || !match.size() || policy.size()==(policy.contains("scope")?2u:1u))
             return invalid("Use a nonempty match and an explicit action");
@@ -223,6 +225,12 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
                                                 static_cast<std::size_t>(value.asArray()[1].asInt()));
                 if (!part) return part.error();
                 for (const auto& n:part->notes) fragment.insert(n.degree);
+            } else if (key=="indices") {
+                if (!value.isArray() || !value.size() || value.size()>4096)
+                    return invalid("Use 1..4096 one-based note indices in match.indices");
+                for (const auto& i:value.asArray())
+                    if (!bounded(i,1,static_cast<int>(notes.size())) || !pickedIndices.insert(static_cast<int>(i.asInt())).second)
+                        return invalid("match.indices needs distinct note indices of this lane and section");
             } else if (key=="xenakis_sieve") {
                 if (!value.isBool() || context["channel"].asInt()==9)
                     return invalid("Choose true or false for pitch sieve membership in a pitched lane");
@@ -256,6 +264,8 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
             if (catalogue && (key=="catalogue" || key=="motion_limit" || key=="span_target" || key=="side")) continue;
             if (key=="fragment" || key=="outside_fragment") {
                 if (fragment.contains(index)!=(key=="fragment")) return false;
+            } else if (key=="indices") {
+                if (!pickedIndices.contains(index)) return false;
             } else if (key=="xenakis_sieve") {
                 const bool inside=pitch%3==1 || pitch%4==2 || pitch%5==0;
                 if (inside!=value.asBool()) return false;
@@ -412,6 +422,7 @@ const char* editorSource(const std::string& id) {
     if (curveEditor(id)) return "curve";
     const auto* e = editorFor(id);
     if (!e) return nullptr;
+    if (repitchEditor(id)) return "repitch";
     for (const char* family : {"drum", "arp", "bass", "comp"})
         if (id.starts_with(family)) return family;
     return "table";
@@ -485,7 +496,10 @@ const PerformanceEditor* editorFor(const std::string& id) {
         {"tr_drum_fill", {"velocity","dynamics","existing GM tom hits, final window"}}
     };
     auto it = editors.find(id);
-    return it == editors.end() ? nullptr : &it->second;
+    if (it != editors.end()) return &it->second;
+    // MG-3645: in-place re-pitch for the vl_*, search_*, expect_* ops and the motif_* ops without another adapter.
+    static const PerformanceEditor repitch{"pitch","repitch","op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed"};
+    return repitchEditor(id) ? &repitch : nullptr;
 }
 
 namespace {
@@ -1141,14 +1155,17 @@ Result<Events> editPerformance(const GeneratorRegistry& registry, const std::str
         }
     }
     const auto& input=edits ? retained : original;
-    auto out = transform(id, input, in, rng);
+    // MG-3645: the in-place re-pitch ops may change pitches and trim durations; nothing else.
+    const bool repitch = repitchEditor(id);
+    auto out = repitch ? repitchInPlace(registry, id, input, in, rng) : transform(id, input, in, rng);
     if (!out) return out.error();
     // Validate the exact requested survivor set, not the old pitch array or attack count.
     if (out->size()!=input.size()) return R::fail("edit.identity","Unaccounted event after shaping");
     for (std::size_t i=0;i<input.size();++i) {
         auto& n=out->at(i);
         const auto& expected=input[i];
-        if (n.id!=expected.id || n.pitch!=expected.pitch)
+        if (repitch ? (n.id!=expected.id || n.start!=expected.start || n.velocity!=expected.velocity || n.duration>expected.duration)
+                    : (n.id!=expected.id || n.pitch!=expected.pitch))
             return R::fail("edit.identity","Editor changed an unapproved event or pitch");
         if (expected.locked || (edits && !edits->selection.empty() && !edits->selection.contains(static_cast<int>(n.id))))
             n=expected;

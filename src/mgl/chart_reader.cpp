@@ -484,7 +484,7 @@ private:
         return v;
     }
     void doKey(int n, const std::string& r);
-    void doSound(const std::string& r);
+    void doSound(int n, const std::string& r);
     void doPart(int n, const std::string& r);
     void doLayer(int n, const std::string& r);
     Derive derive(const std::string& text);
@@ -562,7 +562,7 @@ void Reader::line(int n, const std::string& ln) {
         else if (word == "PART") {
             if (funk) bad("PART lines are not used here; write PAT name LANE with the 27 lane names");
             doPart(n, rest);
-        } else if (word == "SOUND") doSound(rest);
+        } else if (word == "SOUND") doSound(n, rest);
         else if (word == "LAYER") doLayer(n, rest);
         else if (word == "PAT") doPat(n, rest);
         else doSection(n, rest);
@@ -587,6 +587,19 @@ void Reader::line(int n, const std::string& ln) {
                     take.wireOrder.push_back(static_cast<int>(key));
                 }
                 w.erase(w.begin()+1,w.begin()+3+static_cast<std::ptrdiff_t>(count));
+            }
+            // MG-3673: an explicit empty take (silence or hook deletion). Older readers refuse the line, since it has
+            // no note groups; this reader takes it only in CHART 3 or later, only in preserve mode, and alone.
+            if (w.size()>1 && w[1]=="empty") {
+                if (d_.version < 3) bad("TAKE ... empty needs CHART 3 or later");
+                if (!preserve) bad("TAKE ... empty requires preserve");
+                if (w.size()!=2 || !info_.lane(w.front())) bad("TAKE ... empty takes a lane and nothing after empty");
+                if (sec().takes.count(w.front())) bad("duplicate TAKE for this lane");
+                take.preserveEdges = true;
+                take.empty = true;
+                take.line = n;
+                sec().takes.emplace(w.front(), std::move(take));
+                return;
             }
             if (w.size() < 5 || w.size() > 16385 || (w.size() - 1) % 4 || !info_.lane(w.front()))
                 bad("TAKE needs a lane and groups of start duration pitch velocity");
@@ -689,7 +702,7 @@ void Reader::doKey(int n, const std::string& r) {
     }
 }
 
-void Reader::doSound(const std::string& r) {  // preview sounds only: checked, not kept
+void Reader::doSound(int n, const std::string& r) {  // preview sounds only: checked, not kept
     const auto w = py::split(r);
     if (w.empty()) py::raise("IndexError", "list index out of range");
     if (!isLane(w[0]) && w[0] != "KIT") bad("unknown lane " + w[0]);
@@ -700,6 +713,8 @@ void Reader::doSound(const std::string& r) {  // preview sounds only: checked, n
     for (const auto& [k, v] : options(rest, {"vol", "pan", "rev", "cho"})) values.push_back(py::toInt(v));
     for (auto v : values)
         if (v < 0 || v > 127) bad("values go from 0 to 127");
+    // MG-3695: a clean SOUND line writes nothing into the MIDI; CHART 3 says so (earlier versions unchanged).
+    if (v3()) say(n, "warning: SOUND writes nothing into the MIDI (a preview setting only)");
 }
 
 void Reader::doPart(int n, const std::string& r) {
@@ -956,6 +971,7 @@ void Reader::patternLine(int n, const std::string& word, const std::string& rest
         p.controls.push_back(std::move(c));
     } else if (word == "PROGRAM") {
         say(n, "note: sound changes are not used in the album files");
+        if (v3()) say(n, "warning: PROGRAM writes nothing into the MIDI (no program change)");  // MG-3695
     } else if (word == "PUMP") {
         p.pump = static_cast<int>(py::toInt(rest));
         if (!(0 <= *p.pump && *p.pump <= 127)) bad("PUMP is 0 to 127");

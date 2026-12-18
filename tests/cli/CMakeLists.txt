@@ -117,6 +117,61 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/entry_points_test.py"
                 "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
     set_tests_properties(core.experiment_entry_points PROPERTIES TIMEOUT 300)  # exit status decides
+    # MG-3698: the review stdio adapter's listing and refusals stay byte-identical to the recorded replies of the adapter
+    # before its schemas and checks moved to `midigenesis review-stdio`.
+    add_test(NAME core.review_stdio_parity
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/review_stdio_parity_test.py"
+                "${PROJECT_SOURCE_DIR}/scripts/experiments/review" "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.review_stdio_parity PROPERTIES TIMEOUT 600)  # exit status decides
+    # The review queue unit tests (18 unittest cases; cited by the takeover PDF as package 58a4fd84b's regression tests).
+    add_test(NAME core.review_queue_unit
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/test_queue.py")
+    set_tests_properties(core.review_queue_unit PROPERTIES TIMEOUT 300
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3647: intended-versus-actual coverage records and receipts (lead changed or untouched, empty scope, no-op,
+    # refused, arm merge), one Morph and one experiment run on the funk-002 dev fixture.
+    add_test(NAME core.experiment_coverage
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/coverage_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.experiment_coverage PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 300
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3650: write-once run receipts (cold, warm, mixed; own-scope CPU) and the paired cold-run speed comparison;
+    # planted warm rerun and CPU scope error refused; experiment and Morph runs on the funk-002 dev fixture.
+    add_test(NAME core.experiment_receipts
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/receipts_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.experiment_receipts PROPERTIES RESOURCE_LOCK experiment_review_scratch RUN_SERIAL TRUE TIMEOUT 1200
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3651: the arm driver (a two-item arm on the funk-002 dev fixture: cap stop, resume, rerun, planted interrupted
+    # item, arm.mixed on a changed declaration and on a merge, QUIET starts nothing).
+    add_test(NAME core.experiment_arm
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/arm_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    # It drives the same experiment pipeline as the tests below and failed once after 20 s under parallel load (a row
+    # failed, not the timeout), so it takes their scratch lock and runs beside none of them.
+    set_tests_properties(core.experiment_arm PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 900
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # Runner fixes (research's runner check of prototype 3): bounded wait under CPU, memory or disk pressure with a
+    # split stop reason, the acceptance rules at the top of result.json, the run's own CPU time, kept ineligible rows.
+    add_test(NAME core.experiment_runner_fixes
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/runner_fixes_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.experiment_runner_fixes PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 600
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3687: a review plan's occurrence lock refuses a locked edit before scoring and leaves an untouched lock's scores
+    # unchanged (funk-002).
+    add_test(NAME cli.occurrence_lock_review
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/occurrence_lock_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(cli.occurrence_lock_review PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_lock_test: OK" TIMEOUT 900
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3648: experiment.py scaffold derives an indexed edit-list plan from a step and its parent; round trip on
+    # funk-002 (the plan reproduces the step's sha256), $fields, kit/mix refusal and step refusals.
+    add_test(NAME core.experiment_scaffold
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/scaffold_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.experiment_scaffold PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 600
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # F15 (MG-3622): the independent score calculation agrees with suggest; strict tests at the 0.90 and 1e-9 edges.
     add_test(NAME cli.score_audit
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/score_audit_test.py"
@@ -141,6 +196,38 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.chart_accept
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/accept_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3641: N candidates against one O with the decision-154 guards and one scorer start; byte identity with the
+    # single commands, guard-first refusal and the 50-candidate timing (printed).
+    add_test(NAME cli.chart_score_batch
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/score_batch_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(cli.chart_score_batch PROPERTIES TIMEOUT 900)  # exit status decides
+    # MG-3641 witness margins at their exact limits (inclusive, exclusive and count boundaries); synthetic inputs.
+    add_test(NAME core.experiment_witness
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/witness_test.py")
+    set_tests_properties(core.experiment_witness PROPERTIES TIMEOUT 120)  # exit status decides
+    # MG-3641 (lead scope, owner decision 175): morph.py --batch-score and --emit-edits; 900 s local cap, 90 s over MCP.
+    add_test(NAME cli.morph_score_batch
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/morph_score_batch_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(cli.morph_score_batch PROPERTIES TIMEOUT 1500 RUN_SERIAL TRUE)  # exit status decides
+    # MG-3644: lane replace entries, generator add/remove, auto-split and final-state overlap, end to end on funk-002.
+    add_test(NAME cli.experiment_atomic_bundles
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/atomic_bundles_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    # RUN_SERIAL: the runner gives each choice's chart review a wall-clock cap and waits on CPU pressure, so under a
+    # parallel ctest load a choice can come back unscored and the row loses its expected acceptance (seen 2026-12-17).
+    set_tests_properties(cli.experiment_atomic_bundles PROPERTIES RUN_SERIAL TRUE RESOURCE_LOCK experiment_review_scratch TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
+    # MG-3678: the product's must-sound guards (studio sound check) against the review scripts' oracle, field by field.
+    add_test(NAME cli.sound_parity
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/sound_parity_test.py"
+                "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+    set_tests_properties(cli.sound_parity PROPERTIES TIMEOUT 600 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
+    # MG-3685: the pinned industrial kit key map, product (--keymap-profile) against the oracle on planted cases.
+    add_test(NAME cli.industrial_keymap
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/industrial_keymap_test.py"
+                "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+    set_tests_properties(cli.industrial_keymap PROPERTIES TIMEOUT 600 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
     # Stable note event ids and pairing on exported bytes (midigenesis events; F15/F16 follow-up).
     add_test(NAME cli.events
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/events_test.py"
@@ -149,17 +236,174 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.industrial_profile
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/industrial_profile_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3696: experiment.py's row helpers run in mg_evidence review-serve; 101 planted cases against the answers
+    # recorded from the base revision's Python (rows_equiv.expected.json).
+    add_test(NAME core.experiment_rows_equiv
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/rows_equiv_test.py")
+    set_tests_properties(core.experiment_rows_equiv PROPERTIES TIMEOUT 300)  # exit status decides
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
-    set_tests_properties(core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
+    set_tests_properties(core.experiment_rows_equiv core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
         core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
-        cli.chart_accept cli.events cli.industrial_profile PROPERTIES
+        cli.chart_accept cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
+# MG-3649: chart-morph results carry the mg.edit.trace/1 directive-to-occurrence trace.
+add_test(NAME cli.chart_edit_trace
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_edit_trace.cmake")
+set_tests_properties(cli.chart_edit_trace PROPERTIES PASS_REGULAR_EXPRESSION "chart_edit_trace: OK" TIMEOUT 300)
+# MG-3677: the occurrence sidecar, lineage and join through the CLI.
+add_test(NAME cli.midi_export_occurrences
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/midi_export_occurrences"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/midi_export_occurrences.cmake")
+set_tests_properties(cli.midi_export_occurrences PROPERTIES PASS_REGULAR_EXPRESSION "midi_export_occurrences: OK" TIMEOUT 300)
+# MG-3687: the occurrence lock and its check through the CLI.
+add_test(NAME cli.occurrence_lock
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/occurrence_lock"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/occurrence_lock.cmake")
+set_tests_properties(cli.occurrence_lock PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_lock: OK" TIMEOUT 300)
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_write"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_write.cmake")
+# MG-3683 amendment 001: the opt-in legacy reader of chart-extract, chart-write, chart-replace and midi-export.
+add_test(NAME cli.chart_legacy_reader
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/industrial-035.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_legacy_reader"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_legacy_reader.cmake")
+set_tests_properties(cli.chart_legacy_reader PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_legacy_reader: OK" TIMEOUT 300)
+# MG-3644: chart-replace writes whole lanes or sections in one step with one final-state check (specs/3644-*).
+add_test(NAME cli.chart_replace
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_replace"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_replace.cmake")
+set_tests_properties(cli.chart_replace PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_replace: OK" TIMEOUT 300)
+# MG-3657: the song factory post-step on MG-3659 records (specs/3657-*).
+# MG-3666: the factory parity proof on dev fixtures (re-judge planted rows; 200 planted cells on the scripted mock route).
+add_test(NAME cli.factory_parity
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}/chart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_parity"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_parity.cmake")
+set_tests_properties(cli.factory_parity PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_parity: OK" TIMEOUT 600)
+add_test(NAME cli.factory_post
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_post"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_post.cmake")
+set_tests_properties(cli.factory_post PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_post: OK" TIMEOUT 300)
+# MG-3680: factory re-proof of dev songs and synthetic title steps (specs/3680-*).
+add_test(NAME cli.factory_reprove
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_reprove"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_reprove.cmake")
+set_tests_properties(cli.factory_reprove PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_reprove: OK" TIMEOUT 300)
+# MG-3658: song factory delivery (specs/3658-*).
+add_test(NAME cli.factory_deliver
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_deliver"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_deliver.cmake")
+set_tests_properties(cli.factory_deliver PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_deliver: OK" TIMEOUT 300)
+# MG-3652: binding record check (specs/3652-*).
+add_test(NAME cli.factory_binding
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_binding"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_binding.cmake")
+set_tests_properties(cli.factory_binding PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_binding: OK" TIMEOUT 300)
+# MG-3681: regression cases of the week's failures as product guards (specs/3681-mg-3681-product-regression-suite).
+foreach(regress_case join_first_pass credit_only short_evidence)
+    add_test(NAME regress.${regress_case}
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DCASE=${regress_case}"
+                "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+                "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_${regress_case}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/regressions.cmake")
+    set_tests_properties(regress.${regress_case} PROPERTIES PASS_REGULAR_EXPRESSION "regress.${regress_case}: OK" TIMEOUT 300)
+endforeach()
+add_test(NAME regress.labels
+    COMMAND ${CMAKE_COMMAND} "-DCASE=labels" "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}" "-DCFG=$<CONFIG>"
+            "-DLIST=${CMAKE_CURRENT_SOURCE_DIR}/cli/regress_cases.txt" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_labels"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/regressions.cmake")
+set_tests_properties(regress.labels PROPERTIES PASS_REGULAR_EXPRESSION "regress.labels: OK" TIMEOUT 300)
+# MG-3673: chart-write --empty writes an explicit empty TAKE (specs/3673-*).
+add_test(NAME cli.chart_empty_take
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_empty_take"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_empty_take.cmake")
+set_tests_properties(cli.chart_empty_take PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_empty_take: OK" TIMEOUT 300)
+# MG-3653: song factory briefs and pools (specs/3653-*).
+add_test(NAME cli.factory_pool
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_pool"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_pool.cmake")
+set_tests_properties(cli.factory_pool PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_pool: OK" TIMEOUT 300)
+# MG-3665: factory ask (one sentence -> plan with a pilot of 4 -> pilot -> release -> the rest), mock route.
+add_test(NAME cli.factory_ask
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_ask"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_ask.cmake")
+set_tests_properties(cli.factory_ask PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_ask: OK" TIMEOUT 300)
+# MG-3679: the arm evidence envelope (write, check, pool) and the factory's study refusal (mock route only).
+add_test(NAME cli.envelope
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/envelope"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/envelope.cmake")
+set_tests_properties(cli.envelope PROPERTIES PASS_REGULAR_EXPRESSION "cli.envelope: OK" TIMEOUT 300)
+# MG-3654: song factory prompt sheets (specs/3654-*).
+add_test(NAME cli.factory_prompt
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>" "-DREPO=${PROJECT_SOURCE_DIR}"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_prompt"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_prompt.cmake")
+set_tests_properties(cli.factory_prompt PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_prompt: OK" TIMEOUT 300)
+# MG-3659: song factory per-song records (specs/3659-*).
+add_test(NAME cli.factory_record
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_record"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_record.cmake")
+set_tests_properties(cli.factory_record PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_record: OK" TIMEOUT 300)
+# MG-3663: per-song listening notes (specs/3663-*).
+add_test(NAME cli.factory_notes
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_notes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_notes.cmake")
+set_tests_properties(cli.factory_notes PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_notes: OK" TIMEOUT 300)
+# MG-3664: listen-first picks (specs/3664-*).
+add_test(NAME cli.factory_pick
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_pick"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_pick.cmake")
+set_tests_properties(cli.factory_pick PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_pick: OK" TIMEOUT 300)
+# MG-3674: no-LLM conformance companion commands (specs/3674-*).
+add_test(NAME cli.nollm
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/nollm"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/nollm.cmake")
+set_tests_properties(cli.nollm PROPERTIES PASS_REGULAR_EXPRESSION "cli.nollm: OK" TIMEOUT 300)
+# MG-3667: twists as sheet variants through factory prompt (specs/3667-*).
+add_test(NAME cli.factory_twists
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_twists"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_twists.cmake")
+set_tests_properties(cli.factory_twists PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_twists: OK" TIMEOUT 300)
+# MG-3672: factory rebuild and run decisions (specs/3672-*).
+add_test(NAME cli.factory_rebuild
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_rebuild"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_rebuild.cmake")
+set_tests_properties(cli.factory_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_rebuild: OK" TIMEOUT 300)
+# MG-3646: preview and generate over a key and chord plan, fitted and reported (specs/3646-*).
+add_test(NAME cli.preview_fit
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/preview_fit"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/preview_fit.cmake")
+set_tests_properties(cli.preview_fit PROPERTIES PASS_REGULAR_EXPRESSION "cli.preview_fit: OK" TIMEOUT 600)
 # MG-3620: midi-export writes the pre-MG-3620 bytes for every chart fixture and prints "<severity> <code>: line N:" lines.
 add_test(NAME cli.chart_diagnostics
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -231,7 +475,7 @@ add_test(NAME cli.r6_export_report COMMAND mg_core_tests r6_export_report_check
          $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
 set_tests_properties(cli.r6_export_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_check: OK items=[0-9]+")
-set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
+set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "293 strategies")
 # MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
 add_test(NAME cli.presets COMMAND midigenesis presets)
 set_tests_properties(cli.presets PROPERTIES PASS_REGULAR_EXPRESSION "progressive_trance\t[a-z]+\t4/4\t.*historical.*\n[0-9]+ presets")
@@ -301,6 +545,10 @@ add_test(NAME cli.catalog_describe_limits COMMAND midigenesis catalog af_rondo) 
 set_tests_properties(cli.catalog_describe_limits PROPERTIES PASS_REGULAR_EXPRESSION "min_section_bars=[0-9]+.*min_register_span=[0-9]+.*fixture_sha256=")
 add_test(NAME cli.catalog_describe_unknown COMMAND midigenesis catalog no_such_strategy)
 set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
+# MG-3617 (F10, FR-6): the --metadata view equals the committed snapshot.
+add_test(NAME cli.catalog_metadata COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DSNAPSHOT=${PROJECT_SOURCE_DIR}/tests/catalog/metadata.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_metadata.cmake")
+set_tests_properties(cli.catalog_metadata PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "catalog_metadata: view equals tests/catalog/metadata.json")
 add_test(NAME cli.catalog_seed_sensitive COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>  # MG-1262
     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_seed_sensitive.cmake")
 set_tests_properties(cli.catalog_seed_sensitive PROPERTIES TIMEOUT 300)  # the script fails with FATAL_ERROR on any mismatch
@@ -328,6 +576,17 @@ add_test(NAME cli.beat_feel COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigen
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/beat_feel" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/beat_feel.cmake")
 set_tests_properties(cli.beat_feel PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "beat_feel: OK")
+# MG-3562: a compile over a base song names the controllers of unlocked tracks that it leaves out.
+mg_test_program(mg_core_tests compile_base_controllers_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/compile_base_controllers_check.cpp")
+target_link_libraries(compile_base_controllers_check PRIVATE mg_core mg_test_harness)
+target_include_directories(compile_base_controllers_check PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(compile_base_controllers_check)
+add_test(NAME cli.compile_base_controllers_function COMMAND mg_core_tests compile_base_controllers_check function)
+add_test(NAME cli.compile_base_controllers_commands COMMAND mg_core_tests compile_base_controllers_check commands
+    $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/compile_base_controllers")
+set_tests_properties(cli.compile_base_controllers_function cli.compile_base_controllers_commands PROPERTIES
+    TIMEOUT 600 PASS_REGULAR_EXPRESSION "compile_base_controllers_check: OK")
+
 # MG-3558: every command that writes a song checks all locks before saving: the shared check with each kind of lock, then the
 # commands (beat-feel keeps; pipeline, mgl patch and mgl compile --base refuse, no file). Written and compiled, not run.
 mg_test_program(mg_core_tests locks_before_saving_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/locks_before_saving_check.cpp")
@@ -1381,3 +1640,34 @@ set_tests_properties(cli.memory PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "
 add_test(NAME cli.experiment_lifecycle COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lifecycle_cli"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/lifecycle_cli.cmake")
 set_tests_properties(cli.experiment_lifecycle PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "lifecycle_cli: OK")
+
+# MG-3656 cli.factory_cli_route: `midigenesis_ws factory` over the Claude Code CLI route with the fake claude (absolute
+# path; every record a mock; no model, no connection) and `midigenesis factory` refusing the cli route (exit 7).
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGET midigenesis)
+    mg_test_program(mg_qt_tests factory_cli_route cli/factory/test_factory_cli_route.cpp)
+    target_link_libraries(factory_cli_route PRIVATE Qt6::Core)
+    target_compile_definitions(factory_cli_route PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_CLI_EXE="$<TARGET_FILE:midigenesis>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_cli_route)
+    add_dependencies(factory_cli_route midigenesis_ws midigenesis)
+    add_test(NAME cli.factory_cli_route COMMAND mg_qt_tests factory_cli_route)
+    set_tests_properties(cli.factory_cli_route PROPERTIES PASS_REGULAR_EXPRESSION "factory_cli_route: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-3684: `studio chart analyze --lead-title` with the pinned industrial lead-lane map (fixture chart, no private data).
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.chart_lead_title
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DCHART=${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart"
+                "-DMANIFEST=${PROJECT_SOURCE_DIR}/resources/MANIFEST.json" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lead_title"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_lead_title.cmake")
+    set_tests_properties(cli.chart_lead_title PROPERTIES PASS_REGULAR_EXPRESSION "chart_lead_title: OK" TIMEOUT 300)
+endif()
+# MG-3683: `studio chart calibrate` on a planted list (fixture chart under five titles, no private data).
+if(TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.chart_calibrate
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DCLI=$<TARGET_FILE:midigenesis>"
+                "-DCHART=${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_calibrate"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_calibrate.cmake")
+    set_tests_properties(cli.chart_calibrate PROPERTIES PASS_REGULAR_EXPRESSION "chart_calibrate: OK" TIMEOUT 300)
+endif()

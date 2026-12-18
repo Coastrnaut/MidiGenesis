@@ -1,0 +1,51 @@
+#pragma once
+// MG-3655: the verb panel's transport over the Claude API route (mg::ai::apiroute::ApiVerbRoute), the "api" verb route
+// beside the MG-3588 "cli" route. The panel shows the exact outbound text and asks the person to confirm before send();
+// before the first send of a song this transport asks the person, on the GUI thread, to allow the Claude API for that song
+// (naming the model, the key label and the cap). One attempt; nothing is resent; no other key, AI or offline path runs in
+// its place. Tests pass a consent runner and a scripted mock provider; nothing reaches a real model or the network.
+#include <QString>
+
+#include <functional>
+#include <memory>
+#include <mutex>
+
+#include "ai_verb_transport.h"
+#include "midigenesis/ai/api_verb_route.h"
+
+namespace mg::gui {
+
+class ApiRouteVerbTransport : public VerbTransport {
+public:
+    // Asks the person to allow the Claude API for this song; true = allowed. Called on the GUI thread. Empty: a modal
+    // question box.
+    using ConsentRunner = std::function<bool(const ai::apiroute::Preview& preview, const QString& songName)>;
+    ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner = {});
+
+    QString label() const override;
+    bool isMock() const override;
+    VerbSendResult send(const ai::verbs::VerbRequest& request) override;
+    void cancel() override;
+    void recordOutcome(const ai::verbs::VerbOutcome& outcome) override;
+    void setProject(const std::string& projectId, const QString& projectDir = {}) override;
+
+    std::string projectId() const;
+
+private:
+    bool askConsent(const ai::apiroute::Preview& preview);
+
+    std::shared_ptr<ai::apiroute::ApiVerbRoute> route_;
+    ConsentRunner runner_;
+    mutable std::mutex m_;
+    std::string projectId_;
+};
+
+// The default consent question (modal, GUI thread): model, key label, cap and this request's worst case; true = allowed.
+bool askApiConsentBox(const ai::apiroute::Preview& preview, const QString& songName);
+
+// The "api" verb route: chosen() says the person chose the Claude API; route() returns the current route session
+// (cached state only, null when not built or not available); probe() builds it on the person's click.
+void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
+                             std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner = {});
+
+}  // namespace mg::gui

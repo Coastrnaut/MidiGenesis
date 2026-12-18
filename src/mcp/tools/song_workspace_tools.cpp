@@ -393,7 +393,7 @@ void registerSongMergeTools(ToolRegistry& r) {
     Json out = parse(R"J({"type":"object","required":["operation","applied","target","incoming_revision","ancestor_revision","taken","conflicts","renumbered"],"properties":{
       "operation":{"type":"string","enum":["merge","promote"]},"applied":{"type":"boolean"},"target":{"type":"object"},
       "incoming_revision":{"type":"string"},"ancestor_revision":{"type":"string"},"taken":{"type":"array","items":{"type":"string"}},
-      "conflicts":{"type":"array","items":{"type":"object"}},"renumbered":{"type":"array","items":{"type":"object"}},"candidate":{"type":"object"},"result":{"type":"object"}}})J");
+      "conflicts":{"type":"array","items":{"type":"object"}},"renumbered":{"type":"array","items":{"type":"object"}},"left_out":{"type":"array","items":{"type":"object","required":["part","reason"],"properties":{"part":{"type":"string"},"reason":{"type":"string"}}}},"candidate":{"type":"object"},"result":{"type":"object"}}})J");
     addTool(r, "song.merge", "Merge a branch into the granted branch",
             "Stages the studio's three-way merge of `from` (branch, revision id or named version) into `into` and reports the "
             "items taken, the conflicts (locked material and plan changes are conflicts) and the target token. With apply it "

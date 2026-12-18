@@ -1,1 +1,250 @@
-{"migrations": []}
+{
+ "migrations": [
+  {
+   "id": "expect_controlled_surprise",
+   "kind": "class",
+   "from": "selector",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives expect_controlled_surprise an existing-part profile surface, so it is classed profile (was selector); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "expect_implication_realization",
+   "kind": "class",
+   "from": "selector",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives expect_implication_realization an existing-part profile surface, so it is classed profile (was selector); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "expect_leap_compensation",
+   "kind": "class",
+   "from": "selector",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives expect_leap_compensation an existing-part profile surface, so it is classed profile (was selector); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "expect_phrase_arch",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives expect_phrase_arch an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "expect_repetition_avoidance",
+   "kind": "class",
+   "from": "selector",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives expect_repetition_avoidance an existing-part profile surface, so it is classed profile (was selector); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "motif_fragmentation",
+   "kind": "class",
+   "from": "action",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives motif_fragmentation an existing-part profile surface, so it is classed profile (was action); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "motif_interpolation",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives motif_interpolation an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "motif_interval_contraction",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives motif_interval_contraction an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "motif_interval_expansion",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives motif_interval_expansion an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "motif_inversion_answer",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives motif_inversion_answer an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "motif_pitch_rotation",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives motif_pitch_rotation an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "motif_recombination",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives motif_recombination an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "motif_repetition",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives motif_repetition an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "motif_retrograde_answer",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives motif_retrograde_answer an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "motif_sequence_down",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives motif_sequence_down an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "motif_sequence_up",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives motif_sequence_up an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "search_bidirectional_phrase",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives search_bidirectional_phrase an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "search_cadence_target",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives search_cadence_target an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "search_dp_smooth",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives search_dp_smooth an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "search_exact_endpoint",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives search_exact_endpoint an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "search_forward_check",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives search_forward_check an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "search_interval_budget",
+   "kind": "class",
+   "from": "selector",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives search_interval_budget an existing-part profile surface, so it is classed profile (was selector); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "search_rhythm_conditioned",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives search_rhythm_conditioned an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "vl_assignment_motion",
+   "kind": "class",
+   "from": "selector",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives vl_assignment_motion an existing-part profile surface, so it is classed profile (was selector); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "vl_common_tone",
+   "kind": "class",
+   "from": "selector",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives vl_common_tone an existing-part profile surface, so it is classed profile (was selector); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "vl_contrary_outer",
+   "kind": "class",
+   "from": "selector",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives vl_contrary_outer an existing-part profile surface, so it is classed profile (was selector); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "vl_register_aware",
+   "kind": "class",
+   "from": "selector",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives vl_register_aware an existing-part profile surface, so it is classed profile (was selector); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "vl_shortest_path",
+   "kind": "class",
+   "from": "other",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives vl_shortest_path an existing-part profile surface, so it is classed profile (was other); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "vl_spacing_targets",
+   "kind": "class",
+   "from": "selector",
+   "to": "profile",
+   "commit": "8ed8996b1",
+   "reason": "MG-3645 in-place re-pitch adapter gives vl_spacing_targets an existing-part profile surface, so it is classed profile (was selector); snapshot regenerated in 8ed8996b1 without this row (MG-3645 amendment 001)"
+  },
+  {
+   "id": "rg_hemiola",
+   "param": "variant",
+   "kind": "unit",
+   "commit": "c4667ddb0",
+   "reason": "variant is a whole-number index; the unit text records Music P7 (fractions gave no distinct output) (MG-3645 amendment 001)"
+  },
+  {
+   "id": "rg_hemiola",
+   "param": "variant",
+   "kind": "integer",
+   "commit": "c4667ddb0",
+   "reason": "variant became a whole number in chart-morph (c4667ddb0); fractional values gave no distinct output (MG-3645 amendment 001)"
+  }
+ ]
+}

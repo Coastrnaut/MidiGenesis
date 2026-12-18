@@ -426,6 +426,19 @@ add_test(NAME cli.studio.chart_analyze COMMAND mg_core_tests chart_analysis_chec
 set_tests_properties(cli.studio.chart_analyze PROPERTIES PASS_REGULAR_EXPRESSION "chart_analysis_check cli: OK" TIMEOUT 180)
 add_test(NAME mgl.chart_analysis_planted_corpus COMMAND mg_core_tests chart_analysis_check planted "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(mgl.chart_analysis_planted_corpus PROPERTIES PASS_REGULAR_EXPRESSION "chart_analysis_check planted: OK" TIMEOUT 180)
+# MG-3637: CHART v2 beside v1 (v1 golden, frozen definition, role cap, velocity bands, sparse lanes, diagnostic, MCP)
+add_test(NAME mgl.chart_analysis_v2 COMMAND mg_core_tests chart_analysis_check v2 "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mgl.chart_analysis_v2 PROPERTIES PASS_REGULAR_EXPRESSION "chart_analysis_check v2: OK" TIMEOUT 180)
+# MG-3642: per-title headroom report (core arithmetic, guards, slices, statuses, pinned output; CLI and MCP equality).
+mg_test_program(mg_core_tests chart_headroom_check mgl/chart_headroom_check.cpp)
+target_link_libraries(chart_headroom_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(chart_headroom_check)
+add_test(NAME mgl.chart_headroom COMMAND mg_core_tests chart_headroom_check core "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mgl.chart_headroom PROPERTIES PASS_REGULAR_EXPRESSION "chart_headroom_check core: OK" TIMEOUT 300)
+add_test(NAME cli.studio.chart_headroom COMMAND mg_core_tests chart_headroom_check cli "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(cli.studio.chart_headroom PROPERTIES PASS_REGULAR_EXPRESSION "chart_headroom_check cli: OK" TIMEOUT 300)
+add_test(NAME mcp.chart_headroom COMMAND mg_core_tests chart_headroom_check mcp "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mcp.chart_headroom PROPERTIES PASS_REGULAR_EXPRESSION "chart_headroom_check mcp: OK" TIMEOUT 300)
 # MG-3595 (design v2 F8 minimum): trace - every chart note has a unique trace and the score is unchanged; core - the
 # source-preserving refresh (unchanged, exact delta proved by re-application, refusals naming the first mismatch);
 # mcp: chart.from_score equals the core object; cli: `studio chart from-score` (in process) equals the core and MCP
@@ -458,3 +471,21 @@ target_link_libraries(chart_protection_check PRIVATE mg_core)
 mg_apply_flags(chart_protection_check)
 add_test(NAME core.chart_protection COMMAND mg_core_tests chart_protection_check)
 set_tests_properties(core.chart_protection PROPERTIES PASS_REGULAR_EXPRESSION "chart_protection_check: OK" TIMEOUT 300)
+# MG-3620 amendment 001 (F13 T009): the proposal selector (linked returns pass as a whole) and the 001-shaped dev chains.
+mg_test_program(mg_core_tests chart_proposal_check mgl/chart_proposal_check.cpp)
+target_link_libraries(chart_proposal_check PRIVATE mg_core)
+mg_apply_flags(chart_proposal_check)
+add_test(NAME core.chart_proposal COMMAND mg_core_tests chart_proposal_check)
+set_tests_properties(core.chart_proposal PROPERTIES PASS_REGULAR_EXPRESSION "chart_proposal_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests chart_empty_take_check mgl/chart_empty_take_check.cpp)
+target_link_libraries(chart_empty_take_check PRIVATE mg_core)
+mg_apply_flags(chart_empty_take_check)
+add_test(NAME core.chart_empty_take COMMAND mg_core_tests chart_empty_take_check)
+set_tests_properties(core.chart_empty_take PROPERTIES PASS_REGULAR_EXPRESSION "chart_empty_take_check: OK" TIMEOUT 300)
+
+# MG-3681: regression cases of the week's failures as product guards (tier_gate, never full or windows_only).
+mg_test_program(mg_core_tests regress_term_set_check mgl/regress_term_set_check.cpp)
+target_link_libraries(regress_term_set_check PRIVATE mg_core)
+mg_apply_flags(regress_term_set_check)
+add_test(NAME regress.term_set COMMAND mg_core_tests regress_term_set_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(regress.term_set PROPERTIES PASS_REGULAR_EXPRESSION "regress.term_set: OK" TIMEOUT 300)

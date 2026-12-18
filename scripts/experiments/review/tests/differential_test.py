@@ -230,7 +230,7 @@ def minimize(tools, work, case, budget=60):
 
 def pin(tools):
     def h(path):
-        return sha(Path(path).read_bytes())
+        return ev.file_hash(path)  # tool binaries exceed the review-serve request limit; hash the file by path
     git = subprocess.run(["git", "-C", str(HERE), "rev-parse", "HEAD"], capture_output=True, text=True)
     return dict(git=git.stdout.strip() or None, tools={Path(t).name: h(t) for t in (tools.native, tools.cli, tools.mcp, tools.export)},
                 harness=h(Path(__file__)))
@@ -569,6 +569,10 @@ def main():
                               legs(tools, tmp / "min", [dict(c, data=small)])[c["id"]])
                 new.append(c["id"])
                 print("NEW FAILURE", c["id"], "->", path, json.dumps(rows[c["id"]])[:400], flush=True)
+        # The replay path is exercised every run: an agreeing case saved as a record must replay intact and not reproduce.
+        original = items[0]
+        trip = replay(tools, tmp / "replay", record(tools, tmp / "round-trip", original, a.seed, rows[original["id"]], "round trip"))
+        check(trip["reproduces"] is False and trip["seed"] == a.seed, "record round trip replays and does not reproduce")
         stdio_count = sum("stdio" in r for r in rows.values())
         print(f"contracts: {len(items)} cases, {stdio_count} through stdio, {len(new)} new mismatches", flush=True)
         exported = export_leg(tools, tmp / "export", items)

@@ -16,6 +16,11 @@ a model.
 
 The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the [MCP page](../mcp/README.md).
 
+Every command, MCP tool, studio action, schema id, matcher mode, sidecar, binding and trace format is listed with its
+owning MG id, spec folder and support state (supported, read-only or unsupported, with a reason) in the generated
+[interface index](../../tests/resources/generated/reference/interfaces/interface-index.json) (MG-3694). CTest
+`governance.interface_index` fails when it is out of date; regenerate it with `cmake/regen_generated.cmake`.
+
 ## Write or revise MG Chart source
 
 To review an existing performance, extract the complete section first.
@@ -51,6 +56,15 @@ base. Pick one of `--transpose N` (−48 to 48 semitones),
 least 12 pitches wide). Add `--note-indices 1,3` for the first and third
 editable notes. Omit it to select all editable notes. Drum lanes are excluded.
 Review the added and removed events before keeping the proposal.
+
+To silence a lane for one section, or to delete a hook there (MG-3673), give
+`chart-write` an unmodified preserve extraction of a `CHART 3` chart with
+`--empty` (MCP: `"empty": true` and `"notes": []`). The section gets the line
+`TAKE <lane> preserve empty` (with the lane's `order` clause, if any). Notes
+that cross the section's edges stay, and `emptied` lists every removed note
+with its 1-based index, start, duration, pitch and velocity. An empty note list
+without `--empty` is still refused (`chart.write.notes`). A CHART 2 or older
+source is refused with `chart.write.version`, and older readers refuse the line.
 
 Run `midigenesis strategies --shape-notes` for existing-part strategies.
 The extracted `request.notes` array has four fields per attack. The adjacent
@@ -131,8 +145,153 @@ Strategy indices select which changes survive after evaluating the full
 editable part. Explicit changes apply last by original one-based index.
 Use absolute `start` and `duration` in local 480 PPQ ticks, `pitch` on
 pitched lanes and `velocity`. Every omitted field keeps its current value.
-The tool adds no attacks. It leaves the controller stream unchanged.
+A strategy may add and remove notes (MG-3644, owner decision 171): an added
+note is listed in `added` and counted in `strategy_added`; a dropped input
+note is an omission with reason `strategy`. Explicit changes add no attacks.
+It leaves the controller stream unchanged.
 Only note fields survive, including the duration effect of articulation.
+
+`--legacy-reader` (MG-3683 amendment 001, opt-in) on `chart-extract`,
+`chart-write`, `chart-replace` and `midi-export FILE.mgchart --dialect ...` reads
+a chart as `studio chart analyze` does, so archived charts with checker errors
+(an unknown pattern, a short bar) can be extracted, written back and exported.
+Only a fatal reading or a missing end-of-song line refuses. A write or replace may add
+no checker error the base did not have (`chart.write.check`). Every result names
+the mode as `reader` {mode legacy, amendment MG-3683/001, tolerated_errors};
+midi-export prints it on standard error. Without the flag nothing changes.
+
+`midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--out NEW.mgchart]`
+(MG-3644) writes the full notes of whole lanes in one step. The request is
+`{"schema":"mg.chart.replace/1","dialect":"funk","source_sha256":PARENT_SHA,
+"lanes":[{"lane":"BASS","notes":[{"start","duration","pitch","velocity"},...]}]}`
+with absolute ticks, or `"scopes":[{"lane","section","notes"}]` with
+section-local ticks. Pitches may change and notes may be added or removed.
+Notes that cross a section boundary must equal the parent's crossing notes.
+One check runs on the final notes of every lane: a same-pitch note that starts
+before an earlier one is released is refused with both notes named
+(`chart.replace.overlap`) when either is new. Every changed section is then
+written as a preserved `TAKE` through `chart-write`, so its checks still run.
+`--out` is written only when every check passes. The answer lists, per
+written section, the `added` and `removed` notes and the new `note_count`.
+
+**Edit trace (MG-3649).** Every `chart-morph`, `chart-write` and `chart-replace`
+result (and each `chart-replace` scope) carries `edit_trace`, an
+`mg.edit.trace/1` object for its lane and section: `dialect`, `lane`,
+`section`, `begin_tick`, `end_tick`, `scope_sha256` (null for a new lane),
+`before_sha256`, `after_sha256`, `directives` and `occurrences`, and `counts`
+(`unchanged`, `added`, `removed`, `changed`, `reverted`, `trimmed`). A
+directive is `{index, op, request_index, lane, section}`: a morph's strategy,
+`input_policy` or `policy` is one directive and each explicit change is one
+more; a write is `write` and a replace scope is `replace`, with the position of
+its request entry. Each occurrence names one note the edit touched:
+`{occurrence_id, kind, directive, before, after, changed_fields, paired,
+reason, ids}`, kind `added`, `removed`, `changed`, `reverted` (a re-pitch undone
+for a locked overlap; `after` is the attempted note) or `trimmed` (a re-pitch
+whose duration a same-pitch trim cut). `before` and `after` hold absolute
+`onset`, `duration`, `pitch` and `velocity`. `ids` joins the four id schemes:
+`scope_index` (the note's 1-based position in `chart-extract`, which the review
+evidence id hashes with `scope_sha256`), `trace_key` (the MG-3595 note trace),
+and `midi_before` and `midi_after` (`midigenesis events` ids of the old and new
+bytes). The `occurrence_id` is `midi_before`, else `midi_after`. Unchanged notes
+are counted, not listed. A morph pairs notes by request index; a write or
+replace pairs them as `events pair` does, and a note left unpaired is listed
+with `paired: false`. The trace names how it paired in `matcher`:
+`{"schema": "mg.edit.pair/1", "mode": "index"}` for a morph, and the
+`edit-2tick` matcher below for a write or replace. The trace repeats byte for
+byte. Review rows embed it and coverage receipts count from it, gross; a
+reverted note is never counted as changed. A receipt lists the matchers it
+counted with in `matchers`. The trace also names which ids it uses (MG-3649
+amendment 001): `id_scheme` is `{"schema":"mg.occurrence.id/1","logical":null}`.
+The `matcher` object is open (at least `schema` and `mode`); readers ignore
+matcher fields they do not know.
+
+**Generator ids in the trace (MG-3692).** A `chart-write` request, and a
+`chart-replace` lane or scope entry, may carry `generated`: a list of 1 to 64
+`{strategy, notes}` entries saying which catalogue strategy produced which of
+its notes (1-based positions in that request's or entry's `notes`, each
+position at most once). The strategy must be a registered, enabled catalogue
+strategy; an unknown or disabled id, a policy editor that is not a catalogue
+strategy (such as `silence`) and the ops `write`, `replace`, `changes`,
+`policy` and `input_policy` are refused (`chart.write.generator`,
+`chart.replace.generator`). The declaration changes only the trace: each entry
+becomes a directive whose `op` is the strategy id and whose `generator` is
+`{strategy, strategy_version, catalogue_sha256, basis: "declared",
+declared_notes, traced_notes}`. When every note is declared there is no
+`write` (or `replace`) directive and the removed notes belong to the first
+entry. A `chart-morph` strategy directive carries the same object with `basis:
+"ran"`. Every occurrence of a generator directive carries `generator`
+(`strategy@version`). `catalogue_sha256` is the digest of every catalogue
+strategy's `id@version`, the same as the reproducibility manifest's
+`catalog.sha256`. A trace with no generator directive is unchanged.
+
+**Note matchers (MG-3676).** `midigenesis events FILE.mid --json` lists every
+note with a stable id. `midigenesis events pair A.mid B.mid [--match identity|edit-2tick] --json`
+pairs the notes of two files. Every answer names its matcher as
+`{"schema": "mg.match/1", "mode", "version", ...}`; version 1 of each mode is
+the behaviour from before it had a name, so naming it changes no pair and no
+verdict.
+
+- `identity` pairs only notes with the same id (track, onset, pitch and
+  repeat count).
+- `edit-2tick` (the default) also pairs a note moved by an octave, a note whose
+  pitch changed alone at an onset, and a note moved by 1 or 2 ticks, each only
+  when exactly one candidate fits. `--tolerance N` changes the 2; the matcher
+  then shows `tolerance_ticks` N and `tolerance_override: true`. It is refused
+  with `identity`.
+- `hook-legacy-ppq8` is the hook check (`events hook`, below).
+
+Notes left unpaired are grouped per track by onset (onsets within the mode's
+tick tolerance join one group). Each group with notes on both sides is listed
+in `groups` as `{track_name, first_onset, last_onset, a, b, ambiguous}` with
+the note ids of each file. `ambiguous` is true when a side has more than one
+note, for example a three-note chord re-pitched in place; such notes are
+never paired and are counted in `counts.ambiguous_a` and `counts.ambiguous_b`.
+
+`midigenesis events hook FINAL.mid --map MAP.json --o-sha256 HEX --json`
+measures how many hook occurrences of a frozen hook map survive in the final
+file: the lead's highest note per onset (drum channel 10 left out), the first
+note within an eighth of a quarter note of each hook tick. It prints `exact`,
+`transposed`, `lost`, the first five `lost_at` lines and every line in
+`lost_lines`, `survival` and `label` (`lead/hook replaced` at 0), the same
+numbers as the review scripts. A map for another original reads
+`map_mismatch`.
+
+`midigenesis events compare STEPS.tsv --json` runs the old matcher
+(`edit-2tick` version 1) and the new one (`identity` version 1) side by side.
+The file has a header with `step`, `final` and `parent`, and optionally
+`original` and `keymap`; paths are relative to the file. Each step reports
+`pairs`, `unresolved_a`, `unresolved_b`, `ambiguous` and `changed_gross` for
+both matchers (plus `silent_new`, `unknown_new` and `unresolved_new` with a key
+map) and lists in `changed` every number that differs. A step whose files
+cannot be read is reported as `failed`. The comparison only reports; it
+replaces nothing. Exit codes: 0 read, 2 usage or a malformed file, 3 a file
+that cannot be read, 4 a map or MIDI that cannot be parsed.
+
+**Occurrence sidecar (MG-3677).** `midi-export CHART --dialect D --out
+FILE.mid --occurrences SIDECAR.json` also writes an
+`mg.export.occurrences/1` record of the exported file; without the option the
+MIDI is unchanged. It names `midi_sha256`, `chart_sha256`, `dialect`,
+`timing_rules`, `id_scheme`, `lineage` and `counts` (`notes`, `inherited`,
+`new`, `untraced`), and has one row per note-on in file order: `stream`
+(`track` and the note's index among the track's note-ons), `lane`, `source`
+(`first_line` and `last_line` of the chart statement that placed it; a
+derived note has its root's), `occurrence` (the MG-3595 trace key),
+`note_on` and `note_off` (`t<track>.m<message>`, empty for an unterminated
+note), `midi_id` (the `events` id), `logical_id` and `origin`. A logical id is
+`L` and 16 hex of the sha256 of a root and the occurrence key; it never comes
+from pitch or time. With `--lineage-sidecar PREV.json --lineage-trace
+TRACE.json` (the previous export's sidecar and the edit result or trace that
+made this chart) a note the trace links to an earlier note keeps that note's
+logical id, an unchanged note keeps its own, and an added note gets a new one
+whose root also covers the trace, so a removed id never comes back. A trace
+note missing from a sidecar (`occurrences.lineage_missing`) or one logical id
+given twice (`occurrences.lineage_duplicate`) refuses the export with exit 5,
+and nothing is written. `midigenesis occurrences join --trace TRACE.json
+--before PREV.json --after NEW.json [--out FILE.json]` lists each trace
+occurrence with `logical_before` and `logical_after`
+(`mg.occurrences.join/1`). Research's oracle and the conformance companion
+join on `midi_id`, `occurrence` and `logical_id`. All outputs repeat byte for
+byte.
 
 ```powershell
 $sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
@@ -291,6 +450,19 @@ midigenesis experiment --workspace private-run --cancel
 
 Repeat the first command to resume. Keep the same inputs, plan, deep flag, shortlist size and build. Worker and wall limits may change. Dispatch stops before the deadline to leave time for verification. A running subprocess can take longer to return. Check `stop`, `primary_complete` and `pending`. Exit 3 means interrupted or incomplete. An incomplete run keeps the reference.
 
+A `QUIET` file stops dispatch at once (`stop` is `QUIET`). Whole-machine CPU above 80% for two samples, low memory or
+low disk space make the runner wait instead: it polls with back-off (1, 2, 4 ... 30 s) for at most `--max-wait SECONDS`
+(default 600; `0` stops at once), records each wait in `capacity_waits` and does not count the wait against the time
+budget. If the pressure does not clear, `stop` names it: `CPU pressure`, `memory pressure` or `low disk space`.
+Every `result.json` carries `rules_stamp` and `rule_hashes` at its top level: the stamp and rule hashes accept.py
+records for a default acceptance of a new step (with the plan's keymap), whether or not any row ran acceptance.
+`cpu_seconds` is the CPU time of this run's process tree: on Windows the runner puts itself in its own job
+object, so its native children count and other work in the containing job does not (`cpu_scope` says which);
+`cpu_seconds_process` is the runner's Python process alone.
+A completed row that is not eligible carries `kept`: the workspace paths of its candidate pair (`chart`, `midi`;
+null when no candidate was built, for example a refusal before scoring) and `refusal`, its refusal record (status,
+reason, edit, scores and deltas), so the refusal can be checked independently, for example with accept.py.
+
 Replace the paths and SHA-256 placeholders below. Keep the credited reference MIDI and the original review protections. The question describes the comparison. It never supplies note edits.
 
 ```json
@@ -316,13 +488,164 @@ Replace the paths and SHA-256 placeholders below. Keep the credited reference MI
 `section` and `plan` (an empty `{}` when there are no guards). `kit` and `mix` are required even when no audio is
 staged.
 
-Each of up to four files is a JSON array of 1–50 saved `{"bundle":[...]}` or `{"morph":{"changes":[...]}}` objects. The latter use the reference lane and batch section. Bundles preserve explicit linked scopes. IDs start at `A-01`. Supply the same array as `edits` instead of `file` for inline data. The program never invents missing alternatives. The default is 50 unique comparisons in 90 seconds. Deep mode allows 200 in 300 seconds. Use one worker when another session is busy.
+Each of up to four files is a JSON array of 1–50 saved `{"bundle":[...]}`, `{"morph":{"changes":[...]}}` or `{"replace":{"path","sha256"}}` objects. A replace entry (MG-3644, owner decisions 171-175) pins an `mg.lane.replace/1` file (`{"schema":"mg.lane.replace/1","lanes":[{"lane","notes"}]}`, absolute ticks, at most 8 MiB and 16 lanes) that is applied with `chart-replace`; its digest is checked when the plan is read and again when it is applied. Its row carries `replaced_lanes`, `notes_added` and `notes_removed`. Every scored replace row, and every row whose note count changed, also runs the independent acceptance (`accept.py`, with the plan's keymap) against the parent and the original (or the parent) and carries `acceptance` (verdict, causes); it is eligible only on "strict pass". Batches may mix entry kinds. The latter use the reference lane and batch section. Bundles preserve explicit linked scopes. IDs start at `A-01`. Supply the same array as `edits` instead of `file` for inline data. The program never invents missing alternatives. The default is 50 unique comparisons in 90 seconds. Deep mode allows 200 in 300 seconds. Use one worker when another session is busy.
 
-Direct `choices` each have an `id` and a `bundle` of 1–512 supplied edits. An optional pinned `take` must agree with those edits. Optional `original` binds an earlier source and MIDI for additional deltas. For choices and batches, set `round` to 1–3 and use e.g. `"when":{"A-01":"dual"}` to require earlier observations. Conditions are cumulative. Signals include `scored`, `dual`, `strict`, `tie`, `loss`, `no_gain`, `contact`, `coverage_loss` and `refused`. An optional plan-level `minimum_gain` raises the strict floor on each normalized delta above the default 1e-9. Raw gains remain visible. Diagnostic controls use `control:true`. A selectable duplicate shares the proof and keeps its own ID. A protected refusal differs from a comparable tie. A condition on an earlier choice that is pending, failed or invalid leaves the later choice unresolved (listed in `outstanding`), never skipped; an unresolved control blocks a recommendation. Optional `groups` declare linked groups (`id`, `primary` = the combined choice, `members` = its single arms, `required` ⊆ members): the primary is tested intact whatever its arms do, a group with a required arm left open is unqualified, and an open optional arm only makes its attribution `unknown`. With `original`, each eligible row gets `ten_a`: two separate records of the same final pair, against its parent and against the original, both strict (CHART above 0.90, both deltas above the floor, same terms and lead); deltas are never added across steps. An optional `card` (`mg.card/1`, MG-3626) fixes the question, one or two named terms from the profile's menu (funk: motif_recurrence, stepwise_ratio, scale_alignment, role_separation; velocity_range, the timing terms and chromaticism are reported only), the protections and whether a sound check is required, before any comparison; `question` must equal `card.question`, and a choice that changes a frozen field is refused before scoring. An optional `guards` binding (`profile`, `sha256`) stays out of the editor's view. Each scored row gets `card_outcome`: per-term deltas against the minima, `labels` (`velocity_only`, `timing_only`, `card_met`, `card_missed`, `gain_off_card`, `guard_failed:<id>`, `guard_open:<id>`), `velocity_points` and `better`. Every label is report-only (owner decision 128: timing-only gains count; decision 136: the hook guard never blocks); the card never changes `eligible`, the strict shortlist or the 0.90 gate. A shortlisted choice whose MIDI has a note softer than the parent's quietest note on the same track needs a passing MG-3608 receipt for that cell (owner decisions 108 and 110): bind `audibility` (`setup` pinned by sha256, `receipts` folder; local only) and the runner calls `studio audibility check`; without receipts, or with a missing or failing one, the choice leaves the shortlist and its `audibility` record names each refused cell or note (MG-3627).
+Direct `choices` each have an `id` and a `bundle` of 1–4096 supplied edits; more than 512 are recorded as ordered parts of 512 (`parts`, for example `[512, 88]`) and applied as one step, each scope written once on its final notes. An overlap refusal names the bundle positions and parts involved. Separately, every kind of choice (lane replaces included) may make at most 4096 per-note mutations against its parent, counted gross: a changed note counts once (field totals beside it), plus every added and every removed note. The declared count is checked before any write and the assembled count before scoring; above it the choice is refused `expanded_mutations_exceed_4096`. Two entries that set one field of one note to different values are refused as conflicting writes; exact repeats merge. Each row carries `cost` and an `mg.mutation_cost/1` block, and the result carries `batch_costs`. An optional pinned `take` must agree with those edits. Optional `original` binds an earlier source and MIDI for additional deltas. For choices and batches, set `round` to 1–3 and use e.g. `"when":{"A-01":"dual"}` to require earlier observations. Conditions are cumulative. Signals include `scored`, `dual`, `strict`, `tie`, `loss`, `no_gain`, `contact`, `coverage_loss` and `refused`. An optional plan-level `minimum_gain` raises the strict floor on each normalized delta above the default 1e-9. Raw gains remain visible. Diagnostic controls use `control:true`. A selectable duplicate shares the proof and keeps its own ID. A protected refusal differs from a comparable tie. A condition on an earlier choice that is pending, failed or invalid leaves the later choice unresolved (listed in `outstanding`), never skipped; an unresolved control blocks a recommendation. Optional `groups` declare linked groups (`id`, `primary` = the combined choice, `members` = its single arms, `required` ⊆ members): the primary is tested intact whatever its arms do, a group with a required arm left open is unqualified, and an open optional arm only makes its attribution `unknown`. With `original`, each eligible row gets `ten_a`: two separate records of the same final pair, against its parent and against the original, both strict (CHART above 0.90, both deltas above the floor, same terms and lead); deltas are never added across steps. An optional `card` (`mg.card/1`, MG-3626) fixes the question, one or two named terms from the profile's menu (funk: motif_recurrence, stepwise_ratio, scale_alignment, role_separation; velocity_range, the timing terms and chromaticism are reported only), the protections and whether a sound check is required, before any comparison; `question` must equal `card.question`, and a choice that changes a frozen field is refused before scoring. An optional `guards` binding (`profile`, `sha256`) stays out of the editor's view. Each scored row gets `card_outcome`: per-term deltas against the minima, `labels` (`velocity_only`, `timing_only`, `card_met`, `card_missed`, `gain_off_card`, `guard_failed:<id>`, `guard_open:<id>`), `velocity_points` and `better`. Every label is report-only (owner decision 128: timing-only gains count; decision 136: the hook guard never blocks); the card never changes `eligible`, the strict shortlist or the 0.90 gate. A shortlisted choice whose MIDI has a note softer than the parent's quietest note on the same track needs a passing MG-3608 receipt for that cell (owner decisions 108 and 110): bind `audibility` (`setup` pinned by sha256, `receipts` folder; local only) and the runner calls `studio audibility check`; without receipts, or with a missing or failing one, the choice leaves the shortlist and its `audibility` record names each refused cell or note (MG-3627).
 
 Inspect `result.json`. The score ranking prioritizes the smaller gain and then the sum of gains, with stable IDs for ties. `best_comparisons` includes verified gains below target. The strict shortlist requires both gains, unchanged coverage and known terms, protection checks and a chart score strictly above 0.90. Different MIDI hashes can tie. No automatic adoption occurs. An optional local `title` and `objective` stage a separate private audio request. Sound stays unknown without evidence.
 
 For local stdio run `python -I -B PACKAGE/morph_stdio.py --bin-dir PACKAGE --handoff-root PRIVATE_DIR` with an existing private root. Call `chart.experiment` with `action:"start"` or synchronous `"run"`, `plan` and optional `budget:{"deep":true,"workers":1,"top":2}`. Replace reference file bindings with inline UTF-8 `source`, `sha256`, `reference_base64` and `midi_sha256`. Inline batches accept `edits` only. For `status`, `cancel` or `resume`, pass just the action and returned `run_id`. Client paths and audio dispatch are disabled.
+
+#### Experiment arms (MG-3651)
+
+An arm runs one plan template over a list of titles or steps and reads the results together:
+
+```text
+midigenesis experiment arm ARM.json --workspace ARM_DIR [--rerun ITEM] [--max-wait SECONDS]
+midigenesis experiment arm --status --workspace ARM_DIR
+midigenesis experiment arm merge A/arm-receipt.json B/arm-receipt.json --out MERGED.json
+```
+
+`ARM.json` (`mg.experiment.arm/1`) holds `identity` (`route` offline, cli or api: where the songs came from; `sheet`, the
+prompt-sheet version; `prototype`; and the call settings the songs were made with: `model`, `effort`,
+`output_ceiling`, `wall_limit_s`, copied into every attempt record), `template` (one `mg.experiment/1` plan), `items` (1-256; each an `id`, an optional
+`title`, and overrides of the reference keys `source`, `midi`, `lane`, `section`, `lead`, `lead_section` or of
+`choices`), `lanes` (the eligible lanes) and `settings` (`workers`, `seconds`, `max_wait`, `cap`). Each item is an
+ordinary experiment in `items/<id>/run-<attempt>`; its record `items/<id>/item.json` is written before its line is
+printed. `arm-receipt.json` (`mg.experiment.arm_receipt/1`) merges the items' coverage receipts per parent chart and lead
+and reads `COMPLETE` only when every item is finished, every merged receipt is `COMPLETE` and every declared lane is
+accounted for. The workspace pins the declaration: any other declaration is refused `arm.mixed`, and receipts of two
+arms (other identity) never merge. A second run skips finished items and continues an interrupted one in its own
+folder; `--rerun ITEM` makes a new attempt and keeps the old one. QUIET stops the arm before the next item, pressure
+waits up to `max_wait`, and `cap` stops it after that many items. Arms are offline: nothing is sent to a model. Exit 0
+when every item is finished, 3 when the arm stopped early, 2 on a refusal.
+
+#### Song factory (MG-3656)
+
+The factory sends one Create request per pool cell and keeps every attempt:
+
+```text
+midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose P]
+                            [--protocol-sha256 H --pin-lock-sha256 H] [--dialect funk|industrial|mixed]
+midigenesis factory run     --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run]
+                            [--quiet-dir DIR] [--consent-max-age-hours 1..168]
+midigenesis factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N
+midigenesis factory release --run DIR --author NAME
+midigenesis factory usage   --run DIR --five-hour P --weekly P
+midigenesis factory consent --run DIR --plan-sha256 SHA
+midigenesis factory status|pause|resume|stop --run DIR [--json]
+```
+
+`ARM.json` (`mg.factory.arm/1`) is the factory arm label: `route` (`mock` here; `cli` runs in `midigenesis_ws factory
+...`, the same commands; `api` comes with MG-3655), `sheet` (`create-v1`), `model`, `effort`, `max_tokens`,
+`pause_limit` (1-95, default 95), `cli_version` (cli) and `mock` (a `mg.factory.mock/1` script). Its sha256 is the label;
+a run folder holds one label and one pool, and anything else is refused `factory.mixed`. `POOL.json`
+is either a cell list (`mg.factory.cells/1`: `number` 1-9999, `title`, `brief` (the Create sentence) and `seed`) or an
+MG-3653 brief pool (`mg.factory.pool/1`, checked first): each brief becomes a cell with its number, title and seed and,
+as the Create sentence, MG-3654's brief block. `run.json` pins the file's sha256 and schema; any other schema is refused
+(`factory.pool_schema`). Factory arm
+labels are not experiment arms: songs of two labels become two experiment arms (MG-3651) with their identity recorded.
+
+`plan` writes `run.json`, each cell's exact outbound bytes (`cells/NNN/request.txt`, frozen: every send checks their
+hash), prints cell 1's bytes and the plan sha256, and sends nothing. `consent` approves that exact plan once (owner
+decision 201); any change to the plan needs a new approval. `run` sends each cell that has no attempt yet, at most `--jobs`
+(default 8) at a time. Before each send it checks, in order, the `STOP` file (stop), the `PAUSE` file (pause), the cap,
+and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
+minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
+`factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 79%). A spend, usage-limit or login
+refusal stops the run; a rate limit pauses it; nothing is retried, resent or switched. Each attempt's record
+(`cells/NNN/attempt-K/record.json`, `mg.factory.attempt/1`: song id, `purpose` from `plan --purpose` (default `dev`),
+`route_assigned`/`route_actual`/`route_match`, `consent_receipt_id`, `budget` (the usage reading it went on), and an
+`actor` on the record and on each join) is written before the send and again before its line is
+printed; an attempt with no outcome is `uncertain` and is sent again only by `factory rerun`, which makes attempt K+1 of
+the same request. A reply in several turns is flagged; `joined.txt` joins it by the seam rule (`repeat`, `line_end`,
+`cut_line`, each recorded; a turn with no text is no seam) and a seam the rule cannot read holds the cell
+(`factory.seam_unresolved`). With `--pilot N` only the first N cells run until `factory release --author NAME`. Exit 0
+every cell has an outcome, 3 a cell is uncertain or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
+the route is not in this program.
+
+#### Song factory: detach, watch and the needs-a-person list (MG-3669)
+
+```text
+midigenesis_ws factory run ... --detach          (also rerun; prints the runner's process number and the watch command)
+midigenesis_ws factory watch --run DIR [--once] [--stall-minutes 1..240]
+midigenesis_ws factory status --run DIR --attention [--stall-minutes 1..240] [--json]
+```
+
+One runner works on a run folder at a time: `runner.lock` (process number, start time, host, heartbeat every 30 s) refuses
+a second runner (`factory.runner_busy`) until its holder is gone (process ended, or no heartbeat for 120 s); the takeover
+is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`); it is never
+resent, only `factory rerun --cell N` sends it again. `--detach` starts this program's own executable once more without
+the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
+detached runner. The runner appends `events.log` (time in universal time, kind, cell, attempt, state, code) and rewrites `status.tsv`
+(cell, title, state, class, attempts, last_change_utc, next_action). `watch` prints the counts and each new event once,
+every 5 s, and ends with 0 done, 3 needs a person, 4 paused or waiting for release, 5 stopped, 6 stalled: when work waits
+and no attempt started or ended for the stall limit (default 10 minutes) it prints one `STALL` line and writes
+`stall.json`; it never ends, restarts or resends anything. `status --attention` lists every held, uncertain, refused or
+failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, the `PAUSE` or `STOP` file,
+a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
+them.
+
+Unattended safeguards (MG-3675). Each lock take raises an ownership `epoch` in `runner.lock`; a stale claim is taken by a
+rename that only one runner can win, and the lock is read back before any send. A runner whose lock now names another
+owner sends nothing more, never heartbeats, removes or rewrites that lock, and stops (`factory.runner_superseded`, exit 5).
+`consent` also records the CLI version, the program's sha256 and the time; before each CLI send the consent must still
+match the plan, the CLI version the route reports and the running program, and be younger than the age limit
+(`--consent-max-age-hours 1..168`, default 24), or the run pauses (`consent.stale` with the reason). After each CLI send the
+runner asks the usage source again: the attempt's `budget` gains `usage_after` and `settled`, and an unsettled receipt
+pauses the run (`factory.usage_unsettled`); a typed-in reading never settles, so a typed-in run pauses after each send. A
+reading is fresh only when no send started since it was taken (`sends_seen`, a per-send count, not wall time). A reading
+from the Claude Code `/usage` text is recorded as `cli-usage-text` with `source_documented: false` (owner decision 218);
+a stale or missing reading is always a named refusal, never a send. Recovery of a send left without an outcome writes
+`recovery.json` (`mg.factory.recovery/1`) beside the attempt record, which is never rewritten. With a quiet folder
+(`--quiet-dir DIR`, else `MG_BUILD_TOKEN_DIR`), no send starts while `QUIET` or `gate.lock` is there; the wait start and end
+are logged (`quiet_wait`, `quiet_end`, in US Eastern time). Known limitation: on Windows a call's child processes started
+in the moment before the call joins its job object may outlive the call; the hung-call drill shows the tree still ends.
+
+Completion (owner decision 207): `run`, `watch` and `status --json` report delivered cells (state `replied`) of all
+cells per batch: `completion: delivered D of N (P%); target T% attended|unattended: met|below`. A `--detach` runner is
+unattended (target 80%); any other run is attended (95%). One run folder holds one arm and never mixes arms (decision
+208); a run folder inside `MidiGenesis-out` is refused (`factory.out_repo`) before anything is written. `--detach` plans
+or checks the folder first, so a wrong folder is refused at once.
+
+#### Song factory in the studio (MG-3661)
+
+The studio's **Song factory** tab (Composer) drives the same commands with the same runner and records; it is not a
+second path. **Briefs** makes, imports, checks and saves a brief pool (`factory pool`, never overwriting a file);
+**Sheets** shows each brief's exact outbound text; **Run** chooses the arm and pool files, makes the plan (Alt+M, as
+`factory plan`), approves that plan once (Alt+R, as `factory consent`), takes the usage reading (Alt+U), starts
+(Alt+B), pauses (Alt+S), continues (Alt+C), stops (Alt+O) and reruns one held, failed, refused or uncertain cell on
+request (Alt+I, as `factory rerun`), with per-cell state, code, next action and tokens; **Songs** lists the song folders,
+records listening notes and decisions and rebuilds the MIDI. Nothing is sent before the approval on a guarded route, and
+closing the studio during a run asks, sets the stop flag and waits for the runner.
+
+##### Plan scaffold from a registered step (MG-3648)
+
+```text
+midigenesis experiment scaffold --parent parent.mgchart --step step.mgchart --lead CLAV --kit symbolic --mix symbolic --out plan.json
+```
+
+The command compares the parent and the step lane by lane and section by section, as
+`midigenesis chart-extract CHART --lane LANE --section N --boundary-policy preserve` lists the notes, and writes a new
+plan (`--out` must not exist) with one choice (`--id`, default `step`) whose `bundle` holds one item per changed note:
+`lane` (lane code), `section` (1-based, in the order of the chart's `SECTION` lines), `index` (1-based position in that
+extract) and only the fields that changed among `pitch` (0..127), `start` (ticks from the section start), `duration`
+(ticks) and `velocity` (1..127). The reference pins the parent chart and MIDI by path (relative to the plan) and
+sha256; the MIDI is `--parent-midi`, else `parent.mid` beside the chart, else exported beside the plan. `lead` is the
+lead lane code, `lead_section` defaults to the first changed section, and `lane` and `section` are the first changed
+lane and section (defaults for edits that name none). `weights` defaults to `--dialect` (default `funk`); the plan's
+budget is one worker and 300 s. `kit` and `mix` must each be a 64-hex lowercase sha256 of a registered kit or mix, or
+`symbolic` (no audio staged); anything else, for example `none`, is refused with the allowed forms and nothing is
+written. The plan carries a `$fields` block with these descriptions; the runner accepts and ignores it.
+
+A step that adds or removes notes in any lane and section, changes locked notes, has another number of sections,
+equals its parent, differs from it only outside note values (nothing to write as an indexed edit), or changes more
+than 4096 notes is refused (exit 2) with the lane and section named; use a lane
+replace for added or removed notes. Unless `--no-verify` is given, the command runs the plan in a scratch workspace
+(`--max-wait` bounds the pressure wait) and prints a `mg.experiment.scaffold/1` report: `reproduced` is true only when
+the candidate chart's sha256 equals the step's, false with both hashes otherwise, and null with the runner's `stop`
+when the run did not finish. Exit 0 when reproduced (or with `--no-verify`), 3 otherwise. The plan file is kept either
+way.
 
 #### Experiment lifecycle, replay cache and report
 
@@ -352,7 +675,12 @@ starts serial and admits a second worker only with measured headroom (run it thr
 whose full key matches; damaged entries are quarantined. `report` partitions requests, keeps denominators apart and
 withholds any forecast while a rate is zero or unknown. A supplied observation may carry `edit_size` (accept.py's
 fields); the report then lists it beside each gain with a per-chain total and points per 100 changes. It is reporting
-only (owner decision 144) and never changes a ranking, proposal or verdict.
+only (owner decision 144) and never changes a ranking, proposal or verdict. A supplied observation may also carry the
+MG-3627 guard's `audibility` record (or `detail.audibility`); when its outcome is not `ok` the step is refused, never
+eligible or proposed, with the cause `experiment.audibility: N velocity cell(s) without a passing MG-3627 guard; first
+...` (MG-3629 amendment 001). With `--catalogue`, credit is also counted once per title across workspaces in
+`CAT/credits/<title>.json`: the same plan and step from another workspace returns the same credit, and any other key
+for a credited title is refused (`experiment.credit_held`).
 
 The revision store behind private selections (journal, generation-checked atomic pointer, recovery and a rebuildable
 SQLite index) is a library for now (MG-3632); its commands come with the CLI and MCP parity work.
@@ -432,7 +760,7 @@ continue. Check `failed` and `reasons` even on exit 0.
 Replace placeholders with actual hashes. Paths are local and relative
 to the queue file or absolute. Use 1–200 unique title IDs. The edit file
 is a JSON array of 1–256 objects with only `bundle`, each containing
-1–512 explicit existing-event edits in linked review format. Put each
+1–4096 explicit existing-event edits in linked review format. Put each
 single comparison and its combination in separate entries against the
 same parent. An individually losing change never vetoes a valid group.
 For a new experiment use a fresh ID for each different title, and retain
@@ -1460,6 +1788,10 @@ audibility. Set compact to true for grouped opportunities or short
 comparison decisions with coverage changes and two-edit interactions.
 
 For a local MCP client launch `python -I morph_stdio.py` over stdio.
+The adapter's tool listing and argument checks come from
+`midigenesis review-stdio tools|check TOOL [--handoff]` (MG-3698). The command reads JSON on stdin.
+It exits 2 with the exact refusal text on stdout, and 1 on a usage error. The adapter keeps only the stdio loop
+and its calls, and its replies are unchanged.
 Call `morph` once with the exact inline `source`, `sha256`, `dialect`,
 `weights`, `lane`, `section` and `lead`. Optional fields are `strategy`,
 `indices`, `lead_section` and `seconds`. Give the client enough time for
@@ -1724,6 +2056,11 @@ in `midigenesis analyze`. The track name must match exactly one nonempty pitched
 track. Both selectors apply to the baseline melody metrics and their contribution
 to the composite. Other measurements, including extended metrics in `--all`,
 still use the full score. Omit the selector for automatic lead detection.
+For the 200 industrial titles, `--lead-title 001` (MG-3684, industrial only, not with `--lead-lane`) takes the lane
+from the pinned lead-lane map (`resources/factory/industrial/lead-lanes.tsv`) and adds `lead_map` (title, lane, state
+mapped, unknown or absent, the map's and the original chart's sha256, and whether this chart is that original). A title
+the map records as unknown, or does not list, scores no lead: its melody terms are unknown, never taken from another
+lane.
 
 Compare chart scores with chart scores and MIDI scores with MIDI scores. A
 chart line with fewer than five onsets has no measured melody values. Without
@@ -1816,6 +2153,7 @@ unchanged song is never refused for its locks.
 ```text
 midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
 midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]
+        [--key NOTE:scale [--chords PLAN] | --fit-parent CHART --dialect D --section N [--lane CODE]] [--fit-report FILE.json]
 ```
 
 `strategies` prints one tab-separated line per strategy (id, roles, category, seed policy, name and, when pinned,
@@ -1824,6 +2162,348 @@ with `--seed`, else the pinned seed from `--pins`, else 1, prints a summary line
 fingerprint, and writes a MIDI file with `--out`. Parameter values must be complete finite numbers; a fractional value
 where only whole numbers act is rounded down with a warning, and `--strict` turns that into exit 5. A pins file looks
 like `{"schema":"midigenesis.pins","version":1,"pins":{"<strategy id>":<seed>}}`.
+
+**Key and chords (MG-3646).** `preview ID --key A:minor [--chords i,iv,v,i]` runs the strategy in that key over that
+chord plan instead of the fixed context (roman numerals in the key or chord symbols, one per bar, cycled; without
+`--chords` the key's own triads on degrees 1, 6, 3 and 7).
+`preview ID --fit-parent CHART --dialect funk --section N [--lane CODE]` takes the key, the tempo, the metre and the length of section N of a chart, and its chords: the
+section's `CHORDS` lines, or else one triad per bar estimated from the section's other pitched lanes (`--lane` names the
+lane the output is for, left out of the estimate). Output starts at the section's first tick, ready for a
+`chart-replace` scope. The pitched output is then fitted: a note on a strong beat (beat 1, beat 3 in 4/4, beat 4 in
+6/x) that is not a tone of its bar's chord moves to the nearest chord tone; any other note outside the key's scale moves
+to the nearest scale tone; ties go down, no note lands on a pitch already starting at the same tick, and timing,
+length, velocity and note count stay. Percussion is never fitted. One line `fit track=... key=... chords=...
+source=given|diatonic|declared|estimated strong=N moved=M` follows the usual lines, and `--fit-report FILE.json`
+writes `mg.fit.report/1` with every moved note (track, index, start, from, to, rule `chord` or `key`). `generate`
+takes `--chords PLAN` or `--fit-parent ...` the same way: the song's chords become the plan, cycled per bar, and every
+pitched non-drum track is fitted. Without these options both commands write exactly what they wrote before.
+Refusals exit 5 with `[cli.fit]`, `[fit.plan_empty]`, `[fit.plan_chord]` or `[fit.plan_long]` and write nothing.
+
+### Song factory briefs (MG-3653)
+
+```text
+midigenesis factory brief --profile ID --seed S [--title T] [--tempo N] [--metre A/B] [--swing N] [--scale "TONIC MODE"]
+        [--family F] [--front L,L[,L,L]] [--grid "..."] [--hook "LANE:NOTE/STEPS,...^TOP"] [--form "DENSITY:NAME=BARS,..."]
+        [--surprise T] [--ending T] [--out FILE.json]
+midigenesis factory pool --profile ID --count N --seed S --out POOL.json
+midigenesis factory check-pool POOL.json
+midigenesis factory import POOL.tsv --profile ID --out POOL.json
+```
+
+`brief` turns a typed request into one full `mg.factory.brief/1`. It contains:
+- tempo, metre, swing, scale and groove family;
+- front lanes;
+- the riff grid (the kick and bass pocket);
+- the hook (lead lane, notes with lengths in sixteenths, top note);
+- the form (density and sections);
+- a surprise and an ending;
+- `derived`, which lists the fields the request did not give. Those fields are filled by a seeded rule that gives the same bytes on every platform;
+- `sha256`.
+
+The profiles are `funk` (76-130 bpm) and `industrial_metal` (80-180 bpm), with the lanes and modes of the MG-3602 brief profiles.
+
+`pool` writes `mg.factory.pool/1`: N briefs (1-1000) numbered from 1, with unique titles and no near-duplicate pockets. A pocket within one hit of another under rotation counts as a near-duplicate. Brief n keeps its own seed, so `brief --seed` can rebuild it. An existing file is never overwritten: `[factory.exists]`, exit 5.
+
+`check-pool` prints each problem as `brief <n>: <code>: <detail>`. Brief 0 is the pool itself. The codes are:
+- `factory.pool_schema`;
+- `factory.pool_missing`;
+- `factory.pool_range`;
+- `factory.pool_duplicate`;
+- `factory.pool_hash`.
+
+It exits 5 when there is any problem. `factory.pool_names_artist` refuses a brief whose texts name an artist, band or record from the versioned guard list (`names@1`, printed in the summary line).
+
+`import` reads a 13-column tab-separated pool and writes it as `mg.factory.pool/1` with `origin: imported`. The columns are number, title, tempo, metre, tuning, scale, family, front_lanes, riff_grid, hook, form, surprise and ending, under a header line of those names. Some columns are read specially:
+- `SWING NN` in the tuning column gives the swing;
+- front lanes are two-digit lane numbers in the dialect's track order;
+- the hook and form are kept as text.
+
+`check-pool` then checks the imported briefs, with every note the hook names required to be in the scale. A wrong header or column count is refused with `factory.import`, naming the line.
+
+Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation. The command makes no model call and uses no network.
+
+### Song factory prompts (MG-3654, MG-3667)
+
+```text
+midigenesis factory sheets [--set fresh|legacy|harness|all | --show NAME]
+midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]
+    [--x1-brief-sha256 HEX [--sent-brief FILE] [--x1-twist 0-3]]
+```
+
+`sheets` lists the six built-in prompt sheets (`funk-legacy@1`, `funk-chart2@1`, `funk-chart3@1` and the three `industrial-…@1`) with their dialect, chart version, placement and sha256. A sheet (`mg.factory.sheet/1`) pins:
+- the system text;
+- the template, with the slots `<<BRIEF>>`, `<<SCALE>>`, `<<METRE>>`, `<<TUNING>>`, `<<LANES>>`, `<<FORMAT>>` and `<<EXAMPLE>>`;
+- the chart format guide and an example chart, for one dialect and chart version.
+
+`prompt` fills the sheet's slots for one brief (from a pool, `--number N` picks it). It prints the manifest (`mg.factory.prompt/1`): the sheet and its parts' hashes, the hashes of the generated parts, the brief hash, and the sha256 and size of the system and user texts. With `--out-dir`, it writes `system.txt`, `user.txt` and `prompt.json` into a new or empty folder; it never overwrites. Refusals exit 5:
+- `factory.sheet_schema`, `factory.sheet_dialect`, `factory.sheet_slot` and `factory.sheet_too_long` for a bad sheet;
+- `factory.sheet_profile` when the brief's profile does not match the sheet's dialect;
+- `factory.brief_range` for a brief that fails its checks.
+
+**Harness sheets** (MG-3654 amendment 004, `--set harness`): `funk-harness-used-001-200@1` and `industrial-harness-1212@1` send exactly the system text, template, format guide and example chart the earlier harness sent for the 400 songs' main runs, from embedded, fingerprinted resources (the legacy arm's byte lock). Their brief slot is filled as for any sheet. `--x1-brief-sha256 HEX` is X1, the continuity re-assembly of one of the 400: the brief slot takes the song's brief exactly as it was sent (`--sent-brief FILE`), or else the regenerated brief, and the prompt is refused with `factory.continuity_brief` (exit 5) unless that text hashes to the recorded per-song hash, or when the sheet is not a harness sheet. `--x1-twist K` (amendment 005) inserts the pinned industrial twist block K (1-3, as the harness's twists.py wrote it) right before the one `HOW TO WORK` line. The manifest then records `continuity` {mode `x1`, brief_source `sent` or `regenerated`, brief_sha256, twist, twist_sha256}. Outside X1 a harness sheet refuses any twist block in its text with `factory.harness_twist` (exit 5).
+
+A sheet file may carry **twists** (MG-3667): `variants` (named texts, ids of a-z, 0-9 and -) and `assign`, either `{"rule": "mod", "divisor": D, "map": [D ids or "none"]}` (brief n gets `map[n mod D]`) or `{"rule": "seeded", "none_weight": W}`. The template then has one `<<TWIST>>` slot, filled with the chosen text (empty for none), and the manifest records `variant` {id, sha256, rule}. Twists are part of the sheet and its hash; a prompt is never edited after it is assembled. A bad table, or a mod rule with a single brief, is refused with `factory.sheet_variant`.
+
+**A sheet in a factory arm (MG-3654 amendment 006).** `factory sheets --show NAME` prints one built-in, legacy or harness sheet as
+its canonical JSON with its sha256, ready to pin or to copy into a sheet file. A factory arm (`mg.factory.arm/1`) runs
+`create-v1` by default; to run a sheet instead it names `"sheet"` (a built-in, legacy or harness sheet name `id@version`, or a sheet file relative to
+the arm file) and pins `"sheet_sha256"`, the sheet's hash. The pool must be an MG-3653 brief pool: each brief is
+assembled with the sheet as `factory prompt` does, and each cell's `request.txt` and `system.txt` are frozen in the run
+folder with their hashes in `run.json`. A sheet whose hash differs from the pin is refused (`factory.sheet_pin`), a cell
+list is refused (`factory.sheet_pool`), `factory ask` refuses a sheet arm (`factory.sheet_ask`), and a run folder never
+mixes sheets: the arm label covers the sheet hash, so another sheet on the same folder is `factory.mixed`. The run's
+envelope names the sheet in `label.format_version` as `NAME sha256:HASH` (`create-v1` stays the bare name).
+
+### Song factory parity proof (MG-3666)
+
+`midigenesis factory parity --catalogue DIR --status FILE --profile funk|industrial [--overrides FILE]
+[--reason-map FILE] [--prints FILE] [--catalogue ...] [--rules judge-400|judge-strict] [--fake-run DIR
+--expected FILE] --out REPORT.json [--json]` proves the factory against the harness that made the 400 songs (owner
+decision 200). For each row of a harness status table (columns found by name: `number`, `state`, `reasons`, and
+`folder` when present) it re-reads the song's newest chart source (`source.txt`, `source-vN.txt`) and re-judges it
+with the post-step (`factory post`, rule set `judge-400` by default) in a scratch song folder beside the report, with
+no model call. Each scratch song's record is a version 2 record with route `none` and purpose `conformance` (a
+version 1 record when the program's sha256 cannot be read). Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
+`override` (listed in `--overrides`: number, rule, author, reason, tab separated), `import` (override rule `import`, not
+judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`; files
+that differ only in the conductor's text events (the harness's credit line) count as equal, with the note
+`midi_credit_text_only`; a file whose note tracks are equal but whose conductor differs otherwise (tempo, key or
+markers as an older build wrote them) is not equal and is noted `midi_conductor_only`. A chart that today's
+checker refuses builds no MIDI: the row has `midi_built: false`, `midi_equal: null` and the note `midi_not_built`,
+and counts in the total `midi_not_built`, never `midi_differ`. The report's `build` names the re-judging build
+(`engineVersion`, `sourceCommit`, `binary_sha256` and the rest of `--version --json`). With
+`--reason-map` (JSON, harness reason prefix to rule code) a held song's reasons are compared too. `--fake-run` counts an
+MG-3656 run folder (cells, states, joins, seam kinds, attempts, reruns, mock and real records) against an
+`mg.factory.parity.expected/1` record. The report `mg.factory.parity/1` holds rows, totals per profile, the run counts
+and differences, `backend` and `real_calls` (always 0), and its own sha256; it repeats byte for byte. The report is
+never written inside a catalogue or MidiGenesis-out (`factory.parity_out_path`), a missing column is named
+(`factory.parity_status_column`), and an API-key variable refuses the proof (`factory.parity_key_variable`). Exit 0 clean,
+5 a difference or a missing song.
+
+### Song factory records (MG-3659)
+
+```text
+midigenesis factory record init DIR --header FILE.json
+midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME [--author-version V]
+        [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json]
+midigenesis factory record check DIR [--study]
+midigenesis factory record show DIR
+```
+
+A song folder holds `record.json` (`mg.factory.song/1`), written once before the first send, and `events.jsonl`, one hash-chained `mg.factory.event/1` line per event, append only. The header names the run, cell, purpose (study, pilot, smoke or dev), mock flag, build, brief, prompt manifest, arm and route (CLI version and flags, or API model and key label), and consent. Each event names its kind (send, result, join, repair, revise, hand_edit, rebuild, rerender, step, override, decision, state), its author, reason, the time in Coordinated Universal Time (UTC) and in US Eastern time (EST), and the sha256 of every file it touched before and after.
+
+`check` reports each problem as `record <code>: <detail>` and exits 5 when there is any:
+- `factory.record_chain`: an event deleted, reordered, edited or cut, or a send while another is open;
+- `factory.record_mismatch`: a file differs from its last recorded hash (a change with no event);
+- `factory.record_unrecorded`: a file in the folder that no event names;
+- `factory.record_schema` and `factory.record_secret` (a key-like value in the record);
+- with `--study`, `factory.record_not_study` for a record whose purpose is not study or which is a mock.
+
+A send with no result reads as state `uncertain`, never as a failure, and is not resent. `init` refuses an existing record with `factory.record_exists`. `show` lists the events and the chain head. No secret is ever written.
+
+Version 2 records (`mg.factory.song/2`, MG-3689) add to the header `build.binary_sha256`, `build.gated` (true needs
+`build.gate_ref`, the gate record it claims), `protocol_sha256` (a sha256 or null) and the optional MG-3690 order stamp
+`order {seed, position, order_sha256}`. They allow purpose `conformance` and route `none` (no `cli` or `api` block; a send
+is refused with `factory.record_route_none`; a study record cannot use it). Version 1 records are read and written as
+before.
+
+```text
+midigenesis factory record event DIR --kind result --attempt ATTEMPT.json --file REL [--file REL]... --author-kind K --author NAME ...
+```
+
+`--attempt` builds the result from the runner's attempt record (`mg.factory.attempt/1`): the reply hash, the model the
+route reported as serving the reply (`served_model`, with `served_by`, the route), the requested model from the header,
+the attempt file's sha256 and its order stamp. A named file must hold the reply. It refuses an attempt with no reply
+(`factory.record_attempt`) and a mock flag, cell, order or reply that disagree (`factory.record_attempt_mismatch`), and
+needs a version 2 record and `--kind result` without `--data` (exit 2).
+
+In a version 2 study record a `hand_edit` or `override` is refused (`factory.record_study_edit`); in other version 2
+records it is accepted and `check` and `show` print it as `flag factory.record_hand_edit|override: event N: REASON`
+(flags do not change the exit code). `check --study` of a version 2 record also refuses an ok result with no served model
+(`factory.record_no_served_model`), a null protocol (`factory.record_no_protocol`) and a pending edit trace
+(`factory.record_trace_pending`). `factory post ... --trace TRACE.json` names the chart's MG-3649 edit trace
+(`mg.edit.trace/1`, or a list of them; another schema is `factory.post_trace`); in a version 2 record the post-step's chart
+event carries `trace {state, sha256}`: `recorded` with the file's sha256, `none` for a first reply without one, and
+`pending` otherwise until a later `step` event named `trace` records it. Other records cite a song record by its header
+sha256 and chain head (MG-3686).
+
+### Song factory rebuilds and run decisions (MG-3672)
+
+```text
+midigenesis factory rebuild DIR --chart REL --midi REL --dialect funk|industrial --builder ID
+        --author-kind person|tool|agent --author NAME [--author-version V] [--session S] --reason TEXT [--credit TEXT]
+midigenesis factory decision add RUN --rule R --value V --author-kind K --author NAME [--author-version V]
+        [--session S] --reason TEXT [--ref TEXT]
+midigenesis factory decision check|show RUN
+```
+
+`rebuild` regenerates a song's MIDI from its recorded chart with the product's chart builder. `--builder` must name that builder (`mgchart-timing/1` today), so a record never claims a builder that did not run. The song's record must check clean for the chart and the MIDI: a file changed since its last event is refused with `factory.record_mismatch`, a broken log with `factory.record_chain`, and a chart that does not build with `factory.rebuild_chart`. Nothing is written when a rebuild is refused. The MIDI is rewritten only when its bytes change. Either way a `rebuild` event records the author, the reason, the builder, the chart hash and the MIDI hash before and after, and the command prints `rebuild: <midi> changed|unchanged <sha256> event <n>`. Delivery copies and indexes are left to the delivery step.
+
+`decision add` appends a run decision (a guard threshold, an exemption, a builder tolerance change) to `RUN/decisions.jsonl`. Each decision is a hash-chained `decision` event with a rule, a value, an optional reference to an owner decision, an author and a reason. `decision check` verifies the chain (exit 5 on any problem) and `decision show` lists the decisions.
+
+### Song factory listening notes (MG-3663)
+
+```
+midigenesis factory notes write DIR
+midigenesis factory notes check DIR
+midigenesis factory notes show DIR
+```
+
+`write` renders the song's `notes.txt` only from its record: run and cell, how it was made, whether anyone has listened
+(`Listening: not listened to yet.` until a person records a `listen` event), the measured facts of the latest `scores`
+step (guards, not quality), places to listen, the twist, check remarks, likeness remarks, the read-back of the brief and
+any overrides. A held song's notes start with `HELD BACK:` and its reasons. `check` regenerates the notes and reports
+`factory.notes_stale` when the file was edited by hand or the record moved on, and `show` prints them without writing.
+Tool-written text with a quality phrase such as "sounds good" is refused (`factory.notes_quality`). A person records
+listening with `factory record event DIR --kind listen --author-kind person --author NAME --data LISTEN.json`, where
+the data is `{"text": "...", "where": "bar 33"}`.
+
+### Song factory listen-first picks (MG-3664)
+
+```text
+midigenesis factory pick RUN [--count N]      # N from 1 to 200, default 20
+```
+
+Chooses up to N songs to play first from a run folder of song records. It considers only delivered songs whose
+record check is clean and whose recorded MIDI file still matches its hash. It picks the songs that differ most
+from each other: it starts with the lowest song number, then repeatedly adds the song farthest from those already
+picked. Tempo counts up to 1 point (a full point at 40 bpm apart), and each different family, metre, scale or feel
+counts 1 point. Ties go to the lower song number. No score ranks the songs.
+
+The pick writes copies named `NN - song CCCC - TITLE.mid` into `RUN/0 Play first/`, together with:
+
+- `READ ME.txt`, which says the songs differ most, that nobody has listened to them yet, and that the numbers are
+  guards rather than quality judgements;
+- `0 Play first.m3u8`;
+- `picks.json` (`mg.factory.picks/1`: the rule, every candidate's facts, the skipped songs with their reasons and
+  the picks).
+
+When you pick again, the earlier contents move to `earlier picks/K`. Nothing is deleted.
+
+Refusals exit with code 5:
+
+| Code | When |
+|------|------|
+| `factory.pick_count` | N is outside 1 to 200. |
+| `factory.pick_out_repo` | The run path is inside `MidiGenesis-out`. |
+| `factory.pick_empty` | No song is eligible. |
+
+An I/O failure exits with code 3.
+
+### No-LLM conformance companion (MG-3674)
+
+These commands generate synthetic, non-musical charts that use every chart directive type in both dialects and in
+chart versions 1, 2 and 3. They then record what the product itself reports for each chart.
+
+```text
+midigenesis nollm generate --seed S --count N --out DIR
+midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR
+```
+
+- **generate** writes `F0001.chart` .. and `manifest.json` (`mg.nollm.fixtures/1`). For each chart the manifest gives
+  its seed, sha256, dialect, version, directives with their line numbers, and seeded edit plans (repitch, add, remove,
+  replace, empty). The output is byte-identical for the same seed and count.
+- **run** needs research's posted sha256 of its frozen expected outcomes. For each chart it records:
+  - the chart check verbatim;
+  - the MIDI export sha256, or the product's refusal;
+  - each edit's extract and write result.
+  Where a stage did not run, it records `no product report`.
+- `--class take-bounds` (amendment 001) writes the single-directive take-bounds class (the chart `TAKE` directive) instead. It has 29 fixed cases,
+  T0001 onward: ticks just inside, at and past the section end, and the reader's 0..1e8 bounds. The default class is
+  `mixed`.
+- **run** also writes one song folder per chart, `DIR/songs/<fixture>/` (amendment 002), in the factory's song-folder
+  layout. Each folder holds:
+  - `record.json`: a `mg.factory.song/2` record with purpose `conformance` and route `none`, naming the program's
+    sha256, the fixture and its hashes, research's outcome hash, the `run.json` sha256 and the hash of the fixture's
+    row;
+  - `chart.mgchart` and `song.mid` (when the product exported one);
+  - `provenance.json`, an MG-3686 forward record with no send;
+  - `events.jsonl`, with the steps chart, midi (when exported) and provenance.
+
+  `factory record check` and `factory provenance check` read these folders. Nothing is sent and nothing costs money.
+  `run.json`, `midi/` and `edits/` are byte-identical to a run without the records.
+- No file states an expected effect. Research owns the expected outcomes and their adjudication (decision 209).
+- Both commands refuse, with exit 5, a folder that is not empty (`nollm.out_not_empty`) or that lies inside
+  MidiGenesis-out (`nollm.out_repo`).
+- Other refusals, also exit 5: `nollm.count` (count outside 1..5000), `nollm.outcomes_hash`, `nollm.manifest` and
+  `nollm.fixture_digest`.
+- Usage errors exit 2.
+
+### Arm evidence envelope (MG-3679)
+
+Every factory run or rerun (not plan or a dry run) and every experiment arm (MG-3651) writes `envelope.json` in its
+folder (`mg.arm.envelope/1`): the treatment (`gen`, `morph` or `conformance`), purpose, the nine label fields (dialect,
+route, model, cli_version, effort, flags, format_version, judge_version, brief_pool_sha256), the intended cells with
+their parent hashes, one outcome per cell (`delivered` with its output sha256, `refused`/`failed` with a code, `alias`,
+`omitted` with a reason, `pending`), scope, parameters, the builds that made and scored the items, the declared controls,
+coverage, the verdict and its reasons, and its own sha256. It holds facts and hashes only.
+
+```text
+midigenesis envelope write --draft DRAFT.json --dir ARM_DIR
+midigenesis envelope check ENVELOPE.json [--study]
+midigenesis envelope pool A.json B.json ... [--out POOL.json]
+```
+
+- **write** completes a draft (the writer fills `schema`, `state`, `study_eligible`, `written_at`, `envelope_sha256`
+  and the control reasons) and refuses a draft that sets any of them (`envelope.override`).
+- **check** exits 0 when valid, 3 when the controls are flagged (`controls.disagreement`: repeats of one kind, fixture
+  and build differ; `controls.incomplete`: a morph or conformance arm has fewer than 3 `unchanged` and 3 `same_seed`
+  controls per fixture and build), 2 when refused: `envelope.schema`, `envelope.override` (an unknown field, or an
+  `override`/`overrides` key anywhere), `envelope.edited` (the content does not match its hash or its derived values),
+  `envelope.reconcile` (an outcome for an unknown cell, two outcomes for one cell, a cell without one, an alias of a
+  cell that was not delivered). `--study` also refuses `study.purpose`, `study.unpinned`, `study.label` (dialect
+  unknown) and `study.controls`.
+- **pool** joins envelopes of one treatment and one label only (`envelope.treatment_mixed`, `envelope.label_mixed`).
+- `factory plan|run --purpose study` needs `--protocol-sha256` and `--pin-lock-sha256` (pinned in `run.json`);
+  without them nothing is planned or sent (`study.unpinned`). The hashes on another purpose are refused
+  (`study.purpose`). The dialect comes from an MG-3653 pool's profiles or from `--dialect` for a cell list.
+- An experiment arm may declare `controls` (`{kind: unchanged|same_seed, item, repeats}`; `unchanged` exports the
+  parent again, `same_seed` runs the item's plan again in `controls/`). They are never item attempts.
+- Amendment 001 (all fields optional):
+  - `guards` lists `{name, cell, scope: absolute|root_relative, applicability: applied|inapplicable, reason, result}`.
+    A root-relative guard applied to a root cell (no parent, or any cell of a factory run) is refused with
+    `envelope.guard_self_root`: record it as `inapplicable` with a reason. Other applicability errors are refused with
+    `envelope.guard_applicability`.
+  - `verdict.success: true` is refused with `envelope.success_unsupported` in any of these cases:
+    - a `controls.*` reason is shown;
+    - an outcome is pending;
+    - an applied guard is pending or failed;
+    - a cell's `first_attempt` is `held`, or an attempt greater than 1 does not name its first attempt.
+  - An `unchanged` control names `input_sha256`, the bytes it must reproduce. A morph or conformance arm is flagged
+    with:
+    - `controls.changed_output` when the output differs from `input_sha256`;
+    - `controls.unchecked` when `input_sha256` is not named;
+    - `controls.unrepeated` when there are fewer than 2 distinct repeats per fixture and build.
+
+### Interleaved factory runs (MG-3690)
+
+```text
+midigenesis factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended]
+```
+
+`factory interleave` sends the cells of 2 to 16 factory runs in one seeded order. No arm then gets all the early or
+all the late sends.
+
+- **The plan**: `mg.factory.interleave/1` holds `order_seed` (0..2^63-1) and `runs`, each `{name, arm, pool, run}`.
+  Paths are relative to the plan file. Names and folders are unique, and there is no pilot. A bad plan is refused with
+  `factory.interleave`.
+- **The order**: one seeded permutation of every (run, cell) pair. It uses SplitMix64 with Fisher-Yates over the
+  runs in plan order and each pool's cells in order. The order is written once to `DIR/order.json`
+  (`mg.factory.order/1`: positions `{position, run, cell}` and `order_sha256`). The same seed gives a byte-identical
+  file.
+- **Planning**: every run's `run.json` pins `interleave {name, order_seed, order_sha256, positions}`, so each run's
+  consent (`factory consent --run FOLDER --plan-sha256 SHA`, using the sha256 that `--dry-run` prints) covers its
+  place in the order.
+- **Sending**: positions go one at a time, in order. Each one is the first attempt of its cell in its own run, through
+  that run's gates. Each record carries `order {seed, position, order_sha256}`, and each run's envelope holds
+  `order_seed` and `order_sha256` in `parameters`. `DIR/progress.tsv` gets one line per position: position, run,
+  cell, state and code.
+- **Halts and resume**:
+  - A pause, a stop, the cap or a refusal (for example `consent.required`) stops the whole interleave at that
+    position.
+  - The same command later resumes at the first position without an attempt. Nothing is resent.
+  - Another seed, plan, run or pool in the same `--out` folder is refused with `factory.order_changed`.
+  - Exit codes: 0 done, 3 a cell open, 4 paused or cap, 5 stopped, 2 refused.
 
 ### Production MIDI export
 
@@ -2245,12 +2925,15 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio audibility plan` | check the operator permit and pinned setup, then write the REAPER probe jobs of a cell list | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-plan) |
 | `studio audibility probe-cells` | list probe cells of existing notes at any velocity 1..127, with a control velocity | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-probe-cells) |
 | `studio audibility receipt` | turn each rendered probe measurement into one immutable receipt: pass, fail or unavailable | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-receipt) |
+| `studio sound check` | decisions 140 and 141 in the product: newly silent, unknown or unresolved notes against a kit key map (mg.kit.keymap/1, hashed into the result; `--keymap-profile industrial` uses the pinned industrial kit map, MG-3685) and notes shorter than O's lane minimum; outcome pass, fail or pending (never pass without a key map) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-sound-check) |
 | `studio chart analyze` | inspect an MG Chart score with explicit weights and optional comparison charts | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-analyze) |
+| `studio chart calibrate` | the versioned industrial CHART profile (industrial-v2) from a title list: seeded fit/check split, exclusions, median targets per kept term, a report; writes files only (MG-3683) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-calibrate) |
 | `studio chart check` | check one MG Chart text: every located problem with a stable code, severity and phase, and accepted (no error); the same result as the MCP tool chart.check | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check) |
 | `studio chart from-score` | the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-from-score) |
 | `studio chart format` | preview the canonical form of one MG Chart text as a diff only: named variants and whitespace normalisations proved to expand to the same score, changes to the music as proposals; the same result as the MCP tool chart.format_preview | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-format) |
 | `studio chart patch` | stage one pattern or section block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-patch) |
 | `studio chart repair` | repair the chart check errors of the song's kept MG Chart source, or revise named blocks (--revise, --block), over captured replies only (no provider): at most 2 attempts, one byte budget per run, every send recorded before it goes and an open send closed only by --close-uncertain; the last valid candidate kept; never applies | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-repair) |
+| `studio chart headroom` | per-title headroom under the current guards: per weighted CHART term the value, the best passing witness's value and the points still needed for 90, where they sit, and the guard numbers per witness (read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-headroom) |
 | `studio chart check-corpus` | run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check-corpus) |
 | `studio branch list` | every branch with id, name, kind, head, archived flag and head sequence | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-list) |
 | `studio branch create` | new draft (or --kind alternative) branch --name N whose head is --from REF (default: head of --branch) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-create) |
@@ -2331,6 +3014,246 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio stats power` | power, MDE, design analysis and entry sizing equal to stats.py size_entry and freeze_problem (read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-power) |
 | `studio stats multiverse` | specification curve and SVG of a frozen primary from its raw table, equal to stats.py (read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-multiverse) |
 | `studio stats validate` | validates every stats method id against its reference file with the C++ functions; writes validated_methods.json only with --out | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-validate) |
+
+## Song factory post-step (`factory post|state|deliver|binding-check`, MG-3657)
+
+One model reply becomes a numbered attempt folder of a song folder. The post-step makes no model call, opens no network
+connection and starts no other program.
+
+```
+midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN] [--kind first|join|repair|hand|rebuild]
+    [--parent-attempt N] [--author AUTHOR] [--reason TEXT] [--owner-order REF] [--catalogue FILE_OR_DIR]...
+    [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]...
+    [--keymap KIT.json | --genre-keymap] [--require-sound] [--json]
+midigenesis factory state DIR [--json]
+```
+
+- DIR is a song record made first with `factory record init DIR --header FILE` (above); `post` refuses a folder without
+  one (`factory.record_missing`), a record that does not check clean, or one with an open send.
+- `post` takes the chart between `BEGIN CHART` and `END CHART` (or the whole reply), runs the product chart check, writes
+  the MIDI with every named lane (the bytes of `midi-export`), runs the factory judge (`mg.factory.judge/1`: guards that
+  hold, read-back metrics that never hold) and compares riff and hook fingerprints with the catalogue (riff 0.85, hook 8).
+  `attempt-N/post.json` (`mg.factory.post/1`) names the sha256 of every input and output, says `credit: none` (credit
+  comes only from an `mg.binding/1` record written by `accept.py --out`) and lists every hold reason. Exit 0 ready, 5 held.
+- `--rules judge-strict` (default) holds on any unreadable chart line; `--rules judge-400` reproduces the rules the 400
+  were delivered under (more than 4 unreadable lines hold, 1-4 are a remark and the song is still built, recorded as
+  `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
+  guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
+  tuning) (MG-3670).
+- `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
+  `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
+  pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
+  (`factory.sound_silent`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
+  pass; `--require-sound` then holds the song (`factory.sound_pending`).
+- `--genre-keymap` (MG-3688) takes the key map from the pinned genre table (`resources/factory/genre-selection.json`,
+  the table `accept.py --genre` reads) for the dialect's genre, and `post.json` carries `selection` {genre,
+  table_version, dialect, weights, weights_version, judge_profile, keymap, keymap_sha256}. A genre without a pinned key
+  map (funk) is refused with `factory.genre_no_keymap` and nothing is written; with `--keymap` it is a usage error.
+- Attempt 1 is the first reply; later attempts name their kind and parent and are never first-pass. A `repair` or `hand`
+  attempt without `--owner-order` is held with `factory.repair.no_owner_order`, which no override clears.
+- A song made from a parent needs its binding (`factory.accept.missing`, `.mismatch`, `.not_strict`); the coverage
+  receipt is recorded by hash. `accept.py` and `coverage.py` stay the independent acceptance tools; the post-step reads
+  their outputs and never runs them.
+- Every change after the reply is a record event: `post` appends `step` events (chart, midi, scores; or the `join`,
+  `repair`, `hand_edit` or `rebuild` event of the attempt) and a `state held` event with the reason codes. Overrides and
+  hand edits are recorded with `factory record event DIR --kind override|hand_edit ...`; an override's data names `rule`
+  and `attempt`, is shown as an override, never as a pass, and a riff likeness above 0.90 stays held.
+- `deliver SONGDIR --album DIR --run RUNDIR [--idea TEXT] [--index FILE [--index-root DIR] [--label] [--workflow] [--model] [--arm]]`
+  `[--prints FILE] [--prompt FILE]` (MG-3658) copies the latest ready attempt into `NNN Title - BPM bpm, IDEA` (title cut at 40, idea at
+  34, illegal file-name characters removed): "Title - 27 tracks.mid" (26 for industrial), source.txt, post.json,
+  fingerprint.json, reply-original.txt when the reply held more than the chart, and delivery.json (`mg.factory.delivery/1`,
+  sha256 of every file, `credit: none`). Files are written once: the same MIDI again changes nothing, a different one adds
+  "Title - version N.mid" beside it. A held or hand-changed song, a folder of the same number the factory did not create
+  (`factory.folder_foreign`) and a different print under the same number (`factory.prints.duplicate`) are refused. The
+  index row uses the index's own header, line endings and BOM, never twice for one path, with the note "not listened to"
+  plus every likeness exemption. `--prompt` adds prompt.txt when its hash is the post's `pin:prompt`. The delivery is a
+  record `state` event `delivered`. Delivery writes only inside the arm's run folder `--run` (owner decision 208): a song,
+  album, index or print store outside it is refused (`factory.deliver.outside_run`), and nothing is ever written into
+  `MidiGenesis-out` (`factory.deliver.out_repo`); copying and pushing there stays outside the app. No preview is rendered;
+  no DAW is needed.
+- `binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX] [--coverage RECEIPT]`
+  `[--require-coverage] [--verdict FILE]` (MG-3652) checks an `mg.binding/1` record, written with the verdict by
+  `scripts/experiments/review/accept.py --out DIR` (verdict.json and binding.json together, binding last; credit label
+  none unless the verdict is a strict pass). It refuses with `binding.schema`, `binding.label_invalid`,
+  `binding.chart_mismatch`, `binding.midi_mismatch`, `binding.verdict_mismatch`, `binding.not_strict`,
+  `binding.stamp_mismatch`, `binding.constants_changed`, `binding.receipt_missing` or `binding.receipt_mismatch` (exit 5).
+  Any credit step (the F29 aggregate, re-proof reports) gives credit only when this command exits 0 with the rules stamp
+  and constants hash in force; the factory post-step's `--binding` runs the same check.
+- `state` prints the song's state (ready, held, delivered) with the record check: exit 5 for a held song or a record
+  problem (`factory.record_mismatch`, `factory.record_unrecorded`, `factory.record_chain`). Every path passes the holdout
+  guard.
+
+
+### Re-proof on the gated build (`factory reprove`, MG-3680)
+
+Before a prototype song or title step counts on a gated build, the same archived bytes must give the same results there.
+`factory reprove` repeats only the deterministic work; it makes no model call, opens no network connection, starts no other
+program and writes nothing except its report.
+
+```
+midigenesis factory reprove --plan PLAN.json --out DIR [--json]
+```
+
+- The plan (`mg.factory.reprove.plan/1`) lists items; paths are relative to the plan's folder:
+  - `{"id", "kind": "song", "dir", "attempt"?, "catalogues"?, "parent_chart"?, "binding"?, "coverage"?, "pins"? {NAME: FILE},
+    "credit"? (default `MG Chart`), "keymap"?, "require_sound"? (default false), "scored_build"? {id, program_sha256}}`:
+    each attempt (or the one named) runs the post-step again in memory on its archived `reply.txt`, with the dialect, kind,
+    parent, rule set, owner order and joined-reply mark its `post.json` records and the inputs the item supplies.
+  - `{"id", "kind": "step", "dialect", "chart", "midi", "binding", "verdict"? (default `verdict.json` beside the binding),
+    "reverdict"?, "made_build" {id, program_sha256}, "purpose"?, "credit"?}`: the MIDI is built again from the chart and
+    compared byte for byte, the mg.binding/1 record is checked against the bytes, and a verdict that accept.py made on this
+    build (`reverdict`) is compared with the archived one.
+- Comparison: numbers match when they differ by at most 1e-12 of their size (`|a-b| <= 1e-12 x max(1,|a|,|b|)`); text,
+  hashes, true/false, empty values, keys and list lengths must be equal. Catalogue inputs compare by their hashes.
+- A result is `reproved` or `quarantined` with codes: `reprove.score_differs`, `reprove.decision_differs` (with each
+  difference's JSON path and both values, at most 200), `reprove.input_mismatch` (a missing or different input, reply or
+  verdict; the re-run is skipped), `reprove.record_problem` (the song record does not check clean), `reprove.midi_differs`,
+  `reprove.binding`, `reprove.not_rescored` (no fresh verdict) and `reprove.build_split` (made on one build, scored on
+  another; listed in `build_splits` with both builds and its parity state). A split clears only with a made/scored parity
+  proof: the step item's `made_verdict` (accept.py's verdict on the made build) equals the archived verdict by the rule
+  below and the step's own re-proof is clean (`parity: proved`); otherwise `not_proved` or `failed`. The named cases
+  023-s003, 026-s003 and 131-s003 stay quarantined until then.
+- Numbers that differ but match within the tolerance are disclosed in `drift` (path and both values), never dropped.
+- Rule versions (MG-3676 amendment 001): each step result names the accept.py rule version of its archived and reproved
+  verdicts in `rule_versions` {archived, reproved}, read from the verdict's `rule_hashes` (rule 128-142's code hash, and
+  chain_revoked's where known): `pre-MG-3678` (851e406c…), `MG-3678` (47f9e17c… with c06bf6c9…), `MG-3676` (6e6dd77c…
+  with 638b6147…), `MG-3628` (ddf3b79d… with 8ab51a76…, MG-3628 amendment 006: exact velocity receipts), `unknown` for any other hash or a mixed pair, `none` without a rule list. Versions are separate, never
+  equivalents: a verdict keeps the stamp and version it was judged under, and the report counts step results per version
+  (`rule_versions` {archived: {version name: n}, reproved: {version name: n}}).
+- Every result names its builds as `{id: version@commit, program_sha256}`: `made` (the song record header, or the step's
+  `made_build`), `scored` (the binding's build, or a song's `scored_build`) and `reproved` (this program). The source's
+  purpose is copied unchanged (`purpose_changed: false`): a dev record stays dev.
+- The report `DIR/reprove.json` (`mg.factory.reprove/1`) is written once into a new folder that is not inside a song
+  folder. Exit 0 every result reproved, 5 any quarantined, 2 usage, 3 input or output failure.
+
+#### V2 re-export and census dispositions (MG-3680 amendment 001)
+
+Amendment 001 adds two item kinds and census labels to the plan.
+
+`reexport` re-exports a credited V2 sheet on this build. The item is `{id, kind: "reexport", dialect, chart, midi,
+credit}`, where `credit` is the V1 credit text and `midi` is the archived V2 MIDI. The id may use only letters, digits,
+`.`, `_` and `-`. The item may also name `purpose` and `made_build`. The chart is built with that credit and compared
+with the archived file. `reexport` in the result holds:
+
+- both hashes, and whether the bytes are equal;
+- the conductor state: `equal`, `credit only` (equal apart from the credit text), `differs` or `unparsed`;
+- the track counts;
+- `events` and `controls`. Each gives how many positions differ in the merged event order, and the first difference
+  (track, tick and both events as hex). `controls` covers control change, program change, pitch bend and pressure only.
+
+Any byte difference, or a chart that builds nothing, quarantines the item with `reprove.reexport_differs`. The
+re-exported MIDI is kept as `DIR/reexport/<id>.mid`, so both versions exist. The archive is only read.
+
+`record` is `{id, kind: "record", reason}`. It gives a census row that has nothing to re-prove its disposition: it is
+always quarantined with `reprove.not_reprovable` and its reason.
+
+Any item may carry `census`, a list of labels from `invalid`, `pending`, `revoked`, `copy`, `broad`, `mismatch`,
+`historical` and `cited`. It may also carry `historical {maker, scorer}`, which is copied verbatim and kept apart from
+the replay builds. The report gains:
+
+- `census`: per label, `{items, reproved, quarantined}`, counted in results;
+- the totals `reexports`, `reexports_differ` and `records`.
+
+`DIR/census.tsv` has one row per result. Its columns are item, kind, labels, state, codes, made, scored, reproved,
+historical_maker, historical_scorer and purpose, with `-` for an empty value. census.tsv and the re-exports are placed
+before reprove.json.
+
+The re-proof only reports. It changes no score, verdict, song folder or made/scored record. Music runs the real V2
+sheets and census rows on the gated build.
+
+
+Harness song folders (lead addition): the 400 harness songs have no song record. Instead, an item of kind `harness`
+names these fields:
+
+- `folder`;
+- `midi` with its `midi_sha256`;
+- `prompt_sha256`;
+- `arm`, the arm or sheet id;
+- `dialect`;
+- optionally `source` (default `source.txt`), `prompt` (default `prompt.txt`), `credit` (default `MG Chart`) and
+  `archived {state, reasons}`.
+
+The re-proof first checks that every file exists and that every listed hash matches. A missing file or hash gives
+`reprove.harness_missing`, and a different hash gives `reprove.harness_hash`. It then re-judges the source in memory
+with the post-step computation, once under `archived_rules` (default judge-400) and once under `current_rules` (default
+judge-strict). Some outcomes quarantine the song:
+
+- The archived-rules MIDI differs from the delivered MIDI: `reprove.midi_differs`.
+- A listed archived judgement disagrees with the re-judge: `reprove.decision_differs`.
+
+A change between the two rule sets is reported as `rule_change` and never quarantines. Harness folders are only read.
+
+A plan may also name `harness_lists: [{file, dialect}]`. Each list is a tab-separated file with a header row. Required
+columns: id, folder, midi, midi_sha256, prompt_sha256, arm. Optional columns: kind (harness or reexport), source,
+prompt, chart, credit, state, reasons, census, purpose, maker, scorer. Every row becomes one item, so the harness
+songs, the V2 re-exports (a `folder`-relative chart and MIDI, with `midi_sha256` checked) and the census rows share
+one path.
+
+### Parent provenance records (`factory provenance`, MG-3686)
+
+Every attempt that `factory post` makes holds `provenance.json` (`mg.provenance.forward/1`). It is written beside
+`post.json`, never inside it, so re-proofs stay byte-identical. The record names:
+
+- the title and anchor (a pool cell may name `anchor` {title, chart_sha256?, midi_sha256?});
+- the send: brief, request, arm label and arm hash, route, CLI version, reply and runner record;
+- each transformation with its before and after sha256;
+- the credited chart, MIDI and credit.
+
+Any value that no file gives reads `unknown` and is listed; nothing is defaulted. Attempt 1 is cohort `factory`. A
+later attempt is cohort `step` and names the parent attempt's record seal.
+
+```text
+midigenesis factory provenance check RECORD --chart F [--midi F] [--parent-record F] [--json]
+midigenesis factory provenance step --parent-record F --operation NAME --before-chart F --after-chart F
+    [--before-midi F --after-midi F] --out F [--json]
+midigenesis factory provenance historical --inventory TSV --out F [--json]
+```
+
+`check` exits 0 for `ok`. It exits 5 for `provenance_changed` (the seal does not match), `provenance_mismatch` (the
+files are not the credited pair) or `provenance_chain` (the record does not name that parent record).
+
+`historical` builds the V1->V2 record (`mg.provenance.historical/1`) from a tab-separated inventory file with the columns title,
+v1_chart, v1_midi, v2_chart, v2_midi and submission. It records the sha256 of each file that exists, and `unknown`
+otherwise. A transform is known only when a Music B submission's bytes equal the V2 chart; every other transform reads
+`unknown`. The output is deterministic, and holdout paths are refused.
+
+`factory reprove` reports each attempt's `provenance` as `ok`, `absent` (an attempt made before MG-3686) or a code. It
+quarantines `reprove.provenance_mismatch`, and `reprove.parent_provenance` for an item with `parent_chart` but no
+`parent_provenance` record that credits it.
+
+`accept.py` classifies the parent as `historical` (the parent pair is O's), `forward` (the contract's parent
+`provenance` record), `legacy_step_record` (a step id) or `missing`. It always refuses `provenance_mismatch`. It
+refuses `provenance_missing` only for `cohort: factory` or with `--require-provenance`.
+
+### Occurrence locks (`occurrences lock`, MG-3687)
+
+A lock keeps a song's hook notes fixed while morphs and experiments change the rest.
+
+```text
+midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json
+midigenesis occurrences lock-check --lock LOCK.json --join JOIN.json [--out FILE.json]
+```
+
+`occurrences lock` makes the lock (`mg.chart.occurrence-lock/1`) from the parent's MG-3677 sidecar:
+- `--lead` names the lead lane by the sidecar's lane (the track name).
+- `--hook` names the hook notes by their logical ids (`mg.occurrence.id/1`). Every hook must be in the lead lane.
+- `--anchors` and `--phrase` (optional) link MG-3607 identity-anchors phrases with role hook, answer or quote. A quote
+  phrase allows hooks in any lane.
+- A bad lead, hook or phrase is refused with `chart.lock.invalid` (exit 5).
+
+`occurrences lock-check` reads one join (`occurrences join`) or a JSON array of joins in step order, and prints
+`mg.chart.lock-check/1`.
+- Exit 0 means no locked note changed.
+- Exit 5 means refused:
+  - `chart.lock.occurrence_changed`: a join occurrence's `logical_before` is a locked id, whatever its kind (changed,
+    trimmed, reverted or removed). Each one is listed in `changed`.
+  - `chart.lock.stale`: the chain does not start at the lock's sidecar, or a join does not continue the one before it.
+- Other exits: 2 for usage, 3 for input or output (including an existing `--out`).
+
+In a review plan, `"occurrence_lock": {"path": ..., "sha256": ...}` turns the check on for every candidate. The runner
+exports each step with its lineage, joins it and runs `lock-check` before scoring. A refused candidate is never scored,
+and its reason starts with the code. A step that changed the chart without an edit trace is refused with
+`chart.lock.untraced`. Without the field, reviews are unchanged.
 
 ## Campaigns
 
@@ -2769,7 +3692,7 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive | creates a new one |
 | `midigenesis_ws command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you (the person) | only for write commands |
 | `midigenesis_ws compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
-| `midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name, like the studio's Merge from branch ([below](#merging-and-promoting-from-the-command-line)) | only with `--apply` |
+| `midigenesis_ws merge DIR --from SOURCE --into BRANCH [--track ID \| --bars FROM-TO] [--answers KEY=CHOICE,...] [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name, like the studio's Merge from branch ([below](#merging-and-promoting-from-the-command-line)) | only with `--apply` |
 | `midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name, like the studio's Promote candidate | only with `--apply` |
 | `midigenesis_ws reimport DIR FILE.mid [--branch NAME\|ID]` | Brings a MIDI file that was changed in another program back as the next version of this song, with the author `import` and the file's name and SHA-256; the version before it stays ([details](#from-the-daw-back-into-the-song)) | yes, one new version |
 
@@ -2971,7 +3894,7 @@ reason: `both_changed`, `delete_modify`, `add_add`, `locked`, `plan_not_merged`,
 lists conflicts. `--apply` needs `--base TOKEN`, the target token from the preview: the merge is stored as you against
 that version, so if the target changed since you reviewed it the command is refused (`ws.service.stale`, exit 7). Any
 conflict refuses the apply (`ws.merge.conflicts`, exit 7); a change to a locked region refuses the merge
-(`ws.merge.locked`, exit 7); resolve conflicts in the studio. `promote` checks that `--candidate` is an assistant's version
+(`ws.merge.locked`, exit 7); resolve conflicts in the studio, or answer them as its merge window does (MG-3564): `--answers KEY=CHOICE,...` with the keys of the preview (`note:42`) and `keep_current`, `take_incoming` or `take_base`, `*=CHOICE` for every conflict not named; `--track ID` or `--bars FROM-TO` merge only one track or some bars (with their chords and sections), as the window's scope. `studio branch merge` takes the same three options. A conflict left without an answer still refuses the apply; an unknown or repeated key is refused (`ws.merge.resolution`). `promote` checks that `--candidate` is an assistant's version
 whose content hash is `--hash` (`ws.promote.hash` / `ws.promote.candidate`, exit 7). Already merged sources exit 7
 (`ws.merge.nothing`), unknown sources exit 2 (`ws.merge.unknown`). Like other write commands `--apply` takes the
 project lock (exit 7 while the studio holds it). Refusals write nothing. The stored version (kind merge, the incoming

@@ -117,6 +117,33 @@ Not yet items with ids. Each needs an owner decision quote and an `mg_ledger ext
 | `mg_ledger record` should refuse a gate manifest whose test-release or core-test-release log has a Skipped, Not Run or failed test outside the gate-evidence host-skip list (tools/repo_check/checks/gate_evidence.cpp hostSkipAllowed), the same rule governance.gate_evidence applies afterwards; note only, no code yet | lead correction 2026-12-12: G-R8-7 (20261211T204803Z) was recorded with build.tiers and build.tier_gate Skipped (Visual Studio MSBuild probe bug, fixed in e66ac7cf5); governance.gate_evidence refused it at G-R8-10 and its 9 passes were reopened | backlog |
 | PG-49: role-scoped calibrated bands (bass, drums, lead) offered beside whole-piece bands; nearest MG-273, MG-661 (pass); the band scope statement is MG-1272 (PG-48) | docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); owner 2026-12-11 22:07 EST via PM, verbatim: "Research picks data first (Recommended)" | pending backlog, no id: waits on research's data proposal and owner approval of data and licences |
 | DV-01..DV-12 documentation system (proposed handles) | steer.md 11.8.4 re-scope; owner answers in 11.10 (2026-12-09, supersede 11.9) | Wave P planning only; not authorized for allocation (steer 11.10); Wave 0 needs owner activation after the evidence lane |
+| Fuzz recheck: named among the uncarried process asks of codex-wave-018:26 with no further text on main or steer/codex; what is to be rechecked (which fuzz corpus, which check) is unknown | MG-3534 (RP-773) | open, no id; the owning reader states the recheck before it can be allocated |
+
+## Gate-time proposals P3 and P7 and their process asks (MG-3534)
+
+Research's gate-time profile (docs/lab/eng-support/gate-time-profile.md on research/paper, section 7) proposed P3
+(run the negative checker self-tests only when checker files change, under a `checker-selftest` label) and P7 (a
+CI-parity smoke step in the lead gate). RP-773 found neither adopted nor closed, and listed process asks that no
+item carried. Lead decision 2026-12-18 (MG-3534), reversible: P3 and P7 are **not adopted** and the gate stays as it
+is, the conservative option; research's owner packet card 29 needs no owner words. Facts checked on 2026-12-18
+against `ctest -N` of the Release tree (2672 tests). States: done (a registered test or gate step holds it), not
+adopted, record only (a record with nothing to build), not carried (no current owner, reason given), open.
+
+| Item (source) | State | Evidence | Home or reason; when to look again |
+|---|---|---|---|
+| P3 checker self-tests only when checker files change (P-E-0187) | not adopted | No `checker-selftest` label in cmake/gate.cmake, tests/ or .github/. The gate's test-product step runs only the product guards (tests/gate_scope.cmake). The Windows, Linux and macOS CI jobs run every test except `registered_run`, self-tests included, on every push | P3's own acceptance 2 and 3 (CI runs the self-tests on every main push; a broken checker is caught by CI) already hold, and the fast gate (owner decision 96) took the time P3 aimed at. Look again when phase 2 stops CI running the self-tests, or when the test-product step takes over 30 min on three gates in a row |
+| P7 CI-parity smoke in the lead gate (P-E-0188) | not adopted | All 516 `test_*` Qt tests are registered with `QT_QPA_PLATFORM=offscreen`, so the gate already runs them headless. governance.owner_scripts is C++ now and in the gate list. The remaining CI-only causes (runner disk and PDB limits, the Qt install action) exist only on the hosted runner | Look again when a failure passes the lead gate and fails CI on the same revision twice within 7 days, or when CI on main stays red for over 6 hours |
+| Anchor fix: cite a quoted anchor, not a CLAUDE.md line number (RR18-0025) | done | No text in tests/, tools/, cmake/, docs/lab/engineering or the ledger cites CLAUDE.md by line number (one planted case in tools/repo_check/checks/no_python_tooling.cpp only). tests/governance/repo_structure/python_exceptions.tsv cites quoted anchors | python_exceptions.tsv, read by mg_repo_check python-policy (governance.r8_no_python_selftest) |
+| Coverage-index row-count check (RR18-0027) | record only | Delivered as governance.coverage_index_counts (46d8debe9), retired by phase 2 D3 (cf1b87619); not registered now | docs/lab/engineering/backlog/coverage-index.tsv keeps the data; no check now |
+| python-check-profile revalidation (CX015-0030) | record only | The profile measured the Python checkers, all ported to mg_repo_check; no PowerShell module lookup or indexed-blob cache remains in tools/, tests/governance or cmake/ | The measured tooling no longer exists, so there is nothing to revalidate |
+| MG-1185 no-growth ratchet data (63 area rows) | record only | docs/lab/history-words/engineering-ratchet.tsv; its check governance.no_round_wording was retired by phase 2 D3 | That file; history checks are removed under owner decision 97 |
+| ebr-007 owner waiver | record only | docs/lab/engineering/gates/ebr-007-waiver.json | That file; the waiver mechanism is held by governance.gate_waiver |
+| Engineering allow-list | record only | docs/lab/history-words/engineering-allow-list.tsv, read by tools/repo_check/checks/round_wording.cpp, whose tests were retired by phase 2 D3 | That file |
+| Core-step dropped tests (484) | record only | tests/governance/gate_core_step/core-step-dropped-tests.tsv | That file, held by governance.gate_core_step_dropped_list and governance.gate_core_step_dropped_list_selftest |
+| PAUSE marker in every driver (codex-wave-018:26) | not carried | The paid lanes ended on 2026-12-12 and no driver runs. tools/evidence/journal.h keeps the pause hook (`--test-pause-file`) | No lane to carry it. Look again before the next paid or quiet-window lane starts |
+| Anchor wording (codex-wave-018:26) | done | The anchor fix row above | The anchor fix row |
+| Fuzz recheck (codex-wave-018:26) | open | The source names it only | Row in "Unallocated and held items" above |
+| Inventory evidence (codex-wave-018:26) | done | cmake/gate.cmake writes `<step>-inventory.txt` and checks that the waived name is listed once and that executed tests equal the inventory minus one (chore CR-01) | governance.gate_waiver |
 
 ## Steering round 2 crosswalk (steer.md 12.5.3 → backlog)
 

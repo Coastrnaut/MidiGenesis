@@ -282,11 +282,73 @@ R cmdReceipt(Invocation& inv) {
         tplNow = t ? shaOfBytes(t.value()) : std::string();
     }
     const std::string created = ws::formatUtc(inv.now ? inv.now() : ws::utcNow());
+    // One input per cell: a job folder's cell.json and measurement.json, or (amendment 002, --legacy) one row of an
+    // mg.calibration-evidence events.tsv export, read in memory and never written next to the export.
+    struct Input {
+        std::string name;
+        Json cell, measurement;
+    };
+    std::vector<Input> inputs;
     std::vector<fs::path> jobs;
-    for (const auto& e : fs::directory_iterator(root.value() / "jobs", ec))
-        if (e.is_directory() && fs::exists(e.path() / "measurement.json")) jobs.push_back(e.path());
-    std::sort(jobs.begin(), jobs.end());
-    if (jobs.empty()) return R::fail("studio.io.audibility", "no jobs/<cell>/measurement.json under the working root");
+    if (const std::string legacy = inv.params["legacy"].asString(); !legacy.empty()) {
+        if (!inv.params["rendered"].isNumber())
+            return R::fail("studio.usage.audibility", "--legacy needs --rendered S (seconds the calibration rendered after each attack)");
+        const fs::path src = fs::absolute(pathFromUtf8(legacy));
+        for (const auto& part : receipts)
+            if (pathToUtf8(part) == "funk-coordination")
+                return R::fail("studio.refused.audibility.root", "the receipt folder must not be inside build/funk-coordination");
+        const fs::path srcDir = src.parent_path().lexically_normal();
+        for (const fs::path& p : {root.value().lexically_normal(), receipts.lexically_normal()}) {
+            const auto rel = p.lexically_relative(srcDir);
+            if (!rel.empty() && *rel.begin() != "..")
+                return R::fail("studio.refused.audibility.root", "the working root and the receipt folder must not be inside the export's folder");
+        }
+        auto bytes = bytesOf(pathToUtf8(src), "the legacy export");
+        if (!bytes) return R(bytes.error());
+        auto rows = au::legacyRows(std::string(bytes.value().begin(), bytes.value().end()), shaOfBytes(bytes.value()),
+                                   inv.params["rendered"].asDouble());
+        if (!rows) return R::fail("studio.validation.audibility", rows.error().message);
+        // --rows title:written[:velocity],... keeps only those rows (all rows when absent).
+        std::vector<std::vector<std::string>> wanted;
+        for (const std::string& item : [&] {
+                 std::vector<std::string> v(1);
+                 for (char ch : inv.params["rows"].asString()) {
+                     if (ch == ',') v.emplace_back();
+                     else v.back() += ch;
+                 }
+                 return v;
+             }()) {
+            if (item.empty()) continue;
+            std::vector<std::string> f(1);
+            for (char ch : item) {
+                if (ch == ':') f.emplace_back();
+                else f.back() += ch;
+            }
+            if (f.size() < 2 || f.size() > 3) return R::fail("studio.usage.audibility", "--rows takes title:written[:velocity],...");
+            wanted.push_back(f);
+        }
+        for (const auto& r : rows.value()) {
+            const Json& c = r.cell;
+            bool keep = wanted.empty();
+            for (const auto& w : wanted)
+                keep = keep || (w[0] == c["title"].asString() && w[1] == std::to_string(c["key"].asInt()) &&
+                                (w.size() == 2 || w[2] == std::to_string(c["velocity"].asInt())));
+            if (keep) inputs.push_back({"row " + std::to_string(r.measurement["source"]["row"].asInt()), c, r.measurement});
+        }
+        if (inputs.empty()) return R::fail("studio.io.audibility", "no export row matches --rows");
+    } else {
+        for (const auto& e : fs::directory_iterator(root.value() / "jobs", ec))
+            if (e.is_directory() && fs::exists(e.path() / "measurement.json")) jobs.push_back(e.path());
+        std::sort(jobs.begin(), jobs.end());
+        if (jobs.empty()) return R::fail("studio.io.audibility", "no jobs/<cell>/measurement.json under the working root");
+        for (const auto& dir : jobs) {
+            auto cj = jsonOf(pathToUtf8(dir / "cell.json"), "cell.json");
+            if (!cj) return R(cj.error());
+            auto mj = jsonOf(pathToUtf8(dir / "measurement.json"), "measurement.json");
+            if (!mj) return R(mj.error());
+            inputs.push_back({pathToUtf8(dir.filename()), cj.value(), mj.value()});
+        }
+    }
     JsonArray rows;
     std::map<std::string, int> counts{{"pass", 0}, {"fail", 0}, {"unavailable", 0}};
     int createdCount = 0;
@@ -294,16 +356,13 @@ R cmdReceipt(Invocation& inv) {
     // The probe script (lead, 2026-12-16): the tool hashes the script itself. The path the Lua reports in
     // render.script_path comes first; --script FILE serves measurements from an older probe that named no path.
     const std::string scriptOpt = inv.params["script"].asString();
-    for (const auto& dir : jobs) {
-        auto cj = jsonOf(pathToUtf8(dir / "cell.json"), "cell.json");
-        if (!cj) return R(cj.error());
-        auto cell = au::cellFromJson(cj.value());
-        if (!cell) return R::fail("studio.validation.audibility", pathToUtf8(dir.filename()) + ": " + cell.error().message);
-        auto mj = jsonOf(pathToUtf8(dir / "measurement.json"), "measurement.json");
-        if (!mj) return R(mj.error());
-        const Json& m = mj.value();
+    for (const auto& in : inputs) {
+        const fs::path dir = root.value() / "jobs" / pathFromUtf8(in.name);  // used only for job folders (not --legacy)
+        auto cell = au::cellFromJson(in.cell);
+        if (!cell) return R::fail("studio.validation.audibility", in.name + ": " + cell.error().message);
+        const Json& m = in.measurement;
         if (m["schema"].asString() != au::kMeasurementSchema || m["cell_id"].asString() != cell.value().id)
-            return R::fail("studio.validation.audibility", pathToUtf8(dir.filename()) + ": measurement is not for this cell");
+            return R::fail("studio.validation.audibility", in.name + ": measurement is not for this cell");
         std::vector<std::string> problems;
         au::Levels levels;
         Json render = m["render"].isObject() ? m["render"] : Json::object();
@@ -714,7 +773,10 @@ CatalogInfo receiptCatalog() {
         "root": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the working root holding jobs/<cell>/cell.json and measurement.json"},
         "receipts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "receipt folder (default <root>/receipts)"},
         "rule": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "a mg.audibility.rule/2 file replacing the default pass rule (owner decision 110)"},
-        "script": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the probe Lua that rendered, for measurements naming no render.script_path; the tool hashes it into pins.probe_script_sha256 and a script other than this build's audibility_probe.lua makes the cell unavailable"}}})json");
+        "script": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the probe Lua that rendered, for measurements naming no render.script_path; the tool hashes it into pins.probe_script_sha256 and a script other than this build's audibility_probe.lua makes the cell unavailable"},
+        "legacy": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "MG-3608 amendment 002: read an mg.calibration-evidence events.tsv export instead of jobs/ and judge each row as recorded evidence (never accepted by check); the export is only read"},
+        "rendered": {"type": "number", "minimum": 0, "maximum": 3600, "description": "with --legacy: seconds the calibration rendered after each attack (the export does not record it)"},
+        "rows": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "with --legacy: keep only these rows, title:written[:velocity] separated by commas"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "pass", "fail", "unavailable", "created", "rule", "receipts"], "properties": {
         "outcome": {"type": "string", "enum": ["receipted"]}, "pass": {"type": "integer", "minimum": 0}, "fail": {"type": "integer", "minimum": 0},
         "unavailable": {"type": "integer", "minimum": 0}, "created": {"type": "integer", "minimum": 0}, "rule": {"type": "object"}, "receipts": {"type": "array", "items": {"type": "object"}}}})json");

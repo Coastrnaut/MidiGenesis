@@ -140,7 +140,10 @@ MG_TEST_MAIN_ARGS(control_response_check, int argc, char** argv) {
         auto invariant = controlResponse(toy, "toy_invariant", in, "loud", {0.0, 1.0}, {});
         CHECK(invariant.ok() && invariant.value().measuredEffects.empty() && invariant.value().undeclaredEffects.empty());
         auto unknown = controlResponse(toy, "toy_velocity", in, "tempo");
-        CHECK(!unknown.ok() && unknown.error().code == "control.unknown_param");
+        CHECK(!unknown.ok() && unknown.error().code == "params.unknown");
+        // The shared validator: a value outside the contract is refused before anything runs (as chart-morph --params).
+        auto outside = controlResponse(toy, "toy_velocity", in, "loud", {5.0});
+        CHECK(!outside.ok() && outside.error().code == "params.range");
     } else if (part == "ac4") {
         KeySignature key;
         key.tonic = 0;

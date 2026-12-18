@@ -10,6 +10,7 @@
 //   pointers/<title>.json             the private selection pointer: revision, pair, generation, prior, txn, verified
 //   journal/<title>.jsonl             append-only: prepared, switched, verified, aborted, rolled_back, unavailable
 //   leases/<title>.json               the title lease shared with the experiment controller (one writer per title)
+//   corrections/<title>.jsonl         append-only: a restored historical result (MG-3628 FR-4; amendment 001)
 //
 // A selection takes these durable steps, each a crash boundary: receipts re-verified, journal prepared, pointer
 // swapped (atomic replace), pair read back, journal verified. Recovery restores the last verified pair or reports an
@@ -98,6 +99,18 @@ public:
     Result<Json> recover(const std::string& title);
 
     Result<std::vector<Json>> journal(const std::string& title) const;
+
+    // MG-3628 FR-4 (MG-3632 amendment 001): restoring a missed historical result is recorded as a correction, never
+    // as a rewrite. One correction per title: the same title, revision and verdict again returns the existing line
+    // with {"already": true} and appends nothing; another revision or verdict for that title is refused
+    // (revision.correction_held, naming the held line). The revision must be a verified revision of the title with
+    // its pair on disk (revision.correction_unverified); the verdict digest is 64 lowercase hex and the reason is
+    // non-empty (revision.correction_invalid). The pointer, the trusted original and the journal are never touched.
+    struct Correction {
+        std::string title, revision, verdictSha256, reason;
+    };
+    Result<Json> recordCorrection(const Correction& c);
+    Result<std::vector<Json>> corrections(const std::string& title) const;
 
 private:
     std::filesystem::path root_;

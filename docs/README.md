@@ -303,7 +303,7 @@ Open an issue with the steps, the expected and the actual result, and the versio
 
 The engines that write notes are catalog strategies: deterministic, parameterised generators, each with an id,
 category, roles, parameter ranges, provenance and a fixture hash. The catalog currently holds
-<!--count:strategies-->292 strategies, and `midigenesis generate --preset` accepts <!--count:presets-->57 genre
+<!--count:strategies-->293 strategies, and `midigenesis generate --preset` accepts <!--count:presets-->57 genre
 profiles that combine them (both numbers are compared with the built tool by the documentation checker).
 
 | Page | Contents |
@@ -350,7 +350,7 @@ fails is written by the role's fallback engine and announced (MG-636).
 $ midigenesis catalog
 contour_ascending	melody	v1	Contour phrase (ascending)
 ...
-292 strategies
+293 strategies
 $ midigenesis presets
 progressive_trance	electronic	4/4	128	Progressive trance	historical
 ...

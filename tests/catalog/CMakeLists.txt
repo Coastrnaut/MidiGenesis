@@ -131,9 +131,73 @@ target_link_libraries(catalog_verify_tool PRIVATE mg_core)
 mg_apply_flags(catalog_verify_tool)
 add_test(NAME catalog.f06_profiles COMMAND mg_core_tests catalog_verify_tool profiles)
 set_tests_properties(catalog.f06_profiles PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "profiles: 0 contract violations, 0 nondeterministic")
-add_test(NAME catalog.f08_params COMMAND mg_core_tests catalog_verify_tool params)
+add_test(NAME catalog.f08_params COMMAND mg_core_tests catalog_verify_tool params - "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.f08_params PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "params: contracts agree across interfaces")
 add_test(NAME catalog.f09_matrix COMMAND mg_core_tests catalog_verify_tool matrix "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.f09_matrix PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "0 failures, matrix fresh")
 add_test(NAME catalog.f05_defect_regressions COMMAND mg_core_tests catalog_verify_tool defects)
 set_tests_properties(catalog.f05_defect_regressions PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "defect regressions: [0-9]+ checks, 0 failures")
+# MG-3643: recurrence by transposed sequence (engine seq_recurrence): AC-1 in key, AC-3 deterministic replay and AC-2 on
+# the dev fixtures in tests/catalog/seq_recurrence (research's fixtures go to its research/ slot, used as given).
+mg_test_program(mg_core_tests seq_recurrence_check core_standalone/seq_recurrence_check.cpp)
+target_link_libraries(seq_recurrence_check PRIVATE mg_core)
+mg_apply_flags(seq_recurrence_check)
+add_test(NAME catalog.mg3643_seq_recurrence_in_key COMMAND mg_core_tests seq_recurrence_check in_key)
+set_tests_properties(catalog.mg3643_seq_recurrence_in_key PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "seq_recurrence_check in_key: OK")
+add_test(NAME catalog.mg3643_seq_recurrence_replay COMMAND mg_core_tests seq_recurrence_check replay)
+set_tests_properties(catalog.mg3643_seq_recurrence_replay PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "seq_recurrence_check replay: OK")
+add_test(NAME catalog.mg3643_seq_recurrence_fixtures COMMAND mg_core_tests seq_recurrence_check fixtures "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.mg3643_seq_recurrence_fixtures PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "seq_recurrence_check fixtures: OK")
+
+# MG-3645: in-place re-pitch mode for chart-morph (specs/3645-mg-3645-chart-morph-inplace-repitch).
+mg_test_program(mg_core_tests inplace_repitch_check core_standalone/inplace_repitch_check.cpp)
+target_link_libraries(inplace_repitch_check PRIVATE mg_core)
+mg_apply_flags(inplace_repitch_check)
+add_test(NAME catalog.mg3645_repitch_fields COMMAND mg_core_tests inplace_repitch_check fields)
+add_test(NAME catalog.mg3645_repitch_replay COMMAND mg_core_tests inplace_repitch_check replay)
+add_test(NAME catalog.mg3645_chart_morph COMMAND mg_core_tests inplace_repitch_check chart_morph "${MG_FIXTURE_DIR}/chart")
+add_test(NAME catalog.mg3645_params COMMAND mg_core_tests inplace_repitch_check params "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(catalog.mg3645_params PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check params: OK" TIMEOUT 900)
+add_test(NAME catalog.mg3645_policy_noop COMMAND mg_core_tests inplace_repitch_check policy_noop "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(catalog.mg3645_policy_noop PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check policy_noop: OK" TIMEOUT 300)
+# Music P9: catalog --control shares the op-parameter validator with chart-morph --params; a fraction of rg_hemiola's
+# whole-number variant is refused by name and nothing runs (no "control:" line).
+add_test(NAME catalog.mg3645_control_fraction COMMAND midigenesis catalog rg_hemiola --control variant --values 0.5)
+set_tests_properties(catalog.mg3645_control_fraction PROPERTIES
+    PASS_REGULAR_EXPRESSION "\\[params\\.integer\\] parameter 'variant' = 0\\.5 must be a whole number; use 0 or 1"
+    FAIL_REGULAR_EXPRESSION "control: " TIMEOUT 120)
+# Music P9: with no --declares the contract's declared control effects are used; rg_hemiola.variant declares what the
+# generated figure really changes, so nothing is reported undeclared.
+add_test(NAME catalog.mg3645_control_declared COMMAND midigenesis catalog rg_hemiola --control variant)
+set_tests_properties(catalog.mg3645_control_declared PROPERTIES
+    PASS_REGULAR_EXPRESSION "rg_hemiola variant changes: duration,onset,pitch,velocity\n" FAIL_REGULAR_EXPRESSION "undeclared" TIMEOUT 120)
+add_test(NAME catalog.mg3645_clavinet_noops COMMAND mg_core_tests inplace_repitch_check clavinet_noops)
+set_tests_properties(catalog.mg3645_repitch_fields PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check fields: OK" TIMEOUT 300)
+set_tests_properties(catalog.mg3645_repitch_replay PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check replay: OK" TIMEOUT 300)
+set_tests_properties(catalog.mg3645_chart_morph PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check chart_morph: OK" TIMEOUT 300)
+set_tests_properties(catalog.mg3645_clavinet_noops PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check clavinet_noops: OK" TIMEOUT 300)
+
+# MG-3649: mg.edit.trace/1 on planted edits (specs/3649-mg-3649-edit-trace).
+mg_test_program(mg_core_tests edit_trace_check core_standalone/edit_trace_check.cpp)
+target_link_libraries(edit_trace_check PRIVATE mg_core)
+mg_apply_flags(edit_trace_check)
+add_test(NAME core.edit_trace COMMAND mg_core_tests edit_trace_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.edit_trace PROPERTIES PASS_REGULAR_EXPRESSION "edit_trace_check: OK" TIMEOUT 300)
+# MG-3692: catalogue generator ids in the edit trace (specs/3692-mg-3692-chart-trace-generator-id).
+mg_test_program(mg_core_tests trace_generator_check core_standalone/trace_generator_check.cpp)
+target_link_libraries(trace_generator_check PRIVATE mg_core)
+mg_apply_flags(trace_generator_check)
+add_test(NAME core.trace_generator COMMAND mg_core_tests trace_generator_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.trace_generator PROPERTIES PASS_REGULAR_EXPRESSION "trace_generator_check: OK" TIMEOUT 300)
+# MG-3677: the export occurrence sidecar, lineage and join on the committed synthetic chart.
+mg_test_program(mg_core_tests occurrences_check core_standalone/occurrences_check.cpp)
+target_link_libraries(occurrences_check PRIVATE mg_core)
+mg_apply_flags(occurrences_check)
+add_test(NAME core.occurrence_sidecar COMMAND mg_core_tests occurrences_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.occurrence_sidecar PROPERTIES PASS_REGULAR_EXPRESSION "occurrences_check: OK" TIMEOUT 300)
+# MG-3687: the hook and lead occurrence lock and its check against a join chain.
+mg_test_program(mg_core_tests occurrence_lock_check core_standalone/occurrence_lock_check.cpp)
+target_link_libraries(occurrence_lock_check PRIVATE mg_core)
+mg_apply_flags(occurrence_lock_check)
+add_test(NAME core.occurrence_lock COMMAND mg_core_tests occurrence_lock_check)
+set_tests_properties(core.occurrence_lock PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_lock_check: OK" TIMEOUT 300)

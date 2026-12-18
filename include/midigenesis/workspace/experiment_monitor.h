@@ -4,6 +4,8 @@
 // folder that `scripts/morph_stdio.py --handoff-root` and `midigenesis experiment` write:
 //   <root>/experiment-<run_id>/ experiment.json (run_id, plan digest), plan.json or intent.json, result.json
 //                                (mg.experiment.result/1), cancel, checkpoint-*.json, work/<proof>/manifest.json
+//   <root>/<any>/ plan.json, run.json (mg.experiment.run/1), result.json, cancel: a lifecycle controller workspace
+//                                (MG-3629) without experiment.json; its row id is the first 32 hex of SHA-256 of the folder name
 //   <root>/revisions/*.json      revision records {id, parent, title, chart, source_sha256, midi_sha256, verified, state}
 //   <root>/pointers/<title>.json the private selection pointer {title, revision, generation, prior:[revision...]}
 // Divergence note (2026-12-16): MG-3629 (F20 controller) and MG-3632 (F23 revision store) are not merged yet. This
@@ -11,7 +13,8 @@
 // completed, retained and failed (an explicit `state` field of the run record wins over the derived one), immutable
 // JSON revision records and a generation-checked pointer. The two write operations (cancel, rollback) are the only
 // writes; both check what they change first and write atomically (new file, then rename). When MG-3632 lands its
-// store replaces FolderMonitorSource::rollback behind the same MonitorSource interface.
+// store replaces FolderMonitorSource::rollback behind the same MonitorSource interface. MG-3635 amendment 001: a title
+// whose pointer belongs to the MG-3632 store rolls back through RevisionStore::rollback under the title lease.
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -105,6 +108,8 @@ public:
 
 private:
     Result<std::filesystem::path> runFolder(const std::string& runId) const;
+    // MG-3635 amendment 001: the rollback of a title whose pointer belongs to the MG-3632 revision store.
+    Result<PointerState> storeRollback(const std::string& title, std::int64_t expectedGeneration);
     std::filesystem::path root_;
     std::int64_t staleSeconds_;
 };

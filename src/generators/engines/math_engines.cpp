@@ -61,6 +61,17 @@ Status checkParamValue(const ParamSpec& spec, double v) {
     return okStatus();
 }
 
+Status checkStrategyParam(const StrategyInfo& info, const std::string& name, double v) {
+    const auto spec = std::find_if(info.params.begin(), info.params.end(), [&](const ParamSpec& p) { return p.name == name; });
+    if (spec == info.params.end()) return Status::fail("params.unknown", "parameter '" + name + "' is not a parameter of " + info.id);
+    if (!std::isfinite(v)) return Status::fail("params.number", "parameter '" + name + "' of " + info.id + " must be a finite number");
+    if (auto st = checkParamValue(*spec, v); !st) {
+        const bool fraction = st.error().code == "registry.param_integer";
+        return Status::fail(fraction ? "params.integer" : "params.range", st.error().message + " (" + info.id + ")");
+    }
+    return okStatus();
+}
+
 Status GeneratorRegistry::setEnabled(const std::string& id, bool en) {
     Entry* e = find(id);
     if (!e) return Status::fail("registry.unknown", "unknown strategy '" + id + "'");

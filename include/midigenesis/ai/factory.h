@@ -1,0 +1,392 @@
+#pragma once
+// MG-3656: the song factory batch runner over Create (owner decision 195: "make create fully implement the song
+// factory"). Qt-free and network-free: it reads the factory arm and the pool, keeps the run folder, and sends each cell's
+// Create request through a route (an interface; the routes live with their hosts: the scripted mock here, the Claude Code
+// CLI route in midigenesis_ws, the API route of MG-3655). Every cell's record is written before its send and again before
+// anything is shown; nothing is resent, switched or replaced by offline generation. The CLI usage reading is re-read
+// before every CLI send and must be fresh (the product guard's rule): without an automatic reader (MG-3662) a run pauses
+// at each stale reading, so it never runs unattended. Contract: specs/3656-mg-3656-factory-batch/contracts/factory.md.
+//
+// "Arm" here is the factory arm label (route x prompt sheet x model x CLI version); MG-3651's experiment arm keeps the
+// ledger meaning (one plan template over items). Songs of two factory arm labels are two experiment arms there.
+#include <atomic>
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <tuple>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/cli_send_guard.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::ai::factory {
+
+inline constexpr const char* kArmSchema = "mg.factory.arm/1";
+// The batch runner's own cell list (lead decision: renamed from mg.factory.pool/1, which is MG-3653's brief pool).
+inline constexpr const char* kCellsSchema = "mg.factory.cells/1";
+inline constexpr const char* kMockSchema = "mg.factory.mock/1";
+inline constexpr const char* kRunSchema = "mg.factory.run/1";
+inline constexpr std::int64_t kHeartbeatSeconds = 30;   // MG-3669: the runner refreshes runner.lock and status.tsv
+inline constexpr std::int64_t kTakeoverSeconds = 120;   // MG-3669: a heartbeat older than this frees the lock
+inline constexpr std::int64_t kDefaultStallSeconds = 600;
+// MG-3669: liveness of a lock holder on this host (test seam; default: platform::processStartTime(pid) == startTime).
+struct Liveness {
+    std::function<bool(long long pid, const std::string& startTime)> alive;
+    std::string host;  // default: this host's name
+};
+inline constexpr const char* kRecoverySchema = "mg.factory.recovery/1";  // MG-3675: recovery is a new file
+inline constexpr std::int64_t kConsentMaxAgeSeconds = 86400;            // MG-3675 FR-003 default
+inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
+inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
+inline constexpr int kMaxJobs = 16;      // owner decision 200 parity (MG-3668): funk ran 12, industrial peaked at 25
+inline constexpr int kDefaultJobs = 8;
+
+struct Arm {
+    std::string route;            // cli | api | mock
+    std::string sheet = kSheetCreateV1;
+    // MG-3654 amendment 006: a pinned mg.factory.sheet/1 sheet instead of create-v1: `sheet` names a built-in, legacy or harness
+    // sheet ("id@version") or a sheet file (relative to the arm file), and sheet_sha256 pins its sheetHash. The host
+    // resolves, checks and assembles it (ai never reads orchestration); "" with create-v1.
+    std::string sheetSha256;
+    std::string model;            // pinned model id (mock: a label)
+    std::string effort;           // "" or low | medium | high | xhigh | max
+    int maxTokens = 8192;         // 1..128000
+    double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
+    std::string cliVersion;       // cli: `claude --version` text, recorded per cell
+    int wallLimitS = 3600;        // MG-3668: per-call wall limit, 60..14400 s; the call and all it started are ended
+    std::string mockPath;         // mock: the mg.factory.mock/1 file (relative to the arm file)
+    std::string mockSha256;       // filled by readArm
+    // MG-3654 amendment 007: the sent-brief carrier (mg.factory.sent-briefs/1, relative to the arm file) and its pinned
+    // sha256; both empty when the arm assembles from pool fields.
+    std::string sentBriefsPath;
+    std::string sentBriefsSha256;
+    Json json;                    // the canonical arm as pinned (mock path replaced by its sha256)
+    std::string label;            // sha256 of json.dump()
+    std::filesystem::path baseDir;  // the arm file's folder (the mock script is read from there)
+};
+
+struct Cell {
+    int number = 0;     // 1..9999, unique
+    std::string title;  // unique, not empty
+    std::string brief;  // the Create sentence, 1..4000 characters
+    std::int64_t seed = 0;
+    // MG-3654 amendment 006: with a sheet arm, the host's assembled user text and system text ("" = the create-v1
+    // request of `brief`, no system text).
+    std::string request;
+    std::string system;
+    // MG-3686: the existing title this brief is written for, {title, chart_sha256?, midi_sha256?}; null when unanchored.
+    // A label, not a gate: the run record carries it and the provenance record compares it.
+    Json anchor;
+};
+
+// Errors: factory.arm (and io.*). The mock file is read and hashed when route is mock.
+Result<Arm> readArm(const std::filesystem::path& file);
+Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir);
+// Errors: factory.pool (a bad cell list), factory.pool_schema (any schema other than mg.factory.cells/1; an MG-3653
+// brief pool is converted by the factory commands before this, never guessed here).
+Result<std::vector<Cell>> parsePool(const Json& j);
+Result<std::vector<Cell>> readPool(const std::filesystem::path& file, std::string* sha256Out = nullptr);
+// The folder of one attempt of a cell: RUN/cells/NNN/attempt-K (MG-3661: the studio panel reads its record).
+std::filesystem::path attemptFolder(const std::filesystem::path& runDir, int cell, int attempt);
+
+// The exact outbound user text of a cell (MG-3589 Create request for its brief: one user turn, no system prompt).
+Result<std::string> cellRequestText(const Cell& c);
+
+// ---- join_turns (also used by Create, N=1) --------------------------------------------------------------------------
+struct Seam {
+    std::string kind;  // repeat | line_end | cut_line
+    std::string note;  // what happened, e.g. "3 repeated lines taken out"
+};
+struct Join {
+    bool resolved = true;     // false: a seam the rule cannot decide (the cell is held, factory.seam_unresolved)
+    bool joined = false;      // true when two or more text turns were joined (turns with no text are left out)
+    std::string text;         // the joined text (empty when not resolved)
+    std::vector<Seam> seams;
+    std::string unresolvedNote;
+};
+// The texts of the assistant messages of a stream-json run that carry text, in order.
+std::vector<std::string> assistantTurnTexts(std::string_view streamJson);
+// Joins the turns by the factory seam rule. A turn with no text (empty or blank) is not a seam and is left out; with one
+// text turn left the reply is delivered unchanged (joined false).
+Join joinTurns(const std::vector<std::string>& turns);
+
+// ---- routes -------------------------------------------------------------------------------------------------------
+struct SendOutcome {
+    StructuredResponse response;
+    std::vector<std::string> turns;   // per assistant turn texts when the route can see them (else empty)
+    std::string rawStream;            // the raw stream when the route has one (saved as stream.jsonl)
+    Json identity;                    // route facts of this send (CLI version, auth mode, flags sha256, mock ...)
+    std::optional<double> costUsdEq;  // MG-3656 amendment 002: the route's reported cost of this send (CLI total_cost_usd)
+};
+class RouteSender {
+public:
+    virtual ~RouteSender() = default;
+    // One send; never retries, never resends, never throws. attemptDir is the attempt folder (the route may write its
+    // transcript there).
+    virtual SendOutcome send(const StructuredRequest& req, const std::filesystem::path& attemptDir) = 0;
+};
+class Route {
+public:
+    virtual ~Route() = default;
+    virtual std::string name() const = 0;         // cli | api | mock
+    virtual bool isMock() const = 0;
+    virtual bool usesSubscriptionGuard() const = 0;  // cli: the usage reading and consent apply
+    virtual Json identity() const = 0;            // recorded in the pin and every record
+    // One sender per worker thread (providers are not shared between threads).
+    virtual std::unique_ptr<RouteSender> makeSender() = 0;
+};
+// Resolves the arm's route in a host; a host without the route returns factory.route_unavailable.
+using RouteResolver = std::function<Result<std::unique_ptr<Route>>(const Arm&, const std::filesystem::path& runDir)>;
+
+// The scripted mock route (mg.factory.mock/1). Every response and record is a mock.
+Result<std::unique_ptr<Route>> makeMockRoute(const Arm& arm);
+
+// ---- run folder and runner ----------------------------------------------------------------------------------------
+struct RunOptions {
+    std::filesystem::path runDir;
+    int jobs = kDefaultJobs;              // 1..16
+    std::optional<int> capCells;          // sends in this invocation
+    bool dryRun = false;
+    std::optional<int> rerunCell;         // factory rerun --cell N
+    int pilot = 0;                        // plan: the first N cells are the pilot
+    std::string poolSchema = kCellsSchema;  // plan: the schema of the pool file (pinned as pool_schema)
+    std::string purpose = "dev";          // plan: study | pilot | smoke | dev | conformance (pinned; §3 study.purpose)
+    std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
+    std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
+    // MG-3668: the usage source asked before every send on a subscription route (default: the typed-in usage.json, one
+    // start per reading; MG-3662's automatic reader gives a fresh reading per start). The guard rules are unchanged.
+    std::function<std::optional<UsageReading>()> usage;
+    // MG-3669: heartbeat interval in seconds (test seam) and the liveness used for the lock.
+    int heartbeatSeconds = static_cast<int>(kHeartbeatSeconds);
+    Liveness liveness;
+    // Owner decision 207: a detached runner is unattended (target 80% delivered), any other run attended (95%).
+    bool attended = true;
+    // MG-3675: the consent age limit (the running program's sha256 compared with consent is programSha256 below), the
+    // quiet folder (QUIET or gate.lock there hold every start) and its poll interval, and a test-only write seam (the
+    // Nth record.json write fails; 0 off).
+    std::int64_t consentMaxAgeSeconds = kConsentMaxAgeSeconds;
+    std::filesystem::path quietDir;
+    int quietPollMs = 30000;
+    int failWriteAt = 0;
+    // MG-3679: a study is planned only with both hashes (study.unpinned); they are pinned in run.json as `study`.
+    std::string protocolSha256;
+    std::string pinLockSha256;
+    // MG-3679 envelope label and builds: the dialect (funk | industrial | mixed | unknown, from an MG-3653 pool's
+    // profiles or --dialect) and the sha256 of the running program file ("unknown" when it cannot be read).
+    std::string dialect = "unknown";
+    std::string programSha256 = "unknown";
+    // MG-3690: send only this cell, and only when it has no attempt yet (an interleave drives one position at a time).
+    std::optional<int> onlyCell;
+    // MG-3690: the interleave pin of this run ({name, order_seed, order_sha256, positions [{cell, position}]}), pinned in
+    // run.json so consent covers it; null for a plain run (a later plain run keeps a planned pin).
+    Json interleave;
+    // MG-3656 amendment 002: the USD-eq cap ({usd_eq, cell_worst_usd_eq}; null when no option was given) and whether this
+    // call may re-pin it (factory plan only).
+    Json caps;
+    bool replanCaps = false;
+    // MG-3690 amendment 001: the caller named --purpose (an interleaved folder refuses another purpose).
+    bool purposeGiven = false;
+};
+
+struct RunResult {
+    std::string state;   // planned | done | paused | stopped | incomplete
+    std::string code;    // reason code (factory.usage_stale, factory.spend_refusal, ...), "" when done
+    std::string message;
+    int sends = 0;       // sends started in this invocation
+    int exitCode = 0;    // 0 done, 3 incomplete, 4 paused, 5 stopped
+    std::string cell1Text;  // plan / dry run: the exact outbound bytes of the first cell
+    std::string planSha256; // sha256 of run.json: what consent approves (owner decision 201)
+};
+
+// Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, study.unpinned (MG-3679), io.*.
+// MG-3690 amendment 001: purposeGiven (the caller named --purpose) on an interleaved folder with another planned purpose
+// is refused with factory.purpose_changed.
+// pilot: the first N cells are the pilot (0 = none); the rest wait for factory release (FR-017).
+Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
+                     const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev",
+                     const std::string& poolSchema = kCellsSchema, const std::string& protocolSha256 = "",
+                     const std::string& pinLockSha256 = "", const Json& interleave = Json(), const Json& caps = Json(),
+                     bool replanCaps = false, bool purposeGiven = false);
+// MG-3656 amendment 002: the caps object for --cap-usd-eq X --cell-worst-usd-eq W, or factory.cap_usd (both needed; finite,
+// > 0, <= 100000, W <= X).
+Result<Json> usdCaps(const std::string& capUsdEq, const std::string& cellWorstUsdEq);
+// MG-3656 amendment 002: the run folder's spend so far: an attempt counts its cost_usd_eq only with a settled budget
+// receipt, every other attempt (unsettled, typed-in, no receipt, no cost, still sending) counts at the worst case.
+struct Spend {
+    double usdEq = 0;
+    int atReported = 0;
+    int atWorst = 0;
+};
+Spend spendSoFar(const std::filesystem::path& runDir, double cellWorstUsdEq);
+// MG-3679: the arm envelope of a run folder (mg.arm.envelope/1, ai/arm_envelope.h), written as envelope.json at the end of
+// every run or rerun invocation (never by plan or a dry run). routeIdentity: the route's identity (flags, CLI version).
+Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& routeIdentity, std::int64_t now);
+// Records the release of a pilot run (release.json: author, time). Errors: factory.run, factory.release.
+Status releaseRun(const std::filesystem::path& runDir, const std::string& author, std::int64_t now);
+// Runs (plan first). Refusals (Error): factory.mixed, consent.required, factory.rerun, factory.jobs, factory.route_mismatch
+// (a real route other than the arm's; MG-3681 follow-up).
+Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
+                             const RouteResolver& resolve, const RunOptions& opt);
+
+// The person's typed-in reading (usage.json) and consent (consent.json).
+Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double weekly, std::int64_t now);
+// Owner decision 201 ("Approve the plan once"): consent names the sha256 of the recorded plan (run.json: the arm, every
+// cell's brief and request hash, N and the pilot). Errors: factory.run, consent.mismatch.
+std::string planSha256(const Json& pin);
+Status writeConsent(const std::filesystem::path& runDir, const std::string& planSha, std::int64_t now,
+                    const std::string& binarySha256 = "unknown");
+// MG-3675 FR-003: "" when the consent still covers a send, else the reason: plan, cli_version, age or binary.
+std::string consentStale(const Json& consent, const std::string& planSha, const std::string& cliVersion,
+                         const std::string& binarySha256, std::int64_t now, std::int64_t maxAgeSeconds);
+// MG-3675 FR-010: sends started in the run folder (attempt records).
+std::int64_t startedSends(const std::filesystem::path& runDir);
+// PAUSE / STOP files.
+Status setFlag(const std::filesystem::path& runDir, const std::string& name, bool on);
+
+// MG-3668: the class of an attempt's outcome and its next action (contracts/classes.md of spec 3668).
+struct Outcome {
+    std::string cls;         // ok | refused_by_model | spend | rate_limit | malformed | timeout | other
+    std::string state;       // replied | held | refused | failed | uncertain
+    std::string runEffect;   // "" | stop | pause
+    std::string nextAction;  // one line for the person
+};
+Outcome classify(const StructuredResponse& r, int cell);
+
+// Latest state per cell: pending | sending (uncertain) | replied | held | refused | failed.
+struct CellState {
+    int number = 0;
+    std::string title;
+    int attempt = 0;
+    std::string state;
+    std::string code;
+    std::string cls;         // MG-3668
+    std::string nextAction;
+};
+Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir);
+Result<Json> runStatus(const std::filesystem::path& runDir);
+
+// Owner decision 207: a batch counts as working when at least 80% (unattended) or 95% (attended) of its cells finish
+// with a delivered song (state replied). Reported per batch; read by the watch and the needs-a-person list.
+constexpr int kTargetUnattendedPercent = 80;
+constexpr int kTargetAttendedPercent = 95;
+struct Completion {
+    int delivered = 0;
+    int cells = 0;
+    double percent = 0.0;
+    bool attended = true;
+    int target = kTargetAttendedPercent;
+    bool met = false;
+};
+Result<Completion> completion(const std::filesystem::path& runDir);
+std::string completionLine(const Completion& c);  // "completion: delivered D of N (P%); target T% attended: met|below"
+
+// ---- MG-3669: single runner, restart, events, status table, watch, stall alarm, needs-a-person list -------------------
+// Takes runner.lock (FR-002). Returns the takeover note ({old_pid, reason not_alive|heartbeat_old}) or null.
+// Errors: factory.runner_busy (a live runner holds it, or the lock cannot be read).
+// MG-3675: the lock holds `owner` (a token unique to this take) and `epoch` (previous + 1); `ownerOut` receives the
+// token. The lock is read back after writing; a mismatch is factory.runner_busy.
+Result<Json> takeRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {},
+                            std::string* ownerOut = nullptr);
+// True while runner.lock still names this owner token (MG-3675 FR-002).
+bool ownsRunnerLock(const std::filesystem::path& runDir, const std::string& owner);
+// With an owner token: factory.runner_superseded when the lock names another owner (the lock is left untouched).
+Status heartbeatRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const std::string& owner = "");
+void releaseRunnerLock(const std::filesystem::path& runDir, const std::string& owner = "");
+// Is runner.lock held by a live runner (this host: process and heartbeat; another host: heartbeat)? nullopt: no lock.
+std::optional<bool> runnerAlive(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
+// FR-003: every last attempt left `sending` becomes uncertain (never resent). Returns the cells marked.
+std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_t now);
+// FR-004: one line UTC<TAB>kind<TAB>cell<TAB>attempt<TAB>state<TAB>code; thread safe.
+void appendEvent(const std::filesystem::path& runDir, std::int64_t now, const std::string& kind, int cell = 0,
+                 int attempt = 0, const std::string& state = "", const std::string& code = "");
+Status writeStatusTsv(const std::filesystem::path& runDir);
+
+struct WatchResult {
+    std::string text;        // counts line, new event lines, STALL line
+    bool ended = false;      // the watch ends (exit code below)
+    int exitCode = 0;        // 0 done, 3 needs a person, 4 paused or waiting for release, 5 stopped, 6 stalled
+    bool stalled = false;
+    std::size_t offset = 0;  // events.log bytes printed so far
+};
+// One look at the run (FR-005, FR-006). Records a stall once (stall.json, a `stall` event); never acts on the run.
+Result<WatchResult> watchOnce(const std::filesystem::path& runDir, std::int64_t now, std::int64_t stallSeconds,
+                              std::size_t offset, bool stallPrinted = false, const Liveness& live = {});
+// FR-007: the needs-a-person list: [{kind, cell, what, next}]. Decides nothing.
+Result<Json> attention(const std::filesystem::path& runDir, std::int64_t now, std::int64_t stallSeconds = kDefaultStallSeconds,
+                       const Liveness& live = {});
+
+// ---- MG-3690: interleaved, order-seeded runs (specs/3690-mg-3690-factory-interleaved-order) ----------------------------
+inline constexpr const char* kInterleaveSchema = "mg.factory.interleave/1";
+inline constexpr const char* kOrderSchema = "mg.factory.order/1";
+inline constexpr int kMinInterleaveRuns = 2;
+inline constexpr int kMaxInterleaveRuns = 16;
+
+struct InterleaveRun {
+    std::string name;
+    std::filesystem::path arm, pool, run;  // resolved against the plan file's folder
+};
+struct Interleave {
+    std::int64_t orderSeed = 0;
+    std::vector<InterleaveRun> runs;
+    std::string sha256;  // of the plan file bytes
+};
+// Errors: factory.interleave (shape), io.*.
+Result<Interleave> readInterleave(const std::filesystem::path& file);
+Result<Interleave> parseInterleave(const Json& j, const std::filesystem::path& baseDir, const std::string& sha256);
+
+struct OrderPosition {
+    int position = 0;  // 1..N
+    int run = 0;       // index into Interleave::runs
+    int cell = 0;      // cell number
+};
+// One seeded permutation of the pairs in their canonical order (SplitMix64, Fisher-Yates from the last index down).
+std::vector<OrderPosition> makeOrder(std::int64_t seed, const std::vector<std::pair<int, int>>& pairs);
+// sha256 of the canonical JSON {order_seed, positions [{position, run (name), cell}]}.
+std::string orderSha256(std::int64_t seed, const Json& positions);
+// MG-3690 amendment 001: checks an explicit order against the runs' cells (names[r], cells[r]); every pair exactly once,
+// positions 1..N in array order. Errors: factory.order.
+Result<std::vector<OrderPosition>> explicitOrder(const Json& order, const std::vector<std::string>& names,
+                                                 const std::vector<std::vector<int>>& cells);
+
+struct LoadedRun {
+    Arm arm;
+    std::vector<Cell> cells;
+    std::string poolSha256;
+    std::string poolSchema = kCellsSchema;
+    std::string dialect = "unknown";
+};
+using RunLoader = std::function<Result<LoadedRun>(const InterleaveRun&)>;
+
+struct InterleaveOptions {
+    std::filesystem::path outDir;
+    bool dryRun = false;
+    std::optional<int> capCells;  // sends in this invocation, across all runs
+    RunOptions base;              // clock, usage, print, liveness, heartbeat, attended, programSha256; purpose, study hashes
+    // MG-3690 amendment 001: an explicit order ({schema mg.factory.order/1, positions [{position, run, cell}]}; null for
+    // the seeded shuffle) and the sha256 of its file bytes.
+    Json order;
+    std::string orderFileSha256;
+};
+struct InterleaveResult {
+    std::string state;  // planned | done | paused | stopped | incomplete
+    std::string code;
+    std::string message;
+    int exitCode = 0;   // 0 done, 3 a cell open, 4 paused or cap, 5 stopped
+    int sends = 0;
+    int handled = 0;    // positions whose cell has an attempt
+    int positions = 0;
+    std::string orderSha256;
+    std::vector<std::tuple<std::string, std::string, std::string, int>> plans;  // name, label, plan sha256, cells
+};
+// Plans every run (interleave pin), writes or checks outDir/order.json, then (unless dryRun) sends one open position at a
+// time through runFactory(onlyCell). Errors: factory.interleave, factory.order_changed, factory.out_repo, and any refusal
+// of a run's plan or first send at its position (factory.mixed, consent.required, factory.route_unavailable, ...).
+Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& load, const RouteResolver& resolve,
+                                       const InterleaveOptions& opt);
+
+}  // namespace mg::ai::factory

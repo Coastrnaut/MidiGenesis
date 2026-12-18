@@ -292,6 +292,15 @@ Result<RhythmFigure> rhythmFigure(const std::string& id, const StrategyInput& in
 void registerRhythmGrammarStrategies(GeneratorRegistry& r) {
     const std::vector<TrackRole> roles = {TrackRole::Lead, TrackRole::Percussion};
     const std::vector<ParamSpec> params = {{"variant", 0.0, 2.0, 0.0, "0 = seeded; 1, 2 = fixed variants"}};
+    // rg_hemiola's variant is a whole number: the figure reads round(variant) (0 seeded, 1 metric grouping first, 2
+    // hemiola first), and Music's P7 sensitivity run found no distinct output for a fractional value, so fractions
+    // are refused (params.integer on every surface, registry.param_integer in MGL). Default 0 is unchanged.
+    // Music P14: 2 is a real variant (hemiola first). The seeded default plays exactly the figure of 1 or of 2, so on a
+    // seed that picks hemiola first (the catalogue fixture's seed) 2 is byte-identical to the default.
+    const std::vector<ParamSpec> hemiolaParams = {{"variant", 0.0, 2.0, 0.0,
+        "0 = seeded (the figure of 1 or 2, chosen by the seed); 1 = metric grouping first; 2 = hemiola first; whole numbers only "
+        "(Music P7: fractions gave no distinct output)",
+        true}};
     struct Def { const char* id; const char* name; const char* desc; const char* prov; };
     const Def defs[] = {
         {"rg_additive_grouping", "Rhythm: additive grouping",
@@ -318,7 +327,7 @@ void registerRhythmGrammarStrategies(GeneratorRegistry& r) {
     };
     for (const auto& d : defs) {
         std::string id = d.id;
-        addStrategy(r, makeInfo(d.id, d.name, "rhythm", roles, d.desc, d.prov, params),
+        addStrategy(r, makeInfo(d.id, d.name, "rhythm", roles, d.desc, d.prov, id == "rg_hemiola" ? hemiolaParams : params),
                     [id](const StrategyInput& in, RandomStream& rng) -> RV {
                         auto b = build(id, in, rng);
                         if (!b) return b.error();

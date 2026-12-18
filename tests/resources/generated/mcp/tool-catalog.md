@@ -10,9 +10,9 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 95 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 90 | `tools/list` |
-| Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
+| Tool contracts | 96 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 91 | `tools/list` |
+| Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 293 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
 | Arrangement templates (aliases not counted) | 108 | `arrangement.templates` |
@@ -22,7 +22,7 @@ Counts are reported per kind and never summed.
 - Variants: 5 (same output schema, capabilities and class as another tool, with a strict subset of its inputs; counted as tool
   contracts, excluded from distinct operations, never counted toward the target).
 - Round-2 target: at least 100 callable operations or independently parameterized registered
-  strategies with discoverability. Counted kind: generator_strategies = 292 (distinct ids). Met: yes.
+  strategies with discoverability. Counted kind: generator_strategies = 293 (distinct ids). Met: yes.
 
 ## Variants
 
@@ -48,16 +48,17 @@ Counts are reported per kind and never summed.
 | `candidate.create` | Create a candidate from a transaction | candidate_write | candidate.write, score.read | project_id, session_id, transaction | from_candidate_id |
 | `candidate.discard` | Discard a candidate | candidate_write | candidate.write | candidate_id, session_id | - |
 | `candidate.list` | List session candidates | read_only | workspace.session | session_id | - |
-| `chart.analyze` | Analyze MG Chart text | read_only | mgl.read | dialect, source, weights | lead_lane, loop_bars, references |
+| `chart.analyze` | Analyze MG Chart text | read_only | mgl.read | dialect, source, weights | lead_lane, loop_bars, original, references |
 | `chart.check` | Check MG Chart text | read_only | mgl.read | dialect, source | kit_revision, lanes, version |
 | `chart.export_midi` | Export MG Chart text as MIDI | read_only | mgl.read | dialect, source | credit |
 | `chart.extract` | Extract one performance from a chart | read_only | mgl.read | dialect, section, source | boundary_policy, lane, source_sha256, track |
 | `chart.format_preview` | Preview the canonical form of MG Chart text | read_only | mgl.read | - | dialect, project_id, text |
 | `chart.from_score` | MG Chart of the current score | read_only | mgl.read | project_id | - |
+| `chart.headroom` | Per-title headroom under the current guards | read_only | mgl.read | current, dialect, original, weights | lead_lane, parent, witnesses |
 | `chart.identity_check` | Prove a chart edit keeps its parent's identity | read_only | mgl.read | anchors, candidate, dialect, parent | - |
 | `chart.morph` | Review changes to a supplied performance | read_only | mgl.read | - | boundary_policy, catalog, dialect, lane, locked_notes, morph, notes, scope_sha256, section, source, source_sha256 |
 | `chart.patch` | Stage a patch of one MG Chart block | candidate_write | candidate.write, score.read | base_revision, block, fields, new_block, old_block_sha256, project_id, scope, source_sha256 | - |
-| `chart.write` | Serialize notes as MG Chart source | read_only | mgl.read | dialect, lane, notes | bars, boundary_policy, locked_notes, note_indices, pitch_range, scope_sha256, section, source, source_sha256, tempo, transpose, transpose_degrees |
+| `chart.write` | Serialize notes as MG Chart source | read_only | mgl.read | dialect, lane, notes | bars, boundary_policy, empty, generated, locked_notes, note_indices, pitch_range, scope_sha256, section, source, source_sha256, tempo, transpose, transpose_degrees |
 | `edit.apply` | Apply a patch as a new candidate | candidate_write | candidate.write, score.read | patch, project_id, session_id | candidate_id |
 | `edit.compare` | Compare two revisions | read_only | score.read | project_id, session_id | from_candidate_id, to_candidate_id |
 | `edit.preview` | Preview a patch | read_only | score.read | patch, project_id, session_id | candidate_id |
@@ -96,7 +97,7 @@ Counts are reported per kind and never summed.
 | `harmony.progression` | Generate a chord progression | read_only | catalog.read | seed | bars, bars_per_chord, cadence, exception_rate, key, style |
 | `harmony.substitute` | Propose chord substitutions | read_only | catalog.read | romans, seed | borrowed, diatonic, key, locked, probability, tritone |
 | `harmony.voicing` | Voice a chord sequence | read_only | catalog.read | chords | forbid_crossing, key, max_spacing, require_root, voices |
-| `melody.apply_motif` | Replace a theme motif as a candidate | candidate_write | candidate.write, score.read | base_revision, motif, project_id, rhythm, session_id, theme | candidate_id |
+| `melody.apply_motif` | Replace a theme motif as a candidate | candidate_write | candidate.write, score.read | base_revision, motif, project_id, rhythm, session_id, theme | candidate_id, section, track |
 | `melody.constrained` | Generate a constrained melody | read_only | catalog.read | seed | anchors, bars, beam_width, bpm, chord_tones_on_strong_beats, chords, end_pitch_class, high, key, low, max_leap, meter, notes_per_beat, start_bar |
 | `melody.counterpoint` | Write first-species counterpoint | read_only | catalog.read | cantus, seed | bpm, high, key, low, meter, show_rejects, show_rules, start_bar, strict |
 | `melody.motif` | Generate a motif | read_only | catalog.read | seed | bars, bpm, chords, high, key, length, low, meter, start_bar |

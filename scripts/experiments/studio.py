@@ -829,8 +829,8 @@ class api:
         return client.call("audibility probe-cells", *words, **given(locals()))
 
     @staticmethod
-    def audibility_receipt(client, *words, receipts: str = None, root: str = None, rule: str = None, script: str = None,
-                           **host) -> Result:
+    def audibility_receipt(client, *words, legacy: str = None, receipts: str = None, rendered: float = None,
+                           root: str = None, rows: str = None, rule: str = None, script: str = None, **host) -> Result:
         return client.call("audibility receipt", *words, **given(locals()))
 
     @staticmethod
@@ -890,8 +890,8 @@ class api:
         return client.call("branch list", *words, **given(locals()))
 
     @staticmethod
-    def branch_merge(client, *words, accept_semantic: bool = None, branch: str = None, from_: str = None,
-                     **host) -> Result:
+    def branch_merge(client, *words, accept_semantic: bool = None, answers: str = None, bars: str = None,
+                     branch: str = None, from_: str = None, track: str = None, **host) -> Result:
         return client.call("branch merge", *words, **given(locals()))
 
     @staticmethod
@@ -918,9 +918,15 @@ class api:
         return client.call("budget show", *words, **given(locals()))
 
     @staticmethod
-    def chart_analyze(client, *words, dialect: str = None, lead_lane: str = None, loop_bars: int = None,
-                      references: str = None, weights: str = None, **host) -> Result:
+    def chart_analyze(client, *words, dialect: str = None, lead_lane: str = None, lead_title: str = None,
+                      loop_bars: int = None, original: str = None, references: str = None, weights: str = None,
+                      **host) -> Result:
         return client.call("chart analyze", *words, **given(locals()))
+
+    @staticmethod
+    def chart_calibrate(client, *words, base: str = None, dialect: str = None, exclude: str = None, format: str = None,
+                        out_dir: str = None, overwrite: bool = None, split_seed: int = None, **host) -> Result:
+        return client.call("chart calibrate", *words, **given(locals()))
 
     @staticmethod
     def chart_check(client, *words, dialect: str = None, lanes: str = None, layout: str = None, **host) -> Result:
@@ -941,6 +947,12 @@ class api:
     @staticmethod
     def chart_from_score(client, *words, branch: str = None, revision: str = None, **host) -> Result:
         return client.call("chart from-score", *words, **given(locals()))
+
+    @staticmethod
+    def chart_headroom(client, *words, dialect: str = None, lead_lane: str = None, original: str = None,
+                       parent: str = None, verdict: list = None, weights: str = None, witness: list = None,
+                       **host) -> Result:
+        return client.call("chart headroom", *words, **given(locals()))
 
     @staticmethod
     def chart_manifest(client, *words, out: str = None, overwrite: bool = None, status: str = None, **host) -> Result:
@@ -1372,6 +1384,12 @@ class api:
     def song_status(client, *words, branch: str = None, brief: str = None, layers: int = None, tuning: str = None,
                     **host) -> Result:
         return client.call("song status", *words, **given(locals()))
+
+    @staticmethod
+    def sound_check(client, *words, enforce: bool = None, keymap: str = None, keymap_profile: str = None,
+                    original: str = None, parent: str = None, proven: str = None, report_only: bool = None,
+                    **host) -> Result:
+        return client.call("sound check", *words, **given(locals()))
 
     @staticmethod
     def stats_adjust(client, *words, alpha: float = None, correction: str = None, data: str = None, ids: list = None,

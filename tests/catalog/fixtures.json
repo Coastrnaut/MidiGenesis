@@ -1,5 +1,5 @@
 {
- "count": 292,
+ "count": 293,
  "fixtures": {
   "additive_meter_riff": {
    "notes": 64,
@@ -1535,6 +1535,12 @@
    "notes": 26,
    "provenance": "Non-chord-tone practice (passing and neighbour tones; Aldwell & Schachter) as rhythm-dependent constraints; original implementation",
    "sha256": "bd7f870a1d09352751f43500cb0602108f29536728b02cd83e2a5838ee9a4eab",
+   "version": 1
+  },
+  "seq_recurrence": {
+   "notes": 40,
+   "provenance": "Melodic sequence (real and tonal sequence, standard harmony texts); original implementation",
+   "sha256": "309576a81fe808c8cf98153cd999bd8246e803459641d1b12e1eee1f2cd497f0",
    "version": 1
   },
   "shepard_ascent": {

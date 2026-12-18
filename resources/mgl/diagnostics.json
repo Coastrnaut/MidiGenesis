@@ -255,6 +255,15 @@
       "unreachable": "raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it"
     },
     {
+      "code": "mgl.compile.base_controllers_dropped",
+      "hint": "sometimes",
+      "rule": "compile checks",
+      "severity": "warning",
+      "stage": "compile",
+      "template": "track '{x}' loses {n} controller event(s) of the base song: {x}",
+      "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
       "code": "mgl.compile.clipped",
       "hint": "sometimes",
       "rule": "compile checks",
@@ -2292,6 +2301,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 238,
+  "count": 239,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

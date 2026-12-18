@@ -1,6 +1,14 @@
 // Round 4 integration of the AI connection (follow-up of MG-586, MG-590, MG-592). See ai_connection.h.
 #include "ai_connection.h"
 
+#include <QDir>
+#include <QFileInfo>
+#include <QStandardPaths>
+
+#include <filesystem>
+
+#include "api_verb_transport.h"
+
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -132,6 +140,11 @@ mg::ai::ProviderTarget targetForSettings(const qt::ProviderSettings& p) {
 
 mg::ai::ProviderTarget localSearchTarget() { return {"local model on this computer (127.0.0.1)", mg::ai::ProviderKind::LocalCompatible, false}; }
 
+StudioAiConnection*& verbApiOwner() {
+    static StudioAiConnection* owner = nullptr;  // the window whose connection installed the "api" verb route
+    return owner;
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 
 StudioAiConnection::StudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPolicy* policy, QString settingsFile,
@@ -146,7 +159,12 @@ StudioAiConnection::StudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPo
     setObjectName(QStringLiteral("studioAiConnection"));
 }
 
-StudioAiConnection::~StudioAiConnection() = default;
+StudioAiConnection::~StudioAiConnection() {
+    if (verbApiOwner() == this) {
+        clearVerbRoute("api");
+        verbApiOwner() = nullptr;
+    }
+}
 
 MainWindow* StudioAiConnection::window() const { return window_.data(); }
 
@@ -245,7 +263,8 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
                             .arg(int(entry))
                             .arg(ps.limits.maxOutputTokens) +
                         QStringLiteral("|") + w->spendSafetyKey();  // MG-833: a changed limit, price or song rebuilds the chain
-    if (chain_ && key == chainKey_) return chainRoute_;
+    const bool verb = entry == qt::ProviderEntryPoint::StudioVerbApi;  // MG-3655: its own cache beside the compose chain
+    if (verb ? (verbChain_ && key == verbChainKey_) : (chain_ && key == chainKey_)) return verb ? verbChainRoute_ : chainRoute_;
     auto s = openSettings(settingsFile_);
     const qt::NetworkSettings net = qt::loadNetworkSettings(*s);
     qt::ProviderChainOptions o;
@@ -285,6 +304,12 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     std::shared_ptr<qt::ProviderChain> c(std::move(chain).take());
     r.mock = c->isMock();
     r.provider = c;
+    if (verb) {
+        verbChain_ = c;
+        verbChainKey_ = key;
+        verbChainRoute_ = r;
+        return r;
+    }
     chain_ = c;
     chainKey_ = key;
     chainRoute_ = r;
@@ -345,8 +370,7 @@ StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry
         }
     }
     if (t.kind == mg::ai::ProviderKind::Claude) noteClaudeAccepted();
-    (void)entry;
-    return build(ps, entryFor(ps.provider));
+    return build(ps, entry == qt::ProviderEntryPoint::StudioVerbApi ? entry : entryFor(ps.provider));
 }
 
 AiSongFlow::Connection StudioAiConnection::songConnection() {
@@ -483,6 +507,12 @@ void StudioAiConnection::configurationChanged() {
     chain_.reset();
     chainKey_.clear();
     chainRoute_ = {};
+    // MG-3655: a new configuration is a new API route session (a stopped route starts again only from here).
+    verbChain_.reset();
+    verbChainKey_.clear();
+    verbChainRoute_ = {};
+    verbApiRoute_.reset();
+    verbApiProblem_.clear();
     if (MainWindow* w = window_.data())
         if (ModelManager* m = w->models()) m->reloadProviderSettings();  // the Models panel shows what was connected
     if (actions_) bindContextActions(actions_);
@@ -752,6 +782,7 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
     if (!window) return nullptr;
     if (auto* existing = findStudioAiConnection(window)) return existing;
     auto* c = new StudioAiConnection(window, policy, settingsFile, std::move(store), std::move(ask));
+    c->installVerbApiRoute();  // MG-3655: the "api" verb route while the Claude API is the chosen AI
     // MG-590 Retry for Claude and MG-591 Test key / Detect run the MG-587 key check and the MG-589 detection.
     if (AiConnectionWiring* wiring = installAiConnectionStatus(window, settingsFile)) {
         wiring->setClaudeChecker(c->claudeChecker());
@@ -762,6 +793,56 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
     // MG-594: the contextual AI actions route through this connection (installed before or after the shell).
     if (auto* acts = window->findChild<ContextAiActions*>(QStringLiteral("contextAiActions"))) c->bindContextActions(acts);
     return c;
+}
+
+}  // namespace mg::gui
+
+// ---- MG-3655 Claude API verb route ------------------------------------------------------------------------------------
+
+namespace mg::gui {
+
+bool StudioAiConnection::claudeApiChosen() const { return providerSettings().provider == qt::ProviderChoice::Claude; }
+
+std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> StudioAiConnection::verbApiRoute() const { return claudeApiChosen() ? verbApiRoute_ : nullptr; }
+
+QString StudioAiConnection::buildVerbApiRoute() {
+    if (!claudeApiChosen()) return verbApiProblem_ = tr("the Claude API is not the chosen AI");
+    if (verbApiRoute_) return QString();
+    MainWindow* w = window_.data();
+    if (!w) return verbApiProblem_ = tr("the studio window is closing");
+    Route r = route(qt::ProviderEntryPoint::StudioVerbApi);
+    if (!r.provider) return verbApiProblem_ = r.unavailable;
+    const qt::ProviderSettings ps = providerSettings();
+    auto s = openSettings(settingsFile_);
+    const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
+    mg::ai::apiroute::Options o;
+    o.model = r.model.toStdString();
+    o.keyLabel = "studio";  // the studio's one stored Claude credential; the key itself is never written
+    o.capMicros = prefs.budgetMaxCost > 0 ? static_cast<std::int64_t>(prefs.budgetMaxCost * 1e6) : 0;
+    o.maxOutputTokens = ps.limits.maxOutputTokens > 0 ? ps.limits.maxOutputTokens : 8192;
+    o.prices = qt::priceTableFor(prefs);
+    const QString base = settingsFile_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : QFileInfo(settingsFile_).absolutePath();
+    o.folder = std::filesystem::path(QDir(base).filePath(QStringLiteral("claude-api")).toStdWString());
+    if (auto* chain = dynamic_cast<qt::ProviderChain*>(r.provider.get())) o.chainLayers = chain->layers();
+    auto made = mg::ai::apiroute::ApiVerbRoute::create(r.provider, std::move(o));
+    if (!made.ok()) return verbApiProblem_ = QString::fromStdString(made.error().message);
+    verbApiRoute_ = made.value();
+    verbApiProblem_.clear();
+    return QString();
+}
+
+void StudioAiConnection::installVerbApiRoute() {
+    QPointer<StudioAiConnection> self(this);
+    verbApiOwner() = this;
+    installApiVerbTransport([self] { return self && self->claudeApiChosen(); },
+                            [self]() -> std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> { return self ? self->verbApiRoute() : nullptr; },
+                            [self] {
+                                if (self) (void)self->buildVerbApiRoute();
+                            },
+                            [self](const mg::ai::apiroute::Preview& p, const QString& song) {
+                                if (self && self->verbApiConsent_) return self->verbApiConsent_(p, song);
+                                return askApiConsentBox(p, song);
+                            });
 }
 
 }  // namespace mg::gui

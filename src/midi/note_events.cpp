@@ -34,9 +34,11 @@ Result<std::vector<NoteEvent>> noteEvents(const std::vector<std::uint8_t>& bytes
         }
         const std::size_t first = out.size();
         std::map<std::pair<int, int>, std::deque<std::size_t>> open;  // (channel, pitch) -> open notes, oldest first
+        std::map<std::pair<int, int>, int> cc;  // (channel, controller 7 or 11) -> value in effect (MG-3678)
         for (const auto& e : events) {
             if (e.isMeta() || e.isSysEx() || e.data.size() < 2) continue;
             const int kind = e.kind(), ch = e.channel(), key = e.data[0], vel = e.data[1];
+            if (kind == 0xB0 && (key == 7 || key == 11)) cc[{ch, key}] = vel;
             if (kind == 0x90 && vel > 0) {
                 NoteEvent n;
                 n.track = static_cast<int>(ti);
@@ -45,6 +47,8 @@ Result<std::vector<NoteEvent>> noteEvents(const std::vector<std::uint8_t>& bytes
                 n.pitch = key;
                 n.velocity = vel;
                 n.channel = ch;
+                if (auto c = cc.find({ch, 7}); c != cc.end()) n.cc7 = c->second;
+                if (auto c = cc.find({ch, 11}); c != cc.end()) n.cc11 = c->second;
                 open[{ch, key}].push_back(out.size());
                 out.push_back(std::move(n));
             } else if (kind == 0x80 || (kind == 0x90 && vel == 0)) {

@@ -1,0 +1,397 @@
+// MG-3669: one runner per run folder (runner.lock with a heartbeat), restart recovery (a send left without an outcome
+// becomes uncertain, never resent), events.log, status.tsv, `factory watch` with its stall alarm and the needs-a-person
+// list. Spec: specs/3669-mg-3669-factory-watch. Nothing here sends, resends, releases or approves anything.
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <ctime>
+#include <fstream>
+#include <map>
+#include <mutex>
+#include <sstream>
+
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
+
+namespace fs = std::filesystem;
+
+namespace mg::ai::factory {
+
+namespace {
+
+std::mutex& fileMutex() {
+    static std::mutex m;
+    return m;
+}
+
+std::optional<Json> loadJson(const fs::path& p) {
+    auto t = platform::readLimited(p, std::size_t{64} << 20);
+    if (!t.ok()) return std::nullopt;
+    auto j = Json::parse(t.value());
+    if (!j.ok()) return std::nullopt;
+    return j.value();
+}
+Status saveJson(const fs::path& p, const Json& j) { return platform::saveAtomic(p, j.dump(1) + "\n"); }
+
+std::string iso(std::int64_t t) {
+    const std::tm tm = platform::utcCalendar(static_cast<std::time_t>(t));
+    char buf[32];
+    std::strftime(buf, sizeof buf, "%Y-%m-%dT%H:%M:%SZ", &tm);
+    return buf;
+}
+
+std::string cellFolderName(int n) {
+    std::string s = std::to_string(n);
+    return std::string(s.size() < 3 ? 3 - s.size() : 0, '0') + s;
+}
+fs::path attemptDir(const fs::path& run, int n, int k) {
+    return run / "cells" / cellFolderName(n) / ("attempt-" + std::to_string(k));
+}
+
+std::string thisHost() {
+    for (const char* name : {"COMPUTERNAME", "HOSTNAME"})
+        if (auto v = platform::getEnv(name); v && !v->empty()) return *v;
+    return "unknown";
+}
+
+std::string clean(std::string s) {  // one TSV field
+    for (char& c : s)
+        if (c == '\t' || c == '\n' || c == '\r') c = ' ';
+    return s;
+}
+
+bool holderAlive(const Json& lock, std::int64_t now, const Liveness& live) {
+    const std::string host = live.host.empty() ? thisHost() : live.host;
+    const bool fresh = now - lock["heartbeat_at"].asInt(0) <= kTakeoverSeconds;
+    if (!fresh) return false;
+    if (lock["host"].asString() != host) return true;  // another host: only the heartbeat age frees it
+    const long long pid = lock["pid"].asInt(0);
+    const std::string start = lock["start_time"].asString();
+    if (live.alive) return live.alive(pid, start);
+    const auto t = platform::processStartTime(pid);
+    return t && *t == start;
+}
+
+// Newest attempt start or end, the runner's start, or the plan time when nothing ran yet.
+std::int64_t lastProgress(const fs::path& run, const std::vector<CellState>& cells) {
+    std::int64_t last = 0;
+    for (const auto& c : cells)
+        for (int k = 1; k <= c.attempt; ++k)
+            if (auto r = loadJson(attemptDir(run, c.number, k) / "record.json")) {
+                last = std::max(last, (*r)["started_at"].asInt(0));
+                last = std::max(last, (*r)["ended_at"].asInt(0));
+            }
+    if (auto l = loadJson(run / "runner.lock")) last = std::max(last, (*l)["started_at"].asInt(0));
+    if (auto st = loadJson(run / "status.json")) last = std::max(last, (*st)["started_at"].asInt(0));
+    return last;
+}
+
+bool needsPerson(const std::string& state) {
+    return state == "held" || state == "uncertain" || state == "refused" || state == "failed";
+}
+
+}  // namespace
+
+Result<Json> takeRunnerLock(const fs::path& runDir, std::int64_t now, const Liveness& live, std::string* ownerOut) {
+    std::lock_guard<std::mutex> lock(fileMutex());
+    const fs::path p = runDir / "runner.lock";
+    const fs::path claim = runDir / "runner.lock.claim";  // created exclusively while the lock is checked and written
+    const long long pid = platform::currentProcessId();
+    static std::atomic<std::uint64_t> takes{0};
+    const std::string owner = std::to_string(pid) + "-" +
+                              std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + "-" +
+                              std::to_string(++takes);
+    std::error_code ec;
+    if (!fs::create_directory(claim, ec)) {
+        const auto age = fs::last_write_time(claim, ec);
+        const bool stale = !ec && fs::file_time_type::clock::now() - age > std::chrono::seconds(kTakeoverSeconds);
+        // MG-3675 FR-001: a stale claim is taken by renaming it to a name unique to this take; only one rename of the same
+        // path succeeds, so two runners can never both remove it and create their own.
+        std::error_code rn;
+        if (stale) fs::rename(claim, runDir / ("runner.lock.claim.stale-" + owner), rn);
+        if (!stale || rn || !fs::create_directory(claim, ec))
+            return Result<Json>::fail("factory.runner_busy", "another runner is taking this run folder's lock now; nothing was sent");
+        fs::remove(runDir / ("runner.lock.claim.stale-" + owner), rn);
+    }
+    struct Unclaim {
+        fs::path p;
+        ~Unclaim() { std::error_code e; fs::remove(p, e); }
+    } unclaim{claim};
+    Json takeover;
+    std::int64_t epoch = 0;
+    if (fs::exists(p)) {
+        auto old = loadJson(p);
+        if (!old)
+            return Result<Json>::fail("factory.runner_busy", "runner.lock cannot be read; check that no runner is alive, then remove it");
+        if (holderAlive(*old, now, live))
+            return Result<Json>::fail("factory.runner_busy", "runner " + std::to_string((*old)["pid"].asInt()) + " on " +
+                                                                 (*old)["host"].asString() + " holds this run; nothing was sent");
+        const bool fresh = now - (*old)["heartbeat_at"].asInt(0) <= kTakeoverSeconds;
+        epoch = (*old)["epoch"].asInt(0);
+        takeover = Json(JsonObject{{"old_pid", (*old)["pid"]}, {"old_host", (*old)["host"]}, {"old_epoch", Json(epoch)},
+                                   {"reason", Json(fresh ? "not_alive" : "heartbeat_old")}});
+    } else if (auto last = loadJson(runDir / "runner.epoch")) {
+        epoch = (*last)["epoch"].asInt(0);  // the lock was released: epochs still only rise
+    }
+    Json mine(JsonObject{{"pid", Json(static_cast<std::int64_t>(pid))},
+                         {"start_time", Json(platform::processStartTime(pid).value_or(""))},
+                         {"host", Json(live.host.empty() ? thisHost() : live.host)},
+                         {"started_at", Json(now)}, {"heartbeat_at", Json(now)},
+                         {"owner", Json(owner)}, {"epoch", Json(epoch + 1)}});
+    if (auto s = saveJson(p, mine); !s.ok()) return Result<Json>(s.error());
+    (void)saveJson(runDir / "runner.epoch", Json(JsonObject{{"epoch", Json(epoch + 1)}}));
+    auto back = loadJson(p);  // FR-001: proceed only when the lock on disk is ours
+    if (!back || (*back)["owner"].asString() != owner)
+        return Result<Json>::fail("factory.runner_busy", "another runner wrote runner.lock at the same time; nothing was sent");
+    if (ownerOut) *ownerOut = owner;
+    if (takeover.isNull()) takeover = Json(JsonObject{{"reason", Json("")}});
+    takeover["epoch"] = Json(epoch + 1);
+    return takeover;
+}
+
+bool ownsRunnerLock(const fs::path& runDir, const std::string& owner) {
+    std::lock_guard<std::mutex> lock(fileMutex());
+    auto l = loadJson(runDir / "runner.lock");
+    return l && (*l)["owner"].asString() == owner;
+}
+
+Status heartbeatRunnerLock(const fs::path& runDir, std::int64_t now, const std::string& owner) {
+    std::lock_guard<std::mutex> lock(fileMutex());
+    auto l = loadJson(runDir / "runner.lock");
+    if (!l || (*l)["pid"].asInt() != platform::currentProcessId()) return Status::fail("factory.runner_lost", "the lock is not ours");
+    if (!owner.empty() && (*l)["owner"].asString() != owner)
+        return Status::fail("factory.runner_superseded", "another runner took the lock over; this runner sends nothing more");
+    (*l)["heartbeat_at"] = Json(now);
+    return saveJson(runDir / "runner.lock", *l);
+}
+
+void releaseRunnerLock(const fs::path& runDir, const std::string& owner) {
+    std::lock_guard<std::mutex> lock(fileMutex());
+    auto l = loadJson(runDir / "runner.lock");
+    std::error_code ec;
+    if (l && (*l)["pid"].asInt() == platform::currentProcessId() && (owner.empty() || (*l)["owner"].asString() == owner))
+        fs::remove(runDir / "runner.lock", ec);
+}
+
+std::optional<bool> runnerAlive(const fs::path& runDir, std::int64_t now, const Liveness& live) {
+    if (!fs::exists(runDir / "runner.lock")) return std::nullopt;
+    auto l = loadJson(runDir / "runner.lock");
+    if (!l) return true;  // unreadable: treated as held, never silently freed
+    return holderAlive(*l, now, live);
+}
+
+std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
+    std::vector<int> marked;
+    auto cells = cellStates(runDir);
+    if (!cells.ok()) return marked;
+    auto lockNow = loadJson(runDir / "runner.lock");
+    for (const auto& c : cells.value()) {
+        if (c.attempt == 0) continue;
+        const fs::path dir = attemptDir(runDir, c.number, c.attempt);
+        auto r = loadJson(dir / "record.json");
+        if (!r || (*r)["state"].asString() != "sending" || fs::exists(dir / "recovery.json")) continue;
+        // MG-3675 FR-005: record.json stays as written; the recovery is a new file and an event.
+        Json rec(JsonObject{{"schema", Json(kRecoverySchema)}, {"state", Json("uncertain")}, {"class", Json("uncertain")},
+                            {"code", Json("factory.runner_gone")}, {"recovered_at", Json(now)}, {"recovered_at_utc", Json(iso(now))},
+                            {"runner_pid", Json(static_cast<std::int64_t>(platform::currentProcessId()))},
+                            {"epoch", Json(lockNow ? (*lockNow)["epoch"].asInt(0) : 0)},
+                            {"next_action", Json("the runner ended before an outcome; check the account, then factory rerun --cell " +
+                                                 std::to_string(c.number))}});
+        if (saveJson(dir / "recovery.json", rec).ok()) {
+            marked.push_back(c.number);
+            appendEvent(runDir, now, "uncertain", c.number, c.attempt, "uncertain", "factory.runner_gone");
+        }
+    }
+    return marked;
+}
+
+void appendEvent(const fs::path& runDir, std::int64_t now, const std::string& kind, int cell, int attempt,
+                 const std::string& state, const std::string& code) {
+    std::lock_guard<std::mutex> lock(fileMutex());
+    std::ofstream out(runDir / "events.log", std::ios::binary | std::ios::app);
+    out << iso(now) << '\t' << kind << '\t' << cell << '\t' << attempt << '\t' << clean(state) << '\t' << clean(code) << '\n';
+}
+
+Status writeStatusTsv(const fs::path& runDir) {
+    auto cells = cellStates(runDir);
+    if (!cells.ok()) return Status::fail(cells.error().code, cells.error().message);
+    std::string t = "cell\ttitle\tstate\tclass\tattempts\tlast_change_utc\tnext_action\n";
+    for (const auto& c : cells.value()) {
+        std::int64_t changed = 0;
+        if (c.attempt > 0)
+            if (auto r = loadJson(attemptDir(runDir, c.number, c.attempt) / "record.json"))
+                changed = std::max({(*r)["started_at"].asInt(0), (*r)["ended_at"].asInt(0), (*r)["recovered_at"].asInt(0)});
+        if (c.attempt > 0)
+            if (auto v = loadJson(attemptDir(runDir, c.number, c.attempt) / "recovery.json"))
+                changed = std::max(changed, (*v)["recovered_at"].asInt(0));
+        t += std::to_string(c.number) + '\t' + clean(c.title) + '\t' + (c.attempt == 0 ? "waiting" : c.state) + '\t' +
+             clean(c.cls) + '\t' + std::to_string(c.attempt) + '\t' + (changed ? iso(changed) : "") + '\t' +
+             clean(c.nextAction) + '\n';
+    }
+    std::lock_guard<std::mutex> lock(fileMutex());
+    return platform::saveAtomic(runDir / "status.tsv", t);
+}
+
+Result<Completion> completion(const fs::path& runDir) {
+    auto cells = cellStates(runDir);
+    if (!cells.ok()) return Result<Completion>(cells.error());
+    Completion c;
+    c.cells = static_cast<int>(cells.value().size());
+    for (const auto& s : cells.value())
+        if (s.state == "replied") ++c.delivered;
+    c.percent = c.cells == 0 ? 0.0 : 100.0 * c.delivered / c.cells;
+    const Json st = loadJson(runDir / "status.json").value_or(Json::object());
+    c.attended = st["attended"].isNull() ? true : st["attended"].asBool(true);
+    c.target = c.attended ? kTargetAttendedPercent : kTargetUnattendedPercent;
+    c.met = c.cells > 0 && c.delivered * 100 >= c.target * c.cells;
+    return c;
+}
+
+std::string completionLine(const Completion& c) {
+    std::ostringstream o;
+    o << "completion: delivered " << c.delivered << " of " << c.cells << " (" << static_cast<int>(c.percent) << "%); target "
+      << c.target << "% " << (c.attended ? "attended" : "unattended") << ": " << (c.met ? "met" : "below");
+    return o.str();
+}
+
+Result<WatchResult> watchOnce(const fs::path& runDir, std::int64_t now, std::int64_t stallSeconds, std::size_t offset,
+                              bool stallPrinted, const Liveness& live) {
+    using R = Result<WatchResult>;
+    (void)live;  // the stall rule reads files only; liveness is for the attention list
+    auto cells = cellStates(runDir);
+    if (!cells.ok()) return R(cells.error());
+    WatchResult w;
+    std::map<std::string, int> counts;
+    int waiting = 0, person = 0;
+    for (const auto& c : cells.value()) {
+        ++counts[c.attempt == 0 ? "waiting" : c.state];
+        if (c.attempt == 0) ++waiting;
+        if (needsPerson(c.state)) ++person;
+    }
+    std::ostringstream o;
+    o << "counts:";
+    bool first = true;
+    for (const auto& [k, v] : counts) {
+        o << (first ? " " : ", ") << k << " " << v;
+        first = false;
+    }
+    o << "\n";
+    if (auto c = completion(runDir); c.ok()) o << completionLine(c.value()) << "\n";
+    if (auto log = platform::readLimited(runDir / "events.log", std::size_t{64} << 20); log.ok() && log.value().size() > offset) {
+        o << log.value().substr(offset);
+        w.offset = log.value().size();
+    } else {
+        w.offset = offset;
+    }
+    const std::string state = loadJson(runDir / "status.json").value_or(Json::object())["state"].asString("planned");
+    if (state == "done") {
+        w.ended = true;
+        w.exitCode = 0;
+    } else if (state == "stopped") {
+        w.ended = true;
+        w.exitCode = 5;
+    } else if (state == "paused" || state == "waiting_for_release") {
+        w.ended = true;
+        w.exitCode = 4;
+    } else if (state == "incomplete" || (waiting == 0 && person > 0 && state != "running")) {
+        w.ended = true;
+        w.exitCode = 3;
+    } else if (state == "running") {
+        int inFlight = 0;
+        for (const auto& c : cells.value())
+            if (c.attempt > 0 && c.state == "uncertain" && c.code.empty()) ++inFlight;  // `sending` reads as uncertain
+        const std::int64_t last = lastProgress(runDir, cells.value());
+        if ((waiting > 0 || inFlight > 0) && now - last >= stallSeconds) {
+            w.stalled = true;
+            w.ended = true;
+            w.exitCode = 6;
+            const std::int64_t minutes = (now - last) / 60;
+            auto old = loadJson(runDir / "stall.json");
+            if (!old || (*old)["last_progress"].asInt(-1) != last) {  // one record per stall
+                (void)saveJson(runDir / "stall.json",
+                               Json(JsonObject{{"minutes", Json(minutes)}, {"seconds", Json(now - last)},
+                                               {"last_progress", Json(last)}, {"last_progress_utc", Json(iso(last))},
+                                               {"cells_waiting", Json(waiting + inFlight)}, {"noticed_at_utc", Json(iso(now))}}));
+                appendEvent(runDir, now, "stall", 0, 0, "running", "factory.stall");
+            }
+            if (!stallPrinted)
+                o << "STALL " << minutes << " minutes without an attempt starting or ending (" << waiting + inFlight
+                  << " cells waiting; last progress " << iso(last) << "); nothing was changed: see `factory status --attention`\n";
+        }
+    }
+    w.text = o.str();
+    return w;
+}
+
+Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t stallSeconds, const Liveness& live) {
+    auto cells = cellStates(runDir);
+    if (!cells.ok()) return Result<Json>(cells.error());
+    auto pin = loadJson(runDir / "run.json");
+    const std::string dir = "--run " + runDir.generic_string();
+    JsonArray items;
+    auto add = [&](const std::string& kind, int cell, const std::string& what, const std::string& next) {
+        items.push_back(Json(JsonObject{{"kind", Json(kind)}, {"cell", Json(cell)}, {"what", Json(what)}, {"next", Json(next)}}));
+    };
+    int waiting = 0;
+    for (const auto& c : cells.value()) {
+        if (c.attempt == 0) ++waiting;
+        if (needsPerson(c.state))
+            add("cell", c.number, "cell " + std::to_string(c.number) + " is " + c.state + (c.code.empty() ? "" : " (" + c.code + ")"),
+                c.nextAction.empty() ? "factory rerun " + dir + " --cell " + std::to_string(c.number) : c.nextAction);
+    }
+    const std::string route = (*pin)["arm"]["route"].asString();
+    if (route != "mock" && waiting > 0) {
+        auto consent = loadJson(runDir / "consent.json");
+        const std::string planSha = planSha256(*pin);
+        const Json last = loadJson(runDir / "status.json").value_or(Json::object());
+        const std::string lastCode = last["code"].asString();
+        if (!consent || (*consent)["plan_sha256"].asString() != planSha)
+            add("consent", 0, "the plan has no consent", "read the plan, then factory consent " + dir + " --plan-sha256 " + planSha);
+        else if (lastCode == "consent.stale")  // MG-3675: the age limit, the CLI version or the program changed
+            add("consent", 0, "the consent no longer covers this run: " + last["message"].asString(),
+                "read the plan, then factory consent " + dir + " --plan-sha256 " + planSha);
+        if (lastCode == "factory.usage_unsettled")  // MG-3675 FR-004: a budget receipt has no after-send reading
+            add("usage", 0, "a send's budget receipt is unsettled: " + last["message"].asString(),
+                "check the account's usage, then factory usage " + dir + " --five-hour P --weekly P");
+        auto u = loadJson(runDir / "usage.json");
+        std::int64_t lastSend = 0;
+        for (const auto& c : cells.value())
+            for (int k = 1; k <= c.attempt; ++k)
+                if (auto r = loadJson(attemptDir(runDir, c.number, k) / "record.json")) lastSend = std::max(lastSend, (*r)["started_at"].asInt(0));
+        const std::int64_t readAt = u ? (*u)["read_at"].asInt(0) : 0;
+        const std::int64_t seen = u ? (*u)["sends_seen"].asInt(-1) : -1;
+        const bool after = seen >= 0 ? seen == startedSends(runDir) : readAt > lastSend;  // FR-010: by send count when known
+        if (!u || now - readAt > 600 || !after)
+            add("usage", 0, "no fresh usage reading (each CLI send needs one)", "factory usage " + dir + " --five-hour P --weekly P");
+    }
+    const int pilot = static_cast<int>((*pin)["pilot"].asInt(0));
+    if (pilot > 0 && !fs::exists(runDir / "release.json")) {
+        bool pilotDone = true;
+        for (std::size_t i = 0; i < cells.value().size() && static_cast<int>(i) < pilot; ++i)
+            if (cells.value()[i].attempt == 0) pilotDone = false;
+        if (pilotDone && waiting > 0)
+            add("release", 0, "the pilot of " + std::to_string(pilot) + " cells has run", "read it, then factory release " + dir + " --author NAME");
+    }
+    if (fs::exists(runDir / "PAUSE")) add("pause", 0, "the PAUSE file is set", "factory resume " + dir);
+    if (fs::exists(runDir / "STOP")) add("stop", 0, "the STOP file is set", "factory resume " + dir + " (clears STOP)");
+    if (auto alive = runnerAlive(runDir, now, live); alive && !*alive)
+        add("runner", 0, "the runner holding runner.lock is gone", "factory run (the same command) to take the lock over and resume");
+    const std::string state = loadJson(runDir / "status.json").value_or(Json::object())["state"].asString();
+    if (state == "done" || state == "stopped" || state == "incomplete")  // owner decision 207
+        if (auto c = completion(runDir); c.ok() && !c.value().met)
+            add("completion", 0, "the batch is below its target: " + completionLine(c.value()),
+                "read the cells above; rerun or report the batch as not working");
+    if (state == "running") {
+        const std::int64_t last = lastProgress(runDir, cells.value());
+        int inFlight = 0;
+        for (const auto& c : cells.value())
+            if (c.attempt > 0 && c.state == "uncertain" && c.code.empty()) ++inFlight;
+        if (waiting + inFlight > 0 && now - last >= stallSeconds)
+            add("stall", 0, "no attempt started or ended for " + std::to_string((now - last) / 60) + " minutes",
+                "read events.log; end the hung call or factory stop " + dir);
+    }
+    return Json(JsonObject{{"items", Json(items)}});
+}
+
+}  // namespace mg::ai::factory

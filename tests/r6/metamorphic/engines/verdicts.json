@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "engines": 292,
+    "engines": 293,
     "fixture": "catalogFixtureInput, D minor i-VI-III-VII, 8 bars, seed 2026",
     "transpositions": "+3, -5"
   },
@@ -4162,6 +4162,22 @@
       "applied": 2,
       "cases": 2,
       "component": "search_rhythm_conditioned",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "seq_recurrence",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "seq_recurrence",
       "inapplicable": {},
       "relation": "transpose_equivariant",
       "verdict": "holds"

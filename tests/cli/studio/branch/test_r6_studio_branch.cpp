@@ -346,6 +346,28 @@ private slots:
         QCOMPARE(dbHash(a), bytes);
     }
 
+    // MG-3564: the window's conflict answers through both command lines store the same song.
+    void answeredMergeEqualsWsAndStudio() {
+        QVERIFY(fixture("answered", Fixture::Conflict));
+        const std::string a = dir("answered", "a"), b = dir("answered", "b");
+        auto d = ws({"studio", "branch", "merge", "--branch", "main", "--from", "idea", "--dry-run", "--project", a, "--json"},
+                    "studio branch merge --branch main --from idea --dry-run (answered)");
+        const auto cf = d.json()["result"]["conflicts"];
+        QVERIFY(cf.size() == 1);
+        const std::string answers = cf.asArray()[0]["kind"].asString() + ":" + cf.asArray()[0]["identity"].asString() + "=take_incoming";
+        auto ra = ws({"studio", "branch", "merge", "--branch", "main", "--from", "idea", "--answers", answers, "--base-revision", headOf(a, "main"),
+                      "--project", a, "--json"},
+                     "studio branch merge --branch main --from idea --answers <key>=take_incoming --base-revision <head>");
+        QVERIFY2(ra.code == 0, ra.out.c_str());
+        auto rb = ws({"merge", b, "--from", "idea", "--into", "main", "--answers", answers, "--base", headOf(b, "main", true), "--apply", "--json"},
+                     "merge B --from idea --into main --answers <key>=take_incoming --base <token> --apply");
+        QVERIFY2(rb.code == 0, rb.out.c_str());
+        const Facts fa = factsOf(a, ra.json()["result"]["result"]["revision"].asString());
+        const Facts fb = factsOf(b, rb.json()["result"]["revision"].asString());
+        QVERIFY(!fa.scoreHash.empty());
+        QVERIFY2(fa == fb, qPrintable(factsText(fa) + " vs " + factsText(fb)));
+    }
+
     void staleBaseThroughTheExecutable() {
         QVERIFY(fixture("stale", Fixture::Clean));
         const std::string a = dir("stale", "a");

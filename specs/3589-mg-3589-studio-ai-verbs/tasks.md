@@ -43,7 +43,7 @@
 ## Phase 8: Polish
 
 - [X] T016 Record each verb outcome with the MG-3588 call record id (FR-014) through the provider audit port in src/gui/ai_verb_panel.cpp (VerbTransport::recordOutcome seam, joined to CliStudioRoute at the MG-3588 merge; amendments/002.md items 1 and 4)
-- [ ] T017 Audit rows in tests/test-audit.tsv; run targeted tests (quickstart), `^(governance|docs)\.`, and the gui/core areas touched
+- [x] T017 Audit rows in tests/test-audit.tsv; run targeted tests (quickstart), `^(governance|docs)\.`, and the gui/core areas touched
 
 ## Dependencies
 

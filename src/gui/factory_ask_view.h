@@ -1,0 +1,118 @@
+#pragma once
+// MG-3665: "ask for N songs" in the studio. A Create sentence with a count and a known kind ("make 12 funk songs with a
+// long intro") opens this view instead of a single Create. It plans the batch through the one planning path
+// (mg::factory::planAsk: the MG-3653 pool, the person's words on every brief, MG-3656's plan with a pilot of min(4, N)) in a
+// new folder under <studio data>/factory-runs and shows N, the pilot, the prompt sheet, the arm label, the jobs, the
+// guard figures and the worst case. Nothing is sent until Approve (never the default button), which records the one
+// approval of the exact plan (owner decision 201) and runs the pilot through MG-3656's runner on a worker thread. The
+// rest waits for Release. Pause and Stop write the runner's PAUSE and STOP files. Close before Approve sends nothing
+// and records no approval. Consent, the usage guard (MG-3662 readings before every send), the spend-refusal stop, no
+// silent fallback or switch and no automatic resend are the runner's and stay as they are. MG-3661's factory panel
+// reaches the same view (setPanelHook), so there is one path and one runner.
+#include <QDialog>
+#include <QFutureWatcher>
+#include <QString>
+
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <optional>
+
+#include "midigenesis/ai/cli_send_guard.h"
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/ai/factory_ask.h"
+#include "midigenesis/orchestration/factory_ask_plan.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/mgl/chart.h"
+
+class QLabel;
+class QListWidget;
+class QPushButton;
+
+namespace mg::gui {
+
+class FactoryAskView : public QDialog {
+    Q_OBJECT
+public:
+    struct Env {
+        QString runsFolder;  // <studio data>/factory-runs
+        // The factory arm of the chosen AI (route, model, CLI version); a refusal is shown and nothing is planned.
+        std::function<Result<mg::ai::factory::Arm>()> arm;
+        mg::ai::factory::RouteResolver resolve;
+        // MG-3662: a fresh reading before every send on the subscription route (nullopt: the reader failed or is off).
+        std::function<std::optional<mg::ai::UsageReading>()> usage;
+        std::function<std::int64_t()> clock;  // seconds since the epoch; default: the system clock
+        QString author;                       // who releases (default: the OS user name)
+        // T006: a delivered song opened as a new song (MG-3660's path). Returns "" or the reason.
+        std::function<QString(const QString& title, const std::string& chart, chart::Dialect dialect)> openSong;
+    };
+
+    FactoryAskView(Env env, QWidget* parent = nullptr);
+    ~FactoryAskView() override;
+
+    // Plans the batch in a new run folder (nothing is sent). false with the reason shown when refused.
+    bool plan(const mg::ai::BatchRequest& request);
+    bool approve();  // the one approval, then the pilot (or all songs when N <= 4) on a worker thread
+    bool release();  // records the release and runs the rest
+    bool pause();
+    bool resume();
+    bool stop();
+    bool openDelivered(int cell);  // T006
+
+    bool running() const;
+    bool waitIdle(int ms);  // test seam: waits for the worker, processing events
+    QString runDir() const;
+    QString planText() const;
+    QString statusText() const;
+    QString runState() const { return state_; }  // planned | waiting_for_release | done | paused | stopped | incomplete
+    QString runCode() const { return code_; }
+    int sendsTotal() const { return sendsTotal_; }
+    const std::optional<mg::factory::AskPlan>& askPlan() const { return plan_; }
+
+    QPushButton* approveButton() const { return approve_; }
+    QPushButton* releaseButton() const { return release_; }
+    QPushButton* pauseButton() const { return pause_; }
+    QPushButton* stopButton() const { return stop_; }
+    QPushButton* openButton() const { return open_; }
+    QListWidget* songList() const { return songs_; }
+
+    // The studio's environment for a window: the chosen verb route ("cli": the MG-3588 Claude Code route, its program,
+    // model and MG-3662 reader; "api": refused with factory.route_unavailable until MG-3655's factory route is in the
+    // studio). Tests replace it (fake Claude Code or the scripted mock).
+    static void setEnvSource(std::function<std::optional<Env>(QWidget* window)> source);
+    static std::optional<Env> envFor(QWidget* window);
+
+    // MG-3661 (T009): the factory panel opens the same view for a run it plans; one path, one runner.
+    static void setPanelHook(std::function<FactoryAskView*(QWidget* parent)> hook);
+    static FactoryAskView* openFromPanel(QWidget* parent);
+
+signals:
+    void runFinished(const QString& state, const QString& code);
+
+private:
+    void runStep();
+    void finishStep();
+    void refreshSongs();
+    void showError(const QString& code, const QString& message);
+    std::int64_t now() const;
+
+    Env env_;
+    std::optional<mg::factory::AskPlan> plan_;
+    std::optional<mg::ai::factory::Arm> arm_;
+    std::filesystem::path run_;
+    QFutureWatcher<Result<mg::ai::factory::RunResult>> worker_;
+    QString state_, code_;
+    int sendsTotal_ = 0;
+    bool approved_ = false;
+    QLabel* plan_label_ = nullptr;
+    QLabel* status_ = nullptr;
+    QListWidget* songs_ = nullptr;
+    QPushButton* approve_ = nullptr;
+    QPushButton* release_ = nullptr;
+    QPushButton* pause_ = nullptr;
+    QPushButton* stop_ = nullptr;
+    QPushButton* open_ = nullptr;
+    QPushButton* close_ = nullptr;
+};
+
+}  // namespace mg::gui

@@ -133,15 +133,23 @@ void CliRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
 
 void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString dataDir, CliRouteVerbTransport::PreviewRunner runner) {
     std::weak_ptr<qt::CliStudioRoute> weak = route;
-    setVerbTransportSource([weak, dataDir, runner]() -> std::shared_ptr<VerbTransport> {
-        auto r = weak.lock();
-        if (!r || !r->state().chosen || !r->program() || !r->connected()) return nullptr;  // cached state only, no probe
-        return std::make_shared<CliRouteVerbTransport>(r, dataDir, runner);
-    });
+    // MG-3655: the "cli" verb route, ahead of the "api" route; chosen but missing or not connected means no transport,
+    // never the API in its place.
+    VerbRoute r;
+    r.chosen = [weak] {
+        auto rt = weak.lock();
+        return rt && rt->state().chosen;
+    };
+    r.transport = [weak, dataDir, runner]() -> std::shared_ptr<VerbTransport> {
+        auto rt = weak.lock();
+        if (!rt || !rt->state().chosen || !rt->program() || !rt->connected()) return nullptr;  // cached state only, no probe
+        return std::make_shared<CliRouteVerbTransport>(rt, dataDir, runner);
+    };
     // The probe runs only from the person's click (Prepare send, Create), never from a refresh (reader L6).
-    setVerbTransportProbe([weak] {
-        if (auto r = weak.lock(); r && r->state().chosen && !r->program()) (void)r->ensureProgram();
-    });
+    r.probe = [weak] {
+        if (auto rt = weak.lock(); rt && rt->state().chosen && !rt->program()) (void)rt->ensureProgram();
+    };
+    setVerbRoute("cli", std::move(r));
 }
 
 }  // namespace mg::gui

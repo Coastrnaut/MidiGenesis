@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <map>
 #include <set>
+#include <sstream>
 
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/generators/performance_edit.h"
 
@@ -33,6 +35,16 @@ std::string paramUnit(const std::string& strategyId, const std::string& paramNam
     return "unspecified";
 }
 
+std::set<std::string> declaredControlEffects(const std::string& strategyId, const std::string& paramName) {
+    std::set<std::string> out;
+    const auto& map = controlEffectsByParam();
+    const auto it = map.find(strategyId + "." + paramName);
+    if (it == map.end()) return out;
+    std::istringstream words(it->second);
+    for (std::string w; words >> w;) out.insert(w);
+    return out;
+}
+
 Json catalogMetadata(const GeneratorRegistry& registry) {
     auto all = registry.list(true);
     std::sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return a.id < b.id; });
@@ -41,10 +53,16 @@ Json catalogMetadata(const GeneratorRegistry& registry) {
         JsonArray roles;
         for (const auto r : s.roles) roles.emplace_back(roleName(r));
         JsonArray params;
-        for (const auto& p : s.params)
-            params.emplace_back(JsonObject{{"name", p.name}, {"unit", paramUnit(s.id, p.name)}, {"min", p.min}, {"max", p.max},
-                                           {"default", p.def}, {"integer", p.integer}, {"opt_in", p.optIn},
-                                           {"truncated", p.truncated}});
+        for (const auto& p : s.params) {
+            Json o = JsonObject{{"name", p.name}, {"unit", paramUnit(s.id, p.name)}, {"min", p.min}, {"max", p.max},
+                         {"default", p.def}, {"integer", p.integer}, {"opt_in", p.optIn}, {"truncated", p.truncated}};
+            if (const auto fx = declaredControlEffects(s.id, p.name); !fx.empty()) {
+                JsonArray a;
+                for (const auto& f : fx) a.emplace_back(f);
+                o["control_effects"] = Json(std::move(a));
+            }
+            params.emplace_back(std::move(o));
+        }
         Json profile = nullptr;
         if (const auto* e = editorFor(s.id)) {
             JsonArray fields;
@@ -170,6 +188,12 @@ std::vector<CatalogChange> compareCatalogMetadata(const Json& accepted, const Js
         }
     }
     return out;
+}
+
+std::string catalogueSha256(const GeneratorRegistry& registry) {
+    std::string key;
+    for (const auto& s : registry.list(true)) key += s.id + "@" + std::to_string(s.version) + ";";
+    return sha256Hex(key);
 }
 
 }  // namespace mg::gen
