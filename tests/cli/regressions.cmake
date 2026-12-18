@@ -143,7 +143,8 @@ elseif(CASE STREQUAL "labels_planted")
         execute_process(COMMAND "${CMAKE_COMMAND}" -DCASE=labels "-DCTEST=${CTEST}" "-DBUILD=${BUILD}" "-DCFG=${CFG}"
                                 "-DLIST=${DIR}/${list}.txt" "-DDIR=${DIR}/run" "-DHOST_WINDOWS=${host}" -P "${CMAKE_CURRENT_LIST_FILE}"
                         RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
-        if(NOT "${o}${e}" MATCHES "${expected}")
+        string(REGEX REPLACE "[ \t\r\n]+" " " text "${o}${e}")  # message() wraps long lines
+        if(NOT text MATCHES "${expected}")
             message(FATAL_ERROR "planted ${list} (Windows ${host}): expected ${expected}, got ${rc}\n${o}${e}")
         endif()
     endfunction()

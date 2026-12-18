@@ -12,6 +12,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -169,7 +170,7 @@ int migration(const std::string& funkPath, const std::string& industrialPath) {
             const Json& m = r.value()["metrics"][id];
             if (std::isnan(v)) PC_CHECK(m.isString() && m.asString() == kUnknown);
             // expression.velocity_arc goes through std::sin, which Apple libm rounds 1 ULP away from the MSVC CRT.
-            else if (id == "expression.velocity_arc") PC_CHECK(m.isNumber() && std::abs(m.asDouble() - v) <= 1e-12);
+            else if (std::string_view(id) == "expression.velocity_arc") PC_CHECK(m.isNumber() && std::abs(m.asDouble() - v) <= 1e-12);
             else PC_CHECK(m.isNumber() && m.asDouble() == v);
         }
     }
