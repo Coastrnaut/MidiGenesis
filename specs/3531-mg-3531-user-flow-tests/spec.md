@@ -181,7 +181,8 @@ section in the troubleshooting guide that says what happened and what to do.
   write to that workspace by the workspace command line; a planted mode that leaves the description reading held MUST
   make it fail.
 - **FR-007**: The troubleshooting guide MUST gain one section on the piano roll's drawing fallback and one on a studio
-  script run that was stopped in the middle; MG-3532's rows S-18 and C-06 MUST then name those sections and be marked
+  script run that was stopped in the middle, each saying what the person sees, why it happens, whether any music is
+  lost and what to do; MG-3532's rows S-18 and C-06 MUST then name those sections and be marked
   covered.
 - **FR-008**: The flows not handled in this slice MUST be listed as follow-up tasks in tasks.md and as open rows of the
   table with that reason.
