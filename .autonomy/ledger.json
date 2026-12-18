@@ -184299,11 +184299,11 @@
       "spec_path": "specs/3715-mg-3715-v4-fault-target",
       "scope": "Qt-free detectors that list located faults per lane and bar in a funk chart or MIDI file (pitch-class clashes between comping lanes, wrong-chord notes in bass and sustained-chord lanes, shared-onset clutter, horn stabs in declared stab lanes, out-of-range notes, parse failures, hook-return breaks from occurrence marks), each with frozen, hashed rules and corpus P95 thresholds from folds 1-4; plus a per-title v4 pass check against a configured threshold with anti-gaming guards (located edits only, frozen chord track, lanes and programs, register and note-count limits, no onset shifts, CHART floor), exposed as a CLI command and used by the accept step like the earlier > 0.90 bar",
       "acceptance": "Planted fixtures for every fault kind and every exemption (dominant tensions, sub-sixteenth notes, approach notes, hocket) give exact counts; each guard refuses its planted gaming edit; the rules file sha is recorded in every report; byte-identical reruns; Qt-free core; corpus thresholds come from a rules file, never computed at check time",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "6c3f106c74140ab97bea4e46be83f966d33b388d",
       "started_utc": "2026-12-18T20:14:45+00:00",
-      "updated_utc": "2026-12-18T23:02:40+00:00",
+      "updated_utc": "2026-12-18T23:03:03+00:00",
       "checks": [
         {
           "name": "configure",
@@ -184340,7 +184340,7 @@
         ".autonomy/evidence/MG-3715/20261218T222438Z/manifest.json"
       ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "MG-3714 (catalogue/notation scoring) is built on its own branch and gates in the next batch; MG-3715's target check and CHART rules use none of MG-3714's code; gated alone at 6c3f106c74",
       "notes": [
         "Owner decision 268 (via PM, 2026-12-18): when the target dialogue ends, implement a per-title threshold for v4 edits like the 0.90 bar used for v3; target dialogue rounds 1-6 chose the located fault count F. Parameters are filled from round 10. Full Spec Kit."
       ],
@@ -184350,7 +184350,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T23:02:40+00:00",
+  "updated_utc": "2026-12-18T23:03:08+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
