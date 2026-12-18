@@ -197,7 +197,13 @@ std::string repeatsTheSongsMotif() {
     auto part = w.make(FairPairRequest{w.track("Lead"), 6, 14, 7, FairSetting::ListensMotif});
     FL_CHECK(part.ok());
     const Composition pb = w.candidate(part.value().b);
-    FL_CHECK(motifOpenings(pb) >= 2 && leadClashes(pb) == 0);
+    FL_CHECK(motifOpenings(pb) >= 2);
+    // Only the notes of bars 6-14 are new; the Lead's own notes outside them stay as they were (some of them clash).
+    const Track* lead = named(pb, "Lead");
+    std::vector<Note> fresh;
+    for (const auto& n : lead->notes)
+        if (n.start >= 5 * kBar && n.start < 14 * kBar) fresh.push_back(n);
+    FL_CHECK(!fresh.empty() && edit::countClashes(fresh, edit::listenedTracks(pb, lead->id)) == 0);
     FL_CHECK(w.head() == before);
     return {};
 }
