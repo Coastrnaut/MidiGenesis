@@ -70,7 +70,10 @@ and DIR (scratch under the build tree). It removes DIR, then makes `DIR/Zażół
    and the output holds no "No mapping for the Unicode character" (AC-2).
 6. `mg_repo_check check-package U/pkg` on a planted empty folder: the same exit code as for `A/pkg`, and its output
    names `Zażółć 日本語` (AC-3).
-7. No output of any run contains "No mapping for the Unicode character" (SC-002).
+7. midigenesis_visualhost exists only in the Qt build: the registration passes VISUALHOST only when the target
+   exists, and the driver skips step 5 with a printed note otherwise (6 runs in the full build, 5 in a core-only build;
+   analysis U1, I1).
+8. No output of any run contains "No mapping for the Unicode character" (SC-002).
 
 Output comparisons read the programs' stdout/stderr as UTF-8 bytes. On Linux and macOS the same steps run (arguments
 are already UTF-8); the visualhost library name there is `missing-projectm.so`, the exit code is the same.

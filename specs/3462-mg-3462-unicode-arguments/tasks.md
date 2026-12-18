@@ -9,7 +9,7 @@
 
 ## Phase 2: Tests first
 
-- [ ] T002 Write tests/cli/unicode_paths.cmake per plan "Test design" steps 1-7 (folder `Zażółć 日本語` and an ASCII twin under DIR, removed at start; exit-code judged, FATAL_ERROR on any failed check, summary line `cli.unicode_paths: OK (N checks)`) and register cli.unicode_paths in tests/cli/CMakeLists.txt with EXE paths of midigenesis, midigenesis_mcp, midigenesis_visualhost and mg_repo_check, CHART=${MG_FIXTURE_DIR}/chart/funk-002.mgchart, no PASS_REGULAR_EXPRESSION, TIMEOUT 300; run it once before T003 and record that steps 1-5 fail with the Unicode mapping error
+- [ ] T002 Write tests/cli/unicode_paths.cmake per plan "Test design" steps 1-8 (folder `Zażółć 日本語` and an ASCII twin under DIR, removed at start; exit-code judged, FATAL_ERROR on any failed check, summary line `cli.unicode_paths: OK (N checks)`) and register cli.unicode_paths in tests/cli/CMakeLists.txt with EXE paths of midigenesis, midigenesis_mcp, midigenesis_visualhost and mg_repo_check, CHART=${MG_FIXTURE_DIR}/chart/funk-002.mgchart (VISUALHOST only `if(TARGET midigenesis_visualhost)`, analysis U1), no PASS_REGULAR_EXPRESSION, TIMEOUT 300; run it once before T003 and record that steps 1-5 fail with the Unicode mapping error
 
 ## Phase 3: User Story 1 - the command-line program (P1)
 
@@ -21,7 +21,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T005 Reconfigure, build Release, run cli.unicode_paths plus cli.generate, cli.validate_generated, cli.chart_diagnostics, governance.repo_search_selftest and the MCP/visualhost suites touched; write the results into quickstart.md Evidence
+- [ ] T005 Reconfigure, build Release, run cli.unicode_paths plus cli.generate, cli.validate_generated, cli.chart_diagnostics, governance.repo_search_selftest and `^(mcp\.|visualhost\.)` with QT_QPA_PLATFORM=offscreen (analysis C1); write the results into quickstart.md Evidence
 
 ## Dependencies
 
