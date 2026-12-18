@@ -7,29 +7,37 @@ contracts/review-serve-rows.md, quickstart.md)
 
 ## Phase 1: Setup
 
-- [ ] T001 Write the planted cases and the `--record OLD_DIR` mode in scripts/experiments/review/tests/rows_equiv_test.py. Cover all 13 helpers' normal paths, alias rows, pending, failed and invalid priors, tied sort keys, every require failure and a missing key (FR-005).
-- [ ] T002 Record the old answers from the base revision's experiment.py into scripts/experiments/review/tests/rows_equiv.expected.json, naming the base revision (FR-005, D6).
+- [x] T001 Write the planted cases and the `--record OLD_DIR` mode in scripts/experiments/review/tests/rows_equiv_test.py. Cover all 13 helpers' normal paths, alias rows, pending, failed and invalid priors, tied sort keys, every require failure and a missing key (FR-005).
+- [x] T002 Record the old answers from the base revision's experiment.py into scripts/experiments/review/tests/rows_equiv.expected.json, naming the base revision (FR-005, D6).
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add the Python-semantics utilities (truthy, pyEqual, isTrue, number arithmetic, pyStr) and an ordered answer writer to tools/evidence/experiment_rows.cpp, declared in tools/evidence/experiment_rows.h, and add the file to tools/evidence/CMakeLists.txt (D2, D3, FR-007).
-- [ ] T004 Dispatch the `rows.*` ops in tools/evidence/review_serve.cpp. The old exceptions come back as {"raises": ...} answers, which the experiment.py wrapper raises, so review_evidence.py stays unchanged (its sha256 is in result.json's rule_hashes) (D4).
+- [x] T003 Add the Python-semantics utilities (truthy, pyEqual, isTrue, number arithmetic, pyStr) and an ordered answer writer to tools/evidence/experiment_rows.cpp, declared in tools/evidence/experiment_rows.h, and add the file to tools/evidence/CMakeLists.txt (D2, D3, FR-007).
+- [x] T004 Dispatch the `rows.*` ops in tools/evidence/review_serve.cpp. The old exceptions come back as {"raises": ...} answers, which the experiment.py wrapper raises, so review_evidence.py stays unchanged (its sha256 is in result.json's rule_hashes) (D4).
 
 ## Phase 3: User Story 1 - pure row helpers run in C++ (P1)
 
 **Goal**: the 13 helpers compute in C++, and experiment.py keeps one-line wrappers.
 **Independent test**: core.experiment_rows_equiv passes against the fixture; test_experiment and card_test pass unedited.
 
-- [ ] T005 [US1] Implement routes, observed, conditions, choose and account in tools/evidence/experiment_rows.cpp, in the old evaluation order and with the old messages (FR-001, FR-003, FR-007).
-- [ ] T006 [US1] Implement check_groups, group_results, record, link_records, key_status, term_values, term_points and bundle_fields in tools/evidence/experiment_rows.cpp (FR-001..FR-003).
-- [ ] T007 [US1] Replace the 13 helper bodies in scripts/experiments/review/experiment.py with wrappers over `_rows(op, ...)`. Return a set for observed and bundle_fields, a tuple for conditions and choose, and the caller's own objects for routes and link_records records. conditions sends only the dependency rows and their alias targets (FR-002, FR-004, D5).
-- [ ] T008 [US1] Register core.experiment_rows_equiv in tests/cli/CMakeLists.txt with MG_BIN_DIR set to the mg_evidence folder, then build and run it (SC-001).
-- [ ] T009 [US1] Hand-check the planted funk-002 run, old against new on the same binaries, with the workspace path and the FR-006 time fields masked. Record both digests below (FR-006, SC-003, SC-005).
+- [x] T005 [US1] Implement routes, observed, conditions, choose and account in tools/evidence/experiment_rows.cpp, in the old evaluation order and with the old messages (FR-001, FR-003, FR-007).
+- [x] T006 [US1] Implement check_groups, group_results, record, link_records, key_status, term_values, term_points and bundle_fields in tools/evidence/experiment_rows.cpp (FR-001..FR-003).
+- [x] T007 [US1] Replace the 13 helper bodies in scripts/experiments/review/experiment.py with wrappers over `_rows(op, ...)`. Return a set for observed and bundle_fields, a tuple for conditions and choose, and the caller's own objects for routes and link_records records. conditions sends only the dependency rows and their alias targets (FR-002, FR-004, D5).
+- [x] T008 [US1] Register core.experiment_rows_equiv in tests/cli/CMakeLists.txt with MG_BIN_DIR set to the mg_evidence folder, then build and run it (SC-001).
+- [x] T009 [US1] Hand-check the planted funk-002 run, old against new on the same binaries, with the workspace path and the FR-006 time fields masked. Record both digests below (FR-006, SC-003, SC-005).
 
 ## Phase 4: Polish
 
 - [ ] T010 Run the targeted tests unchanged: core.experiment_*, cli.experiment_*, the review cli tests, mcp.chart_cli_parity, and agent-ninja-product because tests/ and CMake changed (SC-002).
-- [ ] T011 Measure the lines taken out of experiment.py, which must be at least 140 removed and 90 net (SC-004). Note the kept-in-Python table as still current (FR-008).
+- [x] T011 Measure the lines taken out of experiment.py, which must be at least 140 removed and 90 net (SC-004). Note the kept-in-Python table as still current (FR-008).
+
+## T011 record
+
+- experiment.py: 145 lines removed and 53 added (92 net), against the base revision b9de69717. SC-004 is met as
+  restated: at least 140 removed and 90 net.
+- The kept-in-Python table (FR-008) is still current: scaffold, step_edits, scaffold_main, expand and run go to
+  MG-3697, edit_fields goes to MG-3699, and category stays.
+- The equivalence test covers 101 planted cases.
 
 ## T009 record (hand check, 2026-12-18)
 
