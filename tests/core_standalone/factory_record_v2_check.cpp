@@ -330,6 +330,35 @@ MG_TEST_MAIN(factory_record_v2_check) {
         check(rec::appendEvent(s.string(), tr).ok(), "a trace step event appended");
         check(rec::checkRecord(s.string(), true).problems.empty(), "the trace step resolves pending");
     }
+    // --- events written into the log by hand (a valid chain): check still reports a send in a route none record and a
+    // hand edit in a study record
+    {
+        auto plant = [&](const fs::path& dir, const std::string& kind, const Json& data) {
+            const Json hdr = readJson(dir / rec::kRecordFile);
+            std::string prev = hdr["sha256"].asString();
+            int seq = 1;
+            {
+                std::ifstream in(dir / rec::kEventsFile, std::ios::binary);
+                for (std::string line; std::getline(in, line); ++seq) prev = Json::parse(line).value()["sha256"].asString();
+            }
+            Json e(JsonObject{{"schema", Json(rec::kEventSchema)}, {"seq", Json(seq)}, {"kind", Json(kind)},
+                              {"author", Json(JsonObject{{"kind", Json("person")}, {"name", Json("tester")}})}, {"reason", Json("planted")},
+                              {"time", Json(JsonObject{{"utc", Json("2026-12-17T12:00:00Z")}, {"est", Json("2026-12-17T07:00:00-05:00")}})},
+                              {"files", Json(JsonArray{})}, {"data", data}, {"prev", Json(prev)}});
+            e["sha256"] = sha256Hex(e.dump());
+            std::ofstream out(dir / rec::kEventsFile, std::ios::binary | std::ios::app);
+            out << e.dump() << "\n";
+        };
+        plant(root / "none", "send", Json(JsonObject{{"attempt", Json("first")}, {"user_sha256", Json(h64)}, {"system_sha256", Json("absent")}}));
+        check(has(rec::checkRecord((root / "none").string()), "factory.record_route_none"), "check: a planted send in route none");
+        const fs::path st = root / "planted-study";
+        Json h = header("study", false, 1);
+        h["order"] = order1;
+        check(song(st, h, a1) && importAttempt(st, a1).ok(), "planted study song");
+        plant(st, "hand_edit", Json::object());
+        const auto c = rec::checkRecord(st.string());
+        check(has(c, "factory.record_study_edit") && !has(c, "factory.record_chain"), "check: a planted hand edit in a study record");
+    }
     // --- served model shape and the secret rule
     {
         const fs::path s = root / "shape";
