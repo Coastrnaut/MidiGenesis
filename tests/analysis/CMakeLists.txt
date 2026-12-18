@@ -12,7 +12,7 @@ set_tests_properties(analysis.playing_articulation PROPERTIES PASS_REGULAR_EXPRE
 mg_test_program(mg_core_tests audibility_check "${CMAKE_CURRENT_LIST_DIR}/audibility_check.cpp")
 target_link_libraries(audibility_check PRIVATE mg_core)
 mg_apply_flags(audibility_check)
-foreach(_au_case organ_plateau plateau_after_window recorded_floor receipt_stable new_lows tail_window key_cells)
+foreach(_au_case organ_plateau plateau_after_window recorded_floor legacy_rows receipt_stable new_lows tail_window key_cells)
     add_test(NAME analysis.audibility_${_au_case} COMMAND mg_core_tests audibility_check ${_au_case})
     set_tests_properties(analysis.audibility_${_au_case} PROPERTIES PASS_REGULAR_EXPRESSION "audibility_check ${_au_case}: OK" TIMEOUT 300)
 endforeach()

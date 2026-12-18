@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <limits>
 #include <map>
@@ -719,6 +720,119 @@ KeyReceipts loadKeyReceipts(const std::string& dirUtf8, int* invalid, const std:
             }
             out.add(*body);
         }
+    }
+    return out;
+}
+
+// ---------------- legacy calibration adapter (amendment 002) ----------------
+namespace {
+
+std::vector<std::string> splitOn(const std::string& s, char sep) {
+    std::vector<std::string> out(1);
+    for (char c : s) {
+        if (c == sep) out.emplace_back();
+        else out.back() += c;
+    }
+    return out;
+}
+
+std::optional<double> numberOf(const std::string& s) {
+    if (s.empty()) return std::nullopt;
+    char* end = nullptr;
+    const double v = std::strtod(s.c_str(), &end);
+    if (end != s.c_str() + s.size() || !std::isfinite(v)) return std::nullopt;
+    return v;
+}
+
+// The export's controllers column: a Python-style dict such as {} or {'-1': 8192, '7': 100} (key -1 is pitch bend).
+std::optional<std::map<int, int>> controllersOf(std::string s) {
+    std::map<int, int> out;
+    if (s.size() < 2 || s.front() != '{' || s.back() != '}') return std::nullopt;
+    s = s.substr(1, s.size() - 2);
+    if (s.find_first_not_of(' ') == std::string::npos) return out;
+    for (std::string part : splitOn(s, ',')) {
+        const auto colon = part.find(':');
+        if (colon == std::string::npos) return std::nullopt;
+        std::string k = part.substr(0, colon), v = part.substr(colon + 1);
+        std::string kk;
+        for (char c : k)
+            if (c != ' ' && c != '\'' && c != '"') kk += c;
+        while (!v.empty() && v.front() == ' ') v.erase(v.begin());
+        while (!v.empty() && v.back() == ' ') v.pop_back();
+        const auto kn = numberOf(kk), vn = numberOf(v);
+        if (!kn || !vn) return std::nullopt;
+        out[static_cast<int>(*kn)] = static_cast<int>(*vn);
+    }
+    return out;
+}
+
+}  // namespace
+
+Result<std::vector<LegacyRow>> legacyRows(const std::string& tsv, const std::string& sourceSha, double renderedAfterAttackS) {
+    auto fail = [](const std::string& why) { return Result<std::vector<LegacyRow>>(err("audibility.legacy", why)); };
+    if (!isSha256(sourceSha)) return fail("the source sha256 must be lower-case sha256");
+    if (!(renderedAfterAttackS >= 0) || !std::isfinite(renderedAfterAttackS)) return fail("the rendered length must be a number >= 0");
+    std::vector<std::string> lines = splitOn(tsv, '\n');
+    for (auto& l : lines)
+        if (!l.empty() && l.back() == '\r') l.pop_back();
+    if (lines.empty() || lines[0].empty()) return fail("the export has no header row");
+    const std::vector<std::string> head = splitOn(lines[0], '\t');
+    std::map<std::string, std::size_t> col;
+    for (std::size_t i = 0; i < head.size(); ++i) col.emplace(head[i], i);
+    for (const char* n : {"title", "track", "written", "trigger", "velocity", "controllers", "peak_dbfs", "gate_seconds", "opening_swell", "plateau", "id"})
+        if (!col.count(n)) return fail(std::string("the export has no column ") + n);
+    std::vector<LegacyRow> out;
+    for (std::size_t li = 1; li < lines.size(); ++li) {
+        if (lines[li].empty()) continue;
+        const std::vector<std::string> f = splitOn(lines[li], '\t');
+        const std::string where = "row " + std::to_string(li);
+        if (f.size() != head.size()) return fail(where + ": expected " + std::to_string(head.size()) + " fields");
+        auto at = [&](const char* n) -> const std::string& { return f[col.at(n)]; };
+        const auto written = numberOf(at("written")), trigger = numberOf(at("trigger")), velocity = numberOf(at("velocity"));
+        const auto gate = numberOf(at("gate_seconds")), peak = numberOf(at("peak_dbfs"));
+        const auto ctl = controllersOf(at("controllers"));
+        if (!written || !trigger || !velocity || !gate || !ctl) return fail(where + ": written, trigger, velocity, gate_seconds or controllers");
+        if (!peak) return fail(where + ": no numeric peak_dbfs");
+        JsonObject tpl;
+        tpl["rpp_sha256"] = sourceSha;
+        tpl["fx_state_sha256"] = sourceSha;
+        tpl["reaper_version"] = "legacy-calibration";
+        JsonObject cc;
+        cc["cc7"] = ctl->count(7) ? Json(ctl->at(7)) : Json();
+        cc["cc11"] = ctl->count(11) ? Json(ctl->at(11)) : Json();
+        cc["bend"] = ctl->count(-1) ? Json(ctl->at(-1)) : Json();
+        cc["cc11_curve"] = Json(JsonArray{});
+        const bool plateauKnown = at("opening_swell") == "False" && at("plateau") == "within measured interval";
+        cc["cc11_plateau_s"] = plateauKnown ? Json(0.0) : Json();
+        JsonObject cell;
+        cell["schema"] = kCellSchema;
+        cell["template"] = Json(tpl);
+        cell["title"] = at("title");
+        cell["mix_sha256"] = sourceSha;
+        cell["track"] = at("track");
+        cell["key"] = static_cast<std::int64_t>(*written);
+        cell["trigger"] = static_cast<std::int64_t>(*trigger);
+        cell["velocity"] = static_cast<std::int64_t>(*velocity);
+        cell["gate_s"] = round4(*gate);
+        cell["cc"] = Json(cc);
+        cell["keyswitch"] = Json();
+        auto c = cellFromJson(Json(cell));
+        if (!c) return fail(where + ": " + c.error().message);
+        JsonObject rec;
+        rec["peak_dbfs"] = *peak;
+        rec["rendered_after_attack_s"] = renderedAfterAttackS;
+        rec["rail_samples"] = 0;
+        JsonObject src;
+        src["kind"] = "mg.calibration-evidence events.tsv";
+        src["sha256"] = sourceSha;
+        src["row"] = static_cast<std::int64_t>(li);
+        src["event_id"] = at("id");
+        JsonObject m;
+        m["schema"] = kMeasurementSchema;
+        m["cell_id"] = c.value().id;
+        m["recorded"] = Json(rec);
+        m["source"] = Json(src);
+        out.push_back({c.value().json, Json(m)});
     }
     return out;
 }
