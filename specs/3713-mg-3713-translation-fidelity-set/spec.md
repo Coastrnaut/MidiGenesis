@@ -21,6 +21,10 @@ two differ, the pinned definition wins and the difference is a defect in this sp
   named stage. Until a product importer exists, every member that reaches that stage gets category 2 (import refusal,
   reason `no_midi_to_mgchart_importer`), counted in the end-to-end denominator, never excluded. A new importer is a new
   MG id; the set is then re-run in full on that binary, keeping this run as a record (definition section 4).
+- Q: When is the run of record made? → A (lead, 2026-12-18): not until the lead and owner decide on a whole-song
+  importer, because research's rule keeps the first run; a run refusing every set B member would become the permanent
+  first result. This feature delivers the runner, the planted tests, set A's chart → MIDI leg and the member lists; the
+  run of record is a separate, later step.
 - Q: Which dialect does set A export with? → A: each original's own recorded dialect (funk for funk v1); the member list
   carries it.
 
