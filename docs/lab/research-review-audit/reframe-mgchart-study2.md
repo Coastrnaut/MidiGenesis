@@ -1482,3 +1482,4 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - O-4: split N1 into forward and historical V1→V2 records.
   - O-5: store the sent industrial guide bytes.
   - O-6: name V2's Codex revisers in the AI-use statement.
+- **Correction (12-18): R10-8 and O-5 are withdrawn.** The sent industrial guide is the LF pin 0af58319 (on-disk CRLF 393cf327, normalised by make_prompts.py's text-mode read and strip()). The LF pins stay, with a verbatim-in-sent-prompts check and a recorded mapping.
