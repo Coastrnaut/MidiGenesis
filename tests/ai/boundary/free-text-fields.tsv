@@ -146,6 +146,7 @@ schema	mcp:chart.patch:in/old_block_sha256	data-only	mcp-args	-
 schema	mcp:chart.patch:in/project_id	data-only	mcp-args	-
 schema	mcp:chart.patch:in/scope/placement	data-only	mcp-args	-
 schema	mcp:chart.patch:in/source_sha256	data-only	mcp-args	-
+schema	mcp:chart.write:in/generated/*/strategy	data-only	mcp-args	-
 schema	mcp:chart.write:in/lane	data-only	mcp-args	-
 schema	mcp:chart.write:in/scope_sha256	data-only	mcp-args	-
 schema	mcp:chart.write:in/source	data-only	mcp-args	-
