@@ -16,7 +16,7 @@
   - the file is not a sidecar;
   - the lead lane is not in the rows;
   - a hook is unknown or duplicate, or there are no hooks;
-  - a hook is outside the lead lane and outside every named phrase's lane, with "quote" phrases allowed in any lane;
+  - a hook is outside the lead lane, unless a named phrase has role "quote" (then any lane);
   - a phrase is missing or has a role other than hook, answer or quote;
   - the anchors file does not parse with identityAnchorsFromJson.
 

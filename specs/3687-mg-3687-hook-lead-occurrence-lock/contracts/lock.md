@@ -14,7 +14,7 @@ Exit codes:
 
 Codes:
 - `chart.lock.invalid`. On lock: an unknown or duplicate id; a lead lane not in the sidecar; a hook outside the lead
-  lane (and outside every named phrase's lane); a phrase that is missing or has a role other than hook, answer or quote;
+  lane (unless a named phrase has role quote); a phrase that is missing or has a role other than hook, answer or quote;
   a file that is not a sidecar or not anchors. On lock-check: a malformed lock or join.
 - `chart.lock.stale`. The join chain does not start at the lock's sidecar, or a join's before is not the previous
   join's after.

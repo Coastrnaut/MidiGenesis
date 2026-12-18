@@ -226,6 +226,12 @@ add_test(NAME cli.midi_export_occurrences
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/midi_export_occurrences"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/midi_export_occurrences.cmake")
 set_tests_properties(cli.midi_export_occurrences PROPERTIES PASS_REGULAR_EXPRESSION "midi_export_occurrences: OK" TIMEOUT 300)
+# MG-3687: the occurrence lock and its check through the CLI.
+add_test(NAME cli.occurrence_lock
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/occurrence_lock"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/occurrence_lock.cmake")
+set_tests_properties(cli.occurrence_lock PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_lock: OK" TIMEOUT 300)
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"

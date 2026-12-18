@@ -102,8 +102,8 @@ its scores are exactly what they would be without the lock.
   - `id_scheme` `mg.occurrence.id/1`;
   - `sidecar_sha256`;
   - `lead`, a lane present in the sidecar;
-  - `hooks` [{logical_id, lane}], at least one, each id present and unique, each in the lead lane or (with anchors)
-    in a named phrase's lane;
+  - `hooks` [{logical_id, lane}], at least one, each id present and unique, each in the lead lane (any lane when a named
+    anchors phrase has role quote, a hook quote);
   - `anchors`: null, or {sha256, phrases}, every phrase with role hook, answer or quote in an
     `mg.chart.identity-anchors/1` file.
 

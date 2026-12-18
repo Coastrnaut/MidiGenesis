@@ -61,8 +61,9 @@ lock-check per candidate. Nothing extra runs without a lock.
   - otherwise the result is `chart.lock.stale`.
   - Rejected: one lineage over all the step traces, because midi ids shift between steps.
 - **R4 The lead lane.** The lead is validated against the sidecar's lane names and recorded. Locking applies to the
-  named hooks only. Each hook must be in the lead lane, or in a phrase lane when anchors are given (a "quote" phrase may
-  sit in any lane).
+  named hooks only. Each hook must be in the lead lane. When a named anchors phrase has role "quote" (a hook quote), hooks
+  may sit in any lane. Phrase lanes are chart lane codes while sidecar lanes are track names, so the lock never maps
+  between them: that would be a third notation.
 - **R5 Steps without a trace.** When a step's chart bytes are unchanged, the runner carries the sidecar forward. When
   they changed but no trace exists, the candidate is refused with `chart.lock.untraced`. The lock cannot vouch for it.
 - **R6 No rule-hash moves.** The runner hook lives in chart_review.py. Only `plan_scopes` gains one allowed key in
