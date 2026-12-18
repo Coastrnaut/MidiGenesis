@@ -1205,6 +1205,11 @@ class api:
         return client.call("metrics", *words, **given(locals()))
 
     @staticmethod
+    def metrics_batch(client, *words, all: bool = None, jobs: str = None, lead_lane_from: str = None, list: str = None,
+                      out: str = None, overwrite: bool = None, **host) -> Result:
+        return client.call("metrics batch", *words, **given(locals()))
+
+    @staticmethod
     def metrics_card(client, *words, all: bool = None, id: str = None, markdown: str = None, overwrite: bool = None,
                      results: str = None, **host) -> Result:
         return client.call("metrics card", *words, **given(locals()))

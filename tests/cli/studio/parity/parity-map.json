@@ -971,6 +971,17 @@
         }
       ]
     },
+    "metrics batch": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_metrics_batch.cpp",
+          "calls": [
+            "analysis::scoreBatch("
+          ]
+        }
+      ]
+    },
     "metrics card": {
       "kind": "cli_only",
       "cli": [
