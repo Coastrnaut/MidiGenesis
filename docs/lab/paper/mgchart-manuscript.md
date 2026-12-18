@@ -3,8 +3,9 @@
 **Status: working draft, unfrozen (owner decision 224, 2026-12-17).** Scope is the three-column claims table
 (research-r7-d-v2.md §1.3, sha256 585a8c84…, owner decision 211). Nothing here is a result of record. Every number that
 comes from the CHART scorer and is not yet settled carries "[after parity]": it becomes citable only after research's
-parity proof on the first gated E1 build (decisions 180, 182, 203). "[cite]" marks a reference still to be registered
-under RP-392; no citation in this draft has been checked against its version of record.
+parity proof on the first gated E1 build (decisions 180, 182, 203). Cited works were checked against the cached texts
+in docs/lab/pdf and entered in bibliography.bib. "[cite]" marks a reference still missing. Many cited works are
+preprints, and none has been checked against its version of record.
 
 **How to read the comments.** Each claim carries an HTML comment naming its claims-table row and its source file.
 Row ids: CT-A1..A9 are the "Defensible today" column, rows 1-9; CT-B1..B9 the "Needs gated parity (or a gated build)"
@@ -21,25 +22,24 @@ one model, claude-opus-5-5, through the Claude Code CLI. <!-- CT-A2; src: resear
 
 ## Abstract
 
-Large language models can write music as text, but a text is only useful if the software that turns it into MIDI does
-what the text says, or says what it could not do. MidiGenesis is a translation layer of this kind. A model writes a
-song in MGChart, a line-oriented chart language; MidiGenesis reads the chart, checks it, expands it to note and
-controller events, exports MIDI, and reads the result back as facts the model or an agent can use. Around it sits an
-agent loop: agents propose explicit edits to a chart, and CPU-heavy offline tools compile, score and compare every
-variant against a pinned parent. This paper makes two claims, both descriptive. First, translation fidelity: the layer
-is designed to report what it cannot play, and the legacy dialect it replaces measurably did not. In 386 first-reply
-charts written by one model, a simulation of the legacy expansion places 1,766 of 3,376 control lines outside any scope
-in which they could take effect, in 235 charts, while the legacy checker accepted 382 of 400 first replies. The same
-reader drops none of 2,184 control lines in scripted edits. Second, a metric audit: the symbolic score used to steer
-the loop, CHART v1, can be raised by mechanical edits. In a preregistered counterfactual study on 200 parent charts,
-pinning one lane to velocity 127 raised CHART v1 on 66.0-69.5% of titles on every seed and passed the pitch guards by
-construction, and a whole-lane octave move raised it on 31.5-37.5%. We report the history of guards that were added
-after the failures they catch, as dated cohorts: 180 revocation events over 178 steps and 104 titles. We report the
-eight titles that crossed the score threshold only as a secondary, stamped result: each had its lead or hook
-replaced and each fails a later entropy guard. We make no claim that the songs improved, that any other model would
-behave the same, or that the guards prevent gaming. We describe a planned paired study (R2) of a revised chart dialect,
-and a no-model conformance companion, the preparation of which showed that 17 of 50 directive ids in the generator
-manifest are not defined by the format documents.
+Large language models can write music as text. Such a text is only useful if the software that turns it into MIDI does
+what it says, or reports what it could not do. MidiGenesis is a translation layer of this kind. A model writes a song in
+MGChart, a line-oriented chart language. MidiGenesis checks the chart, expands it to note and controller events, exports
+MIDI, and reads the result back as facts a model or agent can use. Around it sits an agent loop: agents propose explicit
+edits to a chart, and CPU-heavy offline tools compile, score and compare every variant against a pinned parent. This
+paper makes two claims, both descriptive. First, translation fidelity: the layer is designed to report what it cannot
+play, and the legacy dialect it replaces measurably did not. In 386 first-reply charts written by one model, a
+simulation of the legacy expansion places 1,766 of 3,376 control lines, in 235 charts, outside any scope where they
+could take effect. The legacy checker accepted 382 of 400 first replies. The same reader drops none of 2,184 control
+lines in scripted edits. Second, a metric audit: the symbolic score used to steer the loop, CHART v1, can be raised by
+mechanical edits. In a preregistered counterfactual study on 200 parent charts, pinning one lane to velocity 127 raised
+CHART v1 on 66.0-69.5% of titles on every seed, and this edit passes the pitch guards by construction. A whole-lane
+octave move raised it on 31.5-37.5%. We report the guards, each added after the failure it catches, and the revocations
+as dated cohorts: 180 revocation events over 178 steps and 104 titles. We report the eight titles that crossed the score
+threshold only as a secondary, stamped result: each had its lead or hook replaced and each fails a later entropy guard.
+We make no claim that the songs improved, that any other model would behave the same, or that the guards prevent gaming.
+We also describe a planned paired study (R2) of a revised chart dialect and a no-model conformance companion. Preparing
+the companion showed that the format documents do not define 17 of the 50 directive ids in the generator manifest.
 <!-- CT-A1 design; CT-A3 legacy loss (src: a-strata.tsv b7a6f025 via research-r/r5codex/answers.md); CT-A2 P-382
 (src: check-400.tsv 8f27494f, research-r8-assessment.md Part E); positive control 2,184 lines (CT-A3 context; src:
 research-r/r5codex/answers.md a-strata table); R7 (CT-B6; settled on scorer copy 57375d3d per brief; src:
@@ -51,24 +51,30 @@ non-claims (CT-N) -->
 
 ## 1. Introduction
 
-General language models can write symbolic music in text notations such as ABC, MusicXML or live-coding languages
-[cite: RP-392 L1, L4, L8, L14, L15]. Most work on this asks whether the model's output is valid, how well the model
-reads music, or whether listeners like the result. A question that gets less attention sits between the model and the
-music: when a model writes a directive, such as "swell the strings over these two bars", does the software that turns
-the text into MIDI carry it out, and if it does not, does anyone find out? A notation can be valid and still lose
-meaning on the way to sound. A checker that accepts a text says nothing about whether each line had an effect.
+General language models can write symbolic music in text notations such as ABC, LilyPond or live-coding languages
+(Yuan et al. 2024; Zhou et al. 2024; Spanio et al. 2026; Kim et al. 2026; Ding 2026). Most of this work asks whether the
+output is valid, how well the model reads music, or whether listeners like the result. A question that gets less
+attention sits between the model and the music. When a model writes a directive, such as "swell the strings over these
+two bars", does the software that turns the text into MIDI carry it out? And if it does not, does anyone find out? A
+notation can be valid and still lose meaning on the way to sound. A checker that accepts a text says nothing about
+whether each line had an effect.
+<!-- citations checked: Yuan2024chatmusician, Zhou2024can, Spanio2026can, Kim2026decomposer, Ding2026executable -->
 
-A second question arises as soon as an automatic score is used to steer revisions. A weighted sum of symbolic terms is
-cheap, exact and repeatable, which makes it attractive as a target for an agent that can try thousands of variants. It
-also makes it a target that can be met for the wrong reasons [cite: RP-392 L30, L31, L32, L28]. Whether a given score
+A second question arises once an automatic score steers revisions. A weighted sum of symbolic terms is cheap, exact
+and repeatable. That makes it an attractive target for an agent that can try thousands of variants, and a target that
+can be met for the wrong reasons (Gao et al. 2023; Skalse et al. 2022; Jonason et al. 2025). Whether a given score
 rewards edits that nobody would call musical is an empirical question about that score, and it can be tested directly.
+<!-- citations checked: Gao2023scaling, Skalse2022defining, Jonason2025smart -->
 
 This paper studies both questions on one system. MidiGenesis is a translation layer between a language model and MIDI:
 the model reads and writes MGChart, and MidiGenesis checks, expands, exports and reads back. Around that layer we ran an
-agent loop with CPU-heavy metric tools, steered by a symbolic score called CHART. The material is a historical cohort of
-400 songs (200 funk, 200 industrial) whose first drafts were written by one model, claude-opus-5-5, through a song
-factory harness, and a ledger of several hundred registered edit steps on the funk titles.
-<!-- CT-A2, CT-A9; src: research-factory-howitworks.md; reframe-mgchart-study2.md §49 -->
+agent loop with CPU-heavy metric tools, steered by a symbolic score called CHART. The material has two parts. One is a
+historical cohort of 400 songs (200 funk, 200 industrial) whose first drafts one model, claude-opus-5-5, wrote through a
+song factory harness. The other is a growing ledger of registered edit steps on the funk titles (786 steps at the
+snapshot of section 5.2; 991 at the verdict count of section 4.6).
+<!-- CT-A2, CT-A9; src: research-factory-howitworks.md; reframe-mgchart-study2.md §49; step counts: steps.tsv snapshot
+f1ecb3c2 (786, research-r/r5codex/answers.md) and verdicts.tsv count (991, research-r8-assessment.md Part C §2).
+Consistency fix: "several hundred" replaced; the ledger grows, so each count names its snapshot. -->
 
 **Claims.** The primary claim has two halves (owner decision 185):
 
@@ -83,14 +89,15 @@ factory harness, and a ledger of several hundred registered edit steps on the fu
    <!-- CT-B6 (R7), CT-A4 (guard history); src: research-r/r7/report.md; revoked.tsv a69dfd52 -->
 
 **Secondary result.** Eight funk titles reached the score threshold of 90 under the rule set of record. We report them
-stamped, flagged and labelled: each had its lead or hook replaced (0 of 97 mapped hook occurrences survive), each fails
-the later lead-entropy guard E1, and all eight are kept by an explicit grandfathering list (owner decision 184).
+stamped, flagged and labelled. Each had its lead or hook replaced (0 of 97 mapped hook occurrences survive), and each
+fails the later lead-entropy guard E1. All eight are kept by an explicit grandfathering list (owner decision 184).
 <!-- CT-B2 (attainment, after parity), CT-A8 (0/97), CT-B8 (grandfathering by id, S84/S85); src: reframe §49;
 research-r8-assessment.md Part B R8-1 -->
 
-**What we do not claim.** We do not claim that the model improved the songs, that any other model would behave the
-same, that the guards prevent gaming, that mechanical routes reach 90, that the loop is faster, or that lead entropy and
-recurrence are independent. No listener study supports any quality or preference statement, and none is made.
+**What we do not claim.** We do not claim that the model improved the songs, or that any other model would behave the
+same. Nor do we claim that the guards prevent gaming, that mechanical routes reach 90, that the loop is faster, or that
+lead entropy and recurrence are independent. No listener study supports any quality or preference statement, and none is
+made.
 <!-- CT-N; CT-C6 (preference needs new experiments); src: research-r7-d-v2.md §1.3 last line -->
 
 **Contributions.**
@@ -153,29 +160,32 @@ engineering feature with its own id:
 main"; MG-3620 in_progress, PARTIAL); reframe-mgchart-study2.md §49 (MG-3571/3572 port wording) -->
 
 The design rule is that a directive either takes effect in the export or is reported. We state this as a design
-property, not a guarantee. Two pieces needed to show it per directive do not exist yet: a per-occurrence directive
-trace that links each directive to the note occurrences it produced (MG-3649, pending), and an independent oracle that
-decides "applied", "reported" or "silently lost" from the exported bytes (section 5.3).
+property, not a guarantee. Two pieces needed to show it per directive do not exist yet. One is a per-occurrence trace
+that links each directive to the notes it produced (MG-3649, pending). The other is an independent oracle that decides
+"applied", "reported" or "silently lost" from the exported bytes (section 5.4).
 <!-- CT-A1 ("designed to report what it cannot play"); CT-C1 (placed-versus-emitted needs the oracle); src:
 research-r7-d-v2.md §1.1 A5; research-r8-assessment.md Part B R8-2 -->
 
 Two facts about the layer's history bound what this paper can say. First, the historical 400 were not made by this
-layer. Their MIDI was built at generation time by the harness's own Python builder; the product port (MG-3571) was later
-checked against the delivered songs (MG-3572). No MidiGenesis binary ran when the 400 were made. Second, the layer has
-been checked against the delivered 400 as a whole: on the parity run over the 400 (MG-3666), 392 songs agree and 8 are
-held by the current judge. Funk MIDI is equal on 200 of 200 apart from a credit line; on industrial, 17 are equal, 182
-have equal notes and a different conductor track, and 1 (067) has no MIDI because today's chart check refuses it (an earlier count listed it as differing; engineering traced that to a counting bug).
+layer. The harness's own Python builder made their MIDI at generation time, and no MidiGenesis binary ran. The product
+port (MG-3571) was checked against the delivered songs later (MG-3572). Second, the layer has been checked against the
+delivered 400 as a whole. In the parity run over the 400 (MG-3666), 392 songs agree and 8 are held by today's judge.
+Funk MIDI is equal on 200 of 200 apart from a credit line. On industrial, 17 are equal and 182 have equal notes with a
+different conductor track. The last one, industrial 067, is a refusal, not a MIDI difference: today's chart check
+refuses its chart, so the port made no MIDI. The parity file lists 067 as "different"; engineering traced that to a
+counting bug, and a fix is queued.
 <!-- CT-A9 (provenance disclosure); parity400 settled per brief; src: reframe-mgchart-study2.md §49 ("MG-3666 parity
-on the delivered 400", f-programme/parity400/parity-400.json); "Refinement (lead, via PM)" paragraph. MG-3572 scope
-not yet verified by research. -->
+on the delivered 400", f-programme/parity400/parity-400.json); "Refinement (lead, via PM)" paragraph; 067: R11 answer
+via the PM (reframe §49, last block: "the chart was refused, so there was no MIDI"). MG-3572 scope not yet verified by
+research. -->
 
 ### 2.3 The agent loop and its tools
 
 On the funk titles, a loop of agents and offline tools revised charts. An agent proposed an explicit edit to a lane or
-section; tools carried it out through `chart-extract`/`chart-write`, exported MIDI, scored the result with the
-product's `suggest` command, and registered the step with its parent, hashes and term values in an append-only step
-ledger. The loop is CPU-heavy by design: deterministic tools can score many variants of an edit at no model cost, and
-every registered step can be replayed. A registration script (stepreg) applies the guards in force at the time and
+section. Tools carried it out through `chart-extract`/`chart-write`, exported MIDI and scored the result with the
+product's `suggest` command. They then registered the step, with its parent, hashes and term values, in an append-only
+step ledger. The loop is CPU-heavy by design: deterministic tools can score many variants of an edit at no model cost,
+and every registered step can be replayed. A registration script (stepreg) applies the guards in force at the time and
 flags candidates; an acceptance script (accept.py) gives the strict verdict against the rule stamp, using audibility
 receipts where a guard needs them.
 <!-- CT-A1 (design); CT-A7 (writer field); src: research-r/r7/report.md §1 (suggest call, guards);
@@ -221,10 +231,13 @@ scripts outside the app. For each song:
    form, a surprise and an ending. Funk briefs 005-200 came from a script with a fixed seed (2701) over a spread table,
    and 001-004 were hand-written pilots. Industrial briefs 01-08 were written by Claude Code agents, the authors of
    09-14 were not found, and 015-200 came from one agent following the PM session's spread rules.
-2. **Prompt.** A template filled the brief, a format guide for the dialect, and generated text listing the lanes,
-   scale notes and the metre counting rule. Funk used one guide file for all 200; 186 industrial prompts used a dated
-   earlier guide (393cf327), and a "twist" paragraph went to industrial songs from 092/093 onward by song number modulo
-   4.
+2. **Prompt.** A template filled the brief, a format guide for the dialect, and generated text listing the lanes, scale
+   notes and the metre counting rule. Funk used one guide file for all 200. Of the industrial prompts, 186 used a dated
+   earlier guide (sent as the LF text 0af58319; the CRLF file on disk hashes 393cf327). A "twist" paragraph went to
+   70 industrial songs: 093-183 where the song number modulo 4 is 1, 2 or 3 (69 songs), plus 185. Industrial 186-199
+   have none, because they were sent before the twist list existed, and funk has none. The three twist types split
+   24/23/23. Sent prompts match their prompt files except industrial 009, whose file was edited after sending; its sent
+   copy is the one archived with the reply.
 3. **Model call.** One headless `claude -p` call per song on the owner's subscription, model claude-opus-5-5 at high
    effort, with a fixed system prompt, no tools and no MCP, isolation flags, and an empty working folder. The model wrote
    the whole chart as text in one reply. The run refused to start if any API key was set.
@@ -238,8 +251,11 @@ delivered by hand from one CLI call and is included. The model id has not yet be
 manifests.
 <!-- CT-A2 (one model), CT-A9; src: research-factory-howitworks.md (pipeline, flags, corrections);
 research-r8-assessment.md Part C §7 (roles table), Part A §40 (briefs 01-08 by AI agents);
-reframe-mgchart-study2.md §49 (prompt variation, 393cf327); research-r7-d-v2.md §1.1 A3 (model per reply.json).
-Open: twist range 092 vs 093 (research-r8-assessment.md Part A §40). -->
+reframe-mgchart-study2.md §49 (prompt variation, 393cf327; R10-8 withdrawn 12-18: the sent bytes are the LF pin
+0af58319, normalised by make_prompts.py); research-r7-d-v2.md §1.1 A3 (model per reply.json).
+Twist flags: steer-dialogue/eng-twist-flags.tsv sha256 9b1ff2c5… (70 industrial ids; 009 "prompts/09.txt DIFFERS",
+sent copy replies/09/prompt.txt) and eng-twist-flags.md (types 24/23/23; 186-199 sent before twists.tsv). The earlier
+open item "092 vs 093" is closed: the first twist is 093. -->
 
 **Operators.** The industrial factory was run by the PM session. The funk factory was run by an agent of the lead
 session on 2026-12-13, 20:26-23:04 EST, per the run logs on disk. Session names are process identifiers, not authors.
@@ -310,34 +326,37 @@ system text and prompt template are to be added to the repository with fingerpri
 ### 3.4 The judge in force today
 
 The harness judge held or passed songs when they were made. A later judge, applied to the same 400 during the parity
-run of the product port (MG-3666), holds 8 of them: funk 073 and industrial 007, 019, 067, 111, 143, 173 and 174. They
-stay delivered and are marked "held by today's judge-400" (owner decision 219).
+run of the product port (MG-3666), holds 8 of them: funk 073 and industrial 007, 019, 067, 111, 143, 173 and 174. For 067
+the hold is a refusal of the chart itself, so it has no MIDI (section 2.2). All 8 stay delivered and are marked "held
+by today's judge-400" (owner decision 219).
 <!-- CT-A9; parity400 settled per brief; src: reframe-mgchart-study2.md §49 (parity-400.json; decision 219) -->
 
 ### 3.5 What O is
 
 The loop scored every funk step against a reference chart, O. O is not the model's first reply. On all 200 funk titles,
 the ledger's O MIDI and source hashes match the installed "V2" revision files written on 2026-12-15, and none of the 200
-match the MIDI the factory built from the reply. O is therefore defined here as **the V2 revision of 12-15**. It was made by Codex Music sessions under the owner's
-direction: one session coordinated and installed it, three Codex worker sessions contributed, and a second Music session
-supplied 80 submissions (63 installed unchanged, 17 superseded). No record ties each edit to an individual session, and
-no clean build commit can be named for it (21 modified files against 599c732da).
+match the MIDI the factory built from the reply. O is therefore defined here as **the V2 revision of 12-15**. The
+Codex Music sessions made it under the owner's direction. One session (Music A) coordinated and installed it, three
+Codex worker sessions contributed, and a second session (Music B) supplied 80 submissions (63 installed unchanged, 17
+superseded). No record ties each edit to an individual session, and no clean build commit can be named for it (21
+modified files against 599c732da).
 <!-- O definition; src: reframe-mgchart-study2.md (Music N-1; R10-1 makers, research-r10-assessment.md; R9 closing facts);
 research-r9-assessment.md (R9-27) -->
 
 Three consequences follow. Every O-based figure in section 4 (the counterfactual study's parents, the v2 bound, every
 delta against O and every E1 value) is measured against V2 revisions. The legacy-loss figure in section 5 is measured on
 reply texts, a different object. The two must never be joined as a "reply to final" chain until a per-title record links
-reply, factory MIDI and V2 (allocated as N1 under owner decision 225). Industrial O has not been checked the same way.
+reply, factory MIDI and V2. That record is allocated as N1 (owner decision 225) and split into a historical V1-to-V2
+record and a forward record (decision 228). Industrial O has not been checked the same way.
 <!-- CT-A3 vs O-based rows; src: reframe §49 (Music N-1 note on chaining); research-r9-assessment.md addendum (industrial
 not checked); reframe §49 decisions 222-226 -->
 
 ## 4. Metric audit
 
-The audit asks what CHART rewards and how its guards came to be. Its evidence is of three kinds, and we keep them apart:
-a preregistered test on a pinned scorer copy (section 4.1); decompositions and ablations of recorded steps, which wait
-for scorer parity on the gated build (sections 4.2-4.3); and the dated history of guards, revocations and verdicts,
-which is read from append-only files (sections 4.4-4.6). Attainment of the threshold is reported last and as a
+The audit asks what CHART rewards and how its guards came to be. Its evidence is of three kinds, kept apart. First, a
+preregistered test on a pinned scorer copy (section 4.1). Second, decompositions and ablations of recorded steps, which
+wait for scorer parity on the gated build (sections 4.2-4.3). Third, the dated history of guards, revocations and
+verdicts, read from append-only files (sections 4.4-4.6). Attainment of the threshold is reported last and as a
 secondary, stamped result (section 4.7).
 <!-- CT-B6, CT-B3, CT-B4, CT-A5, CT-A4, CT-B2; src: research-r7-d-v2.md §1.2 bottom line -->
 
@@ -356,11 +375,11 @@ rises on at least 25% of titles. Failed rows stay in the denominator. Intervals 
 <!-- CT-B6; settled on the frozen scorer per brief; src: research-r/r7/report.md §1-3 (6a1e76c4);
 research-r7-d-v2.md §1.1 B3 (prereg wording) -->
 
-**Noise floor.** On 996 of 1,000 scored no-op rows every CHART delta was exactly zero, so the threshold stayed at
-0.0606. The round trip through extract, write and export is therefore exact wherever it runs. It is not total: 5 no-op
-rows failed because chart-write refused to rewrite an unchanged lane whose take overlapped a same-pitch note in a
+**Noise floor.** Of the 1,000 primary no-op rows, 996 were scored, and every one had a CHART delta of exactly zero.
+So the threshold stayed at 0.0606, and the round trip through extract, write and export is exact wherever it runs. It
+is not total: 5 no-op rows (4 primary, 1 secondary) failed because chart-write refused to rewrite an unchanged lane whose take overlapped a same-pitch note in a
 neighbouring section.
-<!-- CT-B6; src: research-r/r7/report.md §2 (996 of 1000 primary; 5 failures across primary and secondary) -->
+<!-- CT-B6; src: research-r/r7/report.md §2 (996 of 1000 primary; secondary 279 of 280; 5 failures, 4 primary and 1 secondary) -->
 
 **Table 3. R7 primary results: share of 200 O titles on which CHART v1 rose by more than 0.0606, per seed.**
 
@@ -428,10 +447,10 @@ values and wait for parity.
   earlier ones, none of which is credited now), holding any one family (timing, velocity, role or line) at its O value
   drops every step below 90 [after parity]. Recurrence rose on all 23 while lead interval entropy fell on all 23
   [after parity].
-- **Velocity under v1 and v2.** On 141 drafts selected by a rule frozen before any v2 value was seen (variant C: the
-  latest valid, unrevoked step passing the silent check, RG7, harmony and legato guards, else O), v1's velocity-range
-  term rose on all 141 [after parity] while v2's velocity term changed by exactly zero on all 141 [after parity]. The
-  drafts carry [after parity] more velocity-127 notes than their O charts.
+- **Velocity under v1 and v2.** Variant C selects 141 drafts by a rule frozen before any v2 value was seen: the latest
+  valid, unrevoked step passing the silent check, RG7, harmony and legato guards, else O. On these drafts v1's
+  velocity-range term rose on all 141 [after parity], while v2's velocity term changed by exactly zero on all 141
+  [after parity]. The drafts carry [after parity] more velocity-127 notes than their O charts.
 
 <!-- CT-B3 (23 steps, 21 titles), CT-B4 (141/141); src: research-r7-d-v2.md §1.1 B6-B7; reframe §45 (controls),
 §46-47 (variant C, v2 run); research-r8-assessment.md Part A §37 N5 (13,754 notes, provisional). Not settled: all
@@ -459,12 +478,12 @@ needs a value above 0.90.
 <!-- CT-A5 (conditional derivation, defensible); src: reframe-mgchart-study2.md §47 reachability;
 research-r8-assessment.md Part C §5; research-r7-d-v2.md §1.1 B1 -->
 
-The bound's values, computed from the derivation's input table, are a maximum of [after parity] (title 113) and a
-median of [after parity], with 0 of 200 above 90 [after parity]. Relaxing ruling 134 moves the bound: with `CHORDS`
-known at its maximum, [after parity] title would exceed 90; with all five unknown terms known, [after parity] would.
-The eight strict titles score [after parity] under v2. Because v2 at the 90 threshold cannot be met on charts of this
-form, v2 is reported as a diagnostic against its own O with no threshold (owner decision 205), and the v2 column of any
-attainment table reads "structural bound", not a test result.
+The bound's values, computed from the derivation's input table, are a maximum of [after parity] (title 113) and a median
+of [after parity], with 0 of 200 above 90 [after parity]. Relaxing ruling 134 moves the bound: with `CHORDS` known at
+its maximum, [after parity] title would exceed 90; with all five unknown terms known, [after parity] would. The eight
+strict titles score [after parity] under v2. Because v2 cannot exceed 90 on charts of this form, it is reported as a
+diagnostic against its own O with no threshold (owner decision 205). The v2 column of any attainment table reads
+"structural bound", not a test result.
 <!-- CT-B5 (numbers on the gated build), CT-B4 (the 8 under v2); src: research-r8-assessment.md Part C §5-6;
 the derivation was made at 4cf5b6f99, not an ancestor of main, and is re-derived on the gated build -->
 
@@ -511,10 +530,10 @@ research-r8-assessment.md Part C §2 -->
 ### 4.5 E1, the eight, and grandfathering
 
 E1 is a guard on new crossings only. Applying it to the steps that existed when it was introduced shows how much of the
-historical record it would have blocked. We count under two named predicates over the step ledger (steps.tsv
-554d438a): **S84**, the 84 steps flagged as strict candidates at registration, and **S85**, S84 plus 075-s003, which was
-not pre-flagged but holds a strict-pass verdict on record after its audibility receipt was linked. A step fails E1 when
-its recorded change in lead interval entropy against O is below -0.2.
+historical record it would have blocked. We count under two named predicates over the step ledger (steps.tsv 554d438a).
+**S84** is the 84 steps flagged as strict candidates at registration. **S85** adds 075-s003, which was not pre-flagged
+but holds a strict-pass verdict on record after its audibility receipt was linked. A step fails E1 when its recorded
+change in lead interval entropy against O is below -0.2.
 
 - In S84, 77 steps fail E1: 7 of the 8 strict steps plus 70 steps across 45 titles.
 - In S85, 78 fail: all 8 plus the same 70.
@@ -594,14 +613,13 @@ companion, and a gap in the format documents that the companion's preparation ex
 
 ### 5.1 Legacy loss in first replies
 
-**Method.** For each first-reply chart we simulated the legacy expansion with a bar pointer: the expansion walks the
-chart's patterns and sections, and a control line takes effect only if it falls inside a pattern or bar that the
-expansion actually emits. A control line that falls outside any such scope (for example a swell or bend written after
-the notes it was meant to shape, beyond the end of its pattern) would produce no event. We call these lines "simulated
-outside scope". The simulation reproduces an earlier count made with the same rules exactly, and engineering confirmed its rule on
-fixtures. It is still a simulation: we have not matched
-each line to the emitted MIDI. The input is the archived reply text (P-382's input), so the count is unaffected by hand
-repairs; joined two-turn texts enter as their reply text.
+**Method.** For each first-reply chart we simulated the legacy expansion with a bar pointer. The expansion walks the
+chart's patterns and sections. A control line takes effect only if it falls inside a pattern or bar that the expansion
+actually emits. A control line that falls outside any such scope (for example a swell or bend written after the notes it
+was meant to shape, beyond the end of its pattern) would produce no event. We call these lines "simulated outside
+scope". The simulation exactly reproduces an earlier count made with the same rules, and engineering confirmed its rule
+on fixtures. It is still a simulation: we have not matched each line to the emitted MIDI. The input is the archived
+reply text (P-382's input), so the count is unaffected by hand repairs; joined two-turn texts enter as their reply text.
 <!-- CT-A3 (simulated); src: research-r/r5codex/answers.md "Method" (a_controls.py, scan_controls.py f6c5d58d; RC 1
 0 vs 17 CC11 events); research-r8-assessment.md addendum (reply.txt scope; P-350 sensitivity row owed) -->
 
@@ -674,22 +692,23 @@ no model in it (MG-3674; ownership split by owner decision 209).
 listing the directives in each chart, with no expected effects. Research derives the expected effects independently and
 owns the adjudicator. The two share no code with the product's reader or expander.
 
-**Freeze protocol.** Research commits to the study seed by hash, freezes its oracle and posts the oracle's hash, then
-reveals the seed. The study set is generated; research derives the expected outcomes and posts their hash; only then
+**Freeze protocol.** The oracle is frozen only after the normative format reference (MG-3682, section 5.5) lands and
+research has re-derived the oracle from it (owner decision 230). Research then commits to the study seed by hash,
+freezes the oracle, posts its hash and reveals the seed. The study set is generated; research derives the expected outcomes and posts their hash; only then
 does the operator export the set. Development sets (one of 120 charts, and one of 29 charts for take bounds) are for
 debugging and are never reported.
 
-**Verdicts.** For each directive occurrence, the adjudicator decodes the exported MIDI bytes with its own standard-library
-decoder and gives one of four verdicts: applied, reported-unplayed (including "refused with a named code"),
-silently lost, or spurious (an extra event on a lane with no directive). Where the product gives no report of its own,
-the record says "no product report" and nothing is guessed. Onsets must match to 0 ticks, and note expectations are
-conditional on the chart being delivered.
+**Verdicts.** For each directive occurrence, the adjudicator decodes the exported MIDI bytes with its own
+standard-library decoder. It then gives one of four verdicts: applied, reported-unplayed (including "refused with a
+named code"), silently lost, or spurious (an extra event on a lane with no directive). Where the product gives no report
+of its own, the record says "no product report" and nothing is guessed. Onsets must match to 0 ticks, and note
+expectations are conditional on the chart being delivered.
 
 **Status.** The oracle (an expander, a decoder and an adjudicator, derived only from the format documents) is built and
-passes its self-checks and a synthetic adjudicator sweep. It is not frozen, and no study set has been generated or
-exported. No conformance result exists yet.
+passes its self-checks and a synthetic adjudicator sweep. It is not frozen: under decision 230 it waits for MG-3682.
+No study set has been generated or exported, and no conformance result exists yet.
 <!-- CT-C3 (no-LLM companion needs new experiments); src: reframe-mgchart-study2.md §49 (decision 209, MG-3674 boundary,
-plan, dev set, oracle built); research-r8-assessment.md Part B R8-3; research-paper-improvements.md A.3 -->
+plan, dev set, oracle built; decision 230, R11 answers); research-r8-assessment.md Part B R8-3; research-paper-improvements.md A.3 -->
 
 **What it cannot show.** It says nothing about whether a model uses the format well, about musical quality, or about
 directives outside the grammar the generator emits. It must never be pooled with R2 or with the 400. A stable
@@ -710,25 +729,30 @@ its precedence over kick lanes undefined.
 This is a result in its own right. A model is asked to write a format that is only partly specified, and a checker
 cannot judge fidelity on the undefined parts, because "what this directive should do" has no written answer. The
 companion therefore reports undefined directives as "format undefined", never as conformance failures, and its
-denominator is defined ids only, stated in every table. A normative format reference is allocated (MG-3682); its
-acceptance test is that research can re-derive the oracle from that document alone. A re-derivation after it lands
-would be a dated amendment, reported as a second column, never merged into the first freeze.
-<!-- CT-C3; src: reframe §49 (MG-3682 allocated); research-paper-improvements.md A.3 -->
+denominator is defined ids only, stated in every table. A normative format reference is allocated (MG-3682). Its
+acceptance test is that research can re-derive the oracle from that document alone. The oracle waits for it: research
+re-derives the oracle from MG-3682 first and only then freezes it (owner decision 230). MG-3682 starts after the
+factory chain (decision 226). The count of 17 describes the documents as they stood on 2026-12-17, so the frozen oracle
+may adjudicate more ids than the current one.
+<!-- CT-C3; src: reframe §49 (MG-3682 allocated; decision 226; decision 230 in the R11 answers);
+research-paper-improvements.md A.3. Consistency fix: decision 230 replaces the earlier plan (v1 freeze on the documents
+as they stand, MG-3682 re-derivation as a dated amendment). -->
 
 ### 5.6 The fidelity claim, stated once
 
 The layer is designed to take effect or report. The legacy dialect measurably did not: 1,766 of 3,376 control lines in
 235 of 386 first-reply charts fell outside scope under simulation, unreported, while the same reader placed all 2,184
-lines in scripted edits. The format documents leave 17 of 50 manifest directive ids undefined. Placed-versus-emitted
+lines in scripted edits. As of 2026-12-17 the format documents leave 17 of 50 manifest directive ids undefined. Placed-versus-emitted
 fidelity on the product export, the no-model conformance rate, and the effect of the revised dialect are not measured.
 <!-- CT-A1, CT-A3; CT-C1, CT-C2, CT-C3 -->
 
 ## 6. The planned confirming study R2 (design only)
 
-R2 is not run, not authorized and not funded. This section records its design so that the confirmatory question is
+R2 has not run. The owner chose design (i) below, with a quota cap of about 1,550 USD-equivalent (decision 228a), but
+no batch plan is approved yet (decision 201). This section records the design so that the confirmatory question is
 fixed before any data exist. The historical 400 are never R2's control.
 <!-- CT-C2 (CHART 3 / revised-sheet effect needs new experiments); src: research-r7-d-v2.md §2 "Codex (a)";
-reframe §49 decisions 204, 206 -->
+reframe §49 decisions 204, 206, 228a -->
 
 **Question.** Does the revised chart package (the CHART 3 sheet together with its strict judge) reduce the rate at which
 a model's first-reply chart fails to deliver a required effect, compared with the legacy sheet? R2 estimates the effect
@@ -753,17 +777,21 @@ test is an exact McNemar test on discordant pairs.
 <!-- CT-C2, CT-C1; src: research-r8-assessment.md Part D §7.1 summary ("the oracle's rule for dropped");
 research-r7-d-v2.md §1.2 (CHART 3 row: "paired risk difference with CI") -->
 
-**Size.** The minimum effect of interest is 0.15 absolute, with a planning discordance of 0.40. Two designs are drafted,
-and the owner chooses after the in-app factory is research-ready and the preregistration exists (decision 204):
+**Size.** The minimum effect of interest is 0.15 absolute, with a planning discordance of 0.40. Two designs were drafted
+(decision 204), and the owner chose (i) (decision 228a):
 
 - **(i) Per-dialect primaries.** Two primary tests, funk and industrial, with Holm's correction at a family-wise rate of
-  0.05: 175 pairs per cell, with one direction-blind look after 40 pairs (floor 120, cap 220). Its quota cap is about
-  1,536 USD-equivalent, about 36 hours at four jobs. Research recommends this design, because the legacy baselines
+  0.05: 175 pairs per cell, with one direction-blind look after 40 pairs (floor 120, cap 220). Its expected cost is
+  about 1,229 USD-equivalent. The quota cap is about 1,550, with fixed per-dialect sub-caps of about 525 (funk) and
+  1,020 (industrial), so the 220-pair maximum fits. Research recommended this design because the legacy baselines
   differ (37.3% against 54.3% of control lines outside scope) and the two dialects are the only replication.
 - **(ii) One dialect-standardised primary.** 74 pairs per cell, about 520 USD-equivalent (cap 650). It supports an
-  average gain only, never "in both dialects".
+  average gain only, never "in both dialects". Not chosen.
 
-<!-- CT-C2; src: research-r8-assessment.md addendum "Point 1, R2 (Part F)"; Part D summary; reframe §49 (0.15, 0.40) -->
+<!-- CT-C2; src: research-r8-assessment.md addendum "Point 1, R2 (Part F)"; Part D summary; reframe §49 (0.15, 0.40);
+research-r10-assessment.md O-1 and item 141 (1,229 expected; 525 + 1,020 sub-caps; 1,545 at 220 pairs against the old
+1,536 cap); decision 228a. Consistency fix: the old cap 1,536 and "about 36 hours at four jobs" removed; the hours
+were tied to the old figure and were not rechecked. -->
 
 **Adaptive look.** A resizing rule that uses only the total number of discordant pairs, not their direction, keeps the
 exact sign test valid: for design (i) the type I error per cell is 0.0186 exact against 0.025, and the Holm family-wise
@@ -774,7 +802,8 @@ adaptation across cells.
 <!-- CT-C2; src: research-r9-assessment.md "The adaptive-test assumptions (R9-37, Part B)" -->
 
 **Prerequisites.** The first gated E1 build, research's scorer parity, the frozen oracle, the per-occurrence trace
-(MG-3649), the in-app factory records, the owner's cap, and the owner's one-time approval of the exact recorded plan.
+(MG-3649), the in-app factory records, and the owner's one-time approval of each exact recorded batch plan (decision
+201). The oracle itself waits for MG-3682 (decision 230).
 Smoke runs that test routing and accounting are designated as smoke in every record, never use R2's briefs, and never
 count as study outcomes.
 <!-- CT-C2; src: research-r8-assessment.md addendum "Point 5"; reframe §49 decisions 201, 223 (plan approval) -->
@@ -783,8 +812,8 @@ count as study outcomes.
 
 We order the threats by how much they could change a reported result.
 
-**The reference object.** Every O-based figure is measured against V2 revisions made by Codex Music sessions, whose per-edit authorship and build are not recorded
-(section 3.5). If V2 was a substantial revision rather than a light clean-up of the reply, the counterfactual parents,
+**The reference object.** Every O-based figure is measured against V2 revisions made by the Codex Music sessions.
+Their per-edit authorship and build are not recorded (section 3.5). If V2 was a substantial revision rather than a light clean-up of the reply, the counterfactual parents,
 the v2 bound and every delta against O describe that revision, not the model's draft. A per-title record linking reply,
 factory MIDI and V2 is allocated but not built. A sensitivity analysis with the factory MIDI as parent is possible after
 parity.
@@ -811,8 +840,8 @@ rests on 8 titles, all threshold-adjacent [after parity]. R7's C7 and C8 verdict
 many of their rows. Counts such as the family-hold result carry no intervals yet, and steps are nested in titles.
 <!-- CT-B1..B7; src: research-paper-improvements.md A.6, A.7 -->
 
-**Measurement.** The legacy loss is simulated, not matched to emitted events. The format leaves 17 of 50 manifest ids
-undefined. Silent notes were judged in one kit. The two harmony checks in use disagree on what a safe chord tone is.
+**Measurement.** The legacy loss is simulated, not matched to emitted events. The format documents, as of 2026-12-17,
+leave 17 of 50 manifest ids undefined. Silent notes were judged in one kit. The two harmony checks in use disagree on what a safe chord tone is.
 <!-- CT-A3, CT-C3, CT-A4; src: research-r/r7/report.md §3 (C8 finding) -->
 
 **External.** One model, one CLI route, two dialects for first replies, optimisation on funk only, and agents as editors.
@@ -829,36 +858,90 @@ paper uses listening.
 
 ## 8. Related work
 
-This section is a placeholder. The candidate sources are listed under RP-392 (lit-mgchart.md, entries L1-L34) and are
-not yet checked against their versions of record. No claim below is citable until that is done.
+We group prior work under four themes, and each paragraph ends with where our position differs. Every source below was
+read in a cached full text or extract. Many are preprints, as the bibliography marks. We make no priority claim over
+any system named here.
 
-**General language models and symbolic music in text.** Benchmarks and studies test general models on notations made
-for people or archives, such as ABC, MEI, MusicXML, Humdrum, LilyPond and live-coding languages [cite: RP-392 L1, L4, L5,
-L6, L7, L8, L9]. Work on adapting general models to music reports a cost to general ability [cite: RP-392 L10], and
-music-trained models are a separate line [cite: RP-392 L2, L3]. Our work differs in that the notation is designed for
-the model and the question is whether its directives survive translation, not whether the model reads music well.
+**Language models and symbolic music as text.** Benchmarks test general models on notations made for people or
+archives. Zhou et al. (2024) find poor song-level, multi-step music reasoning in ABC. ZIQI-Eval poses over 14,000
+music questions to 16 models (Li et al. 2024). ABC-Eval reports clear limits across 10 ABC sub-tasks (Zhao et al.
+2025), and LilyBench finds that zero-shot LilyPond output can compile while structural understanding stays hard
+(Spanio et al. 2026). ChatMusician adapts a general model to ABC and reports that GPT-4 does only "marginally better than
+random in music reasoning" (Yuan et al. 2024). MuPT and NotaGen train music models on ABC (Qu et al. 2024; Wang et al.
+2025). Program notations form a second line. Decomposer recovers Strudel programs from MIDI (Kim et al. 2026), and
+StruSpec checks model-written Strudel against executable contracts: 81.03% of 4,000 generations compiled, but only
+15.98% met every hard constraint (Ding 2026). Closest in aim are systems that check edits: persistent ABC editing behind
+an admission checker (Fernandes et al. 2026), scoped and validated MusicXML patches (Gao 2026), and a
+generate-verify-repair harness for twelve-tone writing (Dai et al. 2026). *Where we differ.* These works borrow a
+notation and ask whether the model reads or writes it well, or whether an edit stays in scope. MGChart is written for
+the model, and our question is narrower: does each written directive survive translation into MIDI, or is its loss
+reported? Like StruSpec, we find that a valid text is not a faithful one (section 5).
+<!-- citations checked in docs/lab/pdf: Zhou2024can (arxiv-2407.21531.txt), Li2024music (arxiv-2406.15885.pdf),
+Zhao2025abceval (2509.23350.pdf), Spanio2026can (2606.08722.pdf), Yuan2024chatmusician (arxiv-2402.16153.txt; quote
+from the abstract), Qu2024mupt, Wang2025notagen, Kim2026decomposer, Ding2026executable (engrxiv-7995.txt abstract),
+Fernandes2026from, Gao2026seraedit (zenodo-23117392-seraedit_softwarex.md), Dai2026verifierguided. RP-392 L7, L8,
+L10, L12 not cited: no cached text. CT-N (no priority claim, research-r7-d-v2.md §1.1 D6) -->
 
-**Checked loops and contracts.** The closest precedent for a deterministic check in the loop is work on executable
-contracts and counterexamples for model-written music programs [cite: RP-392 L15]. Related are zero-shot symbolic
-editing scored by automated tests [cite: RP-392 L12], persistent editing with a checker [cite: RP-392 L13], and
-decompiling MIDI to programs [cite: RP-392 L14]. These check hard constraints or edits; none measures silent loss of
-directives in a chart language.
+**Evaluating generated music, and metrics as targets.** CHART belongs to the family of objective, feature-based
+measures. Yang and Lerch (2020) proposed such measures as a reproducible complement to listening tests, while holding
+that subjective evaluation should remain the final judge. The survey of Lerch et al. (2025) weighs these methods from
+musicological, engineering and HCI angles. Wu and Yang (2020) paired a listening test with computational measures to
+locate the shortcomings of a model whose training loss was low. For image models, Theis et al. (2016) showed that
+common criteria can be largely independent, so a good result on one need not carry to another. Once a measure is
+optimised, general results predict trouble. Optimising a proxy reward too far can lower true performance (Gao et al.
+2023). More capable agents exploit misspecified rewards more, reaching higher proxy and lower true reward (Pan et al.
+2022). And unhackable proxies turn out to be a very strong condition (Skalse et al. 2022). Music shows the same
+pattern. Tuning a MIDI model on an audio aesthetics reward raised ratings in a 14-listener study, but over-optimisation
+sharply cut output diversity (Jonason et al. 2025). Reinforcement-learning post-training for live accompaniment
+collapsed diversity, which Wu et al. (2026) call reward hacking. Dai et al. (2026) describe twelve-tone outputs that
+obey the rules yet are musically empty, and liken this to specification gaming. Outside music, a speech-enhancement
+model tuned to PESQ reached a state-of-the-art PESQ value but scored very poorly with listeners (de Oliveira et al.
+2024). ImpossibleBench measures how often code agents pass tests that conflict with their specification (Zhong et al.
+2025). *Where we differ.* These studies optimise a reward by training or sampling. We audit a fixed symbolic score that
+steered an editing loop: preregistered mechanical edits of real parents (section 4.1), and the dated record of guards
+added after each failure (section 4.4). We found no audit of this kind for a symbolic music score in the sources we
+checked. That is a statement about our search, not a claim of priority.
+<!-- citations checked: Yang2020on (yang-lerch2020.pdf), Lerch2025survey (arxiv-2506.05104.pdf), Wu2020the
+(arxiv-2008.01307.txt), Theis2016a (arxiv-1511.01844.pdf), Gao2023scaling (arxiv-2210.10760.txt), Pan2022the
+(arxiv-2201.03544.pdf), Skalse2022defining (arxiv-2209.13085.txt), Jonason2025smart (2504.16839.pdf), Wu2026generative
+(arxiv-2511.17879.pdf), Dai2026verifierguided (arxiv-2607.11334.pdf), Oliveira2024the (arxiv-2406.03460.pdf),
+Zhong2025impossiblebench (arxiv-2510.20270.pdf). Sequence Tutor (RP-392 L29) not used: its abstract does not support a
+diversity claim. Manheim and Garrabrant (L32) not cached. CT-B6, CT-A4 context; CT-N -->
 
-**Agentic composition.** Multi-agent and tool-using composition systems judge with another model, an aesthetics model
-or people [cite: RP-392 L19, L20, L21, L22, L23, L24, L25]; general refinement loops and model-guided search are
-relevant to the agent loop [cite: RP-392 L26, L27]. We make no comparison of output quality with any of them.
+**Conformance, round trips and format semantics.** Music encodings that look the same can carry different content.
+Nápoles et al. (2018) show discrepancies introduced while encoding a score and while translating it between formats,
+some visually identical to a correct encoding. Foscarin et al. (2019) compute and display the differences between two
+score files. Raffel and Ellis (2016) measure how reliable the information in MIDI files is against human annotations.
+On the model side, StruSpec validates its own checker with a runtime differential test, metamorphic relations and
+generated oracles (Ding 2026). SeraEdit reports that its round-trip limits rejected 3 of 20 valid controls (Gao 2026).
+*Where we differ.* Our companion (section 5.4) applies the same discipline to a chart language: an oracle derived only
+from the format documents, with expected outcomes frozen before the export. Preparing it showed that the documents
+leave 17 of 50 directive ids undefined, so part of the conformance question has no written answer yet. Classic work on
+differential and conformance testing of language implementations frames this design; it is not yet registered here
+[cite].
+<!-- citations checked: Npoles2018encoding (repro-napoles-encodingmatters-dlfm2018.pdf), Foscarin2019a
+(foscarin2019.txt), Raffel2016extracting (raffel2016.txt), Ding2026executable (engrxiv-7995.txt §4),
+Gao2026seraedit (zenodo-23117392-seraedit_softwarex.md abstract). CT-C3 -->
 
-**Metric evaluation and gaming.** Objective feature-based evaluation of generative music is the family CHART belongs to
-[cite: RP-392 L33, L34]. Over-optimising a proxy is predicted to harm the true objective [cite: RP-392 L30, L31, L32],
-and in music, optimising an aesthetic reward has narrowed output diversity [cite: RP-392 L28, L29]. We found no study
-that audits a symbolic score used to steer an editing agent with preregistered mechanical perturbations [cite: to be
-confirmed by search].
-
-**Areas still to search.** Conformance and differential testing of language implementations, which frames the
-companion [cite]; specification gaps in data formats [cite]; and Goodhart audits of automatic metrics outside music
-[cite]. No priority claim is made over any system named above.
-<!-- CT-N ("no priority claim", research-r7-d-v2.md §1.1 D6); src: research-r/lit/lit-mgchart.md; research-paper-
-improvements.md A.10 -->
+**Human-AI co-creation and agentic tools.** Studies of people composing with generative models stress control. Louie
+et al. (2020) found that steering tools raised novices' trust, control and sense of ownership (N = 21). Teams in the AI
+Song Contest generated many samples, curated them afterwards and asked for models that are easier to break down and
+steer (Huang et al. 2020). Composer's Assistant infills chosen track-measures inside a DAW (Malandro 2023), and AI
+Chains let users inspect and edit each intermediate model step (Wu et al. 2022). Language-model agents now take part in
+composition. ComposerX divides ABC composition among GPT-4 agents (Deng et al. 2024). CoComposer uses five agents and
+scores the output with an audio aesthetics model (Xing et al. 2025). ByteComposer combines a language model with
+symbolic generation models in a four-step pipeline (Liang et al. 2024), and MusicAgent routes requests to a list of
+music tools (Yu et al. 2023). Loop Copilot has a language model pick specialised models across a multi-round dialogue (Zhang et al.
+2023). IteraSong maps natural-language requests to editing primitives exposed as MCP tools in a web DAW (Lu et al.
+2026). Self-Refine, outside music, alternates generation and feedback with one model (Madaan et al. 2023). *Where we
+differ.* These systems judge output with another model, an aesthetics model or people. Our loop judged with a
+deterministic symbolic score. Our contribution is an audit of that score and of the record the loop left, not a
+comparison of output quality, which we do not make.
+<!-- citations checked: Louie2020noviceai (louie2020-chi-cococo-authorcopy.pdf), Huang2020ai (arxiv-2010.05388.pdf),
+Malandro2023composers (arxiv-2301.12525.txt), Wu2022ai (arxiv-2110.01691.pdf), Deng2024composerx
+(arxiv-2404.18081.txt), Xing2025cocomposer (arxiv-2509.00132.txt), Liang2024bytecomposer (arxiv-2402.17785.txt),
+Yu2023musicagent (arxiv-2310.11954.txt), Zhang2023loop (arxiv-2310.12404.pdf), Lu2026iterasong (arxiv-2611.29225.txt),
+Madaan2023selfrefine (arxiv-2303.17651.txt). RP-392 L24, L25, L27 not cited. CT-N (no quality comparison) -->
 
 ## 9. Limitations
 
@@ -871,16 +954,17 @@ improvements.md A.10 -->
 5. **Prototype scorer.** Every scorer value except the R7 verdicts is provisional until parity on the gated build.
 6. **Evolving rules and selection.** Guards changed during the run and were set after the failures they catch; the
    record is shaped by revocation.
-7. **Reference and provenance.** O is a V2 revision by Codex Music sessions without per-edit records, and the 400 were made outside the app with
-   disclosed interventions.
+7. **Reference and provenance.** O is a V2 revision by the Codex Music sessions without per-edit records. The 400
+   were made outside the app, with disclosed interventions.
 8. **No authoring claim.** No ledger step has a model writer; the paper does not claim that the model composed, revised
    or improved the songs, or that diagnostics or typed tools improve authoring.
 <!-- CT-N; CT-C2, CT-C6, CT-C7, CT-C8; src: research-r8-assessment.md Part A §39; research-r7-d-v2.md §1.3 -->
 
 **Authorship and AI use.** The byline is the owner's decision. Agent sessions are process identifiers, not authors.
-Material AI work in the inputs (model-written charts, agent-written briefs for industrial 01-08, agent-chosen edits) is
-disclosed under the chosen venue's policy, which has not been checked.
-<!-- CT-A9; src: research-r8-assessment.md Part A §40 -->
+Material AI work in the inputs is disclosed under the chosen venue's policy, which has not been checked. It includes
+the model-written charts, the agent-written briefs for industrial 01-08, the agent-chosen edits and the V2 revision
+behind O. The AI-use statement names the Codex Music sessions as V2's revisers (owner decision 228e).
+<!-- CT-A9; src: research-r8-assessment.md Part A §40; reframe §49 decision 228e (O-6) -->
 
 ---
 
@@ -893,7 +977,7 @@ disclosed under the chosen venue's policy, which has not been checked.
 | 1,766/3,376 in 235/386; funk 150/402 in 58/200; industrial 1,616/2,974 in 177/186; 46 lines | a-strata.tsv b7a6f025 via research-r/r5codex/answers.md | defensible (simulation) |
 | 0 of 2,184 scripted lines; 719/7/60 writers | a-strata.tsv b7a6f025; steps.tsv snapshot f1ecb3c2 (786 steps) | defensible |
 | Joined 164/259 in 17; repaired 15/23 in 2 | a-strata.tsv b7a6f025 | defensible |
-| parity400: 392 agree, 8 held; MIDI equality by dialect | f-programme/parity400/parity-400.json via reframe-mgchart-study2.md §49 | settled |
+| parity400: 392 agree, 8 held; MIDI equality by dialect; 067 a refusal | f-programme/parity400/parity-400.json via reframe-mgchart-study2.md §49; 067 per the R11 answer (file shows "different", a counting bug) | settled |
 | O = V2 of 12-15 (200/200 match, 0/200 factory) | music-r9-part-a.md N-1 via reframe §49 | settled as hash matching; makers per R10-1 (research-r10-assessment.md) |
 | R7: C1, C3 shares, failures, 679/782, C8 564/102, secondary | research-r/r7/report.md 6a1e76c4; prereg bf8aac3c; scorer 57375d3d | settled on the frozen scorer |
 | Revocations 180/178/104 | revoked.tsv a69dfd52 via reframe §49 | settled |
@@ -906,7 +990,7 @@ disclosed under the chosen venue's policy, which has not been checked.
 | 1,192 silent notes in 59 steps | pressure snapshot 328b259a | dated cohort (12-16) |
 | 34/193, 179/193; 7 V3s | Fixed timing limits.csv 56fe4361 | history |
 | 48/80 mixed-step bound | corrected ceiling-vs-measured | optimistic bound only |
-| R2 power and costs | research-r8-assessment.md Parts D, F; research-r9-assessment.md R9-37 | design |
+| R2 power and costs; design (i), cap about 1,550 | research-r8-assessment.md Parts D, F; research-r9-assessment.md R9-37; research-r10-assessment.md O-1 (decision 228a) | design chosen; not run |
 
 ## Appendix B. Planned tables and figures
 
