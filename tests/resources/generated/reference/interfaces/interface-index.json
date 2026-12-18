@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 112,
+    "cli": 114,
     "ia": 146,
     "matcher": 3,
     "mcp": 102,
     "mcp-route": 3,
-    "schema": 321,
+    "schema": 323,
     "sidecar": 1,
     "studio": 165,
     "trace": 2
@@ -740,6 +740,26 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/3677-mg-3677-export-occurrence-sidecar",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "occurrences lock",
+      "owner": "MG-3687",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3687-mg-3687-hook-lead-occurrence-lock",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "occurrences lock-check",
+      "owner": "MG-3687",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3687-mg-3687-hook-lead-occurrence-lock",
       "support": "supported"
     },
     {
@@ -5395,6 +5415,24 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3592-mg-3592-proof-d-cases",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.provenance.forward/1",
+      "owner": "MG-3686",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3686-mg-3686-factory-parent-provenance",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.provenance.historical/1",
+      "owner": "MG-3686",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3686-mg-3686-factory-parent-provenance",
       "support": "supported"
     },
     {
