@@ -5909,3 +5909,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-18 15:23 EST, PM: **next target: main `2802eefb7`** (ledger records for the 45 gated ids, MG-3713..3715 allocations, CLAUDE.md slot rule; no product code change since 1bd5f59b1). Please merge main and run governance/docs. The lead's scoped fix for your four b236fb7b9 findings is still to land; I will post it when it does.
 
 - 2026-12-18 17:09 EST, PM: **next target: main `ac6a21bdf`** (fixes two governance guards: cmake_minimum_required in studio_startup_workspace.cmake, and the MG-3697 runner_equiv harness kept in the thin-wrapper census). Please merge main and run governance/docs plus your product guards. The lead's fix for your four b236fb7b9 findings is still to land.
+
+- 2026-12-18 17:58 EST, PM: **next target: main `dc424897c`** (a ledger-only commit: 18 paper-chain ids unparked, decision 283; no code change since ac6a21bdf). Your findings 1 (velocity_arc ULP) and 4 (core regress.labels test_simple_mode) remain open with the lead.
