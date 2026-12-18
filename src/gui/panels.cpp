@@ -4,6 +4,7 @@
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/scoped_write.h"
+#include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "editors.h"
 #include "accessible_naming.h"
@@ -249,8 +250,45 @@ Status VariationBrowser::useCandidate(std::size_t i) {
     if (doc_->revisionToken() != baseToken_) return refuse(stale());
     auto p = edit::adoptVariant(doc_->comp(), baseToken_.toStdString(), cands_[i].comp);
     if (!p) return refuse(p.error());
+    const QString label = tr("Use variant %1").arg(QString::fromStdString(cands_[i].id));
+    // MG-3590 FR-006: with a song workspace the adoption is kept as a candidate (tool variant.use) and applied through
+    // the candidate flow (reserve, one commit with the person's approval, confirm). Without one (legacy mode) there is
+    // no candidate store and the adoption stays one approved step as before.
+    if (ws::WorkspaceService* svc = doc_->workspaceService()) {
+        auto flow = orch::CandidateFlow::open(*svc, doc_->activeBranch().toStdString());
+        if (!flow) return refuse(Status::fail(flow.error().code, flow.error().message + "; nothing was changed"));
+        edit::CandidateDetails d;
+        d.tool = "variant.use";
+        d.toolVersion = 1;
+        d.parameters["variant"] = cands_[i].id;
+        d.seed = cands_[i].seed;
+        auto kept = flow.value().keep(p.value(), d, orch::CandidateSource::Variant, label.toStdString());
+        std::string id;
+        if (kept) {
+            id = kept.value();
+        } else if (kept.error().code == "candidate.duplicate") {  // the same adoption was kept before (Undo, then Use again)
+            for (const auto& c : flow.value().list())
+                if (c.record.details.tool == d.tool && c.record.details.parameters == d.parameters &&
+                    c.state == orch::CandidateState::Open && c.record.baseToken == p.value().baseToken)
+                    id = c.record.id;
+            if (id.empty()) return refuse(Status::fail(kept.error().code, kept.error().message + "; nothing was changed"));
+        } else {
+            return refuse(Status::fail(kept.error().code, kept.error().message + "; nothing was changed"));
+        }
+        auto applied = flow.value().apply(id, ws::Actor::user(), label.toStdString());
+        if (!applied) {
+            const std::string code = applied.error().code;
+            if (code == "candidate.stale" || code == "ws.service.stale") return refuse(stale());
+            return refuse(Status::fail(code.empty() ? "variant.refused" : code, applied.error().message + "; nothing was changed"));
+        }
+        QString err;
+        (void)doc_->followCommittedHead(&err);  // the flow committed on the active branch: the document re-reads it
+        status_->setText(tr("Used variant %1 (candidate %2): only the notes of the parts it changed were taken.")
+                             .arg(QString::fromStdString(cands_[i].id), QString::fromStdString(id.substr(0, 12))));
+        return okStatus();
+    }
     QString err;
-    if (!doc_->approve(p.value().result, baseToken_, tr("Use variant %1").arg(QString::fromStdString(cands_[i].id)), &err)) {
+    if (!doc_->approve(p.value().result, baseToken_, label, &err)) {
         if (doc_->lastErrorCode() == QStringLiteral("ws.service.stale")) return refuse(stale());
         return refuse(Status::fail(doc_->lastErrorCode().isEmpty() ? "variant.refused" : doc_->lastErrorCode().toStdString(),
                                    err.toStdString() + "; nothing was changed"));

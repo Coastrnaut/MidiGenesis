@@ -1,14 +1,20 @@
 // MG-3590 studio candidate list (offscreen): kept candidates appear with source, tool, scope and state in words; Apply
 // shows the changes first and the song changes only on the person's confirmation; a second candidate on the same base is
 // then stale; Undo restores the base hash; Discard of an approved candidate is refused; a kept candidate survives a new
-// panel (reopen) without being applied. Synthetic song, no provider.
+// panel (reopen) without being applied. MG-3590 T009: Use variant on an attached document keeps one candidate (tool
+// variant.use, source variant) and takes only the notes of the parts it changed; a hand edit after the variations were
+// made gives variant.stale, keeps nothing and applies nothing. Synthetic song, no provider.
 #include "mg_test_main.h"
 #include <QtTest>
 
 #include <optional>
+#include <QTemporaryDir>
 
 #include "accessible_naming.h"
 #include "candidate_flow_panel.h"
+#include "document.h"
+#include "panels.h"
+#include "midigenesis/evolution/evolution.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -115,6 +121,57 @@ private slots:
         panel.selectRow(0);
         QVERIFY(panel.undoSelected());
         QCOMPARE(headHash(svc), base);
+    }
+    void useVariantKeepsOneCandidate() {  // T009
+        QTemporaryDir dir;
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+        doc.setComposition(song(), "song");
+        QVERIFY(!doc.revisionToken().isEmpty());  // stores the pending edit
+        ws::WorkspaceService* svc = doc.workspaceService();
+        QVERIFY(svc);
+        const std::string branch = doc.activeBranch().toStdString();
+        const std::string base = edit::canonicalEventHash(doc.comp());
+
+        evo::Candidate v;
+        v.id = "c1-0";
+        v.seed = 11;
+        v.comp = doc.comp();
+        for (auto& n : v.comp.tracks[0].notes)
+            if (n.start >= 1920 && n.start < 3840) n.pitch += 2;
+        v.comp.metadata["lineage"] = "c0-0 | mutate";  // not a note: never taken
+        VariationBrowser browser(&doc);
+        browser.setCandidates({v});
+        auto used = browser.useCandidate(0);
+        QVERIFY2(used.ok(), used.ok() ? "" : used.error().message.c_str());
+        QVERIFY(edit::canonicalEventHash(doc.comp()) != base);
+        QCOMPARE(doc.comp().tracks[0].notes, v.comp.tracks[0].notes);
+        QCOMPARE(doc.comp().metadata.count("lineage"), std::size_t(0));
+        auto flow = orch::CandidateFlow::open(*svc, branch);
+        QVERIFY(flow.ok());
+        auto kept = flow.value().list();
+        QCOMPARE(kept.size(), std::size_t(1));
+        QCOMPARE(QString::fromStdString(kept[0].record.details.tool), QString("variant.use"));
+        QVERIFY(kept[0].source == orch::CandidateSource::Variant);
+        QVERIFY(kept[0].state == orch::CandidateState::Approved);
+        QCOMPARE(kept[0].record.resultHash, edit::canonicalEventHash(doc.comp()));
+        QVERIFY(svc->snapshot(branch).value().revision.reason.find("[candidate " + kept[0].record.id + "]") != std::string::npos);
+        doc.undo();
+        QCOMPARE(edit::canonicalEventHash(doc.comp()), base);  // the step stays undoable
+
+        // a hand edit after the variations were made: variant.stale, nothing kept, nothing applied
+        browser.setCandidates({v});
+        QVERIFY(doc.apply("hand edit", [](Composition& c) {
+            auto& vel = c.tracks[0].notes.front().velocity;
+            vel = vel == 33 ? 34 : 33;
+            return okStatus();
+        }));
+        const std::string edited = edit::canonicalEventHash(doc.comp());
+        auto stale = browser.useCandidate(0);
+        QVERIFY(!stale.ok());
+        QCOMPARE(QString::fromStdString(stale.error().code), QString("variant.stale"));
+        QCOMPARE(edit::canonicalEventHash(doc.comp()), edited);
+        QCOMPARE(orch::CandidateFlow::open(*svc, branch).value().list().size(), std::size_t(1));
     }
 };
 
