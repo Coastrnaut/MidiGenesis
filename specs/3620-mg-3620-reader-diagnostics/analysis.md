@@ -33,3 +33,15 @@ Metrics: 29 functional requirements (1 out of scope), 10 success criteria, 9 tas
 of in-scope requirements (FR-24 through T008's work); ambiguities 0; duplications 0; critical 0.
 
 Next actions: none needed before recording. No remediation edits are proposed.
+
+## Convergence (2026-12-18)
+
+`/speckit-converge` found the feature converged; tasks.md is unchanged. Checked:
+- FR-1..FR-29 and SC-1..SC-10 against the code on 08098016e;
+- every code in the contract, each defined once in src/mgl;
+- the midi-export severity lines (src/cli/main.cpp:2087, 2103);
+- the rules constants and the selector header;
+- Qt-free sources (chart_diagnose.cpp and chart_select.cpp include no Qt).
+
+Hand check: on funk.control_outside.fire, `studio chart check` gave `chart.control.outside` at line 8 (rules
+mgchart-check/3), and midi-export printed the warning line and exited 0. No gap to report.
