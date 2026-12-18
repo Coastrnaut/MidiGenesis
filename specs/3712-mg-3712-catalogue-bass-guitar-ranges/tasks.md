@@ -4,16 +4,16 @@
 
 ## Phase 1: User Stories 1 and 2 - ranges for every GM guitar and bass program (P1)
 
-- [ ] T001 [US1] Declare `gmRangeInstruments()` in include/midigenesis/theory/theory.h and define the 12 entries of research.md (names, programs, ranges, polyphony 1 bass / 6 guitar) in src/theory/voice_counterpoint_instruments.cpp (FR-001..003, FR-010)
-- [ ] T002 [US1] `instrumentForTrack` and `findInstrument` search `instruments()` first, then `gmRangeInstruments()` in src/theory/voice_counterpoint_instruments.cpp (FR-004)
-- [ ] T003 [US1] The orchestrator's program lookup goes through `instrumentForTrack` in src/orchestration/orchestrator.cpp (same ranges as the gate)
-- [ ] T004 [P] [US1] New Qt-free check tests/core_standalone/catalogue_ranges_check.cpp: for each new program, the low and high notes pass and one semitone beyond fails (48 checks); PROGRAM 34/30 gate texts name picked_bass/distortion_guitar and "from PROGRAM"; register core.mg_3712_catalogue_ranges (SC-001, SC-002)
+- [X] T001 [US1] Declare `gmRangeInstruments()` in include/midigenesis/theory/theory.h and define the 12 entries of research.md (names, programs, ranges, polyphony 1 bass / 6 guitar) in src/theory/voice_counterpoint_instruments.cpp (FR-001..003, FR-010)
+- [X] T002 [US1] `instrumentForTrack` and `findInstrument` search `instruments()` first, then `gmRangeInstruments()` in src/theory/voice_counterpoint_instruments.cpp (FR-004)
+- [X] T003 [US1] The orchestrator's program lookup goes through `instrumentForTrack` in src/orchestration/orchestrator.cpp (same ranges as the gate)
+- [X] T004 [P] [US1] New Qt-free check tests/core_standalone/catalogue_ranges_check.cpp: for each new program, the low and high notes pass and one semitone beyond fails (48 planted checks among the check program's total); PROGRAM 34/30 gate texts name picked_bass/distortion_guitar and "from PROGRAM"; register core.mg_3712_catalogue_ranges (SC-001, SC-002)
 
 ## Phase 2: User Story 3 - nothing else moves (P1)
 
-- [ ] T005 [US3] In the same check: `instruments()` keeps its 20 entries with their names, programs and ranges; no new entry name is in `instruments()` (FR-005, FR-009)
-- [ ] T006 [US3] tests/core_standalone/gate_reasons_check.cpp: the "uncatalogued bass program" examples move from 39 to 87 (FR-007; deliberate test change)
-- [ ] T007 [US3] Equivalence run outside the repository (plan.md); commit specs/3712-.../evidence/equivalence.md with "equal" or the changed metric ids and reasons, plus the fix35 count (FR-006, SC-004)
+- [X] T005 [US3] In the same check: `instruments()` keeps its 20 entries with their names, programs and ranges; no new entry name is in `instruments()` (FR-005, FR-009)
+- [X] T006 [US3] tests/core_standalone/gate_reasons_check.cpp: the "uncatalogued bass program" examples move from 39 to 87 (FR-007; deliberate test change)
+- [X] T007 [US3] Equivalence run outside the repository (plan.md); commit specs/3712-.../evidence/equivalence.md with "equal" or the changed metric ids and reasons, plus the fix35 count (FR-006, SC-004)
 
 ## Phase 3: Polish
 
