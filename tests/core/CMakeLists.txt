@@ -1600,6 +1600,12 @@ target_link_libraries(factory_watch_check PRIVATE mg_core)
 mg_apply_flags(factory_watch_check)
 add_test(NAME core.factory_watch COMMAND mg_core_tests factory_watch_check)
 set_tests_properties(core.factory_watch PROPERTIES PASS_REGULAR_EXPRESSION "factory_watch_check: OK" TIMEOUT 300)
+# MG-3675: the unattended-readiness drills (ownership, consent, settlement, recovery, quiet windows); no program, no model
+mg_test_program(mg_core_tests factory_drills_check core_standalone/factory_drills_check.cpp)
+target_link_libraries(factory_drills_check PRIVATE mg_core)
+mg_apply_flags(factory_drills_check)
+add_test(NAME core.factory_drills COMMAND mg_core_tests factory_drills_check)
+set_tests_properties(core.factory_drills PROPERTIES PASS_REGULAR_EXPRESSION "factory_drills_check: OK" TIMEOUT 300)
 
 # MG-3590: the candidate flow (keep, list, apply, discard, undo over the song workspace; save and reopen; the stop between
 # commit and confirmation; legacy records; two windows; orphans; autonomy and the theme clone).
