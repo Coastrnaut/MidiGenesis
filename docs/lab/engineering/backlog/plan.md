@@ -10183,3 +10183,15 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3685 — Industrial drum-kit keymap for the silent and length guards
 
 **Dependency:** MG-3678. **Spec slug:** mg-3685-industrial-kit-keymap. **Scope:** analysis must_sound, resources keymaps, accept.py. **Acceptance:** A versioned keymap for the industrial kit(s) used in REAPER renders is pinned and selected per profile; the silent_140 and lengths_141 guards and studio sound check use it for industrial songs; parity between C++ and the Python oracle holds on planted industrial cases; an unmapped note is reported, never cleared silently.
+
+#### MG-3686 — Title-anchored briefs and a per-parent provenance record (factory reply as a new parent)
+
+**Dependency:** MG-3656, MG-3657, MG-3679. **Spec slug:** mg-3686-factory-parent-provenance. **Scope:** factory runner and post (src/ai/factory, src/orchestration), accept.py, tests. **Acceptance:** A factory brief can name an existing title; the delivered reply becomes a new parent in a separate cohort with a provenance record (brief and prompt hashes, arm, CLI version, reply sha256, every transformation with before/after hashes, the credited export) written before any morph; accept and the reprover refuse a parent with no provenance record; covers research D220-b; historical V1->V2 provenance is reported unknown, never invented.
+
+#### MG-3687 — Hook and lead occurrence lock for chart-morph and experiment ops
+
+**Dependency:** MG-3677, MG-3676, MG-3645. **Spec slug:** mg-3687-hook-lead-occurrence-lock. **Scope:** chart-morph, chart.experiment, analysis. **Acceptance:** A lock names the lead lane and hook occurrences by logical id (mg.occurrence.id/1); morph and experiment ops that would change a locked occurrence are refused with a named code before scoring; an op that keeps them passes unchanged; planted tests show refusal and pass cases and that unlocked lanes are unaffected.
+
+#### MG-3688 — Genre profile and per-kit keymap selection in accept.py and the factory judge
+
+**Dependency:** MG-3683, MG-3685, MG-3678. **Spec slug:** mg-3688-genre-profile-keymap-selection. **Scope:** accept.py, factory judge (src/analysis), resources keymaps. **Acceptance:** accept.py and the factory judge select the weight profile and kit keymap from the song genre (funk, industrial) with versions named in every verdict; a song whose genre has no keymap is refused, never scored with another genre keymap; C++/oracle parity on planted funk and industrial cases.
