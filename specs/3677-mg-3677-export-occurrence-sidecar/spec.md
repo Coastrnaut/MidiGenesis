@@ -135,6 +135,10 @@ name the occurrence id scheme.
 - A lineage trace that pairs one previous note with two new notes: the export refuses (a logical id is never
   duplicated).
 - A previous sidecar that lacks a note the trace names: refused by name.
+- A note the compiler gives no expanded occurrence key (none is expected; the trace covers written, derived and layered
+  notes): its logical id is null with origin "untraced", and the sidecar counts it; it is never given a position-based
+  id.
+- A lineage refusal writes neither the MIDI file nor the sidecar.
 - Paths inside out/r6-holdout are refused, as for every other command.
 
 ## Requirements *(mandatory)*
@@ -161,7 +165,8 @@ name the occurrence id scheme.
   edit trace names no MIDI file hash, so the ids are the check.)
 - **FR-008**: A join command MUST annotate each occurrence of an edit trace with the before and after logical ids from
   the two sidecars, refusing by name a sidecar that lacks a note the trace names on its side.
-- **FR-009**: Every sidecar and join output MUST be byte-identical for the same inputs.
+- **FR-009**: Every sidecar and join output MUST be byte-identical for the same inputs, and a refused export or join
+  MUST write no output file.
 - **FR-010**: The MG-3649 trace MUST name its matcher (schema and mode) and its id scheme in two additive fields; the
   trace schema stays mg.edit.trace/1. The matcher object
   is open: readers ignore fields they do not know, so MG-3676 can add `version`, `tolerance_ticks` and
