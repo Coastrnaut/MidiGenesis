@@ -31,6 +31,14 @@ Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& n
 // `why` set when the name is empty, absent, ambiguous or names an empty or unpitched track.
 const Track* melodyTrackByName(const Composition& c, const std::string& name, std::string* why = nullptr);
 
+// MG-3703 clarification (lead 2026-12-18, for files with empty or shared track names): a lead map value `#N` (N decimal,
+// up to 6 digits) names the track at index N of Composition::tracks as the song opens (format 0 files split per channel;
+// the index MG-3704 lakh-select writes as lead_track). nullopt for any other value (a track name).
+std::optional<std::size_t> leadTrackIndex(const std::string& value);
+// The --melody-track rule applied to the track at `index`: nullptr with `why` set when the index is out of range or names
+// an empty, drums or percussion track.
+const Track* melodyTrackByIndex(const Composition& c, std::size_t index, std::string* why = nullptr);
+
 struct BatchEntry {
     std::string text;            // the entry as written in the list (the table's `file` cell)
     std::filesystem::path path;  // resolved against the list file's folder
@@ -54,7 +62,8 @@ struct BatchRow {
     bool ok() const { return status == "ok"; }
 };
 
-// Scores one file: exactly the values of `analyze FILE --all` (with `--melody-track leadTrack` when it is not empty).
+// Scores one file: exactly the values of `analyze FILE --all` (with `--melody-track leadTrack` when it is not empty; a
+// `#N` value applies the same rule to the track at index N).
 BatchRow scoreBatchEntry(const BatchEntry& entry, const std::string& leadTrack);
 
 // Scores every entry on `jobs` threads (1..kMetricsBatchMaxJobs); rows in list order, the same for every `jobs`.

@@ -57,3 +57,8 @@ MVP = US1 + US2 (one table with explained cells); US3 and US4 follow in the same
 - [X] T017 Add a lead-map row naming a missing track to tests/cli/studio/metrics_batch/metrics_batch_cli.cmake and expect `error: melody-track` with every cell `not scored` per US3/AC2 (partial)
 - [X] T018 Review the scorer digest's metric version field in src/analysis/metrics_batch.cpp and name it in spec FR-007 per FR-007 (unrequested)
 - [X] T019 Review the summary's `jobs` field in src/cli/studio/studio_metrics_batch.cpp and name it in spec FR-012 and contracts/cli.md per FR-012 (unrequested)
+
+## Phase 9: Clarification 2026-12-18 (lead track by index)
+
+- [X] T020 [US3] `leadTrackIndex` and `melodyTrackByIndex` in src/analysis/metrics_batch.cpp; a `#N` map value selects the track at index N per FR-008 and Clarifications
+- [X] T021 [US3] `metrics_batch_check index` (every pitched track: `#N` row equals the by-name row; out-of-range and unpitched refused) and a `#N` CLI row equal to analyze --all --melody-track in tests/cli/studio/metrics_batch/

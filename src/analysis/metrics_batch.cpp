@@ -94,6 +94,21 @@ const Track* melodyTrackByName(const Composition& c, const std::string& name, st
     return selected;
 }
 
+std::optional<std::size_t> leadTrackIndex(const std::string& value) {
+    if (value.size() < 2 || value.size() > 7 || value[0] != '#') return std::nullopt;
+    if (value.find_first_not_of("0123456789", 1) != std::string::npos) return std::nullopt;
+    return static_cast<std::size_t>(std::stoul(value.substr(1)));
+}
+
+const Track* melodyTrackByIndex(const Composition& c, std::size_t index, std::string* why) {
+    const Track* t = index < c.tracks.size() ? &c.tracks[index] : nullptr;
+    if (!t || t->notes.empty() || t->role == TrackRole::Drums || t->role == TrackRole::Percussion) {
+        if (why) *why = "lead track #" + std::to_string(index) + " must be one sounding pitched track of the " + std::to_string(c.tracks.size()) + " tracks";
+        return nullptr;
+    }
+    return t;
+}
+
 Result<std::vector<BatchEntry>> parseBatchList(std::string_view text, const std::filesystem::path& listFolder) {
     std::vector<BatchEntry> entries;
     std::set<std::string> seen;
@@ -142,7 +157,8 @@ BatchRow scoreBatchEntry(const BatchEntry& entry, const std::string& leadTrack) 
     const Track* selected = nullptr;
     if (!leadTrack.empty()) {
         std::string why;
-        selected = melodyTrackByName(song, leadTrack, &why);
+        const auto index = leadTrackIndex(leadTrack);  // `#N`: the N-th track as the song opens (MG-3703 clarification)
+        selected = index ? melodyTrackByIndex(song, *index, &why) : melodyTrackByName(song, leadTrack, &why);
         if (!selected) return failedRow(std::move(row), "error: melody-track: " + why);
     }
     // As `analyze --all`: every registered metric from the one registry-wide engine (MG-667) ...

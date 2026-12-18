@@ -35,6 +35,12 @@ metric's computation, value, unknown rule or registry entry changes.
 - Q: Should the scorer sha change when only the build's source commit changes, even if no metric code changed? → A:
   Yes; the digest names the commit (FR-007), because the table must pin the exact scorer build and "no metric code
   changed" cannot be proven from the binary alone.
+- Q: How does the lead map name a lead track whose name is empty or shared with another track (3,464 of 13,733 Lakh
+  files, lead 2026-12-18)? → A: a map value `#N` (N a whole number of up to 6 digits) selects the track at index N of the
+  song's track list as it opens (format 0 files split per channel; the index MG-3704 lakh-select writes as `lead_track`).
+  The row is scored with the --melody-track rule on that track, so it equals `analyze --all --melody-track NAME` whenever
+  the track has a unique name; an index past the last track or naming an empty, drums or percussion track gives
+  `error: melody-track`. The `lead_track` cell holds `#N` as written. Any other value is a track name (FR-008).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -172,7 +178,7 @@ every file.
   registry gives another value. The summary names the source commit it was computed from.
 - **FR-008**: With `--lead-lane-from MAP`, each MAP line (same comment and blank-line rules as LIST) is `entry<TAB>track
   name`, where `entry` is written exactly as in LIST. A mapped file is scored as `analyze FILE --all --melody-track
-  NAME` and its `lead_track` cell holds NAME; an unmapped file is scored as `analyze FILE --all` and its `lead_track` is
+  NAME` and its `lead_track` cell holds NAME; a value `#N` applies the same rule to the track at index N (Clarifications); an unmapped file is scored as `analyze FILE --all` and its `lead_track` is
   empty. A MAP entry not in LIST, an entry mapped twice or a line without a track name refuses the whole run before
   scoring.
 - **FR-009**: Rerunning with the same build, list, map and files MUST produce a byte-identical table, for any `--jobs`
