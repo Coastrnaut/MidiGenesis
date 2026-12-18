@@ -65,7 +65,8 @@ public:
         song_.title = doc.title;
         grid_ = opt.writtenGrid;
         song_.credit = !opt.credit.empty() ? opt.credit : creditText(info_, opt.model, opt.buildDate);
-        if (doc.declaredKey && !opt.legacyKeylessSmf) {
+        song_.ppq = doc.ppq;
+        if (doc.declaredKey && !opt.legacyKeylessSmf && !doc.exactMap) {
             midi::RawTrack conductor;
             midi::appendKeySignature(conductor, 0, *doc.declaredKey);
             for (auto& e : conductor.events) song_.meta.push_back({0, e.metaType, std::move(e.data)});
@@ -73,11 +74,19 @@ public:
         for (const auto& l : info_.lanes) {
             BuiltLane bl;
             bl.info = l;
+            if (auto m = doc.laneMidi.find(l.code); m != doc.laneMidi.end()) {  // MG-3714: LANE line
+                bl.info.channel = m->second.channel;
+                bl.program = m->second.program;
+            }
             song_.lanes.push_back(std::move(bl));
         }
         begins_.resize(song_.lanes.size());
         gestures_.resize(song_.lanes.size());
-        tempo(0, doc.tempo);
+        if (doc.exactMap) {  // MG-3714: the MAP events are the whole tempo, metre and key map
+            for (const auto& e : doc.map) song_.meta.push_back({e.tick, e.kind, e.data});
+        } else {
+            tempo(0, doc.tempo);
+        }
     }
     BuiltSong build();
 
@@ -124,11 +133,13 @@ private:
         if (!metre_ || !(*metre_ == m)) {
             static const std::map<int, int> denCode = {{2, 1}, {4, 2}, {8, 3}, {16, 4}};
             if (m.num < 0 || m.num > 255) py::raise("ValueError", "bytes must be in range(0, 256)");
-            song_.meta.push_back({song_.now, 0x58, {static_cast<std::uint8_t>(m.num), static_cast<std::uint8_t>(denCode.at(m.den)), 24, 8}});
+            if (!d_.exactMap) song_.meta.push_back({song_.now, 0x58, {static_cast<std::uint8_t>(m.num), static_cast<std::uint8_t>(denCode.at(m.den)), 24, 8}});
             metre_ = m;
         }
         if (!name.empty()) song_.meta.push_back({song_.now, 6, std::vector<std::uint8_t>(name.begin(), name.end())});
-        const int size = static_cast<int>(py::floorDivInt(static_cast<std::int64_t>(m.num) * 4 * kPpq, m.den));
+        const std::int64_t whole = static_cast<std::int64_t>(m.num) * 4 * d_.ppq;
+        if (d_.ppq != kPpq && whole % m.den != 0) py::raise("ValueError", "a bar of this metre is not a whole number of ticks at this PPQ");
+        const int size = static_cast<int>(py::floorDivInt(whole, m.den));
         std::vector<int> out;
         for (int i = 0; i < bars; ++i) out.push_back(song_.now + i * size);
         song_.now += bars * size;
@@ -583,6 +594,9 @@ BuiltSong Builder::build() {
             if (n->literal) literalEnds[n->pitch] = n->start + n->length;
         }
     }
+    for (const auto& e : d_.map)  // MG-3714: nothing may follow the end of track
+        if (e.tick > song_.now + 4 * d_.ppq)
+            py::raise("ValueError", "the MAP event of line " + std::to_string(e.line) + " lies after the end of the song");
     song_.written = std::any_of(song_.lanes.begin(), song_.lanes.end(), [](const BuiltLane& l) { return !l.notes.empty(); });
     if (song_.written) writeBends();
     return std::move(song_);

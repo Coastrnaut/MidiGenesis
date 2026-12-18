@@ -484,6 +484,7 @@ private:
         return v;
     }
     void doKey(int n, const std::string& r);
+    void importLine(int n, const std::string& word, const std::string& r);
     void doSound(int n, const std::string& r);
     void doPart(int n, const std::string& r);
     void doLayer(int n, const std::string& r);
@@ -545,6 +546,12 @@ void Reader::line(int n, const std::string& ln) {
     // MG-3599: the version line counts only before the first PAT or SECTION; anywhere else it is read as before.
     if (word == "CHART" && d_.patterns.empty() && d_.sections.empty()) {
         doChart(rest);
+        return;
+    }
+    // MG-3714: CHART 3 header lines LANE, PPQ and MAP, before the first PAT or SECTION (read errors in older versions
+    // and anywhere else, as they always were).
+    if (v3() && d_.patterns.empty() && d_.sections.empty() && (word == "LANE" || word == "PPQ" || word == "MAP")) {
+        importLine(n, word, rest);
         return;
     }
     static const std::vector<std::string> headInd = {"SONG", "TEMPO", "METRE", "SEED", "KEY", "PART", "SOUND", "LAYER", "PAT", "SECTION"};
@@ -610,7 +617,7 @@ void Reader::line(int n, const std::string& ln) {
             for (std::size_t i = 1; i < w.size(); i += 4) {
                 const auto t = py::toInt(w[i]), d = py::toInt(w[i + 1]);
                 const auto pch = py::toInt(w[i + 2]), vel = py::toInt(w[i + 3]);
-                if (t < 0 || t > 100000000 || d < 1 || d > 100000000 || pch < 0 || pch > 127 || vel < 1 || vel > 127)
+                if (t < 0 || t > 100000000 || d < (v3() ? 0 : 1) || d > 100000000 || pch < 0 || pch > 127 || vel < 1 || vel > 127)
                     bad("TAKE value out of range");
                 auto& end = ends[static_cast<int>(pch)];
                 if (t < end) bad("TAKE same-pitch notes overlap or are out of order");
@@ -632,6 +639,75 @@ void Reader::line(int n, const std::string& ln) {
         return;
     }
     bad("line outside a PAT or SECTION");
+}
+
+// MG-3714 header lines:
+//   LANE <code> channel=<1..16> [program=<0..127>]
+//   PPQ <1..32767>                          (other than 480: no PAT or LAYER, sections hold only TAKE, METRE, CHORDS)
+//   MAP exact | MAP TEMPO <tick> <us> | MAP METRE <tick> <num>/<den> <clocks> <32nds> | MAP KEY <tick> <sf> <mi>
+// Any MAP line puts the song in exact-map mode: its tempo, time signature and key events are the MAP events only.
+void Reader::importLine(int n, const std::string& word, const std::string& r) {
+    const auto w = py::split(r);
+    const auto integer = [&](const std::string& x, std::int64_t lo, std::int64_t hi, const char* what) {
+        bool digits = !x.empty();
+        for (std::size_t i = (x.size() > 1 && x[0] == '-') ? 1 : 0; i < x.size(); ++i) digits = digits && isDigit(x[i]);
+        if (!digits || x.size() > 12) bad(std::string(what) + " is not a whole number: " + x);
+        const std::int64_t v = py::toInt(x);
+        if (v < lo || v > hi) bad(std::string(what) + " out of range: " + x);
+        return v;
+    };
+    if (word == "LANE") {
+        if (w.empty() || !isLane(w[0])) bad("LANE needs a lane, like LANE BASS channel=2 program=33");
+        if (d_.laneMidi.count(w[0])) bad("a second LANE line for " + w[0]);
+        LaneMidi m;
+        m.line = n;
+        bool channel = false;
+        for (std::size_t i = 1; i < w.size(); ++i) {
+            const auto p = py::partition(w[i], "=");
+            if (p.sep.empty()) bad("LANE options look like channel=2 program=33");
+            if (p.head == "channel" && !channel) m.channel = static_cast<int>(integer(p.tail, 1, 16, "channel")) - 1, channel = true;
+            else if (p.head == "program" && !m.program) m.program = static_cast<int>(integer(p.tail, 0, 127, "program"));
+            else bad("unknown or repeated LANE option " + p.head);
+        }
+        if (!channel) bad("LANE needs channel=1..16");
+        d_.laneMidi.emplace(w[0], m);
+    } else if (word == "PPQ") {
+        if (w.size() != 1) bad("PPQ takes one number");
+        if (d_.ppqLine) bad("a second PPQ line");
+        d_.ppq = static_cast<int>(integer(w[0], 1, 32767, "PPQ"));
+        d_.ppqLine = n;
+    } else {
+        d_.exactMap = true;
+        if (w.size() == 1 && w[0] == "exact") return;
+        MapEvent e;
+        e.line = n;
+        if (w.size() == 3 && w[0] == "TEMPO") {
+            e.tick = integer(w[1], 0, 1000000000, "tick");
+            const auto us = integer(w[2], 0, 16777215, "microseconds");
+            e.kind = 0x51;
+            e.data = {static_cast<std::uint8_t>(us >> 16), static_cast<std::uint8_t>(us >> 8), static_cast<std::uint8_t>(us)};
+        } else if (w.size() == 5 && w[0] == "METRE") {
+            e.tick = integer(w[1], 0, 1000000000, "tick");
+            const auto p = py::partition(w[2], "/");
+            const auto num = integer(p.head, 0, 255, "numerator");
+            const auto den = integer(p.tail, 1, 1 << 30, "denominator");
+            int exp = 0;
+            while ((std::int64_t{1} << exp) < den) ++exp;
+            if ((std::int64_t{1} << exp) != den) bad("the denominator is not a power of two: " + p.tail);
+            e.kind = 0x58;
+            e.data = {static_cast<std::uint8_t>(num), static_cast<std::uint8_t>(exp),
+                      static_cast<std::uint8_t>(integer(w[3], 0, 255, "clocks")), static_cast<std::uint8_t>(integer(w[4], 0, 255, "32nds"))};
+        } else if (w.size() == 4 && w[0] == "KEY") {
+            e.tick = integer(w[1], 0, 1000000000, "tick");
+            const auto sf = integer(w[2], -128, 127, "sharps or flats");
+            e.kind = 0x59;
+            e.data = {static_cast<std::uint8_t>(sf & 0xFF), static_cast<std::uint8_t>(integer(w[3], 0, 255, "mode"))};
+        } else {
+            bad("MAP lines: MAP exact, MAP TEMPO tick microseconds, MAP METRE tick n/d clocks 32nds, MAP KEY tick sf mi");
+        }
+        if (!d_.map.empty() && d_.map.back().tick > e.tick) bad("MAP events go in time order");
+        d_.map.push_back(std::move(e));
+    }
 }
 
 void Reader::doChart(const std::string& r) {
@@ -791,6 +867,7 @@ void Reader::doPart(int n, const std::string& r) {
 }
 
 void Reader::doLayer(int n, const std::string& r) {
+    if (d_.ppq != 480) bad("with PPQ other than 480 a chart holds no PAT or LAYER, only TAKE lines in sections");
     const auto p = py::partition(r, " in ");
     // re.findall(r'"([^"]*)"|(\S+)', where)
     std::vector<std::string> secs;
@@ -834,6 +911,7 @@ Derive Reader::derive(const std::string& text) {
 }
 
 void Reader::doPat(int n, const std::string& r) {
+    if (d_.ppq != 480) bad("with PPQ other than 480 a chart holds no PAT or LAYER, only TAKE lines in sections");
     const auto parts = py::partition(r, " = ");
     auto w = py::split(parts.head);
     const bool eq = !parts.sep.empty();
@@ -1199,6 +1277,8 @@ void Reader::doSection(int n, const std::string& r) {
 
 void Reader::sectionLine(int n, const std::string& word, const std::string& rest, int statement, int position) {
     Section& s = sec();
+    if (d_.ppq != 480 && word != "METRE") bad("with PPQ other than 480 a section holds only TAKE, METRE and CHORDS lines");
+    if (d_.exactMap && word == "TEMPO") bad("a chart with MAP lines gives its tempo only on MAP lines");
     if (funkGrammar() && word == "SWING") {
         s.swing = okSwing(rest);
     } else if (word == "TEMPO") {

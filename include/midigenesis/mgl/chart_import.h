@@ -1,0 +1,33 @@
+#pragma once
+// MG-3714: whole-song MIDI -> MG Chart importer. Turns a Standard MIDI File (format 0 or 1, any PPQ) into one CHART 3
+// chart whose export (writeSmf) gives back every note per part (channel, program at the first note, drum flag), the
+// tempo map, the time signatures and the key signatures. Content the chart does not hold (controllers, pitch bend,
+// aftertouch, later program changes, system exclusive, text, other meta events) is left out and reported per code.
+// The importer compiles its own chart and checks the round trip before it returns one. Qt-free, no I/O.
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/mgl/chart.h"
+
+namespace mg::chart {
+
+struct ImportOptions {
+    Dialect dialect = Dialect::Funk;
+    std::size_t maxChartBytes = 16u * 1024u * 1024u;
+    std::string title = "Imported MIDI";
+};
+
+struct ImportResult {
+    std::string chart;            // CHART 3 text; empty on a refusal
+    Json report;                  // mg.chart.import/1
+    std::string refusalCode;      // chart.import.*; empty when the chart was made
+    std::string refusalMessage;
+    bool ok() const { return refusalCode.empty(); }
+};
+
+ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOptions& options = {});
+
+}  // namespace mg::chart
