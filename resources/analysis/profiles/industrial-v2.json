@@ -5,15 +5,15 @@
   "excluded_terms": {
     "harmony.chord_tone_ratio": {
       "known": 0,
-      "unknown": 100
+      "unknown": 97
     },
     "longform.energy_arc_fit": {
       "known": 0,
-      "unknown": 100
+      "unknown": 97
     },
     "longform.theme_recurrence": {
       "known": 0,
-      "unknown": 100
+      "unknown": 97
     }
   },
   "inputs": {
@@ -856,6 +856,7 @@
       "046",
       "048",
       "049",
+      "052",
       "053",
       "056",
       "058",
@@ -881,7 +882,6 @@
       "091",
       "093",
       "095",
-      "098",
       "103",
       "104",
       "107",
@@ -905,10 +905,8 @@
       "141",
       "143",
       "145",
-      "148",
       "150",
       "153",
-      "154",
       "155",
       "156",
       "157",
@@ -928,7 +926,6 @@
       "187",
       "188",
       "189",
-      "192",
       "196",
       "197"
     ],
@@ -959,13 +956,11 @@
       "047",
       "050",
       "051",
-      "052",
       "054",
       "055",
       "057",
       "059",
       "066",
-      "067",
       "070",
       "073",
       "075",
@@ -989,7 +984,6 @@
       "108",
       "111",
       "113",
-      "114",
       "116",
       "117",
       "122",
@@ -1034,52 +1028,59 @@
       "199",
       "200"
     ],
-    "excluded": []
+    "excluded": [
+      "067",
+      "098",
+      "114",
+      "148",
+      "154",
+      "192"
+    ]
   },
   "terms": {
     "arrangement.role_separation": {
-      "iqr": 0.10825163398692805,
+      "iqr": 0.11737472766884538,
       "origin": "typicality vs the historical industrial cohort (calibration split median, IQR)",
-      "scale": 0.10825163398692805,
+      "scale": 0.11737472766884538,
       "scale_floored": false,
-      "target": 0.6973039215686274,
-      "tolerance": 0.054125816993464027,
+      "target": 0.6979847494553377,
+      "tolerance": 0.05868736383442269,
       "weight": 0.2
     },
     "arrangement.section_contrast": {
-      "iqr": 0.1473681399579269,
+      "iqr": 0.14042455034018858,
       "origin": "typicality vs the historical industrial cohort (calibration split median, IQR)",
-      "scale": 0.1473681399579269,
+      "scale": 0.14042455034018858,
       "scale_floored": false,
-      "target": 0.519029680970348,
-      "tolerance": 0.07368406997896346,
+      "target": 0.508543050065695,
+      "tolerance": 0.07021227517009429,
       "weight": 0.2
     },
     "harmony.scale_alignment": {
-      "iqr": 0.023051011453045223,
+      "iqr": 0.02573857865433804,
       "origin": "typicality vs the historical industrial cohort (calibration split median, IQR)",
-      "scale": 0.023051011453045223,
+      "scale": 0.02573857865433804,
       "scale_floored": false,
-      "target": 0.9988630233169722,
-      "tolerance": 0.011525505726522611,
+      "target": 0.9952813863011614,
+      "tolerance": 0.01286928932716902,
       "weight": 0.2
     },
     "melody.motif_recurrence": {
-      "iqr": 0.4369018793556677,
+      "iqr": 0.4127720265600134,
       "origin": "typicality vs the historical industrial cohort (calibration split median, IQR)",
-      "scale": 0.4369018793556677,
+      "scale": 0.4127720265600134,
       "scale_floored": false,
-      "target": 0.7734811957569914,
-      "tolerance": 0.21845093967783386,
+      "target": 0.7672240802675585,
+      "tolerance": 0.2063860132800067,
       "weight": 0.2
     },
     "melody.stepwise_ratio": {
-      "iqr": 0.25286205501618125,
+      "iqr": 0.24343829923273658,
       "origin": "typicality vs the historical industrial cohort (calibration split median, IQR)",
-      "scale": 0.25286205501618125,
+      "scale": 0.24343829923273658,
       "scale_floored": false,
-      "target": 0.5529077117572693,
-      "tolerance": 0.12643102750809063,
+      "target": 0.5402937299943513,
+      "tolerance": 0.12171914961636829,
       "weight": 0.2
     }
   },
