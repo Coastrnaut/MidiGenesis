@@ -132,7 +132,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief", "melody-track"}, {"all", "weight-details"}}},
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
-        {"events", {{"tolerance"}, {"json"}}},
+        {"events", {{"tolerance", "match", "map", "o-sha256"}, {"json"}}},
         {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "params", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {"empty"}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
@@ -192,7 +192,8 @@ int usage() {
                  "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2] [--observations DIR]   (an mg.experiment.controller/1 plan runs as `lifecycle run`)\n"
                  "  midigenesis experiment resume PLAN.json --workspace DIR [--workers 1..2]   (continue an interrupted run; finished steps are reused)\n"
                  "  midigenesis experiment status|cancel WORKSPACE   (the run record as JSON; cancel asks a queued or running run to stop at its next step)\n"
-                 "  midigenesis events FILE.mid [--json] | events pair A.mid B.mid [--tolerance 2] [--json]   (note ids: sha256 of track name, onset, pitch, occurrence; pairs exact, pitch-change and onset-move matches, the rest unresolved)\n"
+                 "  midigenesis events FILE.mid [--json] | events pair A.mid B.mid [--match identity|edit-2tick] [--tolerance 2] [--json]   (note ids: sha256 of track name, onset, pitch, occurrence; pairs exact, pitch-change and onset-move matches, the rest unresolved, ties listed as groups; mg.match/1, MG-3676)\n"
+                 "  midigenesis events hook MIDI --map MAP.json --o-sha256 HEX [--json] | events compare STEPS.tsv [--json]   (hook-legacy-ppq8 survival; edit-2tick v1 and identity v1 side by side)\n"
                  "  midigenesis suggest FILE.mgchart --reference-midi FILE.mid --dialect ID --weights PROFILE --lead CODE [--require-above 0.9] [--limit 3] [--json]\n"
                  "  midigenesis suggest --batch TITLES.csv|TITLES.json --out REPORT.json [--require-above 0.9] [--dialect funk] [--weights funk] [--json]   (read-only fixed-timing ceilings per title)\n"
                  "  midigenesis suggest --score-batch BATCH.json --out REPORT.json [--midi-dir DIR] [--json]   (MG-3641: O and N candidate pairs in one start; per pair the suggest object, the chart analysis with O and the E1 delta)\n"

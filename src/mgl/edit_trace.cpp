@@ -5,6 +5,7 @@
 #include <tuple>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/midi/match.h"
 #include "midigenesis/midi/note_events.h"
 
 namespace mg::chart {
@@ -269,6 +270,10 @@ Result<Json> editTrace(const TraceRequest& q) {
     out["scope_sha256"] = orNull(q.scopeSha256);
     out["before_sha256"] = q.before.empty() ? Json() : Json(sha256Hex(q.before));
     out["after_sha256"] = sha256Hex(q.after);
+    // MG-3676: the matcher that paired the notes (field shared with the MG-3649 amendment and MG-3677): the request index
+    // for an indexed (morph) trace, mg.match/1 edit-2tick v1 for the event pairing of chart-write and chart-replace.
+    out["matcher"] = q.indexed ? Json(JsonObject{{"schema", "mg.edit.pair/1"}, {"mode", "index"}})
+                               : midi::describe(midi::matcherOf("edit-2tick").value());
     out["directives"] = directives;
     out["occurrences"] = list;
     out["counts"] = c;

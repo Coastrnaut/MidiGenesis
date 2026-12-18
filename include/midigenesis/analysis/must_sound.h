@@ -15,6 +15,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/midi/match.h"
 #include "midigenesis/midi/note_events.h"
 
 namespace mg::analysis::sound {
@@ -73,7 +74,8 @@ Result<std::vector<ProvenCell>> readProven(const Json& value);
 Json silentNew(const Keymap& keymap, const std::vector<midi::NoteEvent>& finalEvents,
                const std::vector<midi::NoteEvent>& parentEvents, const std::vector<midi::NoteEvent>* originalEvents,
                const std::vector<std::vector<midi::NoteEvent>>& chain, bool reportOnly,
-               const std::vector<ProvenCell>& proven, Tick tolerance = 2);
+               const std::vector<ProvenCell>& proven, Tick tolerance = 2,
+               const midi::Matcher* matcher = nullptr);  // MG-3676: null = edit-2tick v1 (pairEvents with tolerance)
 
 // Decision 141 against O: {rule, below, exempt_one_tick, lanes, cells, blocking, codes, refused}.
 Json lengthCheck(const std::vector<midi::NoteEvent>& finalEvents, const std::vector<midi::NoteEvent>& originalEvents,
