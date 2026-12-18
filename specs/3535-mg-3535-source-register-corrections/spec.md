@@ -86,7 +86,8 @@ A reviewer compares the register before and after the change.
 - **FR-001**: S170's decision MUST state OD-2 as decided ("verify, then ship", 2026-11-30, S200) and end with a
   correction note giving MG-3535 and the reason.
 - **FR-002**: S171's decision MUST name governance.distribution instead of distribution_check.py and state OD-1 as
-  decided (written offer, requests through a GitHub issue), with a correction note.
+  decided (written offer, requests through a GitHub issue; packaging.md section 4 gives no date for OD-1, so none is
+  stated), with a correction note.
 - **FR-003**: S172's decision MUST state OD-5 as decided (2026-11-30, S201), with a correction note.
 - **FR-004**: S431's limitations MUST state the operator-placement sensitivity as an unstudied limit of the MG-314
   baseline, with a correction note.
