@@ -58,6 +58,10 @@ A maintainer reads experiment.py and sees one-line wrappers where the row bookke
 - **Number types.** An integer minus an integer stays an integer, and any float makes the result a float. Floats print in Python's shortest round-trip form.
 - **Key order.** Python dicts keep insertion order, and results are printed with `json.dumps` without sorting. Each answer therefore keeps the old code's key order, including the per-member map in `group_results`, which follows the members list.
 - **Bad input.** A missing key raises KeyError naming the key, as Python's subscript does. A failed `require` raises ValueError with the old message, word for word.
+- **Copied sub-objects.** A sub-object copied unchanged from an input (`delta`, a base's `role`) is written in sorted key
+  order. Every producer already writes these sorted (chart before midi; canonical files), so the bytes match.
+- **Out of scope.** TypeError paths (unhashable or incomparable values) are not reproduced. No producer creates them,
+  and they are listed as a limit of this slice.
 - **Server failure.** If the review server is missing or stops, the wrapper raises the same RuntimeError that review_evidence already raises ("mg_evidence not found" or "review-serve stopped"). It never falls back to the old Python.
 
 ## Requirements *(mandatory)*
@@ -75,7 +79,15 @@ A maintainer reads experiment.py and sees one-line wrappers where the row bookke
 - **FR-004**: `routes` MUST return the caller's own choice objects in the old order (round, then id). Callers keep
   their object identity.
 - **FR-005**: Equivalence MUST be recorded before the old Python is removed. The old functions' answers on planted
-  inputs are written to a committed fixture, and a test checks the new path against it byte for byte.
+  inputs are written to a committed fixture, and a test checks the new path against it byte for byte. Each answer is
+  stored as `json.dumps` text with insertion order kept. A set becomes a sorted list, a tuple a list, and an exception
+  {"raises": TYPE, "message": str(error)}. The planted cases cover:
+  - every helper's normal path;
+  - alias rows;
+  - pending, failed and invalid priors;
+  - tied sort keys;
+  - every require failure: bad or duplicate ids, bad rounds, bad branches, bad groups, inconsistent progress;
+  - a missing key.
 - **FR-006**: A planted experiment run on a dev fixture MUST give byte-identical result.json and stdout before and
   after the change. The only exceptions are the time fields that already differ between runs: `seconds`,
   `first_gain_seconds`, the checkpoint names, `cpu_seconds` and the run's start and end times. These are listed in the
