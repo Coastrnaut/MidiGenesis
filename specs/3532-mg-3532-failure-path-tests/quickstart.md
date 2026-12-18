@@ -16,4 +16,6 @@ Run 2026-12-18 on feat/mg-3532-3535 (configure and Release build through the bui
 - docs.failure_paths: passed, `failure_paths: OK 33 paths (30 covered, 3 open); 6 planted cases rejected` (1.24 s).
 - Targeted run (build/t3532.log): docs.failure_paths, docs.soundfont_limits, docs.jargon_check (plus negative and
   selftest) and build.tiers: 6/6 passed.
-- `ctest --preset agent-ninja-product` (build/p3532.log): 100% tests passed out of 2386.
+- `ctest --preset agent-ninja-product` (build/p3532.log): 100% tests passed out of 2386, 7 host skips (the same
+  7 as the earlier MG-3529 run: build.parallel_compile, the two MusicXML XSD tests, three DAW evidence tests,
+  fullsong.fsc_qualify_local).
