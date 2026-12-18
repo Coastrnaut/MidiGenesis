@@ -72,6 +72,7 @@ foreach(_pc_case bands quantiles document calibrate migration resource partial a
         "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/funk-002.mgchart" "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart")
     set_tests_properties(analysis.profile_calibration_${_pc_case} PROPERTIES PASS_REGULAR_EXPRESSION "profile_calibration_check ${_pc_case}: OK" TIMEOUT 300)
 endforeach()
+set_tests_properties(analysis.profile_calibration_gameability PROPERTIES TIMEOUT 900)  # about 3 min alone: ~95 full analyses
 # MG-3688: genre selection of weights and kit keymap; parity with accept.py through one expected file.
 mg_test_program(mg_core_tests genre_selection_check "${CMAKE_CURRENT_LIST_DIR}/genre_selection_check.cpp")
 target_link_libraries(genre_selection_check PRIVATE mg_core)
