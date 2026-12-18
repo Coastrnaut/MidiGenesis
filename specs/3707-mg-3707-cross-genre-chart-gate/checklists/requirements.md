@@ -33,4 +33,4 @@
 
 - Product-facing names (schema ids, profile names, the `studio` command, error codes, "Qt-free", "no new Python") are
   constitution-mandated constraints or public contracts, not implementation details (CLAUDE.md Spec Kit note).
-- Reviewed 2026-12-18: all items pass on the first iteration.
+- Reviewed 2026-12-18 (speckit-specify, validated in place against the frozen section 9 rule): all items pass.
