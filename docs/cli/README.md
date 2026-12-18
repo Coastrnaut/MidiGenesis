@@ -2136,7 +2136,10 @@ no model call. Each row is `agree` (delivered and ready, or held and held), `dif
 judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`; files
 that differ only in the conductor's text events (the harness's credit line) count as equal, with the note
 `midi_credit_text_only`; a file whose note tracks are equal but whose conductor differs otherwise (tempo, key or
-markers as an older build wrote them) is not equal and is noted `midi_conductor_only`. With
+markers as an older build wrote them) is not equal and is noted `midi_conductor_only`. A chart that today's
+checker refuses builds no MIDI: the row has `midi_built: false`, `midi_equal: null` and the note `midi_not_built`,
+and counts in the total `midi_not_built`, never `midi_differ`. The report's `build` names the re-judging build
+(`engineVersion`, `sourceCommit`, `binary_sha256` and the rest of `--version --json`). With
 `--reason-map` (JSON, harness reason prefix to rule code) a held song's reasons are compared too. `--fake-run` counts an
 MG-3656 run folder (cells, states, joins, seam kinds, attempts, reruns, mock and real records) against an
 `mg.factory.parity.expected/1` record. The report `mg.factory.parity/1` holds rows, totals per profile, the run counts

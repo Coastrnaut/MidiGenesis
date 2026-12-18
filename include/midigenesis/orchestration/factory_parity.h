@@ -31,6 +31,7 @@ struct ParityOptions {
     std::string fakeRun;    // optional: an MG-3656 run folder
     std::string expected;   // with fakeRun: the expected run record (mg.factory.parity.expected/1)
     std::string out;        // the report file; its folder holds the scratch song folders
+    std::string binarySha256;  // sha256 of the running program, recorded in the report's `build` ("" = unknown)
 };
 struct ParityResult {
     Json report;            // mg.factory.parity/1
