@@ -1,131 +1,76 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: The CLI backend runbook lists the preflight and switch commands (MG-3467)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3437-3462-cli-messages`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-3467: MG-1224 (passed) describes the MG-1209 preflight and the MG-1215 `--backend cli` option in
+prose, because they were not on its branch. AC-1: docs/lab/engineering/runs/cli-backend-runbook.md gives the command line
+for the preflight and for `--backend cli`. AC-2: the runbook check compares every option in those lines with the `--help`
+text of mg_real_run; a planted unknown option fails.
+
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: mg_real_run has no `--help` today; what does it print? → A: a `commands:` line and one `<command>: --opt ...` line per
+  command, taken from the same option table that refuses unknown options, so the help cannot drift from what is accepted.
+- Q: Which "preflight" line does the page show? → A: the no-send key-ring probe (`--preflight yes`, chore C27) as a
+  command line, and the MG-1209 auth preflight as the first step of every `--backend cli` command (it has no command of
+  its own).
+- Q: May a test start mg_real_run (MG-1081: paid runs are never tests)? → A: only `mg_real_run --help`, as an argument of
+  the cmake check script (the test's command stays cmake); `--help` reads no file, needs no authorization and sends
+  nothing. Without the client built, its lines are skipped (lead decision, reversible).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Commands to type (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A lane operator reads the runbook and copies the preflight and the `--backend cli` command lines instead of working them
+out from prose.
 
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: the runbook shows both lines inside code blocks; `docs.cli_runbook` passes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the runbook, **When** a reader looks for the preflight, **Then** a `mg_real_run aisong --preflight yes ...`
+   line is shown in a code block.
+2. **Given** the runbook, **When** a reader looks for the CLI backend run, **Then** a `mg_real_run aisong --backend cli
+   ...` line is shown with the options the client requires.
 
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 2 - The page cannot drift (Priority: P1)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a page line with an option mg_real_run does not take for that command, **When** the runbook check runs,
+   **Then** it fails naming the option and the command.
+2. **Given** a page line with an unknown mg_real_run command, **When** the check runs, **Then** it fails naming it.
+3. **Given** the real runbook, **When** the check runs, **Then** it passes and counts the mg_real_run lines.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A command line split over two lines with a trailing `\` is checked as one line (existing rule).
+- When mg_real_run is not built, mg_real_run lines are skipped, not failed; the other checks still run.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
-
-*Example of marking unclear requirements:*
-
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **FR-001**: The runbook MUST show the preflight command line and the `--backend cli` command line in code blocks.
+- **FR-002**: `mg_real_run --help` MUST list every command with the options its option table accepts, and MUST read and
+  send nothing.
+- **FR-003**: The runbook check MUST fail on an mg_real_run line whose command or any `--option` is not in that
+  command's help line.
+- **FR-004**: The self-test MUST include a planted unknown option, a planted unknown command and a good fixture.
+- **FR-005**: The existing mg_evidence and mg_repo_check checks are unchanged.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: `docs.cli_runbook` passes on the updated page with 2 more checked lines than before.
+- **SC-002**: `docs.cli_runbook_selftest` passes with the 3 new fixtures (2 planted failures named, 1 good fixture clean).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- No score, metric or chart number changes. Documentation plus a help text and its check only.

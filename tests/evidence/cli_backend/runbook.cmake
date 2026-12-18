@@ -1,11 +1,14 @@
 # docs.cli_runbook (MG-1224): every mg_evidence and mg_repo_check command line in the CLI backend runbook's code
 # blocks must match the built tools' help, so the page cannot drift from the tools. Runs only `--help`.
-#   cmake -DEVIDENCE=<mg_evidence> -DREPO_CHECK=<mg_repo_check> -DRUNBOOK=<file> -P runbook.cmake
+#   cmake -DEVIDENCE=<mg_evidence> -DREPO_CHECK=<mg_repo_check> [-DREAL_RUN=<mg_real_run>] -DRUNBOOK=<file> -P runbook.cmake
 #   cmake -DEVIDENCE=... -DREPO_CHECK=... -DSRC=<tests/evidence/cli_backend> -DSELF_TEST=ON -P runbook.cmake
 # Rules (specs/1224-mg-1224-cli-runbook/contracts/runbook-check.md): only lines inside ``` fences; a line ending in \ is
 # joined with the next; for mg_evidence the longest command name that the line's words start with is used, and every
 # --option must be in that command's usage text or be --json; for mg_repo_check the check name must be on the `subcommands:` line
 # of `--help` and every --option in `--help`; a line starting with `claude ` fails; a page with no checked line fails.
+# MG-3467: for mg_real_run (given as REAL_RUN; only `--help` is run, which reads and sends nothing) the command must have
+# a `<command>:` line in `mg_real_run --help` and every --option must be on that line. Without REAL_RUN (the client is
+# not built) mg_real_run lines are counted as skipped.
 cmake_minimum_required(VERSION 3.25)
 
 # Help of both tools, read once.
@@ -33,6 +36,20 @@ string(REGEX REPLACE " +" ";" rc_names "${rc_line}")
 list(LENGTH rc_names rc_count)
 if(rc_count LESS 10)
     message(FATAL_ERROR "cli-runbook: no subcommand list in mg_repo_check --help")
+endif()
+
+# mg_real_run --help: one `<command>: --opt ...` line per command (MG-3467).
+set(rr_help "")
+if(REAL_RUN)
+    execute_process(COMMAND "${REAL_RUN}" --help OUTPUT_VARIABLE rr_help RESULT_VARIABLE rc TIMEOUT 60)
+    if(NOT rc STREQUAL "0")
+        message(FATAL_ERROR "cli-runbook: mg_real_run --help failed (${rc})")
+    endif()
+    string(REPLACE "\r" "" rr_help "${rr_help}")
+    string(FIND "${rr_help}" "\naisong:" p)
+    if(p EQUAL -1)
+        message(FATAL_ERROR "cli-runbook: no per-command option lines in mg_real_run --help")
+    endif()
 endif()
 
 # Checks one runbook; sets `defects` (list) and `checked` (count) in the caller.
@@ -112,6 +129,30 @@ function(check_runbook file)
                     endif()
                 endif()
             endforeach()
+        elseif(tool STREQUAL "mg_real_run")
+            if(rr_help STREQUAL "")
+                continue()  # the paid-run client is not built: skipped
+            endif()
+            math(EXPR checked "${checked} + 1")
+            if(nw LESS 2)
+                list(APPEND defects "line ${at}: mg_real_run needs a command")
+                continue()
+            endif()
+            list(GET words 1 sub)
+            string(REGEX MATCH "\n${sub}:[^\n]*" rr_line "\n${rr_help}")
+            if(rr_line STREQUAL "")
+                list(APPEND defects "line ${at}: unknown mg_real_run command ${sub}")
+                continue()
+            endif()
+            string(APPEND rr_line " ")
+            foreach(w IN LISTS words)
+                if(w MATCHES "^--")
+                    string(FIND "${rr_line}" " ${w} " p)
+                    if(p EQUAL -1)
+                        list(APPEND defects "line ${at}: unknown option ${w} for mg_real_run ${sub}")
+                    endif()
+                endif()
+            endforeach()
         elseif(tool STREQUAL "mg_repo_check")
             math(EXPR checked "${checked} + 1")
             if(nw LESS 2)
@@ -158,6 +199,22 @@ if(SELF_TEST)
             list(APPEND failures "${name}: want '${want}', got '${defects}'")
         endif()
     endforeach()
+    if(REAL_RUN)  # MG-3467: a planted unknown mg_real_run option and command fail; the good lines pass
+        foreach(pair "bad-real-run-option.md|unknown option --bogus-flag for mg_real_run aisong" "bad-real-run-command.md|unknown mg_real_run command no-such-cmd")
+            string(REPLACE "|" ";" parts "${pair}")
+            list(GET parts 0 name)
+            list(GET parts 1 want)
+            check_runbook("${F}/${name}")
+            string(FIND "${defects}" "${want}" p)
+            if(p EQUAL -1)
+                list(APPEND failures "${name}: want '${want}', got '${defects}'")
+            endif()
+        endforeach()
+        check_runbook("${F}/real-run-ok.md")
+        if(defects OR NOT checked EQUAL 2)
+            list(APPEND failures "real-run-ok.md: checked=${checked} defects=${defects}")
+        endif()
+    endif()
     if(failures)
         foreach(f IN LISTS failures)
             message("FAIL ${f}")

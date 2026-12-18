@@ -9339,6 +9339,23 @@ int run(const QStringList& args) {
     // name of another command or a repeated name is refused before anything else (exit 2), so a misspelled or misplaced
     // safety flag can never be ignored silently.
     const std::string command = args[1].toStdString();
+    // MG-3467: `mg_real_run --help` prints each command's options from the option table above (one line per command),
+    // so the CLI backend runbook's check can compare its command lines with it. It reads nothing and sends nothing.
+    if (command == "--help" && args.size() == 2) {
+        static const char* kCommands[] = {"resume", "resolve", "fullsong", "fullsong-summary", "bench", "connect", "aisong", "production", "spend-total",
+                                          "gen-census", "gen-replay"};
+        std::printf("usage: mg_real_run <command> --key value ...\ncommands:");
+        for (const char* c : kCommands) std::printf(" %s", c);
+        std::printf(" tool-bridge\n");
+        for (const char* c : kCommands) {
+            std::printf("%s:", c);
+            for (const auto& o : optionNamesFor(c)) std::printf(" --%s", o.c_str());
+            std::printf("\n");
+        }
+        std::printf("tool-bridge: --pipe\n");
+        std::fflush(stdout);
+        return 0;
+    }
     // MG-1215: the tool bridge of a CLI tool loop (MG-1210), started by Claude Code from the loop's MCP configuration:
     // `mg_real_run tool-bridge --pipe NAME`. No authorization, share, key or chain; it serves only the named local pipe.
     if (command == "tool-bridge") {
