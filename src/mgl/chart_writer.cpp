@@ -1286,14 +1286,18 @@ Result<Json> replaceChart(const Json& request) {
         return R::fail("chart.replace.request", "Expected schema mg.chart.replace/1");
     for (const auto& [name, value] : request.asObject()) {
         (void)value;
-        if (!fields.count(name)) return R::fail("chart.replace.request", "Unexpected field: " + name);
+        if (!fields.count(name))  // MG-3751: name the allowed fields
+            return R::fail("chart.replace.request", name + ": unexpected field (allowed: schema, dialect, source_sha256, lanes or scopes, legacy_reader)");
     }
     const auto dialect = dialectFromName(request["dialect"].asString());
     if (!dialect) return R::fail("chart.replace.request", "Specify funk or industrial");
     const auto base = request["source"].asString();
     if (base.empty() || base.size() > 262144) return R::fail("chart.replace.request", "Supply the parent chart (at most 256 KiB)");
+    if (!request.contains("source_sha256"))  // MG-3751: say missing, and what to put there
+        return R::fail("chart.replace.stale", "source_sha256: missing; set it to the SHA-256 of the parent chart: " + sha256Hex(base));
     if (sha256Hex(base) != request["source_sha256"].asString())
-        return R::fail("chart.replace.stale", "The parent bytes differ from source_sha256");
+        return R::fail("chart.replace.stale", "source_sha256: the parent bytes (" + sha256Hex(base) + ") differ from source_sha256 (" +
+                                                  request["source_sha256"].asString() + ")");
     const auto& lanesIn = request["lanes"];
     const auto& scopesIn = request["scopes"];
     if ((!request.contains("lanes") && !request.contains("scopes")) ||
@@ -1322,16 +1326,34 @@ Result<Json> replaceChart(const Json& request) {
         return lane + " pitch " + std::to_string(r[2]) + " at absolute ticks [" + std::to_string(r[0]) + ", " +
                std::to_string(r[0] + r[1]) + ") velocity " + std::to_string(r[3]);
     };
-    auto readRows = [&](const Json& list, const std::string& lane, int offset, int lo, int hi, Rows& out) -> Status {
-        if (!list.isArray() || list.size() == 0) return Status::fail("chart.replace.note", lane + ": supply one or more notes");
-        for (const auto& n : list.asArray()) {
+    // MG-3751: refusals start with the request position (`lanes[I].notes[J]`, 0-based) so the caller can find the note.
+    auto noteText = [](const Row& r, int offset) {
+        return "{\"start\":" + std::to_string(r[0] - offset) + ",\"duration\":" + std::to_string(r[1]) + ",\"pitch\":" +
+               std::to_string(r[2]) + ",\"velocity\":" + std::to_string(r[3]) + "}";
+    };
+    auto notePos = [](const std::string& where, const Json& list, int offset, const Row& r) {
+        if (list.isArray())
+            for (std::size_t j = 0; j < list.size(); ++j) {
+                const auto& n = list.asArray()[j];
+                if (n["start"].asInt() + offset == r[0] && n["duration"].asInt() == r[1] && n["pitch"].asInt() == r[2] &&
+                    n["velocity"].asInt() == r[3])
+                    return where + "[" + std::to_string(j) + "]";
+            }
+        return where;
+    };
+    auto readRows = [&](const Json& list, const std::string& where, const std::string& lane, int offset, int lo, int hi,
+                        Rows& out) -> Status {
+        if (!list.isArray() || list.size() == 0) return Status::fail("chart.replace.note", where + ": " + lane + ": supply one or more notes");
+        for (std::size_t j = 0; j < list.size(); ++j) {
+            const auto& n = list.asArray()[j];
+            const auto at = where + "[" + std::to_string(j) + "]: ";
             if (!n.isObject() || n.size() != 4 || !bounded(n["start"], 0, hi) || !bounded(n["duration"], 1, hi) ||
                 !bounded(n["pitch"], 0, 127) || !bounded(n["velocity"], 1, 127))
-                return Status::fail("chart.replace.note", lane + ": each note is {start, duration, pitch, velocity} with integer fields");
+                return Status::fail("chart.replace.note", at + lane + ": each note is {start, duration, pitch, velocity} with integer fields");
             Row r{static_cast<int>(n["start"].asInt()) + offset, static_cast<int>(n["duration"].asInt()),
                   static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())};
             if (r[0] < lo || r[0] >= hi || r[0] + r[1] > songEnd)
-                return Status::fail("chart.replace.note", rowText(lane, r) + " lies outside its range");
+                return Status::fail("chart.replace.note", at + rowText(lane, r) + " lies outside its range");
             out.push_back(r);
         }
         std::stable_sort(out.begin(), out.end());
@@ -1361,14 +1383,16 @@ Result<Json> replaceChart(const Json& request) {
         return okStatus();
     };
     if (request.contains("lanes")) {
-        for (const auto& entry : lanesIn.asArray()) {
+        for (std::size_t ei = 0; ei < lanesIn.size(); ++ei) {
+            const auto& entry = lanesIn.asArray()[ei];
+            const auto where = "lanes[" + std::to_string(ei) + "]";
             const auto code = entry["lane"].asString();
             const int li = info.laneIndex(code);
             if (!entry.isObject() || entry.size() != (entry.contains("generated") ? 3u : 2u) || li < 0)
-                return R::fail("chart.replace.lane", "Unknown lane: " + code);
-            if (!named.insert(code).second) return R::fail("chart.replace.request", "Lane listed twice: " + code);
+                return R::fail("chart.replace.lane", where + ": Unknown lane: " + code);
+            if (!named.insert(code).second) return R::fail("chart.replace.request", where + ": Lane listed twice: " + code);
             Rows rows;
-            if (auto st = readRows(entry["notes"], code, 0, 0, songEnd, rows); !st) return st.error();
+            if (auto st = readRows(entry["notes"], where + ".notes", code, 0, 0, songEnd, rows); !st) return st.error();
             if (auto st = readDeclared(entry, static_cast<std::size_t>(li), 0); !st) return st.error();
             const auto parentRows = events(before.tracks.at(static_cast<std::size_t>(li)));
             std::map<Row, int> crossing;  // the parent's notes that cross a section boundary are kept as they are
@@ -1382,21 +1406,34 @@ Result<Json> replaceChart(const Json& request) {
                     continue;
                 }
                 auto it = crossing.find(r);
-                if (it == crossing.end() || it->second == 0)
-                    return R::fail("chart.replace.crossing", rowText(code, r) + " crosses a section boundary and is not a crossing note of the parent");
+                if (it == crossing.end() || it->second == 0) {
+                    std::string open;  // MG-3751: the parent's crossing notes not yet matched, to copy back unchanged
+                    int listed = 0;
+                    for (const auto& [c, left] : crossing)
+                        if (left > 0 && listed++ < 4) open += (open.empty() ? "" : ", ") + noteText(c, 0);
+                    return R::fail("chart.replace.crossing",
+                                   notePos(where + ".notes", entry["notes"], 0, r) + ": " + rowText(code, r) +
+                                       " crosses a section boundary and is not a crossing note of the parent; a note that crosses a "
+                                       "section boundary must be one of the parent's crossing notes, sent unchanged (start, duration, "
+                                       "pitch, velocity)" + (open.empty() ? std::string() : "; the parent's unmatched crossing notes: " + open));
+                }
                 --it->second;
             }
             for (const auto& [r, left] : crossing)
-                if (left > 0) return R::fail("chart.replace.crossing", "The parent's crossing note " + rowText(code, r) + " is missing");
+                if (left > 0)
+                    return R::fail("chart.replace.crossing", where + ".notes: The parent's crossing note " + rowText(code, r) +
+                                                                 " is missing; send it unchanged: " + noteText(r, 0));
         }
     }
     if (request.contains("scopes")) {
         std::set<std::pair<std::string, std::int64_t>> seen;
-        for (const auto& entry : scopesIn.asArray()) {
+        for (std::size_t ei = 0; ei < scopesIn.size(); ++ei) {
+            const auto& entry = scopesIn.asArray()[ei];
+            const auto where = "scopes[" + std::to_string(ei) + "]";
             const auto code = entry["lane"].asString();
             const int li = info.laneIndex(code);
             if (!entry.isObject() || entry.size() != (entry.contains("generated") ? 4u : 3u) || li < 0)
-                return R::fail("chart.replace.lane", "Unknown lane: " + code);
+                return R::fail("chart.replace.lane", where + ": Unknown lane: " + code);
             if (named.count(code)) return R::fail("chart.replace.request", "Lane " + code + " is in both lanes and scopes");
             if (!bounded(entry["section"], 1, static_cast<int>(sectionCount)))
                 return R::fail("chart.replace.request", code + ": section out of range");
@@ -1404,10 +1441,12 @@ Result<Json> replaceChart(const Json& request) {
                 return R::fail("chart.replace.request", code + ": section listed twice");
             const auto s = static_cast<std::size_t>(entry["section"].asInt() - 1);
             Rows rows;
-            if (auto st = readRows(entry["notes"], code, bounds[s], bounds[s], bounds[s + 1], rows); !st) return st.error();
+            if (auto st = readRows(entry["notes"], where + ".notes", code, bounds[s], bounds[s], bounds[s + 1], rows); !st) return st.error();
             if (auto st = readDeclared(entry, static_cast<std::size_t>(li), bounds[s]); !st) return st.error();
             for (const auto& r : rows)
-                if (r[0] + r[1] > bounds[s + 1]) return R::fail("chart.replace.crossing", rowText(code, r) + " exceeds its section");
+                if (r[0] + r[1] > bounds[s + 1])
+                    return R::fail("chart.replace.crossing", notePos(where + ".notes", entry["notes"], bounds[s], r) + ": " +
+                                                                 rowText(code, r) + " exceeds its section (scopes notes end by the section end)");
             wanted[static_cast<std::size_t>(li)][s] = std::move(rows);
         }
     }

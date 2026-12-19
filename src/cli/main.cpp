@@ -244,6 +244,10 @@ const char* usageText() {
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]|--empty] [--legacy-reader] [--out NEW.mgchart]\n"
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
                  "  midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--legacy-reader] [--out NEW.mgchart]   (mg.chart.replace/1: full notes of whole lanes or sections; one final-state check; --out only on success)\n"
+                 "      request: {\"schema\":\"mg.chart.replace/1\",\"dialect\":\"funk\",\"source_sha256\":\"SHA\",\"scopes\":[{\"lane\":\"BASS\",\"section\":3,\"notes\":NOTES}]}\n"
+                 "      (SHA and NOTES: request.source_sha256 and request.notes of chart-extract PARENT --dialect funk --section 3 --lane BASS --boundary-policy preserve;\n"
+                 "      a note is {start, duration, pitch, velocity} in ticks; scopes: start from the section start, notes end by the section end;\n"
+                 "      lanes: [{\"lane\":CODE,\"notes\":[...]}] with absolute starts, keeping the parent's crossing notes unchanged; no source field)\n"
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--legacy-reader] [--out REQUEST.json]\n"
                  "  midigenesis chart-import FILE.mid --out SONG.mgchart [--dialect funk|industrial] [--report REPORT.json]   (MG-3714: whole MIDI song -> one CHART 3 chart; report mg.chart.import/1 on stdout; refusal exit 4, nothing written)\n"
                  "  midigenesis chart-patch-profile PROFILE.json --dialect funk|industrial --lane CODE   (checks a patch profile; prints its SHA-256)\n"
@@ -2006,6 +2010,77 @@ int cmdChartExtract(const Args& a) {
     return 0;
 }
 
+// MG-3751: the 1-based line where the value at PATH (`source`, `lanes[0].notes[57]`) starts in a JSON text, or 0.
+// A small walk over strings, objects and arrays; the text was already parsed, so it is well formed.
+int requestLine(const std::string& text, const std::string& path) {
+    std::vector<std::string> want;  // keys and [index] steps
+    for (std::size_t i = 0; i < path.size();) {
+        if (path[i] == '.') { ++i; continue; }
+        const std::size_t end = path.find_first_of(".[", path[i] == '[' ? i + 1 : i);
+        if (path[i] == '[') {
+            const std::size_t close = path.find(']', i);
+            if (close == std::string::npos) return 0;
+            want.push_back(path.substr(i, close - i + 1));
+            i = close + 1;
+        } else {
+            want.push_back(path.substr(i, end == std::string::npos ? std::string::npos : end - i));
+            i = end == std::string::npos ? path.size() : end;
+        }
+    }
+    struct Frame { bool array; int index; std::string key; };
+    std::vector<Frame> stack;
+    int line = 1;
+    std::string lastKey;
+    bool expectKey = false;
+    auto here = [&]() {  // the path of a value starting now
+        std::vector<std::string> p;
+        for (const auto& f : stack) p.push_back(f.array ? "[" + std::to_string(f.index) + "]" : f.key);
+        return p;
+    };
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        const char c = text[i];
+        if (c == '\n') { ++line; continue; }
+        if (c == ' ' || c == '\t' || c == '\r' || c == ',' ) {
+            if (c == ',' && !stack.empty()) { if (stack.back().array) ++stack.back().index; else expectKey = true; }
+            continue;
+        }
+        if (c == '"') {
+            std::string str;
+            std::size_t j = i + 1;
+            for (; j < text.size() && text[j] != '"'; ++j) {
+                if (text[j] == '\\') ++j;
+                else str += text[j];
+            }
+            if (!stack.empty() && !stack.back().array && expectKey) {
+                stack.back().key = str;
+                expectKey = false;
+                i = j;
+                continue;
+            }
+            if (here() == want) return line;
+            i = j;
+            continue;
+        }
+        if (c == ':') continue;
+        if (c == '}' || c == ']') { stack.pop_back(); continue; }
+        if (!stack.empty() && here() == want) return line;  // a value starts here
+        if (stack.empty() && want.empty()) return line;
+        if (c == '{') { stack.push_back({false, 0, {}}); expectKey = true; }
+        else if (c == '[') stack.push_back({true, 0, {}});
+    }
+    return 0;
+}
+
+// MG-3751: "REQUEST line N: " before a refusal whose message starts with a request position.
+std::string requestWhere(const std::string& file, const std::string& text, const std::string& message) {
+    const auto colon = message.find(": ");
+    if (colon == std::string::npos || colon == 0) return {};
+    const auto pos = message.substr(0, colon);
+    if (pos.find_first_not_of("abcdefghijklmnopqrstuvwxyz_0123456789[].") != std::string::npos) return {};
+    const int line = requestLine(text, pos);
+    return line > 0 ? file + " line " + std::to_string(line) + ": " : std::string();
+}
+
 // MG-3644: replace whole lanes (or single sections) of a parent chart; --out is written only after every check passes.
 int cmdChartReplace(const Args& a) {
     if (a.positional.size() != 1 || !a.has("base")) return usage();
@@ -2016,13 +2091,18 @@ int cmdChartReplace(const Args& a) {
     limits.strictUtf8 = limits.strictIntegers = true;
     auto request = Json::parse(raw.value(), limits);
     if (!request || !request.value().isObject()) return fail(4, "chart-replace expects a JSON object");
-    if (request.value().contains("source")) return fail(2, "supply the parent with --base");
+    if (request.value().contains("source"))  // MG-3751: name the field and its line
+        return fail(2, input + " line " + std::to_string(requestLine(raw.value(), "source")) +
+                           ": source: remove it from the request; --base supplies the parent chart");
     auto base = readText(a.get("base"), 262144);
     if (!base) return fail(3, base.error().message);
     request.value()["source"] = base.value();
     if (a.has("legacy-reader")) request.value()["legacy_reader"] = true;  // MG-3683 amendment 001
     const auto result = chart::replaceChart(request.value());
-    if (!result) return chartRefusal(result.error());
+    if (!result) {
+        const auto& e = result.error();
+        return fail(chartRefusalCode(e.code), requestWhere(input, raw.value(), e.message) + "[" + e.code + "] " + e.message);
+    }
     if (a.has("out")) {
         const auto path = a.get("out");
         if (path.empty() || sameFile(input, path) || sameFile(a.get("base"), path)) return fail(2, "choose a separate output path");

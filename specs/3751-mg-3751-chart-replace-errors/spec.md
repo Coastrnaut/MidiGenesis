@@ -77,6 +77,6 @@ A writer builds a replace request by hand. Today (F#8): (a) a `source` field giv
 ## Assumptions
 
 - MG-3749 sets the exit codes; MG-3750 sets the help layout; this feature adds the example lines to the chart-replace usage.
-- The MCP `chart.replace` path gets the same core messages (with positions); only the line prefix is CLI-only because MCP has no request file.
+- chart-replace has no MCP tool (it is CLI-only in the parity table); the positions come from the core, so any later caller gets them, and the line prefix is added by the command line, which has the request file.
 - Refusal codes (`chart.replace.stale`, `.crossing`, `.note`, `.request`, `.lane`) are unchanged, so callers that match codes keep working; only the message text after the code changes.
 - Planted inputs only: `tests/fixtures/chart/funk-002.mgchart`.
