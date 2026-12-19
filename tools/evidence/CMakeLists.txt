@@ -53,6 +53,7 @@ add_library(mg_evidence_lib STATIC
     build_commands.cpp
     fidelity.cpp  # MG-3713: translation fidelity comparator
     fidelity_commands.cpp  # MG-3713: fidelity-compare, -members, -run, -report
+    contract_options_commands.cpp  # MG-3727: contract-options
     pyfmt.cpp
     entries.cpp
     results.cpp

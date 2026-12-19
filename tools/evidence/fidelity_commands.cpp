@@ -1,7 +1,8 @@
 // MG-3713: `mg_evidence fidelity-compare | fidelity-members | fidelity-run | fidelity-report`
 // (specs/3713-mg-3713-translation-fidelity-set, contracts/cli.md). The rules are in fidelity.cpp.
-// Exit: 0 ok, 2 usage, 3 io, 5 validation, 7 an output exists without --overwrite. Offline: the only program started
-// is the recorded product binary named by --midigenesis (fidelity-run).
+// Exit: 0 ok, 2 usage, 3 io, 5 validation (MG-3720: evidence.validation.runner_fault for a run that cannot be measured),
+// 7 an output exists without --overwrite. Offline: the only program started is the recorded product binary named by
+// --midigenesis (fidelity-run), through mg_evidence_poll's exec launch (MG-3720).
 #include "cli.h"
 #include "commands.h"
 #include "fidelity.h"
@@ -16,6 +17,7 @@
 #include <future>
 #include <map>
 #include <mutex>
+#include <set>
 #include <sstream>
 #include <system_error>
 
@@ -252,6 +254,37 @@ std::vector<Member> readMembers(const std::string& text) {
 
 struct Stage { bool ok; std::string reason; };
 
+std::string firstLine(const std::string& s);
+
+// MG-3720: a fault of the runner or its product call, not of a member: the run stops with exit 5.
+[[noreturn]] void runnerFault(const std::string& message) { fail(kExitValidation, "evidence.validation.runner_fault", message); }
+
+// MG-3720 FR-009: --members names members.tsv or members.json; for members.json the members.tsv beside it must hash to
+// the members_sha256 it records. Returns the members.tsv text.
+std::string readMembersFile(const fs::path& p) {
+    if (p.extension() != ".json") return readOrFail(p);
+    auto doc = Json::parse(readOrFail(p));
+    if (!doc || !doc.value().isObject() || !doc.value()["members_sha256"].isString())
+        runnerFault("--members " + pathToUtf8(p) + " is not a members.json that records members_sha256");
+    const std::string text = readOrFail(p.parent_path() / "members.tsv");
+    if (sha256(text) != doc.value()["members_sha256"].asString())
+        runnerFault("members.tsv beside " + pathToUtf8(p) + " does not hash to the members_sha256 it records");
+    return text;
+}
+
+// One product call through mg_evidence_poll's exec launch (MG-3720 FR-005..007): arguments travel as JSON, so '%', quotes
+// and spaces reach the child unchanged; a stage still running at the limit is stopped ("timeout"); a call that cannot
+// start is a runner fault.
+Stage productCall(const std::string& exe, const std::vector<std::string>& args, const fs::path& work, double timeoutS) {
+    std::vector<std::string> argv{exe};
+    argv.insert(argv.end(), args.begin(), args.end());
+    const TimedResult r = runTimed(argv, work, timeoutS);
+    if (!r.started) runnerFault("the product call " + (args.empty() ? std::string() : args.front()) + " cannot start: " + r.startError);
+    if (!r.exit) return {false, "timeout"};
+    if (*r.exit == 0) return {true, {}};
+    return {false, "exit " + std::to_string(*r.exit) + ": " + firstLine(r.err.empty() ? r.out : r.err)};
+}
+
 std::string firstLine(const std::string& s) {
     std::string l = s.substr(0, s.find('\n'));
     if (!l.empty() && l.back() == '\r') l.pop_back();
@@ -275,31 +308,32 @@ void chartCompare(const Member& m, const fs::path& chart1, const fs::path& chart
         if (d.examples.size() < 3) d.examples.push_back("chart:" + e);
 }
 
-std::string rowFor(const Member& m, const std::string& exe, const std::string& importCommand, const fs::path& work, std::mutex& launch) {
+struct RunConfig {
+    std::string exe, importCommand, setBDialect;
+    double timeoutS = 600;
+};
+
+std::string rowDialect(const Member& m, const RunConfig& rc) { return m.dialect.empty() && m.set == "B" ? rc.setBDialect : m.dialect; }
+
+std::string rowFor(const Member& m, const RunConfig& rc, const fs::path& work) {
+    const std::string& importCommand = rc.importCommand;
+    const std::string dialect = rowDialect(m, rc);
     std::error_code ec;
     fs::remove_all(work, ec);
     fs::create_directories(work, ec);
     std::string reached = "input";
     fid::Diff d;
-    auto product = [&](std::vector<std::string> args) -> Stage {
-        ProcResult r;
-        {
-            std::lock_guard<std::mutex> g(launch);  // one start at a time through the allowlisted launcher
-            r = runProgram(exe, args, work);
-        }
-        if (r.rc == 0) return {true, {}};
-        return {false, "exit " + std::to_string(r.rc) + ": " + firstLine(r.err.empty() ? r.out : r.err)};
-    };
+    auto product = [&](const std::vector<std::string>& args) { return productCall(rc.exe, args, work, rc.timeoutS); };
     auto exportStage = [&](const fs::path& chart, const fs::path& midi) {
-        std::vector<std::string> args{"midi-export", pathToUtf8(chart)};
-        if (!m.dialect.empty()) { args.push_back("--dialect"); args.push_back(m.dialect); }
+        std::vector<std::string> args{"midi-export", pathToUtf8(chart), "--dialect", dialect};
         args.push_back("--out");
         args.push_back(pathToUtf8(midi));
         return product(args);
     };
     auto importStage = [&](const fs::path& midi, const fs::path& chart) -> Stage {
         if (importCommand.empty()) return {false, "no_midi_to_mgchart_importer"};
-        std::vector<std::string> args{importCommand, pathToUtf8(midi)};  // MG-3714: chart-import FILE.mid --out SONG.mgchart
+        // MG-3714: chart-import FILE.mid --out SONG.mgchart; MG-3720: with the row's dialect, as the export stage.
+        std::vector<std::string> args{importCommand, pathToUtf8(midi), "--dialect", dialect};
         args.push_back("--out");
         args.push_back(pathToUtf8(chart));
         return product(args);
@@ -309,6 +343,8 @@ std::string rowFor(const Member& m, const std::string& exe, const std::string& i
     bool compared = false;
     if (!input || m.sha.empty()) {
         d.add(fid::kParse, 1, "input");
+    } else if (sha256(*input) != m.sha) {
+        d.add(fid::kParse, 1, "input_sha_mismatch");  // MG-3720 FR-008: never measure other bytes than the list's
     } else if (m.set == "A") {
         const fs::path midi1 = work / "midi1.mid", chart2 = work / "chart2.mgchart", midi2 = work / "midi2.mid";
         Stage s = exportStage(pathFromUtf8(m.path), midi1);
@@ -351,17 +387,63 @@ std::string rowsHeader() {
     return h + "\texamples\n";
 }
 
+// A planted two-note song (format 0, PPQ 480) for the probe.
+std::string probeSong() {
+    const unsigned char b[] = {'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 0, 0, 1, 0x01, 0xE0, 'M', 'T', 'r', 'k', 0, 0, 0, 22,
+                               0x00, 0x90, 60, 90, 0x83, 0x60, 0x80, 60, 64, 0x00, 0x90, 64, 90, 0x83, 0x60, 0x80, 64, 64,
+                               0x00, 0xFF, 0x2F, 0x00};
+    return std::string(reinterpret_cast<const char*>(b), sizeof b);
+}
+
+void probe(const RunConfig& cfg, const std::string& dialect, const fs::path& dir) {
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir, ec);
+    auto check = [&](const char* stage, const std::vector<std::string>& args) {
+        const Stage s = productCall(cfg.exe, args, dir, cfg.timeoutS);
+        if (!s.ok && (s.reason == "timeout" || s.reason.rfind("exit 2:", 0) == 0)) {
+            fs::remove_all(dir, ec);
+            runnerFault(std::string("the probe of the ") + stage + " stage with dialect " + dialect + " failed (" + s.reason +
+                        "): fix the product command line before any row runs");
+        }
+        return s.ok;
+    };
+    const fs::path mid = dir / "probe.mid", chart = dir / "probe.mgchart", back = dir / "back.mid";
+    if (!cfg.importCommand.empty()) {
+        if (!writeBytes(mid, probeSong())) runnerFault("cannot write the probe song in " + pathToUtf8(dir));
+        if (check("import", {cfg.importCommand, pathToUtf8(mid), "--dialect", dialect, "--out", pathToUtf8(chart)}))
+            check("export", {"midi-export", pathToUtf8(chart), "--dialect", dialect, "--out", pathToUtf8(back)});
+    } else {
+        if (!writeBytes(chart, "CHART 3\nSONG \"probe\"\nSECTION \"a\" bars=1\nEND OF SONG\n"))
+            runnerFault("cannot write the probe chart in " + pathToUtf8(dir));
+        check("export", {"midi-export", pathToUtf8(chart), "--dialect", dialect, "--out", pathToUtf8(back)});
+    }
+    fs::remove_all(dir, ec);
+}
+
 Outcome runRun(const Args& a) {
     const fs::path membersPath = pathFromUtf8(required(a, "members"));
     const std::string wantSha = required(a, "members-sha256");
-    const std::string exe = required(a, "midigenesis");
-    const std::string importCommand = a.value("import-command").value_or("");
+    RunConfig cfg;
+    cfg.exe = required(a, "midigenesis");
+    cfg.importCommand = a.value("import-command").value_or("");
+    const std::string& exe = cfg.exe;
+    const std::string& importCommand = cfg.importCommand;
+    cfg.setBDialect = a.value("set-b-dialect").value_or("");
+    if (a.value("set-b-dialect") && !mg::chart::dialectFromName(cfg.setBDialect))
+        fail(kExitUsage, "evidence.usage.argument", "--set-b-dialect takes funk or industrial");
+    if (const auto t = a.value("stage-timeout")) {
+        if (t->empty() || t->size() > 5 || t->find_first_not_of("0123456789") != std::string::npos || std::stoll(*t) < 1 ||
+            std::stoll(*t) > 86400)
+            fail(kExitUsage, "evidence.usage.argument", "--stage-timeout takes a whole number of seconds from 1 to 86400");
+        cfg.timeoutS = static_cast<double>(std::stoll(*t));
+    }
     const fs::path dir = pathFromUtf8(required(a, "out-dir"));
     const std::int64_t jobs = positiveOption(a, "jobs", 1);
     refuseInsideGit(dir);
     const fs::path runJson = dir / "run.json", rows = dir / "rows.tsv";
     refuseExisting({runJson, rows}, a.flag("overwrite"));
-    const std::string text = readOrFail(membersPath);
+    const std::string text = readMembersFile(membersPath);
     if (sha256(text) != wantSha)
         fail(kExitValidation, "evidence.validation.members_sha256", "members.tsv has sha256 " + sha256(text) + ", not " + wantSha);
     const auto members = readMembers(text);
@@ -370,8 +452,19 @@ Outcome runRun(const Args& a) {
     defLine = defLine.substr(13);
     const std::string defSha = defLine.substr(0, defLine.find(' '));
     const bool pinned = defLine.size() > defSha.size() && defLine.substr(defSha.size() + 1) == "pinned";
+    // MG-3720 FR-003: every row has a dialect before anything is written.
+    std::set<std::string> dialects;
+    for (const auto& m : members) {
+        const std::string d = rowDialect(m, cfg);
+        if (d.empty())
+            runnerFault(m.set == "B" ? "set B member " + m.id + " has no dialect: give --set-b-dialect funk|industrial"
+                                     : "set A member " + m.id + " has no dialect");
+        dialects.insert(d);
+    }
     const auto binSha = fileSha256(pathFromUtf8(exe));
-    if (!binSha) fail(kExitIo, "evidence.io.read", "cannot read the product binary " + exe);
+    if (!binSha) runnerFault("cannot read the product binary " + exe);
+    // MG-3720 FR-004 (research P6): each stage once per dialect on a planted song before any row.
+    for (const auto& d : dialects) probe(cfg, d, dir / "work" / ("probe-" + d));
     // FR-015: the binary and inputs are recorded before the first round trip.
     JsonObject run;
     run["schema"] = "mg.fidelity.run.v1";
@@ -380,20 +473,36 @@ Outcome runRun(const Args& a) {
     run["members_sha256"] = wantSha;
     run["binary_sha256"] = *binSha;
     run["import_command"] = importCommand.empty() ? Json() : Json(importCommand);
+    run["set_b_dialect"] = cfg.setBDialect.empty() ? Json() : Json(cfg.setBDialect);
+    run["stage_timeout_s"] = static_cast<std::int64_t>(cfg.timeoutS);
     run["members"] = static_cast<std::int64_t>(members.size());
     writeOrFail(runJson, Json(std::move(run)).dump(2) + "\n");
     std::vector<std::string> out(members.size());
     std::atomic<std::size_t> next{0};
-    std::mutex launch;
+    std::atomic<bool> stop{false};
     auto worker = [&]() {
-        for (std::size_t i = next++; i < members.size(); i = next++)
-            out[i] = rowFor(members[i], exe, importCommand, dir / "work" / members[i].id, launch);
+        for (std::size_t i = next++; i < members.size() && !stop; i = next++) {
+            try {
+                out[i] = rowFor(members[i], cfg, dir / "work" / members[i].id);
+            } catch (...) {
+                stop = true;  // MG-3720 FR-007: a call that cannot start stops the run; the fault is rethrown below
+                throw;
+            }
+        }
     };
     std::vector<std::future<void>> pool;  // std::async, as runall.cpp starts its workers
     for (std::int64_t j = 0; j < jobs; ++j) pool.push_back(std::async(std::launch::async, worker));
-    for (auto& t : pool) t.get();
+    std::exception_ptr fault;
+    for (auto& t : pool) {
+        try {
+            t.get();
+        } catch (...) {
+            if (!fault) fault = std::current_exception();
+        }
+    }
     std::error_code ec;
     fs::remove_all(dir / "work", ec);
+    if (fault) std::rethrow_exception(fault);
     std::string table = rowsHeader();
     for (const auto& r : out) table += r;
     writeOrFail(rows, table);
@@ -411,7 +520,7 @@ Outcome runReport(const Args& a) {
     const fs::path membersPath = pathFromUtf8(required(a, "members"));
     const fs::path out = pathFromUtf8(required(a, "out"));
     refuseExisting({out}, a.flag("overwrite"));
-    const std::string rowsText = readOrFail(rowsPath), runText = readOrFail(runPath), membersText = readOrFail(membersPath);
+    const std::string rowsText = readOrFail(rowsPath), runText = readOrFail(runPath), membersText = readMembersFile(membersPath);
     auto run = Json::parse(runText);
     if (!run || !run.value().isObject() || run.value()["schema"].asString() != "mg.fidelity.run.v1")
         fail(kExitValidation, "evidence.validation.run", "--run is not an mg.fidelity.run.v1 document");
@@ -538,15 +647,16 @@ std::vector<Command> fidelityCommands() {
     run.name = "fidelity-run";
     run.summary = "MG-3713: run the chart and MIDI round trips through one recorded product binary";
     run.schema = "mg.fidelity.run.v1";
-    run.usage = "--members <members.tsv> --members-sha256 <hex> --midigenesis <exe> [--import-command <subcommand>] --out-dir <dir> [--jobs N] [--overwrite]";
-    run.valueOptions = {"members", "members-sha256", "midigenesis", "import-command", "out-dir", "jobs"};
+    run.usage = "--members <members.tsv|members.json> --members-sha256 <hex> --midigenesis <exe> [--import-command <subcommand>] "
+                "[--set-b-dialect funk|industrial] [--stage-timeout SECONDS] --out-dir <dir> [--jobs N] [--overwrite]";
+    run.valueOptions = {"members", "members-sha256", "midigenesis", "import-command", "set-b-dialect", "stage-timeout", "out-dir", "jobs"};
     run.flagOptions = {"overwrite"};
     run.run = runRun;
     Command rep;
     rep.name = "fidelity-report";
     rep.summary = "MG-3713: aggregate fidelity rows into shares, Wilson bounds and verdicts (no paths, no per-song rows)";
     rep.schema = "mg.fidelity.report.v1";
-    rep.usage = "--rows <rows.tsv> --run <run.json> --members <members.tsv> --out <report.json> [--overwrite]";
+    rep.usage = "--rows <rows.tsv> --run <run.json> --members <members.tsv|members.json> --out <report.json> [--overwrite]";
     rep.valueOptions = {"rows", "run", "members", "out"};
     rep.flagOptions = {"overwrite"};
     rep.run = runReport;

@@ -2105,6 +2105,11 @@ int cmdChartImport(const Args& a) {
         std::cerr << result.refusalCode << ": " << result.refusalMessage << "\n";
         return 4;
     }
+    // MG-3728: a lane chosen by order (no lane name, no fitting program) is a warning, not a refusal.
+    for (const auto& d : result.report["diagnostics"].asArray())
+        if (d["code"].asString() == "chart.import.lane_by_order")
+            std::cerr << "warning: chart.import.lane_by_order: " << d["count"].asInt()
+                      << " part(s) took a lane by order (no lane name, no fitting program)\n";
     if (auto st = writeTextAtomic(a.get("out"), result.chart, false); !st) return fail(6, st.error().message);
     if (a.has("report"))
         if (auto st = writeTextAtomic(a.get("report"), report, false); !st) return fail(6, st.error().message);

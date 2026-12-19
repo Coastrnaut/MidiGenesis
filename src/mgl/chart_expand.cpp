@@ -77,6 +77,7 @@ public:
             if (auto m = doc.laneMidi.find(l.code); m != doc.laneMidi.end()) {  // MG-3714: LANE line
                 bl.info.channel = m->second.channel;
                 bl.program = m->second.program;
+                if (!m->second.name.empty()) bl.info.trackName = m->second.name;  // MG-3729
             }
             song_.lanes.push_back(std::move(bl));
         }
@@ -470,8 +471,11 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         } else notes.resize(beforeTake.at(code));
         const auto placement = "s" + std::to_string(si + 1) + ".take." + code;
         int index = 0;
+        // MG-3729: in a chart with MAP lines (an imported song) a note of the last section may ring up to four quarter
+        // notes past the song's end, inside the export's end-of-track tail.
+        const int overhang = d_.exactMap && si + 1 == d_.sections.size() ? 4 * d_.ppq : 0;
         for (const auto& n : take.notes) {
-            if (n.start + n.duration > song_.now - starts.front())
+            if (n.start + n.duration > song_.now - starts.front() + overhang)
                 py::raise("ValueError", "TAKE exceeds section at line " + std::to_string(take.line));
             const int at = starts.front() + n.start;
             NoteTrace trace;
