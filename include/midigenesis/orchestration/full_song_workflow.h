@@ -59,6 +59,7 @@ struct StudyWindow {
 std::vector<StudyWindow> studyWindows(const Composition& reference, int windowBars = kStudyWindowBars);
 Result<TaskGraph> studyPlan(const std::vector<StudyWindow>& windows);
 // Notes of the window's track whose onset lies in the window; sustains are clipped at the section end (counted).
+// Reference notes sharing start and pitch become one note, the longer (MG-2166 refuses a patch that writes two).
 NotePatch windowPatch(const Composition& reference, const StudyWindow& w, int* clipped = nullptr);
 // From the window start to the last bar the window's (clipped) notes touch, never beyond the section.
 IngestScope windowScope(const Composition& reference, const StudyWindow& w);
