@@ -16,7 +16,7 @@
 
 **Goal**: `song.read {branch: <draft>}` answers with the draft head. **Independent test**: the draft read shows the draft's notes; the default read shows main's.
 
-- [ ] T003 [US1] In tests/core_standalone/mcp_score_reader_draft_check.cpp assert: `song.read` with the draft name and `include_score` returns `branch` = draft name, the draft head revision, and a summary whose note count is 5 (main has 4) and a score text whose Lead pitches are the draft's; `song.read` without branch returns main's head; every branch head is unchanged after the reads (FR-002, FR-006, SC-001)
+- [ ] T003 [US1] In tests/core_standalone/mcp_score_reader_draft_check.cpp assert: `song.read` with the draft name and `include_score` returns `branch` = draft name, the draft head revision, and a summary whose note count is 5 (main has 4) and a score text whose Lead pitches are the draft's; `song.read` without branch returns main's head; `song.history` of the draft lists the draft head first; every branch head is unchanged after the reads (FR-002, FR-006, SC-001)
 - [ ] T004 [US1] In src/mcp/tools/song_workspace_tools.cpp change `read` to run the shared command `snapshot.read {branch}` through the existing `command()` helper (assistant actor, `score.read` grant unchanged) instead of calling the service's snapshot directly (FR-001)
 - [ ] T005 [US1] In src/mcp/tools/song_workspace_tools.cpp build the answer from the command result: `branch` = result.branch.name, `revision` = result.revision, `revision_token` = result.token, `plan_state` = result.planState, `summary` from `compositionFromJson(result.score)`, `score` = result.score dumped only when `include_score` is true; output schema unchanged (FR-003, FR-005a)
 
@@ -25,7 +25,7 @@
 **Goal**: the command-line route (shared command with the command-line actor) and MCP agree. **Independent test**: field-by-field equality and one shared refusal code.
 
 - [ ] T006 [US2] In tests/core_standalone/mcp_score_reader_draft_check.cpp read the draft and main through `ws::executeCommand(makeCommand("snapshot.read", {branch}), hostActor(Host::Cli))` and assert equality with MCP `song.read` of branch name, revision, token, plan state and canonical score text (FR-004, SC-002)
-- [ ] T007 [US2] In tests/core_standalone/mcp_score_reader_draft_check.cpp read an unknown branch on both routes and assert both refuse with the same error code and no branch head moved (FR-005, SC-003)
+- [ ] T007 [US2] In tests/core_standalone/mcp_score_reader_draft_check.cpp read an unknown branch on both routes and assert both refuse with the same error code and no branch head moved; then mark the store read-only and assert the draft still reads on both routes with the same fields (FR-005, SC-003, Edge Cases)
 - [ ] T008 [US2] In tests/core_standalone/mcp_score_reader_draft_check.cpp add a planted case: an MCP-style reader that ignores the branch and reads main must fail the draft assertion of T003 (the ledger's fail text "The MCP reader reads only main")
 
 ## Phase 5: Polish
