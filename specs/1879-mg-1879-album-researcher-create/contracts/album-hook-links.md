@@ -10,5 +10,7 @@ and `Json albumHookLinksJson(const AlbumHookLinkReport&)` in `midigenesis/analys
 3. Hook notes: the notes of the first occurrence (its note ids, in time order).
 4. Search: `albumMotifMap(measured songs, {hook})` with the given options. For every other measured song whose cell has
    `wholeUses > 0` and `foundAboveChance`: one link; target place = its first whole-use occurrence (earliest start).
+   A hook can link to several songs (one link per target). Links are listed in source album order, then hook order,
+   then target album order.
 5. JSON: `{"schema":"mg.album.hook_links/1","note":"similarity against chance, not a quality judgement and not a
    finding of copying","songs":[...],"hooks":[...],"held_out":N,"links":[...]}`, sorted keys, byte-identical on rerun.

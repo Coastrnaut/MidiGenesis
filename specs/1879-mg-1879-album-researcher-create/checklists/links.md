@@ -39,8 +39,8 @@ Ownership: `[x]` means the reviewer (this agent, autonomous run) judged the item
 
 ## Added by the Skill run (2026-12-19)
 
-- [ ] CHK017 Is it stated that one hook can link to several target songs (one link per target)? [Completeness, contracts §4]
-- [ ] CHK018 Is the order of the links in the report fixed (source album order, hook order, target album order)? [Clarity, Spec §FR-005, contracts §5]
+- [x] CHK017 Is it stated that one hook can link to several target songs (one link per target)? [Completeness, contracts §4]
+- [x] CHK018 Is the order of the links in the report fixed (source album order, hook order, target album order)? [Clarity, Spec §FR-005, contracts §5]
 
 ## Notes
 
