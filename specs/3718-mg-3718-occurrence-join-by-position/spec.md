@@ -49,6 +49,12 @@ note id, not by its time. Positions therefore come from the exported MIDI file t
 - Q: Does the section 9 harness (`editGates`) also fail without a hook? → A: No. Only `target check` requires a measured
   hook; `editGates` keeps the hook row out when given neither record nor notes (reported not_measured), and measures it
   when notes are given.
+- Q: How is a note whose length changed (same lane and onset) reported? → A: Durations must also agree within a
+  thirty-second note, so a longer change lists the note as `removed` plus `added`; for a hook note that means broken.
+  (On the fixture, one added bass note per bar shortens the 4 notes before it: 4 removed and 8 added, all in the bass lane.)
+- Q: Which sidecar is "v1's own"? → A: The one `midi-export V1 --dialect D --occurrences` writes with its default credit
+  ("MG Chart") and no lineage, written as the document plus a newline; `target check` rebuilds it from the v1 chart text
+  only when a hook definition is given, so scores and every other gate are unchanged.
 
 ## User Scenarios & Testing
 
@@ -63,8 +69,9 @@ lock-check against the v1 hook lock.
 
 **Acceptance Scenarios**:
 
-1. **Given** v1 and a v4 that adds bass notes elsewhere (every later attack nudged by the humanizer), **When** joined by
-   position, **Then** the join lists the 4 added notes only, its `trace_sha256` is null, and lock-check over it passes.
+1. **Given** v1 and a v4 that adds a bass note per bar elsewhere (every later attack nudged by the humanizer), **When**
+   joined by position, **Then** the join lists only bass-lane notes (4 removed, 8 added: the 4 shortened notes and the 4
+   new ones), its `trace_sha256` is null, and lock-check over it passes.
 2. **Given** a v4 that re-pitches the hook in place, **When** joined and lock-checked, **Then** lock-check exits 5 with
    `chart.lock.occurrence_changed` and the changed hook rows.
 3. **Given** a MIDI file that is not the sidecar's, **When** joined, **Then** the join is refused with
@@ -101,7 +108,7 @@ lock-check against the v1 hook lock.
   [--out FILE]` MUST write an mg.occurrences.join/1 document with `match` "position", `trace_sha256` null,
   `before_sha256`/`after_sha256` of the sidecar files, both MIDI sha256s, `tolerance_ticks`, counts (matched, changed,
   removed, added) and the listed occurrences, each with `kind`, `lane`, a `section` ("bar N"), `logical_before`,
-  `logical_after` and the before/after onset, duration and pitch.
+  `logical_after` and the before/after onset, duration and pitch; `occurrence_id` is "position:LANE@ONSET/PITCH".
 - **FR-002**: Notes MUST be paired per lane when onset and duration each differ by at most ticks-per-quarter / 8 (at
   least 1), same pitch first, then any pitch, with the tie order of the Clarifications; output order is deterministic.
 - **FR-003**: Each MIDI file MUST match its sidecar's `midi_sha256`, else refusal `occurrences.midi_mismatch` (exit 5).
@@ -126,7 +133,8 @@ lock-check against the v1 hook lock.
 
 ### Measurable Outcomes
 
-- **SC-001**: On the fixtures, an edit elsewhere gives a join with 4 added, 0 changed, 0 removed, and lock-check passes;
+- **SC-001**: On the fixtures, an edit elsewhere gives a join with 8 added, 4 removed, 0 changed, all in the bass lane,
+  and lock-check passes;
   re-pitching the hook gives exit 5 `chart.lock.occurrence_changed` (cli.occurrences_join_position).
 - **SC-002**: 3 planted cases of analysis.fault_hook_measured hold: broken hook without a trace fails, intact hook (with
   3-tick jitter) passes, no hook definition fails "hook not measured".
