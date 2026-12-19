@@ -23,7 +23,7 @@ None.
 - [x] T004 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/round-trip.md`
 - [x] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [x] T006 Compile the core tests and the command lines without warnings
-- [ ] T007 Run the new tests (left to the final test run)
+- [x] T007 Run the new tests (2026-12-19: backlog.cap_0500b.ac01_musicxml_round_trip_losses and cli.score_check pass)
 
 ## Dependencies
 

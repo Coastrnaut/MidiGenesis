@@ -225,6 +225,13 @@ Result<Json> cmdExport(Invocation& inv) {
         return Result<Json>::fail("studio.usage.song_marks", "--song-marks is valid only with --format mid or package");
     if (exportReport && format != "mid" && format != "musicxml" && format != "package")
         return Result<Json>::fail("studio.usage.export_report", "--export-report is valid only with --format mid, musicxml or package");
+    // MG-2120: the person's licence, written as the copyright of the MIDI files and the rights of the score.
+    const bool licenceGiven = inv.params["licence"].isString();
+    const std::string licence = str(inv.params, "licence");
+    if (licenceGiven && (format != "mid" && format != "musicxml" && format != "package"))
+        return Result<Json>::fail("studio.usage.licence", "--licence is valid only with --format mid, musicxml or package");
+    if (licenceGiven && (licence.empty() || licence.size() > exporter::kMaxLicenceBytes))
+        return Result<Json>::fail("studio.usage.licence", "--licence must be 1 to 256 bytes of text");
     auto dir = outFolder(inv);
     if (!dir.ok()) return Result<Json>(dir.error());
     auto snap = addressed(inv);
@@ -241,7 +248,8 @@ Result<Json> cmdExport(Invocation& inv) {
     versionOf["id"] = snap->revision.id.str();
     versionOf["token"] = snap->token.str();
     // PG-01: a song with no model-written version is never marked (the result says why).
-    const std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value()) : std::nullopt;
+    std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value()) : std::nullopt;
+    if (aiMark) aiMark->licence = licence;  // MG-2120: the mark names the licence when both are written
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
@@ -262,11 +270,12 @@ Result<Json> cmdExport(Invocation& inv) {
             if (songMarks) midi::addSongMarks(score, file);
             report = exporter::makeExportDropReport(nullptr, {{"song.mid", changes}});
             if (aiMark) exporter::addToSmf(*aiMark, file);
+            exporter::addLicenceToSmf(licence, file);  // MG-2120: before the mark
             const auto smf = midi::writeSmf(file);
             bytes.assign(smf.begin(), smf.end());
             ext = ".mid";
         } else if (format == "musicxml") {
-            auto mx = exporter::toMusicXml(score, aiMark ? &*aiMark : nullptr, {chordSymbols});  // score.musicxml of the studio bundle
+            auto mx = exporter::toMusicXml(score, aiMark ? &*aiMark : nullptr, {chordSymbols, licence});  // score.musicxml of the studio bundle
             if (!mx.ok()) return Result<Json>::fail("studio.export.musicxml", "[" + mx.error().code + "] " + mx.error().message);
             bytes = mx->xml;
             for (const auto& d : mx->drops)
@@ -316,6 +325,7 @@ Result<Json> cmdExport(Invocation& inv) {
             opt.originalityScreen = originalityScreen;
             opt.aiProvenance = aiMark;
             opt.chordSymbols = chordSymbols;
+            opt.licence = licence;  // MG-2120
             opt.excludeMuted = excludeMuted;
             opt.songMarks = songMarks;
             if (exportReport) opt.revision = versionOf;
@@ -423,6 +433,17 @@ Result<Json> cmdExport(Invocation& inv) {
     j["engine_version"] = std::string(ws::kEngineVersion);
     j["written"] = written;
     if (aiRequested) j["ai_provenance"] = manifest["ai_provenance"];
+    if (licenceGiven) j["licence"] = licence;  // MG-2120
+    if (format == "mid" || format == "production") {  // MG-2120: what a MIDI file cannot carry
+        Json n = Json::array();
+        for (const auto& x : exporter::exportNotices()) {
+            Json o = Json::object();
+            o["code"] = x.code;
+            o["text"] = x.text;
+            n.push(o);
+        }
+        j["notices"] = n;
+    }
     if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // only when there is something to say
     return j;
 }
@@ -1157,7 +1178,8 @@ CatalogInfo exportCatalog() {
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
         "overwrite": {"type": "boolean", "description": "replace existing outputs"},
         "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)"},
-        "ai_provenance": {"type": "boolean", "description": "mid, musicxml and package: add the opt-in AI provenance mark when a version of the song was model-written (off by default)"}}})js",
+        "ai_provenance": {"type": "boolean", "description": "mid, musicxml and package: add the opt-in AI provenance mark when a version of the song was model-written (off by default)"},
+        "licence": {"type": "string", "description": "mid, musicxml and package: your licence text (1 to 256 bytes, else studio.usage.licence), written as the copyright of every MIDI file and the rights of the score; the AI mark names it too"}}})js",
                              {{"@ADDR@", kAddressProps}})
                             .c_str());
     c.output = schemaOf(fill(R"js({"type": "object", "required": ["outcome", "format", "revision", "files", "manifest", "engine_version", "written"],
@@ -1169,7 +1191,10 @@ CatalogInfo exportCatalog() {
         "ai_provenance": {"type": "object", "required": ["requested", "marked"], "properties": {
             "requested": {"type": "boolean"}, "marked": {"type": "boolean"},
             "text": {"type": "string", "description": "the mark text (present only when a mark was written)"},
-            "reason": {"type": "string", "enum": ["no_model_written_version"], "description": "why no mark was written (present only when none was)"}}}}})js",
+            "reason": {"type": "string", "enum": ["no_model_written_version"], "description": "why no mark was written (present only when none was)"}}},
+        "licence": {"type": "string", "description": "the licence written (present only with --licence)"},
+        "notices": {"type": "array", "description": "mid and production: what a MIDI file cannot carry", "items": {"type": "object", "required": ["code", "text"],
+            "properties": {"code": {"type": "string", "enum": ["midi_no_timbre", "polymeter"]}, "text": {"type": "string"}}}}}})js",
                              {{"@REV@", kRevisionSchema}, {"@FILES@", kFilesSchema}})
                             .c_str());
     c.outcomes = {"exported"};

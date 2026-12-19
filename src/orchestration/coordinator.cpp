@@ -1059,6 +1059,67 @@ Json SessionUsage::roleActivity() const {
     return j;
 }
 
+Json Coordinator::roleDispatchJson() const {
+    Json j = Json::object();
+    j["schema"] = kRoleDispatchSchema;
+    std::vector<std::string> dispatched;
+    for (const auto& r : usage_.startedRoles)
+        if (std::find(dispatched.begin(), dispatched.end(), r) == dispatched.end()) dispatched.push_back(r);
+    Json d = Json::array();
+    for (const auto& r : dispatched) d.push(r);
+    j["dispatched"] = d;
+    const auto has = [](const std::vector<std::string>& v, const std::string& x) { return std::find(v.begin(), v.end(), x) != v.end(); };
+    Json nr = Json::array();
+    for (const auto& p : builtinRoleProfiles()) {
+        if (has(dispatched, p.id)) continue;
+        std::string reason;
+        if (p.id == kCoordinatorRole) reason = "dispatcher";
+        else if (!coordinatorStage(p.id)) reason = "not_runnable";
+        else if (!has(order_, p.id)) reason = "not_in_session";
+        else if (has(usage_.skippedRoles, p.id)) reason = "step_budget";
+        else if (status_ == SessionStatus::Cancelled) reason = "cancelled";
+        else if (status_ == SessionStatus::AwaitingApproval) reason = "awaiting_approval";
+        else if (status_ == SessionStatus::Failed) reason = "failed";
+        else reason = "not_started";
+        Json x = Json::object();
+        x["role"] = p.id;
+        x["reason"] = reason;
+        nr.push(x);
+    }
+    j["never_run"] = nr;
+    return j;
+}
+
+std::vector<std::string> roleDispatchProblems(const Json& rd) {
+    std::vector<std::string> out;
+    if (!rd.isObject() || !rd["dispatched"].isArray() || !rd["never_run"].isArray()) {
+        out.emplace_back("role_dispatch: missing or malformed (needs dispatched and never_run lists)");
+        return out;
+    }
+    std::map<std::string, int> seen;
+    const auto known = [](const std::string& id) {
+        for (const auto& p : builtinRoleProfiles())
+            if (p.id == id) return true;
+        return false;
+    };
+    const auto note = [&](const std::string& id) {
+        if (!known(id)) out.push_back("role_dispatch: unknown role '" + id + "'");
+        else if (++seen[id] == 2) out.push_back("role_dispatch: role '" + id + "' named more than once");
+    };
+    for (const auto& r : rd["dispatched"].asArray()) note(r.isString() ? r.asString() : std::string("?"));
+    for (const auto& r : rd["never_run"].asArray()) {
+        const std::string id = r["role"].isString() ? r["role"].asString() : std::string("?");
+        note(id);
+        const std::string reason = r["reason"].isString() ? r["reason"].asString() : std::string();
+        bool ok = false;
+        for (const char* k : kRoleNeverRunReasons) ok = ok || reason == k;
+        if (!ok) out.push_back("role_dispatch: role '" + id + "' has unknown reason '" + reason + "'");
+    }
+    for (const auto& p : builtinRoleProfiles())
+        if (!seen.count(p.id)) out.push_back("role_dispatch: role '" + p.id + "' is neither dispatched nor listed as never run");
+    return out;
+}
+
 Json Coordinator::toJson() const {
     Json j = Json::object();
     Json cfg = Json::object();
@@ -1097,6 +1158,7 @@ Json Coordinator::toJson() const {
     for (const auto& r : usage_.skippedRoles) sk.push(r);
     u["skipped_roles"] = sk;
     j["usage"] = u;
+    j["role_dispatch"] = roleDispatchJson();  // MG-2172
     Json fs = Json::array();
     for (const auto& f : findings_) {
         Json x = Json::object();

@@ -198,6 +198,14 @@ struct SessionUsage {
     Json roleActivity() const;
 };
 
+inline constexpr const char* kRoleDispatchSchema = "mg.role.dispatch/1";
+// MG-2172: the reasons a built-in role profile never ran in a session, in precedence order.
+inline constexpr const char* kRoleNeverRunReasons[] = {"dispatcher", "not_runnable", "not_in_session", "step_budget",
+                                                       "cancelled", "awaiting_approval", "failed", "not_started"};
+// MG-2172: completeness check of a role_dispatch section: one message per missing role, role named twice, unknown role,
+// unknown reason or malformed section (naming the role); empty = every built-in role profile exactly once.
+std::vector<std::string> roleDispatchProblems(const Json& roleDispatch);
+
 class Coordinator {
 public:
     Coordinator(CompositionState& state, SessionConfig config);
@@ -230,6 +238,12 @@ public:
     // MG-614: proposals staged (or re-staged) for approval per role; every role of the order except the reviewer.
     std::map<std::string, int> stagedByRole() const;
     Json toJson() const;
+    // MG-2172: {"schema":"mg.role.dispatch/1","dispatched":[role...],"never_run":[{"role","reason"}...]}: every one of the
+    // 20 built-in role profiles once. dispatched = roles whose turn came, in run order (the reviewer when the review step
+    // ran); never_run in profile order with the first reason that applies: dispatcher (the coordinator profile itself),
+    // not_runnable, not_in_session, then the session state at the role's turn: step_budget, cancelled,
+    // awaiting_approval, failed, not_started. Written as "role_dispatch" by toJson().
+    Json roleDispatchJson() const;
 
 private:
     struct StepOutput;

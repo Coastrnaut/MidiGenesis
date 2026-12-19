@@ -362,8 +362,8 @@
    ],
    "kind": "analysis",
    "role": "independent_critic",
-   "session_tools": 9,
-   "strict_count": 10,
+   "session_tools": 10,
+   "strict_count": 12,
    "tools": [
     "song.summary",
     "song.sections",
@@ -374,9 +374,11 @@
     "metrics.catalog",
     "guide.read",
     "song.check_draft",
-    "song.history"
+    "song.history",
+    "evaluate.critique_support",
+    "mgl.grammar"
    ],
-   "workspace_tools": 10
+   "workspace_tools": 12
   },
   {
    "classes": [],
@@ -1228,10 +1230,12 @@
    "mutating": false,
    "name": "evaluate.critique_support",
    "required_ok": true,
-   "roles": [],
+   "roles": [
+    "independent_critic"
+   ],
    "schema_sha256": "8d2e99893ee55695ea8c054ae740e51a2d86e13f5b343dfdc7a3e8b62bef41ad",
    "source": "registry",
-   "strict": false,
+   "strict": true,
    "unbounded_numbers": 4,
    "unbounded_strings": 0
   },
@@ -2321,10 +2325,12 @@
    "mutating": false,
    "name": "mgl.grammar",
    "required_ok": true,
-   "roles": [],
+   "roles": [
+    "independent_critic"
+   ],
    "schema_sha256": "e7e1a8d2d4e65f464fbf8a713c0979669e5a02eb42179b50dd068a85bbef15e8",
    "source": "registry",
-   "strict": false,
+   "strict": true,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
   },

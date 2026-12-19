@@ -715,7 +715,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const auto& [opt, key] : {std::pair<const char*, const char*>{"chord-symbols", "chord_symbols"}, {"no-program-changes", "no_program_changes"},
                                            {"exclude-muted", "exclude_muted"}, {"song-marks", "song_marks"}, {"export-report", "export_report"}, {"keep-sounds", "keep_sounds"}, {"clear", "clear"}})  // MG-2246: export; MG-3542: album lanes
                 if (p.has(opt)) params[key] = true;
-            for (const char* k : {"articulations", "assign", "clips"})  // MG-2246, MG-3555: export; MG-3542: album export-lanes
+            for (const char* k : {"articulations", "assign", "clips", "licence"})  // MG-2246, MG-3555, MG-2120: export; MG-3542: album export-lanes
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"results", "markdown"})  // MG-733: metrics card --results, --markdown

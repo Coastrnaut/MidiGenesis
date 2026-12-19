@@ -73,10 +73,11 @@ MG_TEST_MAIN_ARGS(r6_critique_check_mcp_check, int argc, char** argv) {
     const mcp::ToolSpec* spec = reg.find("evaluate.critique_support");
     CHECK(spec != nullptr);
     if (spec) CHECK(spec->sideEffect == mcp::SideEffect::ReadOnly);
-    // No in-app role tool set holds the tool (adding it is a separate, reviewed decision within the 20-tool cap).
+    // Only the independent critic's role tool set holds the tool (MG-2172, the separate reviewed decision within the
+    // 20-tool cap; no benefit claimed until measured); no other role is offered it.
     for (const auto& set : orch::roleToolSets())
         for (const auto& name : orch::roleToolNames(set.role))
-            CHECK(name != "evaluate.critique_support" && name != "evaluate_critique_support");
+            if (set.role != "independent_critic") CHECK(name != "evaluate.critique_support" && name != "evaluate_critique_support");
 
     auto factsText = readText(dir + "facts.json");
     CHECK(factsText.ok());

@@ -876,6 +876,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
                 else if (isKeyText(e)) continue;  // F3-03: key information (pass 1), not an unsupported meta event
                 else if (isSongMark(e)) continue;  // MG-1527, MG-1532: chords (readChordMarks) and roles (markedRole)
                 else if (const auto mark = aiMarkText(e)) c.metadata["ai_provenance"] = *mark;
+                else if (e.metaType == 0x02 && !c.metadata.count("licence")) c.metadata["licence"] = std::string(e.data.begin(), e.data.end());  // MG-2120
                 else if (e.metaType != 0x51 && e.metaType != 0x58 && e.metaType != 0x59 && e.metaType != 0x2F && e.metaType != 0x06) {
                     ++rep.droppedMeta;
                     rep.warnings.push_back({"import.meta_unsupported", "unsupported meta type " + std::to_string(e.metaType) + " not preserved", static_cast<int>(ti), e.tick});
