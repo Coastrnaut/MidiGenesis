@@ -123,3 +123,11 @@ target_link_libraries(clip_form_check PRIVATE mg_core)
 mg_apply_flags(clip_form_check)
 add_test(NAME backlog.cap_0223.ac02_clips_arranged_into_form COMMAND mg_core_tests clip_form_check)
 set_tests_properties(backlog.cap_0223.ac02_clips_arranged_into_form PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "clip_form_check: OK")
+
+# MG-1611 (CAP-0223 AC-4): parts of several draft takes are comped, edited and auditioned; accept needs an audition of the
+# current comp and stores exactly one version with every edit; nothing is written before accept.
+mg_test_program(mg_core_tests take_comp_check core_standalone/take_comp_check.cpp)
+target_link_libraries(take_comp_check PRIVATE mg_core)
+mg_apply_flags(take_comp_check)
+add_test(NAME backlog.cap_0223.ac04_comp_takes_then_accept COMMAND mg_core_tests take_comp_check)
+set_tests_properties(backlog.cap_0223.ac04_comp_takes_then_accept PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "take_comp_check: OK")

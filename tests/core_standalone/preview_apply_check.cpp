@@ -146,7 +146,7 @@ int checkRefusals() {
         CHECK(slot.held());
         Composition c = main.score();
         CHECK(CODE(gen::applyPreviewExact(c, cut), "preview.differs"));
-        CHECK(c == main.score());  // the song is unchanged on a refusal
+        CHECK(toJson(c).dump() == toJson(main.score()).dump());  // the song is unchanged on a refusal
     }
     // Notes that differ from the stored result (a changed pitch): refused.
     {
