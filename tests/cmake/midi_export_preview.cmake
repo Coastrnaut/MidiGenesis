@@ -103,7 +103,8 @@ endforeach()
 # Without a map nothing is added; the song's own controllers, bend and pressure are still counted.
 execute_process(COMMAND "${CLI}" midi-export "${WORK}/in/song.mgproj" --preview OUTPUT_VARIABLE _out RESULT_VARIABLE _rc)
 ps_check("no map: exit ${_rc}: ${_out}" _rc EQUAL 0 AND _out MATCHES "track 1 \"Lead\" articulation=none" AND _out MATCHES "track 2 \"Pad\" articulation=none")
-ps_check("no map: counts: ${_out}" _out MATCHES "track 1 count cc:11=2 pitch_bend=1 channel_pressure=1\r?\n")
+# MG-2112: the lead's one bend is not at centre, so the export adds a bend back to centre at the track's end (2 bends).
+ps_check("no map: counts: ${_out}" _out MATCHES "track 1 count cc:11=2 pitch_bend=2 channel_pressure=1\r?\n")
 ps_check("no map: an articulation event is listed: ${_out}" NOT _out MATCHES "keyswitch key=|controller cc=" AND _out MATCHES "total keyswitches=0 articulation_controllers=0")
 
 # Refused like the export: a played key that is a keyswitch, an unknown map, no music.
