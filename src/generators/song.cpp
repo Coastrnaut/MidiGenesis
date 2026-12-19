@@ -376,6 +376,46 @@ std::vector<Note> kicksFollowBass(std::vector<Note> drums, const std::vector<Not
     return drums;
 }
 
+namespace {
+// MG-1463: lifts the final chorus and everything after it by `lift` semitones (see ComposeRequest::finalChorusLift).
+Status applyFinalChorusLift(Composition& c, std::size_t sectionIndex, int lift, ComposeReport& rep) {
+    const Section& s = c.sections[sectionIndex];
+    const Tick from = c.timeMap.barToTick(s.startBar);
+    KeySignature lifted = c.key;
+    lifted.tonic = ((c.key.tonic + lift) % 12 + 12) % 12;
+    for (auto& t : c.tracks) {
+        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion || t.channel == kPercussionChannel) continue;
+        for (auto& n : t.notes) {
+            if (n.start < from) continue;
+            int p = n.pitch + lift;
+            while (p > 127) p -= 12;
+            while (p < 0) p += 12;
+            n.pitch = p;
+        }
+    }
+    const bool flats = theory::keyPrefersFlats(lifted.tonic, lifted.scale);
+    for (auto& e : c.chords) {
+        if (e.start < from) continue;
+        if (!e.roman.empty()) {
+            auto chord = theory::romanToChord(e.roman, lifted);
+            if (!chord) return chord.error();
+            e.symbol = chord.value().symbol(flats);
+            e.root = chord.value().root;
+            e.pitchClasses = chord.value().pitchClasses();
+            if (e.bass >= 0) e.bass = ((e.bass + lift) % 12 + 12) % 12;
+        } else {
+            e.root = ((e.root + lift) % 12 + 12) % 12;
+            for (auto& pcv : e.pitchClasses) pcv = ((pcv + lift) % 12 + 12) % 12;
+            if (e.bass >= 0) e.bass = ((e.bass + lift) % 12 + 12) % 12;
+        }
+    }
+    c.keyChanges.push_back({s.startBar, lifted});
+    rep.notes.push_back("final chorus " + s.label + ": lifted " + std::string(lift > 0 ? "+" : "") + std::to_string(lift) +
+                        " semitones (key change at bar " + std::to_string(s.startBar + 1) + ")");
+    return okStatus();
+}
+}  // namespace
+
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report) {
     jobs::noteUiThreadEntry("generation.composeSong");  // MG-547: recorded when entered on the registered UI thread
     using R = Result<Composition>;
@@ -389,6 +429,8 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     if (tempoRangeDeviation(preset, tempo) > 0) rep.notes.push_back("tempo outside the preset's typical range (allowed)");
     KeySignature key = req.key.value_or(preset.defaultKey);
     if (!theory::findScale(key.scale) || key.tonic < 0 || key.tonic > 11) return R::fail("song.bad_key", "invalid key");
+    if (req.finalChorusLift < -11 || req.finalChorusLift > 11)
+        return R::fail("song.bad_lift", "the final-chorus lift must be within -11..11 semitones");
 
     Composition c;
     c.title = req.title;
@@ -422,6 +464,13 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     if (req.totalBars)
         if (auto st = fitSections(form.value(), *req.totalBars); !st) return st.error();
     if (auto st = planSections(c, form.value()); !st) return st.error();
+    // MG-1463: the final chorus (last section of type "chorus") is found before any generation work.
+    std::optional<std::size_t> finalChorus;
+    if (req.finalChorusLift != 0) {
+        for (std::size_t si = 0; si < c.sections.size(); ++si)
+            if (c.sections[si].type == "chorus") finalChorus = si;
+        if (!finalChorus) return R::fail("song.no_final_chorus", "a final-chorus lift needs a section of type chorus");
+    }
     // Declared section tension (research mismatch item 14); absent = neutral, the notes are unchanged.
     std::vector<std::optional<double>> sectionTension;
     for (const auto& fs : form.value()) sectionTension.push_back(fs.tension);
@@ -722,6 +771,8 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         }
     }
     if (auto st = assignChannels(c); !st) return st.error();
+    if (finalChorus)
+        if (auto st = applyFinalChorusLift(c, *finalChorus, req.finalChorusLift, rep); !st) return st.error();
     for (auto& t : c.tracks) {
         t.id = c.allocateId();
         for (auto& n : t.notes) n.id = c.allocateId();

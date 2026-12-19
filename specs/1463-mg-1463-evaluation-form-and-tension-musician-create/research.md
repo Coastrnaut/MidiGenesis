@@ -1,7 +1,7 @@
 # Research: MG-1463
 
 ## R1 Where the lift is applied
-- Decision: after groove and humanization, before channel assignment and id allocation.
+- Decision: after groove, humanization and channel assignment (so the drum channel is known), before id allocation.
 - Rationale: the lift then changes pitch only, so the unlifted and lifted songs have the same timing, velocities and
   random draws, which makes the acceptance test an exact comparison.
 - Alternatives: generating the final chorus in a lifted key (changes engine draws and theme recurrence; the comparison

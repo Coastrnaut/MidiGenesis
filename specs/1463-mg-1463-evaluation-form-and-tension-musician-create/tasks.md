@@ -13,7 +13,7 @@ Independent test: `core.arrangement.final_chorus_lift`.
 
 - [ ] T002 [US1] Validate the lift (`song.bad_lift` outside -11..11) at the start of composeSong in src/generators/song.cpp
 - [ ] T003 [US1] Find the final chorus (last section of type `chorus`; `song.no_final_chorus` when the lift is non-zero and none exists) in src/generators/song.cpp
-- [ ] T004 [US1] After groove and humanization, before assignChannels, raise pitched notes (role not Drums/Percussion, channel not 9) starting at or after the final chorus, octave-folded into 0..127, in src/generators/song.cpp
+- [ ] T004 [US1] After groove and humanization, after assignChannels (before id allocation), raise pitched notes (role not Drums/Percussion, channel not 9) starting at or after the final chorus, octave-folded into 0..127, in src/generators/song.cpp
 - [ ] T005 [US1] Rebuild chords starting at or after the final chorus from their roman numeral in the lifted key; append one KeyChange at the final chorus's bar; add the report note, in src/generators/song.cpp
 - [ ] T006 [US1] Write tests/core_standalone/final_chorus_lift_check.cpp (song_key_lift, seed 11: lift 0 vs +2 comparisons, one key change, drums unchanged, chorus1/chorus2 chords unchanged, default identical across two runs, both errors)
 - [ ] T007 [US1] Register the program in tests/generators/CMakeLists.txt as `core.arrangement.final_chorus_lift` (mg_test_program in mg_core_tests, PASS_REGULAR_EXPRESSION "final_chorus_lift_check: OK", TIMEOUT 300)

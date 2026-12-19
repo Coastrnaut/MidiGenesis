@@ -5,8 +5,8 @@
 ## Summary
 
 `ComposeRequest` gains `finalChorusLift` (semitones, -11..11, default 0). With a non-zero lift, `composeSong` finds the
-final chorus (last section of type `chorus`), and after every track is built, grooved and humanized (before channel
-assignment) raises every pitched note that starts at or after the final chorus, rewrites the chords from there in the
+final chorus (last section of type `chorus`), and after every track is built, grooved and humanized (after channel
+assignment, before ids) raises every pitched note that starts at or after the final chorus, rewrites the chords from there in the
 lifted key from their roman numerals, records one `KeyChange` at the final chorus's bar and adds a report note. 0 keeps
 the existing route byte for byte.
 

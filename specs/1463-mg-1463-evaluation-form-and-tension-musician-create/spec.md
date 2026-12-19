@@ -23,8 +23,9 @@ Autonomous run (CLAUDE.md: reversible choices take the recommended option and ar
   change only).
 - Q: Does a catalog template carry its own lift? → A: No catalog template changes; the lift is a request option applied
   to whatever form the request uses (template, preset form or explicit sections), so recorded template outputs stay.
-- Q: When in the generation is the lift applied? → A: After every track is built, grooved and humanized and before the
-  channels are assigned, so timing, velocities and random draws equal the unlifted song's.
+- Q: When in the generation is the lift applied? → A: After every track is built, grooved and humanized and after the
+  channels are assigned (so the drum channel is known), before ids are allocated; timing, velocities and random draws
+  equal the unlifted song's.
 
 ## User Scenarios & Testing *(mandatory)*
 
