@@ -4,13 +4,13 @@
 
 ## Phase 1: User Story 1 - start from a template (P1)
 
-- [ ] T001 [US1] ScaffoldOptions and scaffoldText() in include/midigenesis/mgl/scaffold.h and src/mgl/scaffold.cpp
-- [ ] T002 [US1] Test mgl.arrange.scaffold_all_validate in tests/core_standalone/mgl_arrange_group_check.cpp
+- [X] T001 [US1] ScaffoldOptions and scaffoldText() in include/midigenesis/mgl/scaffold.h and src/mgl/scaffold.cpp
+- [X] T002 [US1] Test mgl.arrange.scaffold_all_validate in tests/core_standalone/mgl_arrange_group_check.cpp
 
 ## Phase 2: User Story 2 - the skeleton composes (P1)
 
-- [ ] T003 [US2] `mgl scaffold --template ID [--key KEY] [--out FILE]` in src/cli/mgl_cli.cpp
-- [ ] T004 [US2] Test mgl.arrange.scaffold_compiles_in_order in tests/core_standalone/mgl_arrange_group_check.cpp; cli.mgl_scaffold_stdout and cli.mgl_scaffold_unknown in tests/mgl/CMakeLists.txt
+- [X] T003 [US2] `mgl scaffold --template ID [--key KEY] [--out FILE]` in src/cli/mgl_cli.cpp
+- [X] T004 [US2] Test mgl.arrange.scaffold_compiles_in_order in tests/core_standalone/mgl_arrange_group_check.cpp; cli.mgl_scaffold_stdout and cli.mgl_scaffold_unknown in tests/mgl/CMakeLists.txt
 
 ## Dependencies
 

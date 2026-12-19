@@ -222,6 +222,15 @@ int fillLockRefused() {
     CHECK(plan2.ok());
     auto receipt = mgl::applyTransaction(*q, plan2.value().transaction);
     CHECK(!receipt.ok && mgl::revisionOf(*q) == rev);
+    // a locked section over the window (VERSE holds bar 8) is refused too, all or nothing
+    auto r = fillProject();
+    CHECK(r);
+    for (auto& sec : r->score.sections)
+        if (sec.name == "VERSE") sec.locked = true;
+    const std::string rev3 = mgl::revisionOf(*r);
+    auto plan3 = mgl::planFill(*r, req);
+    const bool refused3 = !plan3.ok() || !mgl::applyTransaction(*r, plan3.value().transaction).ok;
+    CHECK(refused3 && mgl::revisionOf(*r) == rev3);
     std::printf("mgl_arrange_group_check fill_lock: OK\n");
     return 0;
 }
