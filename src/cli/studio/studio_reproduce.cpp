@@ -129,6 +129,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     gen::EngineMode engineMode = gen::EngineMode::Default;  // MG-760 (R6-200)
     bool followChords = false;                               // MG-1539: from the stored song (mgl.follow_chords)
     int drumFeelPercent = 0;                                 // MG-2072: from the stored song (mgl.drum_feel)
+    bool songTheme = false;                                  // MG-1474: from the stored song (mgl.theme_stream)
     if (params["engine_mode"].isString()) {
         auto m = gen::engineModeFromName(params["engine_mode"].asString());
         if (!m) return Result<Json>::fail("studio.usage.engine_mode", std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
@@ -170,6 +171,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
         {  // MG-1539 / MG-760: the compile switches stored with the song (an explicit --engine-mode wins)
             const auto& md = snap->envelope.score.metadata;
             if (auto it = md.find("mgl.follow_chords"); it != md.end()) followChords = it->second == "on";
+            if (auto it = md.find("mgl.theme_stream"); it != md.end()) songTheme = it->second == "song";
             if (auto it = md.find("mgl.drum_feel"); it != md.end())
                 for (int percent = 1; percent <= 100; ++percent)
                     if (it->second == std::to_string(percent)) drumFeelPercent = percent;
@@ -211,7 +213,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     }
 
     const mgl::Replay r = mgl::replayPlan(source, seed, engineMode, engineFamily.value_or(gen::EngineFamily::Declared), followChords,
-                                          drumFeelPercent);
+                                          drumFeelPercent, songTheme);
     if (!r.ok()) {
         Json report = Json::object();
         report["plan_sha256"] = r.planSha256;
@@ -229,6 +231,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     out["engine_mode"] = gen::engineModeName(engineMode);
     if (followChords) out["follow_chords"] = true;  // MG-1539: named only when the stored song asks for it
     if (drumFeelPercent > 0) out["drum_feel"] = drumFeelPercent;  // MG-2072: the same
+    if (songTheme) out["theme_stream"] = "song";  // MG-1474: the same
     if (engineFamily) {  // MG-897: named, with its cell counts, only when the option is given (otherwise unchanged)
         Json f = Json::object();
         f["name"] = gen::engineFamilyName(*engineFamily);

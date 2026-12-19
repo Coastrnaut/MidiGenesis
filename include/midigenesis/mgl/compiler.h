@@ -64,6 +64,19 @@ struct CompileOptions {
     // MG-2072 drum feel: 1..100 moves the hits of drum and percussion tracks a little and changes their loudness, for each
     // drum and place in the bar (gen::applyDrumFeel, drawn from the seed). 0 leaves every output byte-identical.
     int drumFeelPercent = 0;
+    // MG-1474 song-level theme stream: the engine run of every ENGINE cell of a lead-role track draws from one stream per
+    // track ("mgl/<track>/song_theme"; Position keys "mgl/t<index>/song_theme") instead of the per-section key, so the
+    // sections restate one basic idea; the compile reports the lead's phrase structure (CompileResult::phraseStructure).
+    // The variation, tension and tension-shape substreams keep their per-section keys. Off (and no option) leaves every
+    // output byte-identical.
+    bool songTheme = false;
+};
+
+// MG-1474: the phrase labels of one lead section (two-bar phrases from the section start; `-` for an empty phrase).
+struct PhraseStructureEntry {
+    std::string track, section;
+    std::size_t sectionIndex = 0;
+    std::vector<std::string> labels;
 };
 
 // Chore C19 (E44 census): one ENGINE cell whose realising engine failed in its section (the MG-636 fallback wrote it).
@@ -122,6 +135,7 @@ struct CompileResult {
     PatchReport patchReport;
     FamilyCounts familyCounts;  // MG-897
     std::vector<MotifOccurrence> motifOccurrences;  // MG-1982: in compile order; none for a locked base track
+    std::vector<PhraseStructureEntry> phraseStructure;  // MG-1474: only with CompileOptions::songTheme; track then section order
     bool ok() const { return composition.has_value(); }
 };
 
