@@ -254,7 +254,7 @@ $ midigenesis catalog
 293 strategies
 $ midigenesis presets
 ...
-57 presets
+59 presets
 ```
 
 Plans in MGL are covered in the [MGL reference](../mgl/README.md), with a short sample plan in
@@ -607,7 +607,7 @@ $ midigenesis catalog
 293 strategies
 $ midigenesis presets
 ...
-57 presets
+59 presets
 ```
 
 The catalog is described in [the strategy catalog](../README.md#strategy-catalog); plans in MGL are covered in the
