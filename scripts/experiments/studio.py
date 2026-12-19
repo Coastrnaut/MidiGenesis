@@ -757,7 +757,7 @@ class api:
 
     @staticmethod
     def album_create(client, *words, file: str = None, keys: str = None, reason: str = None, title: str = None,
-                     **host) -> Result:
+                     track_titles: str = None, tracks: str = None, **host) -> Result:
         return client.call("album create", *words, **given(locals()))
 
     @staticmethod

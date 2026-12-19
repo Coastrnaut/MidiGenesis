@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 103,
     "mcp-route": 3,
-    "schema": 339,
+    "schema": 344,
     "sidecar": 1,
     "studio": 172,
     "trace": 2
@@ -3641,6 +3641,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.album.hook_links/1",
+      "owner": "MG-1879",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1879-mg-1879-album-researcher-create",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.album.links/1",
       "owner": "MG-1234",
       "owner_source": "source-header",
@@ -3736,6 +3745,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1235-mg-1235-album-shared-bible-arm-passes-the-bible-to-each-song",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album_transitions/1",
+      "owner": "MG-1986",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1986-mg-1986-album-system-measure-part-2",
       "support": "supported"
     },
     {
@@ -3961,6 +3979,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.boundary_cadence/1",
+      "owner": "MG-1420",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1420-mg-1420-album-musician-present-part-1-of-2",
       "support": "supported"
     },
     {
@@ -5892,6 +5919,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.section_cadence/1",
+      "owner": "MG-1985",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1985-mg-1985-album-system-measure",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.session.closed/1",
       "owner": "MG-459",
       "owner_source": "source-header",
@@ -6567,6 +6603,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.transitions/1",
+      "owner": "MG-1986",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1986-mg-1986-album-system-measure-part-2",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.variant.job/1",
       "owner": "MG-457",
       "owner_source": "source-header",
@@ -6721,10 +6766,10 @@
     {
       "kind": "studio",
       "name": "album export",
-      "owner": "MG-691",
+      "owner": "MG-1414",
       "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
+      "spec_path": "specs/1414-mg-1414-album-musician-create-cap-0113-part-2",
       "support": "supported"
     },
     {
