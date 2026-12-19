@@ -53,6 +53,8 @@ the fixture song with `studio export --format mid --licence`.
    usage error `studio.usage.licence` (exit 2) and nothing is written.
 5. **Given** a MusicXML export with a licence, **When** the score is read, **Then** its identification holds
    `<rights>CC BY 4.0</rights>`.
+6. **Given** `studio export --format package --licence "CC BY 4.0"`, **When** its MIDI files are dumped, **Then** each
+   holds the copyright event and its score holds the rights.
 
 ---
 
