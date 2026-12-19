@@ -80,8 +80,9 @@ A REAPER user who assigns sounds by track name keeps program-free files.
 
 ### Edge Cases
 
-- `SOUND KIT 16` with drum lanes: every drum lane track that has notes or not gets program 16 (all tracks of the
-  dialect are written, empty ones included).
+- `SOUND KIT 16`: every drum lane track gets program 16, with or without notes (all tracks of the dialect are written,
+  empty ones included). Drum lanes are the dialect's fixed drum lane list (funk: KICK, SNARE, HATS, CYM, TOMS, CONGA,
+  PERC; industrial: its own list), not lanes moved to channel 10 by a LANE line.
 - A LANE line with `program=` and a SOUND line for the same lane: the LANE program is written once.
 - `SOUND BASS vol=90` (no program): no Program Change for BASS.
 - Two pitched lanes sharing a channel with different programs: both written, one shared-channel warning.
