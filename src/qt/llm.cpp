@@ -286,7 +286,8 @@ void judgeRedirect(const GuardedHttpRequest& r, GuardedHttpResult& out) {
     const auto it = out.headers.find(QByteArray("location"));
     if (it == out.headers.end() || it->second.trimmed().isEmpty()) return;
     const QUrl target = QUrl(r.url).resolved(QUrl::fromEncoded(it->second.trimmed()));
-    out.redirectTarget = target.host();
+    out.redirectTarget = target.host();  // lower case (QUrl); a trailing dot is dropped as the policy does
+    while (out.redirectTarget.endsWith(QLatin1Char('.'))) out.redirectTarget.chop(1);
     out.redirectDecision = evaluateEndpoint(target.toString(QUrl::FullyEncoded), r.network);
 }
 }  // namespace
