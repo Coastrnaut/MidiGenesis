@@ -33,3 +33,4 @@
 
 - The Readers section names source files because AC-2 asks for the list of readers; product-facing names (CLI
   commands, test names) are contract, not implementation detail.
+- Validated in place through /speckit-specify (Skill) on 2026-12-19: 16/16 pass; declared tunings out of scope (MS-34 is MG-3766).
