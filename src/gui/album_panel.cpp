@@ -120,7 +120,7 @@ bool AlbumPanel::runCommand(const char* command, Json params, const QString& don
     request["command"] = command;
     request["params"] = std::move(params);
     studio::RequestOptions options;
-    options.projectDir = s(dir_);
+    options.projectDir = s(dir_.isEmpty() ? doc_->workspaceFolder() : dir_);  // docked: the open workspace folder
     options.registry = &studio::builtinRegistry();
     options.store = &service->store();
     const auto ex = studio::executeRequest(studio::builtinRegistry(), *service, request, options);

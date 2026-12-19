@@ -24,6 +24,9 @@
 # factory tab (tab:dockComposer/song_factory) and its Run folder and "A factory run is going" dialogs. Earlier value,
 # with the AI verbs and Kept candidates tabs:
 #   e593906019dc06e64778d9ee90dd1edf3c6381fbbeaac8cd259fe6344bcfda4f
+# Re-pinned for MG-1414 (G027): the Album dock (dock:dockAlbum, View > Panels > Album, Arrange page, professional
+# level). Earlier value, with the Make a batch of songs dialog:
+#   ea49acaae5d9fab3f91b9983fa0e2fbe578688aecda70dea9c21f15000c4f13c
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -50,7 +53,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=ea49acaae5d9fab3f91b9983fa0e2fbe578688aecda70dea9c21f15000c4f13c")
+    "resources/ux/ia-catalogue.json=619b568d1900dd27610c4d3793b6fc2f2ab490b87e9a89d962919a411e17f619")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)

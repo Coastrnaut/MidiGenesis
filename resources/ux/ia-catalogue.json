@@ -1088,6 +1088,38 @@
    "reachable_today": true
   },
   {
+   "id": "dock:dockAlbum",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Album",
+   "purpose": "The album's tracks in order, with create, add track, order, check and export (the studio album commands).",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "arrange",
+   "primary": false,
+   "current": "Shown on the Arrange page (professional level) (MG-1414)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/lanes"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [
+    "View > Panels > Album"
+   ],
+   "keys": "Ctrl+3, then F6",
+   "help": "Plan an album, add songs as tracks, order and check it, and export the album bundle.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowAlbum"
+   ],
+   "reachable_today": true
+  },
+  {
    "id": "dock:dockInspector",
    "kind": "dock",
    "shells": [

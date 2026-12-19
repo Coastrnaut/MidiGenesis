@@ -2,7 +2,8 @@
 // MG-1414 album panel: the workspace album's tracks in album order, and the album commands create, add track, order,
 // check and export. Every action runs the same studio command as `studio album ...` (mg::studio::executeRequest on the
 // document's workspace), so an export from the panel writes the same bundle files, byte for byte, as `studio album
-// export`. Works only when the document is attached to a song workspace. Not docked yet (spec clarification).
+// export`. Works only when the document is attached to a song workspace. Docked in the studio window as "dockAlbum"
+// (View > Panels > Album, Arrange page, professional level).
 #include <QString>
 #include <QStringList>
 #include <QWidget>
@@ -21,7 +22,8 @@ namespace mg::gui {
 class AlbumPanel : public QWidget {
     Q_OBJECT
 public:
-    AlbumPanel(StudioDocument* doc, QString projectDir, QWidget* parent = nullptr);
+    // projectDir empty: the document's workspace folder at each action (the docked panel).
+    AlbumPanel(StudioDocument* doc, QString projectDir = QString(), QWidget* parent = nullptr);
 
     QStringList trackIds() const;  // album order
     // Each runs the studio command and returns true on exit 0; message() holds the outcome or the error.
