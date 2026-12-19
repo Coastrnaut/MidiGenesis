@@ -1,113 +1,60 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: An expectation explanation that names only what the model reads
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/w1-g023-studio-song-cli` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The MG-225 expectancy model gets one named definition of its inputs (`ExpectancyInputs` and the name list beside it) and
+an overload that scores from that structure, so the explanation's input list is the model's own. A Qt-free analysis
+function picks the melody line, scores every note through that overload and builds the explanation; the studio command
+`melody expectancy` prints it.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none new (mg_core, the studio command table)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none (read-only)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `backlog.cap_0233.ac01_expectation_explanation_only_model_inputs` (an mg_core_tests check with planted
+changes) and the studio catalogue examples (the command's own examples run in the catalogue tests)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux, macOS
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application with command lines
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: linear in the melody's notes
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; offline; the model's weights and scores unchanged (MG-225 tests stay green)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: `include/midigenesis/generators/melodic_expectation.h`, `src/generators/melodic_expectation.cpp`,
+`include/midigenesis/analysis/expectancy_explain.h`, `src/analysis/expectancy_explain.cpp`,
+`src/cli/studio/studio_song_measure.cpp`, `src/cli/studio/studio_core.h`, `src/cli/studio/studio_commands.cpp`, tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I (native toolchains, Qt-free core): new core code is standard C++ in mg_core. Pass.
+- II (offline, deterministic): no network; same song, same bytes. Pass.
+- III, IV (modules, MIDI correctness): an added read-only module; no MIDI writing. Pass.
+- V (proportionate verification): one acceptance check with five planted changes and one real change. Pass.
+- VI (honest results): the output says it is a model estimate, not a perceptual measurement. Pass.
+- VII (privacy, provenance): nothing sent; the MG-225 provenance is unchanged. Pass.
 
-[Gates determined based on constitution file]
+Re-checked after design: no violation.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/generators/melodic_expectation.h   # ExpectancyInputs, kExpectancyInputNames, breakdown(const ExpectancyInputs&)
+src/generators/melodic_expectation.cpp
+include/midigenesis/analysis/expectancy_explain.h       # melodyLine(), explainExpectancy(), expectancyExplanationJson()
+src/analysis/expectancy_explain.cpp
+src/cli/studio/studio_song_measure.cpp                  # studio melody expectancy (and the MG-1648/1649 commands)
+src/cli/studio/studio_core.h, studio_commands.cpp       # addSongMeasureCommands(r)
+tests/core_standalone/expectancy_explain_check.cpp, tests/analysis/CMakeLists.txt
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violation.
