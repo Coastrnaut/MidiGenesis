@@ -2,6 +2,7 @@
 #include "album_loop_panel.h"
 
 #include <QFile>
+#include <algorithm>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
