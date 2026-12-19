@@ -6,6 +6,7 @@
 #include <QUrl>
 #include <QByteArray>
 #include <QIODevice>
+#include <cstdint>
 #include <QtNetwork/qtnetworkglobal.h>
 #if QT_CONFIG(ssl)
 #include <QSslConfiguration>
@@ -13,6 +14,7 @@
 #include <atomic>
 #include <functional>
 #include <map>
+#include <optional>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -95,6 +97,10 @@ struct GuardedHttpResult {
     QString errorString;
     qint64 elapsedMs = 0;
     int timeoutMs = 0;
+    // MG-1358: for a 3xx answer, the host of its Location (resolved against the request URL) and the network policy's
+    // decision for that target. Never followed, resolved or contacted; empty and unset for other answers.
+    QString redirectTarget;
+    std::optional<PolicyDecision> redirectDecision;
 };
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel);
 // MG-1196: true when any part of the POST left this program: an answer arrived (a redirect or an error included) or body
@@ -139,8 +145,10 @@ public:
 
 private:
     LlmEndpointConfig cfg_;
+    mg::ai::StructuredResponse sendOnce(const mg::ai::StructuredRequest& req);
     std::atomic<bool> cancelled_{false};
     Telemetry last_;
+    std::int64_t keyReadMs_ = 0;  // MG-1356: this request's token lookup time (0 when none was read)
 };
 
 struct ModelProfile {

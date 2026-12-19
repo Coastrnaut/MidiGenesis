@@ -4,6 +4,8 @@
 
 #include <QElapsedTimer>
 
+#include <algorithm>
+
 #include "midigenesis/qt/payload.h"
 
 namespace mg::qt {
@@ -137,7 +139,7 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
     t.start();
     auto r = top_->send(req);
     if (cancelSeen_.exchange(false)) top_->resetCancel();  // MG-832: the cancel stopped this request only
-    lastWallMs_ = t.elapsed();
+    lastWallMs_ = std::max<qint64>(0, t.elapsed() - r.credentialReadMs);  // MG-1356: the key lookup is not provider time
     if (outcome_) {
         outcome.finished = true;
         outcome.ok = r.ok;

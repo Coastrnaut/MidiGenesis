@@ -2,6 +2,7 @@
 // resolution checks).
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/transport_counters.h"
+#include "midigenesis/ai/connection_status.h"
 
 #include <QHostInfo>
 #include <QJsonArray>
@@ -114,6 +115,13 @@ PolicyDecision evaluateEndpoint(const QString& raw, const NetworkSettings& s) {
         if (isMappedV4(lit)) return refuse("net.mapped_address", "IPv4-mapped IPv6 addresses are not allowed");
     } else if (written.contains('%')) {
         return refuse("net.bad_url", "percent-encoded host names are not allowed");
+    }
+    // MG-1358: public relay and tunnel hosts (the MG-660 list) forward requests to a computer nobody can see; refused in
+    // every mode, before the loopback, profile and allowlist rules, even when the person allowlisted them.
+    if (!isLiteral) {
+        const auto relay = mg::ai::auditHosts({host.toStdString()});
+        if (!relay.empty())
+            return refuse("net.relay_endpoint", QString::fromStdString(relay.front().text));
     }
     if (isLoopbackHost(host)) return {true, "net.ok_loopback", "loopback endpoint on this machine", u};
     const int port = u.port(scheme == "https" ? 443 : 80);

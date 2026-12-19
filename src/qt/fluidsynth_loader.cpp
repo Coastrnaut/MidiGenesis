@@ -11,6 +11,8 @@
 #include <QStandardPaths>
 
 #include <algorithm>
+#include <atomic>
+#include <cstdint>
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -216,21 +218,47 @@ Status recordSoundFontApproval(const QString& manifestPath, const exporter::Soun
 
 // ---------------- resolution ----------------
 namespace {
+// MG-1347: a remembered fingerprint is reused only when the file still looks exactly as it did (size, modification,
+// creation and metadata-change times) and the fingerprint was taken at least kRacyWindowMs after the last
+// modification. A rewrite inside that window (one timestamp tick on coarse file systems) could keep every stamp, so
+// such an entry is never trusted and the file is read again: an approval always follows the content.
+constexpr qint64 kRacyWindowMs = 2000;
+struct FileStamp {
+    qint64 size = -1, modified = 0, created = 0, metaChanged = 0;
+    bool operator==(const FileStamp&) const = default;
+};
+struct RememberedFingerprint {
+    FileStamp stamp;
+    qint64 takenAt = 0;
+    exporter::SoundFontInfo info;
+};
+std::atomic<std::int64_t> gFingerprintReads{0};
+
+qint64 msOrZero(const QDateTime& t) { return t.isValid() ? t.toMSecsSinceEpoch() : 0; }
+FileStamp stampOf(const QFileInfo& fi) {
+    return {fi.size(), msOrZero(fi.lastModified()), msOrZero(fi.birthTime()), msOrZero(fi.metadataChangeTime())};
+}
+
 Result<exporter::SoundFontInfo> fingerprint(const QString& path) {
     static QMutex mutex;
-    static QHash<QString, exporter::SoundFontInfo> cache;
+    static QHash<QString, RememberedFingerprint> cache;
     QFileInfo fi(path);
-    const QString key = fi.absoluteFilePath() + "|" + QString::number(fi.size()) + "|" +
-                        QString::number(fi.lastModified().toMSecsSinceEpoch());
+    const QString key = fi.absoluteFilePath();
+    const FileStamp before = stampOf(fi);
     {
         QMutexLocker lock(&mutex);
-        if (fi.exists() && cache.contains(key)) return cache.value(key);
+        if (fi.exists())
+            if (auto it = cache.constFind(key); it != cache.constEnd() && it->stamp == before && it->takenAt >= before.modified + kRacyWindowMs)
+                return it->info;
     }
+    const qint64 takenAt = QDateTime::currentMSecsSinceEpoch();
+    ++gFingerprintReads;
     auto info = exporter::inspectSoundFont(path.toStdString());
-    if (info) {
-        QMutexLocker lock(&mutex);
-        cache.insert(key, info.value());
-    }
+    QFileInfo after(path);
+    QMutexLocker lock(&mutex);
+    // Remembered only when the file did not change while it was read; otherwise the next resolution reads it again.
+    if (info && stampOf(after) == before) cache.insert(key, {before, takenAt, info.value()});
+    else cache.remove(key);
     return info;
 }
 
@@ -321,5 +349,7 @@ BackendResolution resolveBackend(const AudioBackendSettings& s, const QStringLis
 std::vector<exporter::SoundFontRights> approvedSoundFonts(const QStringList& manifestFiles) {
     return exporter::approvedSoundFonts(manifestEntries(manifestFiles));
 }
+
+std::int64_t soundFontFingerprintReads() { return gFingerprintReads.load(); }
 
 }  // namespace mg::qt

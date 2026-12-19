@@ -314,7 +314,10 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     } else {
         r = inner_.send(req);
     }
-    const auto latency = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    // MG-1356: the provider's time only; the adapter's key lookup (secure storage) is not provider latency.
+    const auto latency = std::max<std::int64_t>(
+        0, static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count()) -
+               r.credentialReadMs);
     ++seq_;
     if (audit_.records.size() >= kMaxAuditRecords) {
         ++audit_.overflow;

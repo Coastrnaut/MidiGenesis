@@ -506,10 +506,12 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
     int retry = 0;
     std::int64_t waitBefore = 0;
     std::int64_t retryWaited = 0;  // MG-177: total retry waiting in this call
+    std::int64_t lookupMs = 0;     // MG-1356: the key lookups of every attempt, excluded from latency by the timers
     for (;;) {
         const std::string model = pricingModel(req, nullptr);
         auto refuse = [&](ProviderFailure f) {
             auto r = failedResponse(inner_, std::move(f));
+            r.credentialReadMs = lookupMs;
             recordResult(req, model, retry, false, waitBefore, r);
             return r;
         };
@@ -521,6 +523,8 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         if (auto f = pace(&paced)) return refuse(*f);
         waitBefore += paced;
         auto r = inner_.send(req);
+        lookupMs += r.credentialReadMs;
+        r.credentialReadMs = lookupMs;
         recordResult(req, pricingModel(req, &r), retry, approved, waitBefore, r, approvedUnpriced);
         if (r.ok && !r.model.empty()) learnedModel_ = r.model;
         if (ledger_.attempts().back().sent) sendTimes_.push_back(clock_.nowMs());
