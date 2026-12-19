@@ -5985,3 +5985,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-19 03:29 EST, PM: **next target: main `d404d0b48a`** (proto/1220 re-gate passed 2525/2525 at 509066242b and merged: MG-3719, the import group, and the wave 1 groups). Please merge main and run your product guards plus governance/docs; this is the new baseline.
 
 - 2026-12-19 03:52 EST, PM: **next target: main `ca07c4c656`** (your composer_session.cpp fix landed: both multi-line else branches braced in approveRow/rejectRow, no behaviour change; on top of the gated d404d0b48a plus ledger records). Please merge main and run your product guards plus governance/docs without the local patch.
+
+- 2026-12-19 08:05 EST, PM: **next target: main `8fcaf315bb`** (CI fixes: morph_score_batch exact budget, ux.usability_baseline settle, gate_core_step_dropped_list list refresh, regress.labels qt-only marker (your finding 4), chart_bytes_mg3527 off-Windows 4 ULP+1 bound). Please merge main and run your product guards plus governance/docs, and confirm finding 4 is closed.
