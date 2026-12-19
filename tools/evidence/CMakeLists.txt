@@ -44,6 +44,8 @@ add_library(mg_evidence_lib STATIC
     run_preflight.cpp  # owner decision 97: the one registered-run preflight (start, retry, resume)
     build_record.cpp
     build_commands.cpp
+    fidelity.cpp  # MG-3713: translation fidelity comparator
+    fidelity_commands.cpp  # MG-3713: fidelity-compare, -members, -run, -report
     pyfmt.cpp
     entries.cpp
     results.cpp
@@ -188,6 +190,7 @@ add_library(mg_evidence_lib STATIC
     ne6_operator_scan.cpp  # MG-1151: operator-output Q scan
     token_bound.cpp  # MG-1153: token-bound --check
     harmonise.cpp  # MG-1510: harmonise-compare (one melody, several families of chord methods)
+    groove_reference.cpp  # MG-3708: groove-reference list|stats (Groove funk drum reference, aggregates only)
     role_passk.cpp  # MG-1274: role-passk (per-role rejection rate and pass^k)
     cli_backend.cpp  # MG-1221: backend-fields (cell backend record contract)
     cli_backend_check.cpp  # MG-1222: backend-check (API and CLI cells never pooled)

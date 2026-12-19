@@ -235,8 +235,8 @@ OrcAssignment resolveInstrument(const mgl::Document& plan, const Track& t) {
         auto p = theory::findInstrument(*ts->instrument);
         if (p.ok() && p.value().program == t.program) return fromProfile(t, p.value(), "plan");
     }
-    for (const auto& p : theory::instruments())
-        if (p.role == t.role && p.program == t.program) return fromProfile(t, p, "program");
+    // MG-3712: the same program lookup as the range gate (the catalogue and the GM guitar and bass range entries).
+    if (const auto ri = theory::instrumentForTrack(t.role, t.program); ri.source == theory::RangeSource::Program) return fromProfile(t, *ri.profile, "program");
     return fromProfile(t, theory::defaultInstrumentFor(t.role), "role_default");
 }
 

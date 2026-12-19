@@ -11,6 +11,7 @@
 #include <algorithm>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/factory_cli_route.h"
@@ -54,7 +55,7 @@ mg::cli::HostRoutes factoryHostRoutes() {
             auto given = opt.find("--claude");
             auto prog = CliStudioRoute::findProgram(given == opt.end() ? QString() : QString::fromStdString(given->second));
             if (!prog) return R::fail("factory.cli_missing", "Claude Code was not found or did not answer --version; nothing was sent");
-            if (prog->cliVersion != arm.cliVersion)
+            if (!ai::sameCliVersion(prog->cliVersion, arm.cliVersion))
                 return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the program is " +
                                                           prog->cliVersion + "; a new version is a new factory arm label");
             f.program = *prog;

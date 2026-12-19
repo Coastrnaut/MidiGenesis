@@ -466,11 +466,14 @@ Step Runner::prologue() {
         const Json& c = ordered_.asArray()[i];
         const std::string id = item(c, "id").asString();
         const int at = static_cast<int>(i);
-        const Outcome o = get(c, "replace")
-            ? co_await ask("cov.requested_replace", {R({"ordered", at, "replace", "path"})}, "got", true, true)
-            : co_await ask("cov.requested", {get(c, "bundle") ? R({"ordered", at, "bundle"}) : "[]", R({"ref", "lane"}),
-                                             get(c, "section") ? R({"ordered", at, "section"}) : R({"ref", "section"})},
-                           "got", true, true);
+        // An if/else, not ?: with co_await in both arms: GCC 15 fails on that (internal compiler error in lower_stmt).
+        Outcome o;
+        if (get(c, "replace"))
+            o = co_await ask("cov.requested_replace", {R({"ordered", at, "replace", "path"})}, "got", true, true);
+        else
+            o = co_await ask("cov.requested", {get(c, "bundle") ? R({"ordered", at, "bundle"}) : "[]", R({"ref", "lane"}),
+                                               get(c, "section") ? R({"ordered", at, "section"}) : R({"ref", "section"})},
+                             "got", true, true);
         if (o.ok) {
             set({"asked"}, {{id, R({"got"})}});
             for (const auto& key : o.value.asArray())

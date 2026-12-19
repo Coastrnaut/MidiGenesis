@@ -4,6 +4,10 @@
 // song. Offline: no provider, no network. Contract: specs/3703-mg-3703-studio-metrics-batch/contracts/cli.md. Exit codes:
 // 0 written (rows may have failed), 2 usage (studio.usage.metrics_batch), 3 (studio.io.list, studio.io.output),
 // 5 (studio.validation.list), 7 (studio.output.exists).
+// MG-3708 part mode: `--part drums [--drum-map MAP] [--window-bars N]` scores only the drum part (channel 10 or a
+// Drums/Percussion track), optionally with a drum-note map and in N-bar windows (analysis::metricsBatchPartTable);
+// contract specs/3708-mg-3708-groove-drum-reference/contracts/batch-part-mode.md. Adds studio.io.drum_map (3) and
+// studio.validation.drum_map (5). Without the three options the command is MG-3703 byte for byte.
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -23,9 +27,9 @@ namespace {
 
 namespace fs = std::filesystem;
 
-Result<std::string> readText(const std::string& path, const char* what) {
+Result<std::string> readText(const std::string& path, const char* what, const char* code = "studio.io.list") {
     std::ifstream f(pathFromUtf8(path), std::ios::binary);
-    if (!f) return Result<std::string>::fail("studio.io.list", std::string("cannot read the ") + what + " " + path);
+    if (!f) return Result<std::string>::fail(code, std::string("cannot read the ") + what + " " + path);
     std::ostringstream o;
     o << f.rdbuf();
     return o.str();
@@ -44,6 +48,23 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
         jobs = digits ? std::stoi(j) : 0;
         if (jobs < 1 || jobs > analysis::kMetricsBatchMaxJobs) return usage("--jobs takes a whole number from 1 to 16");
     }
+    // MG-3708 part mode options (checked before any file is read).
+    const bool partMode = p.contains("part");
+    analysis::PartOptions part;
+    if (partMode) {
+        if (!p["part"].isString() || p["part"].asString() != "drums") return usage("--part takes the value drums (the only part)");
+        if (p["lead_lane_from"].isString()) return usage("--part drums scores the drum part; it cannot take --lead-lane-from");
+        part.drums = true;
+    }
+    if (p.contains("window_bars")) {
+        if (!partMode) return usage("--window-bars needs --part drums");
+        const std::string w = p["window_bars"].isString() ? p["window_bars"].asString() : p["window_bars"].dump();
+        const bool digits = !w.empty() && w.size() <= 2 && w.find_first_not_of("0123456789") == std::string::npos;
+        const int bars = digits ? std::stoi(w) : 0;
+        if (bars < 1 || bars > analysis::kMetricsBatchMaxWindowBars) return usage("--window-bars takes a whole number from 1 to 64");
+        part.windowBars = bars;
+    }
+    if (p.contains("drum_map") && !partMode) return usage("--drum-map needs --part drums");
     const std::string listPath = p["list"].asString();
     auto listText = readText(listPath, "list");
     if (!listText.ok()) return Result<Json>::fail(listText.error().code, listText.error().message);
@@ -59,26 +80,58 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
         if (!map.ok()) return Result<Json>::fail("studio.validation.list", map.error().message);
         leads = std::move(map).take();
     }
+    if (p["drum_map"].isString()) {
+        auto mapText = readText(p["drum_map"].asString(), "drum map", "studio.io.drum_map");
+        if (!mapText.ok()) return Result<Json>::fail(mapText.error().code, mapText.error().message);
+        auto map = analysis::parseDrumMap(mapText.value());
+        if (!map.ok()) return Result<Json>::fail("studio.validation.drum_map", map.error().message);
+        part.map = std::move(map).take();
+    }
     // Refuse an existing table before the (long) scoring; writeOutput checks again when it writes.
     if (fs::exists(pathFromUtf8(p["out"].asString()), ec) && !p["overwrite"].asBool())
         return Result<Json>::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
-    const auto rows = analysis::scoreBatch(entries.value(), leads, jobs);
     const std::string scorer = analysis::metricsBatchScorerSha256();
-    auto written = inv.writeOutput(p["out"].asString(), analysis::metricsBatchTable(rows, scorer), "tsv");
+    std::uint64_t rowCount = 0, scored = 0, partial = 0;
+    std::string table;
+    if (partMode) {
+        const auto files = analysis::scoreBatchPart(entries.value(), part, jobs);
+        for (const auto& f : files) {
+            partial += f.partialWindowsSkipped;
+            for (const auto& r : f.rows) {
+                ++rowCount;
+                scored += r.row.ok() ? 1 : 0;
+            }
+        }
+        table = analysis::metricsBatchPartTable(files, scorer);
+    } else {
+        const auto rows = analysis::scoreBatch(entries.value(), leads, jobs);
+        for (const auto& r : rows) scored += r.ok() ? 1 : 0;
+        rowCount = rows.size();
+        table = analysis::metricsBatchTable(rows, scorer);
+    }
+    auto written = inv.writeOutput(p["out"].asString(), table, "tsv");
     if (!written.ok()) return written;
-    std::uint64_t scored = 0;
-    for (const auto& r : rows) scored += r.ok() ? 1 : 0;
     Json j = Json::object();
     j["schema"] = analysis::kMetricsBatchSummarySchema;
-    j["rows"] = Json(static_cast<std::uint64_t>(rows.size()));
+    j["rows"] = Json(rowCount);
     j["scored"] = Json(scored);
-    j["failed"] = Json(static_cast<std::uint64_t>(rows.size()) - scored);
+    j["failed"] = Json(rowCount - scored);
     j["metric_count"] = Json(static_cast<std::uint64_t>(analysis::metricRegistry().size()));
     j["scorer_sha256"] = scorer;
     j["source_commit"] = thisBuild().sourceCommit;
     j["jobs"] = Json(static_cast<std::int64_t>(jobs));
     j["out"] = written.value();
     j["interpretation"] = "diagnostic values, not quality judgements";
+    if (partMode) {  // MG-3708 (FR-007)
+        j["part"] = "drums";
+        // Absent rather than null: the catalogue's schema subset has one type per field.
+        if (part.map) j["drum_map_sha256"] = part.map->sha256;
+        if (part.windowBars) {
+            j["window_bars"] = Json(static_cast<std::int64_t>(*part.windowBars));
+            j["windows"] = Json(scored);
+        }
+        j["partial_windows_skipped"] = Json(partial);
+    }
     return j;
 }
 
@@ -97,6 +150,10 @@ CatalogInfo metricsBatchCatalog() {
         "lead_lane_from": {"type": "string", "minLength": 1, "maxLength": 4096,
                            "description": "text file of FILE<TAB>TRACK NAME (or FILE<TAB>#INDEX) lines: the lead track of a listed file, as analyze --melody-track"},
         "jobs": {"type": "string", "pattern": "^[0-9]{1,2}$", "description": "threads, 1 to 16 (default 1); the table is the same for every value"},
+        "part": {"type": "string", "enum": ["drums"], "description": "score only the drum part (channel 10 or a Drums/Percussion track); refuses lead_lane_from (MG-3708)"},
+        "drum_map": {"type": "string", "minLength": 1, "maxLength": 4096,
+                     "description": "with part: text file of FROM<TAB>TO drum pitch lines (TO empty or - drops the note); unlisted pitches kept"},
+        "window_bars": {"type": "string", "pattern": "^[0-9]{1,2}$", "description": "with part: score non-overlapping windows of 1 to 64 bars, one row each; a trailing partial window is counted, not scored"},
         "overwrite": {"type": "boolean", "description": "replace an existing table"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rows", "scored", "failed", "metric_count", "scorer_sha256", "source_commit", "jobs", "out", "interpretation"],
         "description": "mg.metrics_batch.summary.v1: the table's row counts, its scorer digest and the written file",
@@ -105,13 +162,18 @@ CatalogInfo metricsBatchCatalog() {
         "rows": {"type": "integer", "minimum": 1}, "scored": {"type": "integer", "minimum": 0}, "failed": {"type": "integer", "minimum": 0},
         "metric_count": {"type": "integer", "minimum": 1}, "scorer_sha256": {"type": "string"}, "source_commit": {"type": "string"},
         "jobs": {"type": "integer", "minimum": 1}, "out": {"type": "object"},
-        "interpretation": {"type": "string", "enum": ["diagnostic values, not quality judgements"]}}})json");
+        "interpretation": {"type": "string", "enum": ["diagnostic values, not quality judgements"]},
+        "part": {"type": "string", "enum": ["drums"]}, "drum_map_sha256": {"type": "string"},
+        "window_bars": {"type": "integer", "minimum": 1}, "windows": {"type": "integer", "minimum": 0},
+        "partial_windows_skipped": {"type": "integer", "minimum": 0}}})json");
     c.sideEffect = "read";  // reads the listed files; writes only the --out table
     c.baseRevision = "none";
     c.examples = {{{"studio", "metrics", "batch", "--list", "{song}", "--out", "{outdir}/table.tsv", "--json"}, 2,
                    "without --all the command is refused with studio.usage.metrics_batch (the table always holds every registered metric)"},
                   {{"studio", "metrics", "batch", "--all", "--out", "{outdir}/table.tsv", "--json"}, 2,
-                   "without --list the command is refused with studio.usage.metrics_batch"}};
+                   "without --list the command is refused with studio.usage.metrics_batch"},
+                  {{"studio", "metrics", "batch", "--list", "{song}", "--all", "--out", "{outdir}/table.tsv", "--window-bars", "4", "--json"}, 2,
+                   "--window-bars without --part drums is refused with studio.usage.metrics_batch"}};
     return c;
 }
 
@@ -122,7 +184,7 @@ void addMetricsBatchCommand(Registry& r) {
                    {0, 1, 2, 3, 5, 7}, cmdMetricsBatch};
     row.catalog = metricsBatchCatalog();
     row.songOptional = true;
-    row.valueOptions = {"list", "lead-lane-from", "jobs"};
+    row.valueOptions = {"list", "lead-lane-from", "jobs", "part", "drum-map", "window-bars"};
     r.add(std::move(row));
 }
 

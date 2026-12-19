@@ -15,6 +15,7 @@
 #include <condition_variable>
 
 #include "midigenesis/ai/arm_envelope.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/build_provenance.h"
@@ -330,7 +331,7 @@ std::int64_t startedSends(const fs::path& run) {
 std::string consentStale(const Json& c, const std::string& planSha, const std::string& cliVersion, const std::string& binarySha256,
                          std::int64_t now, std::int64_t maxAgeSeconds) {
     if (c["plan_sha256"].asString() != planSha) return "plan";
-    if (!cliVersion.empty() && c["cli_version"].asString() != cliVersion) return "cli_version";
+    if (!cliVersion.empty() && !sameCliVersion(c["cli_version"].asString(), cliVersion)) return "cli_version";
     const std::int64_t at = c["accepted_at"].asInt(0);
     if (at <= 0 || now - at > maxAgeSeconds || at - now > 60) return "age";
     if (!binarySha256.empty() && c["binary_sha256"].asString() != binarySha256) return "binary";

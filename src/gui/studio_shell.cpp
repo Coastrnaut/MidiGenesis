@@ -19,6 +19,7 @@
 #include "roll_resize_bar.h"
 #include "level_presenter.h"
 #include "settings_window.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/shell/review_hub.h"
 #include "midigenesis/shell/settings_catalog.h"
 #include "command_palette.h"
@@ -992,7 +993,7 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         if (!win || QThread::currentThread() == win->thread()) read();
         else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
         if (!program) return R::fail("factory.cli_missing", "Claude Code is not connected in the studio; connect it first. Nothing was sent");
-        if (program->cliVersion != arm.cliVersion)
+        if (!ai::sameCliVersion(program->cliVersion, arm.cliVersion))
             return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the connected program is " +
                                                       program->cliVersion + "; a new version is a new factory arm label. Nothing was sent");
         qt::FactoryCliRouteFacts f;

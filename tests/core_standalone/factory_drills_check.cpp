@@ -190,12 +190,14 @@ MG_TEST_MAIN(factory_drills_check) {
     {
         Drill a(root / "runrace");
         a.planted.subscription = false;
-        a.planted.delayMs = 200;
+        a.planted.delayMs = 1000;
         Drill b(a.run);
         b.planted.subscription = false;
         std::optional<Result<RunResult>> ra, rb;
         std::thread ta([&] { guarded("run race", [&] { ra = a.go(arm, pool(2)); }); });
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        // Start b only once a is sending (so it holds the lock), bounded at 30 s. A fixed 50 ms sleep let a thread that
+        // started late on a loaded CI runner find b already done, and both runs then succeeded.
+        for (int w = 0; w < 3000 && a.planted.sends == 0 && !ra; ++w) std::this_thread::sleep_for(std::chrono::milliseconds(10));
         rb = b.go(arm, pool(2));
         ta.join();
         // Either runner may take the lock first on a loaded machine: exactly one runs, the other is refused and sends nothing.

@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 104,
+  "registry_tools": 105,
   "roles": 20,
   "song_tools": 11,
-  "tools": 115
+  "tools": 116
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -913,6 +913,30 @@
    "required_ok": true,
    "roles": [],
    "schema_sha256": "c506a0f3a48d4067b412353631da7c52a2391773a739087ac2f1062ce9112f44",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "2ee033611bad544cd21405746c457d39260f281e87d73848a03bcfdadd3be6d0",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.import_midi",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "f70aef318553e2f970d2446eb58544bb338d077c17352e8f660d180452deca58",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
