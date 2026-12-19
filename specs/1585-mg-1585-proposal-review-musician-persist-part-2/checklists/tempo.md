@@ -8,20 +8,20 @@ Ownership: `[x]` means the reviewer judged the requirement-writing criterion met
 
 ## Completeness
 
-- [ ] CHK001 - Is the starting tempo of every placed section defined? [Completeness, Spec §FR-001, Clarifications]
-- [ ] CHK002 - Is the handling of repeats and of changes past the template section's end defined? [Completeness, Spec §FR-002]
-- [ ] CHK003 - Is the original song's protection stated? [Completeness, Spec §FR-003]
+- [x] CHK001 - Is the starting tempo of every placed section defined? [Completeness, Spec §FR-001, Clarifications]
+- [x] CHK002 - Is the handling of repeats and of changes past the template section's end defined? [Completeness, Spec §FR-002]
+- [x] CHK003 - Is the original song's protection stated? [Completeness, Spec §FR-003]
 
 ## Clarity and Consistency
 
-- [ ] CHK004 - Is "same offset" defined in the song's bars (tick offsets under one meter)? [Clarity, Spec §Assumptions]
-- [ ] CHK005 - Do the notice requirements replace the old notice without contradiction? [Consistency, Spec §FR-005, Edge Cases]
+- [x] CHK004 - Is "same offset" defined in the song's bars (tick offsets under one meter)? [Clarity, Spec §Assumptions]
+- [x] CHK005 - Do the notice requirements replace the old notice without contradiction? [Consistency, Spec §FR-005, Edge Cases]
 
 ## Acceptance and Coverage
 
-- [ ] CHK006 - Are SC-001..SC-003 countable from a fixture? [Measurability, Spec §SC]
-- [ ] CHK007 - Is the single-tempo case covered (no change)? [Coverage, Spec §FR-004]
-- [ ] CHK008 - Are material outside every section and duplicate boundary points covered? [Edge Case, Spec §Edge Cases, Clarifications]
+- [x] CHK006 - Are SC-001..SC-003 countable from a fixture? [Measurability, Spec §SC]
+- [x] CHK007 - Is the single-tempo case covered (no change)? [Coverage, Spec §FR-004]
+- [x] CHK008 - Are material outside every section and duplicate boundary points covered? [Edge Case, Spec §Edge Cases, Clarifications]
 
 ## Notes
 
