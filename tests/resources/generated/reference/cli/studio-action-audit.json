@@ -1384,6 +1384,12 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "chart lint",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "chart-extract",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -1415,6 +1421,12 @@
     },
     {
       "command": "chart-write",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "delivery-audit",
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
@@ -2623,7 +2635,7 @@
         "studio": 31
       },
       "legacy": {
-        "legacy": 93,
+        "legacy": 95,
         "planned": 13,
         "studio": 12
       },
@@ -2635,7 +2647,7 @@
     },
     "experiments": 18,
     "ia": 146,
-    "legacy": 118,
+    "legacy": 120,
     "mcp": 97,
     "unmapped": 0,
     "violations": 0

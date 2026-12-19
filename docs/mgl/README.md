@@ -124,7 +124,7 @@ midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [
 midigenesis mgl inspect PLAN [--base FILE.mgproj]
 midigenesis mgl revision PLAN PROJECT.mgproj
 midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
-midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--out FILE] [--json]
+midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--overlap-lanes] [--out FILE] [--json]
 midigenesis mgl import FILE.abc|FILE.json [--format abc|json] [--out PLAN] [--project FILE.mgproj]
 midigenesis mgl schema|examples|coverage [--out FILE]
 midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
@@ -205,6 +205,11 @@ the song has not been changed since, `decompile` returns that plan, with its eng
 compiling it with the same seed gives the same file. `--notes` asks for the exact-note plan instead. A changed song, or
 one compiled with `--follow-chords`, `--drum-feel`, `--engine-mode` or `--base` (a plan does not keep these options),
 always gives the exact-note plan, with the note `mgl.decompile.plan_not_used`.
+
+Same-pitch notes that overlap on one track stay on that track (MG-3764): a note is shortened to end where the next
+note of that pitch starts (`mgl.decompile.overlap_trimmed`), and a note that starts together with another of the same
+pitch is left out (`mgl.decompile.overlap_merged`). `--overlap-lanes` keeps them all on separate `<track>_overlap`
+tracks instead, as before.
 
 A file that is not a plan is refused with a located diagnostic and a non-zero exit code (5 here; see the exit codes
 above):
