@@ -34,7 +34,7 @@ anything that is not on it never changes the explanation.
 **Why this priority**: an explanation that names inputs the model never reads (loudness, length, instrument, timing)
 sends the musician to change the wrong thing.
 
-**Independent Test**: explain a melody; plant changes to note loudness, length, start time, instrument and an extra
+**Independent Test**: explain a melody; plant changes to note loudness, length, instrument, channel and an extra
 accompaniment part; the explanation, including its list of inputs, does not change. Change one pitch the model reads; the
 explanation changes.
 
@@ -43,8 +43,8 @@ explanation changes.
 1. **Given** a song with a melody, **When** the musician asks for the expectation explanation, **Then** each scored note
    lists exactly the model's inputs (the pitch before the previous note, the previous pitch and the note's own pitch),
    the four parts of the score and the total, and nothing else as an input.
-2. **Given** the same song with planted changes to loudness, note length, start times (order kept), instrument and an
-   extra accompaniment track, **When** the explanation is asked for again, **Then** it is byte-identical to the first.
+2. **Given** the same song with planted changes to loudness, note length, instrument, channel and an extra
+   accompaniment track, **When** the explanation is asked for again, **Then** it is byte-identical to the first.
 3. **Given** a request that names an extra input (for example a loudness weight), **When** it is sent, **Then** it is
    refused as a usage error and no explanation is printed.
 4. **Given** the song with one melody pitch changed, **When** the explanation is asked for, **Then** the scores of that
@@ -69,8 +69,9 @@ explanation changes.
   the model reads, by name and value), the four parts of the score and the total.
 - **FR-003**: The answer MUST carry one song-wide `model_inputs` list, taken from the same definition the model uses, so
   the two cannot drift; every note's `inputs` names only members of that list.
-- **FR-004**: Loudness, note length, the exact start times (with order kept), instrument, channel and other tracks MUST
-  NOT change the explanation.
+- **FR-004**: Loudness, note length, instrument, channel and other tracks MUST NOT change the explanation. Start times
+  only locate a note (its tick and position are reported beside it); they are not model inputs, and with the order of
+  the notes kept they change no input, part or total.
 - **FR-005**: A request parameter that is not part of the command's catalogue (a planted extra input) MUST be refused with
   exit 2 before anything is read.
 - **FR-006**: The command MUST make no change to the song or workspace and contact nothing.
@@ -84,7 +85,7 @@ explanation changes.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: In the acceptance test, 0 names outside the model's list appear among the inputs of any note.
-- **SC-002**: With 5 kinds of planted change (loudness, length, start shift, instrument, extra track) the explanation is
+- **SC-002**: With 5 kinds of planted change (loudness, length, instrument, channel, extra track) the explanation is
   byte-identical in 5 of 5 cases.
 - **SC-003**: A changed melody pitch changes the explanation (1 of 1).
 
