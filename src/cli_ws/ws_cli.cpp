@@ -1831,8 +1831,8 @@ int cmdCompose(Ctx& c, const Args& a) {
             c.out << "complete sections: " << (sections.empty() ? std::string("none") : sections);
             if (ts.lastCompleteSection) c.out << " (last complete: " << (*ts.lastCompleteSection + 1) << ")";
             c.out << "\nremaining parts (" << ts.remaining.size() << "):\n";
-            for (const auto& r : ts.remaining)
-                c.out << "  section " << (r.section + 1) << ", " << r.track << ", bars " << r.fromBar << "-" << r.toBar << " (" << r.stage << ")\n";
+            for (const auto& part : ts.remaining)
+                c.out << "  section " << (part.section + 1) << ", " << part.track << ", bars " << part.fromBar << "-" << part.toBar << " (" << part.stage << ")\n";
         }
         c.out << "composed \"" << rep.title << "\" offline: " << rep.tracks << " tracks, " << rep.bars << " bars, " << rep.notes << " notes in "
               << rep.stages.size() << " stages (critique stop: " << (rep.critiqueStop.empty() ? std::string("none") : rep.critiqueStop);
