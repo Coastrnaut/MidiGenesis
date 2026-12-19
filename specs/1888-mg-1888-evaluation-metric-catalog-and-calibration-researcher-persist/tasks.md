@@ -21,11 +21,11 @@
 
 - [X] T006 [US2] degenerateBand and styleFit in src/analysis/calibration.cpp; evaluation_tools.cpp uses them instead of its local rule
 - [X] T007 [US2] Test: for every style, piece and metric, styleFit flags exactly the degenerate bands and uses the advisory fit for them, in tests/core_standalone/calibration_degenerate_check.cpp
-- [ ] T008 [US2] MG-627 check reads the named pop_rock expectations from the profile (flag iff degenerate) in tests/core_standalone/mcp_usability_check.cpp
+- [X] T008 [US2] MG-627 check reads the named pop_rock expectations from the profile (flag iff degenerate), and its scripted journey measures the first listed LEAD metric whose richer band is spread and missed (melody.interval_entropy now; stepwise_ratio is within the wider band) with a 48-evaluation search, in tests/core_standalone/mcp_usability_check.cpp
 
 ## Phase 5: Polish
 
-- [ ] T009 Build mg_core_tests; run `evaluation.calibration_degenerate_bands`, `core.mcp_usability_standalone` and the calibration/mcp evaluation unit tests through the test token
+- [X] T009 Build mg_core_tests; run `evaluation.calibration_degenerate_bands`, `core.mcp_usability_standalone` and the calibration/mcp evaluation unit tests through the test token
 
 ## Dependencies
 
