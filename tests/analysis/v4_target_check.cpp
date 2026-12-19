@@ -5,6 +5,8 @@
 
 #include <cmath>
 #include <cstdio>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -568,6 +570,115 @@ int stabCase() {
     return 0;
 }
 
+// MG-3716: the two v4 pilot false positives, on chart fixtures whose builder humanizes from one seeded stream
+// (tests/fixtures/target/gate-matching), and the 15 percent band and the parent's section map on planted songs.
+tg::SongInput chartAt(const std::string& dir, const std::string& name) {
+    std::ifstream f(dir + "/" + name + ".mgchart", std::ios::binary);
+    const std::string bytes((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    auto in = tg::loadChartInput(bytes, chart::Dialect::Funk);
+    if (!in) std::printf("chart %s refused: %s\n", name.c_str(), in.error().message.c_str());
+    return in.value();
+}
+
+int gateMatchingCase(const std::string& dir) {
+    Json gate = Json::object();
+    gate["register_semitones"] = 5;
+    gate["note_count_share"] = 0.15;
+    gate["note_count_slack"] = 0;  // the locked rules files' value: no allowance beyond the 15 percent
+    gate["onset_tolerance_quarters"] = 0.125;
+    Json extra = Json::object();
+    extra["gate"] = gate;
+    const auto v1 = chartAt(dir, "v1");
+    const auto r = rules(passingTerms(v1), extra);
+    auto status = [&](const tg::SongInput& parent, const tg::SongInput& child, const std::string& reason) {
+        return gateStatus(tg::editGates(parent, child, r)["gate"], reason);
+    };
+    TG_CHECK(r.gate.noteCountSlack == 0);
+    TG_CHECK(status(v1, v1, "onset_shift") == "pass" && status(v1, v1, "note_count") == "pass");
+    // AC-1 (pilot 114 c02, 169 c04): the talk call's Bb4 Ab4 becomes Ab4 Gb4 at the same onsets. The parent's Ab4 sits
+    // one step after the child's; matched by lane and onset, nothing moved.
+    const auto repitch = chartAt(dir, "repitch");
+    TG_CHECK(status(v1, repitch, "onset_shift") == "pass");
+    TG_CHECK(status(v1, repitch, "note_count") == "pass");
+    // AC-2 (pilot 084 c02, 166 c02/c03): one added bass note per bar of section A (28 -> 32, 14 percent). The builder's
+    // random stream moves every later attack by a few ticks, and section B's crash sounds 2 ticks before its bar line
+    // in the child but 1 tick after it in the parent; it still counts in section B, and nothing reads as moved.
+    const auto add = chartAt(dir, "add");
+    TG_CHECK(status(v1, add, "note_count") == "pass");
+    TG_CHECK(status(v1, add, "onset_shift") == "pass");
+    // Beyond the band: two of seven bass notes per bar removed in section A (28 -> 20, 29 percent) fails, on that
+    // lane-section only, and the removed notes are not shifts.
+    const auto thin = chartAt(dir, "thin");
+    TG_CHECK(status(v1, thin, "note_count") == "fail");
+    const Json thinGates = tg::editGates(v1, thin, r);
+    const Json off = [&] {
+        for (const auto& g : thinGates["gate"].asArray())
+            if (g["reason"].asString() == "note_count") return g["detail"];
+        return Json();
+    }();
+    TG_CHECK(off.size() == 1 && off.asArray()[0]["section"].asInt() == 1 && off.asArray()[0]["v1"].asInt() == 28 &&
+             off.asArray()[0]["v4"].asInt() == 20);
+    TG_CHECK(status(v1, thin, "onset_shift") == "pass");
+
+    // Planted: the band edges per lane-section (keys: 16 notes in each 4-bar section; 15 percent = 2.4 notes).
+    auto p1 = baseSong();
+    p1.sections = {{"A", 0, 4}, {"B", 4, 4}};
+    p1.song.sections.clear();
+    const auto rp = rules(passingTerms(p1), extra);
+    auto planted = [&](const tg::SongInput& child, const std::string& reason) {
+        return gateStatus(tg::editGates(p1, child, rp)["gate"], reason);
+    };
+    auto drop = [&](int n) {  // drop n keys notes from section B
+        auto c = p1;
+        auto& k = lane(c, "keys").notes;
+        for (int i = 0; i < n; ++i)
+            for (auto it = k.begin(); it != k.end(); ++it)
+                if (it->start >= 4 * kBar) {
+                    k.erase(it);
+                    break;
+                }
+        return c;
+    };
+    TG_CHECK(planted(drop(2), "note_count") == "pass");  // 2 of 16: within 2.4
+    TG_CHECK(planted(drop(3), "note_count") == "fail");  // 3 of 16: beyond
+    auto added = p1;
+    lane(added, "keys").notes.push_back(note(9100, 4 * kBar + kS, kS, 69));
+    lane(added, "keys").notes.push_back(note(9101, 5 * kBar + kS, kS, 69));
+    TG_CHECK(planted(added, "note_count") == "pass");  // 18 of 16: within 2.4
+    // An attack nudged a few ticks before a section start counts in that section; one a sixteenth before does not
+    // (with a zero band, so that one note across a section line fails).
+    Json zeroGate = gate;
+    zeroGate["note_count_share"] = 0.0;
+    Json zeroExtra = Json::object();
+    zeroExtra["gate"] = zeroGate;
+    const auto rz = rules(passingTerms(p1), zeroExtra);
+    auto zero = [&](const tg::SongInput& child) { return gateStatus(tg::editGates(p1, child, rz)["gate"], "note_count"); };
+    auto nudged = p1;
+    for (auto& n : lane(nudged, "bass").notes)
+        if (n.start == 4 * kBar) n.start -= 3;
+    TG_CHECK(zero(nudged) == "pass" && planted(nudged, "onset_shift") == "pass");
+    auto early = p1;
+    for (auto& n : lane(early, "bass").notes)
+        if (n.start == 4 * kBar) n.start -= kS;
+    TG_CHECK(zero(early) == "fail");
+    // AC-3: the child's own section map is ignored; the parent's decides.
+    auto remapped = p1;
+    remapped.sections = {{"X", 0, 2}, {"Y", 2, 6}};
+    TG_CHECK(planted(remapped, "note_count") == "pass");
+    auto reparent = p1;
+    reparent.sections = {{"X", 0, 2}, {"Y", 2, 6}};
+    TG_CHECK(gateStatus(tg::editGates(reparent, drop(3), rp)["gate"], "note_count") == "pass");  // 3 of 24 in Y: within 3.6
+    // AC-1 planted: a re-pitched bass note with its own pitch one beat away in the parent is not a shift, and a
+    // real move still is.
+    auto rp1 = p1;
+    lane(rp1, "bass").notes[1].pitch = lane(rp1, "bass").notes[0].pitch;
+    TG_CHECK(planted(rp1, "onset_shift") == "pass");
+    auto moved = p1;
+    lane(moved, "bass").notes[2].start += kQ / 2;
+    TG_CHECK(planted(moved, "onset_shift") == "fail");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
@@ -584,6 +695,7 @@ MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     if (wanted == "wrong_chord") failed = wrongChordCase();
     if (wanted == "clutter") failed = clutterCase();
     if (wanted == "stab") failed = stabCase();
+    if (wanted == "gate_matching" && argc > 2) failed = gateMatchingCase(argv[2]);
     if (failed == 0) std::printf("v4_target_check %s: OK\n", wanted.c_str());
     return failed;
 }

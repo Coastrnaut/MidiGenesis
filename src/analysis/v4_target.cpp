@@ -482,7 +482,8 @@ struct Diff {
     bool velocityOnly = false;  // every difference is a velocity change
 };
 
-// Note matching per lane: exact, then a tolerated onset move (unchanged), then same-pitch moves within a bar (shifts).
+// Note matching per lane: exact, then by onset within the tolerance (unchanged onset, any pitch), then the left-over
+// notes: a same-pitch pair within a bar is a shift; the rest are added or removed notes (note_count's business).
 Diff noteDiff(const SongInput& v1, const SongInput& v4, const Rules& r) {
     Diff d;
     const auto a = notesByLane(v1.song), b = notesByLane(v4.song);
@@ -503,17 +504,22 @@ Diff noteDiff(const SongInput& v1, const SongInput& v4, const Rules& r) {
         std::vector<Pn> rx, ry;  // left over after the exact match
         std::set_difference(x.begin(), x.end(), y.begin(), y.end(), std::back_inserter(rx));
         std::set_difference(y.begin(), y.end(), x.begin(), x.end(), std::back_inserter(ry));
+        // MG-3716: pair the left-over notes by lane and onset (within the tolerance), whatever their pitch, duration or
+        // velocity: a re-pitched note at an unchanged onset (or one the humanizer nudged by a few ticks after an edit
+        // elsewhere) keeps its onset. First pass same pitch, second pass any pitch; the nearer onset, then the nearer
+        // pitch, wins.
         std::vector<bool> usedY(ry.size(), false), keptX(rx.size(), true);
-        for (std::size_t i = 0; i < rx.size(); ++i) {
-            std::size_t best = ry.size();
-            Tick bestGap = tol + 1;
-            for (std::size_t k = 0; k < ry.size(); ++k) {
-                if (usedY[k] || ry[k].pitch != rx[i].pitch || ry[k].dur != rx[i].dur || ry[k].vel != rx[i].vel) continue;
-                const Tick gap = std::llabs(ry[k].on - rx[i].on);
-                if (gap < bestGap) best = k, bestGap = gap;
+        for (const bool samePitch : {true, false})
+            for (std::size_t i = 0; i < rx.size(); ++i) {
+                if (!keptX[i]) continue;
+                std::size_t best = ry.size();
+                auto rank = [&](std::size_t k) { return std::make_tuple(std::llabs(ry[k].on - rx[i].on), std::abs(ry[k].pitch - rx[i].pitch), k); };
+                for (std::size_t k = 0; k < ry.size(); ++k) {
+                    if (usedY[k] || std::llabs(ry[k].on - rx[i].on) > tol || (samePitch && ry[k].pitch != rx[i].pitch)) continue;
+                    if (best == ry.size() || rank(k) < rank(best)) best = k;
+                }
+                if (best < ry.size()) usedY[best] = true, keptX[i] = false;
             }
-            if (best < ry.size()) usedY[best] = true, keptX[i] = false;
-        }
         std::vector<Pn> lx, ly;
         for (std::size_t i = 0; i < rx.size(); ++i)
             if (keptX[i]) lx.push_back(rx[i]);
@@ -618,17 +624,22 @@ std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& 
         rows["register"] = {"register", moved.size() == 0 ? "pass" : "fail", moved};
     }
     {  // note_count per lane and v1 section
+        // MG-3716: both songs are counted against the parent's section map in the parent's ticks, so the child's own
+        // structure cannot shift it; a note up to half the onset tolerance before a section start (an attack the
+        // humanizer nudged across the bar line) counts in that section.
+        const Tick half = static_cast<Tick>(std::llround(r.gate.onsetToleranceQuarters * v1.song.timeMap.ppq() / 2));
+        std::vector<std::pair<Tick, Tick>> spans;  // [from, to) per parent section, shifted back by `half`
+        for (const auto& sec : v1.sections)
+            spans.push_back({v1.song.timeMap.barToTick(sec.firstBar) - half, v1.song.timeMap.barToTick(sec.firstBar + sec.bars) - half});
         auto counts = [&](const SongInput& s) {
             std::map<std::pair<std::string, std::size_t>, long long> m;
             for (const auto& t : s.song.tracks)
-                for (const auto& n : t.notes) {
-                    const int bar = barOf(s.song, n.start);
-                    for (std::size_t k = 0; k < v1.sections.size(); ++k)
-                        if (bar >= v1.sections[k].firstBar && bar < v1.sections[k].firstBar + v1.sections[k].bars) {
+                for (const auto& n : t.notes)
+                    for (std::size_t k = 0; k < spans.size(); ++k)
+                        if (n.start >= spans[k].first && n.start < spans[k].second) {
                             ++m[{t.name, k}];
                             break;
                         }
-                }
             return m;
         };
         const auto c1 = counts(v1), c4 = counts(v4);

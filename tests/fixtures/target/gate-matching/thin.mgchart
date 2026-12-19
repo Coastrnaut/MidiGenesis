@@ -1,0 +1,40 @@
+# MG-3716 synthetic fixture for the edit-gate matching: an original eight-bar groove written for the tests only.
+# No CHART line: the first chart version, whose builder humanizes attacks and velocities from one seeded stream.
+SONG "Gate Matching Fixture"
+TEMPO 104
+METRE 4/4
+SWING 54
+KEY Db Eb F Gb Ab Bb C
+SOUND SYNB 38
+SOUND TALK 85
+SOUND CLAV 7
+
+PAT grooveA SYNB len=0.7
+G X-.. g.x. .... o.x- : Eb1 Eb2 Eb1 Ab1 Gb1
+
+PAT groove SYNB len=0.7
+G X-.. g.x. .gx- o.x- : Eb1 Eb2 Eb1 Db2 Bb1 Ab1 Gb1
+
+PAT call TALK
+M r 2 Db5 1 C5 1 Bb4 2 Ab4~ 4 r 6
+
+PAT comp CLAV len=0.45
+G ..x. .gx. ..xo .x.. : [Gb3 Bb3 Db4] Bb3 [Gb3 Bb3 Db4] [Gb3 Bb3 Db4] Db4 [F3 Bb3 Db4]
+
+PAT kit KIT
+kick  x... ..x. x... ..x.
+snare .... x... .... x...
+hat   xxxx xxxx xxxx xxxx
+
+PAT crash KIT
+crash x... .... .... ....
+
+SECTION "A" bars=4
+1-4 grooveA, comp, kit
+4 call
+
+SECTION "B" bars=4
+1-4 groove, comp, kit
+1 crash
+
+END OF SONG
