@@ -8,6 +8,14 @@
 
 **Input**: Ledger MG-2057 "evaluation: metric catalog and calibration, system: interact (part 2: MCP score reader [feature: read draft branches])". AC-2: The song route and the MCP server share handlers that can read a draft branch. Test `mcp.score_reader_draft` [fail: The MCP reader reads only main.]
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Which grant and which actor does a draft read over MCP use? → A: The existing `score.read` grant (no new grant) and the MCP host's assistant actor, as every other shared command from MCP; the command-line route uses its own command-line actor. Reads never depend on the actor's write rights.
+- Q: How is the command-line route exercised in the test, as a separate process or in process? → A: In process, through the same shared command entry point the command line calls (`snapshot.read` with the command-line actor), so the test stays Qt-free and offline; no studio binary is started.
+- Q: Where does the `song.read` summary come from once the read goes through the shared handler? → A: From the score the shared handler returns (its canonical score), so summary and score text always describe the same version.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An assistant reads a draft branch over MCP (Priority: P1)
@@ -61,7 +69,7 @@ through the same shared handler, so both routes report the same revision, token,
 ### Functional Requirements
 
 - **FR-001**: MCP `song.read` MUST read the named branch (default `main`) through the shared workspace command
-  `snapshot.read`, the same handler the command-line route uses, run as the assistant actor of the MCP host.
+  `snapshot.read`, the same handler the command-line route uses, run as the assistant actor of the MCP host, under the existing `score.read` grant (no new grant).
 - **FR-002**: `song.read` MUST accept any existing branch name, including draft branches made for candidates, and answer with
   that branch's head version.
 - **FR-003**: The fields of the `song.read` answer MUST stay as they are: `branch` (the branch name), `revision`,
@@ -70,6 +78,7 @@ through the same shared handler, so both routes report the same revision, token,
   MUST equal those the shared `snapshot.read` command returns.
 - **FR-005**: An unknown branch MUST be refused with the shared handler's error code on both routes, and no branch head or
   stored version may change.
+- **FR-005a**: The `song.read` summary and optional score text MUST both be derived from the score the shared handler returns.
 - **FR-006**: Reading MUST never write: no branch, revision, checkpoint or lock changes on any read, on any branch.
 - **FR-007**: The test `mcp.score_reader_draft` MUST cover User Stories 1 and 2 and fail when the MCP reader returns main's
   content for a draft branch name.
