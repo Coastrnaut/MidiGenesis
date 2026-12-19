@@ -1656,6 +1656,17 @@ target_link_libraries(commit_undo_bench_check PRIVATE mg_core)
 mg_apply_flags(commit_undo_bench_check)
 add_test(NAME backlog.cap_0009.ac01_measure_commit_undo_million_notes COMMAND mg_core_tests commit_undo_bench_check)
 set_tests_properties(backlog.cap_0009.ac01_measure_commit_undo_million_notes PROPERTIES PASS_REGULAR_EXPRESSION "commit_undo_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
+# MG-1296: whole-song zoom on the piano roll: cold/warm raster frames timed through drawing, click identity against
+# the drawn rectangles; density-hit, deferred-draw and LOD-grid plants (Qt-free).
+mg_test_program(mg_core_tests whole_song_bench_check core_standalone/whole_song_bench_check.cpp)
+target_link_libraries(whole_song_bench_check PRIVATE mg_core)
+mg_apply_flags(whole_song_bench_check)
+add_test(NAME backlog.cap_0010.ac01_whole_song_zoom_hits COMMAND mg_core_tests whole_song_bench_check ac01)
+set_tests_properties(backlog.cap_0010.ac01_whole_song_zoom_hits PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 600)
+add_test(NAME backlog.cap_0010.ac02_stress_scene_p95 COMMAND mg_core_tests whole_song_bench_check ac02)
+set_tests_properties(backlog.cap_0010.ac02_stress_scene_p95 PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
+add_test(NAME backlog.cap_0010.ac03_forced_raster_click_identity COMMAND mg_core_tests whole_song_bench_check ac03)
+set_tests_properties(backlog.cap_0010.ac03_forced_raster_click_identity PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
