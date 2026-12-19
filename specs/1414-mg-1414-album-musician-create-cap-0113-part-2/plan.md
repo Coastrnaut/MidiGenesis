@@ -34,3 +34,22 @@ tests/qt/CMakeLists.txt           # MG_WS_EXE, MG_ALBUM_SONGS; gui.album_panel.e
 
 Phase 0 [research.md](research.md); Phase 1 [data-model.md](data-model.md), [contracts/album-panel.md](contracts/album-panel.md),
 [quickstart.md](quickstart.md). Constitution check unchanged after design.
+
+## Docking and version notes (2026-12-19, coordinator request)
+
+The AC says the studio window has an album panel, so the panel is docked as `dockAlbum` (View > Panels > Album, bottom
+area, Arrange page, Professional level). Every shared surface file changed for it, with its version note:
+
+| File | Change | Version note |
+|------|--------|--------------|
+| src/gui/studio_shell.cpp | `shellDock(... "dockAlbum" ...)` and `actionShowAlbum` | `// MG-1414` comments at both |
+| resources/ux/ia-catalogue.json | item `dock:dockAlbum` (covers `action:actionShowAlbum`, group arrange_sound) | `current` names MG-1414; digest re-pinned in tests/governance/r8/resources_digests.cmake with the earlier value ea49acaa... kept in its note; resources/MANIFEST.json sha updated |
+| src/gui/panel_help.cpp | `dock:dockAlbum` empty rule NoWorkspace (the album commands need a song workspace) | `// MG-1414` |
+| src/shell/layout.cpp | panel `dockAlbum` (Bottom) and the Arrange workspace list | `// MG-1414` |
+| src/shell/levels.cpp | catalogue item list gains `dock:dockAlbum` | `// MG-1414 (G027)` comment line |
+| tests/resources/generated/engineering/rounds/round4/panel-reference.md | entry `dock:dockAlbum` | generated (`mg_repo_check panel-reference --write`); version noted here, the file holds no comments |
+| tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md | IA view row | generated (`mg_repo_check ia-catalogue --write-md`); version noted here |
+| tests/fixtures/r8/mg1074/professional_surface_before.txt | lines `action<TAB>actionShowAlbum` and `dock<TAB>dockAlbum` (sorted) | the recorded MG-1074 before-list now also guards the album dock; the file is a plain sorted list, so the note is here and in the commit |
+
+The panel's object names are set with literals at each widget so the UX inventory reads them. When docked the panel takes
+the project folder from the open document's workspace folder at each action.

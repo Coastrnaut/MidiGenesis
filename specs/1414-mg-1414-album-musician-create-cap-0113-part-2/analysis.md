@@ -7,3 +7,7 @@
 Coverage: FR-001..FR-005 T002..T004; FR-006 T001 (core untouched); SC-001..SC-003 T004. Requirements 9, tasks 5,
 coverage 100%, critical 0. Constitution: no conflict. T001-T004 were written in the same session before this analysis
 (WIP commit) and match it.
+
+## Update (2026-12-19)
+
+D1 (not docked) is resolved: the panel is docked as `dockAlbum`; see plan.md "Docking and version notes".

@@ -33,34 +33,48 @@ AlbumPanel::AlbumPanel(StudioDocument* doc, QString projectDir, QWidget* parent)
     root->addWidget(tracks_, 1);
 
     auto* form = new QFormLayout;
-    auto edit = [&](const char* name, const QString& label, const QString& placeholder) {
+    // Object names are set with literals at each widget (the UX inventory reads them).
+    auto edit = [&](const QString& label, const QString& placeholder) {
         auto* e = new QLineEdit(this);
-        e->setObjectName(name);
         e->setAccessibleName(label);
         e->setPlaceholderText(placeholder);
         form->addRow(label, e);
         return e;
     };
-    title_ = edit("albumTitle", tr("Album title"), tr("Demo"));
-    keys_ = edit("albumKeys", tr("Album keys"), tr("C_major,A_minor"));
-    mgl_ = edit("albumTrackMgl", tr("Track MGL plan"), tr("path to a .mgl plan"));
-    id_ = edit("albumTrackId", tr("Track id"), tr("t1"));
-    out_ = edit("albumExportFolder", tr("Export folder"), tr("an existing empty folder"));
+    title_ = edit(tr("Album title"), tr("Demo"));
+    title_->setObjectName("albumTitle");
+    keys_ = edit(tr("Album keys"), tr("C_major,A_minor"));
+    keys_->setObjectName("albumKeys");
+    mgl_ = edit(tr("Track MGL plan"), tr("path to a .mgl plan"));
+    mgl_->setObjectName("albumTrackMgl");
+    id_ = edit(tr("Track id"), tr("t1"));
+    id_->setObjectName("albumTrackId");
+    out_ = edit(tr("Export folder"), tr("an existing empty folder"));
+    out_->setObjectName("albumExportFolder");
     root->addLayout(form);
 
     auto* buttons = new QHBoxLayout;
-    auto button = [&](const char* name, const QString& text) {
+    auto button = [&](const QString& text) {
         auto* b = new QPushButton(text, this);
-        b->setObjectName(name);
         b->setAccessibleName(text);
         buttons->addWidget(b);
         return b;
     };
-    connect(button("albumCreate", tr("Create")), &QPushButton::clicked, this, [this] { createAlbum(title_->text(), keys_->text()); });
-    connect(button("albumAddTrack", tr("Add track")), &QPushButton::clicked, this, [this] { addTrack(mgl_->text(), id_->text()); });
-    connect(button("albumOrder", tr("Order")), &QPushButton::clicked, this, [this] { order(true); });
-    connect(button("albumCheck", tr("Check")), &QPushButton::clicked, this, [this] { check(); });
-    connect(button("albumExport", tr("Export")), &QPushButton::clicked, this, [this] { exportTo(out_->text()); });
+    auto* create = button(tr("Create"));
+    create->setObjectName("albumCreate");
+    auto* add = button(tr("Add track"));
+    add->setObjectName("albumAddTrack");
+    auto* orderButton = button(tr("Order"));
+    orderButton->setObjectName("albumOrder");
+    auto* checkButton = button(tr("Check"));
+    checkButton->setObjectName("albumCheck");
+    auto* exportButton = button(tr("Export"));
+    exportButton->setObjectName("albumExport");
+    connect(create, &QPushButton::clicked, this, [this] { createAlbum(title_->text(), keys_->text()); });
+    connect(add, &QPushButton::clicked, this, [this] { addTrack(mgl_->text(), id_->text()); });
+    connect(orderButton, &QPushButton::clicked, this, [this] { order(true); });
+    connect(checkButton, &QPushButton::clicked, this, [this] { check(); });
+    connect(exportButton, &QPushButton::clicked, this, [this] { exportTo(out_->text()); });
     root->addLayout(buttons);
 
     status_ = new QPlainTextEdit(this);
