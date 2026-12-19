@@ -476,6 +476,33 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     // Declared section tension (research mismatch item 14); absent = neutral, the notes are unchanged.
     std::vector<std::optional<double>> sectionTension;
     for (const auto& fs : form.value()) sectionTension.push_back(fs.tension);
+    // MG-2024 (only with req.shareLabelMaterial): sharesWith[j] = the first earlier section whose material section j takes.
+    std::vector<std::optional<std::size_t>> sharesWith(c.sections.size());
+    if (req.shareLabelMaterial) {
+        auto tensionAt = [&](std::size_t i) { return i < sectionTension.size() ? sectionTension[i] : std::optional<double>{}; };
+        auto partsAt = [&](std::size_t i) {
+            return arrangement && i < arrangement->sections.size() ? arrangement->sections[i].roles : std::vector<TrackRole>{};
+        };
+        for (std::size_t j = 0; j < c.sections.size(); ++j) {
+            const auto& later = c.sections[j];
+            const std::string type = later.type.empty() ? later.label : later.type;
+            std::optional<std::size_t> firstSameType;
+            for (std::size_t i = 0; i < j && !sharesWith[j]; ++i) {
+                const auto& first = c.sections[i];
+                if ((first.type.empty() ? first.label : first.type) != type || sharesWith[i]) continue;
+                if (!firstSameType) firstSameType = i;
+                if (first.bars == later.bars && first.energy == later.energy && tensionAt(i) == tensionAt(j) && partsAt(i) == partsAt(j)) sharesWith[j] = i;
+            }
+            if (sharesWith[j]) {
+                rep.notes.push_back("section " + later.label + ": shares " + c.sections[*sharesWith[j]].label + "'s material (label " + type + ")");
+            } else if (firstSameType) {
+                const auto& first = c.sections[*firstSameType];
+                const std::string why = first.bars != later.bars ? "length differs" : first.energy != later.energy ? "energy differs"
+                                        : tensionAt(*firstSameType) != tensionAt(j) ? "tension differs" : "parts differ";
+                rep.notes.push_back("section " + later.label + ": not shared with " + first.label + " (" + why + ")");
+            }
+        }
+    }
 
     // Roles
     std::vector<RoleSpec> roles;
@@ -504,6 +531,20 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     auto grammar = theory::grammarFor(preset.grammar, minorish(key.scale));
     for (std::size_t si = 0; si < c.sections.size(); ++si) {
         const auto& s = c.sections[si];
+        if (sharesWith[si]) {  // MG-2024: the first section's chords, moved here; no progression is drawn
+            const auto& first = c.sections[*sharesWith[si]];
+            const Tick a0 = c.timeMap.barToTick(first.startBar), a1 = c.timeMap.barToTick(first.startBar + first.bars);
+            const Tick shift = c.timeMap.barToTick(s.startBar) - a0;
+            std::vector<ChordEvent> copied;
+            for (const auto& e : c.chords)
+                if (e.start >= a0 && e.start < a1) {
+                    ChordEvent x = e;
+                    x.start += shift;
+                    copied.push_back(x);
+                }
+            c.chords.insert(c.chords.end(), copied.begin(), copied.end());
+            continue;
+        }
         int bpc = s.bars % preset.barsPerChord == 0 ? preset.barsPerChord : 1;
         theory::ProgressionRequest pr;
         pr.bars = s.bars;
@@ -800,6 +841,28 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         for (auto& n : t.notes) {
             n.start = std::clamp<Tick>(n.start, 0, songEnd - 1);
             n.duration = std::max<Tick>(1, std::min(n.duration, songEnd - n.start));
+        }
+    }
+    // MG-2024: each sharing section takes, in every track, the first section's notes moved to its start (after groove and
+    // humanization, so the copy is exact; before the lyric and the final-chorus lift, which edit chosen sections).
+    for (std::size_t j = 0; j < c.sections.size(); ++j) {
+        if (!sharesWith[j]) continue;
+        const auto& first = c.sections[*sharesWith[j]];
+        const auto& later = c.sections[j];
+        const Tick a0 = c.timeMap.barToTick(first.startBar), a1 = c.timeMap.barToTick(first.startBar + first.bars);
+        const Tick b0 = c.timeMap.barToTick(later.startBar), b1 = c.timeMap.barToTick(later.startBar + later.bars);
+        for (auto& t : c.tracks) {
+            std::vector<Note> copy;
+            for (const auto& n : t.notes)
+                if (n.start >= a0 && n.start < a1) {
+                    Note x = n;
+                    x.start += b0 - a0;
+                    x.duration = std::max<Tick>(1, std::min(x.duration, songEnd - x.start));
+                    copy.push_back(x);
+                }
+            t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= b0 && n.start < b1; }), t.notes.end());
+            t.notes.insert(t.notes.end(), copy.begin(), copy.end());
+            std::stable_sort(t.notes.begin(), t.notes.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
         }
     }
     if (!req.lyrics.empty()) {  // MG-1613: last, so every other step is the exact existing route

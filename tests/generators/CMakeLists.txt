@@ -477,3 +477,16 @@ target_link_libraries(protect_writes_refusal_core_check PRIVATE mg_mcp)
 mg_apply_flags(protect_writes_refusal_core_check)
 add_test(NAME core.protect_writes_refusals COMMAND mg_core_tests protect_writes_refusal_core_check)
 set_tests_properties(core.protect_writes_refusals PROPERTIES PASS_REGULAR_EXPRESSION "protect_writes_refusal_check: OK" TIMEOUT 300)
+# MG-1498: phase step length of the phasing process (step_bars): the upper voice moves one slot per step; the setting
+# survives save and reopen.
+mg_test_program(mg_core_tests phase_step_check core_standalone/phase_step_check.cpp)
+target_link_libraries(phase_step_check PRIVATE mg_core)
+mg_apply_flags(phase_step_check)
+add_test(NAME backlog.cap_0162.ac04_phase_step_length_setting COMMAND mg_core_tests phase_step_check)
+set_tests_properties(backlog.cap_0162.ac04_phase_step_length_setting PROPERTIES PASS_REGULAR_EXPRESSION "phase_step_check: OK" TIMEOUT 300)
+# MG-2024: sections sharing a label share material by construction (opt-in ComposeRequest::shareLabelMaterial).
+mg_test_program(mg_core_tests label_material_check core_standalone/label_material_check.cpp)
+target_link_libraries(label_material_check PRIVATE mg_core)
+mg_apply_flags(label_material_check)
+add_test(NAME generators.label_material_reuse COMMAND mg_core_tests label_material_check)
+set_tests_properties(generators.label_material_reuse PROPERTIES PASS_REGULAR_EXPRESSION "label_material_check: OK" TIMEOUT 300)
