@@ -14,7 +14,7 @@
 
 - [ ] T003 [US1] [US2] Write tests/core_standalone/kick_lock_check.cpp (core.kick_lock_mg3762): planted groove AC-1 (20 ticks after beat 1 moves to beat 1; onset on beat 3 stays), AC-2 (count, pitches, velocities unchanged), AC-3 (200-tick-off note and drum track unchanged), two candidates for one kick (nearer moves), order guard, end-kept length rule, no-kick refusal, window range refusal, determinism; register it in tests/core_standalone/CMakeLists.txt
 - [ ] T004 [US1] Add `cmdKickLock` to src/cli/main.cpp per contracts/kick-lock-cli.md: inputs .mid/.mgproj via the song opener, `.mgchart` with `--dialect` via readChart/expandChart/writeSmf; track by name (chart: lane code or lane name); text and `--json` report; outputs by extension (.mid, .mgproj, .mgchart through importMidi); refusals write nothing; command table and usage line
-- [ ] T005 [US1] Write tests/cli/kick_lock.cmake (cli.kick_lock_mg3762): planted MGL compiled with the CLI to a MIDI file, lock with window 30, check report text and JSON, rerun byte-identical, `.mgproj` output, refusals (missing track, output = input, no kicks, bad window, unknown extension) with nothing written; register in tests/cli/CMakeLists.txt
+- [ ] T005 [US1] Write tests/cli/kick_lock.cmake (cli.kick_lock_mg3762): planted MGL compiled with the CLI to a MIDI file, lock with window 30, check report text and JSON, rerun byte-identical, `.mgproj` output, `--kick-pitches 38` on a planted pitch-38 kick, refusals (missing track, output = input, no kicks, bad window, unknown extension) with nothing written; register in tests/cli/CMakeLists.txt
 
 ## Phase 3: User Story 3 - charts (P2)
 
