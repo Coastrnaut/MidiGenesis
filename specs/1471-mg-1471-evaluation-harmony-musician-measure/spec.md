@@ -65,6 +65,8 @@ lead note, and the bass doubles the lead in unison.
 - Notes that merely touch (one ends exactly when the other starts) do not sound together.
 - A pair of notes is reported once, at the first moment both sound.
 - A location after the last section is reported with the section "(none)".
+- A song with no pitched parts or no overlapping notes gives an empty report with all counts zero; a song without
+  sections reports every location with the section "(none)" and no boundary findings.
 
 ## Requirements *(mandatory)*
 
