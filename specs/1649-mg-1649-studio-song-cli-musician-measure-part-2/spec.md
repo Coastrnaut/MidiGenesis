@@ -9,6 +9,22 @@
 **Input**: MG-1649 AC-2: A gap in the lead while the accompaniment plays is not reported as a dead section. Test
 `backlog.cap_0234.ac02_lead_gap_not_dead_section` [fail: The gap is reported as dead.]
 
+## Clarifications
+
+### Session 2026-12-18
+
+Resolved by the agent with documented defaults (never asked; reversible).
+
+- Q: Do drum and percussion parts keep a bar alive? → A: Yes. Any part that sounds, drums included, means the bar is not
+  dead; a song with only a drum groove under a resting melody is playing.
+- Q: What is the smallest dead section? → A: One whole bar; shorter silences are breaks and are not reported.
+- Q: Are empty bars at the very start reported? → A: Yes, from bar 1; bars after the last sounding note are the end of the
+  song and are not reported.
+- Q: Does a muted part keep a bar alive? → A: No; a muted part does not sound. A soloed part does not change this (solo is
+  a listening setting, not part of the song).
+- Q: Where does the list go? → A: The command prints the located findings in the shared findings form
+  (`midigenesis.findings/1` counts and findings) plus the number of bars examined.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find the bars where nothing sounds (Priority: P1)
@@ -54,6 +70,7 @@ two-bar span where every part stops; the findings list the later span only.
 - **FR-004**: Bars from the start of the song to the bar that holds the end of the last sounding note are examined;
   later bars are not.
 - **FR-005**: A gap in one part, the lead included, MUST NOT produce a finding while any other part sounds in that bar.
+- **FR-008**: The result MUST use the shared findings form (schema, counts, findings) and also state the bars examined.
 - **FR-006**: The command MUST change nothing and contact nothing; the same song gives the same bytes.
 - **FR-007**: Any request parameter other than `branch` MUST be refused with exit 2 (`studio.usage.params`).
 
