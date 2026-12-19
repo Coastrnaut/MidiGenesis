@@ -19,6 +19,21 @@ region, the provider profile, what was included). Creating that revision is an e
 send: it must record nothing as dispatched, contact no provider and leave the failed request and the song exactly as
 they were. Sending the revised request later goes through the ordinary consent-gated dispatch.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: documented defaults, no owner questions).
+
+- Q: Is the revised request saved through the same path as any new request? → A: Yes: the words are first stored as a
+  correction request (MG-456) and then the revision request record, exactly as for a request typed from scratch; only
+  the optional link to the revised request is added.
+- Q: What is the independent request counter? → A: Two counts outside the feature's own view: the dispatch records
+  counted directly in the workspace event log, and the calls received by a counting scripted mock provider owned by the
+  check (a mock never counts as a real model).
+- Q: Is the saved payload hash of the new request recomputed? → A: Yes, from the new text and the candidate's current
+  annotation and choices (the MG-505 preview), so a later dispatch checks the new request's own payload.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Revise a failed request from history (Priority: P1)
