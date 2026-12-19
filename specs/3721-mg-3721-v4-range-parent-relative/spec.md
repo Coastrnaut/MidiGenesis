@@ -24,6 +24,17 @@ parent's largest margin in a lane, while a fault already in the parent does not 
 this as decision 301 (D3). It is an edit-gate fix: it changes no graded term, family or CHART formula, and `target
 score` (one song, no parent) keeps reporting every out-of-range note.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: How are the parent's and child's lanes paired when two tracks share a name? → A: By track name; tracks with the same name are summed into one lane (count added, margin the larger), as the other edit gates key lanes by name.
+- Q: How is a note's margin measured? → A: Semitones past the bound it breaks (low bound minus pitch below, pitch minus high bound above); a lane's margin is the largest over its out-of-range notes, whichever side.
+- Q: Does an edit that keeps a lane's count and largest margin but moves a fault to another note or side pass? → A: Yes; the gate compares only the per-lane count and largest margin, so a same-size fault moved elsewhere in the lane is not new damage.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An edit of an out-of-range parent is judged on what it changes (Priority: P1)
@@ -61,17 +72,18 @@ Research rescores the 165 v1 titles with `target score`; every result is byte-id
   the count in the lane rises, so it fails.
 - Range not configured in the rules: the row stays not_measured, as before.
 - Drum lanes are never range-checked, as before.
+- A fault moved to another note or the other side of the range with the same lane count and no larger margin passes.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: In `target check`, the v4 song's range row MUST compare v4 with its parent lane by lane (lane = track
-  name), using the same instrument bounds for both songs.
+  name; tracks sharing a name are summed into one lane), using the same instrument bounds for both songs.
 - **FR-002**: The v4 range row MUST fail when any lane of v4 has more out-of-range notes than the same lane of the
   parent (a lane absent from the parent counts 0).
-- **FR-003**: The v4 range row MUST fail when any lane's largest out-of-range margin in v4 (semitones past the nearer
-  bound) exceeds that lane's largest margin in the parent (0 when the parent lane has none).
+- **FR-003**: The v4 range row MUST fail when any lane's largest out-of-range margin in v4 (semitones past the bound the
+  note breaks, either side) exceeds that lane's largest margin in the parent (0 when the parent lane has none).
 - **FR-004**: Otherwise the v4 range row MUST pass, even when v4 still contains out-of-range notes inherited from the
   parent.
 - **FR-005**: The failing row's detail MUST list each failing lane with the parent and child out-of-range counts and
