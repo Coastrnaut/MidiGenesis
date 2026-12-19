@@ -1,7 +1,8 @@
 # Contract: `studio album create` planned tracks (MG-1724)
 
 Parameters (new): `tracks` (string, digits, 1..16), `track_titles` (string, comma-separated titles). Both go with
-`title` + `keys`; with `file` the command fails `studio.usage.album` (exit 2).
+`title` + `keys`; with only `track_titles` the count is the number of titles (same 1..16 bound); repeated titles
+are allowed (track ids stay unique); with `file` the command fails `studio.usage.album` (exit 2).
 
 Output (added only when either is given): `track_list`: array of `{id, title, key, tempo, energy, slot}` in album
 order. Existing fields unchanged; `album.tracks` is the stored count.
