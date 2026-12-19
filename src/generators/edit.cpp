@@ -426,7 +426,7 @@ Status checkInfillControls(const InfillControls& k, int bars) {
     for (int d : k.density)
         if (d < 0) return bad("density values must be 0 or more");
     if (k.busyness && !(*k.busyness >= 0.0 && *k.busyness <= 1.0)) return bad("busyness must be between 0 and 1");
-    return Status::ok();
+    return okStatus();
 }
 
 // Beat start of the bar's meter: 2; half beat: 1; elsewhere 0.

@@ -139,8 +139,8 @@ MG_TEST_MAIN_ARGS(infill_controls_check, int, char**) {
         k.high = 67;
         auto r = regenerateRegion(c, spec(c, 0, k), toy);
         CHECK(r);
-        for (const auto& n : fresh(c, 0)) CHECK(n.pitch == 66);
-        CHECK(r.value().controlsLeftOutRange > 0);  // 41 (53, 65) and 95 (59, 71) have no octave in 64..67
+        for (const auto& n : fresh(c, 0)) CHECK(n.pitch == 65 || n.pitch == 66);  // 41 + 24, 66
+        CHECK(r.value().controlsLeftOutRange == 4 * 16);  // 95 (59, 71) has no octave in 64..67
     }
     // A range on a drum part is not applied.
     {
