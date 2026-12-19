@@ -29,6 +29,7 @@
 ## Phase 6: Polish
 
 - [X] T009 Update the midi-export usage line in src/cli/main.cpp with `[--no-program-changes]`
+- [X] T012 [US2] Lead decision after the targeted tests: SOUND programs on request (`--sound-programs` in src/cli/main.cpp; MCP keeps the default bytes in src/mcp/tools/mgl_tools.cpp); tests/cli/chart_sound_programs.cmake follows; spec, contract, plan and quickstart updated
 - [X] T011 [US1] Accept a reference with SOUND programs in `suggest --reference-midi` (src/cli/suggest.cpp verifyPair; scored as the program-free export, FR-008); keep the recorded program-free references of tests/cli/chart_bytes_mg3527.cmake and tests/cli/chart_diagnostics.cmake with `--no-program-changes`
 - [X] T010 Build midigenesis and mg_core_tests; run `cli.chart_sound_programs`, `^cli\.chart`, `mcp.chart_cli_parity`, `^mgl\.chart` and the factory reprove tests
 

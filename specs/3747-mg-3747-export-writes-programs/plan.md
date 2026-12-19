@@ -8,7 +8,7 @@ The chart reader keeps each SOUND line's program (lane code or KIT, value, line)
 option, off by default, turns those programs into the lane's tick-0 Program Change (the MG-3714 LANE-program slot) with
 the precedence LANE > own SOUND > KIT for drum lanes, and drops the CHART 3 "SOUND writes nothing" warning of each line
 it applied. The CLI chart export and the MCP `chart.export_midi` tool switch the option on (the CLI not under
-`--no-program-changes` or `--reader-check`); every other compile keeps the option off and its bytes.
+unless `--sound-programs` is absent or `--reader-check` is given; lead decision: opt-in, see spec Clarifications); every other compile keeps the option off and its bytes.
 
 ## Technical Context
 
@@ -39,7 +39,7 @@ Post-design re-check: PASS.
 include/midigenesis/mgl/chart.h      # ChartDocument::soundPrograms, ExpandOptions::soundPrograms, BuiltLane::programFromSound
 src/mgl/chart_reader.cpp             # doSound keeps the program and line
 src/mgl/chart_expand.cpp             # Builder applies the precedence; drops the applied lines' CHART 3 warning
-src/cli/main.cpp                     # midi-export chart path: option, --no-program-changes, summary, shared-channel warning
+src/cli/main.cpp                     # midi-export chart path: option, --sound-programs, summary, shared-channel warning
 src/mcp/tools/mgl_tools.cpp          # chart.export_midi: option on
 tests/cli/chart_sound_programs.cmake # AC-1..AC-3
 tests/cli/CMakeLists.txt             # registration
