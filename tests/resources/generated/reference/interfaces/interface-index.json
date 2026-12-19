@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 103,
     "mcp-route": 3,
-    "schema": 349,
+    "schema": 351,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -5942,6 +5942,24 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1985-mg-1985-album-system-measure",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.section_contrast_report/1",
+      "owner": "MG-2034",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2034-mg-2034-evaluation-form-and-tension-system-present",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.section_fit_report/1",
+      "owner": "MG-2034",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2034-mg-2034-evaluation-form-and-tension-system-present",
       "support": "supported"
     },
     {
