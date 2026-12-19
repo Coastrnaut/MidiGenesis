@@ -34,6 +34,8 @@ Autonomous run (lead brief: documented defaults, no owner questions; the conserv
   mode, with its own code (`net.relay_endpoint`) and a reason naming the relay service; the conservative option.
 - Q: Are loopback names that merely contain a relay name (e.g. `localhost.run`) treated as loopback? → A: no; only
   `localhost` and loopback addresses are loopback; `localhost.run` is a relay host and is refused.
+- Q: What happens to a relay host already saved in the person's allowlist? → A: the saved entry is kept unchanged (no
+  silent edit of the person's settings); every request to it is refused with `net.relay_endpoint` and its reason.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -77,6 +79,7 @@ receive no connection.
 - A relative redirect target is resolved against the request's address before it is judged.
 - A redirect target with an invalid address is judged `net.bad_url`.
 - The request is not repeated after a redirect (no automatic resend).
+- A relay host saved earlier in the allowlist stays in the saved settings but is refused at every use.
 
 ## Requirements *(mandatory)*
 
