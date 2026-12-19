@@ -86,6 +86,16 @@ add_test(NAME backlog.cap_0232.ac02_generate_meter_and_duration_flags
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/meter_duration"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/generate_meter_duration.cmake")
 set_tests_properties(backlog.cap_0232.ac02_generate_meter_and_duration_flags PROPERTIES TIMEOUT 600)
+# MG-1646: one rule for a repeated option on every song command line (midigenesis_ws cases when it is built).
+if(TARGET midigenesis_ws)
+    set(_mg1646_ws "-DWS=$<TARGET_FILE:midigenesis_ws>")
+else()
+    set(_mg1646_ws "-DWS=")
+endif()
+add_test(NAME backlog.cap_0232.ac04_repeated_option_rule
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DSTUDIO=$<TARGET_FILE:midigenesis_studio_core>" "${_mg1646_ws}"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/repeated_option" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/repeated_option_rule.cmake")
+set_tests_properties(backlog.cap_0232.ac04_repeated_option_rule PROPERTIES TIMEOUT 300)
 add_test(NAME cli.export COMMAND midigenesis export "${MG_CLI_OUT}/ref.mgproj" --dir "${MG_CLI_OUT}" --name Composition_cli --replace)
 add_test(NAME cli.reproduce COMMAND midigenesis reproduce "${MG_CLI_OUT}/Composition_cli/generation_settings.json")
 add_test(NAME cli.catalog COMMAND midigenesis catalog)

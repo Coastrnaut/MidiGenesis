@@ -21,6 +21,20 @@ owning MG id, spec folder and support state (supported, read-only or unsupported
 [interface index](../../tests/resources/generated/reference/interfaces/interface-index.json) (MG-3694). CTest
 `governance.interface_index` fails when it is out of date; regenerate it with `cmake/regen_generated.cmake`.
 
+## Giving an option twice (MG-1646)
+
+Every command of the three command lines refuses a line that gives the same option twice, flags included and even with
+the same value: it exits 2, names the option and the command, and runs nothing. `--brief` and `--prompt` follow the same
+rule. `--help` may be given more than once. Only these options are repeatable, and every value is used:
+
+- the studio commands: every option whose parameter in the command's catalogue (`studio <command> --help --json`) is a
+  list, for example `part add --section`, `song create --accept-plan-value`, `range gate --set`, and `lab rank
+  --compile-seed` (one seed per candidate);
+- `midigenesis_ws library rebuild|resolve --root DIR` (one folder each time);
+- `midigenesis factory record event --file FILE` (one attached file each time);
+- `midigenesis factory parity`: `--catalogue` starts a group, and `--status`, `--profile`, `--overrides`, `--reason-map`
+  and `--prints` belong to the group they follow.
+
 ## Write or revise MG Chart source
 
 To review an existing performance, extract the complete section first.

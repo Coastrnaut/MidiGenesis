@@ -4,6 +4,7 @@
 // `studio --help --json` prints it inside the mg.studio.cli/1 envelope (command "help"); tests/resources/generated/reference/cli/command-catalog.md is
 // generated from catalogMarkdown(). Qt-free, network-free.
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -44,6 +45,9 @@ Status validateParams(const CommandRow& row, const Json& params);
 // knows is refused, so is an option whose parameter --params gives another value, and so is a command option beside a request file (`request`). Failure: studio.usage.params naming the
 // option and the nearest known one. A row without a usable schema is not checked.
 Status takeOptions(const CommandRow& row, const std::map<std::string, std::vector<std::string>>& options, bool request, Json& params);
+// MG-1646: the options of the row documented as repeatable: every parameter of list type (as option names), and
+// compile-seed where the row has compile_seeds. Any other option given twice is refused.
+std::set<std::string> repeatableOptions(const CommandRow& row);
 // The yes/no parameters of the row as option names.
 std::vector<std::string> yesNoOptions(const CommandRow& row);
 

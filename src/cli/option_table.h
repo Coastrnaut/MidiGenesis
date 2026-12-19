@@ -17,6 +17,7 @@ namespace mg::cli {
 struct OptionTable {
     std::set<std::string> valued;  // --name VALUE
     std::set<std::string> flags;   // --name
+    std::set<std::string> repeatable;  // MG-1646: options documented as repeatable; any other option given twice is refused
 };
 
 struct ParsedOptions {
@@ -77,6 +78,28 @@ inline std::string unknownOptionMessage(const std::string& name, const std::stri
 
 inline bool looksLikeOption(const std::string& s) { return s.size() >= 2 && s.rfind("--", 0) == 0; }
 
+// MG-1646: one rule for a repeated option on every song command line. The refusal names the option and the command,
+// never a value (a value may be a key).
+inline std::string repeatedOptionMessage(const std::string& name, const std::string& command) {
+    return "option --" + optionNameOnly(name) + " was given more than once for " + command +
+           "; give it once (only options documented as repeatable may repeat)";
+}
+
+// MG-1646: the first option name (without its dashes) that appears more than once in args[from..] and is not in
+// `repeatable`; empty when there is none. Every word that starts with "--" counts as an option name, except "--" and
+// "--help". Used before a command reads anything, so the refusal never depends on a file.
+inline std::string firstRepeatedOption(const std::vector<std::string>& args, std::size_t from, const std::set<std::string>& repeatable = {}) {
+    std::set<std::string> seen;
+    for (std::size_t i = from; i < args.size(); ++i) {
+        const std::string& s = args[i];
+        if (!looksLikeOption(s) || s == "--" || s == "--help") continue;
+        const std::string k = optionNameOnly(s.substr(2));
+        if (repeatable.count(k)) continue;
+        if (!seen.insert(k).second) return k;
+    }
+    return {};
+}
+
 // Parses args[from..]. Words that start with "--" are options; every other word is positional ("-" stays a positional
 // word, so "--request -" keeps reading standard input). "--help" is accepted by every command and only sets `help`.
 inline ParsedOptions parseOptions(const std::vector<std::string>& args, std::size_t from, const OptionTable& t, const std::string& command) {
@@ -90,6 +113,7 @@ inline ParsedOptions parseOptions(const std::vector<std::string>& args, std::siz
         }
         const std::string k = s.substr(2);
         if (k == "help") { p.help = true; continue; }
+        if (p.all.count(k) && !t.repeatable.count(k)) { p.error = repeatedOptionMessage(k, command); return p; }  // MG-1646
         if (t.flags.count(k)) {
             p.flags.insert(k);
             p.values[k] = "true";
