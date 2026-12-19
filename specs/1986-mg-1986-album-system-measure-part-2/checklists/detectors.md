@@ -45,6 +45,11 @@ spec.md, plan.md and contracts/transition-detectors.md.
 - [x] CHK019 Are the carried rows outside scope (seam window option, recording the transition both sides) kept out? [Assumption, research.md]
 - [x] CHK020 Is the Qt-free, offline constraint stated? [Non-Functional, Spec §FR-007]
 
+## Added by the Skill run (2026-12-19)
+
+- [ ] CHK021 Is the content of the report for a device that is not evaluated (no evidence, reason only) specified? [Completeness, data-model.md]
+- [ ] CHK022 Is the ordering of devices within a boundary and of boundaries within a song fixed for the canonical output? [Clarity, data-model.md, Spec §FR-007]
+
 ## Notes
 
 - All items reviewed 2026-12-18; none unmet.
