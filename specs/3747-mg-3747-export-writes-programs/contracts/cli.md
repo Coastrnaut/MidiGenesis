@@ -6,7 +6,7 @@
 
 - Default: tracks with a sound program start with `C<ch> <program>` at tick 0 after the track name.
 - Standard error: `programs: <track>=<p>; <track>=<p>` (track order) when any were written;
-  `programs: none written (--no-program-changes)` under the opt-out; nothing when none apply.
+  `programs: none written from SOUND lines (--no-program-changes)` under the opt-out; nothing when none apply.
   Per shared channel: `warning chart.sound.shared_channel: tracks <A> and <B> share channel <N> with programs <x> and <y>; a player uses one program per channel`.
 - Standard output summary (MG-3742 line): ` programs=<n>` or ` programs=off` appended.
 - `--reader-check`: unchanged.

@@ -1036,6 +1036,7 @@ void registerMglTools(ToolRegistry& r) {
         const std::string text = args["source"].asString();
         chart::ExpandOptions options;
         options.credit = args.contains("credit") ? args["credit"].asString() : std::string("MG Chart");
+        options.soundPrograms = true;  // MG-3747: the same bytes as midi-export FILE.mgchart
         auto result = chart::compileChart(text, *dialect, options);
         if (!result) return support::fail("chart.export.invalid", result.error().message, "/source");
         Json warnings = Json::array();

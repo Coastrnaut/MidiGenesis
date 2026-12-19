@@ -71,16 +71,37 @@ public:
             midi::appendKeySignature(conductor, 0, *doc.declaredKey);
             for (auto& e : conductor.events) song_.meta.push_back({0, e.metaType, std::move(e.data)});
         }
+        std::set<int> applied;  // MG-3747: SOUND lines whose program is written
         for (const auto& l : info_.lanes) {
             BuiltLane bl;
             bl.info = l;
             if (auto m = doc.laneMidi.find(l.code); m != doc.laneMidi.end()) {  // MG-3714: LANE line
                 bl.info.channel = m->second.channel;
                 bl.program = m->second.program;
+                if (bl.program) bl.programSource = "lane";
                 if (!m->second.name.empty()) bl.info.trackName = m->second.name;  // MG-3729
+            }
+            if (opt.soundPrograms && !bl.program) {  // MG-3747: own SOUND line, then SOUND KIT for drum lanes
+                const bool drum = std::find(info_.drumLanes.begin(), info_.drumLanes.end(), l.code) != info_.drumLanes.end();
+                auto s = doc.soundPrograms.find(l.code);
+                const char* source = "sound";
+                if (s == doc.soundPrograms.end() && drum) s = doc.soundPrograms.find("KIT"), source = "kit";
+                if (s != doc.soundPrograms.end()) {
+                    bl.program = s->second.first;
+                    bl.programSource = source;
+                    applied.insert(s->second.second);
+                }
             }
             song_.lanes.push_back(std::move(bl));
         }
+        // MG-3747: a SOUND line whose program is written no longer "writes nothing" (CHART 3 warning dropped).
+        if (!applied.empty())
+            doc.problems.erase(std::remove_if(doc.problems.begin(), doc.problems.end(),
+                                              [&](const Diagnostic& p) {
+                                                  return !p.songLevel && applied.count(p.span.line) &&
+                                                         p.message.rfind("warning: SOUND writes nothing", 0) == 0;
+                                              }),
+                               doc.problems.end());
         begins_.resize(song_.lanes.size());
         gestures_.resize(song_.lanes.size());
         if (doc.exactMap) {  // MG-3714: the MAP events are the whole tempo, metre and key map

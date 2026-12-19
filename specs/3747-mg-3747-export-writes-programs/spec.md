@@ -36,7 +36,7 @@ route assigns sounds by track name and is not affected. Planted fixtures only.
   program per channel`. It counts as a warning (MG-3742 summary, `--strict-warnings`).
 - Q: What does the summary say? → A: the `midi-export:` summary line (MG-3742) gains ` programs=<n>` (tracks written
   with a program) and, under the opt-out, ` programs=off`. Standard error lists the tracks:
-  `programs: <track name>=<program>; ...` (or `programs: none written (--no-program-changes)` under the opt-out, and
+  `programs: <track name>=<program>; ...` (or `programs: none written from SOUND lines (--no-program-changes)` under the opt-out, and
   nothing when no program applies).
 - Q: What does the summary say when no SOUND line has a program? → A: ` programs=0`, and nothing about programs on
   standard error.

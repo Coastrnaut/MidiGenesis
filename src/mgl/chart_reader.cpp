@@ -807,6 +807,7 @@ void Reader::doSound(int n, const std::string& r) {  // preview sounds only: che
     for (const auto& [k, v] : options(rest, {"vol", "pan", "rev", "cho"})) values.push_back(py::toInt(v));
     for (auto v : values)
         if (v < 0 || v > 127) bad("values go from 0 to 127");
+    if (program) d_.soundPrograms[w[0]] = {static_cast<int>(values.front()), n};  // MG-3747
     // MG-3695: a clean SOUND line writes nothing into the MIDI; CHART 3 says so (earlier versions unchanged).
     if (v3()) say(n, "warning: SOUND writes nothing into the MIDI (a preview setting only)");
 }
