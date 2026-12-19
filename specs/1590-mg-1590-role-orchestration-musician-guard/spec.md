@@ -1,131 +1,80 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Composer session status matches the real save outcome (MG-1590)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g025-roles`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-1590 (CAP-0215, AC-1): "Every status message matches the real outcome, so a failed save never
+shows saved." Test `backlog.cap_0215.ac01_status_text_matches_outcome` (fail: a failed save shows saved). Scope: the
+composer session of the studio (role orchestration): the person approves or rejects a change of a restored session,
+cancels a session, or a run ends; each of these saves the session record in the song. Today a failed save of a restored
+session's record says nothing, and the cancel status is written after the save, hiding the save's failure.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A decision that could not be saved says so (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The musician reopens a song, rejects (or approves) a staged change of the restored composer session, but the song file
+cannot be written at that moment (another program holds it). The status line says the decision was made but not saved,
+names the reason code, and says what to do; it never says the decision is saved.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the ledger row: a status must never claim a save that failed.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: offscreen studio test on a real song folder: restore a session with a staged change, hold the
+song file's write lock from a second connection, reject the change; read the status line.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a restored session with a staged change and a song file that cannot be written, **When** the musician
+   rejects the change, **Then** the status says "Rejected <id>, but the decision could not be saved (<code>)" with what to
+   do, and does not say "saved".
+2. **Given** the same with a writable song, **When** the musician rejects the change, **Then** the status says
+   "Rejected <id>. The decision is saved in the song."
+3. **Given** a restored session and a write that fails, **When** the musician approves a change, **Then** the status
+   says the composition was updated and that the session record could not be saved (<code>).
 
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 2 - Cancel and finish statuses keep the save outcome (Priority: P1)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a session that is not running and a song that cannot be written, **When** the musician cancels, **Then**
+   the status says the session is cancelled and that the session record could not be saved (<code>).
+2. **Given** a run that ends while the song cannot be written, **When** the status is shown, **Then** it ends with the
+   not-saved note (as today).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A legacy .mgproj or a read-only song: nothing durable is written, and no status claims a save (as today).
+- The session belongs to another branch than the active one: nothing is written for it; no "saved" claim is made.
+- The save succeeds after a retry: the next status reflects the then-current outcome only.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every save of the composer session record (live or restored) MUST report its failure in the session
+  status with the failure code; a failed save MUST never be reported as saved.
+- **FR-002**: The status after approving or rejecting a change of a restored session MUST be composed after the save and
+  state in words whether the decision is saved in the song or could not be saved (with the code and the advice to retry
+  the save from the save status).
+- **FR-003**: The status after cancelling a session that is not running MUST be composed after the save and keep the
+  not-saved note when the save failed.
+- **FR-004**: Statuses that did not save anything durable (legacy, read-only, another branch) MUST not claim a save.
+- **FR-005**: No other behaviour changes: decisions, candidates and the session record keep their content and order.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Session record save outcome**: saved, or not saved with a failure code; "nothing to save" for legacy/read-only.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the failure test, 0 status texts after a failed save contain "saved in the song" or "is saved", and
+  each names the failure code (test `backlog.cap_0215.ac01_status_text_matches_outcome`).
+- **SC-002**: In the success case the status states the decision is saved (1 of 1).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The failure is produced with a real lock on the song file (as the studio disk fault test does); no test seam is added.
+- Statuses of other studio panels are out of scope (carried rows MG-1698/MG-1700 are a separate studio-window group).
