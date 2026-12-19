@@ -42,3 +42,7 @@ T001 and T002 touch different files.
 ## Implementation strategy
 
 MVP = US1 (T001-T006); US2 adds the score guard and the rerun record.
+
+## Notes
+
+- 2026-12-19, owner decision 309: this feature merges to main without MG-3724. T008's record (s9-remedy-caa5967027) holds the v1 165 scored on the branch binary with the locked rules ("after, remedy binary, locked RnB": identical to lock/v1-check.json, 165 of 165); its v2-rules rows belong to MG-3724 and are not part of this feature's evidence.

@@ -45,3 +45,7 @@ MVP = US1 (bounds); US2 adds the role diagnostic; US3 the census command and the
 ## Phase 7: Convergence
 
 - [X] T012 Record in spec.md Readers that the targeted tests moved no golden or fixture (only new tests analysis.range_bounds_program and cli.target_lanes were added) per FR-006 (partial)
+
+## Notes
+
+- 2026-12-19, owner decision 309: this feature merges to main without MG-3724. T010's census and v1 165 before/after in s9-remedy-caa5967027 do not depend on the v2 rules (census: 165 files, 1549 lanes, 0 role disagreements, 0 out of range; locked-rules v1 165 identical to the lock); the v2-rules rows of that record belong to MG-3724.
