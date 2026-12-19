@@ -11,6 +11,23 @@ across a section boundary: the clash location is shown; unison doubling is label
 `backlog.cap_0148.ac01_locate_line_clashe_across_section_bo` [fail: a planted clash report where the locate step is
 skipped, so "clash location shown; unison doubling labelled apart" does not hold].
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (CLAUDE.md: reversible choices take the recommended option and are recorded as lead decisions).
+
+- Q: How are the interval names written? → A: "minor second" for 1 semitone modulo 12, "major seventh" for 11,
+  "unison" for the same pitch and "octave" for a whole number of octaves (the text adds the octave count, e.g.
+  "2 octaves").
+- Q: Which part is named first in a finding? → A: The part that comes first in the song's track order; its pitch is
+  listed first.
+- Q: How is a beat counted in odd metres? → A: By the time map's beat at that bar (1-based), with the tick inside the
+  beat ignored; the exact tick is kept in the finding.
+- Q: What does a text line look like? → A: `<kind> bar <b> beat <n> (<section> | <A> -> <B>): <part1> <pitch1> against
+  <part2> <pitch2> (<interval>)`, with pitches as note names (C4 = 60); the last line is
+  `clashes: <n>, unison doublings: <u>, octave doublings: <o>`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find where two lines clash, including at section changes (Priority: P1)
