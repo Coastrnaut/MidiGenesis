@@ -3,9 +3,11 @@
 // SoundFont selects the sampled backend, settings persist, the user-local approval manifest is written only by an
 // explicit call, the library is released when no longer referenced, and playback accepts the backend.
 #include "mg_test_main.h"
+#include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -264,10 +266,62 @@ private slots:
         double peak = 0;
         for (float v : buf.value().samples) peak = std::max(peak, std::abs(double(v)));
         QVERIFY(peak > 0.001);
-        // A changed file is no longer approved. The new content has a different length: the fingerprint cache keys on
-        // path, size and modification time, and a same-size rewrite within one timestamp tick would hit the cache.
+        // A changed file is no longer approved (a same-size swap that keeps the timestamp: revokeApprovalOnContentChange).
         writeSf(d, "good.sf2", "changed content");
         QCOMPARE(resolveBackend(s, {manifest}).code, QString("soundfont.unapproved"));
+    }
+
+    // MG-1347 (backlog.cap_0061.ac01): an approval follows the content. Each of 50 repetitions writes approved content A,
+    // resolves it (approved), swaps in different content B of the same size, sets the modification time back to A's and
+    // resolves again: unapproved, the oscillator plays, the reason names B's fingerprint and the manifest is untouched.
+    // A settled unchanged file is read once and then reused.
+    void revokeApprovalOnContentChange() {
+        QTemporaryDir d;
+        const QString manifest = d.filePath("soundfonts.json");
+        const QString path = writeSf(d, "swap.sf2", "content-A");
+        const QString shaA = sha(path);
+        QVERIFY(recordSoundFontApproval(manifest, exporter::inspectSoundFont(path.toStdString()).value(), "MIT", "owner").ok());
+        const QString shaB = sha(writeSf(d, "probe.sf2", "content-B"));
+        QVERIFY(shaA != shaB);
+        auto readAll = [](const QString& f) {
+            QFile file(f);
+            return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+        };
+        const QByteArray manifestBefore = readAll(manifest);
+        auto setModified = [](const QString& f, const QDateTime& t) {
+            QFile file(f);
+            return file.open(QIODevice::ReadWrite) && file.setFileTime(t, QFileDevice::FileModificationTime);
+        };
+        AudioBackendSettings s;
+        s.library = MG_FAKE_FLUIDSYNTH;
+        s.soundFont = path;
+        for (int i = 0; i < 50; ++i) {
+            QVERIFY(!writeSf(d, "swap.sf2", "content-A").isEmpty());
+            const QDateTime modified = QFileInfo(path).lastModified();
+            const auto a = resolveBackend(s, {manifest});
+            QVERIFY2(a.usingFluidSynth && a.code == "fluidsynth.ok", qPrintable(QString("repetition %1: %2").arg(i).arg(a.reason)));
+            QCOMPARE(a.soundFontSha256, shaA);
+            QVERIFY(!writeSf(d, "swap.sf2", "content-B").isEmpty());
+            QVERIFY(setModified(path, modified));
+            QCOMPARE(QFileInfo(path).size(), QFileInfo(d.filePath("probe.sf2")).size());
+            QCOMPARE(QFileInfo(path).lastModified(), modified);
+            const auto b = resolveBackend(s, {manifest});
+            QVERIFY2(b.code == "soundfont.unapproved", qPrintable(QString("repetition %1: %2").arg(i).arg(b.code)));
+            QVERIFY(!b.usingFluidSynth);
+            QVERIFY(b.fellBack);  // announced, never silent
+            QVERIFY(b.reason.contains(shaB.left(12)));
+            QCOMPARE(QString::fromStdString(b.backend->name()), QString(audio::kInstrumentSetId));
+        }
+        QCOMPARE(readAll(manifest), manifestBefore);  // the revocation writes nothing
+        // US2: a settled, unchanged approved file is read once, then its remembered fingerprint is reused.
+        const QString settled = writeSf(d, "settled.sf2", "content-A");
+        QVERIFY(setModified(settled, QDateTime::currentDateTime().addSecs(-10)));
+        s.soundFont = settled;
+        const std::int64_t reads = soundFontFingerprintReads();
+        QCOMPARE(resolveBackend(s, {manifest}).code, QString("fluidsynth.ok"));
+        QCOMPARE(soundFontFingerprintReads() - reads, std::int64_t(1));
+        QCOMPARE(resolveBackend(s, {manifest}).code, QString("fluidsynth.ok"));
+        QCOMPARE(soundFontFingerprintReads() - reads, std::int64_t(1));
     }
 
     void playbackUsesTheBackend() {

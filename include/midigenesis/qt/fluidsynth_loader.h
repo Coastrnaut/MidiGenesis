@@ -7,6 +7,7 @@
 #include <QSettings>
 #include <QString>
 #include <QStringList>
+#include <cstdint>
 #include <memory>
 
 #include "midigenesis/core/result.h"
@@ -74,5 +75,10 @@ BackendResolution resolveBackend(const AudioBackendSettings& s, const QStringLis
 // MG-514: the approved SoundFonts of the given manifests (rights as recorded by the musician; missing or unparsable
 // manifests contribute nothing), deduplicated by SHA-256.
 std::vector<exporter::SoundFontRights> approvedSoundFonts(const QStringList& manifestFiles);
+// MG-1347: the number of full SoundFont reads made for fingerprints in this process (read-only, for checks). A
+// remembered fingerprint is reused only when the file's size, modification, creation and metadata-change times all
+// match and it was taken at least 2 s after the modification time; otherwise the file is read again, so an approval
+// always follows the content.
+std::int64_t soundFontFingerprintReads();
 
 }  // namespace mg::qt

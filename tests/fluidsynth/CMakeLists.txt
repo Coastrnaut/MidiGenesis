@@ -43,6 +43,11 @@ if(MIDIGENESIS_BUILD_QT)
     # the rerun (chore 2026-12-05): run it alone; its load bound is 30 s (a blocking dialog never returns).
     if(TEST test_fluidsynth_loader)
         set_tests_properties(test_fluidsynth_loader PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+        # MG-1347: the record's test name for the slot where a same-size, same-timestamp swap revokes the approval.
+        add_test(NAME backlog.cap_0061.ac01_revoke_soundfont_approval_content_ch
+                 COMMAND mg_qt_tests test_fluidsynth_loader revokeApprovalOnContentChange)
+        set_tests_properties(backlog.cap_0061.ac01_revoke_soundfont_approval_content_ch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 
     # Evidence tool (developer tool, not shipped): selftest with the substitute library in the default suite.
