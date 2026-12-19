@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup and tests
 
-- [ ] T001 Write tests/core_standalone/performance_curves_check.cpp (inline MGL fixture, PPQ 96, 100 BPM, 4/4, sections A 4 bars and B 4 bars, a pad and a drum track) covering SC-001..SC-004, the last-section, drum, locked-track and bad-request cases; register `backlog.cap_0535b.ac01_propose_tempo_pedal_cc_curves` (pass on "performance_curves_check: OK") in tests/core/CMakeLists.txt
+- [ ] T001 Write tests/core_standalone/performance_curves_check.cpp (inline MGL fixture, PPQ 96, 100 BPM, 4/4, sections A 4 bars and B 4 bars, a pad and a drum track) covering SC-001..SC-004, the last-section, drum, locked-track and bad-request cases, and two identical runs giving equal candidates (FR-008); register `backlog.cap_0535b.ac01_propose_tempo_pedal_cc_curves` (pass on "performance_curves_check: OK") in tests/core/CMakeLists.txt
 
 ## Phase 2: Foundational
 
