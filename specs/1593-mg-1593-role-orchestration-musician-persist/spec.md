@@ -70,7 +70,7 @@ A resumed run reuses the recorded tools setting and turns, so a run never mixes 
   definitions, one turn per role)".
 - **FR-004**: The resume record MUST keep the turns; a missing value loads 4.
 - **FR-005**: The two refused combinations MUST be refused before any request, naming the reason; nothing starts.
-- **FR-006**: The panel MUST offer the turns box with an accessible name, disabled while tools are off.
+- **FR-006**: The panel MUST offer the turns box with the accessible name "Tool turns per role", disabled while tools are off.
 
 ### Key Entities
 
