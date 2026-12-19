@@ -52,7 +52,7 @@ Composition modulating(bool withSections) {
     Track t;
     t.id = 1;
     t.name = "PNO";
-    t.role = TrackRole::Keys;
+    t.role = TrackRole::Piano;
     StableId id = 100;
     // Section A (bars 0-3) in C: C F G7 C.
     chordAt(t, id, 0 * bar, bar, {48, 60, 64, 67});
