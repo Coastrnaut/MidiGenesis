@@ -33,6 +33,12 @@ conflict; the chosen edit is applied and the other is recorded as declined.
   conflict (the later edit deferred against the earlier); the person's choice is committed and the other edit is recorded
   as declined in a `proposal.declined` record (both role ids, the declined patch hash, the reasons, who decided).
 
+- Q: What exact message names the clashing bars? → A: "bar 5 clashes with changes made since the proposal; 1 part(s)
+  stay pending" (with "bars 2, 5 clash" for several bars); the all-clash refusal is "nothing was applied: " followed by
+  that message (lead default, reversible).
+- Q: How is "who decided" written in the records? → A: The `actor` field is "user" for a person, "agent:<role>" for a
+  role and "system" otherwise; partial and declined records also carry the new version's id (`revision`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Accept the parts that do not clash (Priority: P1)
@@ -108,8 +114,8 @@ recorded as declined.
   1-based bars of the clashing ones.
 - **FR-002**: Accepting usable parts MUST revalidate them on the current version (MG-362), commit them as the person in
   one version, and write one `proposal.partial` record (original hash, applied hash, pending part, clash bars, actor).
-- **FR-003**: With clashes, the result MUST hold the pending part and a message naming the clashing bars; with every part
-  clashing nothing is applied (`review.all_clash`).
+- **FR-003**: With clashes, the result MUST hold the pending part and the message of the clarification naming the
+  clashing bars; with every part clashing nothing is applied (`review.all_clash`, "nothing was applied: " + that message).
 - **FR-004**: Menu and toolbar MUST build the request with one shared function; the toolbar's target MUST be the first
   available target in the menu order.
 - **FR-005**: Concurrent role edits on one write cell MUST appear as one conflict naming both edits.
@@ -120,9 +126,9 @@ recorded as declined.
 ### Key Entities
 
 - **Clash split**: usable patch, clashing patch, clash bars, original hash, message.
-- **Partial record**: `proposal.partial` event.
+- **Partial record**: `proposal.partial` event (source hash, applied hash, pending part, clash bars, actor, revision).
 - **Cell conflict**: first and second edit ids, reasons.
-- **Declined record**: `proposal.declined` event.
+- **Declined record**: `proposal.declined` event (chosen, declined, declined hash, reasons, actor, revision).
 
 ## Success Criteria *(mandatory)*
 
