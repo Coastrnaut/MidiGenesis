@@ -7,6 +7,21 @@
 the track; an older verified version still exports unchanged when the newest version is damaged; a pitch bend lane ends
 at centre in the exported song file.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which exit code does `midi-export` give for a locked-track refusal? → A: 5, the code of its other content refusals
+  (3 stays for folder and I/O errors).
+- Q: Where exactly does the centre bend go? → A: At the later of the track's last note end and its last bend tick; at an
+  equal tick it follows the last bend.
+- Q: Is the centre bend added only for the song file, or also for stems and clip files? → A: To the export-time copy of
+  the song, so the song file, every stem and clip file carry it.
+- Q: How is "an older verified version" chosen in the test? → A: The second newest version on the main line, read by
+  its id from a damaged copy of the stored song; its MIDI is written by the same writer as the studio's song MIDI.
+- Q: Does a writer change on a locked track count when it only moves the later note of a unison double? → A: Yes: any
+  rewrite whose earlier or later note is locked, or that is on a locked track, refuses.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A locked part reaches the song file unchanged (Priority: P1)
@@ -27,7 +42,7 @@ has two overlapping notes of the same key is refused with the track named and no
 1. **Given** a song whose locked track the writer can write as it is, **When** it is exported, **Then** every note of
    that track appears in the song file with the same start, end, key and velocity.
 2. **Given** a song whose locked track has two overlapping notes of the same key, **When** it is exported, **Then** the
-   export is refused with code `production.locked_track`, the message names the track by number and name and the tick
+   export is refused with code `production.locked_track` (exit 5), the message names the track by number and name and the tick
    of the change, and no folder is written.
 3. **Given** the same overlap on an unlocked track, **When** it is exported, **Then** the export succeeds and the rewrite
    is reported as before.
