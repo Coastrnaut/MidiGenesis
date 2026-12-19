@@ -22,6 +22,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/mgl/occurrence_lock.h"
 #include "midigenesis/theory/opened_song.h"
 
 namespace mg::analysis::target {
@@ -167,17 +168,20 @@ Result<Rules> parseRules(const std::string& textIn) {
     if (j.contains("gate")) {
         const Json& g = j["gate"];
         if (!g.isObject()) return invalid("gate must be an object");
-        if (auto k = strayKey(g, {"register_semitones", "note_count_share", "note_count_slack", "onset_tolerance_quarters"}); !k.empty())
+        if (auto k = strayKey(g, {"register_semitones", "note_count_share", "note_count_slack", "note_count_floor", "onset_tolerance_quarters"}); !k.empty())
             return invalid("gate: unknown key " + k);
         auto read = [&](const char* key, double& out, double max) {
             if (!g.contains(key)) return true;
             return number(g[key], out) && out >= 0 && out <= max;
         };
-        double slack = r.gate.noteCountSlack;
+        double slack = r.gate.noteCountSlack, floor = r.gate.noteCountFloor;
         if (!read("register_semitones", r.gate.registerSemitones, 127) || !read("note_count_share", r.gate.noteCountShare, 1) ||
-            !read("note_count_slack", slack, 1e6) || !read("onset_tolerance_quarters", r.gate.onsetToleranceQuarters, 64))
+            !read("note_count_slack", slack, 1e6) || !read("note_count_floor", floor, 1e6) ||
+            !read("onset_tolerance_quarters", r.gate.onsetToleranceQuarters, 64))
             return invalid("gate values must be numbers >= 0 (shares <= 1)");
+        if (floor != static_cast<double>(static_cast<int>(floor))) return invalid("gate note_count_floor must be a whole number >= 0");
         r.gate.noteCountSlack = static_cast<int>(slack);
+        r.gate.noteCountFloor = static_cast<int>(floor);
     }
     if (j.contains("lanes")) {
         if (!j["lanes"].isArray()) return invalid("lanes must be a list");
@@ -286,6 +290,9 @@ Result<SongInput> loadChartInput(const std::string& bytes, chart::Dialect dialec
         }
     for (const auto& d : chart::checkChart(bytes, dialect).findings)
         if (d.severity == chart::Severity::Error) in.parseErrors.push_back(d.code + "@" + std::to_string(d.span.line));
+    if (auto pos = chart::positionNotes(out.smf)) in.positions = pos.value().first, in.ppq = pos.value().second;
+    in.chartText = bytes;
+    in.dialect = dialect;
     return in;
 }
 
@@ -303,6 +310,8 @@ Result<SongInput> loadMidiInput(const std::string& bytes) {
     in.chords = in.song.chords;
     for (const auto& c : in.chords)
         in.chordTrack.push_back(std::to_string(c.start) + ":" + std::to_string(c.duration) + ":" + c.symbol);
+    if (auto pos = chart::positionNotes(std::vector<std::uint8_t>(bytes.begin(), bytes.end())))
+        in.positions = pos.value().first, in.ppq = pos.value().second;
     return in;
 }
 
@@ -320,7 +329,7 @@ Result<Plan> parsePlan(const std::string& textIn) {
     auto parsed = Json::parse(textIn);
     if (!parsed || !parsed.value().isObject()) return bad("not a JSON object");
     const Json& j = parsed.value();
-    if (auto k = strayKey(j, {"schema", "stab_lanes", "modal_sections"}); !k.empty()) return bad("unknown key " + k);
+    if (auto k = strayKey(j, {"schema", "stab_lanes", "modal_sections", "hook"}); !k.empty()) return bad("unknown key " + k);
     if (j["schema"].asString() != kPlanSchema) return bad(std::string("schema must be ") + kPlanSchema);
     Plan p;
     if (j.contains("stab_lanes")) {
@@ -337,7 +346,88 @@ Result<Plan> parsePlan(const std::string& textIn) {
             p.modalSections.push_back(s);
         }
     }
+    if (j.contains("hook")) {  // MG-3718
+        const Json& h = j["hook"];
+        if (!h.isObject() || !h["lead"].isString() || h["lead"].asString().empty() || !h["ids"].isArray() || h["ids"].asArray().empty())
+            return bad("hook must be {\"lead\": LANE, \"ids\": [logical ids]}");
+        if (auto k = strayKey(h, {"lead", "ids"}); !k.empty()) return bad("unknown hook key " + k);
+        p.hookLead = h["lead"].asString();
+        for (const auto& id : h["ids"].asArray()) {
+            if (!id.isString() || id.asString().empty()) return bad("hook ids must be logical id strings");
+            p.hookIds.push_back(id.asString());
+        }
+    }
     return p;
+}
+
+namespace {
+
+// v1's own occurrence sidecar exactly as `midi-export V1 --occurrences` writes it (default credit "MG Chart", no
+// lineage): its file sha256, and its notes by position with their logical ids.
+struct OwnSidecar {
+    std::string sha256;
+    std::vector<chart::PositionNote> notes;
+    std::map<std::string, std::string> logicalToMidi;
+};
+
+Result<OwnSidecar> ownSidecar(const SongInput& v1) {
+    using R = Result<OwnSidecar>;
+    if (v1.kind != "chart" || v1.chartText.empty()) return R::fail("target.hook.invalid", "a hook definition needs a chart v1 (its occurrence sidecar)");
+    chart::ExpandOptions options;
+    options.credit = "MG Chart";
+    auto compiled = chart::compileChart(v1.chartText, v1.dialect, options);
+    if (!compiled) return R::fail("target.hook.invalid", compiled.error().message);
+    auto side = chart::occurrenceSidecar(compiled.value(), v1.chartText, v1.dialect);
+    if (!side) return R::fail("target.hook.invalid", side.error().code + ": " + side.error().message);
+    auto pos = chart::positionNotes(compiled.value().smf);
+    if (!pos) return R::fail("target.hook.invalid", pos.error().message);
+    OwnSidecar o;
+    o.sha256 = sha256Hex(side.value().dump() + "\n");
+    o.notes = pos.value().first;
+    for (const auto& r : side.value()["rows"].asArray())
+        if (r["logical_id"].isString()) o.logicalToMidi[r["logical_id"].asString()] = r["midi_id"].asString();
+    return o;
+}
+
+Result<std::vector<chart::PositionNote>> hookNotesOf(const OwnSidecar& own, const std::string& lead, const std::vector<std::string>& ids) {
+    using R = Result<std::vector<chart::PositionNote>>;
+    std::map<std::string, const chart::PositionNote*> byMidi;
+    for (const auto& n : own.notes) byMidi[n.midiId] = &n;
+    std::vector<chart::PositionNote> out;
+    std::set<std::string> seen;
+    for (const auto& id : ids) {
+        if (!seen.insert(id).second) return R::fail("target.hook.invalid", "hook id " + id + " is named twice");
+        const auto m = own.logicalToMidi.find(id);
+        if (m == own.logicalToMidi.end() || !byMidi.count(m->second)) return R::fail("target.hook.invalid", "hook id " + id + " is not a note of v1");
+        const auto& n = *byMidi.at(m->second);
+        if (!lead.empty() && n.lane != lead) return R::fail("target.hook.invalid", "hook id " + id + " is in lane '" + n.lane + "', not the lead '" + lead + "'");
+        out.push_back(n);
+    }
+    return out;
+}
+
+}  // namespace
+
+Result<std::vector<chart::PositionNote>> hookFromIds(const SongInput& v1, const std::string& lead, const std::vector<std::string>& ids) {
+    auto own = ownSidecar(v1);
+    if (!own) return own.error();
+    return hookNotesOf(own.value(), lead, ids);
+}
+
+Result<std::vector<chart::PositionNote>> hookFromLock(const SongInput& v1, const Json& lock) {
+    using R = Result<std::vector<chart::PositionNote>>;
+    if (!lock.isObject() || lock["schema"].asString() != chart::kOccurrenceLockSchema || !lock["hooks"].isArray() || lock["hooks"].asArray().empty())
+        return R::fail("target.hook.invalid", std::string("not an ") + chart::kOccurrenceLockSchema + " lock");
+    auto own = ownSidecar(v1);
+    if (!own) return own.error();
+    if (lock["sidecar_sha256"].asString() != own.value().sha256)
+        return R::fail("target.hook.invalid", "the hook lock is not over v1's own occurrence sidecar (sidecar_sha256)");
+    std::vector<std::string> ids;
+    for (const auto& h : lock["hooks"].asArray()) {
+        if (!h["logical_id"].isString()) return R::fail("target.hook.invalid", "a lock hook has no logical_id");
+        ids.push_back(h["logical_id"].asString());
+    }
+    return hookNotesOf(own.value(), "", ids);  // the lock already holds each hook to its lane
 }
 
 Status checkLockRecord(const Json& record) {
@@ -447,6 +537,7 @@ std::optional<int> countOf(const Faults& f, const std::string& family) {
 // band are only reported for one song (amendment 3); the parent-relative gate_term row comes from parentRows.
 void songRows(const Faults& f, const std::vector<std::string>& outside, bool gateTerms, std::map<std::string, GateRow>& rows) {
     for (const char* fam : {"range", "parse"}) {
+        if (rows.count(fam)) continue;  // MG-3721: a v4 check's range row is parent-relative (parentRows)
         const auto n = countOf(f, fam);
         rows[fam] = n ? GateRow{fam, *n > 0 ? "fail" : "pass", Json(*n)} : GateRow{fam, "not_measured", Json()};
     }
@@ -482,7 +573,8 @@ struct Diff {
     bool velocityOnly = false;  // every difference is a velocity change
 };
 
-// Note matching per lane: exact, then a tolerated onset move (unchanged), then same-pitch moves within a bar (shifts).
+// Note matching per lane: exact, then by onset within the tolerance (unchanged onset, any pitch), then the left-over
+// notes: a same-pitch pair within a bar is a shift; the rest are added or removed notes (note_count's business).
 Diff noteDiff(const SongInput& v1, const SongInput& v4, const Rules& r) {
     Diff d;
     const auto a = notesByLane(v1.song), b = notesByLane(v4.song);
@@ -503,17 +595,22 @@ Diff noteDiff(const SongInput& v1, const SongInput& v4, const Rules& r) {
         std::vector<Pn> rx, ry;  // left over after the exact match
         std::set_difference(x.begin(), x.end(), y.begin(), y.end(), std::back_inserter(rx));
         std::set_difference(y.begin(), y.end(), x.begin(), x.end(), std::back_inserter(ry));
+        // MG-3716: pair the left-over notes by lane and onset (within the tolerance), whatever their pitch, duration or
+        // velocity: a re-pitched note at an unchanged onset (or one the humanizer nudged by a few ticks after an edit
+        // elsewhere) keeps its onset. First pass same pitch, second pass any pitch; the nearer onset, then the nearer
+        // pitch, wins.
         std::vector<bool> usedY(ry.size(), false), keptX(rx.size(), true);
-        for (std::size_t i = 0; i < rx.size(); ++i) {
-            std::size_t best = ry.size();
-            Tick bestGap = tol + 1;
-            for (std::size_t k = 0; k < ry.size(); ++k) {
-                if (usedY[k] || ry[k].pitch != rx[i].pitch || ry[k].dur != rx[i].dur || ry[k].vel != rx[i].vel) continue;
-                const Tick gap = std::llabs(ry[k].on - rx[i].on);
-                if (gap < bestGap) best = k, bestGap = gap;
+        for (const bool samePitch : {true, false})
+            for (std::size_t i = 0; i < rx.size(); ++i) {
+                if (!keptX[i]) continue;
+                std::size_t best = ry.size();
+                auto rank = [&](std::size_t k) { return std::make_tuple(std::llabs(ry[k].on - rx[i].on), std::abs(ry[k].pitch - rx[i].pitch), k); };
+                for (std::size_t k = 0; k < ry.size(); ++k) {
+                    if (usedY[k] || std::llabs(ry[k].on - rx[i].on) > tol || (samePitch && ry[k].pitch != rx[i].pitch)) continue;
+                    if (best == ry.size() || rank(k) < rank(best)) best = k;
+                }
+                if (best < ry.size()) usedY[best] = true, keptX[i] = false;
             }
-            if (best < ry.size()) usedY[best] = true, keptX[i] = false;
-        }
         std::vector<Pn> lx, ly;
         for (std::size_t i = 0; i < rx.size(); ++i)
             if (keptX[i]) lx.push_back(rx[i]);
@@ -546,14 +643,66 @@ int lowerMedian(std::vector<int> v) {
 }
 
 // The parent-relative reasons and hook, for a v4 against its v1 parent.
+// The notes of a song by position: the exported SMF's, or for a song built in memory its tracks'.
+std::vector<chart::PositionNote> positionsOf(const SongInput& s) {
+    if (!s.positions.empty()) return s.positions;
+    std::vector<chart::PositionNote> v;
+    for (const auto& t : s.song.tracks)
+        for (const auto& n : t.notes) v.push_back({t.name, n.start, n.duration, n.pitch, ""});
+    return v;
+}
+
+// MG-3718: v1's hook notes against v4 by lane, onset and duration; every hook note must keep its position and pitch.
+GateRow measuredHook(const SongInput& v1, const SongInput& v4, const std::vector<chart::PositionNote>& hook, const std::string& source) {
+    std::set<std::string> lanes;
+    for (const auto& n : hook) lanes.insert(n.lane);
+    std::vector<chart::PositionNote> after;
+    for (const auto& n : positionsOf(v4))
+        if (lanes.count(n.lane)) after.push_back(n);
+    const int ppq = v1.ppq > 0 ? v1.ppq : static_cast<int>(v1.song.timeMap.ppq());
+    const auto m = chart::matchByPosition(hook, after, chart::positionTolerance(ppq));
+    Json changed = Json::array();
+    auto row = [&](const chart::PositionNote& n, const char* kind, const chart::PositionNote* to) {
+        Json j = Json(JsonObject{{"lane", Json(n.lane)}, {"bar", Json(barOf(v1.song, n.onset) + 1)}, {"onset", Json(n.onset)},
+                                 {"pitch", Json(n.pitch)}, {"kind", Json(kind)}});
+        if (to) j["to_pitch"] = Json(to->pitch);
+        changed.push(j);
+    };
+    for (const auto& [i, k] : m.pairs)
+        if (hook[i].pitch != after[k].pitch) row(hook[i], "changed", &after[k]);
+    for (const auto i : m.beforeOnly) row(hook[i], "missing", nullptr);
+    return {"hook", changed.size() == 0 ? "pass" : "fail",
+            Json(JsonObject{{"source", Json(source)}, {"notes", Json(static_cast<std::int64_t>(hook.size()))}, {"changed", changed}})};
+}
+
 std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& v4, const Rules& r, const Faults& f1, const Faults& f4,
-                                          const std::optional<Json>& hook) {
+                                          const CheckInputs& in, bool requireHook) {
     std::map<std::string, GateRow> rows;
+    const std::optional<Json>& hook = in.hook;
     if (hook) {  // MG-3687: a refused check (stale chain or changed locked occurrence) breaks hook identity
         const auto n = countOf(f4, "hook_return").value_or(0);
         const std::string status = (*hook)["status"].asString();
         rows["hook"] = {"hook", status == "pass" && n == 0 ? "pass" : "fail",
                         Json(JsonObject{{"status", Json(status)}, {"code", (*hook)["code"]}, {"changed", Json(n)}})};
+    } else if (in.hookNotes && !in.hookNotes->empty()) {
+        rows["hook"] = measuredHook(v1, v4, *in.hookNotes, in.hookSource.empty() ? "notes" : in.hookSource);
+    } else if (requireHook) {  // research 16a: the hook gate never passes unmeasured
+        rows["hook"] = {"hook", "fail", Json("hook not measured")};
+    }
+    {  // range (MG-3721, research §18.3): an edit may not add out-of-range notes in a lane or widen its largest margin
+        const auto a = rangeByLane(v1, r), b = rangeByLane(v4, r);
+        if (a && b) {
+            Json off = Json::array();
+            for (const auto& [lane, x4] : *b) {
+                const auto it = a->find(lane);
+                const LaneRange x1 = it == a->end() ? LaneRange{} : it->second;
+                if (x4.notes <= x1.notes && x4.margin <= x1.margin) continue;
+                off.push(Json(JsonObject{{"lane", Json(lane)}, {"v1_notes", Json(x1.notes)}, {"v4_notes", Json(x4.notes)},
+                                         {"v1_margin", Json(x1.margin)}, {"v4_margin", Json(x4.margin)},
+                                         {"kind", Json(x4.notes > x1.notes ? "added" : "widened")}}));
+            }
+            rows["range"] = {"range", off.size() == 0 ? "pass" : "fail", off};
+        }
     }
     rows["chord_track"] = {"chord_track", v1.chordTrack == v4.chordTrack ? "pass" : "fail",
                            Json(JsonObject{{"v1", Json(static_cast<std::int64_t>(v1.chordTrack.size()))},
@@ -618,17 +767,22 @@ std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& 
         rows["register"] = {"register", moved.size() == 0 ? "pass" : "fail", moved};
     }
     {  // note_count per lane and v1 section
+        // MG-3716: both songs are counted against the parent's section map in the parent's ticks, so the child's own
+        // structure cannot shift it; a note up to half the onset tolerance before a section start (an attack the
+        // humanizer nudged across the bar line) counts in that section.
+        const Tick half = static_cast<Tick>(std::llround(r.gate.onsetToleranceQuarters * v1.song.timeMap.ppq() / 2));
+        std::vector<std::pair<Tick, Tick>> spans;  // [from, to) per parent section, shifted back by `half`
+        for (const auto& sec : v1.sections)
+            spans.push_back({v1.song.timeMap.barToTick(sec.firstBar) - half, v1.song.timeMap.barToTick(sec.firstBar + sec.bars) - half});
         auto counts = [&](const SongInput& s) {
             std::map<std::pair<std::string, std::size_t>, long long> m;
             for (const auto& t : s.song.tracks)
-                for (const auto& n : t.notes) {
-                    const int bar = barOf(s.song, n.start);
-                    for (std::size_t k = 0; k < v1.sections.size(); ++k)
-                        if (bar >= v1.sections[k].firstBar && bar < v1.sections[k].firstBar + v1.sections[k].bars) {
+                for (const auto& n : t.notes)
+                    for (std::size_t k = 0; k < spans.size(); ++k)
+                        if (n.start >= spans[k].first && n.start < spans[k].second) {
                             ++m[{t.name, k}];
                             break;
                         }
-                }
             return m;
         };
         const auto c1 = counts(v1), c4 = counts(v4);
@@ -638,7 +792,10 @@ std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& 
         Json off = Json::array();
         for (const auto& k : keys) {
             const long long n1 = c1.count(k) ? c1.at(k) : 0, n4 = c4.count(k) ? c4.at(k) : 0;
-            if (static_cast<double>(std::llabs(n4 - n1)) > r.gate.noteCountShare * static_cast<double>(n1) + r.gate.noteCountSlack)
+            // MG-3716 amendment 001: max(15 percent, the floor in notes) per lane-section.
+            const double allowed = std::max(r.gate.noteCountShare * static_cast<double>(n1) + r.gate.noteCountSlack,
+                                            static_cast<double>(r.gate.noteCountFloor));
+            if (static_cast<double>(std::llabs(n4 - n1)) > allowed)
                 off.push(Json(JsonObject{{"lane", Json(k.first)}, {"section", Json(static_cast<std::int64_t>(k.second + 1))},
                                          {"v1", Json(static_cast<std::int64_t>(n1))}, {"v4", Json(static_cast<std::int64_t>(n4))}}));
         }
@@ -696,6 +853,119 @@ Json songJson(const SongInput& s, const Rules& r, const Faults& f, const std::ma
     return out;
 }
 
+// ---------------- MG-3717: per-section family scores and located low families ----------------
+
+// The notes, controls and chords of one section, moved so the section starts at tick 0, with the tempo and metre in force
+// at its first bar, one section spanning it and the song's key.
+Composition sectionExcerpt(const Composition& c, const SectionSpan& sec) {
+    Composition e;
+    e.title = c.title;
+    e.key = c.key;
+    e.keyDeclared = c.keyDeclared;
+    e.tempoDeclared = c.tempoDeclared;
+    const Tick start = c.timeMap.barToTick(sec.firstBar), end = c.timeMap.barToTick(sec.firstBar + sec.bars);
+    TimeMap tm(c.timeMap.ppq());
+    tm.setTempoMicros(0, c.timeMap.microsAt(start));
+    const MeterChange m = c.timeMap.meterAtBar(sec.firstBar);
+    tm.setMeters({MeterChange{0, m.numerator, m.denominator}});
+    e.timeMap = tm;
+    Section one;
+    one.label = sec.name;
+    one.startBar = 0;
+    one.bars = sec.bars;
+    e.sections = {one};
+    for (const auto& ch : c.chords) {
+        if (ch.start >= end || ch.start + ch.duration <= start) continue;
+        ChordEvent x = ch;
+        const Tick from = std::max(ch.start, start), to = std::min(ch.start + ch.duration, end);
+        x.start = from - start;
+        x.duration = to - from;
+        e.chords.push_back(x);
+    }
+    for (const auto& tr : c.tracks) {
+        Track t = tr;
+        t.notes.clear();
+        t.controls.clear();
+        for (const auto& n : tr.notes) {
+            if (n.start < start || n.start >= end) continue;
+            Note x = n;
+            x.start = n.start - start;
+            x.duration = std::max<Tick>(1, std::min(n.start + n.duration, end) - n.start);
+            t.notes.push_back(x);
+        }
+        for (const auto& k : tr.controls) {
+            if (k.tick >= end) continue;
+            ControlEvent x = k;
+            x.tick = std::max<Tick>(0, k.tick - start);  // a control before the section is its state at tick 0
+            t.controls.push_back(x);
+        }
+        e.tracks.push_back(std::move(t));
+    }
+    return e;
+}
+
+// section_families: per section of `map`, the six families (score or null) with every graded term. A term's direction
+// is descriptive (research 2026-12-19 condition 2): "low" for a lower-side term, "high" for an upper-side term.
+Json sectionFamilies(const SongInput& s, const std::vector<SectionSpan>& map, const Rules& r) {
+    Json out = Json::array();
+    for (std::size_t i = 0; i < map.size(); ++i) {
+        const auto values = metricValues(sectionExcerpt(s.song, map[i]));
+        Json families = Json::array();
+        for (const auto& name : chartFamilies()) {
+            Json terms = Json::array();
+            double sum = 0;
+            int known = 0;
+            for (const auto& t : r.terms) {
+                if (t.gate || t.family != name) continue;
+                const auto it = values.find(t.metric);
+                const bool unknown = it == values.end() || it->second.unknown;
+                const double score = unknown ? 0.0 : gradedScore(t, it->second.value);
+                if (!unknown) sum += score, ++known;
+                terms.push(Json(JsonObject{{"metric", Json(t.metric)}, {"score", unknown ? Json() : num(score)},
+                                           {"direction", Json(t.upper ? "high" : "low")}}));
+            }
+            families.push(Json(JsonObject{{"family", Json(name)}, {"score", known ? num(sum / known) : Json()}, {"terms", terms}}));
+        }
+        out.push(Json(JsonObject{{"section", Json(static_cast<std::int64_t>(i + 1))}, {"name", Json(map[i].name)},
+                                 {"first_bar", Json(map[i].firstBar + 1)}, {"bars", Json(map[i].bars)}, {"families", families}}));
+    }
+    return out;
+}
+
+// low_sections: for each scored family below the threshold, its lowest section (earliest on ties) and the terms there
+// below 1, lowest first (rules order on ties); v1_score from `parent` (same map) when given.
+Json lowSections(const Json& song, const Json& sections, const Rules& r, const Json* parent) {
+    Json out = Json::array();
+    for (std::size_t f = 0; f < chartFamilies().size(); ++f) {
+        const Json& fam = song["families"].asArray()[f];
+        if (fam["status"].asString() != "scored" || !(fam["score"].asDouble() < r.threshold)) continue;
+        std::size_t best = sections.size();
+        for (std::size_t i = 0; i < sections.size(); ++i) {
+            const Json& sc = sections.asArray()[i]["families"].asArray()[f]["score"];
+            if (sc.isNull()) continue;
+            if (best == sections.size() || sc.asDouble() < sections.asArray()[best]["families"].asArray()[f]["score"].asDouble()) best = i;
+        }
+        if (best == sections.size()) continue;
+        const Json& sec = sections.asArray()[best];
+        const Json& here = sec["families"].asArray()[f];
+        std::vector<std::pair<double, std::size_t>> shortTerms;
+        for (std::size_t k = 0; k < here["terms"].size(); ++k) {
+            const Json& t = here["terms"].asArray()[k];
+            if (!t["score"].isNull() && t["score"].asDouble() < 1.0) shortTerms.push_back({t["score"].asDouble(), k});
+        }
+        std::sort(shortTerms.begin(), shortTerms.end());
+        Json terms = Json::array();
+        for (const auto& [score, k] : shortTerms) terms.push(here["terms"].asArray()[k]);
+        Json row = Json(JsonObject{{"family", fam["family"]}, {"family_score", fam["score"]}, {"section", sec["section"]},
+                                   {"name", sec["name"]}, {"first_bar", sec["first_bar"]}, {"bars", sec["bars"]},
+                                   {"score", here["score"]}});
+        if (parent) row["v1_score"] = parent->asArray()[best]["families"].asArray()[f]["score"];
+        row["terms"] = terms;
+        out.push(row);
+    }
+    return out;
+}
+
 Json rulesJson(const Rules& r, const CheckInputs& in) {
     return Json(JsonObject{{"id", Json(r.id)},          {"version", Json(r.version)},       {"genre", Json(r.genre)},
                            {"genre_source", Json(in.genreSource)}, {"sha256", Json(r.sha256)}, {"provenance", Json(r.provenance)},
@@ -711,7 +981,7 @@ Json editGates(const SongInput& parent, const SongInput& child, const Rules& r, 
     const Faults f4 = locateFaults(child, r, in.plan, in.hook ? &*in.hook : nullptr);
     std::vector<std::string> failed;
     Json out = Json::object();
-    out["gate"] = gateJson(parentRows(parent, child, r, f1, f4, in.hook), failed);
+    out["gate"] = gateJson(parentRows(parent, child, r, f1, f4, in, false), failed);
     Json reasons = Json::array();
     for (const auto& x : failed) reasons.push(Json(x));
     out["reasons"] = reasons;
@@ -724,14 +994,23 @@ Json checkTarget(const SongInput& v1, const SongInput& v4, const Rules& r, const
     const Faults f4 = locateFaults(v4, r, in.plan, in.hook ? &*in.hook : nullptr);
     double c1 = 0, c4 = 0;
     Json s1 = songJson(v1, r, f1, {}, c1);
-    Json s4 = songJson(v4, r, f4, parentRows(v1, v4, r, f1, f4, in.hook), c4);
+    Json s4 = songJson(v4, r, f4, parentRows(v1, v4, r, f1, f4, in, true), c4);
     Json out = Json::object();
     out["schema"] = kCheckSchema;
     out["rules"] = rulesJson(r, in);
     out["threshold"] = num(r.threshold);
+    // MG-3716 amendment 001: the note-count allowance this check used (floor 0 = the literal 15 percent band).
+    out["note_count"] = Json(JsonObject{{"share", num(r.gate.noteCountShare)}, {"slack", Json(r.gate.noteCountSlack)},
+                                        {"floor", Json(r.gate.noteCountFloor)}});
     out["inputs"] = Json(JsonObject{{"v1", Json(JsonObject{{"kind", Json(v1.kind)}, {"sha256", Json(v1.sha256)}})},
                                     {"v4", Json(JsonObject{{"kind", Json(v4.kind)}, {"sha256", Json(v4.sha256)}})},
-                                    {"plan", sha(in.planSha256)}, {"hook_check", sha(in.hookSha256)}});
+                                    {"plan", sha(in.planSha256)}, {"hook_check", sha(in.hookSha256)}, {"hook_lock", sha(in.hookLockSha256)}});
+    // MG-3717: both songs in the parent's section map.
+    const Json sf1 = sectionFamilies(v1, v1.sections, r), sf4 = sectionFamilies(v4, v1.sections, r);
+    s1["section_families"] = sf1;
+    s1["low_sections"] = lowSections(s1, sf1, r, nullptr);
+    s4["section_families"] = sf4;
+    s4["low_sections"] = lowSections(s4, sf4, r, &sf1);
     out["v1"] = s1;
     out["v4"] = s4;
     out["verdict"] = c4 >= r.threshold ? "PASS" : "FAIL";
@@ -746,7 +1025,11 @@ Json scoreTarget(const SongInput& s, const Rules& r, const CheckInputs& in) {
     out["rules"] = rulesJson(r, in);
     out["threshold"] = num(r.threshold);
     out["input"] = Json(JsonObject{{"kind", Json(s.kind)}, {"sha256", Json(s.sha256)}, {"plan", sha(in.planSha256)}});
-    out["song"] = songJson(s, r, f, {}, c);
+    Json song = songJson(s, r, f, {}, c);
+    const Json sf = sectionFamilies(s, s.sections, r);  // MG-3717: the song's own map
+    song["section_families"] = sf;
+    song["low_sections"] = lowSections(song, sf, r, nullptr);
+    out["song"] = song;
     out["verdict"] = c >= r.threshold ? "PASS" : "FAIL";
     return out;
 }

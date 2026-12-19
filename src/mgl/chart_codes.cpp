@@ -120,6 +120,7 @@ constexpr Rule kExpand[] = {
     {Match::Contains, ": no notes start in bar ", "chart.note.empty_bars", N},
     {Match::Contains, " is never used", "chart.reference.unused_pattern", W},
     {Match::Prefix, "LAYER names a section ", "chart.reference.unknown_section", E},
+    {Match::Contains, " zero-length notes written (", "chart.write.zero_length_note", W},  // MG-3726
 };
 
 bool matches(const Rule& r, std::string_view m) {

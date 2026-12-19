@@ -282,6 +282,7 @@ directive entries name.
 | `chart.expand.unknown_drum_pitch` | error | a KIT pitch that is no drum; no MIDI |
 | `chart.count.metre_mismatch` | warning | a pattern's bars are longer than the section's bars where it is used |
 | `chart.reference.unused_pattern` | warning | a pattern no section uses |
+| `chart.write.zero_length_note` | warning | a lane writes verbatim (TAKE) notes of length 0; one per lane with the count and first tick (MG-3726) |
 | `chart.directive.no_effect` | warning | CHART 3: a SOUND line that reads cleanly, or a PROGRAM line; it writes nothing into the MIDI |
 | `chart.control.outside`, `chart.control.ramp_past_end`, `chart.clear.open_end`, `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only` | warning | see the entries that name them |
 | `chart.syntax.exact` | (reserved) | reserved and never produced: a bad step or length on an `N` line gives `chart.syntax.note` |

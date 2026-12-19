@@ -150,7 +150,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {"legacy-reader"}}},
         {"chart-replace", {{"base", "out"}, {"legacy-reader"}}},
         {"chart-import", {{"out", "dialect", "report"}, {}}},
-        {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join", "lane", "midi"}, {}}},
+        {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join", "lane", "midi", "before-midi", "after-midi"}, {"by-position"}}},
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -229,6 +229,7 @@ const char* usageText() {
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader]\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
                  "  midigenesis occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]\n"
+                 "  midigenesis occurrences join --by-position --before SIDECAR.json --after SIDECAR.json --before-midi A.mid --after-midi B.mid [--out FILE.json]   (MG-3718: no trace; rows matched by lane, onset and duration)\n"
                  "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ITEM[,ITEM...] [--midi EXPORT.mid] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json\n"
                  "      (LANE: a lane code such as BASS or an exact track name; ITEM: a logical id, a pattern NAME, NAME[K], NAME[last], or bars A..B with --midi)\n"
                  "  midigenesis occurrences list --sidecar SIDECAR.json [--lane LANE] [--midi EXPORT.mid]   (one line per note: logical id, lane, NAME[K] selector, bar)\n"
@@ -2604,10 +2605,31 @@ int cmdOccurrenceLockCheck(const Args& a) {
     return 5;
 }
 
+// MG-3718: `occurrences join --by-position --before A --after B --before-midi A.mid --after-midi B.mid [--out F]`.
+int cmdOccurrenceJoinByPosition(const Args& a) {
+    if (a.positional.size() != 1 || a.get("before").empty() || a.get("after").empty() || a.get("before-midi").empty() ||
+        a.get("after-midi").empty() || a.has("trace") || a.opts.size() != (a.has("out") ? 6u : 5u))
+        return fail(2, "occurrences join --by-position --before SIDECAR.json --after SIDECAR.json --before-midi A.mid --after-midi B.mid [--out FILE.json]");
+    if (a.has("out") && std::filesystem::exists(pathFromUtf8(a.get("out")))) return fail(3, "--out exists: " + a.get("out"));
+    auto before = readJsonFile(a.get("before"), "before");
+    if (!before) return fail(3, before.error().message);
+    auto after = readJsonFile(a.get("after"), "after");
+    if (!after) return fail(3, after.error().message);
+    auto bm = midi::readFileBytes(a.get("before-midi"));
+    if (!bm) return fail(3, bm.error().message);
+    auto am = midi::readFileBytes(a.get("after-midi"));
+    if (!am) return fail(3, am.error().message);
+    auto joined = chart::joinByPosition(before.value().second, before.value().first, bm.value(), after.value().second,
+                                        after.value().first, am.value());
+    if (!joined) return fail(5, "[" + joined.error().code + "] " + joined.error().message);
+    return writeOrPrint(a, joined.value());
+}
+
 int cmdOccurrences(const Args& a) {
     if (a.positional.size() == 1 && a.positional[0] == "lock") return cmdOccurrenceLock(a);
     if (a.positional.size() == 1 && a.positional[0] == "lock-check") return cmdOccurrenceLockCheck(a);
     if (a.positional.size() == 1 && a.positional[0] == "list") return cmdOccurrenceList(a);
+    if (a.positional.size() == 1 && a.positional[0] == "join" && a.has("by-position")) return cmdOccurrenceJoinByPosition(a);
     if (a.positional.size() != 1 || a.positional[0] != "join" || a.get("trace").empty() || a.get("before").empty() ||
         a.get("after").empty() || a.opts.size() != (a.has("out") ? 4u : 3u))
         return fail(2, "occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]");
