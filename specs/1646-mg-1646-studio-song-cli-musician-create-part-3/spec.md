@@ -11,6 +11,22 @@ option, except options documented as repeatable, and `--brief` and `--prompt` fo
 `backlog.cap_0232.ac04_repeated_option_rule` [fail: The last value wins on some commands and the first on others.] AC-5 is
 merged into AC-4 and has no separate acceptance.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Is a repeated option refused before the command reads any file or checks any other value? → A: Yes. The command line
+  is checked first, so the refusal never depends on the state of a song or a file (FR-002).
+- Q: Which programs are "every CLI command"? → A: The song command lines: `midigenesis`, `midigenesis_ws` and the studio
+  command family in both programs that host it. Developer tools and test programs are out of scope (Assumptions).
+- Q: Are options documented as repeatable outside the studio catalogue? → A: Yes, three: `midigenesis_ws library --root`,
+  `midigenesis factory record event --file`, and the per-catalogue options of `midigenesis factory parity` (`--catalogue`,
+  `--status`, `--profile`, `--overrides`, `--reason-map`, `--prints`). They are listed in `docs/cli/README.md` (FR-007).
+- Q: Is `-h` treated as `--help`? → A: This feature does not change how `-h` is read; only words that start with two
+  dashes are options here.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A typed-twice option never chooses silently (Priority: P1)
@@ -71,7 +87,8 @@ than once, and every value is used.
 
 - **FR-001**: Every command of `midigenesis`, `midigenesis_ws` (workspace, library, album and factory commands) and the
   studio command family (`midigenesis_ws studio`, `midigenesis_studio_core studio`) MUST refuse a command line that gives
-  an option more than once, unless that option is documented as repeatable for that command.
+  an option more than once, unless that option is documented as repeatable for that command. The check runs on the command line before
+  anything else is read.
 - **FR-002**: The refusal MUST exit with the usage code 2, name the option with its two dashes, name the command, say that
   it was given more than once, and run nothing (no file written, no workspace change).
 - **FR-003**: The rule MUST apply in the same way to value options, flags and yes/no options, and MUST NOT depend on
