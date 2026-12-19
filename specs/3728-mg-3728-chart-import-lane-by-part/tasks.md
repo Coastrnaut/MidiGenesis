@@ -45,3 +45,7 @@ Parallel: test tasks T005/T008/T011 touch one file, so they are sequential; T010
 ## Strategy
 
 MVP = US1 + US4 (named lanes and correct export tracks); then US2, US3.
+
+## Phase 8: Convergence
+
+- [X] T014 Reconcile US4/AC1's exported bass track name with MG-3729 (a source name that differs from the dialect's is kept through LANE name=, so the test sees "08 Electric bass"); note it in spec.md under Clarifications per US4/AC1 (contradicts)

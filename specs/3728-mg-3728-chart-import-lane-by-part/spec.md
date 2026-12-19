@@ -29,6 +29,8 @@ the song wrongly.
   code 0. Refusals stay the MG-3714 codes.
 - Q: Which dialect does the name rule use? → A: the import's dialect (funk by default, industrial on request); the same
   three steps apply to both, each with its own lane names and program table.
+- Q: Which name does the exported bass track carry once MG-3729 lands? → A: MG-3729 keeps a source name that differs
+  from the dialect's (LANE name=), so the AC-1 bass track is "08 Electric bass"; the lane choice tested here is unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -81,7 +83,8 @@ dialect's order, as before, and a warning names it.
 **Acceptance Scenarios**:
 
 1. **Given** the AC-1 file imported in funk, **When** the chart is exported with `midi-export --dialect funk`, **Then**
-   the trumpet notes are on the track named "17 Trumpet" and the bass notes on "08 Electric bass, finger and slap", and
+   the trumpet notes are on the track named "17 Trumpet" and the bass notes on the bass lane's track (named "08 Electric
+   bass, finger and slap", or the source's own name "08 Electric bass" once MG-3729 keeps track names), and
    the notes per channel are the source's notes (the importer's self-check still passes).
 
 ### Edge Cases
