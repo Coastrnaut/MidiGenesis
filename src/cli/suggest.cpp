@@ -516,9 +516,23 @@ VerifiedPair verifyPair(const std::string& source,const std::vector<std::uint8_t
     auto built=chart::compileChart(source,d,p.options);
     check(built && built->doc.finished && !built->smf.empty(),"Incomplete or invalid chart");
     p.built=std::move(built.value());
+    bool withPrograms=false;
     if (ref && p.built.smf!=*ref) {
-        const auto expected=midi::readSmf(p.built.smf);
-        throw std::runtime_error(expected?firstDifference(expected.value(),p.smf):"Invalid chart export");
+        // MG-3747: the chart export now writes the chart's SOUND programs by default; such a reference is the same
+        // export with one program change per track. It is scored as the program-free export, so scores do not move.
+        auto programs=p.options;
+        programs.soundPrograms=true;
+        const auto again=chart::compileChart(source,d,programs);
+        withPrograms=again && again->smf==*ref;
+        if (!withPrograms) {
+            const auto expected=midi::readSmf(p.built.smf);
+            throw std::runtime_error(expected?firstDifference(expected.value(),p.smf):"Invalid chart export");
+        }
+    }
+    if (withPrograms) {
+        auto smf=midi::readSmf(p.built.smf);
+        check(smf && !smf->tracks.empty(),"Invalid chart export");
+        p.smf=std::move(smf.value());
     }
     if (!ref) {
         auto smf=midi::readSmf(p.built.smf);

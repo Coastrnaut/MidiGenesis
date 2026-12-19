@@ -219,7 +219,8 @@ foreach(row IN LISTS charts)
     capture("${name}.analyze" "${CORE}" studio chart analyze "${name}.mgchart" --dialect ${dialect} --weights ${dialect} --json)
     capture("${name}.headroom" "${CORE}" studio chart headroom "${name}.mgchart" --original "${original}"
             --dialect ${dialect} --weights ${dialect} --json)
-    execute_process(COMMAND "${EXE}" midi-export "${name}.mgchart" --dialect ${dialect} --out "${name}.mid" --credit "Fixture credit"
+    # MG-3747: the chart export writes SOUND programs by default; the recorded reference MIDI is the program-free export.
+    execute_process(COMMAND "${EXE}" midi-export "${name}.mgchart" --dialect ${dialect} --out "${name}.mid" --credit "Fixture credit" --no-program-changes
                     WORKING_DIRECTORY "${WORK}" RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET)
     if(NOT rc EQUAL 0)
         message(STATUS "FAIL: ${name}: midi-export exit ${rc}")
