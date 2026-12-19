@@ -1,131 +1,82 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: An expectation explanation that names only what the model reads
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g023-studio-song-cli`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1647 AC-1: The expectation explanation names only inputs that the expectation model actually uses, and a
+planted extra input never appears in it. Test `backlog.cap_0233.ac01_expectation_explanation_only_model_inputs` [fail:
+The explanation lists a feature the model does not read.]
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - See why a melody note is expected or surprising (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A musician asks the studio command line how expected each note of a song's melody is. For every scored note the answer
+gives the score, its parts, and the inputs the score was computed from. The musician can trust that list: changing
+anything that is not on it never changes the explanation.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: an explanation that names inputs the model never reads (loudness, length, instrument, timing)
+sends the musician to change the wrong thing.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: explain a melody; plant changes to note loudness, length, start time, instrument and an extra
+accompaniment part; the explanation, including its list of inputs, does not change. Change one pitch the model reads; the
+explanation changes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a song with a melody, **When** the musician asks for the expectation explanation, **Then** each scored note
+   lists exactly the model's inputs (the pitch before the previous note, the previous pitch and the note's own pitch),
+   the four parts of the score and the total, and nothing else as an input.
+2. **Given** the same song with planted changes to loudness, note length, start times (order kept), instrument and an
+   extra accompaniment track, **When** the explanation is asked for again, **Then** it is byte-identical to the first.
+3. **Given** a request that names an extra input (for example a loudness weight), **When** it is sent, **Then** it is
+   refused as a usage error and no explanation is printed.
+4. **Given** the song with one melody pitch changed, **When** the explanation is asked for, **Then** the scores of that
+   note and of the next two notes change, so the listed inputs are really read.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A melody of one note: no note can be scored; the answer lists no scored notes and says why.
+- The second note has no pitch before the previous one: its inputs list that input as absent, and the total equals the
+  proximity part, as the model defines.
+- Two melody notes start together: the higher one is the melody note.
+- A song without a pitched track: refused as a usage error naming the missing melody.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The studio command line MUST offer a read-only command that explains the melodic expectancy of every note of
+  one melody track (chosen with `--track N`; by default the lead track, else the first pitched track).
+- **FR-002**: Each scored note MUST give its position (tick, bar.beat.tick), its pitch, its `inputs` (exactly the inputs
+  the model reads, by name and value), the four parts of the score and the total.
+- **FR-003**: The answer MUST carry one song-wide `model_inputs` list, taken from the same definition the model uses, so
+  the two cannot drift; every note's `inputs` names only members of that list.
+- **FR-004**: Loudness, note length, the exact start times (with order kept), instrument, channel and other tracks MUST
+  NOT change the explanation.
+- **FR-005**: A request parameter that is not part of the command's catalogue (a planted extra input) MUST be refused with
+  exit 2 before anything is read.
+- **FR-006**: The command MUST make no change to the song or workspace and contact nothing.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Expectation explanation**: per scored note: position, pitch, inputs, parts (proximity, registral direction,
+  intervallic difference, registral return), total.
+- **Model inputs**: the fixed, named list of what the expectancy model reads.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the acceptance test, 0 names outside the model's list appear among the inputs of any note.
+- **SC-002**: With 5 kinds of planted change (loudness, length, start shift, instrument, extra track) the explanation is
+  byte-identical in 5 of 5 cases.
+- **SC-003**: A changed melody pitch changes the explanation (1 of 1).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The expectancy model is the existing MG-225 model (four parts, fixed weights); this feature explains it and does not
+  change it.
+- The melody of a polyphonic track is its highest note at each start time.
+- The explanation is a model estimate, not a perceptual measurement, and says so in a `note` field.
