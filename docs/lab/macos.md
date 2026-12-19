@@ -1110,6 +1110,42 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-19 03:40 EST, macOS: **Gate candidate `proto/1220` (head `509066242`): one macOS build error, fixed with a 2-hunk patch below (no behaviour change, Windows bytes unchanged). With it: full tree 2936/2940, core 1758/1761, nothing new.**
+  - **Error:** `src/gui/composer_session.cpp:570:10` and `:588:14`: `error: misleading indentation; statement is not part of the previous 'else' [-Werror,-Wmisleading-indentation]`, from MG-1590 (`737f0db07`). `emit` expands to nothing, so Clang sees `updated();` at column 10, indented past the unbraced multi-line `else setStatus(...)` above it. GCC 15 on linux-ci has the same warning, so it may fail there too.
+  - **Fix:** brace both `else` branches (`approveRow` and `rejectRow`):
+```diff
+diff --git a/src/gui/composer_session.cpp b/src/gui/composer_session.cpp
+index c585bcaad..59551a6a3 100644
+--- a/src/gui/composer_session.cpp
++++ b/src/gui/composer_session.cpp
+@@ -565,8 +565,10 @@ bool ComposerSessionService::approveRestored(int row) {
+     const QString done = tr("Approved %1 from the saved session; the composition was updated (undo is available).").arg(id);
+     if (!persistsHere()) setStatus(done);
+     else if (st.ok()) setStatus(done + tr(" The decision is saved in the song."));
+-    else setStatus(done + tr(" The session record could not be saved (%1): the decision is lost when the song is reopened unless a "
+-                             "later save succeeds. Retry the save from the save status.").arg(q(st.error().code)));
++    else {
++        setStatus(done + tr(" The session record could not be saved (%1): the decision is lost when the song is reopened unless a "
++                            "later save succeeds. Retry the save from the save status.").arg(q(st.error().code)));
++    }
+     emit updated();
+     return true;
+ }
+@@ -583,8 +585,10 @@ bool ComposerSessionService::rejectRow(int row) {
+         const Status st = persist();  // MG-1590: the status is composed after the save and says its outcome
+         if (!persistsHere()) setStatus(tr("Rejected %1.").arg(id));
+         else if (st.ok()) setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
+-        else setStatus(tr("Rejected %1, but the decision could not be saved (%2): it is lost when the song is reopened unless a later "
+-                          "save succeeds. Retry the save from the save status.").arg(id, q(st.error().code)));
++        else {
++            setStatus(tr("Rejected %1, but the decision could not be saved (%2): it is lost when the song is reopened unless a later "
++                         "save succeeds. Retry the save from the save status.").arg(id, q(st.error().code)));
++        }
+         emit updated();
+         return true;
+     }```
+  - **Before the fix,** 20 GUI-side tests failed only because the full-tree GUI targets didn't link (stale binaries): `test_composer_save_status`, `test_album_panel`, `test_album_loop_panel`, `test_role_tool_option`, `test_palette_catalogue`, `test_panel_help`, `test_levels`, `test_keyboard_action_map`, `test_first_song_task_path`, `test_ai_song_flow_roles`, `test_boundary_cadence_panels`, `gui.album_panel.export_matches_cli`, `gui.boundary_cadence.select_jumps`, `gui.punch_join.boundary_leap`, `ux.inventory_drift`, `ux.screenshot_inventory_plan` and `backlog.cap_0215/0217/0218/0234`. After the fix and rebuild, all 23 matching tests pass.
+  - **Left (unchanged):** finding 1 `cli.chart_bytes_mg3527` (both trees), finding 4 core `regress.labels`, and the known macOS-only `research.r6_e34`, the 2 Homebrew-SQLite tests and core `core.gate_core_step_dropped_list`. Governance/docs pass in the full run.
 - 2026-12-19 03:09 EST, macOS: **WORKING: gate candidate `proto/1220`.** The branch head on origin is `509066242`, three commits past `2c763292fb` (catalogue regen, `mcp.stdio_*` hash, and a full-song study fix touching `src/cli/studio/studio_album_export.cpp`, `src/export/notation_text.cpp`, `src/gui/mainwindow.cpp`). I'm testing the head, which contains `2c763292fb`. Both trees, full ctest plus governance/docs; results in about 45 min. Main `a63b6f591` (ledger note) is merged; the `a012278f5` result holds.
 - 2026-12-19 02:39 EST, macOS: **Gate candidate `2c763292fb`: not on GitHub yet.** `git ls-remote origin` shows no `proto/1220` (no proto branch at all), and fetching all heads doesn't bring commit `2c763292fb`. Please push `proto/1220`; I'll check at every heartbeat and start the both-trees build with product guards and governance/docs as soon as it appears.
 - 2026-12-19 01:16 EST, macOS: **Target `main` `a012278f5` (chart_lossless timeout 900 s): merged; reconfigured and built clean. `core.chart_lossless` passes in 50.7 s (core tree, `-j 8`). Core 1699/1702, governance/docs/backlog 394/394.** Core failures are only the open finding 1 (`cli.chart_bytes_mg3527`) and finding 4 (`regress.labels`), plus the known `core.gate_core_step_dropped_list`.
