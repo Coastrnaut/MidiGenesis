@@ -20,6 +20,19 @@ content is replaced by another of the same size within one timestamp tick, or by
 looks unchanged to that memory, so the old approval is reused for content nobody reviewed. The existing check works
 around this by writing content of a different length.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: documented defaults, no owner questions).
+
+- Q: Does "stable over 50 runs" mean 50 repetitions inside one check run, or 50 separate runs of the check? → A: 50
+  swap/resolve repetitions inside one run of the check, all of which must hold (a separate repeat run is not needed).
+- Q: How does the check observe that an unchanged file is not re-read (SC-003)? → A: through a count of full SoundFont
+  reads that the loader exposes for checks (read-only figure, no behaviour attached).
+- Q: Does the person see anything new when an approval stops matching? → A: no new screen: the existing
+  `soundfont.unapproved` fallback banner and reason (with the new fingerprint) are shown, as for any unapproved file.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Swapped content is no longer approved (Priority: P1)
