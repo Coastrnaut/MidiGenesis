@@ -1,131 +1,171 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Fidelity runner fixes (MG-3720)
 
-**Feature Branch**: `[###-feature-name]`
-
-**Created**: [DATE]
-
+**Feature Branch**: `feat/mg-3728-import-fidelity`
+**Created**: 2026-12-19
 **Status**: Draft
+**Input**: Defects found by the MG-3713 T015 run (record 9404e366f4), research's T015 ruling (fidelity-t015-ruling.md) and
+research proposals P4 and P6.
 
-**Input**: User description: "$ARGUMENTS"
+## Context
+
+The MG-3713 fidelity runner (`mg_evidence fidelity-run`, `fidelity-report`) took each member MIDI file through the product
+(chart-import, then midi-export) and compared the result. Its T015 run produced no usable measurement:
+
+- Set A: 188 rows refused "LANE needs a lane": the import stage passed no dialect, so chart-import used funk while the
+  export used the member's industrial dialect.
+- Set B: 196 rows never ran: set B members carry no dialect and midi-export needs one.
+- 200 rows ended with exit -1: the runner's process helper refuses any argument that holds `%` (present in folder names)
+  before the child starts.
+- The contract names `fidelity-report --members members.json`; the tool reads only `members.tsv`.
+
+The frozen fidelity definition (ef73b4f7), CHART scoring and the importer itself (MG-3728, MG-3729) are unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Both stages use the member's dialect (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A researcher runs set A; every member is imported and exported with the same dialect, so no row is refused because the
+two stages disagree.
 
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a planted member list with one funk and one industrial member; the stub product records the
+arguments it received; both stages of each row received the member's dialect.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** an industrial member, **When** the runner imports it, **Then** the import call holds `--dialect industrial`
+   and the export call holds `--dialect industrial`.
+2. **Given** a planted song, **When** the real `midigenesis chart-import --dialect D` then `midi-export --dialect D` run
+   for D = funk and D = industrial, **Then** both exit 0 and nothing is refused for format (research P4).
 
----
+### User Story 2 - Set B runs with a given dialect (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+Set B members have no dialect. The researcher names one with `--set-b-dialect`; it is used for every dialect-less member
+and recorded in run.json. Without it, the run is refused before anything is written.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a planted set B member list without dialects; a run with `--set-b-dialect funk` executes every row
+with funk and records `set_b_dialect: funk`; a run without the option exits 5 before run.json or any row exists.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** dialect-less set B members and `--set-b-dialect funk`, **When** the run executes, **Then** every row runs
+   with funk and run.json records it.
+2. **Given** dialect-less members and no `--set-b-dialect`, **When** the run starts, **Then** it exits 5 with
+   `evidence.validation.runner_fault` naming `--set-b-dialect`, and the output folder holds no run.json and no row.
 
----
+### User Story 3 - Any path reaches the product unchanged (Priority: P1)
 
-[Add more user stories as needed, each with an assigned priority]
+Member paths and output folders may hold `%`, spaces or an apostrophe; the product receives them byte for byte.
+
+**Independent Test**: a planted member under a folder named with `%`, a space and an apostrophe (`a%20b c'd`); the stub
+product records its arguments; the recorded path equals the member path.
+
+**Acceptance Scenarios**:
+
+1. **Given** a member path holding `%`, **When** the runner calls the product, **Then** the child starts and receives the
+   path unchanged (no exit -1).
+2. **Given** a path with an apostrophe and a space, **Then** the same holds.
+
+### User Story 4 - Faults stop the run before any row; hangs become timeouts (Priority: P2)
+
+A product that cannot start, or that refuses its own command line, makes every row meaningless. The runner probes each
+stage once per dialect on a tiny planted song before row 1 and stops with a runner fault instead of writing rows (P6).
+A stage that hangs during a row is stopped at the per-stage timeout and recorded as a category-2 loss with reason
+`timeout`.
+
+**Independent Test**: stub product modes: "usage" (exit 2 on every call) gives exit 5 and no rows; "hang" on one member
+with `--stage-timeout 2` gives a category-2 row with reason timeout and the other rows normal.
+
+**Acceptance Scenarios**:
+
+1. **Given** a product that exits 2 for its import command, **When** the run starts, **Then** the probe fails, the run
+   exits 5 with `evidence.validation.runner_fault` naming the stage, and no row is written.
+2. **Given** a product path that does not exist, **Then** the same holds (cannot start).
+3. **Given** one member whose import hangs and `--stage-timeout 2`, **When** the run reaches it, **Then** that row is
+   category 2 with reason `timeout`, within about 2 seconds plus start-up, and the run continues.
+
+### User Story 5 - Input integrity and the contract's members file (Priority: P2)
+
+The run uses the same member list and the same files (ruling condition a). A member whose bytes no longer hash to the
+list's sha256 is recorded as a category-1 loss `input_sha_mismatch`, never silently measured. `fidelity-report` and
+`fidelity-run` accept `--members members.json`, the name the contract uses, as well as `members.tsv`.
+
+**Independent Test**: a planted list where one member file was changed after listing gives that row category 1
+`input_sha_mismatch`; `fidelity-report --members <dir>/members.json` gives the same report as with members.tsv.
+
+**Acceptance Scenarios**:
+
+1. **Given** a member whose bytes changed, **Then** its row is category 1 with reason `input_sha_mismatch` and no stage
+   ran for it.
+2. **Given** `--members members.json` whose recorded members sha256 matches members.tsv beside it, **Then** the report is
+   byte-identical to the one made from members.tsv.
+3. **Given** members.json whose recorded sha256 does not match members.tsv, **Then** the command refuses (exit 5,
+   runner fault) and writes nothing.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A member with its own dialect in set B keeps it; `--set-b-dialect` only fills empty dialects.
+- `--set-b-dialect` other than funk or industrial: usage error (exit 2).
+- `--stage-timeout` must be a whole number from 1 to 86400; otherwise usage error (exit 2).
+- The probe song is written in the run's work folder, never beside members, and is not a member and not a row.
+- A stage that cannot start during a row (after a good probe) stops the run as a runner fault; rows already written stay.
+- Windows file names cannot hold a double quote, so the planted quote test uses an apostrophe there (ruling condition c).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The import stage MUST be called as `EXE <import-command> IN.mid --dialect D --out OUT.mgchart`, D being the
+  row's dialect; the export stage MUST receive the same D.
+- **FR-002**: `fidelity-run` MUST accept `--set-b-dialect funk|industrial`; a member with an empty dialect MUST take it,
+  and run.json MUST record it (`set_b_dialect`, empty when not given).
+- **FR-003**: When any member has an empty dialect and `--set-b-dialect` is absent, the run MUST exit 5 with
+  `evidence.validation.runner_fault` naming the option, before run.json or any row is written.
+- **FR-004**: Before row 1 the runner MUST run each stage once for every distinct dialect in the run on a planted song it
+  writes in its work folder; a probe that cannot start, times out or exits 2 MUST stop the run with exit 5 and
+  `evidence.validation.runner_fault` naming the stage and dialect, before any row is written.
+- **FR-005**: Every product call MUST pass its arguments to the child unchanged, including `%`, spaces, apostrophes and
+  double quotes, with no shell in between.
+- **FR-006**: `fidelity-run` MUST accept `--stage-timeout SECONDS` (whole number 1..86400, default 600), recorded in
+  run.json; a stage still running at the limit MUST be stopped and its row recorded as category 2 with reason `timeout`.
+- **FR-007**: A stage that cannot start during a row MUST stop the run with exit 5 (runner fault), never become a row
+  result.
+- **FR-008**: Before running a member the runner MUST hash its bytes; when they differ from the member list's sha256 the
+  row MUST be category 1 with reason `input_sha_mismatch` and no stage runs for it. No member is dropped, renamed or
+  copied to a working copy.
+- **FR-009**: `fidelity-run` and `fidelity-report` MUST accept `--members` naming either members.tsv or members.json;
+  for members.json the tool reads members.tsv in the same folder and MUST refuse (exit 5, runner fault) when its sha256
+  differs from the one members.json records.
+- **FR-010**: The frozen fidelity definition, its categories and the comparison rules MUST stay unchanged; only the
+  runner's calls, checks and records change.
+- **FR-011**: Tests MUST use synthetic planted MIDI only; no dataset file, real song, title or artist name is read or
+  committed.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Member list**: members.tsv (id, set, path, sha256, dialect) and members.json (records the members.tsv sha256).
+- **Run record**: run.json gains `set_b_dialect` and `stage_timeout_s`.
+- **Row**: category and reason; new reasons `timeout` (category 2) and `input_sha_mismatch` (category 1).
+- **Probe**: one planted song per run, one call per stage and dialect, never a row.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On a planted funk and industrial member list, 0 rows are refused for a dialect mismatch (both stages
+  receive the member's dialect in 100% of calls).
+- **SC-002**: The P4 contract check (chart-import then midi-export per dialect on a planted song) has 0 refusals.
+- **SC-003**: A path holding `%`, a space and an apostrophe reaches the child byte for byte; 0 rows end with exit -1.
+- **SC-004**: A dialect-less set B list runs every row with `--set-b-dialect`, and without it no file is written.
+- **SC-005**: A usage-refusing or missing product stops the run before row 1 in 100% of planted cases; a planted hang
+  becomes one category-2 `timeout` row.
+- **SC-006**: `fidelity-report --members members.json` gives a byte-identical report to members.tsv.
+- **SC-007** (later, outside committed tests): the lead re-runs both sets on the gated binary with the same member list
+  sha, kept beside the first record; research's P4 check there finds 0 "LANE needs a lane".
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The runner already ships mg_evidence_poll's exec launch, which passes arguments as JSON and supports a timeout; it is
+  found beside mg_evidence.
+- Exit 5 and `evidence.validation.runner_fault` are mg_evidence's existing runner-fault exit and code.
+- Category 1 is input loss and category 2 is refusal or failure, as in the frozen definition.
+- The re-run of record (AC-5) is the lead's and research's step after the gate, not this feature's test.
