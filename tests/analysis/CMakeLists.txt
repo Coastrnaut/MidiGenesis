@@ -62,15 +62,17 @@ set_tests_properties(analysis.lead_map_reader PROPERTIES PASS_REGULAR_EXPRESSION
 add_test(NAME analysis.lead_map_embedded COMMAND mg_core_tests lead_map_check embedded "${PROJECT_SOURCE_DIR}/resources/MANIFEST.json")
 set_tests_properties(analysis.lead_map_embedded PROPERTIES PASS_REGULAR_EXPRESSION "lead_map_check embedded: OK" TIMEOUT 300)
 # MG-3683: the industrial weight profile v2 beside v1: band rule, quantiles, split, profile document, calibration, the v1
-# migration pins (values captured before MG-3683) and the committed industrial-v2 resource.
+# migration pins (values captured before MG-3683) and the committed industrial-v2 resource; amendment 003: the anchored
+# composite (anchor) and research's destructive operators C1/C2/C8 on industrial-035 (gameability).
 mg_test_program(mg_core_tests profile_calibration_check "${CMAKE_CURRENT_LIST_DIR}/profile_calibration_check.cpp")
 target_link_libraries(profile_calibration_check PRIVATE mg_core)
 mg_apply_flags(profile_calibration_check)
-foreach(_pc_case bands quantiles document calibrate migration resource partial)
+foreach(_pc_case bands quantiles document calibrate migration resource partial anchor gameability)
     add_test(NAME analysis.profile_calibration_${_pc_case} COMMAND mg_core_tests profile_calibration_check ${_pc_case}
         "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/funk-002.mgchart" "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart")
     set_tests_properties(analysis.profile_calibration_${_pc_case} PROPERTIES PASS_REGULAR_EXPRESSION "profile_calibration_check ${_pc_case}: OK" TIMEOUT 300)
 endforeach()
+set_tests_properties(analysis.profile_calibration_gameability PROPERTIES TIMEOUT 900)  # about 3 min alone: ~95 full analyses
 # MG-3706: cross-genre range profiles. range_migration: every built-in profile's chart composite on the MG-3683 fixtures
 # against goldens written before MG-3706 changed analysis.cpp (SC-001); edit_operators: C0-C10 on synthetic MIDI;
 # range_profile: declaration, statistics reader, screen order and clusters, builder and range scoring. Synthetic inputs only.

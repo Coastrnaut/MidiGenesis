@@ -504,6 +504,9 @@ tool-result	mcp:candidate.list:out/candidates/*/candidate_id	data-only	mcp-resul
 tool-result	mcp:candidate.list:out/candidates/*/project_id	data-only	mcp-results	-
 tool-result	mcp:candidate.list:out/candidates/*/revision	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/chart_v2/definition_sha256	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/composite/anchor/capped/*	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/composite/anchor/lost/*	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/composite/anchor/original_sha256	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/composite/basis	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/composite/excluded/*	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/composite/missing_terms/*	data-only	mcp-results	-

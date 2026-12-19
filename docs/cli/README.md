@@ -2117,6 +2117,12 @@ different composites.
 coverage and excluded metrics. An unknown observation has insufficient evidence.
 A score with no sounding notes is refused.
 
+The calibrated profile `--weights industrial-v2` needs `--lead-title` or
+`--lead-lane` and also `--original <O.mgchart>`. It scores an edit against its
+original: each term earns at most what O earns, and a term the edit loses earns
+nothing. An edit can therefore never score above O. The `anchor` block names
+the rule, O's hash and value, and the terms that were capped or lost.
+
 Each lead has its own row. Industrial uses the lanes `GTS`, `LEAD` and `LEAD2`. Funk uses
 `GTS`, `SOLO` and `LEAD`. A single triad and no steps across four or more onsets
 suggest a possible broken chord. Repetition alone gives no step estimate.

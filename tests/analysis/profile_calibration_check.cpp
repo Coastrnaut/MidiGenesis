@@ -7,9 +7,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <functional>
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <random>
 #include <set>
 #include <string>
 #include <string_view>
@@ -20,6 +22,8 @@
 #include "midigenesis/analysis/chart_analysis.h"
 #include "midigenesis/analysis/profile_calibration.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart.h"
+#include "midigenesis/mgl/chart_writer.h"
 
 namespace {
 
@@ -182,9 +186,12 @@ int resource(const std::string& industrialPath) {
     PC_CHECK(p.ok() && an::bandedProfile(p.value()) && p.value().version == "industrial-v2" && p.value().sha256.size() == 64);
     PC_CHECK(an::weightProfileFor("industrial").value().tolerances.empty());  // the name industrial stays v1
     const std::string text = readFile(industrialPath);
-    auto r = mg::chart::analyzeChart(text, mg::chart::Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}, {"lead_title", "035"}});
+    auto r = mg::chart::analyzeChart(text, mg::chart::Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}, {"lead_title", "035"}, {"original", text}});
     PC_CHECK(r.ok());
     const Json& c = r.value()["composite"];
+    // Amendment 003: O against itself is anchored to itself, so the value is the plain band rule, nothing capped or lost.
+    PC_CHECK(c["anchor"]["rule"].asString() == "mg.v2.anchor/1" && c["anchor"]["original_sha256"].asString() == mg::sha256Hex(text));
+    PC_CHECK(c["anchor"]["original_value"].asDouble() == c["value"].asDouble() && c["anchor"]["capped"].size() == 0 && c["anchor"]["lost"].size() == 0);
     PC_CHECK(c["profile_version"].asString() == "industrial-v2" && c["profile_sha256"].asString() == p.value().sha256);
     // Hand computation of the band rule over the profile's terms.
     double acc = 0, known = 0, total = 0;
@@ -210,7 +217,7 @@ int partial(const std::string& industrialPath) {
     const std::string text = readFile(industrialPath);
     PC_CHECK(!text.empty());
     using mg::chart::Dialect;
-    auto unknown = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}, {"lead_title", "009"}});
+    auto unknown = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}, {"lead_title", "009"}, {"original", text}});
     PC_CHECK(unknown.ok());
     const Json& u = unknown.value()["composite"];
     PC_CHECK(unknown.value()["lead_map"]["state"].asString() == "unknown");
@@ -221,7 +228,7 @@ int partial(const std::string& industrialPath) {
     PC_CHECK(floor.ok() && floor.value().q1 == 0.7229319903496917 && floor.value().reportSha256 == mg::sha256Hex(report));
     PC_CHECK(!an::v2FloorFromReport(R"({"schema":"mg.profile_calibration/1","check":{"v2":{"q1":0.7}}})").ok());  // pre-002
     PC_CHECK(an::v2PassMark(u["value"].asDouble(), u["complete"].asBool(), floor.value()).asString() == an::kNoPassMark);
-    auto mapped = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}, {"lead_title", "035"}});
+    auto mapped = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}, {"lead_title", "035"}, {"original", text}});
     PC_CHECK(mapped.ok());
     const Json& m = mapped.value()["composite"];
     PC_CHECK(m["complete"].asBool() && m["missing_terms"].size() == 0 && m["coverage"].asDouble() == 1.0);
@@ -236,8 +243,219 @@ int partial(const std::string& industrialPath) {
              refused.error().message == "pass --lead-title or --lead-lane with --weights industrial-v2");
     auto v1 = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial"}});
     PC_CHECK(v1.ok() && v1.value()["leads"].size() > 0 && !v1.value()["composite"].contains("complete"));
+    // MG-3683 amendment 003 (FR-025, SC-016): v2 without original is refused after the lead check; v1 never anchors.
+    auto noOriginal = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}, {"lead_title", "035"}});
+    PC_CHECK(!noOriginal.ok() && noOriginal.error().code == "chart.analysis.original_required" &&
+             noOriginal.error().message == "pass --original with --weights industrial-v2: industrial-v2 scores an edit against its original");
+    auto v1o = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial"}, {"original", text}});
+    PC_CHECK(v1o.ok() && !v1o.value()["composite"].contains("anchor") && !v1.value()["composite"].contains("anchor"));
+    PC_CHECK(v1o.value()["composite"].dump() == v1.value()["composite"].dump());
     return 0;
 }
+
+namespace {
+
+// MG-3683 amendment 003 (FR-024): the anchored composite on planted metrics. O against itself equals compositeScore;
+// seeded random candidates never score above O, and each term credits min(fit(C), fit(O)); a term lost by the candidate
+// credits 0 with its weight kept; a term unknown in O is excluded; capped and lost are sorted.
+int anchor() {
+    an::WeightProfile p;
+    p.name = "planted";
+    p.weights = {{"a", 2}, {"b", 1}, {"c", 1}, {"d", 1}, {"z", 0}};
+    p.targets = {{"a", 0.5}, {"b", 0.3}, {"c", 0.7}, {"d", 0.5}, {"z", 0.5}};
+    p.tolerances = {{"a", 0.05}, {"b", 0.1}, {"c", 0.0}, {"d", 0.1}, {"z", 0.1}};
+    p.scales = {{"a", 0.2}, {"b", 0.3}, {"c", 0.4}, {"d", 0.2}, {"z", 0.2}};
+    const auto metric = [](const char* id, double v, bool unknown = false) {
+        an::MetricResult m;
+        m.id = id;
+        m.value = v;
+        m.unknown = unknown;
+        return m;
+    };
+    const std::vector<an::MetricResult> o = {metric("a", 0.8), metric("b", 0.3), metric("c", 0.2), metric("d", 0, true), metric("z", 0.9)};
+    const auto self = an::anchoredComposite(o, o, p);
+    const auto plain = an::compositeScore(o, p);
+    PC_CHECK(self.candidate.score == plain.score && self.candidate.coverage == plain.coverage && self.original.score == plain.score);
+    PC_CHECK(self.capped.empty() && self.lost.empty() && self.candidate.excluded == std::vector<std::string>{"d"});
+    std::mt19937 rng(3683);
+    std::uniform_real_distribution<double> unit(0.0, 1.0);
+    int capped = 0;
+    for (int i = 0; i < 2000; ++i) {
+        std::vector<an::MetricResult> c;
+        for (const auto* id : {"a", "b", "c", "d", "z"}) c.push_back(metric(id, unit(rng), unit(rng) < 0.1));
+        const auto r = an::anchoredComposite(c, o, p);
+        PC_CHECK(r.candidate.score <= plain.score + 1e-15 && r.candidate.coverage == plain.coverage);
+        double acc = 0, known = 0;
+        std::vector<std::string> wantCapped, wantLost;
+        for (const auto* id : {"a", "b", "c"}) {  // d unknown in O, z weight 0
+            const auto& cm = *std::find_if(c.begin(), c.end(), [&](const an::MetricResult& m) { return m.id == id; });
+            const auto& om = *std::find_if(o.begin(), o.end(), [&](const an::MetricResult& m) { return m.id == id; });
+            const double of = an::termFit(p, id, om.value);
+            double credit = 0;
+            if (cm.unknown) wantLost.push_back(id);
+            else {
+                const double cf = an::termFit(p, id, cm.value);
+                if (cf > of) wantCapped.push_back(id);
+                credit = std::min(cf, of);
+            }
+            acc += p.weights.at(id) * credit;
+            known += p.weights.at(id);
+        }
+        PC_CHECK(std::abs(r.candidate.score - acc / known) < 1e-15 && r.capped == wantCapped && r.lost == wantLost);
+        PC_CHECK(r.candidate.excluded == std::vector<std::string>{"d"});
+        capped += !r.capped.empty();
+    }
+    PC_CHECK(capped > 0);  // the planted draws do reach terms whose fit would have beaten O's
+    const std::vector<an::MetricResult> lost = {metric("a", 0.5), metric("b", 0, true), metric("c", 0.7), metric("d", 0.5), metric("z", 0.5)};
+    const auto l = an::anchoredComposite(lost, o, p);
+    PC_CHECK(l.lost == std::vector<std::string>{"b"} && l.capped == (std::vector<std::string>{"a", "c"}));
+    PC_CHECK(std::abs(l.candidate.score - (2 * an::termFit(p, "a", 0.8) + an::termFit(p, "c", 0.2)) / 4) < 1e-15);
+    return 0;
+}
+
+// The plain (attempt-1) banded composite of an analysis' metrics: the rule research's gate found gameable.
+double plainV2(const Json& metrics, const an::WeightProfile& p) {
+    double acc = 0, known = 0;
+    for (const auto& [id, w] : p.weights) {
+        if (w <= 0 || !metrics[id].isNumber()) continue;
+        acc += w * an::termFit(p, id, metrics[id].asDouble());
+        known += w;
+    }
+    return known > 0 ? acc / known : 0.0;
+}
+
+// MG-3683 amendment 003 (FR-029, SC-013): research's destructive operators C1 (a pitched lane an octave up or down),
+// C2 (a seeded permutation of the lead's pitch classes, octave kept) and C8 (each note of a non-lead lane to another
+// pitch within 7 semitones whose class sounds in that section in another lane) on industrial-035, each scored with
+// industrial-v2, lead LEAD, original 035. No variant may score above O, and the value must equal the anchored rule
+// recomputed from both metric sets. The count of variants the attempt-1 rule would have raised is printed.
+int gameability(const std::string& industrialPath) {
+    using mg::chart::Dialect;
+    const std::string text = readFile(industrialPath);
+    PC_CHECK(!text.empty());
+    const auto profile = an::weightProfileFor("industrial-v2");
+    PC_CHECK(profile.ok());
+    const auto& p = profile.value();
+    const auto options = [&](const std::string& original) {
+        return Json(JsonObject{{"weights", "industrial-v2"}, {"lead_lane", "LEAD"}, {"original", original}});
+    };
+    auto oReport = mg::chart::analyzeChart(text, Dialect::Industrial, options(text));
+    PC_CHECK(oReport.ok());
+    const Json oMetrics = oReport.value()["metrics"];
+    const double oValue = oReport.value()["composite"]["value"].asDouble();
+    const double oPlain = plainV2(oMetrics, p);
+    PC_CHECK(std::abs(oValue - oPlain) < 1e-12);
+
+    const auto& info = mg::chart::dialectInfo(Dialect::Industrial);
+    std::vector<std::string> pitchedLanes;
+    for (const auto& lane : info.lanes)
+        if (std::find(info.drumLanes.begin(), info.drumLanes.end(), lane.code) == info.drumLanes.end()) pitchedLanes.push_back(lane.code);
+    const auto sectionCount = static_cast<int>(mg::chart::readChart(text, Dialect::Industrial).sections.size());
+    // O's notes per lane and section (absent when the lane is silent there) and the pitch classes per lane and section.
+    std::map<std::string, std::map<int, Json>> notesOf;
+    for (const auto& lane : pitchedLanes)
+        for (int s = 1; s <= sectionCount; ++s) {
+            auto part = mg::chart::extractChart(JsonObject{{"source", text}, {"dialect", "industrial"}, {"lane", lane}, {"section", s}});
+            if (part.ok()) notesOf[lane][s] = part.value()["request"]["notes"];
+        }
+    PC_CHECK(notesOf.count("LEAD") && !notesOf["LEAD"].empty());
+
+    // Rewrites every section of a lane where it sounds, through extractChart/writeChart, with one pitch map per note.
+    int refusedSections = 0;
+    const auto rewrite = [&](const std::string& lane, const std::function<int(int, int)>& pitchFor) {
+        std::string current = text;
+        for (const auto& [s, notes] : notesOf[lane]) {
+            auto part = mg::chart::extractChart(JsonObject{{"source", current}, {"dialect", "industrial"}, {"lane", lane}, {"section", s}});
+            if (!part.ok()) { ++refusedSections; continue; }
+            Json request = part.value()["request"];
+            Json edited = Json::array();
+            bool changed = false;
+            for (const auto& n : request["notes"].asArray()) {
+                Json m = n;
+                const int pitch = pitchFor(static_cast<int>(n["pitch"].asInt()), s);
+                if (pitch >= 0 && pitch <= 127 && pitch != n["pitch"].asInt()) { m["pitch"] = pitch; changed = true; }
+                edited.push(std::move(m));
+            }
+            if (!changed) continue;
+            request["notes"] = std::move(edited);
+            request["source"] = current;
+            auto written = mg::chart::writeChart(request);
+            if (!written.ok()) { ++refusedSections; continue; }
+            current = written.value()["source"].asString();
+        }
+        return current;
+    };
+    int variants = 0, attempt1Rises = 0, unchanged = 0;
+    double worstAttempt1 = 0;
+    const auto score = [&](const std::string& tag, const std::string& variant) -> bool {
+        if (variant == text) { ++unchanged; return true; }
+        auto r = mg::chart::analyzeChart(variant, Dialect::Industrial, options(text));
+        if (!r.ok()) { std::printf("profile_calibration_check: %s refused %s\n", tag.c_str(), r.error().message.c_str()); return false; }
+        const Json& c = r.value()["composite"];
+        const double v = c["value"].asDouble();
+        // The anchored rule recomputed from both metric sets: per-term min of the fits, lost terms 0, O's known weight.
+        double acc = 0, known = 0;
+        for (const auto& [id, w] : p.weights) {
+            if (w <= 0 || !oMetrics[id].isNumber()) continue;
+            const double of = an::termFit(p, id, oMetrics[id].asDouble());
+            const Json& m = r.value()["metrics"][id];
+            acc += w * (m.isNumber() ? std::min(an::termFit(p, id, m.asDouble()), of) : 0.0);
+            known += w;
+        }
+        ++variants;
+        const double plain = plainV2(r.value()["metrics"], p);
+        if (plain > oPlain + 1e-12) { ++attempt1Rises; worstAttempt1 = std::max(worstAttempt1, plain - oPlain); }
+        if (v > oValue + 1e-12 || std::abs(v - acc / known) > 1e-12 || c["anchor"]["original_value"].asDouble() != oValue) {
+            std::printf("profile_calibration_check: %s scored %.17g against O %.17g (rule %.17g)\n", tag.c_str(), v, oValue, acc / known);
+            return false;
+        }
+        return true;
+    };
+    for (const auto& [lane, sections] : notesOf) {  // C1: every sounding pitched lane, lead included
+        if (sections.empty()) continue;
+        for (const int shift : {12, -12})
+            PC_CHECK(score("C1 " + lane + " " + std::to_string(shift), rewrite(lane, [&](int pitch, int) { return pitch + shift; })));
+    }
+    std::vector<int> leadClasses;  // C2: the lead's sorted pitch classes, permuted by seed, octave kept
+    for (const auto& [s, notes] : notesOf["LEAD"])
+        for (const auto& n : notes.asArray()) leadClasses.push_back(static_cast<int>(n["pitch"].asInt() % 12));
+    std::sort(leadClasses.begin(), leadClasses.end());
+    leadClasses.erase(std::unique(leadClasses.begin(), leadClasses.end()), leadClasses.end());
+    PC_CHECK(leadClasses.size() > 1);
+    for (int seed = 1; seed <= 5; ++seed) {
+        auto shuffled = leadClasses;
+        std::mt19937 rng(static_cast<unsigned>(seed));
+        std::shuffle(shuffled.begin(), shuffled.end(), rng);
+        std::map<int, int> to;
+        for (std::size_t i = 0; i < leadClasses.size(); ++i) to[leadClasses[i]] = shuffled[i];
+        PC_CHECK(score("C2 seed " + std::to_string(seed), rewrite("LEAD", [&](int pitch, int) { return pitch - pitch % 12 + to[pitch % 12]; })));
+    }
+    for (const auto& [lane, sections] : notesOf) {  // C8: every sounding non-lead lane, seeds 1-3
+        if (lane == "LEAD" || sections.empty()) continue;
+        std::map<int, std::set<int>> others;  // section -> classes sounding there in another pitched lane
+        for (const auto& [other, os] : notesOf)
+            if (other != lane)
+                for (const auto& [s, notes] : os)
+                    for (const auto& n : notes.asArray()) others[s].insert(static_cast<int>(n["pitch"].asInt() % 12));
+        for (int seed = 1; seed <= 3; ++seed) {
+            std::mt19937 rng(static_cast<unsigned>(seed));
+            PC_CHECK(score("C8 " + lane + " seed " + std::to_string(seed), rewrite(lane, [&](int pitch, int s) {
+                std::vector<int> choices;
+                for (int q = pitch - 7; q <= pitch + 7; ++q)
+                    if (q != pitch && q >= 0 && q <= 127 && others[s].count(((q % 12) + 12) % 12)) choices.push_back(q);
+                if (choices.empty()) return pitch;
+                return choices[std::uniform_int_distribution<std::size_t>(0, choices.size() - 1)(rng)];
+            })));
+        }
+    }
+    std::printf("profile_calibration_check gameability: %d variants scored, 0 above O (anchored); the attempt-1 rule would have "
+                "raised %d (largest +%.4f); %d unchanged, %d section writes refused\n",
+                variants, attempt1Rises, worstAttempt1, unchanged, refusedSections);
+    PC_CHECK(variants >= 20);
+    return 0;
+}
+
+}  // namespace
 
 MG_TEST_MAIN_ARGS(profile_calibration_check, int argc, char** argv) {
     const std::string wanted = argc > 1 ? argv[1] : "";
@@ -250,6 +468,8 @@ MG_TEST_MAIN_ARGS(profile_calibration_check, int argc, char** argv) {
     if (wanted == "migration") failed = migration(funk, industrial);
     if (wanted == "resource") failed = resource(industrial);
     if (wanted == "partial") failed = partial(industrial);
+    if (wanted == "anchor") failed = anchor();
+    if (wanted == "gameability") failed = gameability(industrial);
     if (failed == 0) std::printf("profile_calibration_check %s: OK\n", wanted.c_str());
     return failed;
 }
