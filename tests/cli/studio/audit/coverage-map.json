@@ -291,6 +291,7 @@
     "midigenesis_ws library resolve": "legacy:legacy_ws",
     "midigenesis_ws merge": "studio:branch merge",
     "midigenesis_ws promote": "studio:branch promote",
+    "midigenesis_ws reference": "legacy:legacy_ws",
     "midigenesis_ws reimport": "legacy:legacy_ws",
     "midigenesis_ws restore": "legacy:legacy_ws",
     "midigenesis_ws validate": "legacy:legacy_ws"

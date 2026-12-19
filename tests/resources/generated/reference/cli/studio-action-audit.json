@@ -2008,6 +2008,12 @@
       "value": "branch promote"
     },
     {
+      "command": "reference",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
       "command": "reimport",
       "coverage": "legacy",
       "program": "midigenesis_ws",
@@ -2623,7 +2629,7 @@
         "studio": 31
       },
       "legacy": {
-        "legacy": 93,
+        "legacy": 94,
         "planned": 13,
         "studio": 12
       },
@@ -2635,7 +2641,7 @@
     },
     "experiments": 18,
     "ia": 146,
-    "legacy": 118,
+    "legacy": 119,
     "mcp": 97,
     "unmapped": 0,
     "violations": 0

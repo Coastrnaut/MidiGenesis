@@ -9,7 +9,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 146 | none 100, planned 15, studio 31 |
-| legacy | 118 | legacy 93, planned 13, studio 12 |
+| legacy | 119 | legacy 94, planned 13, studio 12 |
 | mcp | 97 | mcp 74, planned 7, studio 16 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -289,6 +289,7 @@ None.
 | midigenesis_ws | library resolve | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | merge | studio | branch merge |
 | midigenesis_ws | promote | studio | branch promote |
+| midigenesis_ws | reference | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | reimport | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | restore | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | validate | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
