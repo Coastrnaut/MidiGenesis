@@ -775,6 +775,11 @@
       "why": "MG-894: version 2 of the MG-727 MGL version corpus outcomes (documents and grammar copies shared with version 1 through ../versions/), written with r6_mgl_versions record; record tests/r6/mgl/versions-v2.version.json"
     },
     {
+      "glob": "tests/r6/mgl/versions-v3/manifest.json",
+      "class": "determinism",
+      "why": "MG-3763: version 3 of the MG-727 MGL version corpus outcomes (GENRE fills open tracks; documents and grammar copies shared with version 1 through ../versions/), written with r6_mgl_versions record; record tests/r6/mgl/versions-v3.version.json"
+    },
+    {
       "glob": "tests/ledger_cpp/expected/*/*.txt",
       "class": "behaviour",
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)",

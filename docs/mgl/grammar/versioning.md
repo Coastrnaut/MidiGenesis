@@ -66,7 +66,7 @@ copies taken from the repository history:
 
 For revisions 2 to 6, the new construct existed only as a documentation example at its commit. Each of these
 revisions therefore has one or two short plans built around that example. For every document,
-[manifest.json](../../../tests/r6/mgl/versions-v2/manifest.json) records the expected outcome on the current build:
+[manifest.json](../../../tests/r6/mgl/versions-v3/manifest.json) records the expected outcome on the current build:
 
 - accepted: compiles at seed 1 to the recorded SHA-256 of the MIDI file (export version 3).
 - migrated: the applied step names and notes, then the accepted fields.

@@ -89,6 +89,7 @@ tests/r6/mgl/versions/docs/** -text
 tests/r6/mgl/versions/grammar/** -text
 tests/r6/mgl/versions/manifest.json -text
 tests/r6/mgl/versions-v2/manifest.json -text
+tests/r6/mgl/versions-v3/manifest.json -text
 tests/r6/end_user_paths/edge/*.mid binary
 # MG-717 construct level set: manifest.json and frozen.json are hashed byte for byte
 tests/r6/metamorphic/levels/*.json -text

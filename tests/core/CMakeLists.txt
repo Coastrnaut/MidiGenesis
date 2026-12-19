@@ -977,7 +977,7 @@ set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PRO
 # MG-727: MGL version corpus and migration registry (Qt-free program, mg_core only; every preset). The frozen
 # corpus, its recorded outcomes and the grammar revision records live in tests/r6/mgl/versions (contract
 # docs/mgl/grammar/versioning.md); `r6_mgl_versions record <dir>` rewrites the recorded outcomes (never run by a test).
-set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions-v2")
+set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions-v3")  # MG-3763: version 3 (GENRE fills open tracks)
 mg_test_program(mg_core_tests r6_mgl_versions r6/mgl/versions/version_corpus.cpp)
 target_link_libraries(r6_mgl_versions PRIVATE mg_core)
 mg_apply_flags(r6_mgl_versions)
