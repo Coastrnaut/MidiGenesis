@@ -18,6 +18,17 @@ notes is only printed beside it. A song that declares D minor while its notes ar
 "D minor" brief: the check compares the song's own label with the request and never looks at the music. The newer
 per-field adherence instrument already uses the notes only; the brief items should agree with it.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Which surfaces show the corrected key item? → A: Every surface that runs the brief items: the `evaluate.adherence`
+  MCP tool and `studio adherence` (both go through the same brief adherence routine); no other caller reads the key item.
+- Q: Does an ambiguous estimate (tie or third-poor) count as met when the requested key is among the tied keys? → A: No;
+  only status "met" passes (FR-005); the text names the tie so the person can see why.
+- Q: Should old saved adherence reports be rewritten? → A: No; reports are recomputed on demand and nothing stored is
+  migrated. The change is announced in the tool description (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A wrong key fails even when the label says otherwise (Priority: P1)
@@ -84,6 +95,8 @@ drum-only or ambiguous songs.
   actual text MUST name the reason.
 - **FR-006**: The key item stays a hard item with the same name ("key") and the same requested text, so scores and the
   hard-violation flag keep their meaning.
+- **FR-009**: The corrected key item MUST appear on every surface that runs the brief items: the `evaluate.adherence`
+  MCP tool and `studio adherence`.
 - **FR-007**: The `evaluate.adherence` tool description and its `brief.key` field description MUST say the requested key
   is compared with the key estimated from the notes.
 - **FR-008**: The change MUST NOT alter the per-field adherence instrument, the key estimator, the CHART, the metric
