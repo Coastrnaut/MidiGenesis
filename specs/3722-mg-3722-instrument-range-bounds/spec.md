@@ -80,6 +80,8 @@ the v1 titles, and the combined §9 rerun reports the v1 165 before and after (A
 - Drum lanes (channel 10 or drum role): never range-checked, as before.
 - Program 0 (no program change in the file) is piano: 21..108, unchanged.
 - A rules lane entry with a program overrides the file's program, as before.
+- A program outside 0..127 cannot occur in MIDI; a rules-file override outside it is refused by the rules reader, as
+  before.
 
 ## Requirements *(mandatory)*
 
@@ -163,7 +165,8 @@ the v1 titles, and the combined §9 rerun reports the v1 165 before and after (A
 ### Measurable Outcomes
 
 - **SC-001**: Every bound in the table has a source (AC-1).
-- **SC-002**: The planted edge cases of User Stories 1 and 2 pass (analysis.range_bounds_program).
+- **SC-002**: The planted edge cases of User Stories 1 and 2 pass (analysis.range_bounds_program), and `target lanes`
+  lists a planted MIDI file's lanes with family, bounds and agreement (cli.target_lanes).
 - **SC-003**: The combined §9 rerun reports the v1 165 CHART before and after and the C0 range refusals under the new
   bounds (AC-3); the per-lane role census of v1 is reported as counts only.
 - **SC-004**: No lane of the v1 census has a margin above 12 semitones without a role diagnostic.
