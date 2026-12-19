@@ -10,6 +10,13 @@
 ritardando tempo curve, sustain pedal and other controller curves, not only velocity changes (fail: the proposal
 contains velocity changes only).
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: What happens when whole-BPM rounding makes two neighbouring ritardando points equal (a small percentage over many beats)? → A: The repeated value is left out, so the points stay strictly decreasing; the slowest point is always base x (1 - P/100) rounded (lead default, reversible).
+- Q: Which beat do the per-beat points use in a section with a meter change? → A: The beat of the meter in force in each bar (its denominator note), as the song's time map defines it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The performance role proposes a ritardando (Priority: P1)
