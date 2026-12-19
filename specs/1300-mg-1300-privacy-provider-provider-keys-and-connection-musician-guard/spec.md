@@ -30,7 +30,7 @@ although the first plan it returns is invalid, and a test generation could start
 Autonomous run (lead brief: documented defaults, no owner questions).
 
 - Q: What counts as a web address? → A: A value containing "://", or starting (any letter case) with "www." or with a
-  host name of the Claude console or API ("console.anthropic.com", "api.anthropic.com", "platform.claude.com",
+  host name of the Claude console or API ("console.anthropic.com", "api.anthropic.com",
   "claude.ai").
 - Q: Does the wrong-value check also apply where the studio checks a key without connecting (the dialog's Save)? → A:
   Yes: the same local check is used by the dialog and by the connect, so both refuse the same values before sending.
