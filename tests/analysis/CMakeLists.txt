@@ -125,3 +125,31 @@ foreach(_tg_case rules term_shapes families threshold genres gate blocks clash w
     add_test(NAME analysis.fault_${_tg_case} COMMAND mg_core_tests v4_target_check ${_tg_case})
     set_tests_properties(analysis.fault_${_tg_case} PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check ${_tg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-1467: section texture trace (role entries and exits beside the count) and the carried MG-1505 AC-1 trajectories.
+mg_test_program(mg_core_tests section_texture_check "${CMAKE_CURRENT_LIST_DIR}/section_texture_check.cpp")
+target_link_libraries(section_texture_check PRIVATE mg_core)
+mg_apply_flags(section_texture_check)
+add_test(NAME backlog.cap_0144.ac01_trace_role_entrie_exit_section COMMAND mg_core_tests section_texture_check texture)
+add_test(NAME backlog.cap_0166.ac01_show_entering_dropped_voice COMMAND mg_core_tests section_texture_check trajectory)
+set_tests_properties(backlog.cap_0144.ac01_trace_role_entrie_exit_section backlog.cap_0166.ac01_show_entering_dropped_voice
+                     PROPERTIES PASS_REGULAR_EXPRESSION "section_texture_check: OK" TIMEOUT 300)
+# MG-1471: located line clash report (boundary clash located, unison and octave doublings apart).
+mg_test_program(mg_core_tests line_clashes_check "${CMAKE_CURRENT_LIST_DIR}/line_clashes_check.cpp")
+target_link_libraries(line_clashes_check PRIVATE mg_core)
+mg_apply_flags(line_clashes_check)
+add_test(NAME backlog.cap_0148.ac01_locate_line_clashe_across_section_bo COMMAND mg_core_tests line_clashes_check)
+set_tests_properties(backlog.cap_0148.ac01_locate_line_clashe_across_section_bo PROPERTIES PASS_REGULAR_EXPRESSION "line_clashes_check: OK" TIMEOUT 300)
+# MG-1472: harmony overlay (analysed chords apart, provenance marks, spelling explanation, registry card tooltip) and the
+# carried MG-1470 AC-1 passage states.
+mg_test_program(mg_core_tests harmony_overlay_check "${CMAKE_CURRENT_LIST_DIR}/harmony_overlay_check.cpp")
+target_link_libraries(harmony_overlay_check PRIVATE mg_core)
+mg_apply_flags(harmony_overlay_check)
+add_test(NAME backlog.cap_0149.ac01_show_analysis_harmony_overlay_apart_ COMMAND mg_core_tests harmony_overlay_check overlay)
+add_test(NAME backlog.cap_0149.ac03_explain_enharmonic_spelling_choice COMMAND mg_core_tests harmony_overlay_check spelling)
+add_test(NAME backlog.cap_0149.ac04_mark_authored_inferred_harmony_annot COMMAND mg_core_tests harmony_overlay_check provenance)
+add_test(NAME backlog.cap_0149.ac05_metric_card_tooltip_verbatim COMMAND mg_core_tests harmony_overlay_check tooltip)
+add_test(NAME backlog.cap_0147.ac01_separate_no_chord_data_unanalysed_pa COMMAND mg_core_tests harmony_overlay_check passages)
+set_tests_properties(backlog.cap_0149.ac01_show_analysis_harmony_overlay_apart_ backlog.cap_0149.ac03_explain_enharmonic_spelling_choice
+                     backlog.cap_0149.ac04_mark_authored_inferred_harmony_annot backlog.cap_0149.ac05_metric_card_tooltip_verbatim
+                     backlog.cap_0147.ac01_separate_no_chord_data_unanalysed_pa
+                     PROPERTIES PASS_REGULAR_EXPRESSION "harmony_overlay_check: OK" TIMEOUT 300)

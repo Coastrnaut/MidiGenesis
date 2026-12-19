@@ -99,6 +99,11 @@ struct ComposeRequest {
     // song.bad_roles); a role with low/high >= 0 passes that range to its engine and, after arrangement, pitched notes
     // outside it are moved by octaves into it (counted in ComposeReport::rangeMoves).
     std::vector<RoleSpec> roleSpecs;
+    // MG-1463 final-chorus key lift (semitones, -11..11; 0 = the exact existing route). The last section of type "chorus"
+    // and everything after it are lifted: pitched notes starting there (not Drums/Percussion, not channel 10) move by the
+    // lift (octave-folded into 0..127), chords starting there are rebuilt from their roman numeral in the lifted key, and
+    // one KeyChange is recorded at that section's bar. Errors: song.bad_lift, song.no_final_chorus.
+    int finalChorusLift = 0;
 };
 
 struct ComposeReport {
