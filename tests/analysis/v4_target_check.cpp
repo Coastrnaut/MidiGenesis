@@ -692,6 +692,14 @@ int gateMatchingCase(const std::string& dir) {
     TG_CHECK(floorStatus(one) == "pass");
     TG_CHECK(floorStatus(two) == "fail");
     TG_CHECK(zero(one) == "fail");
+    // Amendment 001 clarification: a fractional or negative floor is refused.
+    for (double bad : {1.5, -1.0}) {
+        Json badGate = gate;
+        badGate["note_count_floor"] = bad;
+        Json badExtra = Json::object();
+        badExtra["gate"] = badGate;
+        TG_CHECK(!tg::parseRules(rulesText(passingTerms(p1), badExtra)));
+    }
     // AC-3: the child's own section map is ignored; the parent's decides.
     auto remapped = p1;
     remapped.sections = {{"X", 0, 2}, {"Y", 2, 6}};
@@ -762,7 +770,8 @@ int rangeParentCase() {
     lane(v1, "bass").notes[0].pitch = 20;  // below every bass bound: an out-of-range parent
     const auto r = rules(passingTerms(v1), withFaults({"range", "parse", "clash"}));
     auto rangeRow = [&](const tg::SongInput& v4) {
-        for (const auto& g : tg::checkTarget(v1, v4, r, hooked(v1))["v4"]["gate"].asArray())
+        const Json rep = tg::checkTarget(v1, v4, r, hooked(v1));  // kept alive: the loop must not read a destroyed temporary
+        for (const auto& g : rep["v4"]["gate"].asArray())
             if (g["reason"].asString() == "range") return g;
         return Json();
     };
