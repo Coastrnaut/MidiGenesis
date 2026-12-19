@@ -502,7 +502,7 @@ target_link_libraries(mgl_arrange_group_check PRIVATE mg_core)
 mg_apply_flags(mgl_arrange_group_check)
 foreach(_mg3756_case IN ITEMS energy:energy_rest_thin_double energy_off:energy_off_unchanged contrast:contrast_pairs fill:fill_keeps_groove
         fill_lock:fill_lock_refused fill_undo:fill_undo ending_hit:ending_hit ending_fade:ending_fade ending_checks:ending_checks
-        key_follow:key_follow key_keep:key_keep_lint key_none:key_no_modulation scaffold_validate:scaffold_all_validate
+        key_follow:key_follow key_keep:key_keep_lint key_none:key_no_modulation key_dorian:key_dorian_planted scaffold_validate:scaffold_all_validate
         scaffold_compile:scaffold_compiles_in_order)
     string(REPLACE ":" ";" _mg3756_pair "${_mg3756_case}")
     list(GET _mg3756_pair 0 _mg3756_arg)

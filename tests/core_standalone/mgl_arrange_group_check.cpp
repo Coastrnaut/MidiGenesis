@@ -225,8 +225,8 @@ int fillLockRefused() {
     // a locked section over the window (VERSE holds bar 8) is refused too, all or nothing
     auto r = fillProject();
     CHECK(r);
-    for (auto& sec : r->score.sections)
-        if (sec.name == "VERSE") sec.locked = true;
+    CHECK(!r->score.sections.empty());
+    r->score.sections.front().locked = true;  // VERSE, the first section
     const std::string rev3 = mgl::revisionOf(*r);
     auto plan3 = mgl::planFill(*r, req);
     const bool refused3 = !plan3.ok() || !mgl::applyTransaction(*r, plan3.value().transaction).ok;
@@ -345,6 +345,39 @@ std::vector<int> pitches(const Composition& c, Tick from, Tick to) {
     return out;
 }
 
+// The spec's planted case: E dorian, the second chorus in F# dorian, LEAD plays HOOK in both choruses.
+std::string dorianPlan(const std::string& item) {
+    return "MGL 1\nKEY E_DORIAN\nSECTION CHORUS1 1 BAR\nSECTION CHORUS2 1 BAR { HARMONY lift }\nHARMONY main { i }\n"
+           "HARMONY lift { i; MODULATE F#_DORIAN AT BAR 1 }\nTHEME HOOK { MOTIF E5 G5 B5 E6 }\nTRACK LEAD { ROLE LEAD; THEME HOOK" + item + " }\n";
+}
+
+int keyDorianPlanted() {
+    auto c = build(dorianPlan(""));
+    CHECK(c);
+    CHECK((pitches(*c, 0, kBar) == std::vector<int>{76, 79, 83, 88}));            // first chorus as written
+    const auto moved = pitches(*c, kBar, 2 * kBar);
+    CHECK((moved == std::vector<int>{78, 81, 85, 90}));                            // up 2 semitones
+    const std::set<int> fSharpDorian = {6, 8, 9, 11, 1, 3, 4};
+    for (int p : moved) CHECK(fSharpDorian.count(p % 12));
+    auto kept = build(dorianPlan("; KEY_CHANGE KEEP"));
+    CHECK(kept);
+    CHECK((pitches(*kept, kBar, 2 * kBar) == std::vector<int>{76, 79, 83, 88}));
+    auto doc = parse(dorianPlan("; KEY_CHANGE KEEP"));
+    CHECK(doc);
+    const auto report = mgl::lintPlan(*doc);
+    std::vector<mgl::LintFinding> found;
+    for (const auto& f : report.findings)
+        if (f.rule == "lint.theme.key_mismatch") found.push_back(f);
+    CHECK(found.size() == 1 && found[0].section == "CHORUS2" && found[0].theme == "HOOK" &&
+          found[0].message.find("plays G, which is not in F# dorian") != std::string::npos);
+    auto follow = parse(dorianPlan(""));
+    CHECK(follow);
+    const auto quiet = mgl::lintPlan(*follow);
+    CHECK(std::none_of(quiet.findings.begin(), quiet.findings.end(), [](const mgl::LintFinding& x) { return x.rule == "lint.theme.key_mismatch"; }));
+    std::printf("mgl_arrange_group_check key_dorian: OK\n");
+    return 0;
+}
+
 int keyFollow() {
     auto c = build(keyPlan(""));
     CHECK(c);
@@ -451,6 +484,7 @@ MG_TEST_MAIN_ARGS(mgl_arrange_group_check, int argc, char** argv) {
     if (which == "key_follow") return keyFollow();
     if (which == "key_keep") return keyKeepLint();
     if (which == "key_none") return keyNoModulation();
+    if (which == "key_dorian") return keyDorianPlanted();
     if (which == "scaffold_validate") return scaffoldAllValidate();
     if (which == "scaffold_compile") return scaffoldCompilesInOrder();
     std::fprintf(stderr, "unknown case '%s'\n", which.c_str());
