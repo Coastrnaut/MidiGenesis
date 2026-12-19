@@ -19,7 +19,7 @@ Independent test: planted prompts resolve to the new presets; seeds 1..8 compose
 - [ ] T004 [US1] Add synonyms "industrial", "industrial rock", "heavy metal", "thrash", "thrash metal", "doom metal", "death metal", "nu metal" in src/generators/preset_alias.cpp
 - [ ] T005 [US1] Add weight overrides industrial_metal -> rock and metal -> rock in src/analysis/analysis.cpp
 - [ ] T006 [US1] Update counts 57 -> 59 (earlier 57 unchanged) in tests/core_standalone/genre_presets_check.cpp and tests/core_standalone/preset_aliases_check.cpp
-- [ ] T007 [US1] New tests/core_standalone/genre_preset_industrial_check.cpp: 8 planted prompts, seeds 1..8 compose, distortion guitar program 30, weight basis derived:rock, `industrial` analysis profile unchanged; register it in tests/core_standalone/CMakeLists.txt as core.genre_preset_industrial_mg3743
+- [ ] T007 [US1] New tests/core_standalone/genre_preset_industrial_check.cpp: the 11 planted prompts of SC-001, seeds 1..8 compose, distortion guitar program 30, weight basis derived:rock, `industrial` analysis profile unchanged; register it in tests/core_standalone/CMakeLists.txt as core.genre_preset_industrial_mg3743
 
 ## Phase 4: User Story 2 - honest adherence (P1)
 
@@ -39,7 +39,7 @@ Independent test: "punk at 150 bpm" scores below 1.0 with a reason; a no-genre p
 
 ## Phase 7: Polish
 
-- [ ] T013 docs/guides/engines.md: preset rows, aliases, analysis profile counts (17 authored-based derived ...), genre words without a preset
+- [ ] T013 docs/guides/engines.md: preset rows, aliases, analysis profile counts (59 presets: 15 authored, 38 derived, 6 neutral), genre words without a preset
 - [ ] T014 Build midigenesis and the touched tests; run core.genre_presets, core.preset_aliases, core.genre_preset_industrial_mg3743, cli.presets_unchanged_mg3743, test_genre_profiles and the cli adherence tests
 
 ## Dependencies

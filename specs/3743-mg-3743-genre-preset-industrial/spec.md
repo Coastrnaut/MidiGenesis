@@ -137,7 +137,7 @@ The fallback notice of `generate --prompt` names the unmatched genre word and th
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of the planted industrial and metal prompts (8 prompts) resolve to the new presets.
+- **SC-001**: Every FR-003 phrase and the F#3 prompt (11 planted prompts) resolve to the new presets.
 - **SC-002**: The planted unmatched-genre prompt scores below 1.0 and its genre item carries a reason with at least one
   suggestion; the planted no-genre prompt's adherence output is byte-identical to before.
 - **SC-003**: 57 of 57 earlier presets generate byte-identical MIDI for seed 1 compared with the recorded hashes.
