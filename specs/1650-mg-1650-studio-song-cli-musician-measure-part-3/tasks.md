@@ -6,14 +6,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.cap_0234.ac03_palette_music_term_synonyms` (`mg_studio_tests test_command_palette musicSynonymsListKeysAndTarget`, offscreen, timeout) in `tests/qt/CMakeLists.txt`
+- [X] T001 Register `backlog.cap_0234.ac03_palette_music_term_synonyms` (`mg_studio_tests test_command_palette musicSynonymsListKeysAndTarget`, offscreen, timeout) in `tests/qt/CMakeLists.txt`
 
 ## Phase 2: User Story 1 - Find a command by the musical word I know (P1)
 
-- [ ] T002 [US1] Add the new commands to the known list and the new synonyms to the music-term queries in `tests/core_standalone/shell_palette_check.cpp`, plus a target-text case (command, panel, setting, no keys, unavailable)
-- [ ] T003 [US1] Add the synonyms to `paletteAliases()` and `paletteTargetText()` in `include/midigenesis/shell/palette.h` and `src/shell/palette.cpp`
-- [ ] T004 [US1] Show "Selected: <target text>" in the status line on every selection change in `src/gui/command_palette.cpp`
-- [ ] T005 [US1] Add the slot `musicSynonymsListKeysAndTarget` to `tests/gui/test_command_palette.cpp` (both shells; each synonym in the first three; keys in the row when the entry has keys; Down, Up, End move the selection and the status line names the target)
+- [X] T002 [US1] Add the new commands to the known list and the new synonyms to the music-term queries in `tests/core_standalone/shell_palette_check.cpp`, plus a target-text case (command, panel, setting, no keys, unavailable)
+- [X] T003 [US1] Add the synonyms to `paletteAliases()` and `paletteTargetText()` in `include/midigenesis/shell/palette.h` and `src/shell/palette.cpp`
+- [X] T004 [US1] Show "Selected: <target text>" in the status line on every selection change in `src/gui/command_palette.cpp`
+- [X] T005 [US1] Add the slot `musicSynonymsListKeysAndTarget` to `tests/gui/test_command_palette.cpp` (both shells; each synonym in the first three; keys in the row when the entry has keys; Down, Up, End move the selection and the status line names the target)
 
 ## Phase 3: Polish
 

@@ -17,7 +17,7 @@ shortcut, and keyboard selection names the exact target. Test `backlog.cap_0234.
 Resolved by the agent with documented defaults (never asked; reversible).
 
 - Q: Which music terms are added? → A: The song-structure and musical-view commands that had none: motif lane (motif,
-  theme, hook, riff), harmony lane (chord lane, changes, progression), energy curve (dynamics, intensity, build up),
+  hook, riff, figure; "theme" is left out because it already names the colour themes), harmony lane (chord lane, changes, progression), energy curve (dynamics, intensity, build up),
   section inspector (verse, chorus, bridge, form, song structure), Import MIDI (import midi, load midi, smf) and Tuning
   (temperament, concert pitch, a440). Existing synonyms stay as they are.
 - Q: What does "names the exact target" mean? → A: When the selection moves (arrow keys, Page keys, Home/End or a new

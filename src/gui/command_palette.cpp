@@ -177,6 +177,8 @@ CommandPalette::CommandPalette(MainWindow* window) : QFrame(window, Qt::Popup), 
     query_->installEventFilter(this);
     connect(query_, &QLineEdit::textChanged, this, [this] { filter(); });
     connect(list_, &QListWidget::itemActivated, this, [this] { (void)runSelected(); });
+    // MG-1650: every selection change names the selected entry's exact target in the spoken status line.
+    connect(list_, &QListWidget::currentRowChanged, this, [this](int) { showSelection(); });
     resize(720, 420);
 }
 
@@ -232,8 +234,16 @@ void CommandPalette::filter() {
         status_->setText(tr("No command matches '%1'").arg(query_->text()) + note);
     } else {
         list_->setCurrentRow(0);
-        status_->setText(tr("%n result(s)", "", static_cast<int>(matches_.size())) + note);
+        showSelection();
     }
+}
+
+void CommandPalette::showSelection() {
+    const int row = list_->currentRow();
+    if (row < 0 || row >= static_cast<int>(matches_.size())) return;
+    const QString note = catalogueOk_ ? QString() : tr(" Descriptions are unavailable (the panel catalogue could not be read).");
+    const auto& e = entries_[matches_[static_cast<std::size_t>(row)].index];
+    status_->setText(tr("%n result(s).", "", static_cast<int>(matches_.size())) + tr(" Selected: %1").arg(q(mg::shell::paletteTargetText(e))) + note);
 }
 
 bool CommandPalette::runSelected() {
