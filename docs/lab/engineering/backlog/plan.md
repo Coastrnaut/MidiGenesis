@@ -10387,3 +10387,43 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3736 — target check --blind --log DIR --max-checks N for edit agents
 
 **Dependency:** MG-3716. **Spec slug:** mg-3736-target-check-blind-log. **Scope:** target check ... --blind --log DIR --max-checks N --title ID prints only VERDICT, gate, fault and FAMILY LOW lines with no numbers, writes the full JSON to DIR/ID/cNN.json, and refuses with exit 6 after N checks. **Acceptance:** AC-1: the 13th call with N=12 exits 6. AC-2: the printed output has no digits except the check counter. AC-3: DIR holds 12 JSON files whose hashes match the reports.
+
+#### MG-3737 — bass strategies keep funk ghost-note velocities and dynamics
+
+**Dependency:** MG-3716. **Spec slug:** mg-3737-bass-morph-keeps-ghosts. **Scope:** The bass morph strategies keep each note's velocity (ghost notes stay ghosts) unless the op is a declared velocity op, and never flatten velocities silently; a velocity change is listed in the op report. **Acceptance:** AC-1: a planted funk bass with ghost notes at velocity 41-47 keeps them after each bass strategy. AC-2: no strategy sets more than the declared share of notes to one velocity without reporting it. AC-3: declared velocity ops still work and report their changes.
+
+#### MG-3738 — preview bass roles stay low and match generate's program
+
+**Dependency:** MG-3722. **Spec slug:** mg-3738-preview-bass-register-program. **Scope:** preview of a bass role keeps notes in the bass register (or the given --range) and uses the same GM program as generate for that role. **Acceptance:** AC-1: preview bass_syncopated on a planted seed puts 0 notes at or above G3. AC-2: preview and generate use the same program for the bass role. AC-3: --range LOW..HIGH bounds every note.
+
+#### MG-3739 — daw render: one REAPER render queue with resume
+
+**Dependency:** MG-1158. **Spec slug:** mg-3739-daw-render-queue. **Scope:** daw render runs a queue of songs through REAPER (Lua host script, owner-installed REAPER; never needed by build, tests or gates), skips finished items on resume, records each item's renderer, settings and output hash, and refuses to overwrite an existing render. **Acceptance:** AC-1: a planted queue of 3 items with a fake renderer completes; rerun after killing it mid-item resumes at the unfinished item. AC-2: each item records its settings and output hash. AC-3: an existing output is never overwritten.
+
+#### MG-3740 — blind and A/B listening set builder with loudness match, catch pairs and sealed key
+
+**Dependency:** MG-284. **Spec slug:** mg-3740-listening-set-builder. **Scope:** A lab command builds blind and A/B listening folders from rendered files: loudness-matched copies, randomized order, planted catch pairs, and an answer key written outside the listening folder with its hash. **Acceptance:** AC-1: a planted set of 6 files gives a folder with no names or order that reveal the source. AC-2: loudness of the copies is within the stated tolerance. AC-3: the key is outside the folder and its hash is recorded. AC-4: catch pairs are present at the requested count.
+
+#### MG-3741 — hook map derived from the chart with whole-hook locks
+
+**Dependency:** MG-3718. **Spec slug:** mg-3741-chart-hook-map. **Scope:** A command derives a hook map from a chart (each hook occurrence with lane, section, bars and notes) and can lock whole hooks for edits; MG-3730/3731 read it. **Acceptance:** AC-1: a planted chart with 2 hooks of 3 occurrences each gives a map with 6 occurrences. AC-2: an edit touching a locked hook is refused naming the hook. AC-3: the map is byte-stable on rerun.
+
+#### MG-3742 — export summarises unplayed authored controls; --strict-warnings and an authoring lint
+
+**Dependency:** MG-3714. **Spec slug:** mg-3742-export-control-warnings. **Scope:** Export prints a summary count of authored controls that are never played (control.outside and the like), --strict-warnings makes any warning exit non-zero, and an authoring lint lists them before export. **Acceptance:** AC-1: a planted chart with 20 controls outside any note prints a summary count of 20 and exits 0. AC-2: with --strict-warnings it exits non-zero. AC-3: the lint lists the same 20.
+
+#### MG-3743 — industrial and metal generation presets; honest adherence
+
+**Dependency:** MG-635. **Spec slug:** mg-3743-genre-preset-industrial. **Scope:** Add industrial and metal genre presets, and make prompt adherence report the fallback when a prompt's genre has no preset instead of 1.0. **Acceptance:** AC-1: a prompt naming industrial selects the industrial preset. AC-2: a prompt naming an unknown genre reports the fallback preset and an adherence below 1.0 with a reason. AC-3: existing presets are byte-identical.
+
+#### MG-3744 — chart check --identity fails when any lane fails; anchors schema documented
+
+**Dependency:** MG-3683. **Spec slug:** mg-3744-chart-check-identity-honest. **Scope:** chart check --identity reports FAIL when any lane fails, and the anchors schema is printed by --help or a schema command. **Acceptance:** AC-1: a planted pair with one lane failing identity gives FAIL and names the lane. AC-2: the anchors schema is shown by the documented command and validates the planted anchors file.
+
+#### MG-3745 — chart-extract refusal names --boundary-policy preserve
+
+**Dependency:** MG-3717. **Spec slug:** mg-3745-chart-extract-boundary-hint. **Scope:** When chart-extract refuses a section because notes cross its boundary, the error names --boundary-policy preserve and the crossing notes; funk BASS sections extract with preserve. **Acceptance:** AC-1: a planted bass lane with notes crossing the section boundary is refused with a message naming --boundary-policy preserve. AC-2: with preserve it extracts and the crossing notes are kept.
+
+#### MG-3746 — render difference check between parent and child
+
+**Dependency:** MG-3735. **Spec slug:** mg-3746-render-difference-check. **Scope:** A command compares parent and child renders (or their render MIDI) and lists where they actually sound different by lane and bar, ignoring differences below a stated threshold. **Acceptance:** AC-1: a planted pair differing in one bar of one lane reports that lane and bar only. AC-2: identical renders report no difference. AC-3: a difference below the threshold is not reported.
