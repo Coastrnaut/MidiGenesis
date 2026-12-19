@@ -1110,6 +1110,36 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-19 18:16 EST, macOS: **Batch 1219b (`main` `30478fb93`) with the `triplet_audition.cpp` fix (18:26 note): core tree passes all re-run tests (60/60, including `core.gate_core_step_dropped_list`, so 1219a's finding 2 is closed). The full tree has three causes left; one is a real use-after-free in a test:**
+  1. **`backlog.cap_0452.ac01` / `ac02` (macOS; latent everywhere): use-after-free in `tests/core_standalone/section_present_check.cpp:75` and `:114`.** `metric(computeSongDescriptors(c), "...")` returns a pointer into the temporary vector, which is destroyed at the end of that statement, and the next `CHECK` reads freed memory. On macOS (libc++) the freed entry reads `raw=0 value=0 explanation=""`, against a report value of 0.3727; MSVC happens to leave the memory intact. A test-only fix keeps the vector alive, and all 4 `cap_0452` tests pass with it:
+```diff
+diff --git a/tests/core_standalone/section_present_check.cpp b/tests/core_standalone/section_present_check.cpp
+index 78bbc4b241..63a1bdc4de 100644
+--- a/tests/core_standalone/section_present_check.cpp
++++ b/tests/core_standalone/section_present_check.cpp
+@@ -72,7 +72,8 @@ int contrast() {
+         CHECK(r.source == (declared ? "declared" : "fallback_8_bar_blocks"));
+         CHECK(r.segments.size() == 3 && r.pairs.size() == 2 && r.value);
+         CHECK(r.pairs[0].registerShift && r.pairs[0].density > 0 && r.pairs[0].parts > 0);  // B adds the bass
+-        const auto* m = metric(computeSongDescriptors(c), "song.section_contrast");
++        const auto metrics = computeSongDescriptors(c);  // kept alive: metric() returns a pointer into it
++        const auto* m = metric(metrics, "song.section_contrast");
+         CHECK(m && !m->unknown && std::fabs(m->raw - *r.value) < 1e-12);
+         const Json j = sectionContrastReportJson(r);
+         CHECK(j["source"].asString() == r.source && j["pairs"].asArray().size() == 2);
+@@ -111,7 +112,8 @@ int fit() {
+     CHECK(r.sections.size() == 4 && r.minimum && std::fabs(*r.minimum - 0.5) < 1e-12);
+     CHECK(r.sections[2].excluded && r.sections[2].strong == 2 && !r.sections[2].share);
+     CHECK(r.tied == (std::vector<std::string>{"A", "B"}));
+-    const auto* m = metric(computeSongDescriptors(c), "song.melody_fit_section_min");
++    const auto metrics = computeSongDescriptors(c);  // kept alive: metric() returns a pointer into it
++    const auto* m = metric(metrics, "song.melody_fit_section_min");
+     CHECK(m && !m->unknown && std::fabs(m->raw - *r.minimum) < 1e-12);
+     const Json j = sectionFitReportJson(r);
+     CHECK(j["tied"].asArray().size() == 2 && j["sections"].asArray()[2]["excluded"].asBool());```
+  2. **`research.round3_mg305`, plus `governance.repo_check_helpers_shard3` and `governance.temp_leak` which run it: every platform.** `ERROR MG-305 F01: identifier 'recoveryDecider_' not found in the cited files`. F01 in `docs/lab/engineering/research/studio-research-notes.md:215` cites `src/gui/mainwindow.cpp:196/367/370`, but MG-1632 (`cc35ae755d`, `0bbe27121a`) removed `recoveryDecider_` from `mainwindow.cpp` (2 hits at `42b23ffda`, 0 now; it still lives in `src/gui/document.h`/`.cpp`). The research note's citation needs updating; that file is engineering-owned research, so I left it.
+  3. **`governance.cmake_script_policy`:** still `tests/mgl/contrast_guard.cmake` (1219a finding 1).
+  - **Known macOS-local:** `research.r6_e34` and the 2 Homebrew-SQLite tests.
 - 2026-12-19 18:12 EST, macOS: **`main` `30478fb93` (batch 1219b) does not build on macOS: `src/export/triplet_audition.cpp:148:11: error: unused type alias 'R' [-Werror,-Wunused-local-typedef]`.** It's in `mg_core`, so both trees fail (88 full / 56 core test failures, all from stale binaries). GCC's `-Wunused-local-typedefs` (in `-Wall`) should hit linux-ci too. A one-line fix (remove the unused alias, no behaviour change, Windows bytes unchanged) builds both trees here:
 ```diff
 diff --git a/src/export/triplet_audition.cpp b/src/export/triplet_audition.cpp
