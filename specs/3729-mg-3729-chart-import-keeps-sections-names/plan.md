@@ -7,7 +7,9 @@
 The importer reads marker events as section starts, track 0's name as the title and each track's name as its lane's
 exported name, and stops laying bars past the last onset when the remaining note ends and map events fit the export's
 four-quarter tail. The chart format gains one optional LANE option, `name="TEXT"`; the expander uses it as the lane's
-track name and, in MAP charts only, lets last-section TAKE notes ring past the song end by up to four quarters.
+track name and, in MAP charts only, lets TAKE notes ring past their section's end (into later sections, and up to four
+quarters past the song end). Amended after Music's test-drive (clarification session 2026-12-19 (b)): section starts
+sit exactly at the marker bars; a note sounding across a start stays in the earlier TAKE and is counted.
 
 ## Technical Context
 
@@ -33,7 +35,7 @@ include/midigenesis/mgl/chart.h   LaneMidi::name
 src/mgl/chart_reader.cpp          LANE name="..." (last option)
 src/mgl/chart_expand.cpp          lane track name from LANE name=; last-section TAKE overhang (MAP charts)
 src/mgl/chart_import.cpp          markers -> sections, title, name=, bar layout, name and marker accounting
-tests/mgl/chart_import_check.cpp  planted AC-1..AC-4 and research cases
+tests/mgl/chart_import_check.cpp  planted AC-1..AC-4, research cases, SC-006 (anticipations, off-grid, two on one bar)
 ```
 
 ## Design
@@ -43,15 +45,20 @@ tests/mgl/chart_import_check.cpp  planted AC-1..AC-4 and research cases
 2. Bars: `needOn` = last onset + 1; `tail` = 4 * PPQ. Lay bars for `needOn`; if a note end or map tick lies after the
    song end + tail, lay bars for the full need as in MG-3714. layBars no longer adds a bar for a time signature exactly
    on the final bar line (a signature inside the last bar still makes the bars plain containers).
-3. Sections: marker starts -> nearest bar line (marker_moved) -> nearest free bar line strictly between neighbours
-   (else markers_dropped) -> segments; leading bars "Part 1"; each segment cut by the MG-3714 greedy rule, pieces after
-   the first named "Name 2", ... . No markers: MG-3714 behaviour plus `no_markers`.
+3. Sections (amended, session 2026-12-19 (b)): bars are laid to cover the last onset and every marker tick (FR-011).
+   Each marker -> its bar if on a bar line, else the nearest bar line (earlier on a tie, earlier when the later is the
+   song end) with `marker_moved` per marker. Markers on an already-taken bar line -> `markers_merged` loss (the first
+   keeps bar and name). Starts never move for a crossing note; each note sounding across a section start counts
+   `notes_cross_section`. Leading bars "Part 1"; each segment still split by the MG-3714 greedy free-line rule (pieces
+   "Name 2", ...; `no_section_cut` unchanged). No markers: MG-3714 behaviour plus `no_markers`.
 4. Title: track 0's first non-empty name, quotes and line breaks removed, cut to 200 bytes; else options.title and
    `no_title`. `ImportOptions::title` becomes empty by default (empty = from the file, fallback "Imported MIDI").
 5. Names: `name="..."` on a primary lane when the source name (cleaned) differs from the dialect name. Name accounting
    per FR-010.
-6. Expander: `bl.info.trackName = name` when set; in the TAKE loop the end check becomes `<= section length + 4*PPQ`
-   when the chart has MAP lines and the section is the last one.
+6. Expander: `bl.info.trackName = name` when set. TAKE end check (amended): in a chart with MAP lines the per-section
+   check is skipped and, after all sections are built, every literal note must end at most 4*PPQ after the song end
+   (else "TAKE exceeds section"); every other chart keeps the per-section check unchanged (byte-identical builds).
+7. docs/cli/README.md: list the report codes notes_cross_section and markers_merged if the codes are listed there.
 
 ## Complexity Tracking
 
