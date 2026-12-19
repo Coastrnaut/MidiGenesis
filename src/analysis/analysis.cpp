@@ -1,6 +1,7 @@
 // MG-077..MG-086 evaluation: hard gate, 39 explained metrics, key estimation, prompt adherence, originality
 // screening and composite scores. Values are heuristics in [0,1]; "unknown" means not enough material.
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/analysis/key_estimate.h"
@@ -596,24 +597,28 @@ AdherenceReport promptAdherence(const ai::ConstraintSet& q, const Composition& c
     auto addItem = [&](std::string name, std::string req, std::string act, bool hard, bool ok) { rep.items.push_back({std::move(name), std::move(req), std::move(act), hard, ok}); };
     double bpm = c.timeMap.bpmAt(0);
     if (q.tempo) addItem("tempo", std::to_string(*q.tempo).substr(0, 6), std::to_string(bpm).substr(0, 6), true, std::abs(*q.tempo - bpm) <= 0.5);
-    auto est = estimateKey(c, KeyEvidence::NotesOnly);  // realised key from notes, not the chord map
-    auto family = [](const std::string& s) { return (s == "minor" || s == "aeolian" || s == "harmonic_minor" || s == "melodic_minor") ? "minor" : s == "major" || s == "ionian" ? "major" : s; };
     if (q.key) {
+        // MG-2040: the verdict reads the notes only (the shared MG-1054 rule; met only on a defined, untied estimate with
+        // the requested tonic and mode family or pitch-class set). The declared key is shown for reference and decides
+        // nothing; with no estimate the item is not satisfied (MG-3519), whatever the song declares.
         const std::string requested = theory::spellPitchClass(q.key->tonic, false) + " " + q.key->scale;
-        const bool declaredMatch = q.key->tonic == c.key.tonic && std::string(family(q.key->scale)) == family(c.key.scale);
-        const std::string declared = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale;
-        // MG-3519: with no pitched note (or a flat distribution) there is no estimate; never show the legacy C major.
-        KeyOptions notesOnly;
-        notesOnly.mode = KeyMode::NotesOnly;
-        const auto full = estimateKeyWith(c, notesOnly);  // default options are valid
-        if (full.ok() && (!full.value().defined || !full.value().key)) {
-            const std::string why = keyNotEstimableText(full.value().reason);
-            if (c.keyDeclared) addItem("key", requested, declared + " (declared; from the notes the key " + why + ")", true, declaredMatch);
-            else addItem("key", requested, "not run: the key " + why, true, false);
+        const KeyVerdict v = keyVerdictNotesOnly(*q.key, c);
+        const std::string declared = c.keyDeclared ? "declared " + theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale + ", not used" : std::string();
+        std::string actual;
+        if (v.status == "not_estimable") {
+            actual = "not run: the key " + keyNotEstimableText(v.reason) + (declared.empty() ? std::string() : "; " + declared);
         } else {
-            addItem("key", requested, declared + " (estimated from notes " + theory::spellPitchClass(est.key.tonic, false) + " " + est.key.scale + ")",
-                    true, declaredMatch);
+            std::string why;
+            if (v.reason == "tie") {
+                why = ": tied with";
+                for (const auto& k : v.tiedKeys) why += " " + adherenceKeyText(k) + ",";
+                why.pop_back();
+            } else if (v.reason == "third_poor") {
+                why = ": no clear third";
+            }
+            actual = v.realisedText + " (estimated from the notes" + why + (declared.empty() ? std::string() : "; " + declared) + ")";
         }
+        addItem("key", requested, actual, true, v.status == "met");
     }
     if (q.meter) { auto m = c.timeMap.meterAtBar(0); addItem("meter", std::to_string(q.meter->first) + "/" + std::to_string(q.meter->second), std::to_string(m.numerator) + "/" + std::to_string(m.denominator), true, m.numerator == q.meter->first && m.denominator == q.meter->second); }
     if (q.durationSeconds) {

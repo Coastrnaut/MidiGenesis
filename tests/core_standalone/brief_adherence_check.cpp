@@ -78,7 +78,7 @@ int checkReport() {
     CHECK(j["schema"].asString() == kAdherenceSchema && j["structure"].isNull());
     CHECK(!j["prompt"]["hard_violations"].asBool(true) && j["prompt"]["score"].asDouble() == 1.0);
     CHECK(item(j["prompt"], "tempo") && (*item(j["prompt"], "tempo"))["satisfied"].asBool());
-    CHECK(item(j["prompt"], "key") && (*item(j["prompt"], "key"))["actual"].asString().find("estimated from notes") != std::string::npos);
+    CHECK(item(j["prompt"], "key") && (*item(j["prompt"], "key"))["actual"].asString().find("estimated from the notes") != std::string::npos);
 
     auto miss = briefAdherenceJson(adherenceBriefFromText(R"({"prompt":"jazz at 90 bpm in F# major, with guitar"})").value(), c);
     CHECK(miss.ok() && miss.value()["prompt"]["hard_violations"].asBool());

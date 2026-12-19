@@ -14,3 +14,11 @@ target_link_libraries(r6_evaluate_adherence_check PRIVATE mg_mcp)
 mg_apply_flags(r6_evaluate_adherence_check)
 add_test(NAME mcp.r6_evaluate_adherence COMMAND mg_core_tests r6_evaluate_adherence_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mcp.r6_evaluate_adherence PROPERTIES PASS_REGULAR_EXPRESSION "r6_evaluate_adherence_check: OK" TIMEOUT 300)
+
+# MG-2040: the brief key item scores the requested key against the key estimated from the notes, not the declared key
+# (planted: declared D minor, notes E major, D minor brief fails). Qt-free.
+mg_test_program(mg_core_tests requested_key_check core_standalone/requested_key_check.cpp)
+target_link_libraries(requested_key_check PRIVATE mg_core)
+mg_apply_flags(requested_key_check)
+add_test(NAME adherence.requested_vs_estimated_key COMMAND mg_core_tests requested_key_check)
+set_tests_properties(adherence.requested_vs_estimated_key PROPERTIES PASS_REGULAR_EXPRESSION "requested_key_check: OK" TIMEOUT 300)
