@@ -887,6 +887,92 @@ int rangeBoundsCase() {
     return 0;
 }
 
+// MG-3724 round 2 (owner decision 309, research chart2 §22): in a check the edit's graded part averages over the
+// parent's scored families (R1) and credits hook_development and energy_arc at min(edit, parent) (R2).
+namespace {
+const Json* creditedRow(const Json& v4, const std::string& family) {
+    for (const auto& f : v4["credited"]["families"].asArray())
+        if (f["family"].asString() == family) return &f;
+    return nullptr;
+}
+bool listed(const Json& a, const std::string& s) {
+    for (const auto& x : a.asArray())
+        if (x.asString() == s) return true;
+    return false;
+}
+}  // namespace
+
+int creditedCase() {
+    const auto v1 = baseSong();
+    // An edit that empties material: the guitar and the drums lose every note.
+    auto emptied = v1;
+    lane(emptied, "gtr").notes.clear();
+    lane(emptied, "drums").notes.clear();
+    const auto a = tg::metricValues(v1.song), b = tg::metricValues(emptied.song);
+    std::string gone, stable;
+    double goneV = 0, stableV = 0;
+    for (const auto& [id, m] : a) {
+        const auto it = b.find(id);
+        if (m.unknown || !std::isfinite(m.value)) continue;
+        if (gone.empty() && (it == b.end() || it->second.unknown)) gone = id, goneV = m.value;
+        if (stable.empty() && it != b.end() && !it->second.unknown && it->second.value == m.value) stable = id, stableV = m.value;
+    }
+    TG_CHECK(!gone.empty() && !stable.empty());
+    // Parent: groove_lock 0.6 (the metric the edit loses), form_contrast 1. GRADED 0.8.
+    const auto r = rules(arr({lowerAt(gone, "groove_lock", goneV, 0.6), lowerAt(stable, "form_contrast", stableV - 100, 1)}));
+    // AC-3a: the emptied family counts 0, so the CHART does not rise (own single-song value would be 1.0).
+    const Json e = tg::checkTarget(v1, emptied, r, hooked(v1));
+    TG_CHECK(near(e["v1"]["graded"].asDouble(), 0.8));
+    TG_CHECK(near(e["v4"]["graded_own"].asDouble(), 1.0));
+    TG_CHECK(near(e["v4"]["graded"].asDouble(), 0.5));
+    TG_CHECK(e["v4"]["graded"].asDouble() <= e["v1"]["graded"].asDouble());
+    TG_CHECK(creditedRow(e["v4"], "groove_lock") && (*creditedRow(e["v4"], "groove_lock"))["own"].isNull());
+    TG_CHECK(e["v4"]["credited"]["rule"].asString() == "parent_families_capped/1");
+    TG_CHECK(near(e["v4"]["chart"].asDouble(), e["v4"]["gate_value"].asInt() == 1 ? 0.5 : 0.0));
+    TG_CHECK(near(tg::scoreTarget(emptied, r, {})["song"]["graded"].asDouble(), 1.0));  // target score unchanged
+    // AC-3c: the reverse edit makes groove_lock measurable; it is left out (parent has only form_contrast).
+    const Json n = tg::checkTarget(emptied, v1, r, hooked(emptied));
+    TG_CHECK(listed(n["v4"]["credited"]["left_out"], "groove_lock") && !creditedRow(n["v4"], "groove_lock"));
+    TG_CHECK(near(n["v4"]["graded_own"].asDouble(), 0.8) && near(n["v4"]["graded"].asDouble(), 1.0));
+    // AC-3b: a metric whose value rises in an edit (one more keys note per bar) raises energy_arc or hook_development;
+    // the credited value equals the parent's. The reverse edit lowers it and is credited at the edit's own value.
+    auto busier = v1;
+    for (int bar = 0; bar < 8; ++bar) lane(busier, "keys").notes.push_back(note(static_cast<StableId>(9000 + bar), bar * kBar + kQ, kQ, 72));
+    const auto c = tg::metricValues(busier.song);
+    std::string up;
+    double upV = 0;
+    for (const auto& [id, m] : a) {
+        const auto it = c.find(id);
+        if (!m.unknown && std::isfinite(m.value) && it != c.end() && !it->second.unknown && std::isfinite(it->second.value) &&
+            it->second.value > m.value + 0.05 && it->second.value < m.value + 0.3) {
+            up = id, upV = m.value;
+            break;
+        }
+    }
+    TG_CHECK(!up.empty());
+    for (const std::string fam : {"energy_arc", "hook_development"}) {
+        const auto rc = rules(arr({lowerAt(up, fam, upV, 0.6), lowerAt(stable, "form_contrast", stableV - 100, 1)}));
+        const Json raised = tg::checkTarget(v1, busier, rc, hooked(v1));
+        const Json* row = creditedRow(raised["v4"], fam);
+        TG_CHECK(row && (*row)["capped"].asBool() && (*row)["own"].asDouble() > 0.6 + 1e-9);
+        TG_CHECK(near((*row)["credited"].asDouble(), 0.6) && near((*row)["parent"].asDouble(), 0.6));
+        TG_CHECK(near(raised["v4"]["graded"].asDouble(), 0.8));
+        // Not capped: the same rise in groove_lock is credited.
+        const auto rg = rules(arr({lowerAt(up, "groove_lock", upV, 0.6), lowerAt(stable, "form_contrast", stableV - 100, 1)}));
+        TG_CHECK(tg::checkTarget(v1, busier, rg, hooked(v1))["v4"]["graded"].asDouble() > 0.8 + 1e-9);
+        // A fall in a capped family is credited at the edit's lower value.
+        const auto rl = rules(arr({lowerAt(up, fam, c.at(up).value, 0.6), lowerAt(stable, "form_contrast", stableV - 100, 1)}));
+        const Json fell = tg::checkTarget(busier, v1, rl, hooked(busier));
+        const Json* frow = creditedRow(fell["v4"], fam);
+        TG_CHECK(frow && (*frow)["own"].asDouble() < 0.6 && near((*frow)["credited"].asDouble(), (*frow)["own"].asDouble()));
+    }
+    // No-op identity: a check of the parent against itself credits exactly the parent's GRADED and CHART.
+    const Json same = tg::checkTarget(v1, v1, r, hooked(v1));
+    TG_CHECK(same["v4"]["graded"].asDouble() == same["v1"]["graded"].asDouble());
+    TG_CHECK(same["v4"]["chart"].asDouble() == same["v1"]["chart"].asDouble());
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     const std::string wanted = argc > 1 ? argv[1] : "";
     int failed = 2;
@@ -904,6 +990,7 @@ MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     if (wanted == "hook") failed = hookCase();
     if (wanted == "range_parent") failed = rangeParentCase();
     if (wanted == "range_bounds") failed = rangeBoundsCase();
+    if (wanted == "credited") failed = creditedCase();
     if (wanted == "gate_matching" && argc > 2) failed = gateMatchingCase(argv[2]);
     if (failed == 0) std::printf("v4_target_check %s: OK\n", wanted.c_str());
     return failed;

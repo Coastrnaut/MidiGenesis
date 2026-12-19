@@ -974,6 +974,42 @@ Json rulesJson(const Rules& r, const CheckInputs& in) {
 
 Json sha(const std::string& s) { return s.empty() ? Json() : Json(s); }
 
+// MG-3724 round 2 (owner decision 309, research chart2 §22): the edit's graded part in a check. R1: the family set is
+// the parent's scored families; one unscored in the edit counts 0, one scored only in the edit is left out. R2:
+// hook_development and energy_arc are credited at min(edit, parent). The edit's own single-song value stays as
+// graded_own; chart = gate_value x credited graded. `target score` and the parent's result are unchanged.
+double creditFamilies(const Json& parent, Json& edit) {
+    static const std::vector<std::string> capped = {"energy_arc", "hook_development"};
+    auto scores = [](const Json& song) {
+        std::map<std::string, double> m;
+        for (const auto& f : song["families"].asArray())
+            if (f["status"].asString() == "scored") m[f["family"].asString()] = f["score"].asDouble();
+        return m;
+    };
+    const auto p = scores(parent), e = scores(edit);
+    Json rows = Json::array(), leftOut = Json::array(), cappedJ = Json::array();
+    for (const auto& c : capped) cappedJ.push(Json(c));
+    double sum = 0;
+    for (const auto& [family, pv] : p) {
+        const auto it = e.find(family);
+        const bool cap = std::find(capped.begin(), capped.end(), family) != capped.end();
+        const double own = it == e.end() ? 0.0 : it->second, credited = cap ? std::min(own, pv) : own;
+        sum += credited;
+        rows.push(Json(JsonObject{{"family", Json(family)}, {"own", it == e.end() ? Json() : num(it->second)}, {"parent", num(pv)},
+                                  {"credited", num(credited)}, {"capped", Json(cap)}}));
+    }
+    for (const auto& [family, v] : e)
+        if (!p.count(family)) leftOut.push(Json(family));
+    const double graded = p.empty() ? 0.0 : sum / static_cast<double>(p.size());
+    edit["graded_own"] = edit["graded"];
+    edit["credited"] = Json(JsonObject{{"rule", Json("parent_families_capped/1")}, {"capped", cappedJ}, {"families", rows},
+                                       {"left_out", leftOut}, {"graded", num(graded)}});
+    edit["graded"] = num(graded);
+    const double chart = edit["gate_value"].asInt() == 1 ? graded : 0.0;
+    edit["chart"] = num(chart);
+    return chart;
+}
+
 }  // namespace
 
 Json editGates(const SongInput& parent, const SongInput& child, const Rules& r, const CheckInputs& in) {
@@ -995,6 +1031,7 @@ Json checkTarget(const SongInput& v1, const SongInput& v4, const Rules& r, const
     double c1 = 0, c4 = 0;
     Json s1 = songJson(v1, r, f1, {}, c1);
     Json s4 = songJson(v4, r, f4, parentRows(v1, v4, r, f1, f4, in, true), c4);
+    c4 = creditFamilies(s1, s4);  // MG-3724 round 2: R1 and R2
     Json out = Json::object();
     out["schema"] = kCheckSchema;
     out["rules"] = rulesJson(r, in);

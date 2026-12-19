@@ -202,3 +202,6 @@ target_link_libraries(phrase_interlock_check PRIVATE mg_core)
 mg_apply_flags(phrase_interlock_check)
 add_test(NAME core.metric.interlock_selected_phrase COMMAND mg_core_tests phrase_interlock_check)
 set_tests_properties(core.metric.interlock_selected_phrase PROPERTIES PASS_REGULAR_EXPRESSION "phrase_interlock_check: OK" TIMEOUT 300)
+# MG-3724 round 2 (decision 309, research chart2 §22): parent-fixed families and capped hook_development/energy_arc in a check.
+add_test(NAME analysis.chart_credited_families COMMAND mg_core_tests v4_target_check credited)
+set_tests_properties(analysis.chart_credited_families PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check credited: OK" TIMEOUT 300)
