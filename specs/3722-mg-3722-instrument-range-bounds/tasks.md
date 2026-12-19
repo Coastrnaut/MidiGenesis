@@ -32,7 +32,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T011 Build `mg_core_tests` and `midigenesis` through the build token; run analysis.range_bounds_program, cli.target_lanes, analysis.fault_*, cli.fault_check, cli.target_*; version any moved golden in spec Readers
+- [X] T011 Build `mg_core_tests` and `midigenesis` through the build token; run analysis.range_bounds_program, cli.target_lanes, analysis.fault_*, cli.fault_check, cli.target_*; version any moved golden in spec Readers
 
 ## Dependencies
 
