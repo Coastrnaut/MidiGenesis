@@ -69,6 +69,8 @@ outcome recorded as failed; the musician revises it with new text.
 
 - A request that is saved, uncertain (dispatched with no outcome) or stored cannot be revised: refused with a code
   naming its state; nothing is written.
+- An uncertain request may already have been charged; it is never revised (which would invite a second send). The
+  person first resolves it through the MG-505 dispatch with the charge acknowledgement.
 - The revised text follows the request text rules (1..2000 bytes, no key-like text); a refusal writes nothing.
 - An unknown request id is refused; nothing is written.
 - Only the person may revise; an agent caller is refused.
