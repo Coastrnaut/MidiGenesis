@@ -1,113 +1,52 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Every contract option exists in the tool (MG-3727)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3728-import-fidelity` | **Date**: 2026-12-19 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new `mg_evidence contract-options` command reads the specs folder's contracts, finds `mg_evidence` command lines in
+fenced code blocks and compares the options they name with mg_evidence's own command table (`builtinCommands()`), the
+single source of its options. A known list keeps frozen historical drift visible without editing gated folders.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 | **Primary Dependencies**: mg_evidence_lib (command table, files, Json)
+**Storage**: reads specs/*/contracts/*.md and one text list | **Testing**: CTest `evidence.contract_options_*`
+**Target Platform**: Windows, Linux, macOS | **Project Type**: CLI tooling
+**Performance Goals**: the whole specs folder in well under a second | **Constraints**: read-only; no Python
+**Scale/Scope**: about 90 contracts name mg_evidence today
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- C++ tooling, no new Python. PASS. - Offline, read-only. PASS. - Qt-free core untouched. PASS.
+- Gated spec folders never edited: historical drift goes to the known list. PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+1. `contract_options_commands.cpp`: `contractOptionsCommands()` returns `contract-options` (value options `specs`,
+   `known`). It lists `<specs>/*/contracts/*.md` in sorted order; tracks fence state (``` or ~~~); a line whose trimmed
+   text starts with `mg_evidence ` (or `$ mg_evidence `) opens a command line; following lines in the block that start
+   with a space or tab and do not themselves start with `mg_evidence` extend it.
+2. Words after `mg_evidence`: if the first starts with `--`, skip the line (`--help`, `--version`). Else match the
+   longest command name among `builtinCommands()` (two words first). No match: finding `unknown command WORD`.
+3. Options: each word holding `--` at its start after stripping `[`, `(`, `` ` ``; the name is `[a-z0-9-]+` after `--`.
+   Allowed: value, list, flag options, `json`, `help`. Raw commands (`raw` set): counted, not checked.
+4. Known list: lines `path<TAB>command<TAB>option<TAB>reason`; `#` comments. Keys match findings exactly
+   (option `-` for an unknown command).
+5. Result `mg.evidence.contract_options/1`: contracts, lines, raw_lines, findings[], known[], stale[]; text form one line
+   per finding. Exit 5 `evidence.validation.contract_option` when an unknown finding exists (the error message lists the
+   first ones; the counts are in the message).
+6. Registration in commands.cpp; source in tools/evidence/CMakeLists.txt.
+7. Tests: `test_contract_options.cpp` (`planted` builds a temp specs folder; `tree` runs on `${PROJECT_SOURCE_DIR}/specs`
+   with the real list and expects exit 0).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/evidence/contract_options_commands.cpp, commands.cpp, CMakeLists.txt, contract_options_known.txt
+tests/evidence/contract_options/test_contract_options.cpp, tests/evidence/CMakeLists.txt
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
