@@ -11,6 +11,9 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
+#include "midigenesis/orchestration/counterpoint_specialist.h"
+#include "midigenesis/orchestration/expression_specialist.h"
+#include "midigenesis/orchestration/genre_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
 #include "midigenesis/orchestration/orchestrator.h"
 #include "midigenesis/orchestration/percussion_specialist.h"
@@ -29,12 +32,17 @@ namespace {
 struct RunnableRole {
     const char* id;
     SessionStage stage;
+    bool optIn = false;  // MG-1589: runs only when a session lists it (never in the default session)
 };
 const std::vector<RunnableRole>& runnable() {
     static const std::vector<RunnableRole> r = {
         {kLeadComposerRole, SessionStage::Plan},           {kHarmonicAnalystRole, SessionStage::Analysis},
         {kRhythmicAnalystRole, SessionStage::Analysis},    {kMixTextureReviewerRole, SessionStage::Analysis},
         {kMusicTheoristRole, SessionStage::Proposal},
+        // MG-1589: the remaining specialists, opt-in; each runs its own review and logs its findings
+        {"harmony_specialist", SessionStage::Proposal, true},      {"percussion_specialist", SessionStage::Proposal, true},
+        {"counterpoint_specialist", SessionStage::Proposal, true}, {"expression_specialist", SessionStage::Proposal, true},
+        {"genre_specialist", SessionStage::Proposal, true},
         // MG-614: the generation specialists (opt-in by role list; the AI song flow lists them), task prerequisite order
         {"form_specialist", SessionStage::Proposal},       {"melody_specialist", SessionStage::Proposal},
         {"bass_specialist", SessionStage::Proposal},       {"rhythm_specialist", SessionStage::Proposal},
@@ -125,7 +133,7 @@ std::vector<std::string> coordinatorRoles() {
 std::vector<std::string> defaultSessionRoles() {
     std::vector<std::string> v;
     for (const auto& r : runnable())
-        if (r.stage != SessionStage::Plan && !isSpecialistRole(r.id)) v.emplace_back(r.id);  // MG-614: specialists are opt-in
+        if (r.stage != SessionStage::Plan && !isSpecialistRole(r.id) && !r.optIn) v.emplace_back(r.id);  // MG-614: specialists are opt-in
     return v;
 }
 
@@ -142,7 +150,7 @@ std::optional<std::string> validateSessionConfig(const SessionConfig& c) {
     if (!std::isfinite(c.criticThreshold) || c.criticThreshold <= 0 || c.criticThreshold > 1) return "criticThreshold must be in (0, 1]";
     std::vector<std::string> seen;
     for (const auto& r : c.roles) {
-        if (!coordinatorStage(r)) return "role '" + cutUtf8(r, 32) + "' is not run by the coordinator";
+        if (r != kCoordinatorRole && !coordinatorStage(r)) return "role '" + cutUtf8(r, 32) + "' is not run by the coordinator";
         if (std::find(seen.begin(), seen.end(), r) != seen.end()) return "role '" + r + "' is listed twice";
         seen.push_back(r);
     }
@@ -158,7 +166,9 @@ std::optional<std::string> validateSessionConfig(const SessionConfig& c) {
 
 std::vector<std::string> sessionRoleOrder(const SessionConfig& c) {
     std::vector<std::string> roles = c.roles;
-    if (roles.empty()) {
+    // MG-1589: the coordinator sequences the session; listing it adds no step
+    roles.erase(std::remove(roles.begin(), roles.end(), std::string(kCoordinatorRole)), roles.end());
+    if (c.roles.empty()) {
         roles = defaultSessionRoles();
         if (c.brief) roles.insert(roles.begin(), kLeadComposerRole);
     }
@@ -445,6 +455,14 @@ Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_
         return;
     }
     order_ = sessionRoleOrder(config_);
+    if (!config_.armNote.empty()) log_.add(kCoordinatorRole, "plan", "note", config_.armNote);  // MG-1593
+    if (std::find(config_.roles.begin(), config_.roles.end(), kCoordinatorRole) != config_.roles.end()) {
+        std::string roles;  // MG-1589: the chosen coordinator records what it sequences and the budgets it applies
+        for (const auto& r : order_) roles += (roles.empty() ? "" : ", ") + r;
+        log_.add(kCoordinatorRole, "plan", "note",
+                 "coordinating: " + roles + "; budgets steps " + std::to_string(config_.budget.maxSteps) + ", provider calls " +
+                     std::to_string(config_.budget.providerCallsPerSession) + ", proposals " + std::to_string(config_.budget.proposalsPerSession));
+    }
 }
 
 bool Coordinator::cancelled(const std::string& role, SessionStage stage) {
@@ -730,6 +748,35 @@ Coordinator::StepOutput Coordinator::runRole(const std::string& role, const Snap
         }
         for (const auto& u : rep.unknowns) out.notes.push_back("unknown metric " + u.metric + ": " + u.reason);
         out.critic = std::move(rep);
+    } else if (role == "harmony_specialist") {  // MG-1589: the opt-in specialists run their reviews
+        const auto h = reviewHarmonyPlan(s, {}, ctx);
+        out.provenance.push_back(h.provenance);
+        for (const auto& f : h.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
+        if (h.findings.empty()) out.notes.push_back("no finding: " + h.summary);
+    } else if (role == "percussion_specialist") {
+        const auto p = analysePercussion(s, {}, ctx);
+        out.provenance.push_back(p.provenance);
+        if (!p.error.empty()) out.notes.push_back("percussion review: " + p.error);
+        for (const auto& f : p.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
+        if (p.error.empty() && p.findings.empty()) out.notes.push_back("no finding: " + p.summary);
+    } else if (role == "counterpoint_specialist") {
+        const auto c = analyseCounterpoint(s, {}, ctx);
+        out.provenance.push_back(c.provenance);
+        if (!c.error.empty()) out.notes.push_back("counterpoint review: " + c.error);
+        for (const auto& f : c.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.upper, f.lower}, f.explanation));
+        if (c.error.empty() && c.findings.empty()) out.notes.push_back("no finding: " + c.summary);
+    } else if (role == "expression_specialist") {
+        const auto e = analyseExpression(s, {}, ctx);
+        out.provenance.push_back(e.provenance);
+        if (!e.error.empty()) out.notes.push_back("expression review: " + e.error);
+        for (const auto& f : e.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
+        if (e.error.empty() && e.findings.empty()) out.notes.push_back("no finding: " + e.summary);
+    } else if (role == "genre_specialist") {
+        const auto g = analyseGenre(s, {}, ctx);
+        out.provenance.push_back(g.provenance);
+        if (!g.error.empty()) out.notes.push_back("genre review: " + g.error);
+        for (const auto& f : g.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, f.tracks, f.explanation));
+        if (g.error.empty() && g.findings.empty()) out.notes.push_back("no finding: " + g.summary);
     } else if (isSpecialistRole(role)) {  // MG-614: one (track, section) window per specialist, guard facts, native candidate
         const auto& sp = specialistRoles();
         const auto idx = static_cast<std::uint64_t>(std::find(sp.begin(), sp.end(), role) - sp.begin());

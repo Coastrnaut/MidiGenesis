@@ -98,3 +98,33 @@ target_link_libraries(album_hook_links_check PRIVATE mg_core)
 mg_apply_flags(album_hook_links_check)
 add_test(NAME album.hook_links COMMAND mg_core_tests album_hook_links_check)
 set_tests_properties(album.hook_links PROPERTIES PASS_REGULAR_EXPRESSION "album_hook_links_check: OK" TIMEOUT 300)
+# MG-1590 (CAP-0215 AC-1): composer session statuses match the real save outcome (a failed save never shows saved).
+if(TARGET test_composer_save_status)
+    set_tests_properties(test_composer_save_status PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    get_test_property(test_composer_save_status ENVIRONMENT _mg1590_env)
+    add_test(NAME backlog.cap_0215.ac01_status_text_matches_outcome COMMAND mg_studio_tests test_composer_save_status)
+    set_tests_properties(backlog.cap_0215.ac01_status_text_matches_outcome PROPERTIES
+        ENVIRONMENT "${_mg1590_env}" RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+endif()
+
+# MG-1593 (CAP-0217 AC-1): role tool turns and role tools off on main (mock provider only).
+if(TARGET test_role_tool_option)
+    set_tests_properties(test_role_tool_option PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+    get_test_property(test_role_tool_option ENVIRONMENT _mg1593_env)
+    add_test(NAME backlog.cap_0217.ac01_port_role_tool_option_main_product COMMAND mg_studio_tests test_role_tool_option)
+    set_tests_properties(backlog.cap_0217.ac01_port_role_tool_option_main_product PROPERTIES
+        ENVIRONMENT "${_mg1593_env}" RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+endif()
+
+# MG-1596 (CAP-0218 AC-3): the album loop panel runs the loop offline and its live view matches
+# `studio auto album-status` for the same run (MG_WS names the midigenesis_ws binary; offline only, nothing is sent).
+if(TARGET test_album_loop_panel)
+    target_compile_definitions(test_album_loop_panel PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+    set_tests_properties(test_album_loop_panel PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    if(TARGET midigenesis_ws)
+        get_test_property(test_album_loop_panel ENVIRONMENT _mg1596_env)
+        add_test(NAME backlog.cap_0218.ac03_album_loop_panel_live COMMAND mg_studio_tests test_album_loop_panel)
+        set_tests_properties(backlog.cap_0218.ac03_album_loop_panel_live PROPERTIES
+            ENVIRONMENT "${_mg1596_env};MG_WS=$<TARGET_FILE:midigenesis_ws>" RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
+endif()

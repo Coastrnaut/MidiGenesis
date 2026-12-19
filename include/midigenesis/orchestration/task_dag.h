@@ -58,12 +58,18 @@ struct PlannedTask {
     TaskRegion region;
     std::string role;  // a built-in role profile id
     std::vector<std::string> prerequisites;  // plan keys, insertion order
+    // MG-1591: an optional task may be skipped (TaskState::Cancelled); its dependents then run through `fallback`, the
+    // planned way to do without it (1..200 bytes, required for optional tasks, empty for required ones).
+    bool optional = false;
+    std::string fallback;
 };
+inline constexpr std::size_t kMaxFallbackBytes = 200;
 
 class TaskGraph {
 public:
     // Adds a task with prerequisites that must already exist (so it cannot close a cycle). Errors: orch.dag.key,
-    // orch.dag.duplicate, orch.dag.unknown, orch.dag.self, orch.dag.limit, orch.dag.region, orch.dag.role. Unchanged
+    // orch.dag.duplicate, orch.dag.unknown, orch.dag.self, orch.dag.limit, orch.dag.region, orch.dag.role,
+    // orch.dag.fallback (MG-1591). Unchanged
     // on error; duplicate prerequisites in the list are stored once.
     Status addTask(PlannedTask task);
     // `task` waits for `dependsOn`. Idempotent for an existing edge. Errors: orch.dag.unknown, orch.dag.self,
@@ -96,14 +102,27 @@ private:
 
 struct BlockedTask {
     std::string key;
-    std::vector<std::string> blockedBy;  // prerequisites not succeeded, prerequisite order
+    std::vector<std::string> blockedBy;  // prerequisites not satisfied, prerequisite order
+    // MG-1591: "waits for <key> (<state>)" per missing prerequisite, joined by "; " ("<key> was skipped but is
+    // required" for a cancelled required one).
+    std::string reason;
+};
+// MG-1591: a dependent that runs because an optional prerequisite was skipped.
+struct FallbackUse {
+    std::string task;
+    std::string skipped;
+    std::string fallback;
 };
 struct ReadyReport {
-    std::vector<std::string> ready;    // queued tasks whose prerequisites all succeeded, topological order
+    std::vector<std::string> ready;    // queued tasks whose prerequisites are all satisfied, topological order
     std::vector<BlockedTask> blocked;  // the other queued tasks, topological order
+    std::vector<FallbackUse> fallbacks;  // MG-1591: per ready task and skipped optional prerequisite, topological order
 };
 // Keys missing from `states` count as queued.
+// A prerequisite is satisfied when it succeeded, or (MG-1591) when it is optional and was skipped (cancelled).
 ReadyReport readyTasks(const TaskGraph& graph, const std::map<std::string, TaskState, std::less<>>& states);
+// MG-1591: whether `key` may start now. Errors: orch.dag.unknown; orch.dag.blocked ("<key> cannot start: <reason>").
+Status checkCanStart(const TaskGraph& graph, const std::map<std::string, TaskState, std::less<>>& states, std::string_view key);
 
 struct SongSection {
     std::string label;

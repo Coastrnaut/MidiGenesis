@@ -75,6 +75,9 @@ struct SessionConfig {
     // tool use, consults the provider through a bounded tool loop (up to the policy's turns, within the session call
     // and output token budgets); proposals made with the propose tool join the role's proposals in the review merge.
     std::shared_ptr<const RoleToolPolicy> tools;
+    // MG-1593: one run-log note naming the run's tool arm (empty = no note), so tool-use and tools-off runs are labelled
+    // apart and never pooled.
+    std::string armNote;
 };
 // Empty when valid, else the reason (error code orch.coord.bad_config).
 std::optional<std::string> validateSessionConfig(const SessionConfig& config);

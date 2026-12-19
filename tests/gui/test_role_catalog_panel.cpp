@@ -65,7 +65,7 @@ private slots:
             panel.setPalette(tokenPalette(QString::fromLatin1(theme)));
             QCOMPARE(agentVizTheme(&panel), QString::fromLatin1(theme));
             panel.refresh();
-            const int row = rowOf(panel.catalog(), "percussion_specialist");  // contract only
+            const int row = rowOf(panel.catalog(), "coordinator");  // contract only (MG-1589: percussion is runnable)
             QCOMPARE(panel.roleColor(row), QColor(QString::fromStdString(*orch::vizThemeColor(theme, "textDisabled"))));
         }
     }
@@ -98,7 +98,7 @@ private slots:
         const auto& cat = panel.catalog();
         QVERIFY(cat.source.session == older.value().record.id);
         const int form = rowOf(cat, "form_specialist"), harmony = rowOf(cat, "harmony_specialist"), bass = rowOf(cat, "bass_specialist"),
-                  theorist = rowOf(cat, "music_theorist"), perc = rowOf(cat, "percussion_specialist");
+                  theorist = rowOf(cat, "music_theorist"), perc = rowOf(cat, "coordinator");  // contract only
         QVERIFY(panel.roleText(form).contains("completed"));
         QVERIFY(panel.roleText(harmony).contains("assigned") && panel.roleText(harmony).contains("1 running of 1"));
         QVERIFY(panel.roleText(bass).contains("skipped"));

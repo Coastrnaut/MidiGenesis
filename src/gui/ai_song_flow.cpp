@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include <QCheckBox>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -234,6 +235,7 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
             proposal_ = out;
             attempt_ = qs(out.attempt);
             acceptPlanValue_.clear();  // MG-1280: a new proposal starts with every choice off
+            chosenRoles_.reset();      // MG-1589: and with the default role choice
             fallbackReason_.clear();
             fallbackShown_ = false;
             setStep(composer::AiFlowStep::Review);
@@ -360,6 +362,30 @@ bool AiSongFlow::approvePlan() {
         setStatus(tr("There is no stored plan to approve yet."));
         return false;
     }
+    // MG-1589: the chosen roles are checked first, so an invalid choice approves and starts nothing.
+    auto roles = orch::aiSongRolesFor(chosenRoles());
+    if (!roles.ok()) {
+        setStatus(tr("Not approved: %1 (%2). Nothing was started.").arg(qs(roles.error().message), qs(roles.error().code)));
+        return false;
+    }
+    std::optional<orch::CompositionBrief> leadBrief;
+    if (std::find(roles.value().begin(), roles.value().end(), orch::kLeadComposerRole) != roles.value().end()) {
+        const composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
+        orch::CompositionBrief cb;
+        cb.genre = b.genre;
+        cb.durationSeconds = b.durationSeconds.value_or(60.0);
+        cb.title = "AI song flow";
+        leadBrief = cb;
+    }
+    {
+        orch::SessionConfig check;
+        check.roles = roles.value();
+        check.brief = leadBrief;
+        if (auto bad = orch::validateSessionConfig(check)) {
+            setStatus(tr("Not approved: %1. Change the chosen roles; nothing was started.").arg(qs(*bad)));
+            return false;
+        }
+    }
     const std::optional<orch::PlanDraft> reviewed = review_ ? review_() : std::nullopt;
     orch::PlanDraft draft = reviewed.value_or(proposal_->draft);
     draft.brief.layers = proposal_->draft.brief.layers;  // MG-3538: the Plan editor has no field for these two
@@ -417,7 +443,8 @@ bool AiSongFlow::approvePlan() {
     p.providerCalls = 32;
     // MG-614 (research EP-1): the generation specialists (form, melody, bass, rhythm, orchestrator) run too, each on its own
     // track with its tool set and the guard facts of that track, inside the same 32 calls shared fairly.
-    p.roles = orch::aiSongSessionRoles();
+    p.roles = roles.value();  // MG-1589: the person's choice (default: orch::aiSongSessionRoles())
+    p.leadBrief = leadBrief;
     if (roleProvider && roleProvider->capabilities().toolUse)  // MG-611 T022: say so, with the cost note
         generationNote += tr(" The roles may use musical tools: up to %1 provider calls (%2).")
                               .arg(p.providerCalls)
@@ -425,6 +452,7 @@ bool AiSongFlow::approvePlan() {
     composer_->setDurableLoopSession(adopted.value().start.session.record.id);
     const bool started = composer_->startFromPlanText(qs(mgl.value()), p, roleProvider);
     generating_ = started;  // set after the start: a refused start must not look like a finished generation
+    if (started) startedRoles_ = p.roles;
     if (!started) {
         setStatus(tr("The plan is approved (session %1) but the generation did not start: %2")
                       .arg(qs(adopted.value().start.session.record.id.str()), composer_->statusText()));
@@ -446,6 +474,24 @@ bool AiSongFlow::approvePlan() {
     emit planValueChoicesChanged();
     emit generationStarted();
     return true;
+}
+
+std::vector<std::string> AiSongFlow::chosenRoles() const {
+    if (chosenRoles_) return *chosenRoles_;
+    std::vector<std::string> v;
+    for (const auto& c : orch::aiSongRoleChoices())
+        if (c.defaultOn) v.push_back(c.role);
+    return v;
+}
+
+void AiSongFlow::setRoleChosen(const std::string& role, bool on) {
+    auto v = chosenRoles();
+    for (const auto& c : orch::aiSongRoleChoices())
+        if (c.role == role && c.alwaysOn) return;  // the reviewer and the coordinator always run
+    const auto it = std::find(v.begin(), v.end(), role);
+    if (on && it == v.end()) v.push_back(role);
+    if (!on && it != v.end()) v.erase(it);
+    chosenRoles_ = std::move(v);
 }
 
 void AiSongFlow::composerUpdated() {
@@ -528,6 +574,33 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     auto* choiceLay = new QVBoxLayout(choices_);
     choiceLay->setContentsMargins(0, 0, 0, 0);
     lay->addWidget(choices_);
+    // MG-1589: one choice per role profile (shown at plan review): which roles generate the song.
+    roles_ = new QWidget(this);
+    roles_->setObjectName(QStringLiteral("aiSongRoleChoices"));
+    roles_->setAccessibleName(tr("Roles that generate the song"));
+    auto* rolesLay = new QGridLayout(roles_);
+    rolesLay->setContentsMargins(0, 0, 0, 0);
+    auto* rolesTitle = new QLabel(tr("Roles that work on the song (the reviewer and the coordinator always run):"), roles_);
+    rolesTitle->setWordWrap(true);
+    rolesLay->addWidget(rolesTitle, 0, 0, 1, 4);
+    int idx = 0;
+    for (const auto& c : orch::aiSongRoleChoices()) {
+        auto* box = new QCheckBox(qs(c.title), roles_);
+        box->setObjectName(QStringLiteral("roleChoice_") + qs(c.role));
+        box->setEnabled(!c.alwaysOn);
+        box->setToolTip(c.alwaysOn ? tr("%1 always runs.").arg(qs(c.title)) : tr("Let the %1 work on the song.").arg(qs(c.title)));
+        const std::string role = c.role;
+        connect(box, &QCheckBox::toggled, this, [this, role, box](bool on) {
+            flow_->setRoleChosen(role, on);
+            box->setAccessibleName(box->text() + (on ? tr(": on") : tr(": off")));
+        });
+        rolesLay->addWidget(box, 1 + idx / 4, idx % 4);
+        roleBoxes_.push_back(box);
+        ++idx;
+    }
+    lay->addWidget(roles_);
+    connect(flow_, &AiSongFlow::stepChanged, this, [this] { refreshRoles(); });
+    connect(flow_, &AiSongFlow::planValueChoicesChanged, this, [this] { refreshRoles(); });
     auto* row = new QHBoxLayout;
     primary_ = new QPushButton(this);
     primary_->setObjectName(QStringLiteral("aiSongPrimary"));
@@ -563,6 +636,19 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     connect(flow_, &AiSongFlow::stepChanged, this, [this] { refreshChoices(); });
     refresh();
     refreshChoices();
+    refreshRoles();
+}
+
+void AiSongFlowPanel::refreshRoles() {
+    const auto chosen = flow_->chosenRoles();
+    const auto choices = orch::aiSongRoleChoices();
+    for (std::size_t i = 0; i < roleBoxes_.size() && i < choices.size(); ++i) {
+        const bool on = choices[i].alwaysOn || std::find(chosen.begin(), chosen.end(), choices[i].role) != chosen.end();
+        const QSignalBlocker quiet(roleBoxes_[i]);
+        roleBoxes_[i]->setChecked(on);
+        roleBoxes_[i]->setAccessibleName(roleBoxes_[i]->text() + (on ? tr(": on") : tr(": off")));
+    }
+    roles_->setVisible(flow_->step() == composer::AiFlowStep::Review);
 }
 
 void AiSongFlowPanel::refreshChoices() {

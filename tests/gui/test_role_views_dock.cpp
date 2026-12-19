@@ -59,7 +59,7 @@ private slots:
         QVERIFY(host);
         QVERIFY(w.document()->workspaceService());
         // No session yet: the song-wide views and a statement in words.
-        QCOMPARE(host->viewIds(), (QStringList{"catalog", "cards", "progress", "filters", "settings", "coverage"}));
+        QCOMPARE(host->viewIds(), (QStringList{"catalog", "cards", "progress", "filters", "settings", "coverage", "album_loop"}));
         QVERIFY(host->statusText().contains("no sessions yet"));
         auto* filters = w.findChild<QAction*>(QStringLiteral("actionShowRoleFilters"));
         QVERIFY(filters);
@@ -77,7 +77,7 @@ private slots:
         QVERIFY2(created.ok(), created.ok() ? "" : created.error().message.c_str());
         const std::size_t before = song->store().read().value()->events(1000000).value().size();
         host->rebuild();
-        QCOMPARE(host->viewIds(), (QStringList{"catalog", "cards", "progress", "filters", "settings", "coverage", "queue", "findings", "handoffs",
+        QCOMPARE(host->viewIds(), (QStringList{"catalog", "cards", "progress", "filters", "settings", "coverage", "album_loop", "queue", "findings", "handoffs",
                                                "conflicts", "results", "stages"}));
         for (const char* name : {"actionShowRoleCatalog", "actionShowRoleTaskCards", "actionShowProgressMap", "actionShowRoleQueue", "actionShowRoleSettings", "actionShowReviewCoverage", "actionShowRoleFindings",
                                  "actionShowRoleHandoffs", "actionShowRoleConflicts", "actionShowRoleResults", "actionShowStageHistory"}) {
