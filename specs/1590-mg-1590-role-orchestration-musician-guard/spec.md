@@ -12,6 +12,14 @@ composer session of the studio (role orchestration): the person approves or reje
 cancels a session, or a run ends; each of these saves the session record in the song. Today a failed save of a restored
 session's record says nothing, and the cancel status is written after the save, hiding the save's failure.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Should a decision that could not be saved be undone? → A: No. The decision stays in the open session as made; the status says it is not saved and that it is lost when the song is reopened unless a later save succeeds (retry from the save status). Undoing would hide the person's action (default; reversible).
+- Q: Is the exact wording of the saved case fixed? → A: Yes: "The decision is saved in the song." for decisions, and the not-saved note "(session not saved: <code>)" kept for run and cancel statuses, so tests and screen readers can rely on the words.
+- Q: Does this cover the approval inbox and role settings panels? → A: No; both already compose their status after a checked save. Only the composer session is in scope.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A decision that could not be saved says so (Priority: P1)
