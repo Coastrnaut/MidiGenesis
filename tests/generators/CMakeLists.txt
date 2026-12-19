@@ -491,3 +491,10 @@ target_link_libraries(lyric_setting_check PRIVATE mg_core)
 mg_apply_flags(lyric_setting_check)
 add_test(NAME core.melody.lyrics_stress_alignment COMMAND mg_core_tests lyric_setting_check)
 set_tests_properties(core.melody.lyrics_stress_alignment PROPERTIES PASS_REGULAR_EXPRESSION "lyric_setting_check: OK" TIMEOUT 300)
+
+# MG-1480: theme search across transforms (inversion) and roles.
+mg_test_program(mg_core_tests theme_search_check core_standalone/theme_search_check.cpp)
+target_link_libraries(theme_search_check PRIVATE mg_core)
+mg_apply_flags(theme_search_check)
+add_test(NAME core.theme_search.transforms_and_roles COMMAND mg_core_tests theme_search_check)
+set_tests_properties(core.theme_search.transforms_and_roles PROPERTIES PASS_REGULAR_EXPRESSION "theme_search_check: OK" TIMEOUT 300)

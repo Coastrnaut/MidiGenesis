@@ -1,0 +1,50 @@
+#pragma once
+// MG-1480 theme search: find every restatement of a theme in a song, in any track and voice, directly or inverted.
+// Runs the unchanged MG-687 all-voices search on the theme and on its inversion (each pitch mirrored around the theme's
+// first pitch, same onsets and durations, the whole inverted theme moved by octaves into 0..127 when needed) and names
+// each hit's track role. Contract: specs/1480-mg-1480-evaluation-melody-and-motif-musician-interact-part-5/contracts/
+// theme-search-report.md. Qt-free, offline, deterministic; the MG-680 and MG-687 reports are unchanged.
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "midigenesis/analysis/development_detector.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+
+namespace mg::analysis {
+
+inline constexpr const char* kThemeSearchReportSchema = "midigenesis.theme_search_report.v1";
+
+struct ThemeSearchHit {
+    int trackIndex = 0;
+    std::string track;
+    std::string role;   // roleName of the track's role
+    std::string voice;  // MG-687 voice label
+    int voiceOrder = 0;
+    std::string family;  // "direct" or "inverted"
+    std::string type;    // MG-680 type (direct); "inverted" or "inverted_<MG-680 type>" (inverted)
+    bool source = false;  // only a direct hit can be the source
+    int bar = 1, beat = 1, barLast = 1;
+    Tick startTick = 0, endTick = 0;
+    int semitones = 0;
+    int matchedNotes = 0, themeNotes = 0;
+};
+
+struct ThemeSearchReport {
+    int themeNotes = 0;
+    Tick themeStart = 0, themeEnd = 0;
+    int onsetToleranceTicks = 0;
+    std::vector<ThemeSearchHit> hits;  // start tick, track index, voice order, family (direct first), type
+};
+
+// The theme inverted around its first pitch (onsets and durations kept), moved by whole octaves into 0..127.
+std::vector<Note> invertTheme(const std::vector<Note>& theme);
+
+// Errors: development.bad_motif and development.no_top_voice, as MG-680/687.
+Result<ThemeSearchReport> searchTheme(const Composition& song, const std::vector<Note>& theme, const DevelopmentOptions& options = {});
+
+Json themeSearchReportJson(const ThemeSearchReport& report, const DevelopmentOptions& options = {});
+
+}  // namespace mg::analysis
