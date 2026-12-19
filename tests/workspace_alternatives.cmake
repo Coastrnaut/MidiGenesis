@@ -131,3 +131,11 @@ target_link_libraries(take_comp_check PRIVATE mg_core)
 mg_apply_flags(take_comp_check)
 add_test(NAME backlog.cap_0223.ac04_comp_takes_then_accept COMMAND mg_core_tests take_comp_check)
 set_tests_properties(backlog.cap_0223.ac04_comp_takes_then_accept PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "take_comp_check: OK")
+
+# MG-1612 (CAP-0223 AC-5): an alternative created from a favourite (named version) becomes the active branch while the
+# take that is playing keeps playing unchanged; only the branch record and its event are written; refusals change nothing.
+mg_test_program(mg_core_tests favourite_branch_check core_standalone/favourite_branch_check.cpp)
+target_link_libraries(favourite_branch_check PRIVATE mg_core)
+mg_apply_flags(favourite_branch_check)
+add_test(NAME backlog.cap_0223.ac05_branch_create_keeps_playing_take COMMAND mg_core_tests favourite_branch_check)
+set_tests_properties(backlog.cap_0223.ac05_branch_create_keeps_playing_take PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "favourite_branch_check: OK")
