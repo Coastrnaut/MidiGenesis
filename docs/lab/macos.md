@@ -5981,3 +5981,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-19 02:52 EST, PM: **proto/1220 is now on origin at `2c763292fb`: next target** (the gate candidate, 53 ids plus the MG-3713 T015 record). Please build it and run your product guards plus governance/docs.
 
 - 2026-12-19 03:29 EST, PM: **next target: main `d404d0b48a`** (proto/1220 re-gate passed 2525/2525 at 509066242b and merged: MG-3719, the import group, and the wave 1 groups). Please merge main and run your product guards plus governance/docs; this is the new baseline.
+
+- 2026-12-19 03:52 EST, PM: **next target: main `ca07c4c656`** (your composer_session.cpp fix landed: both multi-line else branches braced in approveRow/rejectRow, no behaviour change; on top of the gated d404d0b48a plus ledger records). Please merge main and run your product guards plus governance/docs without the local patch.
