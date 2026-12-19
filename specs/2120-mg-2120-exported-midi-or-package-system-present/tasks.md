@@ -17,7 +17,7 @@
 
 ## Phase 3: User Story 2 - Losses checked by an independent reader (P1)
 
-- [ ] T007 [US2] ac02 part of export_marks.cmake: `studio export --format mid --export-report` of the planted overlap song, then `mg_oracle_smf --spans`; each `same_pitch_overlap` item's earlier note ends at its reported tick; counts equal; a planted extra item fails (mode `planted_loss` of export_marks_check compares a report and a spans dump)
+- [ ] T007 [US2] ac02 part of export_marks.cmake: `studio export --format mid --export-report` of tests/fixtures/r6_export/planted.mgproj (same-key overlaps), then `mg_oracle_smf --spans`; each `same_pitch_overlap` item's earlier note ends at its reported tick; counts equal; a planted extra item fails (mode `planted_loss` of export_marks_check compares a report and a spans dump)
 
 ## Phase 4: User Story 3 - Notices (P2)
 
