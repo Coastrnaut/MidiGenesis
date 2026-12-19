@@ -16,7 +16,7 @@
 
 - [ ] T003 [US1] Implement TakeComp::start (ws.comp.takes, ws.comp.take) and pick (ws.comp.track, ws.comp.range; locked comp notes stay; new note ids) in src/workspace/take_comp.cpp
 - [ ] T004 [US1] Implement edit, contentKey (contentHash of the score JSON), audition (transport claim CandidateAudition + play, key recorded) and accept (ws.comp.not_auditioned, ws.comp.noop, ws.bridge.branch, one manual_edit with the start token) in src/workspace/take_comp.cpp
-- [ ] T005 [P] [US1] Write tests/core_standalone/take_comp_check.cpp part 1: three planted takes, picks from takes 1/3 and 2, an edit, audition, accept; the stored version equals the comp with the edit; exactly one version
+- [ ] T005 [P] [US1] Write tests/core_standalone/take_comp_check.cpp part 1: three planted takes, picks from takes 1/3 and 2, an edit, audition, accept; the pick list names take, track and bars; the stored version equals the comp with the edit; exactly one version
 
 ## Phase 4: User Story 2 - Nothing is lost or written early (P1)
 

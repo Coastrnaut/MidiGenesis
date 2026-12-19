@@ -17,7 +17,7 @@
 - [ ] T003 [US1] Implement resolveClips (revision id, named version, branch; arrange.clip_unknown, arrange.clip_range) in src/arrange/clip_form.cpp
 - [ ] T004 [US1] Implement arrangeClips in src/arrange/clip_form.cpp: consecutive sections, labels '<Type> <n>' or the slot name, notes and chords moved and cut at the clip end (counted), tracks by stable id, head tempo/key/metre/settings kept, form letters by first use
 - [ ] T005 [US1] Implement storeClipArrangement (one manual_edit by the person through DocumentBridge::commitEnvelope, reason with the form letters) in src/arrange/clip_form.cpp
-- [ ] T006 [P] [US1] Write tests/core_standalone/clip_form_check.cpp part 1: three planted clips in versions, form Verse/Chorus/Verse/Chorus/Bridge/Chorus, check sections, notes per section, chords, form ABABCB, one stored version
+- [ ] T006 [P] [US1] Write tests/core_standalone/clip_form_check.cpp part 1: three planted clips in versions, form Verse/Chorus/Verse/Chorus/Bridge/Chorus, check sections, notes per section, chords (one cut at the clip end), form ABABCB, one stored version
 
 ## Phase 4: User Story 2 - Clear refusals (P2)
 

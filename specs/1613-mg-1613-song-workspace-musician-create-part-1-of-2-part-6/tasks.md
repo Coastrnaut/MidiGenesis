@@ -23,7 +23,7 @@
 
 ## Phase 4: User Story 2 - The brief is the only source of stress (P1)
 
-- [ ] T009 [US2] Extend tests/core_standalone/lyric_prosody_check.cpp: no marks -> all unstressed and report note; brief and request without lyric compose the same song as an untouched request; brief JSON without lyric keeps its bytes; package round trip
+- [ ] T009 [US2] Extend tests/core_standalone/lyric_prosody_check.cpp: no marks -> all unstressed and report note; brief and request without lyric compose the same song as an untouched request; brief JSON without lyric keeps its bytes; package round trip; no lead track reported; a lyric longer than the song reports left-out syllables
 
 ## Phase 5: Polish
 

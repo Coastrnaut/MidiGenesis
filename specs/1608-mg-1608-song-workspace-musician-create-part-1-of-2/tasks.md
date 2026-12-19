@@ -17,7 +17,7 @@
 - [ ] T003 [US1] Implement applyPreviewExact in src/generators/preview_apply.cpp: applyPipeline on a copy with the stored result, refuse `preview.differs` when any note is dropped or shortened or the added notes differ from preview.notes (start, duration, pitch, velocity); the song changes only on success
 - [ ] T004 [US1] Declare and implement `ws::PreviewSlot` (hold, dismiss, held, apply through DocumentBridge::approve with the held base token and branch; `ws.preview.none` when empty; a refused apply keeps the preview) in include/midigenesis/workspace/preview_slot.h and src/workspace/preview_slot.cpp
 - [ ] T005 [US1] Use gen::applyPreviewExact in GeneratorBrowserPanel::applyNow in src/gui/generator_browser.cpp (FR-006)
-- [ ] T006 [P] [US1] Write tests/core_standalone/preview_apply_check.cpp part 1: several strategies, seeds and regions applied through PreviewSlot equal the preview; one version per apply; a preview that would be cut at the region end refused with preview.differs and nothing stored; stale (head moved) and other-branch applies refused with nothing stored
+- [ ] T006 [P] [US1] Write tests/core_standalone/preview_apply_check.cpp part 1: several strategies, seeds and regions applied through PreviewSlot equal the preview; one version per apply; a preview that would be cut at the region end refused with preview.differs and nothing stored; stale (head moved) and other-branch applies refused with nothing stored and the preview kept; an empty preview and a region with a locked note apply as previewed
 
 ## Phase 4: User Story 2 - Dismiss changes nothing (P1)
 
