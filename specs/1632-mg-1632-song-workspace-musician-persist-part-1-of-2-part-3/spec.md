@@ -9,6 +9,18 @@
 **Input**: MG-1632 (ledger AC-3): "Escape keeps the recovery journal, and discarding it asks for confirmation." Test
 `backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed`. Fail: Escape deletes the journal.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: After Keep for later, where does this window's own autosave go, given that a new autosave into the kept journal
+  would hide the kept state behind a newer one? → A: To a separate journal file beside the kept one (the first free name
+  with a "-2", "-3", ... suffix); the kept journal is never written by this window, so the next start offers it unchanged.
+- Q: Does the second question of Discard name the time of the autosaved state? → A: No; it names what is lost (the
+  autosaved, unsaved changes) and that it cannot be undone. The journal holds no reliable wall-clock time.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Escape or close never throws the unsaved work away (Priority: P1)
@@ -76,6 +88,8 @@ Export. Escape or the close button opens the song read-only and changes nothing.
 - Another studio window of the same person is running: as today, only a confirmed discard by the person may remove a
   journal this window did not write.
 - No journal exists: no question is asked.
+- A session that kept a journal and then crashes leaves its own separate journal beside the kept one; the next start
+  offers the kept (main) journal; the separate file stays on disk and is never deleted automatically.
 - Restore fails (damaged journal): the existing failure message is shown and the journal is not deleted.
 - Automated runs (smoke test, test harnesses) that answer the offer from code keep their current answers; their
   explicit "decline" stays a discard without a second question, because it comes from code, not from a key press.
@@ -92,7 +106,9 @@ Export. Escape or the close button opens the song read-only and changes nothing.
 - **FR-004**: Only a confirmed discard MUST delete the journal.
 - **FR-005**: After the offer the status line MUST say which of the three outcomes happened (restored, kept for later,
   discarded), so keyboard and screen reader users learn it without a dialog.
-- **FR-006**: A kept journal MUST be offered again at the next start.
+- **FR-006**: A kept journal MUST be offered again at the next start, unchanged: after Keep for later the window MUST
+  write its own autosaves to a separate journal file beside it (first free name with a "-2", "-3", ... suffix) and MUST
+  never write, clear or replace the kept journal.
 - **FR-007**: Escape and the close button at the song workspace recovery question MUST open the song read-only and write
   nothing (existing Open read-only behaviour).
 - **FR-008**: All buttons MUST have keyboard mnemonics.
