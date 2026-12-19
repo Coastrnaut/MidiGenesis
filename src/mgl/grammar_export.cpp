@@ -81,7 +81,7 @@ std::vector<GrammarProduction> buildProductions() {
          "ENERGY a TO b ramps velocities; TENSION 0..1 (0.5 neutral); HARMONY selects a named harmony (default main)."});
     add({"section_ending", "item", R"('ENDING' , ( 'HIT' , [ "AT" , "BEAT" , beat ] | 'FADE' , [ Integer , ( "BARS" | "BAR" ) ] ))", "SectionStmt",
          {"mgl.parse.duplicate_item", "mgl.parse.expected"}, {"mgl.sem.ending_not_last", "mgl.sem.range", "mgl.sem.contradiction", "mgl.compile.ending"},
-         {{"ENDING", kOnce}}, "MGL 1\nSECTION A 4 BARS { %s }\n", {"ENDING HIT", "ENDING HIT AT BEAT 3", "ENDING FADE 2 BARS"},
+         {{"ENDING", kOnce}}, "MGL 1\nSECTION A 4 BARS { %s }\n", {"ENDING HIT", "ENDING HIT AT BEAT 3", "ENDING FADE 2 BARS", "ENDING FADE 1 BAR"},
          "Only on the last section. HIT: from the beat of the last bar every playing track holds one final hit (drums kick and crash, bass the root, the others chord tones); FADE: velocities of the last n bars (default 2) fall to 20 percent (MG-3759)."});
     add({"section_velocity", "item", R"("VELOCITY" , Integer , [ "TO" , Integer ])", "SectionStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected"},
          {"mgl.sem.range"}, {{"VELOCITY", kOnce}}, "MGL 1\nSECTION A 4 BARS { %s }\n", {"VELOCITY 50 TO 100", "VELOCITY 64"},

@@ -426,7 +426,7 @@
       "language": "MGL 1",
       "revision": 5,
       "snapshot": "grammar/mgl-1.r5.grammar.json",
-      "snapshot_sha256": "871d8065214b070c8c97dc01b0f5cae8573c2ba9ae6bd17ed84d91b029231810"
+      "snapshot_sha256": "29d0e700166854d909bfd9267c8fb339ea651ad6335ed996c4d90660ce9bbf10"
     }
   ],
   "grammar_revision": 5,

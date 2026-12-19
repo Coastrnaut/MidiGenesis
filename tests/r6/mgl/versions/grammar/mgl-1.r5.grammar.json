@@ -407,7 +407,8 @@
       "sentences": [
         "ENDING HIT",
         "ENDING HIT AT BEAT 3",
-        "ENDING FADE 2 BARS"
+        "ENDING FADE 2 BARS",
+        "ENDING FADE 1 BAR"
       ]
     },
     {
@@ -1450,7 +1451,7 @@
     "document",
     "patch"
   ],
-  "table_sha256": "f282c77c54f62b7bf47f4b266c030b025e287fa458fd05a12b4c443b4914ce91",
+  "table_sha256": "4fee12811ce90576bd55522cbe8fa6ee264d54b2df41c13f43831c823e7a7b72",
   "terminals": [
     {
       "codes": [
