@@ -8,6 +8,16 @@
 fit. The check fails on an unflagged degenerate band, not on every degenerate band, since some metrics may be constant by
 construction." (Research-only AC-1, the source-register duplicates, was removed from this id by research.)
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: no blocking questions); each answer is the recommended default, recorded as a reversible decision.
+
+- Q: Which readers use the richer set? → A: Only the agent-facing calibrated fit (metric evaluation and style listing); the validity study, discovery lab, catalog checks and tools keep the original set.
+- Q: Which split does a derived variant take? → A: The split of the piece it is derived from, so no held-out piece leaks into calibration.
+- Q: Is the richer set a new schema version? → A: Yes, it is labelled as version 2 of the synthetic set; version 1 stays as it is.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - More metrics get a usable calibrated band (Priority: P1)
@@ -64,7 +74,7 @@ advisory fit; each flagged band is degenerate. The check fails only on an unflag
 - **FR-001**: A richer synthetic reference set is offered beside the original one: every original piece plus derived
   variants of each piece that vary note density, loudness, note length, timing, melodic contour and the ending, built by
   fixed rules from the original pieces (original synthetic material, no corpus, no copied music, no human ratings), split
-  into calibration and held-out parts before fitting, with ids unique across the set.
+  into calibration and held-out parts before fitting (a variant takes its source piece's split), with ids unique across the set.
 - **FR-002**: Calibrated fits offered to agents (the metric evaluation and the style listing) use bands fitted on the
   richer set.
 - **FR-003**: In each of the three calibrated styles the richer set has fewer degenerate bands than the original set.
