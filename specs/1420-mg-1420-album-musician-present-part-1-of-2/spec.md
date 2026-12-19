@@ -101,8 +101,8 @@ After a punch edit the musician checks how the new notes meet the old ones at bo
   outside minus inside for the out join), or `undefined` with a reason (`empty_scope`, `no_neighbour`) - never 0 for a
   missing side.
 - **FR-005**: The punch join view MUST show both joins and both sides of each, and re-read them when the song changes.
-- **FR-007**: Both views MUST carry accessible names and be usable by keyboard (arrow keys select a boundary).
 - **FR-006**: The core readings MUST be Qt-free, deterministic and offline; the views only display them.
+- **FR-007**: Both views MUST carry accessible names and be usable by keyboard (arrow keys select a boundary).
 
 ### Key Entities
 

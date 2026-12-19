@@ -1,113 +1,45 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Boundary cadence labels and the punch join view
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/w1-g027-album` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Core (Qt-free, src/analysis): `boundaryCadenceLabels(const Composition&)` labels every section end from MG-1985's
+`sectionCadences` (closing PAC/IAC/HC, open DC/PC/none, unknown) and counts, over the boundaries both readings share,
+today's unknowns (MG-756 `seamReport` boundary `cadenceSubtype` empty) against the new ones. `punchJoins(track, begin,
+end)` reads the two joins of a scope. Studio (src/gui): `BoundaryCadencePanel` (list + detail; selection emits
+`barRequested(int)`) and `PunchJoinPanel` (text view over a track id and scope, re-read on `StudioDocument::changed`).
+Neither is docked in this feature (clarification 5). Tests: `core.analysis.boundary_cadence_labels` (mg_core_tests),
+`gui.punch_join.boundary_leap` and `gui.boundary_cadence.select_jumps` (mg_studio_tests, offscreen).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20; Qt 6 Widgets for the two panels only
+**Primary Dependencies**: mg_core (MG-1985 reading, MG-756 seam report); mg_gui for the panels
+**Testing**: CTest (mg_core_tests, mg_studio_tests with QT_QPA_PLATFORM=offscreen and a timeout)
+**Constraints**: mg_core never links Qt; readings deterministic and offline; panels never edit the song
+**Scale/Scope**: two core headers/sources, two panels, two test files
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I. Native toolchains | Pass |
+| II. Local-first, deterministic core | Pass: readings in mg_core, no Qt, no network |
+| III. Modular engines | Pass: new readings and views, nothing existing changed |
+| IV. MIDI correctness | Pass: read only |
+| V. Proportionate verification | Pass: constructed fixture set with a planted all-unknown reading; offscreen panel tests |
+| VI. Honest quality claims | Pass: closing/open describe the harmony, no quality claim |
+| VII. Provenance and license | Pass |
 
-[Gates determined based on constitution file]
+Studio 2.0 rules: the views read the document and never commit; no competing mutable score. Post-design re-check:
+unchanged.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/analysis/boundary_cadence.h, src/analysis/boundary_cadence.cpp     (labels + punch joins)
+src/gui/boundary_cadence_panel.{h,cpp}, src/gui/punch_join_panel.{h,cpp}
+tests/analysis/boundary_cadence_check.cpp (tests/analysis/CMakeLists.txt)
+tests/gui/test_boundary_cadence_panels.cpp (globbed; ctest names added in tests/qt/CMakeLists.txt)
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
