@@ -187603,45 +187603,45 @@
       "spec_path": "specs/3713-mg-3713-translation-fidelity-set",
       "scope": "A registered test set (the 400 funk originals plus fold-0 known songs from the combined Lakh + GigaMIDI corpus) and a C++ runner: MGChart -> MIDI -> MGChart for chart-sourced songs and MIDI -> MGChart -> MIDI for MIDI-sourced songs, comparing notes exactly (pitch, onset, duration, velocity, channel and track), plus track- and meta-level content; report every loss at note, track and meta level with its reason code",
       "acceptance": "Set membership and pass rules fixed by research before any result; byte-identical reruns; one loss report with counts per reason and per level; baseline run once on the MG-3712 scorer build; only aggregate counts and hashes committed, dataset files and per-song rows stay in MidiGenesis-tmp; planted synthetic losses detected",
-      "state": "pending",
-      "attempts": 1,
-      "source_revision": "f720663c14b222aeed1e8faa3964216b860025d8",
+      "state": "pass",
+      "attempts": 3,
+      "source_revision": "509066242b091a447247d4fba5139d1aeec6df79",
       "started_utc": "2026-12-18T18:14:05+00:00",
-      "updated_utc": "2026-12-19T02:58:28+00:00",
+      "updated_utc": "2026-12-19T08:35:06+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/configure.log",
-          "log_sha256": "5060e23fd9058a3e0bdda2f2a222a283a088efee49d7f48ef6bc7329573b6c2d",
+          "log": ".autonomy/evidence/MG-3720/20261219T083157Z/configure.log",
+          "log_sha256": "ccc75ca809da3174bec39ca7e6110bfeee74ed8447b987ca8289062e0955c634",
           "kind": "native-windows",
-          "run_id": "20261219T025507Z",
-          "tests": "^evidence\\.fidelity_(compare|members|run)$"
+          "run_id": "20261219T083157Z",
+          "tests": "^evidence\\.fidelity_"
         },
         {
           "name": "build-release",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/build-release.log",
+          "log": ".autonomy/evidence/MG-3720/20261219T083157Z/build-release.log",
           "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
           "kind": "native-windows",
-          "run_id": "20261219T025507Z",
-          "tests": "^evidence\\.fidelity_(compare|members|run)$"
+          "run_id": "20261219T083157Z",
+          "tests": "^evidence\\.fidelity_"
         },
         {
           "name": "test-release",
           "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24 -R ^evidence\\.",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/test-release.log",
-          "log_sha256": "1c9ce4a69b90cbb74327d38086732ca72774577038245348e7ab1c9d2aeb9dc5",
+          "log": ".autonomy/evidence/MG-3720/20261219T083157Z/test-release.log",
+          "log_sha256": "fd96a23dd5d935e57f885eddd6a4f51ee8845cf0e7758d844b03ec8fb30edb0c",
           "kind": "native-windows",
-          "run_id": "20261219T025507Z",
-          "tests": "^evidence\\.fidelity_(compare|members|run)$"
+          "run_id": "20261219T083157Z",
+          "tests": "^evidence\\.fidelity_"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-3713/20261219T025507Z/manifest.json"
+        ".autonomy/evidence/MG-3720/20261219T083157Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
@@ -187934,13 +187934,46 @@
       "spec_path": "specs/3720-mg-3720-fidelity-runner-fixes",
       "scope": "Fix the defects found by the MG-3713 T015 run: chart-import output rejected by chart export (LANE needs a lane); set B export without a dialect; launcher refuses arguments containing % (dataset folder names); fidelity-report --members accepts the file the contract names",
       "acceptance": "AC-1: a chart written by chart-import exports again without refusal. AC-2: set B members export with an inferred or given dialect. AC-3: a path containing % reaches the child process. AC-4: fidelity-report accepts the members file the contract names. AC-5: re-run of both sets kept beside the first record",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-19T04:35:26+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "509066242b091a447247d4fba5139d1aeec6df79",
+      "started_utc": "2026-12-19T05:18:34+00:00",
+      "updated_utc": "2026-12-19T08:35:09+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3720/20261219T083157Z/configure.log",
+          "log_sha256": "ccc75ca809da3174bec39ca7e6110bfeee74ed8447b987ca8289062e0955c634",
+          "kind": "native-windows",
+          "run_id": "20261219T083157Z",
+          "tests": "^evidence\\.fidelity_"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3720/20261219T083157Z/build-release.log",
+          "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
+          "kind": "native-windows",
+          "run_id": "20261219T083157Z",
+          "tests": "^evidence\\.fidelity_"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24 -R ^evidence\\.",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3720/20261219T083157Z/test-release.log",
+          "log_sha256": "fd96a23dd5d935e57f885eddd6a4f51ee8845cf0e7758d844b03ec8fb30edb0c",
+          "kind": "native-windows",
+          "run_id": "20261219T083157Z",
+          "tests": "^evidence\\.fidelity_"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3720/20261219T083157Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -188139,13 +188172,46 @@
       "spec_path": "specs/3727-mg-3727-contract-options-exist",
       "scope": "A check compares the CLI options named in specs contracts with each tool's option parser and fails on any option that is named but missing",
       "acceptance": "AC-1: the check passes on the current tree after fixes. AC-2: a planted contract naming one missing option fails the check, naming the tool and option",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-19T06:16:12+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "509066242b091a447247d4fba5139d1aeec6df79",
+      "started_utc": "2026-12-19T05:24:51+00:00",
+      "updated_utc": "2026-12-19T08:35:11+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3720/20261219T083157Z/configure.log",
+          "log_sha256": "ccc75ca809da3174bec39ca7e6110bfeee74ed8447b987ca8289062e0955c634",
+          "kind": "native-windows",
+          "run_id": "20261219T083157Z",
+          "tests": "^evidence\\.contract_options_"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3720/20261219T083157Z/build-release.log",
+          "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
+          "kind": "native-windows",
+          "run_id": "20261219T083157Z",
+          "tests": "^evidence\\.contract_options_"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24 -R ^evidence\\.",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3720/20261219T083157Z/test-release.log",
+          "log_sha256": "fd96a23dd5d935e57f885eddd6a4f51ee8845cf0e7758d844b03ec8fb30edb0c",
+          "kind": "native-windows",
+          "run_id": "20261219T083157Z",
+          "tests": "^evidence\\.contract_options_"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3720/20261219T083157Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -189319,7 +189385,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T08:34:04+00:00",
+  "updated_utc": "2026-12-19T08:35:13+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
