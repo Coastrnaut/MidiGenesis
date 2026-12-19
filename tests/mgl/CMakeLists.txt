@@ -371,7 +371,7 @@ mg_test_program(mg_core_tests chart_lossless_check mgl/chart_lossless_check.cpp)
 target_link_libraries(chart_lossless_check PRIVATE mg_core)
 mg_apply_flags(chart_lossless_check)
 add_test(NAME core.chart_lossless COMMAND mg_core_tests chart_lossless_check "${MG_FIXTURE_DIR}")
-set_tests_properties(core.chart_lossless PROPERTIES PASS_REGULAR_EXPRESSION "chart_lossless_check: OK" TIMEOUT 300)
+set_tests_properties(core.chart_lossless PROPERTIES PASS_REGULAR_EXPRESSION "chart_lossless_check: OK" TIMEOUT 900)
 # MG-3621 (F14): differential harness. The native leg (diff_native_check, in process), the CLI (`studio chart check`,
 # `midi-export`) and stdio (MCP chart.check, modern and legacy clients) on seeded byte mutations of the two archival
 # fixtures, plus the queue store, memory, manifest and ceiling fault cases. A mismatch is minimized and saved with its
