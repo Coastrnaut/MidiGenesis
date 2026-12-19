@@ -384,6 +384,23 @@ int ContextActionPreview::changing() const {
     return static_cast<int>(std::count_if(alternatives.begin(), alternatives.end(), [](const ContextAlternative& a) { return a.outcome == "change"; }));
 }
 
+ContextActionRequest contextActionRequest(const EditorContext& context, ContextActionKind action, ContextTargetKind target, std::uint64_t seed) {
+    ContextActionRequest r;
+    r.action = action;
+    r.target = target;
+    r.context = context;
+    r.count = action == ContextActionKind::Vary ? 3 : 1;
+    r.seed = seed;
+    if (action == ContextActionKind::Revise) r.edit = NativeCorrection{NativeCorrectionKind::Transpose, 2};
+    return r;
+}
+
+std::optional<ContextTargetKind> toolbarTarget(const std::vector<TargetAvailability>& availability) {
+    for (const auto& a : availability)
+        if (a.available) return a.kind;
+    return std::nullopt;
+}
+
 EditorContext editorContextFromSelection(const tl::SharedSelection& s, ContextSurface surface) {
     EditorContext c;
     c.surface = surface;

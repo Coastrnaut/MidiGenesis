@@ -346,6 +346,18 @@ target_link_libraries(context_range_check PRIVATE mg_core)
 mg_apply_flags(context_range_check)
 add_test(NAME backlog.cap_0211.ac01_selected_range_carried_into_request COMMAND mg_core_tests context_range_check)
 set_tests_properties(backlog.cap_0211.ac01_selected_range_carried_into_request PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "context_range_check: OK")
+# MG-1581 proposal review guard (CAP-0208): partial accept, menu/toolbar scope, brief/plan choice recorded, one cell conflict.
+mg_test_program(mg_core_tests proposal_review_check core_standalone/proposal_review_check.cpp)
+target_link_libraries(proposal_review_check PRIVATE mg_core)
+mg_apply_flags(proposal_review_check)
+function(mg_1581_test name mode)
+    add_test(NAME backlog.cap_0208.${name} COMMAND mg_core_tests proposal_review_check ${mode})
+    set_tests_properties(backlog.cap_0208.${name} PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "proposal_review_check ${mode}: OK")
+endfunction()
+mg_1581_test(ac01_partial_accept_of_clashing_proposal partial)
+mg_1581_test(ac03_regenerate_scope_same_from_menu_and_toolbar scope)
+mg_1581_test(ac04_brief_plan_conflict_choice_recorded brief)
+mg_1581_test(ac05_role_edit_conflict_one_cell cell)
 # MG-828: Qt-free online-offer withdraw (a cancelled connection journey restores the recorded mode, choice and
 # provider without an announcement; refused after connect/fallback and for an inconsistent snapshot; every preset).
 mg_test_program(mg_core_tests r6_online_offer_withdraw_check core_standalone/r6_online_offer_withdraw_check.cpp)

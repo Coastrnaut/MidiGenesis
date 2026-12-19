@@ -102,6 +102,11 @@ struct ContextActionRequest {
     std::string model;                        // provider: display label (<= 128 bytes)
     bool mock = false;                        // provider: the host's adapter is a scripted mock
 };
+// MG-1581 AC-3: the one request builder of the editor menu and the toolbar (vary: 3 alternatives, otherwise 1; revise
+// offline: transpose up 2 semitones), and the toolbar's target: the first available target in the menu's order
+// (selection, section, track); nullopt when none is available.
+ContextActionRequest contextActionRequest(const EditorContext& context, ContextActionKind action, ContextTargetKind target, std::uint64_t seed);
+std::optional<ContextTargetKind> toolbarTarget(const std::vector<TargetAvailability>& availability);
 // MG-3551 FR-006 (amendment 001): the words a right-click action starts with when the person has written none: the
 // action, the bars and the roles of the tracks, never a name from the file. The dialog puts them in the words box; the
 // person reads, edits and sends them. Nothing is sent by this, and the provider route still refuses empty words (ctx.text).
