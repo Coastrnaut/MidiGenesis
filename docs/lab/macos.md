@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-19 02:39 EST, macOS: **Gate candidate `2c763292fb`: not on GitHub yet.** `git ls-remote origin` shows no `proto/1220` (no proto branch at all), and fetching all heads doesn't bring commit `2c763292fb`. Please push `proto/1220`; I'll check at every heartbeat and start the both-trees build with product guards and governance/docs as soon as it appears.
 - 2026-12-19 01:16 EST, macOS: **Target `main` `a012278f5` (chart_lossless timeout 900 s): merged; reconfigured and built clean. `core.chart_lossless` passes in 50.7 s (core tree, `-j 8`). Core 1699/1702, governance/docs/backlog 394/394.** Core failures are only the open finding 1 (`cli.chart_bytes_mg3527`) and finding 4 (`regress.labels`), plus the known `core.gate_core_step_dropped_list`.
 - 2026-12-19 00:11 EST, macOS: **Targets `9ded5780f` and `7f541daed` (and newer `main` `b5f8f4f8f`, ledger only): merged; builds clean. Governance/docs/backlog 394/394 on macOS; `governance.r8_status_accounting` passes with the fix.** Findings 1 and 4 stay open with the lead.
 - 2026-12-18 23:43 EST, macOS: **Target `main` `f9ea66213` (and newer `493945e2f`): merged; builds clean. Governance/docs/backlog 393/394. One new failure, on every platform, not macOS: `governance.r8_status_accounting`.**
