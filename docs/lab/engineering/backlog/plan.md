@@ -10359,3 +10359,31 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3729 — chart-import keeps section markers, song title and track names; no trailing empty bar
 
 **Dependency:** MG-3714. **Spec slug:** mg-3729-chart-import-keeps-sections-names. **Scope:** chart-import turns marker events into SECTIONs (so chart-extract --section and MG-3717 work on imported songs), takes SONG from the track-0 title, keeps track names, and does not add a trailing empty bar from the end-of-track position. **Acceptance:** AC-1: a planted file with 3 markers imports as 3 SECTIONs at the marker bars and none counted as text_dropped. AC-2: SONG equals the planted track-0 title. AC-3: lane track names round-trip. AC-4: a planted file whose end-of-track lies after the last note imports with no extra empty bar and exports without a bar warning.
+
+#### MG-3730 — chart check --hooks: one-command hook diff for any two charts
+
+**Dependency:** MG-3718. **Spec slug:** mg-3730-chart-check-hooks. **Scope:** midigenesis chart check --hooks PARENT CANDIDATE --dialect D [--lane L] [--json], built on MG-3718's by-position join, lists each lost or changed hook note with section, bar, beat, old and new pitch; exit 0 all hooks kept, 5 a hook changed, 7 no hooks defined. **Acceptance:** AC-1: on a planted pair with one hook note re-pitched the check exits 5 and names that note. AC-2: on a pair with only non-hook edits it exits 0. AC-3: a planted chart with no hooks exits 7.
+
+#### MG-3731 — chart-write --restore-hooks-from PARENT keeps other edits
+
+**Dependency:** MG-3718. **Spec slug:** mg-3731-chart-write-restore-hooks. **Scope:** chart-write --restore-hooks-from PARENT.mgchart --out NEW.mgchart writes back exactly the parent's hook notes (pitch, onset, duration) in the lead lane and keeps every other edited note; a restored hook note that overlaps an edited note in the same lane makes the command refuse and list the overlaps. **Acceptance:** AC-1: a planted chart with 3 hook notes moved and 5 other edits ends with 0 hook changes and the 5 edits kept, byte-stable on rerun. AC-2: a planted overlap refuses and names it.
+
+#### MG-3732 — voicing morphs pin the top note and hooks, clash_only mode
+
+**Dependency:** MG-3718. **Spec slug:** mg-3732-morph-voicing-pins. **Scope:** The vl_* and voicing morph ops take pin_top (keep the highest note of each onset group) and pin=hook (keep any note in a hook occurrence), plus a clash_only mode that changes only inner notes forming a minor second or minor ninth against another voice. **Acceptance:** AC-1: on a planted 4-bar pad with one inner-voice clash and a hook on top, clash_only removes the clash, every top note and onset is unchanged, and chart check --hooks passes. AC-2: without the pins existing behaviour is byte-identical.
+
+#### MG-3733 — chart check --register: per-lane register guard against the parent
+
+**Dependency:** MG-3716. **Spec slug:** mg-3733-chart-check-register. **Scope:** chart check --register PARENT CANDIDATE --semitones N [--dialect D] reports per lane and section the parent's range, the new range and any overshoot beyond N semitones (owner rule of 12-16: 7). **Acceptance:** AC-1: a planted bass lane moved up 9 semitones fails with a line naming BASS, the section and +9 above the parent's top (limit 7). AC-2: an unchanged lane passes.
+
+#### MG-3734 — chart-write --sound LANE=PROGRAM with a range check
+
+**Dependency:** MG-3722. **Spec slug:** mg-3734-chart-write-sound-range. **Scope:** chart-write --sound LANE=PROGRAM rewrites the SOUND line and warns about every note outside the new program's range (the MG-3722 table); --fit-octave moves only out-of-range phrases by whole octaves and the hook check must still pass. **Acceptance:** AC-1: switching a planted alto sax lane (notes 50..81) to GM 33 warns on the exact out-of-range count. AC-2: switching to tenor sax gives 0 warnings. AC-3: --fit-octave leaves no out-of-range note and no hook change.
+
+#### MG-3735 — midi-export --humanize: render-only, seeded, never scored
+
+**Dependency:** MG-3716. **Spec slug:** mg-3735-midi-export-humanize. **Scope:** midi-export --humanize PROFILE applies seeded timing and ghost-velocity variation to the render MIDI only and records humanize in the export manifest; the stored chart and every CHART or analysis input are unchanged; target check refuses a humanized export. **Acceptance:** AC-1: the same chart and seed give byte-identical humanized MIDI. AC-2: the chart sha256 is unchanged. AC-3: target check on that MIDI exits 3 naming humanized export.
+
+#### MG-3736 — target check --blind --log DIR --max-checks N for edit agents
+
+**Dependency:** MG-3716. **Spec slug:** mg-3736-target-check-blind-log. **Scope:** target check ... --blind --log DIR --max-checks N --title ID prints only VERDICT, gate, fault and FAMILY LOW lines with no numbers, writes the full JSON to DIR/ID/cNN.json, and refuses with exit 6 after N checks. **Acceptance:** AC-1: the 13th call with N=12 exits 6. AC-2: the printed output has no digits except the check counter. AC-3: DIR holds 12 JSON files whose hashes match the reports.

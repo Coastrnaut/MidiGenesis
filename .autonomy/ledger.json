@@ -186591,9 +186591,205 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3730",
+      "name": "chart check --hooks: one-command hook diff for any two charts",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3718"
+      ],
+      "slug": "mg-3730-chart-check-hooks",
+      "spec_path": "specs/3730-mg-3730-chart-check-hooks",
+      "scope": "midigenesis chart check --hooks PARENT CANDIDATE --dialect D [--lane L] [--json], built on MG-3718's by-position join, lists each lost or changed hook note with section, bar, beat, old and new pitch; exit 0 all hooks kept, 5 a hook changed, 7 no hooks defined",
+      "acceptance": "AC-1: on a planted pair with one hook note re-pitched the check exits 5 and names that note. AC-2: on a pair with only non-hook edits it exits 0. AC-3: a planted chart with no hooks exits 7",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:40:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 1 (owner decision 306), music-suggestions/SUGGESTIONS.md MS-01 (P1); queued after the MG-3716 remedy branch merges"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3731",
+      "name": "chart-write --restore-hooks-from PARENT keeps other edits",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3718"
+      ],
+      "slug": "mg-3731-chart-write-restore-hooks",
+      "spec_path": "specs/3731-mg-3731-chart-write-restore-hooks",
+      "scope": "chart-write --restore-hooks-from PARENT.mgchart --out NEW.mgchart writes back exactly the parent's hook notes (pitch, onset, duration) in the lead lane and keeps every other edited note; a restored hook note that overlaps an edited note in the same lane makes the command refuse and list the overlaps",
+      "acceptance": "AC-1: a planted chart with 3 hook notes moved and 5 other edits ends with 0 hook changes and the 5 edits kept, byte-stable on rerun. AC-2: a planted overlap refuses and names it",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:40:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 1 (owner decision 306), music-suggestions/SUGGESTIONS.md MS-02 (P2); queued after the MG-3716 remedy branch merges"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3732",
+      "name": "voicing morphs pin the top note and hooks, clash_only mode",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3718"
+      ],
+      "slug": "mg-3732-morph-voicing-pins",
+      "spec_path": "specs/3732-mg-3732-morph-voicing-pins",
+      "scope": "The vl_* and voicing morph ops take pin_top (keep the highest note of each onset group) and pin=hook (keep any note in a hook occurrence), plus a clash_only mode that changes only inner notes forming a minor second or minor ninth against another voice",
+      "acceptance": "AC-1: on a planted 4-bar pad with one inner-voice clash and a hook on top, clash_only removes the clash, every top note and onset is unchanged, and chart check --hooks passes. AC-2: without the pins existing behaviour is byte-identical",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:40:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 1 (owner decision 306), music-suggestions/SUGGESTIONS.md MS-03 (P1); queued after the MG-3716 remedy branch merges"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3733",
+      "name": "chart check --register: per-lane register guard against the parent",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3716"
+      ],
+      "slug": "mg-3733-chart-check-register",
+      "spec_path": "specs/3733-mg-3733-chart-check-register",
+      "scope": "chart check --register PARENT CANDIDATE --semitones N [--dialect D] reports per lane and section the parent's range, the new range and any overshoot beyond N semitones (owner rule of 12-16: 7)",
+      "acceptance": "AC-1: a planted bass lane moved up 9 semitones fails with a line naming BASS, the section and +9 above the parent's top (limit 7). AC-2: an unchanged lane passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:40:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 1 (owner decision 306), music-suggestions/SUGGESTIONS.md MS-04 (P2); queued after the MG-3716 remedy branch merges"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3734",
+      "name": "chart-write --sound LANE=PROGRAM with a range check",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3722"
+      ],
+      "slug": "mg-3734-chart-write-sound-range",
+      "spec_path": "specs/3734-mg-3734-chart-write-sound-range",
+      "scope": "chart-write --sound LANE=PROGRAM rewrites the SOUND line and warns about every note outside the new program's range (the MG-3722 table); --fit-octave moves only out-of-range phrases by whole octaves and the hook check must still pass",
+      "acceptance": "AC-1: switching a planted alto sax lane (notes 50..81) to GM 33 warns on the exact out-of-range count. AC-2: switching to tenor sax gives 0 warnings. AC-3: --fit-octave leaves no out-of-range note and no hook change",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:40:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 1 (owner decision 306), music-suggestions/SUGGESTIONS.md MS-05 (P2); after MG-3722"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3735",
+      "name": "midi-export --humanize: render-only, seeded, never scored",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3716"
+      ],
+      "slug": "mg-3735-midi-export-humanize",
+      "spec_path": "specs/3735-mg-3735-midi-export-humanize",
+      "scope": "midi-export --humanize PROFILE applies seeded timing and ghost-velocity variation to the render MIDI only and records humanize in the export manifest; the stored chart and every CHART or analysis input are unchanged; target check refuses a humanized export",
+      "acceptance": "AC-1: the same chart and seed give byte-identical humanized MIDI. AC-2: the chart sha256 is unchanged. AC-3: target check on that MIDI exits 3 naming humanized export",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:40:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 1 (owner decision 306), music-suggestions/SUGGESTIONS.md MS-06 (P2); render-only, owner declined score-side velocity changes (decisions 128/233/242)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3736",
+      "name": "target check --blind --log DIR --max-checks N for edit agents",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3716"
+      ],
+      "slug": "mg-3736-target-check-blind-log",
+      "spec_path": "specs/3736-mg-3736-target-check-blind-log",
+      "scope": "target check ... --blind --log DIR --max-checks N --title ID prints only VERDICT, gate, fault and FAMILY LOW lines with no numbers, writes the full JSON to DIR/ID/cNN.json, and refuses with exit 6 after N checks",
+      "acceptance": "AC-1: the 13th call with N=12 exits 6. AC-2: the printed output has no digits except the check counter. AC-3: DIR holds 12 JSON files whose hashes match the reports",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:40:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 1 (owner decision 306), music-suggestions/SUGGESTIONS.md MS-07 (P3); queued after the MG-3716 remedy branch merges"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T04:37:03+00:00",
+  "updated_utc": "2026-12-19T04:40:25+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -186809,7 +187005,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2443,
+    "count": 2450,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
