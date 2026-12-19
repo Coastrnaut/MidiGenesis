@@ -1674,6 +1674,15 @@ target_link_libraries(revise_failed_request_check PRIVATE mg_core)
 mg_apply_flags(revise_failed_request_check)
 add_test(NAME backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch COMMAND mg_core_tests revise_failed_request_check)
 set_tests_properties(backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch PROPERTIES PASS_REGULAR_EXPRESSION "revise_failed_request_check: OK" TIMEOUT 300)
+# MG-1300: wrong-provider keys and console addresses refused with a typed key-format error and 0 model-list calls
+# (post-contact plant); connection and plan-check statuses apart, separate test-generation consent (Qt-free, mocks only).
+mg_test_program(mg_core_tests provider_key_guard_check core_standalone/provider_key_guard_check.cpp)
+target_link_libraries(provider_key_guard_check PRIVATE mg_core)
+mg_apply_flags(provider_key_guard_check)
+add_test(NAME backlog.cap_0014.ac02_wrong_value_zero_calls COMMAND mg_core_tests provider_key_guard_check ac02)
+set_tests_properties(backlog.cap_0014.ac02_wrong_value_zero_calls PROPERTIES PASS_REGULAR_EXPRESSION "provider_key_guard_check: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0014.ac03_statuses_apart COMMAND mg_core_tests provider_key_guard_check ac03)
+set_tests_properties(backlog.cap_0014.ac03_statuses_apart PROPERTIES PASS_REGULAR_EXPRESSION "provider_key_guard_check: OK" TIMEOUT 300)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
