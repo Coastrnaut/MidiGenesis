@@ -17,7 +17,7 @@
 `mgl.grammar` (analyze, both bindings, optional `code`). At most 16.
 
 ## evaluate.critique_support in the role bridge
-Offered input: `{critique, facts?}` is not offered; the offered schema is `{critique}` (required only). The bridge adds
+The offered schema is `{critique}` only: `facts`, `session_id`, `candidate_id` and `project_id` are not offered. The bridge adds
 `project_id` = bound workspace id. With a bound song workspace, no `facts` and no `session_id`, a `project_id` equal to the
 bound id measures facts from the bound song's main head (`facts_source: "song"`); a different id is
 `mcp.critique.unknown_project`. All other inputs behave as in MG-747.
