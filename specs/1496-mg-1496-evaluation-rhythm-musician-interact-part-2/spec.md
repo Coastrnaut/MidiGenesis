@@ -8,6 +8,16 @@
 
 **Input**: Ledger acceptance of MG-1496 (AC-2): "Infill honours per-bar density, polyphony, pitch range and busyness settings. Test backlog.cap_0162.ac02_infill_honours_controls [fail: Infill ignores the range and writes notes outside it.]"
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: no blocking questions); each answer is the recommended default, recorded as a reversible decision.
+
+- Q: Do the controls replace the existing context-arm hard register? → A: No; they are a separate option available in every arm, applied after the existing steps (context, motif, listening), so the older options keep their behaviour.
+- Q: Which notes count as "sounding" for polyphony? → A: Notes whose start is at or before the new note's start and whose end is after it (a note ending exactly at the start does not count).
+- Q: How is a position's strength ranked? → A: Strength 2 at a beat start of the bar's meter, 1 at a half beat, 0 elsewhere.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Keep the infill inside my range (Priority: P1)
