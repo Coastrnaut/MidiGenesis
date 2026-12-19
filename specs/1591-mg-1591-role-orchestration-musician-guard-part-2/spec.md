@@ -66,7 +66,8 @@ fallback use naming `motif@song` and its fallback text.
 - **FR-002**: Readiness MUST treat a skipped optional prerequisite as satisfied and list each such use as (task, skipped
   prerequisite, fallback text), in plan order.
 - **FR-003**: A skipped required prerequisite, or any prerequisite not succeeded, MUST keep the task blocked; each blocked
-  entry MUST carry a reason naming every missing prerequisite with its state, and "required" for a skipped required one.
+  entry MUST carry a reason naming every missing prerequisite with its state ("waits for <key> (<state>)", joined by
+  "; "), and "<key> was skipped but is required" for a skipped required one.
 - **FR-004**: A start check for one task MUST refuse with `orch.dag.blocked` and the same reason, or allow the move.
 - **FR-005**: The saved plan MUST keep the optional flag and fallback text; plans without optional tasks are saved byte
   for byte as before.
