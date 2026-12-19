@@ -22,7 +22,7 @@
 ## Phase 4: User Story 2 - command line (P2)
 
 - [ ] T006 [US2] In src/cli_ws/ws_cli.cpp cmdCompose: `--time-limit SECONDS` (whole number 1..604800, else ws.cli.usage exit 2 before anything is opened) sets budget.maxWallMs; after a time stop print the message line, the complete sections line and the remaining parts list (contract), add `"time_stop": true` to the JSON answer and exit 9 (kBudget); add the option to the usage text
-- [ ] T007 [US2] Register `cli.ws_compose_time_limit_usage` (midigenesis_ws compose <scratch dir> --time-limit 0, PASS_REGULAR_EXPRESSION on the usage message) in tests/workspace/CMakeLists.txt
+- [ ] T007 [US2] Register `cli.ws_compose_time_limit_usage` (midigenesis_ws compose <scratch dir> --time-limit 0, PASS_REGULAR_EXPRESSION on the usage message) in tests/cli/CMakeLists.txt beside the other ws compose tests
 
 ## Phase 5: Polish
 

@@ -95,7 +95,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"lenient", "estimate", "json"}}},
         {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
-        {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "min-free-mb"}, {"json"}}},
+        {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "time-limit", "min-free-mb"}, {"json"}}},
         {"merge", {{"from", "into", "base", "min-free-mb", "track", "bars", "answers"}, {"apply", "json"}}},
         {"promote", {{"candidate", "hash", "into", "base", "min-free-mb"}, {"apply", "json"}}},
     };
@@ -180,7 +180,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws health DIR [--min-free-mb N] [--json]\n"
          "  midigenesis_ws album show|set|add-track|sequence|check|metrics|history|export DIR ...   (MG-629; `album` alone lists the options)\n"
          "  midigenesis_ws compose DIR [--brief TEXT|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"
-         "                 [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
+         "                 [--time-limit SECONDS] [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
          "  midigenesis_ws merge DIR --from SOURCE --into BRANCH [--track ID | --bars FROM-TO] [--answers KEY=CHOICE,...]\n"
          "                       [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
          "  midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
@@ -1646,6 +1646,14 @@ int cmdCompose(Ctx& c, const Args& a) {
     orch::FullSongOptions o;
     o.variant = orch::WorkflowVariant::Offline;  // no provider: the product route is offline only
     o.workers = 1;
+    if (a.has("time-limit")) {  // MG-1631: whole seconds 1..604800, checked before anything is opened
+        const std::string t = a.get("time-limit");
+        const bool digits = !t.empty() && t.size() <= 6 && std::all_of(t.begin(), t.end(), [](char ch) { return ch >= '0' && ch <= '9'; });
+        const long seconds = digits ? std::stol(t) : 0;
+        if (seconds < 1 || seconds > 604800)
+            return refuse(c, {"ws.cli.usage", "--time-limit takes whole seconds from 1 to 604800; nothing was written"}, kExitUsage);
+        o.budget.maxWallMs = static_cast<std::int64_t>(seconds) * 1000;
+    }
     gen::ComposeRequest req = orch::referenceStudyRequest();
     const bool custom = a.has("preset") || a.has("seed") || a.has("tempo") || a.has("key") || a.has("form") || a.has("title") || a.has("brief");
     // MG-1399: a song written from a brief has its own title; only the reference study itself keeps the reference title.
@@ -1738,8 +1746,20 @@ int cmdCompose(Ctx& c, const Args& a) {
         j["provider_calls"] = rep.calls;
         if (!tempoNote.empty()) j["tempo_note"] = tempoNote;
         j["next"] = "listen with: midigenesis_ws export DIR --branch " + review + " --out FILE.mid; approve the draft in the studio to make it main";
+        if (rep.timeStop) j["time_stop"] = true;  // MG-1631: the record itself is report.time_stop
         c.out << j.dump(1) << "\n";
     } else {
+        if (rep.timeStop) {  // MG-1631: the limit message, then the remaining parts as their own list
+            const auto& ts = *rep.timeStop;
+            c.out << "time limit: " << ts.message << "\n";
+            std::string sections;
+            for (int s : ts.completeSections) sections += (sections.empty() ? "" : ", ") + std::to_string(s + 1);
+            c.out << "complete sections: " << (sections.empty() ? std::string("none") : sections);
+            if (ts.lastCompleteSection) c.out << " (last complete: " << (*ts.lastCompleteSection + 1) << ")";
+            c.out << "\nremaining parts (" << ts.remaining.size() << "):\n";
+            for (const auto& r : ts.remaining)
+                c.out << "  section " << (r.section + 1) << ", " << r.track << ", bars " << r.fromBar << "-" << r.toBar << " (" << r.stage << ")\n";
+        }
         c.out << "composed \"" << rep.title << "\" offline: " << rep.tracks << " tracks, " << rep.bars << " bars, " << rep.notes << " notes in "
               << rep.stages.size() << " stages (critique stop: " << (rep.critiqueStop.empty() ? std::string("none") : rep.critiqueStop);
         if (!rep.critiqueStop.empty())  // MG-834 (RP-178 F5-09): how many rounds ran and why they stopped
@@ -1750,7 +1770,8 @@ int cmdCompose(Ctx& c, const Args& a) {
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
               << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";
     }
-    return mainUnchanged ? kExitOk : kExitValidation;
+    if (!mainUnchanged) return kExitValidation;
+    return rep.timeStop ? mg::exitcode::kBudget : kExitOk;  // MG-1631: 9 (budget) after a time stop
 }
 
 // ---------------- merge / promote (MG-654, R6-025) ----------------

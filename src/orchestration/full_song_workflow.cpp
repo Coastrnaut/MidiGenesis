@@ -246,6 +246,27 @@ Json FullSongReport::toJson() const {
     for (const auto& [k, v] : metrics) m[k] = v;
     j["metrics"] = m;
     j["basis"] = kMeasurementBasis;
+    if (timeStop) {  // MG-1631: only after a time stop, so other reports keep their bytes
+        Json t = Json::object();
+        t["message"] = timeStop->message;
+        Json cs = Json::array();
+        for (int c : timeStop->completeSections) cs.push(Json(c));
+        t["complete_sections"] = cs;
+        t["last_complete_section"] = timeStop->lastCompleteSection ? Json(*timeStop->lastCompleteSection) : Json();
+        Json rem = Json::array();
+        for (const auto& r : timeStop->remaining) {
+            Json o = Json::object();
+            o["section"] = r.section;
+            o["track"] = r.track;
+            o["from_bar"] = r.fromBar;
+            o["to_bar"] = r.toBar;
+            o["stage"] = r.stage;
+            o["key"] = r.key;
+            rem.push(o);
+        }
+        t["remaining"] = rem;
+        j["time_stop"] = t;
+    }
     return j;
 }
 
@@ -393,6 +414,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         return R::fail("orch.fullsong.options", "workers 1..16, repairs 0..4, critique rounds 0..3, positive token limits");
     if (options.variant != WorkflowVariant::Offline && !options.providers)
         return R::fail("orch.fullsong.provider", "the provider variants need a provider factory (scripted mocks unless an approved budget exists)");
+    SharedBudget budget(options.budget, options.clock);  // MG-1631: the time limit counts from the start of the compose
     auto ref = options.request ? gen::composeSong(*options.request) : offlineReference();
     if (!ref.ok()) return R::fail("orch.fullsong.reference", ref.error().message);
     const Composition reference = std::move(ref).take();
@@ -423,7 +445,6 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     auto base = service.snapshot(skeleton.value().branch);
     if (!base.ok()) return base.error();
 
-    SharedBudget budget(options.budget);
     std::atomic<std::int64_t> toolCalls{0}, repairs{0};
     int clipped = 0;
     for (const auto& w : windows) (void)windowPatch(reference, w, &clipped);
@@ -532,6 +553,13 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                     jobs.push_back(std::move(job));
                 }
                 if (jobs.empty()) continue;
+                // MG-1631: every window checks the time limit before it starts; a refused window writes nothing.
+                for (auto& job : jobs)
+                    job.work = [inner = std::move(job.work), limit = options.budget.maxWallMs](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
+                        if (shared.timeUp())
+                            return Error{"orch.parallel.budget_time", "the time limit of " + std::to_string(limit) + " ms was reached before this part started"};
+                        return inner(b, shared);
+                    };
                 ParallelOptions po;
                 po.workers = options.workers;
                 po.storeJobCandidates = false;  // the merged draft is the stage's durable result
@@ -553,12 +581,42 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         report.stages.push_back(sr);
     }
 
+    // ---- MG-1631: time stop record (the merged windows stay on the drafts; the rest is listed apart) ----
+    if (budget.timeUp()) {
+        TimeStop ts;
+        std::map<int, bool> complete;
+        for (const auto& w : windows) {
+            const WindowReport& r = records[w.key];
+            auto [it, fresh] = complete.emplace(w.section, true);
+            (void)fresh;
+            if (r.outcome != JobOutcome::Merged && r.outcome != JobOutcome::Analysis) it->second = false;
+            if (r.outcome == JobOutcome::BudgetExhausted) {
+                const char* stage = (w.kind == TaskKind::Harmony || w.kind == TaskKind::Motif) ? "foundation"
+                                    : (w.kind == TaskKind::Bass || w.kind == TaskKind::Rhythm)  ? "rhythm"
+                                                                                                : "orchestration";
+                ts.remaining.push_back({w.section, w.track, w.fromBar, w.toBar, stage, w.key});
+            }
+        }
+        if (!ts.remaining.empty()) {
+            for (const auto& [section, done] : complete)
+                if (done) ts.completeSections.push_back(section);
+            if (!ts.completeSections.empty()) ts.lastCompleteSection = ts.completeSections.back();
+            const std::int64_t ms = options.budget.maxWallMs;
+            ts.message = ms % 1000 == 0 ? "the time limit of " + std::to_string(ms / 1000) + " seconds was reached; the compose stopped before the next part"
+                                        : "the time limit of " + std::to_string(ms) + " ms was reached; the compose stopped before the next part";
+            report.timeStop = std::move(ts);
+        }
+    }
+
     // ---- final draft and review ----
     const ws::Snapshot finalDraft = base.value();
     report.finalBranch = finalDraft.branch.name;
     report.finalRevision = finalDraft.revision.id.str();
     report.finalHash = finalDraft.revision.envelopeHash;
-    if (options.critiqueRounds > 0) {
+    if (report.timeStop) {  // MG-1631: no review after a time stop
+        report.critiqueStop = kTimeStopCritique;
+        report.critiqueDetail = "the review stage did not run: the time limit was reached";
+    } else if (options.critiqueRounds > 0) {
         CritiqueLoopConfig cc;
         cc.loop = "study-review";
         cc.task = ids.next<ws::IdKind::Task>().take();

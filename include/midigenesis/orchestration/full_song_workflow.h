@@ -101,6 +101,9 @@ struct FullSongOptions {
     std::function<ai::ToolLoopResult(ai::ModelProvider& provider, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
                                      const ai::ToolLoopOptions& opts)>
         toolLoopRunner;
+    // MG-1631 test seam: the clock of the shared budget (milliseconds). Empty = the steady clock. budget.maxWallMs is
+    // counted from the start of runFullSongWorkflow and checked before every window starts.
+    std::function<std::int64_t()> clock;
 };
 
 struct StageReport {
@@ -130,6 +133,24 @@ struct WindowReport {
     std::string errorCode;
 };
 
+// MG-1631: a window not written because the time limit was reached.
+struct RemainingWindow {
+    int section = 0;
+    std::string track;
+    int fromBar = 1, toBar = 1;  // 1-based, inclusive
+    std::string stage;           // foundation | rhythm | orchestration
+    std::string key;
+};
+// MG-1631: what a time stop kept and what it left. The message names the limit only; the remaining windows are a list
+// of their own. A complete section is one whose every window was merged (or had no notes to write).
+inline constexpr const char* kTimeStopCritique = "skipped_time_stop";
+struct TimeStop {
+    std::string message;
+    std::vector<int> completeSections;  // section indices, ascending
+    std::optional<int> lastCompleteSection;
+    std::vector<RemainingWindow> remaining;  // plan order
+};
+
 struct FullSongReport {
     WorkflowVariant variant = WorkflowVariant::Offline;
     bool mock = false;
@@ -150,6 +171,8 @@ struct FullSongReport {
     std::int64_t calls = 0, toolCalls = 0, repairTurns = 0, tokens = 0, costEstimateMicros = 0;
     std::map<std::string, double> metrics;  // known symbolic metrics of the final draft
     std::vector<WindowReport> windows;      // MG-1134: plan order; not in toJson
+    // MG-1631: set when the time limit stopped the stages (JSON time_stop only then); the review stage did not run.
+    std::optional<TimeStop> timeStop;
     Json toJson() const;
 };
 
