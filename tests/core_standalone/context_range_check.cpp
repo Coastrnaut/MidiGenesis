@@ -85,14 +85,14 @@ MG_TEST_MAIN(context_range_check) {
     auto one = tl::selectBars(built.value(), s, 5, 7);
     CHECK(one.ok());
     tl::SharedSelection sel1;
-    sel1.setRange(one.value());
+    CHECK(sel1.setRange(one.value()));
     const EditorContext c1 = editorContextFromSelection(sel1, ContextSurface::Timeline);
     auto t1 = resolveContextTarget(s, c1, ContextTargetKind::Section);
     CHECK(t1.ok() && contextRangeText(s, t1.value()) == "bars 6-7 in 3/4, from bar 6 beat 1 to the end of bar 7");
     auto mid = tl::selectTicks(built.value(), s, 3 * 1920 + 240, 4 * 1920 + 10);
     CHECK(mid.ok());
     tl::SharedSelection sel2;
-    sel2.setRange(mid.value());
+    CHECK(sel2.setRange(mid.value()));
     const EditorContext c2 = editorContextFromSelection(sel2, ContextSurface::LayeredRoll);
     CHECK(c2.widened && c2.fromBar == 4 && c2.toBar == 5);
     auto t2 = resolveContextTarget(s, c2, ContextTargetKind::Section);
