@@ -67,8 +67,9 @@ two-bar span where every part stops; the findings list the later span only.
 - **FR-003**: Each run of consecutive dead bars MUST be one finding with code `song.dead_section`, advisory severity,
   status `violated`, and a song-wide location (first bar, start and end ticks, bar.beat.tick position, section label when
   a section holds the start) plus the bar count.
-- **FR-004**: Bars from the start of the song to the bar that holds the end of the last sounding note are examined;
-  later bars are not.
+- **FR-004**: Bars from the start of the song to the bar that holds the last sounding tick (the end of the last sounding
+  note minus one tick, so a note ending on a bar line does not add the empty bar after it) are examined; later bars are
+  not.
 - **FR-005**: A gap in one part, the lead included, MUST NOT produce a finding while any other part sounds in that bar.
 - **FR-008**: The result MUST use the shared findings form (schema, counts, findings) and also state the bars examined.
 - **FR-006**: The command MUST change nothing and contact nothing; the same song gives the same bytes.
