@@ -48,6 +48,12 @@ const Kind kKinds[] = {
     // MG-665: overlapping notes are kept in overflow lane tracks; the message lists the lanes (built in the report loop).
     {"mgl.decompile.overlap", Severity::Note, "same-pitch overlapping note(s) were moved to overflow lane track(s)",
      "each lane keeps the instrument and role of its track; shorten the earlier note to merge them"},
+    // MG-3764: without overflow lanes (`mgl decompile` default) same-pitch overlaps stay on their track.
+    {"mgl.decompile.overlap_trimmed", Severity::Warning,
+     "same-pitch overlapping note(s) were shortened to end where the next note of that pitch starts",
+     "use --overlap-lanes to keep them on separate <track>_overlap tracks"},
+    {"mgl.decompile.overlap_merged", Severity::Warning, "note(s) starting with another note of the same pitch were left out",
+     "use --overlap-lanes to keep them on separate <track>_overlap tracks"},
     {"mgl.decompile.duplicate_control", Severity::Warning, "duplicate controller or pitch-bend event(s) at the same tick were dropped (the last one is kept)", ""},
     {"mgl.decompile.lock", Severity::Note, "lock(s) are not carried by the plan (MGL v1 plans have no track, section or note locks)", "re-lock after compiling"},
     {"mgl.decompile.motif", Severity::Note, "motif definition(s) or motif tag(s) are not carried by the plan", ""},
@@ -82,7 +88,7 @@ struct PlanSection {
 
 }  // namespace
 
-static DecompileResult decompileImpl(const Composition& c) {
+static DecompileResult decompileImpl(const Composition& c, const DecompileOptions& options) {
     DecompileResult out;
     std::map<std::string, Counter> counters;
     auto count = [&](const char* code, const std::string& path) { counters[code].add(path); };
@@ -324,13 +330,32 @@ static DecompileResult decompileImpl(const Composition& c) {
             if (x.pitch != y.pitch) return x.pitch < y.pitch;
             return x.id < y.id;
         });
+        // MG-3764: without lanes, the start of the next note of the same pitch (in this order) bounds each note.
+        std::vector<Tick> nextSamePitch(t.notes.size(), -1);
+        if (!options.overlapLanes) {
+            std::map<int, Tick> following;
+            for (auto it = order.rbegin(); it != order.rend(); ++it) {
+                const Note& n = t.notes[*it];
+                auto f = following.find(n.pitch);
+                if (f != following.end()) nextSamePitch[*it] = f->second;
+                following[n.pitch] = n.start;
+            }
+        }
         std::vector<std::map<int, Tick>> busyUntil(1);
         const std::size_t firstLane = lanes.size();
         for (std::size_t k : order) {
-            const Note& n = t.notes[k];
+            Note n = t.notes[k];
             const std::string np = tp + "/notes/" + std::to_string(k);
             if (n.locked) count("mgl.decompile.lock", np);
             if (!n.motifId.empty()) count("mgl.decompile.motif", np);
+            if (const Tick next = nextSamePitch[k]; next >= 0 && next < n.end()) {
+                if (next <= n.start) {
+                    count("mgl.decompile.overlap_merged", np);
+                    continue;
+                }
+                n.duration = next - n.start;
+                count("mgl.decompile.overlap_trimmed", np);
+            }
             auto dur = encodeDuration(n.duration, ppq);
             auto pos = tl.tickToPosition(n.start);
             if (!dur || !pos.ok() || n.pitch < 0 || n.pitch > 127 || n.velocity < 1 || n.velocity > 127 || n.start < 0) {
@@ -450,7 +475,7 @@ static DecompileResult decompileImpl(const Composition& c) {
     return out;
 }
 
-static DecompileResult decompileMidiImpl(const std::vector<std::uint8_t>& smfBytes) {
+static DecompileResult decompileMidiImpl(const std::vector<std::uint8_t>& smfBytes, const DecompileOptions& options) {
     DecompileResult out;
     auto fail = [&](const Error& e) {
         Diagnostic d;
@@ -465,7 +490,7 @@ static DecompileResult decompileMidiImpl(const std::vector<std::uint8_t>& smfByt
     midi::ImportReport rep;
     auto comp = midi::smfToComposition(smf.value(), rep);
     if (!comp.ok()) return fail(comp.error());
-    out = decompile(comp.value());
+    out = decompile(comp.value(), options);
     for (const auto& w : rep.warnings) {
         Diagnostic d;
         d.severity = Severity::Note;
@@ -594,16 +619,20 @@ DecompileResult planOfSong(const Composition& c, std::string_view plan) {
 }  // namespace
 
 // MG-166: results of the public entry points carry bounded, sanitized diagnostics.
-DecompileResult decompile(const Composition& c) {
-    DecompileResult r = decompileImpl(c);
+DecompileResult decompile(const Composition& c) { return decompile(c, DecompileOptions{}); }
+
+DecompileResult decompile(const Composition& c, const DecompileOptions& options) {
+    DecompileResult r = decompileImpl(c, options);
     boundDiagnostics(r.diagnostics);
     return r;
 }
 
-DecompileResult decompile(const Composition& c, std::string_view plan) {
+DecompileResult decompile(const Composition& c, std::string_view plan) { return decompile(c, plan, DecompileOptions{}); }
+
+DecompileResult decompile(const Composition& c, std::string_view plan, const DecompileOptions& options) {
     DecompileResult r = planOfSong(c, plan);
     if (r.ok()) return r;
-    r = decompile(c);
+    r = decompile(c, options);
     Diagnostic d;
     d.severity = Severity::Note;
     d.code = "mgl.decompile.plan_not_used";
@@ -613,8 +642,10 @@ DecompileResult decompile(const Composition& c, std::string_view plan) {
     return r;
 }
 
-DecompileResult decompileMidi(const std::vector<std::uint8_t>& smfBytes) {
-    DecompileResult r = decompileMidiImpl(smfBytes);
+DecompileResult decompileMidi(const std::vector<std::uint8_t>& smfBytes) { return decompileMidi(smfBytes, DecompileOptions{}); }
+
+DecompileResult decompileMidi(const std::vector<std::uint8_t>& smfBytes, const DecompileOptions& options) {
+    DecompileResult r = decompileMidiImpl(smfBytes, options);
     boundDiagnostics(r.diagnostics);
     return r;
 }

@@ -33,7 +33,8 @@ sha = ev.file_hash
 def call(*args, ok=True):
     p = subprocess.run([str(cli)] + [str(a) for a in args], capture_output=True, timeout=300)
     assert (p.returncode == 0) == ok, (args[:2], p.returncode, p.stderr.decode(errors="replace")[:400])
-    return json.loads(p.stdout) if ok and p.stdout.strip() else p.stderr.decode(errors="replace")
+    # midi-export prints a plain summary line (MG-3742); only JSON output is parsed.
+    return json.loads(p.stdout) if ok and p.stdout.lstrip().startswith(b"{") else p.stderr.decode(errors="replace")
 
 
 def experiment(plan, base, workspace):

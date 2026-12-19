@@ -72,7 +72,9 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl inspect PLAN [--base FILE.mgproj]\n"
                  "  midigenesis mgl revision PLAN PROJECT.mgproj\n"
                  "  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
-                 "  midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--out FILE] [--json]\n"
+                 "  midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--overlap-lanes] [--out FILE] [--json]\n"
+                 "      same-pitch overlaps stay on their track (the earlier note is shortened, counted); --overlap-lanes moves\n"
+                 "      them to <track>_overlap tracks instead (MG-665)\n"
                  "  midigenesis mgl import FILE.abc|FILE.json [--format abc|json] [--out PLAN] [--project FILE.mgproj]\n"
                  "  midigenesis mgl schema [--out FILE]\n"
                  "  midigenesis mgl examples [--out FILE]\n"
@@ -683,11 +685,13 @@ int cmdDecompile(const Args& a) {
     const std::string& in = a.positional[0];
     int ec = 0;
     mgl::DecompileResult r;
+    mgl::DecompileOptions options;  // MG-3764: one track per lane unless --overlap-lanes
+    options.overlapLanes = a.has("overlap-lanes");
     if (endsWith(in, ".mgproj")) {
         auto c = loadComposition(in, ec);
         if (!c) return ec;
         auto plan = projectPlan(in);  // MG-1398: the plan a compiled project comes from; --notes asks for the notes
-        r = !a.has("notes") && plan && !plan.value().empty() ? mgl::decompile(*c, plan.value()) : mgl::decompile(*c);
+        r = !a.has("notes") && plan && !plan.value().empty() ? mgl::decompile(*c, plan.value(), options) : mgl::decompile(*c, options);
     } else {
         std::error_code fec;
         if (!std::filesystem::is_regular_file(pathFromUtf8(in), fec)) {
@@ -699,7 +703,7 @@ int cmdDecompile(const Args& a) {
             std::cerr << "error: cannot read '" << in << "': " << bytes.error().message << "\n";
             return code(CliExit::Io);
         }
-        r = mgl::decompileMidi(bytes.value());
+        r = mgl::decompileMidi(bytes.value(), options);
     }
     printDiagnostics(in, r.diagnostics);
     if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
@@ -858,7 +862,7 @@ int runMglCommand(int argc, char** argv) {
         return cmdGrammar(g);
     }
     if (sub == "decompile") {  // MG-1398: own option set (--notes)
-        Args d = parseArgs(argc, argv, 3, {"out"}, {"json", "notes"});
+        Args d = parseArgs(argc, argv, 3, {"out"}, {"json", "notes", "overlap-lanes"});
         if (!d.error.empty()) return usage(d.error);
         return cmdDecompile(d);
     }

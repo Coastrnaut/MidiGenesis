@@ -612,6 +612,24 @@
       "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
     },
     {
+      "code": "mgl.decompile.overlap_merged",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "warning",
+      "stage": "decompile",
+      "template": "{n} note(s) starting with another note of the same pitch were left out",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.overlap_trimmed",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "warning",
+      "stage": "decompile",
+      "template": "{n} same-pitch overlapping note(s) were shortened to end where the next note of that pitch starts",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
       "code": "mgl.decompile.plan_not_used",
       "hint": "sometimes",
       "rule": "decompile checks",
@@ -2422,6 +2440,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 252,
+  "count": 254,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

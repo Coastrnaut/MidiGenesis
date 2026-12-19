@@ -201,6 +201,20 @@ its own round trip before it writes. A refusal (`chart.import.parse_failed`, `no
 `no_section_cut`, `too_large`, `roundtrip_mismatch`) exits 4, names the code on standard error and writes nothing.
 `midi-export` reads charts up to 16 MiB.
 
+`midi-export FILE.mgchart --dialect ...` prints `midi-export: warnings=W unplayed_controls=U programs=N` on standard
+output (MG-3742): U counts the authored controls the export cannot play (`chart.control.outside`,
+`chart.control.ramp_past_end`, `chart.velocity.not_carried`, `chart.velocity.rest_only`, `chart.mark.short_ignored`).
+`--strict-warnings` makes any warning exit 5 before a file is written. `midigenesis chart lint FILE --dialect
+funk|industrial [--json]` lists the same unplayed-control findings (`mg.chart.lint/1` with `--json`; exit 0 clean,
+5 findings, 4 a broken chart). `--sound-programs` (MG-3747) writes each lane's `SOUND` program as one program change at
+tick 0 (the `LANE` line, then the lane's own `SOUND`, then `SOUND KIT` for drum lanes) and lists them on standard error; without
+it the bytes are unchanged.
+
+`midigenesis delivery-audit DIR --manifest FILE [--json]` (MG-3754) checks a delivery folder against a tab-separated
+manifest (`FILE<TAB>SHA256[<TAB>TRACKS[<TAB>PROGRAMS]]`, `#` comments): it names missing files, hash, track-name and
+program differences, and unlisted files (`mg.delivery.audit/1` with `--json`). It writes nothing; exit 0 when the
+folder matches, 5 with findings, 2 for a bad manifest, 3 for an unreadable folder.
+
 `midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--out NEW.mgchart]`
 (MG-3644) writes the full notes of whole lanes in one step. The request is
 `{"schema":"mg.chart.replace/1","dialect":"funk","source_sha256":PARENT_SHA,

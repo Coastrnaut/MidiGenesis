@@ -255,6 +255,9 @@ struct ChartDocument {
     std::map<std::string, std::string> aliasKind;
     std::vector<Layer> layers;
     std::map<std::string, LaneMidi> laneMidi;  // MG-3714: LANE lines by lane code
+    // MG-3747: the program of each SOUND line that names one, by lane code or "KIT" (the last line wins), with its line.
+    // Read always; written into the MIDI only with ExpandOptions::soundPrograms.
+    std::map<std::string, std::pair<int, int>> soundPrograms;  // target -> {program 0..127, line}
     int ppq = 480;              // MG-3714: PPQ line (CHART 3); other than 480 only TAKE content
     int ppqLine = 0;
     bool exactMap = false;      // MG-3714: any MAP line
@@ -322,6 +325,7 @@ struct BuiltLane {
     std::vector<BuiltEvent> events;
     std::vector<int> wireOrder{};
     std::optional<int> program{};  // MG-3714: a LANE line's program (program change at tick 0)
+    std::string programSource{};   // MG-3747: "" none, "lane" (LANE line), "sound" (own SOUND line), "kit" (SOUND KIT)
 };
 struct BuiltMeta {
     int tick = 0;
@@ -353,6 +357,10 @@ struct ExpandOptions {
     // MG-3671: expand on the written grid (no swing, no pattern late=, no lane looseness) to pair intended unisons. Never
     // used for delivered bytes; off by default, so every existing output is unchanged.
     bool writtenGrid = false;
+    // MG-3747: write each lane's SOUND program (LANE program first, then the lane's own SOUND line, then SOUND KIT for the
+    // dialect's drum lanes) as the tick-0 program change, and drop the CHART 3 "SOUND writes nothing" warning of each
+    // line applied. Off by default: only the chart exports (midi-export, chart.export_midi) switch it on.
+    bool soundPrograms = false;
 };
 
 // Expands a read document with the builder's exact rules. Song-level remarks of the build (unused patterns, bars

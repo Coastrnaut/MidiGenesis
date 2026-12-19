@@ -232,6 +232,8 @@ Instances: 3825 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.decompile.motif` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.mute_solo` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.overlap` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
+| `mgl.decompile.overlap_merged` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
+| `mgl.decompile.overlap_trimmed` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.plan_not_used` | decompile | mgl.decompile.plan_level_roundtrip covers it: it needs a project with an edited song, not a plan text |
 | `mgl.decompile.pressure` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.program_change` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
