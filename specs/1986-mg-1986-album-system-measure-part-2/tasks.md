@@ -25,6 +25,11 @@
 
 - [x] T008 Build and run `album.transition_detectors`; confirm the design doc thresholds match the code constants (SC-002)
 
+## Tasks step (Skill tool, 2026-12-19)
+
+Re-run through `/speckit-tasks`: every user story, entity and contract clause maps to T001-T008 in the required
+format; the not-evaluated report of data-model.md (reason only, no evidence) is part of T003 and T006. No task added.
+
 ## Dependencies
 
 T001 -> T002 -> T003..T005 -> T006; T007 after T002. US2 needs only the song reading.
