@@ -90,7 +90,9 @@ the v1 titles, and the combined §9 rerun reports the v1 165 before and after (A
 - **FR-002**: The bounds MUST be the table below; "open" means no bound (every MIDI pitch 0..127 is in range).
 - **FR-003**: Industrial lead guitar MUST be bounded 35..91 (definition in Clarifications).
 - **FR-004**: Each range fault line whose margin exceeds 12 semitones MUST carry a role diagnostic: the program, its
-  family and the lane's role word, and whether they agree.
+  family and the lane's role word, and whether they agree. The role word agrees when it maps to the program's family:
+  bass to bass or synth, guitar to guitar, piano and chords to keyboard, strings to strings, winds to winds, brass to
+  brass, pad, lead and arpeggio to synth or keyboard; a role word "other" or a drum role never agrees.
 - **FR-005**: `midigenesis target lanes FILE --rules R [--dialect D] [--json]` MUST list, per non-drum lane in file
   order: name, program, role word, family, bounds (or open), notes, out-of-range notes, largest margin, role agreement.
   It writes nothing and exits 0 (2 usage, 3 input or rules error).
