@@ -1,6 +1,8 @@
 // MG-481 Roles dock host.
 #include "role_views_host.h"
 
+#include "album_loop_panel.h"
+
 #include <QComboBox>
 #include <QFormLayout>
 #include <QLabel>
@@ -115,6 +117,8 @@ void RoleViewsHost::buildViews() {
     add(new AgentFiltersPanel(*sessions_, &registry_, tabs_), "filters", tr("Filters"));
     add(new RoleConfigPanel(*song, *sessions_, registry_, ai::ConsentPolicy{}, tabs_), "settings", tr("Role settings"));
     add(new ReviewerDashboardPanel(*song, *sessions_, tabs_), "coverage", tr("Review coverage"));
+    // MG-1596: run the autonomous album loop offline on draft branches and watch its curve, decisions and faults.
+    if (auto factory = doc_->workerStoreFactory()) add(new AlbumLoopPanel(song, factory, tabs_), "album_loop", tr("Album loop"));
     const QString sid = session_->currentData().toString();
     auto parsed = ws::SessionId::parse(sid.toStdString());
     if (parsed.ok()) {

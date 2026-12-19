@@ -106,6 +106,8 @@ MG_TEST_MAIN(export_assistant_core_check) {
     CHECK(run.value().audioError.empty());
     ProductionOptions po;
     po.name = "Assist Song";
+    // MG-1517 FR-004: the reference is `midi-export` without --articulations (its "none" map).
+    po.articulation = builtinArticulationMap("none", c.timeMap.ppq()).take();
     auto prod = exportProductionMidi(c, (base / "b").string(), po);
     CHECK(prod.ok());
     for (const auto& f : prod.value().files) CHECK(bytes(base / "a" / "Assist Song" / f) == bytes(base / "b" / "Assist Song" / f));

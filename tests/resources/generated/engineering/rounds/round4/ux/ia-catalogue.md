@@ -19,9 +19,9 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 |---|---|---|
 | Create and AI composer | Brief, plan, run and advanced creation tools. | MGL plan, Generators, AI composer, Composer session, Compose with AI steps, Brief, Templates, Prompt history, Plan card, Plan editor, Region instructions, Inline correction, Run policy, Run controls, Next step, Offline fallback, AI verbs, Kept candidates, Song factory |
 | Edit | Note, chord and track editing panels. | Tracks, Chords, Context inspector, Region locks |
-| Arrange and sound | Sections, tracks, lanes, instruments and mixing. | Sound (instrument preview), Instrument browser, Track mixer, Energy curve, Harmony lane, Motif lane, Section inspector, Track manager, Arrangement templates |
+| Arrange and sound | Sections, tracks, lanes, instruments and mixing. | Sound (instrument preview), Instrument browser, Track mixer, Energy curve, Harmony lane, Motif lane, Album, Section inspector, Track manager, Arrangement templates |
 | Review and compare | Proposals, candidates, quality and alternatives. | Quality, Alternatives (Variations), Evaluation, Compare candidates, Composer workbench, Approvals, Proposal details, Variant generation, Candidates, Differences, Side by side, A/B listening, Metric comparison, Candidate notes, Preferences, Revision requests, Ranking, Timeline comparison |
-| AI roles | What each AI role is doing and did. | Roles, Role catalogue, Task cards, Progress map, Filters, Role settings, Review coverage, Queue, Findings, Hand-offs, Conflicts, Results, Stage history, AI work overlay |
+| AI roles | What each AI role is doing and did. | Roles, Role catalogue, Task cards, Progress map, Filters, Role settings, Review coverage, Queue, Findings, Hand-offs, Conflicts, Results, Stage history, Album loop, AI work overlay |
 | AI setup and cost | Providers, consent, budgets and cost. | AI providers, AI setup (Models), Provider studio, Cost and tokens |
 | Song, files and history | Library, backups and versions. | Library |
 | Status and tasks | Background jobs and notifications. | Jobs, AI activity, Notifications |
@@ -31,13 +31,13 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Home | Items |
 |---|---|
 | Command palette only | 15 |
-| In Arrange:  | 14 |
+| In Arrange:  | 15 |
 | In Create:  | 26 |
 | In Edit:  | 12 |
 | In Header:  | 64 |
 | In Review:  | 41 |
 | In Start:  | 20 |
-| Panels > AI roles | 6 |
+| Panels > AI roles | 7 |
 | Panels > Create and AI composer | 3 |
 | Retire | 2 |
 | Settings > AI | 10 |
@@ -74,7 +74,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Task event strip (`area:taskStrip`) | AI task events on the arrangement bar axis. | composer, reviewer | sometimes | review | no | Under the Arrange timeline | In Arrange: below timeline | - | Tab from the timeline | MG-595 | Shows where stored AI tasks touched the song, bar by bar. Select an event to see its details. |
 | AI action keys (`area:aiActionKeys`) | Window-wide keys for the AI actions on the current selection, section or track. | composer, producer | sometimes | edit | no | AI actions toolbar and editor context menus | In Edit: selection actions | - | Ctrl+Alt+G, Ctrl+Alt+Y, Ctrl+Alt+E | MG-594 | Regenerate, vary or revise the selection with AI. You see a preview first and approve every change. |
 
-## Docks (24)
+## Docks (25)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -96,6 +96,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Energy curve (`dock:dockEnergyCurve`) | Energy per bar, aligned to the timeline. | composer, producer | rare | arrange | no | Shown on the Arrange page (professional level) (MG-596) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | See how the energy of the song rises and falls, bar by bar, under the timeline. |
 | Harmony lane (`dock:dockHarmonyLane`) | Chords per bar, aligned to the timeline. | composer, producer | sometimes | arrange | no | Shown on the Arrange page (professional level) (MG-596) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | See the chords under the timeline, bar by bar. |
 | Motif lane (`dock:dockMotifLane`) | Where motifs return, aligned to the timeline. | composer, producer | rare | arrange | no | Shown on the Arrange page (professional level) (MG-596) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | See where melodic ideas come back in the song. |
+| Album (`dock:dockAlbum`) | The album's tracks in order, with create, add track, order, check and export (the studio album commands). | composer, producer | rare | arrange | no | Shown on the Arrange page (professional level) (MG-1414) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | Plan an album, add songs as tracks, order and check it, and export the album bundle. |
 | Context inspector (`dock:dockInspector`) | Properties of the selected track, bars, notes or chord. | composer, producer | sometimes | edit | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Edit: right | Edit | Ctrl+2, then F6 | MG-596 | Shows and edits the properties of what you selected: track, bars, notes or chord. |
 | Notifications (`dock:dockNotifications`) | Messages about saves, tasks and providers, newest first. | new_user, composer, reviewer | sometimes | status | no | Shown on the Create page (professional level); Review > History page (professional level) (MG-596) | In Header: notifications | Status and tasks | Click the bell in the header | MG-595 | Messages from the studio: saves, finished tasks, problems. Read them later; nothing is lost. |
 | AI providers (`dock:dockProviders`) | Provider setup and provider studio (MG-399). | new_user, composer, developer | rare | ai_setup | no | No page shows it by default; View > Panels mirror and the AI settings page (MG-596); Panels tab anchor (MG-597) | Settings > AI | AI setup and cost | Click the connection status in the header | MG-601 | Connect Claude or a local model, see consent, budgets and limits. Opening this never contacts a provider. |
@@ -103,7 +104,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Section inspector (`dock:dockSectionEdit`) | Rename, move, resize and split song sections. | composer, producer | sometimes | arrange | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Arrange: right | Arrange and sound | Ctrl+3, then F6 | MG-596 | Change the sections of the song: name, length, order. Each change is one undo step. |
 | Track manager (`dock:dockTrackManager`) | Add, remove, rename and reorder tracks. | composer, producer | sometimes | arrange | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Arrange: left | Arrange and sound | Ctrl+3, then F6 | MG-596 | Add, remove, rename and reorder tracks. Removing a track asks first. |
 
-## Dock tabs (44)
+## Dock tabs (45)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -151,6 +152,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Conflicts (`tab:dockRoles/conflicts`) | Overlapping task changes to resolve. | composer, reviewer, developer | sometimes | review | no | Roles > Conflicts | In Review: conflicts | AI roles | Ctrl+Tab, then AI roles | MG-600 | Tasks whose changes overlap. Choose which one to keep. |
 | Results (`tab:dockRoles/results`) | Result summary of the session. | composer, reviewer, developer | sometimes | review | no | Roles > Results | In Review: results | AI roles | Ctrl+Tab, then AI roles | MG-600 | A summary of what the session produced. |
 | Stage history (`tab:dockRoles/stages`) | Stages the session went through. | composer, reviewer, developer | sometimes | create | no | Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597) | Panels > AI roles | AI roles | Ctrl+Tab, then AI roles | MG-597 | The stages of the session in order, with times. |
+| Album loop (`tab:dockRoles/album_loop`) | Run the autonomous album loop offline and watch its anytime curve, decision log and fault counts. | composer, producer | rare | create | no | Roles > Album loop (MG-1596) | Panels > AI roles | AI roles | Ctrl+Tab, then AI roles | MG-596 | Runs the album loop offline from an album brief; the view is the same one `studio auto album-status` prints. Nothing is sent. |
 
 ## Built panels not hosted today (4)
 

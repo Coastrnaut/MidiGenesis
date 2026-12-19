@@ -32,6 +32,9 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_link_libraries(test_fault_corruption PRIVATE mg_workspace_qt Qt6::Sql)
     # Chore C31 (2026-12-07): not RUN_SERIAL; every case works in its own QTemporaryDir (no shared file).
     set_tests_properties(test_fault_corruption PROPERTIES TIMEOUT 900)
+    # MG-2112 AC-2: an older verified version exports unchanged when the newest version's stored content is damaged.
+    add_test(NAME backlog.cap_0497.ac02_export_older_verified_revision_when_ COMMAND mg_qt_tests test_fault_corruption olderVerifiedRevisionExports)
+    set_tests_properties(backlog.cap_0497.ac02_export_older_verified_revision_when_ PROPERTIES TIMEOUT 300 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
 # MG-565: concurrent edit race on a real song file through the single writer queue: every interleaving of the person's

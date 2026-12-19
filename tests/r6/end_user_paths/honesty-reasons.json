@@ -659,6 +659,22 @@
       "reason": "Build-1000 export, lane, score-check and render drivers (tests/cmake). Every check reads the written files or the command's output and exit code and stops at once with message(FATAL_ERROR) on the first failure (ps_check of tests/cmake/production_song.cmake, the drivers' own check, lanes or stop helpers; no SEND_ERROR), so a failing case exits non-zero without the OK line; `<name>: OK` is the script's last line, printed only after every check passed. Reviewed in fix round 1 (2026-12-14)."
     },
     {
+      "id": "mg-2112-export-locked-bend",
+      "programs": [
+        "export_locked_bend.cmake"
+      ],
+      "reason": "MG-2112 backlog.cap_0497 ac01 (MODE=locked) and ac03 (MODE=bend) driver on midigenesis midi-export. Every check (exit codes, the refusal code and message, no file written, the bend back to centre read back through the product import) is a ps_check of tests/cmake/production_song.cmake, which stops at once with message(FATAL_ERROR) on the first failure, and an unknown MODE is a FATAL_ERROR too; the OK line is the script's last line, printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "batch-1220-export-album-drivers",
+      "programs": [
+        "export_studio_production.cmake",
+        "export_text_notation.cmake",
+        "studio_album_create_tracks.cmake"
+      ],
+      "reason": "MG-1517 backlog.cap_0172 ac01 (studio export equals midi-export), MG-1524 backlog.cap_0173 ac03 (LilyPond and ABC text notation) and MG-1724 backlog.cap_0265 ac01 (album create with a planned track list) drivers. The two export drivers check every exit code, file and report line with ps_check of tests/cmake/production_song.cmake, which stops at once with message(FATAL_ERROR); the album driver stops with FATAL_ERROR on a wrong exit code and counts every field mismatch, ending with FATAL_ERROR when any was counted. In all three the OK line is the last line, printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "build-1000-shared-cache-and-rule-parity",
       "programs": [
         "shared_cache_test.cmake",

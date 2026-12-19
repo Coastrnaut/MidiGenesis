@@ -87,8 +87,8 @@ MG_TEST_MAIN(agentviz_role_catalog_check) {
         check(!capabilityText(e.capability).empty(), "capability text");
         if (!p.mayUseProvider) check(capabilityText(e.capability).find("never consults a model provider") != std::string::npos, "offline-only wording");
     }
-    check(runnable == 16, "16 runnable roles (8 task kinds + 9 coordinator, reviewer in both)");
-    check(entry(none, "percussion_specialist").status == RoleCatalogStatus::ContractOnly, "percussion contract only");
+    check(runnable == 19, "19 runnable roles (MG-1589: the five opt-in specialists have the proposal stage; the coordinator stays contract only)");
+    check(entry(none, "coordinator").status == RoleCatalogStatus::ContractOnly, "coordinator contract only");
     check(none.text().find("contract only") != std::string::npos, "text names contract only");
 
     // Cues: unique words and symbols for the six statuses, every colour token exists in all three themes.
@@ -156,7 +156,7 @@ MG_TEST_MAIN(agentviz_role_catalog_check) {
         check(entry(cat, "melody_specialist").status == RoleCatalogStatus::Assigned, "melody (queued motif) assigned");
         check(entry(cat, "melody_specialist").countsText() == "1 queued of 1", "melody counts");
         check(entry(cat, "music_theorist").status == RoleCatalogStatus::Available, "theorist available");
-        check(entry(cat, "percussion_specialist").status == RoleCatalogStatus::ContractOnly, "percussion contract only");
+        check(entry(cat, "coordinator").status == RoleCatalogStatus::ContractOnly, "coordinator contract only");
         check(cat.countWithStatus(RoleCatalogStatus::Completed) == 1 && cat.countWithStatus(RoleCatalogStatus::Skipped) == 1, "status counts");
         const std::string text = cat.text();
         for (const char* w : {"available", "assigned", "skipped", "completed", "contract only"}) check(text.find(w) != std::string::npos, "text word");
@@ -225,6 +225,6 @@ MG_TEST_MAIN(agentviz_role_catalog_check) {
         check(failed.text().find(failed.problemCode) != std::string::npos, "problem named");
     }
 
-    if (failures == 0) std::printf("agentviz_role_catalog_check: OK (20 roles, 16 runnable, 6 cues)\n");
+    if (failures == 0) std::printf("agentviz_role_catalog_check: OK (20 roles, 19 runnable, 6 cues)\n");
     return failures == 0 ? 0 : 1;
 }

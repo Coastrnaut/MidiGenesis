@@ -314,8 +314,10 @@ int cmdRecord(const std::vector<std::string>& args) {
     const std::string action = args[3];
     cli::OptionTable t;
     if (action == "init") t.valued = {"header"};
-    else if (action == "event")
+    else if (action == "event") {
         t.valued = {"kind", "author-kind", "author", "author-version", "session", "reason", "file", "data", "attempt"};
+        t.repeatable = {"file"};  // MG-1646: --file is documented as repeatable
+    }
     else if (action == "check") t.flags = {"study"};
     else if (action == "show") t.valued = {};
     else return factoryUsage();

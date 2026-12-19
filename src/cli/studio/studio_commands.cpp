@@ -241,6 +241,7 @@ void addBuiltinCommands(Registry& r) {
     addReproduceCommand(r);  // MG-670
     addLabCommand(r);  // MG-720
     addTheoryCommands(r);    // MG-757
+    addSongMeasureCommands(r);  // MG-1647..1649
     addTheoryFixturesCommands(r);  // MG-924..926
     addScriptCommands(r);    // MG-697
     addSongCommands(r);      // MG-696

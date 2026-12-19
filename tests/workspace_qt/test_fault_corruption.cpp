@@ -30,6 +30,7 @@
 #include <vector>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/autosave.h"
@@ -283,6 +284,7 @@ private slots:
     void backups();
     void archives();
     void incompleteJournal();
+    void olderVerifiedRevisionExports();  // MG-2112 AC-2
 };
 
 // Every page at four fixed offsets plus seeded random offsets: never silent; the damaged copy is never changed by the
@@ -740,6 +742,94 @@ void TestFaultCorruption::incompleteJournal() {
     qInfo("MG-564 incomplete journal: %zu frames, %zu cases (every boundary, every mid-frame, 3 damaged frames): every case recovered "
           "to an acknowledged version with its exact history, integrity clean; landing versions: %s",
           static_cast<std::size_t>(frames), cases.size(), dist.c_str());
+}
+
+// MG-2112 AC-2: the stored content of the newest version is damaged (in a copy); reading it fails with a typed error,
+// and the second newest version, read by its id, still gives the same MIDI bytes as before the damage.
+void TestFaultCorruption::olderVerifiedRevisionExports() {
+    QTemporaryDir dir;
+    const QString original = dir.filePath(QStringLiteral("song.sqlite"));
+    Truth truth;
+    QVERIFY(makeSong(original, &truth));
+    QVERIFY(truth.order.size() >= 2);
+    const std::string newest = truth.order[0], older = truth.order[1];
+    const QByteArray originalHash = sha(original);
+    auto midiOf = [](const mg::Composition& c) { return mg::midi::writeSmf(mg::midi::compositionToSmf(c, mg::midi::SmfExportVersion::V3)); };
+    std::vector<std::uint8_t> before;
+    {
+        SqliteOptions o;
+        o.readOnly = true;
+        auto store = SqliteWorkspaceStore::open(original.toStdString(), o);
+        QVERIFY(store.ok());
+        auto svc = WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        auto snap = svc.value().snapshotAt(older);
+        QVERIFY(snap.ok());
+        before = midiOf(snap.value().envelope.score);
+    }
+    QVERIFY(!before.empty());
+    QStringList hashes;
+    {
+        QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg2112_blobs"));
+        c.setDatabaseName(original);
+        c.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
+        QVERIFY(c.open());
+        QSqlQuery q(c);
+        QVERIFY(q.exec(QStringLiteral("SELECT hash FROM blobs ORDER BY hash")));
+        while (q.next()) hashes << q.value(0).toString();
+        c.close();
+    }
+    QSqlDatabase::removeDatabase(QStringLiteral("mg2112_blobs"));
+    int newestDamaged = 0, olderExported = 0;
+    int n = 0;
+    for (const QString& h : hashes) {
+        const QString copy = dir.filePath(QStringLiteral("v%1.sqlite").arg(n++));
+        QVERIFY(QFile::copy(original, copy));
+        {
+            QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg2112_tamper"));
+            c.setDatabaseName(copy);
+            QVERIFY(c.open());
+            QSqlQuery get(c);
+            QVERIFY(get.exec(QStringLiteral("SELECT data FROM blobs WHERE hash = '%1'").arg(h)) && get.next());
+            QByteArray data = get.value(0).toByteArray();
+            get.finish();
+            QVERIFY(!data.isEmpty());
+            data[data.size() - 1] = static_cast<char>(data[data.size() - 1] ^ 0x01);
+            QSqlQuery q(c);
+            q.prepare(QStringLiteral("UPDATE blobs SET data = ? WHERE hash = ?"));
+            q.addBindValue(data);
+            q.addBindValue(h);
+            const bool updated = q.exec();
+            q.finish();
+            c.close();
+            QVERIFY(updated);
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("mg2112_tamper"));
+        SqliteOptions o;
+        o.readOnly = true;
+        auto store = SqliteWorkspaceStore::open(copy.toStdString(), o);
+        if (!store.ok()) continue;
+        auto svc = WorkspaceService::open(*store.value());
+        if (!svc.ok()) continue;
+        auto newestSnap = svc.value().snapshotAt(newest);
+        if (newestSnap.ok()) {
+            // Never wrong music: a version that still reads is the stored truth.
+            QVERIFY(canon(newestSnap.value().envelope.score) == truth.music[newest]);
+            continue;
+        }
+        ++newestDamaged;  // the newest version is unreadable with a typed error
+        QVERIFY(!newestSnap.error().code.empty());
+        auto olderSnap = svc.value().snapshotAt(older);
+        if (!olderSnap.ok()) continue;  // the damage hit content both versions share
+        QVERIFY(canon(olderSnap.value().envelope.score) == truth.music[older]);
+        QVERIFY2(midiOf(olderSnap.value().envelope.score) == before, "the older version's MIDI differs after the newest was damaged");
+        ++olderExported;
+    }
+    QCOMPARE(sha(original), originalHash);
+    QVERIFY2(newestDamaged > 0, "no damaged blob made the newest version unreadable");
+    QVERIFY2(olderExported > 0, "no copy with an unreadable newest version still exported the older version");
+    qInfo("MG-2112 older verified version: %d copies with the newest unreadable, %d of them export the older version unchanged", newestDamaged,
+          olderExported);
 }
 
 MG_QTEST_GUILESS_MAIN(test_fault_corruption, TestFaultCorruption)

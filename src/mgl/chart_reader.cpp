@@ -646,7 +646,24 @@ void Reader::line(int n, const std::string& ln) {
 //   PPQ <1..32767>                          (other than 480: no PAT or LAYER, sections hold only TAKE, METRE, CHORDS)
 //   MAP exact | MAP TEMPO <tick> <us> | MAP METRE <tick> <num>/<den> <clocks> <32nds> | MAP KEY <tick> <sf> <mi>
 // Any MAP line puts the song in exact-map mode: its tempo, time signature and key events are the MAP events only.
-void Reader::importLine(int n, const std::string& word, const std::string& r) {
+void Reader::importLine(int n, const std::string& word, const std::string& raw) {
+    // MG-3729: LANE ... name="TEXT" is the last option; TEXT may hold spaces, never a double quote.
+    std::string r = raw, laneName;
+    bool named = false;
+    if (word == "LANE") {
+        const auto at = r.find("name=\"");
+        if (at != std::string::npos) {
+            if (at == 0 || (r[at - 1] != ' ' && r[at - 1] != '\t')) bad("LANE name= is a separate option, like name=\"08 Bass\"");
+            const auto close = r.find('"', at + 6);
+            if (close == std::string::npos) bad("LANE name= has no closing quote");
+            laneName = r.substr(at + 6, close - at - 6);
+            if (laneName.empty() || laneName.size() > 200) bad("LANE name= takes 1 to 200 bytes");
+            if (laneName.find_first_of("\r\n") != std::string::npos) bad("LANE name= takes no line break");
+            if (!py::strip(r.substr(close + 1)).empty()) bad("LANE name= is the last option");
+            r = r.substr(0, at);
+            named = true;
+        }
+    }
     const auto w = py::split(r);
     const auto integer = [&](const std::string& x, std::int64_t lo, std::int64_t hi, const char* what) {
         bool digits = !x.empty();
@@ -670,6 +687,7 @@ void Reader::importLine(int n, const std::string& word, const std::string& r) {
             else bad("unknown or repeated LANE option " + p.head);
         }
         if (!channel) bad("LANE needs channel=1..16");
+        if (named) m.name = laneName;
         d_.laneMidi.emplace(w[0], m);
     } else if (word == "PPQ") {
         if (w.size() != 1) bad("PPQ takes one number");

@@ -20,6 +20,8 @@
 #include "midigenesis/orchestration/factory_cells.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 
+#include "option_table.h"
+
 namespace mg::cli {
 
 namespace fac = mg::ai::factory;
@@ -198,6 +200,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
+    if (const std::string twice = firstRepeatedOption(args, 1); !twice.empty())  // MG-1646: no option of the batch runner repeats
+        return refuse(err, "cli.usage", repeatedOptionMessage(twice, "factory " + sub));
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
         if (flags.count(args[i])) { opt[args[i]] = "1"; continue; }
@@ -406,6 +410,9 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                     << planned.value()["caps"]["cell_worst_usd_eq"].dump() << " per cell)\n";
         for (const auto& c : pool.value())
             out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << "  " << c.title << "\n";
+        if (!r.cell1System.empty())  // MG-3719: the system text the program receives before the request
+            out << "cell " << pool.value().front().number << " system text (exact bytes, between the lines):\n-----\n" << r.cell1System
+                << "\n-----\n";
         out << "cell " << pool.value().front().number << " outbound text (exact bytes, between the lines):\n-----\n"
             << r.cell1Text << "\n-----\nnothing was sent\n";
         return 0;

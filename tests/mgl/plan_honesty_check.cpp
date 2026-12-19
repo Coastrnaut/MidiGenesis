@@ -416,8 +416,13 @@ int planValueNobodyChose() {
     const auto stored = planner.attempt(out.value().attempt);
     PH_CHECK(stored.ok() && stored.value() && stored.value()->divergences.size() == 2 && stored.value()->draft->brief.tempoBpm == 120);
 
-    // The request to the AI is the same under both rules.
-    PH_CHECK(orch::llmPlanRequestDigest(orch::llmPlanRequest(base)) == orch::llmPlanRequestDigest(orch::llmPlanRequest(registered)));
+    // MG-1288: when the plan decides, the request leaves out the tempo and metre nobody chose; the registered rule
+    // still sends both lines, as before.
+    std::string decidesText, registeredText;
+    for (const auto& t : orch::llmPlanRequest(base).turns) decidesText += t.text + "\n";
+    for (const auto& t : orch::llmPlanRequest(registered).turns) registeredText += t.text + "\n";
+    PH_CHECK(decidesText.find("Tempo:") == std::string::npos && decidesText.find("Metre:") == std::string::npos);
+    PH_CHECK(registeredText.find("Tempo: 120 BPM") != std::string::npos && registeredText.find("Metre: 4/4") != std::string::npos);
     return 0;
 }
 

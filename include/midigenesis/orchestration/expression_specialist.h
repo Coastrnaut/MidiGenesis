@@ -120,4 +120,48 @@ struct ExprResult {
 ExprResult proposeExpression(const Snapshot& snapshot, const ExprRequest& request, const RoleContext& ctx = {});
 ChangeRequest expressionProposal(const Snapshot& snapshot, const ExprCandidate& candidate);
 
+// MG-2171 performance curves: a second proposal kind for one track and one plan section, beside the note shapes above.
+// ritardando: tempo points, one per beat over the section's last `bars` bars, strictly slowing to base x (1 - percent/100)
+// (whole BPM, repeated values left out), the tempo in force restored at the next section's start (none after the last).
+// sustain_pedal: controller 64 value 127 at each bar start of the section, 0 half a beat before each bar's end.
+// expression_swell: controller 11 on every beat of the section, rising linearly from 64 to 127.
+// Each candidate is a plan revision (TEMPO points, one PATCH of cc directives) dry-run on a private copy; it is offered
+// only when every note is unchanged and the intended tempo points or controller events are present. Deterministic.
+inline constexpr int kPerfCurveDefaultPercent = 20;
+inline constexpr int kPerfCurveDefaultBars = 2;
+
+enum class PerfCurve { Ritardando, SustainPedal, ExpressionSwell };
+std::string perfCurveName(PerfCurve c);  // ritardando | sustain_pedal | expression_swell
+std::optional<PerfCurve> perfCurveFromName(const std::string& name);
+
+struct PerfCurveRequest {
+    std::string track;
+    std::string section;  // plan section name
+    std::string curve;    // "" = every curve
+    int slowdownPercent = kPerfCurveDefaultPercent;  // 5..50 (ritardando)
+    int bars = kPerfCurveDefaultBars;                 // 1..8 and at most the section's bars (ritardando)
+};
+
+struct PerfCurveCandidate {
+    std::string id;  // curve-<name>
+    PerfCurve curve = PerfCurve::Ritardando;
+    std::string track;
+    std::vector<std::pair<Tick, double>> tempos;  // added tempo points (tick, BPM), by tick
+    std::vector<ControlEvent> controls;           // added controller events on the track, by tick
+    mgl::Document plan;                           // revised plan
+    std::uint64_t seed = 1;                       // compile seed (the score's seed)
+    std::string rationale;
+};
+
+struct PerfCurveResult {
+    std::vector<PerfCurveCandidate> candidates;  // curve order
+    std::vector<std::string> dropped;
+    ExprError error;  // orch.expr.bad_request | orch.expr.locked | orch.expr.infeasible
+    Provenance provenance;
+    bool ok() const { return error.code.empty(); }
+};
+
+PerfCurveResult proposePerformanceCurves(const Snapshot& snapshot, const PerfCurveRequest& request);
+ChangeRequest performanceCurveProposal(const Snapshot& snapshot, const PerfCurveCandidate& candidate);
+
 }  // namespace mg::orch

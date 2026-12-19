@@ -94,11 +94,20 @@ struct ComposeRequest {
     // MG-1645 (opt-in; false = the exact existing route): in 6/8, 9/8 and 12/8 the pattern engines count dotted beats
     // (Context::compoundBeats). `generate --beats dotted` switches it on; the song keeps it (kBeatsMetadata).
     bool compoundBeats = false;
+    // MG-1613 lyric prosody (opt-in; empty = the exact existing route): a lyric with hyphen-split syllables and
+    // apostrophe stress marks (lyric_prosody.h). After the song is built, the first lead track gets one note per syllable
+    // from the first verse section, stressed syllables on strong beats; report notes say how many were set.
+    std::string lyrics;
     // MG-1068 opt-in recipe seam: explicit roles (strategy, instrument, declared range, minimum energy, track name).
     // Empty = the preset roles path, unchanged. Non-empty: exactly these roles (`roles` must be empty, else
     // song.bad_roles); a role with low/high >= 0 passes that range to its engine and, after arrangement, pitched notes
     // outside it are moved by octaves into it (counted in ComposeReport::rangeMoves).
     std::vector<RoleSpec> roleSpecs;
+    // MG-1463 final-chorus key lift (semitones, -11..11; 0 = the exact existing route). The last section of type "chorus"
+    // and everything after it are lifted: pitched notes starting there (not Drums/Percussion, not channel 10) move by the
+    // lift (octave-folded into 0..127), chords starting there are rebuilt from their roman numeral in the lifted key, and
+    // one KeyChange is recorded at that section's bar. Errors: song.bad_lift, song.no_final_chorus.
+    int finalChorusLift = 0;
 };
 
 struct ComposeReport {

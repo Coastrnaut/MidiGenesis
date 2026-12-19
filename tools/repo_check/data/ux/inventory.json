@@ -1425,6 +1425,7 @@
         "control:dockComposerSession/sessionProviderCalls",
         "control:dockComposerSession/sessionUseProvider",
         "control:dockComposerSession/sessionUseTools",
+        "control:dockComposerSession/sessionToolTurns",
         "control:dockComposerSession/sessionStartBrief",
         "control:dockComposerSession/sessionStartPlan",
         "control:dockComposerSession/sessionCancel",
@@ -4039,6 +4040,21 @@
       "focusable": true
     },
     {
+      "id": "control:dockComposerSession/sessionToolTurns",
+      "owner": "dock:dockComposerSession",
+      "type": "QSpinBox",
+      "kind": "spin",
+      "text": "",
+      "tool_tip": "How many provider turns each role may take with its musical tools (2 to 8).",
+      "accessible_name": "Tool turns per role",
+      "spoken_name": "Tool turns per role",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockComposerSession/sessionStartBrief",
       "owner": "dock:dockComposerSession",
       "type": "QPushButton",
@@ -6600,7 +6616,7 @@
     "menus": 9,
     "actions": 82,
     "docks": 16,
-    "controls": 231,
+    "controls": 232,
     "dialogs": 66
   }
 }

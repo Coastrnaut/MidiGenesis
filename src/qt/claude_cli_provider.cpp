@@ -50,6 +50,8 @@ ProviderCapabilities ClaudeCodeCliProvider::capabilities() const {
 }
 
 StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
+    lastStarted_ = false;  // MG-3719
+    lastStreamModel_.clear();
     // FR-013 order: shape, model, consent, pending cancel. Nothing is started before all pass.
     bool single = req.turns.size() == 1 && req.turns[0].role == "user" && req.turns[0].toolCalls.empty() &&
                   req.turns[0].toolResults.empty() && req.tools.empty() && !req.outputSchema.has_value();
@@ -81,6 +83,8 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
     CliStreamRecord stream = parseCliStream(r.out, expect, cfg_.fake);
     StructuredResponse resp;
     if (r.started) lastRecord_ = cliCellRecordJson(cfg_, r, stream);
+    lastStarted_ = r.started;                               // MG-3719
+    if (r.started) lastStreamModel_ = stream.response.model;  // as the stream reported it (before the pinned fill-in)
     if (r.failure.kind != FailureKind::None) {
         resp = failedResponse(*this, r.failure);
     } else {

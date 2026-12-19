@@ -44,6 +44,10 @@ CliOptionalSupport cliOptionalSupport(const CliFlagReport& report) {
     return CliOptionalSupport{report.mayPass("--max-turns"), report.mayPass("--effort")};
 }
 
+std::string cliTransmittedText(const std::string& system, const std::string& stdinText) {
+    return system.empty() ? stdinText : system + "\n\n" + stdinText;  // MG-3719 (contracts/transmit.md)
+}
+
 CliArgsResult buildCliArgs(const CliInvocation& inv) {
     auto hasBare = [](std::string_view v) { return v.find("--bare") != std::string_view::npos; };
     bool bare = hasBare(inv.model) || hasBare(inv.systemPrompt) || hasBare(inv.effort) || hasBare(inv.mcpConfigPath);

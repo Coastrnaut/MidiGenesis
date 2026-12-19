@@ -107,3 +107,43 @@ add_test(NAME core.workspace_history_integration_standalone COMMAND mg_core_test
 set_tests_properties(core.workspace_history_integration_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_integration_check: OK" TIMEOUT 900)
 add_test(NAME core.workspace_history_integration_planted_loss COMMAND mg_core_tests workspace_history_integration_core_check --planted-loss)
 set_tests_properties(core.workspace_history_integration_planted_loss PROPERTIES PASS_REGULAR_EXPRESSION "planted loss detected")
+
+# MG-1608 (CAP-0223 AC-1): applying a previewed strategy candidate stores exactly the previewed notes as one version;
+# cut, changed, stale and other-branch applies are refused with nothing stored; dismiss writes nothing.
+mg_test_program(mg_core_tests preview_apply_check core_standalone/preview_apply_check.cpp)
+target_link_libraries(preview_apply_check PRIVATE mg_core)
+mg_apply_flags(preview_apply_check)
+add_test(NAME backlog.cap_0223.ac01_apply_equals_preview COMMAND mg_core_tests preview_apply_check)
+set_tests_properties(backlog.cap_0223.ac01_apply_equals_preview PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "preview_apply_check: OK")
+
+# MG-1609 (CAP-0223 AC-2): idea clips kept as versions are arranged into a form with numbered sections, their notes and
+# chords moved to each section, the form letters reported and one version stored; refusals store nothing.
+mg_test_program(mg_core_tests clip_form_check core_standalone/clip_form_check.cpp)
+target_link_libraries(clip_form_check PRIVATE mg_core)
+mg_apply_flags(clip_form_check)
+add_test(NAME backlog.cap_0223.ac02_clips_arranged_into_form COMMAND mg_core_tests clip_form_check)
+set_tests_properties(backlog.cap_0223.ac02_clips_arranged_into_form PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "clip_form_check: OK")
+
+# MG-1611 (CAP-0223 AC-4): parts of several draft takes are comped, edited and auditioned; accept needs an audition of the
+# current comp and stores exactly one version with every edit; nothing is written before accept.
+mg_test_program(mg_core_tests take_comp_check core_standalone/take_comp_check.cpp)
+target_link_libraries(take_comp_check PRIVATE mg_core)
+mg_apply_flags(take_comp_check)
+add_test(NAME backlog.cap_0223.ac04_comp_takes_then_accept COMMAND mg_core_tests take_comp_check)
+set_tests_properties(backlog.cap_0223.ac04_comp_takes_then_accept PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "take_comp_check: OK")
+
+# MG-1612 (CAP-0223 AC-5): an alternative created from a favourite (named version) becomes the active branch while the
+# take that is playing keeps playing unchanged; only the branch record and its event are written; refusals change nothing.
+mg_test_program(mg_core_tests favourite_branch_check core_standalone/favourite_branch_check.cpp)
+target_link_libraries(favourite_branch_check PRIVATE mg_core)
+mg_apply_flags(favourite_branch_check)
+add_test(NAME backlog.cap_0223.ac05_branch_create_keeps_playing_take COMMAND mg_core_tests favourite_branch_check)
+set_tests_properties(backlog.cap_0223.ac05_branch_create_keeps_playing_take PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "favourite_branch_check: OK")
+
+# MG-1613 (CAP-0223 AC-6): a lyric from the brief gets one note per syllable, stressed syllables on strong beats, each
+# line in a new bar (several metres); a song composed with it is otherwise the song without it; records round-trip.
+mg_test_program(mg_core_tests lyric_prosody_check core_standalone/lyric_prosody_check.cpp)
+target_link_libraries(lyric_prosody_check PRIVATE mg_core)
+mg_apply_flags(lyric_prosody_check)
+add_test(NAME backlog.cap_0223.ac06_lyric_prosody_from_brief COMMAND mg_core_tests lyric_prosody_check)
+set_tests_properties(backlog.cap_0223.ac06_lyric_prosody_from_brief PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "lyric_prosody_check: OK")

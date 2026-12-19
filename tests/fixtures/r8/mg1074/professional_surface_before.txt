@@ -62,6 +62,7 @@ action	actionSaveLayout
 action	actionSaveRecoveryCopy
 action	actionSearchHistory
 action	actionSettings
+action	actionShowAlbum
 action	actionShowChords
 action	actionShowCompare
 action	actionShowComposerSession
@@ -122,6 +123,7 @@ action	actionWorkspaceEdit
 action	actionWorkspaceHistory
 dock	dockAgentOverlay
 dock	dockAiActivity
+dock	dockAlbum
 dock	dockArrangementTemplates
 dock	dockChords
 dock	dockCompare

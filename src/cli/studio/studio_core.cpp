@@ -636,6 +636,16 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             return emit(o, json, out, err);
         }
         if (p.error) return fail(p.error->code, p.error->message);
+        // ---- MG-1646: one rule for a repeated option, before anything is read. Repeatable: the list-typed parameters of
+        // the command's catalogue (none when only --request names the command).
+        if (!p.repeated.empty()) {
+            const CommandRow* named = p.words.empty() ? nullptr : registry.match(p.words);
+            const std::set<std::string> lists = named ? repeatableOptions(*named) : std::set<std::string>{};
+            std::string command = "studio";
+            if (named) command += " " + named->name;
+            for (const auto& k : p.repeated)
+                if (k != "help" && !lists.count(k)) return fail("studio.usage.repeated_option", cli::repeatedOptionMessage(k, command));
+        }
 
         // ---- request ----
         const CommandRow* row = nullptr;

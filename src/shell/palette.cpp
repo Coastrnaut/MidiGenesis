@@ -167,6 +167,13 @@ const std::map<std::string, std::vector<std::string>, std::less<>>& paletteAlias
         {"actionWorkspaceEdit", {"piano roll", "note editor"}},
         {"actionWorkspaceArrange", {"arrangement", "timeline", "sections"}},
         {"actionWorkspaceHistory", {"versions", "revisions"}},
+        // MG-1650: song-structure and musical-view terms.
+        {"actionShowMotifLane", {"motif", "hook", "riff", "figure"}},
+        {"actionShowHarmonyLane", {"chord lane", "changes", "progression"}},
+        {"actionShowEnergyCurve", {"dynamics", "intensity", "build up"}},
+        {"actionShowSectionEdit", {"verse", "chorus", "bridge", "form", "song structure"}},
+        {"actionImportMidi", {"import midi", "load midi", "smf"}},
+        {"actionSongTuning", {"temperament", "concert pitch", "a440"}},
     };
     return k;
 }
@@ -181,6 +188,23 @@ std::vector<std::string> aliasesFor(std::string_view id) {
     const auto& k = paletteAliases();
     auto it = k.find(id);
     return it == k.end() ? std::vector<std::string>{} : it->second;
+}
+
+std::string paletteTargetText(const PaletteEntry& e) {
+    std::string t = e.label;
+    if (!e.menuPath.empty()) t += " (" + e.menuPath + ")";
+    t += e.keyPath.empty() ? std::string(", no keys") : ", keys " + e.keyPath;
+    t += ": ";
+    switch (e.kind) {
+        case PaletteKind::Command: t += "runs the command " + e.id; break;
+        case PaletteKind::Panel: t += "opens the panel " + (e.catalogueId.empty() ? e.id : e.catalogueId); break;
+        case PaletteKind::Setting:
+            t += "opens the setting " + (e.section.empty() ? std::string("place") : e.section) + " (" +
+                 (e.catalogueId.empty() ? e.id : e.catalogueId) + ")";
+            break;
+    }
+    if (!e.available) t += "; unavailable: " + (e.reason.empty() ? std::string("not available now") : e.reason);
+    return t;
 }
 
 std::string_view paletteKindId(PaletteKind k) {

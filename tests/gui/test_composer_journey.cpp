@@ -22,7 +22,9 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QListWidget>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -516,6 +518,11 @@ void TestComposerJourney::journey() {
     QVERIFY(fallbackTab);
     QCOMPARE(fallbackTab->refresh(), 1);  // harmony still failed, now at provider B
     QCOMPARE(qs(fallbackTab->offers().front().providerProfile), QString(kProfileB));
+    // MG-1289: the studio wires the notice to the handoff dialog (an unwired notice leaves the service unreachable).
+    QVERIFY(fallbackTab->hasHandoffOpener());
+    fallbackTab->offerList()->setCurrentRow(0);
+    QVERIFY(fallbackTab->handoffButton()->isEnabled());
+    fallbackTab->offerList()->setCurrentRow(-1);
     auto* costTab = qobject_cast<CostTokenPanel*>(composerTab(*w2, "cost_tokens"));
     QVERIFY(costTab);
     costTab->refresh();

@@ -25,7 +25,18 @@ struct ExpectancyBreakdown {
     double total = 0;                  // 0.4 P + 0.25 RD + 0.2 ID + 0.15 RR (equals P when there is no p2)
 };
 
-// p2 < 0 means "no pitch before p1".
+// MG-1647: everything the model reads, by name. An explanation of a score names exactly these and reads their values only
+// through this structure, so it cannot list a feature the model does not use.
+struct ExpectancyInputs {
+    int pitchBeforePrevious = -1;  // -1 = absent (the second note of a line)
+    int previousPitch = 60;
+    int pitch = 60;
+};
+inline constexpr const char* kExpectancyInputNames[3] = {"pitch_before_previous", "previous_pitch", "pitch"};
+
+// The score of one note from its inputs (the model itself).
+ExpectancyBreakdown breakdown(const ExpectancyInputs& in);
+// p2 < 0 means "no pitch before p1". Same as breakdown({p2, p1, c}).
 ExpectancyBreakdown breakdown(int p2, int p1, int c);
 double expectancy(int p2, int p1, int c);
 // Element 0 is 1.0 (unscored); element i scores pitch i after pitches i-2 (if any) and i-1.

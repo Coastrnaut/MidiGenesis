@@ -226,6 +226,7 @@ struct Layer {
 struct LaneMidi {
     int channel = 0;             // 0..15
     std::optional<int> program;  // 0..127
+    std::string name;            // MG-3729: name="TEXT", the lane's exported track name; empty = the dialect's
     int line = 0;
 };
 

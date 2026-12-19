@@ -48,6 +48,10 @@ const std::vector<std::pair<const char*, const char*>> kCommands = {
     {"actionWorkspaceCompose", "View > Workspaces > Compose"}, {"actionWorkspaceEdit", "View > Workspaces > Edit"},
     {"actionWorkspaceArrange", "View > Workspaces > Arrange"}, {"actionWorkspaceAnalyze", "View > Workspaces > Analyze"},
     {"actionWorkspaceHistory", "View > Workspaces > History"},
+    // MG-1650: commands that gained music-term synonyms.
+    {"actionShowMotifLane", "View > Panels > Motif lane"}, {"actionShowHarmonyLane", "View > Panels > Harmony lane"},
+    {"actionShowEnergyCurve", "View > Panels > Energy curve"}, {"actionShowSectionEdit", "View > Panels > Section inspector"},
+    {"actionImportMidi", "File > Import MIDI..."}, {"actionSongTuning", "Edit > Tuning..."},
 };
 
 std::vector<PaletteEntry> entries() {
@@ -145,6 +149,14 @@ int musicQueries() {
         {"versions", "actionWorkspaceHistory"}, {"hotkeys", "actionKeyboardShortcuts"}, {"revert", "actionUndo"},
         {"patches", "actionInstrumentBrowser"}, {"next measure", "actionNextBar"}, {"stems", "actionExportBundle"},
         {"metrics", "actionShowQuality"},
+        // MG-1650 synonyms.
+        {"motif", "actionShowMotifLane"}, {"riff", "actionShowMotifLane"}, {"hook", "actionShowMotifLane"},
+        {"figure", "actionShowMotifLane"}, {"chord lane", "actionShowHarmonyLane"}, {"changes", "actionShowHarmonyLane"},
+        {"progression", "actionShowHarmonyLane"}, {"dynamics", "actionShowEnergyCurve"}, {"intensity", "actionShowEnergyCurve"},
+        {"build up", "actionShowEnergyCurve"}, {"verse", "actionShowSectionEdit"}, {"chorus", "actionShowSectionEdit"},
+        {"bridge", "actionShowSectionEdit"}, {"form", "actionShowSectionEdit"}, {"song structure", "actionShowSectionEdit"},
+        {"import midi", "actionImportMidi"}, {"load midi", "actionImportMidi"}, {"smf", "actionImportMidi"},
+        {"temperament", "actionSongTuning"}, {"concert pitch", "actionSongTuning"}, {"a440", "actionSongTuning"},
     };
     int found = 0;
     for (const auto& [query, want] : q) {
@@ -159,10 +171,27 @@ int musicQueries() {
     std::printf("music-term queries: %d of %zu in the top 3\n", found, q.size());
     return 0;
 }
+// MG-1650: the selection line names the exact target of every kind of entry.
+int targetText() {
+    PaletteEntry c{"actionTransportLoop", "Loop", "Transport > Loop", "L", {"cycle"}, true, "", 0};
+    CHECK(paletteTargetText(c) == "Loop (Transport > Loop), keys L: runs the command actionTransportLoop");
+    PaletteEntry n{"actionShowMotifLane", "Motif lane", "View > Panels > Motif lane", "", {}, true, "", 1};
+    CHECK(paletteTargetText(n) == "Motif lane (View > Panels > Motif lane), no keys: runs the command actionShowMotifLane");
+    PaletteEntry p{"tab:dockComposer/approvals", "Approvals", "Open panel > Approvals", "", {}, false, "no song open", 2};
+    p.kind = PaletteKind::Panel;
+    p.catalogueId = "tab:dockComposer/approvals";
+    CHECK(paletteTargetText(p) == "Approvals (Open panel > Approvals), no keys: opens the panel tab:dockComposer/approvals; unavailable: no song open");
+    PaletteEntry s{"dialog:settings/theme", "Theme", "Settings > Theme", "", {}, true, "", 3};
+    s.kind = PaletteKind::Setting;
+    s.section = "appearance";
+    s.catalogueId = "dialog:settings/theme";
+    CHECK(paletteTargetText(s) == "Theme (Settings > Theme), no keys: opens the setting appearance (dialog:settings/theme)");
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(shell_palette_check) {
-    if (ranking() || availabilityOrder() || aliases() || musicQueries()) return 1;
+    if (ranking() || availabilityOrder() || aliases() || musicQueries() || targetText()) return 1;
     std::printf("shell_palette_check: OK\n");
     return 0;
 }

@@ -32,6 +32,7 @@
 
 #include "editors.h"
 #include "midigenesis/analysis/calibration.h"
+#include "midigenesis/generators/preview_apply.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/theory.h"
@@ -564,17 +565,17 @@ bool GeneratorBrowserPanel::applyNow(QString* error) {
         if (error) *error = e;
         return false;
     }
-    gen::Pipeline pipe = preview_->pipeline;
-    const StableId target = static_cast<StableId>(target_->currentData().toULongLong());
+    StableId target = static_cast<StableId>(target_->currentData().toULongLong());
     if (target != 0) {
-        const Track* t = nullptr;
-        for (const auto& trk : doc_->comp().tracks) if (trk.id == target) t = &trk;
-        if (t) { pipe.outputs[0].track = target; pipe.outputs[0].role = t->role; }
+        bool found = false;
+        for (const auto& trk : doc_->comp().tracks) if (trk.id == target) found = true;
+        if (!found) target = 0;
     }
-    const gen::PipelineResult result = preview_->result;
+    const gen::StrategyPreview previewed = *preview_;
     QString err;
     const bool ok = doc_->apply(tr("Apply %1").arg(selected_), [&](Composition& c) -> Status {
-        auto r = gen::applyPipeline(c, pipe, result);
+        // MG-1608: exactly the previewed notes, or a refusal (preview.differs) with the song unchanged.
+        auto r = gen::applyPreviewExact(c, previewed, target);
         if (!r) return Status::fail(r.error().code, "[" + r.error().code + "] " + r.error().message);
         return okStatus();
     }, &err);
