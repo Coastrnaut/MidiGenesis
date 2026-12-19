@@ -294,6 +294,11 @@ add_test(NAME cli.occurrence_selectors
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/occurrence_selectors"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/occurrence_selectors.cmake")
 set_tests_properties(cli.occurrence_selectors PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_selectors: OK" TIMEOUT 300)
+# MG-3749: exit 2 for bad arguments and 5 for refusals by a rule on the chart commands and analyze.
+add_test(NAME cli.exit_codes
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/exit_codes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/exit_codes.cmake")
+set_tests_properties(cli.exit_codes PROPERTIES PASS_REGULAR_EXPRESSION "exit_codes: OK" TIMEOUT 300)
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"

@@ -1,5 +1,6 @@
 // midigenesis command line (MG-121). Uses the same mg_core as the studio; never links Qt or opens the network.
-// Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 generation/export failure.
+// Exit codes (MG-3749): 0 ok, 2 bad argument (unknown option, value or name), 3 file I/O, 4 input not understood,
+// 5 refused by a rule, 6 generation/export or write failure, 7 unknown verdict (chart check).
 #include <cctype>
 #include <cstdio>
 #include <fstream>
@@ -180,6 +181,28 @@ Args toArgs(const cli::ParsedOptions& p) {
 }
 int fail(int code, const std::string& msg) { std::cerr << "error: " << msg << "\n"; return code; }
 
+// MG-3749: a chart refusal whose code says a named thing does not exist or an option value has the wrong form is a bad
+// argument (2); every other refusal is a rule's (5). The message keeps the bracketed code either way.
+int chartRefusalCode(const std::string& code) {
+    static const std::set<std::string> badArgument{"chart.extract.request", "chart.extract.lane", "chart.extract.policy",
+                                                   "chart.extract.section", "chart.replace.lane", "chart.lock.lane",
+                                                   "chart.lock.selector"};
+    return badArgument.count(code) ? 2 : 5;
+}
+// MG-3749: the valid lane codes of a dialect, for unknown-lane messages.
+std::string laneCodes(const std::string& dialectName) {
+    const auto d = chart::dialectFromName(dialectName);
+    if (!d) return "funk or industrial (dialect)";
+    std::string out;
+    for (const auto& l : chart::dialectInfo(*d).lanes) out += (out.empty() ? "" : ", ") + l.code;
+    return out;
+}
+int chartRefusal(const Error& e, const std::string& dialect = {}) {
+    std::string m = "[" + e.code + "] " + e.message;
+    if (e.code == "chart.extract.lane" && !dialect.empty()) m += "; lane codes: " + laneCodes(dialect);
+    return fail(chartRefusalCode(e.code), m);
+}
+
 // MG-3558: call this after a change and before the first file is written. Prints which lock is touched and returns 5, or
 // returns 0. Use: `if (int rc = refuseLocked(before, comp); rc != 0) return rc;` with `before` a copy of the song as read.
 int refuseLocked(const Composition& before, const Composition& after) {
@@ -190,6 +213,7 @@ int refuseLocked(const Composition& before, const Composition& after) {
 int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
+                 "exit codes: 0 ok, 2 bad argument (unknown option, value or name), 3 file not readable or writable, 4 input not understood, 5 refused by a rule, 6 export or write failed, 7 unknown (chart check)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
@@ -851,6 +875,8 @@ int cmdAnalyze(const Args& a) {
     const std::string& source = choice.source;
     if (!choice.note.empty()) out["profileNote"] = choice.note;
     auto w = analysis::scoringProfileFor(genre);  // MG-3706: reporting only (a range profile is scored, never a target)
+    if (!w && a.has("weights"))  // MG-3749: an explicit profile that does not exist is a bad argument
+        return fail(2, "[analyze.weights] --weights " + a.get("weights") + ": " + w.error().message);
     if (w) {
         if (a.has("weight-details")) {
             Json terms = Json::object();
@@ -1930,7 +1956,7 @@ int cmdChartExtract(const Args& a) {
     if (a.has("boundary-policy")) args["boundary_policy"] = a.get("boundary-policy");
     if (a.has("legacy-reader")) args["legacy_reader"] = true;  // MG-3683 amendment 001
     const auto result = chart::extractChart(args);
-    if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
+    if (!result) return chartRefusal(result.error(), a.get("dialect"));
     if (a.has("out")) {
         const auto path = a.get("out");
         if (path.empty() || sameFile(input, path)) return fail(2, "choose a separate request path");
@@ -1957,7 +1983,7 @@ int cmdChartReplace(const Args& a) {
     request.value()["source"] = base.value();
     if (a.has("legacy-reader")) request.value()["legacy_reader"] = true;  // MG-3683 amendment 001
     const auto result = chart::replaceChart(request.value());
-    if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
+    if (!result) return chartRefusal(result.error());
     if (a.has("out")) {
         const auto path = a.get("out");
         if (path.empty() || sameFile(input, path) || sameFile(a.get("base"), path)) return fail(2, "choose a separate output path");
@@ -2003,7 +2029,7 @@ int cmdChartWrite(const Args& a, bool morph = false) {
                                 {"dialect",a.get("dialect")},{"boundary_policy","preserve"}};
         if (a.has("source-sha256")) query["source_sha256"] = a.get("source-sha256");
         const auto part = chart::extractChart(query);
-        if (!part) return fail(5, part.error().message);
+        if (!part) return chartRefusal(part.error(), a.get("dialect"));
         request = Json(part.value()["request"]);
         request.value()["source"] = raw.value();
     }
