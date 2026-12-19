@@ -59,3 +59,10 @@ set_tests_properties(core.workspace_health_standalone PROPERTIES PASS_REGULAR_EX
 add_test(NAME cli.open_notes COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWRITER=$<TARGET_FILE:mg_core_tests>"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/open_notes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/open_notes.cmake")
 set_tests_properties(cli.open_notes PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "open_notes: OK")
+
+# MG-1484: re-analysis keeps the old and the new analyser results side by side and regenerates nothing.
+mg_test_program(mg_core_tests analysis_shelf_check core_standalone/analysis_shelf_check.cpp)
+target_link_libraries(analysis_shelf_check PRIVATE mg_core)
+mg_apply_flags(analysis_shelf_check)
+add_test(NAME ws.analysis.reanalyse_keeps_both COMMAND mg_core_tests analysis_shelf_check)
+set_tests_properties(ws.analysis.reanalyse_keeps_both PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "analysis_shelf_check: OK")
