@@ -21,7 +21,7 @@
 
 - [ ] T006 [US3] In `buildProductionSmf` before `compositionToSmf`, for each track whose last bend (by tick, then order) is non-zero append `{max(last note end, last bend tick), PitchBend, 0, 0}` and the line `track N "Name": pitch bend back to centre at tick T`; copy the lines to ProductionResult in `exportProductionMidi`
 - [ ] T007 [US3] Print `midi_bend_centred: <line>` per line in `midi-export` (src/cli/main.cpp)
-- [ ] T008 [US3] tests/cli/export_locked_bend.cmake part 2: bend lane ending at +2048: the last bend of the channel in song file and stem is raw 8192 at the last note end, one `midi_bend_centred:` line; a song ending at centre gets no line and no extra event; product import (`midigenesis` re-import via `export --out` round trip not needed: check with mg_oracle_smf and `mg_core_tests midi_round_trip_check`-free path) — use the oracle dump
+- [ ] T008 [US3] tests/cli/export_locked_bend.cmake part 2: bend lane ending at +2048: the last bend event of the channel in the song file and the stem (mg_oracle_smf) is raw 8192 at the last note end, one `midi_bend_centred:` line; the product import (new mode `last_bend FILE` in tests/core_standalone/midi_round_trip_check.cpp, smfToComposition, prints `last_bend track=N value=V` per track) reads 0; a song ending at centre gets no line and no extra bend
 - [ ] T009 Register `backlog.cap_0497.ac01_export_locked_track_unchanged_refuse` and `backlog.cap_0497.ac03_export_pitch_bend_centre_exactly` in tests/cli/CMakeLists.txt (one script, MODE=locked|bend)
 
 ## Phase 5: Polish
