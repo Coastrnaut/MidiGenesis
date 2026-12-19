@@ -21,7 +21,7 @@ Ownership: `[x]` means the reviewer (this agent, autonomous run) judged the item
 
 ## Requirement Consistency
 
-- [x] CHK008 Is the docking decision consistent with "the studio window has an album panel" and recorded for review? [Consistency, Clarifications]
+- [x] CHK008 Is the docking decision consistent with "the studio window has an album panel" and recorded for review? [Consistency, Clarifications] (re-reviewed 2026-12-19: now docked, FR-007)
 - [x] CHK009 Does the single-code-path rule agree between spec, plan and research? [Consistency]
 
 ## Scenario, Edge Case and Non-Functional Coverage
@@ -34,10 +34,10 @@ Ownership: `[x]` means the reviewer (this agent, autonomous run) judged the item
 
 ## Added by the Skill run (2026-12-19, docking)
 
-- [ ] CHK015 Are the dock's route, area, page and level stated? [Completeness, Spec §FR-007, Clarifications]
-- [ ] CHK016 Is it stated which project the docked panel acts on (the open document's song workspace)? [Clarity, Spec §FR-007]
-- [ ] CHK017 Is the list of shared surface files changed by the docking, each with its version note, recorded? [Traceability, plan "Docking and version notes"]
-- [ ] CHK018 Is CHK008's docking decision consistent with the revised clarification (docked, not left to the lead)? [Consistency, Clarifications]
+- [x] CHK015 Are the dock's route, area, page and level stated? [Completeness, Spec §FR-007, Clarifications]
+- [x] CHK016 Is it stated which project the docked panel acts on (the open document's song workspace)? [Clarity, Spec §FR-007]
+- [x] CHK017 Is the list of shared surface files changed by the docking, each with its version note, recorded? [Traceability, plan "Docking and version notes"]
+- [x] CHK018 Is CHK008's docking decision consistent with the revised clarification (docked, not left to the lead)? [Consistency, Clarifications]
 
 ## Notes
 

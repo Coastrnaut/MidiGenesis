@@ -76,7 +76,8 @@ the CLI export of the same project gives the same bundle.
 - **FR-005**: Every control MUST have an accessible name and keyboard access.
 - **FR-006**: The music core stays free of the user-interface library; the panel lives in the studio layer.
 - **FR-007**: The panel MUST be docked in the studio window as `dockAlbum`, reachable from View > Panels > Album, and listed
-  in the IA catalogue, panel help, shell layout and levels like the other docks.
+  in the IA catalogue, panel help, shell layout and levels like the other docks. Docked, it acts on the open document's song workspace
+  (the edge case above applies when none is open).
 
 ### Key Entities
 
