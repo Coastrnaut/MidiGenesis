@@ -28,7 +28,7 @@ Bindings: the **session** binding is a composer session (the app's role tasks, i
 | transition_specialist | generation | song_summary, song_sections, song_notes, song_plan, arrangement_transition, rhythm_fill, harmony_modulation, song_metrics, song_check_draft, song_propose_change | song_read, song_propose | 10 / 11 |
 | form_specialist | planning | song_summary, song_sections, song_plan, arrangement_sections, arrangement_templates, mgl_validate, mgl_format, song_check_draft, song_propose_change | song_read, song_propose | 9 / 10 |
 | genre_specialist | planning | song_summary, song_plan, song_metrics, arrangement_templates, engines_search, generator_describe, song_check_draft, song_propose_change | song_read, song_propose | 8 / 9 |
-| independent_critic | analysis | song_summary, song_sections, song_notes, song_harmony, song_motifs, song_metrics, metrics_catalog, guide_read, song_check_draft | song_history | 9 / 10 |
+| independent_critic | analysis | song_summary, song_sections, song_notes, song_harmony, song_motifs, song_metrics, metrics_catalog, guide_read, song_check_draft, mgl_grammar | song_history, evaluate_critique_support | 10 / 12 |
 | revision_specialist | offline | none | - | 0 / 0 |
 | harmonic_analyst | analysis | song_summary, song_harmony, song_notes, song_metrics, metrics_catalog, guide_read, song_check_draft | - | 7 / 7 |
 | rhythmic_analyst | analysis | song_summary, song_notes, song_sections, song_metrics, metrics_catalog, rhythm_accent, song_check_draft | - | 7 / 7 |
@@ -69,6 +69,7 @@ Bindings: the **session** binding is a composer session (the app's role tasks, i
 | chart_patch | propose | registry |
 | chart_read | read | song |
 | engines_search | analyze | registry |
+| evaluate_critique_support | read | registry |
 | generator_arpeggio | analyze | registry |
 | generator_bass | analyze | registry |
 | generator_chords | analyze | registry |
@@ -89,6 +90,7 @@ Bindings: the **session** binding is a composer session (the app's role tasks, i
 | melody_vary | analyze | registry |
 | metrics_catalog | analyze | registry |
 | mgl_format | analyze | registry |
+| mgl_grammar | analyze | registry |
 | mgl_validate | analyze | registry |
 | rhythm_accent | analyze | registry |
 | rhythm_drums | analyze | registry |
