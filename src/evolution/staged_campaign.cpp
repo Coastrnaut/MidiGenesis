@@ -530,7 +530,10 @@ Status validateStagedCampaign(const StagedCampaignConfig& cfg) {
         if (b.refineProposals < 0 || b.refineProposals > kMaxCriticBudget) return bad("job '" + job.id + "': refineProposals must be 0..100000");
         if (b.maxNotes < 1 || b.maxNotes > 50'000'000) return bad("job '" + job.id + "': maxNotes must be 1..50000000");
         if (!(b.wallSeconds >= 0.0)) return bad("job '" + job.id + "': wallSeconds must be >= 0");
-        if (!analysis::weightProfileFor(profileName(job))) return bad("job '" + job.id + "': unknown weight profile '" + profileName(job) + "'");
+        if (auto wp = analysis::weightProfileFor(profileName(job)); !wp) {
+            if (wp.error().code.rfind("range.", 0) == 0) return wp.error();  // MG-3706: no ungated range target
+            return bad("job '" + job.id + "': unknown weight profile '" + profileName(job) + "'");
+        }
         if (job.recurrenceCeiling && !(*job.recurrenceCeiling >= 0.0 && *job.recurrenceCeiling <= 1.0))
             return bad("job '" + job.id + "': theme.recurrenceCeiling must be in 0..1");
     }

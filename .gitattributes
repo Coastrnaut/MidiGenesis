@@ -224,6 +224,9 @@ tests/daw/evidence/** -text
 resources/factory/guides/*.md text eol=lf
 # MG-3654 amendment 002 (owner decision 214): the 400's harness system texts and PROMPT templates, same rule
 resources/factory/guides/*.txt text eol=lf
+# MG-3706 range resources and the pre-feature composite goldens: LF everywhere (MANIFEST sha256 and an exact compare)
+resources/analysis/range/* text eol=lf
+tests/resources/analysis/range/goldens/* text eol=lf
 # MG-3715 target fixtures and CHART rules files: exact LF bytes (core.chart_lossless reads the charts; MANIFEST sha256)
 tests/fixtures/target/** -text
 resources/target/* text eol=lf

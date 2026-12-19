@@ -918,9 +918,9 @@ class api:
         return client.call("budget show", *words, **given(locals()))
 
     @staticmethod
-    def chart_analyze(client, *words, dialect: str = None, lead_lane: str = None, lead_title: str = None,
-                      loop_bars: int = None, original: str = None, references: str = None, weights: str = None,
-                      **host) -> Result:
+    def chart_analyze(client, *words, dialect: str = None, industrial_reference: str = None, lead_lane: str = None,
+                      lead_title: str = None, loop_bars: int = None, original: str = None, profile: str = None,
+                      references: str = None, weights: str = None, **host) -> Result:
         return client.call("chart analyze", *words, **given(locals()))
 
     @staticmethod
@@ -1209,6 +1209,11 @@ class api:
         return client.call("metrics", *words, **given(locals()))
 
     @staticmethod
+    def metrics_batch(client, *words, all: bool = None, jobs: str = None, lead_lane_from: str = None, list: str = None,
+                      out: str = None, overwrite: bool = None, **host) -> Result:
+        return client.call("metrics batch", *words, **given(locals()))
+
+    @staticmethod
     def metrics_card(client, *words, all: bool = None, id: str = None, markdown: str = None, overwrite: bool = None,
                      results: str = None, **host) -> Result:
         return client.call("metrics card", *words, **given(locals()))
@@ -1314,6 +1319,31 @@ class api:
     @staticmethod
     def provider_show(client, *words, **host) -> Result:
         return client.call("provider show", *words, **given(locals()))
+
+    @staticmethod
+    def range_build(client, *words, declaration: str = None, e41: str = None, genre: str = None, out: str = None,
+                    overwrite: bool = None, screen: str = None, statistics: str = None, term_cap: int = None,
+                    **host) -> Result:
+        return client.call("range build", *words, **given(locals()))
+
+    @staticmethod
+    def range_gate(client, *words, agreement: str = None, append: str = None, coverage: str = None, date: str = None,
+                   out: str = None, overwrite: bool = None, profile_file: str = None, profile_resource: str = None,
+                   replace: bool = None, set: list = None, **host) -> Result:
+        return client.call("range gate", *words, **given(locals()))
+
+    @staticmethod
+    def range_screen(client, *words, declaration: str = None, determinism: str = None, determinism_rerun: str = None,
+                     e41: str = None, genre: str = None, out: str = None, overwrite: bool = None,
+                     prototype: bool = None, scored: list = None, statistics: str = None, variants: list = None,
+                     **host) -> Result:
+        return client.call("range screen", *words, **given(locals()))
+
+    @staticmethod
+    def range_variants(client, *words, genre_median: str = None, jobs: str = None, lead_lane_from: str = None,
+                       list: str = None, ops: str = None, out: str = None, overwrite: bool = None, seeds: str = None,
+                       **host) -> Result:
+        return client.call("range variants", *words, **given(locals()))
 
     @staticmethod
     def replay(client, *words, branch: str = None, transcript: str = None, **host) -> Result:

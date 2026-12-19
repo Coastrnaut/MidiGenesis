@@ -84,6 +84,13 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
     static const std::vector<ErrorCodeRow> rows = {
         {"studio.internal", kExitInternal},
         {"studio.registry.*", kExitInternal},
+        {"range.not_gated", kExitRefused},         // MG-3706/MG-3707: an ungated range profile as an optimisation target
+        {"range.agreement_failed", kExitRefused},
+        {"range.candidate_not_target", kExitRefused},  // amendment 15: a candidate profile is never a target  // amendment 11: refused again after a failed listening agreement
+        {"range.declaration_late", kExitRefused},  // MG-3706
+        {"range.genre_ineligible", kExitRefused},  // MG-3706
+        {"range.too_few_terms", kExitRefused},     // MG-3706
+        {"range.*", kExitValidation},              // MG-3706: statistics_field, declaration, screen_pins, genre_unknown
         {"studio.usage.*", kExitUsage},
         {"studio.io.*", kExitIo},
         {"studio.parse.*", kExitParse},
@@ -197,6 +204,12 @@ int exitCodeFor(std::string_view codeView) {
         if (code == "keyring.ledger_corrupt") return kExitParse;
         if (code == "keyring.ledger_read" || code == "keyring.ledger_write") return kExitIo;
         return kExitRefused;  // cap_above_default, too_many_keys, duplicate_label, unknown_label, cap_below_spent, ...
+    }
+    // MG-3706/MG-3707: range profile refusals (rule refusals and the optimisation guard) and malformed range inputs.
+    if (startsWith(code, "range.")) {
+        if (code == "range.not_gated" || code == "range.agreement_failed" || code == "range.candidate_not_target" || code == "range.declaration_late" || code == "range.genre_ineligible" || code == "range.too_few_terms")
+            return kExitRefused;
+        return kExitValidation;  // range.statistics_field, range.declaration, range.screen_pins, range.genre_unknown
     }
     // midigenesis_ws codes (MG-332 and later), moved verbatim from src/cli_ws/ws_cli.cpp: numbers unchanged.
     static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
@@ -430,14 +443,16 @@ struct Parsed {
 };
 
 // yesNo (MG-3548): options that mean yes when they stand alone and take a value only when it is true or false.
-Parsed parse(const std::vector<std::string>& args, const std::vector<std::string>& extraFlags = {}, const std::vector<std::string>& yesNo = {}) {
+Parsed parse(const std::vector<std::string>& args, const std::vector<std::string>& extraFlags = {}, const std::vector<std::string>& yesNo = {},
+             const std::vector<std::string>& valueOptions = {}) {
     Parsed p;
     for (std::size_t i = 1; i < args.size(); ++i) {
         const std::string& s = args[i];
         if (s.size() > 2 && s.rfind("--", 0) == 0) {
             const std::string k = s.substr(2);
             if (p.opts.count(k)) p.repeated.insert(k);
-            if (kFlags.count(k) || std::find(extraFlags.begin(), extraFlags.end(), k) != extraFlags.end()) {
+            const bool takesValue = std::find(valueOptions.begin(), valueOptions.end(), k) != valueOptions.end();  // MG-3703
+            if (!takesValue && (kFlags.count(k) || std::find(extraFlags.begin(), extraFlags.end(), k) != extraFlags.end())) {
                 p.opts[k] = "true";
             } else if (std::find(yesNo.begin(), yesNo.end(), k) != yesNo.end()) {
                 const bool given = i + 1 < args.size() && (args[i + 1] == "true" || args[i + 1] == "false");
@@ -585,7 +600,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
     // MG-917: a command's own value-less options and its own --input file (CommandRow::flags, inputIsFile).
     std::optional<std::string> fileInput;
     if (const CommandRow* pre = registry.match(p.words)) {
-        p = parse(args, pre->flags, yesNoOptions(*pre));
+        p = parse(args, pre->flags, yesNoOptions(*pre), pre->valueOptions);
         if (pre->inputIsFile && p.has("input")) {
             fileInput = p.get("input");
             p.opts.erase("input");
@@ -906,6 +921,18 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                     if (p.has(k)) params[k] = p.get(k);
             for (const auto& f : row->flags)
                 if (p.has(f)) params[f] = true;
+            for (const auto& v : row->valueOptions)  // MG-3703: after the generic mapping (--list is a flag elsewhere)
+                if (p.has(v)) {
+                    std::string name(v);
+                    std::replace(name.begin(), name.end(), '-', '_');
+                    params[name] = p.get(v);
+                    const bool alwaysList = row->name.rfind("range ", 0) == 0 && (std::string(v) == "set" || std::string(v) == "scored" || std::string(v) == "variants");
+                    if (const auto av = p.all.find(v); av != p.all.end() && (av->second.size() > 1 || alwaysList)) {  // MG-3706: a repeated value option (--set, --scored, --variants) keeps every value
+                        Json all = Json::array();
+                        for (const auto& one : av->second) all.push(one);
+                        params[name] = all;
+                    }
+                }
         }
 
         // ---- MG-891: realisation options of analyze and snapshot; MGL plan inputs only, checked before the schema ----

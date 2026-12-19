@@ -486,7 +486,11 @@ with tempfile.TemporaryDirectory() as tmp:
             d = json.loads(json.dumps(planted))
             d["chart"]["score"], d["midi"]["score"] = chart, midi
             docs[(pairs[k]["source"]["sha256"], pairs[k]["midi"]["sha256"])] = d
-        return accept.verdict(ec, tmp, folder, scored=docs, edit_sizes=False)
+        return accept.verdict(ec, tmp, folder, scored=docs, edit_sizes=False, parents=registered)
+    # MG-3702: a strict pass needs the official reading, so O is checked against a planted registered parent list.
+    (tmp/"edge-parents.json").write_text(json.dumps([dict(id=ec["title"], source_sha256=pairs["original"]["source"]["sha256"],
+                                                          midi_sha256=pairs["original"]["midi"]["sha256"])]), encoding="utf-8")
+    registered = accept.load_parents(tmp/"edge-parents.json")
     up = lambda x: math.nextafter(x, 1.0)
     for side in (0, 1):
         for gain, strict in ((accept.FLOOR, False), (up(accept.FLOOR), True)):

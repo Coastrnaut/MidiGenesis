@@ -196,6 +196,11 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.chart_accept
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/accept_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3702 (owner decision 242): the official CHART reading holds expression.velocity_range at O; planted widened,
+    # equal, narrowed and absent cases, and one verdict end to end on the funk fixture (exit status decides).
+    add_test(NAME cli.chart_velocity_official
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/velocity_official_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
     # MG-3641: N candidates against one O with the decision-154 guards and one scorer start; byte identity with the
     # single commands, guard-first refusal and the 50-candidate timing (printed).
     add_test(NAME cli.chart_score_batch
@@ -253,7 +258,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
     set_tests_properties(core.experiment_rows_equiv core.review_modules_equiv core.experiment_runner_equiv core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
         core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
-        cli.chart_accept cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
+        cli.chart_accept cli.chart_velocity_official cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
 # MG-3649: chart-morph results carry the mg.edit.trace/1 directive-to-occurrence trace.
@@ -1139,6 +1144,15 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_studio_metric_card PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_metric_card: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-3703: `studio metrics batch` through the Qt-free studio host: every cell equals `midigenesis analyze --all`, byte-identical
+# reruns (also --jobs 4 and another working folder), refusals and exit codes (cmake -P, offline, repository fixtures).
+if(TARGET midigenesis AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.metrics_batch
+        COMMAND ${CMAKE_COMMAND} "-DANALYZE=$<TARGET_FILE:midigenesis>" "-DSTUDIO=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/metrics_batch"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/metrics_batch/metrics_batch_cli.cmake")
+    set_tests_properties(cli.metrics_batch PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_cli: OK" TIMEOUT 900)
+endif()
 # MG-733: `studio metrics card --results/--markdown` through the real midigenesis_ws from the repository root
 # (cited result fields, refusals, byte-identical runs, Markdown pages; cmake -P, offline).
 if(TARGET midigenesis_ws)
@@ -1699,6 +1713,15 @@ if(TARGET midigenesis_studio_core)
                 "-DMANIFEST=${PROJECT_SOURCE_DIR}/resources/MANIFEST.json" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lead_title"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_lead_title.cmake")
     set_tests_properties(cli.chart_lead_title PROPERTIES PASS_REGULAR_EXPRESSION "chart_lead_title: OK" TIMEOUT 300)
+endif()
+# MG-3706: the range guard on every CLI optimisation path and the `studio range` exit codes (synthetic inputs).
+if(TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.range
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DCLI=$<TARGET_FILE:midigenesis>"
+                "-DCHART=${PROJECT_SOURCE_DIR}/tests/fixtures/chart/funk-002.mgchart" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/range_cli"
+                "-DMIDI=${PROJECT_SOURCE_DIR}/tests/daw/fixtures/fresh_export/song.mid"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/range_cli.cmake")
+    set_tests_properties(cli.range PROPERTIES PASS_REGULAR_EXPRESSION "range_cli: OK" TIMEOUT 300)
 endif()
 # MG-3683: `studio chart calibrate` on a planted list (fixture chart under five titles, no private data).
 if(TARGET midigenesis_studio_core AND TARGET midigenesis)

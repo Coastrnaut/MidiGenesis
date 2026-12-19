@@ -199,6 +199,9 @@ struct CommandRow {
     bool inputIsFile = false;
     // MG-1196: without --json a successful run prints only result.text (critique facts prints its fact lines). Trailing.
     bool printsText = false;
+    // MG-3703: options that take a value for this command only although they are value-less flags elsewhere (metrics batch
+    // --list LIST); the command maps them itself. Trailing.
+    std::vector<std::string> valueOptions;
 };
 
 class Registry {
@@ -233,6 +236,8 @@ void addAlbumExportCommands(Registry& r);
 void addAlbumRelationsCommand(Registry& r);  // MG-759 (R6-100): album relations (src/cli/studio/studio_album_relations.cpp)
 void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio/studio_bench.cpp)
 void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio/studio_metric_cards.cpp)
+void addMetricsBatchCommand(Registry& r);
+void addRangeCommands(Registry& r);  // MG-3706: range variants|screen|build (src/cli/studio/studio_range.cpp)  // MG-3703: metrics batch (src/cli/studio/studio_metrics_batch.cpp)
 void addScreenCommand(Registry& r);
 // MG-1245: the approved reference sources of an MG-669 references manifest (`sources` only), with the same checks and
 // error codes as `studio screen` (studio.parse/usage/io.reference(s), studio.usage.input_format).

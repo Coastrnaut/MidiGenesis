@@ -162,7 +162,51 @@
         {
           "file": "src/cli/studio/studio_chart.cpp",
           "calls": [
-            "chart::analyzeChart("
+            "chart::analyzeChartReport("
+          ]
+        }
+      ]
+    },
+    "range build": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_range.cpp",
+          "calls": [
+            "analysis::buildRangeProfile("
+          ]
+        }
+      ]
+    },
+    "range gate": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_range.cpp",
+          "calls": [
+            "analysis::rangeGateRecord("
+          ]
+        }
+      ]
+    },
+    "range screen": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_range.cpp",
+          "calls": [
+            "analysis::rangeScreenRecord("
+          ]
+        }
+      ]
+    },
+    "range variants": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_range.cpp",
+          "calls": [
+            "analysis::makeVariants("
           ]
         }
       ]
@@ -978,6 +1022,17 @@
           "file": "src/cli/studio/studio_bench.cpp",
           "calls": [
             "orch::critique("
+          ]
+        }
+      ]
+    },
+    "metrics batch": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_metrics_batch.cpp",
+          "calls": [
+            "analysis::scoreBatch("
           ]
         }
       ]

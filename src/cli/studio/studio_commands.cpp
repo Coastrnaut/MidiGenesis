@@ -231,6 +231,8 @@ void addBuiltinCommands(Registry& r) {
     addAlbumRelationsCommand(r);  // MG-759
     addBenchCommand(r);  // MG-719
     addMetricCardCommand(r);  // MG-730
+    addMetricsBatchCommand(r);  // MG-3703
+    addRangeCommands(r);        // MG-3706
     addScreenCommand(r);  // MG-669
     addBranchCommands(r);    // MG-690
     addPlanCommands(r);      // MG-686

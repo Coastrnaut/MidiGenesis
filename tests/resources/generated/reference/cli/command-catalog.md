@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 167
+Catalog version: mg.studio.catalog/1 minor 172
 
-Commands: 167. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 172. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -7366,6 +7366,637 @@ Output schema (`result`):
   },
   "required": [
     "schema"
+  ],
+  "type": "object"
+}
+```
+
+## studio metrics batch
+
+every registered metric of many song files as one table (analyze --all values; no song needed)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio metrics batch --list {song} --out {outdir}/table.tsv --json` -> exit 2: without --all the command is refused with studio.usage.metrics_batch (the table always holds every registered metric)
+- `studio metrics batch --all --out {outdir}/table.tsv --json` -> exit 2: without --list the command is refused with studio.usage.metrics_batch
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "all": {
+      "description": "every registered metric, as analyze --all (required)",
+      "type": "boolean"
+    },
+    "jobs": {
+      "description": "threads, 1 to 16 (default 1); the table is the same for every value",
+      "pattern": "^[0-9]{1,2}$",
+      "type": "string"
+    },
+    "lead_lane_from": {
+      "description": "text file of FILE<TAB>TRACK NAME (or FILE<TAB>#INDEX) lines: the lead track of a listed file, as analyze --melody-track",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "list": {
+      "description": "text file naming one song file per line (the text before the first tab; # comments); relative paths from the list's folder",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "the table to write (tab-separated)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing table",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "list",
+    "all",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "mg.metrics_batch.summary.v1: the table's row counts, its scorer digest and the written file",
+  "properties": {
+    "failed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "interpretation": {
+      "enum": [
+        "diagnostic values, not quality judgements"
+      ],
+      "type": "string"
+    },
+    "jobs": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "metric_count": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "out": {
+      "type": "object"
+    },
+    "rows": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "schema": {
+      "enum": [
+        "mg.metrics_batch.summary.v1"
+      ],
+      "type": "string"
+    },
+    "scored": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "scorer_sha256": {
+      "type": "string"
+    },
+    "source_commit": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "rows",
+    "scored",
+    "failed",
+    "metric_count",
+    "scorer_sha256",
+    "source_commit",
+    "jobs",
+    "out",
+    "interpretation"
+  ],
+  "type": "object"
+}
+```
+
+## studio range variants
+
+damaging-edit variants C0-C10 of a MIDI list on the lead lane (MG-3706)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio range variants --list {song} --out {outdir} --json` -> exit 2: without --seeds the command is refused with studio.usage.range
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "genre_median": {
+      "description": "G, the genre's lead median pitch P50 (required by C10)",
+      "type": "string"
+    },
+    "jobs": {
+      "description": "threads, 1 to 16",
+      "pattern": "^[0-9]{1,2}$",
+      "type": "string"
+    },
+    "lead_lane_from": {
+      "description": "FILE<TAB>TRACK NAME lines naming a file's lead lane; else the declared rule",
+      "minLength": 1,
+      "type": "string"
+    },
+    "list": {
+      "description": "text file naming one MIDI file per line (relative to the list's folder)",
+      "minLength": 1,
+      "type": "string"
+    },
+    "ops": {
+      "description": "operators C0..C10, comma separated (default all)",
+      "type": "string"
+    },
+    "out": {
+      "description": "existing output folder",
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing variants.tsv",
+      "type": "boolean"
+    },
+    "seeds": {
+      "description": "seeds, comma separated",
+      "pattern": "^[0-9]{1,6}(,[0-9]{1,6})*$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "list",
+    "seeds",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "mg.range_variants/1 counts: variant files under OUT/<source sha256>/ and OUT/variants.tsv",
+  "properties": {
+    "eligible": {
+      "type": "integer"
+    },
+    "failed": {
+      "type": "integer"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "no_lead": {
+      "type": "integer"
+    },
+    "rows": {
+      "type": "integer"
+    },
+    "schema": {
+      "enum": [
+        "mg.range_variants/1"
+      ],
+      "type": "string"
+    },
+    "table_sha256": {
+      "type": "string"
+    },
+    "written": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "rows",
+    "written",
+    "eligible",
+    "failed",
+    "no_lead",
+    "table_sha256",
+    "interpretation"
+  ],
+  "type": "object"
+}
+```
+
+## studio range screen
+
+aggregate metric screen of one genre for a range profile (MG-3706)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio range screen --genre Rock --out {outdir}/screen.json --json` -> exit 2: without the declaration and statistics the command is refused with studio.usage.range
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "declaration": {
+      "description": "mg.range_declaration/1 file",
+      "minLength": 1,
+      "type": "string"
+    },
+    "determinism": {
+      "description": "first metrics batch run of the determinism files",
+      "minLength": 1,
+      "type": "string"
+    },
+    "determinism_rerun": {
+      "description": "second metrics batch run of the same files",
+      "minLength": 1,
+      "type": "string"
+    },
+    "e41": {
+      "description": "E-41 metric card results",
+      "minLength": 1,
+      "type": "string"
+    },
+    "genre": {
+      "description": "genre label",
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "the screen record to write",
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing record",
+      "type": "boolean"
+    },
+    "prototype": {
+      "description": "S4 and S5 not run; the record and its profiles are marked prototype and never lock",
+      "type": "boolean"
+    },
+    "scored": {
+      "description": "SET=TABLE metrics batch table of a set's variants (repeatable)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 3,
+        "type": "string"
+      },
+      "maxItems": 16,
+      "type": "array"
+    },
+    "statistics": {
+      "description": "MG-3705 genre statistics file",
+      "minLength": 1,
+      "type": "string"
+    },
+    "variants": {
+      "description": "SET=LIST variants.tsv of the same set (repeatable)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 3,
+        "type": "string"
+      },
+      "maxItems": 16,
+      "type": "array"
+    }
+  },
+  "required": [
+    "declaration",
+    "statistics",
+    "genre",
+    "e41",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "the written mg.range_screen/1 record's kept metrics (aggregate only)",
+  "properties": {
+    "genre": {
+      "type": "string"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "kept_order": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "no_profile": {
+      "type": "string"
+    },
+    "out": {
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.range_screen/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "genre",
+    "kept_order",
+    "out",
+    "interpretation"
+  ],
+  "type": "object"
+}
+```
+
+## studio range build
+
+one-sided range profile of one genre from its screen record (MG-3706)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio range build --genre Rock --out {outdir}/profile.json --json` -> exit 2: without the declaration, statistics and screen the command is refused with studio.usage.range
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "declaration": {
+      "description": "mg.range_declaration/1 file",
+      "minLength": 1,
+      "type": "string"
+    },
+    "e41": {
+      "description": "E-41 metric card results the screen used",
+      "minLength": 1,
+      "type": "string"
+    },
+    "genre": {
+      "description": "genre label",
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "the profile to write",
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing profile",
+      "type": "boolean"
+    },
+    "screen": {
+      "description": "mg.range_screen/1 record of the genre",
+      "minLength": 1,
+      "type": "string"
+    },
+    "statistics": {
+      "description": "MG-3705 genre statistics file",
+      "minLength": 1,
+      "type": "string"
+    },
+    "term_cap": {
+      "description": "8: the primary range-<genre> (default); 16: the candidate range-<genre>-c16 (amendment 15)",
+      "enum": [
+        8,
+        16
+      ],
+      "type": "integer"
+    }
+  },
+  "required": [
+    "declaration",
+    "statistics",
+    "screen",
+    "e41",
+    "genre",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "the written mg.range_profile/1 document's version, sha256 and term count; never gated here",
+  "properties": {
+    "gated": {
+      "type": "boolean"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "out": {
+      "type": "object"
+    },
+    "profile_sha256": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.range_profile/1"
+      ],
+      "type": "string"
+    },
+    "terms": {
+      "type": "integer"
+    },
+    "version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "version",
+    "profile_sha256",
+    "terms",
+    "gated",
+    "out",
+    "interpretation"
+  ],
+  "type": "object"
+}
+```
+
+## studio range gate
+
+section 9 damaging-edit gate of a range profile over funk200, industrial96 and lakh0 (MG-3707)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio range gate --date 2026-12-20 --out {outdir}/gate.json --json` -> exit 2: without the profile and the three sets the command is refused with studio.usage.range
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "agreement": {
+      "description": "the listening agreement result (default not run)",
+      "enum": [
+        "not run",
+        "pass",
+        "fail"
+      ],
+      "type": "string"
+    },
+    "append": {
+      "description": "the gate resource to append the record to (lock order); the result goes to --out",
+      "minLength": 1,
+      "type": "string"
+    },
+    "coverage": {
+      "description": "the coverage block (aggregates only)",
+      "minLength": 1,
+      "type": "string"
+    },
+    "date": {
+      "description": "the record date (the lock date when it passes)",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}",
+      "type": "string"
+    },
+    "out": {
+      "description": "the record (or the appended resource) to write",
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing output",
+      "type": "boolean"
+    },
+    "profile_file": {
+      "description": "the mg.range_profile/1 document to gate",
+      "minLength": 1,
+      "type": "string"
+    },
+    "profile_resource": {
+      "description": "the embedded resource id the record locks (default analysis.profile.<name>)",
+      "minLength": 1,
+      "type": "string"
+    },
+    "replace": {
+      "description": "replace a passing record of the same profile sha256 (a new agreement result)",
+      "type": "boolean"
+    },
+    "set": {
+      "description": "NAME=VARIANTS,TABLE for funk200, industrial96 and lakh0 (repeatable; all three required)",
+      "items": {
+        "maxLength": 8192,
+        "minLength": 3,
+        "type": "string"
+      },
+      "maxItems": 16,
+      "type": "array"
+    }
+  },
+  "required": [
+    "profile_file",
+    "set",
+    "date",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "the written mg.range_gate/1 record's verdict, agreement and failures (aggregates only)",
+  "properties": {
+    "agreement": {
+      "type": "string"
+    },
+    "failures": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "out": {
+      "type": "object"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "profile_sha256": {
+      "type": "string"
+    },
+    "robustness": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.range_gate/1"
+      ],
+      "type": "string"
+    },
+    "verdict": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "profile",
+    "profile_sha256",
+    "robustness",
+    "verdict",
+    "agreement",
+    "failures",
+    "out"
   ],
   "type": "object"
 }
@@ -19515,6 +20146,11 @@ Parameter schema:
       ],
       "type": "string"
     },
+    "industrial_reference": {
+      "description": "MG-3705 statistics file: add its industrial reference block (descriptive, never scored; hidden unless given)",
+      "minLength": 1,
+      "type": "string"
+    },
     "lead_lane": {
       "description": "use this sounding pitched lane alone for melody metrics, e.g. EP",
       "maxLength": 32,
@@ -19536,6 +20172,11 @@ Parameter schema:
       "description": "original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637)",
       "maxLength": 4096,
       "minLength": 1,
+      "type": "string"
+    },
+    "profile": {
+      "description": "MG-3706: add the reporting-only range report of this profile (every term, the terms out of bounds, labels); never a target",
+      "pattern": "^range-[a-z0-9-]+$",
       "type": "string"
     },
     "references": {

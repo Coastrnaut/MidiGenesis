@@ -13,6 +13,12 @@ add_library(mg_evidence_lib STATIC
     canon.cpp
     fixtures_e32.cpp  # chore C59: E32 album fixtures generator
     hash_commands.cpp  # sha256 and lane-files (study400 scripts)
+    lakh.cpp  # MG-3704: Lakh corpus selection rules and counts-only summary
+    lakh_commands.cpp  # MG-3704: lakh-select and lakh-summary
+    giga.cpp  # MG-3709: GigaMIDI selection rules (known released songs)
+    giga_commands.cpp  # MG-3709: giga-select
+    lakh_stats.cpp  # MG-3705: Lakh genre statistics (aggregate only)
+    lakh_stats_commands.cpp  # MG-3705: lakh-stats
     review_serve.cpp  # MG-3618: hashing and canonical JSON for the review package
     experiment_rows.cpp  # MG-3696: experiment.py's row helpers (review-serve rows.* ops)
     review_modules.cpp  # MG-3699: the review modules' helpers (review-serve review.* ops)
