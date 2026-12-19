@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 105,
+  "registry_tools": 109,
   "roles": 20,
   "song_tools": 11,
-  "tools": 116
+  "tools": 120
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -3380,6 +3380,56 @@
    "bounded": true,
    "bounds": "schema",
    "capabilities": [
+    "candidate.write",
+    "workspace.session"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "dce72c611dc9f558e16ccb65eabb1de0286e0a8306e103f0713254f92a47af39",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.commit_song",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "b7c11a11808fd1606e1acbbb21378c01b4a71ff592cff97c49063323e28983e2",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "workspace.session"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "2b79c796323de963430b012933d637b11c84425c25ef0b975310e8af3f1caa01",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.create_song",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "5750a312417ebb5ebebce432a1c651d6212a9a8efce01729b751eaea3b85d75d",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
     "workspace.session"
    ],
    "class": "read_only",
@@ -3453,6 +3503,31 @@
    "bounded": true,
    "bounds": "schema",
    "capabilities": [
+    "score.read",
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "db9cf586459dab85aade9ef65d7d8e0d5e2287d57e3a9ab364d65a4bae414b37",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.open_song",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "da013d1381e78b6b9fa438817333266b00f654680baa4d8513cb2de33df18ade",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
     "workspace.session"
    ],
    "class": "read_only",
@@ -3468,6 +3543,31 @@
    "required_ok": true,
    "roles": [],
    "schema_sha256": "3ab430836a94bf9dbcfc095f54c8bcd0e1dc12cece5270d6aefe50d98c1bb5e1",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "workspace.session"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "160fe348b67406bca45d4fce69a4bc3fe22435fd09640d510e2bda575dd302d8",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.revise_song",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "3a9e0bd78c6354e2272a730fd432be1736eef9bfa3f6b7c8e71f9d507b95bdc8",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,

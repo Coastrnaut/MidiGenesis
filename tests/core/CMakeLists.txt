@@ -523,6 +523,18 @@ target_link_libraries(preset_aliases_check PRIVATE mg_core)
 mg_apply_flags(preset_aliases_check)
 add_test(NAME core.preset_aliases COMMAND mg_core_tests preset_aliases_check)
 set_tests_properties(core.preset_aliases PROPERTIES PASS_REGULAR_EXPRESSION "preset_aliases_check: OK")
+# MG-3743: industrial_metal and metal presets, derived:rock weights, honest unmatched-genre adherence (Qt-free).
+mg_test_program(mg_core_tests genre_preset_industrial_check core_standalone/genre_preset_industrial_check.cpp)
+target_link_libraries(genre_preset_industrial_check PRIVATE mg_core)
+mg_apply_flags(genre_preset_industrial_check)
+add_test(NAME core.genre_preset_industrial_mg3743 COMMAND mg_core_tests genre_preset_industrial_check)
+set_tests_properties(core.genre_preset_industrial_mg3743 PROPERTIES PASS_REGULAR_EXPRESSION "genre_preset_industrial_check: OK")
+# MG-3762: the kick/bass lock as an edit that never drops a note (Qt-free, planted tracks).
+mg_test_program(mg_core_tests kick_lock_check core_standalone/kick_lock_check.cpp)
+target_link_libraries(kick_lock_check PRIVATE mg_core)
+mg_apply_flags(kick_lock_check)
+add_test(NAME core.kick_lock_mg3762 COMMAND mg_core_tests kick_lock_check)
+set_tests_properties(core.kick_lock_mg3762 PROPERTIES PASS_REGULAR_EXPRESSION "kick_lock_check: OK")
 # MG-647: Qt-free objective-conflict diagnostic, one unknown policy for every ranker, Chebyshev and weight-sweep
 # rankers (synthetic pools with known tau, fronts and missingness; every preset incl. core-only).
 foreach(_r6 IN ITEMS objective_conflict chebyshev unknown_policy)
@@ -965,7 +977,7 @@ set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PRO
 # MG-727: MGL version corpus and migration registry (Qt-free program, mg_core only; every preset). The frozen
 # corpus, its recorded outcomes and the grammar revision records live in tests/r6/mgl/versions (contract
 # docs/mgl/grammar/versioning.md); `r6_mgl_versions record <dir>` rewrites the recorded outcomes (never run by a test).
-set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions-v2")
+set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions-v3")  # MG-3763: version 3 (GENRE fills open tracks)
 mg_test_program(mg_core_tests r6_mgl_versions r6/mgl/versions/version_corpus.cpp)
 target_link_libraries(r6_mgl_versions PRIVATE mg_core)
 mg_apply_flags(r6_mgl_versions)

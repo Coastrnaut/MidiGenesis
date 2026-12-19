@@ -1,5 +1,6 @@
 # MG-1396 mgl.genre.kept_and_checked: GENRE of a plan is checked against the preset ids, kept in the compiled project and
-# compared with a brief by `midigenesis analyze`; it changes no byte of the MIDI file.
+# compared with a brief by `midigenesis analyze`. MG-3763: it fills the instrument and engine of open tracks (with
+# mgl.compile.genre_default notes); plans without GENRE keep the bytes recorded before that change.
 # cmake -DEXE=<exe> -DDIR=<work dir> -P mgl_genre.cmake
 cmake_minimum_required(VERSION 3.25)
 function(run expect)
@@ -29,13 +30,36 @@ file(WRITE "${DIR}/brief_jazz.json" "{\"schema\":\"mg.composer.brief/1\",\"promp
 file(WRITE "${DIR}/brief_hint.json" "{\"schema\":\"midigenesis.r6.brief_targets.v1\",\"hints\":{\"genre\":\"Pop\"}}")
 file(WRITE "${DIR}/no_brief.json" "[]")
 
-# The genre is recorded and changes no note.
+# MG-3763 T001/T007: plans without GENRE are byte-identical to the build before MG-3763 (main 8fcaf315bb) and print no
+# genre note.
+file(WRITE "${DIR}/open.mgl" "MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION A 4 BARS\nHARMONY main { C | F | G | C }\nTRACK BASS { ROLE BASS }\nTRACK GTR { ROLE GUITAR }\nTRACK KEYS { ENGINE comp_ostinato\nINSTRUMENT synth_pad }\n")
 run(0 mgl compile "${DIR}/plain.mgl" --out "${DIR}/plain.mid" --project "${DIR}/plain.mgproj")
-run(0 mgl compile "${DIR}/pop.mgl" --out "${DIR}/pop.mid" --project "${DIR}/pop.mgproj")
+if(LAST_OUT MATCHES "genre_default|GENRE")
+    message(FATAL_ERROR "a plan without GENRE printed a genre note:\n${LAST_OUT}")
+endif()
 file(SHA256 "${DIR}/plain.mid" plain_hash)
+if(NOT plain_hash STREQUAL "ac7e695b6c281cb1b3414439c2ba10850bda494d3a3c6091b429f42a08f7183d")
+    message(FATAL_ERROR "plain.mgl (no GENRE) changed: ${plain_hash}")
+endif()
+run(0 mgl compile "${DIR}/open.mgl" --out "${DIR}/open.mid")
+if(LAST_OUT MATCHES "genre_default")
+    message(FATAL_ERROR "a plan without GENRE printed a genre note:\n${LAST_OUT}")
+endif()
+file(SHA256 "${DIR}/open.mid" open_hash)
+if(NOT open_hash STREQUAL "eee8e8a71ed664728f4260fe6fa463df2837c63d37928668b8afff3142bbbf02")
+    message(FATAL_ERROR "open.mgl (no GENRE) changed: ${open_hash}")
+endif()
+# The genre is recorded; the BASS track (ENGINE stated, no INSTRUMENT) takes the pop preset's bass instrument.
+run(0 mgl compile "${DIR}/pop.mgl" --out "${DIR}/pop.mid" --project "${DIR}/pop.mgproj")
+if(NOT LAST_OUT MATCHES "mgl.compile.genre_default: track BASS: INSTRUMENT electric_bass \\(program 33\\) from GENRE pop")
+    message(FATAL_ERROR "pop.mgl: expected the genre_default instrument note:\n${LAST_OUT}")
+endif()
+if(LAST_OUT MATCHES "ENGINE [a-z_]+ from GENRE")
+    message(FATAL_ERROR "pop.mgl: the stated ENGINE was replaced:\n${LAST_OUT}")
+endif()
 file(SHA256 "${DIR}/pop.mid" pop_hash)
-if(NOT plain_hash STREQUAL pop_hash)
-    message(FATAL_ERROR "GENRE changed the MIDI file")
+if(plain_hash STREQUAL pop_hash)
+    message(FATAL_ERROR "GENRE POP left the open instrument unchanged")
 endif()
 
 run(0 analyze "${DIR}/pop.mgproj")

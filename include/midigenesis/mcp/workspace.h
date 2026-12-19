@@ -20,6 +20,8 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/candidate_record.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
 
 namespace mg::mcp {
 
@@ -81,11 +83,36 @@ struct UndoReceipt {
     std::string restoredRevision;   // equals the removed candidate's base revision
 };
 
+// MG-3757: a song being written over MCP. It lives in session memory only, in a real workspace (memory store) with the
+// person's `main` branch untouched: every commit goes to the draft branch `writing` as kind agent_patch by the MCP host's
+// agent actor. Contract: specs/3757-mg-3757-mcp-song-create-commit/contracts/session-song-tools.md.
+inline constexpr const char* kSongBranch = "writing";
+inline constexpr std::size_t kMaxSongTitleBytes = 200;
+struct SongProposal {
+    std::string id;         // "q_" + 32 lowercase hex
+    std::string baseToken;  // song revision the proposal was made against
+    ws::RevisionEnvelope envelope;
+    std::string transactionJson;
+    mgl::ScoreDiff diff;
+};
+struct SessionSong {
+    std::string id;  // "g_" + 32 lowercase hex
+    std::string title;
+    std::unique_ptr<ws::MemoryWorkspaceStore> store;
+    std::unique_ptr<ws::WorkspaceService> service;
+    std::map<std::string, SongProposal> proposals;  // by proposal id
+};
+struct SongState {
+    std::string songId, title, revision, mgl;
+    Composition score;
+};
+
 struct Session {
     std::string id;           // "s_" + 32 lowercase hex
     std::map<std::string, ProjectEntry> projects;   // by project id
     std::map<std::string, OpenProject> open;        // by project id
     std::map<std::string, Candidate> candidates;    // by candidate id
+    std::map<std::string, SessionSong> songs;       // MG-3757: by song id; count with `open` against maxOpenProjects
     // MG-196: capabilities this session is restricted to (set by the embedding application); empty optional = no restriction.
     std::optional<std::set<std::string, std::less<>>> restriction;
 };
@@ -131,6 +158,19 @@ public:
     // mcp.workspace.unknown_candidate.
     Result<const Candidate*> storeCandidate(const std::string& sessionId, const std::string& projectId, mgl::Project result,
                                             const std::string& fromCandidate, std::string origin, std::string replay);
+
+    // MG-3757: songs written by id. createSong compiles `mgl` (session limits) into a new song and commits it to `writing`;
+    // openSong reads the head of `writing`; reviseSong applies a transaction (locks enforced) to that head against
+    // `baseRevision` and keeps the result as a proposal (counted with candidates against maxCandidates); commitSong commits
+    // a proposal against `baseRevision` (a restricted session may only propose: mcp.workspace.propose_only). Errors:
+    // mcp.workspace.unknown_session, unknown_song, unknown_proposal, too_many_projects, too_many_candidates, invalid_plan,
+    // bad_title, transaction_refused, propose_only; ws.service.stale, ws.service.noop and other service errors.
+    Result<SongState> createSong(const std::string& sessionId, const std::string& title, const std::string& mgl);
+    Result<SongState> openSong(const std::string& sessionId, const std::string& songId);
+    Result<const SongProposal*> reviseSong(const std::string& sessionId, const std::string& songId, const std::string& baseRevision,
+                                           const mgl::Transaction& tx);
+    Result<SongState> commitSong(const std::string& sessionId, const std::string& songId, const std::string& proposalId,
+                                 const std::string& baseRevision);
 
     // True when `file` (canonicalized) lies inside one of the roots.
     bool insideRoots(const std::filesystem::path& file) const;

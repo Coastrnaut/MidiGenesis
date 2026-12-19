@@ -232,4 +232,28 @@ struct BassLagReport {
 };
 Result<BassLagReport> measureBassLag(const std::vector<Note>& bass, const std::vector<Note>& drums, const TimeMap& tm, Tick window = 0);
 
+// MG-3762: the kick/bass lock as an edit on an existing song that never drops a note. For each kick onset (a drum note
+// whose pitch is in kickPitches, de-duplicated), the bass note whose onset is nearest within the window and not already
+// on a kick moves its onset onto the kick (ties: the earlier note); a note claimed by two kicks goes to the nearer kick
+// (ties: the earlier kick). A move keeps the bass onset order (the new onset lies strictly between the neighbouring
+// onsets of the other bass notes, else the note stays) and keeps the note's end (at least one tick long), else its
+// length. No note is added, deleted, re-pitched or re-velocitied; only the bass track changes.
+// Refusals: kick_lock.bad_window (window outside 1..ppq ticks), kick_lock.bad_pitch (an empty kick pitch list or a
+// pitch outside 0..127), kick_lock.no_kicks (no kick note on the drum track).
+struct KickLockOptions {
+    Tick window = -1;                       // -1: a 32nd note (ppq / 8)
+    std::vector<int> kickPitches{35, 36};
+};
+struct KickLockMove {
+    std::size_t index = 0;  // in the bass track's note order
+    Tick from = 0, to = 0;
+};
+struct KickLockReport {
+    Tick window = 0;
+    int bassNotes = 0;
+    int onKickBefore = 0, onKickAfter = 0;
+    std::vector<KickLockMove> moved;  // in note order
+};
+Result<KickLockReport> lockBassToKick(Track& bass, const Track& drums, int ppq, const KickLockOptions& options = {});
+
 }  // namespace mg::gen

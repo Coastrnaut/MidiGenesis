@@ -20,6 +20,7 @@
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/drum_feel.h"
 #include "midigenesis/generators/engine_limits.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/transition_generation.h"
 #include "midigenesis/mgl/arrangement.h"
@@ -456,7 +457,68 @@ CompileResult compile(const Document& doc, const CompileOptions& options) {
 }
 
 namespace {
+CompileResult compileDocument(const Document& doc, const CompileOptions& options);
+
+// MG-3763: GENRE fills what the plan leaves open. A track with no ENGINE, THEME, IN material or PATCH takes the
+// preset's engine for its role (ROLE, else its INSTRUMENT's role); a track with no INSTRUMENT and no PROGRAM takes the
+// preset's instrument for that role when the preset names one. Each fill is a note; nothing the plan states changes.
+// Returns nullopt when nothing was filled (the plan compiles as written).
+std::optional<Document> applyGenreDefaults(const Document& doc, std::vector<Diagnostic>& notes) {
+    if (!doc.genre) return std::nullopt;
+    auto prof = gen::findGenreProfile(*doc.genre);
+    if (!prof.ok()) return std::nullopt;  // semantic validation refuses unknown ids
+    Document out = doc;
+    bool filled = false;
+    for (std::size_t i = 0; i < out.tracks.size(); ++i) {
+        TrackStmt& t = out.tracks[i];
+        std::optional<TrackRole> role;
+        if (t.role) {
+            if (auto r = roleFromName(*t.role); r.ok()) role = r.value();
+        } else if (t.instrument) {
+            if (auto inst = theory::findInstrument(*t.instrument); inst.ok()) role = inst.value().role;
+        }
+        if (!role) continue;
+        const auto& roles = prof.value().preset.roles;
+        const auto spec = std::find_if(roles.begin(), roles.end(), [&](const gen::RoleSpec& r) { return r.role == *role; });
+        if (spec == roles.end()) continue;
+        const std::string p = idx("tracks", i);
+        const SourceLocation at = tokenSpan(doc, p, t.loc);
+        const bool hasMaterial = t.engine || t.theme ||
+                                 std::any_of(t.overrides.begin(), t.overrides.end(), [](const SectionOverride& o) { return o.engine || o.theme; }) ||
+                                 std::any_of(doc.patches.begin(), doc.patches.end(), [&](const PatchStmt& x) { return x.track == t.name; });
+        if (!hasMaterial && !spec->strategy.empty()) {
+            t.engine = spec->strategy;
+            note(notes, "mgl.compile.genre_default", "track " + t.name + ": ENGINE " + spec->strategy + " from GENRE " + *doc.genre, p + "/engine", at);
+            filled = true;
+        }
+        if (!t.instrument && !t.program && !spec->instrument.empty()) {
+            auto inst = theory::findInstrument(spec->instrument);
+            if (!inst.ok()) continue;
+            t.instrument = spec->instrument;
+            note(notes, "mgl.compile.genre_default",
+                 "track " + t.name + ": INSTRUMENT " + spec->instrument + " (program " + std::to_string(inst.value().program) + ") from GENRE " + *doc.genre,
+                 p + "/instrument", at);
+            filled = true;
+        }
+    }
+    if (!filled) return std::nullopt;
+    return out;
+}
+
 CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
+    std::vector<Diagnostic> genreNotes;
+    const auto filled = applyGenreDefaults(doc, genreNotes);
+    if (!filled) return compileDocument(doc, options);
+    CompileResult r = compileDocument(*filled, options);
+    // The filled plan states the fields GENRE gave; the unrealized GENRE note no longer applies.
+    r.diagnostics.erase(std::remove_if(r.diagnostics.begin(), r.diagnostics.end(),
+                                       [](const Diagnostic& d) { return d.code == "mgl.compile.unrealized" && d.path == "/genre"; }),
+                        r.diagnostics.end());
+    r.diagnostics.insert(r.diagnostics.begin(), genreNotes.begin(), genreNotes.end());
+    return r;
+}
+
+CompileResult compileDocument(const Document& doc, const CompileOptions& options) {
     CompileResult out;
     auto& ds = out.diagnostics;
     const gen::GeneratorRegistry& reg = options.registry ? *options.registry : gen::GeneratorRegistry::builtin();

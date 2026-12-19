@@ -593,7 +593,7 @@ std::vector<MetricResult> computeMetricsAs(const Composition& c, bool legacyV1) 
 // ---------------- MG-084 ----------------
 AdherenceReport promptAdherence(const ai::ConstraintSet& q, const Composition& c) {
     AdherenceReport rep;
-    auto addItem = [&](std::string name, std::string req, std::string act, bool hard, bool ok) { rep.items.push_back({std::move(name), std::move(req), std::move(act), hard, ok}); };
+    auto addItem = [&](std::string name, std::string req, std::string act, bool hard, bool ok) { rep.items.push_back({std::move(name), std::move(req), std::move(act), hard, ok, {}}); };
     double bpm = c.timeMap.bpmAt(0);
     if (q.tempo) addItem("tempo", std::to_string(*q.tempo).substr(0, 6), std::to_string(bpm).substr(0, 6), true, std::abs(*q.tempo - bpm) <= 0.5);
     auto est = estimateKey(c, KeyEvidence::NotesOnly);  // realised key from notes, not the chord map
@@ -622,6 +622,18 @@ AdherenceReport promptAdherence(const ai::ConstraintSet& q, const Composition& c
         addItem("duration", std::to_string(static_cast<int>(*q.durationSeconds)) + " s", std::to_string(static_cast<int>(std::lround(secs))) + " s", true, std::abs(secs - *q.durationSeconds) <= barSecs + 1e-6);
     }
     if (q.genre) { auto it = c.metadata.find("preset"); std::string act = it == c.metadata.end() ? "unknown" : it->second; addItem("genre", *q.genre, act, false, act == *q.genre); }
+    // MG-3743: a genre word the prompt named that no preset matches: the default preset was used, so the genre is unmet
+    // (soft) and the item says why. Prompts without such a word get no item (scores unchanged).
+    if (!q.genre && q.presetResolution.fallback && !q.presetResolution.unmatchedGenre.empty()) {
+        const auto& res = q.presetResolution;
+        std::string why = "no preset matches \"" + res.unmatchedGenre + "\"; the default preset " + res.preset + " was used";
+        if (!res.suggestions.empty()) {
+            why += "; did you mean ";
+            for (std::size_t i = 0; i < res.suggestions.size(); ++i) why += (i ? (i + 1 == res.suggestions.size() ? " or " : ", ") : "") + res.suggestions[i];
+            why += "?";
+        }
+        rep.items.push_back({"genre", res.unmatchedGenre + " (no preset)", res.preset + " (default)", false, false, std::move(why)});
+    }
     for (TrackRole r : q.instruments) {
         bool present = std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.role == r && !t.notes.empty(); });
         addItem("instrument:" + roleName(r), "present", present ? "present" : "missing", true, present);
@@ -735,7 +747,8 @@ const std::vector<WeightProfile>& genreWeightProfiles() {
 // quality judgements; the table and its rationale are in docs/guides/engines.md.
 const std::vector<WeightProfile>& presetWeightProfiles() {
     static const std::vector<WeightProfile> profiles = [] {
-        static const std::map<std::string, std::string> overrides = {{"chiptune", "synthwave"}, {"funk", "rnb"}, {"boom_bap", "lofi_hiphop"}};
+        static const std::map<std::string, std::string> overrides = {{"chiptune", "synthwave"}, {"funk", "rnb"}, {"boom_bap", "lofi_hiphop"},
+                                                                          {"industrial_metal", "rock"}, {"metal", "rock"}};  // MG-3743
         static const std::map<std::string, std::string> byFamily = {
             {"electronic", "techno"}, {"ambient", "ambient"}, {"classical", "classical"}, {"jazz", "jazz"}, {"experimental", "experimental"}};
         const auto& authored = genreWeightProfiles();

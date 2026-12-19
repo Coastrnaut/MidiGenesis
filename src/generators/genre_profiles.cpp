@@ -394,6 +394,23 @@ std::vector<GenreProfile> newProfiles() {
                        "close to quantized timing (S1253)", "sparse, slow-feeling beat (S1255)"}},
                      "popular", 4, 4, "half-time snare at a doubled tempo, straight grid with triplet figures", "natural minor, two bars per chord, dark static loop",
                      "S1254; S1255; S1253"));
+    // ------------------------------------------------------------------ MG-3743 heavy presets (general genre traits only)
+    v.push_back(make({"industrial_metal", "Industrial metal", "Mechanical heavy song: a machine-tight four-on-the-floor kit, a metallic percussion layer, a static low synth-bass pedal, a distorted guitar ostinato and a short synth hook.",
+                      100, 150, 128, {4, "phrygian"}, "intro:8,verse1:16,chorus1:16,verse2:16,chorus2:16,breakdown:8,chorus3:16,outro:8", "modal", 4,
+                      {{T::Drums, "drums_four_on_floor", "", 0.0}, {T::Percussion, "euclid_drum_layers", "", 0.3},
+                       {T::Bass, "bass_pedal", "synth_bass", 0.0}, {T::Guitar, "comp_ostinato", "distortion_guitar", 0.0},
+                       {T::Lead, "motif_repetition", "synth_lead", 0.6}},
+                      "straight", 0.0, {0.1, 0.2, 0.1, 4, 0.2},
+                      {"tempo 100-150 BPM", "drum-machine pulse with close to quantized timing", "a static low pedal under a distorted guitar ostinato",
+                       "phrygian colour, four bars per chord", "a breakdown before the last chorus"}},
+                     "electronic", 4, 4, "machine-tight four-on-the-floor with a metallic percussion layer", "static phrygian harmony, four bars per chord", kGP));
+    v.push_back(make({"metal", "Metal", "Fast heavy band song: straight rock drums, a low root-fifth picked bass, a distorted guitar riff, an overdriven lead riff and a solo section.",
+                      100, 180, 150, {4, "minor"}, "intro:8,riff:8,verse1:16,chorus1:16,verse2:16,chorus2:16,solo:16,chorus3:16,outro:8", "modal", 2,
+                      {{T::Drums, "drums_rock", "", 0.0}, {T::Bass, "bass_root_fifth", "picked_bass", 0.0},
+                       {T::Guitar, "comp_ostinato", "distortion_guitar", 0.0}, {T::Lead, "additive_meter_riff", "overdriven_guitar", 0.3}},
+                      "straight", 0.0, {0.2, 0.3, 0.1, 6, 0.3},
+                      {"tempo 100-180 BPM", "fast straight drums", "low minor riffs on distorted guitars", "a solo section before the last chorus"}},
+                     "popular", 4, 4, "fast straight rock drums with the bass on the kick", "natural minor riffs, two bars per chord", kGP));
     attachPopularSongBands(v);
     return v;
 }

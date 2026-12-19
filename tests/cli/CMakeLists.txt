@@ -1876,3 +1876,12 @@ if(TARGET midigenesis_studio_core AND TARGET midigenesis)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_bytes_mg3527" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_bytes_mg3527.cmake")
     set_tests_properties(cli.chart_bytes_mg3527 PROPERTIES TIMEOUT 600)
 endif()
+# MG-3743: the 57 presets that existed before industrial_metal and metal generate byte-identical seed-1 MIDI.
+add_test(NAME cli.presets_unchanged_mg3743
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DHASHES=${CMAKE_CURRENT_SOURCE_DIR}/cli/expected/presets_unchanged_mg3743/hashes.txt"
+                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/presets_unchanged_mg3743" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/presets_unchanged.cmake")
+set_tests_properties(cli.presets_unchanged_mg3743 PROPERTIES PASS_REGULAR_EXPRESSION "presets_unchanged: OK" TIMEOUT 900)
+# MG-3762: the kick/bass lock as an edit that never drops a note (midigenesis kick-lock).
+add_test(NAME cli.kick_lock_mg3762 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/kick_lock_mg3762"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/kick_lock.cmake")
+set_tests_properties(cli.kick_lock_mg3762 PROPERTIES PASS_REGULAR_EXPRESSION "kick_lock: OK" TIMEOUT 300)

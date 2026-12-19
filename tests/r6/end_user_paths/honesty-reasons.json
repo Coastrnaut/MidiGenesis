@@ -13,6 +13,20 @@
       "reason": "MG-3742 unplayed-control summary and chart lint, MG-3747 SOUND programs, MG-3754 delivery audit and MG-3764 overlap trimming drivers. Every check (exit code, summary or finding line, pinned hash, track and program count, refusal with no file written, byte-identical rerun) calls message(FATAL_ERROR) (non-zero exit, no OK line) when it fails; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "cli-kick-lock",
+      "programs": [
+        "kick_lock.cmake"
+      ],
+      "reason": "MG-3762 kick-lock driver. Every check (exit codes, onsets on kicks, bass note count, notes outside the window, untouched tracks, JSON report fields, refusals that write nothing) calls message(FATAL_ERROR) (non-zero exit, no OK line) when it fails; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "cli-presets-unchanged",
+      "programs": [
+        "presets_unchanged.cmake"
+      ],
+      "reason": "MG-3743 byte pin of the earlier presets. A missing preset, a failed generate run or a MIDI hash that differs from the pinned list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every preset matched, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "cli-chart-import",
       "programs": [
         "chart_import.cmake"

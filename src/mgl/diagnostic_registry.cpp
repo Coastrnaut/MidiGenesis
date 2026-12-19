@@ -77,6 +77,7 @@ const Row kRows[] = {
     {"mgl.compile.engine_failed", 'e', 's', "engine {x} failed for track {x} in section {x}: [{code}] {message}",
      "needs an engine that fails at run time; no shipped engine fails on a validated plan"},
     {"mgl.compile.engine_fallback", 'w', 'a', "", ""},
+    {"mgl.compile.genre_default", 'n', 'n', "", ""},  // MG-3763
     {"mgl.compile.invalid_score", 'e', 's', "the compiled composition is not valid: {x}",
      "internal consistency guard after compile; a validated plan does not reach it"},
     {"mgl.compile.locked_chord", 'e', 's', "{lock message}", kBase},

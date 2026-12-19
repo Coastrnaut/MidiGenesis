@@ -54,7 +54,7 @@ range    = "BAR" Integer | "BARS" Integer ".." Integer ;
 
 ```text
 composition = "COMPOSITION" String ;
-genre       = "GENRE" word ;                           (a preset id; changes no note)
+genre       = "GENRE" word ;                           (a preset id; fills open tracks)
 channels    = "CHANNELS" "REPEAT" ;                    (more than 15 melodic tracks share channels; for a DAW)
 arrange     = "ARRANGE" "ENERGY" ;                     (section ENERGY also shapes the arrangement)
 ppq         = "PPQ" Integer ;                          (pulses per quarter note)
@@ -97,6 +97,12 @@ SECTION OUTRO 1 BAR { TYPE OUTRO; ENERGY 0.4 }
 HARMONY loop { F#m | E | D | C#m }
 TRACK PAD { ENGINE pad_voice_led; ROLE PAD }
 ```
+
+`GENRE` (MG-3763) fills what a track leaves open from the preset's part for the track's role (its `ROLE`, else its
+`INSTRUMENT`'s role): a track with no `ENGINE`, `THEME`, IN material or `PATCH` takes the preset's engine, and a track
+with no `INSTRUMENT` and no `PROGRAM` takes the preset's instrument. Each fill is a note
+`mgl.compile.genre_default` (`track BASS: ENGINE bass_syncopated from GENRE funk`); nothing the plan states changes, a
+role the preset has no part for is left as written, and a plan without `GENRE` compiles exactly as before.
 
 ## SECTION
 

@@ -141,6 +141,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
                       {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
+        {"kick-lock", {{"bass", "drums", "window", "kick-pitches", "dialect", "out"}, {"json"}}},
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
@@ -290,6 +291,7 @@ const char* usageText() {
                  "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis beat-feel FILE.mgproj|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R | --regions A-B:R[,...]] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis bass-lag FILE.mgproj|FILE.mid --bass NAME --drums NAME [--window TICKS]\n"
+                 "  midigenesis kick-lock SONG.mid|SONG.mgproj|SONG.mgchart --bass NAME --drums NAME [--window TICKS] [--kick-pitches A,B] [--dialect funk|industrial] [--json] --out OUT.mid|OUT.mgproj|OUT.mgchart\n"
                  "  midigenesis harmonize FILE.mgproj|FILE.mid --melody NAME [--grammar pop|classical|jazz|trance|ambient|modal] [--name TRACK] [--no-split] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
@@ -1366,6 +1368,12 @@ int cmdAliases(const Args& a) {
         for (const auto& p : r.alsoMatched) also.push_back(Json(p));
         Json out = Json(JsonObject{{"words", Json(gen::normalizePromptWords(a.get("resolve")))}, {"preset", Json(r.preset)}, {"matched", Json(r.matchedPhrase)},
                                    {"fallback", Json(r.fallback)}, {"alsoMatched", Json(also)}, {"announcement", Json(r.announcement)}});
+        if (!r.unmatchedGenre.empty()) {  // MG-3743: a genre word without a preset and the presets suggested for it
+            JsonArray sug;
+            for (const auto& p : r.suggestions) sug.push_back(Json(p));
+            out["unmatchedGenre"] = Json(r.unmatchedGenre);
+            out["suggestions"] = Json(std::move(sug));
+        }
         std::cout << out.dump(1) << "\n";
         return 0;
     }
@@ -1745,6 +1753,123 @@ int cmdBassLag(const Args& a) {
         std::cout << "constant lag: " << l.lagTicks << " ticks (" << ms << " ms)\n";
     } else {
         std::cout << "constant lag: none\n";
+    }
+    return 0;
+}
+
+// MG-3762: the kick/bass lock as an edit on an existing song (gen::lockBassToKick). Input .mid/.mgproj (song opener) or
+// .mgchart with --dialect; output by extension: .mid, .mgproj, or .mgchart through the whole-song importer (needs
+// --dialect). Refusals write nothing. Contract: specs/3762-mg-3762-kick-bass-lock-edit/contracts/kick-lock-cli.md.
+int cmdKickLock(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("bass") || !a.has("drums") || a.get("out").empty())
+        return fail(2, "kick-lock needs SONG --bass NAME --drums NAME [--window TICKS] [--kick-pitches A,B] [--dialect funk|industrial] [--json] --out OUT");
+    const std::string& in = a.positional[0];
+    const std::string& out = a.get("out");
+    const auto endsWith = [](const std::string& s, const char* ext) {
+        const std::string e = ext;
+        if (s.size() < e.size()) return false;
+        std::string tail = s.substr(s.size() - e.size());
+        for (auto& c : tail) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        return tail == e;
+    };
+    std::optional<chart::Dialect> dialect;
+    if (a.has("dialect")) {
+        dialect = chart::dialectFromName(a.get("dialect"));
+        if (!dialect) return fail(2, "--dialect is funk or industrial");
+    }
+    const bool outChart = endsWith(out, ".mgchart");
+    if (!outChart && !endsWith(out, ".mid") && !endsWith(out, ".midi") && !endsWith(out, ".mgproj"))
+        return fail(2, "--out must end in .mid, .mgproj or .mgchart");
+    if ((outChart || endsWith(in, ".mgchart")) && !dialect) return fail(2, "a chart needs --dialect funk|industrial");
+    if (sameFile(in, out)) return fail(2, "--out names the input file");
+    gen::KickLockOptions options;
+    if (a.has("window")) {
+        auto v = cli::wholeOption("window", a.get("window"), true, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
+        const long long w = std::get<long long>(v);
+        if (w < 1 || w > 100000) return fail(5, "[kick_lock.bad_window] --window must be 1 tick up to one beat");
+        options.window = static_cast<Tick>(w);
+    }
+    if (a.has("kick-pitches")) {
+        options.kickPitches.clear();
+        std::stringstream ss(a.get("kick-pitches"));
+        std::string item;
+        while (std::getline(ss, item, ',')) {
+            if (item.empty() || item.size() > 3 || !std::all_of(item.begin(), item.end(), [](unsigned char c) { return std::isdigit(c); }))
+                return fail(2, "--kick-pitches is a comma list of MIDI pitches 0..127");
+            options.kickPitches.push_back(std::stoi(item));
+        }
+        if (options.kickPitches.empty()) return fail(2, "--kick-pitches is a comma list of MIDI pitches 0..127");
+    }
+    Composition comp;
+    if (endsWith(in, ".mgchart")) {
+        auto source = readText(in, 16u * 1024u * 1024u);
+        if (!source) return fail(3, source.error().message);
+        auto built = chart::compileChart(source.value(), *dialect);
+        if (!built) return fail(4, built.error().message);
+        for (const auto& problem : built.value().doc.problems)
+            if (problem.severity == chart::Severity::Error) return fail(4, problem.text());
+        auto smf = midi::readSmf(built.value().smf);
+        if (!smf) return fail(4, smf.error().message);
+        midi::ImportReport report;
+        auto c = midi::smfToComposition(smf.value(), report);
+        if (!c) return fail(4, c.error().message);
+        comp = std::move(c.value());
+    } else {
+        auto loaded = loadAny(in);
+        if (!loaded) return fail(4, loaded.error().message);
+        comp = std::move(loaded.value());
+    }
+    // A track by name; in a chart also by lane code (KICK, BASS, ...).
+    const auto find = [&](const std::string& name) -> std::variant<std::size_t, int> {
+        std::string wanted = name;
+        if (dialect)
+            if (const auto* lane = chart::dialectInfo(*dialect).lane(name)) wanted = lane->trackName;
+        std::vector<std::size_t> hits;
+        for (std::size_t i = 0; i < comp.tracks.size(); ++i)
+            if (comp.tracks[i].name == wanted || comp.tracks[i].name == name) hits.push_back(i);
+        if (hits.empty()) return fail(5, "[kick_lock.no_track] no track named '" + name + "'");
+        if (hits.size() > 1) return fail(5, "[kick_lock.ambiguous_track] " + std::to_string(hits.size()) + " tracks are named '" + name + "'");
+        return hits.front();
+    };
+    const auto bassAt = find(a.get("bass"));
+    if (const int* rc = std::get_if<int>(&bassAt)) return *rc;
+    const auto drumsAt = find(a.get("drums"));
+    if (const int* rc = std::get_if<int>(&drumsAt)) return *rc;
+    const std::size_t bi = std::get<std::size_t>(bassAt), di = std::get<std::size_t>(drumsAt);
+    if (bi == di) return fail(5, "[kick_lock.same_track] --bass and --drums name the same track");
+    auto locked = gen::lockBassToKick(comp.tracks[bi], comp.tracks[di], comp.timeMap.ppq(), options);
+    if (!locked) return fail(5, "[" + locked.error().code + "] " + locked.error().message);
+    const auto& rep = locked.value();
+    if (outChart) {
+        chart::ImportOptions io;
+        io.dialect = *dialect;
+        io.title = comp.title;
+        const auto bytes = midi::writeSmf(midi::compositionToSmf(comp, midi::SmfExportVersion::V3));
+        const auto imported = chart::importMidi(bytes, io);
+        if (!imported.ok()) return fail(5, "[" + imported.refusalCode + "] " + imported.refusalMessage);
+        if (auto st = writeTextAtomic(out, imported.chart, false); !st) return fail(3, st.error().message);
+    } else if (int rc = saveAny(out, comp); rc != 0) {
+        return rc;
+    }
+    if (a.has("json")) {
+        JsonArray moved;
+        for (const auto& m : rep.moved)
+            moved.push_back(Json(JsonObject{{"index", Json(static_cast<std::int64_t>(m.index))}, {"from", Json(static_cast<std::int64_t>(m.from))},
+                                            {"to", Json(static_cast<std::int64_t>(m.to))}}));
+        JsonObject o{{"schema", Json("mg.kick_lock/1")},
+                     {"bass", Json(comp.tracks[bi].name)},
+                     {"drums", Json(comp.tracks[di].name)},
+                     {"window", Json(static_cast<std::int64_t>(rep.window))},
+                     {"bass_notes", Json(static_cast<std::int64_t>(rep.bassNotes))},
+                     {"on_kick_before", Json(static_cast<std::int64_t>(rep.onKickBefore))},
+                     {"on_kick_after", Json(static_cast<std::int64_t>(rep.onKickAfter))},
+                     {"moved", Json(std::move(moved))}};
+        std::cout << Json(std::move(o)).dump() << "\n";
+    } else {
+        std::cout << "kick_lock bass=" << comp.tracks[bi].name << " drums=" << comp.tracks[di].name << " window=" << rep.window
+                  << " bass_notes=" << rep.bassNotes << " on_kick=" << rep.onKickBefore << "/" << rep.bassNotes << " -> " << rep.onKickAfter
+                  << "/" << rep.bassNotes << " moved=" << rep.moved.size() << "\n";
     }
     return 0;
 }
@@ -3348,6 +3473,7 @@ int main(int argc, char** argv) {
         if (cmd == "shape") return cmdShape(a);
         if (cmd == "beat-feel") return cmdBeatFeel(a);
         if (cmd == "bass-lag") return cmdBassLag(a);
+        if (cmd == "kick-lock") return cmdKickLock(a);
         if (cmd == "harmonize") return cmdHarmonize(a);
         if (cmd == "restyle") return cmdRestyle(a);
         if (cmd == "song-from-source") return cmdSongFromSource(a);
