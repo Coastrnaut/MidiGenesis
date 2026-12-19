@@ -26,6 +26,11 @@ Re-run through `/speckit-tasks`: FR-001..005 and SC-001..003 map to T001-T006 in
 order and one-link-per-target clauses added to the contract by the checklist review are covered by T003 and T004 (the
 code already loops source, hook, target in album order). No task added.
 
+## Implement step (Skill tool, 2026-12-19)
+
+Re-run through `/speckit-implement`: checklists pass (links 18/18, requirements all ticked), T001-T006 are done and
+marked; no task open, so no code changed. `album.hook_links` is rerun with the group's final test run.
+
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006.
