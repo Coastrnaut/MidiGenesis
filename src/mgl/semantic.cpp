@@ -241,6 +241,34 @@ private:
         }
     }
 
+    // MG-3759: ENDING only on the last section; the hit beat inside the bar, the fade within the section.
+    void ending(const SectionStmt& s, const std::string& p, bool last) {
+        if (!s.ending) {
+            if (s.endingBeat || s.endingBars)
+                err("mgl.sem.contradiction", "section '" + s.name + "' has an ending beat or length but no ENDING", p + "/ending", s.loc, "write ENDING HIT or ENDING FADE");
+            return;
+        }
+        if (!last) {
+            err("mgl.sem.ending_not_last", "section '" + s.name + "' has an ENDING but is not the last section", p + "/ending", s.loc,
+                "move the ENDING to the last section");
+            return;
+        }
+        if (*s.ending == "hit" && s.endingBars)
+            err("mgl.sem.contradiction", "ENDING HIT takes no length", p + "/ending_bars", s.loc, "write ENDING HIT [AT BEAT b] or ENDING FADE n BARS");
+        if (*s.ending == "fade" && s.endingBeat)
+            err("mgl.sem.contradiction", "ENDING FADE takes no beat", p + "/ending_beat", s.loc, "write ENDING FADE n BARS or ENDING HIT AT BEAT b");
+        if (s.endingBeat) {
+            int lastBar = 0, numerator = 4;
+            for (const auto& x : d_.sections) lastBar += x.bars;
+            for (const auto& m : d_.meters)
+                if (m.bar.value_or(1) <= lastBar) numerator = m.numerator;
+            if (*s.endingBeat < Rational(1, 1) || !(*s.endingBeat < Rational(numerator + 1, 1)))
+                range(p + "/ending_beat", s.loc, "hit beat", beatToString(*s.endingBeat), "1 up to (but not including) " + std::to_string(numerator + 1) + ", a beat of the last bar");
+        }
+        if (s.endingBars && (*s.endingBars < 1 || *s.endingBars > s.bars))
+            range(p + "/ending_bars", s.loc, "fade length", std::to_string(*s.endingBars) + " bars", "1.." + std::to_string(s.bars) + " bars, the bars of section " + s.name);
+    }
+
     void sections() {
         for (std::size_t i = 0; i < d_.sections.size(); ++i) {
             const SectionStmt& s = d_.sections[i];
@@ -253,6 +281,7 @@ private:
             barLevels(s, p);
             if (s.velocityTo && !s.velocity)
                 err("mgl.sem.contradiction", "section '" + s.name + "' has an end velocity but no start velocity", p + "/velocity_to", s.loc, "write VELOCITY <start> TO <end>");
+            ending(s, p, i + 1 == d_.sections.size());  // MG-3759
             if (s.harmony && !sym_.harmonies.count(*s.harmony))
                 unknownRef("harmony", *s.harmony, sym_.harmonies, p + "/harmony", s.loc, "declare it with HARMONY " + *s.harmony + " { ... }");
         }
@@ -327,6 +356,11 @@ private:
                 for (const auto& [name, value] : t.params) {
                     if (name == kDensityModeParam) {  // MG-621: track parameter for every engine (not an engine parameter)
                         paramValue(densityModeSpec(), name, value, p + "/params/" + name, t.loc);
+                        continue;
+                    }
+                    if (name == kEnergyEntryParam) {  // MG-3756: track parameter for every engine, used with ARRANGE ENERGY
+                        paramValue({kEnergyEntryParam, 0.0, 1.0, 0.4, "the track rests in sections with a lower ENERGY (ARRANGE ENERGY)", false},
+                                   name, value, p + "/params/" + name, t.loc);
                         continue;
                     }
                     auto spec = std::find_if(info->params.begin(), info->params.end(), [&](const gen::ParamSpec& s) { return s.name == name; });

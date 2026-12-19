@@ -4,7 +4,8 @@
 //   scoped_request_test <repo root> --write    write the goldens of kGoldenVersion under tests/fixtures/scoped (review the diff)
 // Golden versions: a change of the template writes a NEW version beside the old files, which stay with their pins.
 // v1 = T_S.golden ... (MG-1109); v2 = T_S.v2.golden ... (system turn after the MGL language revisions MG-1393..1409,
-// MG-1465, MG-1478, MG-1519 and the shorter model reference rules of the gate f52ec5600 fix).
+// MG-1465, MG-1478, MG-1519 and the shorter model reference rules of the gate f52ec5600 fix); v3 = T_S.v3.golden ...
+// (the model reference states MGL schema revision 7 and its SHA-256, MG-3756/3759/3760).
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/comparative_benchmark.h"
 #include "midigenesis/evolution/scoped_request.h"
@@ -95,7 +96,7 @@ MG_TEST_MAIN_ARGS(scoped_request_test, int argc, char** argv) {
     const std::string root = argv[1];
     const bool write = argc > 2 && std::string(argv[2]) == "--write";
     const std::string gdir = root + "/tests/fixtures/scoped/";
-    const std::string kGoldenVersion = ".v2";  // "" was v1
+    const std::string kGoldenVersion = ".v3";  // "" was v1, ".v2" v2
     auto b1 = loadDev(root, "b1"), b2 = loadDev(root, "b2");
     check(b1.has_value() && b2.has_value(), "the two dev briefs load, compile and give a scope payload");
     if (!b1 || !b2) return 1;

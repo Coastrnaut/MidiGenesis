@@ -6824,6 +6824,42 @@
       "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
     },
     {
+      "path": "tests/fixtures/scoped/T_S.v3.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "8ac16f9f60cd02ad9ed07b9d089ff4d15d54bb14dbb09a7c104e2b9b4897e8c7"
+      ],
+      "why": "MG-1109 scoped request goldens, version 3 (evolution.scoped_request reads the .v3 files; v1 and v2 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 7 and its SHA-256 (MG-3756 ARRANGE ENERGY, MG-3759 ENDING, MG-3760 KEY_CHANGE); written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.v3.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "02af7e122668fc12a465790236cad16bd466ef36e9fe070e59b471597925bb1d"
+      ],
+      "why": "MG-1109 scoped request goldens, version 3 (evolution.scoped_request reads the .v3 files; v1 and v2 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 7 and its SHA-256 (MG-3756 ARRANGE ENERGY, MG-3759 ENDING, MG-3760 KEY_CHANGE); written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v3.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "8ac16f9f60cd02ad9ed07b9d089ff4d15d54bb14dbb09a7c104e2b9b4897e8c7"
+      ],
+      "why": "MG-1109 scoped request goldens, version 3 (evolution.scoped_request reads the .v3 files; v1 and v2 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 7 and its SHA-256 (MG-3756 ARRANGE ENERGY, MG-3759 ENDING, MG-3760 KEY_CHANGE); written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v3.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "3e332d91cc5a21f396631c5d820cdd9a4286e247b1db17110e65d8585fe144be"
+      ],
+      "why": "MG-1109 scoped request goldens, version 3 (evolution.scoped_request reads the .v3 files; v1 and v2 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 7 and its SHA-256 (MG-3756 ARRANGE ENERGY, MG-3759 ENDING, MG-3760 KEY_CHANGE); written by scoped_request_test --write, never an edit in place"
+    },
+    {
       "path": "tests/fixtures/style-bands/literature/C13.json",
       "class": "input",
       "count": 45,

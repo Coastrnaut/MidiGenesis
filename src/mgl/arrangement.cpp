@@ -221,7 +221,7 @@ std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::Generat
                 } else {
                     // Track-level parameters must also suit the section's engine.
                     for (const auto& [name, value] : t.params) {
-                        if (o.params.count(name) || name == kDensityModeParam) continue;  // MG-621: density_mode suits every engine
+                        if (o.params.count(name) || name == kDensityModeParam || name == kEnergyEntryParam) continue;  // MG-621: density_mode suits every engine
                         if (!hasParam(*info, name))
                             sink.error("mgl.sem.unknown_param", "track parameter '" + name + "' is not a parameter of engine '" + *o.engine + "'", op + "/engine", t.loc,
                                        "override the parameter in the IN block or choose an engine that has it");

@@ -64,12 +64,13 @@ void collectSchemaProps(const Json& j, std::set<std::string>& out) {
 // Hand-written maximal plan: every optional field of contract §3 and §9.1-§9.5 (and the later schema revisions) is present once (loader-valid, not
 // necessarily semantically valid).
 const char* kMaximal = R"({
- "mgl_version": 1, "title": "Maximal", "genre": "pop", "channels": "repeat", "ppq": 480, "pickup": "1/4", "scale": "blues",
+ "mgl_version": 1, "title": "Maximal", "genre": "pop", "channels": "repeat", "arrange": "energy", "ppq": 480, "pickup": "1/4", "scale": "blues",
  "key": {"tonic": "D", "mode": "minor"},
  "tempos": [{"bpm": 120, "at": {"bar": 1, "beat": "3/2"}}],
  "meters": [{"numerator": 3, "denominator": 4, "bar": 1}],
  "sections": [{"name": "A", "bars": 4, "type": "verse", "energy": 0.2, "energy_to": 0.6, "tension": 0.3, "harmony": "h",
-   "velocity": 60, "velocity_to": 100, "levels": [{"from": 1, "to": 2, "intensity": 0.5, "polyphony": 2}]}],
+   "velocity": 60, "velocity_to": 100, "levels": [{"from": 1, "to": 2, "intensity": 0.5, "polyphony": 2}],
+   "ending": "hit", "ending_beat": "3", "ending_bars": 2}],
  "harmonies": [{"name": "h", "bars": [["Dm", "A7/C#"], {"repeat": 2, "bars": [["bVII"], ["V7/V"]]}], "voicing": "drop2",
    "cadences": [{"type": "half", "bar": 2}], "modulations": [{"key": {"tonic": "F", "mode": "major"}, "bar": 3}],
    "locks": [{"from": 1, "to": 2}]}],
@@ -81,7 +82,7 @@ const char* kMaximal = R"({
    "follow": {"kind": "track", "target": "B"}, "register": {"low": "C4", "high": "C6"}, "theme": "T", "variation": 0.2,
    "params": {"rest": 0.1}, "sections": ["A"], "channel": 2, "program": 81,
    "overrides": [{"section": "A", "engine": "contour_wave", "density": 0.9, "params": {"rest": 0.3}, "variation": 0.4, "mute": true,
-     "theme": "T", "controllers": [{"controller": 74, "from": 10, "to": 90}]}], "max_leap": 7, "drum_map": [36, 38]}],
+     "theme": "T", "controllers": [{"controller": 74, "from": 10, "to": 90}]}], "max_leap": 7, "drum_map": [36, 38], "key_change": "keep"}],
  "patches": [{"track": "L", "from": 1, "to": 2, "ops": [{"op": "note", "target": "notes", "pitch": "E5", "at": {"bar": 1, "beat": "2"},
    "length": "1/8", "velocity": 90, "articulation": "staccato", "controller": 64, "value": 127}]}]
 })";

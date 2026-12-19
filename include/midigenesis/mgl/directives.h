@@ -47,6 +47,15 @@ void applyVelocityCurve(std::vector<Note>& notes, const MusicalTimeline& tl, int
 // t = clamp((start - s0) / (s1 - s0), 0, 1) (t = 0 when s1 <= s0). Energy 0.5 is neutral (factor 1): exact no-op when
 // a == b == 0.5; a ramp from 0.5 gives the same values as applyEnergyRamp from 0.5.
 void applySectionEnergy(std::vector<Note>& notes, Tick s0, Tick s1, double a, double b);
+// MG-3759 ENDING HIT on one cell of the last section (no-op on a cell without notes): notes starting at or after `hit` are removed, notes
+// sounding over it end at it; then one hit from `hit` to `end` at the loudest velocity of the cell's notes in [barStart, hit) (100 when
+// none): drums and percussion kick 36 and crash 49; bass the root of the chord at `hit`; piano, pad, strings, guitar, chords and brass
+// every chord tone; the other roles the chord tone nearest their last pitch. Chord tones go to the octave nearest the middle of
+// low..high (the nearest to the last pitch for single lines); a tone with no octave in low..high is left out. Without a chord the last
+// pitch is held. Returns true when the cell had notes.
+bool applyEndingHit(std::vector<Note>& notes, Tick barStart, Tick hit, Tick end, TrackRole role, const std::vector<ChordEvent>& chords, int low, int high);
+// MG-3759 ENDING FADE: every note starting in [from, end) gets v' = clamp(lround(v (1 - 0.8 t)), 1, 127), t = (start - from) / (end - from).
+void applyEndingFade(std::vector<Note>& notes, Tick from, Tick end);
 
 // VARIATION `amount` (0..1) on one engine cell. Percussive: each velocity moves by rng.range(-r, r), r = round(20 * amount),
 // clamped 1..127. Pitched: round(0.5 * amount * n) notes (seeded choice) move to the nearest other pitch within 7

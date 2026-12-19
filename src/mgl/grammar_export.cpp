@@ -35,10 +35,10 @@ std::vector<GrammarProduction> buildProductions() {
          {"MGL 1\nTEMPO 90; KEY C_MAJOR\nSECTION A 4 BARS", "MGL 1;"},
          "A plan: the header MGL 1 first, then statements separated by line breaks or ';'."});
     add({"statement", "statement",
-         "composition | genre | channels | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch", "",
+         "composition | genre | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch", "",
          {"mgl.parse.unexpected_token", "mgl.parse.duplicate_statement"}, {}, {}, kStmt,
          {"PPQ 480", "TEMPO 120"},
-         "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
+         "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
     add({"composition", "statement", R"("COMPOSITION" , String)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.schema.string_length"}, {{"COMPOSITION", kOncePerDocument}}, kStmt, {"COMPOSITION \"Night Bus\""},
          "The title (1..256 bytes)."});
@@ -48,6 +48,9 @@ std::vector<GrammarProduction> buildProductions() {
     add({"channels", "statement", R"('CHANNELS' , 'REPEAT')", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {}, {{"CHANNELS", kOncePerDocument}}, kStmt, {"CHANNELS REPEAT"},
          "For a file that a DAW plays: more than 15 melodic tracks share the melodic channels; at most once."});
+    add({"arrange", "statement", R"('ARRANGE' , "ENERGY")", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
+         {"mgl.compile.energy_arranged"}, {{"ARRANGE", kOncePerDocument}}, kStmt, {"ARRANGE ENERGY"},
+         "Section ENERGY also shapes the arrangement: support roles rest below 0.4 (PARAM energy_entry sets a track's own entry), pitched tracks keep fewer onsets below 0.5 and get strong-beat octave doublings from 0.7; at most once (MG-3756)."});
     add({"ppq", "statement", R"("PPQ" , Integer)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.time.ppq", "mgl.time.ppq_indivisible"}, {{"PPQ", kOncePerDocument}}, kStmt, {"PPQ 960"},
          "Pulses per quarter note."});
@@ -71,11 +74,15 @@ std::vector<GrammarProduction> buildProductions() {
          {"mgl.sem.duplicate_name", "mgl.sem.range", "mgl.compile.locked_section"}, {{"SECTION", kRepeatable}}, kStmt,
          {"SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.2 TO 0.6 }", "SECTION OUTRO 1 BAR"},
          "Sections run in order from bar 1 and define the form."});
-    add({"section_item", "item", R"("TYPE" , word | "ENERGY" , number , [ "TO" , number ] | "TENSION" , number | "HARMONY" , name | section_velocity | section_level)",
+    add({"section_item", "item", R"("TYPE" , word | "ENERGY" , number , [ "TO" , number ] | "TENSION" , number | "HARMONY" , name | section_velocity | section_level | section_ending)",
          "SectionStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected"}, {"mgl.sem.range", "mgl.sem.contradiction", "mgl.sem.unknown_reference"},
          {{"TYPE", kOnce}, {"ENERGY", kOnce}, {"TENSION", kOnce}, {"HARMONY", kOnce}}, "MGL 1\nSECTION A 4 BARS { %s }\n",
          {"TYPE VERSE", "ENERGY 0.2 TO 0.6", "TENSION 0.7", "VELOCITY 50 TO 100", "BAR 3 INTENSITY 0.2", "BARS 1..2 POLYPHONY 1", "HARMONY main"},
          "ENERGY a TO b ramps velocities; TENSION 0..1 (0.5 neutral); HARMONY selects a named harmony (default main)."});
+    add({"section_ending", "item", R"('ENDING' , ( 'HIT' , [ "AT" , "BEAT" , beat ] | 'FADE' , [ Integer , ( "BARS" | "BAR" ) ] ))", "SectionStmt",
+         {"mgl.parse.duplicate_item", "mgl.parse.expected"}, {"mgl.sem.ending_not_last", "mgl.sem.range", "mgl.sem.contradiction", "mgl.compile.ending"},
+         {{"ENDING", kOnce}}, "MGL 1\nSECTION A 4 BARS { %s }\n", {"ENDING HIT", "ENDING HIT AT BEAT 3", "ENDING FADE 2 BARS", "ENDING FADE 1 BAR"},
+         "Only on the last section. HIT: from the beat of the last bar every playing track holds one final hit (drums kick and crash, bass the root, the others chord tones); FADE: velocities of the last n bars (default 2) fall to 20 percent (MG-3759)."});
     add({"section_velocity", "item", R"("VELOCITY" , Integer , [ "TO" , Integer ])", "SectionStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected"},
          {"mgl.sem.range"}, {{"VELOCITY", kOnce}}, "MGL 1\nSECTION A 4 BARS { %s }\n", {"VELOCITY 50 TO 100", "VELOCITY 64"},
          "The mean velocity (1..127) of each bar, on a straight line from the first to the last bar."});
@@ -181,7 +188,7 @@ std::vector<GrammarProduction> buildProductions() {
          {{"TRACK", kRepeatable}}, kStmt, {"TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }"},
          "A track plays an ENGINE, a THEME (theme or phrase) or stays empty unless patched."});
     add({"track_item", "item",
-         R"("ENGINE" , Identifier | "ROLE" , word | "FOLLOW" , follow | "REGISTER" , pitch , ".." , pitch | "THEME" , name | "VARIATION" , number | "PARAM" , param | "SECTIONS" , name , { "," , name } | "CHANNEL" , Integer | "PROGRAM" , Integer | "INSTRUMENT" , name | "DENSITY" , number | "IN" , name , "{" , { ";" | override_item } , "}" | track_drum_map | track_max_leap)",
+         R"("ENGINE" , Identifier | "ROLE" , word | "FOLLOW" , follow | "REGISTER" , pitch , ".." , pitch | "THEME" , name | "VARIATION" , number | "PARAM" , param | "SECTIONS" , name , { "," , name } | "CHANNEL" , Integer | "PROGRAM" , Integer | "INSTRUMENT" , name | "DENSITY" , number | "IN" , name , "{" , { ";" | override_item } , "}" | track_drum_map | track_max_leap | track_key_change)",
          "TrackStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected", "mgl.parse.bad_pitch"},
          {"mgl.sem.unknown_engine", "mgl.sem.unknown_role", "mgl.sem.role_mismatch", "mgl.sem.range", "mgl.sem.unknown_reference",
           "lint.range.role_gate", "lint.register.engine_minimum"},
@@ -199,6 +206,9 @@ std::vector<GrammarProduction> buildProductions() {
     add({"track_max_leap", "item", R"('MAX_LEAP' , Integer)", "TrackStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected"},
          {"mgl.sem.range", "mgl.compile.max_leap"}, {{"MAX_LEAP", kOnce}}, "MGL 1\nSECTION A 4 BARS\nTRACK T { %s }\n", {"MAX_LEAP 12"},
          "The largest step 1..127 of the highest notes in semitones; larger ones of the finished track are named. Changes no note."});
+    add({"track_key_change", "item", R"('KEY_CHANGE' , ( "FOLLOW" | 'KEEP' ))", "TrackStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected"},
+         {"lint.theme.key_mismatch"}, {{"KEY_CHANGE", kOnce}}, "MGL 1\nSECTION A 4 BARS\nTRACK T { %s }\n", {"KEY_CHANGE KEEP", "KEY_CHANGE FOLLOW"},
+         "How the track's THEME or PHRASE notes meet a modulation: FOLLOW (default) moves them by the tonic interval of the key in force; KEEP plays them as written (MG-3760)."});
     add({"follow", "operand", R"("HARMONY" , [ Identifier , [ follow_mode ] ] | "TRACK" , name)", "FollowSpec", {"mgl.parse.expected"},
          {"mgl.sem.unknown_reference", "mgl.compile.unrealized"}, {}, "MGL 1\nTRACK T { FOLLOW %s }\n",
          {"HARMONY", "HARMONY main SNAP", "TRACK BASS"}, "FOLLOW TRACK and FOLLOW on engine tracks are recorded only."});
