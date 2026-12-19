@@ -613,8 +613,9 @@ add_test(NAME cli.analyze_profile_explicit_derived COMMAND midigenesis analyze "
 set_tests_properties(cli.analyze_profile_explicit_derived PROPERTIES FIXTURES_REQUIRED cli_house
     PASS_REGULAR_EXPRESSION "\"profile\": \"downtempo\".*\"source\": \"explicit\"")
 add_test(NAME cli.analyze_profile_unknown COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mgproj" --weights no_such_profile)
+# MG-3749: an unknown --weights profile is a bad argument (exit 2, checked by cli.exit_codes), no longer a report field.
 set_tests_properties(cli.analyze_profile_unknown PROPERTIES FIXTURES_REQUIRED cli_house
-    PASS_REGULAR_EXPRESSION "\"compositeError\": \"no weight profile for 'no_such_profile'")
+    PASS_REGULAR_EXPRESSION "\\[analyze\\.weights\\] --weights no_such_profile: no weight profile for 'no_such_profile'")
 add_test(NAME cli.analyze_profile_default COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mid")
 set_tests_properties(cli.analyze_profile_default PROPERTIES FIXTURES_REQUIRED cli_house
     PASS_REGULAR_EXPRESSION "\"source\": \"default\".*\"profileNote\": \"no preset recorded")

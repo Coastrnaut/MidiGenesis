@@ -11,3 +11,9 @@
 - **Decision**: The help example uses `scopes` with the notes and `source_sha256` from `chart-extract ... --boundary-policy
   preserve` (its `request.notes` and `request.source_sha256`). **Rationale**: one section, no crossing notes to copy.
 - Existing tests: `cli.chart_replace` matches only codes and `BASS pitch 100.*absolute tick` for overlaps; unchanged.
+
+- Before (T001, main before the change): `source` in the request: exit 2 "supply the parent with --base" (no line); a
+  missing or stale `source_sha256`: `[chart.replace.stale] The parent bytes differ from source_sha256` (missing and stale
+  read the same, no parent SHA); a changed parent crossing note: `[chart.replace.crossing] ... crosses a section boundary
+  and is not a crossing note of the parent` (no entry position, line or note to send); a left-out crossing note:
+  `The parent's crossing note ... is missing` (no position or note to send).
