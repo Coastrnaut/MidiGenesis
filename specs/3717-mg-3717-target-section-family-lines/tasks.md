@@ -5,27 +5,27 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Reuse the MG-3716 fixtures tests/fixtures/target/gate-matching/{v1,add,thin}.mgchart and resources/target/chart-synthetic-rnb.json (no new fixture files)
+- [X] T001 Reuse the MG-3716 fixtures tests/fixtures/target/gate-matching/{v1,add,thin}.mgchart and resources/target/chart-synthetic-rnb.json (no new fixture files)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add a section excerpt in src/analysis/v4_target.cpp: notes with onsets in [section start, end) shifted to 0 and cut at the end; tempo and metre at the first bar; one section; chords overlapping the section clipped and shifted; the song's key
-- [ ] T003 Add per-section family scoring in src/analysis/v4_target.cpp: for each section of a given map, the six families in fixed order with score (mean graded score over known graded terms, or null) and every graded term (metric, score or null, direction "raise" for a lower side and "lower" for an upper side)
+- [X] T002 Add a section excerpt in src/analysis/v4_target.cpp: notes with onsets in [section start, end) shifted to 0 and cut at the end; tempo and metre at the first bar; one section; chords overlapping the section clipped and shifted; the song's key
+- [X] T003 Add per-section family scoring in src/analysis/v4_target.cpp: for each section of a given map, the six families in fixed order with score (mean graded score over known graded terms, or null) and every graded term (metric, score or null, direction "raise" for a lower side and "lower" for an upper side)
 
 ## Phase 3: User Story 2 - per-section family table in JSON (P1)
 
-- [ ] T004 [US2] Add `section_families` and `low_sections` to each song JSON in src/analysis/v4_target.cpp (check: parent's map for both songs, v1_score on V4's low entries; score: the song's own map); low entries only for families with status "scored" and score below the threshold, lowest section with earliest tie, terms below 1 lowest first (rules order on ties)
+- [X] T004 [US2] Add `section_families` and `low_sections` to each song JSON in src/analysis/v4_target.cpp (check: parent's map for both songs, v1_score on V4's low entries; score: the song's own map); low entries only for families with status "scored" and score below the threshold, lowest section with earliest tie, terms below 1 lowest first (rules order on ties)
 
 ## Phase 4: User Story 1 - located text lines (P1)
 
-- [ ] T005 [US1] Print one line per V4 (check) or song (score) low entry in src/cli/target_cli.cpp: `family F low in section S "NAME" (bars A-B): 0.000 (v1 0.000); terms: m raise, ...` with three decimals, `n/a` for a null V1 score, `terms: none` when empty
-- [ ] T006 [US1] Write tests/cli/target_section_lines.cmake (threshold raised in a copy of the RnB rules; one line per low family and none for others; section_families has one entry per parent section with six families; low_sections matches the lines; identical bytes twice; target score prints lines without "(v1"; CHART unchanged against the shipped threshold) and register cli.target_section_lines in tests/cli/CMakeLists.txt
+- [X] T005 [US1] Print one line per V4 (check) or song (score) low entry in src/cli/target_cli.cpp: `family F low in section S "NAME" (bars A-B): 0.000 (v1 0.000); terms: m raise, ...` with three decimals, `n/a` for a null V1 score, `terms: none` when empty
+- [X] T006 [US1] Write tests/cli/target_section_lines.cmake (threshold raised in a copy of the RnB rules; one line per low family and none for others; section_families has one entry per parent section with six families; low_sections matches the lines; identical bytes twice; target score prints lines without "(v1"; CHART unchanged against the shipped threshold) and register cli.target_section_lines in tests/cli/CMakeLists.txt
 
 ## Phase 5: Polish and evidence
 
-- [ ] T007 Document the lines and the JSON keys in docs/cli/README.md
-- [ ] T008 Build midigenesis and run cli.target_section_lines, cli.fault_check, cli.occurrences_join_position and analysis.fault_*; all pass
-- [ ] T009 Rescore the 165 v1 parents with the new binary: CHART and graded values unchanged (SC-003)
+- [X] T007 Document the lines and the JSON keys in docs/cli/README.md
+- [X] T008 Build midigenesis and run cli.target_section_lines, cli.fault_check, cli.occurrences_join_position and analysis.fault_*; all pass
+- [X] T009 Rescore the 165 v1 parents with the new binary: CHART and graded values unchanged (SC-003)
 
 ## Dependencies
 
