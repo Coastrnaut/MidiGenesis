@@ -65,7 +65,8 @@ paste loses track of what came from where.
 - A bar range outside 1..1024 bars: refused, the comp unchanged.
 - Locked notes of the target in the picked range stay; the take's notes are added beside them.
 - An audition that cannot start (nothing to play) does not count as an audition.
-- Accepting a comp equal to the target head: refused as "nothing to accept", nothing stored.
+- Accepting a comp equal to the target head: refused as "nothing to accept" (`ws.comp.noop`), nothing stored.
+- Accepting through a view of another branch than the target: refused (`ws.bridge.branch`), nothing stored.
 
 ## Requirements *(mandatory)*
 

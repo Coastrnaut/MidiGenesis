@@ -84,8 +84,11 @@ The musician dismisses a preview they do not like. The song, its history and its
   song that changed since the preview MUST be refused as stale and nothing is stored.
 - **FR-004**: Dismissing a preview MUST write nothing: no version, decision, event or checkpoint, and the song content MUST
   stay byte-identical.
-- **FR-005**: After a dismiss, apply MUST be refused because there is no preview; nothing is stored.
+- **FR-005**: After a dismiss, apply MUST be refused with `ws.preview.none` because there is no preview; nothing is stored.
 - **FR-006**: The studio Generators panel MUST use the same exact-apply rule, so the studio and the test share one rule.
+- **FR-007**: A refused apply MUST keep the preview, so the person can preview again, apply after a fix or dismiss it.
+- **FR-008**: A preview made for one branch MUST NOT be applied to another branch (refused with `ws.bridge.branch`, nothing
+  stored), even when both branches have the same head.
 
 ### Key Entities
 

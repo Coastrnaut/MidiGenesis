@@ -76,15 +76,16 @@ and form.
   list of slots, each naming a clip and a section type, optionally a section name.
 - **FR-002**: Arranging MUST place slot i at the bar after slot i-1 ends, as a named section of the clip's length.
 - **FR-003**: Each section MUST hold the clip's notes and chords that start in the clip range, moved by the same number of
-  ticks, with notes cut at the clip end.
+  ticks, with notes and chords cut at the clip end.
 - **FR-004**: Sections MUST get numbered labels per type ("Verse 1", "Verse 2") unless the slot names one; the result MUST
   report the form as letters A, B, C... by first use of each clip.
-- **FR-005**: The result MUST be stored as one version of the chosen branch prepared against the head the person saw;
+- **FR-005**: The result MUST be stored as one version of the chosen branch, by the person, prepared against the head the
+  person saw, with a reason naming the form letters;
   stale, locked and read-only cases follow the workspace rules and store nothing.
 - **FR-006**: Clips whose metre differs from the song's, unknown clips, ranges outside the version, an empty form, more than
   64 slots or more than 1,024 bars MUST be refused with the codes `arrange.clip_meter`, `arrange.clip_unknown`,
   `arrange.clip_range`, `arrange.form_empty` and `arrange.form_limit`, storing nothing.
-- **FR-007**: The song's tempo, key, track settings and metre MUST come from the branch head; only notes, chords and sections
+- **FR-007**: The song's tempo and key (with their changes), track settings and metre MUST come from the branch head; only notes, chords and sections
   are replaced by the arrangement.
 
 ### Key Entities
