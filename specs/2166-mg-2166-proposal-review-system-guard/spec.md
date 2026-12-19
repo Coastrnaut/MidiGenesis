@@ -1,131 +1,140 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Proposal guard - dependency conflicts, instrument range, duplicate notes (MG-2166)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g029-proposal-review`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-2166 (CAP-0532, proposal review, actor system). AC-1 check semantic conflict dependency: only
+dependency-conflicting proposals are refused. AC-2 refuse pitch outside instrument range: refused with range named.
+AC-3 refuse proposal duplicate note field: refused in preview and apply.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Only proposals that really depend on each other are refused (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+Several roles propose changes on the same song version. The system keeps every proposal that does not depend on an
+earlier kept one and refuses (defers) only those that write the same bar of the same track, touch the same note, or
+read music that an earlier kept proposal changes.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: refusing unrelated proposals would waste good work; keeping dependent ones would combine music
+that was written against a different context.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: three or more proposals on one base: one that reads a bar another kept proposal changes is
+deferred naming the read dependency; one in the same bar on another track that reads nothing of it is kept; one in other
+bars is kept.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** proposal A changes the Bass in bar 2 and proposal B reads the Bass in bar 2 and changes the Keys there,
+   **When** they are merged in order, **Then** A is kept and B is deferred with a read reason, naming A.
+2. **Given** proposal C changes the Keys in bar 2 and reads nothing A changed, **When** merged after A, **Then** C is kept.
+3. **Given** proposal D changes the Keys in bar 5, **When** merged after A, **Then** D is kept.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A note outside the instrument's range is refused with the range named (Priority: P1)
 
-[Describe this user journey in plain language]
+A role proposes a note that the track's instrument cannot play (for example a bass note below the electric bass's
+lowest E). The proposal is refused and the message names the instrument and its range, so the person (or the role on a
+repair) knows what is allowed.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: an unplayable note in an accepted proposal is a musical fault the person must find by ear.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a bass track on the electric bass program; a patch adding pitch 20 is refused with a message naming
+`electric_bass` and `E1..G4 (28..67)`; a patch adding pitch 28 or 67 is accepted; a modification moving a note to 68 is
+refused the same way.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a track whose program is a catalogued instrument, **When** a proposal adds a note below its lowest or above
+   its highest pitch, **Then** the proposal is refused with the instrument range code and a message naming the
+   instrument, its lowest and highest pitch names and numbers.
+2. **Given** the same track, **When** a proposal changes only the velocity of a note already outside the range, **Then**
+   no range refusal is made for it (the proposal did not choose that pitch).
+3. **Given** a drum track, or a track whose program is not catalogued for its role, **When** any pitch is proposed,
+   **Then** no range refusal is made.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - A duplicated note is refused in preview and in apply (Priority: P1)
 
-[Describe this user journey in plain language]
+A proposal that would leave two identical notes (same track, same start, same pitch) or that writes one note's fields
+twice is refused when it is first checked (the preview the person sees) and again when it is applied to a later or merged
+version.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: duplicate notes double the sound and break edits by note; a guard only at preview time could be
+bypassed by a rebase or merge.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a patch that adds a note on top of an existing note is refused at ingestion and is marked invalid
+when merged with other proposals and refused when rebased onto a newer version; a patch listing one note id twice and a
+note object with a repeated field are refused too.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a base note on Keys at tick 0, pitch 60, **When** a proposal adds a Keys note at tick 0, pitch 60, **Then**
+   the check refuses it with the duplicate-note code naming the track, start and pitch.
+2. **Given** a proposal that adds two identical notes, or moves a note onto another one, **When** checked, **Then** it is
+   refused the same way.
+3. **Given** a proposal that modifies one note id twice, **When** checked, **Then** it is refused as a duplicate id (the
+   existing rule).
+4. **Given** a proposal text whose note object repeats a field, **When** parsed, **Then** it is refused as a duplicate
+   field and never reaches the song.
+5. **Given** a duplicate-note proposal, **When** it is merged with other proposals on the same base, **Then** it is not
+   kept (invalid, with the duplicate-note code); **When** a candidate is rebased onto a version on which it would
+   duplicate a note, **Then** the rebase records a conflict naming the duplicate-note code.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A note that the proposal removes is not a duplicate partner: replacing a note by an identical new one in the same
+  proposal is allowed.
+- Two identical notes that already exist in the base and that the proposal does not touch do not refuse it.
+- Range checks use sounding pitch; transposing instruments are not catalogued for roles that receive role results today,
+  and the catalogue's sounding range is used as-is.
+- The range is taken from the track's own program only; a role-default fallback range is never used to refuse.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Concurrent proposals on one base MUST be deferred only for a write overlap, a shared note, or a read
+  dependency on an earlier kept proposal; every other valid proposal MUST be kept (existing MG-365 rule, proven here).
+- **FR-002**: The proposal check MUST refuse a proposed pitch (an added note, or a modification that sets the pitch)
+  outside the catalogued range of the track's instrument, when that range comes from the track's own program and the
+  track is not a drum track, with code `ingest.instrument_range`.
+- **FR-003**: The refusal message MUST name the instrument, the proposed pitch, and the range as pitch names and numbers
+  (for example "pitch 20 (G#0) is outside electric_bass E1..G4 (28..67)").
+- **FR-004**: The proposal check MUST refuse a proposal after which a track holds two notes with the same start and
+  pitch where at least one of them was added or changed by the proposal, with code `ingest.duplicate_note` and a message
+  naming the track, start and pitch.
+- **FR-005**: A note id listed more than once MUST stay refused as `ingest.duplicate`; a repeated field in one note
+  object MUST stay refused at parsing (duplicate JSON field).
+- **FR-006**: The same checks MUST apply when proposals are previewed (ingestion) and when they are applied to another
+  version (rebase and merge), because both use the one proposal check.
+- **FR-007**: Refusal messages MUST be fixed program text with numbers and names from the song, never model text.
+- **FR-008**: The core stays free of the GUI toolkit and of network access.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Proposal (note patch)**: additions, modifications and removals of notes by stable id, against one song version.
+- **Instrument range**: the catalogued lowest and highest sounding pitch of an instrument, found from a track's role and
+  program.
+- **Refusal (issue)**: code, path into the proposal and fixed message.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the dependency check, 100% of the dependent proposals are deferred and 100% of the independent ones
+  are kept.
+- **SC-002**: Every planted out-of-range pitch (below and above, added and modified) is refused with the range named;
+  every pitch at the range ends is accepted.
+- **SC-003**: Every planted duplicate (added on an existing note, two identical additions, a move onto a note, a twice
+  listed id, a repeated field) is refused at preview, and the duplicate-note proposal is refused at merge and rebase.
+- **SC-004**: The existing proposal-check and conflict-resolution tests keep passing.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- AC-1 is delivered by MG-365 (pass); this feature adds its test under the ledger name and no product change for it.
+- "Duplicate note field" is read as a proposal that writes one note twice (a note id listed twice, a repeated field in
+  one note object) or that writes a note identical to another note of the same track (same start and pitch).
+- Out-of-range notes already in the base are not refused unless the proposal sets their pitch.
