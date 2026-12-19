@@ -1,131 +1,108 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: One rule for a repeated option on every command line
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g023-studio-song-cli`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1646 AC-4: Every CLI command treats a repeated option the same way: it is refused with a message naming the
+option, except options documented as repeatable, and `--brief` and `--prompt` follow the same rule. Test
+`backlog.cap_0232.ac04_repeated_option_rule` [fail: The last value wins on some commands and the first on others.] AC-5 is
+merged into AC-4 and has no separate acceptance.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A typed-twice option never chooses silently (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A musician runs a command and, by mistake, gives the same option twice (for example `--tempo 90 ... --tempo 140`, or
+`--prompt "dark funk" --prompt "bright funk"`). Today one command keeps the last value, another the first, and a third
+refuses. The musician cannot tell which value made the song. After this feature every command refuses the line, names
+the option, and does nothing.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: a silently chosen value makes a song the musician did not ask for, and the difference only shows
+after listening.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: give one option twice to a command of each command-line program and check the exit code, the
+message and that nothing was written.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** any command of the song command lines, **When** an option that is not documented as repeatable is given
+   twice, **Then** the command exits with the usage code 2, the message names the option (`--tempo`), and no file is
+   written.
+2. **Given** a command that takes `--brief` or `--prompt`, **When** either is given twice, **Then** the same refusal
+   happens, naming `--brief` or `--prompt`.
+3. **Given** the same option twice with the same value, **When** the command runs, **Then** it is still refused: the rule
+   does not depend on the values.
+4. **Given** a flag that takes no value (for example `--json`) given twice, **When** the command runs, **Then** it is
+   refused the same way.
 
----
+### User Story 2 - Documented lists keep working (Priority: P2)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+Some options are lists by design: `--root` of the workspace library, `--file` of a factory record event, the per-catalogue
+options of `factory parity`, and every studio option whose parameter is a list (for example `part add --section`,
+`song create --accept-plan-value`, `lab rank --compile-seed`, `range gate --set`). The musician can still give them more
+than once, and every value is used.
 
-[Describe this user journey in plain language]
+**Why this priority**: refusing these would break commands that work today.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: give a documented repeatable option twice and check that the repetition is not what is refused.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** `midigenesis_ws library` with `--root A --root B`, **When** it runs, **Then** no repeated-option refusal
+   is printed.
+2. **Given** a studio command whose parameter is a list, **When** its option is repeated, **Then** no repeated-option
+   refusal is printed and every value reaches the command.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- `--help` given twice: help is shown; asking for help twice is not a choice between values.
+- An option written `--name=value` is an unknown option today and stays one; this feature does not change it.
+- An option that is unknown and also repeated: the first problem found on the line is reported (an unknown option before
+  its repetition).
+- Program-wide studio options (`--json`, `--project`, `--input`, `--seed`, `--clock`, `--request`, `--params`,
+  `--base-revision`) follow the rule like any other option.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every command of `midigenesis`, `midigenesis_ws` (workspace, library, album and factory commands) and the
+  studio command family (`midigenesis_ws studio`, `midigenesis_studio_core studio`) MUST refuse a command line that gives
+  an option more than once, unless that option is documented as repeatable for that command.
+- **FR-002**: The refusal MUST exit with the usage code 2, name the option with its two dashes, name the command, say that
+  it was given more than once, and run nothing (no file written, no workspace change).
+- **FR-003**: The rule MUST apply in the same way to value options, flags and yes/no options, and MUST NOT depend on
+  whether the values are equal.
+- **FR-004**: `--brief` and `--prompt` MUST follow FR-001 to FR-003 on every command that takes them (for example
+  `midigenesis generate --prompt`, `midigenesis analyze --brief`, `midigenesis adherence --brief|--prompt`,
+  `midigenesis factory prompt --brief`).
+- **FR-005**: An option is repeatable only where it is documented as such: in the studio catalogue, a parameter whose
+  type is a list; elsewhere, an option named as repeatable in the command's usage text or in `docs/cli/README.md`. Every
+  value of a repeatable option MUST be used as the command already does.
+- **FR-006**: `--help` given more than once MUST still show the help.
+- **FR-007**: The command-line reference MUST state the rule and list the repeatable options outside the studio
+  catalogue.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Repeatable option**: an option of one command that may appear more than once; each value is kept in order.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For each of the three command-line programs, at least one command with a repeated value option, one with a
+  repeated flag, and the `--brief` and `--prompt` commands are refused with exit 2 and a message naming the option; 0
+  commands keep the first or last value silently.
+- **SC-002**: Every documented repeatable option checked by the test is accepted when repeated (0 repeated-option
+  refusals).
+- **SC-003**: The refusals write nothing: the output files named on the refused lines do not exist afterwards.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Developer and evidence tools (`mg_ledger`, `mg_evidence`, the test programs) are not song command lines and keep their
+  own rules; the GUI programs take no options of this kind.
+- The usage code 2 is the shared exit table's code for bad input; no new exit code is added.
+- Scripts that relied on the last value winning will now be refused and must give the option once. This is the purpose of
+  the rule; the frozen bin-root binaries and their recorded commands are not affected, since they are not rebuilt.
