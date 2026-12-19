@@ -81,8 +81,10 @@ Result<AlbumRun> runAlbumOnStore(ws::WorkspaceStore& store, const AlbumRunOption
     orch::SessionService sessions(store);
     ws::RequestJournal journal(store);
     orch::AutonomousMode autonomy(s, sessions, journal, ws::processIdGenerator());
-    orch::DecisionLog log(store, ws::processIdGenerator(), {});
-    orch::DecisionLog trackLog(store, ws::processIdGenerator(), {});
+    // The decision log stamps every record with this clock (an empty clock would throw on the first record).
+    const orch::DecisionLog::Clock now = [] { return ws::utcNow(); };
+    orch::DecisionLog log(store, ws::processIdGenerator(), now);
+    orch::DecisionLog trackLog(store, ws::processIdGenerator(), now);
     orch::AutonomyLoop loop(s, sessions, autonomy);
     AutonomousAlbum album(s, sessions, autonomy, loop, &log, &trackLog);
     return album.run(options);

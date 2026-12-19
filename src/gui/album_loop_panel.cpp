@@ -9,6 +9,7 @@
 
 #include <QFile>
 #include <algorithm>
+#include <exception>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -121,18 +122,23 @@ bool AlbumLoopPanel::start() {
         bool ok = false;
         int run = 0;
         QString outcome, error;
-        auto st = factory();
-        if (!st.ok()) {
-            error = q(st.error().code + ": " + st.error().message);
-        } else {
-            auto r = composer::runAlbumOnStore(*st.value(), opts);
-            if (r.ok()) {
-                ok = true;
-                run = r.value().run;
-                outcome = q(r.value().outcome);
+        try {
+            auto st = factory();
+            if (!st.ok()) {
+                error = q(st.error().code + ": " + st.error().message);
             } else {
-                error = q(r.error().code + ": " + r.error().message);
+                auto r = composer::runAlbumOnStore(*st.value(), opts);
+                if (r.ok()) {
+                    ok = true;
+                    run = r.value().run;
+                    outcome = q(r.value().outcome);
+                } else {
+                    error = q(r.error().code + ": " + r.error().message);
+                }
             }
+        } catch (const std::exception& e) {  // never take the studio down from the worker thread
+            ok = false;
+            error = QStringLiteral("album.loop.failed: ") + QString::fromUtf8(e.what());
         }
         QMetaObject::invokeMethod(this, [this, ok, run, outcome, error] { onDone(ok, run, outcome, error); }, Qt::QueuedConnection);
     });
