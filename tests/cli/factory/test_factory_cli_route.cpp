@@ -434,15 +434,15 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         planned.model = "claude-opus-5-5";
         planned.system = "SYSTEM S\n";
         planned.turns.push_back(mg::ai::ChatTurn{"user", "USER U", {}, {}, {}});
-        mg::qt::ClaudeCliConfig base;
-        base.program = fakeProgram();
-        base.programPrefixArgs = {fakeName()};
-        base.timeoutMs = 20000;
-        base.idleTimeoutMs = 10000;
-        base.environmentSource = cleanEnvironment;
-        base.extraEnv = {{"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()}};
+        mg::qt::ClaudeCliConfig cliBase;
+        cliBase.program = fakeProgram();
+        cliBase.programPrefixArgs = {fakeName()};
+        cliBase.timeoutMs = 20000;
+        cliBase.idleTimeoutMs = 10000;
+        cliBase.environmentSource = cleanEnvironment;
+        cliBase.extraEnv = {{"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()}};
         auto invoke = [&](const std::string& system, const std::string& user) {
-            mg::qt::ClaudeCliConfig c = base;
+            mg::qt::ClaudeCliConfig c = cliBase;
             c.checkTransmitted = mg::qt::makeFactoryTransmitCheck(planned);
             mg::ai::CliInvocation inv;
             inv.model = "claude-opus-5-5";
@@ -465,7 +465,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         // the model its stream reported.
         auto provider = [&](const mg::ai::StructuredRequest& plan) {
             mg::qt::ClaudeCodeCliConfig pc;
-            pc.run = base;
+            pc.run = cliBase;
             pc.run.checkTransmitted = mg::qt::makeFactoryTransmitCheck(plan);
             pc.model = QStringLiteral("claude-opus-5-5");
             pc.consent = [] { return true; };
