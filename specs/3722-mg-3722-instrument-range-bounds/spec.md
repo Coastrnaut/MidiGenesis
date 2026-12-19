@@ -152,8 +152,8 @@ the v1 titles, and the combined §9 rerun reports the v1 165 before and after (A
   (src/arrange/register_planner.cpp), voice leading (src/theory/checkers_voice.cpp, src/cli/studio/studio_theory.cpp)
   and generation use the catalogue as writing targets; src/analysis/chart_analysis.cpp and src/cli/studio/
   studio_range.cpp read no instrument bounds (their "range" is the metric range profile).
-- **Moved goldens and fixtures**: listed here with their version note when the targeted tests show a move (none
-  known before implementation).
+- **Moved goldens and fixtures**: none. The targeted tests (build caa5967027, 23/23) moved no existing golden or
+  fixture; this feature only added analysis.range_bounds_program and cli.target_lanes.
 
 ### Key Entities
 

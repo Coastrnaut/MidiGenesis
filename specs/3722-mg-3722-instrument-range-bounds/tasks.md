@@ -44,4 +44,4 @@ MVP = US1 (bounds); US2 adds the role diagnostic; US3 the census command and the
 
 ## Phase 7: Convergence
 
-- [ ] T012 Record in spec.md Readers that the targeted tests moved no golden or fixture (only new tests analysis.range_bounds_program and cli.target_lanes were added) per FR-006 (partial)
+- [X] T012 Record in spec.md Readers that the targeted tests moved no golden or fixture (only new tests analysis.range_bounds_program and cli.target_lanes were added) per FR-006 (partial)
