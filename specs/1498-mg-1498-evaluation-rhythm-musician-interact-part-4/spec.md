@@ -8,6 +8,16 @@
 
 **Input**: Ledger acceptance of MG-1498 (AC-4): "The phasing process lets the person set the phase step length in bars; the second voice moves one step per step length, and the reopened song shows the setting. Test backlog.cap_0162.ac04_phase_step_length_setting [fail: The voice moves every bar whatever the setting, or the setting is lost on reopen.]"
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: no blocking questions); each answer is the recommended default, recorded as a reversible decision.
+
+- Q: From which bar are the step groups counted when the process plays only one section of a song? → A: From the first bar the process plays in that run (bar 0 of the part's span), as the offset is counted today; a section-local setting (`IN <section> { PARAM step_bars = L }`) applies to that section's run only.
+- Q: What is the largest step length? → A: 16 bars; longer drifts are out of scope and refused with the range error.
+- Q: Where does the person see the setting? → A: In the song text (`PARAM step_bars = L` on the track or section) and in the process's catalogue settings (name, range 1..16, default 2); no new screen is added.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Set how often the second voice moves (Priority: P1)
@@ -50,7 +60,7 @@ As a musician I want a song that sets the step length to show the same setting w
 ### Functional Requirements
 
 - **FR-001**: The gradual phase shift process offers a setting `step_bars`, a whole number of bars from 1 to 16, default 2.
-- **FR-002**: For bar b of the part (counted from 0) and N slots per bar, the second voice's offset is (b divided by step_bars, rounded down) modulo N.
+- **FR-002**: For bar b of the part (counted from 0 at the first bar of the run) and N slots per bar, the second voice's offset is (b divided by step_bars, rounded down) modulo N.
 - **FR-003**: Bar b is a drift bar (the second voice plays N + 1 evenly spaced notes) when b modulo step_bars equals step_bars - 1; otherwise it is locked (N notes on the slots).
 - **FR-004**: With the default step length the generated notes are identical to today's output for every seed (byte-identical MIDI).
 - **FR-005**: A song that sets `step_bars` keeps the setting when it is written out and read back, and the setting is shown in the song text and in the process's listed settings.
