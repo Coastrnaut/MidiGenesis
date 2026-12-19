@@ -16,6 +16,16 @@
 
 - [x] T005 Build and run `gui.album_panel.export_matches_cli` offscreen
 
+## Phase 4: Docking (FR-007, added by the Skill tasks step 2026-12-19)
+
+- [x] T006 [US1] Dock the panel as `dockAlbum` (bottom area) and add View > Panels > Album (`actionShowAlbum`) in src/gui/studio_shell.cpp; the docked panel uses the document's workspace folder (src/gui/album_panel.cpp, src/gui/album_panel.h)
+- [x] T007 [US1] IA catalogue item `dock:dockAlbum` in resources/ux/ia-catalogue.json; re-pin its digest in tests/governance/r8/resources_digests.cmake (earlier value kept in the note) and resources/MANIFEST.json
+- [x] T008 [P] [US1] Panel help rule in src/gui/panel_help.cpp, layout entry and Arrange list in src/shell/layout.cpp, catalogue item list in src/shell/levels.cpp, each with an MG-1414 note
+- [x] T009 [US1] Object names set with literals in src/gui/album_panel.cpp so the UX inventory reads them (mg_repo_check ia-catalogue: 0 defects)
+- [x] T010 [US1] Regenerate tests/resources/generated/engineering/rounds/round4/panel-reference.md and ux/ia-catalogue.md with mg_repo_check (`panel-reference --write`, `ia-catalogue --write-md`)
+- [x] T011 [US1] Add `action<TAB>actionShowAlbum` and `dock<TAB>dockAlbum` to tests/fixtures/r8/mg1074/professional_surface_before.txt (sorted); version notes in plan.md
+- [ ] T012 Build mg_studio_tests and mg_repo_check; run the panel and IA tests the docking touches (gui panel help, levels, panels tab, palette catalogue, first-song task path, docs.panel_reference, docs.ia_catalogue_view, governance.r8_resources_digests) with `gui.album_panel.export_matches_cli`
+
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005.
