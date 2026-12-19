@@ -189,6 +189,24 @@ static int run() {
     auto again = applyOfflineRevision(song, ids, orv.value().id, TaskActor::user(), ws::UtcTime{1700000410500});
     CHECK(again.ok() && again.value().state == RevisionState::Refused && again.value().code == "orch.correction.locked");
 
+    // A stored offline request (the edit applied) is not failed: refused, nothing written or sent.
+    {
+        RevisionRequestSpec okEdit = lockedEdit;
+        okEdit.text = "Raise the second note.";
+        NotePatch second;
+        second.modify = {NoteModify{pb.envelope.score.tracks[0].notes[1].id, 45, std::nullopt, std::nullopt, std::nullopt}};
+        okEdit.exactEdit = second;
+        auto ss = saveRevisionRequest(song, ids, okEdit, TaskActor::user(), ws::UtcTime{1700000410600});
+        CHECK(ss.ok());
+        auto sa = applyOfflineRevision(song, ids, ss.value().id, TaskActor::user(), ws::UtcTime{1700000410700});
+        CHECK(sa.ok() && sa.value().state == RevisionState::Stored);
+        const auto es = events(store);
+        const Counter cs = counted(store, mock);
+        auto sr = reviseFailedRevision(song, ids, ss.value().id, "x y z", TaskActor::user(), ws::UtcTime{1700000410800});
+        CHECK(!sr.ok() && sr.error().code == "orch.revision.not_failed");
+        CHECK(events(store) == es && sentNothing(cs, counted(store, mock)));
+    }
+
     // ---- PLANT: reuse of the dispatch wiring is caught ---------------------------------------------------------------
     const Counter p0 = counted(store, mock);
     auto planted = reviseAndSendPlant(song, ids, failedReq.id, "Planted: revise and send.", mock, ws::UtcTime{1700000411000});
