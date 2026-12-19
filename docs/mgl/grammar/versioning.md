@@ -86,6 +86,16 @@ Checks:
 - `governance.r6_mgl_grammar_diff` compares the committed grammar with the frozen copy of its revision. It fails on
   any structural change without a revision bump, and checks the class recorded for each revision.
 
+## Recorded behaviour changes
+
+Changes that keep every document valid but change the compiled notes of some documents. Each is recorded here and in
+its feature notes; corpus outcomes that change are recorded in a new corpus version.
+
+| Feature | Change | Corpus |
+|---|---|---|
+| MG-3763 | `GENRE` fills the engine and instrument of tracks that state none (note `mgl.compile.genre_default`) | version 3: `r4-example-genre-theme-meter` |
+| MG-2035 | `VOICING DROP3` on three voices puts the second and the third voice from the top an octave down; before, it gave the `DROP2` notes | no corpus document changed |
+
 ## Known breaks
 
 Corpus documents that the current build refuses without a migration. Each one needs a reason and an owner decision.

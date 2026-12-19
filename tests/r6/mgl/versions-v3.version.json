@@ -7,7 +7,7 @@
     "core.r6_mgl_version_corpus",
     "core.r6_mgl_migration_registry"
   ],
-  "reason": "MG-3763: GENRE fills the engine and instrument of open tracks from the preset. One corpus document (r4-example-genre-theme-meter, GENRE FOLK_WALTZ) states tracks without an INSTRUMENT, so its LEAD and BASS now take the folk_waltz preset's instruments and its MIDI changed (notes unchanged). Version 2 is kept byte-identical for results recorded before MG-3763; version 3 was written by value with the set's own write mode on the MG-3763 build; nothing was measured.",
+  "reason": "MG-3763: GENRE fills the engine and instrument of open tracks from the preset. One corpus document (r4-example-genre-theme-meter, GENRE FOLK_WALTZ) states tracks without an INSTRUMENT, so its LEAD and BASS now take the folk_waltz preset's instruments and its MIDI changed (notes unchanged). Version 2 is kept byte-identical for results recorded before MG-3763; version 3 was written by value with the set's own write mode on the MG-3763 build; nothing was measured. Merged in integ/batch-1219b with the revision 7 documents and the grammar revision 5 record that MG-3756/3759/3760 added to version 2 on main; re-recorded on the merged build, where the GENRE document is still the only outcome that differs from version 2 (the MG-2035 DROP3 change on three voices changes no corpus document).",
   "schema": "midigenesis.r6.set_version.v1",
   "set": "MG-727 MGL version corpus (recorded outcomes)",
   "version": 3,
