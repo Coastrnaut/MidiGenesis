@@ -79,3 +79,12 @@ if(TARGET test_composer_save_status)
     set_tests_properties(backlog.cap_0215.ac01_status_text_matches_outcome PROPERTIES
         ENVIRONMENT "${_mg1590_env}" RESOURCE_LOCK qt-offscreen TIMEOUT 300)
 endif()
+
+# MG-1593 (CAP-0217 AC-1): role tool turns and role tools off on main (mock provider only).
+if(TARGET test_role_tool_option)
+    set_tests_properties(test_role_tool_option PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+    get_test_property(test_role_tool_option ENVIRONMENT _mg1593_env)
+    add_test(NAME backlog.cap_0217.ac01_port_role_tool_option_main_product COMMAND test_role_tool_option)
+    set_tests_properties(backlog.cap_0217.ac01_port_role_tool_option_main_product PROPERTIES
+        ENVIRONMENT "${_mg1593_env}" RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+endif()

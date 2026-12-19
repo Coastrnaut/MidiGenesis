@@ -76,6 +76,9 @@ public:
         // MG-611: provider roles use their musical tools when the provider reports tool use (default on). A tool loop
         // makes up to orch::kDefaultRoleToolTurns provider calls per role, within providerCalls.
         bool useTools = true;
+        // MG-1593: provider turns per role with tools on (2..8); tools off makes one turn per role, so this stays at the
+        // default then (any other value is refused).
+        int toolTurns = orch::kDefaultRoleToolTurns;
         // MG-614: coordinator roles of the session (empty = the default session); the AI song flow adds the generation
         // specialists (orch::aiSongSessionRoles()).
         std::vector<std::string> roles;
@@ -302,6 +305,7 @@ public:
     QSpinBox* callsBox() const { return calls_; }
     QCheckBox* providerCheck() const { return useProvider_; }
     QCheckBox* toolsCheck() const { return useTools_; }  // MG-611
+    QSpinBox* toolTurnsBox() const { return toolTurns_; }  // MG-1593
     QPushButton* briefButton() const { return startBrief_; }
     QPushButton* planButton() const { return startPlan_; }
     QPushButton* cancelButton() const { return cancel_; }
@@ -325,6 +329,7 @@ private:
     QSpinBox *duration_, *seed_, *steps_, *calls_;
     QCheckBox* useProvider_;
     QCheckBox* useTools_;  // MG-611
+    QSpinBox* toolTurns_ = nullptr;  // MG-1593
     QPushButton *startBrief_, *startPlan_, *cancel_, *approve_, *reject_;
     QPushButton* resume_ = nullptr;  // MG-611 follow-up: Resume interrupted run
     QTableWidget *proposals_, *findings_;

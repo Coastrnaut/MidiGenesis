@@ -325,6 +325,7 @@ QString ComposerSessionService::toolCostNote() {
 std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPolicy() {
     if (!toolRegistry_) toolRegistry_ = std::make_shared<mcp::ToolRegistry>(mcp::inAppRegistry());
     auto policy = std::make_shared<orch::RoleToolPolicy>();
+    policy->maxTurnsPerRole = params_.toolTurns;  // MG-1593
     auto registry = toolRegistry_;
     auto resolve = mcp::registryToolResolver(*registry);
     policy->registryTool = [registry, resolve](const orch::RoleToolEntry& e) { return resolve(e); };
@@ -373,6 +374,17 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         emit updated();
         return false;
     }
+    // MG-1593: combinations that would mislabel the run are refused before anything is chosen or sent.
+    if (params_.useTools && (params_.toolTurns < orch::kMinRoleToolTurns || params_.toolTurns > orch::kMaxRoleToolTurns)) {
+        setStatus(tr("Not started: tool turns must be 2..8 (got %1). Nothing was sent.").arg(params_.toolTurns));
+        emit updated();
+        return false;
+    }
+    if (!params_.useTools && params_.toolTurns != orch::kDefaultRoleToolTurns) {
+        setStatus(tr("Not started: tools off makes one turn per role; tool turns do not apply. Nothing was sent."));
+        emit updated();
+        return false;
+    }
     orch::SessionConfig cfg;
     cfg.brief = std::move(brief);
     cfg.seed = static_cast<std::uint64_t>(params_.seed);
@@ -384,6 +396,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     toolPolicy_.reset();
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
+    cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
+                                   : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
     if (auto bad = orch::validateSessionConfig(cfg)) {
         setStatus(tr("Cannot start: %1").arg(q(*bad)));
         emit updated();
@@ -806,6 +820,7 @@ void ComposerSessionService::saveResumeRecord() {
     pj["provider_calls"] = p.providerCalls;
     pj["use_provider"] = p.useProvider;
     pj["use_tools"] = p.useTools;
+    pj["tool_turns"] = p.toolTurns;  // MG-1593
     if (!p.roles.empty()) {  // MG-614: a resumed run runs the same roles (absent = the default session)
         Json rs = Json::array();
         for (const auto& r : p.roles) rs.push(r);
@@ -838,6 +853,7 @@ void ComposerSessionService::loadResumeRecord() {
     r.params.providerCalls = static_cast<int>(p["provider_calls"].asInt(4));
     r.params.useProvider = p["use_provider"].asBool();
     r.params.useTools = p["use_tools"].asBool();
+    r.params.toolTurns = static_cast<int>(p["tool_turns"].asInt(orch::kDefaultRoleToolTurns));  // MG-1593: older records: 4
     if (p["roles"].isArray())
         for (const auto& x : p["roles"].asArray())
             if (x.isString()) r.params.roles.push_back(x.asString());
@@ -1025,6 +1041,15 @@ void ComposerSessionPanel::build() {
     useTools_->setToolTip(tr("Roles read the song, draft with generation tools, check their draft and stage changes for your approval."));
     useTools_->setChecked(true);
     bform->addRow(useTools_);
+    // MG-1593: provider turns per role while tools are on; tools off makes one turn per role.
+    toolTurns_ = new QSpinBox(budgetBox);
+    toolTurns_->setObjectName("sessionToolTurns");
+    toolTurns_->setRange(orch::kMinRoleToolTurns, orch::kMaxRoleToolTurns);
+    toolTurns_->setValue(orch::kDefaultRoleToolTurns);
+    toolTurns_->setAccessibleName(tr("Tool turns per role"));
+    toolTurns_->setToolTip(tr("How many provider turns each role may take with its musical tools (2 to 8)."));
+    bform->addRow(tr("Tool turns per role"), toolTurns_);
+    connect(useTools_, &QCheckBox::toggled, toolTurns_, &QWidget::setEnabled);
     root->addWidget(budgetBox);
 
     auto* buttons = new QHBoxLayout();
@@ -1120,6 +1145,7 @@ ComposerSessionService::StartParams ComposerSessionPanel::params() const {
     p.providerCalls = calls_->value();
     p.useProvider = useProvider_->isChecked();
     p.useTools = useTools_->isChecked();
+    p.toolTurns = p.useTools ? toolTurns_->value() : orch::kDefaultRoleToolTurns;  // MG-1593
     return p;
 }
 

@@ -455,6 +455,7 @@ Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_
         return;
     }
     order_ = sessionRoleOrder(config_);
+    if (!config_.armNote.empty()) log_.add(kCoordinatorRole, "plan", "note", config_.armNote);  // MG-1593
     if (std::find(config_.roles.begin(), config_.roles.end(), kCoordinatorRole) != config_.roles.end()) {
         std::string roles;  // MG-1589: the chosen coordinator records what it sequences and the budgets it applies
         for (const auto& r : order_) roles += (roles.empty() ? "" : ", ") + r;
