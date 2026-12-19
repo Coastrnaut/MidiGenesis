@@ -86,16 +86,18 @@ song, and its run log holds at least one entry by that role.
 - **FR-004**: The five newly runnable roles MUST be opt-in: the default session role list and the AI song flow's default
   role list MUST stay exactly as before (same roles, same order), so no existing result changes.
 - **FR-005**: The AI song flow panel MUST show one choice per role profile (20), defaulting to the flow's default list,
-  with `reviewer` and `coordinator` shown always on; approval MUST run exactly the chosen roles.
+  with `reviewer` and `coordinator` shown always on; each choice MUST carry an accessible name with the role's title and
+  state in words (not colour alone); approval MUST run exactly the chosen roles.
 - **FR-006**: When `lead_composer` is chosen in the AI song flow, the session MUST get a brief built from the approved
-  plan (genre and length) so the role runs; otherwise no brief is given (as today).
-- **FR-007**: An invalid choice (missing companion, no working role) MUST be refused at approval with the reason; nothing
+  plan (the plan's genre and its length in seconds at the plan tempo) so the role runs; otherwise no brief is given (as today).
+- **FR-007**: An invalid choice (missing companion; no working role, meaning no chosen role other than `reviewer` and
+  `coordinator`) MUST be refused at approval with the reason; nothing
   is started and the plan stays unapproved.
 - **FR-008**: The role catalog view MUST show the coordinator stage `proposal` for the five roles, so
   `percussion_specialist`, `counterpoint_specialist` and `genre_specialist` become runnable instead of "contract only"
   (`harmony_specialist` and `expression_specialist` were already runnable through their durable task kinds).
 - **FR-009**: Nothing in this feature contacts a provider by itself; provider use follows the existing consent and
-  budget rules. The Qt-free core stays free of Qt.
+  budget rules, with no automatic resend and no silent switch of provider. The Qt-free core stays free of Qt.
 
 ### Key Entities
 
