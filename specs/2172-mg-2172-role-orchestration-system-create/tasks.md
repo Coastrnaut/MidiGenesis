@@ -29,7 +29,7 @@
 ## Phase 4: Polish
 
 - [x] T009 Build mg_core_tests and the studio CLI; regenerate tests/cli/studio/toolsafety/census.golden.json and, if changed, tests/r6/toolsafety/propose_only/propose-only.golden.json with their own write commands; review the diffs touch only the critic's tools (also tests/resources/generated/engineering/rounds/round4/role-toolsets.md through `mg_repo_check role-toolsets-doc write`; the MG-747 check now allows the tool in the critic set only)
-- [ ] T010 Run the targeted tests: `backlog\.cap_0536\.`, `core\.role_tool`, the tool-safety and critique tests, and the mcp suite; record pass/fail in the report
+- [x] T010 Run the targeted tests: `backlog\.cap_0536\.`, `core\.role_tool`, the tool-safety and critique tests, and the mcp suite; record pass/fail in the report (2026-12-19: 625 targeted cli/mcp/role/critique/catalog/export tests pass after golden regeneration and the test_mcp_role_tools update; product guards 2531, the two governance findings fixed and rerun)
 
 ## Dependencies
 

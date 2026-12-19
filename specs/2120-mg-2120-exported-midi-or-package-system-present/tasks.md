@@ -28,7 +28,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T012 Build; run the four new tests and the export, ai_provenance, midi round-trip, studio export and CLI catalog tests; regenerate any generated CLI reference the new option changes
+- [x] T012 Build; run the four new tests and the export, ai_provenance, midi round-trip, studio export and CLI catalog tests; regenerate any generated CLI reference the new option changes (2026-12-19: backlog.cap_0503.ac01..ac04 pass; catalogs, CLI reference and studio client regenerated; product guards pass after the honesty reason)
 
 ## Dependencies
 
