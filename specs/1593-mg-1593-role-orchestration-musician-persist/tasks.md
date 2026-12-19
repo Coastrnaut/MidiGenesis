@@ -19,3 +19,7 @@
 
 - [ ] T007 tests/gui/test_role_tool_option.cpp: mock provider (session consent) tools-off run counts tool definitions and calls per role and reads the arm line; tools-on run with 3 turns reads the policy and the arm line; both refusals send nothing; resume record round trip; registered as `backlog.cap_0217.ac01_port_role_tool_option_main_product` in tests/composer.cmake (SC-001..003)
 - [ ] T008 Build; run the test plus `test_composer_session` and `test_session_workspace`
+
+## Dependencies
+
+The arm note in the coordinator first; then the composer session settings, refusals and resume record; the panel control; the test and its registration; build and test last. MVP: all tasks (one capability).
