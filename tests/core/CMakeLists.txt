@@ -459,6 +459,16 @@ target_link_libraries(role_tool_use_check PRIVATE mg_mcp)
 mg_apply_flags(role_tool_use_check)
 add_test(NAME core.role_tool_use COMMAND mg_core_tests role_tool_use_check)
 set_tests_properties(core.role_tool_use PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_use_check: OK")
+# MG-2172: the critic's critique-check and grammar tools; every role profile dispatched or listed as never run
+mg_test_program(mg_core_tests critic_tools_dispatch_check core_standalone/critic_tools_dispatch_check.cpp)
+target_link_libraries(critic_tools_dispatch_check PRIVATE mg_mcp)
+mg_apply_flags(critic_tools_dispatch_check)
+add_test(NAME backlog.cap_0536.ac01_critique_subset_within_20_tools COMMAND mg_core_tests critic_tools_dispatch_check critic_tools)
+set_tests_properties(backlog.cap_0536.ac01_critique_subset_within_20_tools PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "critic_tools_dispatch_check critic_tools: OK")
+add_test(NAME backlog.cap_0536.ac02_every_role_dispatched_or_listed COMMAND mg_core_tests critic_tools_dispatch_check dispatch)
+set_tests_properties(backlog.cap_0536.ac02_every_role_dispatched_or_listed PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "critic_tools_dispatch_check dispatch: OK")
 # MG-3531 (RP-759 AC-3) core.propose_change_fuzz: seed 3531, 512 generated inputs to the in-app song_propose_change tool
 # of a composer-session role on a song with a locked track; the song never changes without the person. The planted run
 # approves one staged change and must catch it.

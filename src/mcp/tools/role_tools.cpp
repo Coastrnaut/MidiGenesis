@@ -236,6 +236,14 @@ ai::ClientTool registryClientTool(const ToolSpec& spec, const orch::RoleToolEntr
             "funk builder's lenient readings as named variants and whitespace normalisations, each with its line and byte span. "
             "The formatted text is proved to expand to the same score; a change that would alter the music is a proposal and "
             "is never applied. Takes no input. Read only.";
+    else if (spec.name == "evaluate.critique_support")  // MG-2172: the facts come from the song this task works on
+        t.definition.description =
+            "Splits critique text into atomic statements and labels each supported, contradicted (number outside its stated "
+            "precision, wrong locator or direction), unsupported (unknown metric or no matching fact) or not_checkable (taste, "
+            "advice, listening), against facts measured from the song this task works on (registered metric values, its "
+            "sections and the independent critic's findings). Returns the statement map, counts, an outcome and the text with "
+            "contradicted and unsupported statements marked. Support by measured facts is not a judgement of musical quality. "
+            "Read only; changes nothing.";
     else if (isSongBoundTool(spec.name))
         t.definition.description = text::replaceAll(spec.description, " (project_id from song.info)", "");
     t.definition.inputSchema = roleProjection(spec, e.optional).value();
@@ -265,6 +273,9 @@ ToolAdmission classifyTool(const ToolSpec& spec) {
     // Tools of the stdio file workspace (projects opened from disk roots) are not for in-app tasks.
     for (const char* f : {"session_id", "project_id"}) {
         if (std::string_view(f) == "project_id" && isSongBoundTool(spec.name)) continue;  // MG-3601: the bridge binds it
+        // MG-2172: an optional session field of a song-bound tool is never offered (strict projection keeps only listed
+        // optional parameters), so the model cannot name a session.
+        if (std::string_view(f) == "session_id" && isSongBoundTool(spec.name) && !requiresField(spec.inputSchema, f)) continue;
         if (requiresField(spec.inputSchema, f) || spec.inputSchema["properties"].contains(f)) return ToolAdmission::Inadmissible;
     }
     std::set<std::string> caps(spec.capabilities.begin(), spec.capabilities.end());
@@ -452,7 +463,7 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
                 run.proposals.push_back({name, s["candidate_revision"].asString(), s["candidate_branch"].asString(), s["candidate_hash"].asString(),
                                          s["base_revision"].asString()});
             }
-            if (isSongBoundTool(name))  // MG-3601: chart text and names from the song as plain lines (MG-3551)
+            if (isSongBoundTool(name) && name.rfind("chart.", 0) == 0)  // MG-3601: chart text and names as plain lines (MG-3551)
                 return out->isError ? ai::ToolOutcome{false, orch::plainChartName(out->text.empty() ? out->structured.dump() : out->text)}
                                     : ai::ToolOutcome{true, plainChartJson(out->structured).dump()};
             if (scope == orch::ContentScope::StatisticsOnly && (name == "song.read" || name == "song.history"))

@@ -76,9 +76,10 @@ and the never-run list together hold every built-in role profile exactly once, e
    never-run with reason `step_budget`.
 3. **Given** a cancelled session, or a session waiting for approval of the lead plan, **When** its record is read,
    **Then** the roles whose turn had not come are never-run with reason `cancelled` or `awaiting_approval`.
-4. **Given** a role the coordinator cannot run (for example `melody_specialist`), **When** any record is read, **Then**
-   it is never-run with reason `not_runnable`; a runnable role left out of the session's roles has reason
-   `not_in_session`.
+4. **Given** a runnable role left out of the session's roles (for example `melody_specialist` in the default session),
+   **When** any record is read, **Then** it is never-run with reason `not_in_session`; the coordinator profile itself is
+   never-run with reason `dispatcher`; a built-in profile the coordinator has no stage for (none today besides the
+   coordinator) would have reason `not_runnable`.
 5. **Given** a planted record that leaves one role out of both lists, **When** the completeness check reads it, **Then**
    it fails naming that role.
 
