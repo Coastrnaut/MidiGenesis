@@ -80,7 +80,7 @@ bar start and 0 half a beat before the bar end; the swell adds controller-11 val
 
 - **FR-001**: The performance role MUST offer a performance-curve proposal for one track and one plan section with three
   curve kinds: `ritardando`, `sustain_pedal`, `expression_swell`; an empty curve name asks for every kind.
-- **FR-002**: `ritardando` MUST add one tempo point per beat over the last N bars of the section (N 1..8, default 2),
+- **FR-002**: `ritardando` MUST add at most one tempo point per beat (a value equal to the previous after rounding is left out) over the last N bars of the section (N 1..8, default 2),
   strictly decreasing from just below the tempo in force to base x (1 - P/100) (P 5..50, default 20), rounded to whole
   BPM, and a point at the base tempo at the next section's first bar when the section is not the last.
 - **FR-003**: `sustain_pedal` MUST add, on the track, controller 64 value 127 at each bar start of the section and value
