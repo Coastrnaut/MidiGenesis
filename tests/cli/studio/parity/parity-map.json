@@ -1015,6 +1015,17 @@
         }
       ]
     },
+    "auto album-status": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_auto.cpp",
+          "calls": [
+            "composer::albumLoopView("
+          ]
+        }
+      ]
+    },
     "bench run": {
       "kind": "cli_only",
       "cli": [
