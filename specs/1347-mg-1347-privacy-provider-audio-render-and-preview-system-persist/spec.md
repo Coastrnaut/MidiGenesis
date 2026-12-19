@@ -48,7 +48,8 @@ resolve again: `soundfont.unapproved`. Repeated 50 times in one run, every repet
 
 **Acceptance Scenarios**:
 
-1. **Given** an approved SoundFont that was just resolved as approved, **When** its content is replaced by different
+1. **Given** an approved SoundFont that was just resolved as approved, **When** within the 2-second safety window its
+   content is replaced by different
    bytes of the same size and its modification time is set back to the old value, **Then** the next resolution reports
    `soundfont.unapproved`, does not use FluidSynth and names the new fingerprint.
 2. **Given** the same swap repeated 50 times in one run (alternating approved and unapproved content), **Then** every
