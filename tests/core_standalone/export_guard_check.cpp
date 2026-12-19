@@ -1,5 +1,8 @@
 // MG-1529, MG-1532: exports that leave out muted tracks, keep the order of bank selects, ignore solo and stop when the target
 // changed. Modes: exclude_muted, bank, solo, target, file_list.
+// MG-1517: studio_production SONG PARENT NAME writes the guided export's production items (song file, track files, stem
+// metadata) of a project into PARENT/NAME and prints its report lines between REPORT-BEGIN and REPORT-END, for
+// tests/cli/export_studio_production.cmake to compare with `midigenesis midi-export`.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
@@ -218,10 +221,31 @@ int fileList(const fs::path& dir) {
         }
     return 0;
 }
+int studioProduction(const std::string& songPath, const std::string& parent, const std::string& name) {
+    auto c = loadProject(songPath);
+    CHECK(c.ok());
+    AssistantChoice choice;  // the dialog's production items; audio previews and clips off (their defaults)
+    choice.name = name;
+    const auto plan = planAssistantExport(c.value(), parent, choice);
+    CHECK(plan.ok());
+    const auto run = runAssistantExport(c.value(), parent, choice, nullptr, nullptr, &plan.value());
+    CHECK(run.ok() && !run.value().cancelled);
+    CHECK(run.value().songFile == name + ".mid");
+    std::printf("REPORT-BEGIN\n");
+    for (const auto& line : midiExportReportText(run.value().songFile, run.value().midiReport)) std::printf("%s\n", line.c_str());
+    std::printf("REPORT-END\n");
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(export_guard_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
+    if (mode == "studio_production") {
+        if (argc != 5) return 2;
+        const int failed = studioProduction(argv[2], argv[3], argv[4]);
+        if (failed == 0) std::printf("export_guard_check %s: OK\n", mode.c_str());
+        return failed;
+    }
     const mgtest::ScopedTempDir temp("mg_export_guard_");
     CHECK(temp.ok());
     const int failed = mode == "exclude_muted" ? excludeMuted(temp.path()) : mode == "bank" ? bank() : mode == "solo" ? solo(temp.path())

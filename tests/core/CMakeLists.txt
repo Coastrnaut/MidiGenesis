@@ -385,7 +385,7 @@ mg_apply_flags(musicxml_chord_symbols_check)
 add_test(NAME core.musicxml_chord_symbols COMMAND mg_core_tests musicxml_chord_symbols_check)
 set_tests_properties(core.musicxml_chord_symbols PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_chord_symbols_check: OK")
 # MG-1526, MG-1527, MG-1529, MG-1532, MG-1603, MG-2117: what a song keeps through an export and an import (Qt-free).
-foreach(_mg_program IN ITEMS midi_round_trip_check musicxml_import_check export_guard_check)
+foreach(_mg_program IN ITEMS midi_round_trip_check musicxml_import_check export_guard_check notation_text_check)
     mg_test_program(mg_core_tests ${_mg_program} core_standalone/${_mg_program}.cpp)
     target_link_libraries(${_mg_program} PRIVATE mg_core)
     mg_apply_flags(${_mg_program})
@@ -400,6 +400,7 @@ mg_round_trip_test(core.midi_round_trip_examples midi_round_trip_check examples
 mg_round_trip_test(backlog.cap_0173.ac06_chord_symbols_round_trip midi_round_trip_check chords)
 mg_round_trip_test(backlog.cap_0177.ac01_chord_map_and_roles_round_trip midi_round_trip_check roles)
 mg_round_trip_test(backlog.cap_0178.ac02_ai_marks_round_trip midi_round_trip_check ai_mark)
+mg_round_trip_test(backlog.cap_0172.ac05_chord_notes_keep_own_durations midi_round_trip_check chord_lengths)  # MG-1521
 mg_round_trip_test(backlog.cap_0220.ac04_musicxml_import_round_trip musicxml_import_check round_trip)
 mg_round_trip_test(core.musicxml_import_foreign musicxml_import_check foreign)
 mg_round_trip_test(core.musicxml_import_bad_files musicxml_import_check bad_files)

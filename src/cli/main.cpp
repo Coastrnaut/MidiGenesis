@@ -151,7 +151,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
-        {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
+        {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check", "legacy-reader"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
@@ -196,7 +196,7 @@ int usage() {
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
-                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks]\n"
+                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation]\n"
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader]\n"
@@ -1030,6 +1030,9 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     std::cout << "export_report: " << b.value().directory << "/export_report.json items=" << dr.items.size() << "\n";
     for (const auto& [kind, n] : dr.counts()) std::cout << "export_drop: " << kind << "=" << n << "\n";
     printFindings(std::cout, "score_notation", b.value().notation);  // MG-1529
+    if (const auto& tn = b.value().textNotation)  // MG-1524
+        std::cout << "text_notation: score.ly score.abc voices=" << tn->voices << " moved_to_grid=" << tn->movedToGrid << " drums_left_out=" << tn->drumsLeftOut
+                  << " key_changed=" << (tn->keyChanged ? 1 : 0) << "\n";
     return 0;
 }
 
@@ -1083,7 +1086,7 @@ int cmdScoreCheck(const Args& a) {
 // OUT-port<N>.mid when more than one is used. The report goes to stdout.
 int cmdExportPlanned(const Args& a) {
     if (a.has("dir") || a.has("name")) return fail(2, "--out writes MIDI files only; it goes without --dir and --name");
-    for (const char* k : {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks"})
+    for (const char* k : {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "text-notation"})
         if (a.has(k)) return fail(2, std::string("--") + k + " belongs to the bundle export (--dir), not to --out");
     if (a.get("out").empty()) return usage();
     if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
@@ -1122,6 +1125,7 @@ int cmdExport(const Args& a) {
     bo.chordSymbols = a.has("chord-symbols");  // MG-2246
     bo.excludeMuted = a.has("exclude-muted");  // MG-1529
     bo.songMarks = a.has("song-marks");        // MG-1532
+    bo.textNotation = a.has("text-notation");  // MG-1524: score.abc and score.ly
     if (bo.excludeMuted)  // refused before the destination folder is made
         if (const auto rest = exporter::withoutMutedTracks(c.value()); !rest) return fail(6, "[" + rest.error().code + "] " + rest.error().message);
     // Projects written by `generate` carry their compose request so the bundle is reproducible.
@@ -2368,6 +2372,7 @@ int cmdMidiExport(const Args& a) {
     }
     const auto& v = r.value();
     exporter::printMidiExportReport(std::cerr, v.files.empty() ? std::string() : v.files.front(), v.midiReport);  // MG-830
+    for (const auto& line : v.bendsCentred) std::cout << "midi_bend_centred: " << line << "\n";  // MG-2112
     std::cout << "midi-export " << v.directory << " stems=" << v.stems << " excluded=" << v.excluded << " keyswitches=" << v.keyswitches
               << " lane_events=" << v.laneEvents << " song_sha256=" << v.songSha256;
     if (!o.clips.empty()) std::cout << " clips=" << v.clips.size();

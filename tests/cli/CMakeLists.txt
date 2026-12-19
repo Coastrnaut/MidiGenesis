@@ -1020,6 +1020,41 @@ if(TARGET midigenesis_studio_core)
         TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
+# MG-1517 (carried MG-1786 AC-2): the studio's guided export of the production items equals `midi-export`, files and report.
+add_test(NAME backlog.cap_0172.ac01_studio_export_production_midi
+    COMMAND ${CMAKE_COMMAND} "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_studio_production"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_studio_production.cmake")
+set_tests_properties(backlog.cap_0172.ac01_studio_export_production_midi PROPERTIES PASS_REGULAR_EXPRESSION "export_studio_production: OK"
+    TIMEOUT 300)
+
+# MG-2112: the production export keeps locked tracks unchanged or refuses naming the track (ac01), and ends a pitch bend
+# lane at centre in the song file and stem, read back by the independent reader and the product import (ac03).
+foreach(_mg_case locked:ac01_export_locked_track_unchanged_refuse bend:ac03_export_pitch_bend_centre_exactly)
+    string(REPLACE ":" ";" _mg_parts "${_mg_case}")
+    list(GET _mg_parts 0 _mg_mode)
+    list(GET _mg_parts 1 _mg_name)
+    add_test(NAME backlog.cap_0497.${_mg_name}
+        COMMAND ${CMAKE_COMMAND} -DMODE=${_mg_mode} "-DCLI=$<TARGET_FILE:midigenesis>" "-DTOOL=$<TARGET_FILE:mg_core_tests>"
+                "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_locked_bend_${_mg_mode}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_locked_bend.cmake")
+    set_tests_properties(backlog.cap_0497.${_mg_name} PROPERTIES PASS_REGULAR_EXPRESSION "export_locked_bend: OK" TIMEOUT 300)
+endforeach()
+
+# MG-1524: `export --dir --text-notation` writes score.abc (read back by the product's ABC reader) and score.ly (structure
+# checked, engraved when LilyPond is installed); without the option the bundle keeps its bytes; refusals write nothing.
+find_program(MG_LILYPOND lilypond)
+set(_mg_lilypond_arg "")
+if(MG_LILYPOND)
+    set(_mg_lilypond_arg "-DLILYPOND=${MG_LILYPOND}")
+endif()
+add_test(NAME backlog.cap_0173.ac03_export_lilypond_and_abc
+    COMMAND ${CMAKE_COMMAND} "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DCLI=$<TARGET_FILE:midigenesis>" ${_mg_lilypond_arg}
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_text_notation"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_text_notation.cmake")
+set_tests_properties(backlog.cap_0173.ac03_export_lilypond_and_abc PROPERTIES PASS_REGULAR_EXPRESSION "export_text_notation: OK"
+    TIMEOUT 300)
+
 # MG-759: `studio album relations --json` on scratch projects (default plan, --plan FILE valid/invalid/missing,
 # a stored plan, a one-track album). The script fails with FATAL_ERROR on any failed check (exit code is the verdict).
 if(TARGET midigenesis_ws)

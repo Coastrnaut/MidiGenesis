@@ -46,6 +46,8 @@ std::string fileState(const fs::path& p) {
 ProductionOptions productionOptions(const Composition& c, const AssistantChoice& choice, const std::string& name) {
     ProductionOptions opt;
     opt.name = name;
+    // MG-1517: the same "none" map as `midi-export` without --articulations, so stems.json records the same settings.
+    if (auto none = builtinArticulationMap("none", c.timeMap.ppq())) opt.articulation = none.value();
     opt.programChanges = choice.programChanges;
     opt.excludeMuted = choice.excludeMuted;
     if (choice.sectionClips) opt.clips = sectionClips(c);
@@ -163,6 +165,8 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
         auto prod = exportProductionMidi(c, pathToUtf8(staging), productionOptions(c, choice, res.plan.name));
         if (!prod) return prod.error();
         produced.insert(prod.value().files.begin(), prod.value().files.end());
+        if (!prod.value().files.empty()) res.songFile = prod.value().files.front();  // MG-1517: as midi-export reports it
+        res.midiReport = prod.value().midiReport;
         for (const auto& f : res.plan.files)
             if (!audioPart(f) && !produced.count(f.relative))
                 return R::fail("export.plan_mismatch", "the production export did not produce the planned file " + f.relative);
