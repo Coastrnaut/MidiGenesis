@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: One rule for a repeated option on every command line
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/w1-g023-studio-song-cli` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One shared check, called on the command line before any command runs, refuses an option given twice unless the command
+documents it as repeatable. It sits in the header the command lines already share (`src/cli/option_table.h`) and is
+called at the four places where a command line is read: the shared table parser, the front door of `midigenesis` (which
+covers the commands with their own small parsers: adherence, judge, listen, lifecycle, revisions, target, mgl, factory
+post, envelope, review-stdio, experiment), the factory batch runner of both programs, and the studio parser, where the
+repeatable options are the parameters whose catalogue type is a list.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none new
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `backlog.cap_0232.ac04_repeated_option_rule` (a CMake script driving the three programs), plus the CLI,
+workspace CLI and studio suites as the touched areas
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux, macOS
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application with command lines
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none (one pass over the words of a command line)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: usage exit code 2 from the shared exit table; Qt-free core; nothing runs before the check
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: `option_table.h`, `main.cpp`, `factory_batch_cli.cpp`, `factory_cli.cpp`, `ws_cli.cpp`, `studio_core.cpp`,
+`studio_catalog.{h,cpp}`, `docs/cli/README.md`, one test script
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I (native toolchains, Qt-free core): the check is header-only standard C++ in a Qt-free header. Pass.
+- II (offline, deterministic): no network; the refusal depends only on the words of the command line. Pass.
+- III, IV (modules, MIDI correctness): no engine or MIDI change. Pass.
+- V (proportionate verification): one acceptance test with refused and accepted cases in each program. Pass.
+- VI (honest results): the out-of-scope tools are named in the spec. Pass.
+- VII (privacy, provenance): the message names the option only, never a value (a value may be a key). Pass.
 
-[Gates determined based on constitution file]
+Re-checked after design: no violation.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/cli/option_table.h            # repeatable set in OptionTable; firstRepeatedOption(); repeatedOptionMessage()
+src/cli/main.cpp                  # front-door check for every midigenesis command (repeatable: factory record --file, factory parity groups)
+src/cli/factory_cli.cpp           # record event: --file repeatable in its table
+src/cli/factory_batch_cli.cpp     # factory batch runner: the check before its option loop
+src/cli_ws/ws_cli.cpp             # library: --root repeatable; other subcommands through the table parser
+src/cli/studio/studio_catalog.*   # repeatableOptions(row): list-typed parameters (+ compile-seed with compile_seeds)
+src/cli/studio/studio_core.cpp    # refusal after the row is known, before anything opens
+tests/cli/repeated_option_rule.cmake, tests/cli/CMakeLists.txt
+docs/cli/README.md
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violation.
