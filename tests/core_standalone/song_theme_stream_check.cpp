@@ -3,7 +3,9 @@
 // reports the lead's phrase structure. Without it every output is byte-identical to a compile with default options.
 // Offline, Qt-free.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -60,19 +62,126 @@ const Track* lead(const Composition& c) {
     return nullptr;
 }
 
+
+// Independent oracle (the test's own reading of FR-005): sections after the first whose first two-bar phrase has the same
+// onsets as the song's first phrase, or at least half of its top-voice intervals equal.
+struct Shape {
+    std::vector<Tick> onsets;
+    std::vector<int> intervals;
+};
+Shape firstPhrase(const Track& t, Tick s0) {
+    std::map<Tick, int> top;
+    for (const auto& n : t.notes)
+        if (n.start >= s0 && n.start < s0 + 2 * 1920) {
+            auto [it, fresh] = top.emplace(n.start - s0, n.pitch);
+            if (!fresh) it->second = std::max(it->second, n.pitch);
+        }
+    Shape s;
+    int prev = -1;
+    for (const auto& [t0, p] : top) {
+        s.onsets.push_back(t0);
+        if (prev >= 0) s.intervals.push_back(p - prev);
+        prev = p;
+    }
+    return s;
+}
+bool similar(const Shape& a, const Shape& b) {
+    if (a.onsets.empty() || b.onsets.empty()) return false;
+    if (a.onsets == b.onsets) return true;
+    const std::size_t n = std::min(a.intervals.size(), b.intervals.size());
+    std::size_t eq = 0;
+    for (std::size_t i = 0; i < n; ++i) eq += a.intervals[i] == b.intervals[i] ? 1 : 0;
+    return eq >= 1 && 2 * eq >= n;
+}
+int oracleRecurrences(const Composition& c) {
+    const Track* t = lead(c);
+    if (!t) return -1;
+    const Shape first = firstPhrase(*t, 0);
+    int n = 0;
+    for (int sec = 1; sec < 4; ++sec) n += similar(first, firstPhrase(*t, sec * 4 * 1920)) ? 1 : 0;
+    return n;
+}
+
+const char* kEngine = "motif_repetition";
+
 }  // namespace
 
 MG_TEST_MAIN(song_theme_stream_check) {
     const std::vector<std::string> probe = {"motif_repetition", "motif_sequence_up", "phrase_sentence", "antecedent_consequent",
                                             "contour_arch", "chord_tone_weighted"};
-    for (const auto& eng : probe) {  // informational: the recurrence of each candidate engine, both ways
+    for (const auto& eng : probe) {  // informational: the recurrence of candidate engines, with and without the option
         auto loaded = mgl::loadPlanSource(plan(eng));
         if (!loaded.document) continue;
-        mgl::CompileOptions on, off;
+        mgl::CompileOptions on;
         on.songTheme = true;
-        off.songTheme = true;  // report only: the per-section stream is the default compile below
         auto a = mgl::compile(*loaded.document, on);
-        std::printf("probe %s: %s\n", eng.c_str(), a.ok() ? labels(a.phraseStructure).c_str() : "compile failed");
+        auto b = mgl::compile(*loaded.document);
+        if (!a.ok() || !b.ok()) continue;
+        std::printf("probe %s: on %d (report %d) off %d | %s\n", eng.c_str(), oracleRecurrences(*a.composition), recurrences(a.phraseStructure),
+                    oracleRecurrences(*b.composition), labels(a.phraseStructure).c_str());
     }
+
+    const std::string source = plan(kEngine);
+    auto loaded = mgl::loadPlanSource(source);
+    ST_CHECK(loaded.document.has_value());
+    const mgl::Document& doc = *loaded.document;
+
+    // SC-002: option off equals default options, byte for byte, and reports nothing.
+    mgl::CompileOptions off;
+    off.songTheme = false;
+    auto d0 = mgl::compile(doc);
+    auto d1 = mgl::compile(doc, off);
+    ST_CHECK(d0.ok() && d1.ok());
+    ST_CHECK(smfOf(*d0.composition) == smfOf(*d1.composition));
+    ST_CHECK(d0.phraseStructure.empty() && !d0.composition->metadata.count("mgl.theme_stream"));
+
+    // SC-001, SC-003: with the option the lead's later sections open on the song's first phrase.
+    mgl::CompileOptions on;
+    on.songTheme = true;
+    auto s1 = mgl::compile(doc, on);
+    ST_CHECK(s1.ok());
+    std::printf("phrase structure: %s\n", labels(s1.phraseStructure).c_str());
+    ST_CHECK(s1.phraseStructure.size() == 4);
+    for (std::size_t i = 0; i < 4; ++i) {
+        ST_CHECK(s1.phraseStructure[i].track == "LEAD" && s1.phraseStructure[i].sectionIndex == i);
+        ST_CHECK(s1.phraseStructure[i].labels.size() == 2);  // two two-bar phrases in a four-bar section
+    }
+    ST_CHECK(s1.phraseStructure[0].labels[0] == "A");
+    ST_CHECK(recurrences(s1.phraseStructure) >= 2);
+    const int withOption = oracleRecurrences(*s1.composition), without = oracleRecurrences(*d0.composition);
+    ST_CHECK(withOption >= 2 && without < withOption);
+    ST_CHECK(s1.composition->metadata.count("mgl.theme_stream") && s1.composition->metadata.at("mgl.theme_stream") == "song");
+
+    // FR-003: the bass track is unchanged by the option.
+    {
+        const Track* b0 = nullptr;
+        const Track* b1 = nullptr;
+        for (const auto& t : d0.composition->tracks)
+            if (t.role == TrackRole::Bass) b0 = &t;
+        for (const auto& t : s1.composition->tracks)
+            if (t.role == TrackRole::Bass) b1 = &t;
+        ST_CHECK(b0 && b1 && b0->notes.size() == b1->notes.size());
+        for (std::size_t i = 0; i < b0->notes.size(); ++i)
+            ST_CHECK(b0->notes[i].start == b1->notes[i].start && b0->notes[i].pitch == b1->notes[i].pitch && b0->notes[i].duration == b1->notes[i].duration);
+    }
+
+    // SC-004: deterministic.
+    auto s2 = mgl::compile(doc, on);
+    ST_CHECK(s2.ok() && smfOf(*s2.composition) == smfOf(*s1.composition) && labels(s2.phraseStructure) == labels(s1.phraseStructure));
+
+    // Position keys give the song stream too.
+    mgl::CompileOptions pos = on;
+    pos.cellSeedKeys = mgl::CellSeedKeys::Position;
+    auto sp = mgl::compile(doc, pos);
+    ST_CHECK(sp.ok() && sp.phraseStructure.size() == 4);
+
+    // Replay with the option reproduces the compile.
+    {
+        const mgl::Replay r = mgl::replayPlan(source, on.seed, gen::EngineMode::Default, gen::EngineFamily::Declared, false, 0, true);
+        ST_CHECK(r.ok() && r.smf == smfOf(*s1.composition));
+        const mgl::Replay plain = mgl::replayPlan(source, on.seed);
+        ST_CHECK(plain.ok() && plain.smf == smfOf(*d0.composition));
+    }
+    std::printf("song_theme_stream_check: OK\n");
     return 0;
 }
