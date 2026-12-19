@@ -22,6 +22,7 @@
 
 #include "composer_session.h"
 #include "document.h"
+#include "recovery_prompt.h"
 #include "editors.h"
 #include "mgl_editor.h"
 #include "evaluation.h"
@@ -197,8 +198,12 @@ public:
     void setFollowPlayhead(bool on);
     bool followPlayhead() const { return followPlayhead_; }
 
-    // Session resilience: decider returns true to restore a found journal / to save before closing.
-    void setRecoveryDecider(std::function<bool()> f) { recoveryDecider_ = std::move(f); }
+    // Session resilience (MG-1632): the answer to the recovery offer. Default: askJournalOffer (Escape keeps the journal).
+    void setRecoveryOfferDecider(std::function<JournalOffer()> f) { recoveryOffer_ = std::move(f); }
+    // Answers from code (tests, tools): true restores, false discards without a second question (FR-009).
+    void setRecoveryDecider(std::function<bool()> f) {
+        recoveryOffer_ = [f = std::move(f)] { return f && f() ? JournalOffer::Restore : JournalOffer::Discard; };
+    }
     // Unattached song: 0 save, 1 discard, 2 cancel. Song workspace whose final save failed (RP-178 F2-01): 0 retry save,
     // 1 close anyway and lose the unsaved changes, 2 cancel, 3 save a recovery copy first (then asked again).
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }
@@ -410,7 +415,7 @@ private:
     AlertCenter* alerts_ = nullptr;
     QPointer<QWidget> candidateDecisions_;  // MG-507: window holding the candidate decisions panel
     KeyboardReferenceDialog* keyRef_ = nullptr;  // MG-538  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
-    std::function<bool()> recoveryDecider_;
+    std::function<JournalOffer()> recoveryOffer_;  // MG-1632
     std::function<int()> closeDecider_;
     std::function<QString()> recoveryFolderChooser_;  // RP-178 F2-01
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed

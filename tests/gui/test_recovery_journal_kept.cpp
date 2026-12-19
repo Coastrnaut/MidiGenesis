@@ -1,0 +1,188 @@
+// MG-1632 (CAP-0228 AC-3, backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed): Escape keeps the recovery
+// journal, and discarding it asks for confirmation. The real dialogs are answered by key presses, the close button or a
+// named button from a timer; the oracle is the journal file's bytes. Also: after Keep for later the window autosaves to
+// recovery-2.mgj and never writes the kept journal, which a new window offers again; Escape and the close button at the
+// song workspace recovery question choose Open read-only (that it writes nothing is test_studio_recovery's
+// openReadOnlyWritesNothing). Offscreen, scratch folders, nothing sent.
+#include "mg_test_main.h"
+#include <QAbstractButton>
+#include <QApplication>
+#include <QFile>
+#include <QMessageBox>
+#include <QPointer>
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QtTest>
+
+#include "mainwindow.h"
+#include "recovery_prompt.h"
+#include "midigenesis/workspace/startup_recovery.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    return o;
+}
+
+Composition song(int offset) {
+    Composition c;
+    c.title = "Journal";
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    t.role = TrackRole::Lead;
+    for (int i = 0; i < 4; ++i) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = i * 480;
+        n.duration = 480;
+        n.pitch = 60 + i + offset;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c;
+}
+
+QByteArray bytes(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return f.readAll();
+}
+
+// Leaves a journal behind, as a crashed session does (the window goes away without a clean close).
+void crash(QTemporaryDir& d) {
+    MainWindow w(opts(d));
+    w.document()->setComposition(song(0), "work");
+    QVERIFY(w.document()->autosave().ok());
+}
+
+// Answers the modal dialogs as they appear, one step per new dialog: "esc", "enter", "close" or a button's objectName.
+class Answerer : public QObject {
+public:
+    explicit Answerer(QStringList steps) : steps_(std::move(steps)) {
+        connect(&timer_, &QTimer::timeout, this, [this] { tick(); });
+        timer_.start(10);
+    }
+    int answered() const { return answered_; }
+
+private:
+    void tick() {
+        QWidget* w = QApplication::activeModalWidget();
+        if (!w || w == last_ || steps_.isEmpty()) return;
+        last_ = w;
+        const QString step = steps_.takeFirst();
+        ++answered_;
+        if (step == "esc") QTest::keyClick(w, Qt::Key_Escape);
+        else if (step == "enter") QTest::keyClick(w, Qt::Key_Return);
+        else if (step == "close") w->close();
+        else if (auto* b = w->findChild<QAbstractButton*>(step)) b->click();
+    }
+    QStringList steps_;
+    QTimer timer_;
+    QPointer<QWidget> last_;
+    int answered_ = 0;
+};
+}  // namespace
+
+class TestRecoveryJournalKept : public QObject {
+    Q_OBJECT
+private slots:
+    void escapeKeepsJournal() { keeps({"esc"}, 1); }
+    void closeButtonKeepsJournal() { keeps({"close"}, 1); }
+    void discardThenEscapeKeeps() { keeps({"recoveryDiscard", "esc"}, 2); }
+    void discardThenEnterKeeps() { keeps({"recoveryDiscard", "enter"}, 2); }
+    void discardThenCloseKeeps() { keeps({"recoveryDiscard", "close"}, 2); }
+
+    void confirmedDiscardDeletes() {
+        QTemporaryDir d;
+        crash(d);
+        const QString journal = d.filePath("recovery.mgj");
+        QVERIFY(QFile::exists(journal));
+        MainWindow w(opts(d));
+        Answerer a({"recoveryDiscard", "recoveryConfirmDiscard"});
+        QVERIFY(!w.checkRecovery());
+        QCOMPARE(a.answered(), 2);
+        QVERIFY(!QFile::exists(journal));
+        QCOMPARE(w.statusText(), QString("Discarded the recovery journal."));
+        MainWindow next(opts(d));
+        QVERIFY(!next.document()->hasRecovery());
+    }
+
+    void restoreRestores() {
+        QTemporaryDir d;
+        crash(d);
+        MainWindow w(opts(d));
+        Answerer a({"enter"});  // Enter = Restore, the default button
+        QVERIFY(w.checkRecovery());
+        QCOMPARE(w.document()->comp().tracks.size(), std::size_t(1));
+        QVERIFY(w.statusText().startsWith("Restored"));
+    }
+
+    void codeDeciderKeepsItsMeaning() {  // FR-009: false from code discards without a second question
+        QTemporaryDir d;
+        crash(d);
+        MainWindow w(opts(d));
+        w.setRecoveryDecider([] { return false; });
+        QVERIFY(!w.checkRecovery());
+        QVERIFY(!QFile::exists(d.filePath("recovery.mgj")));
+    }
+
+    void workspaceQuestionEscapeIsReadOnly() {
+        ws::RecoveryScan scan;
+        scan.reasons = {"the last session did not record a close"};
+        for (const QString step : {QString("esc"), QString("close")}) {
+            Answerer a({step});
+            const auto choice = askWorkspaceRecovery(nullptr, scan);
+            QCOMPARE(a.answered(), 1);
+            QCOMPARE(choice.action, ws::RecoveryAction::OpenReadOnly);
+        }
+    }
+
+private:
+    // Every non-confirming answer: the journal keeps its bytes, nothing is restored, this window autosaves beside it,
+    // and a new window offers the kept journal again.
+    void keeps(const QStringList& steps, int dialogs) {
+        QTemporaryDir d;
+        crash(d);
+        const QString journal = d.filePath("recovery.mgj");
+        const QByteArray before = bytes(journal);
+        QVERIFY(!before.isEmpty());
+        {
+            MainWindow w(opts(d));
+            QVERIFY(w.document()->comp().tracks.empty());
+            Answerer a(steps);
+            QVERIFY(!w.checkRecovery());
+            QCOMPARE(a.answered(), dialogs);
+            QCOMPARE(bytes(journal), before);
+            QVERIFY(w.document()->comp().tracks.empty());  // nothing restored
+            QCOMPARE(w.statusText(), QString("Kept the recovery journal for later; it will be offered again at the next start."));
+            QCOMPARE(w.document()->journalPath(), d.filePath("recovery-2.mgj"));
+            w.document()->setComposition(song(5), "new work");
+            QVERIFY(w.document()->autosave().ok());
+            QVERIFY(QFile::exists(d.filePath("recovery-2.mgj")));
+            QCOMPARE(bytes(journal), before);  // the kept journal is never written
+            w.setCloseDecider([] { return 1; });
+            QVERIFY(w.close());  // clean close clears only this window's own journal
+            QVERIFY(!QFile::exists(d.filePath("recovery-2.mgj")));
+        }
+        QCOMPARE(bytes(journal), before);
+        MainWindow next(opts(d));
+        QVERIFY(next.document()->hasRecovery());  // offered again at the next start
+        next.setRecoveryDecider([] { return true; });
+        QVERIFY(next.checkRecovery());
+        QCOMPARE(next.document()->comp().tracks.size(), std::size_t(1));
+        QCOMPARE(next.document()->comp().tracks[0].notes[0].pitch, 60);
+    }
+};
+
+MG_QTEST_MAIN(test_recovery_journal_kept, TestRecoveryJournalKept)
+#include "test_recovery_journal_kept.moc"
