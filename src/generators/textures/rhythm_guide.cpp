@@ -624,7 +624,7 @@ Result<KickLockReport> lockBassToKick(Track& bass, const Track& drums, int ppq, 
     std::vector<Tick> kicks;
     for (const auto& n : drums.notes)
         if (std::find(options.kickPitches.begin(), options.kickPitches.end(), n.pitch) != options.kickPitches.end()) kicks.push_back(n.start);
-    std::sort(kicks.begin(), kicks.end());
+    std::stable_sort(kicks.begin(), kicks.end());
     kicks.erase(std::unique(kicks.begin(), kicks.end()), kicks.end());
     if (kicks.empty()) return R::fail("kick_lock.no_kicks", "track '" + drums.name + "' has no kick note");
     const auto onKick = [&](Tick t) { return std::binary_search(kicks.begin(), kicks.end(), t); };
