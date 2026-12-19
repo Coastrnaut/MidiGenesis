@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 107,
     "mcp-route": 3,
-    "schema": 356,
+    "schema": 357,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -5996,6 +5996,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/361-mg-361-role-context",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.role.dispatch/1",
+      "owner": "MG-218",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/218-mg-218-agent-coordination",
       "support": "supported"
     },
     {
