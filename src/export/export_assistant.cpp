@@ -163,6 +163,8 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
         auto prod = exportProductionMidi(c, pathToUtf8(staging), productionOptions(c, choice, res.plan.name));
         if (!prod) return prod.error();
         produced.insert(prod.value().files.begin(), prod.value().files.end());
+        if (!prod.value().files.empty()) res.songFile = prod.value().files.front();  // MG-1517: as midi-export reports it
+        res.midiReport = prod.value().midiReport;
         for (const auto& f : res.plan.files)
             if (!audioPart(f) && !produced.count(f.relative))
                 return R::fail("export.plan_mismatch", "the production export did not produce the planned file " + f.relative);

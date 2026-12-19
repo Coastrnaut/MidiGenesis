@@ -1010,6 +1010,14 @@ if(TARGET midigenesis_studio_core)
         TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
+# MG-1517 (carried MG-1786 AC-2): the studio's guided export of the production items equals `midi-export`, files and report.
+add_test(NAME backlog.cap_0172.ac01_studio_export_production_midi
+    COMMAND ${CMAKE_COMMAND} "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_studio_production"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_studio_production.cmake")
+set_tests_properties(backlog.cap_0172.ac01_studio_export_production_midi PROPERTIES PASS_REGULAR_EXPRESSION "export_studio_production: OK"
+    TIMEOUT 300)
+
 # MG-759: `studio album relations --json` on scratch projects (default plan, --plan FILE valid/invalid/missing,
 # a stored plan, a one-track album). The script fails with FATAL_ERROR on any failed check (exit code is the verdict).
 if(TARGET midigenesis_ws)

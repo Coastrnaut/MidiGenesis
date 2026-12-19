@@ -23,6 +23,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/midi/smf.h"
 
 namespace mg::exporter {
 
@@ -67,6 +68,10 @@ struct AssistantResult {
     bool cancelled = false;             // the overwrite confirmation was declined: nothing written
     std::string audioError;             // MIDI files are still written when audio rendering fails
     std::string sharedChannels;         // channelConflictText when MIDI files were written; "" = nothing to say
+    // MG-1517: the song file the production export built (relative, "<name>.mid") and its MG-830 export report, the report
+    // `midi-export` prints (midiExportReportText). Empty when only audio previews were exported.
+    std::string songFile;
+    midi::SmfExportReport midiReport;
 };
 
 using ConfirmReplace = std::function<bool(const std::vector<std::string>& existingRelative)>;

@@ -187,7 +187,10 @@ void reportMutedTracks(ExportDropReport& report, const Composition& song, const 
 std::vector<std::string> midiExportReportLines(const midi::SmfExportReport& r);
 // {"lines": midiExportReportLines(r), "rewrites": n, "key_approximations": m}
 Json midiExportReportJson(const midi::SmfExportReport& r);
-// "export_report: <target> items=<n>" and the lines, one per line; writes nothing for an empty report.
+// MG-1517: "export_report: <target> items=<n>" followed by midiExportReportLines(r); empty for an empty report. The CLI
+// prints these lines and the studio's guided export shows them, so both say the same.
+std::vector<std::string> midiExportReportText(const std::string& target, const midi::SmfExportReport& r);
+// midiExportReportText, one per line; writes nothing for an empty report.
 void printMidiExportReport(std::ostream& out, const std::string& target, const midi::SmfExportReport& r);
 
 // ---------------- MG-106 reproducibility ----------------

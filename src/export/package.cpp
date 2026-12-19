@@ -908,11 +908,15 @@ Json midiExportReportJson(const midi::SmfExportReport& r) {
     return j;
 }
 
+std::vector<std::string> midiExportReportText(const std::string& target, const midi::SmfExportReport& r) {
+    auto lines = midiExportReportLines(r);
+    if (lines.empty()) return lines;
+    lines.insert(lines.begin(), "export_report: " + target + " items=" + std::to_string(r.rewrites.size() + r.keyApprox.size()));
+    return lines;
+}
+
 void printMidiExportReport(std::ostream& out, const std::string& target, const midi::SmfExportReport& r) {
-    const auto lines = midiExportReportLines(r);
-    if (lines.empty()) return;
-    out << "export_report: " << target << " items=" << (r.rewrites.size() + r.keyApprox.size()) << '\n';
-    for (const auto& l : lines) out << l << '\n';
+    for (const auto& l : midiExportReportText(target, r)) out << l << '\n';  // MG-1517: the lines the studio shows too
 }
 
 namespace {
