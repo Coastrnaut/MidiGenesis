@@ -10,6 +10,18 @@
 remaining work is listed apart from the limit message." Test `backlog.cap_0228.ac02_time_stop_keeps_last_section`.
 Fail: the partial section is lost, or the remaining work is mixed into the error.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Which exit code does the compose command end with after a time stop? → A: 9, "budget" in the shared exit-code
+  table (a time limit is part of the run's budget); the draft is still written and named in the output.
+- Q: From when is the time limit counted? → A: From the start of the compose, plan stage included.
+- Q: Is the time stop checked inside a part that is being written? → A: No; a part that started finishes (its provider
+  call may still be refused by the existing shared budget), the check is made before each part starts.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A time limit ends the compose without losing work (Priority: P1)
@@ -52,7 +64,7 @@ Both show the time stop: the limit message on one line and the remaining parts l
 
 1. **Given** the compose command with a time limit, **When** the limit stops it, **Then** the text output has a line
    with the limit message, then a list of remaining parts, and the JSON answer carries the time stop record with
-   separate fields for message, complete sections and remaining parts; the exit code says the compose did not finish.
+   separate fields for message, complete sections and remaining parts; the exit code is 9 (budget).
 2. **Given** a time limit that is not a whole number of seconds from 1 to 604,800, **When** the command runs, **Then**
    it is refused as a usage error and nothing is written.
 
@@ -70,7 +82,7 @@ Both show the time stop: the limit message on one line and the remaining parts l
 
 ### Functional Requirements
 
-- **FR-001**: A time limit MUST stop the whole-song compose before the next part starts, for every variant (offline and
+- **FR-001**: A time limit, counted from the start of the compose, MUST stop the whole-song compose before the next part starts, for every variant (offline and
   the provider variants).
 - **FR-002**: Every part written before the stop MUST stay on the compose's draft branch; nothing written is undone.
 - **FR-003**: The result MUST carry a time stop record with: the limit message (the limit and that it was reached), the
@@ -82,7 +94,7 @@ Both show the time stop: the limit message on one line and the remaining parts l
 - **FR-007**: Without a time stop the result and every stored version MUST be the same as before this feature.
 - **FR-008**: The compose command MUST accept a time limit in whole seconds (1..604,800) and print the limit message
   and, separately, the remaining parts; its JSON answer MUST include the time stop record; it MUST end with the
-  "did not finish" exit code after a time stop.
+  budget exit code (9) after a time stop.
 - **FR-009**: The assistant compose tool MUST return the same time stop record in its result.
 
 ### Key Entities
