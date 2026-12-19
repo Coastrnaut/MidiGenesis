@@ -608,3 +608,22 @@ foreach(_mg_lakh_stats rules determinism no_per_song refusals)
     add_test(NAME evidence.lakh_stats_${_mg_lakh_stats} COMMAND mg_evidence_lakh_stats_test ${_mg_lakh_stats})
     set_tests_properties(evidence.lakh_stats_${_mg_lakh_stats} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+
+# G004 (MG-1511, MG-1512, MG-1514, MG-1515, MG-1516): the musician commands of mg_evidence on planted factory song
+# folders and charts (tests/evidence/musician/test_musician.cpp), one CTest per acceptance test name.
+add_executable(mg_evidence_musician_test "${CMAKE_CURRENT_LIST_DIR}/musician/test_musician.cpp")
+target_link_libraries(mg_evidence_musician_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_musician_test)
+foreach(_mg_mus
+        "backlog.cap_0169.ac03_export_batch_counts|export_batch_counts"
+        "backlog.cap_0170.ac01_issue_report_keeps_excerpt|issue_report_keeps_excerpt"
+        "backlog.cap_0171.ac01_section_source_and_deltas|section_source_and_deltas"
+        "backlog.cap_0171.ac02_failed_run_cause_class|failed_run_cause_class"
+        "backlog.cap_0171.ac04_cleanup_reports_space_keeps_reuse|cleanup_reports_space_keeps_reuse")
+    string(REPLACE "|" ";" _mg_mus_pair "${_mg_mus}")
+    list(GET _mg_mus_pair 0 _mg_mus_test)
+    list(GET _mg_mus_pair 1 _mg_mus_case)
+    add_test(NAME ${_mg_mus_test}
+             COMMAND mg_evidence_musician_test ${_mg_mus_case} "${CMAKE_BINARY_DIR}/evidence/musician_${_mg_mus_case}")
+    set_tests_properties(${_mg_mus_test} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()

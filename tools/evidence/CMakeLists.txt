@@ -20,6 +20,13 @@ add_library(mg_evidence_lib STATIC
     lakh_stats.cpp  # MG-3705: Lakh genre statistics (aggregate only)
     lakh_stats_commands.cpp  # MG-3705: lakh-stats
     review_serve.cpp  # MG-3618: hashing and canonical JSON for the review package
+    # G004 musician commands (MG-1511, MG-1512, MG-1514, MG-1515, MG-1516)
+    musician/song_folder.cpp
+    musician/library_export.cpp
+    musician/issue_report.cpp
+    musician/song_report.cpp
+    musician/run_report.cpp
+    musician/fragments.cpp
     experiment_rows.cpp  # MG-3696: experiment.py's row helpers (review-serve rows.* ops)
     review_modules.cpp  # MG-3699: the review modules' helpers (review-serve review.* ops)
     experiment_runner.cpp  # MG-3697: experiment.run()'s decisions as a step engine (review-serve runner.* ops)

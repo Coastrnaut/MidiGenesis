@@ -52,6 +52,11 @@ std::vector<Command> builtinCommands() {
     for (auto& c : fidelityCommands()) all.push_back(std::move(c));        // MG-3713 (fidelity_commands.cpp)
     for (auto& c : cliBackendCommands()) all.push_back(std::move(c));      // MG-1221 (cli_backend.cpp)
     for (auto& c : grooveReferenceCommands()) all.push_back(std::move(c)); // MG-3708 (groove_reference.cpp)
+    all.push_back(libraryExportCommand());                                  // MG-1511 (musician/library_export.cpp)
+    for (auto& c : issueReportCommands()) all.push_back(std::move(c));     // MG-1512 (musician/issue_report.cpp)
+    all.push_back(songReportCommand());                                     // MG-1514 (musician/song_report.cpp)
+    all.push_back(runReportCommand());                                      // MG-1515 (musician/run_report.cpp)
+    for (auto& c : fragmentsCommands()) all.push_back(std::move(c));       // MG-1516 (musician/fragments.cpp)
     return all;
 }
 

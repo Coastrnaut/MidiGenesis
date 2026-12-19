@@ -33,5 +33,10 @@ Command lakhStatsCommand();               // MG-3705 (lakh_stats_commands.cpp)
 std::vector<Command> fidelityCommands();    // MG-3713 (fidelity_commands.cpp: translation fidelity set)
 std::vector<Command> cliBackendCommands();  // MG-1221 (cli_backend.cpp: backend-fields)
 std::vector<Command> grooveReferenceCommands();  // MG-3708 (groove_reference.cpp: groove-reference list|stats)
+Command libraryExportCommand();           // MG-1511 (musician/library_export.cpp)
+std::vector<Command> issueReportCommands();  // MG-1512 (musician/issue_report.cpp)
+Command songReportCommand();              // MG-1514 (musician/song_report.cpp)
+Command runReportCommand();               // MG-1515 (musician/run_report.cpp)
+std::vector<Command> fragmentsCommands();  // MG-1516 (musician/fragments.cpp)
 
 }  // namespace mgevidence
