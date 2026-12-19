@@ -13,7 +13,7 @@
 ### Session 2026-12-19
 
 - Q: What does "line" mean in "which field, which line"? → A: The 1-based line of the request file where the named field or note starts (the request is the file the writer edits).
-- Q: When several notes in a request are wrong, how many does a refusal name? → A: The first one in request order, as today; one fix at a time.
+- Q: When several notes in a request are wrong, how many does a refusal name? → A: One per refusal, the earliest in time, as today; one fix at a time.
 - Q: For a crossing note, are start and duration given in absolute ticks or the entry's units? → A: In the entry's units: absolute for `lanes`, section-relative for `scopes`, so the writer can copy them back.
 
 ## User Scenarios & Testing *(mandatory)*
