@@ -15,6 +15,18 @@ candidate, but it cannot keep a song it is writing: there is no way to create a 
 that revision so the next read shows it. Committing today exists only for a song workspace the host binds at launch, and
 only the person approves there. Music (S3) needs the assistant's own song in progress to have versions.
 
+## Clarifications
+
+### Session 2026-12-19 (autonomous defaults, recorded as reversible lead decisions)
+
+- Q: Which capabilities do the tools need? → A: create, revise and commit need `candidate.write` (launch-grantable);
+  open needs `score.read`; all need `workspace.session`. No new capability is added (FR-001..FR-005).
+- Q: What makes a session "role-scoped"? → A: any host restriction set on the session (MG-196 `restrictSession`); such
+  a session may create, open and revise, and its commit is refused (FR-005).
+- Q: Which branch do commits go to? → A: the song's writing branch (a draft branch named `writing`), as the
+  assistant's `agent_patch` versions; the song's main branch keeps the service's empty first version and is never
+  changed by these tools (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Create, revise and commit a song by id (Priority: P1)
