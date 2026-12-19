@@ -95,6 +95,58 @@ bool splitVoices(const std::vector<Note>& input, std::vector<Note>& upper, std::
     return true;
 }
 
+// MG-2035: continuity split of a track into three voices (spec 2035 Clarifications). Notes starting together keep their
+// pitch order across the voices; among the voices free at that moment the assignment with the smallest total leap from
+// each voice's last pitch wins (a voice with no note yet costs nothing); ties go to the outer voices first. The voices
+// are then named upper, middle and lower by mean pitch. Returns false when a note finds no free voice.
+bool splitThreeVoices(const std::vector<Note>& input, std::vector<Note>& upper, std::vector<Note>& middle, std::vector<Note>& lower) {
+    const auto notes = sorted(input);
+    std::vector<Note> v[3];  // 0 upper, 1 middle, 2 lower (by intent; renamed by mean pitch at the end)
+    // Candidate voice lists in tie order, per group size; notes of a group go highest first to the listed voices.
+    static const std::vector<std::vector<int>> kOne = {{0}, {2}, {1}};
+    static const std::vector<std::vector<int>> kTwo = {{0, 2}, {0, 1}, {1, 2}};
+    static const std::vector<std::vector<int>> kThree = {{0, 1, 2}};
+    std::size_t k = 0;
+    while (k < notes.size()) {
+        std::size_t j = k;
+        while (j < notes.size() && notes[j].start == notes[k].start) ++j;
+        const Tick t = notes[k].start;
+        const std::size_t size = j - k;
+        if (size > 3) return false;
+        const auto& choices = size == 1 ? kOne : size == 2 ? kTwo : kThree;
+        int best = -1;
+        long bestCost = 0;
+        for (std::size_t c = 0; c < choices.size(); ++c) {
+            long cost = 0;
+            bool free = true;
+            for (std::size_t i = 0; i < size && free; ++i) {
+                const int voice = choices[c][i];
+                const Note& n = notes[j - 1 - i];  // highest first
+                free = v[voice].empty() || v[voice].back().end() <= t;
+                if (!v[voice].empty()) cost += std::abs(v[voice].back().pitch - n.pitch);
+            }
+            if (free && (best < 0 || cost < bestCost)) {
+                best = static_cast<int>(c);
+                bestCost = cost;
+            }
+        }
+        if (best < 0) return false;
+        for (std::size_t i = 0; i < size; ++i) v[choices[static_cast<std::size_t>(best)][i]].push_back(notes[j - 1 - i]);
+        k = j;
+    }
+    auto mean = [](const std::vector<Note>& ns) {
+        double s = 0;
+        for (const auto& n : ns) s += n.pitch;
+        return ns.empty() ? 0.0 : s / static_cast<double>(ns.size());
+    };
+    int order[3] = {0, 1, 2};
+    std::stable_sort(std::begin(order), std::end(order), [&](int a, int b) { return mean(v[a]) > mean(v[b]); });
+    upper = v[order[0]];
+    middle = v[order[1]];
+    lower = v[order[2]];
+    return true;
+}
+
 bool isStrong(const Composition& c, Tick t) {
     const auto pos = c.timeMap.tickToBar(t);
     if (pos.tickInBar == 0) return true;
@@ -324,6 +376,17 @@ CpReview analyseCounterpoint(const Snapshot& snapshot, const CpOptions& options,
             in.id = t.name + ":upper/" + t.name + ":lower";
             in.upperTrack = in.lowerTrack = t.name;
             if (splitVoices(t.notes, in.upper, in.lower)) inputs.push_back(std::move(in));
+        } else if (std::vector<Note> up, mid, lo; poly == 3 && splitThreeVoices(t.notes, up, mid, lo)) {
+            // MG-2035: a three-voice track is reviewed as three pairs: upper/middle, middle/lower, upper/lower.
+            const std::pair<const char*, const std::vector<Note>*> voice[3] = {{"upper", &up}, {"middle", &mid}, {"lower", &lo}};
+            for (const auto& [a, b] : {std::pair{0, 1}, std::pair{1, 2}, std::pair{0, 2}}) {
+                PairInput in;
+                in.id = t.name + ":" + voice[a].first + "/" + t.name + ":" + voice[b].first;
+                in.upperTrack = in.lowerTrack = t.name;
+                in.upper = sorted(*voice[a].second);
+                in.lower = sorted(*voice[b].second);
+                inputs.push_back(std::move(in));
+            }
         } else if (!options.tracks.empty()) {
             CpFinding f;
             f.code = "cp.texture";
@@ -331,7 +394,7 @@ CpReview analyseCounterpoint(const Snapshot& snapshot, const CpOptions& options,
             f.pair = t.name;
             f.upper = f.lower = t.name;
             f.explanation = "Bar " + std::to_string(f.bar) + ", " + t.name + ": " + std::to_string(poly) +
-                            " notes sound at once; the counterpoint review covers two voices only.";
+                            " notes sound at once; the counterpoint review covers up to three voices.";
             rv.findings.push_back(std::move(f));
         }
     }
@@ -357,7 +420,7 @@ CpReview analyseCounterpoint(const Snapshot& snapshot, const CpOptions& options,
     pairs.insert(pairs.end(), inputs.begin(), inputs.end());
     if (pairs.empty() && rv.findings.empty()) {
         rv.error = "orch.cp.no_voices";
-        rv.summary = "No voice pair (two single-line tracks or a two-voice track) to review.";
+        rv.summary = "No voice pair (two single-line tracks or a two- or three-voice track) to review.";
         return rv;
     }
     for (const auto& in : pairs) {

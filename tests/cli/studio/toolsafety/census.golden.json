@@ -1171,7 +1171,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "9248b4fbbf4580eea734cac07ec4048a075a5353b368774a3bf207d5747f4398",
+   "description_sha256": "deb58b0eb32db66b018d3621c7fef3a17f0cbdeef8530b197adf5b9b836926c2",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1181,7 +1181,7 @@
    "name": "evaluate.adherence",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "cf4dd97bd192b509fac5a8a8a5a4bfbb1544a1ad930b18188dd94c08163fb914",
+   "schema_sha256": "998d64ba171f487183ca2e2cb5fb3d9b046ad3bae970f3b116a237965fa12d36",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,

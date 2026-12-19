@@ -5975,6 +5975,24 @@
     },
     {
       "kind": "schema",
+      "name": "mg.section_contrast_report/1",
+      "owner": "MG-2034",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2034-mg-2034-evaluation-form-and-tension-system-present",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.section_fit_report/1",
+      "owner": "MG-2034",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2034-mg-2034-evaluation-form-and-tension-system-present",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.session.closed/1",
       "owner": "MG-459",
       "owner_source": "source-header",

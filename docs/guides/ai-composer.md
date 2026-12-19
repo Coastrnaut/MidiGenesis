@@ -1559,7 +1559,7 @@ the driver `tests/repo_check/r6-273/song_album_driver.cmake`
 | Kind | Name | Live catalogue entry |
 |---|---|---|
 | MCP tool (midigenesis_mcp) | `engines.search` | Searches the registered generator strategies (engines) by case-insensitive text over id, name, category and description, by category and by track role, in re... |
-| MCP tool (midigenesis_mcp) | `evaluate.adherence` | Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against the declared key with the notes-only estimate... |
+| MCP tool (midigenesis_mcp) | `evaluate.adherence` | Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against the key estimated from the notes with the dec... |
 | MCP tool (midigenesis_mcp) | `evaluate.diagnose` | Recomputes one symbolic metric on bar, part and phrase slices and returns the slices that deviate from the typical value of their kind, ranked, with note ids... |
 | MCP tool (midigenesis_mcp) | `evaluate.gate` | Runs the hard validation gate on an opened project or candidate: structural validity, optional required roles and exact length, playable ranges (optional), a... |
 | MCP tool (midigenesis_mcp) | `evaluate.metrics` | Returns the symbolic registered metrics of an opened project or candidate in registry order (paged; filter by family or ids): value (omitted when unknown, ne... |

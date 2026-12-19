@@ -865,7 +865,7 @@ void registerEvaluationTools(ToolRegistry& r) {
     Json brief = objectSchema({{"schema", enumSchema({analysis::kBriefSchema}, "brief schema (optional)")},
                                {"prompt", stringSchema(1, analysis::kMaxBriefPromptBytes, "brief text, compiled offline by the deterministic prompt compiler")},
                                {"tempo", numberSchema(20, 400, "requested tempo in BPM (hard, within 0.5)")},
-                               {"key", stringSchema(1, 32, "requested key such as \"D minor\" (compared with the declared key)")},
+                               {"key", stringSchema(1, 32, "requested key such as \"D minor\" (compared with the key estimated from the notes)")},
                                {"meter", stringSchema(3, 5, "requested meter such as \"3/4\"", "^[0-9]{1,2}/[0-9]{1,2}$")},
                                {"duration_seconds", numberSchema(1, 7200, "requested length in seconds (hard, within one bar)")},
                                {"genre", stringSchema(1, 64, "requested preset id (soft)")},
@@ -884,7 +884,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                                              "notes-only realised key, shipped estimate, chord fit per track)");
     addTool(r, "evaluate.adherence", "Check adherence to a brief",
             std::string("Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against "
-                        "the declared key with the notes-only estimate shown, meter, duration, genre, instruments) and the MG-271 "
+                        "the key estimated from the notes with the declared key shown and not used, meter, duration, genre, instruments) and the MG-271 "
                         "structure items (sections by order with bars, energy, roles, motif return and key; song roles and excluded "
                         "pitch classes), each hard or soft with requested and actual values and, for structure items, the exact "
                         "region. Give exactly one of brief (fields; a prompt text is compiled offline) or mgl (an MGL plan). Scores "

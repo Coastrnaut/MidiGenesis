@@ -32,7 +32,7 @@ struct SectionCadence {
     int firstBar = 0, lastBar = 0;  // 0-based, inclusive
     KeySignature key;
     bool keyKnown = false;
-    std::string keySource;  // declared | key_change | estimated | "" (no key)
+    std::string keySource;  // declared | key_change | estimated | local_estimate (MG-2035) | "" (no key)
     std::optional<SectionCadenceHarmony> finalChord, penultimate;
     int top = -1;           // highest pitch sounding at the final's start (-1 none)
     std::string subtype;    // PAC, IAC, HC, DC, PC, none, unknown
@@ -48,6 +48,12 @@ SectionCadenceReport sectionCadences(const Composition& c);
 // As sectionCadences, but every section read in `key` (the whole-song reading the feature replaces; kept for comparison
 // and for the planted-failure test).
 SectionCadenceReport sectionCadencesInKey(const Composition& c, const KeySignature& key);
+// MG-2035: each section read in the key its own notes give (notes-only estimate of the notes starting in the section,
+// used when defined and untied; key source "local_estimate"), so a cadence in a passage in another key is found. A
+// declared key change covering the section wins; otherwise, or when the local estimate is undefined or tied, the key is
+// the one sectionCadences uses. A song without sections is read in 8-bar windows from bar 0 ("window 1", ...). The
+// cadence rules are those of sectionCadences, which is unchanged.
+SectionCadenceReport sectionCadencesLocalKey(const Composition& c);
 // Canonical JSON, schema mg.section_cadence/1.
 Json sectionCadencesJson(const SectionCadenceReport& r);
 // True for the closing subtypes PAC, IAC and HC.

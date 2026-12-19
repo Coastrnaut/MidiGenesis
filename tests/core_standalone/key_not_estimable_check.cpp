@@ -146,13 +146,13 @@ int checkUndefined(const char* label, Composition c, const std::string& why) {
     CHECK(it->actual == "not run: the key " + why);
     CHECK(!it->satisfied);
     CHECK(it->actual.find("C major") == std::string::npos);
-    // A declared key is still shown as declared; only the estimate cannot be made.
+    // A declared key is shown as declared and not used; with no estimate the item is not satisfied (MG-2040).
     Composition declared = c;
     declared.keyDeclared = true;
     declared.key = KeySignature{2, "minor"};
     const AdherenceReport dr = promptAdherence(q, declared);  // held: promptItem points into it
     const AdherenceItem* dit = promptItem(dr, "key");
-    CHECK(dit && dit->actual == "D minor (declared; from the notes the key " + why + ")" && dit->satisfied);
+    CHECK(dit && dit->actual == "not run: the key " + why + "; declared D minor, not used" && !dit->satisfied);
 
     // adherence instrument: realised and shipped "cannot be estimated" with null confidence; key verdict did not run.
     const auto plan = instrumentPlanFromMgl(kPlan);
@@ -180,7 +180,7 @@ int checkPitched() {
     q.key = KeySignature{2, "minor"};
     const AdherenceReport pr = promptAdherence(q, c);
     const AdherenceItem* it = promptItem(pr, "key");
-    CHECK(it && it->actual.find("(estimated from notes ") != std::string::npos);  // unchanged wording
+    CHECK(it && it->actual.find(" (estimated from the notes") != std::string::npos);  // MG-2040 wording: estimate first
     const auto plan = instrumentPlanFromMgl(kPlan);
     CHECK(plan.ok());
     const auto doc = adherenceInstrumentJson(nullptr, plan.value(), c);
