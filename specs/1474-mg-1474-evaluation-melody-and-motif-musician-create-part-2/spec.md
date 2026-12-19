@@ -78,7 +78,7 @@ The option is recorded in the compiled song's metadata, so reproducing the store
 
 - A track that is not a lead-role track, or a lead cell written by THEME or PHRASE material, is never changed.
 - A lead section shorter than one phrase unit is one phrase.
-- A lead section with no notes is reported with no labels (an empty list), never left out.
+- A lead section with no notes is still reported; each of its phrases is labelled `-` (never left out).
 - A section that repeats by name (verse twice) draws the same song-level stream as every other lead section.
 - The option together with the position cell seed keys (MG-1271): the song-level key is per track index, so renaming the
   track keeps its notes as well.
@@ -97,7 +97,8 @@ The option is recorded in the compiled song's metadata, so reproducing the store
 - **FR-004**: With the option on, the compile output MUST include a phrase-structure report: one entry per lead section
   (track name, section name, section index, phrase labels in order).
 - **FR-005**: Phrase labelling rule: a section is cut into phrases of two bars from its start (the last phrase may be
-  shorter). A phrase is described by its onsets relative to the phrase start and its successive pitch intervals. Phrases are
+  shorter). A phrase is described by its onsets relative to the phrase start and the successive pitch intervals of
+  its highest pitch per onset. Phrases are
   compared in song order with the earlier distinct phrases of the same track: the same onsets and intervals as an earlier
   phrase take its letter; the same onsets, or at least half of the intervals equal position by position (over the shorter
   sequence, at least one interval), take its letter with a prime (A'); otherwise the phrase gets the next new letter (A, B,
