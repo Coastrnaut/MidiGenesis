@@ -78,8 +78,8 @@ bar (same rhythm, scale-step distance between statements).
   `development`, `recap_theme1` and `recap_theme2`.
 - **FR-002**: For a sonata form, the sonata engine MUST realise one plan over the whole form from one theme pair
   (first theme, second theme), each section playing its role: `introduction` (opening half of theme 1, twice per bar,
-  at home); `theme1` and `recap_theme1` (theme 1 at home); `transition` (half of theme 1, rising one scale step per bar,
-  the last bar four steps up); `theme2` (theme 2 four steps up); `closing` (half of theme 1 four steps up);
+  at home); `theme1` and `recap_theme1` (theme 1 at home); `transition` (half of theme 1; bar j of n is floor(4·j/(n−1))
+  steps up, so it starts at home and its last bar is four steps up; a one-bar transition is four steps up); `theme2` (theme 2 four steps up); `closing` (half of theme 1 four steps up);
   `exposition_repeat` (the exposition again, see Edge Cases); `development` (half of theme 1 at 4, 3, 2, 1 steps,
   repeating); `retransition` (half of theme 1 four steps up, the last bar at home); `recap_theme2` (theme 2 at home);
   `coda` (theme 1 at home, the last bar the opening half twice at home, as a close).

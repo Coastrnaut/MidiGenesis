@@ -1,113 +1,49 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-1464 sonata sections from the af_sonata engine
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/w1-g014-evaluation` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two new public functions in the algorithmic-form module: `af::isSonataForm(labels)` and
+`af::sonataFormNotes(sections, in, rng)`, which draws one theme pair and renders every section's role over the whole
+span (one-bar lines, scale ranks, as the existing engine does). `composeSong` calls it once per part whose engine is
+`af_sonata` when the song's sections form a sonata form, and then takes each section's notes from that plan instead
+of calling the engine per section; all later per-section steps are unchanged. The registered `af_sonata` strategy and
+`formPlan` are untouched, so every other use keeps its output.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC primary; GCC and Clang through the same code).
+**Primary Dependencies**: the MG-244 line helpers (`transpose`, `firstHalfTwice`, `makeLine`, `emit`, `scalePitches`).
+**Storage**: none.
+**Testing**: core program `tests/core_standalone/sonata_sections_check.cpp` (runner `mg_core_tests`), registered in
+`tests/generators/CMakeLists.txt` as `core.engine.sonata_sections`; existing `test_algorithmic_form` stays as the
+regression for FR-004.
+**Target Platform**: Windows of record; Linux and macOS through the same code.
+**Project Type**: core library.
+**Performance Goals**: linear in bars; the existing 8192-step budget applies to the whole span.
+**Constraints**: Qt-free core; deterministic for a seed; default outputs unchanged.
+**Scale/Scope**: ~120 lines in algorithmic_form.cpp, ~25 in song.cpp, one test program.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Principle II (offline, deterministic, Qt-free core): pass.
+- Principle III (modular engines): pass. The registered engine is unchanged; the plan is a separate entry point.
+- Principle V (proportionate verification): pass. One program checks every role relation; the existing engine test
+  guards FR-004.
+- Principle VII (no copied music): pass. Themes are seeded and original; sonata form is a general convention.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/generators/algorithmic_form.h   SonataSpan, isSonataForm, sonataRole, sonataFormNotes
+src/generators/engines/algorithmic_form.cpp         implementation
+src/generators/song.cpp                             per-part plan in composeSong
+tests/core_standalone/sonata_sections_check.cpp     new
+tests/generators/CMakeLists.txt                     registration
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Phase 0/1 artifacts
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+[research.md](research.md), [data-model.md](data-model.md), [contracts/sonata-plan.md](contracts/sonata-plan.md),
+[quickstart.md](quickstart.md). Constitution re-check after design: unchanged, pass.
