@@ -8,6 +8,23 @@ licence mark are present in an exported file and survive import; each loss of a 
 re-imported file is checked by an independent SMF reader; the export says that MIDI carries no sound (the sound depends on
 the synth chosen); the polymeter limit is stated.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Does the production export (`midi-export`, `studio export --format production`) take `--licence` too? → A: No, not
+  in this feature; `--licence` is for mid, musicxml and package (the formats that carry the AI mark). Production gets the
+  notices only.
+- Q: What are the exact notice texts? → A: `midi_no_timbre`: "MIDI holds notes and controllers but no sound: how this
+  song sounds depends on the synth or instrument you choose in your player or DAW." `polymeter`: "One meter applies to
+  all tracks at a time: MGL and the MIDI export cannot write tracks in different meters at once (polymeter)."
+- Q: Where in the conductor track does the copyright event go? → A: At tick 0, before the AI mark when both are written
+  (SMF convention puts the copyright first), so a mark-only file is unchanged.
+- Q: Which files of a package carry the licence? → A: Every MIDI file the package writes (song and per-track files) and
+  its score, like the AI mark.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The licence travels with the file (Priority: P1)
@@ -97,8 +114,8 @@ MGL language reference.
 
 - **FR-001**: The studio export MUST accept `--licence TEXT` (1..256 bytes) for mid, musicxml and package; any other
   format is `studio.usage.licence` (exit 2, nothing written).
-- **FR-002**: With a licence, the song MIDI file (and the package's MIDI files) MUST hold one copyright meta event
-  (FF 02) with the text at tick 0 on the conductor track; MusicXML MUST hold `<rights>` in its identification.
+- **FR-002**: With a licence, the song MIDI file (and every MIDI file of a package) MUST hold one copyright meta event
+  (FF 02) with the text at tick 0 on the conductor track, before the AI mark; MusicXML MUST hold `<rights>` in its identification.
 - **FR-003**: When the AI mark is written together with a licence, the mark text MUST end in `; licence=<text>`.
 - **FR-004**: MIDI import MUST keep the first copyright event as the song information `licence` and not count it as an
   unsupported meta event.
