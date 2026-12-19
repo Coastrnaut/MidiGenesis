@@ -10,6 +10,19 @@
 lengths, and re-import reads the same lengths. Test `backlog.cap_0172.ac05_chord_notes_keep_own_durations` [fail: Export gives every
 note of a chord the chord's longest or shortest length.]
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (autonomous run).
+
+- Q: Which reader counts as "independent" for the written lengths? → A: The product's raw SMF reader, used only to list events
+  (note-on/note-off pairing done by the test itself), not the score import; the score import is used only for the re-import check.
+- Q: Which export paths does the test cover? → A: The plain song file, the production song file and one production track file, and the
+  bundle song file (`full_composition.mid`), all built from one chord.
+- Q: What if the code already keeps the lengths? → A: The feature then adds the guarding test only; a change to the writer is made only
+  if the test fails.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A held root under a short fifth survives the export (Priority: P1)
