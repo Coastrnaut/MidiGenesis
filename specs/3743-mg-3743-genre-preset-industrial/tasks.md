@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record seed-1 MIDI SHA-256 hashes of the 57 earlier presets with the pre-change build into tests/cli/expected/presets_unchanged_mg3743/hashes.txt
+- [x] T001 Record seed-1 MIDI SHA-256 hashes of the 57 earlier presets with the pre-change build into tests/cli/expected/presets_unchanged_mg3743/hashes.txt
 
 ## Phase 2: Foundational
 

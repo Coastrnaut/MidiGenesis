@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the MIDI SHA-256 of the planted no-GENRE plan with the pre-change build in tests/core_standalone/mgl_genre_defaults_check.cpp (constant)
+- [x] T001 Record the MIDI SHA-256 of the planted no-GENRE plans with the pre-change build (`mgl compile`, build of main 8fcaf315bb) as constants in tests/cli/mgl_genre.cmake: plain.mgl (BASS bass_octave) ac7e695b6c281cb1b3414439c2ba10850bda494d3a3c6091b429f42a08f7183d; open.mgl (BASS and GTR with a role only, KEYS comp_ostinato synth_pad) eee8e8a71ed664728f4260fe6fa463df2837c63d37928668b8afff3142bbbf02
 
 ## Phase 2: Foundational
 
@@ -25,7 +25,7 @@ Independent test: the planted funk plan compiles with programs 33 and 27 and fou
 
 ## Phase 5: User Story 3 - no-GENRE plans unchanged (P1)
 
-- [ ] T007 [US3] No-GENRE planted plan hash equals T001's constant and its compile has no genre note (diagnostics unchanged) in tests/core_standalone/mgl_genre_defaults_check.cpp
+- [ ] T007 [US3] No-GENRE planted plan hashes equal T001's constants and their compiles print no genre note (diagnostics unchanged) in tests/cli/mgl_genre.cmake
 
 ## Phase 6: Polish
 
