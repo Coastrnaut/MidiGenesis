@@ -1010,6 +1010,24 @@ if(TARGET midigenesis_studio_core)
         TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
+# MG-2120 backlog.cap_0503.*: the licence mark, the losses and the notices of a MIDI export, read back with the
+# independent SMF reader.
+if(TARGET midigenesis_studio_core)
+    foreach(_mg2120 IN ITEMS "ac01|mark_ai_involvement_exported_file" "ac02|show_losse_midi_export"
+                             "ac03|show_midi_carrie_no_timbre" "ac04|show_polymeter_known_limit")
+        string(REPLACE "|" ";" _mg2120 "${_mg2120}")
+        list(GET _mg2120 0 _part)
+        list(GET _mg2120 1 _slug)
+        add_test(NAME backlog.cap_0503.${_part}_${_slug}
+            COMMAND ${CMAKE_COMMAND} -DPART=${_part} "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                    "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                    "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_marks_${_part}"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/export_marks.cmake")
+        set_tests_properties(backlog.cap_0503.${_part}_${_slug} PROPERTIES PASS_REGULAR_EXPRESSION "export_marks ${_part}: OK"
+            TIMEOUT 900 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()
+
 # MG-2246: `studio export --format production`, the same folder as `midi-export`.
 if(TARGET midigenesis_studio_core)
     add_test(NAME cli.studio_export_production
