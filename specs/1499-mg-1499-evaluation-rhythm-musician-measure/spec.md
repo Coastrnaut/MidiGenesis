@@ -57,10 +57,10 @@ As a musician I want to know how many lead notes moved and how many percussion n
 
 ### Functional Requirements
 
-- **FR-001**: The triplet-lead variant is a copy of the passage in which each lead note's start moves to the nearest eighth-note-triplet position of its beat (three per beat; ties go to the earlier position), keeping pitch and velocity.
+- **FR-001**: The triplet-lead variant is a copy of the passage in which each lead note's start moves to the nearest eighth-note-triplet position (beat start, one third or two thirds of the beat, or the next beat's start when that is nearer; ties go to the earlier position; a note moved to the passage end is dropped and counted), keeping pitch and velocity.
 - **FR-002**: The triplet-percussion variant is a copy of the passage, unchanged, plus one added percussion part (maracas, drum channel) sounding one note on every eighth-note-triplet position of the passage, velocity 90 on the first triplet of each beat and 64 on the others.
 - **FR-003**: Both variants contain the song's drum part(s) unchanged in the passage (the straight beat).
-- **FR-004**: The audition is rendered with the built-in offline synthesizer as one audio: the triplet-lead variant, a silence of one second, then the triplet-percussion variant; the start time of each part in the audio is reported.
+- **FR-004**: The audition is rendered with the built-in offline synthesizer, following the song's mute and solo settings as the other offline previews do, as one audio: the triplet-lead variant, a silence of one second, then the triplet-percussion variant; the start time of each part in the audio is reported.
 - **FR-008**: Each variant holds only the passage, moved to start at bar 1, with the song's tempo and meter at the passage start; notes are cut at the passage end. Lead parts are the parts with the lead role, else the first pitched part that is not bass, pad or drums.
 - **FR-005**: Both variants are also available as songs (without rendering) so other surfaces can play them with their own player.
 - **FR-006**: The song is only read; nothing is written to disk.
