@@ -57,18 +57,26 @@ Composition planted(int bars, int silent) {
     return c;
 }
 
+// The song's chords and notes are unchanged (Composition has no equality operator).
+bool same(const Composition& a, const Composition& b) {
+    if (a.chords != b.chords || a.tracks.size() != b.tracks.size()) return false;
+    for (std::size_t i = 0; i < a.tracks.size(); ++i)
+        if (a.tracks[i].notes != b.tracks[i].notes) return false;
+    return true;
+}
+
 int partOverlay() {
     Composition song = planted(4, -1);
     const Composition before = song;
     const HarmonyOverlay o = harmonyOverlay(song);
-    CHECK(song == before);  // making the overlay changes nothing
+    CHECK(same(song, before));  // making the overlay changes nothing
     CHECK(o.bars.size() == 4);
     CHECK(o.bars[1].authored.size() == 1 && o.bars[1].authored[0].symbol == "C");
     CHECK(o.bars[1].analysed && o.bars[1].analysed->root == 9 && o.bars[1].analysed->symbol.rfind("A", 0) == 0);
     CHECK(o.bars[0].analysed && o.bars[0].analysed->root == 0);
     // refusals change nothing
     CHECK(!chooseAnalysedChord(song, o, 0).ok() && chooseAnalysedChord(song, o, 0).error().code == "harmony.bad_bar");
-    CHECK(!chooseAnalysedChord(song, o, 5).ok() && song == before);
+    CHECK(!chooseAnalysedChord(song, o, 5).ok() && same(song, before));
     // the musician chooses bar 2: only bar 2 changes
     CHECK(chooseAnalysedChord(song, o, 2).ok());
     CHECK(song.chords.size() == 4 && song.chords[1].root == 9 && song.chords[1].start == song.timeMap.barToTick(1));
