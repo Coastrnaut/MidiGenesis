@@ -35,7 +35,7 @@ MG_TEST_MAIN(shell_layout_check) {
         CHECK(!p.label.empty());
         CHECK(findPanel(p.dock) == &p);
     }
-    CHECK(all.size() == 26);  // MG-481 added dockRoles; MG-596 the Compare dock and three built panel docks
+    CHECK(all.size() == 27);  // MG-481 added dockRoles; MG-596 the Compare dock and three built panel docks; MG-1414 dockAlbum (was 26)
     for (const char* m : merged) CHECK(!findPanel(m));  // MG-399: shown only through dockProviders / dockComposer
     for (const char* s : {"dockInspector", "dockProviders", "dockComposer", "dockNotifications", "dockRoles", "dockCompare", "dockRegionLocks",
                           "dockArrangementTemplates", "dockAgentOverlay"})
