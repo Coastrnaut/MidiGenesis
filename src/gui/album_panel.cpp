@@ -1,0 +1,174 @@
+// MG-1414 album panel.
+#include "album_panel.h"
+
+#include "accessible_naming.h"
+#include "studio_core.h"
+#include "midigenesis/workspace/album_store.h"
+
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QVBoxLayout>
+
+namespace mg::gui {
+
+namespace {
+QString q(const std::string& s) { return QString::fromStdString(s); }
+std::string s(const QString& t) { return t.toStdString(); }
+}  // namespace
+
+AlbumPanel::AlbumPanel(StudioDocument* doc, QString projectDir, QWidget* parent) : QWidget(parent), doc_(doc), dir_(std::move(projectDir)) {
+    setObjectName("albumPanel");
+    setAccessibleName(tr("Album"));
+    auto* root = new QVBoxLayout(this);
+    tracks_ = new QListWidget(this);
+    tracks_->setObjectName("albumTrackList");
+    tracks_->setAccessibleName(tr("Album tracks in order"));
+    root->addWidget(tracks_, 1);
+
+    auto* form = new QFormLayout;
+    auto edit = [&](const char* name, const QString& label, const QString& placeholder) {
+        auto* e = new QLineEdit(this);
+        e->setObjectName(name);
+        e->setAccessibleName(label);
+        e->setPlaceholderText(placeholder);
+        form->addRow(label, e);
+        return e;
+    };
+    title_ = edit("albumTitle", tr("Album title"), tr("Demo"));
+    keys_ = edit("albumKeys", tr("Album keys"), tr("C_major,A_minor"));
+    mgl_ = edit("albumTrackMgl", tr("Track MGL plan"), tr("path to a .mgl plan"));
+    id_ = edit("albumTrackId", tr("Track id"), tr("t1"));
+    out_ = edit("albumExportFolder", tr("Export folder"), tr("an existing empty folder"));
+    root->addLayout(form);
+
+    auto* buttons = new QHBoxLayout;
+    auto button = [&](const char* name, const QString& text) {
+        auto* b = new QPushButton(text, this);
+        b->setObjectName(name);
+        b->setAccessibleName(text);
+        buttons->addWidget(b);
+        return b;
+    };
+    connect(button("albumCreate", tr("Create")), &QPushButton::clicked, this, [this] { createAlbum(title_->text(), keys_->text()); });
+    connect(button("albumAddTrack", tr("Add track")), &QPushButton::clicked, this, [this] { addTrack(mgl_->text(), id_->text()); });
+    connect(button("albumOrder", tr("Order")), &QPushButton::clicked, this, [this] { order(true); });
+    connect(button("albumCheck", tr("Check")), &QPushButton::clicked, this, [this] { check(); });
+    connect(button("albumExport", tr("Export")), &QPushButton::clicked, this, [this] { exportTo(out_->text()); });
+    root->addLayout(buttons);
+
+    status_ = new QPlainTextEdit(this);
+    status_->setObjectName("albumStatus");
+    status_->setAccessibleName(tr("Album command result"));
+    status_->setReadOnly(true);
+    status_->setTabChangesFocus(true);
+    status_->setMaximumHeight(90);
+    root->addWidget(status_);
+    connect(doc_, &StudioDocument::changed, this, &AlbumPanel::refresh);
+    refresh();
+    exposeLabelTextTree(this);
+}
+
+void AlbumPanel::refresh() {
+    tracks_->clear();
+    auto* service = doc_->workspaceService();
+    if (!service) {
+        tracks_->addItem(tr("No song workspace: open or create a project to make an album"));
+        return;
+    }
+    ws::AlbumService albums(*service);
+    auto head = albums.head();
+    if (!head.ok() || !head.value()) {
+        tracks_->addItem(tr("No album yet"));
+        return;
+    }
+    const auto& album = head.value()->album;
+    int n = 1;
+    for (const auto& t : album.tracks)
+        tracks_->addItem(tr("%1. %2 (%3): %4, %5 BPM, %6%7")
+                             .arg(n++)
+                             .arg(q(t.title), q(t.id), q(t.key))
+                             .arg(t.tempo)
+                             .arg(q(t.slot), t.branch ? QString() : tr(", no music yet")));
+    if (album.tracks.empty()) tracks_->addItem(tr("Album '%1' has no tracks yet").arg(q(album.title)));
+}
+
+QStringList AlbumPanel::trackIds() const {
+    QStringList ids;
+    auto* service = doc_->workspaceService();
+    if (!service) return ids;
+    ws::AlbumService albums(*service);
+    auto head = albums.head();
+    if (head.ok() && head.value())
+        for (const auto& t : head.value()->album.tracks) ids << q(t.id);
+    return ids;
+}
+
+bool AlbumPanel::runCommand(const char* command, Json params, const QString& done) {
+    auto* service = doc_->workspaceService();
+    if (!service) {
+        status_->setPlainText(tr("No song workspace: the album commands need an open project"));
+        return false;
+    }
+    Json request = Json::object();
+    request["command"] = command;
+    request["params"] = std::move(params);
+    studio::RequestOptions options;
+    options.projectDir = s(dir_);
+    options.registry = &studio::builtinRegistry();
+    options.store = &service->store();
+    const auto ex = studio::executeRequest(studio::builtinRegistry(), *service, request, options);
+    last_ = ex.envelope;
+    if (ex.exit != 0) {
+        const Json& e = ex.envelope["error"];
+        status_->setPlainText(tr("%1 refused (%2): %3")
+                                  .arg(QString::fromUtf8(command), q(e["code"].isString() ? e["code"].asString() : std::string()),
+                                       q(e["message"].isString() ? e["message"].asString() : std::string())));
+    } else {
+        status_->setPlainText(done);
+    }
+    refresh();
+    return ex.exit == 0;
+}
+
+bool AlbumPanel::createAlbum(const QString& title, const QString& keys) {
+    Json p = Json::object();
+    p["title"] = s(title);
+    p["keys"] = s(keys);
+    return runCommand("album create", std::move(p), tr("Album created"));
+}
+
+bool AlbumPanel::addTrack(const QString& mglPath, const QString& id) {
+    Json p = Json::object();
+    p["mgl"] = s(mglPath);
+    p["id"] = s(id);
+    return runCommand("album add-track", std::move(p), tr("Track %1 added").arg(id));
+}
+
+bool AlbumPanel::order(bool apply) {
+    Json p = Json::object();
+    if (apply) p["apply"] = true;
+    return runCommand("album order", std::move(p), apply ? tr("Album order stored") : tr("Album order proposed"));
+}
+
+bool AlbumPanel::check() {
+    const bool ok = runCommand("album check", Json::object(), tr("Album checked"));
+    if (ok) {
+        const Json& r = last_["result"];
+        if (r.isObject() && r["outcome"].isString()) status_->setPlainText(tr("Album check: %1 (guards, not quality)").arg(q(r["outcome"].asString())));
+    }
+    return ok;
+}
+
+bool AlbumPanel::exportTo(const QString& outDir) {
+    Json p = Json::object();
+    p["out"] = s(outDir);
+    return runCommand("album export", std::move(p), tr("Album exported to %1").arg(outDir));
+}
+
+QString AlbumPanel::message() const { return status_->toPlainText(); }
+
+}  // namespace mg::gui
