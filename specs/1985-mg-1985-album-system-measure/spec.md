@@ -88,7 +88,8 @@ A section in the new key that ends C (dominant seventh) to F major reads as an a
   dominant, V of V); penultimate dominant to submediant is `DC`; subdominant to tonic is `PC`; any other pair is
   `none`.
 - **FR-004**: A section end whose harmonies cannot be labelled MUST be `unknown` with a reason (`no_change`,
-  `silent`, `unlabelled`).
+  `silent`, `unlabelled`); a section whose key in force is neither major nor minor (a mode) is `unknown` with reason
+  `no_key`.
 - **FR-005**: The reading MUST be deterministic, offline and part of the music core (no user interface library), and
   it MUST NOT change the existing frozen cadence checkers or their reports.
 - **FR-006**: The report MUST be available as canonical JSON (schema `mg.section_cadence/1`) listing per section its
