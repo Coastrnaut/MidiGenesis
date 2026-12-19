@@ -32,6 +32,13 @@ Ownership: `[x]` means the reviewer (this agent, autonomous run) judged the item
 - [x] CHK013 Is the Qt-free core constraint stated? [Non-Functional, Spec §FR-006]
 - [x] CHK014 Are the carried rows outside scope named? [Assumption, Spec §Assumptions]
 
+## Added by the Skill run (2026-12-19, docking)
+
+- [ ] CHK015 Are the dock's route, area, page and level stated? [Completeness, Spec §FR-007, Clarifications]
+- [ ] CHK016 Is it stated which project the docked panel acts on (the open document's song workspace)? [Clarity, Spec §FR-007]
+- [ ] CHK017 Is the list of shared surface files changed by the docking, each with its version note, recorded? [Traceability, plan "Docking and version notes"]
+- [ ] CHK018 Is CHK008's docking decision consistent with the revised clarification (docked, not left to the lead)? [Consistency, Clarifications]
+
 ## Notes
 
 - All items reviewed 2026-12-18; none unmet.
