@@ -1,0 +1,137 @@
+# MG-3718: `occurrences join --by-position` for charts edited as text (no edit trace) and the measured hook gate of
+# `target check` (research 16a). On the MG-3716 humanized fixtures: an edit elsewhere (one bass note per bar added, every
+# later attack nudged by the humanizer) keeps the talk-call hook, so lock-check passes; re-pitching the hook in place
+# changes it (exit 5, chart.lock.occurrence_changed). The same lock measures the hook in `target check`; a check with no
+# hook definition fails "hook not measured". Mismatched MIDI and usage errors are refused. Reads only; writes into DIR.
+cmake_minimum_required(VERSION 3.25)
+file(REMOVE_RECURSE "${DIR}")
+file(MAKE_DIRECTORY "${DIR}")
+function(run expected)
+    execute_process(COMMAND "${EXE}" ${ARGN} RESULT_VARIABLE status OUTPUT_VARIABLE reply ERROR_VARIABLE err)
+    if(NOT status STREQUAL "${expected}")
+        message(FATAL_ERROR "midigenesis ${ARGN}: expected ${expected}, got ${status}\n${reply}\n${err}")
+    endif()
+    set(out "${reply}" PARENT_SCOPE)
+    set(err "${err}" PARENT_SCOPE)
+endfunction()
+function(hook_gate json want)
+    string(JSON n LENGTH "${json}" v4 gate)
+    math(EXPR last "${n} - 1")
+    foreach(i RANGE ${last})
+        string(JSON reason GET "${json}" v4 gate ${i} reason)
+        if(reason STREQUAL "hook")
+            string(JSON status GET "${json}" v4 gate ${i} status)
+            if(NOT status STREQUAL "${want}")
+                string(JSON detail GET "${json}" v4 gate ${i} detail)
+                message(FATAL_ERROR "hook gate ${status}, wanted ${want}: ${detail}")
+            endif()
+            return()
+        endif()
+    endforeach()
+    message(FATAL_ERROR "no hook gate row")
+endfunction()
+
+set(F "${FIXTURES}/gate-matching")
+foreach(v v1 add repitch)
+    run(0 midi-export "${F}/${v}.mgchart" --dialect funk --out "${DIR}/${v}.mid" --occurrences "${DIR}/${v}.json")
+endforeach()
+
+# The hook: every note of the talk call in v1.
+file(READ "${DIR}/v1.json" side)
+string(JSON nrows LENGTH "${side}" rows)
+math(EXPR lastRow "${nrows} - 1")
+set(hooks "")
+foreach(i RANGE ${lastRow})
+    string(JSON lane GET "${side}" rows ${i} lane)
+    if(lane MATCHES "Talking")
+        string(JSON id GET "${side}" rows ${i} logical_id)
+        list(APPEND hooks "${id}")
+        set(lead "${lane}")
+    endif()
+endforeach()
+list(LENGTH hooks nh)
+if(NOT nh EQUAL 4)
+    message(FATAL_ERROR "expected the 4-note talk call, found ${nh}")
+endif()
+string(REPLACE ";" "," hookList "${hooks}")
+run(0 occurrences lock --sidecar "${DIR}/v1.json" --lead "${lead}" --hook "${hookList}" --out "${DIR}/lock.json")
+
+# An edit elsewhere: the join lists the bass edit (4 notes added, and the 4 notes before them shortened, so listed as
+# removed and added again), never the hook; lock-check passes; the same bytes twice.
+run(0 occurrences join --by-position --before "${DIR}/v1.json" --after "${DIR}/add.json" --before-midi "${DIR}/v1.mid"
+    --after-midi "${DIR}/add.mid" --out "${DIR}/join-add.json")
+run(0 occurrences join --by-position --before "${DIR}/v1.json" --after "${DIR}/add.json" --before-midi "${DIR}/v1.mid"
+    --after-midi "${DIR}/add.mid")
+file(READ "${DIR}/join-add.json" joinAdd)
+if(NOT "${out}" STREQUAL "${joinAdd}")
+    message(FATAL_ERROR "two joins gave different bytes")
+endif()
+string(JSON added GET "${joinAdd}" counts added)
+string(JSON removed GET "${joinAdd}" counts removed)
+string(JSON changed GET "${joinAdd}" counts changed)
+string(JSON trace TYPE "${joinAdd}" trace_sha256)
+if(NOT added EQUAL 8 OR NOT removed EQUAL 4 OR NOT changed EQUAL 0 OR NOT trace STREQUAL "NULL")
+    message(FATAL_ERROR "join counts: added ${added} removed ${removed} changed ${changed} trace ${trace}")
+endif()
+string(JSON nocc LENGTH "${joinAdd}" occurrences)
+math(EXPR lastOcc "${nocc} - 1")
+foreach(i RANGE ${lastOcc})
+    string(JSON lane GET "${joinAdd}" occurrences ${i} lane)
+    if(NOT lane MATCHES "Synth bass")
+        message(FATAL_ERROR "the join lists a note outside the edited bass lane: ${lane}")
+    endif()
+endforeach()
+run(0 occurrences lock-check --lock "${DIR}/lock.json" --join "${DIR}/join-add.json")
+string(JSON status GET "${out}" status)
+if(NOT status STREQUAL "pass")
+    message(FATAL_ERROR "intact hook: ${out}")
+endif()
+
+# The hook re-pitched in place: changed hook notes, lock-check exits 5 with chart.lock.occurrence_changed.
+run(0 occurrences join --by-position --before "${DIR}/v1.json" --after "${DIR}/repitch.json" --before-midi "${DIR}/v1.mid"
+    --after-midi "${DIR}/repitch.mid" --out "${DIR}/join-repitch.json")
+run(5 occurrences lock-check --lock "${DIR}/lock.json" --join "${DIR}/join-repitch.json")
+string(JSON code GET "${out}" code)
+string(JSON kind GET "${out}" changed 0 kind)
+if(NOT code STREQUAL "chart.lock.occurrence_changed" OR NOT kind STREQUAL "changed")
+    message(FATAL_ERROR "changed hook: ${out}")
+endif()
+
+# Refusals: a MIDI file that is not the sidecar's (5), a missing option (2), a trace with --by-position (2).
+run(5 occurrences join --by-position --before "${DIR}/v1.json" --after "${DIR}/add.json" --before-midi "${DIR}/add.mid"
+    --after-midi "${DIR}/add.mid")
+if(NOT err MATCHES "occurrences.midi_mismatch")
+    message(FATAL_ERROR "mismatch: ${err}")
+endif()
+run(2 occurrences join --by-position --before "${DIR}/v1.json" --after "${DIR}/add.json" --before-midi "${DIR}/v1.mid")
+run(2 occurrences join --by-position --trace "${DIR}/lock.json" --before "${DIR}/v1.json" --after "${DIR}/add.json"
+    --before-midi "${DIR}/v1.mid" --after-midi "${DIR}/add.mid")
+
+# target check: the lock measures the hook without a trace; no hook definition fails.
+set(R "${ROOT}/resources/target/chart-synthetic-rnb.json")
+foreach(v add repitch)
+    execute_process(COMMAND "${EXE}" target check "${F}/v1.mgchart" "${F}/${v}.mgchart" --dialect funk --genre rnb --rules "${R}"
+                            --hook-lock "${DIR}/lock.json" --json RESULT_VARIABLE rc OUTPUT_VARIABLE report_${v} ERROR_VARIABLE err)
+    if(NOT rc MATCHES "^(0|5)$")
+        message(FATAL_ERROR "target check ${v}: exit ${rc}: ${err}")
+    endif()
+endforeach()
+hook_gate("${report_add}" "pass")
+hook_gate("${report_repitch}" "fail")
+execute_process(COMMAND "${EXE}" target check "${F}/v1.mgchart" "${F}/v1.mgchart" --dialect funk --genre rnb --rules "${R}" --json
+                RESULT_VARIABLE rc OUTPUT_VARIABLE none)
+hook_gate("${none}" "fail")
+if(NOT none MATCHES "hook not measured" OR NOT rc EQUAL 5)
+    message(FATAL_ERROR "no hook definition: exit ${rc}")
+endif()
+# A lock over another file's sidecar is refused (exit 3).
+file(READ "${DIR}/lock.json" lockText)
+file(SHA256 "${DIR}/add.json" addSha)
+string(JSON lockText SET "${lockText}" sidecar_sha256 "\"${addSha}\"")
+file(WRITE "${DIR}/lock-add.json" "${lockText}")
+execute_process(COMMAND "${EXE}" target check "${F}/v1.mgchart" "${F}/add.mgchart" --dialect funk --genre rnb --rules "${R}"
+                        --hook-lock "${DIR}/lock-add.json" RESULT_VARIABLE rc ERROR_VARIABLE err)
+if(NOT rc EQUAL 3 OR NOT err MATCHES "target.hook.invalid")
+    message(FATAL_ERROR "foreign lock: exit ${rc}: ${err}")
+endif()
+message(STATUS "occurrences_join_position: OK")

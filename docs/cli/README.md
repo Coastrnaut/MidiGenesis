@@ -332,7 +332,14 @@ and nothing is written. `midigenesis occurrences join --trace TRACE.json
 occurrence with `logical_before` and `logical_after`
 (`mg.occurrences.join/1`). Research's oracle and the conformance companion
 join on `midi_id`, `occurrence` and `logical_id`. All outputs repeat byte for
-byte.
+byte. For a chart edited as text there is no trace (MG-3718): `midigenesis
+occurrences join --by-position --before PREV.json --after NEW.json
+--before-midi PREV.mid --after-midi NEW.mid [--out FILE.json]` pairs the notes
+of the two exported files by lane, onset and duration (each within a
+thirty-second note), lists a paired note with another pitch as `changed`, an
+unpaired one as `removed` or `added`, and sets `trace_sha256` to null; each
+MIDI file must be the one its sidecar names (`occurrences.midi_mismatch`).
+`occurrences lock-check` reads it like a trace join.
 
 ```powershell
 $sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
@@ -414,7 +421,7 @@ limit, so a completed list returns early.
 #### Graded CHART and the v4 pass check (MG-3715)
 
 `midigenesis target check V1 V4 --rules RULES.json [--genre G] [--dialect funk|industrial] [--plan PLAN.json]
-[--hook-check LOCKCHECK.json] [--json] [--out FILE.json]` scores a v4 edit against its v1 parent with the graded CHART
+[--hook-check LOCKCHECK.json | --hook-lock LOCK.json] [--json] [--out FILE.json]` scores a v4 edit against its v1 parent with the graded CHART
 of owner decision 271: CHART = gate x graded score, the graded score being the mean of six equal-weight families, each the mean of its graded
 terms (a lower-side term 0 at P5 rising to 1 at P75, an upper-side term 0 at P95 rising to 1 at P25, a score under 0.5
 counted as 0). Every term, side, family, role and percentile comes from the genre's rules file
@@ -423,7 +430,10 @@ must stay inside, one outside may not move further out); `target score` only lis
 role `removed` are listed and never scored. A MIDI file without sections is split into 8-bar blocks for the note-count
 gate. The gate lists every zero by reason
 (`chart.gate.range`, `parse`, `hook`, `gate_term`, `note_count`, `register`, `chord_track`, `lanes`, `onset_shift`,
-`fault_rise`, `velocity_only`). The genre is `--genre`, else the chart's dialect, else the file's own, resolved through
+`fault_rise`, `velocity_only`). The hook gate is never passed unmeasured (MG-3718): it reads a `--hook-check` record,
+else matches v1's hook notes (from `--hook-lock`, an MG-3687 lock over v1's own sidecar, or the plan's
+`"hook": {"lead": LANE, "ids": [logical ids]}`) against v4 by lane, onset and duration, a missing or re-pitched hook note
+failing it; with neither it fails with "hook not measured". The genre is `--genre`, else the chart's dialect, else the file's own, resolved through
 the file's alias table. Exit 0 on a pass (v4 CHART at or above the file's threshold), 5 on a fail, 2 usage, 3 input or rules
 error. `midigenesis target score FILE --rules RULES.json` scores one song with the song-level reasons only. The files
 under `resources/target/` are synthetic.

@@ -487,6 +487,14 @@ add_test(NAME cli.fault_check
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/fault_check"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/fault_check.cmake")
 set_tests_properties(cli.fault_check PROPERTIES TIMEOUT 600)
+# MG-3718: occurrences join --by-position (no trace) and the measured hook gate of target check (research 16a).
+add_test(NAME cli.occurrences_join_position
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}/target"
+            "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/occurrences_join_position"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/occurrences_join_position.cmake")
+set_tests_properties(cli.occurrences_join_position PROPERTIES PASS_REGULAR_EXPRESSION "occurrences_join_position: OK" TIMEOUT 600)
 add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 # MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.

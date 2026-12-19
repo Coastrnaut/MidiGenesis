@@ -16,9 +16,11 @@ namespace {
 int targetUsage() {
     std::cerr << "usage:\n"
                  "  midigenesis target check V1 V4 --rules RULES.json [--genre G] [--dialect funk|industrial] [--plan PLAN.json]\n"
-                 "      [--hook-check LOCKCHECK.json] [--json] [--out FILE.json]\n"
+                 "      [--hook-check LOCKCHECK.json | --hook-lock LOCK.json] [--json] [--out FILE.json]\n"
                  "  midigenesis target score FILE --rules RULES.json [--genre G] [--dialect D] [--plan PLAN.json] [--json] [--out FILE.json]\n"
-                 "V1, V4, FILE: .mgchart (needs --dialect) or MIDI. Exit 0 PASS, 5 FAIL, 2 usage, 3 input or rules error.\n";
+                 "V1, V4, FILE: .mgchart (needs --dialect) or MIDI. Exit 0 PASS, 5 FAIL, 2 usage, 3 input or rules error.\n"
+                 "The hook gate of a check is measured: a --hook-check record, else v1's hook notes (--hook-lock, or the plan's\n"
+                 "\"hook\": {\"lead\", \"ids\"}) matched against V4 by lane, onset and duration; else it fails (hook not measured).\n";
     return 2;
 }
 
@@ -83,7 +85,8 @@ int runTargetCommand(int argc, char** argv) {
         const std::string a = argv[i];
         if (a == "--json") {
             json = true;
-        } else if (a == "--rules" || a == "--genre" || a == "--dialect" || a == "--plan" || a == "--hook-check" || a == "--out") {
+        } else if (a == "--rules" || a == "--genre" || a == "--dialect" || a == "--plan" || a == "--hook-check" || a == "--hook-lock" ||
+                   a == "--out") {
             if (i + 1 >= argc || opts.count(a)) return targetUsage();
             opts[a] = argv[++i];
         } else if (a.rfind("--", 0) == 0) {
@@ -93,7 +96,8 @@ int runTargetCommand(int argc, char** argv) {
         }
     }
     if (files.size() != (check ? 2u : 1u) || !opts.count("--rules")) return targetUsage();
-    if (!check && opts.count("--hook-check")) return targetUsage();
+    if (!check && (opts.count("--hook-check") || opts.count("--hook-lock"))) return targetUsage();
+    if (opts.count("--hook-check") && opts.count("--hook-lock")) return targetUsage();
     std::optional<mg::chart::Dialect> dialect;
     if (opts.count("--dialect")) {
         dialect = mg::chart::dialectFromName(opts["--dialect"]);
@@ -136,6 +140,23 @@ int runTargetCommand(int argc, char** argv) {
         if (!v1.ok) return v1.rc;
         auto v4 = load(files[1], dialect);
         if (!v4.ok) return v4.rc;
+        // MG-3718 (research 16a): without a lock-check record, the hook notes come from a lock or the plan's hook ids.
+        if (!in.hook && opts.count("--hook-lock")) {
+            auto t = mg::readText(opts["--hook-lock"]);
+            if (!t) return refuse("target.hook.invalid", opts["--hook-lock"] + ": " + t.error().message);
+            auto j = mg::Json::parse(t.value());
+            if (!j) return refuse("target.hook.invalid", opts["--hook-lock"] + ": not JSON");
+            auto notes = tg::hookFromLock(v1.song, j.value());
+            if (!notes) return refuse(notes.error().code, notes.error().message);
+            in.hookNotes = notes.value();
+            in.hookSource = "lock";
+            in.hookLockSha256 = mg::sha256Hex(t.value());
+        } else if (!in.hook && !in.plan.hookIds.empty()) {
+            auto notes = tg::hookFromIds(v1.song, in.plan.hookLead, in.plan.hookIds);
+            if (!notes) return refuse(notes.error().code, notes.error().message);
+            in.hookNotes = notes.value();
+            in.hookSource = "plan";
+        }
         report = tg::checkTarget(v1.song, v4.song, rules.value(), in);
     } else {
         auto s = load(files[0], dialect);

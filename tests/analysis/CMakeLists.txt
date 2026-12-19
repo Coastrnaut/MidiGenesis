@@ -181,3 +181,6 @@ set_tests_properties(core.analysis.punch_joins PROPERTIES PASS_REGULAR_EXPRESSIO
 # MG-3716: the edit gates match notes by lane and onset and count against the parent's section map (v4 pilot false positives).
 add_test(NAME analysis.fault_gate_matching COMMAND mg_core_tests v4_target_check gate_matching "${PROJECT_SOURCE_DIR}/tests/fixtures/target/gate-matching")
 set_tests_properties(analysis.fault_gate_matching PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check gate_matching: OK" TIMEOUT 300)
+# MG-3718 (research 16a): the hook gate is measured by position or fails "hook not measured".
+add_test(NAME analysis.fault_hook_measured COMMAND mg_core_tests v4_target_check hook)
+set_tests_properties(analysis.fault_hook_measured PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check hook: OK" TIMEOUT 300)

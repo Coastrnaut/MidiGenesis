@@ -146,8 +146,12 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {"empty", "legacy-reader"}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {"legacy-reader"}}},
         {"chart-replace", {{"base", "out"}, {"legacy-reader"}}},
+<<<<<<< HEAD
         {"chart-import", {{"out", "dialect", "report"}, {}}},
         {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join"}, {}}},
+=======
+        {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join", "before-midi", "after-midi"}, {"by-position"}}},
+>>>>>>> 67e267b9d9 (MG-3718: occurrences join --by-position (lane, onset and duration through the exported MIDI) and the measured hook gate of target check (research 16a: --hook-lock or plan hook ids; no definition fails 'hook not measured'); tests cli.occurrences_join_position, analysis.fault_hook_measured; cli.fault_check gives a plan hook)
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -202,6 +206,7 @@ int usage() {
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader]\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
                  "  midigenesis occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]\n"
+                 "  midigenesis occurrences join --by-position --before SIDECAR.json --after SIDECAR.json --before-midi A.mid --after-midi B.mid [--out FILE.json]   (MG-3718: no trace; rows matched by lane, onset and duration)\n"
                  "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json   (MG-3687)\n"
                  "  midigenesis occurrences lock-check --lock LOCK.json --join JOIN.json [--out FILE.json]   (JOIN: a join or an array of joins in step order)\n"
                  "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2] [--observations DIR]   (an mg.experiment.controller/1 plan runs as `lifecycle run`)\n"
@@ -2286,9 +2291,30 @@ int cmdOccurrenceLockCheck(const Args& a) {
     return 5;
 }
 
+// MG-3718: `occurrences join --by-position --before A --after B --before-midi A.mid --after-midi B.mid [--out F]`.
+int cmdOccurrenceJoinByPosition(const Args& a) {
+    if (a.positional.size() != 1 || a.get("before").empty() || a.get("after").empty() || a.get("before-midi").empty() ||
+        a.get("after-midi").empty() || a.has("trace") || a.opts.size() != (a.has("out") ? 6u : 5u))
+        return fail(2, "occurrences join --by-position --before SIDECAR.json --after SIDECAR.json --before-midi A.mid --after-midi B.mid [--out FILE.json]");
+    if (a.has("out") && std::filesystem::exists(pathFromUtf8(a.get("out")))) return fail(3, "--out exists: " + a.get("out"));
+    auto before = readJsonFile(a.get("before"), "before");
+    if (!before) return fail(3, before.error().message);
+    auto after = readJsonFile(a.get("after"), "after");
+    if (!after) return fail(3, after.error().message);
+    auto bm = midi::readFileBytes(a.get("before-midi"));
+    if (!bm) return fail(3, bm.error().message);
+    auto am = midi::readFileBytes(a.get("after-midi"));
+    if (!am) return fail(3, am.error().message);
+    auto joined = chart::joinByPosition(before.value().second, before.value().first, bm.value(), after.value().second,
+                                        after.value().first, am.value());
+    if (!joined) return fail(5, "[" + joined.error().code + "] " + joined.error().message);
+    return writeOrPrint(a, joined.value());
+}
+
 int cmdOccurrences(const Args& a) {
     if (a.positional.size() == 1 && a.positional[0] == "lock") return cmdOccurrenceLock(a);
     if (a.positional.size() == 1 && a.positional[0] == "lock-check") return cmdOccurrenceLockCheck(a);
+    if (a.positional.size() == 1 && a.positional[0] == "join" && a.has("by-position")) return cmdOccurrenceJoinByPosition(a);
     if (a.positional.size() != 1 || a.positional[0] != "join" || a.get("trace").empty() || a.get("before").empty() ||
         a.get("after").empty() || a.opts.size() != (a.has("out") ? 4u : 3u))
         return fail(2, "occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]");

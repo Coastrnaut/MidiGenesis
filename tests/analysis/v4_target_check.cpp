@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <optional>
 #include <iterator>
 #include <string>
 #include <vector>
@@ -261,6 +262,16 @@ int familiesCase() {
     return 0;
 }
 
+// MG-3718: check inputs with a measured hook (the guitar's first note), so the hook gate is measured, not failed as
+// "hook not measured".
+tg::CheckInputs hooked(const tg::SongInput& s) {
+    tg::CheckInputs in;
+    for (const auto& t : s.song.tracks)
+        if (t.name == "gtr") in.hookNotes = std::vector<chart::PositionNote>{{t.name, t.notes[0].start, t.notes[0].duration, t.notes[0].pitch, ""}};
+    in.hookSource = "plan";
+    return in;
+}
+
 int thresholdCase() {
     const auto s = baseSong();
     const auto k = known(s);
@@ -273,9 +284,9 @@ int thresholdCase() {
     TG_CHECK(tg::scoreTarget(s, rules(terms, at), {})["verdict"].asString() == "FAIL");
     TG_CHECK(tg::scoreTarget(s, rules(terms), {})["verdict"].asString() == "FAIL");  // 0.7 < 0.9
     const Json full = arr({lowerAt(k[0].first, "groove_lock", k[0].second, 1)});
-    const Json pass = tg::checkTarget(s, s, rules(full), {});
+    const Json pass = tg::checkTarget(s, s, rules(full), hooked(s));
     TG_CHECK(pass["verdict"].asString() == "PASS" && pass["v4"]["reasons"].size() == 0);
-    TG_CHECK(pass.dump() == tg::checkTarget(s, s, rules(full), {}).dump());  // byte-identical
+    TG_CHECK(pass.dump() == tg::checkTarget(s, s, rules(full), hooked(s)).dump());  // byte-identical
     return 0;
 }
 
@@ -334,7 +345,9 @@ Track& lane(tg::SongInput& s, const std::string& name) {
 int gateCase() {
     const auto v1 = baseSong();
     const auto r = rules(passingTerms(v1), withFaults({"range", "parse", "clash"}));
-    auto reasonsOf = [&](const tg::SongInput& v4, const tg::CheckInputs& in = {}) { return tg::checkTarget(v1, v4, r, in)["v4"]; };
+    auto reasonsOf = [&](const tg::SongInput& v4, const std::optional<tg::CheckInputs>& in = std::nullopt) {
+        return tg::checkTarget(v1, v4, r, in ? *in : hooked(v1))["v4"];
+    };
     auto only = [&](const Json& song, const std::string& reason) {
         return song["chart"].asDouble() == 0.0 && song["reasons"].size() == 1 && hasReason(song, reason);
     };
@@ -679,6 +692,50 @@ int gateMatchingCase(const std::string& dir) {
     return 0;
 }
 
+// MG-3718 (research 16a): the hook gate never passes unmeasured. Without a lock-check record it matches v1's hook notes
+// against v4 by lane, onset and duration; with no hook definition at all it fails "hook not measured".
+int hookCase() {
+    const auto v1 = baseSong();
+    const auto r = rules(passingTerms(v1));
+    auto hookRow = [&](const tg::SongInput& v4, const tg::CheckInputs& in) {
+        const Json report = tg::checkTarget(v1, v4, r, in);
+        for (const auto& g : report["v4"]["gate"].asArray())
+            if (g["reason"].asString() == "hook") return g;
+        return Json();
+    };
+    const auto in = hooked(v1);
+    TG_CHECK(hookRow(v1, in)["status"].asString() == "pass");
+    TG_CHECK(hookRow(v1, in)["detail"]["source"].asString() == "plan");
+    // A few ticks of humanizer jitter on the hook note: intact.
+    auto jitter = v1;
+    lane(jitter, "gtr").notes[0].start += 3;
+    TG_CHECK(hookRow(jitter, in)["status"].asString() == "pass");
+    // A re-pitched hook note: broken (changed), no trace needed.
+    auto repitched = v1;
+    lane(repitched, "gtr").notes[0].pitch += 2;
+    const Json broken = hookRow(repitched, in);
+    TG_CHECK(broken["status"].asString() == "fail" && broken["detail"]["changed"].asArray()[0]["kind"].asString() == "changed");
+    TG_CHECK(hasReason(tg::checkTarget(v1, repitched, r, in)["v4"], "hook"));
+    // A removed or moved hook note: broken (missing).
+    auto moved = v1;
+    lane(moved, "gtr").notes[0].start += kQ;
+    TG_CHECK(hookRow(moved, in)["detail"]["changed"].asArray()[0]["kind"].asString() == "missing");
+    // No hook definition and no record: fail "hook not measured" in the check; editGates (section 9 harness) keeps
+    // the hook unmeasured instead.
+    const Json none = hookRow(v1, {});
+    TG_CHECK(none["status"].asString() == "fail" && none["detail"].asString() == "hook not measured");
+    TG_CHECK(tg::checkTarget(v1, v1, r, {})["v4"]["chart"].asDouble() == 0.0);
+    TG_CHECK(gateStatus(tg::editGates(v1, v1, r)["gate"], "hook") == "not_measured");
+    TG_CHECK(gateStatus(tg::editGates(v1, repitched, r, in)["gate"], "hook") == "fail");
+    // The plan's hook key parses; a malformed one is refused.
+    auto plan = tg::parsePlan(R"({"schema":"mg.target.plan/1","hook":{"lead":"gtr","ids":["L1","L2"]}})");
+    TG_CHECK(plan && plan.value().hookLead == "gtr" && plan.value().hookIds.size() == 2);
+    TG_CHECK(!tg::parsePlan(R"({"schema":"mg.target.plan/1","hook":{"lead":"gtr","ids":[]}})"));
+    // Hook ids need a chart v1.
+    TG_CHECK(!tg::hookFromIds(v1, "gtr", {"L1"}));
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
@@ -695,6 +752,7 @@ MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     if (wanted == "wrong_chord") failed = wrongChordCase();
     if (wanted == "clutter") failed = clutterCase();
     if (wanted == "stab") failed = stabCase();
+    if (wanted == "hook") failed = hookCase();
     if (wanted == "gate_matching" && argc > 2) failed = gateMatchingCase(argv[2]);
     if (failed == 0) std::printf("v4_target_check %s: OK\n", wanted.c_str());
     return failed;

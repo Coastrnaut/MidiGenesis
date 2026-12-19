@@ -22,6 +22,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/mgl/occurrence_lock.h"
 #include "midigenesis/theory/opened_song.h"
 
 namespace mg::analysis::target {
@@ -286,6 +287,9 @@ Result<SongInput> loadChartInput(const std::string& bytes, chart::Dialect dialec
         }
     for (const auto& d : chart::checkChart(bytes, dialect).findings)
         if (d.severity == chart::Severity::Error) in.parseErrors.push_back(d.code + "@" + std::to_string(d.span.line));
+    if (auto pos = chart::positionNotes(out.smf)) in.positions = pos.value().first, in.ppq = pos.value().second;
+    in.chartText = bytes;
+    in.dialect = dialect;
     return in;
 }
 
@@ -303,6 +307,8 @@ Result<SongInput> loadMidiInput(const std::string& bytes) {
     in.chords = in.song.chords;
     for (const auto& c : in.chords)
         in.chordTrack.push_back(std::to_string(c.start) + ":" + std::to_string(c.duration) + ":" + c.symbol);
+    if (auto pos = chart::positionNotes(std::vector<std::uint8_t>(bytes.begin(), bytes.end())))
+        in.positions = pos.value().first, in.ppq = pos.value().second;
     return in;
 }
 
@@ -320,7 +326,7 @@ Result<Plan> parsePlan(const std::string& textIn) {
     auto parsed = Json::parse(textIn);
     if (!parsed || !parsed.value().isObject()) return bad("not a JSON object");
     const Json& j = parsed.value();
-    if (auto k = strayKey(j, {"schema", "stab_lanes", "modal_sections"}); !k.empty()) return bad("unknown key " + k);
+    if (auto k = strayKey(j, {"schema", "stab_lanes", "modal_sections", "hook"}); !k.empty()) return bad("unknown key " + k);
     if (j["schema"].asString() != kPlanSchema) return bad(std::string("schema must be ") + kPlanSchema);
     Plan p;
     if (j.contains("stab_lanes")) {
@@ -337,7 +343,88 @@ Result<Plan> parsePlan(const std::string& textIn) {
             p.modalSections.push_back(s);
         }
     }
+    if (j.contains("hook")) {  // MG-3718
+        const Json& h = j["hook"];
+        if (!h.isObject() || !h["lead"].isString() || h["lead"].asString().empty() || !h["ids"].isArray() || h["ids"].asArray().empty())
+            return bad("hook must be {\"lead\": LANE, \"ids\": [logical ids]}");
+        if (auto k = strayKey(h, {"lead", "ids"}); !k.empty()) return bad("unknown hook key " + k);
+        p.hookLead = h["lead"].asString();
+        for (const auto& id : h["ids"].asArray()) {
+            if (!id.isString() || id.asString().empty()) return bad("hook ids must be logical id strings");
+            p.hookIds.push_back(id.asString());
+        }
+    }
     return p;
+}
+
+namespace {
+
+// v1's own occurrence sidecar exactly as `midi-export V1 --occurrences` writes it (default credit "MG Chart", no
+// lineage): its file sha256, and its notes by position with their logical ids.
+struct OwnSidecar {
+    std::string sha256;
+    std::vector<chart::PositionNote> notes;
+    std::map<std::string, std::string> logicalToMidi;
+};
+
+Result<OwnSidecar> ownSidecar(const SongInput& v1) {
+    using R = Result<OwnSidecar>;
+    if (v1.kind != "chart" || v1.chartText.empty()) return R::fail("target.hook.invalid", "a hook definition needs a chart v1 (its occurrence sidecar)");
+    chart::ExpandOptions options;
+    options.credit = "MG Chart";
+    auto compiled = chart::compileChart(v1.chartText, v1.dialect, options);
+    if (!compiled) return R::fail("target.hook.invalid", compiled.error().message);
+    auto side = chart::occurrenceSidecar(compiled.value(), v1.chartText, v1.dialect);
+    if (!side) return R::fail("target.hook.invalid", side.error().code + ": " + side.error().message);
+    auto pos = chart::positionNotes(compiled.value().smf);
+    if (!pos) return R::fail("target.hook.invalid", pos.error().message);
+    OwnSidecar o;
+    o.sha256 = sha256Hex(side.value().dump() + "\n");
+    o.notes = pos.value().first;
+    for (const auto& r : side.value()["rows"].asArray())
+        if (r["logical_id"].isString()) o.logicalToMidi[r["logical_id"].asString()] = r["midi_id"].asString();
+    return o;
+}
+
+Result<std::vector<chart::PositionNote>> hookNotesOf(const OwnSidecar& own, const std::string& lead, const std::vector<std::string>& ids) {
+    using R = Result<std::vector<chart::PositionNote>>;
+    std::map<std::string, const chart::PositionNote*> byMidi;
+    for (const auto& n : own.notes) byMidi[n.midiId] = &n;
+    std::vector<chart::PositionNote> out;
+    std::set<std::string> seen;
+    for (const auto& id : ids) {
+        if (!seen.insert(id).second) return R::fail("target.hook.invalid", "hook id " + id + " is named twice");
+        const auto m = own.logicalToMidi.find(id);
+        if (m == own.logicalToMidi.end() || !byMidi.count(m->second)) return R::fail("target.hook.invalid", "hook id " + id + " is not a note of v1");
+        const auto& n = *byMidi.at(m->second);
+        if (!lead.empty() && n.lane != lead) return R::fail("target.hook.invalid", "hook id " + id + " is in lane '" + n.lane + "', not the lead '" + lead + "'");
+        out.push_back(n);
+    }
+    return out;
+}
+
+}  // namespace
+
+Result<std::vector<chart::PositionNote>> hookFromIds(const SongInput& v1, const std::string& lead, const std::vector<std::string>& ids) {
+    auto own = ownSidecar(v1);
+    if (!own) return own.error();
+    return hookNotesOf(own.value(), lead, ids);
+}
+
+Result<std::vector<chart::PositionNote>> hookFromLock(const SongInput& v1, const Json& lock) {
+    using R = Result<std::vector<chart::PositionNote>>;
+    if (!lock.isObject() || lock["schema"].asString() != chart::kOccurrenceLockSchema || !lock["hooks"].isArray() || lock["hooks"].asArray().empty())
+        return R::fail("target.hook.invalid", std::string("not an ") + chart::kOccurrenceLockSchema + " lock");
+    auto own = ownSidecar(v1);
+    if (!own) return own.error();
+    if (lock["sidecar_sha256"].asString() != own.value().sha256)
+        return R::fail("target.hook.invalid", "the hook lock is not over v1's own occurrence sidecar (sidecar_sha256)");
+    std::vector<std::string> ids;
+    for (const auto& h : lock["hooks"].asArray()) {
+        if (!h["logical_id"].isString()) return R::fail("target.hook.invalid", "a lock hook has no logical_id");
+        ids.push_back(h["logical_id"].asString());
+    }
+    return hookNotesOf(own.value(), "", ids);  // the lock already holds each hook to its lane
 }
 
 Status checkLockRecord(const Json& record) {
@@ -552,14 +639,51 @@ int lowerMedian(std::vector<int> v) {
 }
 
 // The parent-relative reasons and hook, for a v4 against its v1 parent.
+// The notes of a song by position: the exported SMF's, or for a song built in memory its tracks'.
+std::vector<chart::PositionNote> positionsOf(const SongInput& s) {
+    if (!s.positions.empty()) return s.positions;
+    std::vector<chart::PositionNote> v;
+    for (const auto& t : s.song.tracks)
+        for (const auto& n : t.notes) v.push_back({t.name, n.start, n.duration, n.pitch, ""});
+    return v;
+}
+
+// MG-3718: v1's hook notes against v4 by lane, onset and duration; every hook note must keep its position and pitch.
+GateRow measuredHook(const SongInput& v1, const SongInput& v4, const std::vector<chart::PositionNote>& hook, const std::string& source) {
+    std::set<std::string> lanes;
+    for (const auto& n : hook) lanes.insert(n.lane);
+    std::vector<chart::PositionNote> after;
+    for (const auto& n : positionsOf(v4))
+        if (lanes.count(n.lane)) after.push_back(n);
+    const int ppq = v1.ppq > 0 ? v1.ppq : static_cast<int>(v1.song.timeMap.ppq());
+    const auto m = chart::matchByPosition(hook, after, chart::positionTolerance(ppq));
+    Json changed = Json::array();
+    auto row = [&](const chart::PositionNote& n, const char* kind, const chart::PositionNote* to) {
+        Json j = Json(JsonObject{{"lane", Json(n.lane)}, {"bar", Json(barOf(v1.song, n.onset) + 1)}, {"onset", Json(n.onset)},
+                                 {"pitch", Json(n.pitch)}, {"kind", Json(kind)}});
+        if (to) j["to_pitch"] = Json(to->pitch);
+        changed.push(j);
+    };
+    for (const auto& [i, k] : m.pairs)
+        if (hook[i].pitch != after[k].pitch) row(hook[i], "changed", &after[k]);
+    for (const auto i : m.beforeOnly) row(hook[i], "missing", nullptr);
+    return {"hook", changed.size() == 0 ? "pass" : "fail",
+            Json(JsonObject{{"source", Json(source)}, {"notes", Json(static_cast<std::int64_t>(hook.size()))}, {"changed", changed}})};
+}
+
 std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& v4, const Rules& r, const Faults& f1, const Faults& f4,
-                                          const std::optional<Json>& hook) {
+                                          const CheckInputs& in, bool requireHook) {
     std::map<std::string, GateRow> rows;
+    const std::optional<Json>& hook = in.hook;
     if (hook) {  // MG-3687: a refused check (stale chain or changed locked occurrence) breaks hook identity
         const auto n = countOf(f4, "hook_return").value_or(0);
         const std::string status = (*hook)["status"].asString();
         rows["hook"] = {"hook", status == "pass" && n == 0 ? "pass" : "fail",
                         Json(JsonObject{{"status", Json(status)}, {"code", (*hook)["code"]}, {"changed", Json(n)}})};
+    } else if (in.hookNotes && !in.hookNotes->empty()) {
+        rows["hook"] = measuredHook(v1, v4, *in.hookNotes, in.hookSource.empty() ? "notes" : in.hookSource);
+    } else if (requireHook) {  // research 16a: the hook gate never passes unmeasured
+        rows["hook"] = {"hook", "fail", Json("hook not measured")};
     }
     rows["chord_track"] = {"chord_track", v1.chordTrack == v4.chordTrack ? "pass" : "fail",
                            Json(JsonObject{{"v1", Json(static_cast<std::int64_t>(v1.chordTrack.size()))},
@@ -722,7 +846,7 @@ Json editGates(const SongInput& parent, const SongInput& child, const Rules& r, 
     const Faults f4 = locateFaults(child, r, in.plan, in.hook ? &*in.hook : nullptr);
     std::vector<std::string> failed;
     Json out = Json::object();
-    out["gate"] = gateJson(parentRows(parent, child, r, f1, f4, in.hook), failed);
+    out["gate"] = gateJson(parentRows(parent, child, r, f1, f4, in, false), failed);
     Json reasons = Json::array();
     for (const auto& x : failed) reasons.push(Json(x));
     out["reasons"] = reasons;
@@ -735,14 +859,14 @@ Json checkTarget(const SongInput& v1, const SongInput& v4, const Rules& r, const
     const Faults f4 = locateFaults(v4, r, in.plan, in.hook ? &*in.hook : nullptr);
     double c1 = 0, c4 = 0;
     Json s1 = songJson(v1, r, f1, {}, c1);
-    Json s4 = songJson(v4, r, f4, parentRows(v1, v4, r, f1, f4, in.hook), c4);
+    Json s4 = songJson(v4, r, f4, parentRows(v1, v4, r, f1, f4, in, true), c4);
     Json out = Json::object();
     out["schema"] = kCheckSchema;
     out["rules"] = rulesJson(r, in);
     out["threshold"] = num(r.threshold);
     out["inputs"] = Json(JsonObject{{"v1", Json(JsonObject{{"kind", Json(v1.kind)}, {"sha256", Json(v1.sha256)}})},
                                     {"v4", Json(JsonObject{{"kind", Json(v4.kind)}, {"sha256", Json(v4.sha256)}})},
-                                    {"plan", sha(in.planSha256)}, {"hook_check", sha(in.hookSha256)}});
+                                    {"plan", sha(in.planSha256)}, {"hook_check", sha(in.hookSha256)}, {"hook_lock", sha(in.hookLockSha256)}});
     out["v1"] = s1;
     out["v4"] = s4;
     out["verdict"] = c4 >= r.threshold ? "PASS" : "FAIL";
