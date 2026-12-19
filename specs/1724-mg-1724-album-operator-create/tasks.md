@@ -15,6 +15,13 @@
 ## Phase 3: Polish
 
 - [x] T005 Build midigenesis_ws and run the AC test and the album CLI tests (`cli.studio_album_links`, `^r6.*album`)
+- [x] T006 Regenerate the checked-in outputs of the catalogue entry with `cmake -DBUILD=OFF -P cmake/regen_generated.cmake` and commit them: tests/resources/generated/reference/cli/command-catalog.md, tests/resources/generated/reference/cli/cli-reference.md, scripts/experiments/studio.py, tests/resources/generated/reference/interfaces/interface-index.json (FR-005; done in edc4641a06)
+
+## Tasks step (Skill tool, 2026-12-19)
+
+Re-run through `/speckit-tasks`: FR-001..005 and SC-001..003 map to T001-T006. The plan step named the generated outputs
+under FR-005, so T006 was added (already done). The titles-only count and repeated titles of the contract are covered
+by T002.
 
 ## Dependencies
 
