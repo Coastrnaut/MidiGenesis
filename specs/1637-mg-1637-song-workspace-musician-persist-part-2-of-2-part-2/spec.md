@@ -103,8 +103,9 @@ project file, export the song; the declaration is equal in each.
 
 ### Measurable Outcomes
 
-- **SC-001**: In 5 of 5 places (new version, reopened project file, song text export, archive round trip, bundle) the
-  five fields are equal to what was recorded.
+- **SC-001**: In 4 of 4 places (new stored version, reopened project file, song text export, bundle manifest) the five
+  fields are equal to what was recorded; the portable archive carries the stored versions unchanged (MG-353), so it
+  carries them too.
 - **SC-002**: 0 versions stored by any refused declaration (invalid field, out of date, assistant, 65th).
 - **SC-003**: An export of a song without declarations is byte-identical to the same export before this feature.
 
