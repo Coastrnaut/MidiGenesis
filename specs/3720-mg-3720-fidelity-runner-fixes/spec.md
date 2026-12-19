@@ -29,7 +29,7 @@ The frozen fidelity definition (ef73b4f7), CHART scoring and the importer itself
 - Q: Does `--set-b-dialect` also fill set A members without a dialect? → A: No. Set A members carry their dialect; an
   empty set A dialect is a runner fault (exit 5) before anything is written.
 - Q: What does the probe run? → A: per distinct dialect, the import stage on a planted two-note MIDI the runner writes in
-  `OUT/work/probe-D/`, then the export stage on the chart it wrote; with no `--import-command`, only the export stage is
+  `OUT/work/probe-D/` (removed after the probe), then the export stage on the chart it wrote; with no `--import-command`, only the export stage is
   probed on a planted chart (rows then record `no_midi_to_mgchart_importer` as before). Exit codes other than 0 and 2 from
   a probe are not faults (the planted song may legitimately be refused); 2, cannot start and timeout are.
 - Q: Does `--jobs` still run rows in parallel with the new launch? → A: Yes; launches are not serialised and each row has
@@ -122,7 +122,8 @@ list's sha256 is recorded as a category-1 loss `input_sha_mismatch`, never silen
 - `--set-b-dialect` other than funk or industrial: usage error (exit 2).
 - `--stage-timeout` must be a whole number from 1 to 86400; otherwise usage error (exit 2).
 - The probe song is written in the run's work folder, never beside members, and is not a member and not a row.
-- A stage that cannot start during a row (after a good probe) stops the run as a runner fault; rows already written stay.
+- A stage that cannot start during a row (after a good probe) stops the run as a runner fault: run.json (already
+  written) stays as the record of the attempt, rows.tsv is not written, and the work folder is removed.
 - Windows file names cannot hold a double quote, so the planted quote test uses an apostrophe there (ruling condition c).
 
 ## Requirements *(mandatory)*
