@@ -98,7 +98,8 @@ Export. Escape or the close button opens the song read-only and changes nothing.
 
 ### Functional Requirements
 
-- **FR-001**: The recovery offer MUST give three choices: Restore, Keep for later and Discard.
+- **FR-001**: The recovery offer MUST give three choices: Restore, Keep for later and Discard. Enter (the default
+  button) MUST choose Restore, which never deletes anything.
 - **FR-002**: Escape and the dialog's close button MUST choose Keep for later; Keep for later MUST leave the journal file
   unchanged and MUST NOT restore anything.
 - **FR-003**: Discard MUST ask a second question that names what is lost (the autosaved, unsaved changes) and says it
@@ -113,7 +114,8 @@ Export. Escape or the close button opens the song read-only and changes nothing.
   nothing (existing Open read-only behaviour).
 - **FR-008**: All buttons MUST have keyboard mnemonics.
 - **FR-009**: An answer supplied from code (tests, smoke test, harnesses) MUST keep its current meaning: "restore" restores,
-  "decline" discards without a second question.
+  "decline" discards without a second question. This path exists only when code installs an answer; the dialogs the
+  person sees never take it.
 
 ### Key Entities
 
