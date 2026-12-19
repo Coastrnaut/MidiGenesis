@@ -124,7 +124,7 @@ MG_TEST_MAIN(template_tempo_check) {
         auto cut = adaptToTemplate(s, form({tsec("outro", "outro", 6, 0.3), tsec("verse", "verse", 4, 0.5)}));
         CHECK(cut.ok());
         const TimeMap& t3 = cut.value().result.timeMap;
-        CHECK(t3.bpmAt(3 * B + 3 * Q) == 70.0 && t3.bpmAt(4 * B) == 100.0 && t3.bpmAt(6 * B - 1) == 100.0 && t3.tempos().size() == 4);
+        CHECK(t3.bpmAt(3 * B + 3 * Q) == 70.0 && t3.bpmAt(4 * B) == 100.0 && t3.bpmAt(6 * B - 1) == 100.0 && t3.tempos().size() == 5);  // 100, 90, 80, 70, 100
     }
     // SC-003: a single-tempo song keeps one tempo point.
     {
