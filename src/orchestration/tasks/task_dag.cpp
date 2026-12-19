@@ -149,6 +149,10 @@ Status TaskGraph::addTask(PlannedTask task) {
     if (tasks_.size() >= kMaxPlannedTasks) return fail("orch.dag.limit", "a plan holds at most 512 tasks");
     if (auto s = validateRegion(task.region); !s.ok()) return s;
     if (!findRoleProfile(task.role)) return fail("orch.dag.role", "role '" + task.role + "' is not a built-in role profile");
+    if (task.optional && (task.fallback.empty() || task.fallback.size() > kMaxFallbackBytes))
+        return fail("orch.dag.fallback", "optional task '" + task.key + "' needs a planned fallback of 1..200 bytes");
+    if (!task.optional && !task.fallback.empty())
+        return fail("orch.dag.fallback", "task '" + task.key + "' is required, so it has no fallback");
     std::vector<std::string> prereqs;
     for (auto& p : task.prerequisites) {
         if (p == task.key) return fail("orch.dag.self", "task '" + task.key + "' cannot depend on itself");
@@ -259,6 +263,10 @@ Json TaskGraph::toJson() const {
         Json pre = Json::array();
         for (const auto& p : t.prerequisites) pre.push(Json(p));
         o["prerequisites"] = pre;
+        if (t.optional) {  // MG-1591: written only when set, so plans without optional tasks save as before
+            o["optional"] = Json(true);
+            o["fallback"] = Json(t.fallback);
+        }
         arr.push(o);
     }
     j["tasks"] = arr;
@@ -278,6 +286,14 @@ Result<TaskGraph> TaskGraph::fromJson(const Json& j) {
         auto region = regionFromJson(t["region"]);
         if (!region.ok()) return region.error();
         PlannedTask p{t["key"].asString(), *kind, region.value(), t["role"].asString(), {}};
+        if (t.contains("optional")) {
+            if (!t["optional"].isBool()) return fail("orch.dag.json", "optional is true or false");
+            p.optional = t["optional"].asBool();
+        }
+        if (t.contains("fallback")) {
+            if (!t["fallback"].isString()) return fail("orch.dag.json", "fallback is text");
+            p.fallback = t["fallback"].asString();
+        }
         if (auto s = g.addTask(p); !s.ok()) return s.error();
         for (const auto& pre : t["prerequisites"].asArray()) {
             if (!pre.isString()) return fail("orch.dag.json", "prerequisites are plan keys");
@@ -297,13 +313,41 @@ ReadyReport readyTasks(const TaskGraph& graph, const std::map<std::string, TaskS
     ReadyReport r;
     for (const auto& key : graph.topologicalOrder()) {
         if (stateOf(key) != TaskState::Queued) continue;
-        BlockedTask b{key, {}};
-        for (const auto& p : graph.find(key)->prerequisites)
-            if (stateOf(p) != TaskState::Succeeded) b.blockedBy.push_back(p);
-        if (b.blockedBy.empty()) r.ready.push_back(key);
-        else r.blocked.push_back(std::move(b));
+        BlockedTask b{key, {}, {}};
+        std::vector<FallbackUse> uses;
+        for (const auto& p : graph.find(key)->prerequisites) {
+            const TaskState st = stateOf(p);
+            if (st == TaskState::Succeeded) continue;
+            const PlannedTask* pre = graph.find(p);
+            if (st == TaskState::Cancelled && pre->optional) {  // MG-1591: skipped optional -> planned fallback
+                uses.push_back(FallbackUse{key, p, pre->fallback});
+                continue;
+            }
+            b.blockedBy.push_back(p);
+            if (!b.reason.empty()) b.reason += "; ";
+            b.reason += st == TaskState::Cancelled ? p + " was skipped but is required"
+                                                   : "waits for " + p + " (" + std::string(taskStateName(st)) + ")";
+        }
+        if (b.blockedBy.empty()) {
+            r.ready.push_back(key);
+            for (auto& u : uses) r.fallbacks.push_back(std::move(u));
+        } else {
+            r.blocked.push_back(std::move(b));
+        }
     }
     return r;
+}
+
+Status checkCanStart(const TaskGraph& graph, const std::map<std::string, TaskState, std::less<>>& states, std::string_view key) {
+    const PlannedTask* t = graph.find(key);
+    if (!t) return fail("orch.dag.unknown", "unknown task '" + std::string(key) + "'");
+    // Readiness of this task alone, whatever its own state: a start needs every prerequisite satisfied.
+    auto copy = states;
+    copy[std::string(key)] = TaskState::Queued;
+    const auto r = readyTasks(graph, copy);
+    for (const auto& b : r.blocked)
+        if (b.key == key) return fail("orch.dag.blocked", std::string(key) + " cannot start: " + b.reason);
+    return okStatus();
 }
 
 Result<TaskGraph> planSongDag(const std::vector<SongSection>& sections) {

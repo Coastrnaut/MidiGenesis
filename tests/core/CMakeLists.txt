@@ -1810,3 +1810,10 @@ target_link_libraries(release_velocity_check PRIVATE mg_core)
 mg_apply_flags(release_velocity_check)
 add_test(NAME core.release_velocity_round_trip COMMAND mg_core_tests release_velocity_check)
 set_tests_properties(core.release_velocity_round_trip PROPERTIES PASS_REGULAR_EXPRESSION "release_velocity_check: OK" TIMEOUT 300)
+
+# MG-1591 (CAP-0215 AC-2): optional task fallback and blocked-move reasons in the song task graph.
+mg_test_program(mg_core_tests optional_task_fallback_check core_standalone/optional_task_fallback_check.cpp)
+target_link_libraries(optional_task_fallback_check PRIVATE mg_core)
+mg_apply_flags(optional_task_fallback_check)
+add_test(NAME backlog.cap_0215.ac02_optional_task_fallback COMMAND mg_core_tests optional_task_fallback_check)
+set_tests_properties(backlog.cap_0215.ac02_optional_task_fallback PROPERTIES PASS_REGULAR_EXPRESSION "optional_task_fallback_check: OK" TIMEOUT 300)
