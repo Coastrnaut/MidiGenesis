@@ -68,6 +68,7 @@ bar (same rhythm, scale-step distance between statements).
 - A section label the plan does not know, inside a sonata form, is treated as development material.
 - A section shorter than its plan (for example a one-bar transition) still starts at home and its last bar is in the
   dominant when it has more than one bar; a one-bar transition is in the dominant.
+- A one-bar retransition is at home (its last bar is its only bar); a one-bar coda is the closing statement only.
 - Sections where the part does not play (the template's role list) stay silent, as before.
 
 ## Requirements *(mandatory)*
