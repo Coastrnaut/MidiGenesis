@@ -1,131 +1,111 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Every role profile can be chosen and act in the AI song flow (MG-1589)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g025-roles`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-1589 (CAP-0214 part 2, AC-2): "Every one of the 20 role profiles can be chosen and act in the AI
+song flow." Test `backlog.cap_0214.ac02_all_20_roles_in_song_flow`; it fails when the flow hard-codes five roles. Today
+the session coordinator runs 14 of the 20 documented roles: `harmony_specialist`, `percussion_specialist`,
+`counterpoint_specialist`, `expression_specialist`, `genre_specialist` and `coordinator` cannot be listed for a session,
+and the AI song flow always runs one fixed role list (the default session roles plus the five generation specialists).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The musician chooses which roles work on the song (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+In the "Compose with AI" step panel, before approving the plan, the musician sees all 20 roles with a choice for each,
+the current default choice already set. They switch roles on or off; approving the plan runs exactly the chosen roles.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the whole ledger row: the flow must stop hard-coding its role list.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: offscreen studio window with the AI song flow at plan review; choose a role list, approve, and
+read the session's role order and run log.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the flow at plan review, **When** the panel is shown, **Then** it lists 20 role choices, one per role
+   profile, each with the role's title, and the default choices equal the flow's default role list.
+2. **Given** the musician switches on `percussion_specialist` and switches off `melody_specialist`, **When** they
+   approve the plan, **Then** the generation session's role order contains `percussion_specialist` and not
+   `melody_specialist`.
+3. **Given** the musician changes nothing, **When** they approve, **Then** the session runs the same roles in the same
+   order as before this feature.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Every role acts when chosen (Priority: P1)
 
-[Describe this user journey in plain language]
+Each of the 20 roles, when chosen, does its job in the session: it gets a run log entry of its own (findings, a proposal,
+a note, or for the coordinator its coordination note), so nobody believes a chosen role worked when it did not.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: a role that can be ticked but never runs would be a false promise.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Qt-free check: for each of the 20 roles, a session with that role chosen (with the companions a
+role needs: a brief for `lead_composer`, the critic for `revision_specialist`) is valid, runs offline on a fixture
+song, and its run log holds at least one entry by that role.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a session listing `harmony_specialist`, `percussion_specialist`, `counterpoint_specialist`,
+   `expression_specialist` or `genre_specialist`, **When** it runs offline, **Then** the role runs its review of the
+   song and its findings (or "no finding") appear in the run log under the role's id.
+2. **Given** a session listing `coordinator`, **When** it runs, **Then** the run log records the coordinator's note
+   naming the roles it sequences and the budgets it applies.
+3. **Given** a session listing `lead_composer` in the AI song flow, **When** the plan is approved, **Then** the session
+   is started with a brief taken from the approved plan so the lead composer can run.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A role needs a companion (`revision_specialist` needs `independent_critic`): the panel says so and the flow refuses
+  the approval with that reason instead of starting a broken session.
+- `reviewer` always runs (it merges proposals) and `coordinator` always coordinates: the panel shows them as always on.
+- Choosing no role other than the always-on ones: approval is refused with "choose at least one role".
+- A stored resume record lists a role list: resume uses the same list (as today).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The session coordinator MUST accept every one of the 20 role profile ids in a session's role list.
+- **FR-002**: `harmony_specialist`, `percussion_specialist`, `counterpoint_specialist`, `expression_specialist` and
+  `genre_specialist` MUST run in the proposal stage when listed and record their review findings (or that there are
+  none) in the run log under their own id.
+- **FR-003**: `coordinator` MUST be accepted in the role list; it is not a step of its own, and when listed the run log
+  MUST hold its coordination note (the role order and the step, call and proposal budgets).
+- **FR-004**: The five newly runnable roles MUST be opt-in: the default session role list and the AI song flow's default
+  role list MUST stay exactly as before (same roles, same order), so no existing result changes.
+- **FR-005**: The AI song flow panel MUST show one choice per role profile (20), defaulting to the flow's default list,
+  with `reviewer` and `coordinator` shown always on; approval MUST run exactly the chosen roles.
+- **FR-006**: When `lead_composer` is chosen in the AI song flow, the session MUST get a brief built from the approved
+  plan (genre and length) so the role runs; otherwise no brief is given (as today).
+- **FR-007**: An invalid choice (missing companion, no working role) MUST be refused at approval with the reason; nothing
+  is started and the plan stays unapproved.
+- **FR-008**: The role catalog view MUST show the coordinator stage `proposal` for the five roles, so
+  `percussion_specialist`, `counterpoint_specialist` and `genre_specialist` become runnable instead of "contract only"
+  (`harmony_specialist` and `expression_specialist` were already runnable through their durable task kinds).
+- **FR-009**: Nothing in this feature contacts a provider by itself; provider use follows the existing consent and
+  budget rules. The Qt-free core stays free of Qt.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Role choice**: the set of role ids the musician chose for one AI song generation; default the flow's default list.
+- **Run log entry**: one line of the session log with the role id, stage, kind and message.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 20 of 20 role profiles can be chosen in the AI song flow panel, and each chosen role has at least one run
+  log entry of its own after an offline run (test `backlog.cap_0214.ac02_all_20_roles_in_song_flow`).
+- **SC-002**: With unchanged choices, the session role order equals the pre-feature list exactly (0 differences).
+- **SC-003**: Existing session and AI song flow tests pass without changed expected results, except the role catalog's
+  runnable count, which changes from 16 to 19 runnable roles by design (`coordinator` and `reviewer` keep
+  their present catalog status).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Act" means the role runs its documented review (findings) when chosen; turning the five reviews into proposals is
+  not required by the row and stays a later step.
+- The coordinator is the session's own sequencer; choosing it records its coordination note, it adds no step.
+- The run is offline in tests (no provider); the provider path is unchanged.
