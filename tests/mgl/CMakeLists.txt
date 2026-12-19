@@ -483,6 +483,13 @@ mg_apply_flags(chart_empty_take_check)
 add_test(NAME core.chart_empty_take COMMAND mg_core_tests chart_empty_take_check)
 set_tests_properties(core.chart_empty_take PROPERTIES PASS_REGULAR_EXPRESSION "chart_empty_take_check: OK" TIMEOUT 300)
 
+# MG-3726 (research P2): a zero-length verbatim note is written with the named warning chart.write.zero_length_note.
+mg_test_program(mg_core_tests chart_zero_length_check mgl/chart_zero_length_check.cpp)
+target_link_libraries(chart_zero_length_check PRIVATE mg_core)
+mg_apply_flags(chart_zero_length_check)
+add_test(NAME mgl.chart_zero_length_diagnostic COMMAND mg_core_tests chart_zero_length_check)
+set_tests_properties(mgl.chart_zero_length_diagnostic PROPERTIES PASS_REGULAR_EXPRESSION "chart_zero_length_check: OK" TIMEOUT 300)
+
 # MG-3681: regression cases of the week's failures as product guards (tier_gate, never full or windows_only).
 mg_test_program(mg_core_tests regress_term_set_check mgl/regress_term_set_check.cpp)
 target_link_libraries(regress_term_set_check PRIVATE mg_core)

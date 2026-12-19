@@ -598,6 +598,17 @@ BuiltSong Builder::build() {
             if (n->literal) literalEnds[n->pitch] = n->start + n->length;
         }
     }
+    for (const auto& l : song_.lanes) {  // MG-3726 (research P2): a zero-length verbatim note is written, never silently
+        int count = 0, first = 0;
+        for (const auto& n : l.notes)
+            if (n.literal && n.length == 0) {
+                if (count == 0 || n.start < first) first = n.start;
+                ++count;
+            }
+        if (count)
+            remark("lane " + l.info.code + ": " + std::to_string(count) +
+                   " zero-length notes written (note-on and note-off on the same tick), first at tick " + std::to_string(first));
+    }
     for (const auto& e : d_.map)  // MG-3714: nothing may follow the end of track
         if (e.tick > song_.now + 4 * d_.ppq)
             py::raise("ValueError", "the MAP event of line " + std::to_string(e.line) + " lies after the end of the song");
