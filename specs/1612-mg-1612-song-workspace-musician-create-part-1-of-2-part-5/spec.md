@@ -13,6 +13,17 @@ switches to the new branch, or the active branch is not shown.]"
 A "favourite version" is a version the person named (a named version bookmark). The "take that is playing" is the material
 loaded in the studio's single playback (song, candidate audition or instrument preview).
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: What is a favourite version? → A: A named version (MG-380 bookmark).
+- Q: Is the active branch stored in the song? → A: No; it is session view state (as MG-382 branch switch).
+- Q: Does the new song load into the playback when nothing plays? → A: No; playback is never touched by this action, playing or not.
+- Q: Which branch kind is created? → A: An alternative (MG-381), head at the named version.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Branch while listening (Priority: P1)

@@ -13,6 +13,17 @@ commits before audition, or loses edits made during comping.]"
 A "draft take" is the head of a draft or alternative branch of the song (for example each generated or recorded attempt
 kept on its own branch). A "comp" combines bar ranges of tracks from several takes into one song.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: What is a take? → A: The head of a draft or alternative branch of the same song; 2..8 takes per comp, none equal to the target branch.
+- Q: Does an edit after the audition need a new audition? → A: Yes; accept requires that the comp's current content was auditioned.
+- Q: Which kind of version does accept store? → A: One version by the person, prepared against the head the session started from; the reason names the takes used.
+- Q: Is an unfinished comp saved? → A: No; it lives in the studio session only (nothing is written before accept).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Comp the best parts (Priority: P1)

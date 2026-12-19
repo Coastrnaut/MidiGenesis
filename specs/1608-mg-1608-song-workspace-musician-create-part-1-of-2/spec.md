@@ -13,6 +13,17 @@ differs from the preview, or dismiss still writes a version.]"
 A "strategy candidate" is the result of previewing one generator strategy (with its parameters, seed, role and bars) in the
 studio's Generators panel. The person hears and reads the preview, then either applies it to the song or dismisses it.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Should apply re-run the strategy when the preview is old? → A: Never; it writes the stored preview notes or refuses (`preview.differs`, or stale when the song changed).
+- Q: Does a preview that would lose notes get trimmed silently or refused? → A: Refused with the number of notes that would be dropped or shortened; the person previews again.
+- Q: Which kind of version does an apply store in a workspace? → A: One version made by the person, prepared against the version the preview was made from (stale rule of the workspace).
+- Q: Does dismiss record a 'rejected' decision? → A: No; dismiss writes nothing at all (the preview was never part of the song).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - What I heard is what I get (Priority: P1)

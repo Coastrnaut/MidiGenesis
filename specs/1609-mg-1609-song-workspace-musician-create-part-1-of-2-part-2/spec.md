@@ -13,6 +13,18 @@ or form.]"
 An "idea clip" is a range of bars in a version the person kept in the song workspace (a named version, a branch head or
 any other retained version). Clips are collected while sketching; this feature turns them into one song.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Where do idea clips come from? → A: Any retained version of the same song workspace (named version, branch head or version id) with a bar range.
+- Q: Does the arrangement replace the whole song or only add after it? → A: It replaces notes, chords and sections of the chosen branch's song; tempo, key, metre and track settings stay.
+- Q: How is the form shown? → A: One letter per distinct clip in order of first use (A, B, C...), reported with the result and written into the version's reason.
+- Q: How are default section names formed? → A: Section type with an initial capital and a per-type count ("Verse 1", "Verse 2"); a slot may give its own name.
+- Q: Which limits apply? → A: 1..64 slots, each clip 1..64 bars, total at most 1,024 bars.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Build a song from my sketches (Priority: P1)

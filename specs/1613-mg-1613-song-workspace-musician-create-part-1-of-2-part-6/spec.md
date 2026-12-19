@@ -11,6 +11,18 @@ with the syllable split and stress marks taken from the brief (no claim of autom
 covered by MG-039; MIDI 2.0 belongs to MG-1064. Neither gets an AC here." Test name chosen here (the ledger names none):
 `backlog.cap_0223.ac06_lyric_prosody_from_brief`.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which stress mark notation is used? → A: A leading apostrophe on a syllable; an apostrophe inside a syllable is text.
+- Q: Which track gets the lyric? → A: The first track with the lead role; without one the lyric is not set and the report says so.
+- Q: What grid are syllables placed on? → A: Eighth-note slots (the beat split in two in simple metres, the eighth in compound metres).
+- Q: How long is each note? → A: Until the next syllable's onset, at most one bar; the last syllable of a line lasts to its next strong slot.
+- Q: Where does the lyric start? → A: At the first verse section, else at bar 1.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Set my words to the melody (Priority: P1)
