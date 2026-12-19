@@ -2,7 +2,8 @@
 # -DCASE= join_first_pass | credit_only | short_evidence | labels | labels_planted. Dev fixture funk-002 and planted files
 # only; every file is written under DIR. labels and labels_planted also need -DCTEST= -DBUILD= -DCFG=, labels -DLIST=.
 # A list line "windows: NAME" names a guard registered on Windows only: labels requires it on a Windows host and skips it
-# elsewhere (-DHOST_WINDOWS=ON|OFF overrides the host, for the planted case).
+# elsewhere (-DHOST_WINDOWS=ON|OFF overrides the host, for the planted case). A line "qt: NAME" names a guard registered
+# only in the Qt build (a GUI test): labels requires it when -DHAS_QT=ON and skips it in the Qt-free core build.
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${DIR}")
 file(MAKE_DIRECTORY "${DIR}")
@@ -85,6 +86,10 @@ elseif(CASE STREQUAL "labels")
     if(NOT DEFINED HOST_WINDOWS)
         set(HOST_WINDOWS "${CMAKE_HOST_WIN32}")
     endif()
+    if(NOT DEFINED HAS_QT)
+        set(HAS_QT ON)
+    endif()
+    set(qt_skipped 0)
     file(STRINGS "${LIST}" lines REGEX "^[a-z_]")
     set(bad "")
     set(names "")
@@ -96,10 +101,16 @@ elseif(CASE STREQUAL "labels")
             else()
                 math(EXPR skipped "${skipped} + 1")
             endif()
+        elseif(line MATCHES "^qt: ([a-z_][a-z0-9_.]*)$")
+            if(HAS_QT)
+                list(APPEND names "${CMAKE_MATCH_1}")
+            else()
+                math(EXPR qt_skipped "${qt_skipped} + 1")
+            endif()
         elseif(line MATCHES "^[a-z_][a-z0-9_.]*$")
             list(APPEND names "${line}")
         else()
-            list(APPEND bad "${line}: not a test name or windows: NAME")
+            list(APPEND bad "${line}: not a test name, windows: NAME or qt: NAME")
         endif()
     endforeach()
     foreach(t IN LISTS names)
@@ -134,14 +145,19 @@ elseif(CASE STREQUAL "labels")
         message(FATAL_ERROR "regression guards not run by test-product: ${bad}")
     endif()
     list(LENGTH names k)
-    message("regress.labels: ${k} guards checked, ${skipped} Windows-only skipped")
+    message("regress.labels: ${k} guards checked, ${skipped} Windows-only skipped, ${qt_skipped} Qt-only skipped")
 elseif(CASE STREQUAL "labels_planted")
     # Planted lists through the labels case, on both host settings: a Windows-only guard that is not registered fails
     # only on Windows, an unknown prefix fails everywhere, and a registered Windows-only guard passes everywhere.
+    # A Qt-only guard that is not registered fails only with HAS_QT ON (QT, default ON).
     function(labels list host expected)
+        if(NOT DEFINED QT)
+            set(QT ON)
+        endif()
         file(WRITE "${DIR}/${list}.txt" "${ARGN}")
         execute_process(COMMAND "${CMAKE_COMMAND}" -DCASE=labels "-DCTEST=${CTEST}" "-DBUILD=${BUILD}" "-DCFG=${CFG}"
-                                "-DLIST=${DIR}/${list}.txt" "-DDIR=${DIR}/run" "-DHOST_WINDOWS=${host}" -P "${CMAKE_CURRENT_LIST_FILE}"
+                                "-DLIST=${DIR}/${list}.txt" "-DDIR=${DIR}/run" "-DHOST_WINDOWS=${host}" "-DHAS_QT=${QT}"
+                                -P "${CMAKE_CURRENT_LIST_FILE}"
                         RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
         string(REGEX REPLACE "[ \t\r\n]+" " " text "${o}${e}")  # message() wraps long lines
         if(NOT text MATCHES "${expected}")
@@ -155,6 +171,12 @@ elseif(CASE STREQUAL "labels_planted")
     labels(prefix OFF "macos: regress.labels: not a test name" "macos: regress.labels\n")
     labels(present ON "1 guards checked, 0 Windows-only skipped" "windows: regress.labels\n")
     labels(present OFF "0 guards checked, 1 Windows-only skipped" "windows: regress.labels\n")
+    set(qt_missing "regress.labels\nqt: regress.no_such_qt_guard\n")
+    set(QT ON)
+    labels(qt_missing OFF "regress.no_such_qt_guard: not registered" "${qt_missing}")
+    set(QT OFF)
+    labels(qt_missing OFF "1 guards checked, 0 Windows-only skipped, 1 Qt-only skipped" "${qt_missing}")
+    unset(QT)
 else()
     message(FATAL_ERROR "unknown CASE ${CASE}")
 endif()
