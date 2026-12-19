@@ -51,6 +51,8 @@ outro's matching ticks is 90, 80, 70, whose other sections play at 100, and the 
 ### Edge Cases
 
 - A tempo change exactly at a source section's start is the placed section's starting tempo.
+- A tempo change exactly at a source section's end belongs to the next section (its starting tempo), not to the
+  section that ends there.
 - Two placements whose tempos are equal at a boundary leave no duplicate tempo point.
 - The "later tempo change(s) dropped" notice no longer appears; a notice states how many tempo changes were carried.
 
@@ -63,7 +65,8 @@ outro's matching ticks is 90, 80, 70, whose other sections play at 100, and the 
   source within the template section, and not beyond the template section's end.
 - **FR-003**: The original song (its tempo map and everything else) MUST stay unchanged.
 - **FR-004**: Songs with a single tempo MUST give the same alternative as before (no new tempo points).
-- **FR-005**: The notices MUST state the number of tempo changes carried instead of the dropped-tempo notice.
+- **FR-005**: The notices MUST state the number of tempo changes carried instead of the dropped-tempo notice, as
+  "N tempo change(s) carried with their sections", and only when N is at least 1.
 
 ### Key Entities
 

@@ -23,6 +23,13 @@ Ownership: `[x]` means the reviewer judged the requirement-writing criterion met
 - [x] CHK007 - Is the single-tempo case covered (no change)? [Coverage, Spec §FR-004]
 - [x] CHK008 - Are material outside every section and duplicate boundary points covered? [Edge Case, Spec §Edge Cases, Clarifications]
 
+## Added by the checklist step (2026-12-19)
+
+- [x] CHK009 - Is the exact notice wording, and when it appears (only when at least one change is carried), specified? [Clarity, Spec §FR-005, Gap]
+- [x] CHK010 - Is a tempo change exactly at a source section's end defined (the next section's starting tempo, not an interior change)? [Edge Case, Spec §FR-001, FR-002, Gap]
+- [x] CHK011 - Is FR-001's "starts at its source tempo" consistent with SC-001's closing section back at 100 BPM after a ramp? [Consistency, Spec §FR-001, SC-001]
+- [x] CHK012 - Is the cut case (template section shorter than its source) covered by FR-002's "not beyond the template section's end"? [Coverage, Spec §FR-002]
+
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not modify markers.
