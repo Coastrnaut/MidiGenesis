@@ -20,6 +20,9 @@ namespace {
 constexpr Tick B = 1920;  // 4/4 at 480 ppq
 constexpr Tick Q = 480;
 
+// BPM to microseconds per quarter rounds (90 BPM -> 666667), so tempos compare within a small tolerance.
+bool bpmIs(double got, double want) { return got > want - 0.01 && got < want + 0.01; }
+
 Section sec(const char* label, const char* type, int start, int bars, double energy) {
     Section s;
     s.label = label;
@@ -100,9 +103,9 @@ MG_TEST_MAIN(template_tempo_check) {
         const auto& a = r.value();
         const TimeMap& tm = a.result.timeMap;
         CHECK(a.sections[2].sourceLabel == "outro");
-        CHECK(tm.bpmAt(11 * B + Q) == 90.0 && tm.bpmAt(11 * B + 2 * Q) == 80.0 && tm.bpmAt(11 * B + 3 * Q) == 70.0);  // 3 of 3
-        CHECK(tm.bpmAt(0) == 100.0 && tm.bpmAt(8 * B) == 100.0 && tm.bpmAt(11 * B) == 100.0);
-        CHECK(tm.bpmAt(12 * B) == 100.0 && tm.bpmAt(16 * B - 1) == 100.0);  // the closing verse at its own tempo
+        CHECK(bpmIs(tm.bpmAt(11 * B + Q), 90.0) && bpmIs(tm.bpmAt(11 * B + 2 * Q), 80.0) && bpmIs(tm.bpmAt(11 * B + 3 * Q), 70.0));  // 3 of 3
+        CHECK(bpmIs(tm.bpmAt(0), 100.0) && bpmIs(tm.bpmAt(8 * B), 100.0) && bpmIs(tm.bpmAt(11 * B), 100.0));
+        CHECK(bpmIs(tm.bpmAt(12 * B), 100.0) && bpmIs(tm.bpmAt(16 * B - 1), 100.0));  // the closing verse at its own tempo
         CHECK(tm.tempos().size() == 5);  // 100, 90, 80, 70, 100
         CHECK(sameTempos(s.timeMap, before));  // the original is untouched
         bool carriedNotice = false, droppedNotice = false;
@@ -120,16 +123,16 @@ MG_TEST_MAIN(template_tempo_check) {
         auto twice = adaptToTemplate(s, form({tsec("outro", "outro", 8, 0.3), tsec("verse", "verse", 4, 0.5)}));
         CHECK(twice.ok());
         const TimeMap& t2 = twice.value().result.timeMap;
-        CHECK(t2.bpmAt(3 * B + 3 * Q) == 70.0 && t2.bpmAt(4 * B) == 100.0 && t2.bpmAt(7 * B + 3 * Q) == 70.0 && t2.bpmAt(8 * B) == 100.0);
+        CHECK(bpmIs(t2.bpmAt(3 * B + 3 * Q), 70.0) && bpmIs(t2.bpmAt(4 * B), 100.0) && bpmIs(t2.bpmAt(7 * B + 3 * Q), 70.0) && bpmIs(t2.bpmAt(8 * B), 100.0));
         auto cut = adaptToTemplate(s, form({tsec("outro", "outro", 6, 0.3), tsec("verse", "verse", 4, 0.5)}));
         CHECK(cut.ok());
         const TimeMap& t3 = cut.value().result.timeMap;
-        CHECK(t3.bpmAt(3 * B + 3 * Q) == 70.0 && t3.bpmAt(4 * B) == 100.0 && t3.bpmAt(6 * B - 1) == 100.0 && t3.tempos().size() == 5);  // 100, 90, 80, 70, 100
+        CHECK(bpmIs(t3.bpmAt(3 * B + 3 * Q), 70.0) && bpmIs(t3.bpmAt(4 * B), 100.0) && bpmIs(t3.bpmAt(6 * B - 1), 100.0) && t3.tempos().size() == 5);  // 100, 90, 80, 70, 100
     }
     // SC-003: a single-tempo song keeps one tempo point.
     {
         auto r = adaptToTemplate(song(false), form({tsec("intro", "intro", 4, 0.3), tsec("outro", "outro", 8, 0.3)}));
-        CHECK(r.ok() && r.value().result.timeMap.tempos().size() == 1 && r.value().result.timeMap.bpmAt(0) == 100.0);
+        CHECK(r.ok() && r.value().result.timeMap.tempos().size() == 1 && bpmIs(r.value().result.timeMap.bpmAt(0), 100.0));
     }
     std::printf("template_tempo_check: OK\n");
     return 0;
