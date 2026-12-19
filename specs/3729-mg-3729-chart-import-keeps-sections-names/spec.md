@@ -89,7 +89,9 @@ marker names, and no `chart.import.text_dropped` loss for them.
 - Bars before the first marker form a section "Part 1".
 - A marker segment over 200 bars, or with over 4096 notes in one lane, splits into "Name", "Name 2", "Name 3".
 - An empty marker name: the section is named "Part k" (k its position).
-- Double quotes and line breaks are removed from names and titles; a name longer than 200 bytes is cut to 200.
+- Double quotes and line breaks are removed from names and titles, and text the chart reader would take as a comment
+  start is defused (";" becomes ",", "//" becomes "/", a "#" before a space is removed); a name longer than 200 bytes
+  is cut to 200 at a character boundary.
 - A track with two names: the first counts; the others are `track_names_dropped`.
 - A named track with no notes: its name is kept only when it equals the dialect name of a lane without notes (the
   export writes that track); otherwise it is `track_names_dropped`.

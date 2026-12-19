@@ -63,6 +63,7 @@ struct Song {
     std::vector<ProgramEv> programs;
     std::map<std::string, Loss> losses;
     std::vector<std::string> trackNames;  // per track: its first non-empty track name (MG-3728)
+    std::vector<MetaEv> markers;          // MG-3729: FF06 in (tick, track, file) order
     void lose(const std::string& code, int track, std::int64_t tick, std::int64_t n = 1) {
         auto& l = losses[code];
         if (l.count == 0) l.track = track, l.tick = tick;
@@ -94,9 +95,13 @@ Result<Song> readSong(const std::vector<std::uint8_t>& bytes) {
                     s.map.push_back({e.tick, k, e.data, ti, i});
                 else if (k == 0x2F) continue;
                 else if (k == 0x03) {
+                    // MG-3729: the first non-empty name of a track is accounted for after the lanes are known; any
+                    // other name is dropped.
                     auto& name = s.trackNames[static_cast<std::size_t>(ti)];
                     if (name.empty() && !e.data.empty()) name.assign(e.data.begin(), e.data.end());
-                    s.lose("chart.import.track_names_dropped", ti, e.tick);
+                    else s.lose("chart.import.track_names_dropped", ti, e.tick);
+                } else if (k == 0x06) {
+                    s.markers.push_back({e.tick, k, e.data, ti, i});
                 } else if (k >= 0x01 && k <= 0x07 && k != 0x03) s.lose("chart.import.text_dropped", ti, e.tick);
                 else s.lose("chart.import.meta_dropped", ti, e.tick);
                 continue;
@@ -143,6 +148,9 @@ Result<Song> readSong(const std::vector<std::uint8_t>& bytes) {
             }
     }
     std::stable_sort(s.map.begin(), s.map.end(), [](const MetaEv& a, const MetaEv& b) {
+        return std::tie(a.tick, a.track, a.index) < std::tie(b.tick, b.track, b.index);
+    });
+    std::stable_sort(s.markers.begin(), s.markers.end(), [](const MetaEv& a, const MetaEv& b) {
         return std::tie(a.tick, a.track, a.index) < std::tie(b.tick, b.track, b.index);
     });
     std::stable_sort(s.programs.begin(), s.programs.end(), [](const ProgramEv& a, const ProgramEv& b) {
@@ -210,8 +218,8 @@ std::vector<Bar> layBars(const Song& s, std::int64_t end) {
         Metre m{4, 4};
         auto it = sig.begin();
         std::int64_t t = 0;
-        while (t < end || it != sig.end()) {
-            if (it != sig.end() && it->first < t) {  // a signature inside the last bar: does not fit
+        while (t < end) {  // MG-3729: a signature at or after the final bar line adds no bar
+            if (it != sig.end() && it->first < t) {  // a signature inside the previous bar: does not fit
                 musical = false;
                 break;
             }
@@ -220,6 +228,7 @@ std::vector<Bar> layBars(const Song& s, std::int64_t end) {
             bars.push_back({t, m, size});
             t += size;
         }
+        if (musical && it != sig.end() && it->first < t) musical = false;  // a signature inside the last bar
     }
     if (!musical) {
         bars.clear();
@@ -230,6 +239,33 @@ std::vector<Bar> layBars(const Song& s, std::int64_t end) {
 }
 
 std::string metreText(const Metre& m) { return std::to_string(m.num) + "/" + std::to_string(m.den); }
+
+// MG-3729: a title, section or lane name the chart text can hold: no double quote or line break, nothing the chart
+// reader takes as a comment start (";" becomes ",", "//" becomes "/", a "#" before a space goes), spaces trimmed, at
+// most 200 bytes, cut at a character boundary.
+std::string cleanName(const std::vector<std::uint8_t>& raw) {
+    std::string out;
+    for (std::size_t i = 0; i < raw.size(); ++i) {
+        char c = static_cast<char>(raw[i]);
+        if (c == '"' || c == '\r' || c == '\n') continue;
+        if (c == '\t') c = ' ';
+        if (c == ';') c = ',';
+        if (c == '/' && !out.empty() && out.back() == '/') continue;
+        if (c == '#' && i + 1 < raw.size() && (raw[i + 1] == ' ' || raw[i + 1] == '\t')) continue;
+        out += c;
+    }
+    std::size_t a = 0, b = out.size();
+    while (a < b && out[a] == ' ') ++a;
+    while (b > a && out[b - 1] == ' ') --b;
+    out = out.substr(a, b - a);
+    if (out.size() > 200) {
+        std::size_t cut = 200;
+        while (cut > 0 && (static_cast<unsigned char>(out[cut]) & 0xC0) == 0x80) --cut;
+        out.resize(cut);
+        while (!out.empty() && out.back() == ' ') out.pop_back();
+    }
+    return out;
+}
 
 struct Placed {
     SrcNote note;
@@ -471,18 +507,16 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
                                   {"drum", pc.channel == kPercussionChannel}, {"notes", static_cast<std::int64_t>(pc.notes.size())},
                                   {"lane_from", pc.from}, {"lanes", codes}});
     }
-    {
-        Json diags = Json::array();
-        for (const auto& [code, d] : diagnostics) diags.push(JsonObject{{"code", code}, {"count", d.first}, {"track", d.second}});
-        rep["diagnostics"] = diags;
-    }
     rep["parts"] = partsJson;
 
     // Bars and sections.
-    std::int64_t need = 1;
-    for (const auto& n : song.notes) need = std::max({need, n.onset + n.duration, n.onset + 1});
-    for (const auto& e : song.map) need = std::max(need, e.tick);
-    const auto bars = layBars(song, need);
+    // MG-3729: bars cover the onsets; a note end or map event at most four quarter notes past the last bar line lies in
+    // the export's end-of-track tail and needs no bar of its own. Anything later: bars cover every end, as before.
+    std::int64_t needOn = 1, needAll = 1;
+    for (const auto& n : song.notes) needOn = std::max(needOn, n.onset + 1), needAll = std::max({needAll, n.onset + n.duration, n.onset + 1});
+    for (const auto& e : song.map) needAll = std::max(needAll, e.tick);
+    auto bars = layBars(song, needOn);
+    if (needAll > bars.back().start + bars.back().size + 4LL * song.ppq) bars = layBars(song, needAll);
     const std::size_t nb = bars.size();
     const std::int64_t songEnd = bars.back().start + bars.back().size;
     // crossed[b]: a note sounds across the bar line at the start of bar b (b = nb is the song end, never crossed).
@@ -503,32 +537,121 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
         run += crossDiff[b];
         crossed[b] = run != 0;
     }
-    std::vector<std::pair<std::size_t, std::size_t>> sections;  // [first bar, end bar)
-    for (std::size_t b0 = 0; b0 < nb;) {
-        std::map<int, int> count;
-        std::size_t best = 0;
-        for (std::size_t b = b0 + 1; b <= nb && b - b0 <= static_cast<std::size_t>(kMaxSectionBars); ++b) {
-            bool full = false;
-            for (const auto& [li, c] : perBar[b - 1])
-                if ((count[li] += c) > kMaxTakeNotes) full = true;
-            if (full) break;
-            if (b == nb || !crossed[b]) best = b;
+    // Sections (MG-3729): marker starts, moved to the nearest free bar line or merged; each segment cut by the size limits.
+    struct Start {
+        std::size_t bar;
+        std::string name;
+    };
+    std::vector<Start> marks;
+    {
+        std::vector<std::pair<std::size_t, std::string>> snapped;  // (bar line, name); bar line nb = the song end
+        for (const auto& m : song.markers) {
+            const auto up = static_cast<std::size_t>(std::lower_bound(starts.begin(), starts.end(), m.tick) - starts.begin());
+            std::size_t b = up;
+            const std::int64_t upTick = up < nb ? starts[up] : songEnd;
+            if (upTick != m.tick && up > 0 && m.tick - starts[up - 1] <= upTick - m.tick) b = up - 1;
+            const std::int64_t at = b < nb ? starts[b] : songEnd;
+            if (at != m.tick) diagnose("chart.import.marker_moved", m.track);
+            if (b >= nb) {
+                song.lose("chart.import.markers_dropped", m.track, m.tick);
+                continue;
+            }
+            snapped.push_back({b, cleanName(m.data)});
         }
-        if (best == 0)
-            return refuse("chart.import.no_section_cut",
-                          "no bar line within " + std::to_string(kMaxSectionBars) + " bars from tick " + std::to_string(bars[b0].start) +
-                              " is free of sounding notes (or one lane has over " + std::to_string(kMaxTakeNotes) + " notes there)",
-                          -1, bars[b0].start);
-        sections.push_back({b0, best});
-        b0 = best;
+        for (std::size_t i = 0; i < snapped.size(); ++i) {
+            std::size_t b = snapped[i].first;
+            const std::size_t prev = marks.empty() ? 0 : marks.back().bar + 1;  // the first bar a start may take
+            std::size_t next = nb;
+            for (std::size_t j = i + 1; j < snapped.size(); ++j)
+                if (snapped[j].first > b) {
+                    next = snapped[j].first;
+                    break;
+                }
+            bool ok = b >= prev && (b == 0 || !crossed[b]);
+            if (!ok && b >= prev) {  // the nearest free bar line strictly between the neighbouring starts, earlier on a tie
+                for (std::size_t d = 1; !ok && (b >= prev + d || b + d < next); ++d) {
+                    if (b >= prev + d && (b - d == 0 || !crossed[b - d])) b -= d, ok = true;
+                    else if (b + d < next && !crossed[b + d]) b += d, ok = true;
+                }
+                if (ok) diagnose("chart.import.marker_moved", -1);
+            }
+            if (!ok) {
+                song.lose("chart.import.markers_dropped", -1, -1);
+                continue;
+            }
+            marks.push_back({b, snapped[i].second});
+        }
+    }
+    if (song.markers.empty()) diagnose("chart.import.no_markers", -1);
+    std::vector<Start> segments;
+    if (marks.empty() || marks.front().bar > 0) segments.push_back({0, std::string()});
+    for (const auto& m : marks) segments.push_back(m);
+    struct Sec {
+        std::size_t b0, b1;
+        std::string name;
+    };
+    std::vector<Sec> sections;  // [first bar, end bar)
+    for (std::size_t si = 0; si < segments.size(); ++si) {
+        const std::size_t segEnd = si + 1 < segments.size() ? segments[si + 1].bar : nb;
+        int piece = 0;
+        for (std::size_t b0 = segments[si].bar; b0 < segEnd;) {
+            std::map<int, int> count;
+            std::size_t best = 0;
+            for (std::size_t b = b0 + 1; b <= segEnd && b - b0 <= static_cast<std::size_t>(kMaxSectionBars); ++b) {
+                bool full = false;
+                for (const auto& [li, c] : perBar[b - 1])
+                    if ((count[li] += c) > kMaxTakeNotes) full = true;
+                if (full) break;
+                if (b == segEnd || !crossed[b]) best = b;
+            }
+            if (best == 0)
+                return refuse("chart.import.no_section_cut",
+                              "no bar line within " + std::to_string(kMaxSectionBars) + " bars from tick " + std::to_string(bars[b0].start) +
+                                  " is free of sounding notes (or one lane has over " + std::to_string(kMaxTakeNotes) + " notes there)",
+                              -1, bars[b0].start);
+            ++piece;
+            std::string name = segments[si].name;
+            if (name.empty()) name = "Part " + std::to_string(sections.size() + 1);
+            else if (piece > 1) name += " " + std::to_string(piece);
+            sections.push_back({b0, best, name});
+            b0 = best;
+        }
+    }
+
+    // Title (MG-3729): the caller's, else track 0's first name, else "Imported MIDI".
+    std::string title = cleanName({options.title.begin(), options.title.end()});
+    if (title.empty() && song.tracks > 0) title = cleanName({song.trackNames[0].begin(), song.trackNames[0].end()});
+    const bool titleFromTrack0 = options.title.empty() && !title.empty();
+    if (title.empty()) {
+        title = "Imported MIDI";
+        diagnose("chart.import.no_title", -1);
+    }
+
+    // Lane names (MG-3729) and the track names they keep.
+    std::map<int, std::string> laneName;
+    std::set<int> namedTracks;
+    for (const auto& pc : pieces) {
+        namedTracks.insert(pc.track);
+        const std::string n = cleanName({pc.name.begin(), pc.name.end()});
+        if (!n.empty() && n != info.lanes[static_cast<std::size_t>(pc.lanes[0])].trackName && !laneName.count(pc.lanes[0]))
+            laneName[pc.lanes[0]] = n;
+    }
+    for (int ti = 0; ti < song.tracks; ++ti) {
+        const auto& n = song.trackNames[static_cast<std::size_t>(ti)];
+        if (n.empty() || namedTracks.count(ti) || (ti == 0 && titleFromTrack0)) continue;
+        bool written = false;  // a track without notes: kept when the export writes a lane without notes under that name
+        for (std::size_t i = 0; i < info.lanes.size(); ++i)
+            if (info.lanes[i].trackName == n && !laneMidi.count(static_cast<int>(i))) written = true;
+        if (!written) song.lose("chart.import.track_names_dropped", ti, 0);
+    }
+    {
+        Json diags = Json::array();
+        for (const auto& [code, d] : diagnostics) diags.push(JsonObject{{"code", code}, {"count", d.first}, {"track", d.second}});
+        rep["diagnostics"] = diags;
     }
 
     // The chart text.
     std::ostringstream o;
-    std::string title = options.title;
-    std::erase(title, '"');
-    std::erase(title, '\n');
-    std::erase(title, '\r');
     o << "CHART 3\n# Imported from MIDI by midigenesis chart-import (MG-3714); source sha256 " << sha256Hex(bytes) << "\n";
     o << "SONG \"" << title << "\"\n";
     o << "PPQ " << song.ppq << "\n";
@@ -550,6 +673,7 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
     for (const auto& [li, cp] : laneMidi) {
         o << "LANE " << info.lanes[static_cast<std::size_t>(li)].code << " channel=" << cp.first + 1;
         if (cp.second) o << " program=" << *cp.second;
+        if (laneName.count(li)) o << " name=\"" << laneName.at(li) << "\"";
         o << "\n";
     }
     std::vector<std::vector<const Placed*>> laneNotes(info.lanes.size());
@@ -560,10 +684,9 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
         for (const auto* pl : all) laneNotes[static_cast<std::size_t>(pl->lane)].push_back(pl);
     }
     std::vector<std::size_t> cursor(info.lanes.size(), 0);
-    int k = 0;
-    for (const auto& [b0, b1] : sections) {
+    for (const auto& [b0, b1, secName] : sections) {
         const std::int64_t s0 = bars[b0].start, s1 = b1 < nb ? bars[b1].start : songEnd;
-        o << "SECTION \"Part " << ++k << "\" bars=" << (b1 - b0) << " metre=" << metreText(bars[b0].metre) << "\n";
+        o << "SECTION \"" << secName << "\" bars=" << (b1 - b0) << " metre=" << metreText(bars[b0].metre) << "\n";
         for (std::size_t b = b0 + 1; b < b1;) {  // METRE lines for runs of bars that differ from the section's first
             std::size_t e = b;
             while (e < b1 && bars[e].metre == bars[b].metre) ++e;
