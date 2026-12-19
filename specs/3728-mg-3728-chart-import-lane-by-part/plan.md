@@ -47,7 +47,7 @@ tests/cli/chart_import.cmake    warning on stderr, exit 0
 
 1. Read: each note keeps its track (already stored). Track names: the first non-empty FF03 per track.
 2. Parts: group notes by (track, channel), ordered by track then channel. The program is the one in effect on the
-   channel at the part's first note (as before, per channel). Unused program changes are still reported.
+   channel at the channel's first note (as before, per channel). Unused program changes are still reported.
 3. Overlap packing first (per part, as now) gives each part k >= 1 lane slots; slot 0 is the primary.
 4. Primary lanes: pass 1 named parts (research.md R1), pass 2 drum-pitch or program parts (R2, R3), pass 3 order.
    A preferred lane that is taken skips to the next step. Then extra slots take free lanes from the pools.

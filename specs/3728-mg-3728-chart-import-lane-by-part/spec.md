@@ -102,7 +102,8 @@ dialect's order, as before, and a warning names it.
 ### Functional Requirements
 
 - **FR-001**: A part is the notes of one source track and one channel. Parts are ordered by track index, then channel.
-- **FR-002**: A part's track name is the first non-empty track name (FF03) of its source track.
+- **FR-002**: A part's track name is the first non-empty track name (FF03) of its source track; a track without one
+  gives no name (null in the report), and later names on the same track are ignored.
 - **FR-003**: A track name names a lane when, compared case-insensitively after trimming spaces, it equals the lane's
   dialect track name, or it equals the lane's code, or it is the factory form "NN Name" where NN (one or two digits)
   is the lane's number in the dialect's track order (1-based) and the first word of Name equals the first word of the
@@ -118,8 +119,9 @@ dialect's order, as before, and a warning names it.
   prints each warning as `warning: <code>: <message>` on standard error. Neither changes the exit code.
 - **FR-007**: Each report part lists `track` (source track index), `track_name` (or null), `channel`, `program` (or
   null), `drum`, `notes`, `lane_from` and `lanes`.
-- **FR-008**: The program of a part is the program in effect on its channel at the part's first note; every lane of a
-  channel's parts carries the channel's program on its LANE line, so the exported channel has the same program.
+- **FR-008**: A channel's program is the program in effect on that channel at the channel's first note (as in MG-3714);
+  every part on the channel uses it (also for the program table), and every lane of the channel carries it on its LANE
+  line, so the exported channel has the same program.
 - **FR-009**: Same-pitch overlaps of a part take extra lanes from the pools (drum parts the drum pool first) after all
   primary lanes are chosen.
 - **FR-010**: The self-check compares the exported song with the source per channel (program and notes), as before.
