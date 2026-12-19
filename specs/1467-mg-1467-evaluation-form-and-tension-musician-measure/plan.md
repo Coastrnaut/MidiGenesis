@@ -14,7 +14,7 @@ acceptance item and the carried MG-1505 item on a planted song.
 **Language/Version**: C++20 (MSVC primary; GCC and Clang through the same code).
 **Primary Dependencies**: `Composition` (score.h: sections, tracks, time map), `roleName`.
 **Storage**: none.
-**Testing**: `tests/core_standalone/section_texture_check.cpp` (runner `mg_core_tests`), parts `texture` and
+**Testing**: `tests/analysis/section_texture_check.cpp` (runner `mg_core_tests`), parts `texture` and
 `trajectory`, registered in `tests/analysis/CMakeLists.txt` as `backlog.cap_0144.ac01_trace_role_entrie_exit_section`
 and `backlog.cap_0166.ac01_show_entering_dropped_voice`.
 **Target Platform**: Windows of record; Linux and macOS through the same code.
@@ -34,7 +34,7 @@ and `backlog.cap_0166.ac01_show_entering_dropped_voice`.
 ```text
 include/midigenesis/analysis/section_texture.h   new
 src/analysis/section_texture.cpp                 new (globbed into mg_core)
-tests/core_standalone/section_texture_check.cpp  new
+tests/analysis/section_texture_check.cpp  new
 tests/analysis/CMakeLists.txt                    registration
 ```
 
