@@ -22,7 +22,7 @@ file(WRITE "${DIR}/clean.mgchart" "${head}SWELL 1 40 > 120 16\nM [C4 E4 G4] 16\n
 
 # AC-1: 20 controls after the last note: summary count 20, exit 0, MIDI written.
 run(0 midi-export "${DIR}/dips.mgchart" --dialect funk --out "${DIR}/dips.mid")
-if(NOT OUT MATCHES "^midi-export: warnings=20 unplayed_controls=20 \\(chart\\.control\\.outside=20\\)\n$" OR NOT EXISTS "${DIR}/dips.mid")
+if(NOT OUT MATCHES "^midi-export: warnings=20 unplayed_controls=20 \\(chart\\.control\\.outside=20\\) programs=0\n$" OR NOT EXISTS "${DIR}/dips.mid")
     message(FATAL_ERROR "AC-1: unexpected summary or no MIDI: ${OUT}")
 endif()
 # AC-2: --strict-warnings exits 5 and writes nothing.
@@ -56,7 +56,7 @@ if(NOT schema STREQUAL "mg.chart.lint/1" OR NOT count EQUAL 20 OR NOT listed EQU
 endif()
 # Clean chart: no findings, summary zero, strict changes nothing (bytes equal).
 run(0 midi-export "${DIR}/clean.mgchart" --dialect funk --out "${DIR}/clean.mid")
-if(NOT OUT STREQUAL "midi-export: warnings=0 unplayed_controls=0\n")
+if(NOT OUT STREQUAL "midi-export: warnings=0 unplayed_controls=0 programs=0\n")
     message(FATAL_ERROR "clean export summary: ${OUT}")
 endif()
 run(0 midi-export "${DIR}/clean.mgchart" --dialect funk --out "${DIR}/clean-strict.mid" --strict-warnings)

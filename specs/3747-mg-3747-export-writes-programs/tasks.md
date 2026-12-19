@@ -5,30 +5,30 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Pin the pre-feature MIDI hash of a planted chart without SOUND lines (and of the same chart under the opt-out) for tests/cli/chart_sound_programs.cmake, built with the unchanged binary
+- [X] T001 Pin the pre-feature MIDI hash of a planted chart without SOUND lines (and of the same chart under the opt-out) for tests/cli/chart_sound_programs.cmake, built with the unchanged binary
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `ChartDocument::soundPrograms` (target lane code or KIT -> program 0..127 and line; last line wins), `ExpandOptions::soundPrograms` (default false) and `BuiltLane::programSource` ("", "lane", "sound", "kit") to include/midigenesis/mgl/chart.h
-- [ ] T003 Keep the program and line of each SOUND line with a program in Reader::doSound, src/mgl/chart_reader.cpp (validation and warnings unchanged)
+- [X] T002 Add `ChartDocument::soundPrograms` (target lane code or KIT -> program 0..127 and line; last line wins), `ExpandOptions::soundPrograms` (default false) and `BuiltLane::programSource` ("", "lane", "sound", "kit") to include/midigenesis/mgl/chart.h
+- [X] T003 Keep the program and line of each SOUND line with a program in Reader::doSound, src/mgl/chart_reader.cpp (validation and warnings unchanged)
 
 ## Phase 3: User Story 1 - programs in the exported MIDI (P1)
 
-- [ ] T004 [US1] In the Builder (src/mgl/chart_expand.cpp), with options.soundPrograms, set each lane's program by the precedence LANE > own SOUND > SOUND KIT (dialect drum lanes only) and drop the CHART 3 "warning: SOUND writes nothing" problem of each applied line
-- [ ] T005 [US1] In src/cli/main.cpp cmdChartMidiExport set options.soundPrograms unless `--no-program-changes` or `--reader-check`; print `programs: <track>=<p>; ...` and one `warning chart.sound.shared_channel: ...` per shared channel on standard error (counted as warnings); append ` programs=<n>` to the summary line
-- [ ] T006 [P] [US1] In src/mcp/tools/mgl_tools.cpp chart.export_midi set options.soundPrograms = true (schemas unchanged)
+- [X] T004 [US1] In the Builder (src/mgl/chart_expand.cpp), with options.soundPrograms, set each lane's program by the precedence LANE > own SOUND > SOUND KIT (dialect drum lanes only) and drop the CHART 3 "warning: SOUND writes nothing" problem of each applied line
+- [X] T005 [US1] In src/cli/main.cpp cmdChartMidiExport set options.soundPrograms unless `--no-program-changes` or `--reader-check`; print `programs: <track>=<p>; ...` and one `warning chart.sound.shared_channel: ...` per shared channel on standard error (counted as warnings); append ` programs=<n>` to the summary line
+- [X] T006 [P] [US1] In src/mcp/tools/mgl_tools.cpp chart.export_midi set options.soundPrograms = true (schemas unchanged)
 
 ## Phase 4: User Story 2 - opt out (P2)
 
-- [ ] T007 [US2] Accept `--no-program-changes` on the chart path of midi-export (argument count) and print `programs: none written (--no-program-changes)` and ` programs=off`
+- [X] T007 [US2] Accept `--no-program-changes` on the chart path of midi-export (argument count) and print `programs: none written (--no-program-changes)` and ` programs=off`
 
 ## Phase 5: User Story 3 - charts without SOUND unchanged (P1)
 
-- [ ] T008 [US3] Write tests/cli/chart_sound_programs.cmake (AC-1 track Program Change parse, AC-2 opt-out, AC-3 pinned hashes, KIT, LANE precedence, shared-channel warning) and register `cli.chart_sound_programs` in tests/cli/CMakeLists.txt
+- [X] T008 [US3] Write tests/cli/chart_sound_programs.cmake (AC-1 track Program Change parse, AC-2 opt-out, AC-3 pinned hashes, KIT, LANE precedence, shared-channel warning) and register `cli.chart_sound_programs` in tests/cli/CMakeLists.txt
 
 ## Phase 6: Polish
 
-- [ ] T009 Update the midi-export usage line in src/cli/main.cpp with `[--no-program-changes]`
+- [X] T009 Update the midi-export usage line in src/cli/main.cpp with `[--no-program-changes]`
 - [ ] T010 Build midigenesis and mg_core_tests; run `cli.chart_sound_programs`, `^cli\.chart`, `mcp.chart_cli_parity`, `^mgl\.chart` and the factory reprove tests
 
 ## Dependencies
