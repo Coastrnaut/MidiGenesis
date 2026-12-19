@@ -10,6 +10,13 @@
 dependency-conflicting proposals are refused. AC-2 refuse pitch outside instrument range: refused with range named.
 AC-3 refuse proposal duplicate note field: refused in preview and apply.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Should the range guard also refuse a pitch outside a role-default range when the track's program is not catalogued? → A: No. Only a range that comes from the track's own program refuses (lead default, conservative: MG-3712 showed role-default fallbacks give false faults; reversible).
+- Q: Does a proposal that duplicates a note already duplicated in the base (two identical untouched notes) get refused? → A: No. Only a duplicate where at least one of the two notes was added or changed by the proposal is refused; the proposal is not blamed for the base.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Only proposals that really depend on each other are refused (Priority: P1)
