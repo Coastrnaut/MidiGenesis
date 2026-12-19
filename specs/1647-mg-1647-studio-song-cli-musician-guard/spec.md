@@ -10,6 +10,19 @@
 planted extra input never appears in it. Test `backlog.cap_0233.ac01_expectation_explanation_only_model_inputs` [fail:
 The explanation lists a feature the model does not read.]
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: What is the command called and where does the song come from? → A: `studio melody expectancy`, reading the song like the
+  other read-only studio commands (`--input FILE` or `--project DIR`), in both programs that host the studio family.
+- Q: Which track is "the lead track"? → A: The first track whose role is lead; without one, the first pitched track that is
+  not drums or percussion. `--track N` (a track index, from 0) overrides it and must name a pitched track.
+- Q: How is an absent input shown? → A: As `null` under its own name, so the list of names is the same on every note.
+- Q: Is the output limited in size? → A: No limit beyond the song's own notes; the command is read-only and offline.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See why a melody note is expected or surprising (Priority: P1)
@@ -40,7 +53,7 @@ explanation changes.
 ### Edge Cases
 
 - A melody of one note: no note can be scored; the answer lists no scored notes and says why.
-- The second note has no pitch before the previous one: its inputs list that input as absent, and the total equals the
+- The second note has no pitch before the previous one: its inputs list that input as `null`, and the total equals the
   proximity part, as the model defines.
 - Two melody notes start together: the higher one is the melody note.
 - A song without a pitched track: refused as a usage error naming the missing melody.
@@ -50,7 +63,8 @@ explanation changes.
 ### Functional Requirements
 
 - **FR-001**: The studio command line MUST offer a read-only command that explains the melodic expectancy of every note of
-  one melody track (chosen with `--track N`; by default the lead track, else the first pitched track).
+  one melody track (`studio melody expectancy`; chosen with `--track N`; by default the first lead-role track, else the
+  first pitched track that is not drums or percussion).
 - **FR-002**: Each scored note MUST give its position (tick, bar.beat.tick), its pitch, its `inputs` (exactly the inputs
   the model reads, by name and value), the four parts of the score and the total.
 - **FR-003**: The answer MUST carry one song-wide `model_inputs` list, taken from the same definition the model uses, so
