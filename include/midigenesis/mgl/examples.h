@@ -23,7 +23,9 @@ struct ModelExample {
 // Gate f52ec5600 fix: rules reworded shorter (same constructs, keywords and rules) so the composed plan prompt v3 fits
 // its 13,600-byte budget after the MGL language revisions; replaced
 // 22255902d30c79d16c4da1385d156789cb5966b26e9b1c237e8f9b9ffb4d3bad (MG-1393..1409 text).
-inline constexpr const char* kModelReferenceSha256 = "d83d159a6542f7d978deb571fad09d23a5b3acc5944fa52d0a7c467ca15f71da";
+// MG-3763: the GENRE rule says GENRE fills open tracks (note mgl.compile.genre_default); replaced
+// d83d159a6542f7d978deb571fad09d23a5b3acc5944fa52d0a7c467ca15f71da (GENRE "changes no note").
+inline constexpr const char* kModelReferenceSha256 = "afae0543968dcb3583f5534440c7f42a48dd1c2cbac218d0c7c7fe744cd201b4";
 
 const std::vector<ModelExample>& modelExamples();
 std::string modelReference();
