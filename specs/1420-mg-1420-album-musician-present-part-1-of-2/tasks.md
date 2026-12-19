@@ -31,6 +31,12 @@
 
 - [x] T011 Build the Release preset and run the three tests; record results here
 
+## Implement step (Skill tool, 2026-12-19)
+
+Run through `/speckit-implement`: checklists pass (views 19/19, requirements 16/16), T001-T011 done and marked; no task
+open, so no code changed. The four MG-1420 tests passed in the group run of 2026-12-19 (build/g027-t4.log). The panels
+are not docked: the ACs do not name the studio window (coordinator ruling).
+
 ## Dependencies
 
 T001 -> T002 -> T003/T004; T005/T006 after T002; T007 -> T008; T009/T010 after T007. US2 and US3 are independent of each other.
