@@ -32,6 +32,11 @@ fixtures only: no delivered song, chart or title is used by this feature.
   only. Text: one line per finding, `<code> line <N>: <message>`, in source order, then `lint: unplayed_controls=<U>`.
   JSON: `{"schema":"mg.chart.lint/1","source_sha256":...,"unplayed_controls":U,"findings":[{"code","line","message"}]}`.
   Exit 0 when U is 0, 5 when U > 0, 2 usage, 3 unreadable file, 4 a chart that cannot be read (fatal or error).
+- Q: What is counted in `warnings=`? → A: the warning lines the export already prints on standard error: reader
+  diagnostics of severity warning plus the chart's own problem lines of severity warning; notes are not counted. With
+  `--legacy-reader` each tolerated error also counts as a warning.
+- Q: Is the summary printed with `--reader-check`? → A: no; `--reader-check` keeps its single JSON object on standard
+  output unchanged (it writes no MIDI). `--strict-warnings` still refuses there with exit 5 when a warning exists.
 - Q: Does the lint list other warnings? → A: no; it lists exactly the unplayed-control findings that the export counts,
   so the two numbers always agree (AC-3).
 
