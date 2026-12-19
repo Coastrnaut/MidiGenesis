@@ -38,13 +38,13 @@ if(lane LESS 0 OR program LESS 0)
 endif()
 run(0 midi-export "${DIR}/a.mgchart" --dialect funk --out "${DIR}/a.mid")
 run(0 chart-import "${DIR}/src.mid" --dialect industrial --out "${DIR}/i.mgchart")
-# MG-3720 (research P4): a chart written by chart-import exports again with the same dialect, for each dialect.
-run(0 midi-export "${DIR}/i.mgchart" --dialect industrial --out "${DIR}/i.mid")
 # MG-3728: in industrial the "09 Synth bass" track names no lane and has no program, so it takes a lane by order with a
 # warning on standard error (exit 0); the funk import names every lane and warns about nothing.
 if(NOT detail MATCHES "warning: chart\\.import\\.lane_by_order: 1 part")
     message(FATAL_ERROR "Expected the lane_by_order warning: ${detail}")
 endif()
+# MG-3720 (research P4): a chart written by chart-import exports again with the same dialect, for each dialect.
+run(0 midi-export "${DIR}/i.mgchart" --dialect industrial --out "${DIR}/i.mid")
 run(0 chart-import "${DIR}/src.mid" --out "${DIR}/f.mgchart")
 if(detail MATCHES "lane_by_order")
     message(FATAL_ERROR "Unexpected lane_by_order warning on the funk import: ${detail}")

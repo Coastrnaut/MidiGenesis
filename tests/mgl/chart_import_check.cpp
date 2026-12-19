@@ -346,7 +346,7 @@ MG_TEST_MAIN(chart_import_check) {
             check(has("17 Trumpet", 1, -1) && tracks.at("17 Trumpet").size() == 8, "AC-4: the trumpet notes are on track 17 Trumpet");
             // MG-3729: the abbreviated source name is kept as the bass lane's track name (LANE name=).
             check(has("08 Electric bass", 7, -1) && tracks.at("08 Electric bass").size() == 8, "AC-4: the bass notes are on the bass track");
-            check(has("01 Kick", 9, 36) && has("02 Snare and ghost notes", 9, 38) && has("03 Hi-hat", 9, 42),
+            check(has("01 Kick", 9, 36) && has("02 snare and ghost notes", 9, 38)  /* MG-3729: the source spelling */ && has("03 Hi-hat", 9, 42),
                   "AC-4: each drum lane on its own track");
         }
     }

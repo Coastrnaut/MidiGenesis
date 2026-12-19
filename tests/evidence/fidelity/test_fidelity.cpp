@@ -361,7 +361,7 @@ void runCase(const fs::path& tmp) {
     put(tmp / "badjson" / "members.json", read(tmp / "m" / "members.json"));
     const Run bad = cli({"fidelity-report", "--rows", pathToUtf8(tmp / "j1" / "rows.tsv"), "--run", pathToUtf8(tmp / "j1" / "run.json"),
                          "--members", pathToUtf8(tmp / "badjson" / "members.json"), "--out", pathToUtf8(tmp / "report3.json")});
-    check(bad.exit == 5 && bad.err.find("runner_fault") != std::string::npos && !fs::exists(tmp / "report3.json"),
+    check(bad.exit == 5 && bad.err.find("does not hash to the members_sha256") != std::string::npos && !fs::exists(tmp / "report3.json"),
           "a members.json whose members.tsv does not match is a runner fault");
     const Run runJ = cli({"fidelity-run", "--members", pathToUtf8(tmp / "m" / "members.json"), "--members-sha256", sha, "--midigenesis",
                           selfPath, "--out-dir", pathToUtf8(tmp / "viajson"), "--set-b-dialect", "funk", "--import-command", "stub-import"});
@@ -441,10 +441,10 @@ void runnerCase(const fs::path& tmp) {
     check(missing.exit == 5 && !fs::exists(tmp / "missing" / "out" / "run.json"), "a missing product is a runner fault before any row");
     // US4: a hang becomes a category-2 timeout row; the other row runs.
     put(tmp / "h" / "hang.mid", bytes);
-    const Run hang = runList(tmp / "hangrun",
+    const Run hang = runList(tmp / "slowrun",
                              memberList({{"h1", pathToUtf8(tmp / "h" / "hang.mid"), sha256(bytes), "funk"}, {"x1", memberPath, sha256(bytes), "funk"}}),
                              {"--stage-timeout", "2"});
-    const std::string hrows = read(tmp / "hangrun" / "out" / "rows.tsv");
+    const std::string hrows = read(tmp / "slowrun" / "out" / "rows.tsv");
     check(hang.exit == 0 && hrows.find("B\th1\timport\t0\t") != std::string::npos && hrows.find("import:timeout") != std::string::npos &&
               hrows.find("B\tx1\tcompare\t1\t") != std::string::npos,
           "a hanging stage is a timeout row (category 2) and the run goes on: " + hang.err + hrows);

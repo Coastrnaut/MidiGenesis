@@ -84,7 +84,9 @@ list with a reason.
 - **FR-008**: CTest MUST run the check on the repository's specs folder with `tools/evidence/contract_options_known.txt`.
 - **FR-009**: A planted test MUST cover a good line, a missing option and an unknown command.
 - **FR-010**: Drift in contracts of features not yet gated MUST be fixed (in code when the option is meant to exist);
-  only gated spec folders may be listed as known.
+  the known list holds only (a) gated spec folders' historical drift and (b) commands or options a pending feature's
+  contract plans and that feature has not built yet, the reason naming that pending id (the entry turns stale when the
+  feature lands and is then removed).
 
 ### Key Entities
 
