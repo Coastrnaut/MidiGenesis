@@ -723,6 +723,13 @@
         "range_cli.cmake"
       ],
       "reason": "MG-3706/MG-3707 range driver (cli.range). Each failed check raises the failure count (fail macro or the studio/suggest helpers); the script ends in message(FATAL_ERROR) (non-zero exit, no OK line) when any check failed, and prints the OK line only as its last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-18."
+    },
+    {
+      "id": "mgl-arrange-contrast-guard",
+      "programs": [
+        "contrast_guard.cmake"
+      ],
+      "reason": "MG-3756 contrast readout guard. Each failure (missing arguments, no chart or metric source found, a source that reads the readout, the planted reader not caught) calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-19."
     }
   ]
 }

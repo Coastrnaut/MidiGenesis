@@ -40,6 +40,7 @@ VI
 VII
 
 # Keywords of the MGL plan language, written in capitals in plans (docs/mgl/grammar.md lists them)
+ARRANGE
 AUTHENTIC
 BEND
 CADENCE

@@ -199,10 +199,9 @@ void thinByDensity(std::vector<Note>& notes, double d, bool sustain = false, Tic
 // floor(i * d), with every note that starts there, so a chord stays whole and the rhythm thins evenly; d >= 1 keeps all.
 void thinOnsets(std::vector<Note>& notes, double d) {
     if (!(d < 1.0)) return;
-    std::vector<Tick> starts;
-    for (const auto& n : notes) starts.push_back(n.start);
-    std::sort(starts.begin(), starts.end());
-    starts.erase(std::unique(starts.begin(), starts.end()), starts.end());
+    std::set<Tick> distinct;  // ticks are a total order, so the set gives one fixed sequence
+    for (const auto& n : notes) distinct.insert(n.start);
+    const std::vector<Tick> starts(distinct.begin(), distinct.end());
     std::set<Tick> kept;
     for (std::size_t i = 0; i < starts.size(); ++i)
         if (d > 0.0 && std::floor(static_cast<double>(i + 1) * d) > std::floor(static_cast<double>(i) * d)) kept.insert(starts[i]);

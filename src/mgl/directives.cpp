@@ -234,9 +234,10 @@ bool applyEndingHit(std::vector<Note>& notes, Tick barStart, Tick hit, Tick end,
         if (auto p = pitchNear(chord->root, middle, low, high)) pitches = {*p};
     } else if (role == TrackRole::Piano || role == TrackRole::Pad || role == TrackRole::Strings || role == TrackRole::Guitar ||
                role == TrackRole::Chords || role == TrackRole::Brass) {
+        std::set<int> chosen;  // distinct pitches, low to high
         for (int pc : chord->pitchClasses)
-            if (auto p = pitchNear(pc, middle, low, high); p && std::find(pitches.begin(), pitches.end(), *p) == pitches.end()) pitches.push_back(*p);
-        std::sort(pitches.begin(), pitches.end());
+            if (auto p = pitchNear(pc, middle, low, high)) chosen.insert(*p);
+        pitches.assign(chosen.begin(), chosen.end());
     } else {
         std::optional<int> best;
         for (int pc : chord->pitchClasses)
