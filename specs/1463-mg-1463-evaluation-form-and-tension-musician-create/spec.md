@@ -11,6 +11,21 @@ arrangement template can lift only the final chorus by a stated interval (for ex
 has the key change at the final chorus only, and earlier choruses stay in the home key. Test
 `core.arrangement.final_chorus_lift` [fail: the key change is applied to every chorus, or not encoded at all].
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (CLAUDE.md: reversible choices take the recommended option and are recorded as lead decisions).
+
+- Q: Which notes count as pitched and are lifted? → A: Every note of a track whose role is not Drums or Percussion and
+  whose channel is not the MIDI drum channel (channel 10); drum notes never move.
+- Q: Does the lift return to the home key after the final chorus? → A: No; it holds to the end of the song (one key
+  change only).
+- Q: Does a catalog template carry its own lift? → A: No catalog template changes; the lift is a request option applied
+  to whatever form the request uses (template, preset form or explicit sections), so recorded template outputs stay.
+- Q: When in the generation is the lift applied? → A: After every track is built, grooved and humanized and before the
+  channels are assigned, so timing, velocities and random draws equal the unlifted song's.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Lift the last chorus (Priority: P1)
@@ -56,7 +71,7 @@ Compare the two songs section by section.
 - **FR-001**: The song request MUST accept a final-chorus lift in semitones, an integer in -11..+11; 0 (the default)
   means the existing route, unchanged.
 - **FR-002**: The final chorus MUST be the last section whose type is `chorus` (the label without its trailing digits).
-- **FR-003**: With a non-zero lift, every pitched note (not drums or percussion) starting at or after the first tick of
+- **FR-003**: With a non-zero lift, every pitched note (not a Drums or Percussion track, not channel 10) starting at or after the first tick of
   the final chorus MUST be raised by the lift, moved by octaves into 0..127 when needed; every other note is unchanged.
 - **FR-004**: With a non-zero lift, every chord starting at or after the final chorus MUST be rewritten in the lifted
   key from the same roman numeral (root, tones and symbol in the lifted key); earlier chords are unchanged.
