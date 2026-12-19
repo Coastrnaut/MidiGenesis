@@ -3,6 +3,8 @@
 //    model's inputs (contract specs/1647-mg-1647-studio-song-cli-musician-guard/contracts/melody-expectancy.md).
 //  - MG-1648 `studio melody motifs [--track N]`: literal repeats found on the notes alone, ostinatos listed apart
 //    (contract specs/1648-mg-1648-studio-song-cli-musician-measure/contracts/melody-motifs.md).
+//  - MG-1649 `studio song dead-sections`: whole bars where no part sounds, as advisory located findings; a lead rest
+//    over a playing band is not dead (contract specs/1649-mg-1649-studio-song-cli-musician-measure-part-2/contracts/).
 // Nothing is written to the workspace. Qt-free, offline: no provider, no network, no process launches.
 #include <algorithm>
 #include <cctype>
@@ -11,6 +13,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/analysis/dead_sections.h"
 #include "midigenesis/analysis/expectancy_explain.h"
 #include "midigenesis/analysis/motif_discovery.h"
 
@@ -104,6 +107,33 @@ CatalogInfo motifsCatalog() {
     return c;
 }
 
+Result<Json> cmdSongDeadSections(Invocation& inv) {
+    auto song = songOf(inv);
+    if (!song.ok()) return Result<Json>(song.error());
+    return analysis::deadSectionsJson(analysis::deadSections(song.value()));
+}
+
+CatalogInfo deadSectionsCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is read (--project)"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "counts", "findings", "bars_examined", "outcome", "note"], "properties": {
+        "schema": {"type": "string", "enum": ["midigenesis.findings/1"]},
+        "counts": {"type": "object"},
+        "findings": {"type": "array", "items": {"type": "object", "description": "code song.dead_section, advisory, violated, location {position, start_tick, end_tick, section}, first_bar, bars"}},
+        "bars_examined": {"type": "integer", "minimum": 0},
+        "outcome": {"type": "string", "enum": ["dead_sections", "none"]},
+        "note": {"type": "string"}}})json");
+    c.outcomes = {"dead_sections", "none"};
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "song", "dead-sections", "--input", "{song}", "--json"}, 0,
+                   "the whole bars where no part sounds (a lead rest over a playing band is not listed)"},
+                  {{"studio", "song", "dead-sections", "--input", "{song}", "--params", "{\"min_bars\":2}", "--json"}, 2,
+                   "an unknown parameter is refused (studio.usage.params)"}};
+    return c;
+}
+
 }  // namespace
 
 void addSongMeasureCommands(Registry& r) {
@@ -115,6 +145,10 @@ void addSongMeasureCommands(Registry& r) {
                   {0, 1, 2, 3, 4, 5, 7}, cmdMelodyMotifs};
     mo.catalog = motifsCatalog();
     r.add(std::move(mo));
+    CommandRow dead{"song dead-sections", "whole bars where no part sounds, as located findings (MG-1649)", nullptr, false,
+                    {0, 1, 2, 3, 4, 5, 7}, cmdSongDeadSections};
+    dead.catalog = deadSectionsCatalog();
+    r.add(std::move(dead));
 }
 
 }  // namespace mg::studio

@@ -135,3 +135,7 @@ set_tests_properties(backlog.cap_0233.ac01_expectation_explanation_only_model_in
 add_test(NAME backlog.cap_0234.ac01_untagged_motif_found_ostinato_not COMMAND mg_core_tests song_measure_check motifs)
 set_tests_properties(backlog.cap_0234.ac01_untagged_motif_found_ostinato_not PROPERTIES
     PASS_REGULAR_EXPRESSION "song_measure_check motifs: OK" TIMEOUT 300)
+# MG-1649: a lead gap under a playing band is not a dead section.
+add_test(NAME backlog.cap_0234.ac02_lead_gap_not_dead_section COMMAND mg_core_tests song_measure_check dead)
+set_tests_properties(backlog.cap_0234.ac02_lead_gap_not_dead_section PROPERTIES
+    PASS_REGULAR_EXPRESSION "song_measure_check dead: OK" TIMEOUT 300)

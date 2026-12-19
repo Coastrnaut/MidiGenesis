@@ -3,6 +3,8 @@
 //  model's inputs; planted changes to everything the model does not read leave its bytes unchanged.
 //  motifs (MG-1648 backlog.cap_0234.ac01_untagged_motif_found_ostinato_not): an untagged literal repeat is a motif; a
 //  pattern played back to back six times is an ostinato and never a motif.
+//  dead (MG-1649 backlog.cap_0234.ac02_lead_gap_not_dead_section): a lead rest while bass and drums play is not a dead
+//  section; bars where no part sounds are.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -10,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/dead_sections.h"
 #include "midigenesis/analysis/expectancy_explain.h"
 #include "midigenesis/analysis/motif_discovery.h"
 
@@ -238,6 +241,84 @@ int motifs() {
     return failures;
 }
 
+// 4/4, 1920 ticks a bar. Lead in bars 1-2 and 5-6 (rests in bars 3-4); bass and drums in bars 1-6; nothing in bars 7-8;
+// everyone again in bars 9-10. `offset` bars of silence are put before everything.
+constexpr Tick kBar = 1920;
+Composition deadSong(int offset = 0) {
+    Composition c;
+    Track lead, bass, drums;
+    lead.name = "Lead";
+    lead.role = TrackRole::Lead;
+    bass.name = "Bass";
+    bass.role = TrackRole::Bass;
+    bass.channel = 1;
+    drums.name = "Drums";
+    drums.role = TrackRole::Drums;
+    drums.channel = kPercussionChannel;
+    StableId id = 1;
+    auto at = [&](int bar) { return static_cast<Tick>(bar + offset) * kBar; };
+    for (int b : {0, 1, 4, 5, 8, 9}) lead.notes.push_back(note(id++, at(b), kBar, 72));
+    for (int b : {0, 1, 2, 3, 4, 5, 8, 9}) {
+        bass.notes.push_back(note(id++, at(b), kBar, 36));
+        for (int q = 0; q < 4; ++q) drums.notes.push_back(note(id++, at(b) + q * 480, 120, 36));
+    }
+    c.tracks = {lead, bass, drums};
+    return c;
+}
+
+int deadBarsAt(const analysis::DeadSections& d, std::size_t i) { return static_cast<int>(d.findings[i].extra["first_bar"].asInt()); }
+int deadLength(const analysis::DeadSections& d, std::size_t i) { return static_cast<int>(d.findings[i].extra["bars"].asInt()); }
+
+int dead() {
+    const Composition base = deadSong();
+    const auto d = analysis::deadSections(base);
+    check(d.barsExamined == 10, "ten bars are examined (the last note ends on the bar line, no bar is added)");
+    check(d.findings.size() == 1, "one dead section; the lead rest in bars 3-4 is not dead");
+    if (d.findings.size() == 1) {
+        const auto& f = d.findings[0];
+        check(f.code == analysis::kDeadSectionCode && f.severity == analysis::FindingSeverity::Advisory, "the finding is song.dead_section, advisory");
+        check(deadBarsAt(d, 0) == 7 && deadLength(d, 0) == 2, "the dead section is bars 7-8");
+        check(f.location.track == -1 && f.location.startTick == 6 * kBar && f.location.endTick == 8 * kBar && f.location.position == "7.1.0",
+              "the finding is located song-wide at bar 7");
+    }
+    for (const auto& f : d.findings) check(f.location.startTick >= 4 * kBar || f.location.endTick <= 2 * kBar, "no finding covers bars 3-4");
+    const Json j = analysis::deadSectionsJson(d);
+    check(j["schema"].asString() == analysis::kFindingsSchema && j["outcome"].asString() == "dead_sections" && j["bars_examined"].asInt() == 10,
+          "the result is in the shared findings form");
+    check(analysis::deadSectionsJson(analysis::deadSections(base)).dump() == j.dump(), "the same song gives the same bytes");
+
+    // A note held over the bar line keeps bar 7 alive; muted, it does not; velocity 0 never sounds.
+    Track pad;
+    pad.name = "Pad";
+    pad.role = TrackRole::Pad;
+    pad.channel = 2;
+    pad.notes.push_back(note(900, 5 * kBar, kBar + 10, 60));
+    Composition held = base;
+    held.tracks.push_back(pad);
+    const auto h = analysis::deadSections(held);
+    check(h.findings.size() == 1 && deadBarsAt(h, 0) == 8 && deadLength(h, 0) == 1, "a note held into bar 7 keeps it alive");
+    held.tracks.back().muted = true;
+    const auto m = analysis::deadSections(held);
+    check(m.findings.size() == 1 && deadBarsAt(m, 0) == 7 && deadLength(m, 0) == 2, "a muted part does not sound");
+    Composition silentNote = base;
+    silentNote.tracks[1].notes.push_back(note(901, 6 * kBar, kBar, 40, 0));
+    const auto v = analysis::deadSections(silentNote);
+    check(v.findings.size() == 1 && deadLength(v, 0) == 2, "a velocity-0 note does not sound");
+    // Empty bars at the start are reported; an empty song has nothing to examine.
+    const auto lead1 = analysis::deadSections(deadSong(1));
+    check(lead1.findings.size() == 2 && deadBarsAt(lead1, 0) == 1 && deadLength(lead1, 0) == 1 && deadBarsAt(lead1, 1) == 8,
+          "a silent first bar is reported");
+    const auto none = analysis::deadSections(Composition{});
+    check(none.findings.empty() && none.barsExamined == 0 && analysis::deadSectionsJson(none)["outcome"].asString() == "none",
+          "an empty song has no dead section");
+    // Without the full stop there is nothing to report, even though the lead rests.
+    Composition playing = base;
+    for (auto* t : {&playing.tracks[1], &playing.tracks[2]})
+        for (int b : {6, 7}) t->notes.push_back(note(950 + static_cast<StableId>(b) + (t == &playing.tracks[1] ? 0 : 10), static_cast<Tick>(b) * kBar, 480, 38));
+    check(analysis::deadSections(playing).findings.empty(), "lead rests under a playing band give no finding");
+    return failures;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_measure_check, int argc, char** argv) {
@@ -245,6 +326,7 @@ MG_TEST_MAIN_ARGS(song_measure_check, int argc, char** argv) {
     int failed = 2;
     if (wanted == "expectancy") failed = expectancy();
     if (wanted == "motifs") failed = motifs();
+    if (wanted == "dead") failed = dead();
     if (failed == 0) std::printf("song_measure_check %s: OK\n", wanted.c_str());
     else std::printf("song_measure_check %s: %d failures\n", wanted.c_str(), failed);
     return failed == 0 ? 0 : 1;
