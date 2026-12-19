@@ -30,6 +30,8 @@ public:
     ~AlbumLoopPanel() override;
 
     void setBriefPath(const QString& path);
+    // The refresh interval while a run is going (default 250 ms); tests use 0 to refresh on every event-loop pass.
+    void setRefreshIntervalMs(int ms);
     // Starts a run of the brief at the brief path. False (with the reason in the status) when the brief cannot be read
     // or parsed, a run is already going, or no writable workspace is attached; nothing is written then.
     bool start();

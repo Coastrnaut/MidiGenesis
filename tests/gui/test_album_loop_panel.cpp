@@ -88,6 +88,7 @@ void TestAlbumLoopPanel::panelMatchesStoredRunAndCli() {
         QCOMPARE(panel.decisionList()->accessibleName(), QStringLiteral("Decision log"));
         QCOMPARE(panel.faultList()->accessibleName(), QStringLiteral("Fault counts"));
         panel.setBriefPath(albums() + QStringLiteral("seam-1-2.json"));
+        panel.setRefreshIntervalMs(0);  // refresh on every event-loop pass, so a short offline run is still seen live
         QSignalSpy done(&panel, &AlbumLoopPanel::finished);
         QVERIFY2(panel.start(), qPrintable(panel.statusText()));
         QVERIFY(panel.running());

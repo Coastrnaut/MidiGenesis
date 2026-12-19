@@ -68,6 +68,7 @@ AlbumLoopPanel::~AlbumLoopPanel() {
 }
 
 void AlbumLoopPanel::setBriefPath(const QString& path) { brief_->setText(path); }
+void AlbumLoopPanel::setRefreshIntervalMs(int ms) { timer_->setInterval(ms < 0 ? 0 : ms); }
 QString AlbumLoopPanel::statusText() const { return status_->text(); }
 
 int AlbumLoopPanel::highestAlbumRun() {
