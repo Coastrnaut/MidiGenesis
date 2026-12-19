@@ -547,9 +547,11 @@ endforeach()
 add_executable(mg_evidence_fidelity_test "${CMAKE_CURRENT_LIST_DIR}/fidelity/test_fidelity.cpp")
 target_link_libraries(mg_evidence_fidelity_test PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence_fidelity_test)
+# MG-3720: fidelity-run starts the product through mg_evidence_poll, passed as the third argument.
+add_dependencies(mg_evidence_fidelity_test mg_evidence_poll)
 foreach(_mg_fid compare members run)
     add_test(NAME evidence.fidelity_${_mg_fid} COMMAND mg_evidence_fidelity_test ${_mg_fid}
-             "${PROJECT_SOURCE_DIR}/tests/fixtures/ai_verbs/funk-small.mgchart")
+             "${PROJECT_SOURCE_DIR}/tests/fixtures/ai_verbs/funk-small.mgchart" "$<TARGET_FILE:mg_evidence_poll>")
     set_tests_properties(evidence.fidelity_${_mg_fid} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
 # MG-3708: groove-reference list|stats on a synthetic info.csv, synthetic kit songs and planted part-mode tables.

@@ -2,19 +2,26 @@
 // one change per loss category (each found in its category and nowhere else), the seven normalisations of the
 // definition's amendment 1 (each lossless), an off-grid PPQ change (a loss), member lists, and round trips through a
 // stubbed product binary (this executable: `midi-export` and `stub-import` copy the file, or refuse, or change one
-// velocity). Usage: mg_evidence_fidelity_test CASE | midi-export IN [--dialect D] --out OUT | stub-import IN [...] --out OUT
+// velocity). Usage: mg_evidence_fidelity_test CASE [CHART [POLLER]] | midi-export IN [--dialect D] --out OUT | stub-import IN [...] --out OUT
+// MG-3720: the stub logs its arguments to $MG_FIDELITY_STUB_LOG, exits 2 for dialect `usage` and sleeps on a path
+// holding `hang`; POLLER is mg_evidence_poll, through which fidelity-run starts every product call.
 #include "cli.h"
 #include "fidelity.h"
 #include "files.h"
+#include "proc.h"
 
 #include "../../support/mg_temp_dir.h"
 
 #include "midigenesis/mgl/chart.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
+#include <cstdlib>
+#include <fstream>
 #include <iostream>
 #include <string>
+#include <thread>
 #include <vector>
 
 using namespace mgevidence;
@@ -301,7 +308,7 @@ void runCase(const fs::path& tmp) {
     const std::string sha = sha256(read(tmp / "m" / "members.tsv"));
     auto run = [&](const std::string& dir, const std::string& jobs, bool importer) {
         std::vector<std::string> w{"fidelity-run", "--members", tsv, "--members-sha256", sha, "--midigenesis", selfPath,
-                                   "--out-dir", pathToUtf8(tmp / dir), "--jobs", jobs};
+                                   "--out-dir", pathToUtf8(tmp / dir), "--jobs", jobs, "--set-b-dialect", "funk"};
         if (importer) { w.push_back("--import-command"); w.push_back("stub-import"); }
         return cli(w);
     };
@@ -346,11 +353,117 @@ void runCase(const fs::path& tmp) {
     check(report.find(tmpText) == std::string::npos && report.find(".mid") == std::string::npos && report.find(".mgchart") == std::string::npos &&
               report.find('\\') == std::string::npos,
           "the report carries no path or file name");
+    // MG-3720 FR-009: --members members.json gives the same report; a members.json that does not match is refused.
+    const Run viaJson = cli({"fidelity-report", "--rows", pathToUtf8(tmp / "j1" / "rows.tsv"), "--run", pathToUtf8(tmp / "j1" / "run.json"),
+                             "--members", pathToUtf8(tmp / "m" / "members.json"), "--out", pathToUtf8(tmp / "report2.json")});
+    check(viaJson.exit == 0 && read(tmp / "report2.json") == report, "fidelity-report --members members.json gives the same report: " + viaJson.err);
+    put(tmp / "badjson" / "members.tsv", read(tmp / "m" / "members.tsv") + "\n");
+    put(tmp / "badjson" / "members.json", read(tmp / "m" / "members.json"));
+    const Run bad = cli({"fidelity-report", "--rows", pathToUtf8(tmp / "j1" / "rows.tsv"), "--run", pathToUtf8(tmp / "j1" / "run.json"),
+                         "--members", pathToUtf8(tmp / "badjson" / "members.json"), "--out", pathToUtf8(tmp / "report3.json")});
+    check(bad.exit == 5 && bad.err.find("runner_fault") != std::string::npos && !fs::exists(tmp / "report3.json"),
+          "a members.json whose members.tsv does not match is a runner fault");
+    const Run runJ = cli({"fidelity-run", "--members", pathToUtf8(tmp / "m" / "members.json"), "--members-sha256", sha, "--midigenesis",
+                          selfPath, "--out-dir", pathToUtf8(tmp / "viajson"), "--set-b-dialect", "funk", "--import-command", "stub-import"});
+    check(runJ.exit == 0 && read(tmp / "viajson" / "rows.tsv") == rows, "fidelity-run --members members.json runs the same rows");
+    // Set B without a dialect and no --set-b-dialect: refused before anything is written.
+    const Run noB = cli({"fidelity-run", "--members", tsv, "--members-sha256", sha, "--midigenesis", selfPath, "--out-dir",
+                         pathToUtf8(tmp / "nob"), "--import-command", "stub-import"});
+    check(noB.exit == 5 && noB.err.find("--set-b-dialect") != std::string::npos && !fs::exists(tmp / "nob" / "run.json") &&
+              !fs::exists(tmp / "nob" / "rows.tsv"),
+          "dialect-less set B without --set-b-dialect is a runner fault before run.json");
+    const Run jazz = cli({"fidelity-run", "--members", tsv, "--members-sha256", sha, "--midigenesis", selfPath, "--out-dir",
+                          pathToUtf8(tmp / "jazz"), "--set-b-dialect", "jazz"});
+    check(jazz.exit == 2, "--set-b-dialect jazz is a usage error");
+    const Run zero = cli({"fidelity-run", "--members", tsv, "--members-sha256", sha, "--midigenesis", selfPath, "--out-dir",
+                          pathToUtf8(tmp / "zero"), "--set-b-dialect", "funk", "--stage-timeout", "0"});
+    check(zero.exit == 2, "--stage-timeout 0 is a usage error");
+}
+
+// MG-3720: a hand-written member list (set B rows) and a run over it.
+struct Listed { std::string id, path, sha, dialect; };
+std::string memberList(const std::vector<Listed>& v) {
+    std::string t = "# definition " + sha256(kDefinition) + " test\n# set\tid\tpath\tsha256\tsource\tdialect\tgenre\n";
+    for (const auto& m : v) t += "B\t" + m.id + "\t" + m.path + "\t" + m.sha + "\tlakh\t" + m.dialect + "\t\n";
+    return t;
+}
+Run runList(const fs::path& dir, const std::string& list, std::vector<std::string> extra) {
+    put(dir / "members.tsv", list);
+    std::vector<std::string> w{"fidelity-run", "--members", pathToUtf8(dir / "members.tsv"), "--members-sha256", sha256(list),
+                               "--midigenesis", selfPath, "--out-dir", pathToUtf8(dir / "out"), "--import-command", "stub-import"};
+    w.insert(w.end(), extra.begin(), extra.end());
+    return cli(w);
+}
+
+void setEnv(const char* name, const std::string& value) {
+#ifdef _WIN32
+    _putenv_s(name, value.c_str());
+#else
+    setenv(name, value.c_str(), 1);
+#endif
+}
+
+void runnerCase(const fs::path& tmp) {
+    Base b;
+    const std::string bytes = write(song(b));
+    // US1/US3: a member under a folder holding '%', a space and an apostrophe (and '"' where file names allow it);
+    // both stages get the set B dialect and the path byte for byte.
+#ifdef _WIN32
+    const fs::path odd = tmp / pathFromUtf8("a%20b c'd");
+#else
+    const fs::path odd = tmp / pathFromUtf8("a%20b c'd \"q\"");
+#endif
+    put(odd / "x.mid", bytes);
+    const std::string memberPath = pathToUtf8(odd / "x.mid");
+    const fs::path log = tmp / "stub.log";
+    setEnv("MG_FIDELITY_STUB_LOG", pathToUtf8(log));
+    const Run r = runList(odd / "list", memberList({{"x1", memberPath, sha256(bytes), ""}}), {"--set-b-dialect", "industrial"});
+    setEnv("MG_FIDELITY_STUB_LOG", "");
+    const std::string rows = read(odd / "list" / "out" / "rows.tsv");
+    check(r.exit == 0 && rows.find("B\tx1\tcompare\t1\t") != std::string::npos, "a '%' and apostrophe path round-trips: " + r.err + rows);
+    const std::string calls = read(log);
+    check(calls.find("stub-import\t" + memberPath + "\t--dialect\tindustrial\t--out\t") != std::string::npos,
+          "the import stage gets the member path byte for byte and --dialect industrial");
+    check(calls.find("midi-export\t") != std::string::npos && calls.find("\t--dialect\tfunk") == std::string::npos,
+          "the export stage gets the same dialect (no funk anywhere)");
+    const auto runJson = Json::parse(read(odd / "list" / "out" / "run.json"));
+    check(runJson && runJson.value()["set_b_dialect"].asString() == "industrial" && runJson.value()["stage_timeout_s"].asInt() == 600,
+          "run.json records --set-b-dialect and the stage timeout");
+    // US4: a product that refuses its command line (exit 2) stops the run at the probe, before run.json and rows.
+    const Run usage = runList(tmp / "usage", memberList({{"u1", memberPath, sha256(bytes), "usage"}}), {});
+    check(usage.exit == 5 && usage.err.find("probe") != std::string::npos && !fs::exists(tmp / "usage" / "out" / "run.json") &&
+              !fs::exists(tmp / "usage" / "out" / "rows.tsv"),
+          "a usage-refusing product is a runner fault before any row: " + usage.err);
+    const std::string list = memberList({{"x1", memberPath, sha256(bytes), "funk"}});
+    put(tmp / "missing" / "members.tsv", list);
+    const Run missing = cli({"fidelity-run", "--members", pathToUtf8(tmp / "missing" / "members.tsv"), "--members-sha256", sha256(list),
+                             "--midigenesis", pathToUtf8(tmp / "no-such-product.exe"), "--out-dir", pathToUtf8(tmp / "missing" / "out")});
+    check(missing.exit == 5 && !fs::exists(tmp / "missing" / "out" / "run.json"), "a missing product is a runner fault before any row");
+    // US4: a hang becomes a category-2 timeout row; the other row runs.
+    put(tmp / "h" / "hang.mid", bytes);
+    const Run hang = runList(tmp / "hangrun",
+                             memberList({{"h1", pathToUtf8(tmp / "h" / "hang.mid"), sha256(bytes), "funk"}, {"x1", memberPath, sha256(bytes), "funk"}}),
+                             {"--stage-timeout", "2"});
+    const std::string hrows = read(tmp / "hangrun" / "out" / "rows.tsv");
+    check(hang.exit == 0 && hrows.find("B\th1\timport\t0\t") != std::string::npos && hrows.find("import:timeout") != std::string::npos &&
+              hrows.find("B\tx1\tcompare\t1\t") != std::string::npos,
+          "a hanging stage is a timeout row (category 2) and the run goes on: " + hang.err + hrows);
+    // US5: bytes that do not hash to the list's sha256 are category 1 input_sha_mismatch, with no stage run.
+    const Run mism = runList(tmp / "mism", memberList({{"x1", memberPath, std::string(64, 'a'), "funk"}}), {});
+    const std::string mrows = read(tmp / "mism" / "out" / "rows.tsv");
+    check(mism.exit == 0 && mrows.find("B\tx1\tinput\t0\t") != std::string::npos &&
+              mrows.find("input_sha_mismatch") != std::string::npos,
+          "changed bytes are category 1 input_sha_mismatch: " + mrows);
 }
 
 // The stubbed product: midi-export and stub-import copy IN to OUT; dialect `refuse` refuses; dialect `bump` adds 1
 // to the first note-on velocity on the way back.
 int stub(int argc, char** argv) {
+    if (const char* logPath = std::getenv("MG_FIDELITY_STUB_LOG"); logPath && *logPath) {
+        std::string line;
+        for (int i = 1; i < argc; ++i) line += (i > 1 ? "\t" : "") + std::string(argv[i]);
+        std::ofstream(pathFromUtf8(logPath), std::ios::binary | std::ios::app) << line << "\n";
+    }
     std::string in, outPath, dialect;
     for (int i = 2; i < argc; ++i) {
         const std::string a = argv[i];
@@ -358,6 +471,11 @@ int stub(int argc, char** argv) {
         else if (a == "--dialect" && i + 1 < argc) dialect = argv[++i];
         else in = a;
     }
+    if (dialect == "usage") {
+        std::cerr << "error: unknown option\n";
+        return 2;
+    }
+    if (in.find("hang") != std::string::npos) std::this_thread::sleep_for(std::chrono::seconds(60));
     if (dialect == "refuse") {
         std::cerr << "range gate: note out of range\n";
         return 5;
@@ -383,8 +501,9 @@ int stub(int argc, char** argv) {
 
 int main(int argc, char** argv) {
     if (argc >= 2 && (std::string(argv[1]) == "midi-export" || std::string(argv[1]) == "stub-import")) return stub(argc, argv);
-    if (argc < 2 || argc > 3) return 2;
-    if (argc == 3) fixtureChart = argv[2];
+    if (argc < 2 || argc > 4) return 2;
+    if (argc >= 3) fixtureChart = argv[2];
+    if (argc == 4) setProgramPath(argv[3]);  // MG-3720: mg_evidence_poll's folder
     selfPath = argv[0];
     {
         std::error_code ec;
@@ -399,7 +518,10 @@ int main(int argc, char** argv) {
         mgtest::ScopedTempDir tmp("mg_fidelity_" + name + "_");
         if (tmp.path().empty()) return 2;
         if (name == "members") membersCase(tmp.path());
-        else if (name == "run") runCase(tmp.path());
+        else if (name == "run") {
+            runCase(tmp.path());
+            runnerCase(tmp.path());
+        }
         else return 2;
     }
     if (failures == 0) std::cout << "fidelity " << name << ": OK\n";
