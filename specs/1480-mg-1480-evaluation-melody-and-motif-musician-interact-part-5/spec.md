@@ -72,7 +72,8 @@ MG-680 (exact, transposed, augmented, diminished, varied, re_rhythmed, fragmente
 ### Functional Requirements
 
 - **FR-001**: The theme search MUST run the MG-687 all-voices search on the theme and on its inversion (each pitch mirrored
-  around the theme's first pitch, same rhythm), over every pitched track and voice.
+  around the theme's first pitch, same onsets and durations; if a mirrored pitch leaves 0..127 the whole inverted theme is
+  moved by whole octaves into range), over every pitched track and voice.
 - **FR-002**: Each hit MUST carry track index and name, the track's role name, the voice, bar, beat, start and end tick,
   semitones, matched and theme note counts, the transform family (`direct` or `inverted`) and the type: the MG-680 type for
   direct hits; `inverted` for an inverted exact or transposed hit; `inverted_<type>` for any other inverted type.
