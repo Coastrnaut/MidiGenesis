@@ -723,6 +723,13 @@
         "range_cli.cmake"
       ],
       "reason": "MG-3706/MG-3707 range driver (cli.range). Each failed check raises the failure count (fail macro or the studio/suggest helpers); the script ends in message(FATAL_ERROR) (non-zero exit, no OK line) when any check failed, and prints the OK line only as its last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-18."
+    },
+    {
+      "id": "mg-2120-export-marks",
+      "programs": [
+        "export_marks.cmake"
+      ],
+      "reason": "MG-2120 export-marks driver (backlog.cap_0503.*). Every check counts a failure, and any failure ends in message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     }
   ]
 }
