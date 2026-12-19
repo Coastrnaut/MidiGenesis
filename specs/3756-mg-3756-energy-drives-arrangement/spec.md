@@ -97,7 +97,7 @@ Nobody can tune a song against the contrast readout through the CHART.
 ### Functional Requirements
 
 - **FR-001**: MGL MUST accept a document statement `ARRANGE ENERGY` (once per document; ARRANGE is not a reserved word).
-  It is kept in the plan's JSON form as `"arrange_energy": true`, written back by `mgl format`, and listed in the schema,
+  It is kept in the plan's JSON form as `"arrange": "energy"`, written back by `mgl format`, and listed in the schema,
   the grammar export and the coverage matrix.
 - **FR-002**: Without `ARRANGE ENERGY`, compiling MUST give byte-identical output to the build before this feature.
 - **FR-003**: With `ARRANGE ENERGY`, an ENGINE cell of a non-drum, non-percussion track in a section with ENERGY e < 0.5
@@ -124,7 +124,7 @@ Nobody can tune a song against the contrast readout through the CHART.
 
 ### Key Entities
 
-- **Energy arrangement switch**: the document flag `arrange_energy`.
+- **Energy arrangement switch**: the document statement `ARRANGE ENERGY` (JSON `"arrange": "energy"`).
 - **Contrast readout**: list of section pairs; each pair holds the two sections' names, stated energies, playing-track
   counts, the per-track measures for both sections and the `contrast_below_intent` flag.
 

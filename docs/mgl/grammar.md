@@ -36,9 +36,9 @@ statement = composition | ppq | pickup | tempo | key | scale | meter | section |
 ```
 
 The first statement must be the header `MGL 1` (`mgl.parse.missing_header`; other versions are
-`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `CHANNELS`, `PPQ`, `PICKUP`, `KEY` and `SCALE` may
+`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `CHANNELS`, `ARRANGE`, `PPQ`, `PICKUP`, `KEY` and `SCALE` may
 appear only once (`mgl.parse.duplicate_statement`). The canonical order written by `midigenesis mgl format` is
-COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
+COMPOSITION, GENRE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
 
 Shared operands:
 
@@ -56,6 +56,7 @@ range    = "BAR" Integer | "BARS" Integer ".." Integer ;
 composition = "COMPOSITION" String ;
 genre       = "GENRE" word ;                           (a preset id; changes no note)
 channels    = "CHANNELS" "REPEAT" ;                    (more than 15 melodic tracks share channels; for a DAW)
+arrange     = "ARRANGE" "ENERGY" ;                     (section ENERGY also shapes the arrangement)
 ppq         = "PPQ" Integer ;                          (pulses per quarter note)
 pickup      = "PICKUP" duration ;                      (anacrusis before bar 1)
 tempo       = "TEMPO" number [ "BPM" ] [ "AT" position ] ;
@@ -67,6 +68,15 @@ meter       = "METER" N/D [ "AT" "BAR" Integer ] ;
 `TEMPO` without `AT` sets the starting tempo; `BPM` is an optional unit word. `METER` takes digits only
 (`6/8`, not `6/8.`). `SCALE` names the scale that the engines, `TRANSFORM DIATONIC` and `DEVELOPMENT` use, on the tonic of `KEY`
 (C without `KEY`). Roman numerals, `MODULATE` and the key of the song keep to `KEY`. Without `SCALE` the mode of `KEY` is the scale.
+
+`ARRANGE ENERGY` (MG-3756) lets section `ENERGY` change the arrangement as well as the loudness. With it, each ENGINE cell of a
+section with ENERGY e: pad, strings, arpeggio, winds, brass and percussion tracks rest when e is below 0.4 (a track `PARAM
+energy_entry = x`, 0..1, sets its own entry for any role and is never passed to the engine); pitched tracks other than drums and
+percussion keep the share 0.4 + 1.2 e of their notes when e is below 0.5 (the `DENSITY` thinning); from 0.7 pitched tracks other than
+the bass also play their strong-beat notes an octave up where the register has room. THEME, PHRASE, PATCH and locked notes are not
+touched. The compile note `mgl.compile.energy_arranged` counts the cells. Without the statement every plan compiles as before.
+`midigenesis mgl contrast PLAN [--seed N] [--json]` lists, for each pair of neighbouring sections, what each track plays (onsets per
+beat, mean velocity, range, whether it plays); it is a report, never a score.
 
 ```mgl
 MGL 1
@@ -97,7 +107,8 @@ sitem   = "TYPE" word
         | "TENSION" number
         | "VELOCITY" Integer [ "TO" Integer ]
         | range level
-        | "HARMONY" name ;
+        | "HARMONY" name
+        | "ENDING" ( "HIT" [ "AT" "BEAT" beat ] | "FADE" [ Integer ( "BARS" | "BAR" ) ] ) ;
 level   = "INTENSITY" number [ "POLYPHONY" Integer ] | "POLYPHONY" Integer ;
 ```
 
@@ -116,7 +127,11 @@ It acts after `ENERGY` and `TENSION` and so decides; `PATCH` notes and locked no
 `BAR n` or `BARS a..b` gives single bars of the section, counted from 1, a level of their own; a bar has at most one. `INTENSITY`
 (0..1) multiplies the velocities with the factor of `ENERGY`, after `VELOCITY`; 0.5 changes nothing. `POLYPHONY n` (1..16, not for
 drums) lets at most n notes that start in the bar sound together in a track: the highest and the lowest note stay longest, and a held
-note ends where a new one needs its place. Example: `SECTION B 4 BARS { BARS 1..2 POLYPHONY 1; BAR 3 INTENSITY 0.2 }`. `TENSION` (0..1) is stored on the
+note ends where a new one needs its place. Example: `SECTION B 4 BARS { BARS 1..2 POLYPHONY 1; BAR 3 INTENSITY 0.2 }`.
+`ENDING` (MG-3759, only on the last section) ends the song after every other change: `ENDING HIT [AT BEAT b]` cuts every track at beat b
+(default 1) of the last bar and holds one final hit to the end, at the loudest velocity of the bar before it (drums kick 36 and crash 49,
+bass the chord root, piano, pad, strings, guitar, chords and brass the chord, other roles the chord tone nearest their last note);
+`ENDING FADE [n BARS]` lowers the velocities of the last n bars (default 2) on a straight line to 20 percent. Locked notes stay. `TENSION` (0..1) is stored on the
 section (the planned curve that `tension.curve_correlation` measures against) and shapes the ENGINE notes of the
 section; 0.5 is neutral, and a section without `TENSION` plays exactly as one with `TENSION 0.5`. With d = TENSION - 0.5:
 
@@ -263,6 +278,7 @@ kitem = "ENGINE" Identifier
       | "PROGRAM" Integer
       | "DRUM_MAP" Integer { Integer }
       | "MAX_LEAP" Integer
+      | "KEY_CHANGE" ( "FOLLOW" | "KEEP" )
       | "INSTRUMENT" name
       | "DENSITY" number
       | "IN" name "{" oitem { ";" oitem } [";"] "}" ;
@@ -278,6 +294,10 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
 - `DRUM_MAP 36 38 42` (drum and percussion tracks) lists the notes the kit has, `MAX_LEAP 12` the largest step of the highest notes in
   semitones. The finished song, with its exact and locked notes, is checked: each note outside the kit (`mgl.compile.drum_map`) and
   each larger leap (`mgl.compile.max_leap`) is a warning with its bar, at most 20 of a kind in a track. No note is changed.
+- `KEY_CHANGE FOLLOW` (the default, MG-3760) moves the THEME or PHRASE notes of a track by the tonic move of a `MODULATE` (the
+  smaller way, a tritone down), before `FOLLOW HARMONY`; `KEY_CHANGE KEEP` plays them as written, and `mgl validate --lint` names the
+  notes that are not in the new key (`lint.theme.key_mismatch`). Engine tracks already follow the key; plans without a modulation are
+  unchanged.
 - `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
   notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t` and FOLLOW on engine
   tracks are recorded only.
@@ -393,7 +413,8 @@ All 53 reserved keywords, with where each is used.
 
 Contextual words that are not reserved (identifiers, any case): the enum values listed above, the repeat count
 `x<N>`, `R` (rest), `SNAP`/`TRANSPOSE` after `FOLLOW HARMONY name`, the transform operations and `NOTES`,
-`CONTROLS`, `ALL` after `CLEAR`.
+`CONTROLS`, `ALL` after `CLEAR`, the statement `ARRANGE`, the SECTION item `ENDING` with `HIT` and `FADE`, and the TRACK item
+`KEY_CHANGE` with `KEEP`.
 
 ## Diagnostics
 

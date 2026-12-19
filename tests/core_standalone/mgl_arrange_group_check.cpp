@@ -232,7 +232,7 @@ int fillUndo() {
     auto receipt = mgl::applyTransaction(*p, plan.value().transaction);
     CHECK(receipt.ok && mgl::revisionOf(*p) != rev);
     auto undone = mgl::undoTransaction(*p, receipt);
-    CHECK(undone.ok && mgl::revisionOf(*p) == rev && p->score == before.score);
+    CHECK(undone.ok && mgl::revisionOf(*p) == rev && toJson(p->score).dump() == toJson(before.score).dump());
     std::printf("mgl_arrange_group_check fill_undo: OK\n");
     return 0;
 }

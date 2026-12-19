@@ -41,7 +41,7 @@ tests/core_standalone/mgl_arrange_group_check.cpp, tests/mgl/CMakeLists.txt, tes
 ## Design
 
 1. Parser: `ARRANGE` is a plain-word statement (as CHANNELS); it must be followed by the keyword ENERGY. Duplicate:
-   mgl.parse.duplicate_statement. JSON `arrange_energy: true` (omitted when false). Format writes `ARRANGE ENERGY` after
+   mgl.parse.duplicate_statement. JSON `"arrange": "energy"` (omitted when absent). Format writes `ARRANGE ENERGY` after
    CHANNELS.
 2. Compiler, ENGINE cells only, when `doc.arrangeEnergy` and the section has ENERGY e (start energy):
    entry = PARAM energy_entry if set, else 0.4 for pad/strings/arpeggio/winds/brass/percussion, else none. e < entry: the

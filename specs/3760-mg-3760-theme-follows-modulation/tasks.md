@@ -13,7 +13,7 @@
 
 ## Phase 3: User Story 2 - keep and lint (P1)
 
-- [ ] T004 [US2] Lint realisation uses followKeyChanges; rule lint.theme.key_mismatch in src/mgl/lint.cpp
+- [ ] T004 [US2] Lint uses the same tonic move (keyChangeShift, shared with followKeyChanges); rule lint.theme.key_mismatch in src/mgl/lint.cpp
 - [ ] T005 [US2] Test mgl.arrange.key_keep_lint in tests/core_standalone/mgl_arrange_group_check.cpp
 
 ## Phase 4: User Story 3 - no modulation unchanged (P1)

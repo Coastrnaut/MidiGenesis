@@ -5,7 +5,7 @@
 ## Phase 1: Foundational
 
 - [ ] T001 Add `bool arrangeEnergy` to Document in include/midigenesis/mgl/ast.h
-- [ ] T002 Parse `ARRANGE ENERGY` (plain word ARRANGE, keyword ENERGY, once) in src/mgl/parser.cpp; write it in src/mgl/format.cpp; JSON `arrange_energy` in src/mgl/ast_json.cpp and src/mgl/schema.cpp; grammar row in src/mgl/grammar_export.cpp; coverage row in src/mgl/coverage.cpp
+- [ ] T002 Parse `ARRANGE ENERGY` (plain word ARRANGE, keyword ENERGY, once) in src/mgl/parser.cpp; write it in src/mgl/format.cpp; JSON `"arrange": "energy"` in src/mgl/ast_json.cpp and src/mgl/schema.cpp; grammar row in src/mgl/grammar_export.cpp; coverage row in src/mgl/coverage.cpp
 - [ ] T003 Range check `PARAM energy_entry` 0..1 (track parameter) in src/mgl/semantic.cpp
 
 ## Phase 2: User Story 1 - bigger arrangement (P1)

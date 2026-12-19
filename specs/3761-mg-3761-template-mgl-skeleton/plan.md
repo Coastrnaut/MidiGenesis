@@ -28,7 +28,7 @@ Post-design re-check: unchanged, PASS.
 ## Project Structure
 
 ```text
-include/midigenesis/mgl/scaffold.h   scaffoldPlan(), scaffoldText()
+include/midigenesis/mgl/scaffold.h   ScaffoldOptions, scaffoldText()
 src/mgl/scaffold.cpp                  template -> Document
 src/cli/mgl_cli.cpp                   mgl scaffold
 tests/core_standalone/mgl_arrange_group_check.cpp, tests/mgl/CMakeLists.txt

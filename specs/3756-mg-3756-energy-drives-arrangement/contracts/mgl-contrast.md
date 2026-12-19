@@ -1,6 +1,6 @@
 # Contract: ARRANGE ENERGY and `mgl contrast`
 
-MGL: `ARRANGE ENERGY` (statement, once). JSON `"arrange_energy": true`.
+MGL: `ARRANGE ENERGY` (statement, once). JSON `"arrange": "energy"` (the only value, like `"channels": "repeat"`).
 
 CLI: `midigenesis mgl contrast PLAN [--seed N] [--json]`; exit 0 or the compile's exit code; writes no file.
 

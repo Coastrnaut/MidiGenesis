@@ -4,7 +4,7 @@
 
 ## Phase 1: User Story 1 - start from a template (P1)
 
-- [ ] T001 [US1] scaffoldPlan(), scaffoldText() in include/midigenesis/mgl/scaffold.h and src/mgl/scaffold.cpp
+- [ ] T001 [US1] ScaffoldOptions and scaffoldText() in include/midigenesis/mgl/scaffold.h and src/mgl/scaffold.cpp
 - [ ] T002 [US1] Test mgl.arrange.scaffold_all_validate in tests/core_standalone/mgl_arrange_group_check.cpp
 
 ## Phase 2: User Story 2 - the skeleton composes (P1)

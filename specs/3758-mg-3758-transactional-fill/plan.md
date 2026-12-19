@@ -4,7 +4,7 @@
 
 ## Summary
 
-A core builder `fillTransaction` turns a fill request (track, section, bars, seed, strategy) into one MGL patch transaction: set the fill strategy, regenerate the window bars, set the track's engine back. It refuses locked notes in the window before anything runs; the transaction refuses locked tracks and sections. `mgl fill` applies it like `mgl patch` and prints the receipt; undo is the transaction's own exact snapshot.
+A core builder `planFill` turns a fill request (track, section, bars, seed, strategy) into one MGL patch transaction: set the fill strategy, regenerate the window bars, set the track's engine back. It refuses locked notes in the window before anything runs; the transaction refuses locked tracks and sections. `mgl fill` applies it like `mgl patch` and prints the receipt; undo is the transaction's own exact snapshot.
 
 ## Technical Context
 
@@ -28,7 +28,7 @@ Post-design re-check: unchanged, PASS.
 ## Project Structure
 
 ```text
-include/midigenesis/mgl/fill.h       FillRequest, FillWindow, fillWindow(), fillTransaction()
+include/midigenesis/mgl/fill.h       FillRequest, FillPlan, planFill()
 src/mgl/fill.cpp                      builder and lock check
 src/cli/mgl_cli.cpp                   mgl fill
 tests/core_standalone/mgl_arrange_group_check.cpp, tests/mgl/CMakeLists.txt
@@ -36,9 +36,9 @@ tests/core_standalone/mgl_arrange_group_check.cpp, tests/mgl/CMakeLists.txt
 
 ## Design
 
-1. fillWindow(plan, section, bars): first bar of the named section minus bars .. minus 1; refusals
+1. planFill, window step (plan, section, bars): first bar of the named section minus bars .. minus 1; refusals
    mgl.fill.unknown_section, mgl.fill.no_bar_before, mgl.fill.bars (0, > 4, or longer than the section before).
-2. fillTransaction(project, request): window; a section override with another engine in the window refuses
+2. planFill, transaction step (project, request): window; a section override with another engine in the window refuses
    (mgl.fill.section_override); a locked note of the track starting in the window refuses (mgl.fill.locked, names the
    bar). Ops: adjust_track engine=strategy; regenerate_phrase from..to seed; adjust_track engine=own (or "").
    baseRevision = revisionOf(project).
