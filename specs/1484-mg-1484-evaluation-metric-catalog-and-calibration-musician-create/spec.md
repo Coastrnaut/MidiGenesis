@@ -86,6 +86,8 @@ Each stored result names the score hash of the revision it read, so a result is 
   hash differs from the revision's as stale, and report damaged files without returning their content.
 - **FR-006**: Version text MUST be validated (FR edge case rule, `ws.analysis.bad_version`).
 - **FR-007**: The feature is in the Qt-free core, offline, and changes no metric, CHART rule or analyser output.
+- **FR-008**: A record MUST hold only the revision id, score hash, analyser version and the analyser's result; never
+  credentials, API keys, personal paths, prompts or transcripts.
 
 ### Key Entities
 
