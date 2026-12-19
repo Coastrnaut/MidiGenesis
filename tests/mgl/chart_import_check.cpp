@@ -197,6 +197,38 @@ std::vector<std::uint8_t> fixtureA() {
     return smf(1, q, out);
 }
 
+// MG-3728: per exported track name, the (channel, pitch, onset) of its notes.
+std::map<std::string, std::vector<std::tuple<int, int, long long>>> notesByTrack(const std::vector<std::uint8_t>& bytes) {
+    std::map<std::string, std::vector<std::tuple<int, int, long long>>> out;
+    auto f = midi::readSmf(bytes);
+    if (!f) return out;
+    for (const auto& t : f.value().tracks) {
+        std::string name;
+        for (const auto& e : t.events)
+            if (e.isMeta() && e.metaType == 0x03 && name.empty()) name.assign(e.data.begin(), e.data.end());
+        for (const auto& e : t.events)
+            if (!e.isMeta() && !e.isSysEx() && e.kind() == 0x90 && e.data.size() >= 2 && e.data[1] > 0)
+                out[name].emplace_back(e.channel(), e.data[0], static_cast<long long>(e.tick));
+    }
+    return out;
+}
+
+std::vector<std::uint8_t> nameBytes(const std::string& s) { return {s.begin(), s.end()}; }
+
+// The lane codes of the report part on a source track (and channel, 1-based), and its lane source.
+std::pair<std::string, std::string> partLane(const ImportResult& r, int track, int channel) {
+    for (const auto& p : r.report["parts"].asArray())
+        if (p["track"].asInt() == track && p["channel"].asInt() == channel)
+            return {p["lanes"].asArray().empty() ? std::string() : p["lanes"].asArray().front().asString(), p["lane_from"].asString()};
+    return {};
+}
+
+std::int64_t diagCount(const ImportResult& r, const std::string& code) {
+    for (const auto& d : r.report["diagnostics"].asArray())
+        if (d["code"].asString() == code) return d["count"].asInt();
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(chart_import_check) {
@@ -239,6 +271,105 @@ MG_TEST_MAIN(chart_import_check) {
         check(ch.find("SECTION \"Part 2\"") != std::string::npos, "more than one section");
     }
 
+
+    // ---- MG-3728: lanes by part (track name, then GM program / drum pitch, then order with a warning) ----
+    {
+        // AC-1: a trumpet track on channel 2 and a bass track on channel 8, named after the funk lanes (the bass name
+        // abbreviated), plus named drum tracks all on channel 10.
+        Trk c;
+        c.tempo(0, 500000);
+        c.sig(0, 4, 2);
+        Trk tpt, bass, kick, snare, hats;
+        tpt.meta(0, 0x03, nameBytes("17 Trumpet"));
+        tpt.prog(0, 1, 33);  // a misleading program: the name decides
+        for (int i = 0; i < 8; ++i) tpt.note(i * 480, 400, 1, 70 + i % 3, 90);
+        bass.meta(0, 0x03, nameBytes("08 Electric bass"));
+        bass.prog(0, 7, 56);
+        for (int i = 0; i < 8; ++i) bass.note(i * 480, 400, 7, 36 + i % 5, 100);
+        kick.meta(0, 0x03, nameBytes("01 Kick"));
+        snare.meta(0, 0x03, nameBytes("02 snare and ghost notes"));
+        hats.meta(0, 0x03, nameBytes("03 Hi-hat"));
+        for (int i = 0; i < 8; ++i) {
+            kick.note(i * 480, 60, 9, 36, 110);
+            snare.note(i * 480 + 240, 60, 9, 38, 100);
+            hats.note(i * 480 + 120, 60, 9, 42, 80);
+        }
+        const auto bytes = smf(1, 480, {c, tpt, bass, kick, snare, hats});
+        const std::string chart = roundTrip("MG-3728 named tracks", bytes);
+        const auto r = importMidi(bytes);
+        check(partLane(r, 1, 2) == std::make_pair(std::string("TPT"), std::string("track_name")), "AC-1: trumpet track on TPT by name");
+        check(partLane(r, 2, 8) == std::make_pair(std::string("BASS"), std::string("track_name")), "AC-1: bass track on BASS by name");
+        check(partLane(r, 3, 10).first == "KICK" && partLane(r, 4, 10).first == "SNARE" && partLane(r, 5, 10).first == "HATS",
+              "named drum tracks on KICK, SNARE and HATS");
+        check(diagCount(r, "chart.import.lane_by_order") == 0 && diagCount(r, "chart.import.lane_by_program") == 0,
+              "named tracks need no fallback");
+        check(chart.find("LANE TPT channel=2 program=33") != std::string::npos, "the trumpet lane keeps channel 2 and its program");
+        // AC-4: the export puts every lane back on its own track.
+        auto c2 = compileChart(chart, Dialect::Funk, {});
+        check(c2.ok(), "MG-3728: the chart builds");
+        if (c2.ok()) {
+            const auto tracks = notesByTrack(c2.value().smf);
+            const auto has = [&](const std::string& name, int ch, int pitch) {
+                if (!tracks.count(name)) return false;
+                for (const auto& [c3, p, t] : tracks.at(name))
+                    if (c3 != ch || (pitch >= 0 && p != pitch)) return false;
+                return !tracks.at(name).empty();
+            };
+            check(has("17 Trumpet", 1, -1) && tracks.at("17 Trumpet").size() == 8, "AC-4: the trumpet notes are on track 17 Trumpet");
+            check(has("08 Electric bass, finger and slap", 7, -1) && tracks.at("08 Electric bass, finger and slap").size() == 8,
+                  "AC-4: the bass notes are on the bass track");
+            check(has("01 Kick", 9, 36) && has("02 Snare and ghost notes", 9, 38) && has("03 Hi-hat", 9, 42),
+                  "AC-4: each drum lane on its own track");
+        }
+    }
+    {
+        // AC-2 and research P8: unnamed tracks follow their GM program, with a diagnostic; an unnamed drum part
+        // follows its most frequent pitch.
+        Trk c;
+        c.tempo(0, 500000);
+        Trk tpt, bass;
+        tpt.prog(0, 1, 56);
+        for (int i = 0; i < 6; ++i) tpt.note(i * 480, 400, 1, 72, 90);
+        bass.prog(0, 7, 33);
+        for (int i = 0; i < 6; ++i) bass.note(i * 480, 400, 7, 40, 90);
+        const auto bytes = smf(1, 480, {c, tpt, bass});
+        roundTrip("MG-3728 programs", bytes);
+        const auto r = importMidi(bytes);
+        check(partLane(r, 1, 2) == std::make_pair(std::string("TPT"), std::string("program")), "AC-2: program 56 on TPT");
+        check(partLane(r, 2, 8) == std::make_pair(std::string("BASS"), std::string("program")), "AC-2: program 33 on BASS");
+        check(diagCount(r, "chart.import.lane_by_program") == 2, "P8: lane_by_program counts both parts");
+        const auto ri = importMidi(bytes, ImportOptions{Dialect::Industrial});
+        check(partLane(ri, 1, 2).first == "STAB" && partLane(ri, 2, 8).first == "BASS", "industrial program table");
+        Trk d;
+        for (int i = 0; i < 6; ++i) d.note(i * 240, 60, 9, 38, 90);
+        d.note(30, 60, 9, 36, 90);
+        const auto r2 = importMidi(smf(1, 480, {c, d}));
+        check(partLane(r2, 1, 10) == std::make_pair(std::string("SNARE"), std::string("drum_pitch")), "unnamed drums by their most frequent pitch");
+    }
+    {
+        // AC-3: neither a lane name nor a program: order, with the named warning.
+        Trk c;
+        c.tempo(0, 500000);
+        Trk t;
+        t.meta(0, 0x03, nameBytes("Lead Vox"));
+        for (int i = 0; i < 4; ++i) t.note(i * 480, 400, 3, 64, 90);
+        const auto bytes = smf(1, 480, {c, t});
+        roundTrip("MG-3728 order", bytes);
+        const auto r = importMidi(bytes);
+        check(partLane(r, 1, 4).second == "order", "AC-3: lane by order");
+        check(diagCount(r, "chart.import.lane_by_order") == 1, "AC-3: lane_by_order warning in the report");
+        // A named lane is never taken by an earlier fallback; a duplicate name falls back.
+        Trk a, b, n;
+        a.prog(0, 0, 33);  // program says BASS, track comes first
+        for (int i = 0; i < 4; ++i) a.note(i * 480, 400, 0, 40, 90);
+        b.meta(0, 0x03, nameBytes("BASS"));
+        for (int i = 0; i < 4; ++i) b.note(i * 480, 400, 1, 41, 90);
+        n.meta(0, 0x03, nameBytes("bass"));
+        for (int i = 0; i < 4; ++i) n.note(i * 480, 400, 2, 42, 90);
+        const auto r3 = importMidi(smf(1, 480, {c, a, b, n}));
+        check(partLane(r3, 2, 2).first == "BASS" && partLane(r3, 1, 1).second == "order" && partLane(r3, 3, 3).second == "order",
+              "named BASS wins over the program; the duplicate name and the taken program fall back to order");
+    }
     // ---- report-only codes ----
     {
         Trk t;

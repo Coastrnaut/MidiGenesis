@@ -62,7 +62,7 @@ struct Song {
     std::vector<MetaEv> map;  // 0x51, 0x58, 0x59 in (tick, track, file) order
     std::vector<ProgramEv> programs;
     std::map<std::string, Loss> losses;
-    std::string trackName;  // first non-empty track name (for the title)
+    std::vector<std::string> trackNames;  // per track: its first non-empty track name (MG-3728)
     void lose(const std::string& code, int track, std::int64_t tick, std::int64_t n = 1) {
         auto& l = losses[code];
         if (l.count == 0) l.track = track, l.tick = tick;
@@ -80,6 +80,7 @@ Result<Song> readSong(const std::vector<std::uint8_t>& bytes) {
     s.format = f.format;
     s.ppq = f.division;
     s.tracks = static_cast<int>(f.tracks.size());
+    s.trackNames.assign(static_cast<std::size_t>(s.tracks), std::string());
     for (int ti = 0; ti < s.tracks; ++ti) {
         const auto& events = f.tracks[static_cast<std::size_t>(ti)].events;
         std::map<std::pair<int, int>, std::deque<std::pair<std::int64_t, int>>> open;
@@ -93,7 +94,8 @@ Result<Song> readSong(const std::vector<std::uint8_t>& bytes) {
                     s.map.push_back({e.tick, k, e.data, ti, i});
                 else if (k == 0x2F) continue;
                 else if (k == 0x03) {
-                    if (s.trackName.empty() && !e.data.empty()) s.trackName.assign(e.data.begin(), e.data.end());
+                    auto& name = s.trackNames[static_cast<std::size_t>(ti)];
+                    if (name.empty() && !e.data.empty()) name.assign(e.data.begin(), e.data.end());
                     s.lose("chart.import.track_names_dropped", ti, e.tick);
                 } else if (k >= 0x01 && k <= 0x07 && k != 0x03) s.lose("chart.import.text_dropped", ti, e.tick);
                 else s.lose("chart.import.meta_dropped", ti, e.tick);
@@ -234,6 +236,107 @@ struct Placed {
     int lane = 0;  // dialect lane index
 };
 
+// MG-3728: lane choice. A piece is the notes of one source track and one channel.
+struct Piece {
+    int track = 0, channel = 0;
+    std::optional<int> program;  // the channel's program at the channel's first note
+    std::string name;            // the track's first non-empty name
+    std::vector<SrcNote> notes;  // sorted
+    std::vector<int> slotOf;     // per note: its same-pitch overlap slot (0 = the primary lane)
+    int slots = 0;
+    std::vector<int> lanes;      // per slot: the dialect lane index
+    std::string from;            // track_name | drum_pitch | program | order
+};
+
+std::string lowerTrim(const std::string& in) {
+    std::size_t a = 0, b = in.size();
+    while (a < b && (in[a] == ' ' || in[a] == '\t')) ++a;
+    while (b > a && (in[b - 1] == ' ' || in[b - 1] == '\t')) --b;
+    std::string out = in.substr(a, b - a);
+    for (char& c : out)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    return out;
+}
+
+std::string firstWord(const std::string& s) {  // lowercase, up to a space or a comma
+    std::string w;
+    for (char c : s) {
+        if (c == ' ' || c == ',' || c == '\t') {
+            if (w.empty()) continue;
+            break;
+        }
+        w += c;
+    }
+    return w;
+}
+
+// The lane a track name names (research R1): the dialect track name, the lane code, or "NN Name" with NN the lane's
+// 1-based position and the same first word after the number. -1 when it names none.
+int laneOfName(const DialectInfo& info, const std::string& raw) {
+    const std::string n = lowerTrim(raw);
+    if (n.empty()) return -1;
+    for (std::size_t i = 0; i < info.lanes.size(); ++i)
+        if (n == lowerTrim(info.lanes[i].trackName) || n == lowerTrim(info.lanes[i].code)) return static_cast<int>(i);
+    std::size_t d = 0;
+    while (d < n.size() && d < 3 && n[d] >= '0' && n[d] <= '9') ++d;
+    if (d == 0 || d > 2 || d >= n.size() || n[d] != ' ') return -1;
+    const int number = std::stoi(n.substr(0, d));
+    if (number < 1 || number > static_cast<int>(info.lanes.size())) return -1;
+    const std::string lane = lowerTrim(info.lanes[static_cast<std::size_t>(number - 1)].trackName);
+    const auto sp = lane.find(' ');
+    if (sp == std::string::npos) return -1;
+    const std::string want = firstWord(lane.substr(sp + 1)), got = firstWord(n.substr(d + 1));
+    return !want.empty() && want == got ? number - 1 : -1;
+}
+
+// The GM program table (research R2).
+std::string laneOfProgram(Dialect d, int p) {
+    if (d == Dialect::Funk) {
+        if (p <= 3) return "PIANO";
+        if (p <= 5) return "EP";
+        if (p <= 7) return "CLAV";
+        if (p <= 15) return "VIBES";
+        if (p <= 23) return "ORGAN";
+        if (p <= 26) return "GTR";
+        if (p <= 28) return "GTL";
+        if (p <= 31) return "GTS";
+        if (p <= 37) return "BASS";
+        if (p <= 39) return "SYNB";
+        if (p <= 51) return "STRINGS";
+        if (p <= 54) return "VOX";
+        if (p == 55) return "SYNPAD";
+        if (p == 56 || p == 59) return "TPT";
+        if (p <= 58) return "BONE";
+        if (p <= 63) return "SYNPAD";
+        if (p == 66) return "SOLO";
+        if (p <= 71) return "SAX";
+        if (p == 85) return "TALK";
+        if (p <= 87) return "LEAD";
+        if (p <= 95) return "SYNPAD";
+        if (p <= 103) return "FX";
+        if (p <= 111) return "GTR";
+        if (p <= 119) return "PERC";
+        return "FX";
+    }
+    if (p <= 15) return "PIANO";
+    if (p <= 23) return "PAD";
+    if (p <= 28) return "CLEAN";
+    if (p <= 30) return "GTL";
+    if (p == 31) return "GTS";
+    if (p <= 37) return "BASS";
+    if (p <= 39) return "SEQ";
+    if (p <= 51) return "STRINGS";
+    if (p <= 54) return "CHOIR";
+    if (p <= 63) return "STAB";
+    if (p <= 79) return "LEAD2";
+    if (p <= 87) return "LEAD";
+    if (p <= 95) return "PAD";
+    if (p <= 103) return "DRONE";
+    if (p <= 111) return "CLEAN";
+    if (p <= 119) return "METAL";
+    return "RISE";
+}
+
 }  // namespace
 
 ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOptions& options) {
@@ -255,8 +358,8 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
     if (song.notes.empty()) return refuse("chart.import.no_notes", "the file has no notes", -1, -1);
     auto parts = partsOf(song, &song.losses);
 
-    // Lanes: drum parts take the dialect's drum lanes first, the others its other lanes; overlaps of one pitch go to
-    // further lanes of the same part.
+    // Lanes (MG-3728): pieces by (track, channel); each piece's primary lane from its track name, then its drum pitch
+    // or program, then the pool order; same-pitch overlaps of a piece take further lanes from the pools afterwards.
     const DialectInfo& info = dialectInfo(options.dialect);
     std::vector<int> drumPool, otherPool;
     for (std::size_t i = 0; i < info.lanes.size(); ++i) {
@@ -274,38 +377,104 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
                 }
         return -1;
     };
+    std::map<int, std::optional<int>> channelProgram;
+    for (const auto& p : parts) channelProgram[p.channel] = p.program;
+    std::vector<Piece> pieces;
+    {
+        std::map<std::pair<int, int>, Piece> by;
+        for (const auto& n : song.notes) {
+            auto& pc = by[{n.track, n.channel}];
+            pc.track = n.track, pc.channel = n.channel;
+            pc.notes.push_back(n);
+        }
+        for (auto& [key, pc] : by) {
+            std::stable_sort(pc.notes.begin(), pc.notes.end());
+            pc.program = channelProgram[pc.channel];
+            pc.name = song.trackNames[static_cast<std::size_t>(pc.track)];
+            std::vector<std::map<int, std::int64_t>> ends;  // per slot: pitch -> last end
+            for (const auto& n : pc.notes) {
+                int slot = -1;
+                for (std::size_t k = 0; k < ends.size() && slot < 0; ++k) {
+                    auto it = ends[k].find(n.pitch);
+                    if (it == ends[k].end() || it->second <= n.onset) slot = static_cast<int>(k);
+                }
+                if (slot < 0) slot = static_cast<int>(ends.size()), ends.emplace_back();
+                ends[static_cast<std::size_t>(slot)][n.pitch] = n.onset + n.duration;
+                pc.slotOf.push_back(slot);
+            }
+            pc.slots = static_cast<int>(ends.size());
+            pc.lanes.assign(static_cast<std::size_t>(pc.slots), -1);
+            pieces.push_back(std::move(pc));
+        }
+    }
+    std::map<std::string, std::pair<std::int64_t, int>> diagnostics;  // code -> (count, first track)
+    const auto diagnose = [&](const std::string& code, int track) {
+        auto& d = diagnostics[code];
+        if (d.first++ == 0) d.second = track;
+    };
+    const auto tooMany = [&](const Piece& pc) {
+        return refuse("chart.import.too_many_lanes",
+                      "the parts and their same-pitch overlaps need more than the " + std::to_string(info.lanes.size()) +
+                          " lanes of the dialect", pc.track, pc.notes.front().onset);
+    };
+    for (auto& pc : pieces) {  // 1: the track name
+        const int li = laneOfName(info, pc.name);
+        if (li >= 0 && !taken.count(li)) taken.insert(li), pc.lanes[0] = li, pc.from = "track_name";
+    }
+    for (auto& pc : pieces) {  // 2: the drum pitch or the program
+        if (pc.lanes[0] >= 0) continue;
+        const bool drum = pc.channel == kPercussionChannel;
+        std::string code;
+        if (drum) {
+            std::map<int, int> count;
+            for (const auto& n : pc.notes) ++count[n.pitch];
+            int best = -1, most = 0;
+            for (const auto& [pitch, c] : count)
+                if (c > most) best = pitch, most = c;
+            code = info.drumLaneOfPitch(best);
+        } else if (pc.program) {
+            code = laneOfProgram(options.dialect, *pc.program);
+        }
+        const int li = code.empty() ? -1 : info.laneIndex(code);
+        if (li >= 0 && !taken.count(li)) {
+            taken.insert(li), pc.lanes[0] = li, pc.from = drum ? "drum_pitch" : "program";
+            diagnose("chart.import.lane_by_program", pc.track);
+        }
+    }
+    for (auto& pc : pieces) {  // 3: the pool order
+        if (pc.lanes[0] >= 0) continue;
+        pc.lanes[0] = takeLane(pc.channel == kPercussionChannel);
+        if (pc.lanes[0] < 0) return tooMany(pc);
+        pc.from = "order";
+        diagnose("chart.import.lane_by_order", pc.track);
+    }
+    for (auto& pc : pieces)  // same-pitch overlaps
+        for (int k = 1; k < pc.slots; ++k) {
+            pc.lanes[static_cast<std::size_t>(k)] = takeLane(pc.channel == kPercussionChannel);
+            if (pc.lanes[static_cast<std::size_t>(k)] < 0) return tooMany(pc);
+        }
     std::vector<Placed> placed;
     std::map<int, std::pair<int, std::optional<int>>> laneMidi;  // lane -> (channel, program)
     Json partsJson = Json::array();
-    for (const auto& p : parts) {
-        std::vector<std::pair<int, std::map<int, std::int64_t>>> lanes;  // (lane, pitch -> last end)
-        for (const auto& n : p.notes) {
-            if (n.duration < 0) continue;  // not produced by the pairing
-            int chosen = -1;
-            for (auto& [li, ends] : lanes) {
-                auto it = ends.find(n.pitch);
-                if (it == ends.end() || it->second <= n.onset) {
-                    ends[n.pitch] = n.onset + n.duration;
-                    chosen = li;
-                    break;
-                }
-            }
-            if (chosen < 0) {
-                chosen = takeLane(p.channel == kPercussionChannel);
-                if (chosen < 0)
-                    return refuse("chart.import.too_many_lanes",
-                                  "the parts and their same-pitch overlaps need more than the " + std::to_string(info.lanes.size()) +
-                                      " lanes of the dialect", n.track, n.onset);
-                lanes.push_back({chosen, {{n.pitch, n.onset + n.duration}}});
-                laneMidi[chosen] = {p.channel, p.program};
-            }
-            placed.push_back({n, chosen});
+    for (const auto& pc : pieces) {
+        for (std::size_t i = 0; i < pc.notes.size(); ++i) {
+            if (pc.notes[i].duration < 0) continue;  // not produced by the pairing
+            placed.push_back({pc.notes[i], pc.lanes[static_cast<std::size_t>(pc.slotOf[i])]});
         }
         Json codes = Json::array();
-        for (const auto& [li, ends] : lanes) codes.push(Json(info.lanes[static_cast<std::size_t>(li)].code));
-        partsJson.push(JsonObject{{"channel", p.channel + 1}, {"program", p.program ? Json(*p.program) : Json(nullptr)},
-                                  {"drum", p.channel == kPercussionChannel}, {"notes", static_cast<std::int64_t>(p.notes.size())},
-                                  {"lanes", codes}});
+        for (int li : pc.lanes) {
+            codes.push(Json(info.lanes[static_cast<std::size_t>(li)].code));
+            laneMidi[li] = {pc.channel, pc.program};
+        }
+        partsJson.push(JsonObject{{"track", pc.track}, {"track_name", pc.name.empty() ? Json(nullptr) : Json(pc.name)},
+                                  {"channel", pc.channel + 1}, {"program", pc.program ? Json(*pc.program) : Json(nullptr)},
+                                  {"drum", pc.channel == kPercussionChannel}, {"notes", static_cast<std::int64_t>(pc.notes.size())},
+                                  {"lane_from", pc.from}, {"lanes", codes}});
+    }
+    {
+        Json diags = Json::array();
+        for (const auto& [code, d] : diagnostics) diags.push(JsonObject{{"code", code}, {"count", d.first}, {"track", d.second}});
+        rep["diagnostics"] = diags;
     }
     rep["parts"] = partsJson;
 

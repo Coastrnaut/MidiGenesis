@@ -3,6 +3,8 @@
 // chart whose export (writeSmf) gives back every note per part (channel, program at the first note, drum flag), the
 // tempo map, the time signatures and the key signatures. Content the chart does not hold (controllers, pitch bend,
 // aftertouch, later program changes, system exclusive, text, other meta events) is left out and reported per code.
+// MG-3728: a part's lanes follow the notes of one source track and channel; the lane comes from the track name, then
+// the GM program (drum parts: their most frequent pitch), then the dialect's order (warning chart.import.lane_by_order).
 // The importer compiles its own chart and checks the round trip before it returns one. Qt-free, no I/O.
 #include <cstddef>
 #include <cstdint>
