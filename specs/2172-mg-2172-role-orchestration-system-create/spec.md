@@ -7,6 +7,23 @@
 the critique role's tool set offers the critique-support check and the MGL grammar tool within the per-role tool cap;
 every shipped role profile is either dispatched in a coordinator run or listed by name as never run.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Where does the role dispatch section appear in a session's record? → A: As `role_dispatch` in the coordinator's
+  session JSON, beside `usage`, with `dispatched` (role ids) and `never_run` (objects `{role, reason}`), both in the
+  built-in role-profile order except `dispatched`, which is in run order.
+- Q: When several reasons fit a role that never ran, which one is recorded? → A: The first that applies in this order:
+  `not_runnable`, `not_in_session`, then the session's state at that role's turn (`step_budget`, `cancelled`,
+  `awaiting_approval`, `failed`).
+- Q: Is the reviewer dispatched when the session stops before the review step (cancelled or awaiting approval)? → A: No;
+  it is dispatched only when the review step ran, otherwise never-run with the session's reason.
+- Q: Which list of roles counts as "every shipped role profile"? → A: The 20 built-in role profiles of the role registry
+  (the same 20 the role tool sets cover); custom roles a caller registers are not part of the check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The critic can check its own statements and the MGL grammar (Priority: P1)
@@ -67,7 +84,8 @@ and the never-run list together hold every built-in role profile exactly once, e
 
 ### Edge Cases
 
-- The reviewer's merge step always runs and is listed as dispatched.
+- The reviewer is dispatched only when the review step ran; a session stopped before it lists the reviewer as never-run
+  with the session's reason.
 - A role started but proposing nothing is dispatched (its turn came).
 - A session that failed before any role ran lists every role as never run with reason `failed` (or its earlier reason).
 - An unknown role id in a record (not a shipped profile) is a completeness failure.
@@ -90,6 +108,8 @@ and the never-run list together hold every built-in role profile exactly once, e
   `not_in_session`, `step_budget`, `cancelled`, `awaiting_approval`, `failed`).
 - **FR-006**: Together the two lists MUST name each of the 20 built-in role profiles exactly once, in every session
   status.
+- **FR-006a**: A never-run role's reason MUST be the first that applies in the order `not_runnable`, `not_in_session`,
+  then the session's state at its turn (`step_budget`, `cancelled`, `awaiting_approval`, `failed`).
 - **FR-007**: A completeness check MUST exist that fails on a record leaving out a role, naming a role twice or naming
   an unknown role.
 - **FR-008**: No benefit of the new critic tools is claimed; the run log or record makes no quality statement about them.
