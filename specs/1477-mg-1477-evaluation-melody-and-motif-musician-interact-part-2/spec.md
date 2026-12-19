@@ -11,6 +11,18 @@ same direction: higher settings give a higher harmony.chord_tone_ratio on the sa
 `core.melody.harmonicity_dial` [fail: the dial is accepted but the consonance measure does not change]. Split part 2 of
 CAP-0151 (artifact: melody generator, harmonicity dial); actor: musician (interact).
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run: each answer is a documented, reversible lead default.
+
+- Q: In which fixed order are the on-beat non-chord tones dialled? → A: Bar downbeats first, then the other beats; within each group by onset, then by lower pitch. The dial fills that order from the front.
+- Q: How is round(h × K) rounded at a half? → A: Half away from zero (0.5 × 3 = 1.5 → 2); h is clamped to 0..1.
+- Q: Does the dial run before or after chord following (MG-1539) and the compile's section steps (variation, tension, cadence)? → A: Directly on the engine's notes, before every compile section step, so the dial acts on the generator's line; chord following then runs as before.
+- Q: Which number formats does `--harmonicity` accept? → A: A plain decimal 0..1 (for example `0.7`, `1`, `0`); the metadata records it with up to three decimals (`0.7`).
+- Q: Does a fallback engine (MG-636) get the dial? → A: Yes when the fallback is a lead engine; the dial is applied to the notes that were written.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Turn the melody more consonant or more free (Priority: P1)
@@ -64,7 +76,8 @@ song's metadata, and reproducing the song replays it.
 
 - **FR-001**: The melody generator MUST accept a harmonicity dial from 0 to 1; not set or 0 leaves every output unchanged.
 - **FR-002**: With dial h > 0, the generator MUST rank the on-beat notes (onset on a beat of the bar) that are not tones of
-  the chord sounding at their onset in one fixed order that does not depend on h, and move the first round(h × K) of them
+  the chord sounding at their onset in one fixed order that does not depend on h (downbeats first, then other beats; by
+  onset, then lower pitch), and move the first round(h × K) of them
   (K = number of such notes) to the nearest chord tone within a fourth (5 semitones) inside the register, lower first on a
   tie; a note with no such tone is skipped.
 - **FR-003**: The fixed order MUST be deterministic for a given line (same notes, same order) and draw no random numbers, so
