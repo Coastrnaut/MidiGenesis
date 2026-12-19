@@ -1890,3 +1890,9 @@ set_tests_properties(backlog.cap_0219.ac01_show_one_effective_role_pitch_range_ 
 set_tests_properties(backlog.cap_0219.ac02_show_role_tool_set_before_run PROPERTIES PASS_REGULAR_EXPRESSION "role_screen_check ac2: OK" TIMEOUT 300)
 set_tests_properties(backlog.cap_0219.ac03_show_stored_example_output_role PROPERTIES PASS_REGULAR_EXPRESSION "role_screen_check ac3: OK" TIMEOUT 300)
 set_tests_properties(backlog.cap_0219.ac04_show_task_graph_difference_after_con PROPERTIES PASS_REGULAR_EXPRESSION "role_screen_check ac4: OK" TIMEOUT 300)
+# MG-1495: audition the song with its accent grid shifted (velocities only, in a copy); the song and its MIDI unchanged.
+mg_test_program(mg_core_tests accent_audition_check core_standalone/accent_audition_check.cpp)
+target_link_libraries(accent_audition_check PRIVATE mg_core)
+mg_apply_flags(accent_audition_check)
+add_test(NAME backlog.cap_0162.ac01_audition_shifted_accent_grid COMMAND mg_core_tests accent_audition_check)
+set_tests_properties(backlog.cap_0162.ac01_audition_shifted_accent_grid PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "accent_audition_check: OK")
