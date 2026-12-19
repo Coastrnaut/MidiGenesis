@@ -125,7 +125,7 @@ TaskGraphDiff diffTaskGraphs(const TaskGraph& before, const TaskGraph& after) {
         auto pa = o.prerequisites, pb = t->prerequisites;
         std::sort(pa.begin(), pa.end());
         std::sort(pb.begin(), pb.end());
-        if (pa != pb || o.role != t->role || o.kind != t->kind) d.changed.push_back({k, o.prerequisites, t->prerequisites});
+        if (pa != pb) d.changed.push_back({k, o.prerequisites, t->prerequisites});
     }
     return d;
 }
