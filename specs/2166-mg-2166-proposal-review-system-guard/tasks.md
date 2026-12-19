@@ -17,7 +17,7 @@
 
 ## Phase 4: User Story 3 - duplicate notes in preview and apply (P1)
 
-- [ ] T005 [US3] Mode `duplicate`: add on an identical base note, two identical additions, a move onto another note -> `ingest.duplicate_note` at checkNotePatch (preview); id twice -> `ingest.duplicate`; a note object with a repeated field fails JSON parsing with `json.duplicate_key`; removed-and-re-added identical note accepted; the duplicate proposal is invalid in mergeWithReads (apply) (FR-004..FR-006, SC-003)
+- [ ] T005 [US3] Mode `duplicate`: add on an identical base note, two identical additions, a move onto another note -> `ingest.duplicate_note` at checkNotePatch (preview); id twice -> `ingest.duplicate`; a note object with a repeated field fails JSON parsing with `json.duplicate_key`; removed-and-re-added identical note accepted; the duplicate proposal is invalid in mergeWithReads (apply); a patch that is clean on its base but duplicates a note on a newer version is refused by the recheck rebaseCandidate runs (`checkNotePatch` on the newer version) (FR-004..FR-006, SC-003)
 - [ ] T006 [US3] Duplicate-note rule in `checkNotePatch` in src/orchestration/result_ingestion.cpp: after the candidate is built, per track, equal (start, pitch) pairs where one note is added or modified by the patch quarantine with a fixed message naming track, start and pitch
 
 ## Phase 5: Polish
