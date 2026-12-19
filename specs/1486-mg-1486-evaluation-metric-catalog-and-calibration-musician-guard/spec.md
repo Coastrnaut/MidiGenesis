@@ -8,6 +8,16 @@
 
 **Input**: Ledger acceptance of MG-1486 (AC-1): "Beyond pitch range (already reported per note with bar by MG-618), the playability check uses the instrument profile table to list notes that exceed the instrument's simultaneous-note limit or hand span, each by bar and note. Test core.analysis.playability_profile [fail: Violations are counted without bar and note, or polyphony above the instrument's limit is not reported.]"
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: no blocking questions); each answer is the recommended default, recorded as a reversible decision.
+
+- Q: Do notes held over from an earlier onset count toward the hand span at a later onset? → A: Yes; the hand groups cover every pitch of the part sounding at the onset, held or new, since the hands must hold them.
+- Q: When a polyphony or hand-span violation lasts over several onsets, is each onset's new note listed, or only the first? → A: Each note whose onset is over the limit is listed; a held chord adds no further finding until another note starts.
+- Q: Should the report also list range violations? → A: No; range stays with the MG-618 hard gate, and this report states it does not repeat them.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See every note a player could not play at once (Priority: P1)
