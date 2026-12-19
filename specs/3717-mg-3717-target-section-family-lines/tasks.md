@@ -26,6 +26,7 @@
 - [X] T007 Document the lines and the JSON keys in docs/cli/README.md
 - [X] T008 Build midigenesis and run cli.target_section_lines, cli.fault_check, cli.occurrences_join_position and analysis.fault_*; all pass
 - [X] T009 Rescore the 165 v1 parents with the new binary: CHART and graded values unchanged (SC-003)
+- [ ] T010 Research 2026-12-19 condition 2: descriptive direction words: direction "low"/"high" in src/analysis/v4_target.cpp (text lines in src/cli/target_cli.cpp read it), tests/cli/target_section_lines.cmake asserts low|high and no raise/lower/fix/target, docs/cli/README.md; condition 1 identity evidence: target check --json numeric fields byte-identical with and without MG-3717 (C:/GIT/MidiGenesis-tmp/mg3717-identity/RESULT.md)
 
 ## Dependencies
 

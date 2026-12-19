@@ -904,7 +904,8 @@ Composition sectionExcerpt(const Composition& c, const SectionSpan& sec) {
     return e;
 }
 
-// section_families: per section of `map`, the six families (score or null) with every graded term.
+// section_families: per section of `map`, the six families (score or null) with every graded term. A term's direction
+// is descriptive (research 2026-12-19 condition 2): "low" for a lower-side term, "high" for an upper-side term.
 Json sectionFamilies(const SongInput& s, const std::vector<SectionSpan>& map, const Rules& r) {
     Json out = Json::array();
     for (std::size_t i = 0; i < map.size(); ++i) {
@@ -921,7 +922,7 @@ Json sectionFamilies(const SongInput& s, const std::vector<SectionSpan>& map, co
                 const double score = unknown ? 0.0 : gradedScore(t, it->second.value);
                 if (!unknown) sum += score, ++known;
                 terms.push(Json(JsonObject{{"metric", Json(t.metric)}, {"score", unknown ? Json() : num(score)},
-                                           {"direction", Json(t.upper ? "lower" : "raise")}}));
+                                           {"direction", Json(t.upper ? "high" : "low")}}));
             }
             families.push(Json(JsonObject{{"family", Json(name)}, {"score", known ? num(sum / known) : Json()}, {"terms", terms}}));
         }
