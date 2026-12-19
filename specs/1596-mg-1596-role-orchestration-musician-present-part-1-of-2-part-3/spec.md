@@ -11,6 +11,14 @@ curve, decision log and fault counts, matching the CLI status for the same run."
 `backlog.cap_0218.ac03_album_loop_panel_live` (fail: the screen shows a static mock curve). Carried MG-1597 AC-4 is
 reported, not implemented here.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which run does the panel show? → A: The album run it started (its run number); the panel does not browse older runs in this feature.
+- Q: Are track loops' own records part of the decision log? → A: No; the view lists the album session's records (budget, track, check, locate, repair, stop), the same records `auto log --album-run N` reads.
+- Q: Which stop rules and passes does the panel use? → A: The brief's album and plans with the loop defaults (3 passes, patience 1, song-loop maximum 2 iterations per track, seed 1), offline provider.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run the album loop from the studio and watch it (Priority: P1)
