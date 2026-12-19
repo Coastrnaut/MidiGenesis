@@ -67,7 +67,7 @@ Batch tools treat anything on stderr as a warning. A successful `chart-extract`,
 ### Functional Requirements
 
 - **FR-001**: Listed commands: `chart-extract`, `chart-write`, `chart-morph`, `chart-replace`, `chart`, `occurrences`, `midi-export`, `analyze`.
-- **FR-002**: `midigenesis CMD --help` MUST print to stdout, exit 0: a first line `usage:`, then every usage line of CMD from the general usage (lines starting `  midigenesis CMD ` and their indented continuation lines), then the exit-code line of MG-3749.
+- **FR-002**: `midigenesis CMD --help` MUST print to stdout, exit 0: a first line `usage:`, then every usage line of CMD from the general usage (lines starting `  midigenesis CMD `, each followed by its continuation lines, which are the lines directly after it that start with six spaces), then the exit-code line of MG-3749. This holds for every command of the general usage; the listed commands are the ones tested.
 - **FR-003**: `midigenesis --help` (and `-h`) MUST print the general usage to stdout and exit 0.
 - **FR-004**: A listed command called with wrong or missing arguments that has no more specific message MUST print `error: wrong or missing arguments for CMD` and its FR-002 usage block to stderr and exit 2; stdout stays empty.
 - **FR-005**: Successful runs of `chart-extract`, `chart-write`, `chart-morph`, `chart-replace` and `occurrences list` on clean inputs MUST write nothing to stderr.
