@@ -210,8 +210,9 @@ int refuseLocked(const Composition& before, const Composition& after) {
     return st.ok() ? 0 : fail(5, "[" + st.error().code + "] " + st.error().message);
 }
 
-int usage() {
-    std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
+// MG-3750: the one general usage text; usage() prints it, commandUsage() cuts one command's block out of it.
+const char* usageText() {
+    return "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "exit codes: 0 ok, 2 bad argument (unknown option, value or name), 3 file not readable or writable, 4 input not understood, 5 refused by a rule, 6 export or write failed, 7 unknown (chart check)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
@@ -280,6 +281,35 @@ int usage() {
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n";
+}
+
+// MG-3750: "usage:", every line of CMD (with the six-space continuation lines after it), then the exit-code line.
+std::string commandUsage(const std::string& cmd) {
+    std::istringstream in(usageText());
+    std::string line, body, codes;
+    const std::string head = "  midigenesis " + cmd;
+    bool inBlock = false;
+    while (std::getline(in, line)) {
+        if (line.rfind("exit codes:", 0) == 0) codes = line;
+        if (line.rfind(head, 0) == 0 && (line.size() == head.size() || line[head.size()] == ' ')) inBlock = true;
+        else if (!(inBlock && line.rfind("      ", 0) == 0)) inBlock = false;
+        if (inBlock) body += line + "\n";
+    }
+    return "usage:\n" + body + codes + "\n";
+}
+
+// MG-3750: the command whose wrong call prints its own block on stderr (the listed chart, export and analyze commands).
+std::string& usageCommand() {
+    static std::string cmd;
+    return cmd;
+}
+
+int usage() {
+    if (!usageCommand().empty()) {
+        std::cerr << "error: wrong or missing arguments for " << usageCommand() << "\n" << commandUsage(usageCommand());
+        return 2;
+    }
+    std::cout << usageText();
     return 2;
 }
 
@@ -1942,6 +1972,15 @@ int cmdSongFromSource(const Args& a) {
     return 0;
 }
 
+// MG-3750: an edit result on stdout, indented; with --out the file holds the chart, so `source` gives way to `out`.
+void printEditResult(Json result, const Args& a) {
+    if (a.has("out") && result.isObject()) {
+        result.mutObject().erase("source");
+        result["out"] = a.get("out");
+    }
+    std::cout << result.dump(2) << '\n';
+}
+
 int cmdChartExtract(const Args& a) {
     if (a.positional.size() != 1 || !a.has("dialect") || !a.has("section") || a.has("track") == a.has("lane")) return usage();
     const auto& input = a.positional.front();
@@ -1963,7 +2002,7 @@ int cmdChartExtract(const Args& a) {
         const auto text = result.value()["request"].dump(2) + "\n";
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
-    std::cout << result.value().dump() << '\n';
+    std::cout << result.value().dump(2) << '\n';  // MG-3750: indented, no huge single line
     return 0;
 }
 
@@ -1990,7 +2029,7 @@ int cmdChartReplace(const Args& a) {
         const auto text = result.value()["source"].asString();
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
-    std::cout << result.value().dump() << '\n';
+    printEditResult(result.value(), a);
     return 0;
 }
 
@@ -2011,7 +2050,7 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         if (!a.positional.empty() || a.opts.size()!=1) return usage();
         auto catalog = chart::morphChart(JsonObject{{"catalog",true}});
         if (!catalog) return fail(5, catalog.error().message);
-        std::cout << catalog.value().dump() << '\n';
+        std::cout << catalog.value().dump(2) << '\n';  // MG-3750
         return 0;
     }
     if (a.positional.size() != 1) return usage();
@@ -2112,7 +2151,7 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         const auto text = result.value()["source"].asString();
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
-    std::cout << result.value().dump() << '\n';
+    printEditResult(result.value(), a);
     return 0;
 }
 
@@ -2987,12 +3026,22 @@ int main(int argc, char** argv) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }
     }
+    if (cmd == "--help" || cmd == "-h") {  // MG-3750: asked-for help is not an error
+        std::cout << usageText();
+        return 0;
+    }
     const auto& tables = commandOptions();
     const auto table = tables.find(cmd);
     if (table == tables.end()) return usage();
     const auto parsed = cli::parseOptions(std::vector<std::string>(argv, argv + argc), 2, table->second, cmd);
-    if (!parsed.error.empty()) return fail(2, parsed.error + " (run midigenesis without arguments for the usage)");
-    if (parsed.help) return usage();
+    if (!parsed.error.empty()) return fail(2, parsed.error + " (run midigenesis " + cmd + " --help for the usage)");
+    if (parsed.help) {  // MG-3750: this command's block only
+        std::cout << commandUsage(cmd);
+        return 0;
+    }
+    static const std::set<std::string> listed{"chart-extract", "chart-write", "chart-morph", "chart-replace", "chart",
+                                              "occurrences", "midi-export", "analyze"};
+    if (listed.count(cmd)) usageCommand() = cmd;
     if (cmd == "generate" && !parsed.positional.empty()) return fail(2, "generate takes no file argument (got '" + parsed.positional[0] + "'); options are written --name VALUE");
     Args a = toArgs(parsed);
     try {

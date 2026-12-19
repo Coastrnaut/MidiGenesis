@@ -8,6 +8,14 @@
 
 **Input**: User description: "chart-replace errors name the actual cause (which field, which line) and --help shows a working request example." Source: Music suggestion MS-21b, CLI test-drive FINDINGS F#8. AC-1: each planted bad request from F#8 gives an error naming the field and line. AC-2: the --help example runs successfully on a planted chart.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: What does "line" mean in "which field, which line"? → A: The 1-based line of the request file where the named field or note starts (the request is the file the writer edits).
+- Q: When several notes in a request are wrong, how many does a refusal name? → A: The first one in request order, as today; one fix at a time.
+- Q: For a crossing note, are start and duration given in absolute ticks or the entry's units? → A: In the entry's units: absolute for `lanes`, section-relative for `scopes`, so the writer can copy them back.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The error says what to fix (Priority: P1)
