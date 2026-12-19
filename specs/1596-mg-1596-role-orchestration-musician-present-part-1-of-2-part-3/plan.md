@@ -37,3 +37,10 @@ tests/gui/test_album_loop_panel.cpp, tests/composer.cmake
 ## Complexity Tracking
 
 A worker thread with its own store connection is needed so the screen stays responsive and reads committed records.
+
+## Test-only settings
+
+`AlbumLoopPanel::setRefreshIntervalMs(int)` exists only for the offscreen test: the product never calls it, so the
+panel refreshes every 250 ms as FR-003 states. The test sets 0 so that a short offline run (well under a second) is
+still seen refreshing while it runs (SC-002). Worker exceptions are caught and reported in the status, so a failed
+run never ends the studio.

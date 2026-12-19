@@ -20,4 +20,4 @@ T001 before T002 and T003; T004 after T002 and T003; T005 last. MVP: the whole o
 
 ## Phase 4: Convergence
 
-- [ ] T006 Record in plan.md that `AlbumLoopPanel::setRefreshIntervalMs` is a test-only setting (the product refresh stays 250 ms; the offscreen test uses 0 so a short offline run is seen live) per FR-003 (unrequested)
+- [X] T006 Record in plan.md that `AlbumLoopPanel::setRefreshIntervalMs` is a test-only setting (the product refresh stays 250 ms; the offscreen test uses 0 so a short offline run is seen live) per FR-003 (unrequested)
