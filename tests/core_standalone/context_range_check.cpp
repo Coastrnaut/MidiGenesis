@@ -54,11 +54,11 @@ Composition song() {
 MG_TEST_MAIN(context_range_check) {
     const Composition s = song();
     CHECK(s.timeMap.barToTick(4) == 4 * 1920 && s.timeMap.barToTick(6) == 4 * 1920 + 2 * 1440);
-    auto tl = tl::Timeline::build(s);
-    CHECK(tl.ok());
+    auto built = tl::Timeline::build(s);
+    CHECK(built.ok());
 
     // Bars 4-6 (0-based 3..5) across the change from 4/4 to 3/4 at bar 5.
-    auto scope = tl::selectBars(tl.value(), s, 3, 6);
+    auto scope = tl::selectBars(built.value(), s, 3, 6);
     CHECK(scope.ok());
     tl::SharedSelection sel;
     CHECK(sel.setRange(scope.value()));
@@ -82,14 +82,14 @@ MG_TEST_MAIN(context_range_check) {
     CHECK(text.find("\nRange: " + line + "\n") != std::string::npos);
 
     // SC-003: one meter; a mid-bar selection is widened to whole bars.
-    auto one = tl::selectBars(tl.value(), s, 5, 7);
+    auto one = tl::selectBars(built.value(), s, 5, 7);
     CHECK(one.ok());
     tl::SharedSelection sel1;
     sel1.setRange(one.value());
     const EditorContext c1 = editorContextFromSelection(sel1, ContextSurface::Timeline);
     auto t1 = resolveContextTarget(s, c1, ContextTargetKind::Section);
     CHECK(t1.ok() && contextRangeText(s, t1.value()) == "bars 6-7 in 3/4, from bar 6 beat 1 to the end of bar 7");
-    auto mid = tl::selectTicks(tl.value(), s, 3 * 1920 + 240, 4 * 1920 + 10);
+    auto mid = tl::selectTicks(built.value(), s, 3 * 1920 + 240, 4 * 1920 + 10);
     CHECK(mid.ok());
     tl::SharedSelection sel2;
     sel2.setRange(mid.value());

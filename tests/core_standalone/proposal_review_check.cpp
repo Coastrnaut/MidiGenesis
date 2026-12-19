@@ -13,6 +13,7 @@
 #include "mg_test_main.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
