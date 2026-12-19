@@ -16,6 +16,22 @@ threshold with the section and terms. AC-2: the JSON has a per-section family ar
 In the v4 pilot Music saw only song-level family scores ("FAMILY LOW: hook_development ..."). A whole-song family score
 does not say where to edit. Located lines let an edit go to the section that pulls the family down.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which families get a located line? → A: Those whose song-level status is "scored" and whose score is below the rules
+  threshold; dropped or unknown families get none.
+- Q: Which song's lines does `target check` print as text? → A: V4's only (the child being judged); the JSON carries
+  `low_sections` for both songs, V1's without a `v1_score`.
+- Q: How is the excerpt's timing built? → A: The tempo and metre in force at the section's first bar, a single section
+  covering it, the key of the song, and each chord overlapping the section clipped to it and shifted with it; notes that
+  start inside the section, shifted, and cut at its end.
+- Q: How are numbers and an empty term list printed? → A: Scores with three decimals; when no term in the section scores
+  below 1, the line ends with `terms: none`.
+- Q: How are the families of one section ordered and its terms listed in JSON? → A: The six CHART families in their fixed
+  order; each lists all its graded terms in rules order with score (null when unknown) and direction.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A located line for each low family (Priority: P1)
@@ -79,9 +95,10 @@ and `v4.low_sections` with one entry per family below the threshold.
 - **FR-004**: For every family whose song-level score is below the rules threshold, the report MUST name the section
   with the lowest family score (earliest on ties) and list the family's terms in that section whose graded score is
   below 1, lowest first, each with direction "raise" (a lower-side term) or "lower" (an upper-side term).
-- **FR-005**: The text report MUST print one line per such family:
+- **FR-005**: The text report MUST print one line per such family of V4 (check) or of the song (score):
   `family F low in section S "<name>" (bars a-b): <score> (v1 <score>); terms: <metric> <direction>, ...`
-  (`(v1 ...)` only in `target check`; bars numbered from 1).
+  (`(v1 ...)` only in `target check`; bars numbered from 1; scores with three decimals; `terms: none` when no term is
+  below 1; a V1 score that is null prints as `n/a`).
 - **FR-006**: The JSON report MUST add `section_families` (per song) and `low_sections` (per song) and change nothing
   else in the report.
 - **FR-007**: The graded CHART, gate reasons, verdict and exit codes MUST be unchanged; the work stays in the Qt-free core.
