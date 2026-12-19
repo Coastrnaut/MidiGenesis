@@ -5,6 +5,8 @@
 #include <array>
 #include <cmath>
 #include <iterator>
+#include <map>
+#include <set>
 #include <tuple>
 
 #include "midigenesis/analysis/findings.h"
@@ -411,6 +413,126 @@ KeySignature keyInBar(const Composition& song, int bar) {
     return key;
 }
 
+namespace {
+
+// MG-1496 infill controls.
+Status checkInfillControls(const InfillControls& k, int bars) {
+    const auto bad = [](const std::string& what) { return Status::fail("regen.bad_controls", what); };
+    if (k.low.has_value() != k.high.has_value()) return bad("a pitch range needs both low and high");
+    if (k.low && (*k.low < 0 || *k.high > 127 || *k.low > *k.high)) return bad("a pitch range needs 0 <= low <= high <= 127");
+    if (k.polyphony && *k.polyphony < 1) return bad("polyphony must be at least 1");
+    if (!k.density.empty() && k.density.size() != 1 && k.density.size() != static_cast<std::size_t>(bars))
+        return bad("density needs one value, or one value for each of the " + std::to_string(bars) + " regenerated bars");
+    for (int d : k.density)
+        if (d < 0) return bad("density values must be 0 or more");
+    if (k.busyness && !(*k.busyness >= 0.0 && *k.busyness <= 1.0)) return bad("busyness must be between 0 and 1");
+    return okStatus();
+}
+
+// Beat start of the bar's meter: 2; half beat: 1; elsewhere 0.
+int positionStrength(const TimeMap& tm, Tick t) {
+    const BarPosition bp = tm.tickToBar(t);
+    const Tick beat = tm.ticksPerBeat(bp.bar);
+    if (beat > 0 && bp.tickInBar % beat == 0) return 2;
+    if (beat > 1 && bp.tickInBar % (beat / 2) == 0) return 1;
+    return 0;
+}
+
+// Range, busyness, density, polyphony on the fresh candidates (spec FR-002..FR-006). Kept notes count toward
+// polyphony only. The order of the remaining candidates is preserved.
+void applyInfillControls(std::vector<Note>& cand, const std::vector<Note>& kept, const InfillControls& k, bool pitched,
+                         const TimeMap& tm, int startBar, RegenReport& rep) {
+    if (pitched && k.low) {
+        std::vector<Note> out;
+        for (auto n : cand) {
+            if (n.pitch < *k.low || n.pitch > *k.high) {
+                int best = -1, bestShift = 0;
+                for (int s = -10; s <= 10; ++s) {  // fewest octaves; on a tie the lower pitch
+                    const int p = n.pitch + 12 * s;
+                    if (p < *k.low || p > *k.high) continue;
+                    if (best < 0 || std::abs(s) < std::abs(bestShift) || (std::abs(s) == std::abs(bestShift) && p < best)) {
+                        best = p;
+                        bestShift = s;
+                    }
+                }
+                if (best < 0) { ++rep.controlsLeftOutRange; continue; }
+                n.pitch = best;
+                ++rep.controlsFolded;
+            }
+            out.push_back(n);
+        }
+        cand = std::move(out);
+    }
+    const Tick six = std::max<Tick>(1, static_cast<Tick>(tm.ppq()) / 4);
+    const auto slotOf = [&](const Note& n) { return static_cast<int>(tm.tickToBar(n.start).tickInBar / six); };
+    std::vector<bool> keep(cand.size(), true);
+    std::map<int, std::vector<std::size_t>> byBar;
+    for (std::size_t i = 0; i < cand.size(); ++i) byBar[tm.tickToBar(cand[i].start).bar].push_back(i);
+    for (auto& [bar, idx] : byBar) {
+        if (k.busyness) {
+            const int slots = std::max(1, static_cast<int>(tm.ticksPerBar(bar) / six));
+            const int allowed = static_cast<int>(std::floor(*k.busyness * slots + 1e-9));
+            std::map<int, Tick> positions;  // slot -> its first onset
+            for (std::size_t i : idx) {
+                const int s = slotOf(cand[i]);
+                auto it = positions.find(s);
+                if (it == positions.end() || cand[i].start < it->second) positions[s] = cand[i].start;
+            }
+            std::vector<std::pair<int, Tick>> ranked(positions.begin(), positions.end());
+            std::stable_sort(ranked.begin(), ranked.end(), [&](const auto& x, const auto& y) {
+                const int sx = positionStrength(tm, x.second), sy = positionStrength(tm, y.second);
+                return sx != sy ? sx > sy : x.first < y.first;
+            });
+            std::set<int> allowedSlots;
+            for (std::size_t r = 0; r < ranked.size() && static_cast<int>(r) < allowed; ++r) allowedSlots.insert(ranked[r].first);
+            for (std::size_t i : idx)
+                if (keep[i] && !allowedSlots.count(slotOf(cand[i]))) { keep[i] = false; ++rep.controlsLeftOutBusyness; }
+        }
+        if (!k.density.empty()) {
+            const std::size_t at = k.density.size() == 1 ? 0 : static_cast<std::size_t>(std::max(0, bar - startBar));
+            const int limit = at < k.density.size() ? k.density[at] : k.density.back();
+            std::vector<std::size_t> live;
+            for (std::size_t i : idx)
+                if (keep[i]) live.push_back(i);
+            std::stable_sort(live.begin(), live.end(), [&](std::size_t x, std::size_t y) {
+                const int sx = positionStrength(tm, cand[x].start), sy = positionStrength(tm, cand[y].start);
+                if (sx != sy) return sx > sy;
+                if (cand[x].start != cand[y].start) return cand[x].start < cand[y].start;
+                return cand[x].pitch < cand[y].pitch;
+            });
+            for (std::size_t r = static_cast<std::size_t>(limit); r < live.size(); ++r) {
+                keep[live[r]] = false;
+                ++rep.controlsLeftOutDensity;
+            }
+        }
+    }
+    if (k.polyphony) {
+        std::vector<std::size_t> order;
+        for (std::size_t i = 0; i < cand.size(); ++i)
+            if (keep[i]) order.push_back(i);
+        std::stable_sort(order.begin(), order.end(), [&](std::size_t x, std::size_t y) {
+            return cand[x].start != cand[y].start ? cand[x].start < cand[y].start : cand[x].pitch < cand[y].pitch;
+        });
+        std::vector<std::size_t> accepted;
+        for (std::size_t i : order) {
+            const Note& n = cand[i];
+            int sounding = 0;
+            for (const auto& o : kept)
+                if (o.start <= n.start && o.end() > n.start) ++sounding;
+            for (std::size_t j : accepted)
+                if (cand[j].start <= n.start && cand[j].end() > n.start) ++sounding;
+            if (sounding >= *k.polyphony) { keep[i] = false; ++rep.controlsLeftOutPolyphony; continue; }
+            accepted.push_back(i);
+        }
+    }
+    std::vector<Note> out;
+    for (std::size_t i = 0; i < cand.size(); ++i)
+        if (keep[i]) out.push_back(cand[i]);
+    cand = std::move(out);
+}
+
+}  // namespace
+
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
     return regenerateRegion(c, spec, gen::GeneratorRegistry::builtin());
 }
@@ -427,6 +549,8 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
     if (hasRegister && (!spec.registerLow || !spec.registerHigh || *spec.registerLow < 0 || *spec.registerHigh > 127 ||
                         *spec.registerLow > *spec.registerHigh))
         return R::fail("regen.bad_register", "a hard register needs 0 <= low <= high <= 127");
+    if (spec.controls)  // MG-1496
+        if (auto st = checkInfillControls(*spec.controls, spec.endBar - spec.startBar); !st) return st.error();
     RegenReport rep;
     std::vector<StableId> tracks;  // each one once, in the order of the request
     for (StableId id : spec.tracks)
@@ -537,6 +661,8 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
                 return true;
             });
         }
+        if (spec.controls)  // MG-1496: range, busyness, density, polyphony on the fresh notes
+            applyInfillControls(candidates, kept, *spec.controls, pitched, c.timeMap, spec.startBar, rep);
         for (auto n : resolveFreshNotes(kept, std::move(candidates), a, b, rep)) {
             n.id = next.allocateId();
             kept.push_back(n);
