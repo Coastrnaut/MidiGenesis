@@ -1,7 +1,7 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 118,
+    "cli": 119,
     "ia": 146,
     "matcher": 3,
     "mcp": 103,
@@ -1170,6 +1170,16 @@
       "program": "midigenesis_ws",
       "registry": "audit",
       "spec_path": "specs/654-mg-654-cli-and-mcp-promote-and-merge",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "reference",
+      "owner": "MG-728",
+      "owner_source": "spec",
+      "program": "midigenesis_ws",
+      "registry": "audit",
+      "spec_path": "specs/728-mg-728-reference-theory-checkers-built-from-the-frozen",
       "support": "supported"
     },
     {
