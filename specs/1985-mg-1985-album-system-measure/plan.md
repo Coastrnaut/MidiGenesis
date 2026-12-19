@@ -1,113 +1,50 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Section-end cadences read in the key in force
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/w1-g027-album` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new Qt-free reading `mg::analysis::sectionCadences(const Composition&)` labels the closing cadence of every section in
+the key in force at the section's last beat (declared key and declared key changes; the notes-only estimate when no
+key is declared). Chords come from the frozen theory labeller `mg::theory::labelSpan` (root and quality, read whatever
+the key); the cadence rules (FR-003) are applied here to root offsets from the local tonic, so a secondary dominant
+(V of V) before a root-position dominant is a half cadence. The frozen MG-753 checkers are not touched. JSON schema
+`mg.section_cadence/1`. One test program, test `album.cadence_across_key_change`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang)
+**Primary Dependencies**: mg_core only (theory labeller, key estimate, score model)
+**Storage**: none
+**Testing**: CTest through the `mg_core_tests` runner
+**Target Platform**: Windows x64 (record), Linux, macOS
+**Project Type**: library function in the music core
+**Performance Goals**: one labelSpan call per beat window read; a song of 200 bars well under a second
+**Constraints**: Qt-free, deterministic, offline; frozen checkers unchanged
+**Scale/Scope**: one header, one source file, one test program
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I. Native toolchains | Pass: plain C++ in mg_core |
+| II. Local-first, deterministic core | Pass: no network, clock or randomness |
+| III. Modular engines | Pass: a new reading beside the frozen checkers; callers opt in |
+| IV. MIDI correctness | Pass: reads notes only |
+| V. Proportionate verification | Pass: a constructed song with a planted failure, run through CTest |
+| VI. Honest quality claims | Pass: a descriptor of harmony, not a quality judgement |
+| VII. Provenance and license | Pass: no external data |
 
-[Gates determined based on constitution file]
+No violation. Post-design re-check: unchanged.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1985-mg-1985-album-system-measure/   spec, plan, research, data-model, quickstart, contracts/section-cadence.md
+include/midigenesis/analysis/section_cadence.h
+src/analysis/section_cadence.cpp
+tests/album/checks/section_cadence_check.cpp   (registered in tests/composer.cmake)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+**Structure Decision**: the reading sits in src/analysis (music core, picked up by the existing source glob) and is
+reused by MG-1420 (boundary labels) without change.
