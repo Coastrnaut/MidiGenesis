@@ -20,6 +20,10 @@ preview stores it (`ContextActionPreview::rangeText`) and prints it as "Range: .
 
 - Qt-free core: the new functions are in mg_core; the GUI only calls them. PASS
 - Deterministic and offline: pure functions. PASS
+- Post-design re-check: FR-004 holds (`widened` stays out of the request's canonical JSON and digest). PASS
+
+No `contracts/` folder: the change is an internal C++ API; the one person-facing format, the range line, is fixed in
+the spec's Clarifications.
 
 ## Project Structure
 
