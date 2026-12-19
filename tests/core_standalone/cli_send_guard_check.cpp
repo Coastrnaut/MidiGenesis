@@ -7,6 +7,7 @@
 #include <fstream>
 #include <string>
 
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/proof_budget.h"
 
@@ -61,9 +62,28 @@ MG_TEST_MAIN(cli_send_guard_check) {
         f = allowed();
         f.cliVersion = "2.2.0 (Claude Code)";
         expect(f, "consent.required", "other CLI version");
+        // Claude Code answers --version with "2.1.0 (Claude Code)"; a consent or arm naming the bare token still matches.
+        f = allowed();
+        f.consent.cliVersion = "2.1.0";
+        expect(f, "allow", "bare consent version matches the --version answer");
+        f = allowed();
+        f.consent.cliVersion = "2.0.9";
+        expect(f, "consent.required", "bare consent version of another release");
         f = allowed();
         f.settings.model = "claude-sonnet-5";
         expect(f, "consent.required", "other model");
+    }
+    {  // the shared version-token helper (factory arms, consents and the studio route compare through it)
+        check(cliVersionToken("2.1.332 (Claude Code)") == "2.1.332", "token of the --version answer");
+        check(cliVersionToken("  2.1.332\r\n") == "2.1.332", "token of a bare version with spacing");
+        check(cliVersionToken("2.1.332") == "2.1.332", "bare version unchanged");
+        check(cliVersionToken("0.0.0-fake (Claude Code fake)") == "0.0.0-fake", "fake version token");
+        check(cliVersionToken("Claude Code") == "Claude Code", "text without a leading version unchanged");
+        check(cliVersionToken("").empty(), "empty stays empty");
+        check(sameCliVersion("2.1.332", "2.1.332 (Claude Code)"), "arm 2.1.332 matches the --version answer");
+        check(sameCliVersion("2.1.332 (Claude Code)", "2.1.332"), "match is symmetric");
+        check(!sameCliVersion("2.1.332", "2.1.333 (Claude Code)"), "another release is refused");
+        check(!sameCliVersion("2.1.33", "2.1.332"), "a prefix is not a match");
     }
     {
         auto f = allowed();

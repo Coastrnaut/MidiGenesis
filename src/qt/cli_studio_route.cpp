@@ -14,6 +14,7 @@
 #include <QTimeZone>
 
 #include "midigenesis/ai/cli_usage_reader.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude_cli.h"
@@ -199,11 +200,13 @@ std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) 
         p.waitForFinished(2000);
         return std::nullopt;
     }
-    const QString version = QString::fromUtf8(p.readAllStandardOutput()).trimmed().split(QLatin1Char('\n')).value(0).trimmed();
-    if (version.isEmpty()) return std::nullopt;
+    // Claude Code answers "2.1.332 (Claude Code)"; the arm and the records name the version token only.
+    const std::string version =
+        ai::cliVersionToken(QString::fromUtf8(p.readAllStandardOutput()).trimmed().split(QLatin1Char('\n')).value(0).toStdString());
+    if (version.empty()) return std::nullopt;
     CliProgram prog;
     prog.program = QFileInfo(path).absoluteFilePath();
-    prog.cliVersion = version.toStdString();
+    prog.cliVersion = version;
     return prog;
 }
 
@@ -233,7 +236,7 @@ QString CliStudioRoute::consentWording(const QString& cliVersion, const QString&
 bool CliStudioRoute::hasConsent(const std::string& projectId) const {
     auto it = state_.consents.find(projectId);
     if (it == state_.consents.end() || it->second.withdrawn || !program_) return false;
-    return it->second.cliVersion == program_->cliVersion && it->second.model == state_.settings.model;
+    return ai::sameCliVersion(it->second.cliVersion, program_->cliVersion) && it->second.model == state_.settings.model;
 }
 
 Status CliStudioRoute::recordConsent(const std::string& projectId) {
