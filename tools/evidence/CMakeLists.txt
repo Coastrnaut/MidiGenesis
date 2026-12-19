@@ -44,6 +44,8 @@ add_library(mg_evidence_lib STATIC
     run_preflight.cpp  # owner decision 97: the one registered-run preflight (start, retry, resume)
     build_record.cpp
     build_commands.cpp
+    fidelity.cpp  # MG-3713: translation fidelity comparator
+    fidelity_commands.cpp  # MG-3713: fidelity-compare, -members, -run, -report
     pyfmt.cpp
     entries.cpp
     results.cpp
