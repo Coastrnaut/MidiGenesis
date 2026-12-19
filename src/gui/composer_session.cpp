@@ -565,8 +565,10 @@ bool ComposerSessionService::approveRestored(int row) {
     const QString done = tr("Approved %1 from the saved session; the composition was updated (undo is available).").arg(id);
     if (!persistsHere()) setStatus(done);
     else if (st.ok()) setStatus(done + tr(" The decision is saved in the song."));
-    else setStatus(done + tr(" The session record could not be saved (%1): the decision is lost when the song is reopened unless a "
-                             "later save succeeds. Retry the save from the save status.").arg(q(st.error().code)));
+    else {
+        setStatus(done + tr(" The session record could not be saved (%1): the decision is lost when the song is reopened unless a "
+                            "later save succeeds. Retry the save from the save status.").arg(q(st.error().code)));
+    }
     emit updated();
     return true;
 }
@@ -583,8 +585,10 @@ bool ComposerSessionService::rejectRow(int row) {
         const Status st = persist();  // MG-1590: the status is composed after the save and says its outcome
         if (!persistsHere()) setStatus(tr("Rejected %1.").arg(id));
         else if (st.ok()) setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
-        else setStatus(tr("Rejected %1, but the decision could not be saved (%2): it is lost when the song is reopened unless a later "
-                          "save succeeds. Retry the save from the save status.").arg(id, q(st.error().code)));
+        else {
+            setStatus(tr("Rejected %1, but the decision could not be saved (%2): it is lost when the song is reopened unless a later "
+                         "save succeeds. Retry the save from the save status.").arg(id, q(st.error().code)));
+        }
         emit updated();
         return true;
     }
