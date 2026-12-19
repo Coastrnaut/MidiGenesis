@@ -47,7 +47,9 @@ tests/core_standalone/mgl_arrange_group_check.cpp, tests/mgl/CMakeLists.txt
 3. Compiler: authored cells, after tiling and before followHarmony, unless keyChange == keep.
 4. Lint: the strong-beat realisation applies the same move; then for each authored cell, pitch classes of realised
    notes whose span key differs from the song key and lie outside that key's scale -> one warning per (track,
-   section, theme) naming them. Rule added to lintRules() and rulesRun.
+   section, theme) naming them. The rule runs, and is listed in rulesRun, only for a plan with a KEY_CHANGE KEEP track;
+   lintRules() keeps its 12 entries, because pinned experiment prompts quote that list (src/orchestration/plan_rule_arms.cpp)
+   and recorded runs hold lint reports.
 
 ## Evidence
 

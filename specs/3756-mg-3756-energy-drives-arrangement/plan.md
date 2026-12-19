@@ -4,7 +4,7 @@
 
 ## Summary
 
-A new plain-word statement `ARRANGE ENERGY` sets `Document::arrangeEnergy`. With it the compiler, per ENGINE cell, rests support roles below their entry energy, thins pitched non-drum cells below ENERGY 0.5 with the existing `thinByDensity`, and adds strong-beat octave doublings at ENERGY 0.7 and above. A new core readout `sectionContrast` measures the compiled score per neighbouring section pair; `mgl contrast` prints it. A guard test keeps CHART and metric sources from naming it.
+A new plain-word statement `ARRANGE ENERGY` sets `Document::arrangeEnergy`. With it the compiler, per ENGINE cell, rests support roles below their entry energy, thins the onsets of pitched non-drum cells below ENERGY 0.5 with the DENSITY selection rule applied to note starts (chords stay whole), and adds strong-beat octave doublings at ENERGY 0.7 and above. A new core readout `sectionContrast` measures the compiled score per neighbouring section pair; `mgl contrast` prints it. A guard test keeps CHART and metric sources from naming it.
 
 ## Technical Context
 
@@ -45,7 +45,7 @@ tests/core_standalone/mgl_arrange_group_check.cpp, tests/mgl/CMakeLists.txt, tes
    CHANNELS.
 2. Compiler, ENGINE cells only, when `doc.arrangeEnergy` and the section has ENERGY e (start energy):
    entry = PARAM energy_entry if set, else 0.4 for pad/strings/arpeggio/winds/brass/percussion, else none. e < entry: the
-   cell plays no note. Else, non-drum non-percussion and e < 0.5: thinByDensity(notes, 0.4 + 1.2 e). Else pitched,
+   cell plays no note. Else, non-drum non-percussion and e < 0.5: thin onsets to the share 0.4 + 1.2 e (DENSITY selection rule over distinct starts). Else pitched,
    not bass, e >= 0.7: strong-beat octave copies within the register top. Steps run after DENSITY/VARIATION/TENSION and
    before the section velocity factor. `energy_entry` is erased from the engine params like density_mode.
 3. Readout: compile result -> per section (by composition section bars) per track: onsets, onsets per beat, mean

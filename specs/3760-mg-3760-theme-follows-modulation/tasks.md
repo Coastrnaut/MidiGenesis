@@ -22,7 +22,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 Document KEY_CHANGE and the lint rule in docs/mgl/grammar.md and docs/mgl/mgl-1.schema.json; coverage and schema unit cases in tests/unit/test_mgl_coverage.cpp and tests/unit/test_mgl_schema.cpp; update tests that list lint rules
+- [ ] T007 Document KEY_CHANGE and the lint rule in docs/mgl/grammar.md and docs/mgl/mgl-1.schema.json; coverage and schema unit cases in tests/unit/test_mgl_coverage.cpp and tests/unit/test_mgl_schema.cpp; lintRules() and the lint reports of plans without KEEP stay unchanged
 
 ## Dependencies
 

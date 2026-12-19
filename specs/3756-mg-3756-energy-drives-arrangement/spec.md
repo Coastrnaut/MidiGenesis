@@ -101,7 +101,7 @@ Nobody can tune a song against the contrast readout through the CHART.
   the grammar export and the coverage matrix.
 - **FR-002**: Without `ARRANGE ENERGY`, compiling MUST give byte-identical output to the build before this feature.
 - **FR-003**: With `ARRANGE ENERGY`, an ENGINE cell of a non-drum, non-percussion track in a section with ENERGY e < 0.5
-  MUST keep a share 0.4 + 1.2 e of its onsets (the existing even DENSITY thinning), after any DENSITY of the plan.
+  MUST keep a share 0.4 + 1.2 e of its onsets (the even selection rule of DENSITY applied to distinct note starts, so a chord stays whole), after any DENSITY of the plan.
 - **FR-004**: With `ARRANGE ENERGY`, an ENGINE cell of a support-role track (pad, strings, arpeggio, winds, brass,
   percussion) MUST rest (no notes) in a section with ENERGY e < 0.4. A track `PARAM energy_entry = x` (0..1) replaces
   the threshold for that track, whatever its role. `energy_entry` is never passed to the engine.

@@ -195,6 +195,20 @@ void thinByDensity(std::vector<Note>& notes, double d, bool sustain = false, Tic
     notes = std::move(kept);
 }
 
+// MG-3756 ARRANGE ENERGY: keeps the onsets (distinct note starts, in time order) whose index i satisfies floor((i + 1) * d) >
+// floor(i * d), with every note that starts there, so a chord stays whole and the rhythm thins evenly; d >= 1 keeps all.
+void thinOnsets(std::vector<Note>& notes, double d) {
+    if (!(d < 1.0)) return;
+    std::vector<Tick> starts;
+    for (const auto& n : notes) starts.push_back(n.start);
+    std::sort(starts.begin(), starts.end());
+    starts.erase(std::unique(starts.begin(), starts.end()), starts.end());
+    std::set<Tick> kept;
+    for (std::size_t i = 0; i < starts.size(); ++i)
+        if (d > 0.0 && std::floor(static_cast<double>(i + 1) * d) > std::floor(static_cast<double>(i) * d)) kept.insert(starts[i]);
+    std::erase_if(notes, [&](const Note& n) { return !kept.count(n.start); });
+}
+
 std::string fmtDensity(double v) {
     char buf[32];
     std::snprintf(buf, sizeof buf, "%g", v);
@@ -590,7 +604,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 const double e = *cell.energyStart;
                 if (e < 0.5) {
                     const std::size_t before = out1.notes.size();
-                    thinByDensity(out1.notes, 0.4 + 1.2 * e, sustain, s1);
+                    thinOnsets(out1.notes, 0.4 + 1.2 * e);
                     if (out1.notes.size() < before) ++energyThinned;
                 } else if (e >= 0.7 && at.role != TrackRole::Bass) {
                     std::vector<Note> added;

@@ -6,6 +6,7 @@
 #include <cctype>
 #include <cstdio>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -96,7 +97,13 @@ int energyRestThinDouble() {
     CHECK(!notesIn(*trackOf(*on, "PAD"), mid, end).empty());
     CHECK(!notesIn(*trackOf(*off, "PAD"), 0, mid).empty());
     // density: the keys keep fewer notes in the quiet section; the loud section adds octave doublings
-    CHECK(notesIn(*trackOf(*on, "KEYS"), 0, mid).size() < notesIn(*trackOf(*off, "KEYS"), 0, mid).size());
+    const auto onsets = [](const std::vector<Note>& ns) {
+        std::set<Tick> s;
+        for (const auto& n : ns) s.insert(n.start);
+        return s.size();
+    };
+    CHECK(onsets(notesIn(*trackOf(*on, "KEYS"), 0, mid)) < onsets(notesIn(*trackOf(*off, "KEYS"), 0, mid)));
+    CHECK(onsets(notesIn(*trackOf(*on, "BASS"), 0, mid)) < onsets(notesIn(*trackOf(*off, "BASS"), 0, mid)));
     CHECK(notesIn(*trackOf(*on, "KEYS"), mid, end).size() > notesIn(*trackOf(*off, "KEYS"), mid, end).size());
     // drums are neither thinned nor doubled; the bass is not doubled
     CHECK(notesIn(*trackOf(*on, "DRUMS"), mid, end).size() == notesIn(*trackOf(*off, "DRUMS"), mid, end).size());
@@ -140,7 +147,7 @@ int contrastPairs() {
     CHECK(text.find("pair LOW -> HIGH energy 0.20 -> 0.80 playing 3 -> 4\n") != std::string::npos);
     CHECK(text.find("  PAD onsets/beat 0.00 -> ") != std::string::npos);
     const Json j = mgl::contrastJson(r);
-    CHECK(j["pairs"].asArray().size() == 2 && j["pairs"][0]["from"]["name"].asString() == "LOW");
+    CHECK(j["pairs"].asArray().size() == 2 && j["pairs"].asArray()[0]["from"]["name"].asString() == "LOW");
     CHECK(mgl::contrastJson(mgl::sectionContrast(*doc, 1)).dump() == j.dump());  // deterministic
     std::printf("mgl_arrange_group_check contrast: OK\n");
     return 0;
@@ -253,7 +260,11 @@ int endingHit() {
     const Tick hit = 3 * kBar + 2 * 480, end = 4 * kBar;
     for (const auto& t : c->tracks) {
         const Track& was = *trackOf(*plain, t.name);
-        CHECK(notesIn(t, 0, 3 * kBar) == notesIn(was, 0, 3 * kBar));  // the bars before the last bar are unchanged
+        const auto before = notesIn(t, 0, 3 * kBar), plainBefore = notesIn(was, 0, 3 * kBar);
+        CHECK(before.size() == plainBefore.size());  // the bars before the last bar are unchanged (ids may be renumbered)
+        for (std::size_t k = 0; k < before.size(); ++k)
+            CHECK(before[k].start == plainBefore[k].start && before[k].pitch == plainBefore[k].pitch && before[k].duration == plainBefore[k].duration &&
+                  before[k].velocity == plainBefore[k].velocity);
         for (const auto& n : t.notes) {
             CHECK(n.end() <= end);
             CHECK(n.start < hit ? n.end() <= hit : n.start == hit && n.end() == end);
@@ -264,11 +275,11 @@ int endingHit() {
     for (const auto& n : at("DRUMS")) drums.push_back(n.pitch);
     std::sort(drums.begin(), drums.end());
     CHECK((drums == std::vector<int>{36, 49}));
-    CHECK(at("BASS").size() == 1 && at("BASS")[0].pitch % 12 == 0);  // the root of I in C
+    CHECK(at("BASS").size() == 1 && at("BASS")[0].pitch % 12 == 5);  // the root of F: section B starts the harmony again, bar 4 is IV
     std::vector<int> keys;
     for (const auto& n : at("KEYS")) keys.push_back(n.pitch % 12);
     std::sort(keys.begin(), keys.end());
-    CHECK((keys == std::vector<int>{0, 4, 7}));
+    CHECK((keys == std::vector<int>{0, 5, 9}));  // F major
     std::printf("mgl_arrange_group_check ending_hit: OK\n");
     return 0;
 }

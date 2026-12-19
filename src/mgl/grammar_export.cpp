@@ -50,7 +50,7 @@ std::vector<GrammarProduction> buildProductions() {
          "For a file that a DAW plays: more than 15 melodic tracks share the melodic channels; at most once."});
     add({"arrange", "statement", R"('ARRANGE' , "ENERGY")", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.compile.energy_arranged"}, {{"ARRANGE", kOncePerDocument}}, kStmt, {"ARRANGE ENERGY"},
-         "Section ENERGY also shapes the arrangement: support roles rest below 0.4 (PARAM energy_entry sets a track's own entry), pitched tracks are thinned below 0.5 and get strong-beat octave doublings from 0.7; at most once (MG-3756)."});
+         "Section ENERGY also shapes the arrangement: support roles rest below 0.4 (PARAM energy_entry sets a track's own entry), pitched tracks keep fewer onsets below 0.5 and get strong-beat octave doublings from 0.7; at most once (MG-3756)."});
     add({"ppq", "statement", R"("PPQ" , Integer)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.time.ppq", "mgl.time.ppq_indivisible"}, {{"PPQ", kOncePerDocument}}, kStmt, {"PPQ 960"},
          "Pulses per quarter note."});

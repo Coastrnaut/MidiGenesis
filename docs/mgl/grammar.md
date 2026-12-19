@@ -72,7 +72,7 @@ meter       = "METER" N/D [ "AT" "BAR" Integer ] ;
 `ARRANGE ENERGY` (MG-3756) lets section `ENERGY` change the arrangement as well as the loudness. With it, each ENGINE cell of a
 section with ENERGY e: pad, strings, arpeggio, winds, brass and percussion tracks rest when e is below 0.4 (a track `PARAM
 energy_entry = x`, 0..1, sets its own entry for any role and is never passed to the engine); pitched tracks other than drums and
-percussion keep the share 0.4 + 1.2 e of their notes when e is below 0.5 (the `DENSITY` thinning); from 0.7 pitched tracks other than
+percussion keep the share 0.4 + 1.2 e of their onsets when e is below 0.5 (evenly chosen; a chord stays whole); from 0.7 pitched tracks other than
 the bass also play their strong-beat notes an octave up where the register has room. THEME, PHRASE, PATCH and locked notes are not
 touched. The compile note `mgl.compile.energy_arranged` counts the cells. Without the statement every plan compiles as before.
 `midigenesis mgl contrast PLAN [--seed N] [--json]` lists, for each pair of neighbouring sections, what each track plays (onsets per

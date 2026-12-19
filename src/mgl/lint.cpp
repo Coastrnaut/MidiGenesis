@@ -504,6 +504,8 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                 }
             }
         }
+        // MG-3760: the compiler's KEY_CHANGE FOLLOW move (default) before FOLLOW HARMONY
+        if (doc.key && t.keyChange.value_or("follow") != "keep") followKeyChanges(realized, harm.spans, key.tonic);
         if (followsHarmony(t)) {
             if (!chords) chords = toChordEvents(harm);
             followHarmony(realized, *chords, tl, key, t.follow->mode.value_or(FollowMode::Snap));
@@ -591,7 +593,7 @@ void checkKeyMismatch(Collector& c, const Document& doc, const MotifResolution& 
 
 const std::vector<std::string>& lintRules() {
     static const std::vector<std::string> rules{kNames,   kChannels, kRoleGate, kEngineMin,      kMissingRegister, kBand,
-                                                kBarSum,  kBarline,  kLoop,     kSectionLength,  kStrongBeat, kDirective, kKeyMismatch};
+                                                kBarSum,  kBarline,  kLoop,     kSectionLength,  kStrongBeat, kDirective};
     return rules;
 }
 
@@ -675,16 +677,26 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
             else { arrangement = *ar.arrangement; harm = std::move(h); }
         }
     }
+    // MG-3760: lint.theme.key_mismatch runs, and is listed, only for a plan with a track that says KEY_CHANGE KEEP, so the reports of
+    // every other plan (and lintRules(), which pinned experiment prompts quote) stay as they were.
+    const bool keeps = std::any_of(doc.tracks.begin(), doc.tracks.end(), [](const TrackStmt& t) { return t.keyChange.value_or("follow") == "keep"; });
+    if (keeps) {
+        if (arrangement) {
+            checkKeyMismatch(c, doc, motifs, *arrangement, *harm);
+            report.rulesRun.emplace_back(kKeyMismatch);
+        } else {
+            report.rulesSkipped.emplace_back(kKeyMismatch, reason);
+        }
+    }
     if (arrangement) {
         checkBands(c, doc, *arrangement, reg);
         checkThemeHarmony(c, doc, motifs, *arrangement, *tl, *harm);
         // MG-637: the validator's no-effect warnings for plan directives (one analysis with compile and preview).
         for (const auto& d : directiveNoEffectDiagnostics(doc, *arrangement, motifs, *tl))
             c.add(kDirective, Severity::Warning, d.location, d.path, d.message, d.hint);
-        checkKeyMismatch(c, doc, motifs, *arrangement, *harm);  // MG-3760
-        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective, kKeyMismatch}) report.rulesRun.emplace_back(r);
+        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective}) report.rulesRun.emplace_back(r);
     } else {
-        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective, kKeyMismatch}) report.rulesSkipped.emplace_back(r, reason);
+        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective}) report.rulesSkipped.emplace_back(r, reason);
     }
 
     auto& f = c.out;
