@@ -390,7 +390,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         const QString systemText = QJsonDocument::fromJson(shown.out.toUtf8()).object().value("system").toString();
         check(!systemText.isEmpty(), "the sheet carries a system text");
         write(d + "/sheetarm.json", QString::fromUtf8(R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
-                                                   R"("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)","sheet":"%1","sheet_sha256":"%2"})")
+                                                   R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)","sheet":"%1","sheet_sha256":"%2"})J")
                                         .arg(sheetName, sheetSha)
                                         .toUtf8());
         check(run(cli, {"factory", "pool", "--profile", "funk", "--count", "2", "--seed", "11", "--out", d + "/sheetpool.json"}).code == 0,
