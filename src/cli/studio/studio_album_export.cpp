@@ -1304,6 +1304,8 @@ void addAlbumExportCommands(Registry& r) {
                   "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
                            R"js({"type": "object", "required": ["outcome", "album"], "properties": {"outcome": {"type": "string", "enum": ["created"]},
                   "album": @ALBUM@, "track_list": {"type": "array", "description": "MG-1724: the planned tracks (only with --tracks or --track-titles)", "items": {"type": "object",
+                  "properties": {"id": {"type": "string"}, "title": {"type": "string"}, "key": {"type": "string"}, "tempo": {"type": "integer"},
+                  "energy": {"type": "number"}, "slot": {"type": "string"}},
                   "required": ["id", "title", "key", "tempo", "energy", "slot"]}}}})js",
                            "write",
                            {{{"studio", "album", "create", "--project", "{project}", "--title", "Demo", "--keys", "C_major", "--json"}, 0,
