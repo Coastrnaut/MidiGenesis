@@ -1,113 +1,39 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Album loop panel (MG-1596)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/w1-g025-roles` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A Qt-free module `composer/album_loop_view` holds (1) `albumRunRecords(song, sessions, log, n)`: the album session's
+records of album run n (branch `auto-album/run-n`); (2) `albumLoopView(records)`: the shared view JSON; (3)
+`runAlbumOnStore(store, ids, options)`: builds the services on one store and runs the loop (used by the studio's worker
+thread). The CLI adds `studio auto album-status`. The studio adds `AlbumLoopPanel` (src/gui/album_loop_panel.*): brief
+path, Run, a worker thread with its own store connection (`StudioDocument::workerStoreFactory`), a 250 ms timer that
+reads the records through the screen's connection and refreshes the curve list, decision log and fault counts.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 | **Primary Dependencies**: mg_core (Qt-free view), Qt 6 Widgets (panel) | **Storage**:
+workspace store (existing decision log) | **Testing**: offscreen `test_album_loop_panel` registered as
+`backlog.cap_0218.ac03_album_loop_panel_live` | **Target Platform**: Windows x64 | **Constraints**: offline only, draft
+branches only, mg_core without Qt | **Scale/Scope**: 1 core module, 1 CLI command, 1 panel, 1 test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core: the view and runner live in mg_core without Qt. PASS.
+- Offline default: offline provider only; nothing sent. PASS.
+- Single durable workspace: the loop writes through the workspace services on draft branches; main unchanged. PASS.
+- No invented progress: the panel draws only stored records. PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/composer/album_loop_view.h, src/composer/album_loop_view.cpp
+src/cli/studio/studio_auto.cpp                (auto album-status)
+src/gui/album_loop_panel.{h,cpp}
+tests/gui/test_album_loop_panel.cpp, tests/composer.cmake
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+A worker thread with its own store connection is needed so the screen stays responsive and reads committed records.
