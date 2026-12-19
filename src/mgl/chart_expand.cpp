@@ -119,6 +119,7 @@ private:
     bool grid_ = false;  // MG-3671: the written grid (no swing, no late=, no looseness)
     BuiltSong song_;
     std::optional<Metre> metre_;
+    std::vector<std::pair<std::int64_t, int>> takeEnds_;  // MG-3729: MAP charts: (TAKE note end, line)
     std::vector<std::vector<std::pair<double, int>>> begins_;  // per lane: (written start, real start)
     std::vector<std::vector<Gesture>> gestures_;
 
@@ -492,12 +493,13 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         } else notes.resize(beforeTake.at(code));
         const auto placement = "s" + std::to_string(si + 1) + ".take." + code;
         int index = 0;
-        // MG-3729: in a chart with MAP lines (an imported song) a note of the last section may ring up to four quarter
-        // notes past the song's end, inside the export's end-of-track tail.
-        const int overhang = d_.exactMap && si + 1 == d_.sections.size() ? 4 * d_.ppq : 0;
+        // MG-3729: in a chart with MAP lines (an imported song) a TAKE note may ring past its section's end, into
+        // later sections (a note crossing a marker's bar line stays in the earlier section); build() bounds it at four
+        // quarter notes past the song's end, inside the export's end-of-track tail. Other charts keep this check.
         for (const auto& n : take.notes) {
-            if (n.start + n.duration > song_.now - starts.front() + overhang)
+            if (!d_.exactMap && n.start + n.duration > song_.now - starts.front())
                 py::raise("ValueError", "TAKE exceeds section at line " + std::to_string(take.line));
+            if (d_.exactMap) takeEnds_.push_back({starts.front() + n.start + n.duration, take.line});
             const int at = starts.front() + n.start;
             NoteTrace trace;
             trace.event = "take:" + code + "#" + std::to_string(++index);
@@ -595,6 +597,9 @@ void Builder::writeBends() {
 BuiltSong Builder::build() {
     std::set<std::string> used;
     for (std::size_t si = 0; si < d_.sections.size(); ++si) doSection(si, used);
+    for (const auto& [end, line] : takeEnds_)  // MG-3729: MAP charts bound TAKE notes at the song end + 4 quarters
+        if (end > static_cast<std::int64_t>(song_.now) + 4LL * d_.ppq)
+            py::raise("ValueError", "TAKE exceeds section at line " + std::to_string(line));
     for (const auto& p : d_.patterns)
         if (!used.count(p.name)) remark("pattern " + p.name + " is never used");
     for (const auto& l : d_.layers) {

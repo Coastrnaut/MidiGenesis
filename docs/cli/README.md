@@ -197,7 +197,9 @@ midi-export prints it on standard error. Without the flag nothing changes.
 come back exactly from `midi-export SONG.mgchart --dialect ...`, through the chart's `LANE`, `PPQ` and `MAP` lines
 (docs/mgl/chart.md). Controllers, bends, aftertouch, later program changes, system exclusive, text and other meta
 events are left out and counted in the report (`mg.chart.import/1`, printed on standard output). The importer checks
-its own round trip before it writes. A refusal (`chart.import.parse_failed`, `no_notes`, `too_many_lanes`,
+its own round trip before it writes. Each marker event starts a SECTION at exactly its bar, with its name (MG-3729): an
+off-grid marker moves to the nearest bar line (`marker_moved`), a note sounding across a section start stays in the
+earlier section (`notes_cross_section`), and markers on one bar line merge into the first (`markers_merged`). A refusal (`chart.import.parse_failed`, `no_notes`, `too_many_lanes`,
 `no_section_cut`, `too_large`, `roundtrip_mismatch`) exits 4, names the code on standard error and writes nothing.
 `midi-export` reads charts up to 16 MiB.
 
