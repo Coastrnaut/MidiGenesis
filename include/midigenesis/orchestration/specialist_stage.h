@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/state.h"
 
@@ -27,6 +28,19 @@ const std::vector<std::string>& specialistRoles();
 bool isSpecialistRole(std::string_view role);
 // The AI song flow's generation roles: defaultSessionRoles() plus specialistRoles(), in the coordinator's run order.
 std::vector<std::string> aiSongSessionRoles();
+
+// MG-1589: the AI song flow's role choices: one per role profile (20, profile order). defaultOn: in aiSongSessionRoles();
+// alwaysOn: reviewer (merges every session) and coordinator (sequences every session).
+struct AiSongRoleChoice {
+    std::string role, title;
+    bool defaultOn = false;
+    bool alwaysOn = false;
+};
+std::vector<AiSongRoleChoice> aiSongRoleChoices();
+// The session role list of a choice: the chosen roles the coordinator runs, in its run order, then coordinator when chosen.
+// Error orch.roles.empty when no chosen role other than reviewer and coordinator; orch.roles.unknown for an id that is not a
+// role profile.
+Result<std::vector<std::string>> aiSongRolesFor(const std::vector<std::string>& chosen);
 
 // MG-3517: the specialists that the AI song flow does not use today (harmony, percussion, counterpoint, expression). A song's
 // result lists each as run or not run, so nobody believes that one of them worked on it. Computed from the session's roles

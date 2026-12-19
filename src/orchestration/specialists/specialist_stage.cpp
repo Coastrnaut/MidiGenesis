@@ -201,6 +201,36 @@ std::vector<std::string> aiSongSessionRoles() {
     return v;
 }
 
+std::vector<AiSongRoleChoice> aiSongRoleChoices() {
+    const auto defaults = aiSongSessionRoles();
+    std::vector<AiSongRoleChoice> v;
+    for (const auto& p : builtinRoleProfiles()) {
+        AiSongRoleChoice c;
+        c.role = p.id;
+        c.title = p.title;
+        c.alwaysOn = p.id == kReviewerRole || p.id == kCoordinatorRole;
+        c.defaultOn = c.alwaysOn || std::find(defaults.begin(), defaults.end(), p.id) != defaults.end();
+        v.push_back(std::move(c));
+    }
+    return v;
+}
+
+Result<std::vector<std::string>> aiSongRolesFor(const std::vector<std::string>& chosen) {
+    using R = Result<std::vector<std::string>>;
+    bool working = false;
+    for (const auto& r : chosen) {
+        if (!findRoleProfile(r)) return R::fail("orch.roles.unknown", "'" + r.substr(0, 32) + "' is not a role profile");
+        if (r != kReviewerRole && r != kCoordinatorRole) working = true;
+    }
+    if (!working) return R::fail("orch.roles.empty", "choose at least one role besides the reviewer and the coordinator");
+    auto has = [&](const std::string& r) { return std::find(chosen.begin(), chosen.end(), r) != chosen.end(); };
+    std::vector<std::string> v;
+    for (const auto& r : coordinatorRoles())
+        if (has(r)) v.push_back(r);
+    if (has(kCoordinatorRole)) v.emplace_back(kCoordinatorRole);
+    return v;
+}
+
 std::vector<SongSpecialist> songSpecialists(const std::vector<std::string>& roleOrder, const std::vector<std::string>& skippedRoles,
                                             const std::vector<std::string>& startedRoles) {
     const auto holds = [](const std::vector<std::string>& roles, const std::string& role) {
