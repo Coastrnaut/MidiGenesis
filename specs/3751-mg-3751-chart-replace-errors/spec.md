@@ -61,11 +61,11 @@ A writer builds a replace request by hand. Today (F#8): (a) a `source` field giv
 - **FR-004**: A missing parent crossing note MUST be named with its start, duration, pitch and velocity and the entry (`lanes[I].notes`).
 - **FR-005**: Note-shape and range refusals MUST name the note position (`lanes[I].notes[J]`).
 - **FR-006**: The command line MUST prefix every chart-replace refusal that names a request position with `REQUEST line N:`, N being the 1-based line in the request file where that field or note starts.
-- **FR-007**: `chart-replace --help` MUST show the request fields and an example request that runs on a chart when its `source_sha256` and notes are filled from `chart-extract` as the help says.
+- **FR-007**: `chart-replace --help` MUST show the request fields and an example request that runs on a chart when its `source_sha256` and `notes` are replaced by `request.source_sha256` and `request.notes` of `chart-extract CHART --dialect D --section N --lane CODE --boundary-policy preserve` for the same lane and section, as the help says.
 
 ### Key Entities
 
-- **Request position**: a path in the request (`source`, `source_sha256`, `lanes[I].notes[J]`) plus the request-file line where it starts.
+- **Request position**: a path in the request (`source`, `source_sha256`, `lanes[I].notes[J]`, with I and J counted from 0 as in the JSON arrays) plus the request-file line where it starts.
 
 ## Success Criteria *(mandatory)*
 
@@ -78,4 +78,5 @@ A writer builds a replace request by hand. Today (F#8): (a) a `source` field giv
 
 - MG-3749 sets the exit codes; MG-3750 sets the help layout; this feature adds the example lines to the chart-replace usage.
 - The MCP `chart.replace` path gets the same core messages (with positions); only the line prefix is CLI-only because MCP has no request file.
+- Refusal codes (`chart.replace.stale`, `.crossing`, `.note`, `.request`, `.lane`) are unchanged, so callers that match codes keep working; only the message text after the code changes.
 - Planted inputs only: `tests/fixtures/chart/funk-002.mgchart`.
