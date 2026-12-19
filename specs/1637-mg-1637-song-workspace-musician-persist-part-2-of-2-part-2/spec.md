@@ -11,6 +11,19 @@ and exported with it." Test `backlog.cap_0229.ac02_licence_declaration_persisted
 Source idea: keep each reference and licence declaration with declarer, source URL and date in the workspace and export
 it with the song (a datasheet-style origin record).
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Is the declaration written into the exported MIDI file too? → A: No. A standard MIDI file has no agreed place for
+  it; the MIDI export stays byte-identical. The project file, song text, archive and bundle carry it.
+- Q: Who counts as "the person" on the command line? → A: The command line acts for the person (as for every other
+  command-line edit); the assistant tool server acts as an agent and is refused.
+- Q: Is the date checked against today? → A: No; any real calendar date is accepted (a declaration may be recorded
+  later than it was made).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Record where a reference came from and under which licence (Priority: P1)
@@ -79,7 +92,7 @@ project file, export the song; the declaration is equal in each.
   export, in the portable archive and in the export bundle; the bundle's manifest MUST list them.
 - **FR-005**: The command line MUST list the declarations of a branch and record a new one with all five fields and the
   base version, in text and JSON.
-- **FR-006**: Songs without declarations MUST export exactly as before.
+- **FR-006**: Songs without declarations MUST export exactly as before; the MIDI file export never carries declarations.
 - **FR-007**: At most 64 declarations per song.
 
 ### Key Entities
