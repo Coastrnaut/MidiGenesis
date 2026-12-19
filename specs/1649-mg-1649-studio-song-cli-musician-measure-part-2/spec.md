@@ -1,131 +1,76 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Dead-section findings that ignore a lead gap under playing accompaniment
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g023-studio-song-cli`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1649 AC-2: A gap in the lead while the accompaniment plays is not reported as a dead section. Test
+`backlog.cap_0234.ac02_lead_gap_not_dead_section` [fail: The gap is reported as dead.]
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Find the bars where nothing sounds (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A musician asks which parts of a song are dead: bars where no part sounds at all. The answer is a list of located
+findings, one per run of silent bars, each with its bars, position, section label and length. A bar where the melody
+rests but the drums, bass or chords still play is not dead and is not listed.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: a song with an accidental hole in every part sounds broken, while a melody rest over a playing
+band is ordinary writing; a check that confuses the two sends the musician after false problems.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a planted song has a lead that rests for two bars while bass and drums keep playing, and a later
+two-bar span where every part stops; the findings list the later span only.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a song whose lead rests for whole bars while any other part sounds, **When** dead sections are listed,
+   **Then** no finding covers those bars.
+2. **Given** a song where every part is silent for one or more whole bars, **When** dead sections are listed, **Then**
+   one finding covers each run of such bars, with its first bar, bar count, start and end ticks, position and section.
+3. **Given** a song with no silent bar, **When** dead sections are listed, **Then** the list is empty and the outcome says
+   so.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A note held across a bar line sounds in the next bar too: the bar is not dead.
+- A muted part does not sound: its notes do not keep a bar alive.
+- Silent bars before the first note are reported (an empty start is heard as a gap); silence after the last note ends is
+  the end of the song and is not reported.
+- A part with notes of velocity 0 does not sound in those notes.
+- An empty song has no bars and no findings.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The studio command line MUST offer a read-only command that lists the dead sections of a song.
+- **FR-002**: A bar is dead only when no note of any part that is not muted, with velocity above 0, sounds during any
+  part of the bar (a note sounds from its start until its start plus its duration).
+- **FR-003**: Each run of consecutive dead bars MUST be one finding with code `song.dead_section`, advisory severity,
+  status `violated`, and a song-wide location (first bar, start and end ticks, bar.beat.tick position, section label when
+  a section holds the start) plus the bar count.
+- **FR-004**: Bars from the start of the song to the bar that holds the end of the last sounding note are examined;
+  later bars are not.
+- **FR-005**: A gap in one part, the lead included, MUST NOT produce a finding while any other part sounds in that bar.
+- **FR-006**: The command MUST change nothing and contact nothing; the same song gives the same bytes.
+- **FR-007**: Any request parameter other than `branch` MUST be refused with exit 2 (`studio.usage.params`).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Dead section**: a run of whole bars in which no part sounds; reported as a located finding.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the planted song, 0 findings cover the two bars where only the lead rests.
+- **SC-002**: The planted two-bar full stop gives exactly 1 finding with 2 bars at the right first bar.
+- **SC-003**: A held note across the bar line and a muted part give the expected results (alive and not alive).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- A whole bar is the unit: a silence shorter than a bar (a rest of a beat across all parts) is a break, not a dead
+  section, and is not reported.
+- The finding describes the notes; it is advisory and makes no quality claim (a planned stop-time break is still listed,
+  and the musician decides).
+- Bars follow the song's metre map.
