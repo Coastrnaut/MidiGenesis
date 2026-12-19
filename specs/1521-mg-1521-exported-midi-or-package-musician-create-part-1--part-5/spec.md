@@ -50,6 +50,7 @@ note-off events, and import it back; compare the lengths with the written ones.
 - Two notes of a chord with the same key and the same start are one note to MIDI; that case belongs to the existing same-key overlap
   rule (rewrite listed in the export report) and is not part of this test.
 - A chord note that ends exactly where the next chord starts keeps its length (note-off before the next note-on at the same tick).
+- A note-on with velocity 0 counts as a note-off when the written file is read (both are valid MIDI note ends).
 - Grace notes or ties are not involved: the song stores each note with its own start and length.
 
 ## Requirements *(mandatory)*
