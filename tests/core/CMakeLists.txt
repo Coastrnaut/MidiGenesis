@@ -328,6 +328,12 @@ endfunction()
 mg_2166_test(ac01_check_semantic_conflict_dependency dependency)
 mg_2166_test(ac02_refuse_pitch_outside_instrument_rang range)
 mg_2166_test(ac03_refuse_proposal_duplicate_note_field duplicate)
+# MG-2171 performance curve proposals (CAP-0535b): ritardando tempo curve, sustain pedal and expression controller curve.
+mg_test_program(mg_core_tests performance_curves_check core_standalone/performance_curves_check.cpp)
+target_link_libraries(performance_curves_check PRIVATE mg_core)
+mg_apply_flags(performance_curves_check)
+add_test(NAME backlog.cap_0535b.ac01_propose_tempo_pedal_cc_curves COMMAND mg_core_tests performance_curves_check)
+set_tests_properties(backlog.cap_0535b.ac01_propose_tempo_pedal_cc_curves PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "performance_curves_check: OK")
 # MG-828: Qt-free online-offer withdraw (a cancelled connection journey restores the recorded mode, choice and
 # provider without an announcement; refused after connect/fallback and for an inconsistent snapshot; every preset).
 mg_test_program(mg_core_tests r6_online_offer_withdraw_check core_standalone/r6_online_offer_withdraw_check.cpp)
