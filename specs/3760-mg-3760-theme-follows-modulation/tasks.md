@@ -32,3 +32,7 @@ src/mgl/compiler.cpp, src/cli/mgl_cli.cpp and one test file, so tasks are done o
 ## Strategy
 
 MVP: the first user story phase; then the rest; one build and the group's tests at the end.
+
+## Phase 6: Convergence
+
+- [ ] T008 Add the spec's planted case (E dorian, last chorus modulating to F# dorian, LEAD THEME in both choruses) as test mgl.arrange.key_dorian_planted in tests/core_standalone/mgl_arrange_group_check.cpp and tests/mgl/CMakeLists.txt: modulated chorus up 2 semitones with every pitch class in F# dorian, first chorus as written, and with KEY_CHANGE KEEP exactly 1 lint.theme.key_mismatch finding naming G, per SC-001/SC-002, US1/AC1-2, US2/AC1-3 (partial)
