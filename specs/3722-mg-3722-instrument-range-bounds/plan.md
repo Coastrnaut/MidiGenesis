@@ -1,113 +1,75 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: instrument range bounds and role mapping for the range check
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3716-3718-v4-gates` | **Date**: 2026-12-19 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3722-mg-3722-instrument-range-bounds/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The range family of the target check stops asking the instrument catalogue (role word plus program) for bounds. A
+program-indexed table of range families (bounds or open, with the spec's cited sources) gives each non-drum lane its
+bounds; the role word is kept only for the role diagnostic. One function returns the lane's range record, used by the
+fault list, by MG-3721's per-lane summary and by a new read-only `target lanes` report for the census.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, Clang)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (analysis); no Qt
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A (reads chart or MIDI and the rules file)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `analysis.range_bounds_program` (mg_core_tests `v4_target_check range_bounds`), `cli.target_lanes`
+(CLI smoke over a planted MIDI); existing `analysis.fault_*`, `cli.fault_check` and `cli.target_*` as guards
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS development platforms
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + CLI
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: table lookup per lane; negligible
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; deterministic; the instrument catalogue (theory) and its readers unchanged
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: v4_target_faults.cpp, v4_target.h, target_cli.cpp, one test case, one CLI test, docs/cli line
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I. Native toolchains: C++ and CMake only. Pass.
+- II. Local-first, deterministic core: a static table; `target lanes` reads files and writes nothing. Pass.
+- III. Modular engines: confined to `mg::analysis::target`; theory catalogue untouched. Pass.
+- IV. Verified MIDI correctness: planted bound edges per family. Pass.
+- V. Proportionate verification: targeted tests; readers outside the change listed as unchanged. Pass.
+- VI. Honest quality claims: bounds cite sources; the score change is reported as v1 before/after, no quality claim. Pass.
+- VII. Provenance and license: synthetic tests; the census is counts only. Pass.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, all pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3722-mg-3722-instrument-range-bounds/
+├── spec.md, plan.md, research.md, data-model.md, quickstart.md
+├── contracts/target-lanes.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/analysis/v4_target.h   # RangeFamily, LaneReport, rangeFamilyFor, laneReports
+src/analysis/v4_target_faults.cpp          # program table; rangeBounds uses it; role diagnostic in fault detail
+src/cli/target_cli.cpp                     # `target lanes`
+tests/analysis/v4_target_check.cpp         # case range_bounds
+tests/analysis/CMakeLists.txt              # analysis.range_bounds_program
+tests/cli/CMakeLists.txt                   # cli.target_lanes
+docs/cli/README.md                         # one line for target lanes
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: existing layout; no new source files.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
