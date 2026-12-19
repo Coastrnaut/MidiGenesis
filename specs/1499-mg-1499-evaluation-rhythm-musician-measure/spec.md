@@ -8,6 +8,16 @@
 
 **Input**: Ledger acceptance of MG-1499 (AC-1): "The person can audition triplet-lead and triplet-percussion variants side by side over the straight beat. Test backlog.cap_0163.ac01_triplet_variants_side_by_side [fail: Only one variant can be heard, or both are the same.]"
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: no blocking questions); each answer is the recommended default, recorded as a reversible decision.
+
+- Q: Which parts count as the lead when a song has several? → A: Every part with the lead role; when there is none, the first pitched part that is not bass, pad or drums.
+- Q: Where does each variant start in time? → A: The passage is cut out of the song and starts at the beginning of each variant (bar 1), with the song's tempo and meter at the passage start; notes ringing past the passage end are cut at its end.
+- Q: Which sound and loudness does the added triplet percussion use? → A: General MIDI maracas (key 70) on the drum channel, velocity 90 on each beat's first triplet and 64 on the other two.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear both triplet ideas one after the other (Priority: P1)
@@ -48,9 +58,10 @@ As a musician I want to know how many lead notes moved and how many percussion n
 ### Functional Requirements
 
 - **FR-001**: The triplet-lead variant is a copy of the passage in which each lead note's start moves to the nearest eighth-note-triplet position of its beat (three per beat; ties go to the earlier position), keeping pitch and velocity.
-- **FR-002**: The triplet-percussion variant is a copy of the passage, unchanged, plus one added percussion part sounding one note on every eighth-note-triplet position of the passage, accented on each beat.
+- **FR-002**: The triplet-percussion variant is a copy of the passage, unchanged, plus one added percussion part (maracas, drum channel) sounding one note on every eighth-note-triplet position of the passage, velocity 90 on the first triplet of each beat and 64 on the others.
 - **FR-003**: Both variants contain the song's drum part(s) unchanged in the passage (the straight beat).
 - **FR-004**: The audition is rendered with the built-in offline synthesizer as one audio: the triplet-lead variant, a silence of one second, then the triplet-percussion variant; the start time of each part in the audio is reported.
+- **FR-008**: Each variant holds only the passage, moved to start at bar 1, with the song's tempo and meter at the passage start; notes are cut at the passage end. Lead parts are the parts with the lead role, else the first pitched part that is not bass, pad or drums.
 - **FR-005**: Both variants are also available as songs (without rendering) so other surfaces can play them with their own player.
 - **FR-006**: The song is only read; nothing is written to disk.
 - **FR-007**: Refusals: `audition.no_lead`, `audition.no_beat`, `audition.bad_passage`; render errors are passed on with their own code.
