@@ -149,6 +149,16 @@ NotePatch windowPatch(const Composition& reference, const StudyWindow& w, int* c
             dur = sectionEnd - n.start;
             if (clipped) ++*clipped;
         }
+        // MG-2166: a reference note on the same start and pitch as one already in this window is one sounding note
+        // (the proposal check refuses a patch that writes two); the longer one is kept.
+        auto same = std::find_if(p.add.begin(), p.add.end(), [&](const NoteAdd& a) { return a.start == n.start && a.pitch == n.pitch; });
+        if (same != p.add.end()) {
+            if (dur > same->duration) {
+                same->duration = dur;
+                same->velocity = n.velocity;
+            }
+            continue;
+        }
         p.add.push_back(NoteAdd{w.track, n.pitch, n.start, dur, n.velocity});
     }
     return p;

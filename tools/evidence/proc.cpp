@@ -97,7 +97,9 @@ TimedResult runTimed(const std::vector<std::string>& argv, const std::filesystem
     if (!writeBytes(tmp / "launch.json", dumps(spec, Form::Pretty))) {
         r.startError = "cannot write the launch spec";
     } else {
-        const ProcResult p = runProgram(pathToUtf8(poller), {"exec", "--spec", pathToUtf8(tmp / "launch.json")}, cwd);
+        // MG-3720: the poller starts in its own temp folder; the child's folder travels in the spec, so a folder holding
+        // '%' (which the launcher's quoting refuses) still reaches the child.
+        const ProcResult p = runProgram(pathToUtf8(poller), {"exec", "--spec", pathToUtf8(tmp / "launch.json")}, tmp);
         const auto report = p.rc == 0 ? parseJson(p.out) : std::nullopt;
         if (!report || !report->isObject()) {
             r.startError = p.rc == -1 ? std::string("mg_evidence_poll could not be started")

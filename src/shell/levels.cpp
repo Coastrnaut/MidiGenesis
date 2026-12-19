@@ -72,7 +72,8 @@ const std::vector<std::string_view>& catalogueItems() {
         "dock:dockEvaluation", "dock:dockMgl", "dock:dockGenerators", "dock:instrumentPreviewDock",
         "dock:instrumentBrowserDock", "dock:trackMixerDock", "dock:dockJobs", "dock:dockAiActivity",
         "dock:dockLibrary", "dock:dockCompare", "dock:dockComposer", "dock:dockEnergyCurve", "dock:dockHarmonyLane",
-        "dock:dockMotifLane", "dock:dockInspector", "dock:dockNotifications", "dock:dockProviders", "dock:dockRoles",
+        // MG-1414 (G027): dock:dockAlbum added beside the Motif lane (Professional level).
+        "dock:dockMotifLane", "dock:dockAlbum", "dock:dockInspector", "dock:dockNotifications", "dock:dockProviders", "dock:dockRoles",
         "dock:dockSectionEdit", "dock:dockTrackManager", "tab:dockProviders/setup",
         "tab:dockProviders/providerStudio", "tab:dockComposer/session", "tab:dockComposer/workbench",
         "tab:dockComposer/brief", "tab:dockComposer/templates", "tab:dockComposer/history",
@@ -86,7 +87,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "tab:dockCompare/revision", "tab:dockCompare/ranking", "tab:dockRoles/catalog", "tab:dockRoles/cards",
         "tab:dockRoles/progress", "tab:dockRoles/filters", "tab:dockRoles/settings", "tab:dockRoles/coverage",
         "tab:dockRoles/queue", "tab:dockRoles/findings", "tab:dockRoles/handoffs", "tab:dockRoles/conflicts",
-        "tab:dockRoles/results", "tab:dockRoles/stages", "panel:RegionLockPanel", "panel:ArrangementTemplatePanel",
+        "tab:dockRoles/results", "tab:dockRoles/stages", "tab:dockRoles/album_loop" /* MG-1596 */, "panel:RegionLockPanel", "panel:ArrangementTemplatePanel",
         "panel:TimelineComparePanel", "panel:AgentOverlayPanel", "menu:File", "menu:Edit", "menu:Generate",
         "menu:Tools", "menu:Transport", "menu:View", "menu:Help", "menu:View/Text size", "menu:View/Undocked views",
         "menu:View/Panel areas", "action:actionNew", "action:actionNewSong", "action:actionOpen",

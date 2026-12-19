@@ -313,6 +313,18 @@ add_test(NAME backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords COMMAND mg
 add_test(NAME backlog.cap_0477c.ac02_drum_fill_at_section_edges COMMAND mg_core_tests drums_follow_bass_check fill)
 set_tests_properties(backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords backlog.cap_0477c.ac02_drum_fill_at_section_edges
                      PROPERTIES PASS_REGULAR_EXPRESSION "drums_follow_bass_check: OK" TIMEOUT 300)
+# MG-1463: final-chorus key lift (opt-in ComposeRequest::finalChorusLift).
+mg_test_program(mg_core_tests final_chorus_lift_check core_standalone/final_chorus_lift_check.cpp)
+target_link_libraries(final_chorus_lift_check PRIVATE mg_core)
+mg_apply_flags(final_chorus_lift_check)
+add_test(NAME core.arrangement.final_chorus_lift COMMAND mg_core_tests final_chorus_lift_check)
+set_tests_properties(core.arrangement.final_chorus_lift PROPERTIES PASS_REGULAR_EXPRESSION "final_chorus_lift_check: OK" TIMEOUT 300)
+# MG-1464: af_sonata realises the sonata sections (af::sonataFormNotes and the composeSong plan).
+mg_test_program(mg_core_tests sonata_sections_check core_standalone/sonata_sections_check.cpp)
+target_link_libraries(sonata_sections_check PRIVATE mg_core)
+mg_apply_flags(sonata_sections_check)
+add_test(NAME core.engine.sonata_sections COMMAND mg_core_tests sonata_sections_check)
+set_tests_properties(core.engine.sonata_sections PROPERTIES PASS_REGULAR_EXPRESSION "sonata_sections_check: OK" TIMEOUT 300)
 
 # MG-1545: engine control-response report, one section per acceptance item. Written and compiled; run in the owner's
 # final test run.

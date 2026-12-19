@@ -1192,6 +1192,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `offlineFallbackList` | control | Studio 2.0 AI composer dock, tab Offline fallback | Compose | Both | View menu > Panels > Composer session, then the Offline fallback tab | 2 | MG-462 failed provider work (task or paused request, provider, what happened; blocked in text) |
 | `offlineFallbackDetails` | control | Studio 2.0 AI composer dock, tab Offline fallback | Compose | Both | View menu > Panels > Composer session, then the Offline fallback tab | 2 | MG-462 what continuing offline does for the selected row |
 | `offlineFallbackContinue` | control | Studio 2.0 AI composer dock, tab Offline fallback | Compose | Both | View menu > Panels > Composer session, then the Offline fallback tab; Alt+C in the tab | 3 | MG-462 moves the selected work to the offline provider; nothing sent |
+| `offlineFallbackHandoff` | control | Studio 2.0 AI composer dock, tab Offline fallback | Compose | Both | View menu > Panels > Composer session, then the Offline fallback tab; Alt+D in the tab | 3 | MG-1289 opens the handoff for the selected item's song session, every role, offline first; finished tasks kept |
 | `offlineFallbackNotNow` | control | Studio 2.0 AI composer dock, tab Offline fallback | Compose | Both | View menu > Panels > Composer session, then the Offline fallback tab; Alt+O in the tab | 3 | MG-462 keeps the provider; writes nothing |
 | `offlineFallbackRefresh` | control | Studio 2.0 AI composer dock, tab Offline fallback | Compose | Both | View menu > Panels > Composer session, then the Offline fallback tab | 3 | MG-462 re-reads the failed provider work |
 | `offlineFallbackStatus` | control | Studio 2.0 AI composer dock, tab Offline fallback | Compose | Both | View menu > Panels > Composer session, then the Offline fallback tab | 2 | MG-462 outcome of the last choice as text |
@@ -1632,3 +1633,33 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `monitorDiff` | control | Experiment monitor window (`--monitor FOLDER`) | History | Both | Start the studio with --monitor and an experiment folder | 1 | MG-3635 (F26): protected diff of a revision |
 | `monitorScores` | control | Experiment monitor window (`--monitor FOLDER`) | History | Both | Start the studio with --monitor and an experiment folder | 1 | MG-3635 (F26): score explanations |
 | `monitorEvidence` | control | Experiment monitor window (`--monitor FOLDER`) | History | Both | Start the studio with --monitor and an experiment folder | 1 | MG-3635 (F26): evidence of a revision |
+| `actionShowAlbum` | action | View > Panels > Album (Studio 2.0 shell) | Arrange | Both | View menu > Panels | 2 | MG-1414: shows, raises and focuses `dockAlbum` |
+| `dockAlbum` | dock | Studio 2.0 shell, bottom (Arrange, Professional level) | Arrange | Professional | View menu > Panels > Album; level switch | 2 | MG-1414 hosts `albumPanel` |
+| `albumPanel` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 2 | MG-1414 the album panel over the studio album commands |
+| `albumTrackList` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 2 | MG-1414 the album's tracks in order with key, tempo and whether each has music |
+| `albumTitle` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 album title for Create |
+| `albumKeys` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 album keys for Create |
+| `albumTrackMgl` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 MGL plan of the track to add |
+| `albumTrackId` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 id of the track to add |
+| `albumExportFolder` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 existing empty folder for Export |
+| `albumCreate` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 creates the album (as `studio album create`) |
+| `albumAddTrack` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 adds a track (as `studio album add-track`) |
+| `albumOrder` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 proposes or stores the track order (as `studio album order`) |
+| `albumCheck` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 checks the album (as `studio album check`); guards, not quality |
+| `albumExport` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 exports the album bundle (as `studio album export`) |
+| `albumStatus` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 2 | MG-1414 result or refusal of the last album command |
+| `boundaryCadencePanel` | control | Not yet placed (boundary cadence panel, MG-1420) | Analyze | Both | Analyze workspace > Boundary cadences once the studio shell hosts it | 2 | MG-1420 section-end cadence labels (closing, open, unknown); not docked yet |
+| `boundaryCadenceList` | control | Not yet placed (boundary cadence panel, MG-1420) | Analyze | Both | Analyze workspace > Boundary cadences once the studio shell hosts it | 2 | MG-1420 section ends with their label; not docked yet |
+| `boundaryCadenceDetail` | control | Not yet placed (boundary cadence panel, MG-1420) | Analyze | Both | Analyze workspace > Boundary cadences once the studio shell hosts it | 2 | MG-1420 details of the selected boundary; not docked yet |
+| `punchJoinPanel` | control | Not yet placed (punch join panel, MG-1420) | Analyze | Both | Analyze workspace > Punch joins once the studio shell hosts it | 2 | MG-1420 pitches and leaps at both joins of the punch scope; not docked yet |
+| `punchJoinText` | control | Not yet placed (punch join panel, MG-1420) | Analyze | Both | Analyze workspace > Punch joins once the studio shell hosts it | 2 | MG-1420 the join report text; not docked yet |
+| `albumLoopPanel` | control | Studio 2.0 shell, Roles dock, tab Album loop (MG-1596) | Compose | Both | View > Roles > Album loop | 2 | MG-1596 autonomous album loop: runs offline, live view equals `studio auto album-status` |
+| `albumLoopBrief` | control | Studio 2.0 shell, Roles dock, tab Album loop (MG-1596) | Compose | Both | View > Roles > Album loop | 3 | MG-1596 album brief file |
+| `albumLoopRun` | control | Studio 2.0 shell, Roles dock, tab Album loop (MG-1596) | Compose | Both | View > Roles > Album loop | 3 | MG-1596 runs the album loop offline; nothing is sent |
+| `albumLoopCurve` | control | Studio 2.0 shell, Roles dock, tab Album loop (MG-1596) | Compose | Both | View > Roles > Album loop | 2 | MG-1596 anytime curve from the stored records |
+| `albumLoopDecisions` | control | Studio 2.0 shell, Roles dock, tab Album loop (MG-1596) | Compose | Both | View > Roles > Album loop | 2 | MG-1596 decision log from the stored records |
+| `albumLoopFaults` | control | Studio 2.0 shell, Roles dock, tab Album loop (MG-1596) | Compose | Both | View > Roles > Album loop | 2 | MG-1596 fault counts from the stored records |
+| `albumLoopStatus` | control | Studio 2.0 shell, Roles dock, tab Album loop (MG-1596) | Compose | Both | View > Roles > Album loop | 2 | MG-1596 run state |
+| `aiSongRoleChoices` | control | Studio 2.0 AI composer dock, tab Compose with AI | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-1589 the 20 role checkboxes; approval runs the chosen roles |
+| `roleChoice_` | control | Studio 2.0 AI composer dock, tab Compose with AI (one per role, `roleChoice_<role>`) | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-1589 one role's checkbox |
+| `sessionToolTurns` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 3 | MG-1593 provider turns per role while role tools are on; tools off makes one turn per role |

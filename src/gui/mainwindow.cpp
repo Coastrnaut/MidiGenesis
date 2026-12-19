@@ -1908,6 +1908,9 @@ Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QStrin
     ++exportAttempts_;  // MG-1077: one attempt per command (File > Export production MIDI and the Compose page)
     exporter::ProductionOptions opt;  // defaults: no articulation events, no lanes, every non-empty track
     opt.name = name.toStdString();
+    // MG-1517: the same "none" map as `midigenesis midi-export` without --articulations, so this export, the guided export
+    // and the command line write the same stems.json.
+    if (auto none = exporter::builtinArticulationMap("none", doc_->comp().timeMap.ppq())) opt.articulation = none.value();
     opt.failAfterFile = std::exchange(nextExportFail_, std::string());
     auto r = exporter::exportProductionMidi(doc_->comp(), parentDir.toStdString(), opt);
     if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }

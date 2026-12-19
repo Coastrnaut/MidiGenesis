@@ -45,19 +45,8 @@ void nameMenuItem(QAction* item, ContextActionKind a, ContextTargetKind t) {
     else item->setObjectName(QStringLiteral("aiActionReviseTrack"));
 }
 
-// The shared selection as an editor context (layered roll and arrangement timelines).
-EditorContext fromSelection(const tl::SharedSelection& s, ContextSurface surface) {
-    EditorContext c;
-    c.surface = surface;
-    c.notes = s.notes();
-    c.tracks = s.tracks();
-    c.activeTrack = s.activeTrack();
-    if (s.range()) {
-        c.fromBar = s.range()->firstBar + 1;
-        c.toBar = std::max(c.fromBar, s.range()->endBar);
-    }
-    return c;
-}
+// The shared selection as an editor context (layered roll and arrangement timelines): the Qt-free MG-1584 conversion.
+EditorContext fromSelection(const tl::SharedSelection& s, ContextSurface surface) { return orch::editorContextFromSelection(s, surface); }
 
 }  // namespace
 
@@ -204,14 +193,10 @@ ContextActionDialog* ContextAiActions::openAction(QWidget* editor, ContextAction
     }
     if (flush_) flush_();
     lastEditor_ = editor;
-    ContextActionRequest r;
-    r.action = action;
-    r.target = target;
-    r.context = a->reader ? a->reader() : EditorContext{};
-    r.context.surface = a->surface;
-    r.count = action == ContextActionKind::Vary ? 3 : 1;
-    r.seed = static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch() % 1000000);
-    if (action == ContextActionKind::Revise) r.edit = NativeCorrection{NativeCorrectionKind::Transpose, 2};
+    // MG-1581 AC-3: one request builder for the menu and the toolbar.
+    EditorContext context = a->reader ? a->reader() : EditorContext{};
+    context.surface = a->surface;
+    ContextActionRequest r = contextActionRequest(context, action, target, static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch() % 1000000));
     const QString branch = branch_ ? branch_() : QStringLiteral("main");
     auto* dlg = new ContextActionDialog(*svc, branch, r, provider_, dialogParent_ ? dialogParent_.data() : editor);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
@@ -248,8 +233,7 @@ ContextActionDialog* ContextAiActions::runFromToolbar(ContextActionKind action) 
         return nullptr;
     }
     const auto avail = contextTargets(snap.value().envelope.score, a->reader ? a->reader() : EditorContext{});
-    for (std::size_t i = 0; i < 3; ++i)
-        if (avail[i].available) return openAction(editor, action, kTargets[i]);
+    if (const auto t = toolbarTarget(avail)) return openAction(editor, action, *t);
     post(tr("No target for AI actions: %1").arg(QString::fromStdString(avail[0].reason)));
     return nullptr;
 }

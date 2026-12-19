@@ -179,6 +179,49 @@ RV groundBass(const Grid& g, RandomStream& rng) {
     return out;
 }
 
+// MG-1464: one section of the sonata plan, bars [b, b + n) of the span, in role `role`.
+void sonataSection(const Grid& g, Notes& out, int b, int n, const std::string& role, const Line& p, const Line& s, const Line& frag,
+                   const std::vector<SonataSpan>& expo) {
+    for (int j = 0; j < n; ++j) {
+        const int bar = b + j;
+        if (role == "introduction") emit(g, out, bar, frag, 84, 72);
+        else if (role == "theme1" || role == "recap_theme1") emit(g, out, bar, p, 92, 78);
+        else if (role == "transition") emit(g, out, bar, transpose(frag, n == 1 ? 4 : (4 * j) / (n - 1)), 84, 72);
+        else if (role == "theme2") emit(g, out, bar, transpose(s, 4), 86, 74);
+        else if (role == "recap_theme2") emit(g, out, bar, s, 86, 74);
+        else if (role == "closing") emit(g, out, bar, transpose(frag, 4), 84, 72);
+        else if (role == "retransition") emit(g, out, bar, j == n - 1 ? frag : transpose(frag, 4), 82, 70);
+        else if (role == "coda") emit(g, out, bar, j == n - 1 ? frag : p, 90, 76);
+        else if (role == "exposition_repeat") {
+            // The exposition's roles in its proportions (largest remainder), each at least one bar while bars last.
+            int total = 0;
+            for (const auto& e : expo) total += e.bars;
+            std::vector<int> share(expo.size(), 0);
+            std::vector<std::pair<double, std::size_t>> rem;
+            int used = 0;
+            for (std::size_t k = 0; k < expo.size(); ++k) {
+                const double exact = total > 0 ? static_cast<double>(expo[k].bars) * n / total : 0.0;
+                share[k] = static_cast<int>(exact);
+                used += share[k];
+                rem.push_back({exact - share[k], k});
+            }
+            std::stable_sort(rem.begin(), rem.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+            for (std::size_t k = 0; used < n && k < rem.size(); ++k, ++used) ++share[rem[k].second];
+            for (std::size_t k = 0; k < expo.size(); ++k)  // at least one bar each, taken from the largest share
+                if (share[k] == 0) {
+                    auto big = std::max_element(share.begin(), share.end());
+                    if (*big > 1) { --*big; share[k] = 1; }
+                }
+            int at = b;
+            for (std::size_t k = 0; k < expo.size(); ++k) {
+                sonataSection(g, out, at, share[k], sonataRole(expo[k].label), p, s, frag, {});
+                at += share[k];
+            }
+            return;
+        } else emit(g, out, bar, transpose(frag, 4 - j % 4), 80, 70);  // development
+    }
+}
+
 using Fn = RV (*)(const Grid&, RandomStream&);
 const std::map<std::string, Fn>& builders() {
     static const std::map<std::string, Fn> m = {
@@ -207,6 +250,55 @@ RV algorithmicFormStrategy(const std::string& id, const StrategyInput& in, Rando
     if (!r) return r;
     Notes out = std::move(r.value());
     std::stable_sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+    return out;
+}
+
+bool isSonataForm(const std::vector<std::string>& labels) {
+    for (const char* need : {"theme1", "theme2", "development", "recap_theme1", "recap_theme2"})
+        if (std::find(labels.begin(), labels.end(), need) == labels.end()) return false;
+    return true;
+}
+
+std::string sonataRole(const std::string& label) {
+    for (const char* r : {"introduction", "theme1", "transition", "theme2", "closing", "exposition_repeat", "development",
+                          "retransition", "recap_theme1", "recap_theme2", "coda"})
+        if (label == r) return r;
+    return "development";
+}
+
+RV sonataFormNotes(const std::vector<SonataSpan>& sections, const StrategyInput& in, RandomStream& rng) {
+    if (in.bars < kMinBars) return RV::fail("form.infeasible", "algorithmic form strategies need at least five bars");
+    if (in.high - in.low < kMinSpan) return RV::fail("form.infeasible", "algorithmic form strategies need a register of at least 12 semitones");
+    int sum = 0;
+    for (const auto& sec : sections) {
+        if (sec.bars < 1) return RV::fail("form.infeasible", "every sonata section needs at least one bar");
+        sum += sec.bars;
+    }
+    if (sum != in.bars) return RV::fail("form.infeasible", "the sonata sections must cover the span exactly");
+    Grid g{in};
+    g.h = in.ctx.timeMap.ticksPerBeat(in.startBar) / 2;
+    Tick t0 = spanStart(in), t1 = spanEnd(in);
+    if ((t1 - t0) / g.h > kMaxSteps) return RV::fail("form.budget", "algorithmic form strategies render at most 8192 half-beat steps");
+    g.N = static_cast<int>((in.ctx.barTick(in.startBar + 1) - t0) / g.h);
+    g.sp = scalePitches(in);
+    g.P = static_cast<int>(g.sp.size());
+    if (g.P < kMinPositions) return RV::fail("form.infeasible", "algorithmic form strategies need at least eight scale pitches in the register");
+    g.b0 = bandBase(g.P);
+    // The same first two draws as the af_sonata engine: theme 1, then theme 2.
+    Line p = makeLine(rng, g.N, g.b0, 4, 1, 3), s = makeLine(rng, g.N, g.b0, 4, 2, 4);
+    Line frag = firstHalfTwice(p, g.N);
+    std::vector<SonataSpan> expo;
+    for (const auto& sec : sections) {
+        const std::string r = sonataRole(sec.label);
+        if (r == "theme1" || r == "transition" || r == "theme2" || r == "closing") expo.push_back(sec);
+    }
+    Notes out;
+    int b = 0;
+    for (const auto& sec : sections) {
+        sonataSection(g, out, b, sec.bars, sonataRole(sec.label), p, s, frag, expo);
+        b += sec.bars;
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Note& x, const Note& y) { return x.start != y.start ? x.start < y.start : x.pitch < y.pitch; });
     return out;
 }
 

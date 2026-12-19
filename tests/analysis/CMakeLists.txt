@@ -62,15 +62,17 @@ set_tests_properties(analysis.lead_map_reader PROPERTIES PASS_REGULAR_EXPRESSION
 add_test(NAME analysis.lead_map_embedded COMMAND mg_core_tests lead_map_check embedded "${PROJECT_SOURCE_DIR}/resources/MANIFEST.json")
 set_tests_properties(analysis.lead_map_embedded PROPERTIES PASS_REGULAR_EXPRESSION "lead_map_check embedded: OK" TIMEOUT 300)
 # MG-3683: the industrial weight profile v2 beside v1: band rule, quantiles, split, profile document, calibration, the v1
-# migration pins (values captured before MG-3683) and the committed industrial-v2 resource.
+# migration pins (values captured before MG-3683) and the committed industrial-v2 resource; amendment 003: the anchored
+# composite (anchor) and research's destructive operators C1/C2/C8 on industrial-035 (gameability).
 mg_test_program(mg_core_tests profile_calibration_check "${CMAKE_CURRENT_LIST_DIR}/profile_calibration_check.cpp")
 target_link_libraries(profile_calibration_check PRIVATE mg_core)
 mg_apply_flags(profile_calibration_check)
-foreach(_pc_case bands quantiles document calibrate migration resource partial)
+foreach(_pc_case bands quantiles document calibrate migration resource partial anchor gameability)
     add_test(NAME analysis.profile_calibration_${_pc_case} COMMAND mg_core_tests profile_calibration_check ${_pc_case}
         "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/funk-002.mgchart" "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart")
     set_tests_properties(analysis.profile_calibration_${_pc_case} PROPERTIES PASS_REGULAR_EXPRESSION "profile_calibration_check ${_pc_case}: OK" TIMEOUT 300)
 endforeach()
+set_tests_properties(analysis.profile_calibration_gameability PROPERTIES TIMEOUT 900)  # about 3 min alone: ~95 full analyses
 # MG-3706: cross-genre range profiles. range_migration: every built-in profile's chart composite on the MG-3683 fixtures
 # against goldens written before MG-3706 changed analysis.cpp (SC-001); edit_operators: C0-C10 on synthetic MIDI;
 # range_profile: declaration, statistics reader, screen order and clusters, builder and range scoring. Synthetic inputs only.
@@ -123,3 +125,56 @@ foreach(_tg_case rules term_shapes families threshold genres gate blocks clash w
     add_test(NAME analysis.fault_${_tg_case} COMMAND mg_core_tests v4_target_check ${_tg_case})
     set_tests_properties(analysis.fault_${_tg_case} PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check ${_tg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-1467: section texture trace (role entries and exits beside the count) and the carried MG-1505 AC-1 trajectories.
+mg_test_program(mg_core_tests section_texture_check "${CMAKE_CURRENT_LIST_DIR}/section_texture_check.cpp")
+target_link_libraries(section_texture_check PRIVATE mg_core)
+mg_apply_flags(section_texture_check)
+add_test(NAME backlog.cap_0144.ac01_trace_role_entrie_exit_section COMMAND mg_core_tests section_texture_check texture)
+add_test(NAME backlog.cap_0166.ac01_show_entering_dropped_voice COMMAND mg_core_tests section_texture_check trajectory)
+set_tests_properties(backlog.cap_0144.ac01_trace_role_entrie_exit_section backlog.cap_0166.ac01_show_entering_dropped_voice
+                     PROPERTIES PASS_REGULAR_EXPRESSION "section_texture_check: OK" TIMEOUT 300)
+# MG-1471: located line clash report (boundary clash located, unison and octave doublings apart).
+mg_test_program(mg_core_tests line_clashes_check "${CMAKE_CURRENT_LIST_DIR}/line_clashes_check.cpp")
+target_link_libraries(line_clashes_check PRIVATE mg_core)
+mg_apply_flags(line_clashes_check)
+add_test(NAME backlog.cap_0148.ac01_locate_line_clashe_across_section_bo COMMAND mg_core_tests line_clashes_check)
+set_tests_properties(backlog.cap_0148.ac01_locate_line_clashe_across_section_bo PROPERTIES PASS_REGULAR_EXPRESSION "line_clashes_check: OK" TIMEOUT 300)
+# MG-1472: harmony overlay (analysed chords apart, provenance marks, spelling explanation, registry card tooltip) and the
+# carried MG-1470 AC-1 passage states.
+mg_test_program(mg_core_tests harmony_overlay_check "${CMAKE_CURRENT_LIST_DIR}/harmony_overlay_check.cpp")
+target_link_libraries(harmony_overlay_check PRIVATE mg_core)
+mg_apply_flags(harmony_overlay_check)
+add_test(NAME backlog.cap_0149.ac01_show_analysis_harmony_overlay_apart_ COMMAND mg_core_tests harmony_overlay_check overlay)
+add_test(NAME backlog.cap_0149.ac03_explain_enharmonic_spelling_choice COMMAND mg_core_tests harmony_overlay_check spelling)
+add_test(NAME backlog.cap_0149.ac04_mark_authored_inferred_harmony_annot COMMAND mg_core_tests harmony_overlay_check provenance)
+add_test(NAME backlog.cap_0149.ac05_metric_card_tooltip_verbatim COMMAND mg_core_tests harmony_overlay_check tooltip)
+add_test(NAME backlog.cap_0147.ac01_separate_no_chord_data_unanalysed_pa COMMAND mg_core_tests harmony_overlay_check passages)
+set_tests_properties(backlog.cap_0149.ac01_show_analysis_harmony_overlay_apart_ backlog.cap_0149.ac03_explain_enharmonic_spelling_choice
+                     backlog.cap_0149.ac04_mark_authored_inferred_harmony_annot backlog.cap_0149.ac05_metric_card_tooltip_verbatim
+                     backlog.cap_0147.ac01_separate_no_chord_data_unanalysed_pa
+                     PROPERTIES PASS_REGULAR_EXPRESSION "harmony_overlay_check: OK" TIMEOUT 300)
+# Wave-1 group G023: read-only song measures on planted songs. MG-1647: the expectation explanation names only the
+# model's inputs.
+mg_test_program(mg_core_tests song_measure_check "${CMAKE_CURRENT_LIST_DIR}/song_measure_check.cpp")
+target_link_libraries(song_measure_check PRIVATE mg_core)
+mg_apply_flags(song_measure_check)
+add_test(NAME backlog.cap_0233.ac01_expectation_explanation_only_model_inputs COMMAND mg_core_tests song_measure_check expectancy)
+set_tests_properties(backlog.cap_0233.ac01_expectation_explanation_only_model_inputs PROPERTIES
+    PASS_REGULAR_EXPRESSION "song_measure_check expectancy: OK" TIMEOUT 300)
+# MG-1648: an untagged literal repeat is a motif; an ostinato is not.
+add_test(NAME backlog.cap_0234.ac01_untagged_motif_found_ostinato_not COMMAND mg_core_tests song_measure_check motifs)
+set_tests_properties(backlog.cap_0234.ac01_untagged_motif_found_ostinato_not PROPERTIES
+    PASS_REGULAR_EXPRESSION "song_measure_check motifs: OK" TIMEOUT 300)
+# MG-1649: a lead gap under a playing band is not a dead section.
+add_test(NAME backlog.cap_0234.ac02_lead_gap_not_dead_section COMMAND mg_core_tests song_measure_check dead)
+set_tests_properties(backlog.cap_0234.ac02_lead_gap_not_dead_section PROPERTIES
+    PASS_REGULAR_EXPRESSION "song_measure_check dead: OK" TIMEOUT 300)
+# MG-1420: section boundary cadence labels (closing, open, unknown; fewer unknowns than the seam cadence on the
+# constructed fixture set) and the punch joins (both joins and sides, empty scope undefined).
+mg_test_program(mg_core_tests boundary_cadence_check "${CMAKE_CURRENT_LIST_DIR}/boundary_cadence_check.cpp")
+target_link_libraries(boundary_cadence_check PRIVATE mg_core)
+mg_apply_flags(boundary_cadence_check)
+add_test(NAME core.analysis.boundary_cadence_labels COMMAND mg_core_tests boundary_cadence_check labels)
+set_tests_properties(core.analysis.boundary_cadence_labels PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check labels: OK" TIMEOUT 300)
+add_test(NAME core.analysis.punch_joins COMMAND mg_core_tests boundary_cadence_check joins)
+set_tests_properties(core.analysis.punch_joins PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check joins: OK" TIMEOUT 300)

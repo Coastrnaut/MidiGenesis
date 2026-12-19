@@ -113,12 +113,18 @@ public:
     void resetCancel() override { cancel_ = false; }
     // Schema mg.claude_cli.cell_record/1 of the last started run; null Json before any run.
     const Json& lastCellRecord() const { return lastRecord_; }
+    // MG-3719: whether the last send started the program (CliRunResult::started), and the model its stream reported
+    // ("" when it did not start or reported none; never the pinned model). Reset at the start of every send.
+    bool lastStarted() const { return lastStarted_; }
+    const std::string& lastStreamModel() const { return lastStreamModel_; }
     const ClaudeCodeCliConfig& config() const { return cfg_; }
 
 private:
     ClaudeCodeCliConfig cfg_;
     std::atomic<bool> cancel_{false};
     Json lastRecord_;
+    bool lastStarted_ = false;
+    std::string lastStreamModel_;
 };
 
 // The cell record of one run (spec 1208 FR-007). No prompt, reply or credential text.

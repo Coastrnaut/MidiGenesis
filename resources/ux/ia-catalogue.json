@@ -1088,6 +1088,38 @@
    "reachable_today": true
   },
   {
+   "id": "dock:dockAlbum",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Album",
+   "purpose": "The album's tracks in order, with create, add track, order, check and export (the studio album commands).",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "arrange",
+   "primary": false,
+   "current": "Shown on the Arrange page (professional level) (MG-1414)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/lanes"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [
+    "View > Panels > Album"
+   ],
+   "keys": "Ctrl+3, then F6",
+   "help": "Plan an album, add songs as tracks, order and check it, and export the album bundle.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowAlbum"
+   ],
+   "reachable_today": true
+  },
+  {
    "id": "dock:dockInspector",
    "kind": "dock",
    "shells": [
@@ -2595,6 +2627,36 @@
    "covers": [
     "action:actionShowStageHistory"
    ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/album_loop",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Album loop",
+   "purpose": "Run the autonomous album loop offline and watch its anytime curve, decision log and fault counts.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "Roles > Album loop (MG-1596)",
+   "home": {
+    "type": "panels",
+    "target": "ai_roles"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Album loop"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "Runs the album loop offline from an album brief; the view is the same one `studio auto album-status` prints. Nothing is sent.",
+   "moved_by": "MG-596",
+   "covers": [],
    "reachable_today": true
   },
   {

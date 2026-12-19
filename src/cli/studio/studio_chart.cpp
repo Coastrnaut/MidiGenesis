@@ -666,7 +666,7 @@ CatalogInfo analysisCatalog() {
         "industrial_reference":{"type":"string","minLength":1,"description":"MG-3705 statistics file: add its industrial reference block (descriptive, never scored; hidden unless given)"},
         "profile":{"type":"string","pattern":"^range-[a-z0-9-]+$","description":"MG-3706: add the reporting-only range report of this profile (every term, the terms out of bounds, labels); never a target"},
         "references":{"type":"string","minLength":1,"maxLength":4096,"description":"JSON array of approved inline comparison charts"},
-        "original":{"type":"string","minLength":1,"maxLength":4096,"description":"original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637)"}}})json");
+        "original":{"type":"string","minLength":1,"maxLength":4096,"description":"original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637); required with a banded profile (industrial-v2), whose composite is anchored to O (MG-3683)"}}})json");
     c.output = chart::analysisOutputSchema();
     c.sideEffect = "read";
     c.baseRevision = "none";

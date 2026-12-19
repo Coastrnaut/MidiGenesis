@@ -1015,6 +1015,17 @@
         }
       ]
     },
+    "auto album-status": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_auto.cpp",
+          "calls": [
+            "composer::albumLoopView("
+          ]
+        }
+      ]
+    },
     "bench run": {
       "kind": "cli_only",
       "cli": [
@@ -1546,6 +1557,39 @@
           "file": "src/cli/studio/studio_lab_seam_table.cpp",
           "calls": [
             "analysis::seamTableRecord"
+          ]
+        }
+      ]
+    },
+    "melody expectancy": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_measure.cpp",
+          "calls": [
+            "analysis::explainExpectancy"
+          ]
+        }
+      ]
+    },
+    "melody motifs": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_measure.cpp",
+          "calls": [
+            "analysis::discoverMotifs"
+          ]
+        }
+      ]
+    },
+    "song dead-sections": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_measure.cpp",
+          "calls": [
+            "analysis::deadSections"
           ]
         }
       ]

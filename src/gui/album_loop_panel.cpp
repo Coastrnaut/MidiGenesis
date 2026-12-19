@@ -1,0 +1,205 @@
+// MG-1596: the album loop panel. See album_loop_panel.h.
+// The composer headers come before every Qt header: album.h has a member named `slots` (a Qt keyword macro).
+#include "midigenesis/composer/album_loop_view.h"
+#include "midigenesis/composer/autonomous_album.h"
+#include "midigenesis/orchestration/autonomy_log.h"
+#include "midigenesis/orchestration/session_service.h"
+
+#include "album_loop_panel.h"
+
+#include <QFile>
+#include <algorithm>
+#include <exception>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPushButton>
+#include <QThread>
+#include <QTimer>
+#include <QVBoxLayout>
+
+namespace mg::gui {
+
+namespace {
+QString q(const std::string& s) { return QString::fromStdString(s); }
+}  // namespace
+
+AlbumLoopPanel::AlbumLoopPanel(ws::WorkspaceService* song, StoreFactory workerStore, QWidget* parent)
+    : QWidget(parent), song_(song), workerStore_(std::move(workerStore)) {
+    setObjectName(QStringLiteral("albumLoopPanel"));
+    auto* lay = new QVBoxLayout(this);
+    brief_ = new QLineEdit(this);
+    brief_->setObjectName(QStringLiteral("albumLoopBrief"));
+    brief_->setAccessibleName(tr("Album brief file"));
+    brief_->setPlaceholderText(tr("Album brief (mg.auto.album_brief/1) file"));
+    runButton_ = new QPushButton(tr("Run album loop"), this);
+    runButton_->setObjectName(QStringLiteral("albumLoopRun"));
+    runButton_->setAccessibleName(tr("Run album loop"));
+    curve_ = new QListWidget(this);
+    curve_->setObjectName(QStringLiteral("albumLoopCurve"));
+    curve_->setAccessibleName(tr("Anytime curve"));
+    decisions_ = new QListWidget(this);
+    decisions_->setObjectName(QStringLiteral("albumLoopDecisions"));
+    decisions_->setAccessibleName(tr("Decision log"));
+    faults_ = new QListWidget(this);
+    faults_->setObjectName(QStringLiteral("albumLoopFaults"));
+    faults_->setAccessibleName(tr("Fault counts"));
+    status_ = new QLabel(tr("No album run yet."), this);
+    status_->setObjectName(QStringLiteral("albumLoopStatus"));
+    status_->setAccessibleName(tr("Album loop status"));
+    status_->setWordWrap(true);
+    lay->addWidget(brief_);
+    lay->addWidget(runButton_);
+    lay->addWidget(new QLabel(tr("Anytime curve (one point per album check)"), this));
+    lay->addWidget(curve_);
+    lay->addWidget(new QLabel(tr("Decision log"), this));
+    lay->addWidget(decisions_);
+    lay->addWidget(new QLabel(tr("Fault counts"), this));
+    lay->addWidget(faults_);
+    lay->addWidget(status_);
+    timer_ = new QTimer(this);
+    timer_->setInterval(250);
+    connect(timer_, &QTimer::timeout, this, &AlbumLoopPanel::refresh);
+    connect(runButton_, &QPushButton::clicked, this, [this] { start(); });
+}
+
+AlbumLoopPanel::~AlbumLoopPanel() {
+    if (thread_) thread_->wait();
+}
+
+void AlbumLoopPanel::setBriefPath(const QString& path) { brief_->setText(path); }
+void AlbumLoopPanel::setRefreshIntervalMs(int ms) { timer_->setInterval(ms < 0 ? 0 : ms); }
+QString AlbumLoopPanel::statusText() const { return status_->text(); }
+
+int AlbumLoopPanel::highestAlbumRun() {
+    if (!song_) return 0;
+    auto s = ws::WorkspaceService::open(song_->store());
+    if (!s.ok()) return 0;
+    auto b = s.value().branches();
+    if (!b.ok()) return 0;
+    const std::string prefix = composer::kAlbumBranchPrefix;
+    int last = 0;
+    for (const auto& r : b.value()) {
+        if (r.name.rfind(prefix, 0) != 0) continue;
+        const std::string tail = r.name.substr(prefix.size());
+        std::size_t k = 0;
+        while (k < tail.size() && k < 6 && tail[k] >= '0' && tail[k] <= '9') ++k;
+        if (k > 0 && (k == tail.size() || tail[k] == '/')) last = std::max(last, std::stoi(tail.substr(0, k)));
+    }
+    return last;
+}
+
+bool AlbumLoopPanel::start() {
+    auto refuse = [this](const QString& why) {
+        status_->setText(tr("Not started: %1. Nothing was written.").arg(why));
+        return false;
+    };
+    if (thread_) return refuse(tr("an album run is already going"));
+    if (!song_ || !workerStore_) return refuse(tr("no writable song workspace is open"));
+    QFile f(brief_->text());
+    if (brief_->text().isEmpty() || !f.open(QIODevice::ReadOnly)) return refuse(tr("the album brief file cannot be read"));
+    auto j = Json::parse(f.readAll().toStdString());
+    if (!j.ok()) return refuse(tr("the album brief is not JSON (%1)").arg(q(j.error().message)));
+    auto o = composer::albumRunOptionsFromBrief(j.value());
+    if (!o.ok()) return refuse(tr("the album brief is refused (%1: %2)").arg(q(o.error().code), q(o.error().message)));
+    composer::AlbumRunOptions opts = o.value();
+    opts.provider = "offline";        // offline only: nothing is sent
+    opts.stop.maxIterations = 2;      // song-loop iterations per track (spec clarification)
+    if (auto v = composer::validateAlbumRunOptions(opts); !v.ok())
+        return refuse(tr("the album brief is refused (%1: %2)").arg(q(v.error().code), q(v.error().message)));
+
+    baseRun_ = highestAlbumRun();
+    run_ = 0;
+    refreshes_ = 0;
+    outcome_.clear();
+    view_ = Json();
+    curve_->clear();
+    decisions_->clear();
+    faults_->clear();
+    runButton_->setEnabled(false);
+    status_->setText(tr("Running the album loop offline on draft branches..."));
+    StoreFactory factory = workerStore_;
+    thread_ = QThread::create([this, factory, opts] {
+        bool ok = false;
+        int run = 0;
+        QString outcome, error;
+        try {
+            auto st = factory();
+            if (!st.ok()) {
+                error = q(st.error().code + ": " + st.error().message);
+            } else {
+                auto r = composer::runAlbumOnStore(*st.value(), opts);
+                if (r.ok()) {
+                    ok = true;
+                    run = r.value().run;
+                    outcome = q(r.value().outcome);
+                } else {
+                    error = q(r.error().code + ": " + r.error().message);
+                }
+            }
+        } catch (const std::exception& e) {  // never take the studio down from the worker thread
+            ok = false;
+            error = QStringLiteral("album.loop.failed: ") + QString::fromUtf8(e.what());
+        }
+        QMetaObject::invokeMethod(this, [this, ok, run, outcome, error] { onDone(ok, run, outcome, error); }, Qt::QueuedConnection);
+    });
+    thread_->start();
+    timer_->start();
+    return true;
+}
+
+void AlbumLoopPanel::refresh() {
+    if (!song_) return;
+    auto s = ws::WorkspaceService::open(song_->store());
+    if (!s.ok()) return;
+    if (run_ == 0) {
+        const int top = highestAlbumRun();
+        if (top <= baseRun_) return;  // the run's album branch does not exist yet
+        run_ = top;
+    }
+    orch::SessionService sessions(song_->store());
+    orch::DecisionLog log(song_->store(), ws::processIdGenerator(), {});
+    auto recs = composer::albumRunRecords(s.value(), sessions, log, run_);
+    if (!recs.ok()) return;  // the session is not there yet
+    view_ = composer::albumLoopView(recs.value());
+    view_["run"] = run_;
+    ++refreshes_;
+
+    curve_->clear();
+    for (const auto& p : view_["curve"].asArray())
+        curve_->addItem(tr("Round %1: %2 of %3 checks met%4")
+                            .arg(p["round"].asInt())
+                            .arg(p["met"].asInt())
+                            .arg(p["total"].asInt())
+                            .arg(p["satisfied"].asBool() ? tr(", satisfied") : QString()));
+    decisions_->clear();
+    for (const auto& d : view_["decisions"].asArray()) {
+        QString line = tr("#%1 %2 (pass %3)").arg(d["seq"].asInt()).arg(q(d["kind"].asString())).arg(d["pass"].asInt());
+        if (!d["reason"].asString().empty()) line += QStringLiteral(": ") + q(d["reason"].asString());
+        if (!d["code"].asString().empty()) line += QStringLiteral(" [") + q(d["code"].asString()) + QStringLiteral("]");
+        decisions_->addItem(line);
+    }
+    faults_->clear();
+    for (const auto& [code, n] : view_["faults"]["counts"].asObject()) faults_->addItem(tr("%1: %2").arg(q(code)).arg(n.asInt()));
+    faults_->addItem(tr("Total: %1").arg(view_["faults"]["total"].asInt()));
+}
+
+void AlbumLoopPanel::onDone(bool ok, int run, const QString& outcome, const QString& error) {
+    timer_->stop();
+    if (thread_) {
+        thread_->wait();
+        thread_->deleteLater();
+        thread_ = nullptr;
+    }
+    if (ok && run > 0) run_ = run;
+    if (ok) refresh();  // once at the end
+    runButton_->setEnabled(true);
+    outcome_ = outcome;
+    if (ok)
+        status_->setText(tr("Album run %1 finished: %2. Main is unchanged; the tracks are on draft branches.").arg(run_).arg(outcome));
+    else
+        status_->setText(tr("The album run stopped: %1").arg(error));
+    emit finished(ok);
+}
+
+}  // namespace mg::gui

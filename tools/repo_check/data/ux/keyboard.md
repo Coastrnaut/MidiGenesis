@@ -302,6 +302,7 @@ and the header To start button.
 | `actionShowHarmonyLane` | View > Panels > Harmony lane | window | none | Alt+V, P, H |
 | `actionShowMotifLane` | View > Panels > Motif lane | window | none | Alt+V, P, O |
 | `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
+| `actionShowAlbum` | View > Panels > Album | window | none | Alt+V, P, B |
 | `actionShowInspector` | View > Panels > Context inspector | window | none | Alt+V, P, X |
 | `actionShowNotifications` | View > Panels > Notifications | window | none | Alt+V, P, F |
 | `actionShowRoleCatalog` | View > Roles > Catalog | window | none | Alt+V, R, A |

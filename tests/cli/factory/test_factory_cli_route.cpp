@@ -17,6 +17,9 @@
 #include <QThread>
 #include <cstdio>
 #include <string>
+
+#include "../../qt/claude_cli_test_util.h"
+#include "midigenesis/qt/factory_cli_route.h"
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -42,7 +45,7 @@ struct Out {
 };
 
 Out run(const QString& exe, const QStringList& args, const QString& fixture = {}, const QString& mode = {},
-        const QString& childPidFile = {}) {
+        const QString& childPidFile = {}, const QStringList& addEnv = {}) {
     QProcess p;
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     // The send guard refuses to start while an API-key variable is set (cli.api_key_env); the developer's shell may
@@ -55,6 +58,7 @@ Out run(const QString& exe, const QStringList& args, const QString& fixture = {}
     if (!fixture.isEmpty()) env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/") + fixture);
     if (!mode.isEmpty()) env.insert("FAKE_CLAUDE_MODE", mode);
     if (!childPidFile.isEmpty()) env.insert("FAKE_CLAUDE_CHILD_PID", childPidFile);
+    for (const QString& kv : addEnv) env.insert(kv.section('=', 0, 0), kv.section('=', 1));  // MG-3719: planted variables
     p.setProcessEnvironment(env);
     p.start(exe, args);
     if (!p.waitForFinished(120000)) {
@@ -367,6 +371,121 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     for (int i = 0; i < 300 && stateOf(run6) == "running"; ++i) QThread::msleep(100);  // the wall limit ends the call
     check(record(run6, 1, 1).value("class").toString() == "timeout" && !QDir(run6 + "/cells/001/attempt-2").exists(),
           "the hung call ended at its wall limit as uncertain; nothing resent");
+
+    // MG-3719: a sheet arm whose cells carry a system text (the X3/X4 shape). The program receives the system text, a
+    // blank line and the request; the factory route's transmit check composes its expected bytes the same way.
+    {
+        Out sheets = run(cli, {"factory", "sheets"});
+        QString sheetName, sheetSha;
+        for (const QString& line : sheets.out.split('\n')) {
+            const QStringList f = line.trimmed().split(' ', Qt::SkipEmptyParts);  // name dialect chart N placement sha256
+            if (f.size() == 6 && f[1] == "funk" && f[4] == "system") {
+                sheetName = f[0];
+                sheetSha = f[5];
+                break;
+            }
+        }
+        check(!sheetName.isEmpty() && sheetSha.size() == 64, "a built-in funk sheet with a system placement is listed");
+        Out shown = run(cli, {"factory", "sheets", "--show", sheetName});
+        const QString systemText = QJsonDocument::fromJson(shown.out.toUtf8()).object().value("system").toString();
+        check(!systemText.isEmpty(), "the sheet carries a system text");
+        write(d + "/sheetarm.json", QString::fromUtf8(R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
+                                                   R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)","sheet":"%1","sheet_sha256":"%2"})J")
+                                        .arg(sheetName, sheetSha)
+                                        .toUtf8());
+        check(run(cli, {"factory", "pool", "--profile", "funk", "--count", "2", "--seed", "11", "--out", d + "/sheetpool.json"}).code == 0,
+              "a two-brief pool for the sheet arm");
+        const QString runS = d + "/runS";
+        Out planS = run(ws, {"factory", "plan", "--arm", d + "/sheetarm.json", "--pool", d + "/sheetpool.json", "--run", runS});
+        const QByteArray sys1 = read(runS + "/cells/001/system.txt");
+        check(planS.code == 0 && !sys1.isEmpty() && sys1 == systemText.toUtf8(), "the plan freezes the sheet's system text per cell");
+        // AC-4: the dry run prints the system text, exactly, between marker lines, before the outbound request block.
+        // Text-mode output on Windows turns each line end into CR LF; compare with LF line ends on both sides.
+        const QString planText = QString(planS.out).replace("\r\n", "\n");
+        const QString sysBlock = QStringLiteral("cell 1 system text (exact bytes, between the lines):\n-----\n") +
+                                 QString::fromUtf8(sys1).replace("\r\n", "\n") + "\n-----\n";
+        const qsizetype sysAt = planText.indexOf(sysBlock), reqAt = planText.indexOf("cell 1 outbound text");
+        check(sysAt >= 0 && reqAt > sysAt, "AC-4: the plan prints cell 1's system text before its request text");
+        check(!plan.out.contains("system text (exact bytes"), "a plan without system text prints no system block");
+        (void)run(ws, {"factory", "consent", "--run", runS, "--plan-sha256", planSha(planS.out)});
+        (void)run(ws, {"factory", "usage", "--run", runS, "--five-hour", "10", "--weekly", "20"});
+        const QStringList runSArgs = {"factory", "run", "--arm", d + "/sheetarm.json", "--pool", d + "/sheetpool.json", "--run", runS,
+                                      "--jobs", "1", "--fake-claude", fake};
+        Out sent = run(ws, runSArgs, "success.jsonl");
+        const QJsonObject rs = record(runS, 1, 1);
+        check(!sent.out.contains("factory.transmit_mismatch") && rs.value("state").toString() == "replied",
+              "AC-1: a cell with a system text reaches the program and completes");
+        check(rs.value("bench").toObject().value("reached_model").toBool(false) && !rs.value("model_served").toString().isEmpty(),
+              "AC-1: reached_model true and the served model the stream reported");
+        // AC-3: an API-key variable refuses before the start; the record claims no model, no served model and no tokens.
+        QThread::msleep(1100);
+        (void)run(ws, {"factory", "usage", "--run", runS, "--five-hour", "10", "--weekly", "20"});
+        Out keyed = run(ws, runSArgs, "success.jsonl", {}, {}, {"ANTHROPIC_API_KEY=sk-test-not-a-key"});
+        const QJsonObject rk = record(runS, 2, 1);
+        check(rk.value("code").toString() == "cli.api_key_env", "AC-3: an API-key variable refuses the send (cli.api_key_env)");
+        check(!rk.value("bench").toObject().value("reached_model").toBool(true) && rk.value("model_served").toString().isEmpty() &&
+                  rk.value("usage").toObject().value("input_tokens").toInt(-1) == 0 && rk.value("usage").toObject().value("output_tokens").toInt(-1) == 0,
+              "AC-3: a preflight refusal records reached_model false, no model_served and 0 tokens");
+        (void)keyed;
+    }
+
+    // MG-3719 AC-2 / AC-3 (in process): inside a run the route builds both sides from the same pinned request, so a
+    // changed system text or request is reached at the invoker with the route's own check built from the plan.
+    {
+        using namespace mg::test::cli;
+        mg::ai::StructuredRequest planned;
+        planned.model = "claude-opus-5-5";
+        planned.system = "SYSTEM S\n";
+        planned.turns.push_back(mg::ai::ChatTurn{"user", "USER U", {}, {}, {}});
+        mg::qt::ClaudeCliConfig cliBase;
+        cliBase.program = fakeProgram();
+        cliBase.programPrefixArgs = {fakeName()};
+        cliBase.timeoutMs = 20000;
+        cliBase.idleTimeoutMs = 10000;
+        cliBase.environmentSource = cleanEnvironment;
+        cliBase.extraEnv = {{"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()}};
+        auto invoke = [&](const std::string& system, const std::string& user) {
+            mg::qt::ClaudeCliConfig c = cliBase;
+            c.checkTransmitted = mg::qt::makeFactoryTransmitCheck(planned);
+            mg::ai::CliInvocation inv;
+            inv.model = "claude-opus-5-5";
+            inv.systemPrompt = system;
+            return mg::qt::runClaudeCli(c, inv, user, nullptr);
+        };
+        const auto same = invoke("SYSTEM S\n", "USER U");
+        check(same.started && same.failure.kind == mg::ai::FailureKind::None, "AC-2: the planned system text and request pass the check and start");
+        const auto sysChanged = invoke("SYSTEM S2\n", "USER U");
+        check(!sysChanged.started && sysChanged.failure.code == "factory.transmit_mismatch",
+              "AC-2: a changed system text is refused with factory.transmit_mismatch before the start");
+        const auto userChanged = invoke("SYSTEM S\n", "USER U2");
+        check(!userChanged.started && userChanged.failure.code == "factory.transmit_mismatch", "AC-2: a changed request is refused before the start");
+        const auto sysDropped = invoke("", "USER U");
+        check(!sysDropped.started && sysDropped.failure.code == "factory.transmit_mismatch", "AC-2: a dropped system text is refused before the start");
+        check(mg::ai::cliTransmittedText("", "U") == "U" && mg::ai::cliTransmittedText("S\n", "U") == "S\n\n\nU",
+              "the composition rule: no system text, the request alone; otherwise system, blank line, request, no trimming");
+
+        // AC-3 at the provider: a transmit mismatch claims no start, no served model and no tokens; a started run names
+        // the model its stream reported.
+        auto provider = [&](const mg::ai::StructuredRequest& plan) {
+            mg::qt::ClaudeCodeCliConfig pc;
+            pc.run = cliBase;
+            pc.run.checkTransmitted = mg::qt::makeFactoryTransmitCheck(plan);
+            pc.model = QStringLiteral("claude-opus-5-5");
+            pc.consent = [] { return true; };
+            pc.fake = true;
+            return pc;
+        };
+        mg::ai::StructuredRequest other = planned;
+        other.system = "SYSTEM OTHER";
+        mg::qt::ClaudeCodeCliProvider refused(provider(other));
+        const auto rr = refused.send(planned);
+        check(rr.failure.code == "factory.transmit_mismatch" && !refused.lastStarted() && refused.lastStreamModel().empty() &&
+                  rr.usage.inputTokens == 0 && rr.usage.outputTokens == 0,
+              "AC-3: a transmit mismatch: not started, no served model, 0 tokens");
+        mg::qt::ClaudeCodeCliProvider ok(provider(planned));
+        const auto ro = ok.send(planned);
+        check(ro.ok && ok.lastStarted() && !ok.lastStreamModel().empty(), "a started send names the model its stream reported");
+    }
 
     if (failures == 0) std::printf("factory_cli_route: OK\n");
     else std::printf("last stderr: %s\n", limit.err.toStdString().c_str());

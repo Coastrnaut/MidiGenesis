@@ -131,6 +131,9 @@ struct ProductionSmf {
     Tick endTick = 0;
     int keyswitches = 0, laneEvents = 0;
     midi::SmfExportReport midiReport;  // MG-830: rewrites and approximated keys of the song file (stems share them)
+    // MG-2112: tracks whose last pitch bend was not centre and got a bend back to centre at their end, one line each:
+    // track N "Name": pitch bend back to centre at tick T
+    std::vector<std::string> bendsCentred;
 };
 Result<ProductionSmf> buildProductionSmf(const Composition& c, const ProductionOptions& opt);
 // MG-1390: the file that is written as the song file. Without opt.excludeMuted it is p.song unchanged; with it, the
@@ -150,6 +153,7 @@ struct ProductionResult {
     Json metadata;  // stems.json document
     midi::SmfExportReport midiReport;  // MG-830: export report of <name>.mid (files.front()), shown by the CLI
     std::vector<ClipRecord> clips;     // MG-1040
+    std::vector<std::string> bendsCentred;  // MG-2112: ProductionSmf::bendsCentred, printed as midi_bend_centred: lines
 };
 // MG-1040: the clip file of one exported track: the conductor reduced to the region (state at the start at local 0,
 // changes inside at local ticks), the track's in-region events at local ticks with tails cut at the clip end, pickups

@@ -14,7 +14,10 @@
 
 namespace mg::gen::expect {
 
-ExpectancyBreakdown breakdown(int p2, int p1, int c) {
+ExpectancyBreakdown breakdown(int p2, int p1, int c) { return breakdown(ExpectancyInputs{p2, p1, c}); }
+
+ExpectancyBreakdown breakdown(const ExpectancyInputs& in) {
+    const int p2 = in.pitchBeforePrevious, p1 = in.previousPitch, c = in.pitch;
     ExpectancyBreakdown b;
     int i2 = c - p1;
     b.proximity = std::max(0.0, 1.0 - std::abs(i2) / 12.0);

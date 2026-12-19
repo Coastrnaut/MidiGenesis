@@ -440,8 +440,11 @@ std::string planBriefText(const PlanDraft& d) {
     line("Genre", b.genre);
     line("Mood", b.mood);
     line("Key", b.key);
-    line("Tempo", std::to_string(b.tempoBpm) + " BPM");
-    line("Metre", std::to_string(b.meterNumerator) + "/" + std::to_string(b.meterDenominator));
+    // MG-1288: a tempo or metre nobody chose is not sent while the plan decides such values (the registered-run client,
+    // planDecides false, keeps both lines).
+    if (!(d.defaults.tempo && d.defaults.planDecides)) line("Tempo", std::to_string(b.tempoBpm) + " BPM");
+    if (!(d.defaults.metre && d.defaults.planDecides))
+        line("Metre", std::to_string(b.meterNumerator) + "/" + std::to_string(b.meterDenominator));
     if (b.targetSeconds > 0) line("Target duration", fmtSeconds(b.targetSeconds));
     std::string inst;
     for (const auto& i : b.instruments) inst += (inst.empty() ? "" : ", ") + i;

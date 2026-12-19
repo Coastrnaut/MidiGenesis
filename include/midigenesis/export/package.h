@@ -11,6 +11,7 @@
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/originality_screen.h"
+#include "midigenesis/export/notation_text.h"
 #include "midigenesis/export/ai_provenance.h"
 #include "midigenesis/export/audio.h"
 #include "midigenesis/export/musicxml_import.h"
@@ -139,6 +140,9 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // Code bundle.all_muted (nothing written) when no track with music would remain.
                        bool excludeMuted = false;
                        bool songMarks = false;  // MG-1532: midi::addSongMarks for the song file and its format 0 copy
+                       // MG-1524: also write score.abc and score.ly (toTextNotation of the song that is read as notes). Codes
+                       // notation.empty and notation.meter (nothing written). Default off: bundles keep their bytes.
+                       bool textNotation = false;
                        Json revision; };  // MG-1532: the version of the song, written as "revision" to export_report.json; null = not
 // musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
 // quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. midiRewritten: SmfExportReport::describe()
@@ -151,7 +155,8 @@ struct BundleResult { std::string directory; std::vector<std::string> files; std
                       // copy kept), and one about instruments that share a channel of the format 0 file (MG-3546 amendment 001).
                       // Empty for a normal export; callers show them.
                       std::vector<std::string> notes;
-                      std::vector<ScoreFinding> notation; };  // MG-1529: ScoreImport::notation of score.musicxml
+                      std::vector<ScoreFinding> notation;  // MG-1529: ScoreImport::notation of score.musicxml
+                      std::optional<TextNotation> textNotation; };  // MG-1524: set when score.abc and score.ly were written
 // MG-648: merges the score items, the MIDI rewrites and key approximations of each written MIDI file (target name, report)
 // and the structure check of the score (when `score` is given) into one sorted report.
 ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles);
@@ -187,7 +192,10 @@ void reportMutedTracks(ExportDropReport& report, const Composition& song, const 
 std::vector<std::string> midiExportReportLines(const midi::SmfExportReport& r);
 // {"lines": midiExportReportLines(r), "rewrites": n, "key_approximations": m}
 Json midiExportReportJson(const midi::SmfExportReport& r);
-// "export_report: <target> items=<n>" and the lines, one per line; writes nothing for an empty report.
+// MG-1517: "export_report: <target> items=<n>" followed by midiExportReportLines(r); empty for an empty report. The CLI
+// prints these lines and the studio's guided export shows them, so both say the same.
+std::vector<std::string> midiExportReportText(const std::string& target, const midi::SmfExportReport& r);
+// midiExportReportText, one per line; writes nothing for an empty report.
 void printMidiExportReport(std::ostream& out, const std::string& target, const midi::SmfExportReport& r);
 
 // ---------------- MG-106 reproducibility ----------------

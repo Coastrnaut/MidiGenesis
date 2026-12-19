@@ -18,6 +18,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/json.h"
@@ -27,6 +28,7 @@
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/task_lifecycle.h"
+#include "midigenesis/timeline/selection.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 
@@ -59,7 +61,11 @@ struct EditorContext {
     std::vector<StableId> tracks;  // selected tracks
     StableId activeTrack = 0;      // 0 = none
     int fromBar = 0, toBar = 0;    // 1-based inclusive section / range; 0 = none
+    bool widened = false;          // MG-1584: the selected range did not start and end on bar lines (not serialized)
 };
+// MG-1584: the shared selection as an editor context, the same for every editor surface: notes, tracks, the active track
+// and the selected range as whole bars (RangeScope [firstBar, endBar) 0-based -> fromBar..toBar 1-based inclusive).
+EditorContext editorContextFromSelection(const tl::SharedSelection& selection, ContextSurface surface);
 
 struct ContextTarget {
     ContextTargetKind kind = ContextTargetKind::Selection;
@@ -78,6 +84,11 @@ struct TargetAvailability {
 // Errors: ctx.empty (nothing to act on), ctx.locked (every target track locked), ctx.bars (outside 1..100000).
 Result<ContextTarget> resolveContextTarget(const Composition& song, const EditorContext& context, ContextTargetKind kind);
 std::vector<TargetAvailability> contextTargets(const Composition& song, const EditorContext& context);  // selection, section, track
+// MG-1584: the target's span [start of fromBar, end of toBar) through the song's meter-aware time map, and the line that
+// confirms it as a musical range, e.g. "bars 4-6 (bar 4 in 4/4, bars 5-6 in 3/4), from bar 4 beat 1 to the end of bar 6"
+// (plus "; the selection was widened to whole bars" when `widened`).
+std::pair<Tick, Tick> contextRangeTicks(const Composition& song, const ContextTarget& target);
+std::string contextRangeText(const Composition& song, const ContextTarget& target, bool widened = false);
 
 struct ContextActionRequest {
     ContextActionKind action = ContextActionKind::Regenerate;
@@ -92,6 +103,11 @@ struct ContextActionRequest {
     std::string model;                        // provider: display label (<= 128 bytes)
     bool mock = false;                        // provider: the host's adapter is a scripted mock
 };
+// MG-1581 AC-3: the one request builder of the editor menu and the toolbar (vary: 3 alternatives, otherwise 1; revise
+// offline: transpose up 2 semitones), and the toolbar's target: the first available target in the menu's order
+// (selection, section, track); nullopt when none is available.
+ContextActionRequest contextActionRequest(const EditorContext& context, ContextActionKind action, ContextTargetKind target, std::uint64_t seed);
+std::optional<ContextTargetKind> toolbarTarget(const std::vector<TargetAvailability>& availability);
 // MG-3551 FR-006 (amendment 001): the words a right-click action starts with when the person has written none: the
 // action, the bars and the roles of the tracks, never a name from the file. The dialog puts them in the words box; the
 // person reads, edits and sends them. Nothing is sent by this, and the provider route still refuses empty words (ctx.text).
@@ -122,6 +138,7 @@ struct ContextActionPreview {
     std::vector<ContextAlternative> alternatives;  // offline only
     std::string payload, payloadHash, scopeText;   // provider only (MG-453 payload)
     std::string digest;     // SHA-256(base revision + canonical request)
+    std::string rangeText;  // MG-1584: contextRangeText of the target, shown as "Range: ..." under the first line
     int changing() const;   // alternatives with a change
     std::string text() const;  // every line, no colour needed
 };

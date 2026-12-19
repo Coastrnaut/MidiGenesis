@@ -303,6 +303,16 @@ std::string parameterOf(const Json& schema, const std::string& option, std::size
 
 }  // namespace
 
+std::set<std::string> repeatableOptions(const CommandRow& row) {
+    std::set<std::string> out;
+    if (!paramsSchemaOk(row.catalog.params) || !row.catalog.params["properties"].isObject()) return out;
+    const Json& props = row.catalog.params["properties"];
+    for (const auto& [name, schema] : props.asObject())
+        if (schema["type"].asString() == "array") out.insert(withChar(name, '_', '-'));
+    if (props.contains("compile_seeds")) out.insert("compile-seed");
+    return out;
+}
+
 std::vector<std::string> yesNoOptions(const CommandRow& row) {
     std::vector<std::string> out;
     if (!paramsSchemaOk(row.catalog.params) || !row.catalog.params["properties"].isObject()) return out;

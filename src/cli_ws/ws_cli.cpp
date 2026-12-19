@@ -100,9 +100,9 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"promote", {{"candidate", "hash", "into", "base", "min-free-mb"}, {"apply", "json"}}},
     };
     static const std::map<std::string, OptionTable> library = {
-        {"rebuild", {{"index", "root", "depth"}, {"json"}}},
+        {"rebuild", {{"index", "root", "depth"}, {"json"}, {"root"}}},  // MG-1646: --root is repeatable
         {"list", {{"index", "recent"}, {"json"}}},
-        {"resolve", {{"index", "root", "depth"}, {"json"}}},
+        {"resolve", {{"index", "root", "depth"}, {"json"}, {"root"}}},
         {"opened", {{"index"}, {"json"}}},
         {"forget", {{"index"}, {"json"}}},
     };

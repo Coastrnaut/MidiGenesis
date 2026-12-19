@@ -1,0 +1,64 @@
+{
+  "schema": "mg.fidelity.record.v1",
+  "feature": "MG-3713",
+  "task": "T015",
+  "label": "first T015 record (research ruling 2026-12-19): set A kept as the first record; set B void, not executed: runner fault",
+  "ruling": {"file": "research-r/fidelity-t015-ruling.md (MidiGenesis-tmp)", "sha256": "d0dc8d504ec9703c7d2100ea3ced199c10676a281649dc4d96b7858deff69606"},
+  "drop": {"name": "build-proto-f720663c14", "source_commit": "f720663c14b222aeed1e8faa3964216b860025d8", "gate": "MG-3712 batch gate 20261219T020349Z; evidence-label run 20261219T025507Z", "sha256sums_check": "170/170 OK"},
+  "binaries": {
+    "midigenesis.exe": "a2c77942d6619ae3b20bf8ce918d5d5b59e63e7f73532a09473a2e3a3004fbad",
+    "mg_evidence.exe": "12ee0895d21fd9f8a706125cfbcc0ccc9bd4b6c5d9d9b9aa8f6496bf379ab5b2"
+  },
+  "import_command": "chart-import",
+  "inputs": {
+    "definition_sha256": "ef73b4f74b57ed93f3b4579e46250dc71f87b94b906f548559fddfc8caa5e288",
+    "definition_pinned": true,
+    "set_a_manifest_sha256": "8a2e0bc161b1cc8704440703e756b8f0433b8dd235c7245c7ac8760754e75265",
+    "set_a_files_sha256sums_sha256": "a02cc3d93ecbe65ed59f676f0e09727ad83707362beabb86ba9c4245d334fc9e",
+    "set_b_combined_corpus_sha256": "f2271b8885b199b496591d6dc755b348f9a36b992aebaefefd82404d7ae5b566"
+  },
+  "outputs": {
+    "members_tsv_sha256": "998f19aab4a157b32dcb53b3fc6cac9f283890e84e9524693927b04f326bbd2d",
+    "members_json_sha256": "a6efdf7375837b8a074c0dba5d98c1e08b6e95b069b5e0882d425f9689eb063b",
+    "run_json_sha256": "355c3b5e1b6510d48359f6af72a0c24df9ffea6cebc029b3593e942b82c883a2",
+    "rows_tsv_sha256": "6e629071ff2749d22291a13ab6fb5d69d74e746baa192be2ba56ddf967d270c0",
+    "report_json_sha256": "c42b37d58614c09f84f5ab0e4a5661542dabc7c851c0c1088eaf65d699a77a23",
+    "exitm1_classification_sha256": "c18f7efc5ab83026b8a2beb7f94c2491d77ce39de7bfd2fb2d5cb45b3619f1de"
+  },
+  "members_option_note": "fidelity-report accepted --members members.tsv; the contract names members.json (contract/tool mismatch, no bearing on validity; fixed in the fix id)",
+  "set_A": {
+    "status": "first record",
+    "n": 400,
+    "completed": 196,
+    "lossless": 196,
+    "end_to_end_share": "0.490000",
+    "end_to_end_wilson_lower": "0.441339",
+    "conditional_share": "1.000000",
+    "conditional_wilson_lower": "0.980777",
+    "threshold": "0.950000",
+    "claim_rate": "end_to_end",
+    "verdict": "fail",
+    "level_failures_among_completed": {"note": 0, "track": 0, "meta": 0},
+    "categories_files_items": {
+      "export_or_import_refusal": [204, 204],
+      "controller_bend_aftertouch_lost": [196, 136794],
+      "text_lyric_marker_lost": [196, 5164],
+      "all_other_categories": [0, 0]
+    },
+    "refusals_by_stage": {"first_export_of_original_chart": 15, "second_export_of_imported_chart": 189, "of_which_lane_format": 188}
+  },
+  "set_B": {
+    "status": "void: not executed: runner fault",
+    "n": 400,
+    "rows_counted": 400,
+    "completed": 0,
+    "rows_by_cause": {
+      "export_without_dialect_runner_fault_void": 196,
+      "exit_minus_1_invocation_fault_void": 200,
+      "importer_refusal_no_section_cut_product": 4
+    },
+    "exit_minus_1_classification": {"product_crash_or_hang": 0, "runner_timeout_or_invocation_fault": 200, "cause": "launcher refuses an argument containing '%' (rc -1, program not started); all 200 are the GigaMIDI members"},
+    "report_values_not_a_product_result": {"end_to_end_share": "0.000000", "conditional_share": "0.000000", "verdict": "fail"},
+    "first_valid_run": "after the runner fix (new MG id), full re-run of both sets kept beside this record"
+  }
+}

@@ -77,7 +77,7 @@ struct CliSendPreview {
     mg::ai::ProofRun proofRun = mg::ai::ProofRun::None;
     // The transmitted text as one byte string, the form shown in the preview and stored in captured cases: the system
     // prompt, a blank line, then the user text (just the user text when there is no system prompt).
-    std::string transmittedText() const { return system.empty() ? user : system + "\n\n" + user; }
+    std::string transmittedText() const { return mg::ai::cliTransmittedText(system, user); }  // MG-3719
 };
 
 struct CliSendOutcome {

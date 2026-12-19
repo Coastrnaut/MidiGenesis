@@ -64,6 +64,7 @@ const std::set<std::pair<std::string, std::string>> kKnownDynamic = {
     {"generator_browser.cpp", "t->setObjectName(objectName);"},
     {"generator_browser.cpp", "b->setObjectName(name);"},
     {"generator_browser.cpp", "box->setObjectName(qs(\"generatorParam_\" + p.name));"},
+    {"ai_song_flow.cpp", "box->setObjectName(QStringLiteral(\"roleChoice_\") + qs(c.role));"},  // MG-1589 one checkbox per role
     {"instrument_preview.cpp", "w->setObjectName(objectName);"},
     {"instrument_browser.cpp", "w->setObjectName(objectName);"},  // MG-515 named() helper body
     {"mainwindow.cpp", "d->setObjectName(name);"},

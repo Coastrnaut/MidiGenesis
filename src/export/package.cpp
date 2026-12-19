@@ -743,6 +743,7 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.guardPadBass) j["guardPadBass"] = true;
     if (r.drumsFollowBass) j["drumsFollowBass"] = true;  // MG-2073: written only when on
     if (r.compoundBeats) j["compoundBeats"] = true;      // MG-1645: written only when on
+    if (!r.lyrics.empty()) j["lyrics"] = r.lyrics;        // MG-1613: written only when set
     if (r.coordinatedKickBass) j["kickBass"] = true;      // MG-3496: written only when on
     if (r.kickBassBudget > 0) j["kickBassBudget"] = static_cast<std::int64_t>(r.kickBassBudget);
     // MG-1550/MG-1493: drum rules 2 (generate --drum-rules 2), written only when asked for.
@@ -771,6 +772,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
     r.drumsFollowBass = j["drumsFollowBass"].asBool(false);  // MG-2073
     r.compoundBeats = j["compoundBeats"].asBool(false);      // MG-1645
+    r.lyrics = j["lyrics"].asString();                       // MG-1613 (absent: no lyric)
     r.coordinatedKickBass = j["kickBass"].asBool(false);      // MG-3496
     r.kickBassBudget = static_cast<int>(std::clamp<std::int64_t>(j["kickBassBudget"].asInt(0), 0, 4096));
     if (j["drumRules"].asInt(1) == 2) r.roleParams[TrackRole::Drums]["rules"] = 2.0;  // MG-1550/MG-1493
@@ -908,11 +910,15 @@ Json midiExportReportJson(const midi::SmfExportReport& r) {
     return j;
 }
 
+std::vector<std::string> midiExportReportText(const std::string& target, const midi::SmfExportReport& r) {
+    auto lines = midiExportReportLines(r);
+    if (lines.empty()) return lines;
+    lines.insert(lines.begin(), "export_report: " + target + " items=" + std::to_string(r.rewrites.size() + r.keyApprox.size()));
+    return lines;
+}
+
 void printMidiExportReport(std::ostream& out, const std::string& target, const midi::SmfExportReport& r) {
-    const auto lines = midiExportReportLines(r);
-    if (lines.empty()) return;
-    out << "export_report: " << target << " items=" << (r.rewrites.size() + r.keyApprox.size()) << '\n';
-    for (const auto& l : lines) out << l << '\n';
+    for (const auto& l : midiExportReportText(target, r)) out << l << '\n';  // MG-1517: the lines the studio shows too
 }
 
 namespace {
@@ -1010,6 +1016,13 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         audible = std::move(rest.value());
     }
     const Composition& heard = audible ? *audible : c;
+    // MG-1524: the text notation is made before anything is written, so a refusal leaves nothing behind.
+    std::optional<TextNotation> textNotation;
+    if (opt.textNotation) {
+        auto tn = toTextNotation(heard);
+        if (!tn) return tn.error();
+        textNotation = std::move(tn).take();
+    }
     const std::string& safe = target.value().safe;
     const fs::path& parent = target.value().parent;
     const fs::path& finalDir = target.value().folder;
@@ -1146,6 +1159,10 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         audioInfo["instrumentSet"] = opt.audioBackend ? opt.audioBackend->name() : std::string(audio::kInstrumentSetId);
     }
     if (musicXml) MG_TRY(writeText("score.musicxml", musicXml->xml));
+    if (textNotation) {  // MG-1524
+        MG_TRY(writeText("score.abc", textNotation->abc));
+        MG_TRY(writeText("score.ly", textNotation->ly));
+    }
     // MG-648 (R6-027): one export report sidecar listing every dropped, changed or fixed detail (never silent).
     ExportDropReport dropReport = makeExportDropReport(musicXml ? &*musicXml : nullptr, midiReports);
     if (opt.excludeMuted) reportMutedTracks(dropReport, c, "full_composition.mid");
@@ -1246,8 +1263,10 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     aboutEarlier.insert(aboutEarlier.end(), formatNotes.begin(), formatNotes.end());
     if (std::string kept = detail::keptCopiesNote(target.value(), notRemoved); !kept.empty()) aboutEarlier.push_back(std::move(kept));
     written.push_back("manifest.json");
-    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(aboutEarlier),
-                        musicXml ? scoreNotation(musicXml->xml) : std::vector<ScoreFinding>{}};
+    BundleResult done{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(aboutEarlier),
+                      musicXml ? scoreNotation(musicXml->xml) : std::vector<ScoreFinding>{}};
+    done.textNotation = std::move(textNotation);
+    return done;
 }
 
 }  // namespace mg::exporter

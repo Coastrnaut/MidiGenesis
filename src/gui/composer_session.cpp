@@ -230,7 +230,7 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
     origin_ = QStringLiteral("plan");
     planText_ = text;  // MG-611 follow-up: kept with a durable run so the person can resume it
     overrideProvider_ = p.useProvider ? std::move(provider) : nullptr;
-    const bool started = start(std::move(*project), std::nullopt);
+    const bool started = start(std::move(*project), p.leadBrief);  // MG-1589: a brief only when lead_composer is listed
     overrideProvider_.reset();
     return started;
 }
@@ -325,6 +325,7 @@ QString ComposerSessionService::toolCostNote() {
 std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPolicy() {
     if (!toolRegistry_) toolRegistry_ = std::make_shared<mcp::ToolRegistry>(mcp::inAppRegistry());
     auto policy = std::make_shared<orch::RoleToolPolicy>();
+    policy->maxTurnsPerRole = params_.toolTurns;  // MG-1593
     auto registry = toolRegistry_;
     auto resolve = mcp::registryToolResolver(*registry);
     policy->registryTool = [registry, resolve](const orch::RoleToolEntry& e) { return resolve(e); };
@@ -373,6 +374,17 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         emit updated();
         return false;
     }
+    // MG-1593: combinations that would mislabel the run are refused before anything is chosen or sent.
+    if (params_.useTools && (params_.toolTurns < orch::kMinRoleToolTurns || params_.toolTurns > orch::kMaxRoleToolTurns)) {
+        setStatus(tr("Not started: tool turns must be 2..8 (got %1). Nothing was sent.").arg(params_.toolTurns));
+        emit updated();
+        return false;
+    }
+    if (!params_.useTools && params_.toolTurns != orch::kDefaultRoleToolTurns) {
+        setStatus(tr("Not started: tools off makes one turn per role; tool turns do not apply. Nothing was sent."));
+        emit updated();
+        return false;
+    }
     orch::SessionConfig cfg;
     cfg.brief = std::move(brief);
     cfg.seed = static_cast<std::uint64_t>(params_.seed);
@@ -384,6 +396,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     toolPolicy_.reset();
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
+    cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
+                                   : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
     if (auto bad = orch::validateSessionConfig(cfg)) {
         setStatus(tr("Cannot start: %1").arg(q(*bad)));
         emit updated();
@@ -437,8 +451,8 @@ void ComposerSessionService::cancel() {
     if (!isRunning()) {
         coordinator_->run();  // records the cancellation
         finishRefresh();
-        persist();
         setStatus(tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them."));
+        persist();  // MG-1590: after the status, so a failed save is appended instead of hidden
         emit updated();
         return;
     }
@@ -545,8 +559,14 @@ bool ComposerSessionService::approveRestored(int row) {
     for (auto& other : rec.proposals)  // the other staged proposals were prepared against the replaced version
         if (&other != &p && (other.status == "staged" || other.status == "restaged")) other.status = "withdrawn";
     rec.note = "approved " + p.id;
-    setStatus(tr("Approved %1 from the saved session; the composition was updated (undo is available).").arg(q(p.id)));
-    persist();
+    const QString id = q(p.id);
+    setStatus(QString());
+    const Status st = persist();  // MG-1590: the status is composed after the save and says its outcome
+    const QString done = tr("Approved %1 from the saved session; the composition was updated (undo is available).").arg(id);
+    if (!persistsHere()) setStatus(done);
+    else if (st.ok()) setStatus(done + tr(" The decision is saved in the song."));
+    else setStatus(done + tr(" The session record could not be saved (%1): the decision is lost when the song is reopened unless a "
+                             "later save succeeds. Retry the save from the save status.").arg(q(st.error().code)));
     emit updated();
     return true;
 }
@@ -558,8 +578,13 @@ bool ComposerSessionService::rejectRow(int row) {
         auto& p = rec.proposals[static_cast<std::size_t>(row)];
         if (p.status != "staged" && p.status != "restaged") return false;
         p.status = "rejected";  // the candidate version stays stored (never deleted here)
-        setStatus(tr("Rejected %1.").arg(q(p.id)));
-        persist();
+        const QString id = q(p.id);
+        setStatus(QString());
+        const Status st = persist();  // MG-1590: the status is composed after the save and says its outcome
+        if (!persistsHere()) setStatus(tr("Rejected %1.").arg(id));
+        else if (st.ok()) setStatus(tr("Rejected %1. The decision is saved in the song.").arg(id));
+        else setStatus(tr("Rejected %1, but the decision could not be saved (%2): it is lost when the song is reopened unless a later "
+                          "save succeeds. Retry the save from the save status.").arg(id, q(st.error().code)));
         emit updated();
         return true;
     }
@@ -690,7 +715,9 @@ Status ComposerSessionService::persist() {
     // of it is written there (it is kept again when the person switches back).
     if (!docBranch_.isEmpty() && docBranch_ != doc_->activeBranchId()) return okStatus();
     if (restored_ && !coordinator_) {
-        return doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(*restored_).dump()), true);  // MG-343: stage checkpoint
+        auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(*restored_).dump()), true);  // MG-343: stage checkpoint
+        noteSaveOutcome(st);  // MG-1590: a failed save of the restored record is said, never silent
+        return st;
     }
     if (!coordinator_ || isRunning()) return okStatus();
     // Save the candidate of every staged proposal that has none yet: the whole session score after approving it,
@@ -725,8 +752,20 @@ Status ComposerSessionService::persist() {
     }
     const auto rec = buildRecord();
     auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()), true);  // MG-343: stage checkpoint
-    if (!st.ok()) setStatus(status_ + tr(" (session not saved: %1)").arg(q(st.error().code)));
+    noteSaveOutcome(st);
     return st;
+}
+
+bool ComposerSessionService::noteSaveOutcome(const Status& st) {
+    if (st.ok()) return true;
+    setStatus(status_ + tr(" (session not saved: %1)").arg(q(st.error().code)));
+    return false;
+}
+
+bool ComposerSessionService::persistsHere() const {
+    auto* svc = doc_->workspaceService();
+    if (!doc_->bridge() || !svc || svc->readOnly()) return false;
+    return docBranch_.isEmpty() || docBranch_ == doc_->activeBranchId();
 }
 
 bool ComposerSessionService::restoreFromWorkspace() {
@@ -781,6 +820,7 @@ void ComposerSessionService::saveResumeRecord() {
     pj["provider_calls"] = p.providerCalls;
     pj["use_provider"] = p.useProvider;
     pj["use_tools"] = p.useTools;
+    pj["tool_turns"] = p.toolTurns;  // MG-1593
     if (!p.roles.empty()) {  // MG-614: a resumed run runs the same roles (absent = the default session)
         Json rs = Json::array();
         for (const auto& r : p.roles) rs.push(r);
@@ -813,6 +853,7 @@ void ComposerSessionService::loadResumeRecord() {
     r.params.providerCalls = static_cast<int>(p["provider_calls"].asInt(4));
     r.params.useProvider = p["use_provider"].asBool();
     r.params.useTools = p["use_tools"].asBool();
+    r.params.toolTurns = static_cast<int>(p["tool_turns"].asInt(orch::kDefaultRoleToolTurns));  // MG-1593: older records: 4
     if (p["roles"].isArray())
         for (const auto& x : p["roles"].asArray())
             if (x.isString()) r.params.roles.push_back(x.asString());
@@ -1000,6 +1041,15 @@ void ComposerSessionPanel::build() {
     useTools_->setToolTip(tr("Roles read the song, draft with generation tools, check their draft and stage changes for your approval."));
     useTools_->setChecked(true);
     bform->addRow(useTools_);
+    // MG-1593: provider turns per role while tools are on; tools off makes one turn per role.
+    toolTurns_ = new QSpinBox(budgetBox);
+    toolTurns_->setObjectName("sessionToolTurns");
+    toolTurns_->setRange(orch::kMinRoleToolTurns, orch::kMaxRoleToolTurns);
+    toolTurns_->setValue(orch::kDefaultRoleToolTurns);
+    toolTurns_->setAccessibleName(tr("Tool turns per role"));
+    toolTurns_->setToolTip(tr("How many provider turns each role may take with its musical tools (2 to 8)."));
+    bform->addRow(tr("Tool turns per role"), toolTurns_);
+    connect(useTools_, &QCheckBox::toggled, toolTurns_, &QWidget::setEnabled);
     root->addWidget(budgetBox);
 
     auto* buttons = new QHBoxLayout();
@@ -1095,6 +1145,7 @@ ComposerSessionService::StartParams ComposerSessionPanel::params() const {
     p.providerCalls = calls_->value();
     p.useProvider = useProvider_->isChecked();
     p.useTools = useTools_->isChecked();
+    p.toolTurns = p.useTools ? toolTurns_->value() : orch::kDefaultRoleToolTurns;  // MG-1593
     return p;
 }
 

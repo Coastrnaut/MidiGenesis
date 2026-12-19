@@ -757,7 +757,7 @@ class api:
 
     @staticmethod
     def album_create(client, *words, file: str = None, keys: str = None, reason: str = None, title: str = None,
-                     **host) -> Result:
+                     track_titles: str = None, tracks: str = None, **host) -> Result:
         return client.call("album create", *words, **given(locals()))
 
     @staticmethod
@@ -843,6 +843,10 @@ class api:
                    guard: str = None, passes: int = None, provider: str = None, scripts: str = None, stop: str = None,
                    **host) -> Result:
         return client.call("auto album", *words, **given(locals()))
+
+    @staticmethod
+    def auto_album_status(client, *words, album_run: int = None, **host) -> Result:
+        return client.call("auto album-status", *words, **given(locals()))
 
     @staticmethod
     def auto_curve(client, *words, run: int = None, **host) -> Result:
@@ -1204,6 +1208,14 @@ class api:
         return client.call("lock remove", *words, **given(locals()))
 
     @staticmethod
+    def melody_expectancy(client, *words, branch: str = None, track: str = None, **host) -> Result:
+        return client.call("melody expectancy", *words, **given(locals()))
+
+    @staticmethod
+    def melody_motifs(client, *words, branch: str = None, track: str = None, **host) -> Result:
+        return client.call("melody motifs", *words, **given(locals()))
+
+    @staticmethod
     def metrics(client, *words, branch: str = None, composite: bool = None, mgl: str = None, revision: str = None,
                 seeds: str = None, weights: str = None, **host) -> Result:
         return client.call("metrics", *words, **given(locals()))
@@ -1414,6 +1426,10 @@ class api:
                     plan_out: str = None, provider: str = None, resume: bool = None, session: str = None,
                     tuning: str = None, until: str = None, **host) -> Result:
         return client.call("song create", *words, **given(locals()))
+
+    @staticmethod
+    def song_dead_sections(client, *words, branch: str = None, **host) -> Result:
+        return client.call("song dead-sections", *words, **given(locals()))
 
     @staticmethod
     def song_status(client, *words, branch: str = None, brief: str = None, layers: int = None, tuning: str = None,

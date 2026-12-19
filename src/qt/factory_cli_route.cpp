@@ -33,12 +33,7 @@ public:
         cfg.run.environmentSource = f_.program.environmentSource;  // as the studio route (test seam; default: this process)
         cfg.run.transcriptDir = QString::fromStdString(pathToUtf8(attemptDir));
         cfg.run.transcriptName = QStringLiteral("stream.jsonl");
-        const std::string expected = req.turns.empty() ? std::string() : req.turns.front().text;
-        cfg.run.checkTransmitted = [expected](const std::string& transmitted) -> ProviderFailure {
-            if (transmitted == expected) return ProviderFailure{};
-            return makeFailure(FailureKind::PolicyRefused, "factory.transmit_mismatch",
-                               "the bytes about to be sent differ from the planned request; nothing was started");
-        };
+        cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
         cfg.model = QString::fromStdString(f_.model);
         cfg.maxTokens = f_.maxTokens;
         cfg.effort = QString::fromStdString(f_.effort);
@@ -61,7 +56,13 @@ public:
         }
         o.response = chain.value()->send(req);
         Json cell;
-        if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter())) cell = cli->lastCellRecord();
+        if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter())) {
+            cell = cli->lastCellRecord();
+            // MG-3719: the model was reached only when the program started; the served model is the one the stream
+            // reported, never the pinned model the provider fills in on a failure.
+            o.reachedModel = cli->lastStarted();
+            o.response.model = cli->lastStarted() ? cli->lastStreamModel() : std::string();
+        }
         // MG-3656 amendment 002: the stream's total_cost_usd (an estimate on a subscription, never booked) is the send's cost
         if (cell.isObject() && cell["cost_estimate_usd"].isNumber()) o.costUsdEq = cell["cost_estimate_usd"].asDouble();
         else if (cell.isObject() && cell["stream"].isObject() && cell["stream"]["cost_estimate_usd"].isNumber())
@@ -96,6 +97,15 @@ private:
 };
 
 }  // namespace
+
+std::function<ProviderFailure(const std::string&)> makeFactoryTransmitCheck(const StructuredRequest& planned) {
+    const std::string expected = cliTransmittedText(planned.system, planned.turns.empty() ? std::string() : planned.turns.front().text);
+    return [expected](const std::string& transmitted) -> ProviderFailure {
+        if (transmitted == expected) return ProviderFailure{};
+        return makeFailure(FailureKind::PolicyRefused, "factory.transmit_mismatch",
+                           "the bytes about to be sent differ from the planned request; nothing was started");
+    };
+}
 
 std::unique_ptr<fac::Route> makeFactoryCliRoute(FactoryCliRouteFacts facts) {
     return std::unique_ptr<fac::Route>(new CliRoute(std::move(facts)));

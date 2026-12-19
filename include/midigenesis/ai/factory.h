@@ -123,6 +123,8 @@ struct SendOutcome {
     std::string rawStream;            // the raw stream when the route has one (saved as stream.jsonl)
     Json identity;                    // route facts of this send (CLI version, auth mode, flags sha256, mock ...)
     std::optional<double> costUsdEq;  // MG-3656 amendment 002: the route's reported cost of this send (CLI total_cost_usd)
+    // MG-3719: set by a route that knows whether its program started (the CLI route); unset: a model or reported usage
+    std::optional<bool> reachedModel;
 };
 class RouteSender {
 public:
@@ -201,6 +203,7 @@ struct RunResult {
     int sends = 0;       // sends started in this invocation
     int exitCode = 0;    // 0 done, 3 incomplete, 4 paused, 5 stopped
     std::string cell1Text;  // plan / dry run: the exact outbound bytes of the first cell
+    std::string cell1System;  // MG-3719: plan / dry run: the first cell's system text ("" when it has none)
     std::string planSha256; // sha256 of run.json: what consent approves (owner decision 201)
 };
 

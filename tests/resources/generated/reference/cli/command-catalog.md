@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 172
+Catalog version: mg.studio.catalog/1 minor 176
 
-Commands: 172. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 176. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -5855,7 +5855,7 @@ Output schema (`result`):
 
 ## studio album create
 
-create the workspace album (--file ALBUM.json, or --title T --keys "C major,A minor")
+create the workspace album (--file ALBUM.json, or --title T --keys "C major,A minor" [--tracks N] [--track-titles "A,B"]: the bible and a planned track list)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision optional, persistent project yes
@@ -5893,6 +5893,19 @@ Parameter schema:
     "title": {
       "maxLength": 128,
       "minLength": 1,
+      "type": "string"
+    },
+    "track_titles": {
+      "description": "MG-1724: planned track titles, comma-separated, in album order",
+      "maxLength": 2200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tracks": {
+      "description": "MG-1724: number of planned tracks (1..16), written with the bible",
+      "maxLength": 3,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
       "type": "string"
     }
   },
@@ -5943,6 +5956,41 @@ Output schema (`result`):
         "created"
       ],
       "type": "string"
+    },
+    "track_list": {
+      "description": "MG-1724: the planned tracks (only with --tracks or --track-titles)",
+      "items": {
+        "properties": {
+          "energy": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "tempo": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "key",
+          "tempo",
+          "energy",
+          "slot"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [
@@ -12907,6 +12955,286 @@ Output schema (`result`):
 }
 ```
 
+## studio melody expectancy
+
+the expectancy of every melody note and the inputs the model reads (MG-1647)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `explained`, `too_short`
+
+Examples:
+
+- `studio melody expectancy --input {song} --json` -> exit 0: the expectancy of every melody note with the inputs the model reads
+- `studio melody expectancy --input {song} --params {"velocity_weight":1} --json` -> exit 2: an input the model does not read is refused (studio.usage.params) before the song is read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "index of the melody track (default: the first lead track, else the first pitched track)",
+      "maxLength": 4,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "melody_notes": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "model_inputs": {
+      "description": "everything the MG-225 model reads: pitch_before_previous, previous_pitch, pitch",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "note": {
+      "type": "string"
+    },
+    "notes": {
+      "items": {
+        "description": "index, tick, position, id, pitch, inputs (exactly model_inputs; absent = null), parts {proximity, registral_direction, intervallic_difference, registral_return}, total",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "explained",
+        "too_short"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.melody_expectancy/1"
+      ],
+      "type": "string"
+    },
+    "scored": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "track": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "track_name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "track",
+    "model_inputs",
+    "melody_notes",
+    "scored",
+    "notes",
+    "outcome",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio melody motifs
+
+literal repeats found on the notes alone, ostinatos listed apart (MG-1648)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `found`, `none`
+
+Examples:
+
+- `studio melody motifs --input {song} --json` -> exit 0: the literal repeats of every pitched part, ostinatos listed apart
+- `studio melody motifs --input {song} --params {"min_notes":2} --json` -> exit 2: an unknown parameter is refused (studio.usage.params)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "index of the one part to search (default: every pitched part that is not drums)",
+      "maxLength": 4,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "figure_notes": {
+      "type": "object"
+    },
+    "motifs": {
+      "items": {
+        "description": "track, notes, pitches, tagged, places [{start, position, end, note_ids, tagged}] (two or more)",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "note": {
+      "type": "string"
+    },
+    "ostinato_min_run": {
+      "type": "integer"
+    },
+    "ostinatos": {
+      "items": {
+        "description": "track, notes, pitches, run (3 or more back to back), start, position, end, tagged",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "found",
+        "none"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.melody_motifs/1"
+      ],
+      "type": "string"
+    },
+    "tracks": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "figure_notes",
+    "ostinato_min_run",
+    "tracks",
+    "motifs",
+    "ostinatos",
+    "outcome",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio song dead-sections
+
+whole bars where no part sounds, as located findings (MG-1649)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `dead_sections`, `none`
+
+Examples:
+
+- `studio song dead-sections --input {song} --json` -> exit 0: the whole bars where no part sounds (a lead rest over a playing band is not listed)
+- `studio song dead-sections --input {song} --params {"min_bars":2} --json` -> exit 2: an unknown parameter is refused (studio.usage.params)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "bars_examined": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "counts": {
+      "type": "object"
+    },
+    "findings": {
+      "items": {
+        "description": "code song.dead_section, advisory, violated, location {position, start_tick, end_tick, section}, first_bar, bars",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "dead_sections",
+        "none"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.findings/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "counts",
+    "findings",
+    "bars_examined",
+    "outcome",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
 ## studio theory fixtures generate
 
 the MG-725 theory fixture split (--split dev|test) or the version 2 set (--version 2 --root REPO) from C++, byte-identical to validity.py
@@ -17249,6 +17577,75 @@ Output schema (`result`):
 }
 ```
 
+## studio auto album-status
+
+MG-1596: anytime curve, decision log and fault counts of autonomous album run N (the studio album loop panel's view)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio auto album-status --project {project} --album-run 1 --json` -> exit 5: an unknown album run number is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album_run": {
+      "description": "album run number (branch auto-album/run-N)",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "album_run"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "curve": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "decisions": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "faults": {
+      "type": "object"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "run": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run",
+    "curve",
+    "decisions",
+    "faults",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
 ## studio auto stop
 
 record the person's stop on autonomous run N (later runs on it are refused)
@@ -20209,7 +20606,7 @@ Parameter schema:
       "type": "integer"
     },
     "original": {
-      "description": "original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637)",
+      "description": "original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637); required with a banded profile (industrial-v2), whose composite is anchored to O (MG-3683)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -20280,6 +20677,33 @@ Output schema (`result`):
     },
     "composite": {
       "properties": {
+        "anchor": {
+          "description": "MG-3683 amendment 003: banded profiles only; the composite is anchored to the original O (each term credits at most O's fit)",
+          "properties": {
+            "capped": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "lost": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "original_sha256": {
+              "type": "string"
+            },
+            "rule": {
+              "enum": [
+                "mg.v2.anchor/1"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
         "basis": {
           "type": "string"
         },
@@ -20294,7 +20718,7 @@ Output schema (`result`):
           "type": "array"
         },
         "missing_terms": {
-          "description": "MG-3683 amendment 002: banded profiles only; the unknown terms",
+          "description": "MG-3683 amendment 002: banded profiles only; the unknown terms (amendment 003: and the lost terms)",
           "items": {
             "type": "string"
           },
