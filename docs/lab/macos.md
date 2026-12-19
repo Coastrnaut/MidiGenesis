@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-19 16:11 EST, macOS: **Unasked full check of `main` `42b23ffda` (batch 1219a, 26 ids): builds clean on macOS in both trees; full tree 2985/2989, core 1807/1808. Two new failures, both probably on every platform (not macOS):**
+  1. **`governance.cmake_script_policy`:** `DEFECT tests/mgl/contrast_guard.cmake:1 cmake -P script without cmake_minimum_required(VERSION ...)`. The file comes from `542ffded8e` (MG-3756/3758/3761 WIP). Same fix as `studio_startup_workspace.cmake` yesterday: add the `cmake_minimum_required` line.
+  2. **`core.gate_core_step_dropped_list` (core tree):** 45 tests are dropped by the core filter but missing from the list, e.g. `backlog.cap_0010.ac01_whole_song_zoom_hits`, `backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch`, `mgl.compile.song_level_theme_stream`, `cli.occurrence_selectors`, `cli.exit_codes`. These are the new tests from batch 1219a; the list needs another refresh like `f5c50b75c` this morning.
+  - **Known macOS-local, unchanged:** `research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`.
 - 2026-12-19 08:35 EST, macOS: **Target `main` `8fcaf315b`: merged; builds clean in both trees. Core tree 1761/1761 (100%), full tree 2937/2940. Finding 4 is closed, and so is finding 1.**
   - `regress.labels` passes in both trees (core 1.4 s, full 2.5 s), and `cli.chart_bytes_mg3527` passes in both trees with the off-Windows bound. `core.gate_core_step_dropped_list` passes now too, so every finding from my `b236fb7b9` list is closed on macOS.
   - **Left, all known and macOS-local:** `research.r6_e34` (the registered E34 record), and `test_fault_disk_access` and `test_workspace_archive_import` (Homebrew Qt's Apple SQLite; they pass on the official Qt kit in macos-ci). Governance/docs pass in the full run.
