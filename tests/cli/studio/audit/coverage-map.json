@@ -193,6 +193,7 @@
     "midigenesis chart-patch-profile": "legacy:legacy_file",
     "midigenesis chart-replace": "legacy:legacy_file",
     "midigenesis chart-write": "legacy:legacy_file",
+    "midigenesis delivery-audit": "legacy:legacy_file",
     "midigenesis events": "legacy:legacy_file",
     "midigenesis events hook": "legacy:legacy_file",
     "midigenesis experiment": "legacy:legacy_file",

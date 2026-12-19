@@ -56,6 +56,7 @@
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/ab_loudness.h"
+#include "midigenesis/export/delivery_audit.h"
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/loop_audition.h"
 #include "midigenesis/export/musicxml_import.h"
@@ -147,6 +148,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {"legacy-reader"}}},
         {"chart-replace", {{"base", "out"}, {"legacy-reader"}}},
         {"chart-import", {{"out", "dialect", "report"}, {}}},
+        {"delivery-audit", {{"manifest"}, {"json"}}},  // MG-3754
         {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join"}, {}}},
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
@@ -226,6 +228,8 @@ int usage() {
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
                  "  midigenesis lifecycle run|status|cancel|inspect|credit|report ...   (experiment lifecycle, replay cache and report; run: midigenesis lifecycle)\n"
                  "  midigenesis revisions STORE scan|show|pointer|trusted|journal|recover|lease|release|promote|rollback ...   (the revision store; run: midigenesis revisions)\n"
+                 "  midigenesis delivery-audit DIR --manifest MANIFEST.tsv [--json]   (the folder holds exactly the listed files, hashes,\n"
+                 "      MIDI track names and programs; lines FILE<TAB>SHA256[<TAB>TRACKS[<TAB>PROGRAMS]]; writes nothing; exit 5 on findings)\n"
                  "  midigenesis factory post|state|deliver|binding-check|parity ...   (song factory post-step, state, delivery, binding check; run: midigenesis factory)\n"
                  "  midigenesis memory check|open|complete|close|original|step|revoke|show|rebuild|import-steps ...   (per-title controller memory and 9A rotation; run: midigenesis memory)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
@@ -2432,6 +2436,23 @@ int cmdMidiExport(const Args& a) {
 
 // MG-3497: one additive drum request under two groupings (for example 3+2+2 and 2+2+3 in 7/8), compared role by
 // role: the stated places, the places read from the notes, the counts read from the notes, and the roles that differ.
+// MG-3754: audits a delivery folder against a manifest (export/delivery_audit.h); read-only.
+int cmdDeliveryAudit(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("manifest")) return fail(2, "usage: midigenesis delivery-audit DIR --manifest MANIFEST.tsv [--json]");
+    const std::string dir = a.positional[0], manifest = a.get("manifest");
+    for (const auto& p : {dir, manifest})
+        if (auto g = analysis::corpus::holdoutGuard(p); !g.ok()) return fail(7, g.error().message);
+    auto bytes = midi::readFileBytes(manifest, 16u * 1024u * 1024u);
+    if (!bytes.ok()) return fail(3, "cannot read manifest '" + manifest + "': " + bytes.error().message);
+    auto entries = exporter::parseDeliveryManifest(std::string(bytes.value().begin(), bytes.value().end()));
+    if (!entries.ok()) return fail(2, entries.error().message);
+    auto audit = exporter::auditDelivery(dir, entries.value(), manifest);
+    if (!audit.ok()) return fail(3, audit.error().message);
+    if (a.has("json")) std::cout << audit.value().json().dump() << "\n";
+    else std::cout << audit.value().text();
+    return audit.value().findings.empty() ? 0 : 5;
+}
+
 int cmdAdditiveCompare(const Args& a) {
     auto groups = [](const std::string& text) -> std::optional<std::vector<int>> {
         std::vector<int> g;
@@ -2969,6 +2990,7 @@ int main(int argc, char** argv) {
         if (cmd == "chart-extract") return cmdChartExtract(a);
         if (cmd == "chart-replace") return cmdChartReplace(a);
         if (cmd == "chart-import") return cmdChartImport(a);
+        if (cmd == "delivery-audit") return cmdDeliveryAudit(a);
         if (cmd == "chart") return runChartCommand(a.positional, a.opts);
         if (cmd == "chart-patch-profile") return cmdChartPatchProfile(a);
         if (cmd == "shape") return cmdShape(a);
