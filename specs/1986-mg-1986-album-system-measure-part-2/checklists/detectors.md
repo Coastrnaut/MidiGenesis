@@ -47,8 +47,8 @@ spec.md, plan.md and contracts/transition-detectors.md.
 
 ## Added by the Skill run (2026-12-19)
 
-- [ ] CHK021 Is the content of the report for a device that is not evaluated (no evidence, reason only) specified? [Completeness, data-model.md]
-- [ ] CHK022 Is the ordering of devices within a boundary and of boundaries within a song fixed for the canonical output? [Clarity, data-model.md, Spec §FR-007]
+- [x] CHK021 Is the content of the report for a device that is not evaluated (no evidence, reason only) specified? [Completeness, data-model.md]
+- [x] CHK022 Is the ordering of devices within a boundary and of boundaries within a song fixed for the canonical output? [Clarity, data-model.md, Spec §FR-007]
 
 ## Notes
 
