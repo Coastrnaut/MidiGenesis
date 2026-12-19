@@ -22,6 +22,7 @@ namespace {
 Composition song() {
     Composition c;
     Track t;
+    t.id = c.allocateId();
     t.name = "Lead";
     t.role = TrackRole::Lead;
     for (int i = 0; i < 16; ++i) t.notes.push_back({c.allocateId(), i * 480, 480, 60 + (i * 5) % 12, 90});
@@ -57,7 +58,10 @@ MG_TEST_MAIN(analysis_shelf_check) {
     ws::MemoryWorkspaceStore store;
     auto svc = ws::WorkspaceService::create(store, "song").take();
     auto person = ws::DocumentBridge::attach(svc).take();
-    AS_CHECK(person.edit(song(), "seed").ok());
+    if (auto e = person.edit(song(), "seed"); !e.ok()) {
+        std::printf("analysis_shelf_check: FAIL seed edit: %s: %s\n", e.error().code.c_str(), e.error().message.c_str());
+        return 1;
+    }
     const auto head = svc.snapshot("main").take();
     const std::string rev = head.revision.id.str();
     const std::size_t revisions = svc.history("main", 1000).value().size();

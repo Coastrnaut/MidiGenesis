@@ -102,25 +102,13 @@ int oracleRecurrences(const Composition& c) {
     return n;
 }
 
+// Chosen from a probe of six lead engines (motif_repetition, motif_sequence_up, phrase_sentence, antecedent_consequent,
+// contour_arch: 3 recurrences with the option, 0 without; chord_tone_weighted: 3 both ways).
 const char* kEngine = "motif_repetition";
 
 }  // namespace
 
 MG_TEST_MAIN(song_theme_stream_check) {
-    const std::vector<std::string> probe = {"motif_repetition", "motif_sequence_up", "phrase_sentence", "antecedent_consequent",
-                                            "contour_arch", "chord_tone_weighted"};
-    for (const auto& eng : probe) {  // informational: the recurrence of candidate engines, with and without the option
-        auto loaded = mgl::loadPlanSource(plan(eng));
-        if (!loaded.document) continue;
-        mgl::CompileOptions on;
-        on.songTheme = true;
-        auto a = mgl::compile(*loaded.document, on);
-        auto b = mgl::compile(*loaded.document);
-        if (!a.ok() || !b.ok()) continue;
-        std::printf("probe %s: on %d (report %d) off %d | %s\n", eng.c_str(), oracleRecurrences(*a.composition), recurrences(a.phraseStructure),
-                    oracleRecurrences(*b.composition), labels(a.phraseStructure).c_str());
-    }
-
     const std::string source = plan(kEngine);
     auto loaded = mgl::loadPlanSource(source);
     ST_CHECK(loaded.document.has_value());
