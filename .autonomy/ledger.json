@@ -186205,13 +186205,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-18T23:17:31+00:00",
+      "updated_utc": "2026-12-19T04:31:29+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "v4 pilot finding 2026-12-18 (Music, 0 of 6 pass on gate false positives); change to passed MG-3715 gets a new id (cycle-time rule 8)"
+        "v4 pilot finding 2026-12-18 (Music, 0 of 6 pass on gate false positives); change to passed MG-3715 gets a new id (cycle-time rule 8)",
+        "owner decisions 301/302 (via PM, 2026-12-19): approved as a narrow fix; note floor max(15%, 1 note) per lane-section, falling back to literal 15% if C6/C7 fail on the combined section 9 rerun; merges only after research rules on that rerun."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -186261,13 +186262,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-18T23:17:31+00:00",
+      "updated_utc": "2026-12-19T04:31:29+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "v4 pilot: the pilot edits MGChart text directly, so there is no chart-morph trace"
+        "v4 pilot: the pilot edits MGChart text directly, so there is no chart-morph trace",
+        "owner decision 301 (via PM, 2026-12-19): approved as a narrow fix; merges only after research rules on the combined section 9 rerun."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -186345,13 +186347,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T04:01:08+00:00",
+      "updated_utc": "2026-12-19T04:31:29+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research chart2 section 18 ruling 2026-12-18; owner card with MG-3716/3718"
+        "research chart2 section 18 ruling 2026-12-18; owner card with MG-3716/3718",
+        "owner decision 301 (via PM, 2026-12-19): approved; built on the MG-3716 branch; merges only after research rules on the combined section 9 rerun."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -186373,13 +186376,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T04:01:08+00:00",
+      "updated_utc": "2026-12-19T04:31:29+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research chart2 section 18; owner re-lock card (section 17 remedy); needs owner approval before merge"
+        "research chart2 section 18; owner re-lock card (section 17 remedy); needs owner approval before merge",
+        "owner decision 302 (via PM, 2026-12-19, with Music's range fix): bass 23-67; synth basses open like pads (no bounds); guitar 35-88 with industrial lead guitar up to 91; winds and brass per GM program; pads open; piano unchanged; a source cited per bound. Built on one branch with MG-3716/3718/3721/3724 and the max(15%, 1 note) floor; one combined section 9 rerun; research rules, then owner re-lock card; nothing on main before."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -186413,9 +186417,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3724",
+      "name": "CHART v2 remedy: hook_development and energy_arc one-sided where section 9 rose",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3716"
+      ],
+      "slug": "mg-3724-chart-v2-one-sided-remedy",
+      "spec_path": "specs/3724-mg-3724-chart-v2-one-sided-remedy",
+      "scope": "In the genres where the section 9 rerun on MG-3716 showed rises (research chart2 section 17), hook_development and energy_arc become one-sided P5/P95 gates instead of graded terms; groove_lock is reviewed on the same run. Locked rules files are versioned explicitly; the combined section 9 rerun (C0-C10 pooled and per genre, both eligible sets, C1 sanity bar, v1 165 before/after) is reported for research ruling and the owner re-lock card. Nothing merges to main before that ruling",
+      "acceptance": "AC-1: each changed genre term is one-sided P5/P95 and named in the rules version note. AC-2: unchanged genres score byte-identically. AC-3: the combined section 9 rerun report exists with C0-C10 pooled and per genre, both eligible sets, the C1 sanity bar and the v1 165 before/after. AC-4: goldens that move carry an explicit version change",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:31:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 302 (via PM, 2026-12-19: \"Approve with Music's range fix (Recommended)\"); research chart2 section 17 remedy"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T04:01:18+00:00",
+  "updated_utc": "2026-12-19T04:31:32+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -186631,7 +186663,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2437,
+    "count": 2438,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
