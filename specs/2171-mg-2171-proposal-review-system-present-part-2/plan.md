@@ -1,113 +1,46 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Performance curve proposals (MG-2171)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/w1-g029-proposal-review` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A second proposal kind for the MG-212 expression specialist. `proposePerformanceCurves(snapshot, request)` builds, for
+one track and one plan section, up to three candidates (`ritardando`, `sustain_pedal`, `expression_swell`). Each is a
+plan revision of the snapshot's MGL plan: `TEMPO <bpm> AT <bar>:<beat>` points appended to `tempos`, or one `PATCH` per
+section bar range with `cc` directives on the track. Positions come from `mgl::buildTimeline(plan).tickToPosition`. Each
+candidate is dry-run (`detail::planDryRun`, which compiles with the score's seed and checks the lock invariant); it is
+offered only when every note of the result equals the current score's notes and the intended tempo points / controller
+events are present. `performanceCurveProposal` turns a candidate into an MG-202 `ChangeRequest` (PlanRevision, author
+`expression_specialist`), which the person stages and approves as every other role proposal.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, Qt-free core (mg_core orchestration, mgl)
+**Testing**: new Qt-free check `performance_curves_check` registered as `backlog.cap_0535b.ac01_propose_tempo_pedal_cc_curves`;
+existing expression specialist tests rerun (FR-009).
+**Constraints**: deterministic, no provider, no randomness; locks refused; drums refused for pedal and swell.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- II Deterministic offline core: pure functions over the snapshot. PASS
+- III Modular engines: added beside the existing shapes, which are unchanged. PASS
+- IV MIDI correctness: tempo points as whole BPM through the time map; CC values 0..127. PASS
+- V Proportionate verification: one check program covering every scenario. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/expression_specialist.h  # PerfCurve, PerfCurveRequest, PerfCurveCandidate, PerfCurveResult, functions
+src/orchestration/specialists/performance_curves.cpp       # proposePerformanceCurves, performanceCurveProposal
+tests/core_standalone/performance_curves_check.cpp         # the ledger test
+tests/core/CMakeLists.txt                                  # registration
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design notes
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- Ritardando: last N bars of the section; per beat k = 1..K (K beats), bpm_k = round(base x (1 - P/100 x k/K)); values
+  equal to the previous are skipped; a TEMPO back to base at the next section's first beat when the section is not last.
+  `base` = tempo in force at the start of the ritardando.
+- Pedal: per bar b of the section, cc 64 127 at beat 1 and cc 64 0 at beat (numerator + 1/2) (half a beat before the end).
+- Swell: beats j = 0..J-1 of the section, value = 64 + round(63 x j / (J - 1)) (J = 1: 127).
+- One PATCH per section (bars from..to in MGL numbering) holding all cc ops, so the region rule is met.
