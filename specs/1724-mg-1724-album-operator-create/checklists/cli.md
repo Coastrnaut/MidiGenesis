@@ -32,6 +32,12 @@ Ownership: `[x]` means the reviewer (this agent, autonomous run) judged the item
 - [x] CHK013 Is the catalogue entry kept in step with the parameters? [Non-Functional, Spec §FR-005]
 - [x] CHK014 Is the carried row outside scope named? [Assumption, Spec §Assumptions]
 
+## Added by the Skill run (2026-12-19)
+
+- [ ] CHK015 Is the count defined when only `--track-titles` is given (one track per title, the same 1..16 bound)? [Clarity, contracts, Spec §FR-001]
+- [ ] CHK016 Is it stated whether repeated titles are allowed? [Edge Case, Gap]
+- [ ] CHK017 Are the checked-in outputs generated from the catalogue entry named as part of keeping it in step? [Completeness, Spec §FR-005, plan]
+
 ## Notes
 
 - All items reviewed 2026-12-18; none unmet.
