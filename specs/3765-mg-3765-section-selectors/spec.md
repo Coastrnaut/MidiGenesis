@@ -8,6 +8,14 @@
 
 **Input**: User description: "Section selectors accept chorus[last], chorus[2] and similar across the CLI and MCP." Source: Music suggestion MS-36 (P3; writing test-drive S11: the last chorus can only be addressed by its number or a separately named section). AC-1: chorus[last] and chorus[N] select the planted sections. AC-2: an index out of range is a bad-argument error.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Is the kind word matched case-insensitively? → A: Yes; `Refrain[LAST]` and `refrain[last]` are the same, and `last` is matched in any case.
+- Q: Does a section number past the end change its exit code? → A: No; numbers keep today's behaviour (FR-005); only selectors use `chart.extract.section`.
+- Q: Does MCP chart.extract accept both `section` and `section_selector` at once? → A: No; exactly one of them, otherwise `chart.extract.request`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pick a section by its kind and occurrence (Priority: P1)
