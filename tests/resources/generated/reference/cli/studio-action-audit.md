@@ -9,8 +9,8 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 146 | none 100, planned 15, studio 31 |
-| legacy | 119 | legacy 94, planned 13, studio 12 |
-| mcp | 97 | mcp 74, planned 7, studio 16 |
+| legacy | 123 | legacy 98, planned 13, studio 12 |
+| mcp | 101 | mcp 78, planned 7, studio 16 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -185,12 +185,14 @@ None.
 | midigenesis | campaign | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
 | midigenesis | catalog | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | chart check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | chart lint | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-extract | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-import | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-morph | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-patch-profile | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-replace | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-write | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | delivery-audit | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | envelope check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | envelope pool | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | envelope write | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -212,6 +214,7 @@ None.
 | midigenesis | generate | studio | song create |
 | midigenesis | harmonize | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | judge flip | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
+| midigenesis | kick-lock | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | lanes check | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
 | midigenesis | lanes copy | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
 | midigenesis | lanes export | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
@@ -392,10 +395,14 @@ None.
 | score.sections | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.summary | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | workspace.close_session | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
+| workspace.commit_song | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
+| workspace.create_song | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
 | workspace.list_projects | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
 | workspace.open_project | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
 | workspace.open_session | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
+| workspace.open_song | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
 | workspace.quota | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
+| workspace.revise_song | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
 
 ## Experiment commands
 
