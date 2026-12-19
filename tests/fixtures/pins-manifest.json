@@ -1165,7 +1165,7 @@
     {
       "path": "include/midigenesis/mgl/examples.h",
       "class": "behaviour",
-      "count": 5,
+      "count": 6,
       "property_check": {
         "test": "core.mgl_standalone",
         "what": "the hash is recomputed from the model reference text (sha256(modelReference()) == kModelReferenceSha256)"
@@ -6839,6 +6839,42 @@
       "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
     },
     {
+      "path": "tests/fixtures/scoped/T_S.v3.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "3da8fd55da7eadf03d406d0441194bfd2ec720129413e1a2f45357cc0fd424e8"
+      ],
+      "why": "MG-1109 scoped request goldens, version 3 (evolution.scoped_request reads the .v3 files; v1 and v2 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, whose GENRE rule MG-3763 changed (GENRE fills missing ENGINE and INSTRUMENT); written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.v3.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "fa88fb7c2849ed0ae7287a6821035c3d270f879d1194c3e16abd9f29a15c50af"
+      ],
+      "why": "MG-1109 scoped request goldens, version 3 (evolution.scoped_request reads the .v3 files; v1 and v2 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, whose GENRE rule MG-3763 changed (GENRE fills missing ENGINE and INSTRUMENT); written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v3.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "3da8fd55da7eadf03d406d0441194bfd2ec720129413e1a2f45357cc0fd424e8"
+      ],
+      "why": "MG-1109 scoped request goldens, version 3 (evolution.scoped_request reads the .v3 files; v1 and v2 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, whose GENRE rule MG-3763 changed (GENRE fills missing ENGINE and INSTRUMENT); written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v3.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "4bf708f41a7d00e2db1b81d34f223f9ca9c5376e85969476c71c4723ad3197e5"
+      ],
+      "why": "MG-1109 scoped request goldens, version 3 (evolution.scoped_request reads the .v3 files; v1 and v2 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, whose GENRE rule MG-3763 changed (GENRE fills missing ENGINE and INSTRUMENT); written by scoped_request_test --write, never an edit in place"
+    },
+    {
       "path": "tests/fixtures/style-bands/literature/C13.json",
       "class": "input",
       "count": 45,
@@ -11399,6 +11435,135 @@
       "class": "input",
       "count": 1,
       "why": "MG-974: the C++ port of the MG-739 planted fixture root (was fixture.py); its SHA-256 literal is the mgl_sha256 field of a planted MG-286 cell row, test input written into the fixture tree, not an output pin; governance.r6_mgl_mine_diagnostics compares the taxonomy of that tree with taxonomy.json byte for byte"
+    },
+    {
+      "path": "tests/r6/mgl/versions-v3/manifest.json",
+      "class": "determinism",
+      "count": 46,
+      "values": [
+        "00522b2e2815c56aa535da6aced6aef7201f08b0dfd70e3cc03257f4e64ea054",
+        "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
+        "09d23fab039fb15f1aab6c4ceda8ed0f4e7b7597170c20c00d747a87056bd873",
+        "1c488581444a67d65f2d5ba8543d95732bcd5c9a642bf25a787d6b03fad6eaf9",
+        "252c5e46e511b6d883ef66e1d8dde03fb5f8caf57dc55771ddbc7873e16f0a48",
+        "278e9f44e7f9f898a6fc702ca04c957842ad23d5e68e1ec1549e98d3e2a47159",
+        "295bb1d30f56ae6c4037a3aa2dd3e092d89641b0d8037688ab745c72fe55accd",
+        "3164561c189c9e223e874be38ceaf49cbc49ddbad6cc168853ff06bff5fdc313",
+        "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b",
+        "379b2ed1aa56145a15d1bfb0454dfc47af2463e02d2feb002c547989bb66411b",
+        "3cc1fda217c7b4caa060306c94cbc67a04c12409232b6749064aa31bb3edf3a2",
+        "3e657d8fd7431d28c1c08a665ce0155fd65cd60346c5bdcfdf18fe9173ae3ee6",
+        "3fb87e37ba0bc89a4889c7687c15163e03a907220a3be81e2129de778e3e67d8",
+        "44ad7fb447b99dac4681d292c2258e77690bf6a1f21f73ba9effb9dfb2c0bcd0",
+        "496c4898a7977df0fae7fd7770811ebc995d24091ae5f7f533bc7a97110a6f7e",
+        "4b6e594503579a39010d7e9b566acfdb9f0c66f7cb8390e29951ef1a0d0f2aed",
+        "4d1d8e5ff0d58d772f29839474649ab2ba116be612fc2acad7cb53c96e97189a",
+        "4dbd3a18112b4438f3c0d315de193752286c9563af4f1b4ee4e42ceffc6f0891",
+        "51d21f162d0ca83d1e2da7d37c6cc06a700144af88b56a8df404f8bd2f6601f8",
+        "548642f2cd600fdd5f21fc03fa4533a24b1633f8e4294621753badff39b45006",
+        "5d6dcfb7ea700fb60d6af3f7424bc150e4146a53a5b9454b4d08d44f27739341",
+        "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
+        "71d9a9b919c34bec68ae5a378b224b47c6f9aa42a1c4910a647a4758e073d492",
+        "7936e887d10a260f6a9c9b72f670fa0d2e14588cefe8fd66733f70e0c9dad08b",
+        "7d2b64ea795fb87cc578030ca65411a77a01deb4e4c462a735e308eb362d0759",
+        "846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0d77f28b7c",
+        "84bda9f423d57abe944cd58cdb4f1a5e768630a2f09f68d17d025002a989d63c",
+        "8e1304ff774e8f89b3f223893639e527197270e20520b11cf00f0cb91b38d17a",
+        "9690f1fcc67e491f67f2d6f9dc8340b13936ce6d8c5ed0b2ea2a4e5859d22654",
+        "9c301c76335291b4ac708ee0cbe0b5280cedafedc1cad454810c6024e1926d97",
+        "9fbf7d5bbe881ade5c964dead56b6dc0682b4094acb1c62bffa566f7340491b3",
+        "a9882a05ec99c4b0daf3ae0838fcf87b65fcda7b6ac788fc195885134735d18d",
+        "a9d74f3378e46a4bcda41afb661d33f9fe15ce667c9471993cd635ad68febc55",
+        "aef03c2fe13582b027bda7aa1ddd507fccdd54835c8dcc8a17d9a0ef503c1424",
+        "c10f3611e2142c27e361f3c7ccf9d0610d196743c92af2e1f1d2c6d57a845698",
+        "c15a79618cb2fedb88d0d67bc09a008204a83963e5b47aaff81aafaea27b0f51",
+        "c566a09577d71a14d8f1e3ae7a99009d01da056ce2e6d788656a08ddd3fdb7d0",
+        "cdf7527eb815951dbd3816c8e7ca96b5321e56810a4da71fb7266720768651fe",
+        "ce4ba72f8d36e221e3b4a3769f688f1de978b4ec1965eeacec6b2ca64485beb6",
+        "d75de02b27555227b79f8603cb2a0ba3d6b982aac94daf02d6b31cdbeb486928",
+        "da9db6b86021387558461953329b352001544b9c21492d118633321c09283c24",
+        "df3aae67b6b7b3cc1261b3e37df6c085a0b8b050dad9616ef3692a214f8961ea",
+        "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
+        "f3c3f31fbfc723ed72b628e97f50af48f057432f305a09322c9c79b4687e5bd4",
+        "f7bf432454791671c78f1a8a291ae8de6ff610db31d71f46fd3124bb42113a42",
+        "fe170a3c7319c6bca84c164433fb2fdaf5ecbc0042e03620e2710e0fc4b10053"
+      ],
+      "why": "MG-3763: version 3 of the MG-727 MGL version corpus outcomes (GENRE fills open tracks; documents and grammar copies shared with version 1 through ../versions/), written with r6_mgl_versions record; record tests/r6/mgl/versions-v3.version.json"
+    },
+    {
+      "path": "tests/cli/expected/presets_unchanged_mg3743/hashes.txt",
+      "class": "determinism",
+      "count": 57,
+      "values": [
+        "02fcdf65cd148032e0f9219fe044555cf7b7ef5941cc42bb0a4e609d968be0fa",
+        "078e7e817f9305dc7115aac9aa2e6428d8fbd26480cf240fac2c73dd379615be",
+        "092e10f239f8d25737f3d7c1ba68e0771bf10e9b2673dfaaf8c8ee428cda33db",
+        "0f5dd6d908ef38f99c74a8aeca4f7751e6b55662ca1065374edcd19a612898b2",
+        "10b5478f12a91ce52437b4627d4c110583ee7d3dec2a093c61e80a4038261869",
+        "11ad4e6e58d732f9aaff993e6b74dda5737b47caf4a91b15e4c525dc7caf47cd",
+        "2fc7c642322e5d68f6b31ee7fa9f877cb85e3327f053570fa9fc6bb23b928fd9",
+        "3034e981b6240a14efab6a286012ae6859606d1aff9127b975b6ee3d8f289b77",
+        "312e04e6598b919b45e5ff5c37408ea0e03ac56e3504ecc66d1a58b5a116b8cd",
+        "3a42a302ff100fd9f2f575c2885f140492a5f0492cd1fd566e7d64a15434462b",
+        "3ac42b5a7708e3a724373b98bf321950e7ea56b98b839b24b14723c3e2c02f7c",
+        "3dfd7e6d20bc71d80d81757ff13140a9e2cdff943b22bc13f617c00a4715d6af",
+        "3e31033d6e14a15ac3f7016397a5a65a5de64d6bf0c563246a899929bd54a796",
+        "446935840b7eacd9251d8c6bf2bc928c90187a6442473fdd7bc1885bbd1abc3b",
+        "53236f87fb10ab44a637547571b4e586dbce9d5100436251ac19db7d0cdc9741",
+        "53ea3bd62b0f97a35c5b25369f0612993fc9e77f7c08becec6735ab1561d6c28",
+        "554b6db2cc6ee7ea542d6d7ebdbf9984b1320c35c1e32de8eb04457e5895d8b9",
+        "5a28719d2ac728ed2b283e56326f41719117ba9161e19bccb77eaad703409f35",
+        "63a004a4aa91574e75ccf2470075003101b4662ab1ff8c1a4bf836a387853beb",
+        "6509b2ccae2836e9428c60b8ce0e9daf20cd9c9118929ca928f9c1432c7ebd42",
+        "67aa6a640f5c7e637844068cdfe1baacc74443f0a33cf0f67cdf2528975714a3",
+        "6adb07504b43fa5af3415b086e1b645ec95073c4df19a7a8b20407d1136947c0",
+        "6ee969cc3410740a171d8c27ad682a5499026afb2a75b8f048c29b9bd06a1f0d",
+        "70b4dc8baac4b8a3c9bd1dc19878924028399857b6772615a3f6c244be2af7f3",
+        "75903d1e5a24df1e2fa6831b09ee804c2b4b5a406e485059985c00a83bf1e007",
+        "7b7ba1cd5e86ca3a7ce082a0b041a82fea8b6420e877b9071e77b3c48e92d2bb",
+        "7c5994d27a51a16fbf8ff5711a8516775c71662404f16a791050a957f009a3f4",
+        "7d82166a3bb723f6c1d258a5907d142da20751e400a316d71365893340b47d15",
+        "8362719a8fad1ffedbc7086706638e3f8ba6b1c31dda9750a301aa64b04c4477",
+        "8490ad3d0eba573ca2173a72b89bd2bd23e40507aa7b77a9019fb408e491bc11",
+        "900d0a512d1a505f618811b27eeec13cdb3fcd20b1b8d59c585c29a813e66354",
+        "923a071657cdebc59fc2b80b4be86bff64f99714d30b04694478405a039a729a",
+        "9391797338ff453610021c5d0a22e8ce17f75321f09fbd19fcf8bf1d4041123f",
+        "96a16abcb0ecafd2090f055b995f832b55ae61e8e3becf0569e4a6a3bdf716d2",
+        "9b7a12ee4b1681d02907d3ebd7801779b4bbcd5c246f55684f5d9d96d160403c",
+        "9c447e6e00f6331a424c9ce77e4a9e086099931881ec750cda88cb2dac71a2dd",
+        "9e18d55493dbbdbfdad1b222dce32ca3636833be2dc42c733cf3ba6245c5595f",
+        "ab56a4a08ee5edaff36fbf82ba84d83f94452d126056b7a10d68a7b7654ed4c9",
+        "ac5a9bab07e91534e7385ce8abe1dd5e574853e7fcabd543be59238723fd074b",
+        "b6e3551f1efeb8cf307688bb3414a19e9efec2fc67cf4d583a8a85ae29a05436",
+        "c082eaaad72d403bafe0fd81896e041f1830d0713b134936b79926c615d95447",
+        "c328664a209b6cd8af20e1e13c2adc061e18a0ad5044d676fe4ab68fcb48f996",
+        "c8d914a195c75575dd50836e2e4f53f3c3595801a306a1fd11ffad9d5077139f",
+        "d0259eaca1195013e47274d0f2126b67c7012533263658c073c098d6c15c1a38",
+        "d19da6126373999ebee569de15db8a72bd54a5f0317344f751534eb57f7c2531",
+        "d5005678f599efe1e03d6cc979cb68fda2bfeec84bedd50c4f6b800b14ad262c",
+        "d5dac277d17b259d544274a2010954069071d3f93682940b7a5c32c026a85070",
+        "d660c52e536f5e7f2683f16fd60b67208c9cd660ab385beda63b9deef2c469fa",
+        "d8ddcb2d7a0325bb11e9953506fb3d8e3a62f5db2a4b4c2f9a2fb712af347f39",
+        "de1db6d5e48d54f9e441f6380afcea6a2e4670570ce81787c2b80dd062468336",
+        "e3274f614706f6f46b15e93250b20ec03be4aca5f3ae845e412579059192e037",
+        "e4359c2ef3f5d8da62424b65981c8939dadc65291eef2cd651f633c6eaf00869",
+        "e5a37df5e13a55f710e9acf7a6165197f6f081d1b86d1c048bf3f774b52c50b9",
+        "e614fe0d065b09f32425f4ced181c204b7d13c0a9ff60c44f00120bbb33b54eb",
+        "ec6225cd8d59440a7178927db29d86609733a0c8e0c2513fa8d7904b3e8ec7ef",
+        "ee1190469b7a2aca02a3af61afc17a73641bbe1461c1c210d9ff05771188ec3c",
+        "f5110ba1f6c18dea4fd332a72e88efc0d52ce282afa48d33679d79d1bc80a48c"
+      ],
+      "why": "MG-3743: SHA-256 of the MIDI that every preset existing before MG-3743 generates (fixed seed, CLI); adding presets must leave them byte-identical; a value never changes in place"
+    },
+    {
+      "path": "tests/cli/mgl_genre.cmake",
+      "class": "determinism",
+      "count": 2,
+      "values": [
+        "ac7e695b6c281cb1b3414439c2ba10850bda494d3a3c6091b429f42a08f7183d",
+        "eee8e8a71ed664728f4260fe6fa463df2837c63d37928668b8afff3142bbbf02"
+      ],
+      "why": "MG-3763: SHA-256 of the MIDI of two plans without GENRE, pinned before GENRE filled open tracks; plans without GENRE must stay byte-identical; a value never changes in place"
     },
     {
       "path": "tests/r6/mgl/versions-v2/manifest.json",

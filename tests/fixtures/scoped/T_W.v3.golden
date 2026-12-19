@@ -1,0 +1,2 @@
+{"system_sha256":"3da8fd55da7eadf03d406d0441194bfd2ec720129413e1a2f45357cc0fd424e8","user":{"base_plan":"","description":"","hints":{"genre":"","tempo":""},"instruction":"Answer with the complete revised MGL 1 plan. Change what the prompt asks for and keep everything else the same.","prompt":"","reply":"revised_plan","schema":"mg.scoped.request/1"}}
+"The plan was not accepted by the MGL compiler. Diagnostics:\n- {diagnostic}\nAnswer again with the complete corrected MGL 1 document only."

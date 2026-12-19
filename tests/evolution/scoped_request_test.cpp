@@ -95,7 +95,7 @@ MG_TEST_MAIN_ARGS(scoped_request_test, int argc, char** argv) {
     const std::string root = argv[1];
     const bool write = argc > 2 && std::string(argv[2]) == "--write";
     const std::string gdir = root + "/tests/fixtures/scoped/";
-    const std::string kGoldenVersion = ".v2";  // "" was v1
+    const std::string kGoldenVersion = ".v3";  // "" was v1, ".v2" before the MG-3763 GENRE rule
     auto b1 = loadDev(root, "b1"), b2 = loadDev(root, "b2");
     check(b1.has_value() && b2.has_value(), "the two dev briefs load, compile and give a scope payload");
     if (!b1 || !b2) return 1;
