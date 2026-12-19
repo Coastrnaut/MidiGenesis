@@ -662,6 +662,7 @@ int gateMatchingCase(const std::string& dir) {
     // (with a zero band, so that one note across a section line fails).
     Json zeroGate = gate;
     zeroGate["note_count_share"] = 0.0;
+    zeroGate["note_count_floor"] = 0;  // MG-3716 amendment 001: the literal band, without the one-note floor
     Json zeroExtra = Json::object();
     zeroExtra["gate"] = zeroGate;
     const auto rz = rules(passingTerms(p1), zeroExtra);
@@ -674,6 +675,23 @@ int gateMatchingCase(const std::string& dir) {
     for (auto& n : lane(early, "bass").notes)
         if (n.start == 4 * kBar) n.start -= kS;
     TG_CHECK(zero(early) == "fail");
+    // MG-3716 amendment 001: max(15 percent, 1 note) per lane-section. With a zero share, one added note passes under the
+    // default floor of 1 and fails at floor 0 (the literal band); two added notes fail under the floor.
+    TG_CHECK(rp.gate.noteCountFloor == 1);
+    Json floorGate = gate;
+    floorGate["note_count_share"] = 0.0;
+    Json floorExtra = Json::object();
+    floorExtra["gate"] = floorGate;
+    const auto rf = rules(passingTerms(p1), floorExtra);
+    TG_CHECK(rf.gate.noteCountFloor == 1);
+    auto floorStatus = [&](const tg::SongInput& child) { return gateStatus(tg::editGates(p1, child, rf)["gate"], "note_count"); };
+    auto one = p1;
+    lane(one, "keys").notes.push_back(note(9200, 4 * kBar + kS, kS, 69));
+    auto two = one;
+    lane(two, "keys").notes.push_back(note(9201, 5 * kBar + kS, kS, 69));
+    TG_CHECK(floorStatus(one) == "pass");
+    TG_CHECK(floorStatus(two) == "fail");
+    TG_CHECK(zero(one) == "fail");
     // AC-3: the child's own section map is ignored; the parent's decides.
     auto remapped = p1;
     remapped.sections = {{"X", 0, 2}, {"Y", 2, 6}};

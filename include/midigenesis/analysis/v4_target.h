@@ -50,6 +50,10 @@ struct GateLimits {
     double registerSemitones = 5;
     double noteCountShare = 0.15;
     int noteCountSlack = 1;
+    // MG-3716 amendment 001 (owner decisions 301/302): a lane-section may always change by this many notes, so the
+    // allowance is max(share x parent count + slack, floor). The rules version default is 1 note; 0 is the literal
+    // 15 percent band (rules key note_count_floor, or `target check --note-count-floor 0`).
+    int noteCountFloor = 1;
     double onsetToleranceQuarters = 0.125;  // a thirty-second note
 };
 struct LaneRule {

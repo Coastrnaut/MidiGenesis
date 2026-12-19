@@ -18,11 +18,12 @@ namespace {
 int targetUsage() {
     std::cerr << "usage:\n"
                  "  midigenesis target check V1 V4 --rules RULES.json [--genre G] [--dialect funk|industrial] [--plan PLAN.json]\n"
-                 "      [--hook-check LOCKCHECK.json | --hook-lock LOCK.json] [--json] [--out FILE.json]\n"
+                 "      [--hook-check LOCKCHECK.json | --hook-lock LOCK.json] [--note-count-floor N] [--json] [--out FILE.json]\n"
                  "  midigenesis target score FILE --rules RULES.json [--genre G] [--dialect D] [--plan PLAN.json] [--json] [--out FILE.json]\n"
                  "V1, V4, FILE: .mgchart (needs --dialect) or MIDI. Exit 0 PASS, 5 FAIL, 2 usage, 3 input or rules error.\n"
                  "The hook gate of a check is measured: a --hook-check record, else v1's hook notes (--hook-lock, or the plan's\n"
-                 "\"hook\": {\"lead\", \"ids\"}) matched against V4 by lane, onset and duration; else it fails (hook not measured).\n";
+                 "\"hook\": {\"lead\", \"ids\"}) matched against V4 by lane, onset and duration; else it fails (hook not measured).\n"
+                 "--note-count-floor N: notes a lane-section may always change by (default: the rules file's, else 1; 0 = literal 15%).\n";
     return 2;
 }
 
@@ -107,7 +108,7 @@ int runTargetCommand(int argc, char** argv) {
         if (a == "--json") {
             json = true;
         } else if (a == "--rules" || a == "--genre" || a == "--dialect" || a == "--plan" || a == "--hook-check" || a == "--hook-lock" ||
-                   a == "--out") {
+                   a == "--out" || a == "--note-count-floor") {
             if (i + 1 >= argc || opts.count(a)) return targetUsage();
             opts[a] = argv[++i];
         } else if (a.rfind("--", 0) == 0) {
@@ -117,7 +118,7 @@ int runTargetCommand(int argc, char** argv) {
         }
     }
     if (files.size() != (check ? 2u : 1u) || !opts.count("--rules")) return targetUsage();
-    if (!check && (opts.count("--hook-check") || opts.count("--hook-lock"))) return targetUsage();
+    if (!check && (opts.count("--hook-check") || opts.count("--hook-lock") || opts.count("--note-count-floor"))) return targetUsage();
     if (opts.count("--hook-check") && opts.count("--hook-lock")) return targetUsage();
     std::optional<mg::chart::Dialect> dialect;
     if (opts.count("--dialect")) {
@@ -128,6 +129,11 @@ int runTargetCommand(int argc, char** argv) {
     if (!rulesText) return refuse("target.rules.invalid", opts["--rules"] + ": " + rulesText.error().message);
     auto rules = tg::parseRules(rulesText.value());
     if (!rules) return refuse(rules.error().code, rules.error().message);
+    if (opts.count("--note-count-floor")) {  // MG-3716 amendment 001
+        const std::string& v = opts["--note-count-floor"];
+        if (v.empty() || v.size() > 6 || v.find_first_not_of("0123456789") != std::string::npos) return targetUsage();
+        rules.value().gate.noteCountFloor = std::stoi(v);
+    }
     tg::CheckInputs in;
     // The genre: --genre, else the chart's dialect, else the rules file's own; resolved through the file's aliases.
     std::string genre;

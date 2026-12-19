@@ -168,17 +168,19 @@ Result<Rules> parseRules(const std::string& textIn) {
     if (j.contains("gate")) {
         const Json& g = j["gate"];
         if (!g.isObject()) return invalid("gate must be an object");
-        if (auto k = strayKey(g, {"register_semitones", "note_count_share", "note_count_slack", "onset_tolerance_quarters"}); !k.empty())
+        if (auto k = strayKey(g, {"register_semitones", "note_count_share", "note_count_slack", "note_count_floor", "onset_tolerance_quarters"}); !k.empty())
             return invalid("gate: unknown key " + k);
         auto read = [&](const char* key, double& out, double max) {
             if (!g.contains(key)) return true;
             return number(g[key], out) && out >= 0 && out <= max;
         };
-        double slack = r.gate.noteCountSlack;
+        double slack = r.gate.noteCountSlack, floor = r.gate.noteCountFloor;
         if (!read("register_semitones", r.gate.registerSemitones, 127) || !read("note_count_share", r.gate.noteCountShare, 1) ||
-            !read("note_count_slack", slack, 1e6) || !read("onset_tolerance_quarters", r.gate.onsetToleranceQuarters, 64))
+            !read("note_count_slack", slack, 1e6) || !read("note_count_floor", floor, 1e6) ||
+            !read("onset_tolerance_quarters", r.gate.onsetToleranceQuarters, 64))
             return invalid("gate values must be numbers >= 0 (shares <= 1)");
         r.gate.noteCountSlack = static_cast<int>(slack);
+        r.gate.noteCountFloor = static_cast<int>(floor);
     }
     if (j.contains("lanes")) {
         if (!j["lanes"].isArray()) return invalid("lanes must be a list");
@@ -773,7 +775,10 @@ std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& 
         Json off = Json::array();
         for (const auto& k : keys) {
             const long long n1 = c1.count(k) ? c1.at(k) : 0, n4 = c4.count(k) ? c4.at(k) : 0;
-            if (static_cast<double>(std::llabs(n4 - n1)) > r.gate.noteCountShare * static_cast<double>(n1) + r.gate.noteCountSlack)
+            // MG-3716 amendment 001: max(15 percent, the floor in notes) per lane-section.
+            const double allowed = std::max(r.gate.noteCountShare * static_cast<double>(n1) + r.gate.noteCountSlack,
+                                            static_cast<double>(r.gate.noteCountFloor));
+            if (static_cast<double>(std::llabs(n4 - n1)) > allowed)
                 off.push(Json(JsonObject{{"lane", Json(k.first)}, {"section", Json(static_cast<std::int64_t>(k.second + 1))},
                                          {"v1", Json(static_cast<std::int64_t>(n1))}, {"v4", Json(static_cast<std::int64_t>(n4))}}));
         }
@@ -976,6 +981,9 @@ Json checkTarget(const SongInput& v1, const SongInput& v4, const Rules& r, const
     out["schema"] = kCheckSchema;
     out["rules"] = rulesJson(r, in);
     out["threshold"] = num(r.threshold);
+    // MG-3716 amendment 001: the note-count allowance this check used (floor 0 = the literal 15 percent band).
+    out["note_count"] = Json(JsonObject{{"share", num(r.gate.noteCountShare)}, {"slack", Json(r.gate.noteCountSlack)},
+                                        {"floor", Json(r.gate.noteCountFloor)}});
     out["inputs"] = Json(JsonObject{{"v1", Json(JsonObject{{"kind", Json(v1.kind)}, {"sha256", Json(v1.sha256)}})},
                                     {"v4", Json(JsonObject{{"kind", Json(v4.kind)}, {"sha256", Json(v4.sha256)}})},
                                     {"plan", sha(in.planSha256)}, {"hook_check", sha(in.hookSha256)}, {"hook_lock", sha(in.hookLockSha256)}});
