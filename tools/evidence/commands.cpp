@@ -49,7 +49,9 @@ std::vector<Command> builtinCommands() {
     all.push_back(rolePassKCommand());                                      // MG-1274 (role_passk.cpp)
     all.push_back(harmoniseCompareCommand());                               // MG-1510 (harmonise.cpp)
     all.push_back(reviewServeCommand());                                    // MG-3618 (review_serve.cpp)
+    for (auto& c : fidelityCommands()) all.push_back(std::move(c));        // MG-3713 (fidelity_commands.cpp)
     for (auto& c : cliBackendCommands()) all.push_back(std::move(c));      // MG-1221 (cli_backend.cpp)
+    for (auto& c : grooveReferenceCommands()) all.push_back(std::move(c)); // MG-3708 (groove_reference.cpp)
     return all;
 }
 

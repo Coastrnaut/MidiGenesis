@@ -182,6 +182,8 @@ struct InstrumentProfile {
     std::vector<Articulation> articulations;
 };
 const std::vector<InstrumentProfile>& instruments();
+// MG-3712: the other GM guitar and bass programs, for range checks and lookups only (not offered by generation).
+const std::vector<InstrumentProfile>& gmRangeInstruments();
 Result<InstrumentProfile> findInstrument(const std::string& name);
 const InstrumentProfile& defaultInstrumentFor(TrackRole r);
 // MG-618: the catalogued instrument with this role AND GM program, else the role default; `source` says which.

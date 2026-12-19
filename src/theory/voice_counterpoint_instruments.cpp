@@ -297,8 +297,33 @@ const std::vector<InstrumentProfile>& instruments() {
     return list;
 }
 
+// MG-3712: the other General MIDI guitar (0-based 24..31) and bass (32..39) programs, for range checks and lookups only:
+// they are not offered by generation, mutations or the editor (instruments() is unchanged). Ranges from standard tunings
+// and fret counts, cited in specs/3712-mg-3712-catalogue-bass-guitar-ranges/research.md; none is tuned to any song.
+const std::vector<InstrumentProfile>& gmRangeInstruments() {
+    using A = Articulation;
+    const std::vector<A> all = {A::Normal, A::Staccato, A::Legato, A::Accent, A::Tenuto, A::Marcato};
+    static const std::vector<InstrumentProfile> list = {
+        {"steel_guitar", TrackRole::Guitar, 25, 40, 84, 0, 6, all},       // E2..C6, 20 frets
+        {"jazz_guitar", TrackRole::Guitar, 26, 40, 86, 0, 6, all},        // E2..D6, 22 frets
+        {"muted_guitar", TrackRole::Guitar, 28, 40, 88, 0, 6, all},       // E2..E6, 24 frets
+        {"overdriven_guitar", TrackRole::Guitar, 29, 40, 88, 0, 6, all},  // E2..E6, 24 frets
+        {"distortion_guitar", TrackRole::Guitar, 30, 40, 88, 0, 6, all},  // E2..E6, 24 frets
+        {"guitar_harmonics", TrackRole::Guitar, 31, 40, 88, 0, 6, all},   // E2..E6, 24 frets
+        {"acoustic_bass", TrackRole::Bass, 32, 28, 67, 0, 1, all},        // E1..G4, double bass
+        {"picked_bass", TrackRole::Bass, 34, 23, 67, 0, 1, all},          // B0..G4, 5-string, 24 frets
+        {"fretless_bass", TrackRole::Bass, 35, 28, 67, 0, 1, all},        // E1..G4, 4-string
+        {"slap_bass_1", TrackRole::Bass, 36, 28, 67, 0, 1, all},          // E1..G4, 4-string
+        {"slap_bass_2", TrackRole::Bass, 37, 28, 67, 0, 1, all},          // E1..G4, 4-string
+        {"synth_bass_2", TrackRole::Bass, 39, 28, 67, 0, 1, all},         // E1..G4, as synth_bass
+    };
+    return list;
+}
+
 Result<InstrumentProfile> findInstrument(const std::string& name) {
     for (const auto& i : instruments())
+        if (i.name == name) return i;
+    for (const auto& i : gmRangeInstruments())  // MG-3712
         if (i.name == name) return i;
     if (const LowTuning* t = tuningOfInstrument(name)) return t->bass.name == name ? t->bass : t->guitar;  // MG-3538
     return Result<InstrumentProfile>::fail("theory.unknown_instrument", "unknown instrument '" + name + "'");
@@ -318,6 +343,8 @@ const InstrumentProfile& defaultInstrumentFor(TrackRole r) {
 
 ResolvedInstrument instrumentForTrack(TrackRole role, int program) {
     for (const auto& i : instruments())
+        if (i.role == role && i.program == program) return {&i, RangeSource::Program};
+    for (const auto& i : gmRangeInstruments())  // MG-3712
         if (i.role == role && i.program == program) return {&i, RangeSource::Program};
     return {&defaultInstrumentFor(role), RangeSource::RoleDefault};
 }

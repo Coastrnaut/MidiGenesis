@@ -17,6 +17,9 @@ const std::vector<CliParityRow>& chartCliParity() {
          "MG-3593"},
         {"midigenesis chart check --identity", "chart.identity_check", "native", "files", "inline", "chart.identity.*", "budget",
          "parity", "MG-3607: the CLI reads PARENT, CANDIDATE and ANCHORS files (.mid or .mgchart); the tool takes them inline"},
+        {"midigenesis chart-import FILE.mid", "chart.import_midi", "native", "files", "inline", "chart.import.*", "budget",
+         "parity", "MG-3714: the CLI reads FILE.mid and writes the chart; the tool takes base64 MIDI and returns the chart inline "
+         "(charts over 1 MiB only through the CLI)"},
         {"midigenesis chart-patch-profile", "", "cli-only", "files", "none", "chart.patch_profile.*", "none", "cli-only",
          "MG-3618 (F11): checks a patch profile file and prints its SHA-256 for the review package; no MCP tool by design"},
         {"midigenesis chart-replace", "", "cli-only", "files", "none", "chart.replace.*", "none", "cli-only",

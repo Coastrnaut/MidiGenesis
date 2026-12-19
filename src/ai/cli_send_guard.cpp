@@ -4,6 +4,8 @@
 
 #include <algorithm>
 
+#include "midigenesis/ai/claude_cli.h"
+
 namespace mg::ai {
 
 std::string proofRunName(ProofRun p) {
@@ -103,7 +105,7 @@ std::string pct(double v) {
 GuardDecision decideSend(const SendFacts& f) {
     if (!f.consent.present || f.consent.withdrawn)
         return refuse("consent.required", "allow Claude Code for this project first; nothing was started");
-    if (f.consent.cliVersion != f.cliVersion || f.consent.model != f.settings.model)
+    if (!sameCliVersion(f.consent.cliVersion, f.cliVersion) || f.consent.model != f.settings.model)
         return refuse("consent.required",
                       "consent was given for another Claude Code version or model; allow this version and model first; nothing was started");
     if (!f.apiKeyVariables.empty()) {

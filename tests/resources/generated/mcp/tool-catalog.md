@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 96 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 91 | `tools/list` |
+| Tool contracts | 97 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 92 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 293 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -56,6 +56,7 @@ Counts are reported per kind and never summed.
 | `chart.from_score` | MG Chart of the current score | read_only | mgl.read | project_id | - |
 | `chart.headroom` | Per-title headroom under the current guards | read_only | mgl.read | current, dialect, original, weights | lead_lane, parent, witnesses |
 | `chart.identity_check` | Prove a chart edit keeps its parent's identity | read_only | mgl.read | anchors, candidate, dialect, parent | - |
+| `chart.import_midi` | Import a MIDI song as MG Chart text | read_only | mgl.read | midi_base64 | dialect |
 | `chart.morph` | Review changes to a supplied performance | read_only | mgl.read | - | boundary_policy, catalog, dialect, lane, locked_notes, morph, notes, scope_sha256, section, source, source_sha256 |
 | `chart.patch` | Stage a patch of one MG Chart block | candidate_write | candidate.write, score.read | base_revision, block, fields, new_block, old_block_sha256, project_id, scope, source_sha256 | - |
 | `chart.write` | Serialize notes as MG Chart source | read_only | mgl.read | dialect, lane, notes | bars, boundary_policy, empty, generated, locked_notes, note_indices, pitch_range, scope_sha256, section, source, source_sha256, tempo, transpose, transpose_degrees |

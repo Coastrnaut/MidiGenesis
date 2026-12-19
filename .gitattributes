@@ -232,3 +232,5 @@ tests/fixtures/target/** -text
 resources/target/* text eol=lf
 # MG-3697/MG-3715: core.experiment_runner_equiv records accept.py's file sha256 (rule_hashes); LF in every checkout
 scripts/experiments/review/accept.py text eol=lf
+# MG-3708 groove reference statistics: LF everywhere (MANIFEST sha256)
+resources/analysis/statistics/groove-* text eol=lf

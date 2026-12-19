@@ -355,6 +355,12 @@ add_test(NAME cli.chart_empty_take
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_empty_take"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_empty_take.cmake")
 set_tests_properties(cli.chart_empty_take PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_empty_take: OK" TIMEOUT 300)
+# MG-3714: whole-song MIDI -> MG Chart importer CLI (specs/3714-*).
+add_test(NAME cli.chart_import
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_import"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_import.cmake")
+set_tests_properties(cli.chart_import PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_import: OK" TIMEOUT 300)
 # MG-3653: song factory briefs and pools (specs/3653-*).
 add_test(NAME cli.factory_pool
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

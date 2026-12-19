@@ -56,7 +56,7 @@ Tests are requested by the spec (SC-001, synthetic folder only; FR-014: no test 
 
 ## Phase 7: Polish
 
-- [ ] T018 (partial, builds held by the lead: lakh tests pass; targeted evidence/metrics_batch/qt_free 163/164 with evidence.r7_endpoint_poller passing alone; product guards still to run) Build Release through the build token, run `ctest -R "^evidence\.lakh_"` and the touched-area evidence tests plus `ctest --preset agent-ninja-product` (tests/ and CMake changed), confirm the new sources hold no network or process-start call (FR-011), and regenerate any generated command catalogue that lists mg_evidence commands if a check requires it
+- [x] T018 (satisfied by batch gate 20261218T230359Z (product guards 2438/2438)) Build Release through the build token, run `ctest -R "^evidence\.lakh_"` and the touched-area evidence tests plus `ctest --preset agent-ninja-product` (tests/ and CMake changed), confirm the new sources hold no network or process-start call (FR-011), and regenerate any generated command catalogue that lists mg_evidence commands if a check requires it
 - [X] T019 Update quickstart.md with the measured evidence and tick tasks; restore .specify/feature.json to main's version before handing over
 
 ## Dependencies

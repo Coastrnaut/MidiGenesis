@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 117,
+    "cli": 118,
     "ia": 146,
     "matcher": 3,
-    "mcp": 102,
+    "mcp": 103,
     "mcp-route": 3,
-    "schema": 338,
+    "schema": 339,
     "sidecar": 1,
     "studio": 172,
     "trace": 2
@@ -140,6 +140,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/3634-mg-3634-mgchart-cli-mcp-parity",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "chart-import",
+      "owner": "MG-3714",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3714-mg-3714-midi-to-mgchart-importer",
       "support": "supported"
     },
     {
@@ -2715,6 +2725,16 @@
     },
     {
       "kind": "mcp",
+      "name": "chart.import_midi",
+      "owner": "MG-3714",
+      "owner_source": "spec",
+      "program": "main",
+      "registry": "audit",
+      "spec_path": "specs/3714-mg-3714-midi-to-mgchart-importer",
+      "support": "supported"
+    },
+    {
+      "kind": "mcp",
       "name": "chart.morph",
       "owner": "MG-3634",
       "owner_source": "spec",
@@ -4157,6 +4177,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3607-mg-3607-identity-check",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.chart.import/1",
+      "owner": "MG-3714",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3714-mg-3714-midi-to-mgchart-importer",
       "support": "supported"
     },
     {

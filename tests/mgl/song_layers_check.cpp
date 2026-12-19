@@ -96,6 +96,7 @@ int lowTuning() {
         SL_CHECK(!analysis::hardGate(song, {}).passed);
         song.tracks[0].notes.front().pitch = 26;
         song.metadata.erase(theory::kLowTunedMetadata);  // the same notes without a tuning
+        song.tracks[0].program = 33;  // MG-3712: on a 4-string bass (PROGRAM 34 is now a 5-string picked bass that reaches B0)
         SL_CHECK(!analysis::hardGate(song, {}).passed);
     }
 

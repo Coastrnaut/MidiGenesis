@@ -221,6 +221,24 @@ struct Layer {
     std::optional<std::vector<std::string>> sections;  // none = every section
 };
 
+// MG-3714: a CHART 3 `LANE <code> channel=<1..16> [program=<0..127>]` header line. Sets the lane's MIDI channel and,
+// with a program, writes one program change at tick 0 of the lane's track. Charts without LANE lines are unchanged.
+struct LaneMidi {
+    int channel = 0;             // 0..15
+    std::optional<int> program;  // 0..127
+    int line = 0;
+};
+
+// MG-3714: a CHART 3 `MAP ...` header line: one tempo (0x51), time signature (0x58) or key signature (0x59) event at an
+// absolute tick, written as given. Any MAP line (also `MAP exact`) makes the MAP events the song's whole tempo, metre and
+// key map: the header TEMPO, section metres and KEY write no such events then.
+struct MapEvent {
+    int tick = 0;
+    int kind = 0;
+    std::vector<std::uint8_t> data;
+    int line = 0;
+};
+
 struct ChartDocument {
     Dialect dialect = Dialect::Industrial;
     int version = 1;  // MG-3599: 2 when a `CHART 2` line comes before the first PAT or SECTION; MG-3620: 3 for `CHART 3`
@@ -235,6 +253,11 @@ struct ChartDocument {
     std::vector<std::pair<std::string, std::string>> alias;  // PART name -> lane, insertion order
     std::map<std::string, std::string> aliasKind;
     std::vector<Layer> layers;
+    std::map<std::string, LaneMidi> laneMidi;  // MG-3714: LANE lines by lane code
+    int ppq = 480;              // MG-3714: PPQ line (CHART 3); other than 480 only TAKE content
+    int ppqLine = 0;
+    bool exactMap = false;      // MG-3714: any MAP line
+    std::vector<MapEvent> map;  // MG-3714: MAP events in time order
     std::vector<Pattern> patterns;  // definition order, unique names
     std::vector<Section> sections;
     std::vector<Diagnostic> problems;  // the builder's problem lines, in its order
@@ -297,6 +320,7 @@ struct BuiltLane {
     std::vector<BuiltNote> notes;
     std::vector<BuiltEvent> events;
     std::vector<int> wireOrder{};
+    std::optional<int> program{};  // MG-3714: a LANE line's program (program change at tick 0)
 };
 struct BuiltMeta {
     int tick = 0;
@@ -317,6 +341,7 @@ struct BuiltSong {
     std::vector<SectionRow> table;
     bool written = false;  // false: nothing to write (no notes at all), as the builder's NOTHING WRITTEN
     std::string timingRules = kTimingRules;  // the rules that built it (FR-010)
+    int ppq = 480;  // MG-3714: the SMF division (the chart's PPQ line)
 };
 
 struct ExpandOptions {

@@ -39,7 +39,7 @@ Composition lowSong(bool tuned) {
     t.id = c.allocateId();
     t.name = "BASS";
     t.role = TrackRole::Bass;
-    t.program = 34;
+    t.program = 33;  // MG-3712: a 4-string bass (E1); PROGRAM 34 is now a 5-string picked bass that reaches B0
     for (int beat = 0; beat < 16; ++beat) {
         Note n;
         n.id = c.allocateId();
