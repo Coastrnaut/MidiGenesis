@@ -22,7 +22,7 @@
 ## Phase 4: User Story 2 - Opt-in split, named (P2)
 
 - [ ] T006 [US2] Add `--overlap-lanes` to the decompile option set and usage line in src/cli/mgl_cli.cpp; default passes overlapLanes=false (FR-001, FR-006)
-- [ ] T007 [US2] Write tests/cli/mgl_decompile_overlap.cmake (funk seed 7 project: default has no `_overlap` track and an overlap_trimmed warning; `--overlap-lanes` has `_overlap` tracks named in the mgl.decompile.overlap note; no-overlap song byte-identical with and without the flag) and register `cli.mgl_decompile_overlap` in tests/cli/CMakeLists.txt
+- [ ] T007 [US2] Write tests/cli/mgl_decompile_overlap.cmake (funk seed 7 project: default has no `_overlap` track and an overlap_trimmed warning; `--overlap-lanes` has `_overlap` tracks named in the mgl.decompile.overlap note; no-overlap song byte-identical with and without the flag) and register `cli.mgl_decompile_overlap` in tests/mgl/CMakeLists.txt
 
 ## Phase 5: Polish
 

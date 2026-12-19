@@ -111,6 +111,10 @@ add_test(NAME cli.mgl_patch_flow COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:m
 # MG-1600: ABC tunes and JSON note lists import through the MGL loader and compiler; refused values keep the MGL code.
 add_test(NAME cli.mgl_import COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/import"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_import.cmake")
+# MG-3764: `mgl decompile` keeps one track per song track; --overlap-lanes gives the MG-665 lanes, named (specs/3764-*).
+add_test(NAME cli.mgl_decompile_overlap COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/decompile_overlap"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_decompile_overlap.cmake")
+set_tests_properties(cli.mgl_decompile_overlap PROPERTIES PASS_REGULAR_EXPRESSION "cli.mgl_decompile_overlap: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests note_import_check core_standalone/note_import_check.cpp)
 target_link_libraries(note_import_check PRIVATE mg_core)
 mg_apply_flags(note_import_check)

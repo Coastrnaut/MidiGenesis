@@ -40,7 +40,7 @@ include/midigenesis/mgl/decompiler.h               # DecompileOptions; overloads
 src/mgl/decompiler.cpp                             # trim pass, two report kinds, options plumbing
 src/cli/mgl_cli.cpp                                # --overlap-lanes flag, usage line
 tests/core_standalone/mgl_r6_decompile_overlap_check.cpp  # planted two-note case
-tests/cli/mgl_decompile_overlap.cmake, tests/cli/CMakeLists.txt  # CLI test
+tests/cli/mgl_decompile_overlap.cmake, tests/mgl/CMakeLists.txt  # CLI test
 ```
 
 **Structure Decision**: extend the decompiler; no new target.

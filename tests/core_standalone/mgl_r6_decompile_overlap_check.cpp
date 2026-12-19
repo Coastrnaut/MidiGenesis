@@ -4,7 +4,8 @@
 // the lossless note-event projection to equal the original (0 lost, 0 added). Also checks the lane tracks (after all
 // original tracks, same role/channel/program, notes only, no same-pitch overlap in any track), the single
 // mgl.decompile.overlap note naming every lane, unchanged output for inputs without overlaps (golden plan texts written
-// on the pre-change build with --write-golden) and that the lossless comparison is not vacuous.
+// on the pre-change build with --write-golden) and that the lossless comparison is not vacuous. MG-3764: with
+// DecompileOptions::overlapLanes = false each track stays whole (planted two-note track, trimmed and left-out counts).
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -269,6 +270,62 @@ MG_TEST_MAIN_ARGS(mgl_r6_decompile_overlap_check, int argc, char** argv) {
             const std::string golden = readFile(dir / (name + ".expected.mgl"));
             EXPECT(!golden.empty() && o->planText == golden, name + ": plan text equals the pre-change golden");
         }
+    }
+
+    // MG-3764: without overflow lanes each track stays whole. Planted AC-1 track: C4 0..960 and C4 480..1440 (the
+    // earlier is shortened to 480 ticks), plus two E4 starting together at 1920 (the earlier by id is left out).
+    {
+        Composition two = *planted;
+        std::erase_if(two.tracks, [](const mg::Track& t) { return t.name != "LEAD"; });
+        two.tracks[0].controls.clear();
+        two.tracks[0].notes = {mg::Note{1, 0, 960, 60, 90}, mg::Note{2, 480, 960, 60, 80}, mg::Note{3, 1920, 480, 64, 70},
+                               mg::Note{4, 1920, 240, 64, 60}};
+        mgl::DecompileOptions keepWhole;
+        keepWhole.overlapLanes = false;
+        const auto r = mgl::decompile(two, keepWhole);
+        EXPECT(r.ok() && r.overflowLanes.empty(), "mg3764: no overflow lane\n" + describe(r.diagnostics));
+        EXPECT(!findCode(r.diagnostics, "mgl.decompile.overlap"), "mg3764: no lane note");
+        const auto* trimmed = findCode(r.diagnostics, "mgl.decompile.overlap_trimmed");
+        const auto* merged = findCode(r.diagnostics, "mgl.decompile.overlap_merged");
+        EXPECT(trimmed && trimmed->severity == mgl::Severity::Warning && trimmed->message.rfind("1 ", 0) == 0 &&
+                   trimmed->path == "/tracks/0/notes/0" && trimmed->hint.find("--overlap-lanes") != std::string::npos,
+               "mg3764: one trimmed note reported\n" + describe(r.diagnostics));
+        EXPECT(merged && merged->message.rfind("1 ", 0) == 0 && merged->path == "/tracks/0/notes/2",
+               "mg3764: one left-out note reported\n" + describe(r.diagnostics));
+        if (r.ok()) {
+            auto compiled = mgl::compile(*r.document, mgl::CompileOptions{});
+            EXPECT(compiled.ok() && compiled.composition->tracks.size() == 1, "mg3764: the plan compiles to one track");
+            if (compiled.ok() && compiled.composition->tracks.size() == 1) {
+                auto notes = compiled.composition->tracks[0].notes;
+                std::sort(notes.begin(), notes.end(), [](const mg::Note& x, const mg::Note& y) { return x.start < y.start; });
+                EXPECT(notes.size() == 3, "mg3764: three notes kept, got " + std::to_string(notes.size()));
+                if (notes.size() == 3) {
+                    EXPECT(notes[0].start == 0 && notes[0].duration == 480 && notes[0].velocity == 90, "mg3764: first C4 ends at 480");
+                    EXPECT(notes[1].start == 480 && notes[1].duration == 960 && notes[1].velocity == 80, "mg3764: second C4 keeps its length");
+                    EXPECT(notes[2].start == 1920 && notes[2].duration == 240 && notes[2].velocity == 60, "mg3764: the later E4 is kept");
+                }
+                EXPECT(sameTrackOverlaps(compiled.composition->tracks[0]) == 0, "mg3764: no overlap left");
+            }
+        }
+        // The default (every internal caller) still splits the same song into an overflow lane.
+        const auto split = mgl::decompile(two);
+        EXPECT(split.ok() && split.overflowLanes.size() == 1 && !findCode(split.diagnostics, "mgl.decompile.overlap_trimmed"),
+               "mg3764: the library default keeps the MG-665 lane\n" + describe(split.diagnostics));
+        // The planted MG-665 fixture keeps its four tracks and no overlap inside any of them.
+        const auto whole = mgl::decompile(*planted, keepWhole);
+        EXPECT(whole.ok() && whole.overflowLanes.empty(), "mg3764: planted fixture without lanes");
+        if (whole.ok()) {
+            auto compiled = mgl::compile(*whole.document, mgl::CompileOptions{});
+            EXPECT(compiled.ok() && compiled.composition->tracks.size() == planted->tracks.size(), "mg3764: planted keeps its track count");
+            if (compiled.ok())
+                for (const auto& t : compiled.composition->tracks) EXPECT(sameTrackOverlaps(t) == 0, "mg3764: no overlap in " + t.name);
+        }
+        // Inputs without overlaps give the same plan either way.
+        for (auto& [name, c] : noOverlapInputs(mglRoot, *planted)) {
+            const auto x = mgl::decompile(c), y = mgl::decompile(c, keepWhole);
+            EXPECT(x.ok() && y.ok() && mgl::formatText(*x.document).text == mgl::formatText(*y.document).text, "mg3764: " + name + " unchanged");
+        }
+        std::printf("mg3764: one track per lane, 1 shortened, 1 left out\n");
     }
 
     if (g_failures) { std::fprintf(stderr, "mgl_r6_decompile_overlap_check: %d failure(s)\n", g_failures); return 1; }
