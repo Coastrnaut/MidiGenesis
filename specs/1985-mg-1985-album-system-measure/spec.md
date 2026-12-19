@@ -83,8 +83,8 @@ A section in the new key that ends C (dominant seventh) to F major reads as an a
   each declared key change from its bar on; with no declared key, the notes-only estimate of the whole song. The report
   MUST name the key and its source (`declared`, `key_change`, `estimated`).
 - **FR-003**: Classification in that key: authentic (final is the tonic triad, penultimate is the dominant or a
-  leading-tone diminished chord) is `PAC` when both chords are in root position and the top note of the final is the
-  tonic, else `IAC`; a final dominant triad in root position is `HC` whatever precedes it (including the secondary
+  leading-tone diminished chord) is `PAC` when both chords are in root position, the penultimate is the dominant (not the
+  leading-tone chord) and the top note of the final is the tonic, else `IAC`; a final dominant triad in root position is `HC` whatever precedes it (including the secondary
   dominant, V of V); penultimate dominant to submediant is `DC`; subdominant to tonic is `PC`; any other pair is
   `none`.
 - **FR-004**: A section end whose harmonies cannot be labelled MUST be `unknown` with a reason (`no_change`,
