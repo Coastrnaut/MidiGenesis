@@ -1,113 +1,58 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: target check and target score name the section where a low family is lowest
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3716-3718-v4-gates` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3717-mg-3717-target-section-family-lines/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Each song in a check or score report is cut into section excerpts (the parent's map in a check, the song's own map in a
+score). Each excerpt is scored with the same metric values and graded term scores as the whole song, giving six family
+scores per section (`section_families`). For every scored family below the threshold, the lowest section (earliest on
+ties) and its short terms become a `low_sections` entry and, for V4 or the scored song, one text line.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, Clang)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core analysis (metric registry, v4 target); no Qt
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A (report fields only)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `cli.target_section_lines` (CMake script on the MG-3716 gate-matching fixtures with the shipped
+synthetic RnB rules, threshold raised by the test); regression `cli.fault_check`, `analysis.fault_*`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS development platforms
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + CLI
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one metric pass per section and song; a check on a 10-section song stays within a few seconds
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; deterministic bytes; CHART, gates, verdict and exit codes unchanged; existing report fields
+unchanged (new keys only)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 2 source files, 1 test script, 1 CMake registration, 1 doc paragraph
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I. Native toolchains: C++/CMake. Pass.
+- II. Local-first, deterministic: no I/O added; fixed section and family order. Pass.
+- III. Modular engines: inside `mg::analysis::target`. Pass.
+- IV. Verified MIDI correctness: excerpts keep tempo, metre and chords of the section. Pass.
+- V. Proportionate verification: CLI test plus the 165-parent rescore (CHART unchanged). Pass.
+- VI. Honest quality claims: lines are locations only, never a score or gate (spec Assumptions). Pass.
+- VII. Provenance: synthetic fixtures and rules. Pass.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, all pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3717-mg-3717-target-section-family-lines/  spec, plan, research, data-model, contracts/report-lines.md, quickstart, checklists, tasks
+src/analysis/v4_target.cpp      sectionExcerpt, sectionFamilies, lowSections; songJson gains section_families, low_sections
+src/cli/target_cli.cpp          printText prints the family lines
+tests/cli/target_section_lines.cmake, tests/cli/CMakeLists.txt
+docs/cli/README.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+**Structure Decision**: extend the existing module; no new public header entry (report JSON is the contract).
