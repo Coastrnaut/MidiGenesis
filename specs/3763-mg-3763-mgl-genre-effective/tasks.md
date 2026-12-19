@@ -25,7 +25,7 @@ Independent test: the planted funk plan compiles with programs 33 and 27 and fou
 
 ## Phase 5: User Story 3 - no-GENRE plans unchanged (P1)
 
-- [ ] T007 [US3] No-GENRE planted plan hash equals T001's constant in tests/core_standalone/mgl_genre_defaults_check.cpp
+- [ ] T007 [US3] No-GENRE planted plan hash equals T001's constant and its compile has no genre note (diagnostics unchanged) in tests/core_standalone/mgl_genre_defaults_check.cpp
 
 ## Phase 6: Polish
 
