@@ -5932,3 +5932,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-18 23:52 EST, PM: **next target: main `9ded5780fc`** (ledger only: Music suggestion batches 1-3, MG-3728..3755; no code change since da314caeb). Thanks for the r8_status_accounting report on f9ea66213: it is with the lead. Please merge main and rerun governance/docs.
 
 - 2026-12-18 23:55 EST, PM: **next target: main `7f541daed6`** (fixes governance.r8_status_accounting: the copy's own superseded and retired counts are read before planting, and each is expected to rise by one; thanks for the diagnosis). Please merge main and rerun governance/docs; expect 394/394.
+
+- 2026-12-19 00:52 EST, PM: **next target: main `a012278f5c`** (CMake only: the core.chart_lossless timeout goes from 300 to 900 s after a windows-ci timeout; no code change). Please merge it when convenient and run your product guards.
