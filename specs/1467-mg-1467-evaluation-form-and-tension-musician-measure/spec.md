@@ -72,6 +72,7 @@ entering at B.
 ### Edge Cases
 
 - A note that starts in one section and rings into the next sounds in both.
+- A zero-length note sounds in the section where it starts.
 - Several parts with the same role count once for the role (the role count); the part trajectories still list each part.
 - A song without sections gives an empty texture and empty trajectories (nothing to trace), not an error.
 - The first section has no exits; every role sounding there is an entry.
