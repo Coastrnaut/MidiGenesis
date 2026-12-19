@@ -69,7 +69,7 @@ execute_process(COMMAND "${TOOL}" notation_text_check ly "${_with}/score.ly" RES
 ps_check("score.ly check failed: ${_o}${_e}" _rc EQUAL 0)
 
 # Metre and tempo changes: 4/4 at 120 BPM, then 3/4 at 90 BPM from bar 2.
-ps_track(_line 10 Piano keys 0 0 false "[1,0,1920,60,90,0,false,\"\"],[2,1920,1440,62,90,0,false,\"\"]" "")
+ps_track(_line 10 Piano piano 0 0 false "[1,0,1920,60,90,0,false,\"\"],[2,1920,1440,62,90,0,false,\"\"]" "")
 tn_project("${WORK}/changes.mgproj" "{\"scale\":\"major\",\"tonic\":7}"
            "{\"bar\":0,\"denominator\":4,\"numerator\":4},{\"bar\":1,\"denominator\":4,\"numerator\":3}"
            "{\"microsPerQuarter\":500000,\"tick\":0},{\"microsPerQuarter\":666667,\"tick\":1920}" "${_line}")
