@@ -167,7 +167,7 @@ int dispatch() {
         if (!st.ok()) return 1;
         Coordinator c(*st.state, SessionConfig{});
         const auto rd = c.toJson()["role_dispatch"];
-        const auto r = complete(rd, "not run");
+        auto r = complete(rd, "not run");
         check(rd["dispatched"].asArray().empty() && r["harmonic_analyst"] == "not_started" && r["melody_specialist"] == "not_in_session",
               "not run: session roles not_started, others not_in_session");
     }
@@ -177,7 +177,7 @@ int dispatch() {
         const auto status = c.run();
         check(status == SessionStatus::Completed, "default session completes");
         const auto rd = c.toJson()["role_dispatch"];
-        const auto r = complete(rd, "default");
+        auto r = complete(rd, "default");
         for (const auto& role : c.roleOrder()) check(dispatched(rd, role), "default: " + role + " dispatched");
         check(rd["dispatched"].asArray().back().asString() == "reviewer", "default: reviewer last");
         check(r["lead_composer"] == "not_in_session" && r["melody_specialist"] == "not_in_session", "default: left-out roles not_in_session");
@@ -189,7 +189,7 @@ int dispatch() {
         Coordinator c(*st.state, cfg);
         c.run();
         const auto rd = c.toJson()["role_dispatch"];
-        const auto r = complete(rd, "step budget");
+        auto r = complete(rd, "step budget");
         int budget = 0;
         for (const auto& [role, why] : r) budget += why == "step_budget";
         check(budget >= 1 && !c.usage().skippedRoles.empty(), "step budget: skipped roles have reason step_budget");
@@ -201,7 +201,7 @@ int dispatch() {
         c.cancel();
         check(c.run() == SessionStatus::Cancelled, "cancelled session");
         const auto rd = c.toJson()["role_dispatch"];
-        const auto r = complete(rd, "cancelled");
+        auto r = complete(rd, "cancelled");
         check(rd["dispatched"].asArray().empty() && r["harmonic_analyst"] == "cancelled" && r["reviewer"] == "cancelled",
               "cancelled: session roles cancelled, reviewer not dispatched");
     }
@@ -209,13 +209,13 @@ int dispatch() {
         auto st = CompositionState::create(project());
         SessionConfig cfg;
         CompositionBrief brief;
-        brief.genre = "pop";
-        brief.form = {"verse", "chorus"};
+        brief.genre = "synthwave";  // as the MG-218 coordination test that stages a lead plan
+        brief.durationSeconds = 30;
         cfg.brief = brief;
         Coordinator c(*st.state, cfg);
         const auto status = c.run();
         const auto rd = c.toJson()["role_dispatch"];
-        const auto r = complete(rd, "awaiting approval");
+        auto r = complete(rd, "awaiting approval");
         if (status == SessionStatus::AwaitingApproval)
             check(dispatched(rd, "lead_composer") && r["harmonic_analyst"] == "awaiting_approval" && r["reviewer"] == "awaiting_approval",
                   "awaiting approval: lead dispatched, the rest awaiting_approval");
