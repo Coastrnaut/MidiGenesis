@@ -93,6 +93,8 @@ Research rescores the 165 v1 titles with `target score`; every result is byte-id
 - **FR-007**: No graded term, family score, GRADED value or CHART formula MUST change; only the v4 range gate row of a
   check changes.
 - **FR-008**: `editGates` (the gate set callable by the §9 harness) MUST apply the same parent-relative range row.
+- **FR-009**: The range row's code stays `chart.gate.range`; the report schema id `mg.target.check/1` is unchanged, only
+  the v4 row's detail becomes the list of failing lanes (FR-005).
 
 ### Key Entities
 
@@ -105,8 +107,9 @@ Research rescores the 165 v1 titles with `target score`; every result is byte-id
 
 - **SC-001**: The planted cases of AC-1, AC-2 and AC-3 give pass, fail and fail on the v4 range row
   (analysis.fault_range_parent_relative).
-- **SC-002**: Rescoring the 165 v1 parents with `target score` gives byte-identical reports before and after (AC-4),
-  shown on the combined §9 rerun record.
+- **SC-002**: This feature alone leaves every `target score` report byte-identical (AC-4): the 165 v1 parents rescored
+  with the locked RnB file on a build with MG-3721 and without MG-3722 match the lock's v1-check-songs.json values. The
+  combined §9 rerun reports the v1 165 before and after all branch changes together (MG-3722 moves bounds on purpose).
 - **SC-003**: In the combined §9 rerun, no C0 identity rewrite is refused by the range gate.
 
 ## Assumptions
