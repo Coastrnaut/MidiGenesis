@@ -18,3 +18,8 @@
 
 - [ ] T006 tests/core_standalone/role_screen_check.cpp (args ac1..ac4) and four registrations backlog.cap_0219.* in tests/core/CMakeLists.txt (SC-001..004)
 - [ ] T007 Build the check's target and run the four tests
+
+## Dependencies
+
+T001 first; T002-T004 (US1) and T005 (US2) touch only the one module and follow T001 in order; T006 after T002-T005; T007
+last. MVP: US1 (T001-T004).
