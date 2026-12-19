@@ -17,8 +17,8 @@ Answered with documented, reversible defaults (autonomous run, no owner question
   session JSON, beside `usage`, with `dispatched` (role ids) and `never_run` (objects `{role, reason}`), both in the
   built-in role-profile order except `dispatched`, which is in run order.
 - Q: When several reasons fit a role that never ran, which one is recorded? → A: The first that applies in this order:
-  `not_runnable`, `not_in_session`, then the session's state at that role's turn (`step_budget`, `cancelled`,
-  `awaiting_approval`, `failed`).
+  `dispatcher` (the coordinator profile), `not_runnable`, `not_in_session`, then the session's state at that role's turn
+  (`step_budget`, `cancelled`, `awaiting_approval`, `failed`, `not_started`).
 - Q: Is the reviewer dispatched when the session stops before the review step (cancelled or awaiting approval)? → A: No;
   it is dispatched only when the review step ran, otherwise never-run with the session's reason.
 - Q: Which list of roles counts as "every shipped role profile"? → A: The 20 built-in role profiles of the role registry
@@ -104,12 +104,14 @@ and the never-run list together hold every built-in role profile exactly once, e
 - **FR-004**: The registry validation of all role tool sets MUST report no issues after the change, and the role-set
   rule check MUST still refuse a set over the cap.
 - **FR-005**: A coordinator session's record MUST contain a role dispatch section with a dispatched list (roles whose
-  turn came, in run order) and a never-run list (every other built-in role profile with a reason from: `not_runnable`,
-  `not_in_session`, `step_budget`, `cancelled`, `awaiting_approval`, `failed`).
+  turn came, in run order) and a never-run list (every other built-in role profile with a reason from: `dispatcher`
+  (the coordinator profile itself, which runs the session and is never a role step), `not_runnable`, `not_in_session`,
+  `step_budget`, `cancelled`, `awaiting_approval`, `failed`, `not_started` (the session has not been run yet)).
 - **FR-006**: Together the two lists MUST name each of the 20 built-in role profiles exactly once, in every session
   status.
-- **FR-006a**: A never-run role's reason MUST be the first that applies in the order `not_runnable`, `not_in_session`,
-  then the session's state at its turn (`step_budget`, `cancelled`, `awaiting_approval`, `failed`).
+- **FR-006a**: A never-run role's reason MUST be the first that applies in the order `dispatcher`, `not_runnable`,
+  `not_in_session`, then the session's state at its turn (`step_budget`, `cancelled`, `awaiting_approval`, `failed`,
+  `not_started`).
 - **FR-007**: A completeness check MUST exist that fails on a record leaving out a role, naming a role twice or naming
   an unknown role.
 - **FR-008**: No benefit of the new critic tools is claimed; the run log or record makes no quality statement about them.
