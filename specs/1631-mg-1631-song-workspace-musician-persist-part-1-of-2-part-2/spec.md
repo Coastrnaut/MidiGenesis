@@ -51,12 +51,12 @@ limit message.
 
 ---
 
-### User Story 2 - The same from the command line and the assistant (Priority: P2)
+### User Story 2 - The same from the command line (Priority: P2)
 
-The musician runs the compose command with a time limit in seconds; an assistant calls the compose tool the same way.
-Both show the time stop: the limit message on one line and the remaining parts listed after it.
+The musician runs the compose command with a time limit in seconds. It shows the time stop: the limit message on one
+line and the remaining parts listed after it.
 
-**Why this priority**: the command line and the assistant tool are the two ways the whole-song compose is started.
+**Why this priority**: the command line is where a person starts a whole-song compose with options.
 
 **Independent Test**: run the command with the smallest limit, read its text and its JSON answer.
 
@@ -95,7 +95,6 @@ Both show the time stop: the limit message on one line and the remaining parts l
 - **FR-008**: The compose command MUST accept a time limit in whole seconds (1..604,800) and print the limit message
   and, separately, the remaining parts; its JSON answer MUST include the time stop record; it MUST end with the
   budget exit code (9) after a time stop.
-- **FR-009**: The assistant compose tool MUST return the same time stop record in its result.
 
 ### Key Entities
 
@@ -117,7 +116,9 @@ Both show the time stop: the limit message on one line and the remaining parts l
 ## Assumptions
 
 - The record's test name `backlog.cap_0228.ac02_time_stop_keeps_last_section` is used for the new check.
-- "Generation" is the whole-song compose (command line, assistant tool); other generators have no time limit.
+- "Generation" is the whole-song compose. The command line gets the time limit. The assistant tool (song.compose_draft)
+  keeps its published input and output schemas unchanged and sets no time limit; offering one there changes a published
+  tool contract and is left to a later id. Other generators have no time limit.
 - Sections are complete only when all their parts in all stages are written; with stages run over the whole song, an
   early stop can leave no complete section while keeping every written part.
 
