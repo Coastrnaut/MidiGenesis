@@ -10,6 +10,18 @@
 rhythmically varied) and fragments in other roles." Test `core.theme_search.transforms_and_roles` [fail: only exact
 matches in the theme's own track are found]. Split part 5 of CAP-0151 (artifact: theme search); actor: musician.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run: each answer is a documented, reversible lead default.
+
+- Q: How is the musician's theme given to the search? → A: As a list of notes (as in MG-680/687): the caller passes the selected notes; the search takes the highest note per onset.
+- Q: Which role name does a hit carry? → A: The track's role as the score names it (lead, bass, pad, chords, strings, ...), the same text the score's role names use.
+- Q: Are retrograde statements in scope? → A: No; only the inversion is added here (retrograde stays a later id), which matches the AC's list.
+- Q: Which options does the search take? → A: The MG-680 development options, unchanged and applied to both the direct and the inverted search; they are echoed in the report.
+- Q: Is the source excluded from the hit list? → A: No; it is listed once with `source: true` so the musician sees the reference place.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find every place my theme comes back (Priority: P1)
