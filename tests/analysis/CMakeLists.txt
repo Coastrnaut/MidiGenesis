@@ -123,3 +123,11 @@ foreach(_tg_case rules term_shapes families threshold genres gate blocks clash w
     add_test(NAME analysis.fault_${_tg_case} COMMAND mg_core_tests v4_target_check ${_tg_case})
     set_tests_properties(analysis.fault_${_tg_case} PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check ${_tg_case}: OK" TIMEOUT 300)
 endforeach()
+# Wave-1 group G023: read-only song measures on planted songs. MG-1647: the expectation explanation names only the
+# model's inputs.
+mg_test_program(mg_core_tests song_measure_check "${CMAKE_CURRENT_LIST_DIR}/song_measure_check.cpp")
+target_link_libraries(song_measure_check PRIVATE mg_core)
+mg_apply_flags(song_measure_check)
+add_test(NAME backlog.cap_0233.ac01_expectation_explanation_only_model_inputs COMMAND mg_core_tests song_measure_check expectancy)
+set_tests_properties(backlog.cap_0233.ac01_expectation_explanation_only_model_inputs PROPERTIES
+    PASS_REGULAR_EXPRESSION "song_measure_check expectancy: OK" TIMEOUT 300)
