@@ -58,6 +58,9 @@ report lines.
   to the same file of the command-line export; the report is still shown, because it describes the song file the export built.
 - The export is cancelled at the replace question: nothing is written and no report is shown.
 - Muted tracks left out (both sides with the same choice): both exports leave out the same tracks.
+- The export fails (a write error, a refused folder): the dialog shows the failure as today and no report lines, because no
+  song file was written; the command exits with its error code and prints no report either.
+- Report lines are compared exactly as text, including their order; a missing, extra or reordered line fails the test.
 
 ## Requirements *(mandatory)*
 
