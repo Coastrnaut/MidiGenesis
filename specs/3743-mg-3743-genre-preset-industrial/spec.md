@@ -15,6 +15,17 @@ default preset (the fallback is announced, never silent). The adherence check th
 compiler understood (tempo, key, ...), so a song that ignored the requested genre reads as fully adherent. Words such
 as "electronic", "folk" or "rap" are deliberately not aliases (they fit several presets) and fall back the same way.
 
+## Clarifications
+
+### Session 2026-12-19 (autonomous defaults, recorded as reversible lead decisions)
+
+- Q: Is the unmatched-genre adherence item hard (weight 2) or soft (weight 1)? → A: soft, like the existing genre item;
+  it lowers the score without setting `hard_violations` (FR-006).
+- Q: Should a prompt with no genre word at all get a "not checked" genre item? → A: no; nothing was asked, so the
+  output stays byte-identical (User Story 2 scenario 3).
+- Q: Which suggestion is given for a word with no close preset? → A: every listed word carries at least one suggested
+  preset in the fixed list; words with no reasonable neighbour are not put on the list (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Industrial and metal prompts get their own presets (Priority: P1)
