@@ -2,6 +2,8 @@
 #include "midigenesis/analysis/section_cadence.h"
 
 #include <algorithm>
+#include <optional>
+#include <string>
 
 #include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/theory/checkers_harmony.h"
@@ -212,6 +214,68 @@ std::string sectionCadenceKeyName(const KeySignature& k) {
 SectionCadenceReport sectionCadences(const Composition& c) { return readAll(c, std::nullopt); }
 
 SectionCadenceReport sectionCadencesInKey(const Composition& c, const KeySignature& key) { return readAll(c, key); }
+
+namespace {
+
+// MG-2035: the notes-only key of the notes starting inside [first bar, first bar + bars), when defined and untied.
+std::optional<KeySignature> localKeyOf(const Composition& c, const Section& s) {
+    const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+    Composition part = c;
+    part.keyDeclared = false;
+    part.keyChanges.clear();
+    part.chords.clear();
+    for (auto& t : part.tracks)
+        t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start < a || n.start >= b; }), t.notes.end());
+    KeyOptions o;
+    o.mode = KeyMode::NotesOnly;
+    const auto e = estimateKeyWith(part, o);
+    if (!e.ok() || !e->defined || e->tied || !e->key) return std::nullopt;
+    return *e->key;
+}
+
+}  // namespace
+
+SectionCadenceReport sectionCadencesLocalKey(const Composition& c) {
+    SectionCadenceReport r;
+    std::optional<KeySignature> estimate;
+    if (!c.keyDeclared) {
+        KeyOptions o;
+        o.mode = KeyMode::NotesOnly;
+        if (auto e = estimateKeyWith(c, o); e.ok() && e->key) estimate = *e->key;
+    }
+    std::vector<Section> spans;
+    for (const auto& s : c.sections)
+        if (s.bars > 0) spans.push_back(s);
+    if (c.sections.empty()) {
+        // No sections: 8-bar windows from bar 0, the last one shorter.
+        Tick end = 0;
+        for (const auto& t : c.tracks)
+            for (const auto& n : t.notes) end = std::max(end, n.end());
+        if (end > 0) {
+            const int lastBar = c.timeMap.tickToBar(end - 1).bar;
+            for (int bar = 0, w = 1; bar <= lastBar; bar += 8, ++w) {
+                Section s;
+                s.label = "window " + std::to_string(w);
+                s.startBar = bar;
+                s.bars = std::min(8, lastBar + 1 - bar);
+                spans.push_back(s);
+            }
+        }
+    }
+    int index = 0;
+    for (const auto& s : spans) {
+        KeyAt k = keyInForce(c, s.startBar + s.bars - 1, estimate);
+        if (k.source != "key_change") {
+            if (const auto local = localKeyOf(c, s)) {
+                k.key = *local;
+                k.known = true;
+                k.source = "local_estimate";
+            }
+        }
+        r.sections.push_back(readSection(c, s, index++, k));
+    }
+    return r;
+}
 
 bool sectionCadenceCloses(const std::string& subtype) { return subtype == "PAC" || subtype == "IAC" || subtype == "HC"; }
 

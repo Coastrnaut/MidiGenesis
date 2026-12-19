@@ -125,7 +125,7 @@ bool followsVoicing(TrackRole role);
 // Moves the voices of every chord (notes with the same start and three or more pitch classes) into the named shape. A
 // voice is the highest note of a pitch class; lower doubles stay. The shape is built on the close position below the
 // highest voice: close; open (second voice from the bottom up an octave); drop2 and drop3 (second or third voice from
-// the top down an octave, three voices: the second); spread (lowest voice down an octave). It is tried as it is, an
+// the top down an octave, three voices: the second and the third, MG-2035); spread (lowest voice down an octave). It is tried as it is, an
 // octave higher and an octave lower; a chord that then leaves [low, high] or falls on a note that still sounds stays.
 // Starts, lengths, velocities and the order of `notes` are unchanged. Returns the number of chords in the named shape.
 std::size_t applyVoicing(std::vector<Note>& notes, const std::string& voicing, int low, int high);

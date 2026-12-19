@@ -164,7 +164,7 @@ std::vector<ConstructInfo> build() {
            {{"close", "Chord tones within one octave below the highest."},
             {"open", "Close, with the second voice from the bottom an octave higher."},
             {"drop2", "Close, with the second voice from the top an octave lower."},
-            {"drop3", "Close, with the third voice from the top an octave lower (three voices: the second)."},
+            {"drop3", "Close, with the third voice from the top an octave lower (three voices: the second and the third, MG-2035)."},
             {"spread", "Close, with the lowest voice an octave lower."}});
     values("cadence", "/harmonies/*/cadences/*/type", "CADENCE ", R::Validated, "MG-152",
            {{"authentic", "The cadence bar must move dominant to tonic (mgl.harm.cadence_mismatch otherwise); the melody lands on the tonic by step."},

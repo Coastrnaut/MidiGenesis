@@ -622,8 +622,13 @@ std::vector<int> voicingShape(std::vector<int> voices, const std::string& voicin
     std::sort(voices.begin(), voices.end(), std::greater<>());
     const std::size_t n = voices.size();
     if (voicing == "open") voices[n - 2] += 12;
-    else if (voicing == "drop2" || (voicing == "drop3" && n < 4)) voices[1] -= 12;
-    else if (voicing == "drop3") voices[2] -= 12;
+    else if (voicing == "drop2") voices[1] -= 12;
+    else if (voicing == "drop3" && n == 3) {
+        // MG-2035 (version change): on three voices drop3 is drop 2 and 3 (second and third from the top an octave
+        // down), so it differs from drop2 (second only) and spread (lowest only). Before, it gave the drop2 notes.
+        voices[1] -= 12;
+        voices[2] -= 12;
+    } else if (voicing == "drop3") voices[2] -= 12;
     else if (voicing == "spread") voices[n - 1] -= 12;
     return voices;
 }

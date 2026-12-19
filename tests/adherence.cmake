@@ -29,3 +29,13 @@ target_link_libraries(chord_fit_span_check PRIVATE mg_core)
 mg_apply_flags(chord_fit_span_check)
 add_test(NAME evaluation.chord_fit_span COMMAND mg_core_tests chord_fit_span_check)
 set_tests_properties(evaluation.chord_fit_span PROPERTIES PASS_REGULAR_EXPRESSION "chord_fit_span_check: OK" TIMEOUT 300)
+
+# MG-2035: local-key section cadences, three-voice counterpoint review, distinct voicing modes. Qt-free.
+mg_test_program(mg_core_tests harmony_create_check core_standalone/harmony_create_check.cpp)
+target_link_libraries(harmony_create_check PRIVATE mg_core)
+mg_apply_flags(harmony_create_check)
+add_test(NAME backlog.cap_0453.ac01_apply_local_key_cadence_check COMMAND mg_core_tests harmony_create_check local_key)
+add_test(NAME backlog.cap_0453.ac02_extend_counterpoint_review_three_voi COMMAND mg_core_tests harmony_create_check three_voice)
+add_test(NAME backlog.cap_0453.ac03_realize_chord_voicing_mode_note COMMAND mg_core_tests harmony_create_check voicing)
+set_tests_properties(backlog.cap_0453.ac01_apply_local_key_cadence_check backlog.cap_0453.ac02_extend_counterpoint_review_three_voi
+                     backlog.cap_0453.ac03_realize_chord_voicing_mode_note PROPERTIES PASS_REGULAR_EXPRESSION "harmony_create_check: OK" TIMEOUT 300)

@@ -76,8 +76,13 @@ std::vector<int> voiceChord(const theory::Chord& chord, const std::string& voici
     std::sort(v.begin(), v.end());
     const std::size_t n = v.size();
     if (voicing == "open" && n >= 3) v[1] += 12;
-    else if ((voicing == "drop2" || (voicing == "drop3" && n < 4)) && n >= 3) v[n - 2] -= 12;
-    else if (voicing == "drop3" && n >= 4) v[n - 3] -= 12;
+    else if (voicing == "drop2" && n >= 3) v[n - 2] -= 12;
+    else if (voicing == "drop3" && n == 3) {
+        // MG-2035 (version change): on three voices drop3 is drop 2 and 3, the second and third voices from the top
+        // each an octave down. Before, it moved the same voice as drop2 and gave the drop2 notes.
+        v[1] -= 12;
+        v[0] -= 12;
+    } else if (voicing == "drop3" && n >= 4) v[n - 3] -= 12;
     else if (voicing == "spread" && n >= 1) v[0] -= 12;
     std::sort(v.begin(), v.end());
     return v;
