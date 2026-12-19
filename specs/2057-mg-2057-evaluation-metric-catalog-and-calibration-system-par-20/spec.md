@@ -74,7 +74,7 @@ through the same shared handler, so both routes report the same revision, token,
   that branch's head version.
 - **FR-003**: The fields of the `song.read` answer MUST stay as they are: `branch` (the branch name), `revision`,
   `revision_token`, `plan_state`, `summary`, and `score` (canonical score text) only when `include_score` is true.
-- **FR-004**: For one branch, the revision id, revision token, plan state and canonical score text that `song.read` reports
+- **FR-004**: For one branch, the branch name, revision id, revision token, plan state and canonical score text that `song.read` reports
   MUST equal those the shared `snapshot.read` command returns.
 - **FR-005**: An unknown branch MUST be refused with the shared handler's error code on both routes, and no branch head or
   stored version may change.
