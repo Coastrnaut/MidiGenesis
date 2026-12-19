@@ -438,7 +438,7 @@ the file's alias table. Exit 0 on a pass (v4 CHART at or above the file's thresh
 error. `midigenesis target score FILE --rules RULES.json` scores one song with the song-level reasons only. Both
 commands also score each section (the parent's map in a check, the song's own in a score) and, for every family below
 the threshold, print where it is lowest (MG-3717): `family F low in section S "NAME" (bars A-B): 0.412 (v1 0.733);
-terms: METRIC raise|lower, ...` (no `(v1 ...)` in a score). The JSON carries `section_families` and `low_sections` per
+terms: metric raise|lower, ...` (no `(v1 ...)` in a score). The JSON carries `section_families` and `low_sections` per
 song. These lines only say where to look; they never change CHART, the gates or the verdict. The files
 under `resources/target/` are synthetic.
 

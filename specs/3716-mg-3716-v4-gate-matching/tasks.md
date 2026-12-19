@@ -32,7 +32,7 @@ None (no shared prerequisite beyond T001).
 ## Phase 6: Polish and evidence
 
 - [X] T007 Register analysis.fault_gate_matching (mg_core_tests v4_target_check gate_matching DIR) in tests/analysis/CMakeLists.txt, reconfigure, build midigenesis and mg_core_tests through the build token
-- [ ] T008 Run the targeted tests through the test pool: ^analysis\.fault_ and ^cli\.fault_check (tests/ and CMake touched: also the agent-ninja-product preset before the final report)
+- [X] T008 Run the targeted tests through the test pool: ^analysis\.fault_ and ^cli\.fault_check (tests/ and CMake touched: also the agent-ninja-product preset before the final report)
 - [X] T009 Copy the built midigenesis.exe and its Qt DLLs to MidiGenesis-tmp/chart2/lock-fix-<sha>/bin with SHA256SUMS; rescore the 165 v1 parents with lock/chart2-rnb.json through a copy of lock/v1_check.py and compare CHART and graded with lock/v1-check-songs.json (SC-004)
 - [X] T010 Re-run the pilot's gate cases (log/<id>/c*.json V1/V4 pairs, read only) with old and new binaries and list the note_count and onset_shift reasons before and after (SC-005, SC-006)
 
