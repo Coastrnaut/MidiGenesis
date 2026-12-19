@@ -8,6 +8,16 @@
 
 **Input**: Ledger acceptance of MG-1495 (AC-1): "The person can audition the song with its accent grid shifted, and the MIDI stays unchanged. Test backlog.cap_0162.ac01_audition_shifted_accent_grid [fail: The shifted grid is written into the song, or nothing is heard.]"
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: no blocking questions); each answer is the recommended default, recorded as a reversible decision.
+
+- Q: Which position does a note between two sixteenths belong to? → A: The sixteenth it starts in (its offset from the bar start divided by a sixteenth, rounded down); the note is never moved in time.
+- Q: Does the audition follow the song's mute and solo settings? → A: Yes; it renders like the other offline previews, so muted parts stay silent and solo is respected.
+- Q: How are fractional velocities rounded? → A: To the nearest whole number, halves away from zero, then kept within 1..127.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear the accents moved, keep the song (Priority: P1)
