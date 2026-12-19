@@ -94,11 +94,12 @@ Before approving a plan, the operator reads the exact outbound text of cell 1 in
 - **FR-001**: The factory CLI route MUST compute the bytes it expects from the planned request with the same composition the CLI invoker uses for the bytes it transmits: the system text, a blank line, then the user turn; the user turn alone when there is no system text. One shared composition rule serves the invoker, the factory route and the studio preview.
 - **FR-002**: The transmitted side MUST keep the system text; the studio route's `cli.preview_mismatch` check and its `sent_sha256` stay as they are.
 - **FR-003**: Any difference between the expected and the transmitted bytes MUST refuse the send with `factory.transmit_mismatch` before the program starts.
-- **FR-004**: For the CLI route, `reached_model` in the attempt record's bench part MUST be true only when the CLI program actually started.
+- **FR-004**: For the CLI route, `reached_model` in the attempt record's bench part MUST be true only when the CLI program actually started, meaning its process was started successfully; a refusal before the start (argument checks, auth preflight, transmit check, send guard) and a start failure count as not started, whatever the stream or the configuration says.
 - **FR-005**: For the CLI route, `model_served` MUST be the model the stream reported, and empty when the program did not start or the stream reported none; the pinned model is never recorded as served.
 - **FR-006**: A send refused before the start (preflight, transmit mismatch, start failure) MUST record 0 input and 0 output tokens.
 - **FR-007**: The dry-run (`factory plan`) output MUST print cell 1's system text, exactly, between marker lines, before its request text, when the cell has a system text; output for cells without one is unchanged.
 - **FR-008**: The planned request bytes, system bytes, their sha256 values and the plan sha256 MUST NOT change; existing X3/X4 plans and consents stay valid.
+- **FR-009**: The change MUST keep the route's existing rules: one call per send with no retry or automatic resend, no silent switch to another route or provider, consent before the first call, and no real provider call in any test (the fake claude stands in).
 
 ### Key Entities
 
