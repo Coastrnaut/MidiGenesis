@@ -10503,3 +10503,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3765 — section selectors like chorus[last]
 
 **Dependency:** MG-3748. **Spec slug:** mg-3765-section-selectors-last. **Scope:** Section selectors accept chorus[last], chorus[2] and similar across the CLI and MCP. **Acceptance:** AC-1: chorus[last] and chorus[N] select the planted sections. AC-2: an index out of range is a bad-argument error.
+
+#### MG-3766 — declared tunings widen a lane's range bound
+
+**Dependency:** MG-3722. **Spec slug:** mg-3766-declared-tuning-range. **Scope:** A declared tuning (drop D, drop C, 5- or 7-string) widens that lane's range bound by the tuning offset so it does not trip the range gate; built after the CHART re-lock, not on the remedy branch. **Acceptance:** AC-1: a planted drop-D guitar lane with a low D passes range. AC-2: the same lane without the declared tuning fails range. AC-3: a planted 5-string bass lane with a low B passes range when declared.
