@@ -37,8 +37,8 @@ of the sounding chord; at 1 the engine has no chord preference.
 
 **Why this priority**: the musician needs a control whose effect they can predict and measure.
 
-**Independent Test**: generate a line on the catalog fixture (D minor, i-VI-III-VII, 8 bars) at dial 1, 4 and 16 for seeds
-1..5 and read `harmony.chord_tone_ratio` of each.
+**Independent Test**: generate a line on the catalog fixture (D minor, i-VI-III-VII, 8 bars, register 60..84, lead role) at dial 1, 4
+and 16 for seeds 1..5 and read `harmony.chord_tone_ratio` of each.
 
 **Acceptance Scenarios**:
 
