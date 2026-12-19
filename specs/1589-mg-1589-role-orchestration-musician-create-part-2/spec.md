@@ -12,6 +12,14 @@ the session coordinator runs 14 of the 20 documented roles: `harmony_specialist`
 `counterpoint_specialist`, `expression_specialist`, `genre_specialist` and `coordinator` cannot be listed for a session,
 and the AI song flow always runs one fixed role list (the default session roles plus the five generation specialists).
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Where do the five newly runnable roles run in a session? → A: In the proposal stage, right after `music_theorist` and before the generation specialists, in profile order (harmony, percussion, counterpoint, expression, genre); the stage sort keeps every other role where it was (default; reversible).
+- Q: Is the musician's role choice remembered for the next song? → A: No. Each plan review starts from the default list; the chosen list is kept with the run (the existing resume record already stores the session's roles), so a resumed run uses it.
+- Q: What does the panel do with a choice that needs a companion role? → A: It allows the choice and refuses the approval with the coordinator's own reason (for example "revision_specialist needs the independent_critic earlier in the session"); nothing is started.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The musician chooses which roles work on the song (Priority: P1)
@@ -59,8 +67,8 @@ song, and its run log holds at least one entry by that role.
 
 ### Edge Cases
 
-- A role needs a companion (`revision_specialist` needs `independent_critic`): the panel says so and the flow refuses
-  the approval with that reason instead of starting a broken session.
+- A role needs a companion (`revision_specialist` needs `independent_critic`): the flow refuses the approval with the
+  coordinator's reason instead of starting a broken session.
 - `reviewer` always runs (it merges proposals) and `coordinator` always coordinates: the panel shows them as always on.
 - Choosing no role other than the always-on ones: approval is refused with "choose at least one role".
 - A stored resume record lists a role list: resume uses the same list (as today).
