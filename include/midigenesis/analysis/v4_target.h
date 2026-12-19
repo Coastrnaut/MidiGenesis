@@ -144,6 +144,32 @@ struct Faults {
 };
 // The lane class of a track under the rules (drums, bass, comping, sustained, horn, lead, other).
 std::string laneClass(const Rules& rules, const Track& track);
+// MG-3721: per lane name, the out-of-range notes of one song and the largest margin (semitones past the bound a note
+// breaks), under the range family's bounds; tracks sharing a name are summed. nullopt when range is not configured.
+struct LaneRange {
+    int notes = 0;
+    int margin = 0;
+};
+std::optional<std::map<std::string, LaneRange>> rangeByLane(const SongInput& song, const Rules& rules);
+// MG-3722 (owner decision 302; research §18.4 and P3): the range check's bounds by General MIDI program (0-based),
+// with the cited sources in specs/3722-mg-3722-instrument-range-bounds/spec.md. family: keyboard, guitar, bass,
+// strings, voice, brass, winds, synth or other; open = no bound. industrialLead widens guitar to 91.
+struct RangeFamily {
+    std::string family;
+    bool open = false;
+    int low = 0, high = 127;
+};
+RangeFamily rangeFamilyFor(int program, bool industrialLead);
+// One non-drum lane (file order) under the range check: program after the rules override, role word, family, bounds,
+// note counts, largest margin, whether the role word names the program's family, and diagnostic = margin above 12.
+struct LaneReport {
+    std::string name, role;
+    int program = 0;
+    RangeFamily range;
+    int notes = 0, outOfRange = 0, margin = 0;
+    bool roleAgrees = true, diagnostic = false;
+};
+std::vector<LaneReport> laneReports(const SongInput& song, const Rules& rules);
 // Located faults of one song. `hook` is an MG-3687 lock-check record (only for v4 of a check; nullptr otherwise).
 Faults locateFaults(const SongInput& song, const Rules& rules, const Plan& plan, const Json* hook);
 

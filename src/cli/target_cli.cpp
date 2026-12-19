@@ -20,6 +20,7 @@ int targetUsage() {
                  "  midigenesis target check V1 V4 --rules RULES.json [--genre G] [--dialect funk|industrial] [--plan PLAN.json]\n"
                  "      [--hook-check LOCKCHECK.json | --hook-lock LOCK.json] [--note-count-floor N] [--json] [--out FILE.json]\n"
                  "  midigenesis target score FILE --rules RULES.json [--genre G] [--dialect D] [--plan PLAN.json] [--json] [--out FILE.json]\n"
+                 "  midigenesis target lanes FILE --rules RULES.json [--dialect D] [--json]   (range family of each lane; writes nothing)\n"
                  "V1, V4, FILE: .mgchart (needs --dialect) or MIDI. Exit 0 PASS, 5 FAIL, 2 usage, 3 input or rules error.\n"
                  "The hook gate of a check is measured: a --hook-check record, else v1's hook notes (--hook-lock, or the plan's\n"
                  "\"hook\": {\"lead\", \"ids\"}) matched against V4 by lane, onset and duration; else it fails (hook not measured).\n"
@@ -98,8 +99,8 @@ void printText(const mg::Json& report, bool check) {
 int runTargetCommand(int argc, char** argv) {
     if (argc < 3) return targetUsage();
     const std::string sub = argv[2];
-    const bool check = sub == "check";
-    if (!check && sub != "score") return targetUsage();
+    const bool check = sub == "check", lanes = sub == "lanes";
+    if (!check && !lanes && sub != "score") return targetUsage();
     std::vector<std::string> files;
     std::map<std::string, std::string> opts;
     bool json = false;
@@ -119,6 +120,7 @@ int runTargetCommand(int argc, char** argv) {
     }
     if (files.size() != (check ? 2u : 1u) || !opts.count("--rules")) return targetUsage();
     if (!check && (opts.count("--hook-check") || opts.count("--hook-lock") || opts.count("--note-count-floor"))) return targetUsage();
+    if (lanes && (opts.count("--genre") || opts.count("--plan") || opts.count("--out"))) return targetUsage();
     if (opts.count("--hook-check") && opts.count("--hook-lock")) return targetUsage();
     std::optional<mg::chart::Dialect> dialect;
     if (opts.count("--dialect")) {
@@ -159,6 +161,35 @@ int runTargetCommand(int argc, char** argv) {
         if (auto st = tg::checkLockRecord(j.value()); !st) return refuse(st.error().code, st.error().message);
         in.hook = j.value();
         in.hookSha256 = mg::sha256Hex(t.value());
+    }
+    if (lanes) {  // MG-3722: the range family of each non-drum lane, for the role census; reads only
+        auto s = load(files[0], dialect);
+        if (!s.ok) return s.rc;
+        mg::Json rows = mg::Json::array();
+        for (const auto& l : tg::laneReports(s.song, rules.value())) {
+            mg::Json row = mg::Json(mg::JsonObject{{"name", mg::Json(l.name)}, {"program", mg::Json(l.program)}, {"role", mg::Json(l.role)},
+                                                   {"family", mg::Json(l.range.family)}, {"open", mg::Json(l.range.open)}});
+            row["low"] = l.range.open ? mg::Json() : mg::Json(l.range.low);
+            row["high"] = l.range.open ? mg::Json() : mg::Json(l.range.high);
+            row["notes"] = mg::Json(l.notes);
+            row["out_of_range"] = mg::Json(l.outOfRange);
+            row["margin"] = mg::Json(l.margin);
+            row["role_agrees"] = mg::Json(l.roleAgrees);
+            row["diagnostic"] = mg::Json(l.diagnostic);
+            rows.push(row);
+            if (!json)
+                std::cout << l.name << " program " << l.program << " role " << l.role << " family " << l.range.family << " "
+                          << (l.range.open ? std::string("open") : std::to_string(l.range.low) + ".." + std::to_string(l.range.high))
+                          << " notes " << l.notes << " out " << l.outOfRange << " margin " << l.margin
+                          << (l.roleAgrees ? " agrees" : " disagrees") << "\n";
+        }
+        if (json)
+            std::cout << mg::Json(mg::JsonObject{{"schema", mg::Json("mg.target.lanes/1")},
+                                                 {"input", mg::Json(mg::JsonObject{{"kind", mg::Json(s.song.kind)}, {"sha256", mg::Json(s.song.sha256)}})},
+                                                 {"lanes", rows}})
+                             .dump(2)
+                      << "\n";
+        return 0;
     }
     if (opts.count("--out") && std::filesystem::exists(opts["--out"])) return refuse("target.output.exists", opts["--out"] + " exists");
     mg::Json report;

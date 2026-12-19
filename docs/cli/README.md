@@ -442,6 +442,14 @@ terms: metric raise|lower, ...` (no `(v1 ...)` in a score). The JSON carries `se
 song. These lines only say where to look; they never change CHART, the gates or the verdict. The files
 under `resources/target/` are synthetic.
 
+In a check the v4 range row compares v4 with its parent lane by lane (MG-3721): it fails only when a lane gains
+out-of-range notes or its largest margin grows; v1's row and `target score` stay absolute. The range bounds come from
+each lane's General MIDI program, not its role word (MG-3722; table and sources in
+specs/3722-mg-3722-instrument-range-bounds/spec.md); `midigenesis target lanes FILE --rules RULES.json [--json]` lists
+each lane's program, role word, family, bounds, out-of-range notes and largest margin, and writes nothing.
+`target check --note-count-floor N` sets the notes a lane-section may always change by (MG-3716 amendment 001, default 1;
+0 is the literal 15 percent band).
+
 #### Read-only whole-song questions
 
 ```text

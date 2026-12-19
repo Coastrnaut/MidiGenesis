@@ -756,6 +756,128 @@ int hookCase() {
 
 }  // namespace
 
+// MG-3721 (research §18.3): the range row of a v4 check is parent-relative; v1's row and target score stay absolute.
+int rangeParentCase() {
+    auto v1 = baseSong();
+    lane(v1, "bass").notes[0].pitch = 20;  // below every bass bound: an out-of-range parent
+    const auto r = rules(passingTerms(v1), withFaults({"range", "parse", "clash"}));
+    auto rangeRow = [&](const tg::SongInput& v4) {
+        for (const auto& g : tg::checkTarget(v1, v4, r, hooked(v1))["v4"]["gate"].asArray())
+            if (g["reason"].asString() == "range") return g;
+        return Json();
+    };
+    const auto lanes1 = tg::rangeByLane(v1, r);
+    TG_CHECK(lanes1 && lanes1->at("bass").notes == 1 && lanes1->at("bass").margin > 0 && lanes1->at("keys").notes == 0);
+    // AC-1: an edit of another lane adds nothing out of range: pass; the v1 row still fails with the absolute count.
+    auto keysEdit = v1;
+    lane(keysEdit, "keys").notes[0].pitch = 65;
+    const Json report = tg::checkTarget(v1, keysEdit, r, hooked(v1));
+    TG_CHECK(rangeRow(keysEdit)["status"].asString() == "pass");
+    TG_CHECK(rangeRow(keysEdit)["code"].asString() == "chart.gate.range");
+    TG_CHECK(gateStatus(report["v1"]["gate"], "range") == "fail" && hasReason(report["v1"], "range"));
+    TG_CHECK(report["v4"]["faults"]["counts"]["range"].asInt() == 1);  // the located faults list is unchanged
+    TG_CHECK(gateStatus(tg::editGates(v1, keysEdit, r)["gate"], "range") == "pass");
+    TG_CHECK(gateStatus(tg::checkTarget(v1, v1, r, hooked(v1))["v4"]["gate"], "range") == "pass");
+    // AC-2: one added out-of-range note in a lane fails and names the lane.
+    auto added = v1;
+    lane(added, "bass").notes[1].pitch = 20;
+    const Json a = rangeRow(added);
+    TG_CHECK(a["status"].asString() == "fail" && a["detail"].size() == 1);
+    TG_CHECK(a["detail"].asArray()[0]["lane"].asString() == "bass" && a["detail"].asArray()[0]["kind"].asString() == "added");
+    TG_CHECK(a["detail"].asArray()[0]["v1_notes"].asInt() == 1 && a["detail"].asArray()[0]["v4_notes"].asInt() == 2);
+    TG_CHECK(gateStatus(tg::editGates(v1, added, r)["gate"], "range") == "fail");
+    // AC-3: the parent's note pushed further out widens the margin and fails.
+    auto widened = v1;
+    lane(widened, "bass").notes[0].pitch = 17;
+    const Json w = rangeRow(widened);
+    TG_CHECK(w["status"].asString() == "fail" && w["detail"].asArray()[0]["kind"].asString() == "widened");
+    TG_CHECK(w["detail"].asArray()[0]["v4_margin"].asInt() == w["detail"].asArray()[0]["v1_margin"].asInt() + 3);
+    // A fault removed by the edit passes; a fault moved inward plus a new one in the same lane fails on the count.
+    auto fixed = v1;
+    lane(fixed, "bass").notes[0].pitch = 36;
+    TG_CHECK(rangeRow(fixed)["status"].asString() == "pass");
+    auto swap = v1;
+    lane(swap, "bass").notes[0].pitch = 36;
+    lane(swap, "bass").notes[1].pitch = 20;
+    TG_CHECK(rangeRow(swap)["status"].asString() == "pass");  // same count, same margin: a moved fault of equal size
+    auto swapMore = swap;
+    lane(swapMore, "bass").notes[2].pitch = 21;
+    TG_CHECK(rangeRow(swapMore)["status"].asString() == "fail");
+    // US2: target score of the parent keeps the absolute row (gate 0) and the scores do not depend on the check.
+    const Json sc = tg::scoreTarget(v1, r, {})["song"];
+    TG_CHECK(gateStatus(sc["gate"], "range") == "fail" && sc["chart"].asDouble() == 0.0);
+    TG_CHECK(near(report["v4"]["graded"].asDouble(), tg::scoreTarget(keysEdit, r, {})["song"]["graded"].asDouble()));
+    // Range not configured: not_measured, as before.
+    const auto noRange = rules(passingTerms(v1), withFaults({"parse"}));
+    TG_CHECK(!tg::rangeByLane(v1, noRange));
+    TG_CHECK(gateStatus(tg::checkTarget(v1, added, noRange, hooked(v1))["v4"]["gate"], "range") == "not_measured");
+    return 0;
+}
+
+// MG-3722 (decision 302, research §18.4 and P3): range bounds by General MIDI program, never by the role word.
+int rangeBoundsCase() {
+    const auto base = baseSong();
+    auto ruleSet = [&](const Json& lanes) {
+        Json extra = withFaults({"range"});
+        if (lanes.isArray()) extra["lanes"] = lanes;
+        return rules(passingTerms(base), extra);
+    };
+    const auto r = ruleSet(Json());
+    // One planted lane of the given program and role word, playing the given pitches.
+    auto planted = [&](const std::string& name, TrackRole role, int program, std::vector<int> pitches) {
+        tg::SongInput s = base;
+        Track t = track(50, name, role, 3, program);
+        StableId id = 5000;
+        Tick at = 0;
+        for (int p : pitches) t.notes.push_back(note(++id, at, kQ, p)), at += kBar;
+        s.song.tracks = {t};
+        return s;
+    };
+    auto outCount = [&](const tg::SongInput& s, const tg::Rules& rr) { return *tg::locateFaults(s, rr, {}, nullptr).counts.at("range"); };
+    auto inRange = [&](const std::string& name, TrackRole role, int program, int pitch) {
+        return outCount(planted(name, role, program, {pitch}), r) == 0;
+    };
+    // US1: bass 23..67 (program 33), guitar 35..88 (program 29), industrial lead guitar to 91, synths open, piano unchanged.
+    TG_CHECK(inRange("bass", TrackRole::Bass, 33, 23) && inRange("bass", TrackRole::Bass, 33, 67));
+    TG_CHECK(!inRange("bass", TrackRole::Bass, 33, 22) && !inRange("bass", TrackRole::Bass, 33, 68));
+    TG_CHECK(inRange("gtr", TrackRole::Guitar, 29, 35) && inRange("gtr", TrackRole::Guitar, 29, 88));
+    TG_CHECK(!inRange("gtr", TrackRole::Guitar, 29, 34) && !inRange("gtr", TrackRole::Guitar, 29, 89));
+    TG_CHECK(inRange("15 Guitar lead and squeals", TrackRole::Guitar, 30, 91));
+    TG_CHECK(!inRange("15 Guitar lead and squeals", TrackRole::Guitar, 30, 92));
+    TG_CHECK(!inRange("gtr", TrackRole::Guitar, 30, 91));  // a non-lead guitar keeps 88
+    auto industrial = planted("lead guitar", TrackRole::Guitar, 30, {91});
+    industrial.song.metadata["mgchart.dialect"] = "industrial";
+    TG_CHECK(outCount(industrial, r) == 0);
+    for (int program : {38, 39, 89, 81, 50, 62})
+        TG_CHECK(inRange("synth", TrackRole::Pad, program, 0) && inRange("synth", TrackRole::Pad, program, 127));
+    TG_CHECK(inRange("piano", TrackRole::Piano, 0, 21) && inRange("piano", TrackRole::Piano, 0, 108) && !inRange("piano", TrackRole::Piano, 0, 20));
+    TG_CHECK(tg::rangeFamilyFor(4, false).low == 28 && tg::rangeFamilyFor(4, false).high == 103);  // electric piano unchanged
+    // US2: the program decides. A rules lane with role winds and a bass program gets bass bounds (AC-4).
+    Json lanes = Json::array();
+    lanes.push(Json(JsonObject{{"name", Json("winds")}, {"class", Json("horn")}, {"role", Json("winds")}}));
+    const auto rw = ruleSet(lanes);
+    TG_CHECK(outCount(planted("winds", TrackRole::Winds, 33, {30}), rw) == 0);
+    TG_CHECK(inRange("tenor", TrackRole::Winds, 66, 45));   // tenor sax, not the flute's 60
+    TG_CHECK(!inRange("tenor", TrackRole::Winds, 66, 43));
+    TG_CHECK(tg::rangeFamilyFor(66, false).family == "winds" && tg::rangeFamilyFor(57, false).family == "brass");
+    // FR-004: a margin above 12 carries the role diagnostic; 12 does not.
+    auto detail = [&](const tg::SongInput& s, const tg::Rules& rr) {
+        for (const auto& f : tg::locateFaults(s, rr, {}, nullptr).list)
+            if (f.family == "range") return f.detail;
+        return std::string();
+    };
+    const std::string far = detail(planted("winds", TrackRole::Winds, 33, {10}), rw);  // 13 below 23
+    TG_CHECK(far.find("role check: program 33 is bass, lane role winds (disagrees)") != std::string::npos);
+    TG_CHECK(detail(planted("bass", TrackRole::Bass, 33, {11}), r).find("role check") == std::string::npos);  // 12 below
+    TG_CHECK(detail(planted("bass", TrackRole::Bass, 33, {10}), r).find("(agrees)") != std::string::npos);
+    // The lane report of the census.
+    const auto rep = tg::laneReports(planted("winds", TrackRole::Winds, 33, {10, 40}), rw);
+    TG_CHECK(rep.size() == 1 && rep[0].program == 33 && rep[0].role == roleName(TrackRole::Winds) && rep[0].range.family == "bass");
+    TG_CHECK(rep[0].notes == 2 && rep[0].outOfRange == 1 && rep[0].margin == 13 && !rep[0].roleAgrees && rep[0].diagnostic);
+    TG_CHECK(tg::laneReports(base, r).size() == 3);  // drums are never range-checked
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     const std::string wanted = argc > 1 ? argv[1] : "";
     int failed = 2;
@@ -771,6 +893,8 @@ MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     if (wanted == "clutter") failed = clutterCase();
     if (wanted == "stab") failed = stabCase();
     if (wanted == "hook") failed = hookCase();
+    if (wanted == "range_parent") failed = rangeParentCase();
+    if (wanted == "range_bounds") failed = rangeBoundsCase();
     if (wanted == "gate_matching" && argc > 2) failed = gateMatchingCase(argv[2]);
     if (failed == 0) std::printf("v4_target_check %s: OK\n", wanted.c_str());
     return failed;

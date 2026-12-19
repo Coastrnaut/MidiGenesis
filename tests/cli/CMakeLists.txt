@@ -503,6 +503,14 @@ add_test(NAME cli.target_section_lines
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/target_section_lines"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/target_section_lines.cmake")
 set_tests_properties(cli.target_section_lines PROPERTIES PASS_REGULAR_EXPRESSION "target_section_lines: OK" TIMEOUT 600)
+# MG-3722: target lanes lists each lane's program, role word and range family, and writes nothing.
+add_test(NAME cli.target_lanes
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}/target"
+            "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/target_lanes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/target_lanes.cmake")
+set_tests_properties(cli.target_lanes PROPERTIES PASS_REGULAR_EXPRESSION "target_lanes: OK" TIMEOUT 600)
 add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 # MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.

@@ -536,6 +536,7 @@ std::optional<int> countOf(const Faults& f, const std::string& family) {
 // band are only reported for one song (amendment 3); the parent-relative gate_term row comes from parentRows.
 void songRows(const Faults& f, const std::vector<std::string>& outside, bool gateTerms, std::map<std::string, GateRow>& rows) {
     for (const char* fam : {"range", "parse"}) {
+        if (rows.count(fam)) continue;  // MG-3721: a v4 check's range row is parent-relative (parentRows)
         const auto n = countOf(f, fam);
         rows[fam] = n ? GateRow{fam, *n > 0 ? "fail" : "pass", Json(*n)} : GateRow{fam, "not_measured", Json()};
     }
@@ -686,6 +687,21 @@ std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& 
         rows["hook"] = measuredHook(v1, v4, *in.hookNotes, in.hookSource.empty() ? "notes" : in.hookSource);
     } else if (requireHook) {  // research 16a: the hook gate never passes unmeasured
         rows["hook"] = {"hook", "fail", Json("hook not measured")};
+    }
+    {  // range (MG-3721, research §18.3): an edit may not add out-of-range notes in a lane or widen its largest margin
+        const auto a = rangeByLane(v1, r), b = rangeByLane(v4, r);
+        if (a && b) {
+            Json off = Json::array();
+            for (const auto& [lane, x4] : *b) {
+                const auto it = a->find(lane);
+                const LaneRange x1 = it == a->end() ? LaneRange{} : it->second;
+                if (x4.notes <= x1.notes && x4.margin <= x1.margin) continue;
+                off.push(Json(JsonObject{{"lane", Json(lane)}, {"v1_notes", Json(x1.notes)}, {"v4_notes", Json(x4.notes)},
+                                         {"v1_margin", Json(x1.margin)}, {"v4_margin", Json(x4.margin)},
+                                         {"kind", Json(x4.notes > x1.notes ? "added" : "widened")}}));
+            }
+            rows["range"] = {"range", off.size() == 0 ? "pass" : "fail", off};
+        }
     }
     rows["chord_track"] = {"chord_track", v1.chordTrack == v4.chordTrack ? "pass" : "fail",
                            Json(JsonObject{{"v1", Json(static_cast<std::int64_t>(v1.chordTrack.size()))},

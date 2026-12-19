@@ -3,7 +3,9 @@
 // parent). Every parameter comes from the rules file's fault_families; a family that is not configured is not counted.
 // See include/midigenesis/analysis/v4_target.h and specs/3715-mg-3715-v4-fault-target.
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <optional>
 #include <cstdlib>
 #include <iterator>
 #include <map>
@@ -83,26 +85,83 @@ std::vector<const Track*> tracksOf(const SongInput& s, const Rules& r, Pred keep
 
 bool in(const std::vector<std::string>& v, const std::string& x) { return std::find(v.begin(), v.end(), x) != v.end(); }
 
+// MG-3722 (owner decision 302, research §18.4 and P3): the range check's bounds come from the lane's General MIDI program
+// (after a rules-lane program override), never from its role word; the table and its cited sources are in
+// specs/3722-mg-3722-instrument-range-bounds/spec.md. The instrument catalogue of src/theory stays the writing range.
+struct Bounds {
+    RangeFamily range;
+    int program = 0;
+    std::string role;  // the lane's role word (rules lane role, else the track's)
+    bool agrees = true;
+};
+
+bool containsLead(std::string name) {
+    for (auto& ch : name) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    return name.find("lead") != std::string::npos;
+}
+
+// FR-004: the role word agrees when it names the program's family.
+bool roleAgrees(TrackRole role, const std::string& family) {
+    switch (role) {
+        case TrackRole::Bass: return family == "bass" || family == "synth";
+        case TrackRole::Guitar: return family == "guitar";
+        case TrackRole::Piano:
+        case TrackRole::Chords: return family == "keyboard";
+        case TrackRole::Strings: return family == "strings";
+        case TrackRole::Winds: return family == "winds";
+        case TrackRole::Brass: return family == "brass";
+        case TrackRole::Pad:
+        case TrackRole::Lead:
+        case TrackRole::Arpeggio: return family == "synth" || family == "keyboard";
+        default: return false;
+    }
+}
+
+// The bounds of one track (nullopt: drums, never checked). Shared by the fault list, MG-3721's per-lane summary and the
+// lane report, so both songs of an edit and every reader use the same bounds.
+std::optional<Bounds> rangeBounds(const SongInput& s, const Rules& r, const Track& t) {
+    if (isDrum(t)) return std::nullopt;
+    TrackRole role = t.role;
+    int program = t.program;
+    for (const auto& l : r.lanes)
+        if (l.name == t.name) {
+            if (!l.role.empty()) role = roleFromName(l.role).value();
+            if (l.program >= 0) program = l.program;
+        }
+    const auto dialect = s.song.metadata.find("mgchart.dialect");
+    const bool industrial = (dialect != s.song.metadata.end() && dialect->second == "industrial") || (s.kind == "chart" && s.dialect == chart::Dialect::Industrial);
+    const bool lead = (industrial && containsLead(t.name)) || t.name == "15 Guitar lead and squeals";
+    Bounds b;
+    b.range = rangeFamilyFor(program, lead);
+    b.program = program;
+    b.role = roleName(role);
+    b.agrees = roleAgrees(role, b.range.family);
+    return b;
+}
+
+// Semitones past the bound the note breaks; 0 inside (always 0 for an open family).
+int marginOf(const RangeFamily& f, int pitch) {
+    if (f.open) return 0;
+    return pitch < f.low ? f.low - pitch : pitch > f.high ? pitch - f.high : 0;
+}
+
 void rangeFaults(const SongInput& s, const Rules& r, Faults& f) {
     std::set<std::pair<std::string, int>> cells;
     for (const auto& t : s.song.tracks) {
-        if (isDrum(t)) continue;
-        TrackRole role = t.role;
-        int program = t.program;
-        for (const auto& l : r.lanes)
-            if (l.name == t.name) {
-                if (!l.role.empty()) role = roleFromName(l.role).value();
-                if (l.program >= 0) program = l.program;
-            }
-        if (role == TrackRole::Other) continue;  // no known instrument: not checked
-        const auto* p = theory::instrumentInSong(s.song, role, program).profile;
-        if (!p) continue;
-        for (const auto& n : t.notes)
-            if (n.pitch < p->low || n.pitch > p->high) {
-                const int bar = barOf(s.song, n.start);
-                if (cells.insert({t.name, bar}).second)
-                    f.list.push_back({"range", bar, {t.name}, "note " + std::to_string(n.pitch) + " outside " + std::to_string(p->low) + ".." + std::to_string(p->high)});
-            }
+        const auto b = rangeBounds(s, r, t);
+        if (!b || b->range.open) continue;
+        const RangeFamily& p = b->range;
+        for (const auto& n : t.notes) {
+            const int m = marginOf(p, n.pitch);
+            if (m == 0) continue;
+            const int bar = barOf(s.song, n.start);
+            if (!cells.insert({t.name, bar}).second) continue;
+            std::string detail = "note " + std::to_string(n.pitch) + " outside " + std::to_string(p.low) + ".." + std::to_string(p.high);
+            if (m > 12)  // MG-3722 FR-004: a large margin names the program's family and the lane's role word
+                detail += "; role check: program " + std::to_string(b->program) + " is " + p.family + ", lane role " + b->role +
+                          (b->agrees ? " (agrees)" : " (disagrees)");
+            f.list.push_back({"range", bar, {t.name}, detail});
+        }
     }
     f.counts["range"] = static_cast<int>(cells.size());
 }
@@ -233,6 +292,85 @@ void hookFaults(const SongInput& s, const Json& record, Faults& f) {
 }
 
 }  // namespace
+
+std::optional<std::map<std::string, LaneRange>> rangeByLane(const SongInput& s, const Rules& r) {
+    if (!r.has("range")) return std::nullopt;
+    std::map<std::string, LaneRange> out;
+    for (const auto& t : s.song.tracks) {
+        const auto b = rangeBounds(s, r, t);
+        if (!b) continue;
+        LaneRange& lane = out[t.name];  // tracks sharing a name are one lane
+        for (const auto& n : t.notes)
+            if (const int m = marginOf(b->range, n.pitch); m > 0) {
+                ++lane.notes;
+                lane.margin = std::max(lane.margin, m);
+            }
+    }
+    return out;
+}
+
+RangeFamily rangeFamilyFor(int program, bool industrialLead) {
+    auto bounded = [](const char* family, int low, int high) { return RangeFamily{family, false, low, high}; };
+    auto open = [](const char* family) { return RangeFamily{family, true, 0, 127}; };
+    const int p = std::clamp(program, 0, 127);
+    if (p <= 7) return p == 4 || p == 5 ? bounded("keyboard", 28, 103) : bounded("keyboard", 21, 108);  // piano unchanged
+    if (p <= 23) return bounded("keyboard", 21, 108);  // chromatic percussion, organ: 88-key compass
+    if (p <= 31) return bounded("guitar", 35, industrialLead ? 91 : 88);
+    if (p <= 37) return bounded("bass", 23, 67);
+    if (p <= 39) return open("synth");  // synth basses (decision 302)
+    switch (p) {
+        case 40: return bounded("strings", 55, 103);
+        case 41: return bounded("strings", 48, 91);
+        case 42: return bounded("strings", 36, 76);
+        case 43: return bounded("strings", 28, 67);
+        case 44: case 45: case 48: case 49: return bounded("strings", 28, 103);
+        case 46: return bounded("strings", 23, 104);
+        case 47: return bounded("strings", 38, 57);
+        case 50: case 51: case 54: case 55: return open("synth");
+        case 52: case 53: return bounded("voice", 40, 84);
+        case 56: case 59: return bounded("brass", 54, 82);
+        case 57: return bounded("brass", 40, 77);
+        case 58: return bounded("brass", 26, 65);
+        case 60: return bounded("brass", 34, 77);
+        case 61: return bounded("brass", 34, 84);
+        case 62: case 63: return open("synth");
+        case 64: return bounded("winds", 56, 87);
+        case 65: return bounded("winds", 49, 81);
+        case 66: return bounded("winds", 44, 76);
+        case 67: return bounded("winds", 33, 69);
+        case 68: return bounded("winds", 58, 91);
+        case 69: return bounded("winds", 52, 81);
+        case 70: return bounded("winds", 34, 75);
+        case 71: return bounded("winds", 50, 91);
+        case 72: return bounded("winds", 74, 108);
+        case 73: case 75: case 76: case 79: return bounded("winds", 60, 96);
+        case 74: return bounded("winds", 72, 98);
+        case 77: return bounded("winds", 62, 93);
+        case 78: return bounded("winds", 74, 98);
+        default: break;
+    }
+    return p <= 103 ? open("synth") : open("other");  // synth leads, pads, effects; ethnic, percussive, sound effects
+}
+
+std::vector<LaneReport> laneReports(const SongInput& s, const Rules& r) {
+    std::vector<LaneReport> out;
+    for (const auto& t : s.song.tracks) {
+        const auto b = rangeBounds(s, r, t);
+        if (!b) continue;
+        LaneReport x;
+        x.name = t.name;
+        x.program = b->program;
+        x.role = b->role;
+        x.range = b->range;
+        x.notes = static_cast<int>(t.notes.size());
+        for (const auto& n : t.notes)
+            if (const int m = marginOf(b->range, n.pitch); m > 0) ++x.outOfRange, x.margin = std::max(x.margin, m);
+        x.roleAgrees = b->agrees;
+        x.diagnostic = x.margin > 12;
+        out.push_back(std::move(x));
+    }
+    return out;
+}
 
 std::string laneClass(const Rules& r, const Track& t) {
     for (const auto& l : r.lanes)
