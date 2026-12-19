@@ -6,6 +6,20 @@
 **Input**: Research proposal P7 (owner decision 305). Evidence: the MG-3713 T015 run, whose contract named
 `fidelity-report --members members.json` while the tool read only members.tsv.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Which code blocks count? → A: every fenced block opened by three backticks or three tildes, whatever its language
+  tag; inline code spans in prose are not read.
+- Q: Are options inside optional brackets (`[--jobs N]`) checked? → A: yes; brackets, `|` alternatives and `...` do not
+  change that an option is named.
+- Q: Does the check itself decide whether a contract's folder is gated before accepting a known entry? → A: no; the
+  check reads only the specs folder and the list. FR-010 is kept by review: each entry's reason names the gate or record
+  of the folder, and the list only shrinks.
+- Q: What does the check print? → A: the mg_evidence result document (counts, findings, known, stale); without `--json`
+  one line per finding `contract: mg_evidence COMMAND --OPTION is not an option of the tool`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A contract cannot name an option the tool lacks (Priority: P1)
