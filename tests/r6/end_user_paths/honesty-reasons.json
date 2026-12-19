@@ -10,6 +10,17 @@
       "reason": "MG-3714 chart-import driver. Every check (exit code, report schema, report file equal to standard output, byte-identical rerun and chart_sha256, LANE program line, refusal code with no file written) calls message(FATAL_ERROR) (non-zero exit, no OK line) when it fails; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "cli-chart-ux",
+      "programs": [
+        "help_output.cmake",
+        "occurrence_selectors.cmake",
+        "replace_errors.cmake",
+        "section_selectors.cmake",
+        "write_noop_overlap.cmake"
+      ],
+      "reason": "MG-3748/3750/3751/3752/3765 chart CLI drivers (occurrence selectors, --help and output hygiene, chart-replace messages, chart-write no-op and register note, section selectors). Every check (exit code, stderr text, refusal code, output bytes and SHA-256, JSON fields) calls message(FATAL_ERROR) (non-zero exit, no OK line) when it fails; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "cli-edit-trace-parity",
       "programs": [
         "chart_edit_trace.cmake",

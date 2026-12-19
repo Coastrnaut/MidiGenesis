@@ -159,7 +159,7 @@ std::map<std::pair<std::string, std::string>, std::vector<Pass>> passIndex(const
     for (const auto& r : sidecar["rows"].asArray())
         if (auto p = passOf(r["occurrence"])) idx[{r["lane"].asString(), p->pattern}].push_back(*p);
     for (auto& [k, v] : idx) {
-        std::sort(v.begin(), v.end());
+        std::stable_sort(v.begin(), v.end());
         v.erase(std::unique(v.begin(), v.end()), v.end());
     }
     return idx;
