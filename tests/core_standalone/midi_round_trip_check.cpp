@@ -4,17 +4,25 @@
 //   chords    the chord marks come back as the same chords; damaged marks are left out and named; a foreign file has none
 //   roles     chords and part roles come back together
 //   ai_mark   the text of the AI mark is in the song's information
+//   chord_lengths  MG-1521: each note of a chord keeps its own length in every MIDI export path and after re-import
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
+#include <deque>
 #include <filesystem>
+#include <map>
+#include <tuple>
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/export/ai_provenance.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/export/production_midi.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/midi/song_open.h"
+#include "mg_temp_dir.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -259,11 +267,95 @@ int aiMark() {
     CHECK(exported(back) == exported(c));  // not written again without being asked for
     return 0;
 }
+// MG-1521: (channel, key, start) -> length of every note of a written file, paired from the raw events by the test itself
+// (first in, first out per track, channel and key; a note-on with velocity 0 ends a note). Not the score import.
+using NoteRows = std::map<std::tuple<int, int, Tick>, Tick>;
+bool noteLengths(const Bytes& bytes, NoteRows& rows) {
+    const auto file = midi::readSmf(bytes);
+    if (!file.ok()) return false;
+    for (const auto& t : file.value().tracks) {
+        std::map<std::pair<int, int>, std::deque<Tick>> open;
+        for (const auto& e : t.events) {
+            if (e.isMeta() || e.isSysEx() || (e.kind() != 0x90 && e.kind() != 0x80)) continue;
+            const std::pair<int, int> key{e.channel(), e.data[0]};
+            if (e.kind() == 0x90 && e.data[1] > 0) {
+                open[key].push_back(e.tick);
+            } else {
+                auto& q = open[key];
+                if (q.empty()) return false;  // an end without a start
+                rows[{key.first, key.second, q.front()}] = e.tick - q.front();
+                q.pop_front();
+            }
+        }
+        for (const auto& [key, q] : open)
+            if (!q.empty()) return false;  // a note that never ends
+    }
+    return true;
+}
+bool chordKept(const Bytes& bytes, const char* what) {
+    NoteRows rows;
+    if (!noteLengths(bytes, rows)) {
+        std::fprintf(stderr, "%s: the note events cannot be paired\n", what);
+        return false;
+    }
+    bool ok = true;
+    for (int channel : {0, 1})
+        for (const auto& [key, length] : {std::pair<int, Tick>{60, 1920}, {64, 960}, {67, 480}}) {
+            const auto it = rows.find({channel, key, 0});
+            if (it == rows.end()) continue;  // a track file holds one channel only
+            if (it->second != length) {
+                std::fprintf(stderr, "%s: channel %d key %d lasts %lld ticks, written %lld\n", what, channel, key, static_cast<long long>(it->second),
+                             static_cast<long long>(length));
+                ok = false;
+            }
+        }
+    return ok;
+}
+int chordLengths() {
+    Composition c;
+    c.title = "Chord";
+    c.timeMap.setTempo(0, 120);
+    c.sections = {{"a", "a", 0, 2, 0.5, 0.5, false}};
+    std::vector<Note> chordNotes = {{{}, 0, 1920, 60, 90}, {{}, 0, 960, 64, 80}, {{}, 0, 480, 67, 70}};
+    c.tracks.push_back(part(c, "Keys", TrackRole::Piano, 0, 0, chordNotes));
+    std::reverse(chordNotes.begin(), chordNotes.end());  // the same chord listed the other way round
+    c.tracks.push_back(part(c, "Organ", TrackRole::Pad, 1, 16, chordNotes));
+    const Bytes plain = exported(c);
+    CHECK(chordKept(plain, "song file"));
+    NoteRows rows;
+    CHECK(noteLengths(plain, rows) && rows.size() == 6);
+    const mgtest::ScopedTempDir temp("mg_chord_lengths_");
+    CHECK(temp.ok());
+    exporter::ProductionOptions po;
+    po.name = "prod";
+    const auto prod = exporter::exportProductionMidi(c, temp.path().string(), po);
+    CHECK(prod.ok());
+    const auto bytesOf = [](const std::filesystem::path& p) {
+        auto b = midi::readFileBytes(pathToUtf8(p));
+        return b.ok() ? std::move(b).take() : Bytes{};
+    };
+    CHECK(chordKept(bytesOf(temp.path() / "prod" / "prod.mid"), "production song file"));
+    CHECK(chordKept(bytesOf(temp.path() / "prod" / "stems" / "01-Keys.mid"), "production track file"));
+    exporter::BundleOptions bo;
+    bo.renderAudio = false;
+    bo.includeVariations = false;
+    const auto bundle = exporter::exportBundle(c, nullptr, temp.path().string(), "bundle", bo);
+    CHECK(bundle.ok());
+    CHECK(chordKept(bytesOf(temp.path() / "bundle" / "full_composition.mid"), "bundle song file"));
+    // Re-import: the score import reads each note with its own length.
+    const Composition back = imported(plain);
+    CHECK(back.tracks.size() == 2);
+    for (const auto& t : back.tracks) {
+        CHECK(t.notes.size() == 3);
+        for (const auto& n : t.notes) CHECK(n.start == 0 && n.duration == (n.pitch == 60 ? 1920 : n.pitch == 64 ? 960 : 480));
+    }
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(midi_round_trip_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
-    const int failed = mode == "reexport" ? reexport() : mode == "examples" ? examples(argc - 2, argv + 2) : mode == "chords" ? chords() : mode == "roles" ? roles() : mode == "ai_mark" ? aiMark() : 2;
+    const int failed = mode == "reexport" ? reexport() : mode == "examples" ? examples(argc - 2, argv + 2) : mode == "chords" ? chords() : mode == "roles" ? roles() : mode == "ai_mark" ? aiMark() : mode == "chord_lengths" ? chordLengths() : 2;
     if (failed == 0) std::printf("midi_round_trip_check %s: OK\n", mode.c_str());
     return failed;
 }
