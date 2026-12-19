@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-3749: one documented exit code for bad arguments (unknown option or value), another for rule refusals; analyze --weights with an unknown name fails. AC-1 unknown option on each listed command exits with the bad-argument code. AC-2 a planted rule refusal exits with the refusal code. AC-3 analyze --weights nosuch exits with the bad-argument code naming the value." Source: Music suggestion MS-20, CLI test-drive finding F#11.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief): answered with the recommended defaults.
+
+- Q: Is a request file field that the contract does not allow (for example `chart.write.request`) a bad argument or a rule refusal? → A: A rule refusal (5): the file is well formed and the field is judged by the request contract, as the MCP tool does.
+- Q: Is a request that conflicts with an option (a `source` field together with `--base`) a bad argument? → A: Yes, exit 2: the fix is in the call.
+- Q: Where do the messages of codes 2 and 5 go? → A: To stderr as `error: ...`, with the rule's code in brackets for 5 (unchanged).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A script can tell "I typed it wrong" from "the rules said no" (Priority: P1)
@@ -30,6 +40,7 @@ A batch script calls the chart commands and must decide whether to fix its own c
 - A malformed input file (not JSON, not a chart) is neither a bad argument nor a rule refusal: it keeps exit 4; an unreadable file keeps 3.
 - `chart check --identity` keeps 5 for "fail" and 7 for "unknown" as its documented verdicts.
 - A missing required option is a bad argument (2).
+- A request field outside the contract is a rule refusal (5); a request field that conflicts with an option is a bad argument (2).
 
 ## Requirements *(mandatory)*
 
