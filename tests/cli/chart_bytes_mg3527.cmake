@@ -49,7 +49,9 @@ endforeach()
 # platform, and re-records; this tolerance goes with it.
 # _mg_ulp_close(<a> <b> <out>): TRUE when the printed decimals a and b (plain non-negative decimals, at most 17
 # significant digits) differ by at most 4 ULP of the larger value. Anything else (sign, exponent notation, zero against
-# non-zero) is FALSE, so the comparison fails as before.
+# non-zero) is FALSE, so the comparison fails as before. The printed decimals are shortest round-trip forms, each up to
+# half a ULP from its double, so two doubles 4 ULP apart can print up to 5 ULP apart (macOS 0.0807600023481449 against
+# Windows 0.08076000234814484: 4 ULP as doubles, about 4.3 ULP as decimals); the decimal bound is therefore 4 + 1 ULP.
 function(_mg_ulp_close a b out)
     set(${out} FALSE PARENT_SCOPE)
     set(ints "")
@@ -111,8 +113,9 @@ function(_mg_ulp_close a b out)
         math(EXPR P "${P} * 10")
         math(EXPR i "${i} + 1")
     endwhile()
-    # k = floor(log2(m / P)); one ULP of the larger value is 2^(k - 52), so the test is d / P <= 4 * 2^(k - 52),
-    # that is d * 2^(50 - k) <= P.
+    # k = floor(log2(m / P)); one ULP of the larger value is 2^(k - 52), so the test is d / P <= 5 * 2^(k - 52)
+    # (4 ULP plus the two half-ULP print roundings), that is d * 2^(52 - k) <= 5 * P.
+    math(EXPR P5 "${P} * 5")
     set(k 0)
     set(x ${m})
     while(x LESS P)
@@ -126,19 +129,19 @@ function(_mg_ulp_close a b out)
         math(EXPR y2 "${y} * 2")
         math(EXPR k "${k} + 1")
     endwhile()
-    math(EXPR e "50 - ${k}")
+    math(EXPR e "52 - ${k}")
     if(e LESS 0)
         return()
     endif()
     set(i 0)
     while(i LESS e)
         math(EXPR d "${d} * 2")
-        if(d GREATER P)
+        if(d GREATER P5)
             return()
         endif()
         math(EXPR i "${i} + 1")
     endwhile()
-    if(d GREATER P)
+    if(d GREATER P5)
         return()
     endif()
     set(${out} TRUE PARENT_SCOPE)

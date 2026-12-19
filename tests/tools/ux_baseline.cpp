@@ -266,6 +266,12 @@ private:
         s.c.dialogs = pendingDialogs_;
         pendingDialogs_ = 0;
         cur_ = &s;
+        // The snapshot follows a wait loop (idle(), waitUntil) as often as a click: a refresh queued from the composer's
+        // worker can arrive in that loop, move focus (a disabled focus button hands it on, and the panel's scroll area
+        // scrolls to the new focus widget) and post layout requests that one qWait pass leaves pending. Settling first
+        // makes every snapshot see finished layouts and scroll positions, as click() and the other inputs already do
+        // (CI run of 678af281a4: J4 run 3 saw sessionProposals with an empty visible region at N3, run 1 did not).
+        settle();
         s.disc = discover(target);
         if (allowAssist && s.disc.value("hidden").toBool()) {
             s.assist = ensureVisible(qobject_cast<QWidget*>(target));

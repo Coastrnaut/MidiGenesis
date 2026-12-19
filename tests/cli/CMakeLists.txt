@@ -352,7 +352,7 @@ foreach(regress_case join_first_pass credit_only short_evidence)
 endforeach()
 add_test(NAME regress.labels
     COMMAND ${CMAKE_COMMAND} "-DCASE=labels" "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}" "-DCFG=$<CONFIG>"
-            "-DLIST=${CMAKE_CURRENT_SOURCE_DIR}/cli/regress_cases.txt" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_labels"
+            "-DHAS_QT=${MIDIGENESIS_BUILD_QT}" "-DLIST=${CMAKE_CURRENT_SOURCE_DIR}/cli/regress_cases.txt" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_labels"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/regressions.cmake")
 set_tests_properties(regress.labels PROPERTIES PASS_REGULAR_EXPRESSION "regress.labels: OK" TIMEOUT 300)
 add_test(NAME regress.labels_planted
