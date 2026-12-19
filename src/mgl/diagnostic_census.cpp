@@ -264,6 +264,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.compile.upbeat_silent", "plan",
       "SECTION A 4 BARS\nTHEME T { MOTIF G4 C5 E5 G5; PICKUP <<1/4>> }\nTRACK L { ROLE lead; THEME T; CHANNEL {v} }", {"1", "2", "3"}, {}, "-");
     S("mgl.compile.pickup_empty", "plan", "PICKUP <<1/4>>\n" + song + "TRACK L { ROLE lead; THEME T; CHANNEL {v} }", {"1", "2", "3"}, {}, "-");
+    S("mgl.compile.genre_default", "plan", "GENRE FUNK\n" + song + "TRACK <<{v}>> { ROLE bass }", {"BASS", "LOW", "B2"});  // MG-3763
     S("mgl.compile.unrealized", "plan", song + "TRACK <<{v}>> { ENGINE bass_octave; THEME T }", {"BASS", "LINE", "B2"}, {}, "-");
     S("mgl.compile.voicing_heard", "plan",
       "KEY C_MAJOR\nSECTION A 4 BARS\n<<HARMONY>> { C | Am | F | G; VOICING {v} }\nTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }",
