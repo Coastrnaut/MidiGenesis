@@ -45,19 +45,8 @@ void nameMenuItem(QAction* item, ContextActionKind a, ContextTargetKind t) {
     else item->setObjectName(QStringLiteral("aiActionReviseTrack"));
 }
 
-// The shared selection as an editor context (layered roll and arrangement timelines).
-EditorContext fromSelection(const tl::SharedSelection& s, ContextSurface surface) {
-    EditorContext c;
-    c.surface = surface;
-    c.notes = s.notes();
-    c.tracks = s.tracks();
-    c.activeTrack = s.activeTrack();
-    if (s.range()) {
-        c.fromBar = s.range()->firstBar + 1;
-        c.toBar = std::max(c.fromBar, s.range()->endBar);
-    }
-    return c;
-}
+// The shared selection as an editor context (layered roll and arrangement timelines): the Qt-free MG-1584 conversion.
+EditorContext fromSelection(const tl::SharedSelection& s, ContextSurface surface) { return orch::editorContextFromSelection(s, surface); }
 
 }  // namespace
 

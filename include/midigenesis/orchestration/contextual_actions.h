@@ -27,6 +27,7 @@
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/task_lifecycle.h"
+#include "midigenesis/timeline/selection.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 
@@ -59,7 +60,11 @@ struct EditorContext {
     std::vector<StableId> tracks;  // selected tracks
     StableId activeTrack = 0;      // 0 = none
     int fromBar = 0, toBar = 0;    // 1-based inclusive section / range; 0 = none
+    bool widened = false;          // MG-1584: the selected range did not start and end on bar lines (not serialized)
 };
+// MG-1584: the shared selection as an editor context, the same for every editor surface: notes, tracks, the active track
+// and the selected range as whole bars (RangeScope [firstBar, endBar) 0-based -> fromBar..toBar 1-based inclusive).
+EditorContext editorContextFromSelection(const tl::SharedSelection& selection, ContextSurface surface);
 
 struct ContextTarget {
     ContextTargetKind kind = ContextTargetKind::Selection;
@@ -78,6 +83,11 @@ struct TargetAvailability {
 // Errors: ctx.empty (nothing to act on), ctx.locked (every target track locked), ctx.bars (outside 1..100000).
 Result<ContextTarget> resolveContextTarget(const Composition& song, const EditorContext& context, ContextTargetKind kind);
 std::vector<TargetAvailability> contextTargets(const Composition& song, const EditorContext& context);  // selection, section, track
+// MG-1584: the target's span [start of fromBar, end of toBar) through the song's meter-aware time map, and the line that
+// confirms it as a musical range, e.g. "bars 4-6 (bar 4 in 4/4, bars 5-6 in 3/4), from bar 4 beat 1 to the end of bar 6"
+// (plus "; the selection was widened to whole bars" when `widened`).
+std::pair<Tick, Tick> contextRangeTicks(const Composition& song, const ContextTarget& target);
+std::string contextRangeText(const Composition& song, const ContextTarget& target, bool widened = false);
 
 struct ContextActionRequest {
     ContextActionKind action = ContextActionKind::Regenerate;
@@ -122,6 +132,7 @@ struct ContextActionPreview {
     std::vector<ContextAlternative> alternatives;  // offline only
     std::string payload, payloadHash, scopeText;   // provider only (MG-453 payload)
     std::string digest;     // SHA-256(base revision + canonical request)
+    std::string rangeText;  // MG-1584: contextRangeText of the target, shown as "Range: ..." under the first line
     int changing() const;   // alternatives with a change
     std::string text() const;  // every line, no colour needed
 };

@@ -340,6 +340,12 @@ target_link_libraries(template_tempo_check PRIVATE mg_core)
 mg_apply_flags(template_tempo_check)
 add_test(NAME backlog.cap_0211.ac02_template_keeps_tempo_ramp COMMAND mg_core_tests template_tempo_check)
 set_tests_properties(backlog.cap_0211.ac02_template_keeps_tempo_ramp PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "template_tempo_check: OK")
+# MG-1584 a selected bar range reaches the change request as the same musical range (CAP-0211).
+mg_test_program(mg_core_tests context_range_check core_standalone/context_range_check.cpp)
+target_link_libraries(context_range_check PRIVATE mg_core)
+mg_apply_flags(context_range_check)
+add_test(NAME backlog.cap_0211.ac01_selected_range_carried_into_request COMMAND mg_core_tests context_range_check)
+set_tests_properties(backlog.cap_0211.ac01_selected_range_carried_into_request PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "context_range_check: OK")
 # MG-828: Qt-free online-offer withdraw (a cancelled connection journey restores the recorded mode, choice and
 # provider without an announcement; refused after connect/fallback and for an inconsistent snapshot; every preset).
 mg_test_program(mg_core_tests r6_online_offer_withdraw_check core_standalone/r6_online_offer_withdraw_check.cpp)

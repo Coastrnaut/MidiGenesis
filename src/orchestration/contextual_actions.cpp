@@ -384,8 +384,50 @@ int ContextActionPreview::changing() const {
     return static_cast<int>(std::count_if(alternatives.begin(), alternatives.end(), [](const ContextAlternative& a) { return a.outcome == "change"; }));
 }
 
+EditorContext editorContextFromSelection(const tl::SharedSelection& s, ContextSurface surface) {
+    EditorContext c;
+    c.surface = surface;
+    c.notes = s.notes();
+    c.tracks = s.tracks();
+    c.activeTrack = s.activeTrack();
+    if (s.range()) {
+        c.fromBar = s.range()->firstBar + 1;
+        c.toBar = std::max(c.fromBar, s.range()->endBar);
+        c.widened = !s.range()->barAligned;
+    }
+    return c;
+}
+
+std::pair<Tick, Tick> contextRangeTicks(const Composition& song, const ContextTarget& target) {
+    return {song.timeMap.barToTick(target.fromBar - 1), song.timeMap.barToTick(target.toBar)};
+}
+
+std::string contextRangeText(const Composition& song, const ContextTarget& target, bool widened) {
+    // Runs of bars with one meter, 1-based.
+    struct Run { int from, to, num, den; };
+    std::vector<Run> runs;
+    for (int b = target.fromBar; b <= target.toBar; ++b) {
+        const MeterChange m = song.timeMap.meterAtBar(b - 1);
+        if (!runs.empty() && runs.back().num == m.numerator && runs.back().den == m.denominator) runs.back().to = b;
+        else runs.push_back({b, b, m.numerator, m.denominator});
+    }
+    auto meter = [](const Run& r) { return std::to_string(r.num) + "/" + std::to_string(r.den); };
+    std::string t = barsText(target.fromBar, target.toBar);
+    if (runs.size() == 1) {
+        t += " in " + meter(runs.front());
+    } else {
+        t += " (";
+        for (std::size_t i = 0; i < runs.size(); ++i) t += (i ? ", " : "") + barsText(runs[i].from, runs[i].to) + " in " + meter(runs[i]);
+        t += ")";
+    }
+    t += ", from bar " + std::to_string(target.fromBar) + " beat 1 to the end of bar " + std::to_string(target.toBar);
+    if (widened) t += "; the selection was widened to whole bars";
+    return t;
+}
+
 std::string ContextActionPreview::text() const {
     std::string t = contextActionLabel(request.action, request.target) + ": " + target.label + "\n";
+    if (!rangeText.empty()) t += "Range: " + rangeText + "\n";
     t += "Song version: " + base.str() + " on " + branch + "\n";
     t += "Route: " + routeText + "\n";
     t += "Engine: " + engine + "\n";
@@ -462,6 +504,7 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
     p.role = roleFor(base, req, p.target);
     p.engine = engineFor(req);
     p.routeText = routeTextFor(req);
+    p.rangeText = contextRangeText(base, p.target, req.context.widened);
     const RegionInstruction instruction = instructionFor(base, req, p.target, p.role);
     if (req.route == ContextRoute::Offline) {
         if (req.action == ContextActionKind::Revise) {
