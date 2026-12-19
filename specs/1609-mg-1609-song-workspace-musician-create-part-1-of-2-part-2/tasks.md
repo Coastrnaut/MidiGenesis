@@ -6,23 +6,23 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.cap_0223.ac02_clips_arranged_into_form` (program `clip_form_check`, pass text `clip_form_check: OK`) in tests/workspace_alternatives.cmake
+- [X] T001 Register `backlog.cap_0223.ac02_clips_arranged_into_form` (program `clip_form_check`, pass text `clip_form_check: OK`) in tests/workspace_alternatives.cmake
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare IdeaClip (id 1..64 bytes, unique; bars 1..64), ClipSource, FormSlot (type 1..32 bytes, name <= 64 bytes), ClipArrangement, resolveClips, arrangeClips and storeClipArrangement in include/midigenesis/arrange/clip_form.h
+- [X] T002 Declare IdeaClip (id 1..64 bytes, unique; bars 1..64), ClipSource, FormSlot (type 1..32 bytes, name <= 64 bytes), ClipArrangement, resolveClips, arrangeClips and storeClipArrangement in include/midigenesis/arrange/clip_form.h
 
 ## Phase 3: User Story 1 - Build a song from my sketches (P1)
 
-- [ ] T003 [US1] Implement resolveClips (revision id, named version, branch; arrange.clip_unknown, arrange.clip_range) in src/arrange/clip_form.cpp
-- [ ] T004 [US1] Implement arrangeClips in src/arrange/clip_form.cpp: consecutive sections, labels '<Type> <n>' or the slot name, notes and chords moved and cut at the clip end (counted), tracks by stable id, head tempo/key/metre/settings kept, form letters by first use
-- [ ] T005 [US1] Implement storeClipArrangement (one manual_edit by the person through DocumentBridge::commitEnvelope, reason with the form letters) in src/arrange/clip_form.cpp
-- [ ] T006 [P] [US1] Write tests/core_standalone/clip_form_check.cpp part 1: three planted clips in versions, form Verse/Chorus/Verse/Chorus/Bridge/Chorus, check sections, notes per section, chords (one cut at the clip end), form ABABCB, one stored version
+- [X] T003 [US1] Implement resolveClips (revision id, named version, branch; arrange.clip_unknown, arrange.clip_range) in src/arrange/clip_form.cpp
+- [X] T004 [US1] Implement arrangeClips in src/arrange/clip_form.cpp: consecutive sections, labels '<Type> <n>' or the slot name, notes and chords moved and cut at the clip end (counted), tracks by stable id, head tempo/key/metre/settings kept, form letters by first use
+- [X] T005 [US1] Implement storeClipArrangement (one manual_edit by the person through DocumentBridge::commitEnvelope, reason with the form letters) in src/arrange/clip_form.cpp
+- [X] T006 [P] [US1] Write tests/core_standalone/clip_form_check.cpp part 1: three planted clips in versions, form Verse/Chorus/Verse/Chorus/Bridge/Chorus, check sections, notes per section, chords (one cut at the clip end), form ABABCB, one stored version
 
 ## Phase 4: User Story 2 - Clear refusals (P2)
 
-- [ ] T007 [US2] Implement refusals arrange.clip_meter, arrange.form_empty, arrange.form_limit in src/arrange/clip_form.cpp
-- [ ] T008 [US2] Extend tests/core_standalone/clip_form_check.cpp: metre, unknown clip, range, empty form, limits and stale head each refused with nothing stored
+- [X] T007 [US2] Implement refusals arrange.clip_meter, arrange.form_empty, arrange.form_limit in src/arrange/clip_form.cpp
+- [X] T008 [US2] Extend tests/core_standalone/clip_form_check.cpp: metre, unknown clip, range, empty form, limits and stale head each refused with nothing stored
 
 ## Phase 5: Polish
 

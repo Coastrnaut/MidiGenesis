@@ -6,20 +6,20 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.cap_0223.ac05_branch_create_keeps_playing_take` (program `favourite_branch_check`, pass text `favourite_branch_check: OK`) in tests/workspace_alternatives.cmake
+- [X] T001 Register `backlog.cap_0223.ac05_branch_create_keeps_playing_take` (program `favourite_branch_check`, pass text `favourite_branch_check: OK`) in tests/workspace_alternatives.cmake
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare SessionView, FavouriteBranchResult and branchFromFavourite (playback taken as a const reference) in include/midigenesis/workspace/favourite_branch.h
+- [X] T002 Declare SessionView, FavouriteBranchResult and branchFromFavourite (playback taken as a const reference) in include/midigenesis/workspace/favourite_branch.h
 
 ## Phase 3: User Story 1 - Branch while listening (P1)
 
-- [ ] T003 [US1] Implement branchFromFavourite in src/workspace/favourite_branch.cpp: createBranchFromVersion (Alternative), then set the view to the new branch name and id
-- [ ] T004 [P] [US1] Write tests/core_standalone/favourite_branch_check.cpp part 1: a playing candidate audition and a playing song; after creation the view names the new branch, its head is the named version, the transport snapshot and events are equal, only one branch record and one event more
+- [X] T003 [US1] Implement branchFromFavourite in src/workspace/favourite_branch.cpp: createBranchFromVersion (Alternative), then set the view to the new branch name and id
+- [X] T004 [P] [US1] Write tests/core_standalone/favourite_branch_check.cpp part 1: a playing candidate audition and a playing song; after creation the view names the new branch, its head is the named version, the transport snapshot and events are equal, only one branch record and one event more
 
 ## Phase 4: User Story 2 - Refusals keep everything as it was (P2)
 
-- [ ] T005 [US2] Extend tests/core_standalone/favourite_branch_check.cpp: unknown version, duplicate and empty branch names refused with view, playback and counts unchanged; nothing playing stays stopped
+- [X] T005 [US2] Extend tests/core_standalone/favourite_branch_check.cpp: unknown version, duplicate and empty branch names refused with view, playback and counts unchanged; nothing playing stays stopped
 
 ## Phase 5: Polish
 

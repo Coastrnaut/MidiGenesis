@@ -224,9 +224,8 @@ Result<std::vector<std::string>> applyLyric(Composition& song, std::string_view 
         lead->notes = std::move(kept);
         lead->sortEvents();
     }
-    lines.push_back("lyric: " + std::to_string(p.set) + " syllables set from bar " + std::to_string(startBar + 1) + ", " +
-                    std::to_string(p.leftOut) + " left out");
-    if (!p.stressMarks) lines.push_back("lyric: no stress marks were given; every syllable was set as unstressed");
+    lines.push_back("lyric: " + std::to_string(p.set) + " syllables set, " + std::to_string(p.leftOut) + " left out");
+    if (!p.stressMarks) lines.push_back("lyric: no stress marks were given");
     return lines;
 }
 
