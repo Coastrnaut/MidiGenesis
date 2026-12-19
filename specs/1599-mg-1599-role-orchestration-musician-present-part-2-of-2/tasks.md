@@ -26,4 +26,4 @@ last. MVP: US1 (T001-T004).
 
 ## Phase 5: Convergence
 
-- [ ] T008 Report a task as changed in `diffTaskGraphs` only when its prerequisites differ, not when only its role or kind differs, in src/orchestration/role_screen.cpp per FR-004 (unrequested)
+- [X] T008 Report a task as changed in `diffTaskGraphs` only when its prerequisites differ, not when only its role or kind differs, in src/orchestration/role_screen.cpp per FR-004 (unrequested)
