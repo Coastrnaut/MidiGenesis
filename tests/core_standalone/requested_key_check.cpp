@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/brief_adherence.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d) [%s]\n", #x, __FILE__, __LINE__, label); return 1; } } while (0)
 
@@ -119,7 +120,39 @@ int notEstimable() {
 }
 }  // namespace
 
+// An open fifth (C and G only) has no clear third: the verdict is ambiguous, so the item is not satisfied even when the
+// request names one of the candidate keys, and the text says why.
+int ambiguous() {
+    const char* label = "open fifth, declared C major";
+    Composition c;
+    c.keyDeclared = true;
+    c.key = KeySignature{0, "major"};
+    Track t;
+    t.id = 1;
+    t.name = "Fifths";
+    t.role = TrackRole::Piano;
+    for (int i = 0; i < 8; ++i)
+        for (int p : {48, 55, 60, 67}) {
+            Note n;
+            n.id = static_cast<StableId>(10 + i * 4 + (p % 4));
+            n.start = static_cast<Tick>(i) * 1920;
+            n.duration = 1920;
+            n.pitch = p;
+            t.notes.push_back(n);
+        }
+    c.tracks.push_back(t);
+    const KeyVerdict v = keyVerdictNotesOnly(KeySignature{0, "major"}, c);
+    CHECK(v.status == "ambiguous");
+    const AdherenceReport r = promptAdherence(briefFor(0, "major"), c);
+    const AdherenceItem* it = keyItem(r);
+    CHECK(it && !it->satisfied && r.hardViolations);
+    CHECK(it->actual.find("(estimated from the notes: ") != std::string::npos);
+    CHECK(it->actual.find("tied with") != std::string::npos || it->actual.find("no clear third") != std::string::npos);
+    return 0;
+}
+
 MG_TEST_MAIN(requested_key_check) {
+    if (int rc = ambiguous()) return rc;
     if (int rc = planted()) return rc;
     if (int rc = labelIgnored()) return rc;
     if (int rc = notEstimable()) return rc;
