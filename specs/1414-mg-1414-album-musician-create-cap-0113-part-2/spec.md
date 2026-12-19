@@ -1,131 +1,92 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Album panel in the studio
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g027-album` (spec folder `specs/1414-mg-1414-album-musician-create-cap-0113-part-2`)
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1414 (album, musician: create, CAP-0113 part 2). AC-2: The studio window has an album panel that lists the
+album's tracks in order and offers create, add track, order, check and export; export from the panel writes the same
+bundle files with the same hashes as `studio album export`. Test gui.album_panel.export_matches_cli [fail: The panel
+lists albums but has no export, or its export differs from the CLI bundle.]
+
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04), recorded as a lead-reviewable
+decision.
+
+- Q: How does the panel make sure its export equals the CLI bundle? → A: Every panel action runs the same studio command
+  (`album create`, `album add-track`, `album order`, `album check`, `album export`) through the shared command code on
+  the project the studio has open; the panel has no export code of its own.
+- Q: Which inputs does the panel take? → A: Album title and keys (create), an MGL plan path and a track id (add track),
+  an export folder (export). Order stores the proposed order (the command's apply). Check shows the outcome (guards,
+  not quality).
+- Q: What does the panel show without a song workspace? → A: A line saying the album needs an open project; every action
+  reports the same and changes nothing.
+- Q: Is the panel docked in the studio window in this feature? → A: No. Docking a new panel also changes the panel help,
+  the shell layout and levels, the information-architecture catalogue and the generated panel reference and their
+  fixtures; that is left to the lead's integration step as one change (decision recorded for review). The panel is a
+  complete widget for the studio window, tested on its own.
+- Q: How is "same hashes" tested? → A: Panel export into one folder; then, with the project closed, the real
+  `midigenesis_ws studio album export` into another; the file names, the bytes of every bundle file and the hashes in
+  both results must match.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The user is the musician building an album in the studio rather than on the command line.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Build and export an album from the panel (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is AC-2.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: on a scratch project, create an album, add two tracks, order, check and export from the panel;
+the CLI export of the same project gives the same bundle.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** an open project without an album, **When** the musician creates one (title, keys), **Then** the panel shows
+   the album with no tracks.
+2. **Given** the album, **When** two MGL plans are added as tracks, **Then** the panel lists them in album order with
+   number, title, id, key, tempo and slot.
+3. **Given** the tracks, **When** order and check run, **Then** the order is stored and the check outcome is shown.
+4. **Given** the album, **When** the musician exports to a folder, **Then** the folder holds the same files, bytes and
+   hashes as `studio album export` of the same project.
+5. **Given** a refused action (for example an export folder inside the project), **Then** the panel shows the refusal
+   code and message and nothing is written.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- No song workspace: a message, no action.
+- A track without music yet (planned) is listed with "no music yet".
+- Every widget has a spoken name and is reachable by keyboard.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The panel MUST list the album's tracks in album order, refreshed after every action and document change.
+- **FR-002**: The panel MUST offer create, add track, order, check and export, each running the matching studio album
+  command on the open project.
+- **FR-003**: Export from the panel MUST write the same bundle files with the same hashes as `studio album export`.
+- **FR-004**: Refusals MUST be shown with their code and message; the panel never changes the album on a refusal.
+- **FR-005**: Every control MUST have an accessible name and keyboard access.
+- **FR-006**: The music core stays free of the user-interface library; the panel lives in the studio layer.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Album panel**: track list, inputs, five actions, result line.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The panel lists 2 of 2 added tracks in album order.
+- **SC-002**: The panel export and the CLI export have identical file names, bytes (every bundle file) and hashes.
+- **SC-003**: A refused export is shown as refused and writes nothing.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The album commands (MG-683 family) are used as they are.
+- Carried rows not in scope: MG-1421 AC-3/AC-4 (percentile and palette marks in the panel; arc deciding pair) and
+  MG-1423 AC-3 (low-energy order profile).
