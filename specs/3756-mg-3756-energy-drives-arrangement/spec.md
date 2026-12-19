@@ -26,6 +26,9 @@ actually differ.
   never handed to the engine (as `density_mode`), and it applies only with `ARRANGE ENERGY`.
 - Q: Which section pairs does the readout list? → A: each pair of neighbouring sections in song order (first with
   second, second with third, ...). A plan with one section lists no pair and says so.
+- Q: In which order do the three energy steps act, and what is a strong beat outside 4/4? → A: rest first (a resting
+  cell gets nothing else), then thinning, then doubling, all before the section's velocity factor; a strong beat is beat 1
+  of a bar, and also beat 3 in 4/4.
 - Q: Does the readout feed any score? → A: no. It is printed for a person; no CHART term, metric or gate reads it.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -103,7 +106,7 @@ Nobody can tune a song against the contrast readout through the CHART.
   percussion) MUST rest (no notes) in a section with ENERGY e < 0.4. A track `PARAM energy_entry = x` (0..1) replaces
   the threshold for that track, whatever its role. `energy_entry` is never passed to the engine.
 - **FR-005**: With `ARRANGE ENERGY`, an ENGINE cell of a pitched track other than bass, drums and percussion in a
-  section with ENERGY e >= 0.7 MUST add, for each note that starts on a strong beat (beat 1, or beat 3 in 4/4), a copy
+  section with ENERGY e >= 0.7 MUST add, for each note that starts on a strong beat (beat 1 of a bar, and beat 3 in 4/4), a copy
   one octave higher with the same start, length and velocity, unless it passes the track's register top (or 127) or
   that pitch already starts there.
 - **FR-006**: The compile MUST give one note `mgl.compile.energy_arranged` per compile with `ARRANGE ENERGY` that names
