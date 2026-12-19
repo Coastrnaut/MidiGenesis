@@ -186549,13 +186549,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T04:36:17+00:00",
+      "updated_utc": "2026-12-19T04:36:55+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Music test-drive of build-proto-f720663c14 (owner decision 305), BRIEF-chart-import.md 41c24de5 item 1; blocks editing or rendering imported songs"
+        "Music test-drive of build-proto-f720663c14 (owner decision 305), BRIEF-chart-import.md 41c24de5 item 1; blocks editing or rendering imported songs",
+        "Research P8 (proposals-20261219.md) folded in. Validation outside the committed tests (owner-side songs stay in MidiGenesis-tmp, counts only): funk 001-003 lane roles match their source track names. Lands before the MG-3720 fidelity re-run, so the re-run measures the fixed importer."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -186577,13 +186578,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T04:36:17+00:00",
+      "updated_utc": "2026-12-19T04:36:55+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Music test-drive of build-proto-f720663c14 (owner decision 305), BRIEF-chart-import.md 41c24de5 items 2-4"
+        "Music test-drive of build-proto-f720663c14 (owner decision 305), BRIEF-chart-import.md 41c24de5 items 2-4",
+        "Research P9-P11 (proposals-20261219.md) folded in. Planted acceptance: 10 FF06 markers import as 10 SECTIONs with the same names and bars; the FF03 title and track names are kept; no trailing empty bar. In the fidelity re-run, marker, title and name losses are reported beside the frozen loss definition ef73b4f7 as metadata, outside it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -186591,7 +186593,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T04:36:26+00:00",
+  "updated_utc": "2026-12-19T04:37:03+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
