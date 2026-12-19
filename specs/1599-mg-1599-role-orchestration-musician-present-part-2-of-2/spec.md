@@ -1,131 +1,88 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Role screen facts before a run (MG-1599)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g025-roles`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-1599 (CAP-0219), four acceptance rows: AC-1 one effective role pitch range table (roles with an
+override included); AC-2 the role tool set listed before the run starts; AC-3 a stored example output for every runnable
+role and "none" for contract-only roles; AC-4 the task graph difference shown after a constraint change. Tests
+`backlog.cap_0219.ac01_show_one_effective_role_pitch_range_`, `backlog.cap_0219.ac02_show_role_tool_set_before_run`,
+`backlog.cap_0219.ac03_show_stored_example_output_role`, `backlog.cap_0219.ac04_show_task_graph_difference_after_con`.
+
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which "roles" does the pitch range table list? → A: The musical part roles of the song's tracks (lead, bass, pad and
+  so on), plus every role the person gave an explicit range for, even when no track has that role yet.
+- Q: Where does an effective range come from? → A: In order: the person's override (source "override"); else the range the
+  song's low tuning gives (source "tuning"); else the usual range of the role and its instrument (source "usual").
+- Q: Which tool set is listed before a run? → A: For each of the 20 roles the tools a provider may be offered in the
+  session binding, or "tools off" when the person turned tools off; it is produced from the run settings before anything
+  is sent.
+- Q: Where is a role's example output stored? → A: In one stored table in the product, one example per runnable role
+  (the 20 contracts' runnable roles); a contract-only role shows "none".
+- Q: What is a "constraint change" for the task graph? → A: A change of the song's sections (count or bar ranges); the
+  difference lists added tasks, removed tasks and tasks whose prerequisites changed, or says "No difference".
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - See the role facts before a run (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
-
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+Before starting a role run the musician reads one table of effective pitch ranges per role, the tool set of every role,
+and an example output of each runnable role.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a song with lead and bass tracks and an override for the pad role, **When** the table is produced, **Then** it
+   has one row each for lead, bass and pad, the pad row says "override" with the given range.
+2. **Given** run settings with tools on (or off), **When** the tool listing is produced, **Then** every role is listed with
+   its tool names (or "tools off"), and the listing exists before any request.
+3. **Given** the 20 roles, **When** example outputs are listed, **Then** every runnable role shows a non-empty stored
+   example and every contract-only role shows "none".
 
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 2 - See what a constraint change did to the task graph (Priority: P2)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a task graph for two sections, **When** the sections change to three, **Then** the difference lists the added
+   tasks of the third section and the tasks whose prerequisites changed.
+2. **Given** the same sections twice, **Then** the difference says "No difference".
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- An override outside MIDI 0..127 or with low above high is refused (`orch.roles.range`).
+- An unknown role in the tool listing is refused (`orch.roles.unknown`).
+- A song with no tracks and no overrides gives an empty table with the line "No roles in this song".
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: One table MUST give, for each listed role, low and high MIDI notes and the source (override | tuning | usual).
+- **FR-002**: The tool listing MUST name each role's tools in the session binding, or "tools off", from the run settings
+  alone, before anything is sent.
+- **FR-003**: Each runnable role MUST have a stored example output; contract-only roles show "none".
+- **FR-004**: The task graph difference MUST list added tasks, removed tasks and tasks with changed prerequisites, in key
+  order, or "No difference".
+- **FR-005**: Every fact has a plain-text form the screens and tests use.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Range row**: role, low, high, source. **Tool listing row**: role, tools or "tools off". **Example**: role, text or
+  "none". **Graph difference**: added, removed, changed (key, prerequisites before, after).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the AC-1 test, 3 of 3 expected roles are in the table and the overridden one shows "override".
+- **SC-002**: 20 of 20 roles are in the tool listing; with tools off, 0 tools are named.
+- **SC-003**: 100% of runnable roles show an example and 100% of contract-only roles show "none".
+- **SC-004**: The difference for 2 -> 3 sections lists the 4 per-section tasks of the new section as added.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- No provider is contacted; all facts come from stored data and the run settings.
+- These facts are produced by one product module and shown as text; placing them on a studio screen is follow-up work.
