@@ -1,5 +1,6 @@
-# MG-3747: chart exports write the chart's SOUND programs (one program change at tick 0 per track), with
-# --no-program-changes as the opt-out; a chart without SOUND lines keeps its bytes. Planted charts only
+# MG-3747: `midi-export FILE.mgchart --sound-programs` writes the chart's SOUND programs (one program change at tick 0
+# per track); without it nothing changes (lead decision: default-on waits for the pipeline follow-up); a chart without
+# SOUND lines keeps its bytes either way. Planted charts only
 # (specs/3747-mg-3747-export-writes-programs/).
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${DIR}")
@@ -77,7 +78,7 @@ run(0 midi-export "${DIR}/nosound.mgchart" --dialect funk --out "${DIR}/nosound.
 if(NOT OUT MATCHES " programs=0\n$" OR ERR MATCHES "programs:")
     message(FATAL_ERROR "AC-3: unexpected summary: ${OUT}${ERR}")
 endif()
-run(0 midi-export "${DIR}/nosound.mgchart" --dialect funk --out "${DIR}/nosound-off.mid" --no-program-changes)
+run(0 midi-export "${DIR}/nosound.mgchart" --dialect funk --out "${DIR}/nosound-off.mid" --sound-programs)
 file(SHA256 "${DIR}/nosound.mid" h1)
 file(SHA256 "${DIR}/nosound-off.mid" h2)
 if(NOT h1 STREQUAL pinned OR NOT h2 STREQUAL pinned)
@@ -85,7 +86,7 @@ if(NOT h1 STREQUAL pinned OR NOT h2 STREQUAL pinned)
 endif()
 
 # AC-1: three SOUND programs: exactly three tracks start with the matching program change.
-run(0 midi-export "${DIR}/three.mgchart" --dialect funk --out "${DIR}/three.mid")
+run(0 midi-export "${DIR}/three.mgchart" --dialect funk --out "${DIR}/three.mid" --sound-programs)
 programs("${DIR}/three.mid" n)
 if(NOT n EQUAL 3 OR NOT OUT MATCHES " programs=3\n$")
     message(FATAL_ERROR "AC-1: expected 3 program changes, found ${n}: ${OUT}")
@@ -96,10 +97,10 @@ expect_program("${HEX}" "13 Clavinet" 7)
 if(NOT ERR MATCHES "programs: 08 Electric bass, finger and slap=33; 13 Clavinet=7; 14 Electric piano=4\n")
     message(FATAL_ERROR "AC-1: unexpected programs line: ${ERR}")
 endif()
-# AC-2: the opt-out writes no program change and says so.
-run(0 midi-export "${DIR}/three.mgchart" --dialect funk --out "${DIR}/three-off.mid" --no-program-changes)
+# AC-2: without --sound-programs no program change is written and the summary says programs=0.
+run(0 midi-export "${DIR}/three.mgchart" --dialect funk --out "${DIR}/three-off.mid")
 programs("${DIR}/three-off.mid" n)
-if(NOT n EQUAL 0 OR NOT OUT MATCHES " programs=off\n$" OR NOT ERR MATCHES "programs: none written from SOUND lines \\(--no-program-changes\\)")
+if(NOT n EQUAL 0 OR NOT OUT MATCHES " programs=0\n$" OR ERR MATCHES "programs:")
     message(FATAL_ERROR "AC-2: opt-out wrote ${n} program changes: ${OUT}${ERR}")
 endif()
 # --reader-check keeps the reader's program-free bytes.
@@ -113,7 +114,7 @@ endif()
 # Precedence: LANE program over SOUND; SOUND KIT on the drum lanes; a shared channel with two programs warns.
 file(WRITE "${DIR}/kit.mgchart" "CHART 3\n${head}LANE BASS channel=3 program=38\nSOUND BASS 33\nSOUND KIT 16\nSOUND EP 4\n"
     "PAT a EP\nM [C4 E4 G4] 16\nPAT b BASS\nM C2 16\nPAT k KIT\nkick  X... X... X... X...\nSECTION \"A\" bars=1\n1-1 a\n1-1 b\n1-1 k\nEND OF SONG\n")
-run(0 midi-export "${DIR}/kit.mgchart" --dialect funk --out "${DIR}/kit.mid")
+run(0 midi-export "${DIR}/kit.mgchart" --dialect funk --out "${DIR}/kit.mid" --sound-programs)
 programs("${DIR}/kit.mid" n)
 expect_program("${HEX}" "08 Electric bass, finger and slap" 38)
 expect_program("${HEX}" "01 Kick" 16)
@@ -125,10 +126,10 @@ if(NOT n EQUAL 9 OR NOT nothing STREQUAL "line 8: warning: SOUND writes nothing"
     message(FATAL_ERROR "precedence: expected 9 program changes (LANE bass, 7 drum lanes, EP), found ${n}: ${ERR}")
 endif()
 file(WRITE "${DIR}/shared.mgchart" "CHART 3\n${head}LANE EP channel=5\nLANE CLAV channel=5\nSOUND EP 4\nSOUND CLAV 7\n${body}")
-run(0 midi-export "${DIR}/shared.mgchart" --dialect funk --out "${DIR}/shared.mid")
+run(0 midi-export "${DIR}/shared.mgchart" --dialect funk --out "${DIR}/shared.mid" --sound-programs)
 if(NOT ERR MATCHES "warning chart\\.sound\\.shared_channel: tracks 13 Clavinet and 14 Electric piano share channel 5 with programs 7 and 4"
    OR NOT OUT MATCHES "warnings=1 ")
     message(FATAL_ERROR "shared channel: expected one warning: ${OUT}${ERR}")
 endif()
-run(5 midi-export "${DIR}/shared.mgchart" --dialect funk --out "${DIR}/shared-strict.mid" --strict-warnings)
+run(5 midi-export "${DIR}/shared.mgchart" --dialect funk --out "${DIR}/shared-strict.mid" --strict-warnings --sound-programs)
 message(STATUS "cli.chart_sound_programs: OK")

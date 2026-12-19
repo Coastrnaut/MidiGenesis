@@ -156,7 +156,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check", "legacy-reader", "strict-warnings"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check", "legacy-reader", "strict-warnings", "sound-programs"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
@@ -202,7 +202,7 @@ int usage() {
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation]\n"
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
-                 "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader] [--strict-warnings] [--no-program-changes]   (stdout: midi-export: warnings=W unplayed_controls=U programs=N; --strict-warnings: any warning exits 5, nothing written, MG-3742; SOUND programs written unless --no-program-changes, MG-3747)\n"
+                 "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader] [--strict-warnings] [--sound-programs]   (stdout: midi-export: warnings=W unplayed_controls=U programs=N; --strict-warnings: any warning exits 5, nothing written, MG-3742; --sound-programs writes the SOUND programs, one per track, MG-3747)\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
                  "  midigenesis occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]\n"
                  "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json   (MG-3687)\n"
@@ -2132,11 +2132,11 @@ int cmdChartMidiExport(const Args& a) {
     if (a.positional.size() != 1 || !dialect || (preflight ? a.has("out") : a.get("out").empty()) ||
         a.opts.size() != (a.has("credit") ? 3u : 2u) + (a.has("occurrences") ? 1u : 0u) + (a.has("lineage-sidecar") ? 1u : 0u) +
                              (a.has("lineage-trace") ? 1u : 0u) + (a.has("legacy-reader") ? 1u : 0u) +
-                             (a.has("strict-warnings") ? 1u : 0u) + (a.has("no-program-changes") ? 1u : 0u) ||
+                             (a.has("strict-warnings") ? 1u : 0u) + (a.has("sound-programs") ? 1u : 0u) ||
         (preflight && a.has("occurrences")) || a.has("lineage-sidecar") != a.has("lineage-trace") ||
         (a.has("lineage-sidecar") && !a.has("occurrences")))
         return fail(2, "chart export needs FILE --dialect funk|industrial --out FILE.mid [--credit TEXT] [--occurrences FILE.json "
-                       "[--lineage-sidecar PREV.json --lineage-trace TRACE.json]] [--legacy-reader] [--strict-warnings] [--no-program-changes]");
+                       "[--lineage-sidecar PREV.json --lineage-trace TRACE.json]] [--legacy-reader] [--strict-warnings] [--sound-programs]");
     const auto& path = a.positional.front();
     if (!preflight && sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
     auto source = readText(path, 16u * 1024u * 1024u);  // MG-3714: imported songs (was 256 KiB)
@@ -2146,7 +2146,9 @@ int cmdChartMidiExport(const Args& a) {
     options.credit = a.get("credit", "MG Chart");
     if (options.credit.empty()) return fail(2, "--credit needs nonempty text");
     // MG-3747: the export writes the chart's SOUND programs; --reader-check keeps the reader's program-free bytes.
-    const bool programsOff = a.has("no-program-changes");
+    // MG-3747 (lead decision): SOUND programs are written on request. Default-on would change the bytes that the factory,
+    // suggest batch and the review scripts use as each chart's MIDI identity; that flip waits for a follow-up.
+    const bool programsOff = !a.has("sound-programs");
     options.soundPrograms = !programsOff && !preflight;
     auto result = chart::compileChart(source.value(), *dialect, options);
     if (!result) return fail(4, result.error().message);
@@ -2205,8 +2207,7 @@ int cmdChartMidiExport(const Args& a) {
                 ++warnings;
             }
         }
-        if (programsOff) std::cerr << "programs: none written from SOUND lines (--no-program-changes)\n";
-        else if (!list.empty()) std::cerr << "programs: " << list << "\n";
+        if (!list.empty()) std::cerr << "programs: " << list << "\n";
     }
     // MG-3742: authored controls the MIDI never plays, counted once each; --strict-warnings refuses before any write.
     const auto unplayed = chart::unplayedControls(diags);
@@ -2260,8 +2261,7 @@ int cmdChartMidiExport(const Args& a) {
         }
         std::cout << " (" << per << ")";
     }
-    if (programsOff) std::cout << " programs=off";  // MG-3747
-    else std::cout << " programs=" << programs;
+    std::cout << " programs=" << programs;  // MG-3747
     std::cout << "\n";
     return 0;
 }

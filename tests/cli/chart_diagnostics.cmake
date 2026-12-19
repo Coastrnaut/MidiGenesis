@@ -17,8 +17,7 @@ foreach(row IN LISTS golden)
     list(GET cols 2 sha)
     get_filename_component(name "${chart}" NAME)
     set(mid "${DIR}/${name}.mid")
-    # MG-3747: SOUND programs are written by default; the goldens are the program-free bytes, so the opt-out is used.
-    execute_process(COMMAND "${EXE}" midi-export "${FIXTURES}/${chart}" --dialect ${dialect} --out "${mid}" --no-program-changes
+    execute_process(COMMAND "${EXE}" midi-export "${FIXTURES}/${chart}" --dialect ${dialect} --out "${mid}"
                     RESULT_VARIABLE status OUTPUT_VARIABLE out ERROR_VARIABLE err)
     if(sha STREQUAL "refused")
         if(NOT status EQUAL 4 OR EXISTS "${mid}")
