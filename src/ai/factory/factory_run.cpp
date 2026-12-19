@@ -471,6 +471,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     const bool held = pilot > 0 && !fs::exists(run / "release.json");
     RunResult res;
     res.cell1Text = texts.begin()->second;
+    if (const auto s1 = systems.find(texts.begin()->first); s1 != systems.end()) res.cell1System = s1->second;  // MG-3719
     res.planSha256 = planSha256(pin.value());
     if (opt.dryRun) {  // FR-012: no route, no program, no connection
         res.state = "planned";
@@ -746,7 +747,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 rec["budget"] = b;
             }
             rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, state,
-                                     oc.cls, out.identity, !resp.model.empty() || resp.usage.reported);  // MG-3526
+                                     oc.cls, out.identity,
+                                     out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported));  // MG-3526, MG-3719
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }

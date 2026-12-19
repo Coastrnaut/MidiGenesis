@@ -406,6 +406,9 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                     << planned.value()["caps"]["cell_worst_usd_eq"].dump() << " per cell)\n";
         for (const auto& c : pool.value())
             out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << "  " << c.title << "\n";
+        if (!r.cell1System.empty())  // MG-3719: the system text the program receives before the request
+            out << "cell " << pool.value().front().number << " system text (exact bytes, between the lines):\n-----\n" << r.cell1System
+                << "\n-----\n";
         out << "cell " << pool.value().front().number << " outbound text (exact bytes, between the lines):\n-----\n"
             << r.cell1Text << "\n-----\nnothing was sent\n";
         return 0;

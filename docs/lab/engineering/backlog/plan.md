@@ -10315,3 +10315,195 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3718 — occurrences join without a trace, matching by lane and onset
 
 **Dependency:** MG-3687. **Spec slug:** mg-3718-occurrence-join-by-position. **Scope:** occurrences join accepts --by-position instead of --trace for charts edited directly as text: rows are matched by lane, onset and duration, unmatched rows are listed, and lock-check works on the result. **Acceptance:** AC-1: occurrences join --by-position --before A --after B writes a join that lock-check accepts. AC-2: an unchanged hook passes lock-check; a changed hook note exits 5 chart.lock.occurrence_changed. Tests cli.occurrences_join_position.
+
+#### MG-3719 — factory CLI transmit check includes the system prompt; honest reached_model
+
+**Dependency:** MG-3654. **Spec slug:** mg-3719-factory-cli-transmit-system. **Scope:** The factory CLI route transmit check (factory_cli_route.cpp) compares only the user turn while the invoker sends system + blank line + stdin, so every cell with a system text is refused with factory.transmit_mismatch. Build the expected bytes as the invoker does. reached_model and model_served are set only when the CLI started and the stream reported a model (claude_cli_provider.cpp:92, factory_run.cpp:749). The dry-run outbound print shows the system text. **Acceptance:** AC-1: a fake-claude cell with a system text reaches the program and completes. AC-2: a system text changed after the plan is refused with factory.transmit_mismatch before the program starts. AC-3: a preflight refusal (cli.api_key_env) and a transmit mismatch record reached_model false, no model_served, 0 tokens. AC-4: dry-run outbound text includes the system text.
+
+#### MG-3720 — fidelity runner: importer and exporter agree on lanes, set B dialect, percent-safe arguments, members option
+
+**Dependency:** MG-3713. **Spec slug:** mg-3720-fidelity-runner-fixes. **Scope:** Fix the defects found by the MG-3713 T015 run: chart-import output rejected by chart export (LANE needs a lane); set B export without a dialect; launcher refuses arguments containing % (dataset folder names); fidelity-report --members accepts the file the contract names. **Acceptance:** AC-1: a chart written by chart-import exports again without refusal. AC-2: set B members export with an inferred or given dialect. AC-3: a path containing % reaches the child process. AC-4: fidelity-report accepts the members file the contract names. AC-5: re-run of both sets kept beside the first record.
+
+#### MG-3721 — v4 target check range gate is parent-relative
+
+**Dependency:** MG-3716. **Spec slug:** mg-3721-v4-range-parent-relative. **Scope:** In v4 target check an edit fails range only if it adds an out-of-range note beyond the parent or widens the parent largest margin in a lane; a fault already in the parent never refuses an edit. target score keeps the absolute report. No score changes. **Acceptance:** AC-1: a parent out of range with an edit that adds none passes range. AC-2: an edit adding one out-of-range note fails range. AC-3: an edit widening the parent margin fails range. AC-4: v1 165 rescore identical.
+
+#### MG-3722 — instrument range bounds and role mapping corrected
+
+**Dependency:** MG-3716. **Spec slug:** mg-3722-instrument-range-bounds. **Scope:** Widen the shared instrument range table (bass 23..67, synth bass no low bound, guitar 35..88, winds per GM program, pad and synth unbounded, piano unchanged) with a cited instrument-range source per bound, and fix the role-word mapping. Lists every reader whose output changes (analysis, chart_analysis, studio range view); any moved fixture or golden hash gets an explicit version change. **Acceptance:** AC-1: each bound cites a source in the spec. AC-2: readers listed and their changed outputs versioned. AC-3: section 9 rerun reports v1 165 before and after. AC-4: role mapping no longer assigns winds bounds to non-wind lanes.
+
+#### MG-3723 — velocity_arc uses a portable sine so CHART bytes match on every platform
+
+**Dependency:** MG-3527. **Spec slug:** mg-3723-velocity-arc-portable-sin. **Scope:** Replace std::sin in velocity_arc (analysis.cpp:571) with the portable pmath sine so Linux and macOS match Windows byte for byte, and remove the 4-ULP off-Windows tolerance from cli.chart_bytes_mg3527. **Acceptance:** AC-1: cli.chart_bytes_mg3527 passes byte-exact on Windows, Linux and macOS without tolerance. AC-2: Windows CHART bytes unchanged.
+
+#### MG-3724 — CHART v2 remedy: hook_development and energy_arc one-sided where section 9 rose
+
+**Dependency:** MG-3716. **Spec slug:** mg-3724-chart-v2-one-sided-remedy. **Scope:** In the genres where the section 9 rerun on MG-3716 showed rises (research chart2 section 17), hook_development and energy_arc become one-sided P5/P95 gates instead of graded terms; groove_lock is reviewed on the same run. Locked rules files are versioned explicitly; the combined section 9 rerun (C0-C10 pooled and per genre, both eligible sets, C1 sanity bar, v1 165 before/after) is reported for research ruling and the owner re-lock card. Nothing merges to main before that ruling. **Acceptance:** AC-1: each changed genre term is one-sided P5/P95 and named in the rules version note. AC-2: unchanged genres score byte-identically. AC-3: the combined section 9 rerun report exists with C0-C10 pooled and per genre, both eligible sets, the C1 sanity bar and the v1 165 before/after. AC-4: goldens that move carry an explicit version change.
+
+#### MG-3725 — no v4 target-check gate passes as not_measured
+
+**Dependency:** MG-3718. **Spec slug:** mg-3725-v4-gate-not-measured-refuses. **Scope:** Every v4 target-check gate that cannot measure refuses with reason <gate>_not_measured (extends MG-3718 from the hook gate to all gates). **Acceptance:** AC-1: a planted chart with no hook definition fails with hook_not_measured. AC-2: a planted chart with each gate's input removed fails for each gate with <gate>_not_measured. AC-3: the v1 165 check is unchanged.
+
+#### MG-3726 — chart writer never emits zero-length notes
+
+**Dependency:** MG-3683. **Spec slug:** mg-3726-chart-writer-no-zero-length. **Scope:** The chart writer refuses or diagnoses a zero-duration note with a named diagnostic; it never writes one silently. **Acceptance:** AC-1: a planted zero-duration input gives a named diagnostic. AC-2: a census of the v1 400 reports 0 zero-length notes written by the current build. AC-3: any moved golden carries an explicit version change.
+
+#### MG-3727 — every CLI option named in contracts exists in the tool parser
+
+**Dependency:** MG-3713. **Spec slug:** mg-3727-contract-options-exist. **Scope:** A check compares the CLI options named in specs contracts with each tool's option parser and fails on any option that is named but missing. **Acceptance:** AC-1: the check passes on the current tree after fixes. AC-2: a planted contract naming one missing option fails the check, naming the tool and option.
+
+#### MG-3728 — chart-import names lanes by part, not channel order
+
+**Dependency:** MG-3714. **Spec slug:** mg-3728-chart-import-lane-by-part. **Scope:** chart-import (all dialects, funk first) names each lane from the track name, then the GM program, then channel order with a warning; midi-export writes each lane to the matching track. Fixes Music's finding that funk channels vary per song and a trumpet became BASS. **Acceptance:** AC-1: a planted file with a trumpet on ch2 and a bass on ch8 imports trumpet and bass to the right lanes by track name. AC-2: with no track names, lanes follow the GM program. AC-3: with neither, order is used and a named warning is printed. AC-4: import then midi-export puts every lane back on its own track.
+
+#### MG-3729 — chart-import keeps section markers, song title and track names; no trailing empty bar
+
+**Dependency:** MG-3714. **Spec slug:** mg-3729-chart-import-keeps-sections-names. **Scope:** chart-import turns marker events into SECTIONs (so chart-extract --section and MG-3717 work on imported songs), takes SONG from the track-0 title, keeps track names, and does not add a trailing empty bar from the end-of-track position. **Acceptance:** AC-1: a planted file with 3 markers imports as 3 SECTIONs at the marker bars and none counted as text_dropped. AC-2: SONG equals the planted track-0 title. AC-3: lane track names round-trip. AC-4: a planted file whose end-of-track lies after the last note imports with no extra empty bar and exports without a bar warning.
+
+#### MG-3730 — chart check --hooks: one-command hook diff for any two charts
+
+**Dependency:** MG-3718. **Spec slug:** mg-3730-chart-check-hooks. **Scope:** midigenesis chart check --hooks PARENT CANDIDATE --dialect D [--lane L] [--json], built on MG-3718's by-position join, lists each lost or changed hook note with section, bar, beat, old and new pitch; exit 0 all hooks kept, 5 a hook changed, 7 no hooks defined. **Acceptance:** AC-1: on a planted pair with one hook note re-pitched the check exits 5 and names that note. AC-2: on a pair with only non-hook edits it exits 0. AC-3: a planted chart with no hooks exits 7.
+
+#### MG-3731 — chart-write --restore-hooks-from PARENT keeps other edits
+
+**Dependency:** MG-3718. **Spec slug:** mg-3731-chart-write-restore-hooks. **Scope:** chart-write --restore-hooks-from PARENT.mgchart --out NEW.mgchart writes back exactly the parent's hook notes (pitch, onset, duration) in the lead lane and keeps every other edited note; a restored hook note that overlaps an edited note in the same lane makes the command refuse and list the overlaps. **Acceptance:** AC-1: a planted chart with 3 hook notes moved and 5 other edits ends with 0 hook changes and the 5 edits kept, byte-stable on rerun. AC-2: a planted overlap refuses and names it.
+
+#### MG-3732 — voicing morphs pin the top note and hooks, clash_only mode
+
+**Dependency:** MG-3718. **Spec slug:** mg-3732-morph-voicing-pins. **Scope:** The vl_* and voicing morph ops take pin_top (keep the highest note of each onset group) and pin=hook (keep any note in a hook occurrence), plus a clash_only mode that changes only inner notes forming a minor second or minor ninth against another voice. **Acceptance:** AC-1: on a planted 4-bar pad with one inner-voice clash and a hook on top, clash_only removes the clash, every top note and onset is unchanged, and chart check --hooks passes. AC-2: without the pins existing behaviour is byte-identical.
+
+#### MG-3733 — chart check --register: per-lane register guard against the parent
+
+**Dependency:** MG-3716. **Spec slug:** mg-3733-chart-check-register. **Scope:** chart check --register PARENT CANDIDATE --semitones N [--dialect D] reports per lane and section the parent's range, the new range and any overshoot beyond N semitones (owner rule of 12-16: 7). **Acceptance:** AC-1: a planted bass lane moved up 9 semitones fails with a line naming BASS, the section and +9 above the parent's top (limit 7). AC-2: an unchanged lane passes.
+
+#### MG-3734 — chart-write --sound LANE=PROGRAM with a range check
+
+**Dependency:** MG-3722. **Spec slug:** mg-3734-chart-write-sound-range. **Scope:** chart-write --sound LANE=PROGRAM rewrites the SOUND line and warns about every note outside the new program's range (the MG-3722 table); --fit-octave moves only out-of-range phrases by whole octaves and the hook check must still pass. **Acceptance:** AC-1: switching a planted alto sax lane (notes 50..81) to GM 33 warns on the exact out-of-range count. AC-2: switching to tenor sax gives 0 warnings. AC-3: --fit-octave leaves no out-of-range note and no hook change.
+
+#### MG-3735 — midi-export --humanize: render-only, seeded, never scored
+
+**Dependency:** MG-3716. **Spec slug:** mg-3735-midi-export-humanize. **Scope:** midi-export --humanize PROFILE applies seeded timing and ghost-velocity variation to the render MIDI only and records humanize in the export manifest; the stored chart and every CHART or analysis input are unchanged; target check refuses a humanized export. **Acceptance:** AC-1: the same chart and seed give byte-identical humanized MIDI. AC-2: the chart sha256 is unchanged. AC-3: target check on that MIDI exits 3 naming humanized export.
+
+#### MG-3736 — target check --blind --log DIR --max-checks N for edit agents
+
+**Dependency:** MG-3716. **Spec slug:** mg-3736-target-check-blind-log. **Scope:** target check ... --blind --log DIR --max-checks N --title ID prints only VERDICT, gate, fault and FAMILY LOW lines with no numbers, writes the full JSON to DIR/ID/cNN.json, and refuses with exit 6 after N checks. **Acceptance:** AC-1: the 13th call with N=12 exits 6. AC-2: the printed output has no digits except the check counter. AC-3: DIR holds 12 JSON files whose hashes match the reports.
+
+#### MG-3737 — bass strategies keep funk ghost-note velocities and dynamics
+
+**Dependency:** MG-3716. **Spec slug:** mg-3737-bass-morph-keeps-ghosts. **Scope:** The bass morph strategies keep each note's velocity (ghost notes stay ghosts) unless the op is a declared velocity op, and never flatten velocities silently; a velocity change is listed in the op report. **Acceptance:** AC-1: a planted funk bass with ghost notes at velocity 41-47 keeps them after each bass strategy. AC-2: no strategy sets more than the declared share of notes to one velocity without reporting it. AC-3: declared velocity ops still work and report their changes.
+
+#### MG-3738 — preview bass roles stay low and match generate's program
+
+**Dependency:** MG-3722. **Spec slug:** mg-3738-preview-bass-register-program. **Scope:** preview of a bass role keeps notes in the bass register (or the given --range) and uses the same GM program as generate for that role. **Acceptance:** AC-1: preview bass_syncopated on a planted seed puts 0 notes at or above G3. AC-2: preview and generate use the same program for the bass role. AC-3: --range LOW..HIGH bounds every note.
+
+#### MG-3739 — daw render: one REAPER render queue with resume
+
+**Dependency:** MG-1158. **Spec slug:** mg-3739-daw-render-queue. **Scope:** daw render runs a queue of songs through REAPER (Lua host script, owner-installed REAPER; never needed by build, tests or gates), skips finished items on resume, records each item's renderer, settings and output hash, and refuses to overwrite an existing render. **Acceptance:** AC-1: a planted queue of 3 items with a fake renderer completes; rerun after killing it mid-item resumes at the unfinished item. AC-2: each item records its settings and output hash. AC-3: an existing output is never overwritten.
+
+#### MG-3740 — blind and A/B listening set builder with loudness match, catch pairs and sealed key
+
+**Dependency:** MG-284. **Spec slug:** mg-3740-listening-set-builder. **Scope:** A lab command builds blind and A/B listening folders from rendered files: loudness-matched copies, randomized order, planted catch pairs, and an answer key written outside the listening folder with its hash. **Acceptance:** AC-1: a planted set of 6 files gives a folder with no names or order that reveal the source. AC-2: loudness of the copies is within the stated tolerance. AC-3: the key is outside the folder and its hash is recorded. AC-4: catch pairs are present at the requested count.
+
+#### MG-3741 — hook map derived from the chart with whole-hook locks
+
+**Dependency:** MG-3718. **Spec slug:** mg-3741-chart-hook-map. **Scope:** A command derives a hook map from a chart (each hook occurrence with lane, section, bars and notes) and can lock whole hooks for edits; MG-3730/3731 read it. **Acceptance:** AC-1: a planted chart with 2 hooks of 3 occurrences each gives a map with 6 occurrences. AC-2: an edit touching a locked hook is refused naming the hook. AC-3: the map is byte-stable on rerun.
+
+#### MG-3742 — export summarises unplayed authored controls; --strict-warnings and an authoring lint
+
+**Dependency:** MG-3714. **Spec slug:** mg-3742-export-control-warnings. **Scope:** Export prints a summary count of authored controls that are never played (control.outside and the like), --strict-warnings makes any warning exit non-zero, and an authoring lint lists them before export. **Acceptance:** AC-1: a planted chart with 20 controls outside any note prints a summary count of 20 and exits 0. AC-2: with --strict-warnings it exits non-zero. AC-3: the lint lists the same 20.
+
+#### MG-3743 — industrial and metal generation presets; honest adherence
+
+**Dependency:** MG-635. **Spec slug:** mg-3743-genre-preset-industrial. **Scope:** Add industrial and metal genre presets, and make prompt adherence report the fallback when a prompt's genre has no preset instead of 1.0. **Acceptance:** AC-1: a prompt naming industrial selects the industrial preset. AC-2: a prompt naming an unknown genre reports the fallback preset and an adherence below 1.0 with a reason. AC-3: existing presets are byte-identical.
+
+#### MG-3744 — chart check --identity fails when any lane fails; anchors schema documented
+
+**Dependency:** MG-3683. **Spec slug:** mg-3744-chart-check-identity-honest. **Scope:** chart check --identity reports FAIL when any lane fails, and the anchors schema is printed by --help or a schema command. **Acceptance:** AC-1: a planted pair with one lane failing identity gives FAIL and names the lane. AC-2: the anchors schema is shown by the documented command and validates the planted anchors file.
+
+#### MG-3745 — chart-extract refusal names --boundary-policy preserve
+
+**Dependency:** MG-3717. **Spec slug:** mg-3745-chart-extract-boundary-hint. **Scope:** When chart-extract refuses a section because notes cross its boundary, the error names --boundary-policy preserve and the crossing notes; funk BASS sections extract with preserve. **Acceptance:** AC-1: a planted bass lane with notes crossing the section boundary is refused with a message naming --boundary-policy preserve. AC-2: with preserve it extracts and the crossing notes are kept.
+
+#### MG-3746 — render difference check between parent and child
+
+**Dependency:** MG-3735. **Spec slug:** mg-3746-render-difference-check. **Scope:** A command compares parent and child renders (or their render MIDI) and lists where they actually sound different by lane and bar, ignoring differences below a stated threshold. **Acceptance:** AC-1: a planted pair differing in one bar of one lane reports that lane and bar only. AC-2: identical renders report no difference. AC-3: a difference below the threshold is not reported.
+
+#### MG-3747 — exported MIDI carries the chart's SOUND programs
+
+**Dependency:** MG-3714. **Spec slug:** mg-3747-export-writes-programs. **Scope:** Delivered and exported MIDI write a Program Change per track from the chart's SOUND programs by default, with an opt-out flag; the export summary states which tracks have programs. **Acceptance:** AC-1: a planted chart with 3 SOUND programs exports 3 tracks each starting with the matching Program Change. AC-2: with the opt-out no Program Change is written and the summary says so. AC-3: a chart without SOUND lines exports byte-identically to today.
+
+#### MG-3748 — lane codes accepted everywhere; --hook by name or bar range; occurrences list --lane
+
+**Dependency:** MG-3714. **Spec slug:** mg-3748-cli-lane-hook-selectors. **Scope:** Every command that takes a lane accepts lane codes; --hook takes a pattern name or a bar range; occurrences list takes --lane. **Acceptance:** AC-1: each command listed in the spec accepts a planted lane code. AC-2: --hook NAME and --hook BAR..BAR select the same planted occurrence. AC-3: occurrences list --lane L lists only that lane.
+
+#### MG-3749 — one exit code for bad arguments, one for rule refusals
+
+**Dependency:** MG-3714. **Spec slug:** mg-3749-cli-exit-codes. **Scope:** Commands use one documented exit code for bad arguments (unknown option or value) and another for rule refusals; analyze --weights with an unknown name fails. **Acceptance:** AC-1: an unknown option on each listed command exits with the bad-argument code. AC-2: a planted rule refusal exits with the refusal code. AC-3: analyze --weights nosuch exits with the bad-argument code naming the value.
+
+#### MG-3750 — consistent --help, quiet stderr, no huge one-line stdout
+
+**Dependency:** MG-3714. **Spec slug:** mg-3750-cli-help-output-hygiene. **Scope:** Every command prints --help in one consistent format, keeps stderr free of non-diagnostic noise, and never writes a single stdout line longer than the stated limit (long output is wrapped or written to a file). **Acceptance:** AC-1: --help of each listed command matches the documented layout. AC-2: a planted successful run writes nothing to stderr. AC-3: no listed command writes a stdout line over the limit on the planted inputs.
+
+#### MG-3751 — chart-replace error messages name the real problem; request example
+
+**Dependency:** MG-3714. **Spec slug:** mg-3751-chart-replace-errors. **Scope:** chart-replace errors name the actual cause (which field, which line) and --help shows a working request example. **Acceptance:** AC-1: each planted bad request from FINDINGS F#8 gives an error naming the field and line. AC-2: the --help example runs successfully on a planted chart.
+
+#### MG-3752 — chart-write transpose by 0 is a byte-identical no-op; cross-lane overlap note
+
+**Dependency:** MG-3714. **Spec slug:** mg-3752-chart-write-noop-transpose. **Scope:** chart-write with a zero transpose (or any no-op edit) leaves the file byte-identical, and an edit that creates a cross-lane overlap prints a note naming it. **Acceptance:** AC-1: transpose 0 on a planted chart leaves its sha256 unchanged. AC-2: a planted edit creating a cross-lane overlap prints a note naming lanes and bar.
+
+#### MG-3753 — receipts for section transfers between charts
+
+**Dependency:** MG-3717. **Spec slug:** mg-3753-section-transfer-receipts. **Scope:** A section transfer writes a receipt naming source chart and section, target chart and section, lanes, note counts and hashes before and after. **Acceptance:** AC-1: a planted transfer writes a receipt whose hashes match the files. AC-2: rerunning the transfer from the receipt reproduces the same target bytes.
+
+#### MG-3754 — delivery-folder audit
+
+**Dependency:** MG-3714. **Spec slug:** mg-3754-delivery-folder-audit. **Scope:** A command audits a delivery folder: every expected file present, hashes match the manifest, no stray files, MIDI tracks and programs as declared. **Acceptance:** AC-1: a planted complete folder passes. AC-2: a missing file, a changed hash and a stray file are each reported by name.
+
+#### MG-3755 — edit-run rollup, report-only
+
+**Dependency:** MG-3736. **Spec slug:** mg-3755-edit-run-rollup. **Scope:** A report-only rollup of an edit run (titles, checks used, verdicts, gate faults by family) that never ranks titles by CHART score and is never an optimisation target. **Acceptance:** AC-1: a planted run log of 3 titles gives the rollup with counts matching the logs. AC-2: the rollup contains no per-title CHART score ranking.
+
+#### MG-3756 — ENERGY drives the arrangement, with a report-only contrast readout
+
+**Dependency:** MG-3714. **Spec slug:** mg-3756-energy-drives-arrangement. **Scope:** ENERGY changes the arrangement (density, active roles, register spread), not only velocity, and a report-only contrast readout shows the section-to-section contrast; the readout is never a CHART target. **Acceptance:** AC-1: two planted sections with ENERGY 2 and 8 differ in density and active roles, not only velocity. AC-2: the contrast readout lists each section pair. AC-3: no CHART term reads the readout.
+
+#### MG-3757 — MCP creates, revises and commits the song being written by id
+
+**Dependency:** MG-3714. **Spec slug:** mg-3757-mcp-song-create-commit. **Scope:** MCP tools create a song, open it, apply a revision and commit it, addressed by opaque ids with no paths; role tasks stay propose-only and commits go through the song workspace service's validated atomic commit. **Acceptance:** AC-1: over MCP, a planted brief creates a song id, a revision is applied and committed, and reopening shows it. AC-2: no tool accepts or returns a file path. AC-3: a role-scoped session can only propose; its commit is refused.
+
+#### MG-3758 — transactional fill into the next section
+
+**Dependency:** MG-3714. **Spec slug:** mg-3758-transactional-fill. **Scope:** A fill tool writes a fill as one transactional edit into the last bar or bars before the next section, keeping the existing groove notes outside the fill window and refusing on a lock. **Acceptance:** AC-1: a planted 8-bar section gets a 1-bar fill in bar 8 with bars 1-7 byte-identical. AC-2: a locked bar refuses the fill. AC-3: undo restores the exact old revision.
+
+#### MG-3759 — MGL ENDING construct
+
+**Dependency:** MG-3714. **Spec slug:** mg-3759-mgl-ending-construct. **Scope:** MGL gains an ENDING construct (for example ritardando, final hit, fade or button) that the composer renders as the song's last section. **Acceptance:** AC-1: a planted song with ENDING hit ends on one chord hit on the declared beat. AC-2: ENDING fade reduces velocity over the declared bars. AC-3: a song without ENDING is byte-identical to today.
+
+#### MG-3760 — fixed THEME follows a modulation; lint
+
+**Dependency:** MG-3714. **Spec slug:** mg-3760-theme-follows-modulation. **Scope:** A fixed THEME played after a KEY change is transposed to the new key (or kept with an explicit flag), and a lint flags a THEME that clashes with the current key. **Acceptance:** AC-1: a planted song with a modulation plays the theme in the new key. AC-2: with the keep flag it stays and the lint names it. AC-3: songs without modulation are byte-identical.
+
+#### MG-3761 — arrangement template writes an MGL skeleton
+
+**Dependency:** MG-3714. **Spec slug:** mg-3761-template-mgl-skeleton. **Scope:** An arrangement template can be written out as an MGL skeleton (sections, lengths, roles, ENERGY) that validates and composes. **Acceptance:** AC-1: each planted template writes a skeleton that mgl validate accepts. AC-2: composing the skeleton gives the template's sections in order.
+
+#### MG-3762 — kick/bass lock as a chart edit that never drops notes
+
+**Dependency:** MG-3714. **Spec slug:** mg-3762-kick-bass-lock-edit. **Scope:** The kick/bass lock becomes a chart edit that moves bass onsets toward kick onsets within a window and never deletes a bass note. **Acceptance:** AC-1: on a planted groove, bass onsets within the window align to kicks. AC-2: the bass note count is unchanged. AC-3: notes outside the window are untouched.
+
+#### MG-3763 — GENRE in MGL changes generation
+
+**Dependency:** MG-3743. **Spec slug:** mg-3763-mgl-genre-effective. **Scope:** GENRE funk (and every listed genre) in MGL selects the genre preset for generation, or the validator reports that it is ignored. **Acceptance:** AC-1: a planted song with GENRE funk composes with the funk preset. AC-2: an unknown genre gives a validator note. AC-3: songs without GENRE are byte-identical.
+
+#### MG-3764 — _overlap tracks no longer split lanes on export
+
+**Dependency:** MG-3714. **Spec slug:** mg-3764-overlap-track-split. **Scope:** Overlapping notes in one lane are exported without splitting the lane into an _overlap track (or the split is opt-in and named in the summary). **Acceptance:** AC-1: a planted lane with two overlapping notes exports as one track. AC-2: the summary names any opt-in split.
+
+#### MG-3765 — section selectors like chorus[last]
+
+**Dependency:** MG-3748. **Spec slug:** mg-3765-section-selectors-last. **Scope:** Section selectors accept chorus[last], chorus[2] and similar across the CLI and MCP. **Acceptance:** AC-1: chorus[last] and chorus[N] select the planted sections. AC-2: an index out of range is a bad-argument error.
+
+#### MG-3766 — declared tunings widen a lane's range bound
+
+**Dependency:** MG-3722. **Spec slug:** mg-3766-declared-tuning-range. **Scope:** A declared tuning (drop D, drop C, 5- or 7-string) widens that lane's range bound by the tuning offset so it does not trip the range gate; built after the CHART re-lock, not on the remedy branch. **Acceptance:** AC-1: a planted drop-D guitar lane with a low D passes range. AC-2: the same lane without the declared tuning fails range. AC-3: a planted 5-string bass lane with a low B passes range when declared.

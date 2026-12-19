@@ -1702,9 +1702,10 @@ set_tests_properties(cli.experiment_lifecycle PROPERTIES TIMEOUT 300 PASS_REGULA
 # path; every record a mock; no model, no connection) and `midigenesis factory` refusing the cli route (exit 7).
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGET midigenesis)
     mg_test_program(mg_qt_tests factory_cli_route cli/factory/test_factory_cli_route.cpp)
-    target_link_libraries(factory_cli_route PRIVATE Qt6::Core)
+    # MG-3719: the in-process cases call the invoker, the CLI provider and the factory transmit check (mg_qtsupport).
+    target_link_libraries(factory_cli_route PRIVATE mg_qtsupport Qt6::Core)
     target_compile_definitions(factory_cli_route PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_CLI_EXE="$<TARGET_FILE:midigenesis>"
-        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     mg_apply_flags(factory_cli_route)
     add_dependencies(factory_cli_route midigenesis_ws midigenesis)
     add_test(NAME cli.factory_cli_route COMMAND mg_qt_tests factory_cli_route)
