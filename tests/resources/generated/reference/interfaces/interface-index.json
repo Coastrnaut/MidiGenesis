@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 118,
+    "cli": 119,
     "ia": 146,
     "matcher": 3,
     "mcp": 103,
     "mcp-route": 3,
-    "schema": 350,
+    "schema": 351,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -750,6 +750,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/3677-mg-3677-export-occurrence-sidecar",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "occurrences list",
+      "owner": "MG-3748",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3748-mg-3748-cli-lane-hook-selectors",
       "support": "supported"
     },
     {
