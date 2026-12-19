@@ -16,6 +16,14 @@ Ownership: `[x]` means the reviewer judged the requirement-writing criterion met
 - [x] CHK008 - Are the refusal codes named (review.all_clash, review.unknown_edit, review.revalidate, stale)? [Completeness, Spec §FR-003, FR-006, Edge Cases]
 - [x] CHK009 - Is who decided recorded for every choice (partial accept, declined edit, brief/plan)? [Consistency, Spec §FR-002, FR-006, SC-004]
 
+## Added by the checklist step (2026-12-19)
+
+- [x] CHK010 - Is the exact wording of the clash message and of the all-clash refusal specified? [Clarity, Spec §FR-003, Clarifications]
+- [x] CHK011 - Does the spec require the record and the new version to be stored together, so a refused commit leaves no record? [Completeness, Spec §FR-002, FR-006, Gap]
+- [x] CHK012 - Is the format of "who decided" (actor) defined for persons, roles and the system? [Clarity, Clarifications]
+- [x] CHK013 - Is it stated that a pending part is never retried automatically and is reviewed again only by the person? [Coverage, Spec §Edge Cases, Clarifications]
+- [x] CHK014 - Is the order of the two edits in a cell conflict (which one is "first") defined consistently between US4 and FR-005? [Consistency, Spec §US4, FR-005, Clarifications]
+
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not modify markers.

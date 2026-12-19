@@ -105,6 +105,7 @@ recorded as declined.
 - A usable part that fails revalidation on the current version: nothing is applied; the refusal names the issue.
 - An unknown chosen edit id is refused before anything is stored.
 - A moved head between check and commit is refused as stale by the workspace (nothing retried).
+- A pending part is never applied or resent automatically; only the person reviews it again.
 
 ## Requirements *(mandatory)*
 
@@ -113,14 +114,15 @@ recorded as declined.
 - **FR-001**: Splitting a proposal MUST classify every operation as usable or clashing per the clarification and list the
   1-based bars of the clashing ones.
 - **FR-002**: Accepting usable parts MUST revalidate them on the current version (MG-362), commit them as the person in
-  one version, and write one `proposal.partial` record (original hash, applied hash, pending part, clash bars, actor).
+  one version, and write one `proposal.partial` record (original hash, applied hash, pending part, clash bars, actor); the version
+  and the record are stored together, so a refused commit leaves no record.
 - **FR-003**: With clashes, the result MUST hold the pending part and the message of the clarification naming the
   clashing bars; with every part clashing nothing is applied (`review.all_clash`, "nothing was applied: " + that message).
 - **FR-004**: Menu and toolbar MUST build the request with one shared function; the toolbar's target MUST be the first
   available target in the menu order.
 - **FR-005**: Concurrent role edits on one write cell MUST appear as one conflict naming both edits.
 - **FR-006**: Choosing one edit MUST commit it (revalidated on the current version) and write one `proposal.declined`
-  record (chosen, declined, declined patch hash, reasons, actor); unknown ids are refused (`review.unknown_edit`).
+  record (chosen, declined, declined patch hash, reasons, actor), stored together with the version; unknown ids are refused (`review.unknown_edit`).
 - **FR-007**: AC-4 is met by MG-593/MG-674; only its ledger test is added.
 
 ### Key Entities
