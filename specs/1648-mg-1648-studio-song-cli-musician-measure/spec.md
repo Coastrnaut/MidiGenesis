@@ -49,7 +49,7 @@ pattern only as an ostinato.
    **When** motifs are discovered, **Then** the figure is listed as a motif with both places (bar.beat.tick and note ids)
    and `tagged: false`.
 2. **Given** a part where a figure repeats three or more times back to back, **When** motifs are discovered, **Then** it
-   is listed under ostinatos with the length of its run and no motif is listed whose places all lie inside that run.
+   is listed under ostinatos with the length of its run, and no place inside that run is counted for any motif.
 3. **Given** the same figure transposed or with a changed rhythm at its second place, **When** motifs are discovered,
    **Then** it is not listed (only literal repeats count).
 4. **Given** a motif whose notes are tagged, **When** motifs are discovered, **Then** it is listed with `tagged: true`.
@@ -72,7 +72,8 @@ pattern only as an ostinato.
   hold the same figure only when pitches, onset offsets and durations are all equal (a literal repeat).
 - **FR-003**: A figure with two or more places that do not overlap MUST be listed as a motif, whether its notes are
   tagged or not, with each place's start, position, end and note ids, and `tagged` true only when every note of a place
-  carries a motif tag.
+  carries a motif tag; the
+  motif's own `tagged` is true when any of its places is tagged.
 - **FR-004**: A figure with a run of three or more places each starting on the note right after the previous place
   MUST be listed as an ostinato (with its run length and span) and MUST NOT be listed as a motif.
 - **FR-005**: Places that lie wholly inside an already listed longer motif or an ostinato run MUST NOT be counted again
@@ -100,4 +101,6 @@ pattern only as an ostinato.
 - Literal means exact pitch and timing in ticks; transposed or varied restatements are a separate measure (MG-1884..1886
   research items) and are not reported here.
 - The figure length range 4 to 8 notes is a fixed default; it is printed in the result so a reader knows it.
+- Size: a song of a few thousand melody notes per part is searched in well under a second on the development machine
+  (one pass per figure length); no limit is placed on song length.
 - No quality claim: a found motif is a description of the notes, not a judgement.
