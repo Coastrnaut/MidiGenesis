@@ -41,3 +41,7 @@ T003 → T004 → T005 → T006; T007 after T005; T008 after T007; T009 after T0
 ## Implementation strategy
 
 MVP = US1 (bounds); US2 adds the role diagnostic; US3 the census command and the rerun record.
+
+## Phase 7: Convergence
+
+- [ ] T012 Record in spec.md Readers that the targeted tests moved no golden or fixture (only new tests analysis.range_bounds_program and cli.target_lanes were added) per FR-006 (partial)
