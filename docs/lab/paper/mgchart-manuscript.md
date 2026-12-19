@@ -765,12 +765,30 @@ operator C8 on 6.0% and operator C10 on 1.5%, against bars of 5%, 5% and 0. All 
 was a design error: an absolute song-level gate zeroed about two thirds of real corpus songs and 32.7% of v1 before any
 edit, so a damaging edit that moved a term back inside its range could lift the score from 0 to about 0.45. Attempt 2
 makes the gates relative to the parent and removes terms that damage raises. Its rules were written after attempt 1's
-result was seen, which we disclose, and the owner approved it (decision 274). Attempt 2 is pending. If it fails, no
-fallback is chosen automatically; the options go to the owner.
+result was seen, which we disclose, and the owner approved it (decision 274).
+
+Attempt 2 passed in seven genres, and the score was locked for Pop, Metal, Country, Latin, Jazz, Electronic and RnB (funk is graded through RnB). Rock stayed unlocked because operator C10 still raised it.
+
+A six-title exploratory pilot then edited against the locked score. No title passed, and the pilot found a defect in the edit gates: the onset check paired notes by pitch, so a re-pitched note read as a moved one. That defect had also refused most one-tick jitter edits (C6) in the lock's own check.
+
+On the corrected gate, the check fails pooled:
+- **C10:** five rises, all in the hook-development family.
+- **C6:** on parents that pass every gate before the edit, 94.7% showed no gain, against a bar of 95%. Most of the rises were in energy arc.
+
+So attempt 2's pass depended in part on the defect. The lock now applies to reports only.
+
+The owner approved a remedy (decision 302), written after this result was seen, which we disclose:
+- those two families become one-sided gates in the genres where they rose;
+- the absolute range bounds move to common practice;
+- edits get a one-note floor.
+
+It is pending one combined rerun of the check. No fallback is chosen automatically.
 <!-- src: research-chart2.md (eb471d31…; §1 families, §2 grading, §4 CHART = GATE × GRADED, §5 bars, §9 attempt 1
 failure (definition ad26e01f, s9.json 028b0c9c) and amendment 3, §10 decision 274); research-lakh.md amendment 20
 (decision 271), §9 (gate); amendment 14 (one CHART, latest lock). Operators C8 and C10 are not described in the sources
-read beyond their ids. -->
+read beyond their ids. Attempt 2 lock, pilot and corrected-gate rerun: research-chart2.md §12-§20 (lock record
+ba49126d…; pilot §16-§16b; s9-mg3716.md a4b4750c… ruled in §17; range breakdown s9-range-c0.md d356c6f6… ruled in §18;
+decisions 301-302 in §20). -->
 
 **What this adds to the audit.** Each corpus score showed a failure on its first check: saturation, rules that flag
 normal practice, and a gate that damage could exploit. No edit study had targeted any of them when the failure was
@@ -1166,7 +1184,8 @@ revisers (owner decision 228e).
 | Corpus 22,202 files, 7,315 groups; Punk descriptive (0.529) | genre-statistics.json fc030899…; genre-concentration.tsv 12f90f37… via research-lakh.md §31-32 | record |
 | Range score 161/165 at 1.0; c16 120/165 | research-r/epre/run1 ranking.tsv 8cc69788 via research-epre.md §9 | record (E-pre cancelled) |
 | Fault rules: stab 68%, clash 86%, clutter 83% of RnB files fire | rules 57a2c2e7…, target-proto/F/report.md via target-dialogue/DIALOGUE.md | engineering's table, not recomputed by research |
-| CHART v2 (corpus-graded) attempt 1: C7 10.9%, C8 6.0%, C10 1.5% | chart2/s9.json 028b0c9c via research-chart2.md §9 | failed; attempt 2 pending |
+| CHART v2 (corpus-graded) attempt 1: C7 10.9%, C8 6.0%, C10 1.5% | chart2/s9.json 028b0c9c via research-chart2.md §9 | failed; attempt 2 locked in 7 genres, then report-only |
+| CHART v2 on the corrected gate: C10 5 rises (hook development); C6 eligible 94.7% no gain | chart2/s9-mg3716.md a4b4750c via research-chart2.md §17 | failed; remedy (decision 302) pending rerun |
 | O = V2 of 12-15 (200/200 match, 0/200 factory) | music-r9-part-a.md N-1 via reframe §49 | settled as hash matching; makers per R10-1 (research-r10-assessment.md) |
 | R7: C1, C3 shares, failures, 679/782, C8 564/102, secondary | research-r/r7/report.md 6a1e76c4; prereg bf8aac3c; scorer 57375d3d | settled on the frozen scorer |
 | Revocations 180/178/104 | revoked.tsv a69dfd52 via reframe §49 | settled |
