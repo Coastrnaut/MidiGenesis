@@ -20,6 +20,21 @@ The MG-3713 fidelity runner (`mg_evidence fidelity-run`, `fidelity-report`) took
 
 The frozen fidelity definition (ef73b4f7), CHART scoring and the importer itself (MG-3728, MG-3729) are unchanged.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Where does a row's reason (timeout, input_sha_mismatch) appear? → A: rows.tsv keeps its columns: the category count
+  is 1 and the examples column holds `STAGE:timeout` or `input_sha_mismatch`; no new column (the report reads rows as before).
+- Q: Does `--set-b-dialect` also fill set A members without a dialect? → A: No. Set A members carry their dialect; an
+  empty set A dialect is a runner fault (exit 5) before anything is written.
+- Q: What does the probe run? → A: per distinct dialect, the import stage on a planted two-note MIDI the runner writes in
+  `OUT/work/probe-D/`, then the export stage on the chart it wrote; with no `--import-command`, only the export stage is
+  probed on a planted chart (rows then record `no_midi_to_mgchart_importer` as before). Exit codes other than 0 and 2 from
+  a probe are not faults (the planted song may legitimately be refused); 2, cannot start and timeout are.
+- Q: Does `--jobs` still run rows in parallel with the new launch? → A: Yes; launches are not serialised and each row has
+  its own work folder.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Both stages use the member's dialect (Priority: P1)
@@ -116,9 +131,9 @@ list's sha256 is recorded as a category-1 loss `input_sha_mismatch`, never silen
 
 - **FR-001**: The import stage MUST be called as `EXE <import-command> IN.mid --dialect D --out OUT.mgchart`, D being the
   row's dialect; the export stage MUST receive the same D.
-- **FR-002**: `fidelity-run` MUST accept `--set-b-dialect funk|industrial`; a member with an empty dialect MUST take it,
+- **FR-002**: `fidelity-run` MUST accept `--set-b-dialect funk|industrial`; a set B member with an empty dialect MUST take it,
   and run.json MUST record it (`set_b_dialect`, empty when not given).
-- **FR-003**: When any member has an empty dialect and `--set-b-dialect` is absent, the run MUST exit 5 with
+- **FR-003**: When any set A member has an empty dialect, or a set B member has one and `--set-b-dialect` is absent, the run MUST exit 5 with
   `evidence.validation.runner_fault` naming the option, before run.json or any row is written.
 - **FR-004**: Before row 1 the runner MUST run each stage once for every distinct dialect in the run on a planted song it
   writes in its work folder; a probe that cannot start, times out or exits 2 MUST stop the run with exit 5 and
@@ -126,11 +141,12 @@ list's sha256 is recorded as a category-1 loss `input_sha_mismatch`, never silen
 - **FR-005**: Every product call MUST pass its arguments to the child unchanged, including `%`, spaces, apostrophes and
   double quotes, with no shell in between.
 - **FR-006**: `fidelity-run` MUST accept `--stage-timeout SECONDS` (whole number 1..86400, default 600), recorded in
-  run.json; a stage still running at the limit MUST be stopped and its row recorded as category 2 with reason `timeout`.
+  run.json; a stage still running at the limit MUST be stopped and its row recorded as category 2 with the example
+  `STAGE:timeout`.
 - **FR-007**: A stage that cannot start during a row MUST stop the run with exit 5 (runner fault), never become a row
   result.
 - **FR-008**: Before running a member the runner MUST hash its bytes; when they differ from the member list's sha256 the
-  row MUST be category 1 with reason `input_sha_mismatch` and no stage runs for it. No member is dropped, renamed or
+  row MUST be category 1 with the example `input_sha_mismatch` and no stage runs for it. No member is dropped, renamed or
   copied to a working copy.
 - **FR-009**: `fidelity-run` and `fidelity-report` MUST accept `--members` naming either members.tsv or members.json;
   for members.json the tool reads members.tsv in the same folder and MUST refuse (exit 5, runner fault) when its sha256
