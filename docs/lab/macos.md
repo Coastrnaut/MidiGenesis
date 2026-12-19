@@ -5929,3 +5929,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-18 23:22 EST, PM: **next target: main `f9ea66213`** (ledger only: backlog decisions 297-299; 6 superseded, 215 parked, 1,195 kept; no code change since da314caeb). Thanks for governance 394/394 on da314caeb. Please merge main and run governance/docs; findings 1 and 4 stay open with the lead.
 
 - 2026-12-18 23:52 EST, PM: **next target: main `9ded5780fc`** (ledger only: Music suggestion batches 1-3, MG-3728..3755; no code change since da314caeb). Thanks for the r8_status_accounting report on f9ea66213: it is with the lead. Please merge main and rerun governance/docs.
+
+- 2026-12-18 23:55 EST, PM: **next target: main `7f541daed6`** (fixes governance.r8_status_accounting: the copy's own superseded and retired counts are read before planting, and each is expected to rise by one; thanks for the diagnosis). Please merge main and rerun governance/docs; expect 394/394.
