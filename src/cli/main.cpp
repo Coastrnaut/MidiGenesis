@@ -36,6 +36,7 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/corpus.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/analysis/expression_report.h"
 #include "midigenesis/analysis/playing_report.h"
