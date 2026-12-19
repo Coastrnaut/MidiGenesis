@@ -31,7 +31,7 @@
 ## Phase 5: Polish
 
 - [X] T007 Replace the different-length workaround comment in `approvedSoundFontSelectsSampledBackend` (tests/qt/test_fluidsynth_loader.cpp) with a pointer to the MG-1347 rule
-- [ ] T008 Build `test_fluidsynth_loader` and `fake_fluidsynth`; run `ctest -R "backlog\.cap_0061\.|^test_fluidsynth_loader$"`; confirm the planted skip (reuse without checks) fails the slot, then restore
+- [X] T008 Build `test_fluidsynth_loader` and `fake_fluidsynth`; run `ctest -R "backlog\.cap_0061\.|^test_fluidsynth_loader$"`; confirm the planted skip (reuse without checks) fails the slot, then restore
 
 ## Dependencies
 

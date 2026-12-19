@@ -31,7 +31,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T011 Build `mg_qt_tests`; run `ctest -R "backlog\.cap_0070\.|^test_provider_latency$|^test_cloud_regression$|^test_provider_factory$|^test_audit"`; confirm the planted early timer (subtraction removed in audit.cpp) fails the check, then restore
+- [X] T011 Build `mg_qt_tests`; run `ctest -R "backlog\.cap_0070\.|^test_provider_latency$|^test_cloud_regression$|^test_provider_factory$|^test_audit"`; confirm the planted early timer (subtraction removed in audit.cpp) fails the check, then restore
 
 ## Dependencies
 

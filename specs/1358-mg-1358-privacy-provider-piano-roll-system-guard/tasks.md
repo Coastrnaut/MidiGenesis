@@ -28,7 +28,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T008 Build mg_qt_tests through the build token and run `backlog\.cap_0072\.|^test_redirect_allowlist$|^test_netpolicy$|^test_cloud_regression$|^test_llm_client$`; planted failure (leave the redirect target unjudged) fails the check, then restore
+- [X] T008 Build mg_qt_tests through the build token and run `backlog\.cap_0072\.|^test_redirect_allowlist$|^test_netpolicy$|^test_cloud_regression$|^test_llm_client$`; planted failure (leave the redirect target unjudged) fails the check, then restore
 
 ## Dependencies
 
