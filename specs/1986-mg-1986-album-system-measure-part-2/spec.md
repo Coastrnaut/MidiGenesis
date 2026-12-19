@@ -12,6 +12,22 @@ transition design doc: thinning, fewer sounding tracks or lower onset density th
 one-direction pitch run of at least one beat; ramp, a one-direction rise in velocity or density. A detection confirms
 the device is present; it is not a quality judgement.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04), recorded as a lead-reviewable
+decision.
+
+- Q: Which boundaries get a transition reading? → A: Every section start after the first (the transition leads into a
+  section); the song end is not a boundary (FR-001).
+- Q: Does a track count as sounding in a window when a note held from earlier still sounds there? → A: Yes; sounding
+  means any note overlapping the window; onsets count only notes starting inside it (FR-002).
+- Q: How are beats without onsets treated by the ramp? → A: They are skipped; the ramp reads the beats of the window
+  that hold onsets, in order, and needs at least three (FR-004).
+- Q: Is the album view a new command? → A: No; a core reading over the album's songs in album order with canonical JSON,
+  for the album measurements to call; a command can follow under its own id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the album measurements (the system) and the musician or reviewer who wants to know which transition
@@ -62,7 +78,8 @@ transitions can be compared.
 
 ### Functional Requirements
 
-- **FR-001**: The window of a boundary MUST be the last bar before it; the window before is the bar before that.
+- **FR-001**: Boundaries are the section starts after the first. The window of a boundary MUST be the last bar before
+  it; the window before is the bar before that.
 - **FR-002**: Thinning MUST be detected when the window has fewer sounding tracks (tracks with at least one note
   sounding inside it) or fewer onsets than the window before.
 - **FR-003**: Sweep MUST be detected when the top line of a pitched track has, inside the window, a run of at least
