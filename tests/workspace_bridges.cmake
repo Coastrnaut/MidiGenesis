@@ -42,6 +42,15 @@ mg_apply_flags(mcp_song_workspace_core_check)
 add_test(NAME core.mcp_song_workspace_standalone COMMAND mg_core_tests mcp_song_workspace_core_check)
 set_tests_properties(core.mcp_song_workspace_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_song_workspace_check: OK")
 
+# MG-2057: the MCP song reader reads draft branches through the shared snapshot.read handler of the command-line route:
+# a song.propose draft read on both routes (same branch, revision, token, plan state and score), main unchanged, one
+# unknown-branch code on both routes, read-only still reads; a planted main-only reader fails.
+mg_test_program(mg_core_tests mcp_score_reader_draft_core_check core_standalone/mcp_score_reader_draft_check.cpp)
+target_link_libraries(mcp_score_reader_draft_core_check PRIVATE mg_mcp)
+mg_apply_flags(mcp_score_reader_draft_core_check)
+add_test(NAME mcp.score_reader_draft COMMAND mg_core_tests mcp_score_reader_draft_core_check)
+set_tests_properties(mcp.score_reader_draft PROPERTIES PASS_REGULAR_EXPRESSION "mcp_score_reader_draft_check: OK")
+
 # MG-626: MCP authoring - the real McpServer (built-in plus song tools) over an in-memory song workspace and a temporary
 # session root: MGL text -> candidate -> export refused before the person's approval -> (test-simulated person approval)
 # -> MGL/MIDI blob in at most 4 calls with no path arguments; locked, stale, lock-change, target and schema refusals with
