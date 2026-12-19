@@ -186291,13 +186291,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T04:01:08+00:00",
+      "updated_utc": "2026-12-19T04:34:45+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "X3 send stop 2026-12-19 (0 sent; diagnosis in MidiGenesis-tmp/x3-diag); blocks X3/X4"
+        "X3 send stop 2026-12-19 (0 sent; diagnosis in MidiGenesis-tmp/x3-diag); blocks X3/X4",
+        "Research proposal P5 (proposals-20261219.md) folded in: for every cell the hash the transmit check sees equals the hash of the payload handed to the CLI; a planted mismatch in either part (system or turn) refuses; the pinned system hashes of X3/X4 are unchanged."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -186319,13 +186320,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T04:01:08+00:00",
+      "updated_utc": "2026-12-19T04:34:45+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "MG-3713 T015 record 9404e366f4; research ruling fidelity-t015-ruling.md"
+        "MG-3713 T015 record 9404e366f4; research ruling fidelity-t015-ruling.md",
+        "Research proposals P4 and P6 (proposals-20261219.md) folded in. P4: a contract test runs chart-import then chart export on a planted fixture per dialect and 0 are refused for format; the MG-3713 set A re-run shows 0 \"LANE needs a lane\". P6: a planted runner configuration with a missing required option refuses before any row is written, logged as a runner fault, never a row result."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -186376,14 +186378,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T04:31:29+00:00",
+      "updated_utc": "2026-12-19T04:34:45+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research chart2 section 18; owner re-lock card (section 17 remedy); needs owner approval before merge",
-        "owner decision 302 (via PM, 2026-12-19, with Music's range fix): bass 23-67; synth basses open like pads (no bounds); guitar 35-88 with industrial lead guitar up to 91; winds and brass per GM program; pads open; piano unchanged; a source cited per bound. Built on one branch with MG-3716/3718/3721/3724 and the max(15%, 1 note) floor; one combined section 9 rerun; research rules, then owner re-lock card; nothing on main before."
+        "owner decision 302 (via PM, 2026-12-19, with Music's range fix): bass 23-67; synth basses open like pads (no bounds); guitar 35-88 with industrial lead guitar up to 91; winds and brass per GM program; pads open; piano unchanged; a source cited per bound. Built on one branch with MG-3716/3718/3721/3724 and the max(15%, 1 note) floor; one combined section 9 rerun; research rules, then owner re-lock card; nothing on main before.",
+        "Research proposal P3 (proposals-20261219.md) folded in: lane role comes from the GM program, not the role word; a planted lane named winds with a bass program gets bass bounds; a per-lane role census of v1 is reported and no lane range margin exceeds 12 st without a role diagnostic."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -186445,9 +186448,93 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3725",
+      "name": "no v4 target-check gate passes as not_measured",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3718"
+      ],
+      "slug": "mg-3725-v4-gate-not-measured-refuses",
+      "spec_path": "specs/3725-mg-3725-v4-gate-not-measured-refuses",
+      "scope": "Every v4 target-check gate that cannot measure refuses with reason <gate>_not_measured (extends MG-3718 from the hook gate to all gates)",
+      "acceptance": "AC-1: a planted chart with no hook definition fails with hook_not_measured. AC-2: a planted chart with each gate's input removed fails for each gate with <gate>_not_measured. AC-3: the v1 165 check is unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:34:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research proposal P1, proposals-20261219.md (owner decision 305 overnight go); evidence research-chart2.md section 16a"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3726",
+      "name": "chart writer never emits zero-length notes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3683"
+      ],
+      "slug": "mg-3726-chart-writer-no-zero-length",
+      "spec_path": "specs/3726-mg-3726-chart-writer-no-zero-length",
+      "scope": "The chart writer refuses or diagnoses a zero-duration note with a named diagnostic; it never writes one silently",
+      "acceptance": "AC-1: a planted zero-duration input gives a named diagnostic. AC-2: a census of the v1 400 reports 0 zero-length notes written by the current build. AC-3: any moved golden carries an explicit version change",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:34:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research proposal P2, proposals-20261219.md (owner decision 305); evidence s9-mg3716.md (77 zero-length-flag files, 51 of 70 locked-genre C0 refusals)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3727",
+      "name": "every CLI option named in contracts exists in the tool parser",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3713"
+      ],
+      "slug": "mg-3727-contract-options-exist",
+      "spec_path": "specs/3727-mg-3727-contract-options-exist",
+      "scope": "A check compares the CLI options named in specs contracts with each tool's option parser and fails on any option that is named but missing",
+      "acceptance": "AC-1: the check passes on the current tree after fixes. AC-2: a planted contract naming one missing option fails the check, naming the tool and option",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:34:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research proposal P7, proposals-20261219.md (owner decision 305); evidence MG-3713 members.json contract"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T04:31:32+00:00",
+  "updated_utc": "2026-12-19T04:34:47+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -186663,7 +186750,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2438,
+    "count": 2441,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

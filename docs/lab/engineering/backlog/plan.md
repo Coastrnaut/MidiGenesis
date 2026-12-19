@@ -10339,3 +10339,15 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3724 — CHART v2 remedy: hook_development and energy_arc one-sided where section 9 rose
 
 **Dependency:** MG-3716. **Spec slug:** mg-3724-chart-v2-one-sided-remedy. **Scope:** In the genres where the section 9 rerun on MG-3716 showed rises (research chart2 section 17), hook_development and energy_arc become one-sided P5/P95 gates instead of graded terms; groove_lock is reviewed on the same run. Locked rules files are versioned explicitly; the combined section 9 rerun (C0-C10 pooled and per genre, both eligible sets, C1 sanity bar, v1 165 before/after) is reported for research ruling and the owner re-lock card. Nothing merges to main before that ruling. **Acceptance:** AC-1: each changed genre term is one-sided P5/P95 and named in the rules version note. AC-2: unchanged genres score byte-identically. AC-3: the combined section 9 rerun report exists with C0-C10 pooled and per genre, both eligible sets, the C1 sanity bar and the v1 165 before/after. AC-4: goldens that move carry an explicit version change.
+
+#### MG-3725 — no v4 target-check gate passes as not_measured
+
+**Dependency:** MG-3718. **Spec slug:** mg-3725-v4-gate-not-measured-refuses. **Scope:** Every v4 target-check gate that cannot measure refuses with reason <gate>_not_measured (extends MG-3718 from the hook gate to all gates). **Acceptance:** AC-1: a planted chart with no hook definition fails with hook_not_measured. AC-2: a planted chart with each gate's input removed fails for each gate with <gate>_not_measured. AC-3: the v1 165 check is unchanged.
+
+#### MG-3726 — chart writer never emits zero-length notes
+
+**Dependency:** MG-3683. **Spec slug:** mg-3726-chart-writer-no-zero-length. **Scope:** The chart writer refuses or diagnoses a zero-duration note with a named diagnostic; it never writes one silently. **Acceptance:** AC-1: a planted zero-duration input gives a named diagnostic. AC-2: a census of the v1 400 reports 0 zero-length notes written by the current build. AC-3: any moved golden carries an explicit version change.
+
+#### MG-3727 — every CLI option named in contracts exists in the tool parser
+
+**Dependency:** MG-3713. **Spec slug:** mg-3727-contract-options-exist. **Scope:** A check compares the CLI options named in specs contracts with each tool's option parser and fails on any option that is named but missing. **Acceptance:** AC-1: the check passes on the current tree after fixes. AC-2: a planted contract naming one missing option fails the check, naming the tool and option.
