@@ -24,7 +24,14 @@
 - [x] T009 [US1] Object names set with literals in src/gui/album_panel.cpp so the UX inventory reads them (mg_repo_check ia-catalogue: 0 defects)
 - [x] T010 [US1] Regenerate tests/resources/generated/engineering/rounds/round4/panel-reference.md and ux/ia-catalogue.md with mg_repo_check (`panel-reference --write`, `ia-catalogue --write-md`)
 - [x] T011 [US1] Add `action<TAB>actionShowAlbum` and `dock<TAB>dockAlbum` to tests/fixtures/r8/mg1074/professional_surface_before.txt (sorted); version notes in plan.md
-- [ ] T012 Build mg_studio_tests and mg_repo_check; run the panel and IA tests the docking touches (gui panel help, levels, panels tab, palette catalogue, first-song task path, docs.panel_reference, docs.ia_catalogue_view, governance.r8_resources_digests) with `gui.album_panel.export_matches_cli`
+- [x] T012 Build mg_studio_tests and mg_repo_check; run the panel and IA tests the docking touches (gui panel help, levels, panels tab, palette catalogue, first-song task path, docs.panel_reference, docs.ia_catalogue_view, governance.r8_resources_digests) with `gui.album_panel.export_matches_cli`
+
+## Implement step (Skill tool, 2026-12-19)
+
+Re-run through `/speckit-implement`: checklists pass (panel 18/18, requirements all ticked). T012 ran: reconfigure
+(the embedded IA catalogue is generated at configure), build mg_core_tests, midigenesis, midigenesis_ws, mg_repo_check and
+mg_studio_tests; 32 tests (build/g027-tests2.txt): 31 passed, core.shell_layout failed on its panel count (26), updated
+to 27 with a note and passed on rerun. All tasks done.
 
 ## Dependencies
 
