@@ -1,0 +1,4 @@
+# MG-3727: options that gated (frozen) spec contracts name for mg_evidence commands but the tool no longer has.
+# Gated spec folders are never edited, so their drift is listed here with a reason. The list only shrinks: add an entry
+# only for a folder whose feature is recorded on a gate, never for open work (fix that in the contract or the tool).
+# Format: contract path (relative to specs/) <TAB> command <TAB> option (or - for a command the tool lacks) <TAB> reason

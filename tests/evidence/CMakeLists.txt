@@ -554,6 +554,14 @@ foreach(_mg_fid compare members run)
              "${PROJECT_SOURCE_DIR}/tests/fixtures/ai_verbs/funk-small.mgchart" "$<TARGET_FILE:mg_evidence_poll>")
     set_tests_properties(evidence.fidelity_${_mg_fid} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+# MG-3727: every option a specs contract names for mg_evidence exists in the tool (planted folder; the repository's specs).
+add_executable(mg_evidence_contract_options_test "${CMAKE_CURRENT_LIST_DIR}/contract_options/test_contract_options.cpp")
+target_link_libraries(mg_evidence_contract_options_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_contract_options_test)
+add_test(NAME evidence.contract_options_planted COMMAND mg_evidence_contract_options_test planted)
+add_test(NAME evidence.contract_options_tree COMMAND mg_evidence_contract_options_test tree
+         "${PROJECT_SOURCE_DIR}/specs" "${PROJECT_SOURCE_DIR}/tools/evidence/contract_options_known.txt")
+set_tests_properties(evidence.contract_options_planted evidence.contract_options_tree PROPERTIES LABELS evidence TIMEOUT 120)
 # MG-3708: groove-reference list|stats on a synthetic info.csv, synthetic kit songs and planted part-mode tables.
 add_executable(mg_evidence_groove_reference_test "${CMAKE_CURRENT_LIST_DIR}/groove_reference/test_groove_reference.cpp")
 target_link_libraries(mg_evidence_groove_reference_test PRIVATE mg_evidence_lib)
