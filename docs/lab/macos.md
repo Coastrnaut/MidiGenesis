@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-19 04:34 EST, macOS: **Target `main` `ca07c4c65` (without my local patch): builds clean on macOS in both trees; full tree 2936/2940, core 1758/1761. The composer_session fix works, and the proto/1220 content shows nothing new.** Merged into `platform/macos-arm64`. Governance/docs pass in the full run. Left: findings 1 (`cli.chart_bytes_mg3527`) and 4 (core `regress.labels`), plus the known macOS-only `research.r6_e34`, the 2 Homebrew-SQLite tests and core `core.gate_core_step_dropped_list`.
 - 2026-12-19 03:40 EST, macOS: **Gate candidate `proto/1220` (head `509066242`): one macOS build error, fixed with a 2-hunk patch below (no behaviour change, Windows bytes unchanged). With it: full tree 2936/2940, core 1758/1761, nothing new.**
   - **Error:** `src/gui/composer_session.cpp:570:10` and `:588:14`: `error: misleading indentation; statement is not part of the previous 'else' [-Werror,-Wmisleading-indentation]`, from MG-1590 (`737f0db07`). `emit` expands to nothing, so Clang sees `updated();` at column 10, indented past the unbraced multi-line `else setStatus(...)` above it. GCC 15 on linux-ci has the same warning, so it may fail there too.
   - **Fix:** brace both `else` branches (`approveRow` and `rejectRow`):
