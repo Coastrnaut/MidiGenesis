@@ -123,3 +123,11 @@ foreach(_tg_case rules term_shapes families threshold genres gate blocks clash w
     add_test(NAME analysis.fault_${_tg_case} COMMAND mg_core_tests v4_target_check ${_tg_case})
     set_tests_properties(analysis.fault_${_tg_case} PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check ${_tg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-1467: section texture trace (role entries and exits beside the count) and the carried MG-1505 AC-1 trajectories.
+mg_test_program(mg_core_tests section_texture_check "${CMAKE_CURRENT_LIST_DIR}/section_texture_check.cpp")
+target_link_libraries(section_texture_check PRIVATE mg_core)
+mg_apply_flags(section_texture_check)
+add_test(NAME backlog.cap_0144.ac01_trace_role_entrie_exit_section COMMAND mg_core_tests section_texture_check texture)
+add_test(NAME backlog.cap_0166.ac01_show_entering_dropped_voice COMMAND mg_core_tests section_texture_check trajectory)
+set_tests_properties(backlog.cap_0144.ac01_trace_role_entrie_exit_section backlog.cap_0166.ac01_show_entering_dropped_voice
+                     PROPERTIES PASS_REGULAR_EXPRESSION "section_texture_check: OK" TIMEOUT 300)
