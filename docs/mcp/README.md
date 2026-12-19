@@ -23,7 +23,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->96 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->97 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md).
 
 ## Set up
@@ -113,6 +113,12 @@ The default selects all editable notes. Locked notes stay outside the list.
 To hear a candidate, call `chart.export_midi` with `source` and `dialect`
 (optional `credit`). It returns the Standard MIDI File as `base64` with
 `source_sha256` and `midi_sha256`, the same bytes as `midigenesis midi-export`.
+
+To start a chart from a MIDI song, call `chart.import_midi` with `midi_base64`
+(optional `dialect`). It returns `chart`, `chart_sha256` and the `mg.chart.import/1`
+`report`, the same as `midigenesis chart-import` (MG-3714). `midi_base64` holds at most
+1048576 characters (a 768 KiB file), and charts over 1 MiB
+are refused here with `chart.import.too_large`.
 
 Every chart tool takes its chart text, notes and reference MIDI inline and
 refuses any path field. The CLI reads and writes the files the person names.
@@ -385,7 +391,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->96 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->97 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](#tools-mg-183).

@@ -81,6 +81,7 @@
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/mgl/chart_import.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/occurrences.h"
 #include "midigenesis/mgl/occurrence_lock.h"
@@ -145,6 +146,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {"empty", "legacy-reader"}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {"legacy-reader"}}},
         {"chart-replace", {{"base", "out"}, {"legacy-reader"}}},
+        {"chart-import", {{"out", "dialect", "report"}, {}}},
         {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join"}, {}}},
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
@@ -215,6 +217,7 @@ int usage() {
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
                  "  midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--legacy-reader] [--out NEW.mgchart]   (mg.chart.replace/1: full notes of whole lanes or sections; one final-state check; --out only on success)\n"
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--legacy-reader] [--out REQUEST.json]\n"
+                 "  midigenesis chart-import FILE.mid --out SONG.mgchart [--dialect funk|industrial] [--report REPORT.json]   (MG-3714: whole MIDI song -> one CHART 3 chart; report mg.chart.import/1 on stdout; refusal exit 4, nothing written)\n"
                  "  midigenesis chart-patch-profile PROFILE.json --dialect funk|industrial --lane CODE   (checks a patch profile; prints its SHA-256)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
@@ -2076,6 +2079,34 @@ int cmdChartWrite(const Args& a, bool morph = false) {
     return 0;
 }
 
+// MG-3714: midigenesis chart-import FILE.mid --out SONG.mgchart [--dialect funk|industrial] [--report REPORT.json]
+int cmdChartImport(const Args& a) {
+    if (a.positional.size() != 1 || a.get("out").empty()) return fail(2, "chart-import needs FILE.mid --out SONG.mgchart [--dialect funk|industrial] [--report REPORT.json]");
+    const auto& path = a.positional.front();
+    chart::ImportOptions options;
+    if (a.has("dialect")) {
+        const auto d = chart::dialectFromName(a.get("dialect"));
+        if (!d) return fail(2, "--dialect is funk or industrial");
+        options.dialect = *d;
+    }
+    if (sameFile(path, a.get("out")) || (a.has("report") && (a.get("report").empty() || sameFile(path, a.get("report")) ||
+                                                              sameFile(a.get("out"), a.get("report")))))
+        return fail(2, "--out and --report need their own files");
+    const auto bytes = midi::readMidiFile(path);
+    if (!bytes) return fail(3, bytes.error().message);
+    const auto result = chart::importMidi(bytes.value(), options);
+    const std::string report = result.report.dump() + "\n";
+    std::cout << report;
+    if (!result.ok()) {
+        std::cerr << result.refusalCode << ": " << result.refusalMessage << "\n";
+        return 4;
+    }
+    if (auto st = writeTextAtomic(a.get("out"), result.chart, false); !st) return fail(6, st.error().message);
+    if (a.has("report"))
+        if (auto st = writeTextAtomic(a.get("report"), report, false); !st) return fail(6, st.error().message);
+    return 0;
+}
+
 int cmdChartMidiExport(const Args& a) {
     const auto dialect = chart::dialectFromName(a.get("dialect"));
     const bool preflight=a.has("reader-check");
@@ -2088,7 +2119,7 @@ int cmdChartMidiExport(const Args& a) {
                        "[--lineage-sidecar PREV.json --lineage-trace TRACE.json]]");
     const auto& path = a.positional.front();
     if (!preflight && sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
-    auto source = readText(path, 262144);
+    auto source = readText(path, 16u * 1024u * 1024u);  // MG-3714: imported songs (was 256 KiB)
     if (!source) return fail(3, source.error().message);
     chart::ExpandOptions options;
     // A standalone chart has no archival writer or build date to attribute.
@@ -2861,6 +2892,7 @@ int main(int argc, char** argv) {
         if (cmd == "chart-write") return cmdChartWrite(a);
         if (cmd == "chart-extract") return cmdChartExtract(a);
         if (cmd == "chart-replace") return cmdChartReplace(a);
+        if (cmd == "chart-import") return cmdChartImport(a);
         if (cmd == "chart") return runChartCommand(a.positional, a.opts);
         if (cmd == "chart-patch-profile") return cmdChartPatchProfile(a);
         if (cmd == "shape") return cmdShape(a);
