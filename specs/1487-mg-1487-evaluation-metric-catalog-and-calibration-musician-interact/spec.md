@@ -8,6 +8,16 @@
 
 **Input**: Ledger acceptance of MG-1487 (AC-1): "The interlock reading can be anchored to a selected phrase: it names the busiest part within that phrase and reports how much the others fill its gaps there. Test core.metric.interlock_selected_phrase [fail: The busiest part is always taken over the whole song.]"
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: no blocking questions); each answer is the recommended default, recorded as a reversible decision.
+
+- Q: Which slots make up the phrase's grid? → A: Every sixteenth slot of every selected bar (each bar's meter), after the selection is clipped to the song's last bar.
+- Q: What is the song's last bar for a selection? → A: The bar holding the end of the song's last note (last tick it sounds); a selection starting after it is refused, one running past it is clipped there.
+- Q: When does the phrase reading equal the whole-song reading? → A: When bars 1 through the bar of the song's last onset are selected, because the whole-song reading counts the slots of exactly those bars.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read the interlock of one phrase (Priority: P1)
@@ -21,7 +31,7 @@ As a musician I want to select a phrase (a range of bars) and see which part is 
 **Acceptance Scenarios**:
 
 1. **Given** a song and a selected phrase, **When** the interlock reading is anchored to it, **Then** it names the part with the most occupied sixteenth slots within the phrase, gives that part's occupied slots, the phrase's slots, the gaps the others fill there and the fill share.
-2. **Given** the same song with the whole song selected, **When** the reading runs, **Then** its busiest part and fill share equal the registered whole-song interlock reading (`groove.complementary_coverage`) for that song.
+2. **Given** the same song with bars 1 through the bar of its last onset selected, **When** the reading runs, **Then** its busiest part and fill share equal the registered whole-song interlock reading (`groove.complementary_coverage`) for that song.
 3. **Given** a phrase where one other part fills more gaps than another, **When** the reading runs, **Then** each other part is listed with the number of the busiest part's gaps it fills in the phrase.
 
 ---
@@ -53,7 +63,7 @@ As a musician I want a plain reason instead of a number when the selected phrase
 - **FR-003**: The busiest part is the part with the most occupied slots among onsets inside the phrase (ties: earlier track); the reading names it.
 - **FR-004**: The fill share is (slots occupied by any part in the phrase - slots of the busiest part) / (slots of the phrase - slots of the busiest part), with each count and the share reported.
 - **FR-005**: For each other part, the reading reports how many of the busiest part's empty slots in the phrase it fills.
-- **FR-006**: Unknown readings carry a reason (FR of User Story 2); an invalid selection is refused with `interlock.bad_phrase` (first bar below 1, bar count below 1, or a first bar after the song's last bar).
+- **FR-006**: Unknown readings carry the reasons of User Story 2; an invalid selection is refused with `interlock.bad_phrase` (first bar below 1, bar count below 1, no notes in the song, or a first bar after the song's last bar). A selection running past the song's last bar is clipped there and the reading reports the bars it read.
 - **FR-007**: The reading also names the whole-song busiest part beside the phrase's, so the person sees when they differ.
 - **FR-008**: The reading has a plain-text form: one line with the phrase, the busiest part and the share, then one line per other part.
 - **FR-009**: The reading is read-only and deterministic. The registered metric `groove.complementary_coverage`, its value for every song and the locked CHART are unchanged.
@@ -68,7 +78,7 @@ As a musician I want a plain reason instead of a number when the selected phrase
 ### Measurable Outcomes
 
 - **SC-001**: On the planted song the phrase reading names the guitar while the whole-song busiest part is the drums (the named failure cannot pass).
-- **SC-002**: With the whole song selected, the fill share equals the registered `groove.complementary_coverage` value exactly.
+- **SC-002**: With bars 1 through the bar of the song's last onset selected, the fill share equals the registered `groove.complementary_coverage` value exactly.
 - **SC-003**: The test `core.metric.interlock_selected_phrase` passes.
 - **SC-004**: No existing test, golden or metric value changes.
 
