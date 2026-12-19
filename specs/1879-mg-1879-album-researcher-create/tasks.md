@@ -20,6 +20,12 @@
 
 - [x] T006 Build and run `album.hook_links`
 
+## Tasks step (Skill tool, 2026-12-19)
+
+Re-run through `/speckit-tasks`: FR-001..005 and SC-001..003 map to T001-T006 in the required format; the link
+order and one-link-per-target clauses added to the contract by the checklist review are covered by T003 and T004 (the
+code already loops source, hook, target in album order). No task added.
+
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006.
