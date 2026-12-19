@@ -1,131 +1,111 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Performance curve proposals - ritardando, sustain pedal, controller curves (MG-2171)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g029-proposal-review`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-2171 (CAP-0535 part 2, proposal review, actor system). AC-2: the performance role can propose a
+ritardando tempo curve, sustain pedal and other controller curves, not only velocity changes (fail: the proposal
+contains velocity changes only).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The performance role proposes a ritardando (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The person asks the performance role (the expression specialist) to shape the end of a section. Besides the existing
+velocity, timing and articulation shapes, the role can propose a written ritardando: the tempo slows step by step over
+the last bars of the section and the original tempo returns where the next section starts.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: a ritardando is a tempo change; shifting note onsets only imitates it and leaves the tempo map
+flat, so a sequencer or DAW plays the section at the base tempo.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a compiled song at 100 BPM with sections A and B; the ritardando proposal for A adds tempo points
+inside the last bars of A, each slower than the one before, the slowest no lower than 100 x (1 - the chosen percentage),
+and a 100 BPM point at the first bar of B; every note of the song is unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a section with a following section, **When** the ritardando is proposed with 20% over 2 bars, **Then** the
+   proposed version's tempo map holds one point per beat of the last 2 bars, strictly decreasing, the last at 80 BPM or
+   faster, and a point back at the base tempo where the next section starts.
+2. **Given** the last section of the song, **When** the ritardando is proposed, **Then** no restoring point is added.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The performance role proposes sustain pedal and controller curves (Priority: P1)
 
-[Describe this user journey in plain language]
+For a pitched track and a section, the role can propose a sustain pedal (pedal down at each bar start, up half a beat
+before the bar ends) and an expression swell (expression controller rising over the section, one value per beat).
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: pedal and controller curves carry the performance of piano and sustained parts; velocity alone
+cannot express them.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the pedal proposal on a pad track adds, per bar of the section, a controller-64 value 127 at the
+bar start and 0 half a beat before the bar end; the swell adds controller-11 values on every beat, non-decreasing from
+64 to 127; notes unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a pitched, unlocked track and section, **When** curves are proposed, **Then** the result offers
+   `ritardando`, `sustain_pedal` and `expression_swell` candidates, each a plan revision the person can stage and
+   approve, and none of them changes a note (pitch, start, length, velocity, articulation).
+2. **Given** a drum track, **When** the pedal or swell is asked for, **Then** it is refused naming the drum track; the
+   ritardando (song-wide tempo) is still possible.
+3. **Given** a locked track or locked section, **When** curves are proposed, **Then** the request is refused naming the
+   lock.
+4. **Given** an approved curve proposal, **When** it is applied, **Then** the song version holds the tempo points or
+   controller events of the candidate.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A bad request (unknown curve name, unknown track or section, percentage outside 5..50, bars outside 1..8 or more than
+  the section has) is refused with a field-specific message.
+- A position not representable at the plan's resolution drops that candidate with a reason; the others remain.
+- Existing controller events of the same controller at the same tick are replaced (the directive rule); other events
+  stay.
+- A candidate whose dry run changes any note is dropped with a reason, never offered.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The performance role MUST offer a performance-curve proposal for one track and one plan section with three
+  curve kinds: `ritardando`, `sustain_pedal`, `expression_swell`; an empty curve name asks for every kind.
+- **FR-002**: `ritardando` MUST add one tempo point per beat over the last N bars of the section (N 1..8, default 2),
+  strictly decreasing from just below the tempo in force to base x (1 - P/100) (P 5..50, default 20), rounded to whole
+  BPM, and a point at the base tempo at the next section's first bar when the section is not the last.
+- **FR-003**: `sustain_pedal` MUST add, on the track, controller 64 value 127 at each bar start of the section and value
+  0 half a beat before each bar's end.
+- **FR-004**: `expression_swell` MUST add, on the track, controller 11 on every beat of the section, rising linearly from
+  64 to 127 (non-decreasing, first 64, last 127).
+- **FR-005**: Each candidate MUST be a plan revision (tempo points and exact controller directives) checked by a dry run;
+  a candidate whose result changes any note or breaks a lock is dropped with its reason.
+- **FR-006**: Requests on a locked track or section MUST be refused; pedal and swell on a drum or percussion track MUST
+  be refused.
+- **FR-007**: The proposal MUST go through the existing change-request path (staged, approved only by the person); the
+  role never applies it.
+- **FR-008**: Deterministic: the same song and request give the same candidates; no randomness, no provider call.
+- **FR-009**: The existing velocity, timing and articulation shapes are unchanged.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Curve candidate**: id, curve kind, the added tempo points (tick, BPM) or controller events (tick, controller,
+  value), the revised plan, rationale.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For the fixture, the proposal set contains 3 candidates (ritardando, sustain_pedal, expression_swell); 0 of
+  them changes a note.
+- **SC-002**: The ritardando candidate's version has at least 8 tempo points in the last 2 bars of a 4/4 section,
+  strictly decreasing, the slowest at least 80% of the base, and the base restored at the next section.
+- **SC-003**: The pedal candidate holds 2 controller-64 events per bar of the section; the swell holds one controller-11
+  event per beat, first 64 and last 127.
+- **SC-004**: Approving a candidate yields a version holding those tempo points or events.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "The performance role" is the MG-212 expression specialist (role `expression_specialist`).
+- Tempo points apply to the whole song (tempo is global); the track only names the section's context for a ritardando.
+- Pedal timing per bar (not per chord change) is the default; per-chord pedalling is out of scope.
