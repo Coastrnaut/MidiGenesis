@@ -17,6 +17,7 @@
 #include "midigenesis/orchestration/autonomy_log.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
 using namespace mg;
