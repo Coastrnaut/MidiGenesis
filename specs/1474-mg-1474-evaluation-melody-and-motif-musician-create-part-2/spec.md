@@ -11,6 +11,18 @@ sections, and the output reports the phrase structure of each section." Test `mg
 [fail: each section seeds its own theme stream, so no idea recurs]. Split part 2 of CAP-0150 (artifact: MGL compile,
 song-level theme); actor: musician.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run: each answer is a documented, reversible lead default (no owner question needed).
+
+- Q: Which tracks share the song-level stream? → A: Tracks whose arrangement role is lead; every other role keeps its per-section stream.
+- Q: Does the option combine with chord following (MG-1539), engine families (MG-897) and boundary-aware mode (MG-760)? → A: Yes, independently: it changes only the key of the lead cell's main random stream; those steps run as before on the result.
+- Q: Where does the phrase-structure report appear? → A: In the compile result (for core callers) and, on the CLI, as one stderr line per entry; the MIDI file is unchanged by the report.
+- Q: Does the option change recompiles over a base with locked notes (`--base`)? → A: No; locked notes are merged exactly as before.
+- Q: What phrase unit is used in a section of an odd number of bars? → A: Two-bar phrases from the section start; the last phrase is the remaining bar.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One basic idea across the song (Priority: P1)
