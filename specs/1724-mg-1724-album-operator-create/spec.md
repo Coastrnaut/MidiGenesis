@@ -1,131 +1,83 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Album bible and track list in one command
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g027-album` (spec folder `specs/1724-mg-1724-album-operator-create`)
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1724 (album, operator: create). AC-1: run album bible track list request: user command produces album
+bible and track list. Test backlog.cap_0265.ac01_run_album_bible_track_list_request [fail: command writes the bible but
+no track list].
+
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04), recorded as a lead-reviewable
+decision.
+
+- Q: Which command? → A: The existing `studio album create`, extended with `--tracks N` and `--track-titles "A,B"`;
+  today it writes the bible (title, keys) and no tracks. No new command.
+- Q: What is in a planned track? → A: id `t1`..`tN`, title (from `--track-titles`, else "Track N"), key (the album keys
+  in order, cycled), tempo (the middle of the album tempo band), arc slot (opener, then up and down alternating, closer
+  last; one track: opener) and planned energy by slot (opener 0.6, up 0.8, down 0.4, closer 0.5). No music and no song
+  branch yet; tracks get music later with `album add-track`-style work.
+- Q: How does `--file` combine with the new options? → A: It is refused (the file carries its own tracks).
+- Q: What does the command print? → A: The existing outcome and album revision, plus `track_list` (the planned tracks)
+  only when `--tracks` or `--track-titles` is given, so the output without them is unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The user is the operator starting an album: one command should give the album its bible and its planned track list.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Bible and track list in one command (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is AC-1.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: create an album with `--title`, `--keys` and `--tracks 4` in a scratch project; the album is
+stored with four planned tracks and the output lists them.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a project, **When** `studio album create --title Demo --keys "C_major,A_minor" --tracks 4` runs, **Then**
+   the album is created with its bible and four tracks t1..t4 (keys C major, A minor, C major, A minor; tempo 120; slots
+   opener, up, down, closer), and the output lists them under `track_list`.
+2. **Given** `--track-titles "Intro,Rise,Fall"`, **Then** three tracks with those titles are created.
+3. **Given** `--tracks 0`, `--tracks 17`, a count that differs from the number of titles, or `--tracks` with `--file`,
+   **Then** the command is refused with a usage error (exit 2) and nothing is stored.
+4. **Given** neither option, **Then** the command behaves as before (bible only, no `track_list`).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Titles are trimmed; an empty title or one longer than 128 bytes is refused.
+- More tracks than keys: keys repeat in order.
+- The album already exists: refused as today (nothing changed).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `studio album create` MUST accept `--tracks N` (1..16) and `--track-titles` (comma-separated) with
+  `--title` and `--keys`, and store the planned tracks in the same album revision as the bible.
+- **FR-002**: Planned tracks MUST follow the clarified defaults (ids, titles, keys, tempo, slots, energies).
+- **FR-003**: The output MUST list the planned tracks (`track_list`) when either option is given, and stay unchanged
+  otherwise.
+- **FR-004**: Invalid counts, a count/title mismatch, empty or too-long titles and `--file` with the options MUST be
+  refused with a usage error and no change.
+- **FR-005**: The change MUST stay offline and keep the command's catalogue entry (parameters and output schema) in step.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Planned track**: id, title, key, tempo, energy, slot (the album's existing track fields, without a song branch).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: One command creates the bible and a four-track list (4 of 4 fields per track as specified).
+- **SC-002**: All four refusal cases exit with the usage code and leave the project without an album.
+- **SC-003**: Without the new options the output has no `track_list` and the album has no tracks.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Carried row MG-1984 AC-1 (album bible guard with one repair turn) is out of scope.
+- Generated CLI reference and command catalogue files are regenerated by the lead at integration.

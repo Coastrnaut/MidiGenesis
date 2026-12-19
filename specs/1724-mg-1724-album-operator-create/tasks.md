@@ -1,0 +1,21 @@
+# Tasks: Album bible and track list (MG-1724)
+
+**Input**: spec.md, plan.md, contracts/album-create-tracks.md. **Tests**: requested (the AC test).
+
+## Phase 1: Setup
+
+- [x] T001 Catalogue parameters `tracks` and `track_titles` and the `track_list` output in the `album create` row of src/cli/studio/studio_album_export.cpp
+
+## Phase 2: User Story 1 - bible and track list (P1)
+
+- [x] T002 [US1] `plannedTracks` (ids, titles, keys cycled, tempo middle of the band, slots, energies; refusals) in src/cli/studio/studio_album_export.cpp
+- [x] T003 [US1] `cmdAlbumCreate`: refuse the options with `--file`, store the planned tracks with the bible in one revision, print `track_list` only with the options, in src/cli/studio/studio_album_export.cpp
+- [x] T004 [US1] Acceptance script tests/cli/studio_album_create_tracks.cmake (four tracks, titles, four refusals, unchanged default) registered as `backlog.cap_0265.ac01_run_album_bible_track_list_request` in tests/cli/CMakeLists.txt
+
+## Phase 3: Polish
+
+- [ ] T005 Build midigenesis_ws and run the AC test and the album CLI tests (`cli.studio_album_links`, `^r6.*album`)
+
+## Dependencies
+
+T001 -> T002 -> T003 -> T004 -> T005.
