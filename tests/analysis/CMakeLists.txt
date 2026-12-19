@@ -131,3 +131,9 @@ add_test(NAME backlog.cap_0144.ac01_trace_role_entrie_exit_section COMMAND mg_co
 add_test(NAME backlog.cap_0166.ac01_show_entering_dropped_voice COMMAND mg_core_tests section_texture_check trajectory)
 set_tests_properties(backlog.cap_0144.ac01_trace_role_entrie_exit_section backlog.cap_0166.ac01_show_entering_dropped_voice
                      PROPERTIES PASS_REGULAR_EXPRESSION "section_texture_check: OK" TIMEOUT 300)
+# MG-1471: located line clash report (boundary clash located, unison and octave doublings apart).
+mg_test_program(mg_core_tests line_clashes_check "${CMAKE_CURRENT_LIST_DIR}/line_clashes_check.cpp")
+target_link_libraries(line_clashes_check PRIVATE mg_core)
+mg_apply_flags(line_clashes_check)
+add_test(NAME backlog.cap_0148.ac01_locate_line_clashe_across_section_bo COMMAND mg_core_tests line_clashes_check)
+set_tests_properties(backlog.cap_0148.ac01_locate_line_clashe_across_section_bo PROPERTIES PASS_REGULAR_EXPRESSION "line_clashes_check: OK" TIMEOUT 300)
