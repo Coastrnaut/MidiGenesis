@@ -23,6 +23,22 @@ instead. A key of another provider, or the console page address pasted by mistak
 sent to the model list. And a successful model list is the only status shown, so it can read as if the AI were ready
 although the first plan it returns is invalid, and a test generation could start on the connect consent alone.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: documented defaults, no owner questions).
+
+- Q: What counts as a web address? → A: A value containing "://", or starting (any letter case) with "www." or with a
+  host name of the Claude console or API ("console.anthropic.com", "api.anthropic.com", "platform.claude.com",
+  "claude.ai").
+- Q: Does the wrong-value check also apply where the studio checks a key without connecting (the dialog's Save)? → A:
+  Yes: the same local check is used by the dialog and by the connect, so both refuse the same values before sending.
+- Q: Is the plan-check reason shown in full? → A: Only the checker's first reason code (for example "plan.mgl") is
+  shown and recorded; the plan text and the reply are never kept in the status.
+- Q: Which files are searched for the canary after quitting? → A: Every file under the folder that holds the settings
+  and consent files of the run (recursively), as raw bytes; the search fails the check on any match.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No keyring: the key is never written to a file, and the way forward is offered (Priority: P1)
@@ -97,7 +113,7 @@ names the ambiguity. A test generation does not start until the musician gives a
 - **FR-002**: The key MUST never be written to settings, consent records, profiles or any other file, including after
   a storage failure.
 - **FR-003**: The local key check MUST refuse, before any request, a value that carries a known other-provider key
-  prefix (reason "wrong_provider") or is a web address (reason "url"), with the key-format error and a plain message
+  prefix (reason "wrong_provider") or is a web address (reason "url", as defined in Clarifications), with the key-format error and a plain message
   that never repeats the value.
 - **FR-004**: The connection status and the plan-check status MUST be separate values with separate texts; a successful
   listing MUST leave the plan check "not checked" until a plan is checked.
