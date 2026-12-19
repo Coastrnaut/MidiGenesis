@@ -30,11 +30,11 @@
 
 **Independent test**: mock unavailable backend, canary search of the run folder.
 
-- [ ] T007 [US1] Write tests/qt/test_key_custody_recovery.cpp: StudioConnectCommitPort over SecretServiceCredentialStore with an Unavailable (and a Locked) mock backend; connect fails StoreFailed; connectRecoveryOffers == {work_offline, local_model}; after closing all objects no file under the run folder contains the canary; plaintext-fallback plant store is found
+- [ ] T007 [US1] Write tests/qt/key_custody_recovery_check.cpp (registered as backlog.cap_0014.ac01_keyring_unavailable_no_canary in tests/qt/CMakeLists.txt): StudioConnectCommitPort over SecretServiceCredentialStore with an Unavailable (and a Locked) mock backend; connect fails StoreFailed; connectRecoveryOffers == {work_offline, local_model}; after closing all objects no file under the run folder contains the canary; plaintext-fallback plant store is found
 
 ## Phase 6: Polish
 
-- [ ] T008 Build mg_core_tests and mg_qt_tests; run `backlog\.cap_0014\.|test_key_custody_recovery|test_claude_connect|test_credentials` and record the results in quickstart.md
+- [ ] T008 Build mg_core_tests and mg_qt_tests; run `backlog\.cap_0014\.|backlog\.cap_0014\.ac01|test_claude_connect|test_credentials` and record the results in quickstart.md
 
 ## Dependencies
 

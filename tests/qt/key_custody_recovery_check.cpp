@@ -179,5 +179,5 @@ private slots:
     }
 };
 
-MG_QTEST_GUILESS_MAIN(test_key_custody_recovery, TestKeyCustodyRecovery)
-#include "test_key_custody_recovery.moc"
+MG_QTEST_GUILESS_MAIN(key_custody_recovery_check, TestKeyCustodyRecovery)
+#include "key_custody_recovery_check.moc"

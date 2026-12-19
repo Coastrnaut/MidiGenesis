@@ -58,7 +58,7 @@ include/midigenesis/ai/provider_readiness.h    # ProviderReadiness, status lines
 src/ai/provider/provider_readiness.cpp
 tests/core_standalone/provider_key_guard_check.cpp   # AC-2, AC-3
 tests/core/CMakeLists.txt                            # backlog.cap_0014.ac02_wrong_value_zero_calls, ac03_statuses_apart
-tests/qt/test_key_custody_recovery.cpp               # AC-1 (registered by the tests/qt glob)
+tests/qt/backlog\.cap_0014\.ac01.cpp               # AC-1 (registered by the tests/qt glob)
 ```
 
 **Structure Decision**: extend MG-587's connect module; one new small header for readiness.
