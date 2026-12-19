@@ -123,3 +123,12 @@ foreach(_tg_case rules term_shapes families threshold genres gate blocks clash w
     add_test(NAME analysis.fault_${_tg_case} COMMAND mg_core_tests v4_target_check ${_tg_case})
     set_tests_properties(analysis.fault_${_tg_case} PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check ${_tg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-1420: section boundary cadence labels (closing, open, unknown; fewer unknowns than the seam cadence on the
+# constructed fixture set) and the punch joins (both joins and sides, empty scope undefined).
+mg_test_program(mg_core_tests boundary_cadence_check "${CMAKE_CURRENT_LIST_DIR}/boundary_cadence_check.cpp")
+target_link_libraries(boundary_cadence_check PRIVATE mg_core)
+mg_apply_flags(boundary_cadence_check)
+add_test(NAME core.analysis.boundary_cadence_labels COMMAND mg_core_tests boundary_cadence_check labels)
+set_tests_properties(core.analysis.boundary_cadence_labels PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check labels: OK" TIMEOUT 300)
+add_test(NAME core.analysis.punch_joins COMMAND mg_core_tests boundary_cadence_check joins)
+set_tests_properties(core.analysis.punch_joins PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check joins: OK" TIMEOUT 300)
