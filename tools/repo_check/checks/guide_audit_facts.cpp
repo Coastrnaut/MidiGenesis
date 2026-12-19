@@ -9,7 +9,7 @@
 //          that no real run has been recorded.
 //   F8-03  docs/guides/troubleshooting.md: no outdated "cannot recover" text; links architecture/README.md#after-a-crash
 //          (the heading must exist in the workspace format part of docs/architecture/README.md), and
-//          every recovery prompt it quotes is a string in src/gui/mainwindow.cpp. The full copy folded into the
+//          every recovery prompt it quotes is a string in src/gui/recovery_prompt.cpp. The full copy folded into the
 //          same page cites test_studio_recovery (the page's own text cites no tests since RP-186) and the test source
 //          must exist.
 // Folded parts (owner decision 97, phase 2 wave 1; folded_doc.h) are named `<page>#<part anchor>` and read as the page
@@ -41,7 +41,7 @@ const std::map<std::string, std::string> kParts = {
     {kTroubleCited, "## Reference: Troubleshooting"},
     {kWsFormat, "## Reference: Song workspace format"}};
 const std::string kCrashLink = "architecture/README.md#after-a-crash";
-const std::string kMainWindow = "src/gui/mainwindow.cpp";
+const std::string kMainWindow = "src/gui/recovery_prompt.cpp";  // MG-1632: the start-up prompts live here
 const std::string kRunRecord = ".autonomy/evidence/MG-642/real-song/summary.json";
 // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); without it the tracked byte copy is read.
 const std::string kRunRecordCopy = "tests/fixtures/records/MG-642/real-song/summary.json";

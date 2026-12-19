@@ -53,7 +53,7 @@
    "safe": "Revision 41 is the last saved revision and is safe. Nothing is sent to any provider until you choose.",
    "notSaved": "A note drag that was in progress when the studio stopped.",
    "actions": [{"label": "Inspect unfinished tasks", "effect": "Opens the recovery list in History"}, {"label": "Restore as a new song", "effect": "Copies revision 41 into a new song folder"}],
-   "today": "Today the studio asks: A recovery journal was found. Restore the last autosaved state? (yes/no)",
+   "today": "Today the studio asks: A recovery journal was found. Restore the last autosaved state? (Restore, Keep for later or Discard...)",
    "sources": ["S310", "S398", "AutoCreator section 5 (recovery browser, no destructive default)"]},
   {"id": "reopen-pending-tasks", "trigger": "Opening a song that has queued or interrupted tasks", "severity": "banner",
    "state": {"save": "committed", "task": "interrupted", "usage": "none", "network": "remote"},

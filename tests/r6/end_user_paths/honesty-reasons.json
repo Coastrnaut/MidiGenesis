@@ -723,6 +723,11 @@
         "range_cli.cmake"
       ],
       "reason": "MG-3706/MG-3707 range driver (cli.range). Each failed check raises the failure count (fail macro or the studio/suggest helpers); the script ends in message(FATAL_ERROR) (non-zero exit, no OK line) when any check failed, and prints the OK line only as its last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-18."
+    },
+    {
+      "id": "mg-1631-1637-ws-usage",
+      "match": "cli\\.ws_(compose_time_limit|reference)_usage",
+      "reason": "MG-1631/MG-1637 usage refusals of midigenesis_ws (compose --time-limit 0, reference --add without its fields). The pattern is the refusal sentence itself, which the program prints only on the refusal path, before any folder is opened; a run that accepted the options would not print it (and the folder does not exist, so nothing else could succeed either)."
     }
   ]
 }

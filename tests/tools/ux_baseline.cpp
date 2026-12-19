@@ -800,11 +800,12 @@ void Harness::j5(bool novice) {
     const std::string journaled = mg::toJson(c).dump();
     expectDialog([&, novice](QWidget* w) {
         auto* box = qobject_cast<QMessageBox*>(w);
-        QAbstractButton* yes = box ? box->button(QMessageBox::Yes) : nullptr;
+        // MG-1632: the prompt offers Restore (the default), Keep for later and Discard...
+        QAbstractButton* yes = box ? box->findChild<QAbstractButton*>(QStringLiteral("recoveryRestore")) : nullptr;
         begin(novice ? "N1" : "E1", {QStringLiteral("dialog:QMessageBox:Recover")}, "dialog", true, w);
-        if (yes) click(yes); else { fail(QStringLiteral("recovery prompt without Yes")); if (box) box->reject(); }
+        if (yes) click(yes); else { fail(QStringLiteral("recovery prompt without Restore")); if (box) box->reject(); }
     });
-    timing_ = false;  // starts at the first input (Yes)
+    timing_ = false;  // starts at the first input (Restore)
     bool restored = false;
     QTimer::singleShot(0, &mw, [&] { restored = mw.checkRecovery(); });
     if (!waitUntil([&] { return restored || !run_->steps.empty(); }, 5000)) fail(QStringLiteral("recovery prompt did not appear"));
