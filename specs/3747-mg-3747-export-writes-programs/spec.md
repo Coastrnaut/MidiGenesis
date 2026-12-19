@@ -38,6 +38,10 @@ route assigns sounds by track name and is not affected. Planted fixtures only.
   with a program) and, under the opt-out, ` programs=off`. Standard error lists the tracks:
   `programs: <track name>=<program>; ...` (or `programs: none written (--no-program-changes)` under the opt-out, and
   nothing when no program applies).
+- Q: What does the summary say when no SOUND line has a program? → A: ` programs=0`, and nothing about programs on
+  standard error.
+- Q: Does `--reader-check` (writes no MIDI) change? → A: no; its report, including `midi_sha256`, stays the reader's
+  program-free bytes, as other internal compiles (FR-007). It is a reading check, not an export.
 - Q: What about the CHART 3 warning "SOUND writes nothing into the MIDI"? → A: when the export writes a SOUND line's
   program, that line's warning is not printed (it would be false); with the opt-out or for a SOUND line without a
   program it stays.
