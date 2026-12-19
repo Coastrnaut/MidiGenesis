@@ -33,4 +33,4 @@ T002 → T003 → T004 → T005 → T006. MVP = US1.
 
 ## Phase 5: Convergence
 
-- [ ] T007 Make `chordKept` in tests/core_standalone/midi_round_trip_check.cpp fail unless some channel holds all 3 chord keys (60, 64, 67), so a file without the chord cannot pass per FR-003 / SC-001 (partial)
+- [X] T007 Make `chordKept` in tests/core_standalone/midi_round_trip_check.cpp fail unless some channel holds all 3 chord keys (60, 64, 67), so a file without the chord cannot pass per FR-003 / SC-001 (partial)

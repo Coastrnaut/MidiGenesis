@@ -299,6 +299,14 @@ bool chordKept(const Bytes& bytes, const char* what) {
         return false;
     }
     bool ok = true;
+    // T007: some channel must hold the whole chord, so a file without it cannot pass.
+    bool wholeChord = false;
+    for (int channel : {0, 1})
+        wholeChord = wholeChord || (rows.count({channel, 60, 0}) && rows.count({channel, 64, 0}) && rows.count({channel, 67, 0}));
+    if (!wholeChord) {
+        std::fprintf(stderr, "%s: no channel holds the chord's three keys\n", what);
+        ok = false;
+    }
     for (int channel : {0, 1})
         for (const auto& [key, length] : {std::pair<int, Tick>{60, 1920}, {64, 960}, {67, 480}}) {
             const auto it = rows.find({channel, key, 0});
