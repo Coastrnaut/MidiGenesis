@@ -41,3 +41,9 @@ command (clarification 4).
 - Phase 0: [research.md](research.md). Phase 1: [data-model.md](data-model.md),
   [contracts/transition-detectors.md](contracts/transition-detectors.md), [quickstart.md](quickstart.md).
 - Post-design constitution check: unchanged, PASS.
+
+## Plan step (Skill tool, 2026-12-19)
+
+Re-run through `/speckit-plan`: no NEEDS CLARIFICATION in the technical context; the constitution check passes before
+and after design; research.md, data-model.md, contracts/transition-detectors.md and quickstart.md agree with the spec
+and with the built code (sweep evidence: longest run, earliest on ties). No artifact changed.
