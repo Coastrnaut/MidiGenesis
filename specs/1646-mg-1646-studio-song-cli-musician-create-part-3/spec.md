@@ -76,8 +76,8 @@ than once, and every value is used.
 
 - `--help` given twice: help is shown; asking for help twice is not a choice between values.
 - An option written `--name=value` is an unknown option today and stays one; this feature does not change it.
-- An option that is unknown and also repeated: the first problem found on the line is reported (an unknown option before
-  its repetition).
+- An option that is unknown and also repeated: the line is refused with exit 2 and the message names the option, either
+  as unknown or as given more than once; both are usage errors and nothing runs.
 - Program-wide studio options (`--json`, `--project`, `--input`, `--seed`, `--clock`, `--request`, `--params`,
   `--base-revision`) follow the rule like any other option.
 
