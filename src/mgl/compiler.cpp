@@ -325,6 +325,91 @@ MotifDef themeMotif(const std::string& name, const char* kind, const std::string
     return m;
 }
 
+// MG-1474: one two-bar phrase of a lead section: the onsets relative to the phrase start and the successive intervals of
+// the highest pitch at each onset.
+struct PhraseShape {
+    std::vector<Tick> onsets;
+    std::vector<int> intervals;
+    bool operator==(const PhraseShape& o) const { return onsets == o.onsets && intervals == o.intervals; }
+};
+
+struct PendingPhrases {
+    std::size_t track = 0, section = 0;
+    std::string trackName, sectionName;
+    std::vector<PhraseShape> phrases;
+};
+
+std::vector<PhraseShape> phraseShapes(const std::vector<Note>& notes, const TimeMap& tm, int startBar, Tick s0, Tick s1) {
+    std::vector<PhraseShape> out;
+    Tick p0 = s0;
+    for (int bar = startBar; p0 < s1; bar += 2) {
+        const Tick len = tm.ticksPerBar(bar) + tm.ticksPerBar(bar + 1);
+        if (len <= 0) break;
+        const Tick p1 = std::min(s1, p0 + len);
+        std::map<Tick, int> top;  // onset -> highest pitch
+        for (const Note& n : notes)
+            if (n.start >= p0 && n.start < p1) {
+                auto [it, fresh] = top.emplace(n.start - p0, n.pitch);
+                if (!fresh) it->second = std::max(it->second, static_cast<int>(n.pitch));
+            }
+        PhraseShape ps;
+        int prev = -1;
+        for (const auto& [t, pitch] : top) {
+            ps.onsets.push_back(t);
+            if (prev >= 0) ps.intervals.push_back(pitch - prev);
+            prev = pitch;
+        }
+        out.push_back(std::move(ps));
+        p0 = p1;
+    }
+    return out;
+}
+
+bool similarPhrase(const PhraseShape& a, const PhraseShape& b) {
+    if (a.onsets == b.onsets) return true;
+    const std::size_t n = std::min(a.intervals.size(), b.intervals.size());
+    std::size_t equal = 0;
+    for (std::size_t i = 0; i < n; ++i) equal += a.intervals[i] == b.intervals[i] ? 1 : 0;
+    return equal >= 1 && 2 * equal >= n;
+}
+
+std::string phraseLetter(std::size_t i) {
+    std::string s(1, static_cast<char>('A' + i % 26));
+    if (i >= 26) s += std::to_string(i / 26 + 1);
+    return s;
+}
+
+// MG-1474 (FR-005): labels in song order per track, against the track's earlier distinct phrases.
+std::vector<PhraseStructureEntry> labelPhrases(std::vector<PendingPhrases> pending) {
+    std::stable_sort(pending.begin(), pending.end(),
+                     [](const PendingPhrases& x, const PendingPhrases& y) { return std::tie(x.track, x.section) < std::tie(y.track, y.section); });
+    std::vector<PhraseStructureEntry> out;
+    std::map<std::size_t, std::vector<PhraseShape>> distinct;  // per track, in order of first appearance
+    for (const auto& p : pending) {
+        auto& reps = distinct[p.track];
+        PhraseStructureEntry e{p.trackName, p.sectionName, p.section, {}};
+        for (const PhraseShape& ps : p.phrases) {
+            if (ps.onsets.empty()) {
+                e.labels.push_back("-");
+                continue;
+            }
+            std::optional<std::size_t> exact, close;
+            for (std::size_t r = 0; r < reps.size() && !exact; ++r) {
+                if (reps[r] == ps) exact = r;
+                else if (!close && similarPhrase(reps[r], ps)) close = r;
+            }
+            if (exact) e.labels.push_back(phraseLetter(*exact));
+            else if (close) e.labels.push_back(phraseLetter(*close) + "'");
+            else {
+                e.labels.push_back(phraseLetter(reps.size()));
+                reps.push_back(ps);
+            }
+        }
+        out.push_back(std::move(e));
+    }
+    return out;
+}
+
 }  // namespace
 
 std::string sourceKindName(SourceKind k) {
@@ -455,6 +540,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             }
         return "mgl/t" + std::to_string(cl.track) + "/s" + std::to_string(first);
     };
+    std::vector<PendingPhrases> pendingPhrases;  // MG-1474
     for (const auto& cell : a.cells) {
         const ArrangementTrack& at = a.tracks[cell.track];
         const ArrangementSection& sec = a.sections[cell.section];
@@ -529,7 +615,12 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                         if (p.name == "chord_snap") in.params["chord_snap"] = 1.0;
                 }
             // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always announced.
-            const RandomStream cellStream = root.substream(cellKey(cell));
+            // MG-1474 (only with options.songTheme): a lead track's engine runs draw from one stream for the whole song.
+            const bool songThemeCell = options.songTheme && at.role == TrackRole::Lead;
+            const RandomStream cellStream = root.substream(
+                !songThemeCell ? cellKey(cell)
+                : options.cellSeedKeys == CellSeedKeys::Name ? "mgl/" + at.name + "/song_theme"
+                                                             : "mgl/t" + std::to_string(cell.track) + "/song_theme");
             gen::SectionRun run;
             if (options.engineFallback) run = gen::runWithFallback(reg, cellEngine, in, cellStream);
             else {
@@ -608,6 +699,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 gen::tr::applyBoundaryTransition(out1.notes, in.form, ctx, s0, s1, at.role, in.low, in.high);
             else if (options.engineMode == gen::EngineMode::BoundaryAware && at.role == TrackRole::Lead)
                 gen::applyBoundaryClose(out1.notes, in.form, ctx, s1, in.low, in.high);
+            if (songThemeCell)  // MG-1474: the phrase structure of the section as written
+                pendingPhrases.push_back({cell.track, cell.section, at.name, sec.name, phraseShapes(out1.notes, c.timeMap, in.startBar, s0, s1)});
         } else if (!cell.theme.empty()) {
             ++out.familyCounts.authoredCells;  // MG-897: authored material, identical across engine families
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's
@@ -961,6 +1054,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
     // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
+    if (options.songTheme) c.metadata["mgl.theme_stream"] = "song";  // MG-1474
     if (voicingHeard) c.metadata[kVoicingMetadataKey] = "heard";  // MG-1518
     else c.metadata.erase(kVoicingMetadataKey);
     if (const auto* tuning = planTuning(doc)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3538: for the range checks of the song
@@ -1050,6 +1144,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         e.noteIds = std::move(ids);
         sm.push_back(std::move(e));
     }
+    if (options.songTheme) out.phraseStructure = labelPhrases(std::move(pendingPhrases));  // MG-1474
     out.composition = std::move(c);
     return out;
 }

@@ -67,7 +67,7 @@ std::string trackName(const std::vector<std::uint8_t>& b, std::size_t begin, std
 }  // namespace
 
 Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode engineMode, gen::EngineFamily engineFamily, bool followChords,
-                  int drumFeelPercent) {
+                  int drumFeelPercent, bool songTheme) {
     Replay r;
     r.seed = seed;
     r.planSha256 = sha256Hex(std::string(source));
@@ -80,6 +80,7 @@ Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode e
     o.engineFamily = engineFamily;  // MG-897
     o.followChords = followChords;  // MG-1539
     o.drumFeelPercent = drumFeelPercent;  // MG-2072
+    o.songTheme = songTheme;  // MG-1474
     auto c = compile(*loaded.document, o);
     r.familyCounts = c.familyCounts;
     r.diagnostics.insert(r.diagnostics.end(), c.diagnostics.begin(), c.diagnostics.end());

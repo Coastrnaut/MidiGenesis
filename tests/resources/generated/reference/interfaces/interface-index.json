@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 103,
     "mcp-route": 3,
-    "schema": 349,
+    "schema": 350,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -3754,6 +3754,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1986-mg-1986-album-system-measure-part-2",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.analysis_record/1",
+      "owner": "MG-1484",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1484-mg-1484-evaluation-metric-catalog-and-calibration-musician-create",
       "support": "supported"
     },
     {
