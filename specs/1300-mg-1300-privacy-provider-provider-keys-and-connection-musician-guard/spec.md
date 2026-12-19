@@ -144,4 +144,6 @@ names the ambiguity. A test generation does not start until the musician gives a
   "ant" is not refused (older synthetic keys use it).
 - "Quitting" is closing the commit port, consent store and connector objects; the search covers the folder holding the
   settings and consent files.
+- Every provider in the checks is a scripted mock (model list, keyring, plan reply); a mock never counts as a real
+  model or a real connection.
 - Plan validity uses the existing plan checker (MG-452/MG-625); this item does not change it.
