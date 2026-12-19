@@ -143,7 +143,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.sem.param_range", "plan", "SECTION A 4 BARS\nTRACK T { ENGINE contour_arch; IN A { PARAM <<density>> = {v} } }", {"9", "-3", "50", "12"});
     S("mgl.sem.param_truncated", "plan", "SECTION A 4 BARS\nTRACK T { ENGINE contour_arch; ROLE lead; PARAM density = <<{v}>> }", {"2.5", "1.5", "3.25"});
     S("mgl.sem.params_without_engine", "plan", "SECTION A 4 BARS\nTRACK T { IN A { <<PARAM>> density = {v} } }", {"2", "1", "3"}, {}, "-");
-    S("mgl.sem.ending_not_last", "plan", "SECTION <<A>> 2 BARS { ENDING {v} }\nSECTION B 2 BARS", {"HIT", "FADE", "FADE 1 BAR"}, {}, "-");  // MG-3759
+    S("mgl.sem.ending_not_last", "plan", "SECTION A 2 BARS { ENDING <<{v}>> }\nSECTION B 2 BARS", {"HIT", "FADE", "HIT AT BEAT 2"}, {}, "-");  // MG-3759
     S("mgl.sem.range", "plan", "TEMPO <<{v}>>", {"10", "1", "5", "1000", "999"});
     S("mgl.sem.role_mismatch", "plan", "TRACK T { ROLE <<{v}>>; ENGINE bass_octave }", {"drums", "pad", "lead"});
     S("mgl.sem.unknown_chord", "plan", "HARMONY { Dm | <<{v}>> }", {"Dzz", "Cqq", "Ezz7", "Fxx"});
