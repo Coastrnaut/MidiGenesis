@@ -12,6 +12,22 @@ template (exposition with two themes and a transition, development, recapitulati
 instead of three plain blocks. Test `core.engine.sonata_sections` [fail: the engine still emits three plain blocks, or
 theme 2 stays in the dominant in the recapitulation].
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (CLAUDE.md: reversible choices take the recommended option and are recorded as lead decisions).
+
+- Q: Where does the one theme pair come from in a song? → A: From one random stream per part for the whole song (the
+  part's name plus "#sonata"), so the same seed gives the same themes and the other parts' draws are unchanged.
+- Q: How are the bars of `exposition_repeat` split among its four roles? → A: In the exposition's proportions (theme 1,
+  transition, theme 2, closing bar counts), largest remainder first, each role at least one bar while bars last.
+- Q: Do section energy and declared tension still apply to the plan's notes? → A: Yes; the plan only replaces the
+  engine call, and every later per-section step (velocity scaling, tension, guards, role filtering) runs as before.
+- Q: What happens when the plan cannot be realised (register under 12 semitones, fewer than eight scale pitches, or
+  over the step budget)? → A: The song falls back to the existing per-section route for that part, with a report note
+  naming the reason; no silent change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A sonata song whose line follows the sonata plan (Priority: P1)
@@ -71,6 +87,8 @@ bar (same rhythm, scale-step distance between statements).
   section's notes from that one plan, and the report MUST carry one note per such part.
 - **FR-004**: Every other use of the sonata engine (other forms, one section at a time, the catalog, MGL) MUST give
   exactly the output it gave before this feature.
+- **FR-006**: When the plan cannot be realised, the part MUST use the existing per-section route and the report MUST
+  name the reason.
 - **FR-005**: The feature MUST stay in the Qt-free, network-free core and be deterministic for a seed.
 
 ### Key Entities
