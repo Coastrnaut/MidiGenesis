@@ -676,7 +676,7 @@ GateRow measuredHook(const SongInput& v1, const SongInput& v4, const std::vector
 }
 
 std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& v4, const Rules& r, const Faults& f1, const Faults& f4,
-                                          const CheckInputs& in, bool requireHook) {
+                                          const CheckInputs& in) {
     std::map<std::string, GateRow> rows;
     const std::optional<Json>& hook = in.hook;
     if (hook) {  // MG-3687: a refused check (stale chain or changed locked occurrence) breaks hook identity
@@ -686,9 +686,7 @@ std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& 
                         Json(JsonObject{{"status", Json(status)}, {"code", (*hook)["code"]}, {"changed", Json(n)}})};
     } else if (in.hookNotes && !in.hookNotes->empty()) {
         rows["hook"] = measuredHook(v1, v4, *in.hookNotes, in.hookSource.empty() ? "notes" : in.hookSource);
-    } else if (requireHook) {  // research 16a: the hook gate never passes unmeasured
-        rows["hook"] = {"hook", "fail", Json("hook not measured")};
-    }
+    }  // else unmeasured: research 16a, MG-3725: the v4 side of a check refuses it as hook_not_measured
     {  // range (MG-3721, research §18.3): an edit may not add out-of-range notes in a lane or widen its largest margin
         const auto a = rangeByLane(v1, r), b = rangeByLane(v4, r);
         if (a && b) {
@@ -822,19 +820,37 @@ std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& 
     return rows;
 }
 
-Json gateJson(const std::map<std::string, GateRow>& rows, std::vector<std::string>& failed) {
+// MG-3725 (research P1, §16a): the gates a rules file may leave out. On the v4 side of a check such a gate reports
+// not_configured; any other gate that cannot measure refuses with <gate>_not_measured.
+std::set<std::string> unconfigured(const Rules& r) {
+    std::set<std::string> out;
+    for (const char* fam : {"range", "parse"})
+        if (!r.has(fam)) out.insert(fam);
+    if (std::none_of(r.terms.begin(), r.terms.end(), [](const Term& t) { return t.gate; })) out.insert("gate_term");
+    if (!r.has("clash") && !r.has("wrong_chord") && !r.has("clutter") && !r.has("stab")) out.insert("fault_rise");
+    return out;
+}
+
+Json gateJson(const std::map<std::string, GateRow>& rows, std::vector<std::string>& failed, const std::set<std::string>* refuse = nullptr) {
     Json out = Json::array();
     for (const auto& reason : gateReasons()) {
         const auto it = rows.find(reason);
-        const GateRow row = it == rows.end() ? GateRow{reason, "not_measured", Json()} : it->second;
-        if (row.status == "fail") failed.push_back(reason);
+        GateRow row = it == rows.end() ? GateRow{reason, "not_measured", Json()} : it->second;
+        if (refuse && row.status == "not_measured") {
+            if (refuse->count(reason)) row.status = "not_configured";
+            else row = {reason, "fail", Json(reason + "_not_measured")};
+            if (row.status == "fail") failed.push_back(reason + "_not_measured");
+        } else if (row.status == "fail") {
+            failed.push_back(reason);
+        }
         out.push(Json(JsonObject{{"reason", Json(reason)}, {"code", Json("chart.gate." + reason)}, {"status", Json(row.status)},
                                  {"detail", row.detail}}));
     }
     return out;
 }
 
-Json songJson(const SongInput& s, const Rules& r, const Faults& f, const std::map<std::string, GateRow>& rows, double& chart) {
+Json songJson(const SongInput& s, const Rules& r, const Faults& f, const std::map<std::string, GateRow>& rows, double& chart,
+              bool refuseUnmeasured = false) {
     double graded = 0;
     std::vector<std::string> outside;
     bool gateTerms = false;
@@ -842,7 +858,8 @@ Json songJson(const SongInput& s, const Rules& r, const Faults& f, const std::ma
     std::map<std::string, GateRow> all = rows;
     songRows(f, outside, gateTerms, all);
     std::vector<std::string> failed;
-    out["gate"] = gateJson(all, failed);
+    const std::set<std::string> loose = unconfigured(r);
+    out["gate"] = gateJson(all, failed, refuseUnmeasured ? &loose : nullptr);
     Json reasons = Json::array();
     for (const auto& x : failed) reasons.push(Json(x));
     chart = failed.empty() ? graded : 0.0;
@@ -1020,7 +1037,7 @@ Json editGates(const SongInput& parent, const SongInput& child, const Rules& r, 
     const Faults f4 = locateFaults(child, r, in.plan, in.hook ? &*in.hook : nullptr);
     std::vector<std::string> failed;
     Json out = Json::object();
-    out["gate"] = gateJson(parentRows(parent, child, r, f1, f4, in, false), failed);
+    out["gate"] = gateJson(parentRows(parent, child, r, f1, f4, in), failed);
     Json reasons = Json::array();
     for (const auto& x : failed) reasons.push(Json(x));
     out["reasons"] = reasons;
@@ -1033,7 +1050,7 @@ Json checkTarget(const SongInput& v1, const SongInput& v4, const Rules& r, const
     const Faults f4 = locateFaults(v4, r, in.plan, in.hook ? &*in.hook : nullptr);
     double c1 = 0, c4 = 0;
     Json s1 = songJson(v1, r, f1, {}, c1);
-    Json s4 = songJson(v4, r, f4, parentRows(v1, v4, r, f1, f4, in, true), c4);
+    Json s4 = songJson(v4, r, f4, parentRows(v1, v4, r, f1, f4, in), c4, true);
     c4 = creditFamilies(s1, s4);  // MG-3724 round 2: R1 and R2
     Json out = Json::object();
     out["schema"] = kCheckSchema;

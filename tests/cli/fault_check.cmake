@@ -30,7 +30,7 @@ function(reasons json want)
 endfunction()
 
 # MG-3718 (research 16a): a check measures the hook, so the plan names v1's first clavinet note as the hook (a logical
-# id of v1's own occurrence sidecar); a check without any hook definition fails "hook not measured".
+# id of v1's own occurrence sidecar); a check without any hook definition fails hook_not_measured (MG-3725).
 execute_process(COMMAND "${EXE}" midi-export "${V1}" --dialect funk --out "${DIR}/hook.mid" --occurrences "${DIR}/hook.json" RESULT_VARIABLE rc)
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "midi-export --occurrences: ${rc}")
@@ -49,9 +49,9 @@ endforeach()
 file(WRITE "${DIR}/plan.json" "{\"schema\": \"mg.target.plan/1\", \"hook\": {\"lead\": \"${hookLane}\", \"ids\": [\"${hookId}\"]}}")
 set(P --plan "${DIR}/plan.json")
 target(5 nohook check "${V1}" "${V1}" --dialect funk --rules "${W}" --json)
-reasons("${nohook}" "hook")
+reasons("${nohook}" "hook_not_measured")
 string(JSON why GET "${nohook}" v4 gate 2 detail)
-if(NOT why STREQUAL "hook not measured")
+if(NOT why STREQUAL "hook_not_measured")
     message(FATAL_ERROR "no hook definition: ${why}")
 endif()
 

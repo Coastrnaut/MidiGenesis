@@ -187,7 +187,10 @@ set_tests_properties(analysis.fault_range_parent_relative PROPERTIES PASS_REGULA
 # MG-3722: range bounds by General MIDI program (decision 302, research §18.4 and P3).
 add_test(NAME analysis.range_bounds_program COMMAND mg_core_tests v4_target_check range_bounds)
 set_tests_properties(analysis.range_bounds_program PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check range_bounds: OK" TIMEOUT 300)
-# MG-3718 (research 16a): the hook gate is measured by position or fails "hook not measured".
+# MG-3725: an unmeasured configured v4 gate refuses with <gate>_not_measured (research P1).
+add_test(NAME analysis.gate_not_measured_refuses COMMAND mg_core_tests v4_target_check not_measured)
+set_tests_properties(analysis.gate_not_measured_refuses PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check not_measured: OK" TIMEOUT 300)
+# MG-3718 (research 16a): the hook gate is measured by position or fails hook_not_measured (MG-3725).
 add_test(NAME analysis.fault_hook_measured COMMAND mg_core_tests v4_target_check hook)
 set_tests_properties(analysis.fault_hook_measured PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check hook: OK" TIMEOUT 300)
 # MG-1486: playability profile (simultaneous-note limit and keyboard hand span, located by bar and note).

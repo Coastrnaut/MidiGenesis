@@ -719,7 +719,7 @@ int gateMatchingCase(const std::string& dir) {
 }
 
 // MG-3718 (research 16a): the hook gate never passes unmeasured. Without a lock-check record it matches v1's hook notes
-// against v4 by lane, onset and duration; with no hook definition at all it fails "hook not measured".
+// against v4 by lane, onset and duration; with no hook definition at all it fails hook_not_measured (MG-3725).
 int hookCase() {
     const auto v1 = baseSong();
     const auto r = rules(passingTerms(v1));
@@ -746,10 +746,11 @@ int hookCase() {
     auto moved = v1;
     lane(moved, "gtr").notes[0].start += kQ;
     TG_CHECK(hookRow(moved, in)["detail"]["changed"].asArray()[0]["kind"].asString() == "missing");
-    // No hook definition and no record: fail "hook not measured" in the check; editGates (section 9 harness) keeps
-    // the hook unmeasured instead.
+    // No hook definition and no record: the check refuses with hook_not_measured (MG-3725); editGates (section 9
+    // harness) keeps the hook unmeasured instead.
     const Json none = hookRow(v1, {});
-    TG_CHECK(none["status"].asString() == "fail" && none["detail"].asString() == "hook not measured");
+    TG_CHECK(none["status"].asString() == "fail" && none["detail"].asString() == "hook_not_measured");
+    TG_CHECK(hasReason(tg::checkTarget(v1, v1, r, {})["v4"], "hook_not_measured") && !hasReason(tg::checkTarget(v1, v1, r, {})["v4"], "hook"));
     TG_CHECK(tg::checkTarget(v1, v1, r, {})["v4"]["chart"].asDouble() == 0.0);
     TG_CHECK(gateStatus(tg::editGates(v1, v1, r)["gate"], "hook") == "not_measured");
     TG_CHECK(gateStatus(tg::editGates(v1, repitched, r, in)["gate"], "hook") == "fail");
@@ -819,7 +820,7 @@ int rangeParentCase() {
     // Range not configured: not_measured, as before.
     const auto noRange = rules(passingTerms(v1), withFaults({"parse"}));
     TG_CHECK(!tg::rangeByLane(v1, noRange));
-    TG_CHECK(gateStatus(tg::checkTarget(v1, added, noRange, hooked(v1))["v4"]["gate"], "range") == "not_measured");
+    TG_CHECK(gateStatus(tg::checkTarget(v1, added, noRange, hooked(v1))["v4"]["gate"], "range") == "not_configured");  // MG-3725
     return 0;
 }
 
@@ -986,6 +987,67 @@ int creditedCase() {
     return 0;
 }
 
+// MG-3725 (research P1, §16a): on the v4 side of a check every configured gate that cannot measure refuses with
+// <gate>_not_measured; a gate the rules leave out says not_configured; v1, target score and editGates are unchanged.
+int notMeasuredCase() {
+    const auto v1 = baseSong();
+    const auto k = known(v1);
+    auto reasons = [](const Json& song) {
+        std::vector<std::string> v;
+        for (const auto& x : song["reasons"].asArray()) v.push_back(x.asString());
+        return v;
+    };
+    auto row = [](const Json& song, const std::string& reason) {
+        for (const auto& g : song["gate"].asArray())
+            if (g["reason"].asString() == reason) return g;
+        return Json();
+    };
+    // Every gate configured and measured: no refusal.
+    Json terms = passingTerms(v1);
+    terms.push(term(k[0].first, "groove_lock", "lower", k[0].second - 2, 0, 0, k[0].second + 2, "gate"));
+    const auto full = rules(terms, withFaults({"range", "parse", "clash", "wrong_chord", "clutter", "stab"}));
+    const Json ok = tg::checkTarget(v1, v1, full, hooked(v1));
+    TG_CHECK(ok["verdict"].asString() == "PASS" && ok["v4"]["reasons"].size() == 0);
+    for (const auto& g : ok["v4"]["gate"].asArray())
+        TG_CHECK(g["status"].asString() != "not_measured" && g["status"].asString() != "not_configured");
+    // AC-1: no hook definition.
+    const Json noHook = tg::checkTarget(v1, v1, full, {})["v4"];
+    TG_CHECK(reasons(noHook) == std::vector<std::string>{"hook_not_measured"});
+    TG_CHECK(row(noHook, "hook")["status"].asString() == "fail" && row(noHook, "hook")["detail"].asString() == "hook_not_measured");
+    TG_CHECK(row(noHook, "hook")["code"].asString() == "chart.gate.hook" && noHook["chart"].asDouble() == 0.0);
+    // AC-2: a configured gate whose input is missing. gate_term: a gate term on a metric the song cannot measure.
+    std::string unknownMetric;
+    for (const auto& [id, m] : tg::metricValues(v1.song))
+        if (m.unknown && id.find("velocity") == std::string::npos && id.find("loudness") == std::string::npos) {
+            unknownMetric = id;
+            break;
+        }
+    TG_CHECK(!unknownMetric.empty());
+    Json unknownTerms = terms;
+    unknownTerms.push(term(unknownMetric, "groove_lock", "lower", 0, 0, 0, 1, "gate"));
+    const auto unknownRules = rules(unknownTerms, withFaults({"range", "parse", "clash", "wrong_chord", "clutter", "stab"}));
+    const Json gt = tg::checkTarget(v1, v1, unknownRules, hooked(v1))["v4"];
+    TG_CHECK(reasons(gt) == std::vector<std::string>{"gate_term_not_measured"});
+    TG_CHECK(row(gt, "gate_term")["detail"].asString() == "gate_term_not_measured");
+    // Both missing: each listed, in the fixed gate order (hook before gate_term).
+    TG_CHECK((reasons(tg::checkTarget(v1, v1, unknownRules, {})["v4"]) == std::vector<std::string>{"hook_not_measured", "gate_term_not_measured"}));
+    // range, parse and fault_rise give a count whenever the rules configure them; leaving them out is the
+    // not_configured case below. Every reason has a row in a measured check.
+    TG_CHECK(ok["v4"]["gate"].size() == tg::gateReasons().size());
+    // Unconfigured gates: not_configured, no refusal.
+    const auto bare = rules(passingTerms(v1));
+    const Json loose = tg::checkTarget(v1, v1, bare, hooked(v1));
+    TG_CHECK(loose["verdict"].asString() == "PASS");
+    for (const char* g : {"range", "parse", "gate_term", "fault_rise"})
+        TG_CHECK(row(loose["v4"], g)["status"].asString() == "not_configured");
+    // AC-3: v1 rows, target score and editGates keep not_measured.
+    TG_CHECK(row(loose["v1"], "range")["status"].asString() == "not_measured");
+    TG_CHECK(row(tg::scoreTarget(v1, bare, {})["song"], "range")["status"].asString() == "not_measured");
+    TG_CHECK(gateStatus(tg::editGates(v1, v1, full)["gate"], "hook") == "not_measured");
+    TG_CHECK(tg::scoreTarget(v1, full, {}).dump() == tg::scoreTarget(v1, full, {}).dump());
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     const std::string wanted = argc > 1 ? argv[1] : "";
     int failed = 2;
@@ -1004,6 +1066,7 @@ MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     if (wanted == "range_parent") failed = rangeParentCase();
     if (wanted == "range_bounds") failed = rangeBoundsCase();
     if (wanted == "credited") failed = creditedCase();
+    if (wanted == "not_measured") failed = notMeasuredCase();
     if (wanted == "gate_matching" && argc > 2) failed = gateMatchingCase(argv[2]);
     if (failed == 0) std::printf("v4_target_check %s: OK\n", wanted.c_str());
     return failed;
