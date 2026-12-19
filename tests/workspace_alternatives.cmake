@@ -107,3 +107,11 @@ add_test(NAME core.workspace_history_integration_standalone COMMAND mg_core_test
 set_tests_properties(core.workspace_history_integration_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_integration_check: OK" TIMEOUT 900)
 add_test(NAME core.workspace_history_integration_planted_loss COMMAND mg_core_tests workspace_history_integration_core_check --planted-loss)
 set_tests_properties(core.workspace_history_integration_planted_loss PROPERTIES PASS_REGULAR_EXPRESSION "planted loss detected")
+
+# MG-1608 (CAP-0223 AC-1): applying a previewed strategy candidate stores exactly the previewed notes as one version;
+# cut, changed, stale and other-branch applies are refused with nothing stored; dismiss writes nothing.
+mg_test_program(mg_core_tests preview_apply_check core_standalone/preview_apply_check.cpp)
+target_link_libraries(preview_apply_check PRIVATE mg_core)
+mg_apply_flags(preview_apply_check)
+add_test(NAME backlog.cap_0223.ac01_apply_equals_preview COMMAND mg_core_tests preview_apply_check)
+set_tests_properties(backlog.cap_0223.ac01_apply_equals_preview PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "preview_apply_check: OK")
