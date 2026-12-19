@@ -54,6 +54,8 @@ struct SongBrief {
     std::vector<std::string> constraints;   // <= 32, each 1..300 bytes
     std::optional<int> layers;              // MG-3538: 2..32 TRACKs, drums included; written only when chosen
     std::optional<std::string> tuning;      // MG-3538: theory::lowTunings() id; written only when chosen
+    // MG-1613: the lyric with its syllable split and stress marks (gen::parseLyric notation); written only when set.
+    std::optional<std::string> lyrics;
     bool operator==(const SongBrief&) const = default;
 };
 

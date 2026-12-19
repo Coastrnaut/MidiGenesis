@@ -184086,13 +184086,46 @@
       "spec_path": "specs/3704-mg-3704-lakh-metric-scoring",
       "scope": "Offline run of studio metrics batch over the Lakh MIDI Dataset in MidiGenesis-tmp; per-file tables stay in MidiGenesis-tmp; failures and unparseable files counted; nothing from the dataset enters any repository",
       "acceptance": "All parseable files scored with all registered metrics, deterministic rerun on a 1,000-file sample, counts of refused/unparseable files reported; no dataset file, path list or per-song row committed; dataset attribution recorded",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-18T18:01:36+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "f720663c14b222aeed1e8faa3964216b860025d8",
+      "started_utc": "2026-12-18T16:27:16+00:00",
+      "updated_utc": "2026-12-19T02:58:18+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/configure.log",
+          "log_sha256": "5060e23fd9058a3e0bdda2f2a222a283a088efee49d7f48ef6bc7329573b6c2d",
+          "kind": "native-windows",
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.lakh_(refusals|select|summary)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/build-release.log",
+          "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
+          "kind": "native-windows",
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.lakh_(refusals|select|summary)$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24 -R ^evidence\\.",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/test-release.log",
+          "log_sha256": "1c9ce4a69b90cbb74327d38086732ca72774577038245348e7ab1c9d2aeb9dc5",
+          "kind": "native-windows",
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.lakh_(refusals|select|summary)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3713/20261219T025507Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -184200,13 +184233,77 @@
       "spec_path": "specs/3708-mg-3708-groove-drum-reference",
       "scope": "Add a drum-part lane mode (GM channel 10 / drum tracks) to studio metrics batch so single-part rhythm metrics run on the drum part only; score the Groove MIDI Dataset funk beats (eval repeats excluded, fixed hashed Roland-to-GM map, 4-bar windows) and the funk 200 drum lanes; aggregate statistics only (median, P5-P95, file-cluster bootstrap), velocity and microtiming descriptive only",
       "acceptance": "Drum-lane rows equal analyze on a drums-only extract; rerun byte-identical; Groove statistics file (aggregates with S1265 attribution) and the funk-200 share-outside-range report; no profile, gate or optimisation target; nothing from the dataset or per-song rows in any repo",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-18T17:40:12+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 2,
+      "source_revision": "f720663c14b222aeed1e8faa3964216b860025d8",
+      "started_utc": "2026-12-18T17:43:07+00:00",
+      "updated_utc": "2026-12-19T02:58:32+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/configure.log",
+          "log_sha256": "5060e23fd9058a3e0bdda2f2a222a283a088efee49d7f48ef6bc7329573b6c2d",
+          "kind": "native-windows",
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.groove_reference$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/build-release.log",
+          "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
+          "kind": "native-windows",
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.groove_reference$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24 -R ^evidence\\.",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/test-release.log",
+          "log_sha256": "1c9ce4a69b90cbb74327d38086732ca72774577038245348e7ab1c9d2aeb9dc5",
+          "kind": "native-windows",
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.groove_reference$"
+        },
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3712/20261219T020349Z/configure.log",
+          "log_sha256": "684fa9f93a328ecafd56b395c44373d36cb17d3aee48ef3d1aa620288f032cb0",
+          "kind": "native-windows",
+          "run_id": "20261219T020349Z",
+          "tests": "^cli\\.metrics_batch$|^core\\.(metrics_batch_units|r7_smf_dump|r7_smf_write)$|^cli\\.r7_smf_write$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3712/20261219T020349Z/build-release.log",
+          "log_sha256": "d470db290950876215614c938621e10af8aa138d646e03ebb736e44a7804ec67",
+          "kind": "native-windows",
+          "run_id": "20261219T020349Z",
+          "tests": "^cli\\.metrics_batch$|^core\\.(metrics_batch_units|r7_smf_dump|r7_smf_write)$|^cli\\.r7_smf_write$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3712/20261219T020349Z/test-product.log",
+          "log_sha256": "69b6b9ac53bebfec020471b175e027debfb7d4e99450c619ae8396ecd865f220",
+          "kind": "native-windows",
+          "run_id": "20261219T020349Z",
+          "tests": "^cli\\.metrics_batch$|^core\\.(metrics_batch_units|r7_smf_dump|r7_smf_write)$|^cli\\.r7_smf_write$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3713/20261219T025507Z/manifest.json",
+        ".autonomy/evidence/MG-3712/20261219T020349Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -184228,45 +184325,45 @@
       "spec_path": "specs/3709-mg-3709-gigamidi-selection",
       "scope": "C++ giga-select (Qt-free, mg_evidence) analogous to lakh-select: read the GigaMIDI metadata CSV, assign label tiers G1 Musicmap, G2 tagtraum field, G3 artist majority from a hashed mapping file, de-duplicate by byte MD5 (Lakh first) then a shared note-content sha256 (drum flag, pitch, onset and duration at 1/48 beat; velocity, tempo, meta and track order ignored), apply research-lakh.md 1.4 filters and artist folds, write corpus.tsv in the MG-3704 schema plus a source column",
       "acceptance": "Byte-identical reruns; every drop counted under one reason; content hash shared with lakh-select and tested on synthetic duplicates; counts match research amendment 4 tier counts; nothing from the dataset, no path lists or per-song rows in any repo",
-      "state": "pending",
-      "attempts": 1,
-      "source_revision": "c9f855da5fb66bce27ba4a38d3f70f6f34d7acb2",
+      "state": "pass",
+      "attempts": 3,
+      "source_revision": "f720663c14b222aeed1e8faa3964216b860025d8",
       "started_utc": "2026-12-18T17:47:23+00:00",
-      "updated_utc": "2026-12-19T00:09:08+00:00",
+      "updated_utc": "2026-12-19T02:58:45+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/configure.log",
-          "log_sha256": "6ada56a2609e4a6ecb2030f8d0591e671a8f5e17b0978ccee8d8e58b4ac8c828",
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/configure.log",
+          "log_sha256": "5060e23fd9058a3e0bdda2f2a222a283a088efee49d7f48ef6bc7329573b6c2d",
           "kind": "native-windows",
-          "run_id": "20261218T230359Z",
-          "tests": "^evidence\\.giga_"
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.giga_(dedup|determinism|hash|refusals|select)$"
         },
         {
           "name": "build-release",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/build-release.log",
-          "log_sha256": "68a91254983b7b54181dfbc69d6745eabb27e69f7562ff7baf4edbdf3746e28f",
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/build-release.log",
+          "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
           "kind": "native-windows",
-          "run_id": "20261218T230359Z",
-          "tests": "^evidence\\.giga_"
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.giga_(dedup|determinism|hash|refusals|select)$"
         },
         {
-          "name": "test-product",
-          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24 -R ^evidence\\.",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/test-product.log",
-          "log_sha256": "2762873a8b8bc7f7a3b48bd7677da2463cd21725bb75585b3dcd4caae0515ccc",
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/test-release.log",
+          "log_sha256": "1c9ce4a69b90cbb74327d38086732ca72774577038245348e7ab1c9d2aeb9dc5",
           "kind": "native-windows",
-          "run_id": "20261218T230359Z",
-          "tests": "^evidence\\.giga_"
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.giga_(dedup|determinism|hash|refusals|select)$"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-3704/20261218T230359Z/manifest.json"
+        ".autonomy/evidence/MG-3713/20261219T025507Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
@@ -184409,12 +184506,45 @@
       "scope": "A registered test set (the 400 funk originals plus fold-0 known songs from the combined Lakh + GigaMIDI corpus) and a C++ runner: MGChart -> MIDI -> MGChart for chart-sourced songs and MIDI -> MGChart -> MIDI for MIDI-sourced songs, comparing notes exactly (pitch, onset, duration, velocity, channel and track), plus track- and meta-level content; report every loss at note, track and meta level with its reason code",
       "acceptance": "Set membership and pass rules fixed by research before any result; byte-identical reruns; one loss report with counts per reason and per level; baseline run once on the MG-3712 scorer build; only aggregate counts and hashes committed, dataset files and per-song rows stay in MidiGenesis-tmp; planted synthetic losses detected",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-18T18:10:34+00:00",
-      "checks": [],
-      "evidence": [],
+      "attempts": 1,
+      "source_revision": "f720663c14b222aeed1e8faa3964216b860025d8",
+      "started_utc": "2026-12-18T18:14:05+00:00",
+      "updated_utc": "2026-12-19T02:58:28+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/configure.log",
+          "log_sha256": "5060e23fd9058a3e0bdda2f2a222a283a088efee49d7f48ef6bc7329573b6c2d",
+          "kind": "native-windows",
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.fidelity_(compare|members|run)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/build-release.log",
+          "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
+          "kind": "native-windows",
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.fidelity_(compare|members|run)$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24 -R ^evidence\\.",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3713/20261219T025507Z/test-release.log",
+          "log_sha256": "1c9ce4a69b90cbb74327d38086732ca72774577038245348e7ab1c9d2aeb9dc5",
+          "kind": "native-windows",
+          "run_id": "20261219T025507Z",
+          "tests": "^evidence\\.fidelity_(compare|members|run)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3713/20261219T025507Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -184632,7 +184762,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T02:55:20+00:00",
+  "updated_utc": "2026-12-19T02:58:47+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,

@@ -52,12 +52,12 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
         out.message = message;
         return out;
     };
-    for (const char* name : {"duration", "mood", "instruments", "constraints", "layers", "tuning"}) out.given = out.given || value(name);
+    for (const char* name : {"duration", "mood", "instruments", "constraints", "layers", "tuning", "lyrics"}) out.given = out.given || value(name);
     if (!out.given) return out;
 
     // Every field of a brief by name: a field added to SongBrief does not compile here until it has an option. The text
     // of the brief is --prompt, which has its own reader.
-    auto& [prompt, genre, mood, tempo, meter, duration, instruments, constraints, layers, tuning] = out.brief;
+    auto& [prompt, genre, mood, tempo, meter, duration, instruments, constraints, layers, tuning, lyrics] = out.brief;
     prompt.clear();
     // A brief knows the ten historical presets only; any other profile stays in the stored request, and `generate` checks it.
     for (const auto& p : gen::genrePresets())
@@ -88,6 +88,7 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
         layers = static_cast<int>(*n);
     }
     tuning = value("tuning");
+    lyrics = value("lyrics");  // MG-1613: changes the lead notes (applyBriefOptions)
 
     if (const auto st = composer::validateBrief(out.brief); !st.ok()) return refuse(kExitValidation, st.error().message);
     if (const auto name = composer::briefArtistReference(out.brief))

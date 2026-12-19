@@ -14,6 +14,7 @@
 #include "midigenesis/core/file_names.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/generators/lyric_prosody.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/genre_specialist.h"
@@ -102,7 +103,7 @@ Result<double> numberField(const Json& v, const char* name) {
 
 bool briefIsEmpty(const SongBrief& b) {
     const bool blank = b.prompt.find_first_not_of(" \t\r\n") == std::string::npos;
-    return blank && !b.genre && !b.mood && !b.tempo && !b.meter && !b.durationSeconds && b.instruments.empty() && b.constraints.empty() && !b.layers && !b.tuning;
+    return blank && !b.genre && !b.mood && !b.tempo && !b.meter && !b.durationSeconds && b.instruments.empty() && b.constraints.empty() && !b.layers && !b.tuning && !b.lyrics;
 }
 
 Json briefToJson(const SongBrief& b) {
@@ -127,6 +128,7 @@ Json briefToJson(const SongBrief& b) {
     j["constraints"] = con;
     if (b.layers) j["layers"] = *b.layers;
     if (b.tuning) j["tuning"] = *b.tuning;
+    if (b.lyrics) j["lyrics"] = *b.lyrics;  // MG-1613
     return j;
 }
 
@@ -144,7 +146,7 @@ Result<SongBrief> parseBrief(std::string_view text) {
     if (!j["schema"].isString() || j["schema"].asString() != kBriefSchema)
         return err("composer.brief.schema", std::string("not a brief of schema ") + kBriefSchema);
     static const std::set<std::string, std::less<>> known = {"schema", "prompt", "genre", "mood", "tempo", "meter",
-                                                              "duration_seconds", "instruments", "constraints", "layers", "tuning"};
+                                                              "duration_seconds", "instruments", "constraints", "layers", "tuning", "lyrics"};
     for (const auto& [k, v] : j.asObject()) {
         (void)v;
         if (!known.count(k)) return err("composer.brief.unknown", "unknown brief field '" + k.substr(0, 64) + "'");
@@ -186,6 +188,11 @@ Result<SongBrief> parseBrief(std::string_view text) {
         auto t = textField(j["tuning"], "tuning", 32);
         if (!t.ok()) return t.error();
         b.tuning = std::move(t).take();
+    }
+    if (j.contains("lyrics")) {  // MG-1613
+        auto t = textField(j["lyrics"], "lyrics", gen::kMaxLyricBytes * 4);  // the lyric rules are briefIssues'
+        if (!t.ok()) return t.error();
+        b.lyrics = std::move(t).take();
     }
     if (j.contains("layers")) {
         const Json& n = j["layers"];
@@ -250,6 +257,8 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
     if (b.layers && (*b.layers < orch::kMinSongLayers || *b.layers > orch::kMaxSongLayers)) add("layers", "The number of layers must be between 2 and 32.");
     checkList("instruments", b.instruments, b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes, "instruments");
     checkList("constraints", b.constraints, kMaxConstraints, kMaxConstraintBytes, "constraints");
+    if (b.lyrics)  // MG-1613
+        if (auto l = gen::parseLyric(*b.lyrics); !l.ok()) add("lyrics", "The " + l.error().message.substr(4) + ".");
     return out;
 }
 
@@ -560,6 +569,7 @@ Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t s
     std::string title = briefTitle(b.prompt);
     if (title.empty()) title = briefTitle(b.genre.value_or(b.mood.value_or("Song")) + " " + briefHash(b).substr(0, 6));
     r.title = title;
+    if (b.lyrics) r.lyrics = *b.lyrics;  // MG-1613
     return r;
 }
 
