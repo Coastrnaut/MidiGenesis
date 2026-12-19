@@ -10,6 +10,16 @@
 
 **Input**: User description: "The factory CLI route's transmit check compares only the user turn, while the Claude Code invoker sends the system prompt value, a blank line, then standard input; so every factory cell with a sheet system text is refused with factory.transmit_mismatch (X3 send stop 2026-12-19, 0 sent). Build the expected bytes exactly as the invoker builds the transmitted bytes; never drop the system text from the transmitted side (the studio's cli.preview_mismatch relies on it). reached_model is true only when the program actually started; model_served is set only when the stream reported a model. The dry-run outbound print shows the cell's system text."
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (lead brief): each question resolved with the recommended default, recorded as a reversible decision.
+
+- Q: How should the dry run show the system text: one joined block or a separate block? → A: A separate block "cell N system text (exact bytes, between the lines)" printed before the existing outbound request block; the request block keeps its exact bytes, so existing readers and the plan output for cells without system text are unchanged (FR-007).
+- Q: Does the honest `reached_model` rule change for the API and mock routes? → A: No; only the CLI route reports whether its program started. Other routes keep "a model or reported usage" (FR-004, Edge Cases).
+- Q: Where is the "changed system text" refusal (AC-2) tested? → A: At the invoker with the factory route's own transmit check built from the planned request, plus the existing run-level `factory.request_changed` guard for an edited `system.txt` (Assumptions, User Story 2).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A planned cell with a system text is sent (Priority: P1)
