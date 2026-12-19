@@ -1,113 +1,58 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: chart-import keeps sections, title and names; no trailing empty bar
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3728-import-fidelity` | **Date**: 2026-12-19 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The importer reads marker events as section starts, track 0's name as the title and each track's name as its lane's
+exported name, and stops laying bars past the last onset when the remaining note ends and map events fit the export's
+four-quarter tail. The chart format gains one optional LANE option, `name="TEXT"`; the expander uses it as the lane's
+track name and, in MAP charts only, lets last-section TAKE notes ring past the song end by up to four quarters.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, CMake presets
+**Primary Dependencies**: mg_core (src/mgl, src/midi); Qt-free, no I/O
+**Testing**: CTest `core.chart_import` (planted SMF bytes), `cli.chart_import` unchanged
+**Target Platform**: Windows x64 of record; Linux, macOS development
+**Project Type**: library + CLI + MCP tool (same core)
+**Performance Goals**: MG-3714's 10,000 notes under 5 s still holds
+**Constraints**: charts without `name=` and without MAP lines build byte-identically; reruns byte-identical
+**Scale/Scope**: four source files, one test file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I C++/CMake only: PASS. II Qt-free deterministic core: PASS (all orderings fixed). IV MIDI correctness: the
+  self-check is unchanged and still refuses any note, program or map difference: PASS. V own tests only: PASS.
+  VI no claims beyond planted tests; real-song counts are Music's and research's: PASS. VII planted fixtures only: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/mgl/chart.h   LaneMidi::name
+src/mgl/chart_reader.cpp          LANE name="..." (last option)
+src/mgl/chart_expand.cpp          lane track name from LANE name=; last-section TAKE overhang (MAP charts)
+src/mgl/chart_import.cpp          markers -> sections, title, name=, bar layout, name and marker accounting
+tests/mgl/chart_import_check.cpp  planted AC-1..AC-4 and research cases
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+1. Reading: collect FF06 markers (tick, track, index, text) instead of counting them as text_dropped; keep every FF03
+   per track (first counts; later ones counted dropped at once).
+2. Bars: `needOn` = last onset + 1; `tail` = 4 * PPQ. Lay bars for `needOn`; if a note end or map tick lies after the
+   song end + tail, lay bars for the full need as in MG-3714. layBars no longer adds a bar for a time signature exactly
+   on the final bar line (a signature inside the last bar still makes the bars plain containers).
+3. Sections: marker starts -> nearest bar line (marker_moved) -> nearest free bar line strictly between neighbours
+   (else markers_dropped) -> segments; leading bars "Part 1"; each segment cut by the MG-3714 greedy rule, pieces after
+   the first named "Name 2", ... . No markers: MG-3714 behaviour plus `no_markers`.
+4. Title: track 0's first non-empty name, quotes and line breaks removed, cut to 200 bytes; else options.title and
+   `no_title`. `ImportOptions::title` becomes empty by default (empty = from the file, fallback "Imported MIDI").
+5. Names: `name="..."` on a primary lane when the source name (cleaned) differs from the dialect name. Name accounting
+   per FR-010.
+6. Expander: `bl.info.trackName = name` when set; in the TAKE loop the end check becomes `<= section length + 4*PPQ`
+   when the chart has MAP lines and the section is the last one.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
