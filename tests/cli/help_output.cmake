@@ -18,7 +18,10 @@ function(quiet_and_short what)  # AC-2 and AC-3 for the last run
     if(NOT err STREQUAL "")
         message(FATAL_ERROR "${what} wrote to stderr: ${err}")
     endif()
+    # CMake lists do not split inside [ ], so brackets become parentheses before the split.
     string(REPLACE ";" "," text "${out}")
+    string(REPLACE "[" "(" text "${text}")
+    string(REPLACE "]" ")" text "${text}")
     string(REPLACE "\n" ";" lines "${text}")
     foreach(line IN LISTS lines)
         string(LENGTH "${line}" n)

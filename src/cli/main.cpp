@@ -2291,22 +2291,26 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         if (!value) return fail(2, "Invalid number or comma-separated list for --" + option);
         request.value()[key] = value.value();
     }
-    const std::string parentText = request.value()["source"].isString() ? request.value()["source"].asString() : std::string{};
+    // (contains first: operator[] on a mutable Json would add a null source to a new-chart request)
+    const std::string parentText = request.value().contains("source") && request.value()["source"].isString()
+                                       ? request.value()["source"].asString() : std::string{};
     auto result = morph ? chart::morphChart(request.value()) : chart::writeChart(request.value());
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
     // MG-3752: an edit that adds and removes no note leaves the parent's bytes as they are.
     auto& edit = result.value();
-    const bool noOp = edit["added"].isArray() && edit["added"].asArray().empty() && edit["removed"].isArray() &&
-                      edit["removed"].asArray().empty() && !parentText.empty();
+    const Json& seen = edit;  // reads through a const view add no null members
+    const bool noOp = seen["added"].isArray() && seen["added"].asArray().empty() && seen["removed"].isArray() &&
+                      seen["removed"].asArray().empty() && !parentText.empty();
     if (noOp) {
         const auto parentSha = sha256Hex(parentText);
         edit["source"] = parentText;
         edit["source_sha256"] = parentSha;
-        if (edit["edit_trace"].isObject()) edit["edit_trace"]["after_sha256"] = parentSha;
+        if (seen["edit_trace"].isObject()) edit["edit_trace"]["after_sha256"] = parentSha;
         edit["unchanged"] = true;
-    } else if (!parentText.empty() && edit["source"].isString()) {
-        const auto overlaps = registerOverlaps(parentText, edit["source"].asString(), request.value()["dialect"].asString(),
-                                               edit["lane"].asString());
+    } else if (!parentText.empty() && seen["source"].isString()) {
+        const Json& asked = request.value();
+        const auto overlaps = registerOverlaps(parentText, seen["source"].asString(), asked["dialect"].asString(),
+                                               seen["lane"].asString());
         for (const auto& o : overlaps.asArray()) {
             const auto& bars = o["bars"].asArray();
             std::cerr << "note: after this edit " << o["lane"].asString() << " shares its register with " << o["with"].asString()
