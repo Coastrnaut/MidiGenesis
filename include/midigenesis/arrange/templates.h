@@ -66,7 +66,7 @@ struct TemplateAdaptation {
     std::string baseFingerprint;  // tl::songFingerprint of the input song
     std::vector<SectionMapping> sections;
     int totalBars = 0;
-    double minutes = 0;  // at the song's initial tempo
+    double minutes = 0;  // with the placed tempo map (MG-1585: tempo changes travel with their sections)
     int notesPlaced = 0, controlsPlaced = 0, chordsPlaced = 0;
     std::vector<std::string> notices;
     std::vector<std::string> lockViolations;  // "track:X", "note:N", "chord:I", "section:L"
