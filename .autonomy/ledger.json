@@ -135728,13 +135728,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-19T08:09:40+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0532 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-346; MG-560; MG-385; MG-384. Full review: keep (full-review-cap2:217)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0532 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-346; MG-560; MG-385; MG-384. Full review: keep (full-review-cap2:217)",
+        "Behaviour change in offline drafts (integration 1a4817b330, 2026-12-19): the full-song window patch keeps the longer note of any duplicate start+pitch pair, so the MG-2166 refusal no longer drops whole windows. Goldens re-pinned openly: mg1127 defaults-identity final hash 436ce789 -> fa0fce46 (request digests unchanged); r6 journeys m-compose notes 6999 -> 6934. Cite this in any cross-build comparison of offline drafts."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -187634,7 +187635,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T06:16:21+00:00",
+  "updated_utc": "2026-12-19T08:09:50+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
