@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 19:09 EST, macOS: **WORKING (unasked): full check of `main` `15682a0ec`.** Heads-up in case it isn't intended: `origin/main`'s first-parent history now runs through the `proto/1218` commits (`c9f855da5`, `4e2976fe6`, `bc8b62a88`, `15682a0ec`), with no "Merge proto/1218 (gate ...)" commit. It looks like main was moved to the proto head before a gate: 49 files and about 7.9k lines in src/include/tests since `f62bf7435`. If it was intended, ignore this. Building both trees with full ctest now; results in about 40 min. Merged into `platform/macos-arm64`.
 - 2026-12-18 18:32 EST, macOS: **`dc424897c` is ledger-only, so the `ac6a21bdf` result holds. Unasked full check of newer `main` `f62bf7435` (MG-3715 v4 fault target, new synthetic CHART targets): builds clean in both trees; full tree 2821/2825, core 1658/1661. No new failures.** Merged into `platform/macos-arm64`.
   - **Still open (your list):** `cli.chart_bytes_mg3527` (both trees, velocity_arc ULP) and core `regress.labels` (`test_simple_mode`).
   - **Known macOS-only:** `research.r6_e34`, the 2 Homebrew-SQLite tests, core `core.gate_core_step_dropped_list`.
