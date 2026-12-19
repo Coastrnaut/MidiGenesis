@@ -1,131 +1,83 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Motif discovery that finds untagged repeats and leaves ostinatos out
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g023-studio-song-cli`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1648 AC-1: Motif discovery finds a literal repeat that was not tagged, and does not flag an ostinato as a
+motif. Test `backlog.cap_0234.ac01_untagged_motif_found_ostinato_not` [fail: The ostinato is reported as a motif.]
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Find the motifs a song really repeats (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A musician imports or writes a song whose notes carry no motif tags and asks which figures it repeats. The answer lists
+each figure that comes back literally (same pitches, same rhythm) at separate places in a part, with every place it
+occurs, whether its notes were tagged, and where. A figure that only repeats back to back as an accompaniment pattern
+(an ostinato) is listed apart as an ostinato and never as a motif.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: today only tagged notes count as motif material, so an imported song shows no motifs at all, and
+a naive repeat search would call every drum-like or arpeggio pattern a motif.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a planted part holds a five-note figure twice, far apart, untagged, and a four-note pattern played
+six times back to back; discovery lists the five-note figure as an untagged motif with its two places, and lists the
+pattern only as an ostinato.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a part where a figure of at least four notes returns literally at a separate place and no note is tagged,
+   **When** motifs are discovered, **Then** the figure is listed as a motif with both places (bar.beat.tick and note ids)
+   and `tagged: false`.
+2. **Given** a part where a figure repeats three or more times back to back, **When** motifs are discovered, **Then** it
+   is listed under ostinatos with the length of its run and no motif is listed whose places all lie inside that run.
+3. **Given** the same figure transposed or with a changed rhythm at its second place, **When** motifs are discovered,
+   **Then** it is not listed (only literal repeats count).
+4. **Given** a motif whose notes are tagged, **When** motifs are discovered, **Then** it is listed with `tagged: true`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A part with fewer notes than the shortest figure: no motifs and no ostinatos.
+- A figure that repeats exactly twice back to back (A A) and nowhere else: a motif, not an ostinato (an ostinato needs
+  three or more back-to-back statements).
+- A longer motif contains shorter repeating figures with the same places: only the longest is listed.
+- Drums and percussion parts are not searched (their patterns are rhythm, not melody).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The studio command line MUST offer a read-only command that discovers motifs in the pitched parts of a
+  song, or in one part chosen with `--track N`.
+- **FR-002**: A figure is 4 to 8 consecutive notes of a part's melody line (its highest note at each start); two places
+  hold the same figure only when pitches, onset offsets and durations are all equal (a literal repeat).
+- **FR-003**: A figure with two or more places that do not overlap MUST be listed as a motif, whether its notes are
+  tagged or not, with each place's start, position, end and note ids, and `tagged` true only when every note of a place
+  carries a motif tag.
+- **FR-004**: A figure with a run of three or more places each starting on the note right after the previous place
+  MUST be listed as an ostinato (with its run length and span) and MUST NOT be listed as a motif.
+- **FR-005**: Places that lie wholly inside an already listed longer motif or an ostinato run MUST NOT be counted again
+  for a shorter or shifted figure.
+- **FR-006**: The command MUST make no change to the song or workspace and contact nothing; the same song gives the same
+  bytes.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Figure**: pitches, onset offsets and durations of 4 to 8 consecutive melody notes.
+- **Place**: where a figure occurs: track, start tick, position, end tick, note ids, tagged.
+- **Motif**: a figure with two or more counted places.
+- **Ostinato**: a figure with a back-to-back run of three or more places.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the planted song, the untagged five-note figure is found with 2 of 2 places.
+- **SC-002**: 0 motifs are listed whose places lie inside the planted ostinato run; the ostinato is listed once.
+- **SC-003**: A transposed or re-timed second statement yields 0 motifs.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Literal means exact pitch and timing in ticks; transposed or varied restatements are a separate measure (MG-1884..1886
+  research items) and are not reported here.
+- The figure length range 4 to 8 notes is a fixed default; it is printed in the result so a reader knows it.
+- No quality claim: a found motif is a description of the notes, not a judgement.
