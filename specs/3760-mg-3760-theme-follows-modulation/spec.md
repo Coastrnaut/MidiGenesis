@@ -30,6 +30,8 @@ about it.
   and theme, naming the theme, the section and the pitch classes. With the default, a same-mode modulation gives no
   finding.
 - Q: FOLLOW HARMONY tracks? → A: the key move comes first, then the chord fitting, so both agree.
+- Q: Does following apply to PHRASE cells too? → A: yes; every authored cell (THEME or PHRASE, track or section
+  override) moves the same way, and `KEY_CHANGE KEEP` keeps all of them.
 
 ## User Scenarios & Testing *(mandatory)*
 

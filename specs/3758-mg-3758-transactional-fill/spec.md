@@ -27,6 +27,8 @@ it, refuses on a lock and can be undone exactly.
 - Q: Which strategy writes the fill? → A: `tr_drum_fill` by default; `--strategy` may name another registered drum or
   percussion strategy. The track keeps its own engine afterwards.
 - Q: Does it add a crash on the next downbeat? → A: no, not in this feature; the ledger acceptance does not ask for it.
+- Q: Does `--dry-run` refuse what the real run refuses? → A: yes; it builds and applies the fill to a copy, gives the same
+  refusal codes and writes nothing.
 
 ## User Scenarios & Testing *(mandatory)*
 

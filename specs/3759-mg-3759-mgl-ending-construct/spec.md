@@ -30,6 +30,9 @@ the song ends.
   from full at the start of the fade to 20 percent at the end of the section.
 - Q: PATCH and locked notes? → A: PATCH notes are applied after the ending and stay; locked notes of a base keep their
   velocity and place.
+- Q: Where do hit tones go when a chord tone does not fit the track's range? → A: each tone is placed in the track's
+  REGISTER (else its instrument range) at the octave nearest the middle of that range; a tone that fits nowhere is left
+  out. The ending acts after every other shaping step (ENERGY, TENSION, VELOCITY), so it decides the last bar.
 
 ## User Scenarios & Testing *(mandatory)*
 

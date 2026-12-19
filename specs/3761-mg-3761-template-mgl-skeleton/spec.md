@@ -27,6 +27,8 @@ hand.
   and lead, playing in every section.
 - Q: Is the text canonical? → A: yes, it is written by `mgl format`'s writer, so `mgl format --check` accepts it.
 - Q: Unknown id? → A: exit 2 with the list of valid template ids.
+- Q: How is `--key` written? → A: as in the KEY statement, for example `D_MINOR` or `F#_DORIAN`; it is checked by the
+  same validation as the plan (an unreadable key: exit 2).
 
 ## User Scenarios & Testing *(mandatory)*
 
