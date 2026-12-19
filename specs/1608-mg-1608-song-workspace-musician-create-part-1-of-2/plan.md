@@ -1,113 +1,55 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Apply exactly what was previewed
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/w1-g006-workspace` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new Qt-free rule `applyPreviewExact` writes a stored strategy preview into a song through the existing pipeline apply
+(which uses the stored result, never a second run) and refuses with `preview.differs` when any previewed note would be
+dropped or shortened. A small workspace holder keeps one preview with the revision token and branch it was made against:
+apply stores one version by the person through the document bridge (stale and branch guards of the service), dismiss
+clears the holder and writes nothing. The studio Generators panel calls the same rule.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none new (mg_core generators and workspace modules)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: song workspace versions through the existing document bridge; nothing new is stored
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `backlog.cap_0223.ac01_apply_equals_preview` (mg_core_tests, Qt-free, in-memory workspace)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: all; Windows x64 is the record platform
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application with a Qt-free core
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none beyond the existing apply
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; offline; refusals store nothing; previews and the A/B comparison unchanged
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one header and source in generators, one in workspace, one line in the studio panel, one test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I (native toolchains, Qt-free core): new code is in mg_core without Qt. Pass.
+- II (offline, deterministic): no network; the stored preview is written, nothing is regenerated. Pass.
+- III, IV (modules, MIDI correctness): the existing pipeline apply is reused; notes are compared field by field. Pass.
+- V (proportionate verification): one named test with planted refusal cases. Pass.
+- VI (honest results): refusals name how many notes would differ. Pass.
+- VII (privacy, provenance): nothing sent or collected; the version records the person. Pass.
 
-[Gates determined based on constitution file]
+Re-checked after design: no violation.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/generators/preview_apply.h, src/generators/preview_apply.cpp   # applyPreviewExact
+include/midigenesis/workspace/preview_slot.h, src/workspace/preview_slot.cpp       # hold / apply / dismiss
+src/gui/generator_browser.cpp                                                      # applyNow uses applyPreviewExact
+tests/core_standalone/preview_apply_check.cpp, tests/workspace_alternatives.cmake # the AC test
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violation.
