@@ -10315,3 +10315,23 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3718 — occurrences join without a trace, matching by lane and onset
 
 **Dependency:** MG-3687. **Spec slug:** mg-3718-occurrence-join-by-position. **Scope:** occurrences join accepts --by-position instead of --trace for charts edited directly as text: rows are matched by lane, onset and duration, unmatched rows are listed, and lock-check works on the result. **Acceptance:** AC-1: occurrences join --by-position --before A --after B writes a join that lock-check accepts. AC-2: an unchanged hook passes lock-check; a changed hook note exits 5 chart.lock.occurrence_changed. Tests cli.occurrences_join_position.
+
+#### MG-3719 — factory CLI transmit check includes the system prompt; honest reached_model
+
+**Dependency:** MG-3654. **Spec slug:** mg-3719-factory-cli-transmit-system. **Scope:** The factory CLI route transmit check (factory_cli_route.cpp) compares only the user turn while the invoker sends system + blank line + stdin, so every cell with a system text is refused with factory.transmit_mismatch. Build the expected bytes as the invoker does. reached_model and model_served are set only when the CLI started and the stream reported a model (claude_cli_provider.cpp:92, factory_run.cpp:749). The dry-run outbound print shows the system text. **Acceptance:** AC-1: a fake-claude cell with a system text reaches the program and completes. AC-2: a system text changed after the plan is refused with factory.transmit_mismatch before the program starts. AC-3: a preflight refusal (cli.api_key_env) and a transmit mismatch record reached_model false, no model_served, 0 tokens. AC-4: dry-run outbound text includes the system text.
+
+#### MG-3720 — fidelity runner: importer and exporter agree on lanes, set B dialect, percent-safe arguments, members option
+
+**Dependency:** MG-3713. **Spec slug:** mg-3720-fidelity-runner-fixes. **Scope:** Fix the defects found by the MG-3713 T015 run: chart-import output rejected by chart export (LANE needs a lane); set B export without a dialect; launcher refuses arguments containing % (dataset folder names); fidelity-report --members accepts the file the contract names. **Acceptance:** AC-1: a chart written by chart-import exports again without refusal. AC-2: set B members export with an inferred or given dialect. AC-3: a path containing % reaches the child process. AC-4: fidelity-report accepts the members file the contract names. AC-5: re-run of both sets kept beside the first record.
+
+#### MG-3721 — v4 target check range gate is parent-relative
+
+**Dependency:** MG-3716. **Spec slug:** mg-3721-v4-range-parent-relative. **Scope:** In v4 target check an edit fails range only if it adds an out-of-range note beyond the parent or widens the parent largest margin in a lane; a fault already in the parent never refuses an edit. target score keeps the absolute report. No score changes. **Acceptance:** AC-1: a parent out of range with an edit that adds none passes range. AC-2: an edit adding one out-of-range note fails range. AC-3: an edit widening the parent margin fails range. AC-4: v1 165 rescore identical.
+
+#### MG-3722 — instrument range bounds and role mapping corrected
+
+**Dependency:** MG-3716. **Spec slug:** mg-3722-instrument-range-bounds. **Scope:** Widen the shared instrument range table (bass 23..67, synth bass no low bound, guitar 35..88, winds per GM program, pad and synth unbounded, piano unchanged) with a cited instrument-range source per bound, and fix the role-word mapping. Lists every reader whose output changes (analysis, chart_analysis, studio range view); any moved fixture or golden hash gets an explicit version change. **Acceptance:** AC-1: each bound cites a source in the spec. AC-2: readers listed and their changed outputs versioned. AC-3: section 9 rerun reports v1 165 before and after. AC-4: role mapping no longer assigns winds bounds to non-wind lanes.
+
+#### MG-3723 — velocity_arc uses a portable sine so CHART bytes match on every platform
+
+**Dependency:** MG-3527. **Spec slug:** mg-3723-velocity-arc-portable-sin. **Scope:** Replace std::sin in velocity_arc (analysis.cpp:571) with the portable pmath sine so Linux and macOS match Windows byte for byte, and remove the 4-ULP off-Windows tolerance from cli.chart_bytes_mg3527. **Acceptance:** AC-1: cli.chart_bytes_mg3527 passes byte-exact on Windows, Linux and macOS without tolerance. AC-2: Windows CHART bytes unchanged.

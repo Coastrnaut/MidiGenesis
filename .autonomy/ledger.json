@@ -184843,9 +184843,149 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3719",
+      "name": "factory CLI transmit check includes the system prompt; honest reached_model",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3654"
+      ],
+      "slug": "mg-3719-factory-cli-transmit-system",
+      "spec_path": "specs/3719-mg-3719-factory-cli-transmit-system",
+      "scope": "The factory CLI route transmit check (factory_cli_route.cpp) compares only the user turn while the invoker sends system + blank line + stdin, so every cell with a system text is refused with factory.transmit_mismatch. Build the expected bytes as the invoker does. reached_model and model_served are set only when the CLI started and the stream reported a model (claude_cli_provider.cpp:92, factory_run.cpp:749). The dry-run outbound print shows the system text",
+      "acceptance": "AC-1: a fake-claude cell with a system text reaches the program and completes. AC-2: a system text changed after the plan is refused with factory.transmit_mismatch before the program starts. AC-3: a preflight refusal (cli.api_key_env) and a transmit mismatch record reached_model false, no model_served, 0 tokens. AC-4: dry-run outbound text includes the system text",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:01:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "X3 send stop 2026-12-19 (0 sent; diagnosis in MidiGenesis-tmp/x3-diag); blocks X3/X4"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3720",
+      "name": "fidelity runner: importer and exporter agree on lanes, set B dialect, percent-safe arguments, members option",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3713"
+      ],
+      "slug": "mg-3720-fidelity-runner-fixes",
+      "spec_path": "specs/3720-mg-3720-fidelity-runner-fixes",
+      "scope": "Fix the defects found by the MG-3713 T015 run: chart-import output rejected by chart export (LANE needs a lane); set B export without a dialect; launcher refuses arguments containing % (dataset folder names); fidelity-report --members accepts the file the contract names",
+      "acceptance": "AC-1: a chart written by chart-import exports again without refusal. AC-2: set B members export with an inferred or given dialect. AC-3: a path containing % reaches the child process. AC-4: fidelity-report accepts the members file the contract names. AC-5: re-run of both sets kept beside the first record",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:01:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-3713 T015 record 9404e366f4; research ruling fidelity-t015-ruling.md"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3721",
+      "name": "v4 target check range gate is parent-relative",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3716"
+      ],
+      "slug": "mg-3721-v4-range-parent-relative",
+      "spec_path": "specs/3721-mg-3721-v4-range-parent-relative",
+      "scope": "In v4 target check an edit fails range only if it adds an out-of-range note beyond the parent or widens the parent largest margin in a lane; a fault already in the parent never refuses an edit. target score keeps the absolute report. No score changes",
+      "acceptance": "AC-1: a parent out of range with an edit that adds none passes range. AC-2: an edit adding one out-of-range note fails range. AC-3: an edit widening the parent margin fails range. AC-4: v1 165 rescore identical",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:01:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research chart2 section 18 ruling 2026-12-18; owner card with MG-3716/3718"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3722",
+      "name": "instrument range bounds and role mapping corrected",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3716"
+      ],
+      "slug": "mg-3722-instrument-range-bounds",
+      "spec_path": "specs/3722-mg-3722-instrument-range-bounds",
+      "scope": "Widen the shared instrument range table (bass 23..67, synth bass no low bound, guitar 35..88, winds per GM program, pad and synth unbounded, piano unchanged) with a cited instrument-range source per bound, and fix the role-word mapping. Lists every reader whose output changes (analysis, chart_analysis, studio range view); any moved fixture or golden hash gets an explicit version change",
+      "acceptance": "AC-1: each bound cites a source in the spec. AC-2: readers listed and their changed outputs versioned. AC-3: section 9 rerun reports v1 165 before and after. AC-4: role mapping no longer assigns winds bounds to non-wind lanes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:01:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research chart2 section 18; owner re-lock card (section 17 remedy); needs owner approval before merge"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3723",
+      "name": "velocity_arc uses a portable sine so CHART bytes match on every platform",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3527"
+      ],
+      "slug": "mg-3723-velocity-arc-portable-sin",
+      "spec_path": "specs/3723-mg-3723-velocity-arc-portable-sin",
+      "scope": "Replace std::sin in velocity_arc (analysis.cpp:571) with the portable pmath sine so Linux and macOS match Windows byte for byte, and remove the 4-ULP off-Windows tolerance from cli.chart_bytes_mg3527",
+      "acceptance": "AC-1: cli.chart_bytes_mg3527 passes byte-exact on Windows, Linux and macOS without tolerance. AC-2: Windows CHART bytes unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:01:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "CI fix d3dd39d2f1 lead decision (4-ULP tolerance off Windows); Mac finding 1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T03:50:46+00:00",
+  "updated_utc": "2026-12-19T04:01:18+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -185061,7 +185201,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2432,
+    "count": 2437,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
