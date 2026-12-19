@@ -1,131 +1,81 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Optional tasks with a planned fallback in the song task graph (MG-1591)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g025-roles`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-1591 (CAP-0215, AC-2): "Skipping an optional task lets the dependent task run through its planned
+fallback, and a move that is blocked names the missing prerequisite." Test `backlog.cap_0215.ac02_optional_task_fallback`
+(fail: the dependent task stays blocked, or the block gives no reason). Scope: the song session task graph, the plan of
+role tasks with prerequisites (lead plan, harmony and motif foundation, per-section tasks, review).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Skipping an optional task does not stall the plan (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A plan marks a task optional and states its fallback (for example "motif is optional; without it the melody follows the
+chord tones"). The musician skips that task. Every task that waited for it becomes ready and is reported as running
+through the planned fallback, naming the skipped task and the fallback text.
 
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: build a plan where `motif@song` is optional with a fallback and `orchestration@s01` waits for it;
+mark `motif@song` skipped and the other prerequisites succeeded; the ready list contains the dependent task, with one
+fallback use naming `motif@song` and its fallback text.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** an optional task with a fallback and a dependent task, **When** the optional task is skipped and every other
+   prerequisite succeeded, **Then** the dependent task is ready and the report lists the fallback used.
+2. **Given** a required (not optional) task that is skipped, **When** readiness is computed, **Then** the dependent stays
+   blocked and the reason names the skipped task and says it is required.
+3. **Given** a plan saved with optional tasks, **When** it is saved and loaded again, **Then** the optional flag and fallback
+   are kept; a plan without optional tasks saves exactly as before.
 
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 2 - A blocked move names what is missing (Priority: P1)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a task whose prerequisite has not succeeded, **When** the musician tries to start it, **Then** the move is
+   refused with code `orch.dag.blocked` and a message naming each missing prerequisite and its state (for example
+   "orchestration@s01 waits for harmony@song (queued)").
+2. **Given** every prerequisite succeeded or skipped-optional, **When** the musician starts the task, **Then** the move is
+   allowed.
+3. Each blocked entry of the readiness report carries the same reason text.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- An optional task without a fallback text is refused when added (`orch.dag.fallback`); fallback text is 1..200 bytes.
+- A fallback text on a required task is refused (`orch.dag.fallback`).
+- A failed (not skipped) optional task still blocks: only an explicit skip uses the fallback.
+- Unknown task key when starting: `orch.dag.unknown`.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A planned task MAY be marked optional with a fallback text (1..200 bytes); a required task has no fallback.
+- **FR-002**: Readiness MUST treat a skipped optional prerequisite as satisfied and list each such use as (task, skipped
+  prerequisite, fallback text), in plan order.
+- **FR-003**: A skipped required prerequisite, or any prerequisite not succeeded, MUST keep the task blocked; each blocked
+  entry MUST carry a reason naming every missing prerequisite with its state, and "required" for a skipped required one.
+- **FR-004**: A start check for one task MUST refuse with `orch.dag.blocked` and the same reason, or allow the move.
+- **FR-005**: The saved plan MUST keep the optional flag and fallback text; plans without optional tasks are saved byte
+  for byte as before.
+- **FR-006**: "Skipped" is the cancelled task state set by the musician; no new task state is added.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Planned task**: key, kind, role, region, prerequisites, optional flag, fallback text.
+- **Fallback use**: dependent task, skipped prerequisite, fallback text.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the test plan, the dependent of a skipped optional task is ready (1 of 1) with one fallback use reported.
+- **SC-002**: 100% of blocked entries and refused starts name each missing prerequisite and its state.
+- **SC-003**: A plan without optional tasks saves identically to before (saved text equal).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The default song plan has no optional tasks; plans that use them come from callers that set them.
+- Carried rows MG-1592 AC-1, MG-1594 AC-1, MG-1595 AC-2, MG-1598 AC-5 are reported, not implemented here.
