@@ -212,6 +212,27 @@ MG_TEST_MAIN(mcp_session_song_check) {
                       "mcp.workspace.unknown_song"));
     CHECK(refusedWith(h.call("workspace.open_song", args({{"session_id", Json("s_00000000000000000000000000000000")}, {"song_id", Json(song)}})),
                       "mcp.workspace.unknown_session"));
+    // FR-007: every version on the writing branch after the first is an assistant's agent_patch, and the person's main
+    // branch still holds only its first version.
+    {
+        mcp::Session* session = h.sessions->session(sid);
+        CHECK(session != nullptr);
+        auto& entry = session->songs.at(song);
+        auto main = entry.service->history("main", 100);
+        CHECK(main.ok() && main.value().size() == 1);
+        auto writing = entry.service->history(mcp::kSongBranch, 100);
+        CHECK(writing.ok() && writing.value().size() >= 3);
+        std::size_t agentPatches = 0;
+        for (const auto& v : writing.value()) {
+            auto meta = entry.service->revisionMetadata(v.record.id.str());
+            CHECK(meta.ok());
+            if (meta.value().operation == "create") continue;
+            CHECK(meta.value().authorType == ws::ActorKind::Agent);
+            CHECK(meta.value().operation == "agent_patch");
+            ++agentPatches;
+        }
+        CHECK(agentPatches >= 3);  // the created brief, rev2 and rev3
+    }
     // a path where an id goes is refused by the schema
     CHECK(isError(h.call("workspace.open_song", args({{"session_id", Json(sid)}, {"song_id", Json("C:/songs/a.mgl")}}))));
 

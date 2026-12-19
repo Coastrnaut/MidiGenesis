@@ -23,7 +23,7 @@
 ## Phase 4: Polish
 
 - [x] T007 [P] Document `kick-lock` in docs/cli/README.md
-- [ ] T008 Build `midigenesis` and the core check, run `ctest -R "kick_lock_mg3762|^cli\."` and the product preset (CMake files changed)
+- [x] T008 Build `midigenesis` and the core check, run `ctest -R "kick_lock_mg3762|^cli\."` and the product preset (CMake files changed)
 
 ## Dependencies
 

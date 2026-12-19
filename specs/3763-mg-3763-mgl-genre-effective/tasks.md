@@ -31,7 +31,7 @@ Independent test: the planted funk plan compiles with programs 33 and 27 and fou
 
 - [x] T008 Update tests/cli/mgl_genre.cmake (MG-1396 "changes no byte" becomes: notes identical, program from the preset, genre_default notes printed)
 - [x] T009 GENRE wording in src/mgl/coverage.cpp and src/mgl/examples.cpp; regenerate tests/resources/generated/reference/mgl/coverage-matrix.md and model-reference.md; update tests/unit/test_mgl_coverage.cpp if its GENRE case asserts "no note changes"
-- [ ] T010 Build and run core.mgl_genre_defaults_mg3763, cli.mgl_genre, cli.mgl_coverage_drift, cli.mgl_examples_drift, the mgl diagnostic census tests and the cli/mcp mgl suites
+- [x] T010 Build and run core.mgl_genre_defaults_mg3763, cli.mgl_genre, cli.mgl_coverage_drift, cli.mgl_examples_drift, the mgl diagnostic census tests and the cli/mcp mgl suites
 
 ## Dependencies
 

@@ -40,7 +40,7 @@ Independent test: "punk at 150 bpm" scores below 1.0 with a reason; a no-genre p
 ## Phase 7: Polish
 
 - [x] T013 docs/guides/engines.md: preset rows, aliases, analysis profile counts (59 presets: 15 authored, 38 derived, 6 neutral), genre words without a preset
-- [ ] T014 Build midigenesis and the touched tests; run core.genre_presets, core.preset_aliases, core.genre_preset_industrial_mg3743, cli.presets_unchanged_mg3743, test_genre_profiles and the cli adherence tests
+- [x] T014 Build midigenesis and the touched tests; run core.genre_presets, core.preset_aliases, core.genre_preset_industrial_mg3743, cli.presets_unchanged_mg3743, test_genre_profiles and the cli adherence tests
 
 ## Dependencies
 
