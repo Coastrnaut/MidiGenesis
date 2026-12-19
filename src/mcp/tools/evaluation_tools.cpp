@@ -83,7 +83,7 @@ bool symbolic(const analysis::MetricSpec* s) { return s && s->family != "audio";
 
 const analysis::CalibrationProfile* calibration() {
     static const std::optional<analysis::CalibrationProfile> p = [] () -> std::optional<analysis::CalibrationProfile> {
-        auto r = analysis::calibrateMetrics(analysis::syntheticCalibrationSet());
+        auto r = analysis::calibrateMetrics(analysis::richCalibrationSet());  // MG-1888 richer set
         if (!r.ok()) return std::nullopt;
         return r.value();
     }();
@@ -130,10 +130,8 @@ bool selected(const Json& a, const std::string& id) {
 
 // MG-627: a calibrated band whose calibration values have no spread (10th and 90th percentiles equal) collapses to
 // width <= 2 x the calibration margin (e.g. 0..0.02, 0.98..1, 0.48..0.52); such bands are degenerate and the fit is
-// read from the advisory range instead.
-bool degenerateBand(const analysis::TargetDistribution& td) {
-    return td.sufficient && td.high - td.low <= 2.0 * analysis::kCalibrationBandMargin + 1e-9;
-}
+// read from the advisory range instead. MG-1888: the rule is analysis::degenerateBand and the fit analysis::styleFit.
+using analysis::degenerateBand;
 
 // MG-627 metric scope: track (by name, first match) and a region (section label or 1-based score bars, as score.notes).
 struct MetricScope {
@@ -335,8 +333,9 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
         if (!style.empty()) {
             const analysis::TargetDistribution* td = profile ? analysis::findTarget(*profile, style, v.id) : nullptr;
             if (td && td->sufficient) {
-                const bool degenerate = degenerateBand(*td);  // MG-627: degenerate bands fall back to the advisory range
-                e["fit"] = Json(analysis::targetFitName(degenerate ? analysis::interpretMetric(v, style) : analysis::interpretCalibrated(v, *profile, style)));
+                const auto sf = analysis::styleFit(v, *profile, style);  // MG-627: degenerate bands fall back to the advisory range
+                const bool degenerate = sf.degenerate;
+                e["fit"] = Json(analysis::targetFitName(sf.fit));
                 e["fit_source"] = Json(degenerate ? "advisory" : "calibrated");
                 e["band_low"] = Json(td->low);
                 e["band_high"] = Json(td->high);

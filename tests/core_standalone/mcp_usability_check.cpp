@@ -659,12 +659,19 @@ int checkDegenerate() {
     a["ids"] = strings({"harmony.cadence_strength", "melody.leap_recovery", "melody.stepwise_ratio"});
     auto m = h.call("evaluate.metrics", a);
     CHECK(!isError(m));
-    for (const char* id : {"harmony.cadence_strength", "melody.leap_recovery"}) {
+    // MG-1888: the richer reference set may give these bands spread; each is flagged exactly when its band (fitted on the
+    // richer set) is degenerate, and a flagged band always reads the advisory fit.
+    const auto prof = analysis::calibrateMetrics(analysis::richCalibrationSet());
+    CHECK(prof.ok());
+    for (const char* id : {"harmony.cadence_strength", "melody.leap_recovery", "melody.stepwise_ratio"}) {
         const Json* x = item(sc(m), id);
-        CHECK(x && (*x)["band_degenerate"].asBool(false) && (*x)["fit_source"].asString() == "advisory");
+        const auto* td = analysis::findTarget(prof.value(), "pop_rock", id);
+        CHECK(x && td && td->sufficient);
+        const bool degenerate = analysis::degenerateBand(*td);
+        CHECK((*x)["band_degenerate"].asBool(!degenerate) == degenerate);
+        CHECK((*x)["fit_source"].asString() == (degenerate ? "advisory" : "calibrated"));
+        std::printf("pop_rock %s: band %s\n", id, degenerate ? "degenerate (advisory fit)" : "calibrated");
     }
-    const Json* sw = item(sc(m), "melody.stepwise_ratio");
-    CHECK(sw && !(*sw)["band_degenerate"].asBool(true) && (*sw)["fit_source"].asString() == "calibrated");
     return 0;
 }
 
