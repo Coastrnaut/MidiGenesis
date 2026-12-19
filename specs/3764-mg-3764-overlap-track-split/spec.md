@@ -92,7 +92,7 @@ A songwriter decompiles a song with same-pitch overlaps and gets one plan track 
 
 - Tests: `cli.mgl_decompile_overlap` (a deterministic song made by the test with `generate --preset funk --seed 7
   --bars 40 --project`, Music's S10 reproduction, which has same-pitch overlaps on several tracks; no delivered song) and
-  the unit case `mgl.decompile_overlap_trim` in tests/unit/test_mgl_decompiler.cpp (the planted two-note track of AC-1
-  built directly as a song). An MGL plan cannot hold such an overlap (`mgl.patch.overlap`), so the planted song is built
+  a planted two-note case added to the Qt-free check `mgl.r6_decompile_overlap_lossless`
+  (tests/core_standalone/mgl_r6_decompile_overlap_check.cpp), the planted track of AC-1 built directly as a song. An MGL plan cannot hold such an overlap (`mgl.patch.overlap`), so the planted song is built
   in the unit test.
 - The generator's own same-pitch overlaps (Music's preferred root fix) are not changed here.
