@@ -88,3 +88,15 @@ if(TARGET test_role_tool_option)
     set_tests_properties(backlog.cap_0217.ac01_port_role_tool_option_main_product PROPERTIES
         ENVIRONMENT "${_mg1593_env}" RESOURCE_LOCK qt-offscreen TIMEOUT 600)
 endif()
+
+# MG-1596 (CAP-0218 AC-3): the album loop panel runs the loop offline and its live view matches
+# `studio auto album-status` for the same run (MG_WS names the midigenesis_ws binary; offline only, nothing is sent).
+if(TARGET test_album_loop_panel)
+    set_tests_properties(test_album_loop_panel PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    if(TARGET midigenesis_ws)
+        get_test_property(test_album_loop_panel ENVIRONMENT _mg1596_env)
+        add_test(NAME backlog.cap_0218.ac03_album_loop_panel_live COMMAND test_album_loop_panel)
+        set_tests_properties(backlog.cap_0218.ac03_album_loop_panel_live PROPERTIES
+            ENVIRONMENT "${_mg1596_env};MG_WS=$<TARGET_FILE:midigenesis_ws>" RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
+endif()
