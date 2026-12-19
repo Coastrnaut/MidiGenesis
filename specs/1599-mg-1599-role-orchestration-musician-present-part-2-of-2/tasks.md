@@ -23,3 +23,7 @@
 
 T001 first; T002-T004 (US1) and T005 (US2) touch only the one module and follow T001 in order; T006 after T002-T005; T007
 last. MVP: US1 (T001-T004).
+
+## Phase 5: Convergence
+
+- [ ] T008 Report a task as changed in `diffTaskGraphs` only when its prerequisites differ, not when only its role or kind differs, in src/orchestration/role_screen.cpp per FR-004 (unrequested)
