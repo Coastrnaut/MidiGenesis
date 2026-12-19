@@ -77,6 +77,7 @@
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/generators/chord_fit.h"
+#include "midigenesis/midi/note_events.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/mgl/chart.h"
@@ -147,7 +148,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {"legacy-reader"}}},
         {"chart-replace", {{"base", "out"}, {"legacy-reader"}}},
         {"chart-import", {{"out", "dialect", "report"}, {}}},
-        {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join"}, {}}},
+        {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join", "lane", "midi"}, {}}},
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -202,7 +203,9 @@ int usage() {
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader]\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
                  "  midigenesis occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]\n"
-                 "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json   (MG-3687)\n"
+                 "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ITEM[,ITEM...] [--midi EXPORT.mid] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json\n"
+                 "      (LANE: a lane code such as BASS or an exact track name; ITEM: a logical id, a pattern NAME, NAME[K], NAME[last], or bars A..B with --midi)\n"
+                 "  midigenesis occurrences list --sidecar SIDECAR.json [--lane LANE] [--midi EXPORT.mid]   (one line per note: logical id, lane, NAME[K] selector, bar)\n"
                  "  midigenesis occurrences lock-check --lock LOCK.json --join JOIN.json [--out FILE.json]   (JOIN: a join or an array of joins in step order)\n"
                  "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2] [--observations DIR]   (an mg.experiment.controller/1 plan runs as `lifecycle run`)\n"
                  "  midigenesis experiment resume PLAN.json --workspace DIR [--workers 1..2]   (continue an interrupted run; finished steps are reused)\n"
@@ -2242,24 +2245,91 @@ Result<std::pair<std::string, Json>> readJsonFile(const std::string& path, const
     return std::make_pair(t.value(), j.value());
 }
 
+// MG-3748: midi_id -> 1-based onset bar of the export the sidecar describes (its SHA-256 must match midi_sha256).
+Result<std::map<std::string, int>> sidecarBars(const Json& sidecar, const std::string& path) {
+    using R = Result<std::map<std::string, int>>;
+    const auto bytes = midi::readMidiFile(path);
+    if (!bytes) return R::fail("io", bytes.error().message);
+    const std::string text(bytes.value().begin(), bytes.value().end());
+    if (sha256Hex(text) != sidecar["midi_sha256"].asString())
+        return R::fail("chart.lock.selector", "--midi " + path + " is not the export the sidecar describes (its SHA-256 differs from midi_sha256)");
+    const auto events = midi::noteEvents(bytes.value());
+    const auto smf = midi::readSmf(bytes.value());
+    if (!events || !smf) return R::fail("chart.lock.selector", "--midi " + path + " is not a readable MIDI file");
+    midi::ImportReport report;
+    const auto song = midi::smfToComposition(smf.value(), report);
+    if (!song) return R::fail("chart.lock.selector", "--midi " + path + " is not a readable MIDI file");
+    std::map<std::string, int> bars;
+    for (const auto& e : events.value()) bars[e.id] = song->timeMap.tickToBar(e.onset).bar + 1;
+    return bars;
+}
+
 int cmdOccurrenceLock(const Args& a) {
     const bool anchored = a.has("anchors") || a.has("phrase");
     if (a.positional.size() != 1 || a.get("sidecar").empty() || a.get("lead").empty() || a.get("hook").empty() ||
         a.get("out").empty() || (anchored && (a.get("anchors").empty() || a.get("phrase").empty())) ||
-        a.opts.size() != (anchored ? 6u : 4u))
-        return fail(2, "occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json");
+        (a.has("midi") && a.get("midi").empty()) || a.opts.size() != (anchored ? 6u : 4u) + (a.has("midi") ? 1u : 0u))
+        return fail(2, "occurrences lock --sidecar SIDECAR.json --lead LANE --hook ITEM[,ITEM...] [--midi EXPORT.mid] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json");
     if (std::filesystem::exists(pathFromUtf8(a.get("out")))) return fail(3, "--out exists: " + a.get("out"));
     auto side = readJsonFile(a.get("sidecar"), "sidecar");
     if (!side) return fail(3, side.error().message);
+    const auto lead = chart::resolveSidecarLane(side.value().second, a.get("lead"));  // MG-3748: a lane code or a track name
+    if (!lead) return fail(lead.error().code == "chart.lock.lane" ? 2 : 5, "[" + lead.error().code + "] " + lead.error().message);
+    std::optional<std::map<std::string, int>> bars;
+    if (a.has("midi")) {
+        auto b = sidecarBars(side.value().second, a.get("midi"));
+        if (!b) return fail(b.error().code == "io" ? 3 : 2, b.error().message);
+        bars = std::move(b).take();
+    }
+    const auto hooks = chart::selectHooks(side.value().second, lead.value(), commaList(a.get("hook")), bars ? &*bars : nullptr);
+    if (!hooks) return fail(2, "[" + hooks.error().code + "] " + hooks.error().message);
     std::optional<chart::LockAnchors> link;
     if (anchored) {
         auto an = readJsonFile(a.get("anchors"), "anchors");
         if (!an) return fail(3, an.error().message);
         link = chart::LockAnchors{an.value().second, an.value().first, commaList(a.get("phrase"))};
     }
-    auto lock = chart::makeLock(side.value().second, side.value().first, a.get("lead"), commaList(a.get("hook")), link);
+    auto lock = chart::makeLock(side.value().second, side.value().first, lead.value(), hooks.value(), link);
     if (!lock) return fail(5, "[" + lock.error().code + "] " + lock.error().message);
     return writeOrPrint(a, lock.value());
+}
+
+// MG-3748: occurrences list --sidecar S [--lane L] [--midi M]: one line per row, then the count.
+int cmdOccurrenceList(const Args& a) {
+    if (a.positional.size() != 1 || a.get("sidecar").empty() || (a.has("lane") && a.get("lane").empty()) ||
+        (a.has("midi") && a.get("midi").empty()) || a.opts.size() != 1u + (a.has("lane") ? 1u : 0u) + (a.has("midi") ? 1u : 0u))
+        return fail(2, "occurrences list --sidecar SIDECAR.json [--lane LANE] [--midi EXPORT.mid]");
+    auto side = readJsonFile(a.get("sidecar"), "sidecar");
+    if (!side) return fail(3, side.error().message);
+    const Json& sidecar = side.value().second;
+    std::string lane;
+    if (a.has("lane")) {
+        const auto r = chart::resolveSidecarLane(sidecar, a.get("lane"));
+        if (!r) return fail(r.error().code == "chart.lock.lane" ? 2 : 5, "[" + r.error().code + "] " + r.error().message);
+        lane = r.value();
+    } else if (sidecar["schema"].asString() != chart::kOccurrencesSchema || !sidecar["rows"].isArray()) {
+        return fail(5, "[chart.lock.invalid] not an mg.export.occurrences/1 sidecar");
+    }
+    std::optional<std::map<std::string, int>> bars;
+    if (a.has("midi")) {
+        auto b = sidecarBars(sidecar, a.get("midi"));
+        if (!b) return fail(b.error().code == "io" ? 3 : 2, b.error().message);
+        bars = std::move(b).take();
+    }
+    const auto selectors = chart::rowSelectors(sidecar);
+    std::size_t n = 0, k = 0;
+    for (const auto& r : sidecar["rows"].asArray()) {
+        const auto& sel = selectors[k++];
+        if (!lane.empty() && r["lane"].asString() != lane) continue;
+        ++n;
+        std::string bar = "-";
+        if (bars)
+            if (auto it = bars->find(r["midi_id"].asString()); it != bars->end()) bar = std::to_string(it->second);
+        std::cout << (r["logical_id"].isString() ? r["logical_id"].asString() : "-") << '\t' << r["lane"].asString() << '\t'
+                  << (sel.empty() ? "-" : sel) << '\t' << bar << '\n';
+    }
+    std::cout << n << " notes\n";
+    return 0;
 }
 
 int cmdOccurrenceLockCheck(const Args& a) {
@@ -2289,6 +2359,7 @@ int cmdOccurrenceLockCheck(const Args& a) {
 int cmdOccurrences(const Args& a) {
     if (a.positional.size() == 1 && a.positional[0] == "lock") return cmdOccurrenceLock(a);
     if (a.positional.size() == 1 && a.positional[0] == "lock-check") return cmdOccurrenceLockCheck(a);
+    if (a.positional.size() == 1 && a.positional[0] == "list") return cmdOccurrenceList(a);
     if (a.positional.size() != 1 || a.positional[0] != "join" || a.get("trace").empty() || a.get("before").empty() ||
         a.get("after").empty() || a.opts.size() != (a.has("out") ? 4u : 3u))
         return fail(2, "occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]");

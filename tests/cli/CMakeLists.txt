@@ -288,6 +288,12 @@ add_test(NAME cli.occurrence_lock
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/occurrence_lock"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/occurrence_lock.cmake")
 set_tests_properties(cli.occurrence_lock PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_lock: OK" TIMEOUT 300)
+# MG-3748: lane codes and --hook selectors (pattern, NAME[K], bar range) and `occurrences list`.
+add_test(NAME cli.occurrence_selectors
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/occurrence_selectors"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/occurrence_selectors.cmake")
+set_tests_properties(cli.occurrence_selectors PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_selectors: OK" TIMEOUT 300)
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
