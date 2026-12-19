@@ -70,14 +70,16 @@ process stays running.
 ### Functional Requirements
 
 - **FR-001**: On Linux and macOS, every enabled extension process and its children run with network access blocked: any
-  attempt to open an internet (IPv4 or IPv6) or other network socket fails.
+  attempt to get a usable internet (IPv4 or IPv6) socket fails: either the socket cannot be created or it cannot be bound or
+  connected, even to the loopback address.
 - **FR-002**: The extension's normal channel (its standard input and output) keeps working; generated notes arrive as before.
 - **FR-003**: If the isolation cannot be set up on Linux or macOS, enabling the extension fails with an isolation error and
   the extension is not enabled (fail closed).
 - **FR-004**: The host reports, per enabled extension, whether it runs isolated with no network.
 - **FR-005**: Workers that are not extensions, and Windows extensions, behave as before.
-- **FR-006**: The check `platform.extension_isolation` enables a probe extension that tries IPv4 and IPv6 sockets and fails
-  if any socket opens on Linux or macOS; on Windows it reports the platform as outside the acceptance.
+- **FR-006**: The check `platform.extension_isolation` enables a probe extension that tries to create IPv4 and IPv6 sockets
+  and bind them to the loopback address, and fails if any succeeds on Linux or macOS (and when the refused-isolation case
+  is not refused); on Windows it reports the platform as outside the acceptance.
 
 ### Key Entities
 

@@ -48,6 +48,22 @@ if(MIDIGENESIS_BUILD_QT)
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
         endif()
     endforeach()
+    # MG-2022: extensions run with no network on Linux and macOS. The probe extension tries IPv4/IPv6 sockets through the
+    # real ExtensionHost; the case fails when one opens there, and skips (reporting "not isolated") on Windows.
+    add_executable(net_probe_extension tools/net_probe_extension.cpp)
+    mg_apply_flags(net_probe_extension)
+    if(WIN32)
+        target_link_libraries(net_probe_extension PRIVATE ws2_32)
+    endif()
+    mg_test_program(mg_qt_tests extension_isolation_check qt/extension_isolation_check.cpp)
+    target_link_libraries(extension_isolation_check PRIVATE mg_core mg_qtsupport Qt6::Test Qt6::Core)
+    target_compile_definitions(extension_isolation_check PRIVATE MG_NET_PROBE_EXTENSION="$<TARGET_FILE:net_probe_extension>")
+    set_target_properties(extension_isolation_check PROPERTIES AUTOMOC ON)
+    mg_apply_flags(extension_isolation_check)
+    add_dependencies(extension_isolation_check net_probe_extension)
+    add_test(NAME platform.extension_isolation COMMAND mg_qt_tests extension_isolation_check)
+    set_tests_properties(platform.extension_isolation PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "extension_isolation_check: OK" ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # test_sandbox measures CPU-time and wall-time kills of a sandboxed worker (wall limit 6 s, whole case < 10 s); under a
     # full parallel run the worker is starved and the case fails with no output (gates I and M, 2026-12-04; passes alone).
     set_tests_properties(test_sandbox PROPERTIES RUN_SERIAL TRUE)

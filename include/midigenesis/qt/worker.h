@@ -20,9 +20,15 @@ struct WorkerInfo {
     QStringList capabilities;   // e.g. text-to-midi, infill, continuation, audio-preview
     QJsonObject license;        // {"code": "...", "weights": "...", "approved": bool}
     int maxMemoryMb = 0;
+    bool networkIsolated = false;  // MG-2022: started with network access blocked (WorkerLimits::noNetwork)
 };
 
-struct WorkerLimits { int handshakeTimeoutMs = 5000; int requestTimeoutMs = 30000; qint64 maxOutputBytes = 8 * 1024 * 1024; };
+struct WorkerLimits {
+    int handshakeTimeoutMs = 5000; int requestTimeoutMs = 30000; qint64 maxOutputBytes = 8 * 1024 * 1024;
+    // MG-2022: start with network access blocked (core/net_isolation.h). Where isolation is required (Linux, macOS) and
+    // cannot be set up the start is refused (worker.isolation); elsewhere the worker starts as before, not isolated.
+    bool noNetwork = false;
+};
 
 class WorkerHost {
 public:
