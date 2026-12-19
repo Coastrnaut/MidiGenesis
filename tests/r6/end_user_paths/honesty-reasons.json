@@ -774,6 +774,11 @@
         "contrast_guard.cmake"
       ],
       "reason": "MG-3756 contrast readout guard. Each failure (missing arguments, no chart or metric source found, a source that reads the readout, the planted reader not caught) calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-19."
+    },
+    {
+      "id": "mg-1631-1637-ws-usage",
+      "match": "cli\\.ws_(compose_time_limit|reference)_usage",
+      "reason": "MG-1631/MG-1637 usage refusals of midigenesis_ws (compose --time-limit 0, reference --add without its fields). The pattern is the refusal sentence itself, which the program prints only on the refusal path, before any folder is opened; a run that accepted the options would not print it (and the folder does not exist, so nothing else could succeed either)."
     }
   ]
 }

@@ -2014,6 +2014,12 @@
       "value": "branch promote"
     },
     {
+      "command": "reference",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
       "command": "reimport",
       "coverage": "legacy",
       "program": "midigenesis_ws",

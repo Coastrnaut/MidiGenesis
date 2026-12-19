@@ -149,6 +149,12 @@ SharedBudget::SharedBudget(SharedBudgetLimits limits, Clock clock) : limits_(lim
     start_ = clock_();
 }
 
+bool SharedBudget::timeUp() const {
+    if (limits_.maxWallMs <= 0) return false;
+    const std::int64_t now = clock_();
+    return now - start_ >= limits_.maxWallMs;
+}
+
 Result<SharedBudget::Ticket> SharedBudget::reserve(std::int64_t worstCaseTokens) {
     using R = Result<Ticket>;
     const std::int64_t want = std::max<std::int64_t>(0, worstCaseTokens);

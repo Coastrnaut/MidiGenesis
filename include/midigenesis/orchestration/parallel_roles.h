@@ -93,6 +93,8 @@ public:
     void finishShare(const std::string& key);
     // MG-3523: the mg.role_shares/1 block (roles: key -> role name for the report); null when shares are off.
     Json roleSharesJson(const std::map<std::string, std::string>& roles = {}) const;
+    // MG-1631: the wall-time limit is set and used up (no reservation is made; reserve refuses then too).
+    bool timeUp() const;
     // Errors: orch.parallel.cancelled, orch.parallel.budget_time, orch.parallel.budget_calls, orch.parallel.budget_tokens.
     Result<Ticket> reserve(std::int64_t worstCaseTokens);
     // Converts the reservation into usage: reported tokens, or the whole reservation when unknown (nullopt).

@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "midigenesis/shell/recovery.h"
+#include "recovery_prompt.h"
 #include "level_presenter.h"
 #include "settings_window.h"
 #include "command_palette.h"
@@ -136,6 +137,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
                 auto* readOnly = box.addButton(tr("Open &read-only"), QMessageBox::RejectRole);
                 auto* exportBtn = box.addButton(tr("&Export..."), QMessageBox::ActionRole);
                 box.setDefaultButton(recover);
+                box.setEscapeButton(readOnly);  // MG-1632: Escape and the close button open read-only, which writes nothing
                 box.exec();
                 if (box.clickedButton() == readOnly) return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
                 if (box.clickedButton() == exportBtn) {
@@ -228,9 +230,7 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
     auto w = std::make_unique<MainWindow>(o);
     w->show();
     // Offer to restore an interrupted session once the window is up; the smoke test must stay non-interactive.
-    if (!smokeTest) QTimer::singleShot(0, w.get(), [p = w.get()] {
-        if (p->checkRecovery()) p->statusBar()->showMessage(tr("Restored the last autosaved state from the recovery journal."));
-    });
+    if (!smokeTest) QTimer::singleShot(0, w.get(), [p = w.get()] { (void)p->checkRecovery(); });  // MG-1632: it sets the status
     return w;
 }
 
@@ -710,7 +710,13 @@ void MainWindow::build() {
         auto b = QMessageBox::question(this, tr("Unsaved changes"), tr("Save changes before closing?"), QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
         return b == QMessageBox::Save ? 0 : b == QMessageBox::Discard ? 1 : 2;
     };
-    recoveryDecider_ = [this] { return QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?")) == QMessageBox::Yes; };
+    recoveryOffer_ = [this] {  // MG-1632: Yes restores; No, Escape and the close button keep the journal; Discard asks again
+        const auto b = QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?\n\nNo keeps the journal for later and offers it again at the next start. Discard deletes it after you confirm."),
+                                             QMessageBox::Yes | QMessageBox::No | QMessageBox::Discard, QMessageBox::Yes);
+        if (b == QMessageBox::Yes) return JournalOffer::Restore;
+        if (b == QMessageBox::Discard) return confirmJournalDiscard(this) ? JournalOffer::Discard : JournalOffer::Keep;
+        return JournalOffer::Keep;
+    };
     // MG-393 migration flag: the Studio 2.0 shell is built only on request; classic stays the default.
     if (opt_.shell == QStringLiteral("studio2")) {
         shell_ = new StudioShell(this);
@@ -1316,8 +1322,28 @@ void MainWindow::applyFollowPlayhead(bool on) {
 
 bool MainWindow::checkRecovery() {
     if (!doc_->hasRecovery()) return false;
-    if (recoveryDecider_ && recoveryDecider_()) return doc_->recover().ok();
-    doc_->clearJournal(true);  // the person declined the offered recovery
+    // MG-1632: Restore, Keep for later (Escape, close) or a confirmed Discard; the outcome goes to the status line.
+    const JournalOffer answer = recoveryOffer_ ? recoveryOffer_() : JournalOffer::Keep;
+    if (answer == JournalOffer::Restore) {
+        auto st = doc_->recover();
+        statusBar()->showMessage(st ? tr("Restored the last autosaved state from the recovery journal.")
+                                    : tr("Could not restore the recovery journal: %1. The journal is kept.").arg(QString::fromStdString(st.error().message)));
+        return st.ok();
+    }
+    if (answer == JournalOffer::Discard) {
+        const QString path = doc_->journalPath();
+        doc_->clearJournal(true);  // the person confirmed the discard (or code declined the offer)
+        if (!QFileInfo::exists(path)) {
+            statusBar()->showMessage(tr("Discarded the recovery journal."));
+            return false;
+        }
+        statusBar()->showMessage(tr("The recovery journal could not be deleted; it is kept."));
+    }
+    // Kept: this window autosaves beside it, so the kept journal is offered unchanged at the next start.
+    if (doc_->keepJournalForLater())
+        statusBar()->showMessage(tr("Kept the recovery journal for later; it will be offered again at the next start."));
+    else
+        statusBar()->showMessage(tr("Kept the recovery journal for later; autosave is off in this window because no free journal name was found."));
     return false;
 }
 

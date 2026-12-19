@@ -87,6 +87,10 @@ public:
     // (or recovered) it itself during this run, unless `force` (the person explicitly declined the recovery offer).
     void clearJournal(bool force = false);
     bool journalWrittenByThisWindow() const { return journalWritten_; }
+    // MG-1632: the person kept the found journal for later. This window's own autosaves go to the first free
+    // `<stem>-N<ext>` (N 2..99) beside it, so the kept journal is never written; false (and autosave off) when no name
+    // is free.
+    bool keepJournalForLater();
 
     // ---- MG-327 workspace attachment ----
     // Opens (or creates, when the directory holds no workspace) the song workspace in `dir` and attaches to its main

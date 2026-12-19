@@ -290,6 +290,7 @@ None.
 | midigenesis_ws | library resolve | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | merge | studio | branch merge |
 | midigenesis_ws | promote | studio | branch promote |
+| midigenesis_ws | reference | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | reimport | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | restore | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | validate | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |

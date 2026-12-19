@@ -411,3 +411,19 @@ set_tests_properties(core.experiment_report PROPERTIES PASS_REGULAR_EXPRESSION "
 # Owner decision 144 (reporting only): rankings, proposals, states and verdicts are identical with and without edit sizes.
 add_test(NAME core.experiment_edit_size_neutral COMMAND mg_core_tests experiment_report_check "${CMAKE_CURRENT_BINARY_DIR}/experiment_edit_size_work" edit_size)
 set_tests_properties(core.experiment_edit_size_neutral PROPERTIES PASS_REGULAR_EXPRESSION "experiment_report_check: OK" TIMEOUT 300)
+
+# MG-1631 (CAP-0228 AC-2): a time stop of the whole-song compose keeps every written part on the draft, reports the
+# complete sections and lists the remaining parts apart from the limit message (counting clock, one worker, offline).
+mg_test_program(mg_core_tests time_stop_check core_standalone/time_stop_check.cpp)
+target_link_libraries(time_stop_check PRIVATE mg_core)
+mg_apply_flags(time_stop_check)
+add_test(NAME backlog.cap_0228.ac02_time_stop_keeps_last_section COMMAND mg_core_tests time_stop_check)
+set_tests_properties(backlog.cap_0228.ac02_time_stop_keeps_last_section PROPERTIES PASS_REGULAR_EXPRESSION "time_stop_check: OK" TIMEOUT 600)
+
+# MG-1637 (CAP-0229 AC-2): a reference licence declaration is saved with the song (workspace version, .mgproj, song
+# text, later edits) and exported with it (bundle manifest); every refusal stores nothing.
+mg_test_program(mg_core_tests licence_declaration_check core_standalone/licence_declaration_check.cpp)
+target_link_libraries(licence_declaration_check PRIVATE mg_core)
+mg_apply_flags(licence_declaration_check)
+add_test(NAME backlog.cap_0229.ac02_licence_declaration_persisted COMMAND mg_core_tests licence_declaration_check)
+set_tests_properties(backlog.cap_0229.ac02_licence_declaration_persisted PROPERTIES PASS_REGULAR_EXPRESSION "licence_declaration_check: OK" TIMEOUT 300)

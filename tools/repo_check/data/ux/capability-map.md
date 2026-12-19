@@ -1663,3 +1663,5 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `aiSongRoleChoices` | control | Studio 2.0 AI composer dock, tab Compose with AI | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-1589 the 20 role checkboxes; approval runs the chosen roles |
 | `roleChoice_` | control | Studio 2.0 AI composer dock, tab Compose with AI (one per role, `roleChoice_<role>`) | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-1589 one role's checkbox |
 | `sessionToolTurns` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 3 | MG-1593 provider turns per role while role tools are on; tools off makes one turn per role |
+| `recoveryConfirmDiscard` | control | Discard recovery journal confirmation > Discard | Global | Both | Recovery prompt > Discard... | 2 | MG-1632: the only control that deletes the journal |
+| `recoveryConfirmKeep` | control | Discard recovery journal confirmation > Keep | Global | Both | Recovery prompt > Discard...; Enter, Escape or the close button | 2 | MG-1632: the default; keeps the journal |

@@ -216,3 +216,13 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_compile_definitions(test_workspace_persistence_e2e PRIVATE MG_E2E_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_E2E_CHILD_PROGRAM="workspace_e2e_child")
     set_tests_properties(test_workspace_persistence_e2e PROPERTIES RUN_SERIAL TRUE)
 endif()
+
+# MG-1632 (CAP-0228 AC-3): Escape keeps the recovery journal, and discarding it asks for confirmation
+# (tests/gui/test_recovery_journal_kept.cpp, offscreen; the real dialogs are answered from a timer).
+if(TARGET test_recovery_journal_kept)
+    set_tests_properties(test_recovery_journal_kept PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    get_test_property(test_recovery_journal_kept ENVIRONMENT _mg1632_env)
+    add_test(NAME backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed COMMAND mg_studio_tests test_recovery_journal_kept)
+    set_tests_properties(backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed PROPERTIES
+        ENVIRONMENT "${_mg1632_env}" RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+endif()

@@ -779,6 +779,22 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()
+# MG-1631: compose --time-limit takes whole seconds 1..604800; 0 is a usage error before any folder is opened.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.ws_compose_time_limit_usage
+        COMMAND midigenesis_ws compose "${CMAKE_CURRENT_BINARY_DIR}/mg1631_no_workspace" --time-limit 0)
+    set_tests_properties(cli.ws_compose_time_limit_usage PROPERTIES
+        PASS_REGULAR_EXPRESSION "--time-limit takes whole seconds from 1 to 604800; nothing was written" TIMEOUT 120
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-1637: reference --add needs every field and the base token; refused before any folder is opened.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.ws_reference_usage
+        COMMAND midigenesis_ws reference "${CMAKE_CURRENT_BINARY_DIR}/mg1637_no_workspace" --add --reference R --licence L)
+    set_tests_properties(cli.ws_reference_usage PROPERTIES
+        PASS_REGULAR_EXPRESSION "--add needs --base, --reference, --licence, --declared-by, --url and --date" TIMEOUT 120
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-878 (followups1206): write commands refuse a folder without a workspace and leave it unchanged; every legacy
 # import announces its migration (cmake -P on midigenesis_ws and midigenesis; judged by exit code and an OK line).
 if(TARGET midigenesis_ws AND TARGET midigenesis)

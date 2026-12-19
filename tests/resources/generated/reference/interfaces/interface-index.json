@@ -1184,6 +1184,16 @@
     },
     {
       "kind": "cli",
+      "name": "reference",
+      "owner": "MG-728",
+      "owner_source": "spec",
+      "program": "midigenesis_ws",
+      "registry": "audit",
+      "spec_path": "specs/728-mg-728-reference-theory-checkers-built-from-the-frozen",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
       "name": "reimport",
       "owner": "MG-1392",
       "owner_source": "map",
