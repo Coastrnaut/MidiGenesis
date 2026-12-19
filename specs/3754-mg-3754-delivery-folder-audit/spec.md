@@ -34,6 +34,8 @@ whether each MIDI file has the tracks and programs the manifest declares. Plante
 - Q: Exit codes? → A: 0 when nothing is found, 5 when anything is found, 2 for usage errors and a malformed manifest
   (the line number is named), 3 when the folder or manifest cannot be read. The audit never writes or changes a file.
 - Q: Command name? → A: `midigenesis delivery-audit DIR --manifest FILE [--json]`.
+- Q: How are paths compared? → A: as written, with `/` separators on every platform and case-sensitive; only regular
+  files count (folders themselves are not findings).
 
 ## User Scenarios & Testing *(mandatory)*
 
