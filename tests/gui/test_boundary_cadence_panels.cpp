@@ -5,6 +5,7 @@
 //                both neighbour pitches and the leaps; an emptied scope reads "undefined", never a leap of 0.
 #include "mg_test_main.h"
 #include <QListWidget>
+#include <algorithm>
 #include <QSignalSpy>
 #include <QtTest>
 
