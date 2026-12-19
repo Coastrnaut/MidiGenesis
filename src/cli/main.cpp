@@ -146,12 +146,8 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {"empty", "legacy-reader"}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {"legacy-reader"}}},
         {"chart-replace", {{"base", "out"}, {"legacy-reader"}}},
-<<<<<<< HEAD
         {"chart-import", {{"out", "dialect", "report"}, {}}},
-        {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join"}, {}}},
-=======
         {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join", "before-midi", "after-midi"}, {"by-position"}}},
->>>>>>> 67e267b9d9 (MG-3718: occurrences join --by-position (lane, onset and duration through the exported MIDI) and the measured hook gate of target check (research 16a: --hook-lock or plan hook ids; no definition fails 'hook not measured'); tests cli.occurrences_join_position, analysis.fault_hook_measured; cli.fault_check gives a plan hook)
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
