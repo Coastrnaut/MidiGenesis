@@ -377,12 +377,14 @@ void TestOrchCounterpoint::twoVoiceSplit() {
     put(p, "CH", 0, 67);
     const auto r = orch::analyseCounterpoint(snap(p));
     QVERIFY2(r.error.empty(), r.error.c_str());
-    QCOMPARE(r.pairs.size(), std::size_t(1));  // CH is not two-voice and is skipped
+    QCOMPARE(r.pairs.size(), std::size_t(4));  // MG-2035: the three-voice CH is reviewed as three pairs
+    QCOMPARE(r.pairs[1].id, std::string("CH:upper/CH:middle"));
     const auto& pair = r.pairs.front();
     QVERIFY(pair.split);
     QCOMPARE(pair.id, std::string("PNO:upper/PNO:lower"));
     QCOMPARE(pair.measures.simultaneities, 3);
     QCOMPARE(pair.measures.crossings, 0);
+    put(p, "CH", 0, 71);  // a fourth simultaneous voice: beyond the review, a texture note when named
     orch::CpOptions o;
     o.tracks = {"CH"};
     const auto named = orch::analyseCounterpoint(snap(p), o);
