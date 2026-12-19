@@ -94,6 +94,10 @@ struct ComposeRequest {
     // MG-1645 (opt-in; false = the exact existing route): in 6/8, 9/8 and 12/8 the pattern engines count dotted beats
     // (Context::compoundBeats). `generate --beats dotted` switches it on; the song keeps it (kBeatsMetadata).
     bool compoundBeats = false;
+    // MG-1613 lyric prosody (opt-in; empty = the exact existing route): a lyric with hyphen-split syllables and
+    // apostrophe stress marks (lyric_prosody.h). After the song is built, the first lead track gets one note per syllable
+    // from the first verse section, stressed syllables on strong beats; report notes say how many were set.
+    std::string lyrics;
     // MG-1068 opt-in recipe seam: explicit roles (strategy, instrument, declared range, minimum energy, track name).
     // Empty = the preset roles path, unchanged. Non-empty: exactly these roles (`roles` must be empty, else
     // song.bad_roles); a role with low/high >= 0 passes that range to its engine and, after arrangement, pitched notes

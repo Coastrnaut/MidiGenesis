@@ -12,6 +12,7 @@
 #include "midigenesis/generators/arrangement_templates.h"
 #include "midigenesis/generators/bass_interaction.h"
 #include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/generators/lyric_prosody.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/tension.h"
 
@@ -720,6 +721,11 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             n.start = std::clamp<Tick>(n.start, 0, songEnd - 1);
             n.duration = std::max<Tick>(1, std::min(n.duration, songEnd - n.start));
         }
+    }
+    if (!req.lyrics.empty()) {  // MG-1613: last, so every other step is the exact existing route
+        auto lines = applyLyric(c, req.lyrics);
+        if (!lines) return lines.error();
+        for (auto& line : lines.value()) rep.notes.push_back(std::move(line));
     }
     if (auto st = assignChannels(c); !st) return st.error();
     for (auto& t : c.tracks) {
