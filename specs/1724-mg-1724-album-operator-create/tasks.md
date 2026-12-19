@@ -14,8 +14,13 @@
 
 ## Phase 3: Polish
 
-- [ ] T005 Build midigenesis_ws and run the AC test and the album CLI tests (`cli.studio_album_links`, `^r6.*album`)
+- [x] T005 Build midigenesis_ws and run the AC test and the album CLI tests (`cli.studio_album_links`, `^r6.*album`)
 
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005.
+
+## Converge (2026-12-19)
+
+Codebase checked against spec, plan and tasks after the build: every task is implemented, no new tasks. Built
+targets mg_core_tests, midigenesis_ws, mg_studio_tests (agent-ninja-release). Test result: backlog.cap_0265.ac01_run_album_bible_track_list_request passed.

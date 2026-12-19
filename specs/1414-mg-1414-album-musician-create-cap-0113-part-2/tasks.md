@@ -14,8 +14,13 @@
 
 ## Phase 3: Polish
 
-- [ ] T005 Build and run `gui.album_panel.export_matches_cli` offscreen
+- [x] T005 Build and run `gui.album_panel.export_matches_cli` offscreen
 
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005.
+
+## Converge (2026-12-19)
+
+Codebase checked against spec, plan and tasks after the build: every task is implemented, no new tasks. Built
+targets mg_core_tests, midigenesis_ws, mg_studio_tests (agent-ninja-release). Test result: gui.album_panel.export_matches_cli passed (offscreen); the panel is not docked (decision D1 in analysis.md).

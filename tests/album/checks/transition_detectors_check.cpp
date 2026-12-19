@@ -55,11 +55,11 @@ void quarters(Track& t, int bar, int pitch) {
     for (int b = 0; b < 4; ++b) note(t, (bar * 4 + b) * kBeat, kBeat, pitch);
 }
 
-const TransitionDevice& dev(const TransitionReport& r, const char* name) {
+// By value: callers pass temporaries.
+TransitionDevice dev(const TransitionReport& r, const char* name) {
     for (const auto& d : r.boundaries.at(0).devices)
         if (d.device == name) return d;
-    static TransitionDevice none;
-    return none;
+    return {};
 }
 
 int run() {
@@ -81,7 +81,7 @@ int run() {
         for (std::size_t i = 0; i < c.tracks.size(); ++i)
             for (int bar = 0; bar < 3; ++bar)
                 if (!(bar == 1 && i >= 2)) quarters(c.tracks[i], bar, 60);
-        const auto& d = dev(transitions(c), "thinning");
+        const auto d = dev(transitions(c), "thinning");
         CHECK(d.present && d.tracksBefore == 4 && d.tracksWindow == 2);
     }
     // Thinning by onsets: same single track, 16 sixteenths then 4 quarters.
@@ -90,7 +90,7 @@ int run() {
         for (int i = 0; i < 16; ++i) note(c.tracks[0], i * kBeat / 4, kBeat / 4, 60);
         quarters(c.tracks[0], 1, 60);
         quarters(c.tracks[0], 2, 60);
-        const auto& d = dev(transitions(c), "thinning");
+        const auto d = dev(transitions(c), "thinning");
         CHECK(d.present && d.onsetsBefore == 16 && d.onsetsWindow == 4 && d.tracksBefore == d.tracksWindow);
     }
     // Sweep: a held high note, then a rising run of five eighths (62..70, two beats from first to last onset) at the
@@ -101,7 +101,7 @@ int run() {
         note(c.tracks[0], 4 * kBeat, 1 * kBeat, 75);
         for (int i = 0; i < 5; ++i) note(c.tracks[0], 5 * kBeat + kBeat / 2 + i * kBeat / 2, kBeat / 2, 62 + 2 * i);
         quarters(c.tracks[0], 2, 72);
-        const auto& d = dev(transitions(c), "sweep");
+        const auto d = dev(transitions(c), "sweep");
         CHECK(d.present && d.direction == "up" && d.notes == 5 && d.beats == 2.0 && d.track == "t1");
 
         Composition zigzag = base(1);
@@ -129,7 +129,7 @@ int run() {
         quarters(c.tracks[0], 0, 60);
         for (int b = 0; b < 4; ++b) note(c.tracks[0], (4 + b) * kBeat, kBeat, 60, 60 + 10 * b);
         quarters(c.tracks[0], 2, 60);
-        const auto& d = dev(transitions(c), "ramp");
+        const auto d = dev(transitions(c), "ramp");
         CHECK(d.present && d.kind == "velocity" && d.values.size() == 4 && d.values.front() == 60.0 && d.values.back() == 90.0);
 
         Composition dens = base(1);
@@ -137,7 +137,7 @@ int run() {
         for (int b = 0; b < 4; ++b)
             for (int k = 0; k <= b; ++k) note(dens.tracks[0], (4 + b) * kBeat + k * kBeat / (b + 1), kBeat / (b + 1), 60);
         quarters(dens.tracks[0], 2, 60);
-        const auto& e = dev(transitions(dens), "ramp");
+        const auto e = dev(transitions(dens), "ramp");
         CHECK(e.present && e.kind == "density" && e.values == std::vector<double>({1, 2, 3, 4}));
 
         Composition down = base(1);

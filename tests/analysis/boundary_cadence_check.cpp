@@ -1,7 +1,7 @@
 // MG-1420 core.analysis.boundary_cadence_labels and the punch joins (specs/1420-mg-1420-album-musician-present-part-1-of-2).
 // Cases:
 //   labels  five constructed songs (4/4, 480 ticks a beat, block chords of one piano part): a modulating song (PAC in C,
-//           HC in F approached by V of V, PC in C), a song whose sections start after a beat of rest, a song with a
+//           HC in F approached by V of V, PC in C), a song whose sections start after a beat of rest with a V of V half cadence in C, a song with a
 //           section held on one chord, an A minor song and a song without sections. The labels and bars of the first
 //           song; fewer unknowns than the MG-756 seam cadence over the compared boundaries; a planted all-unknown
 //           reading rejected; byte-identical JSON.
@@ -42,6 +42,7 @@ const std::vector<int> F = {41, 60, 65, 69, 77};
 const std::vector<int> Am = {45, 60, 64, 69, 72};
 const std::vector<int> Dm = {50, 62, 65, 69, 74};
 const std::vector<int> E = {40, 59, 64, 68, 71};
+const std::vector<int> D = {50, 62, 66, 69, 74};
 const std::vector<int> AmTop = {45, 60, 64, 69, 81};
 
 Section sec(const char* label, int startBar, int bars) {
@@ -88,10 +89,10 @@ std::vector<Composition> fixtureSet() {
         c.sections = {sec("A", 0, 2), sec("B", 2, 2), sec("C", 4, 2)};
         set.push_back(c);
     }
-    {  // 2. sections start after a beat of rest
+    {  // 2. sections start after a beat of rest; B closes on a half cadence approached by V of V (D major)
         Composition c = base(key(0));
         cadence(c.tracks[0], 0, C, G7, C);
-        cadence(c.tracks[0], 2, F, G, G, 1);
+        cadence(c.tracks[0], 2, F, D, G, 1);
         cadence(c.tracks[0], 4, Am, F, C, 1);
         c.sections = {sec("A", 0, 2), sec("B", 2, 2), sec("C", 4, 2)};
         set.push_back(c);

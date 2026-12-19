@@ -23,7 +23,7 @@ decision.
 
 - Q: What is "today" for the unknown count? → A: The seam report's cadence at boundary (MG-756 seam cadence
   at boundary, empty when unknown), read on the same songs (SC-001).
-- Q: What is "the fixture set"? → A: A constructed set of five songs in the test (plain cadences, a modulation with a
+- Q: What is "the fixture set"? → A: A constructed set of five songs in the test (plain cadences with a V of V half cadence in the home key, a modulation with a
   V of V half cadence, a section held on one chord, a minor-key song and a song without sections), named in the test
   file; no external corpus.
 - Q: What is a punch edit and its scope? → A: A replacement of the notes of one track inside a time range [begin, end)
