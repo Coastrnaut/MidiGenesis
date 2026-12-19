@@ -12,7 +12,7 @@
 **Goal**: independent_critic offers `evaluate.critique_support` (read, workspace, song-bound) and `mgl.grammar` (analyze, both, optional `code`), at most 16 tools.
 **Independent test**: `backlog.cap_0536.ac01_critique_subset_within_20_tools`.
 
-- [ ] T002 [US1] Add the two entries to independent_critic in src/orchestration/roles/role_tools.cpp
+- [ ] T002 [US1] Add the two entries to independent_critic in src/orchestration/roles/role_tools.cpp, with a comment that no benefit is claimed until measured (FR-008)
 - [ ] T003 [US1] Add `evaluate.critique_support` to kSongBoundTools in include/midigenesis/mcp/role_tools.h; in src/mcp/tools/role_tools.cpp let classifyTool skip `session_id` and `project_id` of a song-bound tool when not required, and limit the plain-chart answer conversion to `chart.*` tools
 - [ ] T004 [US1] In src/mcp/tools/critique_check_tools.cpp measure facts from the bound song's main head when there are no facts and no session_id and a song workspace is bound; refuse another project id with `mcp.critique.unknown_project`; an unreadable song fails with its error code
 - [ ] T005 [US1] Write mode `critic_tools` in tests/core_standalone/critic_tools_dispatch_check.cpp: both tools in the critic set with their classes and bindings, at most 16 entries, `validateRoleToolSets(inAppRegistry())` empty, the built critic tools call the critique check on a song workspace with only `critique` (`facts_source` song), a wrong project id refused, and a planted 17-tool critic set reported by `roleToolSetProblems`

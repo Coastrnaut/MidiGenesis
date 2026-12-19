@@ -128,7 +128,7 @@ and the never-run list together hold every built-in role profile exactly once, e
 
 - **SC-001**: The critic's tool set holds both tools and at most 16 entries; the planted 17-tool set is refused.
 - **SC-002**: The role tool sets validate against the in-app registry with 0 issues.
-- **SC-003**: In each of the four tested sessions, 20 of 20 built-in roles appear exactly once across the two lists.
+- **SC-003**: In each of the tested sessions (default, step budget, cancelled, awaiting approval, not yet run), 20 of 20 built-in roles appear exactly once across the two lists.
 - **SC-004**: The planted record missing one role fails the completeness check and names that role.
 
 ## Assumptions
