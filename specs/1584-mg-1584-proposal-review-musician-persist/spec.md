@@ -44,8 +44,8 @@ names the bars and both meters.
 2. **Given** the same request, **When** the preview is shown, **Then** it holds the line "Range: bars 4-6 (bar 4 in 4/4,
    bars 5-6 in 3/4), from bar 4 beat 1 to the end of bar 6".
 3. **Given** a selection inside one meter, **When** it is carried, **Then** the line names one meter.
-4. **Given** a selection starting or ending inside a bar, **When** it is carried, **Then** the line says it was widened
-   to whole bars.
+4. **Given** a selection starting or ending inside a bar, **When** it is carried, **Then** the line ends with "; the
+   selection was widened to whole bars".
 
 ### Edge Cases
 
@@ -61,7 +61,7 @@ names the bars and both meters.
 - **FR-002**: The carried bar range MUST be the selection's whole bars (1-based inclusive), and the target's tick span
   (time map, meter-aware) MUST equal the selection's whole-bar span.
 - **FR-003**: The preview MUST show the range line of the clarification (bars, meter of each part, start and end bar and
-  beat), and say when the selection was widened to whole bars.
+  beat), and, when the selection was widened to whole bars, end with "; the selection was widened to whole bars".
 - **FR-004**: Nothing else in the request or preview changes.
 
 ## Success Criteria *(mandatory)*
