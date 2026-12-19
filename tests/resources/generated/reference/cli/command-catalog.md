@@ -5314,6 +5314,10 @@ Parameter schema:
       ],
       "type": "string"
     },
+    "licence": {
+      "description": "mid, musicxml and package: your licence text (1 to 256 bytes, else studio.usage.licence), written as the copyright of every MIDI file and the rights of the score; the AI mark names it too",
+      "type": "string"
+    },
     "no_program_changes": {
       "description": "production only: no program changes and no bank selects; the sounds are chosen in the DAW",
       "type": "boolean"
@@ -5403,6 +5407,10 @@ Output schema (`result`):
     "format": {
       "type": "string"
     },
+    "licence": {
+      "description": "the licence written (present only with --licence)",
+      "type": "string"
+    },
     "manifest": {
       "properties": {
         "bytes": {
@@ -5422,6 +5430,29 @@ Output schema (`result`):
         "sha256"
       ],
       "type": "object"
+    },
+    "notices": {
+      "description": "mid and production: what a MIDI file cannot carry",
+      "items": {
+        "properties": {
+          "code": {
+            "enum": [
+              "midi_no_timbre",
+              "polymeter"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "outcome": {
       "enum": [
