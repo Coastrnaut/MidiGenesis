@@ -10,6 +10,21 @@
 full review, part 1). AC-1: Half and perfect cadences are told apart across a key change. Test
 `album.cadence_across_key_change` [fail: A half cadence in the new key is read as perfect in the old key.]
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04), recorded as a lead-reviewable
+decision.
+
+- Q: How long is the harmony window that is labelled when the final and penultimate harmonies are read? → A: One beat
+  (the beat of the bar's time signature); the final is the section's last beat, the penultimate the nearest earlier beat
+  inside the section whose harmony differs from the final's (FR-001).
+- Q: Is the reading offered as a new command, or only as a measurement other album and boundary readings call? → A:
+  Only as a core measurement with canonical JSON; MG-1420 shows it, no new command here (FR-006).
+- Q: Which voice gives the bass (root position) and the top note? → A: The lowest and highest pitch of any pitched track
+  sounding at the window's start (final: top at the final's start); percussion is never read (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the album measurements (the system) and the musician or reviewer reading their reports. Album songs
