@@ -14,12 +14,23 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/plan_bridge.h"
 
 namespace fs = std::filesystem;
 
 namespace mg::mcp {
 
 namespace {
+// MG-3757: proposals of every session song, counted with candidates against maxCandidates.
+std::size_t proposalCount(const Session& s) {
+    std::size_t n = 0;
+    for (const auto& [id, song] : s.songs) {
+        (void)id;
+        n += song.proposals.size();
+    }
+    return n;
+}
 
 // Component-wise "child is inside (or equal to) parent", case-insensitive on Windows.
 bool within(const fs::path& parent, const fs::path& child) {
@@ -165,7 +176,7 @@ Result<const OpenProject*> WorkspaceSessions::openProject(const std::string& ses
     auto pe = s->projects.find(projectId);
     if (pe == s->projects.end()) return Error{"mcp.workspace.unknown_project", "unknown project id in this session; list projects first"};
     if (auto o = s->open.find(projectId); o != s->open.end()) return &o->second;
-    if (s->open.size() >= limits_.maxOpenProjects) return Error{"mcp.workspace.too_many_projects", "too many open projects in this session"};
+    if (s->open.size() + s->songs.size() >= limits_.maxOpenProjects) return Error{"mcp.workspace.too_many_projects", "too many open projects in this session"};
     // Re-check containment at open time (the file may have been replaced by a link since it was listed).
     std::error_code ec;
     const auto st = fs::symlink_status(pe->second.file, ec);
@@ -242,7 +253,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
     auto op = s->open.find(projectId);
     if (op == s->open.end()) return Error{"mcp.workspace.not_open", "open the project in this session first"};
-    if (s->candidates.size() >= limits_.maxCandidates) return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
+    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
     mgl::Project work = op->second.project;
     if (!fromCandidate.empty()) {
         auto c = s->candidates.find(fromCandidate);
@@ -323,7 +334,7 @@ Result<UndoReceipt> WorkspaceSessions::undoCandidate(const std::string& sessionI
 Result<const ProjectEntry*> WorkspaceSessions::createSessionProject(const std::string& sessionId, const std::string& title) {
     Session* s = session(sessionId);
     if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
-    if (s->open.size() >= limits_.maxOpenProjects) return Error{"mcp.workspace.too_many_projects", "too many open projects in this session"};
+    if (s->open.size() + s->songs.size() >= limits_.maxOpenProjects) return Error{"mcp.workspace.too_many_projects", "too many open projects in this session"};
     ProjectEntry pe;
     do pe.id = newId("p_");
     while (s->projects.count(pe.id));
@@ -347,7 +358,7 @@ Result<const Candidate*> WorkspaceSessions::storeCandidate(const std::string& se
     if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
     auto op = s->open.find(projectId);
     if (op == s->open.end()) return Error{"mcp.workspace.not_open", "open the project in this session first"};
-    if (s->candidates.size() >= limits_.maxCandidates) return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
+    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
     const mgl::Project* base = &op->second.project;
     std::string baseRevision = op->second.revision;
     if (!fromCandidate.empty()) {
@@ -373,6 +384,152 @@ Result<const Candidate*> WorkspaceSessions::storeCandidate(const std::string& se
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
     (void)ok;
     return &it->second;
+}
+
+// ---------------- MG-3757: songs written by id ----------------
+namespace {
+ws::ProviderRef mcpProvider() { return ws::ProviderRef{"mcp-local-stdio", "host-assistant-unreported"}; }
+
+Result<SongState> songStateOf(SessionSong& song) {
+    auto head = song.service->snapshot(kSongBranch);
+    if (!head.ok()) return head.error();
+    SongState st;
+    st.songId = song.id;
+    st.title = song.title;
+    st.revision = head->token.str();
+    st.mgl = ws::planViewOf(head->envelope).planText;
+    st.score = head->envelope.score;
+    return st;
+}
+
+std::string firstError(const std::vector<mgl::Diagnostic>& ds, std::string fallback) {
+    for (const auto& d : ds)
+        if (d.severity == mgl::Severity::Error) return d.code;
+    return fallback;
+}
+}  // namespace
+
+Result<SongState> WorkspaceSessions::createSong(const std::string& sessionId, const std::string& title, const std::string& mgl) {
+    Session* s = session(sessionId);
+    if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
+    if (title.empty() || title.size() > kMaxSongTitleBytes ||
+        std::any_of(title.begin(), title.end(), [](char ch) { return static_cast<unsigned char>(ch) < 0x20 || ch == 0x7F; }))
+        return Error{"mcp.workspace.bad_title", "the title must be 1..200 bytes without control characters"};
+    if (s->open.size() + s->songs.size() >= limits_.maxOpenProjects)
+        return Error{"mcp.workspace.too_many_projects", "too many open projects and songs in this session"};
+    if (mgl.size() > limits_.maxProjectBytes) return Error{"mcp.workspace.too_large", "the plan exceeds 1 MiB"};
+    auto parsed = mgl::parseAny(mgl);
+    if (!parsed.ok()) return Error{"mcp.workspace.invalid_plan", "the plan is not valid MGL (" + firstError(parsed.diagnostics, "parse error") + ")"};
+    mgl::CompileOptions co;
+    co.limits.maxNotes = limits_.maxCompiledNotes;
+    auto compiled = mgl::compile(*parsed.document, co);
+    if (!compiled.ok()) return Error{"mcp.workspace.invalid_plan", "the plan does not compile (" + firstError(compiled.diagnostics, "compile error") + ")"};
+    SessionSong song;
+    do song.id = newId("g_");
+    while (s->songs.count(song.id));
+    song.title = title;
+    song.store = std::make_unique<ws::MemoryWorkspaceStore>();
+    auto created = ws::WorkspaceService::create(*song.store, title);
+    if (!created.ok()) return created.error();
+    song.service = std::make_unique<ws::WorkspaceService>(std::move(created.value()));
+    const ws::Actor agent = ws::hostActor(ws::Host::Mcp);
+    if (auto b = song.service->createBranch(kSongBranch, ws::BranchKind::Draft, "main", agent); !b.ok()) return b.error();
+    auto head = song.service->snapshot(kSongBranch);
+    if (!head.ok()) return head.error();
+    auto env = ws::compiledEnvelope(head->envelope, *parsed.document, std::move(*compiled.composition));
+    if (!env.ok()) return env.error();
+    ws::ChangeRequest req;
+    req.branch = kSongBranch;
+    req.baseToken = head->token.str();
+    req.proposed = std::move(env.value());
+    req.kind = ws::ChangeKind::AgentPatch;
+    req.reason = "MCP workspace.create_song";
+    req.provider = mcpProvider();
+    if (auto committed = song.service->commit(req, agent); !committed.ok()) return committed.error();
+    const std::string id = song.id;
+    auto [it, ok] = s->songs.emplace(id, std::move(song));
+    (void)ok;
+    return songStateOf(it->second);
+}
+
+Result<SongState> WorkspaceSessions::openSong(const std::string& sessionId, const std::string& songId) {
+    Session* s = session(sessionId);
+    if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
+    auto it = s->songs.find(songId);
+    if (it == s->songs.end()) return Error{"mcp.workspace.unknown_song", "unknown song id in this session"};
+    return songStateOf(it->second);
+}
+
+Result<const SongProposal*> WorkspaceSessions::reviseSong(const std::string& sessionId, const std::string& songId,
+                                                          const std::string& baseRevision, const mgl::Transaction& tx) {
+    Session* s = session(sessionId);
+    if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
+    auto it = s->songs.find(songId);
+    if (it == s->songs.end()) return Error{"mcp.workspace.unknown_song", "unknown song id in this session"};
+    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates)
+        return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
+    SessionSong& song = it->second;
+    auto head = song.service->snapshot(kSongBranch);
+    if (!head.ok()) return head.error();
+    if (head->token.str() != baseRevision)
+        return Error{"ws.service.stale", "the song changed since " + baseRevision + "; read it again and revise " + head->token.str()};
+    if (!head->envelope.plan) return Error{"mcp.workspace.invalid_plan", "the song has no plan to revise"};
+    mgl::Project work{*head->envelope.plan, head->envelope.score};
+    const mgl::Project before = work;
+    mgl::Transaction t = tx;
+    t.baseRevision = mgl::revisionOf(work);  // the song revision above is the staleness check
+    auto receipt = mgl::applyTransaction(work, t);
+    if (!receipt.ok) {
+        std::string msg = "transaction refused";
+        for (const auto& d : receipt.diagnostics)
+            if (d.severity == mgl::Severity::Error) { msg = d.code + ": " + d.message; break; }
+        return Error{"mcp.workspace.transaction_refused", msg};
+    }
+    if (const auto st = orch::checkLocksBeforeSaving(before.score, work.score); !st.ok())
+        return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message};
+    auto env = ws::compiledEnvelope(head->envelope, work.plan, work.score);
+    if (!env.ok()) return env.error();
+    ws::ChangeRequest req;
+    req.branch = kSongBranch;
+    req.baseToken = baseRevision;
+    req.proposed = env.value();
+    req.kind = ws::ChangeKind::AgentPatch;
+    req.reason = "MCP workspace.revise_song";
+    req.provider = mcpProvider();
+    if (auto staged = song.service->stage(req, ws::hostActor(ws::Host::Mcp)); !staged.ok()) return staged.error();
+    SongProposal p;
+    do p.id = newId("q_");
+    while (song.proposals.count(p.id));
+    p.baseToken = baseRevision;
+    p.envelope = std::move(env.value());
+    p.transactionJson = mgl::transactionToJson(tx).dump();
+    p.diff = receipt.diff;
+    auto [pit, ok] = song.proposals.emplace(p.id, std::move(p));
+    (void)ok;
+    return &pit->second;
+}
+
+Result<SongState> WorkspaceSessions::commitSong(const std::string& sessionId, const std::string& songId, const std::string& proposalId,
+                                                const std::string& baseRevision) {
+    Session* s = session(sessionId);
+    if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
+    auto it = s->songs.find(songId);
+    if (it == s->songs.end()) return Error{"mcp.workspace.unknown_song", "unknown song id in this session"};
+    if (s->restriction)
+        return Error{"mcp.workspace.propose_only", "this session is restricted to a role: it may propose changes but not commit them"};
+    SessionSong& song = it->second;
+    auto p = song.proposals.find(proposalId);
+    if (p == song.proposals.end()) return Error{"mcp.workspace.unknown_proposal", "unknown proposal id for this song"};
+    ws::ChangeRequest req;
+    req.branch = kSongBranch;
+    req.baseToken = baseRevision;
+    req.proposed = p->second.envelope;
+    req.kind = ws::ChangeKind::AgentPatch;
+    req.reason = "MCP workspace.commit_song";
+    req.provider = mcpProvider();
+    if (auto committed = song.service->commit(req, ws::hostActor(ws::Host::Mcp)); !committed.ok()) return committed.error();
+    song.proposals.erase(p);
+    return songStateOf(song);
 }
 
 }  // namespace mg::mcp

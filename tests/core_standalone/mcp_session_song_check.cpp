@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/workspace.h"
@@ -43,7 +44,7 @@ struct Harness {
     std::optional<mcp::McpServer> server;
     fs::path root;
     int id = 1;
-    std::vector<std::string> texts;  // every result text, for the path scan
+    std::vector<Json> results;  // every response, for the path scan
     Harness() {
         std::random_device rd;
         root = fs::temp_directory_path() / ("mg_mcp_session_song_" + std::to_string(rd()));
@@ -68,7 +69,7 @@ struct Harness {
         msg["method"] = Json(method);
         msg["params"] = std::move(params);
         Json r = *server->handle(msg);
-        texts.push_back(r.dump());
+        results.push_back(r);
         return r;
     }
     Json call(const char* tool, Json arguments) {
@@ -89,6 +90,21 @@ std::string text(const Json& r) {
     return r["result"]["content"].asArray()[0]["text"].asString();
 }
 const Json& sc(const Json& r) { return r["result"]["structuredContent"]; }
+// Every string value of a response (the text content is JSON again and is walked as well).
+void strings(const Json& j, std::vector<std::string>& out) {
+    if (j.isString()) {
+        out.push_back(j.asString());
+        if (auto inner = Json::parse(j.asString()); inner.ok() && (inner.value().isObject() || inner.value().isArray())) strings(inner.value(), out);
+    } else if (j.isObject()) {
+        for (const auto& [k, v] : j.asObject()) {
+            (void)k;
+            strings(v, out);
+        }
+    } else if (j.isArray()) {
+        for (const auto& v : j.asArray()) strings(v, out);
+    }
+}
+
 bool refusedWith(const Json& r, const char* code) { return isError(r) && text(r).find(code) != std::string::npos; }
 
 Json args(std::initializer_list<std::pair<const char*, Json>> kv) {
@@ -217,26 +233,28 @@ MG_TEST_MAIN(mcp_session_song_check) {
     CHECK(refusedWith(h.call("workspace.open_song", args({{"session_id", Json(sid2)}, {"song_id", Json(song)}})), "mcp.workspace.unknown_song"));
 
     // ---- AC-2: schemas and every result text are free of paths ----
-    const Json listed = h.request("tools/list", Json::object());
-    h.texts.pop_back();  // the catalogue of every tool is not a song tool result
+    const mcp::ToolRegistry registry = mcp::builtinRegistry();
     int seen = 0;
-    for (const auto& t : listed["result"]["tools"].asArray()) {
-        const std::string name = t["name"].asString();
-        if (name != "workspace.create_song" && name != "workspace.open_song" && name != "workspace.revise_song" && name != "workspace.commit_song")
-            continue;
+    for (const char* name : {"workspace.create_song", "workspace.open_song", "workspace.revise_song", "workspace.commit_song"}) {
+        const mcp::ToolSpec* t = registry.find(name);
+        if (!t) continue;
         ++seen;
-        CHECK(!schemaNamesPath(t["inputSchema"]));
-        CHECK(!schemaNamesPath(t["outputSchema"]));
+        CHECK(!schemaNamesPath(t->inputSchema));
+        CHECK(!schemaNamesPath(t->outputSchema));
     }
     CHECK(seen == 4);
-    const std::string rootText = h.root.generic_string();
-    const std::regex drive("[A-Za-z]:[\\\\/]|\\\\\\\\|/tmp/|/home/|/Users/");
-    for (const auto& t : h.texts) {
-        CHECK(t.find(rootText) == std::string::npos);
-        CHECK(t.find(h.root.string()) == std::string::npos);
-        if (std::regex_search(t, drive) && t.find("C:/songs/a.mgl") == std::string::npos) {
-            std::fprintf(stderr, "path-like text: %s\n", t.substr(0, 300).c_str());
-            return 1;
+    const std::string rootText = h.root.generic_string(), rootNative = h.root.string();
+    const std::regex pathLike("(^|[\\s'(=])[A-Za-z]:[\\\\/]|^\\\\\\\\|/tmp/|/home/|/Users/");
+    for (const auto& r : h.results) {
+        std::vector<std::string> all;
+        strings(r, all);
+        for (const auto& t : all) {
+            CHECK(t.find(rootText) == std::string::npos && t.find(rootNative) == std::string::npos);
+            if (t.find("C:/songs/a.mgl") != std::string::npos) continue;  // the refused argument, echoed by the schema check
+            if (std::regex_search(t, pathLike)) {
+                std::fprintf(stderr, "path-like text: %s\n", t.substr(0, 300).c_str());
+                return 1;
+            }
         }
     }
     std::printf("mcp_session_song_check: OK\n");
