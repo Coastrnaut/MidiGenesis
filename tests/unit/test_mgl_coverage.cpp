@@ -105,6 +105,13 @@ std::map<std::string, Case> cases() {
         for (int i = 1; i <= n; ++i) out += "TRACK T" + std::to_string(i) + " { ROLE LEAD }\n";
         return out;
     };
+    m["document.arrange"] = {P("ARRANGE ENERGY\nSECTION S 1 BARS { ENERGY 0.2 }\nTRACK T { ENGINE pad_voice_led; ROLE PAD }\n"),
+                             P("SECTION S 1 BARS { ENERGY 0.2 }\nTRACK T { ENGINE pad_voice_led; ROLE PAD }\n")};  // MG-3756: the pad rests
+    m["section.ending"] = {P("SECTION S 2 BARS { ENDING HIT }\n" + kEngineTrack), P(S2 + kEngineTrack)};  // MG-3759
+    m["section.ending_beat"] = {P("SECTION S 2 BARS { ENDING HIT AT BEAT 3 }\n" + kEngineTrack), P("SECTION S 2 BARS { ENDING HIT }\n" + kEngineTrack)};
+    m["section.ending_bars"] = {P("SECTION S 2 BARS { ENDING FADE 1 BARS }\n" + kEngineTrack), P("SECTION S 2 BARS { ENDING FADE 2 BARS }\n" + kEngineTrack)};
+    m["track.key_change"] = {P("KEY C_MAJOR\n" + S1 + "HARMONY { C; MODULATE D_MAJOR AT BAR 1 }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M; KEY_CHANGE KEEP }\n"),
+                             P("KEY C_MAJOR\n" + S1 + "HARMONY { C; MODULATE D_MAJOR AT BAR 1 }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M }\n")};  // MG-3760
     m["document.channels"] = {P("CHANNELS REPEAT\n" + S1 + leads(16)), P(S1 + leads(15))};  // 16 without CHANNELS is refused
     m["document.genre"] = {P("GENRE POP\n" + S1 + kEngineTrack), P(S1 + kEngineTrack), "", "", "/genre"};  // MG-1396: recorded, no note changes
     m["document.key"] ={P("KEY D_MINOR\n" + S1), P("KEY C_MAJOR\n" + S1)};
