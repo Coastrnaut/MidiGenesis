@@ -32,5 +32,6 @@ std::vector<Command> lakhCommands();         // MG-3704 (lakh_commands.cpp: Lakh
 Command lakhStatsCommand();               // MG-3705 (lakh_stats_commands.cpp)
 std::vector<Command> fidelityCommands();    // MG-3713 (fidelity_commands.cpp: translation fidelity set)
 std::vector<Command> cliBackendCommands();  // MG-1221 (cli_backend.cpp: backend-fields)
+std::vector<Command> grooveReferenceCommands();  // MG-3708 (groove_reference.cpp: groove-reference list|stats)
 
 }  // namespace mgevidence

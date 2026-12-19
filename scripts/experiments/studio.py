@@ -1209,8 +1209,9 @@ class api:
         return client.call("metrics", *words, **given(locals()))
 
     @staticmethod
-    def metrics_batch(client, *words, all: bool = None, jobs: str = None, lead_lane_from: str = None, list: str = None,
-                      out: str = None, overwrite: bool = None, **host) -> Result:
+    def metrics_batch(client, *words, all: bool = None, drum_map: str = None, jobs: str = None,
+                      lead_lane_from: str = None, list: str = None, out: str = None, overwrite: bool = None,
+                      part: str = None, window_bars: str = None, **host) -> Result:
         return client.call("metrics batch", *words, **given(locals()))
 
     @staticmethod

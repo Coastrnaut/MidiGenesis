@@ -75,4 +75,72 @@ std::string metricsBatchScorerSha256();
 // The tab-separated table (header and one line per row, '\n' line ends; tab, CR and LF inside a cell become spaces).
 std::string metricsBatchTable(const std::vector<BatchRow>& rows, const std::string& scorerSha256);
 
+// ---------------------------------------------------------------- MG-3708 drum-part mode
+// Contract: specs/3708-mg-3708-groove-drum-reference/contracts/batch-part-mode.md. Reporting only: the extract is scored
+// by the same registry call `analyze --all` makes, so a row equals `analyze --all` on the extract saved as a project.
+
+inline constexpr int kMetricsBatchMaxWindowBars = 64;
+
+// A drum-note map: FROM pitch -> TO pitch, or nullopt to drop the note. Unlisted pitches are kept.
+struct DrumMap {
+    std::map<int, std::optional<int>> to;
+    std::string sha256;  // of the file bytes as read
+};
+// MAP text: `FROM<TAB>TO` lines, pitches 0..127 written as plain decimals, TO empty or `-` = drop; blank and '#' lines
+// skipped, trailing CRs removed. Errors: metrics_batch.drum_map_line (names the line), metrics_batch.drum_map_duplicate.
+Result<DrumMap> parseDrumMap(std::string_view text);
+
+// The drum-part rule: channel index 9 (GM channel 10) or role Drums or Percussion.
+bool isDrumTrack(const Track& t);
+// The song with only its drum tracks (song order); chords and motifs removed; tempo, meter, key, sections, metadata kept.
+Composition drumPart(const Composition& c);
+// Moves or drops the notes of every track by `map`; returns the number of notes dropped.
+std::size_t applyDrumMap(Composition& c, const DrumMap& map);
+// The song length in bars for windows: the bar of the last note onset plus one; 0 without notes.
+int onsetBars(const Composition& c);
+// Bars [startBar, startBar + bars) as a song of its own starting at bar 0: tempo, meter and key in force at the start
+// moved to the start, later changes inside shifted; notes and controls by tick inside, durations cut at the end;
+// sections overlapping cut and shifted.
+Composition cutBars(const Composition& c, int startBar, int bars);
+
+struct PartOptions {
+    bool drums = false;                 // --part drums
+    std::optional<DrumMap> map;         // --drum-map
+    std::optional<int> windowBars;      // --window-bars
+};
+
+// One part-mode extract: the whole drum part (window nullopt) or one window.
+struct PartExtract {
+    std::optional<std::size_t> window;
+    std::optional<int> windowStartBar;
+    Composition song;
+    std::size_t notes = 0;
+    std::size_t droppedNotes = 0;
+};
+struct PartExtracts {
+    std::vector<PartExtract> extracts;
+    std::size_t partialWindowsSkipped = 0;
+    std::string failure;  // non-empty: "error: drum-part|window: ..." (extracts empty)
+};
+// The extracts the batch scores for one opened song under `options` (options.drums must be true).
+PartExtracts partExtracts(const Composition& song, const PartOptions& options);
+
+struct PartRow {
+    BatchRow row;
+    std::optional<std::size_t> window;
+    std::optional<int> windowStartBar;
+    std::size_t notes = 0;
+    std::size_t droppedNotes = 0;
+};
+struct PartFileRows {
+    std::vector<PartRow> rows;
+    std::size_t partialWindowsSkipped = 0;
+};
+// Scores one file in part mode: one row per extract, or one failed row.
+PartFileRows scoreBatchEntryPart(const BatchEntry& entry, const PartOptions& options);
+// Every entry on `jobs` threads; rows in list then window order, the same for every `jobs`.
+std::vector<PartFileRows> scoreBatchPart(const std::vector<BatchEntry>& entries, const PartOptions& options, int jobs);
+// The part-mode table: MG-3703's columns with `part window window_start_bar notes dropped_notes` before row_status.
+std::string metricsBatchPartTable(const std::vector<PartFileRows>& files, const std::string& scorerSha256);
+
 }  // namespace mg::analysis

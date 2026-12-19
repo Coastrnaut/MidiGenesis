@@ -552,6 +552,13 @@ foreach(_mg_fid compare members run)
              "${PROJECT_SOURCE_DIR}/tests/fixtures/ai_verbs/funk-small.mgchart")
     set_tests_properties(evidence.fidelity_${_mg_fid} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+# MG-3708: groove-reference list|stats on a synthetic info.csv, synthetic kit songs and planted part-mode tables.
+add_executable(mg_evidence_groove_reference_test "${CMAKE_CURRENT_LIST_DIR}/groove_reference/test_groove_reference.cpp")
+target_link_libraries(mg_evidence_groove_reference_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_groove_reference_test)
+add_test(NAME evidence.groove_reference
+         COMMAND mg_evidence_groove_reference_test "${CMAKE_BINARY_DIR}/evidence/groove_reference")
+set_tests_properties(evidence.groove_reference PROPERTIES LABELS evidence TIMEOUT 300)
 
 # MG-3587: the new validity cards and summary version (2f8f8241e) held read-only: the fold index lists exactly the
 # card-results files on disk with their digests; the committed metric cards equal the shipped renderer's output from

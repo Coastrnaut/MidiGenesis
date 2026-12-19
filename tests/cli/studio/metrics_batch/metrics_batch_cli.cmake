@@ -6,6 +6,11 @@
 #      the list, map entry twice (5); existing table without --overwrite (7, table unchanged); --overwrite replaces it;
 #   B5 a lead map value `#N` selects the track at index N (equal to --melody-track on that track);
 #   B4 the summary counts rows, scored and failed rows and names the scorer digest; no output holds the work folder path.
+#   MG-3708 part mode (synthetic songs written by metrics_batch_check fixture, plus two MIDI fixtures):
+#   B6 `--part drums` rows equal `analyze --all` on the drum-part extract saved as a project; a song without drums fails;
+#   B7 `--window-bars 4 --drum-map` rows equal analyze on each window extract; a song shorter than a window fails;
+#   B8 the part summary names the part, the map's sha256, the window length, the windows and the skipped partial windows;
+#   B9 refusals of the part options; rerun and --jobs 4 byte-identical.
 #   cmake -DANALYZE=<midigenesis> -DSTUDIO=<midigenesis_studio_core> -DRUNNER=<mg_core_tests> -DREPO=<repo> -DWORK=<dir>
 #         -P metrics_batch_cli.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -180,6 +185,161 @@ file(SHA256 "${WORK}/t1.tsv" _again)
 if(NOT _rc EQUAL 0 OR NOT _again STREQUAL _h1)
     fail("B3 --overwrite: exit ${_rc}, table equal: ${_again}")
 endif()
+
+# ---------------------------------------------------------------- MG-3708 part mode
+file(MAKE_DIRECTORY "${WORK}/part" "${WORK}/extracts")
+execute_process(COMMAND "${RUNNER}" metrics_batch_check fixture "${WORK}/part" OUTPUT_VARIABLE _fo RESULT_VARIABLE _fr)
+if(NOT _fr EQUAL 0)
+    fail("B6 fixture: ${_fo}")
+endif()
+file(WRITE "${WORK}/part-list.tsv" "part/kit.mgproj\npart/bass.mgproj\npart/short.mgproj\nsongs/layered.mid\nsongs/drums.mid\n")
+
+# Appends the expected lines of one list entry: per extract `<entry><TAB><window><TAB><analyze json>`, or the failure.
+function(expect_part var entry tag map bars)
+    set(_dir "${WORK}/extracts/${tag}")
+    execute_process(COMMAND "${RUNNER}" metrics_batch_check extract "${WORK}/${entry}" "${_dir}" ${map} ${bars}
+                    OUTPUT_VARIABLE _o RESULT_VARIABLE _r)
+    set(_text "${${var}}")
+    if(NOT _r EQUAL 0)
+        string(REGEX MATCH "error: [a-z-]+" _err "${_o}")
+        if(_err STREQUAL "")
+            message("FAIL B6 extract ${entry}: ${_o}")
+            set_property(GLOBAL APPEND PROPERTY MB_PART_FAILS "${entry}")
+        endif()
+        string(APPEND _text "${entry}\t-\t${_err}\n")
+        set(${var} "${_text}" PARENT_SCOPE)
+        return()
+    endif()
+    string(REGEX MATCH "extracts ([0-9]+)" _m "${_o}")
+    set(_k "${CMAKE_MATCH_1}")
+    math(EXPR _last "${_k} - 1")
+    foreach(_i RANGE 0 ${_last})
+        execute_process(COMMAND "${ANALYZE}" analyze "${_dir}/${_i}.mgproj" --all OUTPUT_FILE "${_dir}/${_i}.json" RESULT_VARIABLE _ar ERROR_QUIET)
+        if(NOT _ar EQUAL 0)
+            message("FAIL B6 analyze ${tag}/${_i}.mgproj exited ${_ar}")
+            set_property(GLOBAL APPEND PROPERTY MB_PART_FAILS "${tag}/${_i}")
+        endif()
+        if("${bars}" STREQUAL "")
+            set(_w "")
+        else()
+            set(_w "${_i}")
+        endif()
+        string(APPEND _text "${entry}\t${_w}\t${_dir}/${_i}.json\n")
+    endforeach()
+    set(${var} "${_text}" PARENT_SCOPE)
+endfunction()
+
+# B6: the whole drum part, no map.
+set(_pe "")
+foreach(_e kit=part/kit.mgproj bass=part/bass.mgproj short=part/short.mgproj layered=songs/layered.mid drums=songs/drums.mid)
+    string(REPLACE "=" ";" _p "${_e}")
+    list(GET _p 0 _tag)
+    list(GET _p 1 _entry)
+    expect_part(_pe "${_entry}" "whole-${_tag}" "-" "")
+endforeach()
+file(WRITE "${WORK}/part-expect1.tsv" "${_pe}")
+string(FIND "${_pe}" "part/bass.mgproj\t-\terror: drum-part" _at)
+if(_at EQUAL -1)
+    fail("B6 the song without drums is not expected to fail: ${_pe}")
+endif()
+studio(_rc _out --list part-list.tsv --all --part drums --out p1.tsv)
+if(NOT _rc EQUAL 0)
+    fail("B6 part batch exited ${_rc}: ${_out}")
+endif()
+execute_process(COMMAND "${RUNNER}" metrics_batch_check table "${WORK}/p1.tsv" "${WORK}/part-expect1.tsv" OUTPUT_VARIABLE _co RESULT_VARIABLE _cr)
+message("${_co}")
+if(NOT _cr EQUAL 0)
+    fail("B6 the drum-part table differs from analyze --all on the extracts")
+endif()
+
+# B7: 4-bar windows with the drum map.
+set(_pe "")
+foreach(_e kit=part/kit.mgproj bass=part/bass.mgproj short=part/short.mgproj layered=songs/layered.mid drums=songs/drums.mid)
+    string(REPLACE "=" ";" _p "${_e}")
+    list(GET _p 0 _tag)
+    list(GET _p 1 _entry)
+    expect_part(_pe "${_entry}" "win-${_tag}" "${WORK}/part/roland.map" "4")
+endforeach()
+file(WRITE "${WORK}/part-expect2.tsv" "${_pe}")
+foreach(_want "part/kit.mgproj\t1\t" "part/short.mgproj\t-\terror: window")
+    string(FIND "${_pe}" "${_want}" _at)
+    if(_at EQUAL -1)
+        fail("B7 expected line missing: ${_want}")
+    endif()
+endforeach()
+studio(_rc _out --list part-list.tsv --all --part drums --window-bars 4 --drum-map part/roland.map --out p2.tsv)
+if(NOT _rc EQUAL 0)
+    fail("B7 window batch exited ${_rc}: ${_out}")
+endif()
+execute_process(COMMAND "${RUNNER}" metrics_batch_check table "${WORK}/p2.tsv" "${WORK}/part-expect2.tsv" OUTPUT_VARIABLE _co RESULT_VARIABLE _cr)
+message("${_co}")
+if(NOT _cr EQUAL 0)
+    fail("B7 the window table differs from analyze --all on the window extracts")
+endif()
+file(STRINGS "${WORK}/p2.tsv" _rows REGEX "^part/kit.mgproj\t")
+list(LENGTH _rows _n)
+list(GET _rows 1 _row1)
+string(REPLACE "\t" ";" _row1 "${_row1}")
+list(GET _row1 6 _start)
+list(GET _row1 8 _dropped)
+if(NOT _n EQUAL 2 OR NOT _start EQUAL 4 OR NOT _dropped EQUAL 4)
+    fail("B7 kit windows ${_n}, window 1 start bar ${_start}, dropped ${_dropped} (want 2, 4, 4)")
+endif()
+
+# B8: the part summary.
+file(SHA256 "${WORK}/part/roland.map" _maphash)
+string(JSON _part ERROR_VARIABLE _e1 GET "${_out}" result part)
+string(JSON _mh ERROR_VARIABLE _e2 GET "${_out}" result drum_map_sha256)
+string(JSON _wb ERROR_VARIABLE _e3 GET "${_out}" result window_bars)
+string(JSON _wn ERROR_VARIABLE _e4 GET "${_out}" result windows)
+string(JSON _sc ERROR_VARIABLE _e5 GET "${_out}" result scored)
+string(JSON _ps ERROR_VARIABLE _e6 GET "${_out}" result partial_windows_skipped)
+if(_e1 OR _e2 OR _e3 OR _e4 OR _e5 OR _e6 OR NOT _part STREQUAL "drums" OR NOT _mh STREQUAL _maphash OR NOT _wb EQUAL 4
+   OR NOT _wn EQUAL _sc OR _ps LESS 1)
+    fail("B8 part summary: part ${_part}, map ${_mh}, window_bars ${_wb}, windows ${_wn}/${_sc}, partial ${_ps}")
+endif()
+
+# B9: rerun and --jobs 4 byte-identical; refusals.
+studio(_rc _out --list part-list.tsv --all --part drums --window-bars 4 --drum-map part/roland.map --out p3.tsv)
+studio(_rc _out --list part-list.tsv --all --part drums --window-bars 4 --drum-map part/roland.map --jobs 4 --out p4.tsv)
+file(SHA256 "${WORK}/p2.tsv" _hp)
+foreach(_n 3 4)
+    if(NOT EXISTS "${WORK}/p${_n}.tsv")
+        fail("B9 p${_n}.tsv was not written")
+        continue()
+    endif()
+    file(SHA256 "${WORK}/p${_n}.tsv" _h)
+    if(NOT _h STREQUAL _hp)
+        fail("B9 p${_n}.tsv differs from p2.tsv")
+    endif()
+endforeach()
+file(WRITE "${WORK}/bad.map" "36\t36\n36\t35\n")
+set(_cases
+    "2|--list,part-list.tsv,--all,--out,q.tsv,--window-bars,4|--window-bars without --part"
+    "2|--list,part-list.tsv,--all,--out,q.tsv,--drum-map,part/roland.map|--drum-map without --part"
+    "2|--list,part-list.tsv,--all,--out,q.tsv,--part,bass|--part bass"
+    "2|--list,part-list.tsv,--all,--out,q.tsv,--part,drums,--lead-lane-from,map.tsv|--part with a lead map"
+    "2|--list,part-list.tsv,--all,--out,q.tsv,--part,drums,--window-bars,0|--window-bars 0"
+    "2|--list,part-list.tsv,--all,--out,q.tsv,--part,drums,--window-bars,65|--window-bars 65"
+    "3|--list,part-list.tsv,--all,--out,q.tsv,--part,drums,--drum-map,no-such.map|missing drum map"
+    "5|--list,part-list.tsv,--all,--out,q.tsv,--part,drums,--drum-map,bad.map|repeated drum map pitch")
+foreach(_c IN LISTS _cases)
+    string(REPLACE "|" ";" _parts "${_c}")
+    list(GET _parts 0 _want)
+    list(GET _parts 1 _args)
+    list(GET _parts 2 _label)
+    string(REPLACE "," ";" _args "${_args}")
+    studio(_rc _out ${_args})
+    if(NOT _rc EQUAL _want)
+        fail("B9 ${_label}: exit ${_rc} (want ${_want}): ${_out}")
+    endif()
+endforeach()
+if(EXISTS "${WORK}/q.tsv")
+    fail("B9 a refused run wrote q.tsv")
+endif()
+get_property(_pf GLOBAL PROPERTY MB_PART_FAILS)
+list(LENGTH _pf _pfn)
+math(EXPR _failures "${_failures} + ${_pfn}")
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "metrics_batch_cli: ${_failures} failure(s)")

@@ -239,4 +239,277 @@ std::string metricsBatchTable(const std::vector<BatchRow>& rows, const std::stri
     return out;
 }
 
+// ---------------------------------------------------------------- MG-3708 drum-part mode
+
+namespace {
+
+std::optional<int> pitchField(const std::string& f) {
+    if (f.empty() || f.size() > 3 || f.find_first_not_of("0123456789") != std::string::npos) return std::nullopt;
+    const int v = std::stoi(f);
+    if (v > 127) return std::nullopt;
+    return v;
+}
+
+// The registry values of `analyze --all` for an extract (the MG-3703 scoring without a lead track).
+void scoreInto(const Composition& song, BatchRow& row) {
+    const auto values = registryReport(song).values;
+    row.values.resize(values.size());
+    row.statuses.resize(values.size());
+    std::map<std::string, std::size_t> index;
+    auto put = [&](std::size_t i, double value, bool unknown, const std::string& explanation) {
+        row.values[i] = unknown ? std::nullopt : std::optional<std::string>(Json(value).dump());
+        row.statuses[i] = unknown ? explanation : std::string("known");
+    };
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        index[values[i].id] = i;
+        put(i, values[i].value, values[i].unknown, values[i].explanation);
+    }
+    for (const auto& metric : computeMetricsLegacyV1(song))  // the baseline entries as `analyze --all` (MG-3527)
+        if (auto it = index.find(metric.id); it != index.end()) put(it->second, metric.value, metric.unknown, metric.explanation);
+    row.status = "ok";
+}
+
+std::size_t noteCount(const Composition& c) {
+    std::size_t n = 0;
+    for (const auto& t : c.tracks) n += t.notes.size();
+    return n;
+}
+
+std::string optionalNumber(const std::optional<std::size_t>& v) { return v ? std::to_string(*v) : std::string(); }
+std::string optionalNumber(const std::optional<int>& v) { return v ? std::to_string(*v) : std::string(); }
+
+}  // namespace
+
+Result<DrumMap> parseDrumMap(std::string_view text) {
+    DrumMap map;
+    map.sha256 = sha256Hex(std::string(text));
+    std::size_t lineNo = 0, start = 0;
+    while (start <= text.size()) {
+        const auto end = text.find('\n', start);
+        std::string line(text.substr(start, end == std::string_view::npos ? std::string_view::npos : end - start));
+        ++lineNo;
+        start = end == std::string_view::npos ? text.size() + 1 : end + 1;
+        auto content = contentLine(line);
+        if (!content) continue;
+        const auto tab = content->find('\t');
+        const std::string from = content->substr(0, tab);
+        const std::string to = tab == std::string::npos ? std::string("\x01") : content->substr(tab + 1);
+        const auto f = pitchField(from);
+        std::optional<int> target;
+        bool ok = f.has_value() && to != "\x01" && to.find('\t') == std::string::npos;
+        if (ok && !(to.empty() || to == "-")) {
+            target = pitchField(to);
+            ok = target.has_value();
+        }
+        if (!ok)
+            return Result<DrumMap>::fail("metrics_batch.drum_map_line",
+                                         "drum map line " + std::to_string(lineNo) + " must be FROM<TAB>TO with pitches 0..127 (TO empty or - drops the note): '" + *content + "'");
+        if (!map.to.emplace(*f, target).second)
+            return Result<DrumMap>::fail("metrics_batch.drum_map_duplicate", "drum map line " + std::to_string(lineNo) + " repeats pitch " + from);
+    }
+    return map;
+}
+
+bool isDrumTrack(const Track& t) {
+    return t.channel == kPercussionChannel || t.role == TrackRole::Drums || t.role == TrackRole::Percussion;
+}
+
+Composition drumPart(const Composition& c) {
+    Composition part = c;
+    part.tracks.clear();
+    for (const auto& t : c.tracks)
+        if (isDrumTrack(t)) part.tracks.push_back(t);
+    part.chords.clear();
+    part.motifs.clear();
+    return part;
+}
+
+std::size_t applyDrumMap(Composition& c, const DrumMap& map) {
+    std::size_t dropped = 0;
+    for (auto& t : c.tracks) {
+        std::vector<Note> kept;
+        kept.reserve(t.notes.size());
+        for (auto n : t.notes) {
+            auto it = map.to.find(n.pitch);
+            if (it != map.to.end()) {
+                if (!it->second) { ++dropped; continue; }
+                n.pitch = *it->second;
+            }
+            kept.push_back(std::move(n));
+        }
+        t.notes = std::move(kept);
+    }
+    return dropped;
+}
+
+int onsetBars(const Composition& c) {
+    std::optional<Tick> last;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes) last = last ? std::max(*last, n.start) : n.start;
+    return last ? c.timeMap.tickToBar(*last).bar + 1 : 0;
+}
+
+Composition cutBars(const Composition& c, int startBar, int bars) {
+    const Tick from = c.timeMap.barToTick(startBar), to = c.timeMap.barToTick(startBar + bars);
+    Composition w = c;
+    TimeMap map(c.timeMap.ppq());
+    std::vector<TempoChange> tempos{{0, c.timeMap.microsAt(from)}};
+    for (const auto& t : c.timeMap.tempos())
+        if (t.tick > from && t.tick < to) tempos.push_back({t.tick - from, t.microsPerQuarter});
+    map.setTempos(tempos);
+    const auto m0 = c.timeMap.meterAtBar(startBar);
+    std::vector<MeterChange> meters{{0, m0.numerator, m0.denominator}};
+    for (const auto& m : c.timeMap.meters())
+        if (m.bar > startBar && m.bar < startBar + bars) meters.push_back({m.bar - startBar, m.numerator, m.denominator});
+    map.setMeters(meters);
+    w.timeMap = map;
+    w.keyChanges.clear();
+    for (const auto& k : c.keyChanges) {
+        if (k.bar <= startBar) w.key = k.key;
+        else if (k.bar < startBar + bars) w.keyChanges.push_back({k.bar - startBar, k.key});
+    }
+    w.sections.clear();
+    for (const auto& s : c.sections) {
+        const int a = std::max(s.startBar, startBar), b = std::min(s.startBar + s.bars, startBar + bars);
+        if (a >= b) continue;
+        Section cut = s;
+        cut.startBar = a - startBar;
+        cut.bars = b - a;
+        w.sections.push_back(cut);
+    }
+    for (auto& t : w.tracks) {
+        std::vector<Note> notes;
+        for (const auto& n : t.notes) {
+            if (n.start < from || n.start >= to) continue;
+            Note k = n;
+            k.start = n.start - from;
+            k.duration = std::min(n.duration, to - n.start);
+            notes.push_back(k);
+        }
+        t.notes = std::move(notes);
+        std::vector<ControlEvent> controls;
+        for (const auto& e : t.controls)
+            if (e.tick >= from && e.tick < to) {
+                ControlEvent k = e;
+                k.tick = e.tick - from;
+                controls.push_back(k);
+            }
+        t.controls = std::move(controls);
+    }
+    w.chords.clear();
+    w.motifs.clear();
+    return w;
+}
+
+PartExtracts partExtracts(const Composition& song, const PartOptions& options) {
+    PartExtracts out;
+    const Composition part = drumPart(song);
+    if (noteCount(part) == 0) {
+        out.failure = "error: drum-part: the song has no drum notes (channel 10 or a Drums/Percussion track)";
+        return out;
+    }
+    Composition mapped = part;
+    const std::size_t dropped = options.map ? applyDrumMap(mapped, *options.map) : 0;
+    if (noteCount(mapped) == 0) {
+        out.failure = "error: drum-part: the drum map drops every drum note";
+        return out;
+    }
+    if (!options.windowBars) {
+        out.extracts.push_back({std::nullopt, std::nullopt, mapped, noteCount(mapped), dropped});
+        return out;
+    }
+    const int n = *options.windowBars, total = onsetBars(mapped);
+    const int windows = total / n;
+    out.partialWindowsSkipped = total % n ? 1 : 0;
+    if (windows == 0) {
+        out.failure = "error: window: the drum part has " + std::to_string(total) + " bars, fewer than one " + std::to_string(n) + "-bar window";
+        return out;
+    }
+    for (int k = 0; k < windows; ++k) {
+        PartExtract e;
+        e.window = static_cast<std::size_t>(k);
+        e.windowStartBar = k * n;
+        e.song = cutBars(mapped, k * n, n);
+        e.notes = noteCount(e.song);
+        if (options.map) {
+            Composition raw = cutBars(part, k * n, n);
+            for (const auto& t : raw.tracks)
+                for (const auto& note : t.notes)
+                    if (auto it = options.map->to.find(note.pitch); it != options.map->to.end() && !it->second) ++e.droppedNotes;
+        }
+        out.extracts.push_back(std::move(e));
+    }
+    return out;
+}
+
+PartFileRows scoreBatchEntryPart(const BatchEntry& entry, const PartOptions& options) {
+    PartFileRows out;
+    BatchRow base;
+    base.file = entry.text;
+    const std::string path = pathToUtf8(entry.path);
+    auto fail = [&](std::string status) {
+        PartRow r;
+        r.row = failedRow(std::move(base), std::move(status));
+        out.rows.push_back(std::move(r));
+        return out;
+    };
+    auto sha = sha256File(path);
+    if (!sha) return fail("error: io: " + sha.error().message);
+    base.sha256 = sha->first;
+    std::ostringstream discarded;
+    auto c = openSongForAnalysis(path, discarded);
+    if (!c) return fail(std::string(c.error().code.rfind("io.", 0) == 0 ? "error: io: " : "error: parse: ") + c.error().message);
+    auto extracts = partExtracts(c.value(), options);
+    out.partialWindowsSkipped = extracts.partialWindowsSkipped;
+    if (!extracts.failure.empty()) return fail(extracts.failure);
+    for (auto& e : extracts.extracts) {
+        PartRow r;
+        r.row = base;
+        r.window = e.window;
+        r.windowStartBar = e.windowStartBar;
+        r.notes = e.notes;
+        r.droppedNotes = e.droppedNotes;
+        scoreInto(e.song, r.row);
+        out.rows.push_back(std::move(r));
+    }
+    return out;
+}
+
+std::vector<PartFileRows> scoreBatchPart(const std::vector<BatchEntry>& entries, const PartOptions& options, int jobs) {
+    std::vector<PartFileRows> files(entries.size());
+    jobs = std::clamp(jobs, 1, kMetricsBatchMaxJobs);
+    std::atomic<std::size_t> next{0};
+    auto work = [&] {
+        for (std::size_t i = next++; i < entries.size(); i = next++) files[i] = scoreBatchEntryPart(entries[i], options);
+    };
+    if (jobs == 1 || entries.size() < 2) {
+        work();
+        return files;
+    }
+    std::vector<std::thread> pool;
+    const std::size_t n = std::min<std::size_t>(static_cast<std::size_t>(jobs), entries.size());
+    for (std::size_t t = 0; t < n; ++t) pool.emplace_back(work);
+    for (auto& t : pool) t.join();
+    return files;
+}
+
+std::string metricsBatchPartTable(const std::vector<PartFileRows>& files, const std::string& scorerSha256) {
+    const auto& registry = metricRegistry();
+    std::string out = "file\tsha256\tscorer_sha256\tlead_track\tpart\twindow\twindow_start_bar\tnotes\tdropped_notes\trow_status";
+    for (const auto& m : registry) out += "\t" + cell(m.id);
+    for (const auto& m : registry) out += "\tstatus:" + cell(m.id);
+    out += "\n";
+    for (const auto& f : files)
+        for (const auto& pr : f.rows) {
+            const BatchRow& r = pr.row;
+            out += cell(r.file) + "\t" + r.sha256 + "\t" + scorerSha256 + "\t\tdrums\t" + optionalNumber(pr.window) + "\t" +
+                   optionalNumber(pr.windowStartBar) + "\t" + (r.ok() ? std::to_string(pr.notes) : std::string()) + "\t" +
+                   (r.ok() ? std::to_string(pr.droppedNotes) : std::string()) + "\t" + cell(r.status);
+            for (std::size_t i = 0; i < registry.size(); ++i) out += "\t" + (i < r.values.size() && r.values[i] ? cell(*r.values[i]) : std::string());
+            for (std::size_t i = 0; i < registry.size(); ++i) out += "\t" + (i < r.statuses.size() ? cell(r.statuses[i]) : std::string("not scored"));
+            out += "\n";
+        }
+    return out;
+}
+
 }  // namespace mg::analysis

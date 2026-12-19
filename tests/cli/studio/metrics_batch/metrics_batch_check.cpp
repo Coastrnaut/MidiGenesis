@@ -3,9 +3,17 @@
 //   mg_core_tests metrics_batch_check units
 //   mg_core_tests metrics_batch_check table <table.tsv> <expect.tsv>
 //   mg_core_tests metrics_batch_check index <song.mid> [<track name>]   (lead `#N` = the named track's row; prints N)
+//   MG-3708 drum-part mode:
+//   mg_core_tests metrics_batch_check part-units                         (drum map, drum part, windows, failures)
+//   mg_core_tests metrics_batch_check fixture <dir>                      (writes the synthetic songs kit.mgproj, bass.mgproj, short.mgproj)
+//   mg_core_tests metrics_batch_check extract <song> <dir> [<map>] [<bars>]  (each part-mode extract saved as <dir>/<k>.mgproj;
+//                                                                         prints "extracts K partial P dropped D")
+// A part-mode table (header column 5 is `part`) is checked by `table` too; its expect lines may name the window:
+// `<file cell><TAB><window><TAB><json>`.
 // expect.tsv lines: `<file cell><TAB><analyze --all JSON path>` for a scored row, or `<file cell><TAB>error: <reason>` for a
 // failed row (its row_status must start with that text). Rows must appear in the table in the expect order, and the table
 // must hold no other row.
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -15,9 +23,11 @@
 
 #include "mg_test_main.h"
 
+#include "midigenesis/analysis/drum_descriptives.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/metrics_batch.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
 
 using namespace mg;
 
@@ -107,13 +117,21 @@ void table(const std::string& tablePath, const std::string& expectPath) {
     if (!lines.empty() && lines.back().empty()) lines.pop_back();
     if (lines.empty()) return fail("table is empty");
     const auto header = split(lines[0], '\t');
-    EXPECT(header.size() == 5 + 2 * n, "header has 5 + 2 x " + std::to_string(n) + " columns");
+    const bool partMode = header.size() > 4 && header[4] == "part";  // MG-3708
+    const std::size_t lead = partMode ? 10 : 5, statusCol = lead - 1;
+    EXPECT(header.size() == lead + 2 * n, "header has " + std::to_string(lead) + " + 2 x " + std::to_string(n) + " columns");
+    if (partMode)
+        EXPECT(header[4] == "part" && header[5] == "window" && header[6] == "window_start_bar" && header[7] == "notes" &&
+                   header[8] == "dropped_notes" && header[9] == "row_status",
+               "part-mode header columns");
     std::vector<std::pair<std::string, std::string>> expect;
+    std::vector<std::string> windows;
     for (auto l : split(readFile(expectPath), '\n')) {
         while (!l.empty() && l.back() == '\r') l.pop_back();  // file(WRITE) writes CRLF on Windows
         if (!l.empty()) {
-            const auto tab = l.find('\t');
-            expect.push_back({l.substr(0, tab), l.substr(tab + 1)});
+            const auto f = split(l, '\t');
+            expect.push_back({f[0], f.size() > 2 ? f[2] : (f.size() > 1 ? f[1] : std::string())});
+            windows.push_back(f.size() > 2 ? f[1] : std::string("-"));
         }
     }
     EXPECT(lines.size() == expect.size() + 1, "table has one row per expected entry");
@@ -130,13 +148,18 @@ void table(const std::string& tablePath, const std::string& expectPath) {
         if (scorer.empty()) scorer = cells[2];
         EXPECT(cells[2] == scorer && scorer.size() == 64, name + ": one scorer_sha256 for the run");
         const std::string& want = expect[r].second;
+        if (partMode) {
+            EXPECT(cells[4] == "drums", name + ": part cell drums");
+            if (windows[r] != "-") EXPECT(cells[5] == windows[r], name + ": window " + windows[r] + " (got '" + cells[5] + "')");
+        }
         if (want.rfind("error: ", 0) == 0) {
-            EXPECT(cells[4].rfind(want, 0) == 0, name + ": row_status starts with '" + want + "' (got '" + cells[4] + "')");
+            EXPECT(cells[statusCol].rfind(want, 0) == 0, name + ": row_status starts with '" + want + "' (got '" + cells[statusCol] + "')");
             for (std::size_t i = 0; i < n; ++i)
-                EXPECT(cells[5 + i].empty() && cells[5 + n + i] == "not scored", name + ": failed row cell " + registry[i].id);
+                EXPECT(cells[lead + i].empty() && cells[lead + n + i] == "not scored", name + ": failed row cell " + registry[i].id);
+            if (partMode) EXPECT(cells[5].empty() && cells[6].empty() && cells[7].empty() && cells[8].empty(), name + ": failed row has empty part cells");
             continue;
         }
-        EXPECT(cells[4] == "ok", name + ": row_status ok (got '" + cells[4] + "')");
+        EXPECT(cells[statusCol] == "ok", name + ": row_status ok (got '" + cells[statusCol] + "')");
         EXPECT(cells[1].size() == 64, name + ": sha256 column");
         auto doc = Json::parse(readFile(want));
         if (!doc.ok()) {
@@ -147,16 +170,16 @@ void table(const std::string& tablePath, const std::string& expectPath) {
         EXPECT(m.isObject() && m.size() == n, name + ": analyze --all reports every registered metric");
         for (std::size_t i = 0; i < n; ++i) {
             const std::string& id = registry[i].id;
-            EXPECT(header[5 + i] == id && header[5 + n + i] == "status:" + id, "header names " + id);
+            EXPECT(header[lead + i] == id && header[lead + n + i] == "status:" + id, "header names " + id);
             const Json& e = m[id];
             const bool isUnknown = e["unknown"].asBool();
             const std::string value = isUnknown ? std::string() : e["value"].dump();
             std::string status = isUnknown ? e["explanation"].asString() : std::string("known");
             for (auto& ch : status)
                 if (ch == '\t' || ch == '\r' || ch == '\n') ch = ' ';
-            EXPECT(cells[5 + i] == value, name + " " + id + ": value '" + cells[5 + i] + "' vs analyze '" + value + "'");
-            EXPECT(cells[5 + n + i] == status, name + " " + id + ": status '" + cells[5 + n + i] + "' vs analyze '" + status + "'");
-            EXPECT(!cells[5 + i].empty() || cells[5 + n + i] != "known", name + " " + id + ": an empty cell is explained");
+            EXPECT(cells[lead + i] == value, name + " " + id + ": value '" + cells[lead + i] + "' vs analyze '" + value + "'");
+            EXPECT(cells[lead + n + i] == status, name + " " + id + ": status '" + cells[lead + n + i] + "' vs analyze '" + status + "'");
+            EXPECT(!cells[lead + i].empty() || cells[lead + n + i] != "known", name + " " + id + ": an empty cell is explained");
             ++compared;
             unknown += isUnknown ? 1 : 0;
         }
@@ -202,18 +225,220 @@ void index(const std::string& song, const std::string& wanted) {
     std::printf("index: %zu tracks, %zu compared by index and name\n", tracks.size(), compared);
 }
 
+// ---------------------------------------------------------------- MG-3708 drum-part mode
+
+// The synthetic kit song: 9 bars (bars 0-5 in 4/4, 6-8 in 3/4; 100 qpm, 120 qpm from bar 3), a drum track (channel 10,
+// role Drums: kick 36, snare 38, hats 42 on eighths, one 40 and one Roland edge hat 22 per bar) and a bass track.
+Composition kitSong(int bars, bool drums, bool bass) {
+    Composition c;
+    c.title = "MG-3708 synthetic kit";
+    c.timeMap = TimeMap(480);
+    c.timeMap.setTempo(0, 100.0);
+    if (bars > 6) c.timeMap.setMeter(6, 3, 4);
+    if (bars > 3) c.timeMap.setTempo(c.timeMap.barToTick(3), 120.0);
+    Track kit;
+    kit.id = c.allocateId();
+    kit.name = "Kit";
+    kit.role = TrackRole::Drums;
+    kit.channel = 9;
+    Track b;
+    b.id = c.allocateId();
+    b.name = "Bass";
+    b.role = TrackRole::Bass;
+    b.channel = 1;
+    b.program = 33;
+    auto add = [&](Track& t, Tick start, Tick dur, int pitch, int vel) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = start;
+        n.duration = dur;
+        n.pitch = pitch;
+        n.velocity = vel;
+        t.notes.push_back(n);
+    };
+    for (int bar = 0; bar < bars; ++bar) {
+        const Tick s = c.timeMap.barToTick(bar);
+        const int beats = c.timeMap.meterAtBar(bar).numerator;
+        for (int beat = 0; beat < beats; ++beat) {
+            const Tick t = s + Tick(beat) * 480;
+            add(kit, t, 120, beat % 2 == 0 ? 36 : 38, beat % 2 == 0 ? 110 : 100);
+            add(kit, t, 60, 42, 80);
+            add(kit, t + 240, 60, 42, 60);
+            add(b, t, 400, 40 + beat, 90);
+        }
+        add(kit, s + 360, 60, 22, 50);  // a Roland edge hat (no GM equivalent)
+        add(kit, s + 840, 60, 40, 40);  // a rim shot
+    }
+    for (auto* t : {&kit, &b}) t->sortEvents();
+    if (drums) c.tracks.push_back(kit);
+    if (bass) c.tracks.push_back(b);
+    c.sections.push_back({"verse", "verse", 0, std::min(bars, 5), 0.5, 0.5, false});
+    if (bars > 5) c.sections.push_back({"chorus", "chorus", 5, bars - 5, 0.7, 0.5, false});
+    return c;
+}
+
+const char* kRolandMap = "# test map\n22\t\n26\t-\n40\t38\r\n";
+
+void partUnits() {
+    using namespace mg::analysis;
+    auto m = parseDrumMap(kRolandMap);
+    EXPECT(m.ok(), "drum map parses (empty and - targets, CRLF, comment)");
+    if (m.ok()) {
+        EXPECT(m.value().to.size() == 3 && !m.value().to.at(22) && !m.value().to.at(26) && m.value().to.at(40) == std::optional<int>(38), "drum map content");
+        EXPECT(m.value().sha256.size() == 64, "drum map sha256");
+    }
+    for (const char* bad : {"36\n", "x\t36\n", "36\t128\n", "-1\t36\n", "36\t36\textra\n", "036x\t1\n"}) {
+        auto r = parseDrumMap(bad);
+        EXPECT(!r.ok() && r.error().code == "metrics_batch.drum_map_line", std::string("bad drum map line refused: ") + bad);
+    }
+    auto dup = parseDrumMap("36\t36\n# c\n36\t35\n");
+    EXPECT(!dup.ok() && dup.error().code == "metrics_batch.drum_map_duplicate" && dup.error().message.find("line 3") != std::string::npos,
+           "repeated FROM refused with its line");
+    const Composition song = kitSong(9, true, true);
+    const Composition part = drumPart(song);
+    EXPECT(part.tracks.size() == 1 && part.tracks[0].name == "Kit" && part.sections == song.sections, "drum part keeps the kit and the sections");
+    EXPECT(onsetBars(part) == 9, "onset bars 9");
+    Composition mapped = part;
+    const auto dropped = m.ok() ? applyDrumMap(mapped, m.value()) : 0;
+    EXPECT(dropped == 9, "the map drops one edge hat per bar (9)");
+    PartOptions o;
+    o.drums = true;
+    if (m.ok()) o.map = m.value();
+    o.windowBars = 4;
+    const auto ex = partExtracts(song, o);
+    EXPECT(ex.failure.empty() && ex.extracts.size() == 2 && ex.partialWindowsSkipped == 1, "9 bars in 4-bar windows: 2 windows, 1 partial");
+    if (ex.extracts.size() == 2) {
+        const auto& w1 = ex.extracts[1];
+        EXPECT(w1.window == std::optional<std::size_t>(1) && w1.windowStartBar == std::optional<int>(4) && w1.droppedNotes == 4, "window 1 starts at bar 4 and drops 4 notes");
+        EXPECT(w1.song.timeMap.meterAtBar(0).numerator == 4 && w1.song.timeMap.meterAtBar(2).numerator == 3, "window 1 meter: 4/4, then 3/4 from its bar 2");
+        EXPECT(w1.song.timeMap.tempos().front().tick == 0 && std::abs(w1.song.timeMap.tempos().front().bpm() - 120.0) < 1e-6, "window 1 starts at 120 qpm");
+        EXPECT(w1.song.sections.size() == 2 && w1.song.sections[0].startBar == 0 && w1.song.sections[0].bars == 1 &&
+                   w1.song.sections[1].startBar == 1 && w1.song.sections[1].bars == 3,
+               "window 1 sections cut and shifted");
+        bool inside = true, mappedOk = true;
+        for (const auto& n : w1.song.tracks[0].notes) {
+            inside = inside && n.start >= 0 && n.end() <= w1.song.timeMap.barToTick(4);
+            mappedOk = mappedOk && n.pitch != 22 && n.pitch != 40;
+        }
+        EXPECT(inside && mappedOk, "window notes inside the window, mapped");
+        EXPECT(ex.extracts[0].notes + ex.extracts[0].droppedNotes == 4 * (4 * 3 + 2), "window 0 counts every kit note once");
+    }
+    PartOptions whole;
+    whole.drums = true;
+    const auto all = partExtracts(song, whole);
+    EXPECT(all.extracts.size() == 1 && !all.extracts[0].window && all.extracts[0].droppedNotes == 0, "without windows one extract");
+    EXPECT(partExtracts(kitSong(9, false, true), whole).failure.rfind("error: drum-part: ", 0) == 0, "no drum notes: drum-part failure");
+    auto onlyHat = kitSong(2, true, false);
+    for (auto& n : onlyHat.tracks[0].notes) n.pitch = 22;
+    PartOptions mapOnly;
+    mapOnly.drums = true;
+    if (m.ok()) mapOnly.map = m.value();
+    EXPECT(partExtracts(onlyHat, mapOnly).failure.rfind("error: drum-part: ", 0) == 0, "every note dropped: drum-part failure");
+    EXPECT(partExtracts(kitSong(2, true, true), o).failure.rfind("error: window: ", 0) == 0, "shorter than one window: window failure");
+    std::printf("part-units: done\n");
+}
+
+void fixture(const std::string& dir) {
+    std::filesystem::create_directories(dir);
+    EXPECT(saveProject(dir + "/kit.mgproj", kitSong(9, true, true)).ok(), "write kit.mgproj");
+    EXPECT(saveProject(dir + "/bass.mgproj", kitSong(9, false, true)).ok(), "write bass.mgproj");
+    EXPECT(saveProject(dir + "/short.mgproj", kitSong(2, true, true)).ok(), "write short.mgproj");
+    std::ofstream(dir + "/roland.map", std::ios::binary) << kRolandMap;
+}
+
+void extract(const std::string& song, const std::string& dir, const std::string& mapPath, const std::string& bars) {
+    using namespace mg::analysis;
+    std::ostringstream notes;
+    auto c = openSongForAnalysis(song, notes);
+    if (!c) return fail("cannot open " + song);
+    PartOptions o;
+    o.drums = true;
+    if (!mapPath.empty() && mapPath != "-") {
+        auto m = parseDrumMap(readFile(mapPath));
+        if (!m) return fail("cannot parse " + mapPath);
+        o.map = m.value();
+    }
+    if (!bars.empty()) o.windowBars = std::stoi(bars);
+    const auto ex = partExtracts(c.value(), o);
+    if (!ex.failure.empty()) return fail(ex.failure);
+    std::filesystem::create_directories(dir);
+    std::size_t dropped = 0;
+    for (std::size_t k = 0; k < ex.extracts.size(); ++k) {
+        EXPECT(saveProject(dir + "/" + std::to_string(k) + ".mgproj", ex.extracts[k].song).ok(), "save extract " + std::to_string(k));
+        dropped += ex.extracts[k].droppedNotes;
+    }
+    std::printf("extracts %zu partial %zu dropped %zu\n", ex.extracts.size(), ex.partialWindowsSkipped, dropped);
+}
+
+// MG-3708 descriptives (research addendum): planted velocities and offsets (SC-006).
+void descriptives() {
+    using namespace mg::analysis;
+    Composition c;
+    c.timeMap = TimeMap(480);
+    c.timeMap.setTempo(0, 125.0);  // 480000 us per quarter: one tick = 1 ms
+    c.timeMap.setMeter(1, 3, 4);
+    Track t;
+    t.channel = 9;
+    t.role = TrackRole::Drums;
+    auto add = [&](Tick start, int pitch, int vel) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = start;
+        n.duration = 30;
+        n.pitch = pitch;
+        n.velocity = vel;
+        t.notes.push_back(n);
+    };
+    add(10, 36, 100);       // kick, position 0, +10 ms
+    add(115, 36, 100);      // kick, position 1, -5 ms
+    for (int i = 0; i < 4; ++i) add(480 * i, 38, i == 2 ? 30 : 100);  // snare 100, 100, 30, 100
+    for (int i = 0; i < 4; ++i) add(240 + 480 * i, 42, 40 + 20 * i);  // hats 40, 60, 80, 100
+    add(1920 + 480, 36, 90);  // a kick in the 3/4 bar: skipped
+    c.tracks.push_back(t);
+    const auto d = describeDrumWindow(c);
+    EXPECT(d.ghostShare && std::abs(*d.ghostShare - 0.25) < 1e-12, "ghost share 0.25");
+    EXPECT(d.velocityGap && std::abs(*d.velocityGap - 70.0) < 1e-12, "velocity gap 70");
+    EXPECT(d.hatIqr && std::abs(*d.hatIqr - 30.0) < 1e-12, "hat IQR 30 (type 7)");
+    EXPECT(d.non44Onsets == 1, "one onset outside 4/4 skipped");
+    bool k0 = false, k1 = false;
+    for (const auto& o : d.offsets) {
+        if (o.group == DrumGroup::Kick && o.position == 0) k0 = std::abs(o.offsetMs - 10.0) < 1e-9;
+        if (o.group == DrumGroup::Kick && o.position == 1) k1 = std::abs(o.offsetMs + 5.0) < 1e-9;
+    }
+    EXPECT(k0 && k1, "kick +10 ms at position 0 and -5 ms at position 1");
+    Composition noGhost = c;
+    for (auto& n : noGhost.tracks[0].notes)
+        if (n.pitch == 38) n.velocity = 90;
+    const auto d2 = describeDrumWindow(noGhost);
+    EXPECT(d2.ghostShare == std::optional<double>(0.0) && !d2.velocityGap, "no ghosts: share 0, gap unknown");
+    Composition empty = c;
+    empty.tracks[0].notes.clear();
+    const auto d3 = describeDrumWindow(empty);
+    EXPECT(!d3.ghostShare && !d3.velocityGap && !d3.hatIqr && d3.offsets.empty(), "empty window: every value unknown");
+    std::printf("descriptives: done\n");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(metrics_batch_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "units") {
         units();
+        partUnits();  // MG-3708
+        descriptives();
     } else if (mode == "index" && (argc == 3 || argc == 4)) {
         index(argv[2], argc == 4 ? argv[3] : "");
     } else if (mode == "table" && argc == 4) {
         table(argv[2], argv[3]);
+    } else if (mode == "part-units" && argc == 2) {
+        partUnits();
+    } else if (mode == "fixture" && argc == 3) {
+        fixture(argv[2]);
+    } else if (mode == "extract" && argc >= 4 && argc <= 6) {
+        extract(argv[2], argv[3], argc > 4 ? argv[4] : "", argc > 5 ? argv[5] : "");
     } else {
-        std::printf("usage: metrics_batch_check units | table <table.tsv> <expect.tsv> | index <song> [<track name>]\n");
+        std::printf("usage: metrics_batch_check units | table <table.tsv> <expect.tsv> | index <song> [<track name>] | part-units |"
+                    " fixture <dir> | extract <song> <dir> [<map>|-] [<bars>]\n");
         return 2;
     }
     if (failures) {
