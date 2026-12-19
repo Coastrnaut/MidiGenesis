@@ -12,6 +12,7 @@ note Gtr 43 0 480 90
 program Gtr 0 30
 bend Gtr 0 200
 pressure Gtr 0 64
+bend Gtr 480 0
 end Bass 3840
 tempo Bass 0 500000
 meter Bass 0 4 4
