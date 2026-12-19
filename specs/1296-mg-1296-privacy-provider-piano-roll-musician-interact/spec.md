@@ -102,7 +102,8 @@ figure, warm p50 <= p95 <= max, frame count and "33 ms: met" or "33 ms: missed".
 - **FR-003**: The report MUST give, per scene, cold ms, warm p50, p95 and max ms, the warm frame count and the 33 ms
   comparison of the warm p95 ("met", "missed").
 - **FR-004**: Click identity MUST be checked at the same zoom against an independent mapping built from the rectangles
-  drawn in that frame (front-most drawn note), over a deterministic click sample that includes empty pixels and the
+  drawn in that frame (front-most drawn note: of the drawn note rectangles containing the pixel, the one painted
+  last; the active layer is painted after every other layer), over a deterministic click sample that includes empty pixels and the
   centres of drawn notes.
 - **FR-005**: The verdict MUST fail on any click mismatch, naming at most 10 example clicks, whatever the frame times.
 - **FR-006**: The 33 ms comparison MUST be part of the verdict only in optimized builds when the caller asks for it;
