@@ -11,6 +11,14 @@ fallback, and a move that is blocked names the missing prerequisite." Test `back
 (fail: the dependent task stays blocked, or the block gives no reason). Scope: the song session task graph, the plan of
 role tasks with prerequisites (lead plan, harmony and motif foundation, per-section tasks, review).
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Does a skipped optional task carry its skip through a chain (a task whose only route is another skipped optional task)? → A: Yes, each edge is judged alone: a dependent waits only for its direct prerequisites, so a skipped optional prerequisite is satisfied wherever it appears (default; matches the existing direct-prerequisite readiness).
+- Q: Does a failed optional task use its fallback? → A: No. Only the musician's explicit skip (cancelled state) uses the fallback; a failure keeps the dependent blocked so it is not hidden.
+- Q: Where is the fallback text shown? → A: In the readiness report's fallback uses and in the start check's allowed message; wording is the plan author's text, never invented.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Skipping an optional task does not stall the plan (Priority: P1)
