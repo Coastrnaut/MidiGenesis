@@ -495,6 +495,14 @@ add_test(NAME cli.occurrences_join_position
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/occurrences_join_position"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/occurrences_join_position.cmake")
 set_tests_properties(cli.occurrences_join_position PROPERTIES PASS_REGULAR_EXPRESSION "occurrences_join_position: OK" TIMEOUT 600)
+# MG-3717: target check|score name the section where each low CHART family is lowest (text and JSON).
+add_test(NAME cli.target_section_lines
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}/target"
+            "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/target_section_lines"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/target_section_lines.cmake")
+set_tests_properties(cli.target_section_lines PROPERTIES PASS_REGULAR_EXPRESSION "target_section_lines: OK" TIMEOUT 600)
 add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 # MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.

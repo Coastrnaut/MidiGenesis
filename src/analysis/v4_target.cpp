@@ -831,6 +831,118 @@ Json songJson(const SongInput& s, const Rules& r, const Faults& f, const std::ma
     return out;
 }
 
+// ---------------- MG-3717: per-section family scores and located low families ----------------
+
+// The notes, controls and chords of one section, moved so the section starts at tick 0, with the tempo and metre in force
+// at its first bar, one section spanning it and the song's key.
+Composition sectionExcerpt(const Composition& c, const SectionSpan& sec) {
+    Composition e;
+    e.title = c.title;
+    e.key = c.key;
+    e.keyDeclared = c.keyDeclared;
+    e.tempoDeclared = c.tempoDeclared;
+    const Tick start = c.timeMap.barToTick(sec.firstBar), end = c.timeMap.barToTick(sec.firstBar + sec.bars);
+    TimeMap tm(c.timeMap.ppq());
+    tm.setTempoMicros(0, c.timeMap.microsAt(start));
+    const MeterChange m = c.timeMap.meterAtBar(sec.firstBar);
+    tm.setMeters({MeterChange{0, m.numerator, m.denominator}});
+    e.timeMap = tm;
+    Section one;
+    one.label = sec.name;
+    one.startBar = 0;
+    one.bars = sec.bars;
+    e.sections = {one};
+    for (const auto& ch : c.chords) {
+        if (ch.start >= end || ch.start + ch.duration <= start) continue;
+        ChordEvent x = ch;
+        const Tick from = std::max(ch.start, start), to = std::min(ch.start + ch.duration, end);
+        x.start = from - start;
+        x.duration = to - from;
+        e.chords.push_back(x);
+    }
+    for (const auto& tr : c.tracks) {
+        Track t = tr;
+        t.notes.clear();
+        t.controls.clear();
+        for (const auto& n : tr.notes) {
+            if (n.start < start || n.start >= end) continue;
+            Note x = n;
+            x.start = n.start - start;
+            x.duration = std::max<Tick>(1, std::min(n.start + n.duration, end) - n.start);
+            t.notes.push_back(x);
+        }
+        for (const auto& k : tr.controls) {
+            if (k.tick >= end) continue;
+            ControlEvent x = k;
+            x.tick = std::max<Tick>(0, k.tick - start);  // a control before the section is its state at tick 0
+            t.controls.push_back(x);
+        }
+        e.tracks.push_back(std::move(t));
+    }
+    return e;
+}
+
+// section_families: per section of `map`, the six families (score or null) with every graded term.
+Json sectionFamilies(const SongInput& s, const std::vector<SectionSpan>& map, const Rules& r) {
+    Json out = Json::array();
+    for (std::size_t i = 0; i < map.size(); ++i) {
+        const auto values = metricValues(sectionExcerpt(s.song, map[i]));
+        Json families = Json::array();
+        for (const auto& name : chartFamilies()) {
+            Json terms = Json::array();
+            double sum = 0;
+            int known = 0;
+            for (const auto& t : r.terms) {
+                if (t.gate || t.family != name) continue;
+                const auto it = values.find(t.metric);
+                const bool unknown = it == values.end() || it->second.unknown;
+                const double score = unknown ? 0.0 : gradedScore(t, it->second.value);
+                if (!unknown) sum += score, ++known;
+                terms.push(Json(JsonObject{{"metric", Json(t.metric)}, {"score", unknown ? Json() : num(score)},
+                                           {"direction", Json(t.upper ? "lower" : "raise")}}));
+            }
+            families.push(Json(JsonObject{{"family", Json(name)}, {"score", known ? num(sum / known) : Json()}, {"terms", terms}}));
+        }
+        out.push(Json(JsonObject{{"section", Json(static_cast<std::int64_t>(i + 1))}, {"name", Json(map[i].name)},
+                                 {"first_bar", Json(map[i].firstBar + 1)}, {"bars", Json(map[i].bars)}, {"families", families}}));
+    }
+    return out;
+}
+
+// low_sections: for each scored family below the threshold, its lowest section (earliest on ties) and the terms there
+// below 1, lowest first (rules order on ties); v1_score from `parent` (same map) when given.
+Json lowSections(const Json& song, const Json& sections, const Rules& r, const Json* parent) {
+    Json out = Json::array();
+    for (std::size_t f = 0; f < chartFamilies().size(); ++f) {
+        const Json& fam = song["families"].asArray()[f];
+        if (fam["status"].asString() != "scored" || !(fam["score"].asDouble() < r.threshold)) continue;
+        std::size_t best = sections.size();
+        for (std::size_t i = 0; i < sections.size(); ++i) {
+            const Json& sc = sections.asArray()[i]["families"].asArray()[f]["score"];
+            if (sc.isNull()) continue;
+            if (best == sections.size() || sc.asDouble() < sections.asArray()[best]["families"].asArray()[f]["score"].asDouble()) best = i;
+        }
+        if (best == sections.size()) continue;
+        const Json& sec = sections.asArray()[best];
+        const Json& here = sec["families"].asArray()[f];
+        std::vector<std::pair<double, std::size_t>> shortTerms;
+        for (std::size_t k = 0; k < here["terms"].size(); ++k) {
+            const Json& t = here["terms"].asArray()[k];
+            if (!t["score"].isNull() && t["score"].asDouble() < 1.0) shortTerms.push_back({t["score"].asDouble(), k});
+        }
+        std::sort(shortTerms.begin(), shortTerms.end());
+        Json terms = Json::array();
+        for (const auto& [score, k] : shortTerms) terms.push(here["terms"].asArray()[k]);
+        Json row = Json(JsonObject{{"family", fam["family"]}, {"family_score", fam["score"]}, {"section", sec["section"]},
+                                   {"name", sec["name"]}, {"first_bar", sec["first_bar"]}, {"bars", sec["bars"]},
+                                   {"score", here["score"]}});
+        if (parent) row["v1_score"] = parent->asArray()[best]["families"].asArray()[f]["score"];
+        row["terms"] = terms;
+        out.push(row);
+    }
+    return out;
+}
+
 Json rulesJson(const Rules& r, const CheckInputs& in) {
     return Json(JsonObject{{"id", Json(r.id)},          {"version", Json(r.version)},       {"genre", Json(r.genre)},
                            {"genre_source", Json(in.genreSource)}, {"sha256", Json(r.sha256)}, {"provenance", Json(r.provenance)},
@@ -867,6 +979,12 @@ Json checkTarget(const SongInput& v1, const SongInput& v4, const Rules& r, const
     out["inputs"] = Json(JsonObject{{"v1", Json(JsonObject{{"kind", Json(v1.kind)}, {"sha256", Json(v1.sha256)}})},
                                     {"v4", Json(JsonObject{{"kind", Json(v4.kind)}, {"sha256", Json(v4.sha256)}})},
                                     {"plan", sha(in.planSha256)}, {"hook_check", sha(in.hookSha256)}, {"hook_lock", sha(in.hookLockSha256)}});
+    // MG-3717: both songs in the parent's section map.
+    const Json sf1 = sectionFamilies(v1, v1.sections, r), sf4 = sectionFamilies(v4, v1.sections, r);
+    s1["section_families"] = sf1;
+    s1["low_sections"] = lowSections(s1, sf1, r, nullptr);
+    s4["section_families"] = sf4;
+    s4["low_sections"] = lowSections(s4, sf4, r, &sf1);
     out["v1"] = s1;
     out["v4"] = s4;
     out["verdict"] = c4 >= r.threshold ? "PASS" : "FAIL";
@@ -881,7 +999,11 @@ Json scoreTarget(const SongInput& s, const Rules& r, const CheckInputs& in) {
     out["rules"] = rulesJson(r, in);
     out["threshold"] = num(r.threshold);
     out["input"] = Json(JsonObject{{"kind", Json(s.kind)}, {"sha256", Json(s.sha256)}, {"plan", sha(in.planSha256)}});
-    out["song"] = songJson(s, r, f, {}, c);
+    Json song = songJson(s, r, f, {}, c);
+    const Json sf = sectionFamilies(s, s.sections, r);  // MG-3717: the song's own map
+    song["section_families"] = sf;
+    song["low_sections"] = lowSections(song, sf, r, nullptr);
+    out["song"] = song;
     out["verdict"] = c >= r.threshold ? "PASS" : "FAIL";
     return out;
 }

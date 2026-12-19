@@ -3,6 +3,8 @@
 #include <filesystem>
 #include <iostream>
 #include <map>
+#include <iomanip>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -69,6 +71,25 @@ void printText(const mg::Json& report, bool check) {
     std::cout << "; genre " << report["rules"]["genre"].asString() << ")\n";
     for (const auto& g : song["gate"].asArray())
         if (g["status"].asString() == "fail") std::cout << "  " << g["code"].asString() << ": " << g["detail"].dump() << "\n";
+    // MG-3717: where each low family is lowest.
+    auto three = [](const mg::Json& v) {
+        if (v.isNull()) return std::string("n/a");
+        std::ostringstream o;
+        o << std::fixed << std::setprecision(3) << v.asDouble();
+        return o.str();
+    };
+    for (const auto& low : song["low_sections"].asArray()) {
+        const auto first = low["first_bar"].asInt(), last = first + low["bars"].asInt() - 1;
+        std::cout << "  family " << low["family"].asString() << " low in section " << low["section"].asInt() << " \""
+                  << low["name"].asString() << "\" (bars " << first << "-" << last << "): " << three(low["score"]);
+        if (check) std::cout << " (v1 " << three(low["v1_score"]) << ")";
+        std::cout << "; terms: ";
+        if (low["terms"].size() == 0) std::cout << "none";
+        for (std::size_t i = 0; i < low["terms"].size(); ++i)
+            std::cout << (i ? ", " : "") << low["terms"].asArray()[i]["metric"].asString() << " "
+                      << low["terms"].asArray()[i]["direction"].asString();
+        std::cout << "\n";
+    }
 }
 
 }  // namespace

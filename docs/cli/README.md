@@ -435,7 +435,11 @@ else matches v1's hook notes (from `--hook-lock`, an MG-3687 lock over v1's own 
 `"hook": {"lead": LANE, "ids": [logical ids]}`) against v4 by lane, onset and duration, a missing or re-pitched hook note
 failing it; with neither it fails with "hook not measured". The genre is `--genre`, else the chart's dialect, else the file's own, resolved through
 the file's alias table. Exit 0 on a pass (v4 CHART at or above the file's threshold), 5 on a fail, 2 usage, 3 input or rules
-error. `midigenesis target score FILE --rules RULES.json` scores one song with the song-level reasons only. The files
+error. `midigenesis target score FILE --rules RULES.json` scores one song with the song-level reasons only. Both
+commands also score each section (the parent's map in a check, the song's own in a score) and, for every family below
+the threshold, print where it is lowest (MG-3717): `family F low in section S "NAME" (bars A-B): 0.412 (v1 0.733);
+terms: METRIC raise|lower, ...` (no `(v1 ...)` in a score). The JSON carries `section_families` and `low_sections` per
+song. These lines only say where to look; they never change CHART, the gates or the verdict. The files
 under `resources/target/` are synthetic.
 
 #### Read-only whole-song questions
