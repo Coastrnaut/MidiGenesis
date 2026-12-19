@@ -8,13 +8,13 @@ Each seeded instance scores the first diagnostic of its seeded code: Q1 register
 offending text, Q4 non-empty hint. Rates are `rate [Wilson 95% low, high] (hits/scored)`; `-` = not scored. Errors only in the
 primary tables; warnings and notes are listed apart.
 
-Instances: 3725 hand-written seed variants, 30 MG-726 invalid-mode cases.
+Instances: 3825 hand-written seed variants, 30 MG-726 invalid-mode cases.
 
 ## All errors
 
 | Q1 code | Q2 locator | Q3 names offending text | Q4 hint |
 |---|---|---|---|
-| 1.000 [0.999, 1.000] (3025/3025) | 0.992 [0.988, 0.994] (2925/2950) | 0.856 [0.840, 0.871] (1751/2045) | 0.769 [0.753, 0.783] (2325/3025) |
+| 1.000 [0.999, 1.000] (3050/3050) | 0.992 [0.988, 0.994] (2950/2975) | 0.856 [0.840, 0.871] (1751/2045) | 0.770 [0.755, 0.785] (2350/3050) |
 
 ## Errors per stage
 
@@ -32,7 +32,7 @@ Instances: 3725 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | parse | 470 | 465 | 1.000 [0.992, 1.000] (465/465) | 1.000 [0.992, 1.000] (465/465) | 0.952 [0.926, 0.969] (376/395) | 1.000 [0.992, 1.000] (465/465) |
 | patch | 125 | 125 | 1.000 [0.970, 1.000] (125/125) | 1.000 [0.970, 1.000] (125/125) | 1.000 [0.951, 1.000] (75/75) | 1.000 [0.970, 1.000] (125/125) |
 | schema | 400 | 400 | 1.000 [0.990, 1.000] (400/400) | 1.000 [0.990, 1.000] (375/375) | 1.000 [0.987, 1.000] (300/300) | 0.562 [0.514, 0.610] (225/400) |
-| semantic | 335 | 335 | 1.000 [0.989, 1.000] (335/335) | 1.000 [0.989, 1.000] (335/335) | 0.909 [0.869, 0.938] (250/275) | 1.000 [0.989, 1.000] (335/335) |
+| semantic | 360 | 360 | 1.000 [0.989, 1.000] (360/360) | 1.000 [0.989, 1.000] (360/360) | 0.909 [0.869, 0.938] (250/275) | 1.000 [0.989, 1.000] (360/360) |
 | time | 200 | 200 | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.981, 1.000] (200/200) | 0.875 [0.822, 0.914] (175/200) | 1.000 [0.981, 1.000] (200/200) |
 | transaction | 200 | 200 | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.981, 1.000] (200/200) | 0.500 [0.366, 0.634] (25/50) | 0.000 [0.000, 0.019] (0/200) |
 
@@ -133,6 +133,7 @@ Instances: 3725 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.sem.contradiction` | semantic | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.sem.cycle` | semantic | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.sem.duplicate_name` | semantic | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
+| `mgl.sem.ending_not_last` | semantic | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.sem.param_integer` | semantic | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.sem.param_range` | semantic | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.sem.params_without_engine` | semantic | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
@@ -170,6 +171,7 @@ Instances: 3725 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `lint.register.missing` | lint | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `lint.theme.bar_sum` | lint | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `lint.theme.barline_crossing` | lint | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
+| `lint.theme.key_mismatch` | lint | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `lint.theme.loop_length` | lint | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `lint.theme.section_length` | lint | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `lint.theme.strong_beat_chord` | lint | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
@@ -180,6 +182,8 @@ Instances: 3725 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.compile.density_strong_beats` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.drum_map` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.empty_track` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
+| `mgl.compile.ending` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 0.000 [0.000, 0.133] (0/25) |
+| `mgl.compile.energy_arranged` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 0.000 [0.000, 0.133] (0/25) |
 | `mgl.compile.engine_fallback` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.max_leap` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.no_sections` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | - | - | 1.000 [0.867, 1.000] (25/25) |
@@ -236,6 +240,12 @@ Instances: 3725 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.decompile.sections` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.unrepresentable` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.duration` | value | internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*) |
+| `mgl.fill.bars` | value | raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it |
+| `mgl.fill.locked` | value | raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it |
+| `mgl.fill.no_bar_before` | value | raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it |
+| `mgl.fill.section_override` | value | raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it |
+| `mgl.fill.unknown_section` | value | raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it |
+| `mgl.fill.unknown_track` | value | raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it |
 | `mgl.fmt.unrepresentable` | format | no plan that loads has a value the canonical text cannot express; kept as a defensive formatter guard |
 | `mgl.harm.locked` | harmony | raised by the harmony apply API on a composition with locked chords, not by plan input |
 | `mgl.harm.transpose_range` | harmony | raised by the harmony transpose API, not by plan input |
@@ -260,6 +270,9 @@ Instances: 3725 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.patch.timeline_mismatch` | patch | needs a base composition (locks or another time map); the census compiles without a base |
 | `mgl.pitch` | value | internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*) |
 | `mgl.preview.too_large` | limit | resource limit far above the census inputs; the MG-166 robustness tests exercise it |
+| `mgl.scaffold.bad_key` | value | raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it |
+| `mgl.scaffold.format` | value | raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it |
+| `mgl.scaffold.unknown_template` | value | raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it |
 | `mgl.schema.encoding` | schema | shadowed for text input: the JSON parser refuses invalid UTF-8 and unpaired surrogates first (mgl.schema.json_parse) |
 | `mgl.schema.too_deep` | schema | the JSON reader's depth cap is reached first for deeper groups; the text form reports mgl.parse.too_deep |
 | `mgl.schema.too_large` | schema | resource limit far above the census inputs; the MG-166 robustness tests exercise it |

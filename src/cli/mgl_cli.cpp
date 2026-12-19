@@ -24,11 +24,13 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/contrast.h"
 #include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/coverage.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/exit_codes.h"
+#include "midigenesis/mgl/fill.h"
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/grammar_export.h"
 #include "midigenesis/mgl/schema.h"
@@ -41,6 +43,7 @@
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/register_plan.h"
 #include "midigenesis/mgl/robustness.h"
+#include "midigenesis/mgl/scaffold.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "option_table.h"
@@ -62,7 +65,8 @@ int usage(const std::string& why = {}) {
                  "      validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song\n"
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
-                 "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT]\n"
+                 "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme]\n"
+                 "      --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure\n"
                  "      --drum-feel (0..100, default 0) moves each drum a little and changes its loudness, by its place in the bar;\n"
                  "      the same seed gives the same feel. Its values are a convention, not measured\n"
                  "  midigenesis mgl inspect PLAN [--base FILE.mgproj]\n"
@@ -75,7 +79,12 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl coverage [--out FILE]\n"
                  "  midigenesis mgl grammar [--json | --schema] [--out FILE]\n"
                  "  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...\n"
-                 "  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]\n";
+                 "  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]\n"
+                 "  midigenesis mgl contrast PLAN [--seed N] [--json]\n"
+                 "      lists, for each pair of neighbouring sections, what each track plays; a report, never a score\n"
+                 "  midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]\n"
+                 "      (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
+                 "  midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]\n";
     return code(CliExit::Usage);
 }
 
@@ -376,6 +385,7 @@ int cmdCompile(const Args& a) {
         o.engineMode = *m;
     }
     o.followChords = a.has("follow-chords");  // MG-1539: lead engines follow the chords (off by default)
+    o.songTheme = a.has("song-theme");  // MG-1474: one song-level stream per lead track (off by default)
     if (a.has("drum-feel")) {  // MG-2072
         const auto percent = parseSeed(a.get("drum-feel"));
         if (!percent || *percent > 100) return usage("--drum-feel must be a whole percentage, 0..100");
@@ -392,6 +402,11 @@ int cmdCompile(const Args& a) {
     if (!doc) return ec;
     auto r = mgl::compile(*doc, o);
     printDiagnostics(a.positional[0], r.diagnostics);
+    for (const auto& e : r.phraseStructure) {  // MG-1474: only with --song-theme
+        std::cerr << "phrase structure: " << e.track << " " << e.section << ":";
+        for (const auto& l : e.labels) std::cerr << " " << l;
+        std::cerr << "\n";
+    }
     if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
     const Composition& c = *r.composition;
     if (base)
@@ -568,6 +583,98 @@ int cmdPatch(const Args& a) {
     for (const auto& s : r.diff.planPaths) paths.push(Json(s));
     receipt["planPaths"] = paths;
     std::cout << receipt.dump(2) << "\n";
+    return 0;
+}
+
+// MG-3756: the section-to-section contrast readout (report only).
+int cmdContrast(const Args& a) {
+    if (a.positional.size() != 1) return usage("contrast takes exactly one PLAN");
+    std::uint64_t seed = 1;
+    if (a.has("seed")) {
+        auto s = parseSeed(a.get("seed"));
+        if (!s) return usage("--seed must be a whole number 0..2^64-1");
+        seed = *s;
+    }
+    int ec = 0;
+    auto doc = loadPlan(a.positional[0], ec);
+    if (!doc) return ec;
+    auto r = mgl::sectionContrast(*doc, seed);
+    if (!r.ok) {
+        printDiagnostics(a.positional[0], r.diagnostics);
+        return code(mgl::cliExitCode(r.diagnostics));
+    }
+    if (a.has("json")) std::cout << mgl::contrastJson(r).dump(2) << "\n";
+    else std::cout << mgl::contrastText(r);
+    return 0;
+}
+
+// MG-3758: a fill into the next section as one transaction (the patch command's rules: dry run or both outputs, locks refused).
+int cmdFill(const Args& a) {
+    if (a.positional.size() != 2) return usage("fill takes PLAN and PROJECT");
+    if (!a.has("track") || !a.has("before") || !a.has("seed")) return usage("fill needs --track, --before and --seed");
+    const bool dry = a.has("dry-run");
+    const bool outs = a.has("out-plan") && a.has("out-project");
+    if (dry == outs || (dry && (a.has("out-plan") || a.has("out-project"))))
+        return usage("fill needs either --dry-run or both --out-plan and --out-project");
+    mgl::FillRequest req;
+    req.track = a.get("track");
+    req.beforeSection = a.get("before");
+    auto seed = parseSeed(a.get("seed"));
+    if (!seed) return usage("--seed must be a whole number 0..2^64-1");
+    req.seed = *seed;
+    if (a.has("bars")) {
+        auto b = parseSeed(a.get("bars"));
+        if (!b || *b > 1000) return usage("--bars must be a whole number 1..4");
+        req.bars = static_cast<int>(*b);
+    }
+    if (a.has("strategy")) req.strategy = a.get("strategy");
+    int ec = 0;
+    auto p = loadProjectPair(a.positional[0], a.positional[1], ec);
+    if (!p) return ec;
+    auto plan = mgl::planFill(*p, req);
+    if (!plan.ok()) {
+        std::cerr << "error: [" << plan.error().code << "] " << plan.error().message << "\n";
+        return code(CliExit::Validation);
+    }
+    const Composition before = p->score;
+    auto r = mgl::applyTransaction(*p, plan.value().transaction);
+    printDiagnostics(a.positional[0], r.diagnostics);
+    if (!r.ok) return code(mgl::cliExitCode(r.diagnostics));
+    if (int rc = refuseLocked(before, p->score); rc != 0) return rc;
+    if (!dry) {
+        auto planOut = planText(p->plan, endsWith(a.get("out-plan"), ".json"), a.get("out-plan"), ec);
+        if (!planOut) return ec;
+        if (int w = writeText(a.get("out-plan"), *planOut)) return w;
+        if (auto ps = saveProject(a.get("out-project"), p->score); !ps) {
+            std::cerr << "error: cannot write '" << a.get("out-project") << "': " << ps.error().message << "\n";
+            return code(CliExit::Io);
+        }
+    }
+    Json receipt = Json::object();
+    receipt["ok"] = true;
+    receipt["dryRun"] = dry;
+    receipt["beforeRevision"] = r.beforeRevision;
+    receipt["afterRevision"] = r.afterRevision;
+    receipt["fromBar"] = plan.value().fromBar;
+    receipt["toBar"] = plan.value().toBar;
+    receipt["notesAdded"] = static_cast<std::int64_t>(r.diff.notesAdded.size());
+    receipt["notesRemoved"] = static_cast<std::int64_t>(r.diff.notesRemoved.size());
+    receipt["notesModified"] = static_cast<std::int64_t>(r.diff.notesModified.size());
+    std::cout << receipt.dump(2) << "\n";
+    return 0;
+}
+
+// MG-3761: an MGL skeleton from an arrangement template.
+int cmdScaffold(const Args& a) {
+    if (!a.positional.empty()) return usage("scaffold takes no positional arguments");
+    if (!a.has("template")) return usage("scaffold needs --template ID");
+    mgl::ScaffoldOptions o;
+    o.templateId = a.get("template");
+    if (a.has("key")) o.key = a.get("key");
+    auto text = mgl::scaffoldText(o);
+    if (!text.ok()) return usage("[" + text.error().code + "] " + text.error().message);
+    if (a.has("out")) return writeText(a.get("out"), text.value());
+    std::cout << text.value();
     return 0;
 }
 
@@ -760,8 +867,23 @@ int runMglCommand(int argc, char** argv) {
         if (!i.error.empty()) return usage(i.error);
         return cmdImport(i);
     }
+    if (sub == "contrast") {  // MG-3756
+        Args k = parseArgs(argc, argv, 3, {"seed"}, {"json"});
+        if (!k.error.empty()) return usage(k.error);
+        return cmdContrast(k);
+    }
+    if (sub == "fill") {  // MG-3758
+        Args f = parseArgs(argc, argv, 3, {"track", "before", "seed", "bars", "strategy", "out-plan", "out-project"}, {"dry-run"});
+        if (!f.error.empty()) return usage(f.error);
+        return cmdFill(f);
+    }
+    if (sub == "scaffold") {  // MG-3761
+        Args t = parseArgs(argc, argv, 3, {"template", "key", "out"}, {});
+        if (!t.error.empty()) return usage(t.error);
+        return cmdScaffold(t);
+    }
     const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel"};
-    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords"};
+    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
     if (sub == "validate") return cmdValidate(a);

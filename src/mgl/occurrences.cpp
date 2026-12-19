@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstdlib>
 #include <deque>
 #include <map>
 #include <set>
@@ -10,6 +11,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/note_events.h"
+#include "midigenesis/midi/smf.h"
 
 namespace mg::chart {
 namespace {
@@ -288,6 +290,133 @@ Result<Json> joinTrace(const std::vector<Json>& traces, const std::string& trace
     out["trace_sha256"] = sha256Hex(traceText);
     out["before_sha256"] = sha256Hex(beforeText);
     out["after_sha256"] = sha256Hex(afterText);
+    out["occurrences"] = list;
+    return out;
+}
+
+// ---------------- MG-3718: matching by position ----------------
+
+std::int64_t positionTolerance(int ticksPerQuarter) { return std::max<std::int64_t>(1, ticksPerQuarter / 8); }
+
+Result<std::pair<std::vector<PositionNote>, int>> positionNotes(const std::vector<std::uint8_t>& smf) {
+    using R = Result<std::pair<std::vector<PositionNote>, int>>;
+    auto file = midi::readSmf(smf);
+    if (!file) return R::fail("occurrences.midi", file.error().message);
+    auto events = midi::noteEvents(smf);
+    if (!events) return R::fail("occurrences.midi", events.error().message);
+    std::vector<PositionNote> out;
+    for (const auto& e : events.value()) out.push_back({e.trackName, e.onset, e.end - e.onset, e.pitch, e.id});
+    return std::make_pair(std::move(out), file.value().division);
+}
+
+PositionMatch matchByPosition(const std::vector<PositionNote>& before, const std::vector<PositionNote>& after, std::int64_t tolerance) {
+    PositionMatch m;
+    std::map<std::string, std::vector<std::size_t>> laneB, laneA;
+    for (std::size_t i = 0; i < before.size(); ++i) laneB[before[i].lane].push_back(i);
+    for (std::size_t k = 0; k < after.size(); ++k) laneA[after[k].lane].push_back(k);
+    std::vector<bool> usedA(after.size(), false), pairedB(before.size(), false);
+    for (const bool samePitch : {true, false})
+        for (const auto& [lane, bs] : laneB) {
+            const auto it = laneA.find(lane);
+            if (it == laneA.end()) continue;
+            for (const std::size_t i : bs) {
+                if (pairedB[i]) continue;
+                const auto& b = before[i];
+                std::size_t best = after.size();
+                auto rank = [&](std::size_t k) {
+                    const auto& a = after[k];
+                    return std::make_tuple(std::llabs(a.onset - b.onset), std::llabs(a.duration - b.duration), std::abs(a.pitch - b.pitch), k);
+                };
+                for (const std::size_t k : it->second) {
+                    const auto& a = after[k];
+                    if (usedA[k] || std::llabs(a.onset - b.onset) > tolerance || std::llabs(a.duration - b.duration) > tolerance ||
+                        (samePitch && a.pitch != b.pitch))
+                        continue;
+                    if (best == after.size() || rank(k) < rank(best)) best = k;
+                }
+                if (best < after.size()) usedA[best] = true, pairedB[i] = true, m.pairs.push_back({i, best});
+            }
+        }
+    std::sort(m.pairs.begin(), m.pairs.end());
+    for (std::size_t i = 0; i < before.size(); ++i)
+        if (!pairedB[i]) m.beforeOnly.push_back(i);
+    for (std::size_t k = 0; k < after.size(); ++k)
+        if (!usedA[k]) m.afterOnly.push_back(k);
+    return m;
+}
+
+Result<Json> joinByPosition(const Json& before, const std::string& beforeText, const std::vector<std::uint8_t>& beforeMidi,
+                            const Json& after, const std::string& afterText, const std::vector<std::uint8_t>& afterMidi) {
+    for (const Json* s : {&before, &after})
+        if ((*s)["schema"].asString() != kOccurrencesSchema || !(*s)["rows"].isArray())
+            return refuse<Json>("occurrences.schema", "not an mg.export.occurrences/1 sidecar");
+    const std::string sb = sha256Hex(beforeMidi), sa = sha256Hex(afterMidi);
+    if (before["midi_sha256"].asString() != sb)
+        return refuse<Json>("occurrences.midi_mismatch", "--before-midi is not the file the before sidecar names (midi_sha256)");
+    if (after["midi_sha256"].asString() != sa)
+        return refuse<Json>("occurrences.midi_mismatch", "--after-midi is not the file the after sidecar names (midi_sha256)");
+    auto nb = positionNotes(beforeMidi);
+    if (!nb) return nb.error();
+    auto na = positionNotes(afterMidi);
+    if (!na) return na.error();
+    auto ids = [](const Json& s) {
+        std::map<std::string, Json> m;
+        for (const auto& r : s["rows"].asArray()) m[r["midi_id"].asString()] = r["logical_id"];
+        return m;
+    };
+    const auto ib = ids(before), ia = ids(after);
+    const auto& b = nb.value().first;
+    const auto& a = na.value().first;
+    for (const auto& n : b)
+        if (!ib.count(n.midiId)) return refuse<Json>("occurrences.lineage_missing", "the before sidecar has no note " + n.midiId);
+    for (const auto& n : a)
+        if (!ia.count(n.midiId)) return refuse<Json>("occurrences.lineage_missing", "the after sidecar has no note " + n.midiId);
+    const std::int64_t tol = positionTolerance(nb.value().second);
+    const PositionMatch m = matchByPosition(b, a, tol);
+    // Bars (from 1) for the `section` field: the before file's time map, or the after file's for an added note.
+    auto barsOf = [](const std::vector<std::uint8_t>& bytes) -> std::optional<TimeMap> {
+        auto f = midi::readSmf(bytes);
+        if (!f) return std::nullopt;
+        midi::ImportReport report;
+        auto c = midi::smfToComposition(f.value(), report);
+        if (!c) return std::nullopt;
+        return c.value().timeMap;
+    };
+    const auto mb = barsOf(beforeMidi), ma = barsOf(afterMidi);
+    auto where = [](const std::optional<TimeMap>& t, std::int64_t tick) {
+        return Json("bar " + std::to_string(t ? t->tickToBar(std::max<std::int64_t>(0, tick)).bar + 1 : 0));
+    };
+    auto occ = [&](const char* kind, const PositionNote* x, const PositionNote* y) {
+        const PositionNote& at = x ? *x : *y;
+        Json o = Json::object();
+        o["occurrence_id"] = "position:" + at.lane + "@" + std::to_string(at.onset) + "/" + std::to_string(at.pitch);
+        o["kind"] = kind;
+        o["lane"] = at.lane;
+        o["section"] = x ? where(mb, x->onset) : where(ma, y->onset);
+        o["logical_before"] = x ? ib.at(x->midiId) : Json();
+        o["logical_after"] = y ? ia.at(y->midiId) : Json();
+        o["before"] = x ? Json(JsonObject{{"onset", Json(x->onset)}, {"duration", Json(x->duration)}, {"pitch", Json(x->pitch)}}) : Json();
+        o["after"] = y ? Json(JsonObject{{"onset", Json(y->onset)}, {"duration", Json(y->duration)}, {"pitch", Json(y->pitch)}}) : Json();
+        return o;
+    };
+    Json list = Json::array();
+    std::int64_t changed = 0;
+    for (const auto& [i, k] : m.pairs)
+        if (b[i].pitch != a[k].pitch) list.push(occ("changed", &b[i], &a[k])), ++changed;
+    for (const auto i : m.beforeOnly) list.push(occ("removed", &b[i], nullptr));
+    for (const auto k : m.afterOnly) list.push(occ("added", nullptr, &a[k]));
+    Json out = Json::object();
+    out["schema"] = kOccurrencesJoinSchema;
+    out["match"] = "position";
+    out["tolerance_ticks"] = tol;
+    out["trace_sha256"] = Json();
+    out["before_sha256"] = sha256Hex(beforeText);
+    out["after_sha256"] = sha256Hex(afterText);
+    out["before_midi_sha256"] = sb;
+    out["after_midi_sha256"] = sa;
+    out["counts"] = JsonObject{{"matched", Json(static_cast<std::int64_t>(m.pairs.size()) - changed)}, {"changed", Json(changed)},
+                               {"removed", Json(static_cast<std::int64_t>(m.beforeOnly.size()))},
+                               {"added", Json(static_cast<std::int64_t>(m.afterOnly.size()))}};
     out["occurrences"] = list;
     return out;
 }

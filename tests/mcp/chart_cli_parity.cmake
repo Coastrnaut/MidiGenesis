@@ -33,6 +33,9 @@ cli(export-credit midi-export "${FIXTURE}" --dialect funk --credit "Parity Test"
 
 # Refusals.
 cli(bad-extract chart-extract "${FIXTURE}" --dialect funk --section 999 --lane BASS --boundary-policy preserve)
+# MG-3765: a section selector, and one past the matches (a bad argument).
+cli(sel-extract chart-extract "${FIXTURE}" --dialect funk --section "refrain[last]" --lane BASS --boundary-policy preserve)
+cli(bad-sel chart-extract "${FIXTURE}" --dialect funk --section "refrain[9]" --lane BASS --boundary-policy preserve)
 file(READ "${WORK}/req.json" req)
 string(JSON req SET "${req}" path [["C:/Windows/win.ini"]])
 file(WRITE "${WORK}/req-path.json" "${req}")

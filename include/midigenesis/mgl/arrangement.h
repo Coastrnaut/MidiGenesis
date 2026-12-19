@@ -25,6 +25,9 @@ namespace mg::mgl {
 // lengthens the notes kept by DENSITY over the time of the dropped notes (0 = gaps, the MG-164 default). Validated
 // like an integer engine parameter 0..1; the compiler removes it before running the engine.
 inline constexpr const char* kDensityModeParam = "density_mode";
+// MG-3756: a track parameter (track level only, any engine) used with ARRANGE ENERGY: the track rests in sections whose
+// ENERGY is below this value (0..1). Removed before the engine runs, like density_mode.
+inline constexpr const char* kEnergyEntryParam = "energy_entry";
 
 
 struct ArrangementSection {

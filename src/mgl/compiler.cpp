@@ -195,6 +195,19 @@ void thinByDensity(std::vector<Note>& notes, double d, bool sustain = false, Tic
     notes = std::move(kept);
 }
 
+// MG-3756 ARRANGE ENERGY: keeps the onsets (distinct note starts, in time order) whose index i satisfies floor((i + 1) * d) >
+// floor(i * d), with every note that starts there, so a chord stays whole and the rhythm thins evenly; d >= 1 keeps all.
+void thinOnsets(std::vector<Note>& notes, double d) {
+    if (!(d < 1.0)) return;
+    std::set<Tick> distinct;  // ticks are a total order, so the set gives one fixed sequence
+    for (const auto& n : notes) distinct.insert(n.start);
+    const std::vector<Tick> starts(distinct.begin(), distinct.end());
+    std::set<Tick> kept;
+    for (std::size_t i = 0; i < starts.size(); ++i)
+        if (d > 0.0 && std::floor(static_cast<double>(i + 1) * d) > std::floor(static_cast<double>(i) * d)) kept.insert(starts[i]);
+    std::erase_if(notes, [&](const Note& n) { return !kept.count(n.start); });
+}
+
 std::string fmtDensity(double v) {
     char buf[32];
     std::snprintf(buf, sizeof buf, "%g", v);
@@ -325,6 +338,91 @@ MotifDef themeMotif(const std::string& name, const char* kind, const std::string
     return m;
 }
 
+// MG-1474: one two-bar phrase of a lead section: the onsets relative to the phrase start and the successive intervals of
+// the highest pitch at each onset.
+struct PhraseShape {
+    std::vector<Tick> onsets;
+    std::vector<int> intervals;
+    bool operator==(const PhraseShape& o) const { return onsets == o.onsets && intervals == o.intervals; }
+};
+
+struct PendingPhrases {
+    std::size_t track = 0, section = 0;
+    std::string trackName, sectionName;
+    std::vector<PhraseShape> phrases;
+};
+
+std::vector<PhraseShape> phraseShapes(const std::vector<Note>& notes, const TimeMap& tm, int startBar, Tick s0, Tick s1) {
+    std::vector<PhraseShape> out;
+    Tick p0 = s0;
+    for (int bar = startBar; p0 < s1; bar += 2) {
+        const Tick len = tm.ticksPerBar(bar) + tm.ticksPerBar(bar + 1);
+        if (len <= 0) break;
+        const Tick p1 = std::min(s1, p0 + len);
+        std::map<Tick, int> top;  // onset -> highest pitch
+        for (const Note& n : notes)
+            if (n.start >= p0 && n.start < p1) {
+                auto [it, fresh] = top.emplace(n.start - p0, n.pitch);
+                if (!fresh) it->second = std::max(it->second, static_cast<int>(n.pitch));
+            }
+        PhraseShape ps;
+        int prev = -1;
+        for (const auto& [t, pitch] : top) {
+            ps.onsets.push_back(t);
+            if (prev >= 0) ps.intervals.push_back(pitch - prev);
+            prev = pitch;
+        }
+        out.push_back(std::move(ps));
+        p0 = p1;
+    }
+    return out;
+}
+
+bool similarPhrase(const PhraseShape& a, const PhraseShape& b) {
+    if (a.onsets == b.onsets) return true;
+    const std::size_t n = std::min(a.intervals.size(), b.intervals.size());
+    std::size_t equal = 0;
+    for (std::size_t i = 0; i < n; ++i) equal += a.intervals[i] == b.intervals[i] ? 1 : 0;
+    return equal >= 1 && 2 * equal >= n;
+}
+
+std::string phraseLetter(std::size_t i) {
+    std::string s(1, static_cast<char>('A' + i % 26));
+    if (i >= 26) s += std::to_string(i / 26 + 1);
+    return s;
+}
+
+// MG-1474 (FR-005): labels in song order per track, against the track's earlier distinct phrases.
+std::vector<PhraseStructureEntry> labelPhrases(std::vector<PendingPhrases> pending) {
+    std::stable_sort(pending.begin(), pending.end(),
+                     [](const PendingPhrases& x, const PendingPhrases& y) { return std::tie(x.track, x.section) < std::tie(y.track, y.section); });
+    std::vector<PhraseStructureEntry> out;
+    std::map<std::size_t, std::vector<PhraseShape>> distinct;  // per track, in order of first appearance
+    for (const auto& p : pending) {
+        auto& reps = distinct[p.track];
+        PhraseStructureEntry e{p.trackName, p.sectionName, p.section, {}};
+        for (const PhraseShape& ps : p.phrases) {
+            if (ps.onsets.empty()) {
+                e.labels.push_back("-");
+                continue;
+            }
+            std::optional<std::size_t> exact, close;
+            for (std::size_t r = 0; r < reps.size() && !exact; ++r) {
+                if (reps[r] == ps) exact = r;
+                else if (!close && similarPhrase(reps[r], ps)) close = r;
+            }
+            if (exact) e.labels.push_back(phraseLetter(*exact));
+            else if (close) e.labels.push_back(phraseLetter(*close) + "'");
+            else {
+                e.labels.push_back(phraseLetter(reps.size()));
+                reps.push_back(ps);
+            }
+        }
+        out.push_back(std::move(e));
+    }
+    return out;
+}
+
 }  // namespace
 
 std::string sourceKindName(SourceKind k) {
@@ -440,6 +538,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     std::vector<std::vector<std::pair<std::string, CadenceCheck>>> cadenceChecks(cadences.size());
     std::map<std::size_t, std::size_t> voicedChords;  // MG-1518: per harmony with VOICING that a chord track plays
     std::size_t total = 0, clipped = 0;
+    std::size_t energyRested = 0, energyThinned = 0, energyDoubled = 0;  // MG-3756 ARRANGE ENERGY
     // MG-1271: the key of a cell's random streams. Name (default) keeps today's "mgl/<track>/<section>" so every output
     // stays byte-identical; Position uses the track index and the index of the first section entry with that name, so
     // renaming a track or a section leaves its notes unchanged.
@@ -455,6 +554,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             }
         return "mgl/t" + std::to_string(cl.track) + "/s" + std::to_string(first);
     };
+    std::vector<PendingPhrases> pendingPhrases;  // MG-1474
     for (const auto& cell : a.cells) {
         const ArrangementTrack& at = a.tracks[cell.track];
         const ArrangementSection& sec = a.sections[cell.section];
@@ -471,6 +571,18 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         out1.loc = ts.loc;
         const Tick s0 = sec.startTick, s1 = sec.endTick;
         if (!cell.engine.empty()) {
+            // MG-3756 ARRANGE ENERGY: a support role (or a track with PARAM energy_entry) rests in a section whose ENERGY is below its entry.
+            if (doc.arrangeEnergy && cell.energyStart) {
+                std::optional<double> entry;
+                if (auto ee = cell.params.find(kEnergyEntryParam); ee != cell.params.end()) entry = ee->second;
+                else if (at.role == TrackRole::Pad || at.role == TrackRole::Strings || at.role == TrackRole::Arpeggio || at.role == TrackRole::Winds ||
+                         at.role == TrackRole::Brass || at.role == TrackRole::Percussion)
+                    entry = 0.4;
+                if (entry && *cell.energyStart < *entry) {
+                    ++energyRested;
+                    continue;
+                }
+            }
             // MG-897: the engine family picks the realising engine (Declared: the plan's engine, unchanged).
             ++out.familyCounts.engineCells;
             const std::optional<std::string> familyPick = gen::familyEngine(reg, options.engineFamily, at.role, cell.engine);
@@ -504,6 +616,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             in.form.tension = sec.tension;
             for (const auto& cp : cadences)
                 if (cp.start >= s0 && cp.start < s1) in.form.cadences.push_back({cp.start, cp.end, cp.type, cp.root, cadenceTargets(cp)});
+            in.params.erase(kEnergyEntryParam);  // MG-3756: a track parameter, never passed to the engine
             bool sustain = false;  // MG-621: density_mode is a track parameter, never passed to the engine
             if (auto dm = in.params.find(kDensityModeParam); dm != in.params.end()) {
                 sustain = dm->second >= 0.5;
@@ -529,7 +642,12 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                         if (p.name == "chord_snap") in.params["chord_snap"] = 1.0;
                 }
             // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always announced.
-            const RandomStream cellStream = root.substream(cellKey(cell));
+            // MG-1474 (only with options.songTheme): a lead track's engine runs draw from one stream for the whole song.
+            const bool songThemeCell = options.songTheme && at.role == TrackRole::Lead;
+            const RandomStream cellStream = root.substream(
+                !songThemeCell ? cellKey(cell)
+                : options.cellSeedKeys == CellSeedKeys::Name ? "mgl/" + at.name + "/song_theme"
+                                                             : "mgl/t" + std::to_string(cell.track) + "/song_theme");
             gen::SectionRun run;
             if (options.engineFallback) run = gen::runWithFallback(reg, cellEngine, in, cellStream);
             else {
@@ -570,6 +688,30 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                             "track " + at.name + " in section " + sec.name + ": DENSITY " + fmtDensity(*cell.density) + " leaves no note on a strong beat", tpath,
                             ts.loc, "raise DENSITY, or use an engine with notes on the beat (the kept notes are evenly spaced, not metrically chosen)");
             }
+            // MG-3756 ARRANGE ENERGY: below 0.5 pitched cells keep the share 0.4 + 1.2 e of their notes (the DENSITY thinning); from 0.7
+            // pitched cells other than the bass double their strong-beat notes an octave up where the register has room.
+            if (doc.arrangeEnergy && cell.energyStart && at.role != TrackRole::Drums && at.role != TrackRole::Percussion) {
+                const double e = *cell.energyStart;
+                if (e < 0.5) {
+                    const std::size_t before = out1.notes.size();
+                    thinOnsets(out1.notes, 0.4 + 1.2 * e);
+                    if (out1.notes.size() < before) ++energyThinned;
+                } else if (e >= 0.7 && at.role != TrackRole::Bass) {
+                    std::vector<Note> added;
+                    for (const auto& n : out1.notes) {
+                        if (!isStrongBeat(tl, n.start) || n.pitch + 12 > std::min(in.high, 127)) continue;
+                        const auto same = [&](const Note& o) { return o.start == n.start && o.pitch == n.pitch + 12; };
+                        if (std::any_of(out1.notes.begin(), out1.notes.end(), same) || std::any_of(added.begin(), added.end(), same)) continue;
+                        Note up = n;
+                        up.pitch += 12;
+                        added.push_back(up);
+                    }
+                    if (!added.empty()) {
+                        ++energyDoubled;
+                        out1.notes.insert(out1.notes.end(), added.begin(), added.end());
+                    }
+                }
+            }
             // MG-637: VARIATION moves a seeded share of the engine notes to neighbouring chord tones (drums: velocity spread).
             if (cell.variation && *cell.variation > 0.0)
                 applyVariation(out1.notes, *cell.variation, at.role == TrackRole::Drums || at.role == TrackRole::Percussion, c.chords, c.key, in.low, in.high,
@@ -608,6 +750,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 gen::tr::applyBoundaryTransition(out1.notes, in.form, ctx, s0, s1, at.role, in.low, in.high);
             else if (options.engineMode == gen::EngineMode::BoundaryAware && at.role == TrackRole::Lead)
                 gen::applyBoundaryClose(out1.notes, in.form, ctx, s1, in.low, in.high);
+            if (songThemeCell)  // MG-1474: the phrase structure of the section as written
+                pendingPhrases.push_back({cell.track, cell.section, at.name, sec.name, phraseShapes(out1.notes, c.timeMap, in.startBar, s0, s1)});
         } else if (!cell.theme.empty()) {
             ++out.familyCounts.authoredCells;  // MG-897: authored material, identical across engine families
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's
@@ -712,6 +856,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 if (placed > 0)
                     out.motifOccurrences.push_back({theme, at.name, sec.name, c.timeMap.tickToBar(statementStart).bar + 1, static_cast<int>(statement) + 1, operation, placed});
             }
+            // MG-3760: KEY_CHANGE FOLLOW (default) moves the authored notes by the tonic move of a modulation; KEEP leaves them as written.
+            if (doc.key && ts.keyChange.value_or("follow") != "keep") followKeyChanges(out1.notes, harm.spans, c.key.tonic);
             // MG-620: FOLLOW HARMONY bends the tiled theme to the sounding chords (snap strong beats or transpose per chord).
             if (followsHarmony(ts)) followHarmony(out1.notes, c.chords, tl, c.key, ts.follow->mode.value_or(FollowMode::Snap));
         } else {
@@ -728,6 +874,11 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         }
         cells.push_back(std::move(out1));
     }
+    if (doc.arrangeEnergy)  // MG-3756
+        note(ds, "mgl.compile.energy_arranged",
+             "ARRANGE ENERGY: " + std::to_string(energyRested) + " cells rest, " + std::to_string(energyThinned) + " thinned, " + std::to_string(energyDoubled) +
+                 " doubled",
+             "/arrange", doc.loc);
     // MG-673 (R6-013): a cadence point played by pitched ENGINE tracks where none has a note in the cadence chord, or
     // where a track with a note there misses its target, is declared but not realised (warning; exit code unchanged).
     for (std::size_t ci = 0; ci < cadences.size(); ++ci) {
@@ -854,6 +1005,47 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             }
     }
 
+    // 5d. MG-3759: the ENDING of the last section, after every other change to the notes the plan made (locked notes stay).
+    if (!doc.sections.empty() && doc.sections.back().ending) {
+        const std::size_t last = doc.sections.size() - 1;
+        const SectionStmt& s = doc.sections[last];
+        const int lastBar = a.sections[last].startBar + s.bars - 1;
+        const Tick end = a.sections[last].endTick;
+        std::size_t touched = 0;
+        if (*s.ending == "hit") {
+            auto hit = tl.positionToTick(BeatPosition{lastBar, s.endingBeat.value_or(Rational(1, 1))});
+            auto barStart = tl.barStart(lastBar);
+            if (hit.ok() && barStart.ok())
+                for (auto& x : cells) {
+                    if (x.origin == "base_lock" || x.sectionIndex != last) continue;
+                    const TrackStmt& ts = doc.tracks[x.track];
+                    auto inst = theory::findInstrument(a.tracks[x.track].instrument);
+                    const theory::InstrumentProfile prof = inst.ok() ? inst.value() : theory::defaultInstrumentFor(c.tracks[x.track].role);
+                    int low = prof.low, high = prof.high;
+                    if (ts.registerLow && ts.registerHigh) {
+                        auto lo = pitchToMidi(*ts.registerLow), hi = pitchToMidi(*ts.registerHigh);
+                        if (lo.ok() && hi.ok()) { low = lo.value(); high = hi.value(); }
+                    }
+                    if (applyEndingHit(x.notes, barStart.value(), hit.value(), end, c.tracks[x.track].role, c.chords, low, high)) ++touched;
+                }
+            note(ds, "mgl.compile.ending", "ENDING HIT in section " + s.name + ": " + std::to_string(touched) + " tracks end on one hit at bar " +
+                                               std::to_string(lastBar) + " beat " + beatToString(s.endingBeat.value_or(Rational(1, 1))),
+                 idx("sections", last) + "/ending", s.loc);
+        } else {
+            const int bars = std::clamp(s.endingBars.value_or(2), 1, s.bars);
+            auto from = tl.barStart(lastBar - bars + 1);
+            if (from.ok())
+                for (auto& x : cells) {
+                    if (x.origin == "base_lock" || x.sectionIndex != last || x.notes.empty()) continue;
+                    applyEndingFade(x.notes, from.value(), end);
+                    ++touched;
+                }
+            note(ds, "mgl.compile.ending", "ENDING FADE in section " + s.name + ": " + std::to_string(touched) + " tracks fade over the last " +
+                                               std::to_string(bars) + " bars",
+                 idx("sections", last) + "/ending", s.loc);
+        }
+    }
+
     std::vector<RegionLock> lockedBars;  // MG-3558: locked sections and region locks of the base that protect notes
     if (base) {
         lockedBars = lockedSectionRegions(*base);
@@ -961,6 +1153,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
     // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
+    if (options.songTheme) c.metadata["mgl.theme_stream"] = "song";  // MG-1474
     if (voicingHeard) c.metadata[kVoicingMetadataKey] = "heard";  // MG-1518
     else c.metadata.erase(kVoicingMetadataKey);
     if (const auto* tuning = planTuning(doc)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3538: for the range checks of the song
@@ -1050,6 +1243,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         e.noteIds = std::move(ids);
         sm.push_back(std::move(e));
     }
+    if (options.songTheme) out.phraseStructure = labelPhrases(std::move(pendingPhrases));  // MG-1474
     out.composition = std::move(c);
     return out;
 }

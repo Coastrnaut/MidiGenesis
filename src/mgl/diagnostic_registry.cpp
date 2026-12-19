@@ -32,6 +32,8 @@ constexpr const char* kValue = "internal value-parse result; every caller wraps 
 constexpr const char* kImport = "raised while reading ABC text or a JSON note list (MG-1600), which the census does not seed; note_import_check covers it";
 constexpr const char* kClone = "raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it";
 constexpr const char* kSchemaAuthor = "raised only for a malformed schema; the published MGL JSON Schema has none";
+constexpr const char* kFill = "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it";
+constexpr const char* kScaffold = "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it";
 
 // clang-format off
 const Row kRows[] = {
@@ -44,6 +46,7 @@ const Row kRows[] = {
     {"lint.register.missing", 'w', 'a', "", ""},
     {"lint.theme.bar_sum", 'w', 'a', "", ""},
     {"lint.theme.barline_crossing", 'w', 'a', "", ""},
+    {"lint.theme.key_mismatch", 'w', 'a', "", ""},
     {"lint.theme.loop_length", 'w', 'a', "", ""},
     {"lint.theme.section_length", 'w', 'a', "", ""},
     {"lint.theme.strong_beat_chord", 'w', 'a', "", ""},
@@ -69,6 +72,8 @@ const Row kRows[] = {
      "only with CompileOptions::developmentFoldDiagnostics (MG-1071); the census compiles with the default options"},
     {"mgl.compile.drum_map", 'w', 'a', "", ""},
     {"mgl.compile.empty_track", 'n', 'a', "", ""},
+    {"mgl.compile.ending", 'n', 'n', "", ""},
+    {"mgl.compile.energy_arranged", 'n', 'n', "", ""},
     {"mgl.compile.engine_failed", 'e', 's', "engine {x} failed for track {x} in section {x}: [{code}] {message}",
      "needs an engine that fails at run time; no shipped engine fails on a validated plan"},
     {"mgl.compile.engine_fallback", 'w', 'a', "", ""},
@@ -109,6 +114,12 @@ const Row kRows[] = {
     {"mgl.decompile.sections", 'w', 's', "{n} overlapping or empty section(s); the plan uses one section ALL", kMidi},
     {"mgl.decompile.unrepresentable", 'w', 's', "{n} value(s) MGL cannot represent exactly were dropped", kMidi},
     {"mgl.duration", 'e', 'n', "invalid duration '{x}': {why}", kValue},
+    {"mgl.fill.bars", 'e', 'n', "a fill is 1..4 bars, not {n}", kFill},
+    {"mgl.fill.locked", 'e', 'n', "track '{x}' has a locked note in bar {n}; the fill was not applied", kFill},
+    {"mgl.fill.no_bar_before", 'e', 'n', "section '{x}' is the first; there is no bar before it", kFill},
+    {"mgl.fill.section_override", 'e', 'n', "track '{x}' uses engine '{x}' in section '{x}'", kFill},
+    {"mgl.fill.unknown_section", 'e', 'n', "the plan has no section '{x}'", kFill},
+    {"mgl.fill.unknown_track", 'e', 'n', "the plan has no track '{x}'", kFill},
     {"mgl.fmt.comments_dropped", 'n', 'a', "", ""},
     {"mgl.fmt.unrepresentable", 'e', 's', "the canonical text cannot express this value: {x}",
      "no plan that loads has a value the canonical text cannot express; kept as a defensive formatter guard"},
@@ -204,6 +215,9 @@ const Row kRows[] = {
     {"mgl.patch.unknown_track", 'e', 'a', "", ""},
     {"mgl.pitch", 'e', 'n', "invalid pitch name '{x}'", kValue},
     {"mgl.preview.too_large", 'e', 's', "the plan may produce up to {n} notes, more than the limit of {n}", kLimit},
+    {"mgl.scaffold.bad_key", 'e', 'n', "the skeleton with KEY {x} does not parse: {x}", kScaffold},
+    {"mgl.scaffold.format", 'e', 'n', "the skeleton cannot be formatted", kScaffold},
+    {"mgl.scaffold.unknown_template", 'e', 'n', "unknown template '{x}'; templates: {x}", kScaffold},
     {"mgl.schema.beat", 'e', 'a', "", ""},
     {"mgl.schema.chord", 'e', 'a', "", ""},
     {"mgl.schema.duration", 'e', 'n', "", ""},
@@ -229,6 +243,7 @@ const Row kRows[] = {
     {"mgl.sem.cycle", 'e', 'a', "", ""},
     {"mgl.sem.density_mode_unused", 'w', 'a', "", ""},
     {"mgl.sem.duplicate_name", 'e', 'a', "", ""},
+    {"mgl.sem.ending_not_last", 'e', 'a', "", ""},
     {"mgl.sem.engine_disabled", 'e', 's', "engine '{x}' is disabled in the registry",
      "needs a generator registry with a disabled engine; plan input alone cannot disable one"},
     {"mgl.sem.param_integer", 'e', 'a', "", ""},
@@ -361,6 +376,7 @@ const std::vector<NonDiagnosticKey>& nonDiagnosticKeys() {
         {"mgl.genre", "composition metadata key written by compile (stated genre, MG-1396)"},
         {"mgl.seed", "composition metadata key written by compile (seed)"},
         {"mgl.follow_chords", "composition metadata key written by compile (chord-following switch, MG-1539; only when on)"},
+        {"mgl.theme_stream", "composition metadata key written by compile (song-level theme stream, MG-1474; only when on)"},
         {"mgl.drum_feel", "composition metadata key written by compile (drum feel in percent, MG-2072; only when not 0)"},
         {"mgl.voicing", "composition metadata key written by compile (\"heard\" when a chord follows VOICING, MG-1518; only then)"},
         {"mgl.low_tuned", "composition metadata key written by compile (id of the low tuning that a track names, MG-3538; only then)"},

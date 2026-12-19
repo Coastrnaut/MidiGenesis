@@ -1670,6 +1670,33 @@ target_link_libraries(commit_undo_bench_check PRIVATE mg_core)
 mg_apply_flags(commit_undo_bench_check)
 add_test(NAME backlog.cap_0009.ac01_measure_commit_undo_million_notes COMMAND mg_core_tests commit_undo_bench_check)
 set_tests_properties(backlog.cap_0009.ac01_measure_commit_undo_million_notes PROPERTIES PASS_REGULAR_EXPRESSION "commit_undo_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
+# MG-1296: whole-song zoom on the piano roll: cold/warm raster frames timed through drawing, click identity against
+# the drawn rectangles; density-hit, deferred-draw and LOD-grid plants (Qt-free).
+mg_test_program(mg_core_tests whole_song_bench_check core_standalone/whole_song_bench_check.cpp)
+target_link_libraries(whole_song_bench_check PRIVATE mg_core)
+mg_apply_flags(whole_song_bench_check)
+add_test(NAME backlog.cap_0010.ac01_whole_song_zoom_hits COMMAND mg_core_tests whole_song_bench_check ac01)
+set_tests_properties(backlog.cap_0010.ac01_whole_song_zoom_hits PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 600)
+add_test(NAME backlog.cap_0010.ac02_stress_scene_p95 COMMAND mg_core_tests whole_song_bench_check ac02)
+set_tests_properties(backlog.cap_0010.ac02_stress_scene_p95 PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
+add_test(NAME backlog.cap_0010.ac03_forced_raster_click_identity COMMAND mg_core_tests whole_song_bench_check ac03)
+set_tests_properties(backlog.cap_0010.ac03_forced_raster_click_identity PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
+# MG-1297: a failed revision request is revised from the history: saved, linked, nothing dispatched (event-log count
+# and a counting scripted mock); original, candidate and branch head unchanged; dispatching revise plant (Qt-free).
+mg_test_program(mg_core_tests revise_failed_request_check core_standalone/revise_failed_request_check.cpp)
+target_link_libraries(revise_failed_request_check PRIVATE mg_core)
+mg_apply_flags(revise_failed_request_check)
+add_test(NAME backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch COMMAND mg_core_tests revise_failed_request_check)
+set_tests_properties(backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch PROPERTIES PASS_REGULAR_EXPRESSION "revise_failed_request_check: OK" TIMEOUT 300)
+# MG-1300: wrong-provider keys and console addresses refused with a typed key-format error and 0 model-list calls
+# (post-contact plant); connection and plan-check statuses apart, separate test-generation consent (Qt-free, mocks only).
+mg_test_program(mg_core_tests provider_key_guard_check core_standalone/provider_key_guard_check.cpp)
+target_link_libraries(provider_key_guard_check PRIVATE mg_core)
+mg_apply_flags(provider_key_guard_check)
+add_test(NAME backlog.cap_0014.ac02_wrong_value_zero_calls COMMAND mg_core_tests provider_key_guard_check ac02)
+set_tests_properties(backlog.cap_0014.ac02_wrong_value_zero_calls PROPERTIES PASS_REGULAR_EXPRESSION "provider_key_guard_check: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0014.ac03_statuses_apart COMMAND mg_core_tests provider_key_guard_check ac03)
+set_tests_properties(backlog.cap_0014.ac03_statuses_apart PROPERTIES PASS_REGULAR_EXPRESSION "provider_key_guard_check: OK" TIMEOUT 300)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)

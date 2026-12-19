@@ -152,4 +152,29 @@ std::vector<Diagnostic> themeLoopDiagnostics(const Document& doc, const Arrangem
     return out;
 }
 
+int keyChangeShift(const std::vector<ChordSpan>& spans, int songTonic, Tick tick) {
+    const ChordSpan* inForce = nullptr;
+    for (const auto& sp : spans) {
+        if (sp.start > tick) break;
+        inForce = &sp;
+    }
+    if (!inForce || inForce->key.tonic.empty()) return 0;
+    auto pc = theory::pitchClassFromName(inForce->key.tonic);
+    if (!pc.ok()) return 0;
+    int d = ((pc.value() - songTonic) % 12 + 12) % 12;
+    if (d >= 6) d -= 12;
+    return d;
+}
+
+void followKeyChanges(std::vector<Note>& notes, const std::vector<ChordSpan>& spans, int songTonic) {
+    for (auto& n : notes) {
+        const int d = keyChangeShift(spans, songTonic, n.start);
+        if (d == 0) continue;
+        int p = n.pitch + d;
+        while (p > 127) p -= 12;
+        while (p < 0) p += 12;
+        n.pitch = p;
+    }
+}
+
 }  // namespace mg::mgl

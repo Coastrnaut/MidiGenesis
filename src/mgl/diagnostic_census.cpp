@@ -143,6 +143,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.sem.param_range", "plan", "SECTION A 4 BARS\nTRACK T { ENGINE contour_arch; IN A { PARAM <<density>> = {v} } }", {"9", "-3", "50", "12"});
     S("mgl.sem.param_truncated", "plan", "SECTION A 4 BARS\nTRACK T { ENGINE contour_arch; ROLE lead; PARAM density = <<{v}>> }", {"2.5", "1.5", "3.25"});
     S("mgl.sem.params_without_engine", "plan", "SECTION A 4 BARS\nTRACK T { IN A { <<PARAM>> density = {v} } }", {"2", "1", "3"}, {}, "-");
+    S("mgl.sem.ending_not_last", "plan", "SECTION A 2 BARS { ENDING <<{v}>> }\nSECTION B 2 BARS", {"HIT", "FADE", "HIT AT BEAT 2"}, {}, "-");  // MG-3759
     S("mgl.sem.range", "plan", "TEMPO <<{v}>>", {"10", "1", "5", "1000", "999"});
     S("mgl.sem.role_mismatch", "plan", "TRACK T { ROLE <<{v}>>; ENGINE bass_octave }", {"drums", "pad", "lead"});
     S("mgl.sem.unknown_chord", "plan", "HARMONY { Dm | <<{v}>> }", {"Dzz", "Cqq", "Ezz7", "Fxx"});
@@ -241,6 +242,10 @@ std::vector<DiagnosticSeed> buildSeeds() {
                "THEME <<{v}>> { MOTIF C5 E5 A4 C5 F4 A4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 }\n",
                "TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\nTRACK LEAD { ROLE LEAD; THEME {v}; PROGRAM 81 }"),
       {"HOOK", "RIFF", "LINE"}, {}, "-");
+    S("lint.theme.key_mismatch", "plan",
+      "KEY E_DORIAN\nSECTION C1 1 BAR\nSECTION C2 1 BAR { HARMONY lift }\nHARMONY main { i }\nHARMONY lift { i; MODULATE F#_DORIAN AT BAR 1 }\n"
+      "THEME {v} { MOTIF E5 G5 B5 E6 }\nTRACK LEAD { ROLE LEAD; THEME {v}; <<KEY_CHANGE>> KEEP }",
+      {"HOOK", "RIFF", "LINE"}, {}, "-");  // MG-3760
     S("lint.theme.section_length", "plan",
       lintSong("SECTION <<{v}>> 6 BARS { TYPE VERSE; HARMONY loop }\nSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\n", kLintHarmony, kLintTheme, kLintPad),
       {"VERSE", "INTRO", "PART"}, {}, "-");
@@ -256,6 +261,10 @@ std::vector<DiagnosticSeed> buildSeeds() {
 
     // ---- compile ----
     S("mgl.compile.empty_track", "plan", song + "TRACK <<{v}>> { ROLE pad }", {"EMPTY", "PAD", "SPARE"});
+    S("mgl.compile.energy_arranged", "plan", "<<ARRANGE>> ENERGY\n" + song + "TRACK P { ENGINE pad_voice_led; ROLE PAD; CHANNEL {v} }", {"1", "2", "3"}, {},
+      "-");  // MG-3756
+    S("mgl.compile.ending", "plan", "KEY C_MAJOR\nSECTION A 2 BARS { <<ENDING>> {v} }\nHARMONY main { C | G }\nTRACK P { ENGINE pad_voice_led; ROLE PAD }",
+      {"HIT", "FADE", "FADE 1 BAR", "HIT AT BEAT 3"}, {}, "-");  // MG-3759
     S("mgl.compile.no_sections", "plan", "TRACK <<{v}>> { ROLE pad }", {"T", "LEAD", "PAD"}, "-", "-");
     S("mgl.compile.drum_map", "plan", "SECTION A 1 BARS\nTRACK D { ROLE drums; DRUM_MAP <<36>> 38 }\nPATCH TRACK D BAR 1 { NOTE {v} AT BAR 1 LENGTH 1/4 }",
       {"C#3", "D3", "F3"}, {}, "-");

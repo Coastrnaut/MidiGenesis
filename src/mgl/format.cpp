@@ -35,6 +35,7 @@ public:
         if (d.title) line("COMPOSITION " + quoted(*d.title));
         if (d.genre) line("GENRE " + upper(*d.genre));
         if (d.repeatChannels) line("CHANNELS REPEAT");
+        if (d.arrangeEnergy) line("ARRANGE ENERGY");  // MG-3756
         if (d.ppq) line("PPQ " + std::to_string(*d.ppq));
         if (d.pickup) line("PICKUP " + d.pickup->toString());
         if (d.key) line("KEY " + d.key->tonic + "_" + upper(d.key->mode));
@@ -145,6 +146,14 @@ private:
             items.push_back((b.from == b.to ? "BAR " + std::to_string(b.from) : "BARS " + std::to_string(b.from) + ".." + std::to_string(b.to)) +
                             (b.intensity ? " INTENSITY " + number(*b.intensity, bp + "/intensity") : "") +
                             (b.polyphony ? " POLYPHONY " + std::to_string(*b.polyphony) : ""));
+        }
+        if (s.ending) {  // MG-3759
+            std::string e = "ENDING " + upper(*s.ending);
+            if (s.endingBeat) e += " AT BEAT " + beatToString(*s.endingBeat);
+            if (s.endingBars) e += " " + std::to_string(*s.endingBars) + " BARS";
+            items.push_back(e);
+        } else if (s.endingBeat || s.endingBars) {
+            refuse(p + "/ending", "an ending beat or length without an ENDING");
         }
         std::string l = "SECTION " + s.name + " " + std::to_string(s.bars) + " BARS";
         if (!items.empty()) l += " " + block(items);
@@ -266,6 +275,7 @@ private:
             items.push_back(notes);
         }
         if (t.maxLeap) items.push_back("MAX_LEAP " + std::to_string(*t.maxLeap));
+        if (t.keyChange) items.push_back("KEY_CHANGE " + upper(*t.keyChange));  // MG-3760
         if (t.instrument) items.push_back("INSTRUMENT " + *t.instrument);
         if (t.density) items.push_back("DENSITY " + number(*t.density, p + "/density"));
         for (std::size_t k = 0; k < t.overrides.size(); ++k) {

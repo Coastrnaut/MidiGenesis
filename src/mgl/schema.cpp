@@ -62,7 +62,7 @@ Json buildSchema() {
                               {"energy_to", number}, {"tension", number}, {"harmony", refObj("identifier")}, {"velocity", refObj("int32")},
                               {"velocity_to", refObj("int32")},
                               {"levels", arrayOf(closed({{"from", refObj("int32")}, {"to", refObj("int32")}, {"intensity", number}, {"polyphony", refObj("int32")}},
-                                                         {"from", "to"}), true)}},
+                                                         {"from", "to"}), true)}, {"ending", enumOf({"hit", "fade"})}, {"ending_beat", refObj("beat")}, {"ending_bars", refObj("int32")}},
                              {"bars", "name"});
     defs["harmonyBar"] = obj({{"oneOf", arr({arrayOf(refObj("chord"), true),
                                              closed({{"repeat", refObj("int32")}, {"bars", arrayOf(refObj("harmonyBar"), true)}}, {"bars", "repeat"})})},
@@ -107,7 +107,7 @@ Json buildSchema() {
                             {"overrides", arrayOf(refObj("override"), true)}, {"engine", refObj("identifier")}, {"role", refObj("enumWord")},
                             {"follow", refObj("follow")}, {"register", refObj("register")}, {"theme", refObj("identifier")},
                             {"variation", number}, {"params", refObj("params")}, {"sections", arrayOf(refObj("identifier"), true)},
-                            {"channel", refObj("int32")}, {"program", refObj("int32")}, {"max_leap", refObj("int32")},
+                            {"channel", refObj("int32")}, {"program", refObj("int32")}, {"max_leap", refObj("int32")}, {"key_change", enumOf({"follow", "keep"})},
                             {"drum_map", arrayOf(obj({{"type", "integer"}, {"minimum", 0}, {"maximum", 127}}), true)}},
                            {"name"});
     defs["patchOp"] = closed({{"op", enumOf({"clear", "note", "velocity", "articulation", "cc", "bend", "pressure"})},
@@ -125,6 +125,7 @@ Json buildSchema() {
         {"title", obj({{"type", "string"}, {"minLength", 1}, {"maxLength", 256}})},
         {"genre", refObj("enumWord")},
         {"channels", enumOf({"repeat"})},
+        {"arrange", enumOf({"energy"})},
         {"ppq", refObj("int32")},
         {"pickup", refObj("duration")},
         {"key", refObj("key")},

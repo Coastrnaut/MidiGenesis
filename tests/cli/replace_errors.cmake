@@ -1,0 +1,65 @@
+# MG-3751: chart-replace refusals name the field or note position and its line in the request file (FINDINGS F#8
+# a-c on the planted funk chart), and the request example of `chart-replace --help` runs once filled from chart-extract.
+cmake_minimum_required(VERSION 3.25)
+file(REMOVE_RECURSE "${DIR}")
+file(MAKE_DIRECTORY "${DIR}")
+function(run expected)
+    execute_process(COMMAND "${EXE}" ${ARGN} RESULT_VARIABLE status OUTPUT_VARIABLE reply ERROR_VARIABLE err)
+    if(NOT status STREQUAL "${expected}")
+        message(FATAL_ERROR "midigenesis ${ARGN}: expected ${expected}, got ${status}\n${reply}\n${err}")
+    endif()
+    set(out "${reply}" PARENT_SCOPE)
+    set(err "${err}" PARENT_SCOPE)
+endfunction()
+function(expect text pattern)
+    if(NOT err MATCHES "${pattern}")
+        message(FATAL_ERROR "${text}: expected /${pattern}/ in: ${err}")
+    endif()
+endfunction()
+file(SHA256 "${FIXTURE}" sha)
+set(head "{\n  \"schema\": \"mg.chart.replace/1\",\n  \"dialect\": \"funk\",\n")
+
+# (a) a source field: exit 2, the field and its line, and what to do.
+file(WRITE "${DIR}/a.json" "${head}  \"source\": \"x\",\n  \"source_sha256\": \"${sha}\",\n  \"lanes\": [{\"lane\": \"BASS\", \"notes\": []}]\n}\n")
+run(2 chart-replace "${DIR}/a.json" --base "${FIXTURE}" --out "${DIR}/a.mgchart")
+expect("(a)" "a\\.json line 4: source: remove it from the request; --base supplies the parent chart")
+
+# (b) no source_sha256: exit 5, says missing and gives the parent's SHA-256.
+file(WRITE "${DIR}/b.json" "${head}  \"lanes\": [{\"lane\": \"BASS\", \"notes\": [{\"start\": 0, \"duration\": 60, \"pitch\": 40, \"velocity\": 90}]}]\n}\n")
+run(5 chart-replace "${DIR}/b.json" --base "${FIXTURE}" --out "${DIR}/b.mgchart")
+expect("(b)" "\\[chart\\.replace\\.stale\\] source_sha256: missing; set it to the SHA-256 of the parent chart: ${sha}")
+# a stale value names the line too
+file(WRITE "${DIR}/b2.json" "${head}  \"source_sha256\": \"stale\",\n  \"lanes\": [{\"lane\": \"BASS\", \"notes\": []}]\n}\n")
+run(5 chart-replace "${DIR}/b2.json" --base "${FIXTURE}" --out "${DIR}/b2.mgchart")
+expect("(b) stale" "b2\\.json line 4: \\[chart\\.replace\\.stale\\] source_sha256: the parent bytes \\(${sha}\\) differ from source_sha256 \\(stale\\)")
+
+# (c) a parent crossing note (BASS 7575+108 pitch 31 velocity 90) sent with another velocity: position, line, what to send.
+file(WRITE "${DIR}/c.json" "${head}  \"source_sha256\": \"${sha}\",\n  \"lanes\": [{\"lane\": \"BASS\", \"notes\": [\n    {\"start\": 0, \"duration\": 60, \"pitch\": 40, \"velocity\": 90},\n    {\"start\": 7575, \"duration\": 108, \"pitch\": 31, \"velocity\": 92}\n  ]}]\n}\n")
+run(5 chart-replace "${DIR}/c.json" --base "${FIXTURE}" --out "${DIR}/c.mgchart")
+expect("(c) changed" "c\\.json line 7: \\[chart\\.replace\\.crossing\\] lanes\\[0\\]\\.notes\\[1\\]: BASS pitch 31 at absolute ticks \\[7575, 7683\\) velocity 92 crosses a section boundary")
+expect("(c) changed hint" "sent unchanged \\(start, duration, pitch, velocity\\); the parent's unmatched crossing notes: [^\n]*\\{\"start\":7575,\"duration\":108,\"pitch\":31,\"velocity\":90\\}")
+# (c) a parent crossing note left out: the entry, its line and the note to send.
+file(WRITE "${DIR}/d.json" "${head}  \"source_sha256\": \"${sha}\",\n  \"lanes\": [{\"lane\": \"BASS\", \"notes\": [\n    {\"start\": 0, \"duration\": 60, \"pitch\": 40, \"velocity\": 90}\n  ]}]\n}\n")
+run(5 chart-replace "${DIR}/d.json" --base "${FIXTURE}" --out "${DIR}/d.mgchart")
+expect("(c) missing" "d\\.json line 5: \\[chart\\.replace\\.crossing\\] lanes\\[0\\]\\.notes: The parent's crossing note BASS pitch [0-9]+ at absolute ticks [^\n]* is missing; send it unchanged: \\{\"start\":[0-9]+,\"duration\":[0-9]+,\"pitch\":[0-9]+,\"velocity\":[0-9]+\\}")
+foreach(name a b b2 c d)
+    if(EXISTS "${DIR}/${name}.mgchart")
+        message(FATAL_ERROR "a refused request wrote ${name}.mgchart")
+    endif()
+endforeach()
+
+# AC-2: the --help example, filled from chart-extract, runs.
+run(0 chart-replace --help)
+string(REGEX MATCH "request: ([^\n]*)" line "${out}")
+set(example "${CMAKE_MATCH_1}")
+if(NOT example MATCHES "SHA" OR NOT example MATCHES "NOTES")
+    message(FATAL_ERROR "--help has no request example: ${out}")
+endif()
+run(0 chart-extract "${FIXTURE}" --dialect funk --section 3 --lane BASS --boundary-policy preserve)
+string(JSON fill_sha GET "${out}" request source_sha256)
+string(JSON fill_notes GET "${out}" request notes)
+string(REPLACE "\"SHA\"" "\"${fill_sha}\"" example "${example}")
+string(REPLACE "NOTES" "${fill_notes}" example "${example}")
+file(WRITE "${DIR}/example.json" "${example}")
+run(0 chart-replace "${DIR}/example.json" --base "${FIXTURE}" --out "${DIR}/example.mgchart")
+message(STATUS "replace_errors: OK")

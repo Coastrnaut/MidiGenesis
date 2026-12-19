@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 118,
+    "cli": 119,
     "ia": 146,
     "matcher": 3,
     "mcp": 103,
     "mcp-route": 3,
-    "schema": 350,
+    "schema": 351,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -754,6 +754,16 @@
     },
     {
       "kind": "cli",
+      "name": "occurrences list",
+      "owner": "MG-3748",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3748-mg-3748-cli-lane-hook-selectors",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
       "name": "occurrences lock",
       "owner": "MG-3687",
       "owner_source": "spec",
@@ -915,11 +925,11 @@
     {
       "kind": "cli",
       "name": "target check",
-      "owner": "MG-3715",
+      "owner": "MG-3716",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/3715-mg-3715-v4-fault-target",
+      "spec_path": "specs/3716-mg-3716-v4-gate-matching",
       "support": "supported"
     },
     {
@@ -3758,6 +3768,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.analysis_record/1",
+      "owner": "MG-1484",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1484-mg-1484-evaluation-metric-catalog-and-calibration-musician-create",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.archive.notes/1",
       "owner": "MG-676",
       "owner_source": "source-header",
@@ -5874,15 +5893,6 @@
     },
     {
       "kind": "schema",
-      "name": "mg.role.dispatch/1",
-      "owner": "MG-218",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/218-mg-218-agent-coordination",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
       "name": "mg.role.result/1",
       "owner": "MG-362",
       "owner_source": "source-header",
@@ -6460,6 +6470,15 @@
     {
       "kind": "schema",
       "name": "mg.target.check/1",
+      "owner": "MG-3715",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.target.lanes/1",
       "owner": "MG-3715",
       "owner_source": "source-header",
       "registry": "source",

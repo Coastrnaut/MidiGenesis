@@ -44,7 +44,7 @@ struct Replay {
 // followChords (MG-1539) and drumFeelPercent (MG-2072): the compile options of the same names (off by default).
 Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode engineMode = gen::EngineMode::Default,
                   gen::EngineFamily engineFamily = gen::EngineFamily::Declared, bool followChords = false,
-                  int drumFeelPercent = 0);
+                  int drumFeelPercent = 0, bool songTheme = false);  // MG-1474: songTheme
 
 // Per-track hashes of SMF bytes (one entry per MTrk chunk, in file order). Empty when `smf` is not a well-formed SMF
 // (header MThd of length >= 6 followed by complete chunks).

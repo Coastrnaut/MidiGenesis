@@ -103,6 +103,7 @@ src/analysis/transform_suite.cpp	1	open-tie	MG-3466: two notes of one onset and 
 src/analysis/transform_suite_constructs.cpp	1	values	whole numbers	std::sort(order.begin(), order.end());
 src/analysis/transform_suite_constructs.cpp	1	values	track, offset, duration, pitch and velocity, all compared	std::sort(out.begin(), out.end());
 src/analysis/transform_suite_constructs.cpp	2	values	whole numbers	std::sort(p.units.begin(), p.units.end());
+src/analysis/v4_target.cpp	1	total	(score, term index) pairs; the index never ties (MG-3717)	std::sort(shortTerms.begin(), shortTerms.end());
 src/composer/song_text.cpp	1	values	whole numbers	std::sort(above.begin(), above.end());
 src/composer/song_text_play.cpp	1	values	compares both members of a start (written, real)	std::sort(begins.begin(), begins.end(), [](const Begin& a, const Begin& b) { return std::tie(a.written, a.real) < std::tie(b.written, b.real); });
 src/composer/song_text_play.cpp	1	values	key, start, length and loudness; nothing else of a note is set here	std::sort(lane.notes.begin(), lane.notes.end(), [](const Note& a, const Note& b) {
@@ -148,6 +149,7 @@ src/generators/engines/reaction_automata.cpp	1	values	whole numbers	std::sort(f.
 src/generators/genre_profiles.cpp	1	values	names or ids (text)	std::sort(roles.begin(), roles.end());
 src/generators/harmonic_progressions.cpp	1	values	pairs compared by both members	std::sort(ranked.begin(), ranked.end());
 src/generators/harmonize.cpp	1	values	whole numbers	std::sort(pitches.begin(), pitches.end());
+src/generators/lyric_prosody.cpp	1	values	whole numbers (MG-1476 melody onsets)	std::sort(out.onsets.begin(), out.onsets.end());
 src/generators/melody_search.cpp	1	total	the callers pass one band per phrase start	std::sort(bands.begin(), bands.end(), [](const PhraseBand& a, const PhraseBand& b) { return a.start < b.start; });
 src/generators/melody_search.cpp	2	values	whole numbers	std::sort(starts.begin(), starts.end());
 src/generators/preset_alias.cpp	1	total	the phrase decides last; core.preset_aliases keeps phrases unique	std::sort(matches.begin(), matches.end(), [](const Match& a, const Match& b) {
@@ -204,6 +206,7 @@ src/mgl/directives.cpp	1	values	whole numbers	std::sort(voices.begin(), voices.e
 src/mgl/fixits.cpp	1	values	names or ids (text)	std::sort(c.begin(), c.end());
 src/mgl/grammar_fuzz.cpp	1	values	names or ids (text)	std::sort(out.begin(), out.end());
 src/mgl/harmony.cpp	2	values	whole numbers	std::sort(v.begin(), v.end());
+src/mgl/occurrences.cpp	1	total	(before index, after index) pairs; each before index is paired once, so no two tie (MG-3718)	std::sort(m.pairs.begin(), m.pairs.end());
 src/mgl/roundtrip_check.cpp	1	total	one counterexample per set, property and input hash	std::sort(rep.counterexamples.begin(), rep.counterexamples.end(), [](const Counterexample& a, const Counterexample& b) {
 src/mgl/roundtrip_check.cpp	1	total	one entry per set name	std::sort(rep.sets.begin(), rep.sets.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
 src/mgl/semantic.cpp	1	values	declaration indexes	std::priority_queue<std::size_t, std::vector<std::size_t>, std::greater<>> ready;

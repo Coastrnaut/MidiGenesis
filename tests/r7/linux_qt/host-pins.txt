@@ -14,3 +14,7 @@ mgl-grammar-json windows 846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0
 # The EBNF form is generated from the same production table (src/mgl/grammar_export.cpp mglGrammarEbnf), so it moves with
 # revision 4 too (MG-1393, MG-1396, MG-1400, MG-1404, MG-1409, MG-1465, MG-1478, MG-1519 changed that table); the first line stays as the record.
 mgl-grammar-ebnf windows 20a402266f5250165ed71f3259588fe6a1e9db120c94d7901c7bc8500241bd9e midigenesis mgl grammar
+# MG-3756/3759/3760 grammar revision 5 (ARRANGE ENERGY, the SECTION item ENDING and the TRACK item KEY_CHANGE; snapshot
+# mgl-1.r5.grammar.json in the MGL grammar versions manifests): both grammar forms are pinned anew; the earlier lines stay as records.
+mgl-grammar-json windows 29d0e700166854d909bfd9267c8fb339ea651ad6335ed996c4d90660ce9bbf10 midigenesis mgl grammar --json
+mgl-grammar-ebnf windows 4e34ccb62bfa2a139601a7ba06bc5442d7408e1cb7858a2e416343b541323663 midigenesis mgl grammar

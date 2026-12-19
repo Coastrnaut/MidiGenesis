@@ -229,4 +229,80 @@ Result<std::vector<std::string>> applyLyric(Composition& song, std::string_view 
     return lines;
 }
 
+// MG-1476: see the header. Scores per syllable: a stressed syllable on a strong onset counts set + 1, an unstressed one
+// off a strong onset counts 1, so the first criterion always dominates; the best suffix score is computed backwards and
+// the grouping rebuilt forwards taking the smallest start that keeps the optimum (the earliest-start tie-break).
+Result<LyricSetting> setLyricOnMelody(const Lyric& lyric, const TimeMap& timeMap, const std::vector<Note>& melody) {
+    LyricSetting out;
+    out.stressMarks = lyric.anyStress();
+    for (const Note& n : melody)
+        if (n.duration > 0) out.onsets.push_back(n.start);
+    std::sort(out.onsets.begin(), out.onsets.end());
+    out.onsets.erase(std::unique(out.onsets.begin(), out.onsets.end()), out.onsets.end());
+    if (out.onsets.size() > kMaxLyricMelodyOnsets)
+        return Result<LyricSetting>::fail("composer.brief.lyrics", "the melody has more than 4096 onsets");
+    struct Syl {
+        std::size_t line;
+        const LyricSyllable* s;
+    };
+    std::vector<Syl> syls;
+    for (std::size_t li = 0; li < lyric.lines.size(); ++li)
+        for (const auto& sy : lyric.lines[li].syllables) syls.push_back({li, &sy});
+    const std::size_t N = out.onsets.size();
+    const std::size_t S = std::min(syls.size(), N);
+    out.set = S;
+    out.leftOut = syls.size() - S;
+    if (S == 0) return out;
+    const Tick slot = std::max<Tick>(1, timeMap.ppq() / 2);
+    std::vector<char> strong(N, 0);
+    for (std::size_t j = 0; j < N; ++j) {
+        const BarPosition p = timeMap.tickToBar(out.onsets[j]);
+        if (p.tickInBar % slot != 0) continue;
+        const MeterChange m = timeMap.meterAtBar(p.bar);
+        strong[j] = lyricStrongSlot(m.numerator, m.denominator, static_cast<int>(p.tickInBar / slot)) ? 1 : 0;
+    }
+    const long long heavy = static_cast<long long>(S) + 1;
+    auto score = [&](std::size_t i, std::size_t j) -> long long {
+        return syls[i].s->stressed ? (strong[j] ? heavy : 0) : (strong[j] ? 0 : 1);
+    };
+    // best[i][j]: the best score of syllables i..S-1 with syllable i starting at onset j (j <= N - (S - i)).
+    constexpr long long kNone = -1;
+    std::vector<std::vector<long long>> best(S, std::vector<long long>(N, kNone));
+    for (std::size_t j = S - 1; j < N; ++j) best[S - 1][j] = score(S - 1, j);
+    for (std::size_t i = S - 1; i-- > 0;) {
+        long long suffix = kNone;  // max of best[i + 1][k] over k > j
+        const std::size_t last = N - (S - i);
+        for (std::size_t j = N - 1; j > last; --j) suffix = std::max(suffix, best[i + 1][j]);
+        for (std::size_t j = last + 1; j-- > i;) {
+            suffix = std::max(suffix, best[i + 1][j + 1]);
+            best[i][j] = score(i, j) + suffix;
+        }
+    }
+    std::vector<std::size_t> start(S, 0);
+    long long remaining = best[0][0];
+    for (std::size_t i = 1; i < S; ++i) {
+        remaining -= score(i - 1, start[i - 1]);
+        std::size_t k = start[i - 1] + 1;
+        while (best[i][k] != remaining) ++k;
+        start[i] = k;
+    }
+    for (std::size_t i = 0; i < S; ++i) {
+        LyricGroup g;
+        g.syllable = i;
+        g.line = syls[i].line;
+        g.text = syls[i].s->text;
+        g.stressed = syls[i].s->stressed;
+        g.firstOnset = start[i];
+        g.noteCount = (i + 1 < S ? start[i + 1] : N) - start[i];
+        g.startTick = out.onsets[start[i]];
+        if (g.stressed) {
+            ++out.stressed;
+            if (strong[start[i]]) ++out.stressedOnStrong;
+        }
+        out.groups.push_back(std::move(g));
+    }
+    if (out.stressed > 0) out.share = static_cast<double>(out.stressedOnStrong) / static_cast<double>(out.stressed);
+    return out;
+}
+
 }  // namespace mg::gen

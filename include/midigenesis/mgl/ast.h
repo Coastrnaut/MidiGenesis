@@ -103,6 +103,9 @@ struct SectionStmt {
     std::optional<int> velocity;     // MG-1519: 1..127, the mean velocity of the first bar
     std::optional<int> velocityTo;   // MG-1519: the mean velocity of the last bar; needs `velocity`
     std::vector<BarLevel> levels;    // MG-1404: a bar at most once
+    std::optional<std::string> ending;  // MG-3759: "hit" | "fade"; only on the last section
+    std::optional<Rational> endingBeat;  // MG-3759: HIT AT BEAT b (1-based beat of the last bar); unset = 1
+    std::optional<int> endingBars;       // MG-3759: FADE n BARS; unset = 2
     SourceLocation loc;
 };
 
@@ -236,6 +239,7 @@ struct TrackStmt {
     std::optional<int> program;  // 0..127
     std::vector<int> drumMap;    // MG-1404: the notes the kit has, 0..127; empty = nothing is promised
     std::optional<int> maxLeap;  // MG-1404: the largest step of the top line in semitones, 1..127
+    std::optional<std::string> keyChange;  // MG-3760: "follow" | "keep"; unset = follow (authored cells move with a modulation)
     SourceLocation loc;
 };
 
@@ -268,6 +272,7 @@ struct Document {
     std::optional<std::string> title;
     std::optional<std::string> genre;  // MG-1396: id of a genre profile (gen::genreProfiles), lower case
     bool repeatChannels = false;       // MG-3546: CHANNELS REPEAT, melodic tracks may share channels (for a DAW)
+    bool arrangeEnergy = false;        // MG-3756: ARRANGE ENERGY, section ENERGY also shapes density, roles and register
     std::optional<int> ppq;
     std::optional<Duration> pickup;
     std::optional<KeySpec> key;

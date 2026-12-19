@@ -10,6 +10,17 @@
       "reason": "MG-3714 chart-import driver. Every check (exit code, report schema, report file equal to standard output, byte-identical rerun and chart_sha256, LANE program line, refusal code with no file written) calls message(FATAL_ERROR) (non-zero exit, no OK line) when it fails; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "cli-chart-ux",
+      "programs": [
+        "help_output.cmake",
+        "occurrence_selectors.cmake",
+        "replace_errors.cmake",
+        "section_selectors.cmake",
+        "write_noop_overlap.cmake"
+      ],
+      "reason": "MG-3748/3750/3751/3752/3765 chart CLI drivers (occurrence selectors, --help and output hygiene, chart-replace messages, chart-write no-op and register note, section selectors). Every check (exit code, stderr text, refusal code, output bytes and SHA-256, JSON fields) calls message(FATAL_ERROR) (non-zero exit, no OK line) when it fails; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "cli-edit-trace-parity",
       "programs": [
         "chart_edit_trace.cmake",
@@ -19,6 +30,15 @@
         "occurrence_lock_test.py"
       ],
       "reason": "MG-3649 edit-trace, MG-3666 factory parity, MG-3677 occurrence sidecar and MG-3687 occurrence lock drivers (occurrence_lock_test.py exits 1 on any failed check before its OK line). Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code or a count that differs; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "cli-v4-target-lines-and-position-join",
+      "programs": [
+        "occurrences_join_position.cmake",
+        "target_lanes.cmake",
+        "target_section_lines.cmake"
+      ],
+      "reason": "MG-3718 join by position and measured hook gate, MG-3722 target lanes census, MG-3717 located family lines. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code, a count or line that differs, or two runs with different bytes; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "cli-factory-reprove-envelope-ask",
@@ -723,6 +743,13 @@
         "range_cli.cmake"
       ],
       "reason": "MG-3706/MG-3707 range driver (cli.range). Each failed check raises the failure count (fail macro or the studio/suggest helpers); the script ends in message(FATAL_ERROR) (non-zero exit, no OK line) when any check failed, and prints the OK line only as its last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-18."
+    },
+    {
+      "id": "mgl-arrange-contrast-guard",
+      "programs": [
+        "contrast_guard.cmake"
+      ],
+      "reason": "MG-3756 contrast readout guard. Each failure (missing arguments, no chart or metric source found, a source that reads the readout, the planted reader not caught) calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-19."
     },
     {
       "id": "mg-2120-export-marks",
