@@ -186525,13 +186525,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T04:34:36+00:00",
+      "updated_utc": "2026-12-19T06:16:12+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research proposal P7, proposals-20261219.md (owner decision 305); evidence MG-3713 members.json contract"
+        "research proposal P7, proposals-20261219.md (owner decision 305); evidence MG-3713 members.json contract",
+        "Follow-up from the build (2026-12-19): the check covers mg_evidence contracts; midigenesis CLI contracts are not yet checked. tools/evidence/contract_options_known.txt holds one planned-but-unbuilt command (f0b4-receipt, MG-1152 pending) with its reason; remove it when MG-1152 lands."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -187633,7 +187634,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T04:59:17+00:00",
+  "updated_utc": "2026-12-19T06:16:21+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
