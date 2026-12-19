@@ -11,7 +11,9 @@ A new Qt-free module `orchestration/proposal_review` reuses the MG-365 conflict 
   refused, are clashing. Clash bars are the 1-based bars of the clashing operations' notes (old and new positions).
 - `acceptNonClashingParts(service, ids, branch, base, proposal, caller, at)`: refuses `review.all_clash` when nothing is
   usable; revalidates the usable patch on the head (`checkNotePatch`, `review.revalidate` with the first issue), commits
-  it as one manual edit by the caller, then appends one `proposal.partial` event (subject: the workspace id).
+  it as one manual edit by the caller, and appends one `proposal.partial` event (subject: the workspace id) in the same
+  store transaction as the new version, so a failed commit leaves no record. The message wording is the spec's
+  clarification.
 - `roleEditConflicts(base, proposals, scope)`: one conflict per deferred proposal of `mergeWithReads` (first, second,
   reasons). `chooseRoleEdit(...)`: refuses unknown ids (`review.unknown_edit`), commits the chosen patch revalidated on the
   head and appends one `proposal.declined` event.
@@ -29,6 +31,11 @@ A new Qt-free module `orchestration/proposal_review` reuses the MG-365 conflict 
 ## Constitution Check
 
 - Qt-free core; deterministic; the person's approval stays the compare-and-commit; append-only records. PASS
+- Post-design re-check: records written in the version's own transaction (no orphan record); no automatic merge or
+  resend; GUI change limited to calling the shared request builder. PASS
+
+No `contracts/` folder: the module is an internal C++ API; the person-facing message and the record fields are fixed in
+the spec's Clarifications and data-model.md.
 
 ## Project Structure
 
