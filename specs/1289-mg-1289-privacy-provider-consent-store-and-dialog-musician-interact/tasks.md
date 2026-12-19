@@ -15,7 +15,7 @@
 
 - [X] T003 [US1] Write tests/core_standalone/notice_handoff_offline_check.cpp: guided session with a three-task graph (harmony whole song -> motif -> bass, one role each), all handed to a test provider profile (consent, budget), task 1 Succeeded, task 2 Failed; offlineFallbackOffers lists task 2 with its session; handoffScopeForOffer -> previewHandoff(Offline) marks 2 and 3 switch, 1 keep_done, no consent; applyHandoff(user) moves exactly {id2, id3}; a scripted runner starts each unfinished task on its route (offline scripted, provider counted) until all succeed; finished role 0 starts, provider 0 starts, request census unchanged, 3/3 succeeded; planted: running before the handoff counts provider starts (shows the runner would dispatch to the provider)
 - [X] T004 [US1] Add `openOfflineHandoff(song, sessions, session, parent)` (dialog deleted on close; session, every role, Offline selected, preview refreshed) in src/gui/provider_handoff_dialog.h/.cpp
-- [X] T005 [US1] Add the "&Hand off..." action, `setHandoffOpener`, `hasHandoffOpener`, `handoffButton`, `openHandoff` with the contract's status texts, enabled rule, accessible name/description and tab order after Continue offline in src/gui/offline_fallback_panel.h/.cpp
+- [X] T005 [US1] Add the "Han&d off..." (Alt+D; Alt+H is the Help menu) action, `setHandoffOpener`, `hasHandoffOpener`, `handoffButton`, `openHandoff` with the contract's status texts, enabled rule, accessible name/description and tab order after Continue offline in src/gui/offline_fallback_panel.h/.cpp
 - [X] T006 [US1] Wire the opener in src/gui/studio_shell.cpp (provider->services(); null -> false; openOfflineHandoff)
 
 ## Phase 4: User Story 2 - An unreachable handoff is caught (P1)

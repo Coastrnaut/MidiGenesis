@@ -4,7 +4,7 @@ Core (mg_core): `std::optional<HandoffScope> handoffScopeForOffer(const OfflineF
 
 Panel (`OfflineFallbackPanel`):
 - `setHandoffOpener(HandoffOpener)`, `hasHandoffOpener()`, `handoffButton()` (object name `offlineFallbackHandoff`,
-  text "&Hand off...", accessible name "Hand off the session's unfinished work").
+  text "Han&d off..." (Alt+D; Alt+H is the Help menu), accessible name "Hand off the session's unfinished work").
 - `openHandoff()`: false with status "Select the work to hand off first; nothing was changed." (no row), "This item has
   no song session to hand off; nothing was changed." (no session), "The handoff is not available here; nothing was
   changed." (no opener); else calls the opener and returns its result.

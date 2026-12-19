@@ -57,7 +57,7 @@ OfflineFallbackPanel::OfflineFallbackPanel(StoreSource source, QWidget* parent) 
     notNow_->setObjectName(QStringLiteral("offlineFallbackNotNow"));
     notNow_->setAccessibleName(tr("Not now"));
     notNow_->setAccessibleDescription(tr("Keeps the work with its provider; nothing is changed"));
-    handoff_ = new QPushButton(tr("&Hand off..."), this);
+    handoff_ = new QPushButton(tr("Han&d off..."), this);
     handoff_->setObjectName(QStringLiteral("offlineFallbackHandoff"));
     handoff_->setAccessibleName(tr("Hand off the session's unfinished work"));
     refresh_ = new QPushButton(tr("&Refresh"), this);

@@ -83,7 +83,7 @@ the notice panel offscreen.
 - **FR-004**: Handing off to offline MUST ask no consent and send nothing.
 - **FR-005**: After the handoff, the finished role MUST receive no dispatch and the remaining tasks MUST finish offline.
 - **FR-006**: The studio MUST wire the notice to the dialog; an unwired notice MUST disable the action and say so.
-- **FR-007**: The action MUST have a keyboard mnemonic ("&Hand off..."), an accessible name and description, and sit in
+- **FR-007**: The action MUST have a keyboard mnemonic ("Han&d off..." (Alt+D; Alt+H is the Help menu)), an accessible name and description, and sit in
   the panel's tab order after "Continue offline"; its state is told in text, never colour alone.
 
 ### Key Entities
