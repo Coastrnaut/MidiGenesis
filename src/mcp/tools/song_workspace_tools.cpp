@@ -83,18 +83,25 @@ ToolOutcome info(const Json&, ToolContext& ctx) {
     return ok(std::move(out));
 }
 
+// MG-2057: any branch (main, a candidate's draft, an alternative) is read through the shared `snapshot.read` command, the
+// handler the command-line song route reaches with `studio do snapshot.read`, so both routes answer with the same version.
+// Summary and score text both come from the canonical score that command returns.
 ToolOutcome read(const Json& a, ToolContext& ctx) {
     if (!ctx.songWorkspace) return noSong();
-    const std::string branch = a["branch"].asString("main");
-    auto snap = ctx.songWorkspace->snapshot(branch);
+    Json p = Json::object();
+    p["branch"] = Json(a["branch"].asString("main"));
+    auto snap = command(ctx, "snapshot.read", std::move(p));
     if (!snap.ok()) return fail(snap.error());
+    const Json& s = snap.value();
+    auto score = compositionFromJson(s["score"]);
+    if (!score.ok()) return fail(score.error());
     Json out = Json::object();
-    out["branch"] = Json(snap->branch.name);
-    out["revision"] = Json(snap->revision.id.str());
-    out["revision_token"] = Json(snap->token.str());
-    out["plan_state"] = Json(std::string(ws::planStateName(snap->envelope.planState)));
-    out["summary"] = summaryOf(snap->envelope.score);
-    if (a["include_score"].asBool(false)) out["score"] = Json(toJson(snap->envelope.score).dump());  // canonical JSON text
+    out["branch"] = s["branch"]["name"];
+    out["revision"] = s["revision"];
+    out["revision_token"] = s["token"];
+    out["plan_state"] = s["planState"];
+    out["summary"] = summaryOf(score.value());
+    if (a["include_score"].asBool(false)) out["score"] = Json(s["score"].dump());  // canonical JSON text
     return ok(std::move(out));
 }
 
