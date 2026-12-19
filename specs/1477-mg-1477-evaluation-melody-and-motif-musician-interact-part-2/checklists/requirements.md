@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Product-facing names (the --harmonicity flag, the mgl.harmonicity metadata key, the metric and test names) are contract, not implementation detail.
+- Product-facing names (the harmonicity parameter, the engine id, the metric and test names) are contract, not implementation detail.

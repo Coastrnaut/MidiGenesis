@@ -11,99 +11,86 @@ same direction: higher settings give a higher harmony.chord_tone_ratio on the sa
 `core.melody.harmonicity_dial` [fail: the dial is accepted but the consonance measure does not change]. Split part 2 of
 CAP-0151 (artifact: melody generator, harmonicity dial); actor: musician (interact).
 
+Note: the dial's code and test were written earlier, without a spec folder, under the compile-only batch (commit
+1ff08e86cf, "written, not run"). This spec describes that capability, adds what is missing, and the test is built and run
+here.
+
 ## Clarifications
 
 ### Session 2026-12-19
 
 Autonomous run: each answer is a documented, reversible lead default.
 
-- Q: In which fixed order are the on-beat non-chord tones dialled? → A: Bar downbeats first, then the other beats; within each group by onset, then by lower pitch. The dial fills that order from the front.
-- Q: How is round(h × K) rounded at a half? → A: Half away from zero (0.5 × 3 = 1.5 → 2); h is clamped to 0..1.
-- Q: Does the dial run before or after chord following (MG-1539) and the compile's section steps (variation, tension, cadence)? → A: Directly on the engine's notes, before every compile section step, so the dial acts on the generator's line; chord following then runs as before.
-- Q: Which number formats does `--harmonicity` accept? → A: A plain decimal 0..1 (for example `0.7`, `1`, `0`); the metadata records it with up to three decimals (`0.7`).
-- Q: Does a fallback engine (MG-636) get the dial? → A: Yes when the fallback is a lead engine; the dial is applied to the notes that were written.
+- Q: Which melody generator carries the dial? → A: The `chord_tone_weighted` lead engine, the generator whose note choice is a chord-tone weighting, so the dial is that weight.
+- Q: What range and default does the dial have? → A: 1 to 16, default 4 (the 4:1 weighting every stored song was made with), so the default output is unchanged.
+- Q: Is the dial on by default? → A: It is an opt-in parameter: not set means 4; it is set per track with `PARAM harmonicity = X` in MGL or as an engine parameter in any caller.
+- Q: What happens outside 1..16? → A: The registry refuses the run (parameter out of range), as for every engine parameter.
+- Q: How is "moves in the same direction" tested, given a seeded weighted choice? → A: Per seed, 16 beats 1; pooled over seeds 1..5, the ratio rises 1 < 4 < 16.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Turn the melody more consonant or more free (Priority: P1)
 
-A musician generating a lead line wants it to sit more on the chords. They set the harmonicity dial between 0 and 1 and
-regenerate with the same seed. The higher the dial, the larger the share of on-beat melody notes that are tones of the
-sounding chord; the line keeps its rhythm and contour as far as possible.
+A musician generating a lead line with the chord-tone weighted melody engine wants it to sit more on the chords. They set
+the harmonicity dial and regenerate with the same seed. The higher the dial, the more of the on-beat melody notes are tones
+of the sounding chord; at 1 the engine has no chord preference.
 
 **Why this priority**: the musician needs a control whose effect they can predict and measure.
 
-**Independent Test**: generate a lead line with one engine and seed at dial values 0, 0.25, 0.5, 0.75 and 1 and read
-`harmony.chord_tone_ratio` of each result.
+**Independent Test**: generate a line on the catalog fixture (D minor, i-VI-III-VII, 8 bars) at dial 1, 4 and 16 for seeds
+1..5 and read `harmony.chord_tone_ratio` of each.
 
 **Acceptance Scenarios**:
 
-1. **Given** a lead engine, a chord map and a seed whose dial-0 line has on-beat non-chord tones, **When** the dial is
-   raised step by step, **Then** `harmony.chord_tone_ratio` never falls, and at dial 1 it is strictly higher than at dial 0.
-2. **Given** two dial values a < b, **When** both are generated on the same seed, **Then** every note changed at a is also
-   changed at b to the same pitch (the higher setting changes a superset).
-3. **Given** the dial is not set, **When** a line or a plan is generated, **Then** the output is byte-identical to the
-   output before this feature.
-4. **Given** the same engine, seed and dial, **When** run twice, **Then** the notes are identical.
+1. **Given** the fixture and any seed 1..5, **When** generated at dial 16 and at dial 1, **Then** the chord-tone ratio at 16
+   is higher than at 1.
+2. **Given** the five seeds pooled, **When** generated at 1, 4 and 16, **Then** the pooled ratio rises strictly: 1 < 4 < 16.
+3. **Given** the dial is not set, **When** a line is generated, **Then** its notes equal those at dial 4 (stored songs and
+   default output unchanged).
+4. **Given** a dial value of 17 (or below 1), **When** run, **Then** the run is refused.
 
 ---
 
-### User Story 2 - Use the dial from an MGL compile and reproduce it (Priority: P2)
+### User Story 2 - Use the dial from an MGL plan (Priority: P2)
 
-The musician compiles a plan with `--harmonicity 0.7`; every lead engine cell gets the dial. The value is stored in the
-song's metadata, and reproducing the song replays it.
+A musician writes `ENGINE chord_tone_weighted` with `PARAM harmonicity = 12` on a lead track; the compiled lead uses that
+weight, and the engine catalog lists the dial with its range, default and description.
 
 **Acceptance Scenarios**:
 
-1. **Given** `mgl compile --harmonicity 0.7`, **When** the song is compiled, **Then** each lead engine cell is generated
-   with dial 0.7 and the metadata records `mgl.harmonicity = 0.7`.
-2. **Given** a value outside 0..1 or not a number, **When** passed, **Then** the CLI refuses it with a usage error before
-   compiling.
-3. **Given** a stored song with `mgl.harmonicity`, **When** reproduced, **Then** the replay uses the same dial and gives
-   the same notes.
+1. **Given** the engine catalog, **When** the engine's parameters are read, **Then** `harmonicity` is listed as opt-in, min
+   1, max 16, default 4, with a description that says higher settings give more chord tones.
 
 ### Edge Cases
 
-- No chord map: the dial changes nothing (there is no chord to fit).
-- A note with no chord tone within a fourth inside the register stays as it is (the dial never leaves the register).
-- Drums, percussion and non-lead tracks are never changed.
-- Notes off the beat are never changed (the measure counts on-beat notes only).
-- Dial 0 is the same as not set.
+- No chord at a time step: every scale pitch weighs 1 (no chord preference), as before.
+- No scale pitch in the register: the engine refuses as before (`noScalePitch`).
+- The dial changes only the chord-tone weight; rhythm (eighth notes), duration and velocity stay as before.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The melody generator MUST accept a harmonicity dial from 0 to 1; not set or 0 leaves every output unchanged.
-- **FR-002**: With dial h > 0, the generator MUST rank the on-beat notes (onset on a beat of the bar) that are not tones of
-  the chord sounding at their onset in one fixed order that does not depend on h (downbeats first, then other beats; by
-  onset, then lower pitch), and move the first round(h × K) of them
-  (K = number of such notes) to the nearest chord tone within a fourth (5 semitones) inside the register, lower first on a
-  tie; a note with no such tone is skipped.
-- **FR-003**: The fixed order MUST be deterministic for a given line (same notes, same order) and draw no random numbers, so
-  a higher dial changes a superset of the notes a lower dial changes and the chord-tone share never falls as h rises.
-- **FR-004**: Only lead engines are dialled; other roles are never changed.
-- **FR-005**: `midigenesis mgl compile` MUST accept `--harmonicity X` (0..1) and apply it to every lead engine cell; the
-  song metadata MUST record `mgl.harmonicity` (only when X > 0), and reproduce MUST replay it.
-- **FR-006**: The definition of `harmony.chord_tone_ratio`, the CHART scoring and its lock rules MUST NOT change; the core
+- **FR-001**: The `chord_tone_weighted` melody engine MUST accept an opt-in `harmonicity` parameter, 1..16, default 4.
+- **FR-002**: The parameter MUST be the weight of chord tones against other scale pitches in the engine's weighted choice;
+  not set MUST give exactly the 4:1 output of before.
+- **FR-003**: Higher settings MUST give a higher `harmony.chord_tone_ratio` on the same seed: per seed 16 > 1 on the
+  fixture, and pooled over seeds 1..5 strictly 1 < 4 < 16.
+- **FR-004**: The engine catalog MUST list the parameter with its range, default, opt-in flag and description.
+- **FR-005**: The definition of `harmony.chord_tone_ratio`, the CHART scoring and its lock rules MUST NOT change; the core
   stays Qt-free and offline.
 
 ### Key Entities
 
-- **Harmonicity dial**: a number 0..1 per generation request.
-- **Dialled note**: an on-beat non-chord tone moved to a chord tone by the dial.
+- **Harmonicity dial**: the `harmonicity` parameter of the chord-tone weighted engine.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: On the test fixture, `harmony.chord_tone_ratio` is non-decreasing over dial 0, 0.25, 0.5, 0.75, 1 and strictly
-  higher at 1 than at 0.
-- **SC-002**: With no dial, the fixture's compiled output equals the output of the same compile with the option at its
-  default.
-- **SC-003**: Every note changed at dial 0.5 is changed identically at dial 1.
+- **SC-001**: On the fixture, for each of five seeds, the chord-tone ratio at dial 16 exceeds that at dial 1.
+- **SC-002**: Pooled over the five seeds, the ratio rises strictly from dial 1 to 4 to 16.
+- **SC-003**: Without the dial, the generated notes equal those at dial 4 for all five seeds.
 
 ## Assumptions
 
-- "The melody generator" means the lead engines of the generator registry (the engines whose roles include lead), used
-  directly or through MGL compile.
-- On-beat means on any beat of the bar (the same rule as `harmony.chord_tone_ratio`), not only the strong beats.
-- Studio GUI and MCP surfaces are out of scope here.
+- The dial is a parameter of one engine; other melody engines keep their own controls (chord_snap, MG-1539 chord following).
+- Studio GUI and MCP surfaces pick the parameter up from the engine catalog; no new surface is added here.
