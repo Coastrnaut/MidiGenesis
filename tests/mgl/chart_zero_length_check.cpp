@@ -43,7 +43,8 @@ MG_TEST_MAIN(chart_zero_length_check) {
     std::printf("chart_zero_length_check: %s\n", d1[0].message.c_str());
     CK(d1[0].message == "lane KICK: 1 zero-length notes written (note-on and note-off on the same tick), first at tick 480");
     // Three in one lane: one diagnostic with the count and the first tick.
-    const std::string three = song("TAKE KICK 960 0 36 100 240 0 36 90 1440 0 36 90\n");
+    // Distinct keys: the reader refuses same-key notes out of order; listed out of time order, the first tick is still 240.
+    const std::string three = song("TAKE KICK 960 0 36 100 240 0 38 90 1440 0 42 90\n");
     const auto d3 = zeroDiags(three);
     CK(d3.size() == 1 && d3[0].message.find(": 3 zero-length notes") != std::string::npos);
     CK(d3[0].message.find("first at tick 240") != std::string::npos);

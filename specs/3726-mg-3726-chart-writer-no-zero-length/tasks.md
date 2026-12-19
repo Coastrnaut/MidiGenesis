@@ -18,12 +18,23 @@
 
 ## Phase 4: User Story 2 - census (P1)
 
-- [ ] T005 [US2] Export the v1 400 charts with the branch binary into MidiGenesis-tmp and count written zero-length notes and diagnostics (counts only, combined §9 rerun record)
+- [X] T005 [US2] Export the v1 400 charts with the branch binary into MidiGenesis-tmp and count written zero-length notes and diagnostics (counts only, combined §9 rerun record)
 
 ## Phase 5: Polish
 
-- [ ] T006 Build mg_core_tests and midigenesis through the build token; run mgl.chart_zero_length_diagnostic, core.chart_empty_take, cli.chart_import; list any moved golden in spec notes (AC-3)
+- [X] T006 Build mg_core_tests and midigenesis through the build token; run mgl.chart_zero_length_diagnostic, core.chart_empty_take, cli.chart_import; list any moved golden in spec notes (AC-3)
 
 ## Dependencies
 
 T002 -> T003 -> T004; T001 any time; T005 after T006.
+
+## Implementation notes
+
+- 2026-12-19 (owner decision 309: the CHART correctness fixes merge to main without MG-3724; branch
+  fix/chart-correctness-3716): MG-3726's code (8fe1fd9993, reverted on feat/mg-3716-3718-v4-gates) is restored here.
+- T006: mgl.chart_zero_length_diagnostic first failed because its three-note TAKE listed same-key notes out of time
+  order, which the reader refuses; the fixture now uses three keys (out of time order, first tick 240). It, core.chart_empty_take
+  and cli.chart_import pass. No golden or fixture moved (AC-3).
+- T005: the census ran on its own, not in the combined section 9 rerun (that rerun carried the MG-3724 v2 rules, which
+  stay off main). Record: MidiGenesis-tmp/mg3726-census-3990d86402/census.md. v1 400 = fidelity-run/set-a; 384 export (196 funk, 188 industrial
+  dialect), 16 compile in neither; zero-length notes written 0, chart.write.zero_length_note diagnostics 0, TAKE lines 0.
