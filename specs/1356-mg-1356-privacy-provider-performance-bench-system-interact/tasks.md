@@ -6,28 +6,28 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Read the timers in src/ai/consent/audit.cpp (RecordingProvider::send) and src/qt/provider_factory.cpp (ProviderChain::send) and the key reads in src/qt/claude.cpp and src/qt/llm.cpp (no change)
+- [X] T001 Read the timers in src/ai/consent/audit.cpp (RecordingProvider::send) and src/qt/provider_factory.cpp (ProviderChain::send) and the key reads in src/qt/claude.cpp and src/qt/llm.cpp (no change)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `std::int64_t credentialReadMs = 0;` to `StructuredResponse` in include/midigenesis/ai/provider.h with the rule ">= 0; time the adapter spent reading its key for this request; 0 when no key was read; never serialised, hashed, logged or shown"
+- [X] T002 Add `std::int64_t credentialReadMs = 0;` to `StructuredResponse` in include/midigenesis/ai/provider.h with the rule ">= 0; time the adapter spent reading its key for this request; 0 when no key was read; never serialised, hashed, logged or shown"
 
 ## Phase 3: User Story 1 - The recorded latency is the provider's time (P1)
 
 **Goal**: audit latency and chain elapsed time exclude the key lookup.
 **Independent test**: 400 ms lookup, fake server on 127.0.0.1, both figures under 400 ms.
 
-- [ ] T003 [US1] In src/qt/claude.cpp time `cfg_.credential()` with steady_clock and set `credentialReadMs` on every result returned after the read (missing key, cancelled before request, and through `scrub` for all later results)
-- [ ] T004 [US1] In src/qt/llm.cpp do the same for `cfg_.apiToken()` in OpenAiCompatibleProvider::send (every return after the token read)
-- [ ] T005 [US1] In src/ai/consent/audit.cpp set `rec.latencyMs = max(0, span - r.credentialReadMs)`
-- [ ] T006 [US1] In src/qt/provider_factory.cpp set `lastWallMs_ = max(0, elapsed - r.credentialReadMs)`
-- [ ] T007 [US1] Create tests/qt/test_provider_latency.cpp: Claude and compatible chains built by ProviderFactory to a MockHttpServer on 127.0.0.1 (LocalOnly network, consent granted, fake keys only), key lookup sleeping 400 ms, session audit supplied; assert audit `latencyMs < 400` and `adapterElapsedMs() < 400`, and `credentialReadMs >= 400` on the response
-- [ ] T008 [US1] Register `backlog.cap_0070.ac01_start_latency_timer_after_credential` running `mg_qt_tests test_provider_latency` (offscreen environment, timeout 300) in tests/qt/CMakeLists.txt
+- [X] T003 [US1] In src/qt/claude.cpp time `cfg_.credential()` with steady_clock and set `credentialReadMs` on every result returned after the read (missing key, cancelled before request, and through `scrub` for all later results)
+- [X] T004 [US1] In src/qt/llm.cpp do the same for `cfg_.apiToken()` in OpenAiCompatibleProvider::send (every return after the token read)
+- [X] T005 [US1] In src/ai/consent/audit.cpp set `rec.latencyMs = max(0, span - r.credentialReadMs)`
+- [X] T006 [US1] In src/qt/provider_factory.cpp set `lastWallMs_ = max(0, elapsed - r.credentialReadMs)`
+- [X] T007 [US1] Create tests/qt/test_provider_latency.cpp: Claude and compatible chains built by ProviderFactory to a MockHttpServer on 127.0.0.1 (LocalOnly network, consent granted, fake keys only), key lookup sleeping 400 ms, session audit supplied; assert audit `latencyMs < 400` and `adapterElapsedMs() < 400`, and `credentialReadMs >= 400` on the response
+- [X] T008 [US1] Register `backlog.cap_0070.ac01_start_latency_timer_after_credential` running `mg_qt_tests test_provider_latency` (offscreen environment, timeout 300) in tests/qt/CMakeLists.txt
 
 ## Phase 4: User Story 2 - Failures after the key read are timed the same way (P2)
 
-- [ ] T009 [US2] In src/ai/keys/keyfile.cpp make AccountFailoverProvider::send add up `credentialReadMs` over all attempts into the returned result
-- [ ] T010 [US2] In tests/qt/test_provider_latency.cpp add: a 500 answer after a slow lookup (latency < 400, lookup counted); a request refused before the key read (consent false: `credentialReadMs == 0`); a missing key (`claude.credential_missing`, lookup excluded)
+- [X] T009 [US2] In src/ai/keys/keyfile.cpp (AccountFailoverProvider::send) and src/ai/keys/budget.cpp (BudgetedProvider::sendOnce retry loop, refusals after an attempt included) add up `credentialReadMs` over all attempts into the returned result
+- [X] T010 [US2] In tests/qt/test_provider_latency.cpp add: a 500 answer after a slow lookup (latency < 400, lookup counted); a request refused before the key read (consent false: `credentialReadMs == 0`); a missing key (`claude.credential_missing`, lookup excluded)
 
 ## Phase 5: Polish
 

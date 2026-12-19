@@ -66,6 +66,7 @@ src/qt/llm.cpp                        # same for the compatible adapter's token 
 src/ai/consent/audit.cpp              # RecordingProvider latency minus the lookup
 src/qt/provider_factory.cpp           # ProviderChain wall time minus the lookup
 src/ai/keys/keyfile.cpp               # AccountFailoverProvider sums the lookups of every attempt
+src/ai/keys/budget.cpp                # BudgetedProvider retry loop sums them too
 tests/qt/test_provider_latency.cpp    # new check
 tests/qt/CMakeLists.txt               # record test name
 ```

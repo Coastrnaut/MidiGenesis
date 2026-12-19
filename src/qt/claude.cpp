@@ -8,6 +8,9 @@
 #include <QRegularExpression>
 #include <QUrl>
 
+#include <chrono>
+#include <cstdint>
+
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/stream.h"
 #include "midigenesis/qt/credentials.h"
@@ -263,11 +266,20 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     // MG-171: no request (and no credential read) without the user's affirmative consent.
     if (!cfg_.consent || !cfg_.consent())
         return failedResponse(*this, makeFailure(FailureKind::ConsentRequired, "consent.required", "allow network use for this destination and model first; nothing was sent"));
+    // MG-1356: the key lookup is timed so the latency timers outside the adapter can leave it out.
+    const auto keyReadStart = std::chrono::steady_clock::now();
     std::optional<QString> key = cfg_.credential ? cfg_.credential() : std::nullopt;
+    const std::int64_t keyReadMs =
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - keyReadStart).count();
+    auto afterKeyRead = [keyReadMs](StructuredResponse r) {
+        r.credentialReadMs = keyReadMs;
+        return r;
+    };
     if (!key || key->trimmed().isEmpty())
-        return failedResponse(*this, makeFailure(FailureKind::CredentialMissing, "claude.credential_missing", "no Claude API key is available"));
+        return afterKeyRead(
+            failedResponse(*this, makeFailure(FailureKind::CredentialMissing, "claude.credential_missing", "no Claude API key is available")));
     if (cancelled_ || (cfg_.cancelRequested && cfg_.cancelRequested()))
-        return failedResponse(*this, makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request"));
+        return afterKeyRead(failedResponse(*this, makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request")));
     GuardedHttpRequest hr;
     hr.url = url;
     hr.network = cfg_.network;
@@ -303,7 +315,8 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     // FR-008: whatever a server echoes back, the key never leaves this function inside a failure or request id.
     const std::string secret = key->trimmed().toStdString();
     key.reset();
-    auto scrub = [&secret](StructuredResponse r) {
+    auto scrub = [&secret, &afterKeyRead](StructuredResponse r) {
+        r = afterKeyRead(std::move(r));  // MG-1356: every result after the key read carries the lookup time
         auto wipe = [&secret](std::string& s) {  // MG-169: explicit key plus key-like tokens and auth header forms
             s = redactSecrets(QString::fromStdString(s), {QString::fromStdString(secret)}).toStdString();
         };

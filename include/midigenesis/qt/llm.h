@@ -6,6 +6,7 @@
 #include <QUrl>
 #include <QByteArray>
 #include <QIODevice>
+#include <cstdint>
 #include <QtNetwork/qtnetworkglobal.h>
 #if QT_CONFIG(ssl)
 #include <QSslConfiguration>
@@ -139,8 +140,10 @@ public:
 
 private:
     LlmEndpointConfig cfg_;
+    mg::ai::StructuredResponse sendOnce(const mg::ai::StructuredRequest& req);
     std::atomic<bool> cancelled_{false};
     Telemetry last_;
+    std::int64_t keyReadMs_ = 0;  // MG-1356: this request's token lookup time (0 when none was read)
 };
 
 struct ModelProfile {

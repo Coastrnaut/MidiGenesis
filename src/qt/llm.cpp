@@ -21,6 +21,7 @@
 #include <QTimer>
 
 #include <algorithm>
+#include <chrono>
 #include <cstring>
 #if QT_CONFIG(ssl)
 #include <QSslConfiguration>
@@ -516,7 +517,16 @@ mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
     return c;
 }
 
+// MG-1356: every result carries the time spent reading the optional bearer token (0 when none was read), so the
+// latency timers outside the adapter can leave the lookup out.
 mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::StructuredRequest& req) {
+    keyReadMs_ = 0;
+    auto r = sendOnce(req);
+    r.credentialReadMs = keyReadMs_;
+    return r;
+}
+
+mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::StructuredRequest& req) {
     using namespace mg::ai;
     // MG-139: the networking policy is evaluated before any network object exists.
     const auto decision = evaluateEndpoint(cfg_.baseUrl, cfg_.network);
@@ -558,7 +568,9 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     hr.headers = {{"content-type", "application/json"}};
     hr.resolver = cfg_.resolver;
     // MG-178: optional bearer token, read on demand and scrubbed from every failure text.
+    const auto keyReadStart = std::chrono::steady_clock::now();
     std::optional<QString> token = cfg_.apiToken ? cfg_.apiToken() : std::nullopt;
+    keyReadMs_ = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - keyReadStart).count();
     if (token && !token->trimmed().isEmpty()) hr.headers.push_back({"authorization", "Bearer " + token->trimmed().toUtf8()});
     else token.reset();
     auto scrub = [&token](StructuredResponse r) {
