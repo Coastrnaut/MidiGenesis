@@ -25,7 +25,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Build; run quickstart regex (QT_QPA_PLATFORM=offscreen)
+- [X] T009 Build; run quickstart regex (QT_QPA_PLATFORM=offscreen)
 
 ## Dependencies
 

@@ -22,7 +22,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T006 Build and run the check (Release)
+- [X] T006 Build and run the check (Release)
 
 ## Dependencies
 

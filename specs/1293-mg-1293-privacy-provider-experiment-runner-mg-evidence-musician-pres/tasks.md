@@ -16,7 +16,7 @@
 - [X] T003 [US1] Write tests/ai/length_stop_reason_check.cpp: a max_tokens no-answer reply with usage 8192 output / 8128 reasoning reported -> code response.truncated, kind LimitExceeded, stopReason MaxTokens kept, message names "output limit" and "8128 of the 8192 output tokens were reasoning tokens"; the planted same stop with no breakdown -> same code, message says "did not report how many were reasoning tokens" and contains none of "reasoning used", "spent on hidden reasoning", "reasoning models use"; known zero -> "0 of the ..."; no usage -> "did not report its token counts"; adviseFailure remediation names "output limit" and none of the banned phrases; a reply with text stays ok
 - [X] T004 [US1] Build the message in normalizeResponse and make the response.truncated remediation neutral in src/ai/provider/resilience.cpp (contract wording)
 - [X] T005 [US1] Set `out.usage.reasoningReported` when `completion_tokens_details` holds `reasoning_tokens` in src/qt/llm.cpp
-- [ ] T006 [US1] Build and run the new test plus test_resilience, test_local_compatible and test_streaming_claude
+- [X] T006 [US1] Build and run the new test plus test_resilience, test_local_compatible and test_streaming_claude
 
 ## Phase 4: Polish
 
