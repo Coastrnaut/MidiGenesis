@@ -13,6 +13,11 @@
 
 ### Session 2026-12-19
 
+- Q (lead decision at implementation, 2026-12-19): custom button labels (Restore, Keep for later, Discard...) or the
+  standard Yes/No/Discard question? → A: the standard question with Yes, No and Discard and a sentence saying what No
+  and Discard do. The studio's UX inventory, usability baseline, capability map and guide checks read the prompt as the
+  standard question "Recover" in MainWindow; custom buttons would have renamed that dialog for every one of them.
+  Behaviour is unchanged: No, Escape and the close button keep the journal; only a confirmed Discard deletes it.
 Answered with documented, reversible defaults (autonomous run, no owner question).
 
 - Q: After Keep for later, where does this window's own autosave go, given that a new autosave into the kept journal
@@ -42,7 +47,7 @@ still there byte for byte and offered again at the next start.
    later.
 2. **Given** the same, **When** the person closes the offer with the window's close button, **Then** the same holds.
 3. **Given** the journal was kept, **When** the studio starts again, **Then** the offer appears again.
-4. **Given** the offer, **When** the person chooses Restore, **Then** the autosaved state is restored as today.
+4. **Given** the offer, **When** the person chooses Yes (restore), **Then** the autosaved state is restored as today.
 
 ---
 
@@ -98,10 +103,11 @@ Export. Escape or the close button opens the song read-only and changes nothing.
 
 ### Functional Requirements
 
-- **FR-001**: The recovery offer MUST give three choices: Restore, Keep for later and Discard. Enter (the default
-  button) MUST choose Restore, which never deletes anything.
-- **FR-002**: Escape and the dialog's close button MUST choose Keep for later; Keep for later MUST leave the journal file
-  unchanged and MUST NOT restore anything.
+- **FR-001**: The recovery offer MUST give three choices: Yes (restore), No (keep the journal for later) and Discard,
+  and its text MUST say that No keeps the journal and Discard deletes it after a confirmation. Enter (the default
+  button, Yes) MUST restore, which never deletes anything.
+- **FR-002**: No, Escape and the dialog's close button MUST keep the journal for later; keeping MUST leave the journal
+  file unchanged and MUST NOT restore anything.
 - **FR-003**: Discard MUST ask a second question that names what is lost (the autosaved, unsaved changes) and says it
   cannot be undone; its default button, Escape and its close button MUST keep the journal.
 - **FR-004**: Only a confirmed discard MUST delete the journal.

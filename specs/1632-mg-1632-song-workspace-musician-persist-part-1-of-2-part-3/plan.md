@@ -6,11 +6,11 @@
 
 ## Summary
 
-The legacy recovery offer (`MainWindow::checkRecovery`) becomes a three-way question built in a new studio unit
-`src/gui/recovery_prompt.h/.cpp`: Restore, Keep for later (default for Escape and the close button) and Discard..., which
-asks a second question whose default and Escape keep the journal. Keep for later moves this window's own autosave to a
-free sibling journal name, so the kept journal is never written. The workspace recovery question (MG-346) moves into the
-same unit unchanged (Escape = Open read-only) so both can be driven by a test. The bool decider used by tests and tools
+The legacy recovery offer (`MainWindow::checkRecovery`) becomes a three-way standard question in MainWindow::build: Yes (restore, the default), No (keep for later; also Escape
+and the close button) and Discard, which asks a second question (`src/gui/recovery_prompt.h/.cpp`) whose default and
+Escape keep the journal. Keep for later moves this window's own autosave to a
+free sibling journal name, so the kept journal is never written. The workspace recovery question (MG-346) gets an explicit escape button
+(Open read-only). The bool decider used by tests and tools
 keeps its meaning.
 
 ## Technical Context
@@ -52,9 +52,9 @@ specs/1632-mg-1632-song-workspace-musician-persist-part-1-of-2-part-3/
 ### Source Code (repository root)
 
 ```text
-src/gui/recovery_prompt.h/.cpp        new: JournalOffer, askJournalOffer, confirmJournalDiscard, askWorkspaceRecovery
+src/gui/recovery_prompt.h/.cpp        new: JournalOffer, confirmJournalDiscard
 src/gui/mainwindow.h/.cpp             offer decider (JournalOffer), checkRecovery outcomes and status text,
-                                      workspace decider calls askWorkspaceRecovery
+                                      offer = standard question; workspace prompt's explicit escape button
 src/gui/document.h/.cpp               keepJournalForLater(): moves this window's journal to a free sibling name
 tests/gui/test_recovery_journal_kept.cpp   new
 tests/workspace_saving.cmake          registers the ledger name for it

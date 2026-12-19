@@ -2,11 +2,14 @@
 
 ## R1 Which button gets Escape
 
-- Decision: a QMessageBox with Restore (AcceptRole), Keep for later (RejectRole, also the escape button) and Discard...
-  (DestructiveRole); default button Restore (Enter restores, as the old Yes default did).
+- Decision: the standard question with Yes (default), No and Discard; No (NoRole) is Qt's escape button, so Escape and
+  the close button keep the journal; the text says what No and Discard do. (First built with custom labels Restore /
+  Keep for later / Discard...; changed during implementation because the UX inventory and its dependent checks key the
+  dialog by its standard question call.)
 - Rationale: Qt maps Escape and the title-bar close to the escape button; naming it explicitly avoids relying on role
   heuristics. The old Yes/No question mapped both to No, which then deleted the journal.
-- Alternatives: keep Yes/No and treat No as keep (then there is no way to discard, and "No" reads as discard).
+- Alternatives: custom labels (clearer words, but rename the dialog for the inventory, baseline, catalogue and guide
+  checks); Yes/No only (no way to discard).
 
 ## R2 Confirmation of Discard
 
@@ -30,5 +33,5 @@
 
 ## R5 Workspace recovery question
 
-- Decision: move the lambda into `askWorkspaceRecovery(QWidget*, const ws::RecoveryScan&)` unchanged, with the escape
-  button set explicitly to Open read-only.
+- Decision: keep the lambda in the MainWindow constructor and set its escape button explicitly to Open read-only (it was
+  already the only RejectRole button).

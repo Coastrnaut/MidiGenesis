@@ -9,21 +9,21 @@
 
 ## Phase 2: Foundational
 
-- [X] T002 Create src/gui/recovery_prompt.h and src/gui/recovery_prompt.cpp: `enum class JournalOffer { Restore, Keep, Discard }`; `askJournalOffer(QWidget*)` (buttons "&Restore" default, "&Keep for later" escape button, "&Discard..." which calls `confirmJournalDiscard`; a declined confirmation returns Keep); `confirmJournalDiscard(QWidget*)` ("&Discard" destructive, "&Keep" default and escape button); `askWorkspaceRecovery(QWidget*, const ws::RecoveryScan&)` moved from the MainWindow constructor with Open read-only as escape button
+- [X] T002 Create src/gui/recovery_prompt.h and src/gui/recovery_prompt.cpp: `enum class JournalOffer { Restore, Keep, Discard }` and `confirmJournalDiscard(QWidget*)` ("&Discard" destructive with objectName recoveryConfirmDiscard; "&Keep" default and escape button, objectName recoveryConfirmKeep); the offer itself is the standard question in MainWindow::build (T006)
 - [X] T003 Add `StudioDocument::keepJournalForLater()` in src/gui/document.h/.cpp: journal path becomes the first free `<stem>-N<ext>` (N 2..99) beside the kept file, `journalWritten_` false; when no name is free the journal path is cleared and false is returned
 
 ## Phase 3: User Story 1 and 2 - Escape keeps, Discard asks (P1)
 
-**Independent test**: leave a journal, answer the offer with Escape / close / Discard+Escape / Discard+Enter / Discard+Discard; compare the file bytes.
+**Independent test**: leave a journal, answer the offer with No / Escape / close / Discard+Escape / Discard+Enter / Discard+Discard; compare the file bytes.
 
 - [X] T004 [US1] Write tests/gui/test_recovery_journal_kept.cpp: Escape at the real offer keeps the journal byte-identical and it is offered again by a new window; close button the same; Restore restores; after Keep the window autosaves to `recovery-2.mgj` and the kept file is unchanged; status texts per contract
 - [X] T005 [US2] Add the Discard cases to tests/gui/test_recovery_journal_kept.cpp: Discard then Escape keeps; Discard then Enter keeps; Discard then Discard deletes and says so
-- [X] T006 [US1] In src/gui/mainwindow.h/.cpp add `setRecoveryOfferDecider(std::function<JournalOffer()>)`, map `setRecoveryDecider(bool)` to Restore/Discard (FR-009), default decider `askJournalOffer(this)`; `checkRecovery` handles the three outcomes with the contract's status texts (restore failure keeps the journal; undeletable journal reported); move the restore status message out of `launch`
+- [X] T006 [US1] In src/gui/mainwindow.h/.cpp add `setRecoveryOfferDecider(std::function<JournalOffer()>)`, map `setRecoveryDecider(bool)` to Restore/Discard (FR-009); the default decider is `QMessageBox::question(this, tr("Recover"), ...)` with Yes (default), No and Discard (Discard calls confirmJournalDiscard); `checkRecovery` handles the three outcomes with the contract's status lines
 
 ## Phase 4: User Story 3 - Workspace question (P2)
 
-- [X] T007 [US3] Use `askWorkspaceRecovery` in the MainWindow constructor (src/gui/mainwindow.cpp) instead of the inline lambda
-- [X] T008 [US3] Add to tests/gui/test_recovery_journal_kept.cpp: Escape at `askWorkspaceRecovery` returns Open read-only; attaching a crashed workspace with that answer leaves the database bytes unchanged
+- [X] T007 [US3] Set the escape button of the workspace recovery prompt in the MainWindow constructor (src/gui/mainwindow.cpp) explicitly to Open read-only
+- [X] T008 [US3] Escape and close at the workspace prompt: the explicit escape button (T007) is Open read-only, whose no-write behaviour test_studio_recovery's openReadOnlyWritesNothing covers; tests/gui/test_recovery_journal_kept.cpp adds No keeps the journal
 
 ## Phase 5: Polish
 
