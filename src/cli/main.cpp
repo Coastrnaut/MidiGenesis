@@ -1,5 +1,6 @@
 // midigenesis command line (MG-121). Uses the same mg_core as the studio; never links Qt or opens the network.
-// Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 generation/export failure.
+// Exit codes (MG-3749): 0 ok, 2 bad argument (unknown option, value or name), 3 file I/O, 4 input not understood,
+// 5 refused by a rule, 6 generation/export or write failure, 7 unknown verdict (chart check).
 #include <cctype>
 #include <cstdio>
 #include <fstream>
@@ -27,6 +28,7 @@
 #include <variant>
 #include <map>
 #include <optional>
+#include <limits>
 #include <set>
 #include <sstream>
 #include <string>
@@ -77,6 +79,7 @@
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/generators/chord_fit.h"
+#include "midigenesis/midi/note_events.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/mgl/chart.h"
@@ -147,7 +150,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {"legacy-reader"}}},
         {"chart-replace", {{"base", "out"}, {"legacy-reader"}}},
         {"chart-import", {{"out", "dialect", "report"}, {}}},
-        {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join"}, {}}},
+        {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join", "lane", "midi"}, {}}},
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -179,6 +182,28 @@ Args toArgs(const cli::ParsedOptions& p) {
 }
 int fail(int code, const std::string& msg) { std::cerr << "error: " << msg << "\n"; return code; }
 
+// MG-3749: a chart refusal whose code says a named thing does not exist or an option value has the wrong form is a bad
+// argument (2); every other refusal is a rule's (5). The message keeps the bracketed code either way.
+int chartRefusalCode(const std::string& code) {
+    static const std::set<std::string> badArgument{"chart.extract.request", "chart.extract.lane", "chart.extract.policy",
+                                                   "chart.extract.section", "chart.replace.lane", "chart.lock.lane",
+                                                   "chart.lock.selector"};
+    return badArgument.count(code) ? 2 : 5;
+}
+// MG-3749: the valid lane codes of a dialect, for unknown-lane messages.
+std::string laneCodes(const std::string& dialectName) {
+    const auto d = chart::dialectFromName(dialectName);
+    if (!d) return "funk or industrial (dialect)";
+    std::string out;
+    for (const auto& l : chart::dialectInfo(*d).lanes) out += (out.empty() ? "" : ", ") + l.code;
+    return out;
+}
+int chartRefusal(const Error& e, const std::string& dialect = {}) {
+    std::string m = "[" + e.code + "] " + e.message;
+    if (e.code == "chart.extract.lane" && !dialect.empty()) m += "; lane codes: " + laneCodes(dialect);
+    return fail(chartRefusalCode(e.code), m);
+}
+
 // MG-3558: call this after a change and before the first file is written. Prints which lock is touched and returns 5, or
 // returns 0. Use: `if (int rc = refuseLocked(before, comp); rc != 0) return rc;` with `before` a copy of the song as read.
 int refuseLocked(const Composition& before, const Composition& after) {
@@ -186,11 +211,13 @@ int refuseLocked(const Composition& before, const Composition& after) {
     return st.ok() ? 0 : fail(5, "[" + st.error().code + "] " + st.error().message);
 }
 
-int usage() {
-    std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
+// MG-3750: the one general usage text; usage() prints it, commandUsage() cuts one command's block out of it.
+const char* usageText() {
+    return "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
+                 "exit codes: 0 ok, 2 bad argument (unknown option, value or name), 3 file not readable or writable, 4 input not understood, 5 refused by a rule, 6 export or write failed, 7 unknown (chart check)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -202,7 +229,9 @@ int usage() {
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader]\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
                  "  midigenesis occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]\n"
-                 "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json   (MG-3687)\n"
+                 "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ITEM[,ITEM...] [--midi EXPORT.mid] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json\n"
+                 "      (LANE: a lane code such as BASS or an exact track name; ITEM: a logical id, a pattern NAME, NAME[K], NAME[last], or bars A..B with --midi)\n"
+                 "  midigenesis occurrences list --sidecar SIDECAR.json [--lane LANE] [--midi EXPORT.mid]   (one line per note: logical id, lane, NAME[K] selector, bar)\n"
                  "  midigenesis occurrences lock-check --lock LOCK.json --join JOIN.json [--out FILE.json]   (JOIN: a join or an array of joins in step order)\n"
                  "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2] [--observations DIR]   (an mg.experiment.controller/1 plan runs as `lifecycle run`)\n"
                  "  midigenesis experiment resume PLAN.json --workspace DIR [--workers 1..2]   (continue an interrupted run; finished steps are reused)\n"
@@ -213,10 +242,15 @@ int usage() {
                  "  midigenesis suggest --batch TITLES.csv|TITLES.json --out REPORT.json [--require-above 0.9] [--dialect funk] [--weights funk] [--json]   (read-only fixed-timing ceilings per title)\n"
                  "  midigenesis suggest --score-batch BATCH.json --out REPORT.json [--midi-dir DIR] [--json]   (MG-3641: O and N candidate pairs in one start; per pair the suggest object, the chart analysis with O and the E1 delta)\n"
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
+                 "      (or CHART --dialect D --section N|NAME|KIND[N]|KIND[last] --lane CODE: morph that lane's section; a section selector such as refrain[last] or verse[2] counts sections of one kind, the name up to its number)\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]|--empty] [--legacy-reader] [--out NEW.mgchart]\n"
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
                  "  midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--legacy-reader] [--out NEW.mgchart]   (mg.chart.replace/1: full notes of whole lanes or sections; one final-state check; --out only on success)\n"
-                 "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--legacy-reader] [--out REQUEST.json]\n"
+                 "      request: {\"schema\":\"mg.chart.replace/1\",\"dialect\":\"funk\",\"source_sha256\":\"SHA\",\"scopes\":[{\"lane\":\"BASS\",\"section\":3,\"notes\":NOTES}]}\n"
+                 "      (SHA and NOTES: request.source_sha256 and request.notes of chart-extract PARENT --dialect funk --section 3 --lane BASS --boundary-policy preserve;\n"
+                 "      a note is {start, duration, pitch, velocity} in ticks; scopes: start from the section start, notes end by the section end;\n"
+                 "      lanes: [{\"lane\":CODE,\"notes\":[...]}] with absolute starts, keeping the parent's crossing notes unchanged; no source field)\n"
+                 "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N|NAME|KIND[N]|KIND[last] (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--legacy-reader] [--out REQUEST.json]\n"
                  "  midigenesis chart-import FILE.mid --out SONG.mgchart [--dialect funk|industrial] [--report REPORT.json]   (MG-3714: whole MIDI song -> one CHART 3 chart; report mg.chart.import/1 on stdout; refusal exit 4, nothing written)\n"
                  "  midigenesis chart-patch-profile PROFILE.json --dialect funk|industrial --lane CODE   (checks a patch profile; prints its SHA-256)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
@@ -237,7 +271,7 @@ int usage() {
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--shape-notes] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]\n"
-                 "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid] [--key NOTE:scale [--chords PLAN] | --fit-parent CHART --dialect D --section N [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid] [--key NOTE:scale [--chords PLAN] | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
@@ -253,6 +287,35 @@ int usage() {
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n";
+}
+
+// MG-3750: "usage:", every line of CMD (with the six-space continuation lines after it), then the exit-code line.
+std::string commandUsage(const std::string& cmd) {
+    std::istringstream in(usageText());
+    std::string line, body, codes;
+    const std::string head = "  midigenesis " + cmd;
+    bool inBlock = false;
+    while (std::getline(in, line)) {
+        if (line.rfind("exit codes:", 0) == 0) codes = line;
+        if (line.rfind(head, 0) == 0 && (line.size() == head.size() || line[head.size()] == ' ')) inBlock = true;
+        else if (!(inBlock && line.rfind("      ", 0) == 0)) inBlock = false;
+        if (inBlock) body += line + "\n";
+    }
+    return "usage:\n" + body + codes + "\n";
+}
+
+// MG-3750: the command whose wrong call prints its own block on stderr (the listed chart, export and analyze commands).
+std::string& usageCommand() {
+    static std::string cmd;
+    return cmd;
+}
+
+int usage() {
+    if (!usageCommand().empty()) {
+        std::cerr << "error: wrong or missing arguments for " << usageCommand() << "\n" << commandUsage(usageCommand());
+        return 2;
+    }
+    std::cout << usageText();
     return 2;
 }
 
@@ -483,12 +546,20 @@ Result<FitSetup> fitSetup(const Args& a, bool preview) {
     if (!a.has("dialect") || !a.has("section")) return R::fail("cli.fit", "--fit-parent needs --dialect and --section");
     const auto dialect = chart::dialectFromName(a.get("dialect"));
     if (!dialect) return R::fail("cli.fit", "--dialect must be funk or industrial");
-    const auto number = cli::parseNumber(a.get("section"));
-    if (!number || *number != std::floor(*number)) return R::fail("cli.fit", "--section needs a whole number");
+    auto number = cli::parseNumber(a.get("section"));
+    const bool selector = !number && !a.get("section").empty() && !std::isdigit(static_cast<unsigned char>(a.get("section").front()));
+    if (!selector && (!number || *number != std::floor(*number))) return R::fail("cli.fit", "--section needs a whole number, NAME, KIND[N] or KIND[last]");
     auto text = readText(a.get("fit-parent"), 16 * 1024 * 1024);
     if (!text) return R::fail("cli.fit", text.error().message);
     auto built = chart::compileChart(text.value(), *dialect);
     if (!built) return R::fail("cli.fit", "the parent chart does not build: " + built.error().message);
+    if (selector) {  // MG-3765
+        std::vector<std::string> names;
+        for (const auto& sec : built.value().doc.sections) names.push_back(sec.name);
+        const auto resolved = chart::resolveSection(names, a.get("section"));
+        if (!resolved) return R::fail(resolved.error().code, "--section " + resolved.error().message);
+        number = static_cast<double>(resolved.value());
+    }
     const Composition score = chart::toComposition(built.value().song, built.value().doc);
     const int count = static_cast<int>(score.sections.size());
     if (*number < 1 || *number > count)
@@ -572,7 +643,7 @@ int cmdGenerate(const Args& a) {
     const auto brief = cli::readBriefOptions(a.opts);  // MG-1645
     if (brief.exitCode != 0) return fail(brief.exitCode, brief.message);
     auto fit = fitSetup(a, false);  // MG-3646 (nothing changes without the new options)
-    if (!fit) return fail(5, "[" + fit.error().code + "] " + fit.error().message);
+    if (!fit) return fail(chartRefusalCode(fit.error().code), "[" + fit.error().code + "] " + fit.error().message);
     auto req = requestFrom(a, brief);
     if (!req) return fail(5, req.error().message);
     if (fit.value().on && a.has("fit-parent")) req.value().key = fit.value().key;
@@ -848,6 +919,8 @@ int cmdAnalyze(const Args& a) {
     const std::string& source = choice.source;
     if (!choice.note.empty()) out["profileNote"] = choice.note;
     auto w = analysis::scoringProfileFor(genre);  // MG-3706: reporting only (a range profile is scored, never a target)
+    if (!w && a.has("weights"))  // MG-3749: an explicit profile that does not exist is a bad argument
+        return fail(2, "[analyze.weights] --weights " + a.get("weights") + ": " + w.error().message);
     if (w) {
         if (a.has("weight-details")) {
             Json terms = Json::object();
@@ -1913,29 +1986,120 @@ int cmdSongFromSource(const Args& a) {
     return 0;
 }
 
+// MG-3750: an edit result on stdout, indented; with --out the file holds the chart, so `source` gives way to `out`.
+void printEditResult(Json result, const Args& a) {
+    if (a.has("out") && result.isObject()) {
+        result.mutObject().erase("source");
+        result["out"] = a.get("out");
+    }
+    std::cout << result.dump(2) << '\n';
+}
+
+// MG-3765: --section takes a 1-based number (as before) or a selector (NAME, KIND[N], KIND[last]) for chart.extract.
+bool sectionArgument(const std::string& value, Json& args) {
+    const auto number = Json::parse(value);
+    if (number && number->isInt()) {
+        args["section"] = number.value();
+        return true;
+    }
+    if (value.empty() || value.size() > 64 || std::isdigit(static_cast<unsigned char>(value.front())) || value.front() == '-') return false;
+    args["section_selector"] = value;
+    return true;
+}
+
 int cmdChartExtract(const Args& a) {
     if (a.positional.size() != 1 || !a.has("dialect") || !a.has("section") || a.has("track") == a.has("lane")) return usage();
     const auto& input = a.positional.front();
     const auto source = readText(input, 262144);
     if (!source) return fail(3, source.error().message);
-    const auto section = Json::parse(a.get("section"));
-    if (!section || !section->isInt()) return fail(2, "--section needs a 1-based integer");
-    Json args = JsonObject{{"dialect",a.get("dialect")},{"source",source.value()},{"section",section.value()}};
+    Json args = JsonObject{{"dialect",a.get("dialect")},{"source",source.value()}};
+    if (!sectionArgument(a.get("section"), args)) return fail(2, "--section needs a 1-based number, NAME, KIND[N] or KIND[last]");
     const std::string key = a.has("track") ? "track" : "lane";
     args[key] = a.get(key);
     if (a.has("source-sha256")) args["source_sha256"] = a.get("source-sha256");
     if (a.has("boundary-policy")) args["boundary_policy"] = a.get("boundary-policy");
     if (a.has("legacy-reader")) args["legacy_reader"] = true;  // MG-3683 amendment 001
     const auto result = chart::extractChart(args);
-    if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
+    if (!result) return chartRefusal(result.error(), a.get("dialect"));
     if (a.has("out")) {
         const auto path = a.get("out");
         if (path.empty() || sameFile(input, path)) return fail(2, "choose a separate request path");
         const auto text = result.value()["request"].dump(2) + "\n";
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
-    std::cout << result.value().dump() << '\n';
+    std::cout << result.value().dump(2) << '\n';  // MG-3750: indented, no huge single line
     return 0;
+}
+
+// MG-3751: the 1-based line where the value at PATH (`source`, `lanes[0].notes[57]`) starts in a JSON text, or 0.
+// A small walk over strings, objects and arrays; the text was already parsed, so it is well formed.
+int requestLine(const std::string& text, const std::string& path) {
+    std::vector<std::string> want;  // keys and [index] steps
+    for (std::size_t i = 0; i < path.size();) {
+        if (path[i] == '.') { ++i; continue; }
+        const std::size_t end = path.find_first_of(".[", path[i] == '[' ? i + 1 : i);
+        if (path[i] == '[') {
+            const std::size_t close = path.find(']', i);
+            if (close == std::string::npos) return 0;
+            want.push_back(path.substr(i, close - i + 1));
+            i = close + 1;
+        } else {
+            want.push_back(path.substr(i, end == std::string::npos ? std::string::npos : end - i));
+            i = end == std::string::npos ? path.size() : end;
+        }
+    }
+    struct Frame { bool array; int index; std::string key; };
+    std::vector<Frame> stack;
+    int line = 1;
+    std::string lastKey;
+    bool expectKey = false;
+    auto here = [&]() {  // the path of a value starting now
+        std::vector<std::string> p;
+        for (const auto& f : stack) p.push_back(f.array ? "[" + std::to_string(f.index) + "]" : f.key);
+        return p;
+    };
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        const char c = text[i];
+        if (c == '\n') { ++line; continue; }
+        if (c == ' ' || c == '\t' || c == '\r' || c == ',' ) {
+            if (c == ',' && !stack.empty()) { if (stack.back().array) ++stack.back().index; else expectKey = true; }
+            continue;
+        }
+        if (c == '"') {
+            std::string str;
+            std::size_t j = i + 1;
+            for (; j < text.size() && text[j] != '"'; ++j) {
+                if (text[j] == '\\') ++j;
+                else str += text[j];
+            }
+            if (!stack.empty() && !stack.back().array && expectKey) {
+                stack.back().key = str;
+                expectKey = false;
+                i = j;
+                continue;
+            }
+            if (here() == want) return line;
+            i = j;
+            continue;
+        }
+        if (c == ':') continue;
+        if (c == '}' || c == ']') { stack.pop_back(); continue; }
+        if (!stack.empty() && here() == want) return line;  // a value starts here
+        if (stack.empty() && want.empty()) return line;
+        if (c == '{') { stack.push_back({false, 0, {}}); expectKey = true; }
+        else if (c == '[') stack.push_back({true, 0, {}});
+    }
+    return 0;
+}
+
+// MG-3751: "REQUEST line N: " before a refusal whose message starts with a request position.
+std::string requestWhere(const std::string& file, const std::string& text, const std::string& message) {
+    const auto colon = message.find(": ");
+    if (colon == std::string::npos || colon == 0) return {};
+    const auto pos = message.substr(0, colon);
+    if (pos.find_first_not_of("abcdefghijklmnopqrstuvwxyz_0123456789[].") != std::string::npos) return {};
+    const int line = requestLine(text, pos);
+    return line > 0 ? file + " line " + std::to_string(line) + ": " : std::string();
 }
 
 // MG-3644: replace whole lanes (or single sections) of a parent chart; --out is written only after every check passes.
@@ -1948,20 +2112,25 @@ int cmdChartReplace(const Args& a) {
     limits.strictUtf8 = limits.strictIntegers = true;
     auto request = Json::parse(raw.value(), limits);
     if (!request || !request.value().isObject()) return fail(4, "chart-replace expects a JSON object");
-    if (request.value().contains("source")) return fail(2, "supply the parent with --base");
+    if (request.value().contains("source"))  // MG-3751: name the field and its line
+        return fail(2, input + " line " + std::to_string(requestLine(raw.value(), "source")) +
+                           ": source: remove it from the request; --base supplies the parent chart");
     auto base = readText(a.get("base"), 262144);
     if (!base) return fail(3, base.error().message);
     request.value()["source"] = base.value();
     if (a.has("legacy-reader")) request.value()["legacy_reader"] = true;  // MG-3683 amendment 001
     const auto result = chart::replaceChart(request.value());
-    if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
+    if (!result) {
+        const auto& e = result.error();
+        return fail(chartRefusalCode(e.code), requestWhere(input, raw.value(), e.message) + "[" + e.code + "] " + e.message);
+    }
     if (a.has("out")) {
         const auto path = a.get("out");
         if (path.empty() || sameFile(input, path) || sameFile(a.get("base"), path)) return fail(2, "choose a separate output path");
         const auto text = result.value()["source"].asString();
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
-    std::cout << result.value().dump() << '\n';
+    printEditResult(result.value(), a);
     return 0;
 }
 
@@ -1977,12 +2146,69 @@ int cmdChartPatchProfile(const Args& a) {
     return 0;
 }
 
+// MG-3752: the bars (1-based, by note onset) where an edit makes LANE's pitch range share a pitch with another pitched
+// lane's range in the same bar, and the parent did not. One entry per other lane: {lane, with, bars}.
+Json registerOverlaps(const std::string& before, const std::string& after, const std::string& dialectName, const std::string& lane) {
+    JsonArray found;
+    const auto dialect = chart::dialectFromName(dialectName);
+    if (!dialect) return Json(std::move(found));
+    using Ranges = std::map<std::string, std::map<int, std::pair<int, int>>>;  // lane -> bar -> [low, high]
+    const auto ranges = [&](const std::string& text) -> std::optional<Ranges> {
+        auto built = chart::compileChart(text, *dialect);
+        if (!built) return std::nullopt;
+        const auto& song = built.value().song;
+        std::vector<std::pair<int, int>> metres{{0, song.ppq * 4}};  // (tick, bar length) from the metre events
+        for (const auto& m : song.meta)
+            if (m.kind == 0x58 && m.data.size() >= 2)
+                metres.emplace_back(m.tick, song.ppq * 4 * m.data[0] / (1 << m.data[1]));
+        std::stable_sort(metres.begin(), metres.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
+        const auto barOf = [&](int tick) {
+            int bar = 1, at = 0;
+            for (std::size_t i = 0; i < metres.size(); ++i) {
+                const int length = std::max(1, metres[i].second);
+                const int end = i + 1 < metres.size() ? metres[i + 1].first : std::numeric_limits<int>::max();
+                if (tick < end) return bar + (tick - at) / length;
+                bar += (end - at + length - 1) / length;
+                at = end;
+            }
+            return bar;
+        };
+        Ranges out;
+        for (const auto& l : song.lanes) {
+            if (l.info.channel == 9) continue;  // drum lanes are never compared
+            auto& bars = out[l.info.code];
+            for (const auto& n : l.notes) {
+                auto [it, fresh] = bars.try_emplace(barOf(n.start), n.pitch, n.pitch);
+                if (!fresh) it->second = {std::min(it->second.first, n.pitch), std::max(it->second.second, n.pitch)};
+            }
+        }
+        return out;
+    };
+    const auto old = ranges(before);
+    const auto now = ranges(after);
+    if (!old || !now || !now->contains(lane)) return Json(std::move(found));
+    const auto shares = [](const Ranges& r, const std::string& x, const std::string& y, int bar) {
+        const auto a = r.find(x), b = r.find(y);
+        if (a == r.end() || b == r.end()) return false;
+        const auto p = a->second.find(bar), q = b->second.find(bar);
+        return p != a->second.end() && q != b->second.end() && p->second.first <= q->second.second && q->second.first <= p->second.second;
+    };
+    for (const auto& [other, bars] : *now) {
+        if (other == lane) continue;
+        JsonArray list;
+        for (const auto& [bar, range] : now->at(lane))
+            if (shares(*now, lane, other, bar) && !shares(*old, lane, other, bar)) list.push_back(bar);
+        if (!list.empty()) found.push_back(JsonObject{{"lane", lane}, {"with", other}, {"bars", std::move(list)}});
+    }
+    return Json(std::move(found));
+}
+
 int cmdChartWrite(const Args& a, bool morph = false) {
     if (morph && a.has("catalog")) {
         if (!a.positional.empty() || a.opts.size()!=1) return usage();
         auto catalog = chart::morphChart(JsonObject{{"catalog",true}});
         if (!catalog) return fail(5, catalog.error().message);
-        std::cout << catalog.value().dump() << '\n';
+        std::cout << catalog.value().dump(2) << '\n';  // MG-3750
         return 0;
     }
     if (a.positional.size() != 1) return usage();
@@ -1993,14 +2219,12 @@ int cmdChartWrite(const Args& a, bool morph = false) {
     limits.strictUtf8 = limits.strictIntegers = true;
     auto request = Json::parse(raw.value(), limits);
     if (morph && (a.has("lane") || a.has("section") || a.has("dialect") || a.has("source-sha256"))) {
-        const auto sec = Json::parse(a.get("section"), limits);
-        if (!sec || !sec->isInt() || !a.has("lane") || !a.has("dialect") || a.has("base"))
+        Json query = JsonObject{{"source",raw.value()},{"lane",a.get("lane")},{"dialect",a.get("dialect")},{"boundary_policy","preserve"}};
+        if (!a.has("section") || !sectionArgument(a.get("section"), query) || !a.has("lane") || !a.has("dialect") || a.has("base"))
             return fail(2, "Supply a chart, --section, --lane and --dialect together");
-        Json query = JsonObject{{"source",raw.value()},{"section",sec.value()},{"lane",a.get("lane")},
-                                {"dialect",a.get("dialect")},{"boundary_policy","preserve"}};
         if (a.has("source-sha256")) query["source_sha256"] = a.get("source-sha256");
         const auto part = chart::extractChart(query);
-        if (!part) return fail(5, part.error().message);
+        if (!part) return chartRefusal(part.error(), a.get("dialect"));
         request = Json(part.value()["request"]);
         request.value()["source"] = raw.value();
     }
@@ -2067,8 +2291,35 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         if (!value) return fail(2, "Invalid number or comma-separated list for --" + option);
         request.value()[key] = value.value();
     }
-    const auto result = morph ? chart::morphChart(request.value()) : chart::writeChart(request.value());
+    // (contains first: operator[] on a mutable Json would add a null source to a new-chart request)
+    const std::string parentText = request.value().contains("source") && request.value()["source"].isString()
+                                       ? request.value()["source"].asString() : std::string{};
+    auto result = morph ? chart::morphChart(request.value()) : chart::writeChart(request.value());
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
+    // MG-3752: an edit that adds and removes no note leaves the parent's bytes as they are.
+    auto& edit = result.value();
+    const Json& seen = edit;  // reads through a const view add no null members
+    const bool noOp = seen["added"].isArray() && seen["added"].asArray().empty() && seen["removed"].isArray() &&
+                      seen["removed"].asArray().empty() && !parentText.empty();
+    if (noOp) {
+        const auto parentSha = sha256Hex(parentText);
+        edit["source"] = parentText;
+        edit["source_sha256"] = parentSha;
+        if (seen["edit_trace"].isObject()) edit["edit_trace"]["after_sha256"] = parentSha;
+        edit["unchanged"] = true;
+    } else if (!parentText.empty() && seen["source"].isString()) {
+        const Json& asked = request.value();
+        const auto overlaps = registerOverlaps(parentText, seen["source"].asString(), asked["dialect"].asString(),
+                                               seen["lane"].asString());
+        for (const auto& o : overlaps.asArray()) {
+            const auto& bars = o["bars"].asArray();
+            std::cerr << "note: after this edit " << o["lane"].asString() << " shares its register with " << o["with"].asString()
+                      << " in bar " << bars.front().asInt();
+            if (bars.size() > 1) std::cerr << " and " << bars.size() - 1 << " more bar" << (bars.size() > 2 ? "s" : "");
+            std::cerr << '\n';
+        }
+        if (!overlaps.asArray().empty()) edit["register_overlaps"] = overlaps;
+    }
     if (morph && a.has("approve-sha256") && (!a.has("out") || a.get("approve-sha256") != result.value()["source_sha256"].asString()))
         return fail(5, "Approval must match the preview source_sha256 and name a new output");
     if (morph && a.has("out") && (a.has("lane") || result->contains("input_policy") || result->contains("policy") || a.has("approve-sha256"))) {
@@ -2083,7 +2334,7 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         const auto text = result.value()["source"].asString();
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
-    std::cout << result.value().dump() << '\n';
+    printEditResult(result.value(), a);
     return 0;
 }
 
@@ -2242,24 +2493,91 @@ Result<std::pair<std::string, Json>> readJsonFile(const std::string& path, const
     return std::make_pair(t.value(), j.value());
 }
 
+// MG-3748: midi_id -> 1-based onset bar of the export the sidecar describes (its SHA-256 must match midi_sha256).
+Result<std::map<std::string, int>> sidecarBars(const Json& sidecar, const std::string& path) {
+    using R = Result<std::map<std::string, int>>;
+    const auto bytes = midi::readMidiFile(path);
+    if (!bytes) return R::fail("io", bytes.error().message);
+    const std::string text(bytes.value().begin(), bytes.value().end());
+    if (sha256Hex(text) != sidecar["midi_sha256"].asString())
+        return R::fail("chart.lock.selector", "--midi " + path + " is not the export the sidecar describes (its SHA-256 differs from midi_sha256)");
+    const auto events = midi::noteEvents(bytes.value());
+    const auto smf = midi::readSmf(bytes.value());
+    if (!events || !smf) return R::fail("chart.lock.selector", "--midi " + path + " is not a readable MIDI file");
+    midi::ImportReport report;
+    const auto song = midi::smfToComposition(smf.value(), report);
+    if (!song) return R::fail("chart.lock.selector", "--midi " + path + " is not a readable MIDI file");
+    std::map<std::string, int> bars;
+    for (const auto& e : events.value()) bars[e.id] = song->timeMap.tickToBar(e.onset).bar + 1;
+    return bars;
+}
+
 int cmdOccurrenceLock(const Args& a) {
     const bool anchored = a.has("anchors") || a.has("phrase");
     if (a.positional.size() != 1 || a.get("sidecar").empty() || a.get("lead").empty() || a.get("hook").empty() ||
         a.get("out").empty() || (anchored && (a.get("anchors").empty() || a.get("phrase").empty())) ||
-        a.opts.size() != (anchored ? 6u : 4u))
-        return fail(2, "occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json");
+        (a.has("midi") && a.get("midi").empty()) || a.opts.size() != (anchored ? 6u : 4u) + (a.has("midi") ? 1u : 0u))
+        return fail(2, "occurrences lock --sidecar SIDECAR.json --lead LANE --hook ITEM[,ITEM...] [--midi EXPORT.mid] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json");
     if (std::filesystem::exists(pathFromUtf8(a.get("out")))) return fail(3, "--out exists: " + a.get("out"));
     auto side = readJsonFile(a.get("sidecar"), "sidecar");
     if (!side) return fail(3, side.error().message);
+    const auto lead = chart::resolveSidecarLane(side.value().second, a.get("lead"));  // MG-3748: a lane code or a track name
+    if (!lead) return fail(lead.error().code == "chart.lock.lane" ? 2 : 5, "[" + lead.error().code + "] " + lead.error().message);
+    std::optional<std::map<std::string, int>> bars;
+    if (a.has("midi")) {
+        auto b = sidecarBars(side.value().second, a.get("midi"));
+        if (!b) return fail(b.error().code == "io" ? 3 : 2, b.error().message);
+        bars = std::move(b).take();
+    }
+    const auto hooks = chart::selectHooks(side.value().second, lead.value(), commaList(a.get("hook")), bars ? &*bars : nullptr);
+    if (!hooks) return fail(2, "[" + hooks.error().code + "] " + hooks.error().message);
     std::optional<chart::LockAnchors> link;
     if (anchored) {
         auto an = readJsonFile(a.get("anchors"), "anchors");
         if (!an) return fail(3, an.error().message);
         link = chart::LockAnchors{an.value().second, an.value().first, commaList(a.get("phrase"))};
     }
-    auto lock = chart::makeLock(side.value().second, side.value().first, a.get("lead"), commaList(a.get("hook")), link);
+    auto lock = chart::makeLock(side.value().second, side.value().first, lead.value(), hooks.value(), link);
     if (!lock) return fail(5, "[" + lock.error().code + "] " + lock.error().message);
     return writeOrPrint(a, lock.value());
+}
+
+// MG-3748: occurrences list --sidecar S [--lane L] [--midi M]: one line per row, then the count.
+int cmdOccurrenceList(const Args& a) {
+    if (a.positional.size() != 1 || a.get("sidecar").empty() || (a.has("lane") && a.get("lane").empty()) ||
+        (a.has("midi") && a.get("midi").empty()) || a.opts.size() != 1u + (a.has("lane") ? 1u : 0u) + (a.has("midi") ? 1u : 0u))
+        return fail(2, "occurrences list --sidecar SIDECAR.json [--lane LANE] [--midi EXPORT.mid]");
+    auto side = readJsonFile(a.get("sidecar"), "sidecar");
+    if (!side) return fail(3, side.error().message);
+    const Json& sidecar = side.value().second;
+    std::string lane;
+    if (a.has("lane")) {
+        const auto r = chart::resolveSidecarLane(sidecar, a.get("lane"));
+        if (!r) return fail(r.error().code == "chart.lock.lane" ? 2 : 5, "[" + r.error().code + "] " + r.error().message);
+        lane = r.value();
+    } else if (sidecar["schema"].asString() != chart::kOccurrencesSchema || !sidecar["rows"].isArray()) {
+        return fail(5, "[chart.lock.invalid] not an mg.export.occurrences/1 sidecar");
+    }
+    std::optional<std::map<std::string, int>> bars;
+    if (a.has("midi")) {
+        auto b = sidecarBars(sidecar, a.get("midi"));
+        if (!b) return fail(b.error().code == "io" ? 3 : 2, b.error().message);
+        bars = std::move(b).take();
+    }
+    const auto selectors = chart::rowSelectors(sidecar);
+    std::size_t n = 0, k = 0;
+    for (const auto& r : sidecar["rows"].asArray()) {
+        const auto& sel = selectors[k++];
+        if (!lane.empty() && r["lane"].asString() != lane) continue;
+        ++n;
+        std::string bar = "-";
+        if (bars)
+            if (auto it = bars->find(r["midi_id"].asString()); it != bars->end()) bar = std::to_string(it->second);
+        std::cout << (r["logical_id"].isString() ? r["logical_id"].asString() : "-") << '\t' << r["lane"].asString() << '\t'
+                  << (sel.empty() ? "-" : sel) << '\t' << bar << '\n';
+    }
+    std::cout << n << " notes\n";
+    return 0;
 }
 
 int cmdOccurrenceLockCheck(const Args& a) {
@@ -2289,6 +2607,7 @@ int cmdOccurrenceLockCheck(const Args& a) {
 int cmdOccurrences(const Args& a) {
     if (a.positional.size() == 1 && a.positional[0] == "lock") return cmdOccurrenceLock(a);
     if (a.positional.size() == 1 && a.positional[0] == "lock-check") return cmdOccurrenceLockCheck(a);
+    if (a.positional.size() == 1 && a.positional[0] == "list") return cmdOccurrenceList(a);
     if (a.positional.size() != 1 || a.positional[0] != "join" || a.get("trace").empty() || a.get("before").empty() ||
         a.get("after").empty() || a.opts.size() != (a.has("out") ? 4u : 3u))
         return fail(2, "occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]");
@@ -2534,7 +2853,7 @@ int cmdPreview(const Args& a) {
     }
     gen::Context fx = gen::catalogFixtureContext();
     auto fit = fitSetup(a, true);  // MG-3646: without --key, --chords or --fit-parent the fixture context is unchanged
-    if (!fit) return fail(5, "[" + fit.error().code + "] " + fit.error().message);
+    if (!fit) return fail(chartRefusalCode(fit.error().code), "[" + fit.error().code + "] " + fit.error().message);
     if (fit.value().on) {
         FitSetup& f = fit.value();
         if (a.has("fit-parent")) {
@@ -2890,12 +3209,22 @@ int main(int argc, char** argv) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }
     }
+    if (cmd == "--help" || cmd == "-h") {  // MG-3750: asked-for help is not an error
+        std::cout << usageText();
+        return 0;
+    }
     const auto& tables = commandOptions();
     const auto table = tables.find(cmd);
     if (table == tables.end()) return usage();
     const auto parsed = cli::parseOptions(std::vector<std::string>(argv, argv + argc), 2, table->second, cmd);
-    if (!parsed.error.empty()) return fail(2, parsed.error + " (run midigenesis without arguments for the usage)");
-    if (parsed.help) return usage();
+    if (!parsed.error.empty()) return fail(2, parsed.error + " (run midigenesis " + cmd + " --help for the usage)");
+    if (parsed.help) {  // MG-3750: this command's block only
+        std::cout << commandUsage(cmd);
+        return 0;
+    }
+    static const std::set<std::string> listed{"chart-extract", "chart-write", "chart-morph", "chart-replace", "chart",
+                                              "occurrences", "midi-export", "analyze"};
+    if (listed.count(cmd)) usageCommand() = cmd;
     if (cmd == "generate" && !parsed.positional.empty()) return fail(2, "generate takes no file argument (got '" + parsed.positional[0] + "'); options are written --name VALUE");
     Args a = toArgs(parsed);
     try {

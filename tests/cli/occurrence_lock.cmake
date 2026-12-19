@@ -84,8 +84,8 @@ if(NOT code STREQUAL "chart.lock.stale")
 endif()
 
 # Invalid, usage and output errors.
-run(5 occurrences lock --sidecar "${DIR}/a.json" --lead "No such lane" --hook "${free}" --out "${DIR}/lock3.json")
-if(NOT err MATCHES "chart.lock.invalid" OR EXISTS "${DIR}/lock3.json")
+run(2 occurrences lock --sidecar "${DIR}/a.json" --lead "No such lane" --hook "${free}" --out "${DIR}/lock3.json")
+if(NOT err MATCHES "chart.lock.lane" OR EXISTS "${DIR}/lock3.json")
     message(FATAL_ERROR "the invalid lock wrote a file or named no reason: ${err}")
 endif()
 run(2 occurrences lock --sidecar "${DIR}/a.json" --lead "${lane}" --out "${DIR}/lock4.json")

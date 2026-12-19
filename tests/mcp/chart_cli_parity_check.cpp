@@ -174,6 +174,19 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
         const auto o = call("chart.extract", bad);
         const auto code = cliCode(slurp(work / "bad-extract.err"));
         expect(o.isError && !code.empty() && toolCode(o) == code, "same refusal code for an unknown section (" + code + ")");
+        // MG-3765: section_selector gives the CLI's selector extract; an index past the matches is the same bad argument.
+        Json sel = extractArgs;
+        sel.mutObject().erase("section");
+        sel["section_selector"] = "refrain[last]";
+        const auto picked = call("chart.extract", sel);
+        expect(rcOf(work, "sel-extract") == 0 && !picked.isError && picked.structured == jsonOf(work / "sel-extract.out") &&
+                   picked.structured["request"]["section"].asInt() == 9,
+               "chart.extract section_selector equals chart-extract --section refrain[last] (section 9)");
+        sel["section_selector"] = "refrain[9]";
+        const auto selBad = call("chart.extract", sel);
+        expect(rcOf(work, "bad-sel") == 2 && cliCode(slurp(work / "bad-sel.err")) == "chart.extract.section" &&
+                   selBad.isError && toolCode(selBad) == "chart.extract.section",
+               "same bad-argument refusal for a selector past the matches");
 
         expect(rcOf(work, "bad-write") == 5 && cliCode(slurp(work / "bad-write.err")) == "chart.write.request",
                "CLI refuses a request field that is not in the contract");
