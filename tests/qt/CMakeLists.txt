@@ -407,6 +407,10 @@ if(MIDIGENESIS_BUILD_QT)
         backlog.cap_0195.ac05_lock_refusal_same_from_all_entries
         PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1650 (CAP-0234 AC-3/AC-4): music synonyms list their command with its keys; keyboard selection names the target.
+    add_test(NAME backlog.cap_0234.ac03_palette_music_term_synonyms COMMAND mg_studio_tests test_command_palette musicSynonymsListKeysAndTarget)
+    set_tests_properties(backlog.cap_0234.ac03_palette_music_term_synonyms PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1503, MG-1556, MG-1560, MG-1566, MG-1574, MG-1575: tools of the layered piano roll (offscreen; written, not run).
     add_test(NAME backlog.cap_0164.ac01_fold_drum_lane_used_rows COMMAND mg_studio_tests test_layered_roll_tools foldedDrums)
     add_test(NAME backlog.cap_0192.ac01_crescendo_preview_single_undo COMMAND mg_studio_tests test_layered_roll_tools crescendoPreview)

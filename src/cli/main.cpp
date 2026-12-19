@@ -2765,6 +2765,18 @@ static int runExperiment(int argc, char** argv) {
 int main(int argc, char** argv) {
     if (argc < 2) return usage();
     std::string cmd = argv[1];
+    {  // MG-1646: one rule for a repeated option, checked on the command line before any command reads anything
+        const std::vector<std::string> words(argv, argv + argc);
+        const std::string sub = argc > 2 ? argv[2] : "";
+        std::set<std::string> repeatable;
+        std::string command = cmd;
+        if (cmd == "factory" && !sub.empty() && sub.rfind("--", 0) != 0) command += " " + sub;
+        if (cmd == "factory" && sub == "record") repeatable = {"file"};  // record event: one --file per attached file
+        if (cmd == "factory" && sub == "parity")  // one group of options per --catalogue
+            repeatable = {"catalogue", "status", "profile", "overrides", "reason-map", "prints"};
+        if (const std::string twice = cli::firstRepeatedOption(words, 2, repeatable); !twice.empty())
+            return fail(2, cli::repeatedOptionMessage(twice, command) + " (run midigenesis without arguments for the usage)");
+    }
     if (cmd == "experiment") return runExperiment(argc, argv);
     if (cmd == "factory" && argc >= 3 && mg::cli::isFactoryBatchCommand(argv[2])) {
         // MG-3656: the song factory batch runner (mock route here; cli in midigenesis_ws). Other factory commands

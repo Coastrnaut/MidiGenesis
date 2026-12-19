@@ -59,6 +59,7 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
+    void showSelection();  // MG-1650: "N result(s). Selected: <target>" for the current row
     MainWindow* w_;
     QLineEdit* query_ = nullptr;
     QListWidget* list_ = nullptr;

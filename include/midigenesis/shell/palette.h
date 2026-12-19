@@ -103,6 +103,9 @@ const std::map<std::string, std::vector<std::string>, std::less<>>& paletteAlias
 std::size_t paletteAliasTermCount();
 // The aliases of `id` (empty when none).
 std::vector<std::string> aliasesFor(std::string_view id);
+// MG-1650: one line naming an entry and exactly what Enter does: "<label> (<menu path>), keys <keys>|no keys: runs the
+// command <id> | opens the panel <catalogue id> | opens the setting <section> (<catalogue id>)[; unavailable: <reason>]".
+std::string paletteTargetText(const PaletteEntry& e);
 // Menu text without access-key ampersands and a trailing "..." ("&Open..." -> "Open").
 std::string cleanMenuText(std::string_view text);
 

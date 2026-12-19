@@ -31,7 +31,7 @@ No setup task: the folders, targets and test drivers exist.
 - [X] T008 Describe the flags in `docs/cli/README.md`
 - [X] T009 Add rows to `tests/test-audit.tsv`
 - [X] T010 Compile midigenesis and the test program without warnings
-- [ ] T011 Run `backlog.cap_0232.ac02_generate_meter_and_duration_flags`, `generators.compound_metre_grouping` (left to the final test run)
+- [X] T011 Run `backlog.cap_0232.ac02_generate_meter_and_duration_flags`, `generators.compound_metre_grouping` (left to the final test run)
 
 ## Phase 6: Corrections after the second reader's review (2026-12-13)
 
@@ -51,3 +51,7 @@ The documents can be written beside the code; they are other files.
 ## Implementation strategy
 
 The first story is useful alone; the second follows on it.
+
+## Converge 2026-12-19
+
+Assessed the code against spec, plan and tasks after the targeted build: no unbuilt work; nothing appended.

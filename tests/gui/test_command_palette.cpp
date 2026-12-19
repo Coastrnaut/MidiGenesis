@@ -15,6 +15,9 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
+#include <set>
+
 #include "command_palette.h"
 #include "document.h"
 #include "editors.h"
@@ -74,6 +77,7 @@ private slots:
     void keyboardRunsOnceAndRefusesUnavailable();
     void escapeRunsNothing();
     void lockRefusalSameFromKeyAndSearch();
+    void musicSynonymsListKeysAndTarget();  // MG-1650 backlog.cap_0234.ac03_palette_music_term_synonyms
 };
 
 void TestCommandPalette::opensWithCtrlKInBothShells() {
@@ -256,6 +260,65 @@ void TestCommandPalette::lockRefusalSameFromKeyAndSearch() {
     QCOMPARE(ran.count(), 2);
     QCOMPARE(w.statusBar()->currentMessage(), fromKey);
     QCOMPARE(toJson(w.document()->comp()).dump(), before);
+}
+
+// MG-1650: each music synonym finds its command in the first three results (in every shell that has the command), the
+// row shows the keys when the entry has any, and every keyboard move of the selection names the exact target in the
+// status line.
+void TestCommandPalette::musicSynonymsListKeysAndTarget() {
+    const std::vector<std::pair<QString, std::string>> synonyms = {
+        {QStringLiteral("riff"), "actionShowMotifLane"},       {QStringLiteral("hook"), "actionShowMotifLane"},
+        {QStringLiteral("changes"), "actionShowHarmonyLane"},  {QStringLiteral("progression"), "actionShowHarmonyLane"},
+        {QStringLiteral("dynamics"), "actionShowEnergyCurve"}, {QStringLiteral("build up"), "actionShowEnergyCurve"},
+        {QStringLiteral("verse"), "actionShowSectionEdit"},    {QStringLiteral("song structure"), "actionShowSectionEdit"},
+        {QStringLiteral("smf"), "actionImportMidi"},           {QStringLiteral("load midi"), "actionImportMidi"},
+        {QStringLiteral("temperament"), "actionSongTuning"},   {QStringLiteral("concert pitch"), "actionSongTuning"},
+        {QStringLiteral("cycle"), "actionTransportLoop"},      {QStringLiteral("rewind"), "actionReturnToStart"},
+    };
+    std::set<std::string> foundSomewhere;
+    for (const QString& shell : {QString(), QStringLiteral("studio2")}) {
+        QTemporaryDir d;
+        MainWindow w(opts(d, shell));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        for (const auto& [term, want] : synonyms) {
+            CommandPalette* p = openPalette(w);
+            QVERIFY2(p, qPrintable(shell));
+            const auto reaches = [&](const mg::shell::PaletteEntry& e) {
+                return e.id == want || std::find(e.commandIds.begin(), e.commandIds.end(), want) != e.commandIds.end();
+            };
+            bool present = false;
+            for (const auto& e : p->entries()) present = present || reaches(e);
+            if (!present) {  // the command is not in this shell
+                QTest::keyClick(p->query(), Qt::Key_Escape);
+                continue;
+            }
+            QTest::keyClicks(p->query(), term);
+            const auto matches = mg::shell::searchPalette(p->entries(), term.toStdString());
+            int row = -1;
+            for (int i = 0; i < static_cast<int>(matches.size()) && i < 3; ++i)
+                if (reaches(p->entries()[matches[static_cast<std::size_t>(i)].index])) row = i;
+            QVERIFY2(row >= 0, qPrintable(shell + QStringLiteral(": '") + term + QStringLiteral("' did not list its command in the first three")));
+            foundSomewhere.insert(want);
+            const auto& e = p->entries()[matches[static_cast<std::size_t>(row)].index];
+            if (!e.keyPath.empty()) QVERIFY(p->results()->item(row)->text().contains(QString::fromStdString(e.keyPath)));
+            // Keyboard moves: each one names the selected entry's exact target.
+            const auto selectedNamed = [&] {
+                const int r = p->results()->currentRow();
+                const auto& sel = p->entries()[matches[static_cast<std::size_t>(r)].index];
+                return p->status()->text().contains(QStringLiteral("Selected: ") + QString::fromStdString(mg::shell::paletteTargetText(sel)));
+            };
+            QVERIFY2(selectedNamed(), qPrintable(p->status()->text()));
+            while (p->results()->currentRow() < row) QTest::keyClick(p->query(), Qt::Key_Down);
+            QVERIFY2(selectedNamed(), qPrintable(p->status()->text()));
+            QTest::keyClick(p->query(), Qt::Key_End, Qt::ControlModifier);
+            QVERIFY(selectedNamed());
+            QTest::keyClick(p->query(), Qt::Key_Up);
+            QVERIFY(selectedNamed());
+            QTest::keyClick(p->query(), Qt::Key_Escape);
+        }
+    }
+    for (const auto& [term, want] : synonyms) QVERIFY2(foundSomewhere.count(want), want.c_str());
 }
 
 MG_QTEST_MAIN(test_command_palette, TestCommandPalette)
