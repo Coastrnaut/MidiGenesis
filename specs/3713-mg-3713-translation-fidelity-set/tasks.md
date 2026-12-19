@@ -52,7 +52,7 @@
 ## Phase 6: Polish
 
 - [x] T014 Run the targeted tests (`ctest -R "^evidence\."`) and `ctest --preset agent-ninja-product`.
-- [ ] T015 Run of record. It is deferred: only on a gated drop containing MG-3712 and MG-3714. Record the binary sha256 first, and commit aggregates and hashes only.
+- [X] T015 Run of record. It is deferred: only on a gated drop containing MG-3712 and MG-3714. Record the binary sha256 first, and commit aggregates and hashes only. Done 2026-12-18 on gated drop build-proto-f720663c14, midigenesis.exe a2c77942…fbad: set A 196/400 (first record), set B void per research ruling; evidence/record-f720663c14.json.
 
 ## Dependencies
 
