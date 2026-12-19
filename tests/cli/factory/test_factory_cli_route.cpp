@@ -378,7 +378,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         Out sheets = run(cli, {"factory", "sheets"});
         QString sheetName, sheetSha;
         for (const QString& line : sheets.out.split('\n')) {
-            const QStringList f = line.split(' ', Qt::SkipEmptyParts);  // name dialect chart N placement sha256
+            const QStringList f = line.trimmed().split(' ', Qt::SkipEmptyParts);  // name dialect chart N placement sha256
             if (f.size() == 6 && f[1] == "funk" && f[4] == "system") {
                 sheetName = f[0];
                 sheetSha = f[5];
@@ -400,8 +400,11 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         const QByteArray sys1 = read(runS + "/cells/001/system.txt");
         check(planS.code == 0 && !sys1.isEmpty() && sys1 == systemText.toUtf8(), "the plan freezes the sheet's system text per cell");
         // AC-4: the dry run prints the system text, exactly, between marker lines, before the outbound request block.
-        const QString sysBlock = QStringLiteral("cell 1 system text (exact bytes, between the lines):\n-----\n") + QString::fromUtf8(sys1) + "\n-----\n";
-        const qsizetype sysAt = planS.out.indexOf(sysBlock), reqAt = planS.out.indexOf("cell 1 outbound text");
+        // Text-mode output on Windows turns each line end into CR LF; compare with LF line ends on both sides.
+        const QString planText = QString(planS.out).replace("\r\n", "\n");
+        const QString sysBlock = QStringLiteral("cell 1 system text (exact bytes, between the lines):\n-----\n") +
+                                 QString::fromUtf8(sys1).replace("\r\n", "\n") + "\n-----\n";
+        const qsizetype sysAt = planText.indexOf(sysBlock), reqAt = planText.indexOf("cell 1 outbound text");
         check(sysAt >= 0 && reqAt > sysAt, "AC-4: the plan prints cell 1's system text before its request text");
         check(!plan.out.contains("system text (exact bytes"), "a plan without system text prints no system block");
         (void)run(ws, {"factory", "consent", "--run", runS, "--plan-sha256", planSha(planS.out)});
