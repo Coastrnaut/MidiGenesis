@@ -31,7 +31,7 @@ As a musician I want to select a phrase (a range of bars) and see which part is 
 **Acceptance Scenarios**:
 
 1. **Given** a song and a selected phrase, **When** the interlock reading is anchored to it, **Then** it names the part with the most occupied sixteenth slots within the phrase, gives that part's occupied slots, the phrase's slots, the gaps the others fill there and the fill share.
-2. **Given** the same song with bars 1 through the bar of its last onset selected, **When** the reading runs, **Then** its busiest part and fill share equal the registered whole-song interlock reading (`groove.complementary_coverage`) for that song.
+2. **Given** the same song with bars 1 through the bar of its last onset selected, **When** the reading runs, **Then** its fill share equals the registered whole-song interlock reading (`groove.complementary_coverage`) for that song exactly, and its busiest part is the whole-song busiest part.
 3. **Given** a phrase where one other part fills more gaps than another, **When** the reading runs, **Then** each other part is listed with the number of the busiest part's gaps it fills in the phrase.
 
 ---
