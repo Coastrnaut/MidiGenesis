@@ -65,8 +65,9 @@ song file's write lock from a second connection, reject the change; read the sta
 - **FR-001**: Every save of the composer session record (live or restored) MUST report its failure in the session
   status with the failure code; a failed save MUST never be reported as saved.
 - **FR-002**: The status after approving or rejecting a change of a restored session MUST be composed after the save and
-  state in words whether the decision is saved in the song or could not be saved (with the code and the advice to retry
-  the save from the save status).
+  state in words whether the decision is saved in the song ("The decision is saved in the song.") or could not be saved
+  (with the code, that it is lost when the song is reopened unless a later save succeeds, and the advice to retry the save
+  from the save status).
 - **FR-003**: The status after cancelling a session that is not running MUST be composed after the save and keep the
   not-saved note when the save failed.
 - **FR-004**: Statuses that did not save anything durable (legacy, read-only, another branch) MUST not claim a save.
@@ -78,8 +79,8 @@ song file's write lock from a second connection, reject the change; read the sta
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In the failure test, 0 status texts after a failed save contain "saved in the song" or "is saved", and
-  each names the failure code (test `backlog.cap_0215.ac01_status_text_matches_outcome`).
+- **SC-001**: In the failure test, 0 status texts after a failed save claim a save ("saved in the song" or "is saved"),
+  and each names the failure code (FR-001) (test `backlog.cap_0215.ac01_status_text_matches_outcome`).
 - **SC-002**: In the success case the status states the decision is saved (1 of 1).
 
 ## Assumptions
