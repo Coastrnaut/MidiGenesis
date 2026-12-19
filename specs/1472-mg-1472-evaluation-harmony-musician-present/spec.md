@@ -14,6 +14,24 @@ scope; no new counts, no validity claim beyond the card). AC-2 was dropped in re
 from MG-1470 (CAP-0147) AC-1: passages with no chord data and unanalysed passages are told apart, their states labelled,
 with the bar to jump to after analysis.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (CLAUDE.md: reversible choices take the recommended option and are recorded as lead decisions).
+
+- Q: Which bars are analysed? → A: A range the caller gives (first bar, bar count); the whole song by default. Bars
+  outside it are "unanalysed".
+- Q: When does a bar have "no chord data"? → A: When no note of a pitched part sounds in it (drum parts and channel 10
+  left out).
+- Q: Which key is used for analysis and spelling? → A: The key in force at that bar (the song key, replaced by each key
+  change from its bar on).
+- Q: What does a chosen analysed chord look like in the chord track? → A: The analysed chord spanning that bar, marked as
+  guessed, so it keeps the "inferred" mark; the authored chords that started in that bar are removed, others stay.
+- Q: Which rule wins when the spellings conflict? → A: The scale-degree spelling (the root's letter follows the roman
+  numeral's degree), unless it would need a double sharp or flat; then the key-signature spelling. The explanation reads
+  `key signature: <a>; scale degree: <b>; chosen <c> (<rule>)`, with "rules agree" when they do.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See analysed chords beside my chord track, and choose them one at a time (Priority: P1)
