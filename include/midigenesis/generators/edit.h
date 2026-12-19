@@ -31,6 +31,16 @@ Status setTrackProgram(Composition& c, StableId track, int program);
 Status setTrackChannel(Composition& c, StableId track, int channel);  // drums stay on 9
 
 // ---------------- MG-113 selective regeneration (MG-1059 scoped, lock-safe, atomic) ----------------
+// MG-1496 infill controls (opt-in; unset: unchanged). Applied to each selected track's fresh notes after the context,
+// motif and listening steps and before the collision rule, in the order range, busyness, density, polyphony. Invalid
+// values are refused with regen.bad_controls before anything changes.
+struct InfillControls {
+    std::optional<int> low, high;    // pitch range, both or neither, 0 <= low <= high <= 127; pitched parts only
+    std::optional<int> polyphony;    // >= 1: at most this many notes of the part sound at a new note's start
+    std::vector<int> density;        // empty = off; one value for every bar or one per regenerated bar; each >= 0
+    std::optional<double> busyness;  // 0..1: share of a bar's sixteenth positions that may hold new onsets
+};
+
 struct RegenSpec {
     std::vector<StableId> tracks;   // tracks to regenerate (locked tracks are refused)
     int startBar = 0, endBar = 4;   // [startBar, endBar)
@@ -45,6 +55,7 @@ struct RegenSpec {
     // section start of the region opens with the song's motif for the track (songMotif needs listen: regen.listen_required).
     bool listen = false;
     bool songMotif = false;
+    std::optional<InfillControls> controls;  // MG-1496
 };
 
 // MG-1059 FR-001: the regeneration scope, in the form the workspace's declared-scope check reads.
@@ -106,6 +117,8 @@ struct RegenReport {
     // MG-3560 listening (zero unless requested).
     int listenMoved = 0, listenLeftOut = 0;      // fresh notes moved off a clash / left out (no pitch fits)
     int songMotifPlaced = 0, songMotifLeftOut = 0;  // section starts opened with the song's motif / where no shift fits
+    // MG-1496 infill controls (zero unless requested): fresh notes moved by octaves into the range, and left out by each control.
+    int controlsFolded = 0, controlsLeftOutRange = 0, controlsLeftOutBusyness = 0, controlsLeftOutDensity = 0, controlsLeftOutPolyphony = 0;
     std::vector<std::pair<StableId, ResolvedStrategy>> strategies;  // per selected track
     std::string eventHash;          // canonicalEventHash of the result over the selected tracks
     RegenScope scope;
