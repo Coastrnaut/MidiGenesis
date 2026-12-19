@@ -435,7 +435,7 @@ target_link_libraries(restyle_check PRIVATE mg_core)
 mg_apply_flags(restyle_check)
 add_test(NAME core.melody.restyle_bars_keeps_relations COMMAND mg_core_tests restyle_check)
 set_tests_properties(core.melody.restyle_bars_keeps_relations PROPERTIES PASS_REGULAR_EXPRESSION "restyle_check: OK" TIMEOUT 300)
-# MG-1477: the harmonicity dial of chord_tone_weighted. Written, not run.
+# MG-1477: the harmonicity dial of chord_tone_weighted.
 mg_test_program(mg_core_tests harmonicity_dial_check core_standalone/harmonicity_dial_check.cpp)
 target_link_libraries(harmonicity_dial_check PRIVATE mg_core)
 mg_apply_flags(harmonicity_dial_check)
