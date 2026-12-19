@@ -79,7 +79,8 @@ importer (MG-3714), or written as MIDI.
 - The bass track or drum track is missing or ambiguous: refused, nothing written.
 - The output names the input file: refused.
 - Window 0 or above one beat: refused (a window of one beat or more would move notes between beats).
-- A bass note already on a kick counts as "on kick" and never moves.
+- A bass note whose onset tick equals a kick onset tick is "on a kick" and never moves; "on kick" counts use the same
+  exact tick equality.
 
 ## Requirements *(mandatory)*
 
@@ -96,8 +97,9 @@ importer (MG-3714), or written as MIDI.
   text and (with `--json`) as one JSON object.
 - **FR-006**: Kick pitches MUST default to 35 and 36 and be selectable (`--kick-pitches`), so drum maps that put the
   kick elsewhere work.
-- **FR-007**: Refusals (missing tracks, no kick notes, bad window, output equals input, unreadable input) MUST write
-  nothing and exit with the CLI's usage (2) or refusal (5) codes.
+- **FR-007**: Refusals MUST write nothing and exit with the CLI's codes: 2 usage (missing option, output equals input,
+  unknown output extension, chart output without a dialect), 3 I/O, 4 unreadable song, 5 refused (track missing or
+  ambiguous, no kick notes, window out of range, importer refusal).
 - **FR-008**: A chart output MUST go through the whole-song importer and its round-trip self-check; an importer refusal
   is reported and nothing is written.
 
