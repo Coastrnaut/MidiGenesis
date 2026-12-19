@@ -1,113 +1,76 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Factory CLI transmit check includes the system prompt; honest reached_model
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `fix/mg-3719-factory-transmit` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/3719-mg-3719-factory-cli-transmit-system/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One Qt-free composition rule, `cliTransmittedText(system, stdin)` (system text, a blank line, standard input; standard
+input alone without a system text), is declared beside `buildCliArgs` and used by the CLI invoker (`runClaudeCli`), the
+factory CLI route's transmit check and the studio preview's `transmittedText()`. The factory route builds its expected
+bytes from the planned request's system text and user turn with that rule (FR-001..FR-003). The CLI provider exposes
+whether its last run started and which model its stream reported; the factory route's send outcome carries both, and the
+runner uses them for `reached_model` and `model_served` on the CLI route (FR-004..FR-006). The run result carries cell 1's
+system text and `factory plan` prints it as its own block before the request block (FR-007). No planned byte, hash or
+plan sha256 changes (FR-008).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets)
+**Primary Dependencies**: mg_core (Qt-free: `ai/claude_cli.h`, factory runner), mg_qt (CLI invoker, provider, factory route)
+**Storage**: run folders (`run.json`, `cells/NNN/request.txt|system.txt`, `attempt-K/record.json`); unchanged layout
+**Testing**: CTest; `cli.factory_cli_route` (fake claude, process level plus in-process invoker case), `test_claude_cli_*`, studio CLI preview tests, factory core checks
+**Target Platform**: Windows x64 (record), Linux/macOS dev
+**Project Type**: desktop application + CLI
+**Performance Goals**: n/a (one string concatenation per send)
+**Constraints**: mg_core stays Qt-free; no real provider call in tests; studio `cli.preview_mismatch` and `sent_sha256` unchanged
+**Scale/Scope**: about 6 source files, 1 test file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: C++/CMake only. PASS
+- II Local-first, Qt-free core: the composition rule lives in the Qt-free `ai/claude_cli.h`; no network. PASS
+- III Safe optional integrations: the transmit guard becomes correct, never weaker (any byte difference still refuses). PASS
+- V Proportionate verification: test-first targeted tests through the fake claude. PASS
+- VI Honest claims: `reached_model`/`model_served` no longer claim a model on refused sends. PASS
+- VII Provenance/privacy: no new logging of prompt text; the dry run prints only what the operator already approves. PASS
 
-[Gates determined based on constitution file]
+Re-check after design: PASS (no new dependency, no schema change).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3719-mg-3719-factory-cli-transmit-system/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/transmit.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/ai/claude_cli.h        # + cliTransmittedText()
+src/ai/provider/claude_cli_args.cpp        # its definition
+src/qt/claude_cli.cpp                      # invoker uses it for checkTransmitted
+include/midigenesis/qt/cli_studio_route.h  # transmittedText() uses it
+include/midigenesis/qt/claude_cli.h        # provider: lastStarted(), lastStreamModel()
+src/qt/claude_cli_provider.cpp
+include/midigenesis/qt/factory_cli_route.h # + makeFactoryTransmitCheck() (test seam, same check the route uses)
+src/qt/factory_cli_route.cpp               # expected bytes from system + user; outcome facts
+include/midigenesis/ai/factory.h           # SendOutcome.reachedModel; RunResult.cell1System
+src/ai/factory/factory_run.cpp             # reached_model / model_served from the outcome; cell1System
+src/cli/factory_batch_cli.cpp              # dry-run system block
+tests/cli/factory/test_factory_cli_route.cpp
+tests/cli/CMakeLists.txt                   # link mg_qt for the in-process case
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: existing modules only; no new files in src/.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
