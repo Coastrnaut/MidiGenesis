@@ -3,6 +3,7 @@
 //                   [--budget JSON] [--stop JSON] [--arm loop|best-of-n|single|resample|greedy] [--n N] [--seed N]
 //                   [--continue-run N] --json
 //   studio auto status|log|curve|faults|stop --project P --run N --json
+//   studio auto album-status --project P --album-run N --json   (MG-1596)
 //   studio auto album --project P --album-brief FILE [--scripts FILE] --provider offline|mock [--budget JSON] [--stop JSON]
 //                     [--passes N] [--album-patience N] [--seed N] --json   (MG-768, the autonomous album loop)
 // The handler only parses, calls the public mg_core API (mg::orch::AutonomyLoop with the MG-761 stop rules, the MG-762
@@ -23,6 +24,7 @@
 
 #include "midigenesis/analysis/auto_trace.h"
 #include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/composer/album_loop_view.h"
 #include "midigenesis/composer/autonomous_album.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
@@ -640,6 +642,22 @@ R cmdAutoFaults(Invocation& inv) {
     return j;
 }
 
+// MG-1596: the album loop view of album run N (curve, decision lines, fault counts, outcome), the same view the studio's
+// album loop panel shows.
+R cmdAutoAlbumStatus(Invocation& inv) {
+    auto sv = services(inv);
+    if (!sv.ok()) return R(sv.error());
+    Json q = Json::object();
+    q["run"] = inv.params["album_run"];
+    auto n = runParam(q);
+    if (!n.ok()) return R::fail("studio.usage.run", "--album-run must be an album run number from 1");
+    auto recs = composer::albumRunRecords(inv.service, *sv.value().sessions, *sv.value().log, n.value());
+    if (!recs.ok()) return R(recs.error());
+    Json j = composer::albumLoopView(recs.value());
+    j["run"] = n.value();
+    return j;
+}
+
 R cmdAutoStop(Invocation& inv) {
     auto sv = services(inv);
     if (!sv.ok()) return R(sv.error());
@@ -780,6 +798,9 @@ const char* kRunOutput = R"js({"type": "object", "description": "final_revision 
 const char* kRunOnlyParams = R"js({"type": "object", "additionalProperties": false, "required": ["run"], "properties": {
     "run": {"type": "integer", "description": "run number (branch auto/run-N)"}}})js";
 
+const char* kAlbumStatusParams = R"js({"type": "object", "additionalProperties": false, "required": ["album_run"], "properties": {
+    "album_run": {"type": "integer", "description": "album run number (branch auto-album/run-N)"}}})js";
+
 const char* kLogParams = R"js({"type": "object", "additionalProperties": false, "description": "give exactly one of run and album_run (else exit 2 studio.usage.run)", "properties": {
     "run": {"type": "integer", "description": "run number (branch auto/run-N)"},
     "album_run": {"type": "integer", "description": "MG-1137: album run number (branch auto-album/run-N, the run of `auto album`); not with run or the trace options"},
@@ -853,6 +874,12 @@ void addAutoCommands(Registry& r) {
               R"js({"type": "object", "required": ["run", "taxonomy_version", "counts", "total"], "properties": {"run": {"type": "integer"},
                   "taxonomy_version": {"type": "string"}, "counts": {"type": "object"}, "total": {"type": "integer", "minimum": 0}}})js",
               {}, "read", {{{"studio", "auto", "faults", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
+    r.add(row("auto album-status", "MG-1596: anytime curve, decision log and fault counts of autonomous album run N (the studio album loop panel's view)", false,
+              {0, 1, 2, 3, 4, 5, 7}, cmdAutoAlbumStatus, kAlbumStatusParams,
+              R"js({"type": "object", "required": ["run", "curve", "decisions", "faults", "outcome"], "properties": {"run": {"type": "integer"},
+                  "curve": {"type": "array", "items": {"type": "object"}}, "decisions": {"type": "array", "items": {"type": "object"}},
+                  "faults": {"type": "object"}, "outcome": {"type": "string"}}})js",
+              {}, "read", {{{"studio", "auto", "album-status", "--project", "{project}", "--album-run", "1", "--json"}, 5, "an unknown album run number is refused"}}));
     r.add(row("auto stop", "record the person's stop on autonomous run N (later runs on it are refused)", true, {0, 1, 2, 3, 4, 5, 7}, cmdAutoStop,
               kRunOnlyParams,
               R"js({"type": "object", "required": ["run", "stopped", "outcome"], "properties": {"run": {"type": "integer"},
