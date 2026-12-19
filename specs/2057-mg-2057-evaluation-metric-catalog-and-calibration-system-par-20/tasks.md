@@ -10,13 +10,13 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write the test harness in tests/core_standalone/mcp_score_reader_draft_check.cpp: in-memory workspace store, a person-side DocumentBridge seeding main (one Lead track, 4 notes), a draft branch created with the shared `branch.create` command (`kind` "draft", `from` main) and one committed change on it adding notes (so main and draft differ), and an McpServer with `registerSongWorkspaceTools` bound to the workspace
+- [ ] T002 Write the test harness in tests/core_standalone/mcp_score_reader_draft_check.cpp: in-memory workspace store, a person-side DocumentBridge seeding main (one Lead track, 4 notes), an McpServer with `registerSongWorkspaceTools` bound to the workspace and the `candidate.write` launch grant, and a draft branch made the product way: `song.propose` of main's score with one added Lead note and one changed pitch, whose answer names the `candidate_branch` (so main and the draft differ)
 
 ## Phase 3: User Story 1 - An assistant reads a draft branch over MCP (P1)
 
 **Goal**: `song.read {branch: <draft>}` answers with the draft head. **Independent test**: the draft read shows the draft's notes; the default read shows main's.
 
-- [ ] T003 [US1] In tests/core_standalone/mcp_score_reader_draft_check.cpp assert: `song.read` with the draft name and `include_score` returns `branch` = draft name, the draft head revision, and a summary whose Lead note count equals the draft's (not main's); `song.read` without branch returns main's head; every branch head is unchanged after the reads (FR-002, FR-006, SC-001)
+- [ ] T003 [US1] In tests/core_standalone/mcp_score_reader_draft_check.cpp assert: `song.read` with the draft name and `include_score` returns `branch` = draft name, the draft head revision, and a summary whose note count is 5 (main has 4) and a score text whose Lead pitches are the draft's; `song.read` without branch returns main's head; every branch head is unchanged after the reads (FR-002, FR-006, SC-001)
 - [ ] T004 [US1] In src/mcp/tools/song_workspace_tools.cpp change `read` to run the shared command `snapshot.read {branch}` through the existing `command()` helper (assistant actor, `score.read` grant unchanged) instead of calling the service's snapshot directly (FR-001)
 - [ ] T005 [US1] In src/mcp/tools/song_workspace_tools.cpp build the answer from the command result: `branch` = result.branch.name, `revision` = result.revision, `revision_token` = result.token, `plan_state` = result.planState, `summary` from `compositionFromJson(result.score)`, `score` = result.score dumped only when `include_score` is true; output schema unchanged (FR-003, FR-005a)
 
