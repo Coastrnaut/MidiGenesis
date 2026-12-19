@@ -19,7 +19,7 @@ start time and the counts. The song is taken by const reference; nothing is writ
 `audio::render`, `audio::Buffer`.
 **Storage**: none.
 **Testing**: `tests/core_standalone/triplet_audition_check.cpp` (runner `mg_core_tests`) registered in
-`tests/export/CMakeLists.txt` as `backlog.cap_0163.ac01_triplet_variants_side_by_side`.
+`tests/evaluation/CMakeLists.txt` as `backlog.cap_0163.ac01_triplet_variants_side_by_side`.
 **Target Platform**: Windows of record; Linux and macOS through the same code.
 **Project Type**: core library.
 **Performance Goals**: two renders of the passage (default 8 bars).
@@ -40,7 +40,7 @@ start time and the counts. The song is taken by const reference; nothing is writ
 include/midigenesis/export/triplet_audition.h     new
 src/export/triplet_audition.cpp                   new (globbed into mg_core)
 tests/core_standalone/triplet_audition_check.cpp  new
-tests/export/CMakeLists.txt                       registration
+tests/evaluation/CMakeLists.txt                       registration
 ```
 
 ## Phase 0/1 artifacts
