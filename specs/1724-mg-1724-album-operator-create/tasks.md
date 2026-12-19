@@ -23,6 +23,11 @@ Re-run through `/speckit-tasks`: FR-001..005 and SC-001..003 map to T001-T006. T
 under FR-005, so T006 was added (already done). The titles-only count and repeated titles of the contract are covered
 by T002.
 
+## Implement step (Skill tool, 2026-12-19)
+
+Re-run through `/speckit-implement`: checklists pass (cli 17/17, requirements all ticked), T001-T006 are done and
+marked; no task open, so no code changed. The AC test is rerun with the group's final test run.
+
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005.
