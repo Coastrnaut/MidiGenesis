@@ -317,6 +317,18 @@ target_link_libraries(catalogue_ranges_check PRIVATE mg_core)
 mg_apply_flags(catalogue_ranges_check)
 add_test(NAME core.mg_3712_catalogue_ranges COMMAND mg_core_tests catalogue_ranges_check)
 set_tests_properties(core.mg_3712_catalogue_ranges PROPERTIES PASS_REGULAR_EXPRESSION "catalogue_ranges_check: OK")
+# MG-2166 proposal guard (CAP-0532): dependency conflicts, instrument range, duplicate notes in preview and apply.
+mg_test_program(mg_core_tests proposal_guard_check core_standalone/proposal_guard_check.cpp)
+target_link_libraries(proposal_guard_check PRIVATE mg_core)
+mg_apply_flags(proposal_guard_check)
+foreach(_mg2166 IN ITEMS "ac01_check_semantic_conflict_dependency\;dependency" "ac02_refuse_pitch_outside_instrument_rang\;range"
+                         "ac03_refuse_proposal_duplicate_note_field\;duplicate")
+    list(GET _mg2166 0 _mg2166_name)
+    list(GET _mg2166 1 _mg2166_mode)
+    add_test(NAME backlog.cap_0532.${_mg2166_name} COMMAND mg_core_tests proposal_guard_check ${_mg2166_mode})
+    set_tests_properties(backlog.cap_0532.${_mg2166_name} PROPERTIES TIMEOUT 120
+        PASS_REGULAR_EXPRESSION "proposal_guard_check ${_mg2166_mode}: OK")
+endforeach()
 # MG-828: Qt-free online-offer withdraw (a cancelled connection journey restores the recorded mode, choice and
 # provider without an announcement; refused after connect/fallback and for an inconsistent snapshot; every preset).
 mg_test_program(mg_core_tests r6_online_offer_withdraw_check core_standalone/r6_online_offer_withdraw_check.cpp)
