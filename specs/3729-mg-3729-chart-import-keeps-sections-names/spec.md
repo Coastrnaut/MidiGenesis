@@ -28,6 +28,17 @@ is counted as `chart.import.track_names_dropped`. On one song the import also co
   each source name appears once; overlap lanes keep the dialect names.
 - Q: Does the MCP tool follow the same rules? → A: yes, it calls the same core importer (parity stays exact).
 
+### Session 2026-12-19 (b) (Music's test-drive of build-proto-509066242b; owner-relayed acceptance)
+
+- Q: Where does a section start when a sounding note (a bass anticipation, a ringing chord) crosses the marker's bar
+  line, and may a marker ever be dropped? → A: exactly at the marker's bar, with the marker's name. The crossing note
+  stays in the earlier section and is counted (`chart.import.notes_cross_section`, as chart-extract
+  `--boundary-policy preserve` keeps such notes). Only an off-grid marker moves, to the nearest bar line, reported per
+  marker (`marker_moved`). No marker is dropped: the bars cover every marker; two or more markers on one bar line are
+  the only merge (the first keeps the bar and name; each other is the loss `chart.import.markers_merged`). The round
+  trip stays note-exact. Lesson: on 0 of 8 real songs did SECTION (name, start bar) equal the markers, because starts
+  moved to free bar lines and markers were dropped.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Markers become sections (Priority: P1)
@@ -47,6 +58,14 @@ marker names, and no `chart.import.text_dropped` loss for them.
    names and start bars, and the exported MIDI has the same 10 markers at the same ticks.
 3. **Given** a file without markers, **When** imported, **Then** the sections are as before ("Part 1", ...) and the
    report lists the diagnostic `chart.import.no_markers`.
+4. **Given** a planted file with 10 markers on bar lines whose bass anticipates the downbeat at every section start
+   (a note starting before the marker's bar line and sounding across it), **When** imported, **Then** the SECTION
+   names and start bars equal the 10 markers exactly, every anticipation note is in the earlier section's TAKE, the
+   report counts them in `chart.import.notes_cross_section`, lists no `marker_moved` and no `markers_merged`, and the
+   round trip is note-exact.
+5. **Given** a marker half a beat after a bar line and two markers on one bar line, **When** imported, **Then** the
+   first starts a section at the nearest bar line with `marker_moved` reported, and the pair gives one section named
+   after the first with one `chart.import.markers_merged` loss.
 
 ### User Story 2 - The title is kept (Priority: P2)
 
@@ -79,13 +98,13 @@ marker names, and no `chart.import.text_dropped` loss for them.
 
 ### Edge Cases
 
-- A marker off a bar line moves to the nearest bar line (earlier on a tie), with the diagnostic
-  `chart.import.marker_moved`.
-- A marker whose bar line is crossed by a sounding note: its section starts at the nearest free bar line between the
-  previous and the next section starts; with none, it is merged into the section before and counted as the loss
-  `chart.import.markers_dropped`.
-- Two markers on one bar line: the first keeps the bar, the second is dropped (`markers_dropped`).
-- A marker at or after the song's last bar line: dropped (`markers_dropped`).
+- A marker off a bar line moves to the nearest bar line (earlier on a tie; the earlier line when the later one would
+  be the song end), with the diagnostic `chart.import.marker_moved` counted per moved marker.
+- A marker whose bar line is crossed by a sounding note: its section still starts at that bar; the note stays in the
+  earlier section's TAKE and is counted in `chart.import.notes_cross_section`.
+- Two or more markers on one bar line: the first in (tick, track, file) order keeps the bar and its name; each other
+  is counted in the loss `chart.import.markers_merged`.
+- A marker at or after the last note's bar: the bars are extended so the marker has its own bar (it is never dropped).
 - Bars before the first marker form a section "Part 1".
 - A marker segment over 200 bars, or with over 4096 notes in one lane, splits into "Name", "Name 2", "Name 3".
 - An empty marker name: the section is named "Part k" (k its position).
@@ -102,11 +121,15 @@ marker names, and no `chart.import.text_dropped` loss for them.
 ### Functional Requirements
 
 - **FR-001**: Marker events (FF06) on any track are section starts, ordered by tick then track then file order.
-- **FR-002**: A marker's bar is the bar line nearest its tick (earlier on a tie); a moved marker counts
-  `chart.import.marker_moved`.
-- **FR-003**: A section start must be a bar line no note sounds across; otherwise the start moves to the nearest
-  free bar line strictly between the neighbouring starts (earlier on a tie), or the marker is merged into the section
-  before and counted in `chart.import.markers_dropped`.
+- **FR-002**: A marker on a bar line starts its section at exactly that bar. Only a marker off the bar grid moves, to
+  the nearest bar line (earlier on a tie; the earlier line when the later one would be the song end); each moved
+  marker counts `chart.import.marker_moved`. The bars are extended to cover every marker's tick, so no marker is
+  dropped.
+- **FR-003**: A section start never moves because a note sounds across its bar line: the note stays in the earlier
+  section's TAKE and each such note counts the diagnostic `chart.import.notes_cross_section`. Two or more markers on
+  one bar line are the only merge: the first in (tick, track, file) order keeps the bar and its name and each other
+  counts the loss `chart.import.markers_merged`. Splits of over-long segments (FR-004) still cut only at bar lines no
+  note crosses (MG-3714 rule, `no_section_cut` unchanged).
 - **FR-004**: Each section is named after its marker; bars before the first marker form "Part 1"; segments over the
   size limits split into "Name 2", "Name 3", ...
 - **FR-005**: Without markers the sections are those of MG-3714 and the report lists `chart.import.no_markers`.
@@ -121,14 +144,15 @@ marker names, and no `chart.import.text_dropped` loss for them.
 - **FR-010**: A track name is kept (not counted in `track_names_dropped`) when it is the title, when it names a lane
   through FR-009 or equals that lane's dialect name, or when its track has no notes and the name equals the dialect name
   of a lane with no notes. All other names, and every name after a track's first, are counted.
-- **FR-011**: Bars cover every note's onset. A note ending, or a tempo, time-signature or key event lying, at most four
+- **FR-011**: Bars cover every note's onset and every marker (FR-002). A note ending, or a tempo, time-signature or key event lying, at most four
   quarter notes (4 x PPQ ticks) after the last bar line needs no further bar; if any note or event lies later, bars cover all note ends
   and events as in MG-3714. A time signature exactly on the last bar line adds no bar.
-- **FR-012**: In a chart with MAP lines, a TAKE note of the last section may end up to four quarter notes after the
-  section's end; every other chart keeps the rule that a TAKE note ends inside its section.
+- **FR-012**: In a chart with MAP lines, a TAKE note of any section may ring past its section's end (into later
+  sections), and no TAKE note may end more than four quarter notes (4 x PPQ ticks) after the song's end; every other
+  chart keeps the rule that a TAKE note ends inside its section.
 - **FR-013**: The importer's self-check (notes per channel, programs, tempo, time-signature and key map) is unchanged.
-- **FR-014**: The report lists the new codes in `diagnostics` (marker_moved, no_markers, no_title) and `losses`
-  (markers_dropped), and gives `sections` and `bars` as before. Reruns are byte-identical.
+- **FR-014**: The report lists the new codes in `diagnostics` (marker_moved, notes_cross_section, no_markers,
+  no_title) and `losses` (markers_merged), and gives `sections` and `bars` as before. Reruns are byte-identical.
 
 ### Key Entities
 
@@ -144,6 +168,10 @@ marker names, and no `chart.import.text_dropped` loss for them.
 - **SC-004**: The planted end-of-track file imports with bars equal to the last onset's bar and exports with no
   empty-bar warning.
 - **SC-005**: Every MG-3714 and MG-3728 planted case still round-trips; reruns are byte-identical.
+- **SC-006**: Markers equal sections on planted songs with anticipations: in the planted 10-marker file whose bass
+  anticipates every section start, SECTION (name, start bar) equals the markers for 10 of 10, every crossing note is
+  counted in `notes_cross_section`, and the round trip is note-exact; a planted off-grid marker is moved to the nearest
+  bar line and reported; two markers on one bar give one section and one `markers_merged` loss; 0 markers are dropped.
 
 ## Assumptions
 
