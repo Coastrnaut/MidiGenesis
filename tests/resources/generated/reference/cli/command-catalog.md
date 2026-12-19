@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 175
+Catalog version: mg.studio.catalog/1 minor 176
 
-Commands: 175. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 176. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -17552,6 +17552,75 @@ Output schema (`result`):
     "taxonomy_version",
     "counts",
     "total"
+  ],
+  "type": "object"
+}
+```
+
+## studio auto album-status
+
+MG-1596: anytime curve, decision log and fault counts of autonomous album run N (the studio album loop panel's view)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio auto album-status --project {project} --album-run 1 --json` -> exit 5: an unknown album run number is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album_run": {
+      "description": "album run number (branch auto-album/run-N)",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "album_run"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "curve": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "decisions": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "faults": {
+      "type": "object"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "run": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run",
+    "curve",
+    "decisions",
+    "faults",
+    "outcome"
   ],
   "type": "object"
 }

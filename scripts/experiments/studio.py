@@ -845,6 +845,10 @@ class api:
         return client.call("auto album", *words, **given(locals()))
 
     @staticmethod
+    def auto_album_status(client, *words, album_run: int = None, **host) -> Result:
+        return client.call("auto album-status", *words, **given(locals()))
+
+    @staticmethod
     def auto_curve(client, *words, run: int = None, **host) -> Result:
         return client.call("auto curve", *words, **given(locals()))
 

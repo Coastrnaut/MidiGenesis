@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 103,
     "mcp-route": 3,
-    "schema": 340,
+    "schema": 349,
     "sidecar": 1,
-    "studio": 172,
+    "studio": 176,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -335,11 +335,11 @@
     {
       "kind": "cli",
       "name": "factory parity",
-      "owner": "MG-3666",
+      "owner": "MG-1646",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/3666-mg-3666-factory-parity-proof",
+      "spec_path": "specs/1646-mg-1646-studio-song-cli-musician-create-part-3",
       "support": "supported"
     },
     {
@@ -3641,6 +3641,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.album.hook_links/1",
+      "owner": "MG-1879",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1879-mg-1879-album-researcher-create",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.album.links/1",
       "owner": "MG-1234",
       "owner_source": "source-header",
@@ -3736,6 +3745,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1235-mg-1235-album-shared-bible-arm-passes-the-bible-to-each-song",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album_transitions/1",
+      "owner": "MG-1986",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1986-mg-1986-album-system-measure-part-2",
       "support": "supported"
     },
     {
@@ -3961,6 +3979,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.boundary_cadence/1",
+      "owner": "MG-1420",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1420-mg-1420-album-musician-present-part-1-of-2",
       "support": "supported"
     },
     {
@@ -5505,6 +5532,24 @@
     },
     {
       "kind": "schema",
+      "name": "mg.proposal.declined/1",
+      "owner": "MG-1581",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1581-mg-1581-proposal-review-musician-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.proposal.partial/1",
+      "owner": "MG-1581",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1581-mg-1581-proposal-review-musician-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.provenance.forward/1",
       "owner": "MG-3686",
       "owner_source": "source-header",
@@ -5892,6 +5937,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.section_cadence/1",
+      "owner": "MG-1985",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1985-mg-1985-album-system-measure",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.session.closed/1",
       "owner": "MG-459",
       "owner_source": "source-header",
@@ -6167,6 +6221,24 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/722-mg-722-validity-studio-commands-metamorphic-levels-and",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio.melody_expectancy/1",
+      "owner": "MG-1647",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1647-mg-1647-studio-song-cli-musician-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio.melody_motifs/1",
+      "owner": "MG-1648",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1648-mg-1648-studio-song-cli-musician-measure",
       "support": "supported"
     },
     {
@@ -6567,6 +6639,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.transitions/1",
+      "owner": "MG-1986",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1986-mg-1986-album-system-measure-part-2",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.v2.anchor/1",
       "owner": "MG-3683",
       "owner_source": "map",
@@ -6730,10 +6811,10 @@
     {
       "kind": "studio",
       "name": "album export",
-      "owner": "MG-691",
+      "owner": "MG-1414",
       "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
+      "spec_path": "specs/1414-mg-1414-album-musician-create-cap-0113-part-2",
       "support": "supported"
     },
     {
@@ -6878,6 +6959,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/768-mg-768-autonomous-album-production-loop",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "auto album-status",
+      "owner": "MG-1596",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/1596-mg-1596-role-orchestration-musician-present-part-1-of-2-part-3",
       "support": "supported"
     },
     {
@@ -7557,6 +7647,24 @@
     },
     {
       "kind": "studio",
+      "name": "melody expectancy",
+      "owner": "MG-1647",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/1647-mg-1647-studio-song-cli-musician-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "melody motifs",
+      "owner": "MG-1647",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/1647-mg-1647-studio-song-cli-musician-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "metrics",
       "owner": "MG-733",
       "owner_source": "spec",
@@ -7949,6 +8057,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/716-mg-716-brief-perturbation-robustness-harness-on-the-pla",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "song dead-sections",
+      "owner": "MG-1647",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/1647-mg-1647-studio-song-cli-musician-guard",
       "support": "supported"
     },
     {
