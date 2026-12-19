@@ -50,7 +50,7 @@ A batch script calls the chart commands and must decide whether to fix its own c
 - **FR-002**: A bad argument MUST exit 2 on every listed command: an unknown option, a missing required option, a value that is not of the right form, or a name (lane, section, dialect, weights profile) that does not exist.
 - **FR-003**: A refusal by a rule (the inputs are well formed and named correctly, but the change or check is not allowed) MUST exit 5.
 - **FR-004**: Unreadable files keep exit 3, malformed input files keep exit 4, write failures keep 6 (or 3 where a command already uses 3 for its output), and `chart check` keeps 7 for unknown.
-- **FR-005**: `analyze --weights NAME` with no such profile MUST exit 2 with a message naming NAME, and print no result.
+- **FR-005**: `analyze --weights NAME` with no such profile MUST exit 2 with a message naming NAME, and print no result. Without `--weights`, the automatic profile choice is unchanged (an unavailable profile stays a `compositeError` field).
 - **FR-006**: An unknown lane given to `chart-extract --lane` or `chart-morph --lane` MUST exit 2 and list the dialect's lane codes.
 - **FR-007**: The general usage text MUST list the exit codes and their meaning in one line.
 
@@ -71,4 +71,5 @@ A batch script calls the chart commands and must decide whether to fix its own c
 
 - Commands outside the listed set keep their codes; the finding's other commands (generate, validate, memory) are follow-ups.
 - Planted inputs only: the committed synthetic fixtures under `tests/fixtures/chart/` and a MIDI exported from them.
+- Existing callers keep working: the review scripts already treat 2, 4 and 5 as caller errors, and no success output changes.
 - MG-3748 (same group) already uses 2 for an unknown lane in `occurrences`.
