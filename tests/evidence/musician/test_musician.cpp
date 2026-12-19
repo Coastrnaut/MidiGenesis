@@ -269,7 +269,9 @@ void issueReportKeepsExcerpt(const fs::path& w) {
     refused({"--from", "10", "--to", "100", "--renderer", renderer}, kExitValidation, "a range past the end");
     refused({"--from", "5", "--to", "5", "--renderer", renderer}, kExitValidation, "an empty range");
     refused({"--from", "1", "--to", "2", "--renderer", renderer, "--heard-utc", "yesterday"}, kExitUsage, "a malformed heard time");
-    refused({"--from", "1", "--to", "2", "--renderer", "key sk-ant-api03-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, -1, "a secret-looking renderer");
+    // Built at run time so the repository's tracked-secret scan never sees a key-shaped literal here.
+    const std::string fakeKey = std::string("sk") + "-ant-" + "api03-" + std::string(44, 'A');
+    refused({"--from", "1", "--to", "2", "--renderer", "key " + fakeKey}, -1, "a secret-looking renderer");
     writeBytes(s.dir / "attempt-1" / "song.mid", "changed");
     refused({"--from", "1", "--to", "2", "--renderer", renderer}, kExitValidation, "a changed MIDI");
 }
