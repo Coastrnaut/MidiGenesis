@@ -21,6 +21,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/pipeline.h"
@@ -1190,6 +1191,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     manifest["audio"] = audioInfo;
     if (opt.excludeMuted) manifest["excludeMuted"] = true;
     manifest["files"] = files;
+    // MG-1637: the song's reference licence declarations, only when it has some (other manifests keep their bytes).
+    if (auto refs = licenceDeclarationsOf(c); refs.ok() && !refs.value().empty()) manifest["referenceLicences"] = licenceDeclarationsJson(refs.value());
     // MG-1041 (FR-006, Clarifications answer 5): the repeat-export identity contract of this bundle.
     {
         Json identity = Json::object();

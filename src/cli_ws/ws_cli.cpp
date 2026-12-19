@@ -43,6 +43,7 @@
 #include "midigenesis/workspace/library_index.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/midi_reimport.h"
+#include "midigenesis/workspace/reference_licence.h"
 #include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/selective_merge.h"
@@ -94,6 +95,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"command", {{"request", "min-free-mb"}, {"json", "allow-lock-override"}}},
         {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"lenient", "estimate", "json"}}},
         {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
+        {"reference", {{"branch", "base", "reference", "licence", "declared-by", "url", "date", "min-free-mb"}, {"add", "json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
         {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "time-limit", "min-free-mb"}, {"json"}}},
         {"merge", {{"from", "into", "base", "min-free-mb", "track", "bars", "answers"}, {"apply", "json"}}},
@@ -179,6 +181,9 @@ int usage(std::ostream& o) {
          "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/cli/README.md)\n"
          "  midigenesis_ws health DIR [--min-free-mb N] [--json]\n"
          "  midigenesis_ws album show|set|add-track|sequence|check|metrics|history|export DIR ...   (MG-629; `album` alone lists the options)\n"
+         "  midigenesis_ws reference DIR [--branch NAME|ID] [--json]   (MG-1637: the song's reference licence declarations)\n"
+         "  midigenesis_ws reference DIR --add --reference TEXT --licence TEXT --declared-by NAME --url URL --date YYYY-MM-DD\n"
+         "                           --base TOKEN [--branch NAME|ID] [--min-free-mb N] [--json]   (one new version by the person)\n"
          "  midigenesis_ws compose DIR [--brief TEXT|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"
          "                 [--time-limit SECONDS] [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
          "  midigenesis_ws merge DIR --from SOURCE --into BRANCH [--track ID | --bars FROM-TO] [--answers KEY=CHOICE,...]\n"
@@ -979,6 +984,75 @@ int cmdReimport(Ctx& c, const Args& a) {
         for (const auto& name : v.leftOutTracks) c.out << "not in the file: " << name << " (version #" << v.previousSequence << " keeps it)\n";
         for (const auto& d : v.source.dropped) c.out << "not imported: " << d.where << " - " << d.what << "\n";
         for (const auto& w : v.source.warnings) c.out << "warning: " << w << "\n";
+    }
+    return kExitOk;
+}
+
+// ---------------- reference licence declarations (MG-1637) ----------------
+int licenceExit(const Error& e) {
+    return e.code.rfind("ws.licence.", 0) == 0 && e.code != "ws.licence.not_permitted" ? kExitValidation : -1;
+}
+
+int cmdReference(Ctx& c, const Args& a) {
+    if (a.positional.size() != 1 || (a.has("branch") && a.get("branch").empty())) return usage(c.err);
+    const std::string dir = a.positional[0], branch = a.get("branch", "main");
+    if (!a.has("add")) {
+        for (const char* k : {"base", "reference", "licence", "declared-by", "url", "date"})
+            if (a.has(k)) return refuse(c, {"ws.cli.usage", std::string("--") + k + " is used only with --add; nothing was written"}, kExitUsage);
+        auto store = openReadOnly(dir);
+        if (!store.ok()) return refuse(c, store.error());
+        auto svc = WorkspaceService::open(*store.value());
+        if (!svc.ok()) return refuse(c, svc.error());
+        auto head = svc.value().snapshot(branch);
+        if (!head.ok()) return refuse(c, head.error());
+        auto list = licenceDeclarationsOf(head->envelope.score);
+        if (!list.ok()) return refuse(c, list.error(), licenceExit(list.error()));
+        if (c.json) {
+            Json j = Json::object();
+            j["ok"] = true;
+            j["branch"] = head->branch.name;
+            j["token"] = head->token.str();
+            j["declarations"] = licenceDeclarationsJson(list.value());
+            c.out << j.dump(1) << "\n";
+        } else {
+            c.out << list.value().size() << " reference licence declaration(s) on " << head->branch.name << "\n";
+            int n = 0;
+            for (const auto& d : list.value())
+                c.out << ++n << ". " << d.reference << ": " << d.licence << ", declared by " << d.declaredBy << " on " << d.date << ", " << d.url << "\n";
+        }
+        return kExitOk;
+    }
+    for (const char* k : {"base", "reference", "licence", "declared-by", "url", "date"})
+        if (!a.has(k))
+            return refuse(c, {"ws.cli.usage", std::string("--add needs --base, --reference, --licence, --declared-by, --url and --date (missing --") + k + "); nothing was written"},
+                          kExitUsage);
+    const LicenceDeclaration d{a.get("reference"), a.get("licence"), a.get("declared-by"), a.get("url"), a.get("date")};
+    auto opened = openExistingForWrite(dir);
+    if (!opened.ok()) return refuse(c, opened.error());
+    auto g = guardedStore(*opened->store, dir, a);
+    if (!g.ok()) return refuse(c, g.error(), kExitUsage);
+    auto guard = std::move(g).take();
+    if (auto refusal = guard->recheck(guardIntegrity(*opened->store)); !refusal.ok()) return refuse(c, refusal.error());
+    auto svc = WorkspaceService::open(*guard);
+    if (!svc.ok()) return refuse(c, svc.error());
+    auto r = declareReferenceLicence(svc.value(), branch, a.get("base"), d, hostActor(Host::Cli));
+    if (!r.ok()) return refuse(c, r.error(), licenceExit(r.error()));
+    const auto head = svc.value().snapshot(branch);
+    std::size_t count = 0;
+    if (head.ok())
+        if (auto list = licenceDeclarationsOf(head->envelope.score); list.ok()) count = list.value().size();
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["revision"] = r->revision.str();
+        j["sequence"] = Json(r->sequence);
+        j["token"] = r->token.str();
+        j["declaration"] = licenceDeclarationJson(d);
+        j["count"] = static_cast<std::int64_t>(count);
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "recorded declaration " << count << " on " << (head.ok() ? head->branch.name : branch) << " as version #" << r->sequence << "\n"
+              << "token: " << r->token.str() << "\n";
     }
     return kExitOk;
 }
@@ -2012,6 +2086,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "command") return cmdCommand(c, a, in);
         if (sub == "import") return cmdImport(c, a);
         if (sub == "reimport") return cmdReimport(c, a);
+        if (sub == "reference") return cmdReference(c, a);  // MG-1637
         if (sub == "health") return cmdHealth(c, a);
         if (sub == "compose") return cmdCompose(c, a);
         if (sub == "merge") return cmdMergeOrPromote(c, a, false);
