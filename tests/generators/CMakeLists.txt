@@ -484,3 +484,10 @@ target_link_libraries(song_theme_stream_check PRIVATE mg_core)
 mg_apply_flags(song_theme_stream_check)
 add_test(NAME mgl.compile.song_level_theme_stream COMMAND mg_core_tests song_theme_stream_check)
 set_tests_properties(mgl.compile.song_level_theme_stream PROPERTIES PASS_REGULAR_EXPRESSION "song_theme_stream_check: OK" TIMEOUT 300)
+
+# MG-1476: set a stress-marked lyric onto an existing melody.
+mg_test_program(mg_core_tests lyric_setting_check core_standalone/lyric_setting_check.cpp)
+target_link_libraries(lyric_setting_check PRIVATE mg_core)
+mg_apply_flags(lyric_setting_check)
+add_test(NAME core.melody.lyrics_stress_alignment COMMAND mg_core_tests lyric_setting_check)
+set_tests_properties(core.melody.lyrics_stress_alignment PROPERTIES PASS_REGULAR_EXPRESSION "lyric_setting_check: OK" TIMEOUT 300)
