@@ -70,6 +70,8 @@ funk preset's engines and instruments for those roles, and the compile says what
 - A track with ROLE DRUMS gets the drum engine only; drums have no instrument program to fill.
 - A track whose IN blocks set ENGINE or THEME for some sections keeps its plan: GENRE never adds an engine to a track
   that states material anywhere.
+- A track a PATCH writes (hand-written notes) is material too: it takes no engine from GENRE, but may still take the
+  preset's instrument when it states none.
 - A role-less track (only INSTRUMENT) takes its role from the instrument, as the arrangement already does.
 - The new presets of MG-3743 (`industrial_metal`, `metal`) work as GENRE values like every other preset.
 
@@ -77,8 +79,7 @@ funk preset's engines and instruments for those roles, and the compile says what
 
 ### Functional Requirements
 
-- **FR-001**: With `GENRE <preset>` stated, a track whose role the preset has and which states no ENGINE, no THEME and
-  no IN block with ENGINE or THEME MUST play the preset's engine for that role in every section it plays, as if the plan had
+- **FR-001**: With `GENRE <preset>` stated, a track whose role the preset has and which states no ENGINE, no THEME, no IN block with ENGINE or THEME and no PATCH writing it MUST play the preset's engine for that role in every section it plays, as if the plan had
   that ENGINE line.
 - **FR-002**: With GENRE stated, a track whose role the preset has, which states no INSTRUMENT and no PROGRAM, and whose
   preset entry names an instrument MUST use that instrument (its program and playable range).

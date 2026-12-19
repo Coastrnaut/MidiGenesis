@@ -40,3 +40,7 @@ T001 before T003. T002 before T004. US1 before US2 (same function). T008/T009 af
 ## Implementation strategy
 
 MVP = US1 + US3; then US2 and the documentation.
+
+## Phase 7: Convergence
+
+- [x] T011 Reconcile the PATCH exclusion of src/mgl/compiler.cpp applyGenreDefaults (a track a PATCH writes is not given the preset engine) with the spec: state it in FR-001 and the edge cases, or drop it from the code, per FR-001 (unrequested)
