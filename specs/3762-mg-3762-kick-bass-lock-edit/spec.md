@@ -14,6 +14,17 @@ A tighter bass/kick pocket is a common revision ("lock the bass to the kick"). T
 is generated, and it removes bass notes. Music needs it as an edit of an existing song (a delivered MIDI file, a project
 or a chart) that keeps every bass note.
 
+## Clarifications
+
+### Session 2026-12-19 (autonomous defaults, recorded as reversible lead decisions)
+
+- Q: How are the bass and drum tracks named? → A: by track name; for a chart input also by lane code (BASS, KICK), the
+  naming the chart commands use (FR-001).
+- Q: How is the output format chosen? → A: by the output file's extension: `.mid`, `.mgproj`, or `.mgchart` (which
+  needs `--dialect`); any other extension is a usage error (FR-001, FR-008).
+- Q: Is the window measured from the bass onset to the kick in either direction? → A: yes, |bass onset - kick| <=
+  window; a bass onset may move earlier or later (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Lock the bass to the kick on an existing song (Priority: P1)
