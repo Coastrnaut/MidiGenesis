@@ -8,6 +8,16 @@
 
 **Input**: Ledger acceptance of MG-2024 (AC-3): "Sections sharing a label share material by construction. Test generators.label_material_reuse [fail: Two chorus sections get different material.]"
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: no blocking questions); each answer is the recommended default, recorded as a reversible decision.
+
+- Q: When the last section of the song shares a label with an earlier one, does it keep the first section's chords even though the song would normally end on its own closing cadence? → A: Yes; a sharing section takes the first section's chords unchanged, so a song ending on a shared chorus ends with that chorus's cadence.
+- Q: Are humanized timing and groove also identical in the sharing sections? → A: Yes; sharing is applied after groove and humanization, so even the small timing and velocity variations repeat exactly.
+- Q: Which surfaces offer the setting in this feature? → A: The generate request only (every surface that builds one can set it); no CLI flag, MCP field or studio control is added here.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Choruses that come back as the same chorus (Priority: P1)
@@ -50,8 +60,8 @@ A section sharing a label but not its length (or its declared energy or tension,
 - **FR-001**: The song generator offers an opt-in setting "sections sharing a label share material", off by default.
 - **FR-002**: A section's label for this purpose is its section label without a trailing number (chorus1, chorus2 → chorus), which is the section type the form already derives; an explicit section uses its declared type.
 - **FR-003**: With the setting on, a later section shares with the first earlier section of the same label whose bar count, energy, declared tension and (with an arrangement template) part list are equal; otherwise it keeps its own material and the report names the reason.
-- **FR-004**: A sharing section has the first section's chords (same chord symbols, roman numerals and durations at the same positions within the section).
-- **FR-005**: A sharing section has, in every track, exactly the notes that track has in the first section, at the same offsets from the section start, after every other generation step except the lyric and the final-chorus lift; its own notes are replaced.
+- **FR-004**: A sharing section has the first section's chords (same chord symbols, roman numerals and durations at the same positions within the section), also when it is the last section.
+- **FR-005**: A sharing section has, in every track, exactly the notes that track has in the first section, at the same offsets from the section start, after every other generation step (including groove and humanization) except the lyric and the final-chorus lift; its own notes are replaced.
 - **FR-006**: With the setting off, the generated song is byte-identical to today's for every request.
 - **FR-007**: The report lists one note per shared section ("section chorus2: shares chorus1's material (label chorus)") and one per unshared same-label section with its reason.
 
