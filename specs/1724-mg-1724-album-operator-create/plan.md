@@ -31,3 +31,13 @@ tests/cli/CMakeLists.txt                    # registration
 
 Phase 0 [research.md](research.md); Phase 1 [data-model.md](data-model.md), [contracts/album-create-tracks.md](contracts/album-create-tracks.md),
 [quickstart.md](quickstart.md). Constitution check unchanged after design.
+
+## Plan step (Skill tool, 2026-12-19)
+
+Re-run through `/speckit-plan`: no NEEDS CLARIFICATION; the constitution check passes before and after design (offline,
+no provider, catalogue kept in step). One change to the design: FR-005's "catalogue entry in step" also covers the
+checked-in generated outputs read from that entry. They are regenerated with
+`cmake -DBUILD=OFF -P cmake/regen_generated.cmake` and committed with the feature:
+tests/resources/generated/reference/cli/command-catalog.md, cli-reference.md, scripts/experiments/studio.py (generated
+api block: `album_create(..., track_titles=..., tracks=...)`) and tests/resources/generated/reference/interfaces/interface-index.json.
+research.md, data-model.md, contracts and quickstart.md otherwise agree with the spec.
