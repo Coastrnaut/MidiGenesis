@@ -32,14 +32,23 @@ does not say where to edit. Located lines let an edit go to the section that pul
 - Q: How are the families of one section ordered and its terms listed in JSON? → A: The six CHART families in their fixed
   order; each lists all its graded terms in rules order with score (null when unknown) and direction.
 
+### Session 2026-12-19
+
+Note: research 2026-12-19 condition 2: descriptive direction words (MG-3717 merges under owner decision 309 only if the
+lines describe and never instruct; CHART stays report-only until a re-lock).
+
+- Q: Which word does each term carry in the located lines and the JSON `direction` field? → A: A descriptive state,
+  never an instruction verb: "low" for a lower-side term (its value sits under the term's lower side) and "high" for an
+  upper-side term (its value sits over its upper side); no "fix", "raise", "lower" or "target" verbs.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A located line for each low family (Priority: P1)
 
 Music runs `target check V1 V4`. For every CHART family whose song-level score in V4 is below the rules threshold, the
 text report prints one line naming the section where that family scores lowest in V4, its bars, V4's family score
-there, V1's family score in the same section, and the family's terms there that fall short with the direction to move
-each (raise or lower).
+there, V1's family score in the same section, and the family's terms there that fall short, each described as low or high
+(where its value sits against the term's side; a description, never an instruction).
 
 **Why this priority**: it turns a song-level verdict into a place to edit.
 
@@ -49,7 +58,7 @@ each (raise or lower).
 **Acceptance Scenarios**:
 
 1. **Given** a V4 whose family F scores below the threshold, **When** `target check` runs, **Then** the text report has
-   exactly one line `family F low in section S "<name>" (bars a-b): <v4 score> (v1 <v1 score>); terms: <metric> raise|lower, ...`
+   exactly one line `family F low in section S "<name>" (bars a-b): <v4 score> (v1 <v1 score>); terms: <metric> low|high, ...`
    (AC-1).
 2. **Given** a family at or above the threshold, **When** the check runs, **Then** no line names it.
 3. **Given** `target score FILE`, **When** a family is below the threshold, **Then** the same line is printed without
@@ -94,7 +103,8 @@ and `v4.low_sections` with one entry per family below the threshold.
 - **FR-003**: `target check` MUST score both songs in the parent's section map; `target score` uses the song's own map.
 - **FR-004**: For every family whose song-level score is below the rules threshold, the report MUST name the section
   with the lowest family score (earliest on ties) and list the family's terms in that section whose graded score is
-  below 1, lowest first (rules order on ties), each with direction "raise" (a lower-side term) or "lower" (an upper-side term).
+  below 1, lowest first (rules order on ties), each with direction "low" (a lower-side term, value under its lower side) or "high" (an upper-side term, value
+  over its upper side); these are descriptive states, never instruction verbs.
 - **FR-005**: The text report MUST print one line per such family of V4 (check) or of the song (score):
   `family F low in section S "<name>" (bars a-b): <score> (v1 <score>); terms: <metric> <direction>, ...`
   (`(v1 ...)` only in `target check`; bars numbered from 1; scores with three decimals; `terms: none` when no term is

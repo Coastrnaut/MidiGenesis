@@ -10,7 +10,7 @@
 ## Phase 2: Foundational
 
 - [X] T002 Add a section excerpt in src/analysis/v4_target.cpp: notes with onsets in [section start, end) shifted to 0 and cut at the end; tempo and metre at the first bar; one section; chords overlapping the section clipped and shifted; the song's key
-- [X] T003 Add per-section family scoring in src/analysis/v4_target.cpp: for each section of a given map, the six families in fixed order with score (mean graded score over known graded terms, or null) and every graded term (metric, score or null, direction "raise" for a lower side and "lower" for an upper side)
+- [X] T003 Add per-section family scoring in src/analysis/v4_target.cpp: for each section of a given map, the six families in fixed order with score (mean graded score over known graded terms, or null) and every graded term (metric, score or null, direction "low" for a lower side and "high" for an upper side)
 
 ## Phase 3: User Story 2 - per-section family table in JSON (P1)
 
@@ -18,7 +18,7 @@
 
 ## Phase 4: User Story 1 - located text lines (P1)
 
-- [X] T005 [US1] Print one line per V4 (check) or song (score) low entry in src/cli/target_cli.cpp: `family F low in section S "NAME" (bars A-B): 0.000 (v1 0.000); terms: m raise, ...` with three decimals, `n/a` for a null V1 score, `terms: none` when empty
+- [X] T005 [US1] Print one line per V4 (check) or song (score) low entry in src/cli/target_cli.cpp: `family F low in section S "NAME" (bars A-B): 0.000 (v1 0.000); terms: m low, ...` with three decimals, `n/a` for a null V1 score, `terms: none` when empty
 - [X] T006 [US1] Write tests/cli/target_section_lines.cmake (threshold raised in a copy of the RnB rules; one line per low family and none for others; section_families has one entry per parent section with six families; low_sections matches the lines; identical bytes twice; target score prints lines without "(v1"; CHART unchanged against the shipped threshold) and register cli.target_section_lines in tests/cli/CMakeLists.txt
 
 ## Phase 5: Polish and evidence
