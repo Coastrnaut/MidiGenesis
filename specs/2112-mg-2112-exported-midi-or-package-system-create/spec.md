@@ -88,7 +88,7 @@ in an independent MIDI reader and in the product's own import with the bend at c
 - The last bend comes after the last note: the centre bend goes at the last bend's tick, after it.
 - A track with bends and no notes: the centre bend goes at the last bend's tick.
 - A locked note on an unlocked track that the writer would change: refused in the same way (the lock is per note).
-- Several locked tracks with rewrites: the message names the first one in track order and the count of the others.
+- Several locked changes: the message names the first one in track order and the count of the further changes on locked tracks or notes.
 
 ## Requirements *(mandatory)*
 
