@@ -127,7 +127,26 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
     if (!opt_.workspaceDir.isEmpty()) {
         if (opt_.workspaceRecoveryPrompt)  // MG-346: keyboard-accessible standard dialog with mnemonics
-            doc_->setRecoveryDecider([this](const ws::RecoveryScan& scan) { return askWorkspaceRecovery(this, scan); });
+            doc_->setRecoveryDecider([this](const ws::RecoveryScan& scan) {
+                QMessageBox box(QMessageBox::Warning, tr("Recover song"),
+                                tr("The last session of this song did not close normally."), QMessageBox::NoButton, this);
+                QString details;
+                for (const auto& r : scan.reasons) details += QString::fromStdString(r) + "\n";
+                box.setInformativeText(details + tr("Recover keeps every stored version and draft; nothing is sent."));
+                auto* recover = box.addButton(tr("&Recover"), QMessageBox::AcceptRole);
+                auto* readOnly = box.addButton(tr("Open &read-only"), QMessageBox::RejectRole);
+                auto* exportBtn = box.addButton(tr("&Export..."), QMessageBox::ActionRole);
+                box.setDefaultButton(recover);
+                box.setEscapeButton(readOnly);  // MG-1632: Escape and the close button open read-only, which writes nothing
+                box.exec();
+                if (box.clickedButton() == readOnly) return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
+                if (box.clickedButton() == exportBtn) {
+                    const QString p = QFileDialog::getSaveFileName(this, tr("Export song"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+                    if (!p.isEmpty()) return StudioDocument::RecoveryChoice{ws::RecoveryAction::Export, p};
+                    return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
+                }
+                return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
+            });
         // MG-550: a progress dialog appears when the open takes longer than 500 ms (phase text, fraction, Cancel while
         // nothing has been written yet).
         QElapsedTimer openClock;
@@ -691,7 +710,13 @@ void MainWindow::build() {
         auto b = QMessageBox::question(this, tr("Unsaved changes"), tr("Save changes before closing?"), QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
         return b == QMessageBox::Save ? 0 : b == QMessageBox::Discard ? 1 : 2;
     };
-    recoveryOffer_ = [this] { return askJournalOffer(this); };  // MG-1632: Escape keeps the journal; Discard asks again
+    recoveryOffer_ = [this] {  // MG-1632: Yes restores; No, Escape and the close button keep the journal; Discard asks again
+        const auto b = QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?\n\nNo keeps the journal for later and offers it again at the next start. Discard deletes it after you confirm."),
+                                             QMessageBox::Yes | QMessageBox::No | QMessageBox::Discard, QMessageBox::Yes);
+        if (b == QMessageBox::Yes) return JournalOffer::Restore;
+        if (b == QMessageBox::Discard) return confirmJournalDiscard(this) ? JournalOffer::Discard : JournalOffer::Keep;
+        return JournalOffer::Keep;
+    };
     // MG-393 migration flag: the Studio 2.0 shell is built only on request; classic stays the default.
     if (opt_.shell == QStringLiteral("studio2")) {
         shell_ = new StudioShell(this);

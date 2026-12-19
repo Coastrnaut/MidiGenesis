@@ -63,11 +63,11 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 - While the document has unsaved changes, the studio appends a snapshot every 60 s. Each record carries a
   SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
 - When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
-  state?* **Restore** (the default) restores the newest valid snapshot and the status bar says so. **Keep for
-  later** (also Escape or closing the prompt) leaves the journal exactly as it is and offers it again at the next
-  start. **Discard...** asks once more and deletes the journal only when you confirm. Save often with `Ctrl+S`.
+  state?* **Yes** (the default) restores the newest valid snapshot and the status bar says so. **No** (also
+  Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next
+  start. **Discard** asks once more and deletes the journal only when you confirm. Save often with `Ctrl+S`.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
-  unsaved changes. To discard it, choose **Discard...** at the prompt and confirm.
+  unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
 
 ## Library database
 
@@ -206,12 +206,12 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
 - While the document has unsaved changes, the studio appends a snapshot every 60 s. Each record carries a
   SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
 - When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
-  state?* **Restore** (the default) restores the newest valid snapshot and the status bar says so. **Keep for
-  later** (also Escape or closing the prompt) leaves the journal exactly as it is and offers it again at the next
-  start. **Discard...** asks once more and deletes the journal only when you confirm (tested by `test_studio` and
+  state?* **Yes** (the default) restores the newest valid snapshot and the status bar says so. **No** (also
+  Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next
+  start. **Discard** asks once more and deletes the journal only when you confirm (tested by `test_studio` and
   `test_recovery_journal_kept`). Save often with `Ctrl+S`.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
-  unsaved changes. To discard it, choose **Discard...** at the prompt and confirm.
+  unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
 
 ### Library database
 

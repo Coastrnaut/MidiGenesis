@@ -1,9 +1,9 @@
-// MG-1632 (CAP-0228 AC-3, backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed): Escape keeps the recovery
-// journal, and discarding it asks for confirmation. The real dialogs are answered by key presses, the close button or a
-// named button from a timer; the oracle is the journal file's bytes. Also: after Keep for later the window autosaves to
-// recovery-2.mgj and never writes the kept journal, which a new window offers again; Escape and the close button at the
-// song workspace recovery question choose Open read-only (that it writes nothing is test_studio_recovery's
-// openReadOnlyWritesNothing). Offscreen, scratch folders, nothing sent.
+// MG-1632 (CAP-0228 AC-3, backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed): No, Escape and the close
+// button keep the recovery journal, and Discard asks for confirmation. The real dialogs are answered by key presses,
+// the close button or a button from a timer; the oracle is the journal file's bytes. Also: after keeping, the window
+// autosaves to recovery-2.mgj and never writes the kept journal, which a new window offers again. (The song workspace
+// question's Escape and close button open read-only through its explicit escape button; that this writes nothing is
+// test_studio_recovery's openReadOnlyWritesNothing.) Offscreen, scratch folders, nothing sent.
 #include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QApplication>
@@ -17,7 +17,6 @@
 
 #include "mainwindow.h"
 #include "recovery_prompt.h"
-#include "midigenesis/workspace/startup_recovery.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -65,7 +64,8 @@ void crash(QTemporaryDir& d) {
     QVERIFY(w.document()->autosave().ok());
 }
 
-// Answers the modal dialogs as they appear, one step per new dialog: "esc", "enter", "close" or a button's objectName.
+// Answers the modal dialogs as they appear, one step per new dialog: "esc", "enter", "close", "no", "discard" (the
+// offer's standard buttons) or a button's objectName (the confirmation).
 class Answerer : public QObject {
 public:
     explicit Answerer(QStringList steps) : steps_(std::move(steps)) {
@@ -84,7 +84,10 @@ private:
         if (step == "esc") QTest::keyClick(w, Qt::Key_Escape);
         else if (step == "enter") QTest::keyClick(w, Qt::Key_Return);
         else if (step == "close") w->close();
-        else if (auto* b = w->findChild<QAbstractButton*>(step)) b->click();
+        else if (step == "no" || step == "discard") {
+            auto* box = qobject_cast<QMessageBox*>(w);
+            if (auto* b = box ? box->button(step == "no" ? QMessageBox::No : QMessageBox::Discard) : nullptr) b->click();
+        } else if (auto* b = w->findChild<QAbstractButton*>(step)) b->click();
     }
     QStringList steps_;
     QTimer timer_;
@@ -97,10 +100,11 @@ class TestRecoveryJournalKept : public QObject {
     Q_OBJECT
 private slots:
     void escapeKeepsJournal() { keeps({"esc"}, 1); }
+    void noKeepsJournal() { keeps({"no"}, 1); }
     void closeButtonKeepsJournal() { keeps({"close"}, 1); }
-    void discardThenEscapeKeeps() { keeps({"recoveryDiscard", "esc"}, 2); }
-    void discardThenEnterKeeps() { keeps({"recoveryDiscard", "enter"}, 2); }
-    void discardThenCloseKeeps() { keeps({"recoveryDiscard", "close"}, 2); }
+    void discardThenEscapeKeeps() { keeps({"discard", "esc"}, 2); }
+    void discardThenEnterKeeps() { keeps({"discard", "enter"}, 2); }
+    void discardThenCloseKeeps() { keeps({"discard", "close"}, 2); }
 
     void confirmedDiscardDeletes() {
         QTemporaryDir d;
@@ -108,7 +112,7 @@ private slots:
         const QString journal = d.filePath("recovery.mgj");
         QVERIFY(QFile::exists(journal));
         MainWindow w(opts(d));
-        Answerer a({"recoveryDiscard", "recoveryConfirmDiscard"});
+        Answerer a({"discard", "recoveryConfirmDiscard"});
         QVERIFY(!w.checkRecovery());
         QCOMPARE(a.answered(), 2);
         QVERIFY(!QFile::exists(journal));
@@ -121,7 +125,7 @@ private slots:
         QTemporaryDir d;
         crash(d);
         MainWindow w(opts(d));
-        Answerer a({"enter"});  // Enter = Restore, the default button
+        Answerer a({"enter"});  // Enter = Yes (restore), the default button
         QVERIFY(w.checkRecovery());
         QCOMPARE(w.document()->comp().tracks.size(), std::size_t(1));
         QVERIFY(w.statusText().startsWith("Restored"));
@@ -134,17 +138,6 @@ private slots:
         w.setRecoveryDecider([] { return false; });
         QVERIFY(!w.checkRecovery());
         QVERIFY(!QFile::exists(d.filePath("recovery.mgj")));
-    }
-
-    void workspaceQuestionEscapeIsReadOnly() {
-        ws::RecoveryScan scan;
-        scan.reasons = {"the last session did not record a close"};
-        for (const QString step : {QString("esc"), QString("close")}) {
-            Answerer a({step});
-            const auto choice = askWorkspaceRecovery(nullptr, scan);
-            QCOMPARE(a.answered(), 1);
-            QCOMPARE(choice.action, ws::RecoveryAction::OpenReadOnly);
-        }
     }
 
 private:

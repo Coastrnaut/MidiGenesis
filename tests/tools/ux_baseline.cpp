@@ -800,12 +800,11 @@ void Harness::j5(bool novice) {
     const std::string journaled = mg::toJson(c).dump();
     expectDialog([&, novice](QWidget* w) {
         auto* box = qobject_cast<QMessageBox*>(w);
-        // MG-1632: the prompt offers Restore (the default), Keep for later and Discard...
-        QAbstractButton* yes = box ? box->findChild<QAbstractButton*>(QStringLiteral("recoveryRestore")) : nullptr;
+        QAbstractButton* yes = box ? box->button(QMessageBox::Yes) : nullptr;
         begin(novice ? "N1" : "E1", {QStringLiteral("dialog:QMessageBox:Recover")}, "dialog", true, w);
-        if (yes) click(yes); else { fail(QStringLiteral("recovery prompt without Restore")); if (box) box->reject(); }
+        if (yes) click(yes); else { fail(QStringLiteral("recovery prompt without Yes")); if (box) box->reject(); }
     });
-    timing_ = false;  // starts at the first input (Restore)
+    timing_ = false;  // starts at the first input (Yes)
     bool restored = false;
     QTimer::singleShot(0, &mw, [&] { restored = mw.checkRecovery(); });
     if (!waitUntil([&] { return restored || !run_->steps.empty(); }, 5000)) fail(QStringLiteral("recovery prompt did not appear"));
@@ -1118,7 +1117,7 @@ QJsonArray Harness::probes() {
                QStringLiteral("%1 staged change(s) before closing, %2 after reopening; the score alone is saved").arg(before).arg(after),
                before > 0 && after == 0);
     }
-    {  // J5-F1: No at the recovery prompt deletes the journal
+    {  // J5-F1: No at the recovery prompt deleted the journal (fixed by MG-1632: No keeps it; reproduced is false since)
         start("J5-F1");
         {
             auto& a = openWindow();

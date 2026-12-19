@@ -2531,8 +2531,8 @@
   {
    "action": "Answer No at the startup recovery prompt",
    "id": "J5-F1",
-   "observed": "journal present before: yes; journal present after: no; no confirmation dialog: yes",
-   "reproduced": true
+   "observed": "journal present before: yes; journal present after: yes; no confirmation dialog: yes",
+   "reproduced": false
   },
   {
    "action": "Export production MIDI and inspect the folder dialog and the output",
