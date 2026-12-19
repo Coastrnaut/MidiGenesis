@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-19
 
-**Status**: Draft
+**Status**: Implemented (mcp.score_reader_draft and the mcp suite pass in slot-2)
 
 **Input**: Ledger MG-2057 "evaluation: metric catalog and calibration, system: interact (part 2: MCP score reader [feature: read draft branches])". AC-2: The song route and the MCP server share handlers that can read a draft branch. Test `mcp.score_reader_draft` [fail: The MCP reader reads only main.]
 
