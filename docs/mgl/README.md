@@ -243,6 +243,13 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
 section each written bar is regrouped into one 3/4 bar, here 1/4 1/4 1/8 1/8, so the theme starts on beat 1 in every
 statement. Without `METER` the theme keeps its durations and runs across the bar lines, as before.
 
+### One meter at a time (MG-2120)
+
+Polymeter, where tracks play in different meters at the same time, is a known limit: one meter applies to all tracks at
+a time, and neither MGL nor the MIDI export can write tracks in different meters at once. A theme with its own `METER`
+is regrouped into the section's meter (above). `midigenesis midi-export` and `studio export` print this as the
+`polymeter` notice, beside `midi_no_timbre` (a MIDI file holds notes and controllers but no sound).
+
 ### Genre (MG-1396)
 
 `GENRE POP` at the top level says which genre the plan is meant to be; use an id from `midigenesis presets`. An unknown

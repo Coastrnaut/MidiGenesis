@@ -100,7 +100,8 @@ struct MusicXmlReport { std::string xml; std::vector<std::string> unsupported; i
 // MG-2246: `chordSymbols` (off by default) writes the song's chords above the first part that is not drums (above the first
 // part of a song with drums only), each at its own beat. A chord after the last measure or without length is left out and
 // is an item of drops (kind chord_symbol).
-struct ScoreOptions { bool chordSymbols = false; };
+// MG-2120: `licence` ("" = none) is written as <rights> in the identification.
+struct ScoreOptions { bool chordSymbols = false; std::string licence; };
 Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* aiProvenance = nullptr, const ScoreOptions& options = {});
 // Structural check against the MusicXML partwise element order this exporter relies on (not a substitute for XSD).
 std::vector<std::string> checkMusicXmlStructure(const std::string& xml);
@@ -135,6 +136,9 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // Code midi.format0_overlap (nothing written) when one track cannot hold the notes.
                        bool format0Midi = false;
                        bool chordSymbols = false;  // MG-2246: ScoreOptions::chordSymbols for score.musicxml
+                       // MG-2120: the person's licence ("" = none: bytes unchanged): the copyright event of every MIDI
+                       // file (before the AI mark) and <rights> of the score.
+                       std::string licence;
                        // MG-1529: leave muted tracks out of every MIDI file, the score and the audio. The JSON files still
                        // describe the whole song; each left-out track with music is an item (muted_track) of the report.
                        // Code bundle.all_muted (nothing written) when no track with music would remain.

@@ -5,7 +5,7 @@
 Result JSON gains `licence` (the text) when given, and `notices: [{code, text}]` for `mid` and `production`.
 
 ## midigenesis midi-export
-After the existing lines, prints `notice: midi_no_timbre: <text>` and `notice: polymeter: <text>` on stdout.
+Before its `midi-export ...` summary line (which stays last), prints `notice: midi_no_timbre: <text>` and `notice: polymeter: <text>` on stdout.
 `daw_import_checklist.md` gains a `## Known limits` section with one bullet per notice.
 
 ## Files

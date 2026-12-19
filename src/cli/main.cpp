@@ -55,6 +55,7 @@
 #include "midigenesis/core/validate.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/evolution/campaign.h"
+#include "midigenesis/export/ai_provenance.h"
 #include "midigenesis/export/ab_loudness.h"
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/loop_audition.h"
@@ -2373,6 +2374,7 @@ int cmdMidiExport(const Args& a) {
     const auto& v = r.value();
     exporter::printMidiExportReport(std::cerr, v.files.empty() ? std::string() : v.files.front(), v.midiReport);  // MG-830
     for (const auto& line : v.bendsCentred) std::cout << "midi_bend_centred: " << line << "\n";  // MG-2112
+    for (const auto& n : exporter::exportNotices()) std::cout << "notice: " << n.code << ": " << n.text << "\n";  // MG-2120
     std::cout << "midi-export " << v.directory << " stems=" << v.stems << " excluded=" << v.excluded << " keyswitches=" << v.keyswitches
               << " lane_events=" << v.laneEvents << " song_sha256=" << v.songSha256;
     if (!o.clips.empty()) std::cout << " clips=" << v.clips.size();
