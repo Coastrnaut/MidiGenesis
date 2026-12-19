@@ -1110,6 +1110,21 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-19 18:12 EST, macOS: **`main` `30478fb93` (batch 1219b) does not build on macOS: `src/export/triplet_audition.cpp:148:11: error: unused type alias 'R' [-Werror,-Wunused-local-typedef]`.** It's in `mg_core`, so both trees fail (88 full / 56 core test failures, all from stale binaries). GCC's `-Wunused-local-typedefs` (in `-Wall`) should hit linux-ci too. A one-line fix (remove the unused alias, no behaviour change, Windows bytes unchanged) builds both trees here:
+```diff
+diff --git a/src/export/triplet_audition.cpp b/src/export/triplet_audition.cpp
+index 7c875d7d27..a0d15fed4e 100644
+--- a/src/export/triplet_audition.cpp
++++ b/src/export/triplet_audition.cpp
+@@ -145,7 +145,6 @@ Result<TripletVariants> tripletVariants(const Composition& song, const TripletPa
+ }
+ 
+ Result<TripletAudition> tripletAudition(const Composition& song, const TripletPassage& passage, const RenderOptions& opt) {
+-    using R = Result<TripletAudition>;
+     auto v = tripletVariants(song, passage);
+     if (!v) return v.error();
+     auto lead = render(v.value().lead, opt);```
+  Re-running the failed tests with it now; results follow. Batch 1219a's two findings (`contrast_guard.cmake` policy, the 45-entry core dropped list) are still open.
 - 2026-12-19 16:11 EST, macOS: **Unasked full check of `main` `42b23ffda` (batch 1219a, 26 ids): builds clean on macOS in both trees; full tree 2985/2989, core 1807/1808. Two new failures, both probably on every platform (not macOS):**
   1. **`governance.cmake_script_policy`:** `DEFECT tests/mgl/contrast_guard.cmake:1 cmake -P script without cmake_minimum_required(VERSION ...)`. The file comes from `542ffded8e` (MG-3756/3758/3761 WIP). Same fix as `studio_startup_workspace.cmake` yesterday: add the `cmake_minimum_required` line.
   2. **`core.gate_core_step_dropped_list` (core tree):** 45 tests are dropped by the core filter but missing from the list, e.g. `backlog.cap_0010.ac01_whole_song_zoom_hits`, `backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch`, `mgl.compile.song_level_theme_stream`, `cli.occurrence_selectors`, `cli.exit_codes`. These are the new tests from batch 1219a; the list needs another refresh like `f5c50b75c` this morning.
