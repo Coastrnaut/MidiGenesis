@@ -161,7 +161,7 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         std::string system;
         for (std::size_t i = 0; i + 1 < r.args.size(); ++i)
             if (r.args[i] == "--system-prompt") system = r.args[i + 1];
-        ProviderFailure f = cfg.checkTransmitted(system.empty() ? stdinText : system + "\n\n" + stdinText);
+        ProviderFailure f = cfg.checkTransmitted(cliTransmittedText(system, stdinText));  // MG-3719: the shared rule
         if (f.kind != FailureKind::None) {
             r.end = CliRunEnd::Refused;
             r.failure = std::move(f);

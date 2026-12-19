@@ -94,6 +94,10 @@ struct CliArgsResult {
     ProviderFailure failure;  // kind None when args is set
 };
 CliArgsResult buildCliArgs(const CliInvocation& inv);
+// MG-3719: the one rule for the bytes a CLI call transmits: the --system-prompt value, a blank line, then standard input;
+// standard input alone when there is no system text. No trimming. Used by the invoker's transmit check, the factory
+// route's expected bytes and the studio preview, so the three can never drift apart.
+std::string cliTransmittedText(const std::string& system, const std::string& stdinText);
 
 using EnvMap = std::map<std::string, std::string>;
 // Spec 1206 FR-005: the name (compared without case) contains API_KEY, AUTH_TOKEN, OAUTH_TOKEN, SECRET, PASSWORD or
