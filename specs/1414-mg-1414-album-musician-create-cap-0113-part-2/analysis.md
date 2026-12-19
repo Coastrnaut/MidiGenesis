@@ -11,3 +11,16 @@ coverage 100%, critical 0. Constitution: no conflict. T001-T004 were written in 
 ## Update (2026-12-19)
 
 D1 (not docked) is resolved: the panel is docked as `dockAlbum`; see plan.md "Docking and version notes".
+
+## Analyze step (Skill tool, 2026-12-19)
+
+Re-run through `/speckit-analyze` after the Skill-tool plan, checklist and tasks steps with the docking ruling.
+
+| ID | Category | Severity | Location | Summary | Recommendation |
+|----|----------|----------|----------|---------|----------------|
+| F1 | Inconsistency | LOW | research.md | The old "not docked" decision stays in research.md, marked superseded | Keep as history; spec clarification and FR-007 govern |
+| F2 | Coverage | MEDIUM | tasks.md T012 | The docking is built but its panel and IA tests are not yet run | Run T012 in implement |
+
+Coverage: 7 of 7 FR (FR-007 by T006-T011) and 3 of 3 SC have at least one task (100%). 12 tasks, none unmapped.
+Ambiguities 0, duplications 0, constitution conflicts 0 (mg_core stays Qt-free; the panel is in mg_gui; offline).
+Critical issues 0: implement may proceed (T012 open).
