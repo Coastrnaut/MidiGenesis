@@ -1,9 +1,12 @@
 // MG-1414 album panel.
+// The album and studio headers come first: they use the word "slots" (album arc slots), which Qt's headers define as
+// a keyword macro.
+#include "midigenesis/workspace/album_store.h"
+#include "studio_core.h"
+
 #include "album_panel.h"
 
 #include "accessible_naming.h"
-#include "studio_core.h"
-#include "midigenesis/workspace/album_store.h"
 
 #include <QFormLayout>
 #include <QHBoxLayout>
