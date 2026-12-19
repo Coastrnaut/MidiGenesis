@@ -13,6 +13,21 @@ is skipped, so "role entries and exits listed beside count" does not hold]. Carr
 (backlog review): show entering and dropped voices: part trajectories shown with entries and exits (test
 `backlog.cap_0166.ac01_show_entering_dropped_voice`).
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (CLAUDE.md: reversible choices take the recommended option and are recorded as lead decisions).
+
+- Q: In what order are roles listed? → A: The order of the role list (drums, bass, piano, lead, pad, strings, arpeggio,
+  guitar, winds, brass, chords, percussion, other), so the text is stable across songs.
+- Q: What does the text line look like? → A: `<label> (bar <start+1>, <bars> bars): <count> roles | in: +a +b |
+  out: -c`, with `in: none` / `out: none` when empty; a trajectory line is `<part> (<role>): <one mark per section,
+  # sounding, . silent> | enters: <labels> | drops: <labels>`.
+- Q: Does a part that sounds through to the last section "drop"? → A: No; a drop is only a sounding-to-silent change
+  between two sections.
+- Q: Are empty parts (no notes) listed in the trajectories? → A: Yes, all silent with no entries; they never add a role.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which roles enter and leave at each section (Priority: P1)
