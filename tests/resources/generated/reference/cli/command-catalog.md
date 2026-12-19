@@ -5960,6 +5960,26 @@ Output schema (`result`):
     "track_list": {
       "description": "MG-1724: the planned tracks (only with --tracks or --track-titles)",
       "items": {
+        "properties": {
+          "energy": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "tempo": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
         "required": [
           "id",
           "title",
