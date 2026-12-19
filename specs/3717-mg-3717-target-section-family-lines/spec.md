@@ -94,7 +94,7 @@ and `v4.low_sections` with one entry per family below the threshold.
 - **FR-003**: `target check` MUST score both songs in the parent's section map; `target score` uses the song's own map.
 - **FR-004**: For every family whose song-level score is below the rules threshold, the report MUST name the section
   with the lowest family score (earliest on ties) and list the family's terms in that section whose graded score is
-  below 1, lowest first, each with direction "raise" (a lower-side term) or "lower" (an upper-side term).
+  below 1, lowest first (rules order on ties), each with direction "raise" (a lower-side term) or "lower" (an upper-side term).
 - **FR-005**: The text report MUST print one line per such family of V4 (check) or of the song (score):
   `family F low in section S "<name>" (bars a-b): <score> (v1 <score>); terms: <metric> <direction>, ...`
   (`(v1 ...)` only in `target check`; bars numbered from 1; scores with three decimals; `terms: none` when no term is
@@ -123,6 +123,9 @@ and `v4.low_sections` with one entry per family below the threshold.
 
 - Section excerpts are short, so some terms may be unknown or noisy there; the line locates where to look and is never
   used as a score or a gate.
+- The test uses the MG-3716 gate-matching fixtures with the shipped synthetic RnB rules, the threshold raised by the test
+  so that families fall below it; evidence is the CTest log of `cli.target_section_lines` and the 165-parent rescore.
+- The commands stay offline and read-only apart from `--out`, as in MG-3715.
 - "Relative to the parent" (ledger scope) is met by printing the parent's score in the same section beside the child's;
   the lowest section is chosen by the child's score.
 - Songs keep one metre within a section, as the chart and MIDI inputs do.
