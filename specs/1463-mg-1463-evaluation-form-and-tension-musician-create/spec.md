@@ -63,6 +63,8 @@ Compare the two songs section by section.
 - A negative lift (down) is allowed; it is still one key change at the final chorus.
 - A note that starts before the final chorus and rings into it keeps its pitch (only notes starting at or after the
   final chorus are lifted).
+- A chord that starts before the final chorus and lasts into it keeps its tones (only chords starting at or after the
+  final chorus are rewritten).
 
 ## Requirements *(mandatory)*
 
