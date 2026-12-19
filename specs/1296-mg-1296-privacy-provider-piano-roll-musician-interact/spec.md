@@ -22,6 +22,24 @@ stops when the frame is prepared misses work that was only deferred to the momen
 measures complete whole-song frames (prepared and drawn, first frame and repeated frames) on the software (raster) path
 and checks every sampled click against the note drawn under it.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: documented defaults, no owner questions).
+
+- Q: Which clicks are sampled? → A: A fixed 32 x 32 grid of points over the view (empty pixels included) plus the centre
+  pixel of up to 1,024 drawn notes chosen evenly in paint order; 2,048 clicks at most per scene.
+- Q: What view size is the whole-song view? → A: 1,600 x 512 logical pixels: 128 pitch rows of 4 pixels, and the
+  smallest integer ticks-per-pixel that fits the song's last note end into 1,600 pixels.
+- Q: How many warm frames are measured? → A: 20 for song160 and notes100k, 5 for notes1m (each row records its count);
+  the cold frame is measured once before them.
+- Q: Does missing the 33 ms target fail the CTest check? → A: No. The CTest verdict covers click identity and the plant
+  detection; the 33 ms comparison is printed per scene ("met"/"missed") and enforced only when the caller asks for it in
+  an optimized build.
+- Q: How are the plants made cheap enough for CTest? → A: They run on song160: the deferred plant waits 40 ms inside
+  drawing (3 warm frames), the two hit plants keep the product's frames and alter only the click mapping.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A click at whole-song zoom selects the note that is drawn there (Priority: P1)
@@ -114,7 +132,6 @@ figure, warm p50 <= p95 <= max, frame count and "33 ms: met" or "33 ms: missed".
 
 - "Raster frame" is the software path: the toolkit-free draw list executed into an in-memory pixel buffer, the same
   commands the studio's raster backend paints; window presentation is excluded (as in MG-544).
-- The notes1m scene is measured with few warm frames (default 5) to bound the test time; each row records its frame
-  count.
+- The notes1m scene is measured with 5 warm frames to bound the test time; each row records its frame count.
 - Hit identity uses the inspection rule (every visible layer, active layer in front), matching how notes are drawn.
 - The 33 ms target is the MG-544 fallback target for the software path; this host is not a documented reference host.
