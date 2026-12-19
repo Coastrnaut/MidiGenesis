@@ -9,31 +9,31 @@ lookup figure, mock-only check, planted early timer)
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all recorded latency figures that must exclude the lookup named (audit record, studio status)? [Completeness, Spec §FR-002, §FR-003]
-- [ ] CHK002 - Is the case of several attempts in one request covered? [Completeness, Spec §FR-004]
-- [ ] CHK003 - Is the value of the lookup time defined for routes that read no key? [Completeness, Spec §Edge Cases]
+- [x] CHK001 - Are all recorded latency figures that must exclude the lookup named (audit record, studio status)? [Completeness, Spec §FR-002, §FR-003]
+- [x] CHK002 - Is the case of several attempts in one request covered? [Completeness, Spec §FR-004]
+- [x] CHK003 - Is the value of the lookup time defined for routes that read no key? [Completeness, Spec §Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is the latency figure defined exactly (span minus lookup, never below 0)? [Clarity, Spec §FR-002]
-- [ ] CHK005 - Are the delay and threshold in the acceptance scenarios given as figures? [Measurability, Spec §US1, §SC-001]
+- [x] CHK004 - Is the latency figure defined exactly (span minus lookup, never below 0)? [Clarity, Spec §FR-002]
+- [x] CHK005 - Are the delay and threshold in the acceptance scenarios given as figures? [Measurability, Spec §US1, §SC-001]
 
 ## Requirement Consistency
 
-- [ ] CHK006 - Is it consistent that the compatible adapter's own transport time is left unchanged while the chain and audit figures change? [Consistency, Spec §Clarifications]
-- [ ] CHK007 - Is "no new audit field" (Assumptions) consistent with FR-005 (lookup time never written)? [Consistency, Spec §FR-005, §Assumptions]
+- [x] CHK006 - Is it consistent that the compatible adapter's own transport time is left unchanged while the chain and audit figures change? [Consistency, Spec §Clarifications]
+- [x] CHK007 - Is "no new audit field" (Assumptions) consistent with FR-005 (lookup time never written)? [Consistency, Spec §FR-005, §Assumptions]
 
 ## Scenario Coverage
 
-- [ ] CHK008 - Are failure paths after the key read (HTTP error, missing key) covered? [Coverage, Spec §US2, §Edge Cases]
-- [ ] CHK009 - Are refusals before the key read (consent, offline, policy) covered? [Coverage, Spec §US2-2]
-- [ ] CHK010 - Is the planted early-timer failure defined so the check can detect it? [Coverage, Spec §US1-3, §SC-002]
+- [x] CHK008 - Are failure paths after the key read (HTTP error, missing key) covered? [Coverage, Spec §US2, §Edge Cases]
+- [x] CHK009 - Are refusals before the key read (consent, offline, policy) covered? [Coverage, Spec §US2-2]
+- [x] CHK010 - Is the planted early-timer failure defined so the check can detect it? [Coverage, Spec §US1-3, §SC-002]
 
 ## Privacy and Dependencies
 
-- [ ] CHK011 - Is it stated that the lookup time is not stored, logged, transcribed or shown? [Privacy, Spec §FR-005]
-- [ ] CHK012 - Is the check limited to mocks and fake servers on this computer with no real key? [Privacy, Spec §FR-006]
-- [ ] CHK013 - Is the out-of-scope route (Claude Code CLI) named with its reason? [Scope, Spec §Assumptions]
+- [x] CHK011 - Is it stated that the lookup time is not stored, logged, transcribed or shown? [Privacy, Spec §FR-005]
+- [x] CHK012 - Is the check limited to mocks and fake servers on this computer with no real key? [Privacy, Spec §FR-006]
+- [x] CHK013 - Is the out-of-scope route (Claude Code CLI) named with its reason? [Scope, Spec §Assumptions]
 
 ## Notes
 
