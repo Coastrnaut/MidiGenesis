@@ -31,7 +31,7 @@ kept, determinism); new `cli.kick_lock_mg3762` (cmake script: planted MIDI via t
 
 ```text
 include/midigenesis/generators/rhythm_guide.h  KickLockOptions, KickLockReport, lockBassToKick
-src/generators/rhythm_guide.cpp                lockBassToKick
+src/generators/textures/rhythm_guide.cpp       lockBassToKick
 src/cli/main.cpp                               cmdKickLock, option table row, usage line
 tests/core_standalone/kick_lock_check.cpp      core.kick_lock_mg3762
 tests/cli/kick_lock.cmake                      cli.kick_lock_mg3762

@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <optional>
 #include <map>
 #include <string>
 
@@ -607,6 +609,68 @@ Result<BassLagReport> measureBassLag(const std::vector<Note>& bass, const std::v
         rep.lagTicks = median;
         rep.lagMs = (tm.tickToSeconds(firstKick + median) - tm.tickToSeconds(firstKick)) * 1000.0;
     }
+    return rep;
+}
+
+// MG-3762 (see rhythm_guide.h).
+Result<KickLockReport> lockBassToKick(Track& bass, const Track& drums, int ppq, const KickLockOptions& options) {
+    using R = Result<KickLockReport>;
+    const Tick window = options.window == -1 ? std::max<Tick>(1, ppq / 8) : options.window;
+    if (ppq < 1 || window < 1 || window > ppq)
+        return R::fail("kick_lock.bad_window", "the window must be 1.." + std::to_string(ppq) + " ticks (one beat)");
+    if (options.kickPitches.empty() ||
+        std::any_of(options.kickPitches.begin(), options.kickPitches.end(), [](int p) { return p < 0 || p > 127; }))
+        return R::fail("kick_lock.bad_pitch", "kick pitches must be a non-empty list of 0..127");
+    std::vector<Tick> kicks;
+    for (const auto& n : drums.notes)
+        if (std::find(options.kickPitches.begin(), options.kickPitches.end(), n.pitch) != options.kickPitches.end()) kicks.push_back(n.start);
+    std::sort(kicks.begin(), kicks.end());
+    kicks.erase(std::unique(kicks.begin(), kicks.end()), kicks.end());
+    if (kicks.empty()) return R::fail("kick_lock.no_kicks", "track '" + drums.name + "' has no kick note");
+    const auto onKick = [&](Tick t) { return std::binary_search(kicks.begin(), kicks.end(), t); };
+    const auto countOnKick = [&] {
+        return static_cast<int>(std::count_if(bass.notes.begin(), bass.notes.end(), [&](const Note& n) { return onKick(n.start); }));
+    };
+    KickLockReport rep;
+    rep.window = window;
+    rep.bassNotes = static_cast<int>(bass.notes.size());
+    rep.onKickBefore = countOnKick();
+    // Each kick proposes its nearest free note; each note keeps the nearest proposing kick.
+    std::map<std::size_t, std::pair<Tick, Tick>> claim;  // note index -> (distance, kick)
+    for (const Tick k : kicks) {
+        std::optional<std::size_t> best;
+        for (std::size_t i = 0; i < bass.notes.size(); ++i) {
+            const Note& n = bass.notes[i];
+            const Tick d = n.start > k ? n.start - k : k - n.start;
+            if (d > window || onKick(n.start)) continue;
+            if (!best) { best = i; continue; }
+            const Note& b = bass.notes[*best];
+            const Tick bd = b.start > k ? b.start - k : k - b.start;
+            if (d < bd || (d == bd && n.start < b.start)) best = i;
+        }
+        if (!best) continue;
+        const Note& n = bass.notes[*best];
+        const Tick d = n.start > k ? n.start - k : k - n.start;
+        auto it = claim.find(*best);
+        if (it == claim.end() || d < it->second.first) claim[*best] = {d, k};  // kicks ascend: a tie keeps the earlier kick
+    }
+    for (const auto& [i, c] : claim) {
+        Note& n = bass.notes[i];
+        const Tick from = n.start, to = c.second;
+        Tick prev = std::numeric_limits<Tick>::min(), next = std::numeric_limits<Tick>::max();
+        for (std::size_t j = 0; j < bass.notes.size(); ++j) {
+            if (j == i) continue;
+            const Tick s = bass.notes[j].start;
+            if (s < from) prev = std::max(prev, s);
+            if (s > from) next = std::min(next, s);
+        }
+        if (!(to > prev && to < next)) continue;  // the move would change the onset order
+        const Tick end = n.end();
+        n.start = to;
+        if (end - to >= 1) n.duration = end - to;  // keep the end, else keep the length
+        rep.moved.push_back({i, from, to});
+    }
+    rep.onKickAfter = countOnKick();
     return rep;
 }
 
