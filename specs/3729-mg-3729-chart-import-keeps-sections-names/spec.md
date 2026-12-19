@@ -120,7 +120,7 @@ marker names, and no `chart.import.text_dropped` loss for them.
   through FR-009 or equals that lane's dialect name, or when its track has no notes and the name equals the dialect name
   of a lane with no notes. All other names, and every name after a track's first, are counted.
 - **FR-011**: Bars cover every note's onset. A note ending, or a tempo, time-signature or key event lying, at most four
-  quarter notes after the last bar line needs no further bar; if any note or event lies later, bars cover all note ends
+  quarter notes (4 x PPQ ticks) after the last bar line needs no further bar; if any note or event lies later, bars cover all note ends
   and events as in MG-3714. A time signature exactly on the last bar line adds no bar.
 - **FR-012**: In a chart with MAP lines, a TAKE note of the last section may end up to four quarter notes after the
   section's end; every other chart keeps the rule that a TAKE note ends inside its section.
