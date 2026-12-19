@@ -58,7 +58,7 @@ and engrave `score.ly` with LilyPond when it is installed (otherwise check its s
   number of moved notes is printed, never hidden.
 - Overlapping notes of one part are written as further voices of that part (each voice plays one note at a time), so no note is cut.
 - Notes crossing a bar line are split at the bar and tied (`-` in ABC, `~` in LilyPond).
-- Drum parts are left out of both files (ABC and LilyPond pitch names do not fit drum sounds) and the left-out parts are printed.
+- Drum parts (MIDI channel 10, or the role drums or percussion) are left out of both files (ABC and LilyPond pitch names do not fit drum sounds) and the left-out parts are printed.
 - A song without pitched notes: the option is refused with a message and nothing of the bundle is written (`notation.empty`).
 - A metre whose bar is not a whole number of sixteenths (for example 7/32) is refused (`notation.meter`), nothing written.
 - A song key with a scale other than major, minor or a church mode is written with the key of its third (minor third: minor, else major),
@@ -77,7 +77,8 @@ and engrave `score.ly` with LilyPond when it is installed (otherwise check its s
 - **FR-004**: Both files MUST hold every note of every pitched part at its pitch, start and length after rounding to the sixteenth grid,
   including tempo and metre changes at bar lines.
 - **FR-005**: Without `--text-notation` the bundle MUST stay byte-identical to the bundle without this feature.
-- **FR-006**: Refusals (`notation.empty`, `notation.meter`) MUST write nothing and exit non-zero with the code in the message.
+- **FR-006**: Refusals (`notation.empty`, `notation.meter`) MUST write nothing and exit 6 (the bundle export's refusal code) with the
+  code in brackets in the message.
 - **FR-007**: The command MUST print one line `text_notation: score.ly score.abc voices=<n> moved_to_grid=<n> drums_left_out=<n>
   key_changed=<0|1>` after a successful export with the option.
 - **FR-008**: The test `backlog.cap_0173.ac03_export_lilypond_and_abc` MUST check FR-001..FR-004 and FR-006: the `K:` header, the ABC
