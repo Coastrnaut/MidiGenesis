@@ -7,9 +7,13 @@
 ## Phase 2: User Story 1 (P1)
 
 - [ ] T002 [US1] CLI `studio auto album-status --album-run N` in src/cli/studio/studio_auto.cpp (FR-002)
-- [ ] T003 [US1] `AlbumLoopPanel` in src/gui/album_loop_panel.{h,cpp}: brief path, Run, worker thread with its own store connection, 250 ms refresh from stored records, curve list, decision log, fault counts, status, accessible names (FR-003..005); add to the studio sources
+- [ ] T003 [US1] `AlbumLoopPanel` in src/gui/album_loop_panel.{h,cpp}: brief path, Run, worker thread with its own store connection, 250 ms refresh from stored records, curve list, decision log, fault counts, status, accessible names (FR-003..005); add to the studio sources; host it as the "Album loop" tab (id album_loop) in src/gui/role_views_host.cpp and update the view ids in tests/gui/test_role_views_dock.cpp
 - [ ] T004 [US1] Offscreen test tests/gui/test_album_loop_panel.cpp: run a fixture album brief, count refreshes, compare the panel's view with `albumLoopView` read through a fresh connection (the CLI's function) and with `studio auto album-status` output when the CLI binary is available, check main unchanged; registered as `backlog.cap_0218.ac03_album_loop_panel_live` (SC-001..003)
 
 ## Phase 3: Polish
 
 - [ ] T005 Build; run the test, the album loop tests and the studio CLI suite
+
+## Dependencies
+
+T001 before T002 and T003; T004 after T002 and T003; T005 last. MVP: the whole of US1 (one story).
