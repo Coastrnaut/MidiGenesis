@@ -668,6 +668,50 @@ std::string reasonOr(Invocation& inv, std::string fallback) {
     return r.empty() ? fallback : r;
 }
 
+// MG-1724: the planned track list of `album create --tracks N` / `--track-titles "A,B"` (specs/1724-mg-1724-album-operator-create):
+// ids t1..tN, titles from --track-titles (else "Track N"), keys cycled through the album keys in order, tempo the middle of
+// the album tempo band, slots opener, up, down, ... closer (one track: opener), energies by slot. No music, no branch.
+Result<std::vector<album::Track>> plannedTracks(const album::Bible& bible, const std::string& count, const std::string& titles) {
+    using R = Result<std::vector<album::Track>>;
+    std::vector<std::string> names;
+    if (!titles.empty()) {
+        std::size_t start = 0;
+        while (true) {
+            const std::size_t comma = titles.find(',', start);
+            std::string t = titles.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
+            while (!t.empty() && t.front() == ' ') t.erase(t.begin());
+            while (!t.empty() && t.back() == ' ') t.pop_back();
+            if (t.empty()) return R::fail("studio.usage.album", "--track-titles has an empty title");
+            if (t.size() > album::kMaxTitleBytes) return R::fail("studio.usage.album", "a track title is longer than 128 bytes");
+            names.push_back(t);
+            if (comma == std::string::npos) break;
+            start = comma + 1;
+        }
+    }
+    std::size_t n = names.size();
+    if (!count.empty()) {
+        if (count.size() > 3 || count.find_first_not_of("0123456789") != std::string::npos)
+            return R::fail("studio.usage.album", "--tracks takes a whole number from 1 to 16");
+        n = static_cast<std::size_t>(std::stoi(count));
+        if (!names.empty() && names.size() != n)
+            return R::fail("studio.usage.album", "--tracks " + count + " does not match the " + std::to_string(names.size()) + " --track-titles");
+    }
+    if (n < 1 || n > album::kMaxTracks) return R::fail("studio.usage.album", "--tracks takes a whole number from 1 to 16");
+    if (bible.keys.empty()) return R::fail("studio.usage.album", "the album has no keys");
+    std::vector<album::Track> out;
+    for (std::size_t i = 0; i < n; ++i) {
+        album::Track t;
+        t.id = "t" + std::to_string(i + 1);
+        t.title = names.empty() ? "Track " + std::to_string(i + 1) : names[i];
+        t.key = bible.keys[i % bible.keys.size()];
+        t.tempo = (bible.tempoBand.minBpm + bible.tempoBand.maxBpm) / 2;
+        t.slot = i == 0 ? "opener" : (i + 1 == n ? "closer" : (i % 2 == 1 ? "up" : "down"));
+        t.energy = t.slot == "opener" ? 0.6 : t.slot == "up" ? 0.8 : t.slot == "down" ? 0.4 : 0.5;
+        out.push_back(std::move(t));
+    }
+    return out;
+}
+
 Result<Json> cmdAlbumCreate(Invocation& inv) {
     ws::AlbumService albums(inv.service);
     auto head = albums.head();
@@ -707,11 +751,28 @@ Result<Json> cmdAlbumCreate(Invocation& inv) {
             start = comma + 1;
         }
     }
+    // MG-1724: --tracks N and/or --track-titles "A,B" also write the planned track list (no music yet).
+    const std::string tracksParam = str(inv.params, "tracks");
+    const std::string titlesParam = str(inv.params, "track_titles");
+    const bool planTracks = !tracksParam.empty() || !titlesParam.empty();
+    if (planTracks) {
+        if (!file.empty()) return Result<Json>::fail("studio.usage.album", "--tracks and --track-titles go with --title and --keys, not --file (put the tracks in the file)");
+        auto plan = plannedTracks(a.bible, tracksParam, titlesParam);
+        if (!plan.ok()) return Result<Json>(plan.error());
+        a.tracks = std::move(plan).take();
+    }
     auto r = albums.commit(a, "", reasonOr(inv, "create album"), person());
     if (!r.ok()) return Result<Json>(r.error());
     Json j = Json::object();
     j["outcome"] = "created";
     j["album"] = albumRevisionJson(r.value());
+    if (planTracks) {
+        JsonArray list;
+        for (const auto& t : r.value().album.tracks)
+            list.push_back(Json(JsonObject{{"energy", Json(t.energy)}, {"id", Json(t.id)}, {"key", Json(t.key)}, {"slot", Json(t.slot)},
+                                           {"tempo", Json(t.tempo)}, {"title", Json(t.title)}}));
+        j["track_list"] = Json(std::move(list));
+    }
     return j;
 }
 
@@ -1232,15 +1293,18 @@ void addAlbumExportCommands(Registry& r) {
               false, {0, 1, 2, 3, 4, 5, 7}, cmdMetrics, metricsCatalog()));
 
     const std::vector<int> albumCodes = {0, 1, 2, 3, 4, 5, 7};
-    r.add(row("album create", "create the workspace album (--file ALBUM.json, or --title T --keys \"C major,A minor\")",
+    r.add(row("album create", "create the workspace album (--file ALBUM.json, or --title T --keys \"C major,A minor\" [--tracks N] [--track-titles \"A,B\"]: the bible and a planned track list)",
               [](const Json&) { return true; }, true, albumCodes, cmdAlbumCreate,
               albumCatalog(R"js({"type": "object", "additionalProperties": false, "properties": {
                   "file": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.album/1 JSON file"},
                   "title": {"type": "string", "minLength": 1, "maxLength": 128}, "keys": {"type": "string", "minLength": 1, "maxLength": 200,
                   "description": "album keys, comma-separated, e.g. C_major,A_minor"},
+                  "tracks": {"type": "string", "minLength": 1, "maxLength": 3, "pattern": "^[0-9]+$", "description": "MG-1724: number of planned tracks (1..16), written with the bible"},
+                  "track_titles": {"type": "string", "minLength": 1, "maxLength": 2200, "description": "MG-1724: planned track titles, comma-separated, in album order"},
                   "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
                            R"js({"type": "object", "required": ["outcome", "album"], "properties": {"outcome": {"type": "string", "enum": ["created"]},
-                  "album": @ALBUM@}})js",
+                  "album": @ALBUM@, "track_list": {"type": "array", "description": "MG-1724: the planned tracks (only with --tracks or --track-titles)", "items": {"type": "object",
+                  "required": ["id", "title", "key", "tempo", "energy", "slot"]}}}})js",
                            "write",
                            {{{"studio", "album", "create", "--project", "{project}", "--title", "Demo", "--keys", "C_major", "--json"}, 0,
                              "create a one-key album in the song workspace"},

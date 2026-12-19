@@ -72,7 +72,8 @@ const std::vector<std::string_view>& catalogueItems() {
         "dock:dockEvaluation", "dock:dockMgl", "dock:dockGenerators", "dock:instrumentPreviewDock",
         "dock:instrumentBrowserDock", "dock:trackMixerDock", "dock:dockJobs", "dock:dockAiActivity",
         "dock:dockLibrary", "dock:dockCompare", "dock:dockComposer", "dock:dockEnergyCurve", "dock:dockHarmonyLane",
-        "dock:dockMotifLane", "dock:dockInspector", "dock:dockNotifications", "dock:dockProviders", "dock:dockRoles",
+        // MG-1414 (G027): dock:dockAlbum added beside the Motif lane (Professional level).
+        "dock:dockMotifLane", "dock:dockAlbum", "dock:dockInspector", "dock:dockNotifications", "dock:dockProviders", "dock:dockRoles",
         "dock:dockSectionEdit", "dock:dockTrackManager", "tab:dockProviders/setup",
         "tab:dockProviders/providerStudio", "tab:dockComposer/session", "tab:dockComposer/workbench",
         "tab:dockComposer/brief", "tab:dockComposer/templates", "tab:dockComposer/history",

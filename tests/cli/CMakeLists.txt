@@ -1491,6 +1491,16 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.studio_analyze_reports PROPERTIES PASS_REGULAR_EXPRESSION "studio_analyze_reports: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-1724: `studio album create --tracks N / --track-titles` writes the bible and the planned track list in one command.
+if(TARGET midigenesis_ws)
+    add_test(NAME backlog.cap_0265.ac01_run_album_bible_track_list_request
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl"
+                "-DALBUM=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/fixtures/album-tune.json"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_album_create_tracks"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_album_create_tracks.cmake")
+    set_tests_properties(backlog.cap_0265.ac01_run_album_bible_track_list_request PROPERTIES PASS_REGULAR_EXPRESSION "studio_album_create_tracks: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-1234: `studio album links` on planted albums (above and within chance, held-out bible motif, not_measured, refusals,
 # byte-identical rerun); midigenesis_ws only, like the other album commands.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)

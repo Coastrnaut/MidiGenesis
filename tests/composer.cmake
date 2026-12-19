@@ -79,3 +79,22 @@ mg_apply_flags(plan_unstated_tempo_check)
 add_test(NAME backlog.cap_0002.ac01_leave_tempo_metre_unset_unless_state COMMAND mg_core_tests plan_unstated_tempo_check)
 set_tests_properties(backlog.cap_0002.ac01_leave_tempo_metre_unset_unless_state PROPERTIES
     PASS_REGULAR_EXPRESSION "plan_unstated_tempo_check: OK" TIMEOUT 300)
+# MG-1985: section-end cadences read in the key in force (a half cadence after a modulation is not read as perfect in
+# the old key; planted whole-song-key reading rejected).
+mg_test_program(mg_core_tests section_cadence_check "${PROJECT_SOURCE_DIR}/tests/album/checks/section_cadence_check.cpp")
+target_link_libraries(section_cadence_check PRIVATE mg_core)
+mg_apply_flags(section_cadence_check)
+add_test(NAME album.cadence_across_key_change COMMAND mg_core_tests section_cadence_check)
+set_tests_properties(album.cadence_across_key_change PROPERTIES PASS_REGULAR_EXPRESSION "section_cadence_check: OK" TIMEOUT 300)
+# MG-1986: transition detectors (thinning, sweep, ramp) by the rules of the transition design doc, planted songs and controls.
+mg_test_program(mg_core_tests transition_detectors_check "${PROJECT_SOURCE_DIR}/tests/album/checks/transition_detectors_check.cpp")
+target_link_libraries(transition_detectors_check PRIVATE mg_core)
+mg_apply_flags(transition_detectors_check)
+add_test(NAME album.transition_detectors COMMAND mg_core_tests transition_detectors_check)
+set_tests_properties(album.transition_detectors PROPERTIES PASS_REGULAR_EXPRESSION "transition_detectors_check: OK" TIMEOUT 300)
+# MG-1879: hook links between album tracks (a song's recurring figure found in another song above chance).
+mg_test_program(mg_core_tests album_hook_links_check "${PROJECT_SOURCE_DIR}/tests/album/checks/album_hook_links_check.cpp")
+target_link_libraries(album_hook_links_check PRIVATE mg_core)
+mg_apply_flags(album_hook_links_check)
+add_test(NAME album.hook_links COMMAND mg_core_tests album_hook_links_check)
+set_tests_properties(album.hook_links PROPERTIES PASS_REGULAR_EXPRESSION "album_hook_links_check: OK" TIMEOUT 300)

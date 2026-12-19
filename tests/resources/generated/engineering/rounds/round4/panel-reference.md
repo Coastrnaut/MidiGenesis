@@ -24,7 +24,7 @@ Every panel has one anchor group in the Panels tab.
 |---|---|---|
 | Create and AI composer | Brief, plan, run and advanced creation tools. | [MGL plan](#ref-dock-dockmgl), [Generators](#ref-dock-dockgenerators), [AI composer](#ref-dock-dockcomposer), [Composer session](#ref-tab-dockcomposer-session), [Compose with AI steps](#ref-tab-dockcomposer-ai-song), [Brief](#ref-tab-dockcomposer-brief), [Templates](#ref-tab-dockcomposer-templates), [Prompt history](#ref-tab-dockcomposer-history), [Plan card](#ref-tab-dockcomposer-plan-card), [Plan editor](#ref-tab-dockcomposer-plan-editor), [Region instructions](#ref-tab-dockcomposer-regions), [Inline correction](#ref-tab-dockcomposer-correction), [Run policy](#ref-tab-dockcomposer-run-policy), [Run controls](#ref-tab-dockcomposer-run-controls), [Next step](#ref-tab-dockcomposer-next-step), [Offline fallback](#ref-tab-dockcomposer-offline-fallback), [AI verbs](#ref-tab-dockcomposer-ai-verbs), [Kept candidates](#ref-tab-dockcomposer-kept-candidates), [Song factory](#ref-tab-dockcomposer-song-factory) |
 | Edit | Note, chord and track editing panels. | [Tracks](#ref-dock-docktracks), [Chords](#ref-dock-dockchords), [Context inspector](#ref-dock-dockinspector), [Region locks](#ref-panel-regionlockpanel) |
-| Arrange and sound | Sections, tracks, lanes, instruments and mixing. | [Sound (instrument preview)](#ref-dock-instrumentpreviewdock), [Instrument browser](#ref-dock-instrumentbrowserdock), [Track mixer](#ref-dock-trackmixerdock), [Energy curve](#ref-dock-dockenergycurve), [Harmony lane](#ref-dock-dockharmonylane), [Motif lane](#ref-dock-dockmotiflane), [Section inspector](#ref-dock-docksectionedit), [Track manager](#ref-dock-docktrackmanager), [Arrangement templates](#ref-panel-arrangementtemplatepanel) |
+| Arrange and sound | Sections, tracks, lanes, instruments and mixing. | [Sound (instrument preview)](#ref-dock-instrumentpreviewdock), [Instrument browser](#ref-dock-instrumentbrowserdock), [Track mixer](#ref-dock-trackmixerdock), [Energy curve](#ref-dock-dockenergycurve), [Harmony lane](#ref-dock-dockharmonylane), [Motif lane](#ref-dock-dockmotiflane), [Album](#ref-dock-dockalbum), [Section inspector](#ref-dock-docksectionedit), [Track manager](#ref-dock-docktrackmanager), [Arrangement templates](#ref-panel-arrangementtemplatepanel) |
 | Review and compare | Proposals, candidates, quality and alternatives. | [Quality](#ref-dock-dockquality), [Alternatives (Variations)](#ref-dock-dockvariations), [Evaluation](#ref-dock-dockevaluation), [Compare candidates](#ref-dock-dockcompare), [Composer workbench](#ref-tab-dockcomposer-workbench), [Approvals](#ref-tab-dockcomposer-approvals), [Proposal details](#ref-tab-dockcomposer-proposal), [Variant generation](#ref-tab-dockcomposer-variants), [Candidates](#ref-tab-dockcompare-browser), [Differences](#ref-tab-dockcompare-diff), [Side by side](#ref-tab-dockcompare-side-by-side), [A/B listening](#ref-tab-dockcompare-ab), [Metric comparison](#ref-tab-dockcompare-metrics), [Candidate notes](#ref-tab-dockcompare-notes), [Preferences](#ref-tab-dockcompare-preferences), [Revision requests](#ref-tab-dockcompare-revision), [Ranking](#ref-tab-dockcompare-ranking), [Timeline comparison](#ref-panel-timelinecomparepanel) |
 | AI roles | What each AI role is doing and did. | [Roles](#ref-dock-dockroles), [Role catalogue](#ref-tab-dockroles-catalog), [Task cards](#ref-tab-dockroles-cards), [Progress map](#ref-tab-dockroles-progress), [Filters](#ref-tab-dockroles-filters), [Role settings](#ref-tab-dockroles-settings), [Review coverage](#ref-tab-dockroles-coverage), [Queue](#ref-tab-dockroles-queue), [Findings](#ref-tab-dockroles-findings), [Hand-offs](#ref-tab-dockroles-handoffs), [Conflicts](#ref-tab-dockroles-conflicts), [Results](#ref-tab-dockroles-results), [Stage history](#ref-tab-dockroles-stages), [AI work overlay](#ref-panel-agentoverlaypanel) |
 | AI setup and cost | Providers, consent, budgets and cost. | [AI providers](#ref-dock-dockproviders), [AI setup (Models)](#ref-tab-dockproviders-setup), [Provider studio](#ref-tab-dockproviders-providerstudio), [Cost and tokens](#ref-tab-dockcomposer-cost-tokens) |
@@ -843,6 +843,19 @@ Every panel has one anchor group in the Panels tab.
 - **Keys:** Ctrl+3, then F6
 - **Help line:** See where melodic ideas come back in the song.
 - **Today:** Shown on the Arrange page (professional level) (MG-596)
+- **Moved by:** MG-596
+
+<a id="ref-dock-dockalbum"></a>
+### Album
+
+- **Id:** `dock:dockAlbum` (panel (dock))
+- **What it does:** The album's tracks in order, with create, add track, order, check and export (the studio album commands).
+- **When you need it:** Rarely; task: arrange; for composer, producer
+- **On the Studio tab:** The Arrange page (Ctrl+3); region: lanes
+- **In the Panels tab:** Group Arrange and sound
+- **Keys:** Ctrl+3, then F6
+- **Help line:** Plan an album, add songs as tracks, order and check it, and export the album bundle.
+- **Today:** Shown on the Arrange page (professional level) (MG-1414)
 - **Moved by:** MG-596
 
 <a id="ref-dock-docksectionedit"></a>

@@ -115,6 +115,7 @@
 #include <QCryptographicHash>
 #include <QFileInfo>
 #include "motif_lane_panel.h"
+#include "album_panel.h"  // MG-1414
 #include "section_edit_panel.h"
 #include "track_manager_panel.h"
 #include "velocity_lane.h"
@@ -944,7 +945,9 @@ void StudioShell::buildShellDocks() {
     if (chords) w_->splitDockWidget(chords, d, Qt::Vertical);
     for (QDockWidget* b : {shellDock(w_, new HarmonyLanePanel(w_->document(), w_), tr("Harmony lane"), "dockHarmonyLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new MotifLanePanel(w_->document(), w_), tr("Motif lane"), "dockMotifLane", Qt::BottomDockWidgetArea),
-                           shellDock(w_, new EnergyCurvePanel(w_->document(), w_), tr("Energy curve"), "dockEnergyCurve", Qt::BottomDockWidgetArea)})
+                           shellDock(w_, new EnergyCurvePanel(w_->document(), w_), tr("Energy curve"), "dockEnergyCurve", Qt::BottomDockWidgetArea),
+                           // MG-1414: the album panel (studio album commands on the open song workspace).
+                           shellDock(w_, new AlbumPanel(w_->document(), QString(), w_), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
     // MG-398: the context inspector over the window's single shared selection (edits through the document).
     inspector_ = new ContextInspectorPanel(w_->document(), &selection_, w_);
@@ -1648,6 +1651,8 @@ void StudioShell::installMenus() {
                 [this] { w_->showPanel(QStringLiteral("dockMotifLane")); });
         connect(shellAction(panels, "actionShowEnergyCurve", tr("Energ&y curve")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockEnergyCurve")); });
+        connect(shellAction(panels, "actionShowAlbum", tr("Al&bum")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockAlbum")); });  // MG-1414
         connect(shellAction(panels, "actionShowInspector", tr("Conte&xt inspector")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockInspector")); });  // MG-398
         connect(shellAction(panels, "actionShowNotifications", tr("Noti&fications")), &QAction::triggered, this,

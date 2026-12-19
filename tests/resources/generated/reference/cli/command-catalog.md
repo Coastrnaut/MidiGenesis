@@ -5855,7 +5855,7 @@ Output schema (`result`):
 
 ## studio album create
 
-create the workspace album (--file ALBUM.json, or --title T --keys "C major,A minor")
+create the workspace album (--file ALBUM.json, or --title T --keys "C major,A minor" [--tracks N] [--track-titles "A,B"]: the bible and a planned track list)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision optional, persistent project yes
@@ -5893,6 +5893,19 @@ Parameter schema:
     "title": {
       "maxLength": 128,
       "minLength": 1,
+      "type": "string"
+    },
+    "track_titles": {
+      "description": "MG-1724: planned track titles, comma-separated, in album order",
+      "maxLength": 2200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tracks": {
+      "description": "MG-1724: number of planned tracks (1..16), written with the bible",
+      "maxLength": 3,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
       "type": "string"
     }
   },
@@ -5943,6 +5956,21 @@ Output schema (`result`):
         "created"
       ],
       "type": "string"
+    },
+    "track_list": {
+      "description": "MG-1724: the planned tracks (only with --tracks or --track-titles)",
+      "items": {
+        "required": [
+          "id",
+          "title",
+          "key",
+          "tempo",
+          "energy",
+          "slot"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [

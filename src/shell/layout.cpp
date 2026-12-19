@@ -21,6 +21,7 @@ const std::vector<PanelInfo>& panelCatalog() {
         {"dockHarmonyLane", "Harmony lane", PanelArea::Bottom, true},
         {"dockMotifLane", "Motif lane", PanelArea::Bottom, true},
         {"dockEnergyCurve", "Energy curve", PanelArea::Bottom, true},
+        {"dockAlbum", "Album", PanelArea::Bottom, true},  // MG-1414
         {"dockInspector", "Inspector", PanelArea::Right, true},  // MG-398
         {"dockProviders", "AI providers", PanelArea::Right, true},  // MG-399 Models + Provider studio
         {"dockComposer", "AI composer", PanelArea::Right, true},    // MG-399 Composer session + workbench
@@ -67,7 +68,7 @@ std::vector<std::string_view> defaultPanels(Workspace w, Level l) {
         case Workspace::Arrange:
             if (!pro) return {"dockTracks", "instrumentPreviewDock"};
             return {"dockTracks", "dockTrackManager", "dockSectionEdit", "dockInspector", "dockArrangementTemplates", "dockHarmonyLane",
-                    "dockMotifLane", "dockEnergyCurve", "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock", "dockAgentOverlay"};
+                    "dockMotifLane", "dockEnergyCurve", "dockAlbum", "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock", "dockAgentOverlay"};
         case Workspace::Analyze:  // the Review hub (MG-600) holds quality, evaluation, variations, compare and findings
             if (!pro) return {};
             return {"dockJobs", "dockNotifications"};

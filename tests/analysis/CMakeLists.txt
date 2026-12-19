@@ -169,3 +169,12 @@ set_tests_properties(backlog.cap_0234.ac01_untagged_motif_found_ostinato_not PRO
 add_test(NAME backlog.cap_0234.ac02_lead_gap_not_dead_section COMMAND mg_core_tests song_measure_check dead)
 set_tests_properties(backlog.cap_0234.ac02_lead_gap_not_dead_section PROPERTIES
     PASS_REGULAR_EXPRESSION "song_measure_check dead: OK" TIMEOUT 300)
+# MG-1420: section boundary cadence labels (closing, open, unknown; fewer unknowns than the seam cadence on the
+# constructed fixture set) and the punch joins (both joins and sides, empty scope undefined).
+mg_test_program(mg_core_tests boundary_cadence_check "${CMAKE_CURRENT_LIST_DIR}/boundary_cadence_check.cpp")
+target_link_libraries(boundary_cadence_check PRIVATE mg_core)
+mg_apply_flags(boundary_cadence_check)
+add_test(NAME core.analysis.boundary_cadence_labels COMMAND mg_core_tests boundary_cadence_check labels)
+set_tests_properties(core.analysis.boundary_cadence_labels PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check labels: OK" TIMEOUT 300)
+add_test(NAME core.analysis.punch_joins COMMAND mg_core_tests boundary_cadence_check joins)
+set_tests_properties(core.analysis.punch_joins PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check joins: OK" TIMEOUT 300)

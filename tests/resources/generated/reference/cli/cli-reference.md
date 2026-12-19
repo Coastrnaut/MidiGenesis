@@ -428,11 +428,11 @@ metric id -> value (null when unknown) of one revision (--seeds LIST: means); di
 
 ### studio album create
 
-create the workspace album (--file ALBUM.json, or --title T --keys "C major,A minor")
+create the workspace album (--file ALBUM.json, or --title T --keys "C major,A minor" [--tracks N] [--track-titles "A,B"]: the bible and a planned track list)
 
 - Side effect: write
 - Needs: song folder, base revision optional
-- Answer fields: `album`, `outcome`
+- Answer fields: `album`, `outcome`, `track_list`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio album add-track
