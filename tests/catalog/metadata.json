@@ -6449,7 +6449,18 @@
    "enabled": true,
    "id": "mp_phase_shift",
    "name": "Gradual phase shift",
-   "params": [],
+   "params": [
+    {
+     "default": 2.0,
+     "integer": true,
+     "max": 16.0,
+     "min": 1.0,
+     "name": "step_bars",
+     "opt_in": false,
+     "truncated": false,
+     "unit": "bars"
+    }
+   ],
    "prefix": "mp",
    "roles": [
     "lead"
