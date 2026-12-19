@@ -11,6 +11,7 @@
     "cli midigenesis experiment resume": "MG-3634",
     "cli midigenesis factory binding-check": "MG-3652",
     "cli midigenesis judge flip": "MG-631",
+    "cli midigenesis kick-lock": "MG-3762",
     "cli midigenesis lanes check": "MG-3539",
     "cli midigenesis lanes copy": "MG-3539",
     "cli midigenesis lanes list": "MG-3539",

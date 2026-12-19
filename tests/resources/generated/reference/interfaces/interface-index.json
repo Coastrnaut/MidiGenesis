@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 118,
+    "cli": 119,
     "ia": 146,
     "matcher": 3,
-    "mcp": 103,
+    "mcp": 107,
     "mcp-route": 3,
-    "schema": 349,
+    "schema": 350,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -400,6 +400,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/631-mg-631-two-order-llm-judge",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "kick-lock",
+      "owner": "MG-3762",
+      "owner_source": "map",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3762-mg-3762-kick-bass-lock-edit",
       "support": "supported"
     },
     {
@@ -3475,6 +3485,26 @@
     },
     {
       "kind": "mcp",
+      "name": "workspace.commit_song",
+      "owner": "MG-3757",
+      "owner_source": "spec",
+      "program": "main",
+      "registry": "audit",
+      "spec_path": "specs/3757-mg-3757-mcp-song-create-commit",
+      "support": "supported"
+    },
+    {
+      "kind": "mcp",
+      "name": "workspace.create_song",
+      "owner": "MG-3757",
+      "owner_source": "spec",
+      "program": "main",
+      "registry": "audit",
+      "spec_path": "specs/3757-mg-3757-mcp-song-create-commit",
+      "support": "supported"
+    },
+    {
+      "kind": "mcp",
       "name": "workspace.list_projects",
       "owner": "MG-627",
       "owner_source": "spec",
@@ -3505,12 +3535,32 @@
     },
     {
       "kind": "mcp",
+      "name": "workspace.open_song",
+      "owner": "MG-3757",
+      "owner_source": "spec",
+      "program": "main",
+      "registry": "audit",
+      "spec_path": "specs/3757-mg-3757-mcp-song-create-commit",
+      "support": "supported"
+    },
+    {
+      "kind": "mcp",
       "name": "workspace.quota",
       "owner": "MG-199",
       "owner_source": "spec",
       "program": "main",
       "registry": "audit",
       "spec_path": "specs/199-mg-199-tool-fuzz-and-quotas",
+      "support": "supported"
+    },
+    {
+      "kind": "mcp",
+      "name": "workspace.revise_song",
+      "owner": "MG-3757",
+      "owner_source": "spec",
+      "program": "main",
+      "registry": "audit",
+      "spec_path": "specs/3757-mg-3757-mcp-song-create-commit",
       "support": "supported"
     },
     {
@@ -5113,6 +5163,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/871-mg-871-multi-key-claude-credential-store-and-announced-key",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.kick_lock/1",
+      "owner": "MG-121",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/121-mg-121-command-line",
       "support": "supported"
     },
     {
