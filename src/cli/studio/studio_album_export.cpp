@@ -1179,7 +1179,7 @@ CatalogInfo exportCatalog() {
         "overwrite": {"type": "boolean", "description": "replace existing outputs"},
         "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)"},
         "ai_provenance": {"type": "boolean", "description": "mid, musicxml and package: add the opt-in AI provenance mark when a version of the song was model-written (off by default)"},
-        "licence": {"type": "string", "minLength": 1, "maxLength": 256, "description": "mid, musicxml and package: your licence text, written as the copyright of every MIDI file and the rights of the score; the AI mark names it too"}}})js",
+        "licence": {"type": "string", "description": "mid, musicxml and package: your licence text (1 to 256 bytes, else studio.usage.licence), written as the copyright of every MIDI file and the rights of the score; the AI mark names it too"}}})js",
                              {{"@ADDR@", kAddressProps}})
                             .c_str());
     c.output = schemaOf(fill(R"js({"type": "object", "required": ["outcome", "format", "revision", "files", "manifest", "engine_version", "written"],

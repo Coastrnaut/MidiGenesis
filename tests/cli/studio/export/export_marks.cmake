@@ -3,7 +3,7 @@
 #   ac01 the AI mark and the licence: the C++ check writes a marked file with a licence; the independent reader finds the
 #        copyright event (FF 02) at tick 0 before the mark's text event (FF 01). `studio export --licence` writes the
 #        copyright into song.mid and every MIDI file of the package (and <rights> into the score); without it the bytes
-#        are unchanged; --licence with mgproj or production, or an empty licence, is studio.usage.licence (exit 2).
+#        are unchanged; --licence with mgproj or production, or a licence over 256 bytes, is studio.usage.licence (exit 2).
 #   ac02 losses: `studio export --format mid --export-report` of the planted song; every same_pitch_overlap item is a
 #        note span the independent reader finds (same key, onset and the reported end), the count equals the report's;
 #        a planted extra item is not found.
@@ -76,14 +76,14 @@ function(dump out_var file)
 endfunction()
 # Notices: the code appears in the midi-export output, the checklist and the studio results.
 function(check_notice code)
-    execute_process(COMMAND "${CLI}" midi-export "${pop}" --dir "${WORK}/me" --name song
+    execute_process(COMMAND "${CLI}" midi-export "${planted}" --dir "${WORK}/me" --name song
                     OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT 600)
     if(NOT _rc EQUAL 0)
         fail("midi-export exited ${_rc}: ${_out}${_err}")
         set(_failures ${_failures} PARENT_SCOPE)
         return()
     endif()
-    if(NOT _out MATCHES "\nnotice: ${code}: [^\n]+\nmidi-export ")
+    if(NOT _out MATCHES "(^|\n)notice: ${code}: [^\n]+\n(notice: [^\n]+\n)*midi-export ")
         fail("midi-export prints no '${code}' notice before its summary line: ${_out}")
     endif()
     file(GLOB_RECURSE lists "${WORK}/me/*daw_import_checklist.md")
@@ -204,7 +204,7 @@ if(PART STREQUAL "ac01")
     # 3. Refusals: another format, an empty licence; nothing written.
     foreach(fmt mgproj production mid)
         if(fmt STREQUAL "mid")
-            set(value "")  # empty licence
+            string(REPEAT "x" 257 value)  # one byte over the limit
         else()
             set(value "${lic}")
         endif()

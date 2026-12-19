@@ -69,7 +69,8 @@ int licence(const std::string& out) {
     const auto bytes = marked(c, lic);
     // Text of the mark.
     const std::string text = mark(lic).text();
-    check(text.size() > 30 && text.substr(text.size() - 30) == "; licence=CC BY 4.0, attribution", "mark text ends in the licence: " + text);
+    const std::string tail = "; licence=CC BY 4.0, attribution";
+    check(text.size() > tail.size() && text.compare(text.size() - tail.size(), tail.size(), tail) == 0, "mark text ends in the licence: " + text);
     check(mark("").text().find("licence") == std::string::npos, "mark without a licence names none");
     // Event order on the conductor track.
     auto f = midi::readSmf(bytes);

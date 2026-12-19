@@ -471,6 +471,7 @@ set_tests_properties(backlog.cap_0536.ac02_every_role_dispatched_or_listed PROPE
     PASS_REGULAR_EXPRESSION "critic_tools_dispatch_check dispatch: OK")
 # MG-2120: the licence mark and the export notices (used by backlog.cap_0503.*, tests/cli/studio/export/export_marks.cmake).
 mg_test_program(mg_core_tests export_marks_check core_standalone/export_marks_check.cpp)
+target_link_libraries(export_marks_check PRIVATE mg_core)
 mg_apply_flags(export_marks_check)
 # MG-3531 (RP-759 AC-3) core.propose_change_fuzz: seed 3531, 512 generated inputs to the in-app song_propose_change tool
 # of a composer-session role on a song with a locked track; the song never changes without the person. The planted run
