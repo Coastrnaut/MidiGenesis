@@ -17,6 +17,9 @@
 #include <QThread>
 #include <cstdio>
 #include <string>
+
+#include "../../qt/claude_cli_test_util.h"
+#include "midigenesis/qt/factory_cli_route.h"
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -421,6 +424,64 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                   rk.value("usage").toObject().value("input_tokens").toInt(-1) == 0 && rk.value("usage").toObject().value("output_tokens").toInt(-1) == 0,
               "AC-3: a preflight refusal records reached_model false, no model_served and 0 tokens");
         (void)keyed;
+    }
+
+    // MG-3719 AC-2 / AC-3 (in process): inside a run the route builds both sides from the same pinned request, so a
+    // changed system text or request is reached at the invoker with the route's own check built from the plan.
+    {
+        using namespace mg::test::cli;
+        mg::ai::StructuredRequest planned;
+        planned.model = "claude-opus-5-5";
+        planned.system = "SYSTEM S\n";
+        planned.turns.push_back(mg::ai::ChatTurn{"user", "USER U", {}, {}, {}});
+        mg::qt::ClaudeCliConfig base;
+        base.program = fakeProgram();
+        base.programPrefixArgs = {fakeName()};
+        base.timeoutMs = 20000;
+        base.idleTimeoutMs = 10000;
+        base.environmentSource = cleanEnvironment;
+        base.extraEnv = {{"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()}};
+        auto invoke = [&](const std::string& system, const std::string& user) {
+            mg::qt::ClaudeCliConfig c = base;
+            c.checkTransmitted = mg::qt::makeFactoryTransmitCheck(planned);
+            mg::ai::CliInvocation inv;
+            inv.model = "claude-opus-5-5";
+            inv.systemPrompt = system;
+            return mg::qt::runClaudeCli(c, inv, user, nullptr);
+        };
+        const auto same = invoke("SYSTEM S\n", "USER U");
+        check(same.started && same.failure.kind == mg::ai::FailureKind::None, "AC-2: the planned system text and request pass the check and start");
+        const auto sysChanged = invoke("SYSTEM S2\n", "USER U");
+        check(!sysChanged.started && sysChanged.failure.code == "factory.transmit_mismatch",
+              "AC-2: a changed system text is refused with factory.transmit_mismatch before the start");
+        const auto userChanged = invoke("SYSTEM S\n", "USER U2");
+        check(!userChanged.started && userChanged.failure.code == "factory.transmit_mismatch", "AC-2: a changed request is refused before the start");
+        const auto sysDropped = invoke("", "USER U");
+        check(!sysDropped.started && sysDropped.failure.code == "factory.transmit_mismatch", "AC-2: a dropped system text is refused before the start");
+        check(mg::ai::cliTransmittedText("", "U") == "U" && mg::ai::cliTransmittedText("S\n", "U") == "S\n\n\nU",
+              "the composition rule: no system text, the request alone; otherwise system, blank line, request, no trimming");
+
+        // AC-3 at the provider: a transmit mismatch claims no start, no served model and no tokens; a started run names
+        // the model its stream reported.
+        auto provider = [&](const mg::ai::StructuredRequest& plan) {
+            mg::qt::ClaudeCodeCliConfig pc;
+            pc.run = base;
+            pc.run.checkTransmitted = mg::qt::makeFactoryTransmitCheck(plan);
+            pc.model = QStringLiteral("claude-opus-5-5");
+            pc.consent = [] { return true; };
+            pc.fake = true;
+            return pc;
+        };
+        mg::ai::StructuredRequest other = planned;
+        other.system = "SYSTEM OTHER";
+        mg::qt::ClaudeCodeCliProvider refused(provider(other));
+        const auto rr = refused.send(planned);
+        check(rr.failure.code == "factory.transmit_mismatch" && !refused.lastStarted() && refused.lastStreamModel().empty() &&
+                  rr.usage.inputTokens == 0 && rr.usage.outputTokens == 0,
+              "AC-3: a transmit mismatch: not started, no served model, 0 tokens");
+        mg::qt::ClaudeCodeCliProvider ok(provider(planned));
+        const auto ro = ok.send(planned);
+        check(ro.ok && ok.lastStarted() && !ok.lastStreamModel().empty(), "a started send names the model its stream reported");
     }
 
     if (failures == 0) std::printf("factory_cli_route: OK\n");
