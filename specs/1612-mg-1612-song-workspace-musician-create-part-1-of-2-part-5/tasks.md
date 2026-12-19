@@ -23,7 +23,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T006 Build agent-ninja-release and run the feature test
+- [X] T006 Build agent-ninja-release and run the feature test
 
 ## Dependencies
 

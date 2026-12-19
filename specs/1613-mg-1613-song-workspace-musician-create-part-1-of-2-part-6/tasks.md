@@ -27,7 +27,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 Build agent-ninja-release and run the feature test plus the composer brief and package tests
+- [X] T010 Build agent-ninja-release and run the feature test plus the composer brief and package tests
 
 ## Dependencies
 

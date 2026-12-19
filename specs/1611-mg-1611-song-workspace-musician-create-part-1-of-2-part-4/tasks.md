@@ -24,7 +24,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 Build agent-ninja-release and run the feature test
+- [X] T007 Build agent-ninja-release and run the feature test
 
 ## Dependencies
 

@@ -25,7 +25,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T008 Build agent-ninja-release and run the feature test and the generator browser studio test (QT_QPA_PLATFORM=offscreen)
+- [X] T008 Build agent-ninja-release and run the feature test and the generator browser studio test (QT_QPA_PLATFORM=offscreen)
 
 ## Dependencies
 
