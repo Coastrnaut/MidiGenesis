@@ -19,6 +19,20 @@ imports the archive to create a new song workspace. The music must be fully usab
 the transcript stays sealed: an attempt with the wrong secret is refused and changes nothing, and the right secret
 still opens it.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief: documented defaults, no owner questions).
+
+- Q: What counts as "unchanged" after a refused attempt? → A: The stored protected bytes of the transcript, the
+  transcript list (sequence, audit link, created and expiry times) and the MIDI bytes of the current version are equal
+  before and after the attempts.
+- Q: Where is the plain text searched for? → A: In the archive file, the imported song's database file (and any side
+  files in its folder) as raw bytes, and in each refusal message.
+- Q: What does the plant change? → A: A planted import runs the normal import and then leaves the transcript out of
+  the new song (the locked-transcript step skipped); the check must report that the archive's transcript is missing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The imported song plays; the transcript stays sealed (Priority: P1)
