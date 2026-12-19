@@ -27,7 +27,7 @@
 
 - [X] T006 Write tests/cli/chart_control_warnings.cmake (planted chart with 20 dips after the last note of their pattern, and a clean chart) covering SC-001..SC-004 and register `cli.chart_control_warnings` in tests/cli/CMakeLists.txt
 - [X] T007 Add `--strict-warnings` and `chart lint` to the usage text in src/cli/main.cpp
-- [ ] T008 Build midigenesis and run `cli.chart_control_warnings` plus the chart CLI tests (`^cli\.chart`, `^mcp\.chart_cli_parity`)
+- [X] T008 Build midigenesis and run `cli.chart_control_warnings` plus the chart CLI tests (`^cli\.chart`, `^mcp\.chart_cli_parity`)
 
 ## Dependencies
 

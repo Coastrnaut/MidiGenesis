@@ -46,6 +46,11 @@ route assigns sounds by track name and is not affected. Planted fixtures only.
   program, that line's warning is not printed (it would be false); with the opt-out or for a SOUND line without a
   program it stays.
 
+- Q: Can `suggest --reference-midi` (and the review scripts that call it) still read an export that carries programs?
+  → A: yes; a reference that differs from the program-free compile only by the SOUND programs is accepted and scored
+  as the program-free export, so every score is unchanged (found by the cli.chart_accept / chart_score_batch /
+  chart_velocity_official guards after the default changed).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Programs in the exported MIDI (Priority: P1)
@@ -100,6 +105,7 @@ A REAPER user who assigns sounds by track name keeps program-free files.
 - **FR-005**: The summary line and standard error MUST state the programs written or that none were (Clarifications).
 - **FR-006**: Two tracks sharing a channel with different written programs MUST give one shared-channel warning per
   channel.
+- **FR-008**: `suggest --reference-midi` MUST accept a reference exported with SOUND programs and give the same scores as for the program-free export.
 - **FR-007**: Factory delivery, reproof, rebuild and every other internal compile MUST keep their bytes.
 
 ## Success Criteria *(mandatory)*

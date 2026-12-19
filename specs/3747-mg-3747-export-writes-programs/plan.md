@@ -47,6 +47,8 @@ tests/cli/CMakeLists.txt             # registration
 
 **Structure Decision**: extend the chart module; no new target.
 
+Also src/cli/suggest.cpp (FR-008): a reference MIDI with SOUND programs is verified against the programs compile and scored as the program-free export.
+
 ## Complexity Tracking
 
 None.
