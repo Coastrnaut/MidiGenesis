@@ -314,6 +314,11 @@ add_test(NAME cli.write_noop_overlap
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/write_noop_overlap" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/write_noop_overlap.cmake")
 set_tests_properties(cli.write_noop_overlap PROPERTIES PASS_REGULAR_EXPRESSION "write_noop_overlap: OK" TIMEOUT 300)
+# MG-3765: --section NAME, KIND[N] and KIND[last] in chart-extract, chart-morph and --fit-parent.
+add_test(NAME cli.section_selectors
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/section_selectors" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/section_selectors.cmake")
+set_tests_properties(cli.section_selectors PROPERTIES PASS_REGULAR_EXPRESSION "section_selectors: OK" TIMEOUT 600)
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"

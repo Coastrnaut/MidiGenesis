@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <iterator>
 #include <limits>
@@ -330,10 +331,73 @@ using gen::applyPolicy;
 using gen::policyEditors;
 }  // namespace
 
+Result<int> resolveSection(const std::vector<std::string>& names, std::string_view selector) {
+    const auto lower = [](std::string_view t) {
+        std::string out(t);
+        for (auto& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        return out;
+    };
+    const auto kindOf = [&](const std::string& name) {
+        std::string k;
+        for (char c : name) {
+            if (c == ' ' || std::isdigit(static_cast<unsigned char>(c))) break;
+            k += c;
+        }
+        return lower(k);
+    };
+    std::string list;
+    for (std::size_t i = 0; i < names.size(); ++i) list += (i ? ", " : "") + std::to_string(i + 1) + " " + names[i];
+    const auto refuse = [&](const std::string& why) {
+        return Result<int>::fail("chart.extract.section", "section selector " + std::string(selector) + ": " + why +
+                                                              "; the chart's sections: " + list);
+    };
+    std::string text = lower(selector);
+    std::string kind = text, index;
+    if (const auto open = text.find('['); open != std::string::npos) {
+        if (text.back() != ']' || open == 0 || open + 2 > text.size() - 1)
+            return refuse("use NAME, KIND[N] or KIND[last]");
+        kind = text.substr(0, open);
+        index = text.substr(open + 1, text.size() - open - 2);
+    }
+    if (index.empty()) {
+        std::vector<int> exact, kinds;
+        for (std::size_t i = 0; i < names.size(); ++i) {
+            if (lower(names[i]) == text) exact.push_back(static_cast<int>(i + 1));
+            if (kindOf(names[i]) == text) kinds.push_back(static_cast<int>(i + 1));
+        }
+        if (exact.size() == 1) return exact.front();
+        if (kinds.size() == 1) return kinds.front();
+        if (kinds.size() > 1)
+            return refuse(std::to_string(kinds.size()) + " sections are of this kind; use " + kind + "[last] or " + kind +
+                          "[N] with N from 1 to " + std::to_string(kinds.size()));
+        return refuse("no section has this name or kind");
+    }
+    std::vector<int> matches;
+    for (std::size_t i = 0; i < names.size(); ++i)
+        if (kindOf(names[i]) == kind) matches.push_back(static_cast<int>(i + 1));
+    if (index == "last") {
+        if (matches.empty()) return refuse("no section is of kind " + kind);
+        return matches.back();
+    }
+    if (index.size() > 6 || !std::all_of(index.begin(), index.end(), [](char c) { return std::isdigit(static_cast<unsigned char>(c)); }))
+        return refuse("the index must be a whole number from 1 or last");
+    const int n = std::stoi(index);
+    if (n < 1) return refuse("the index counts from 1");
+    if (matches.empty()) return refuse("no section is of kind " + kind);
+    if (n > static_cast<int>(matches.size()))
+        return refuse("the chart has " + std::to_string(matches.size()) + " sections of kind " + kind);
+    return matches[static_cast<std::size_t>(n - 1)];
+}
+
 Result<Json> extractChart(const Json& input) {
     const auto dialect = dialectFromName(input["dialect"].asString());
     const auto source = input["source"].asString();
-    if (!dialect || source.empty() || source.size() > 262144 || !bounded(input["section"], 1, 262144))
+    // MG-3765: section_selector (NAME, KIND[N], KIND[last]) instead of the number; exactly one of the two.
+    const bool bySelector = input.contains("section_selector");
+    if (bySelector && (input.contains("section") || !input["section_selector"].isString() ||
+                       input["section_selector"].asString().empty() || input["section_selector"].asString().size() > 64))
+        return R::fail("chart.extract.request", "Supply either section (a 1-based number) or section_selector (NAME, KIND[N] or KIND[last])");
+    if (!dialect || source.empty() || source.size() > 262144 || (!bySelector && !bounded(input["section"], 1, 262144)))
         return R::fail("chart.extract.request", "Supply source, dialect and a 1-based section");
     const auto digest = sha256Hex(source);
     if (input.contains("source_sha256") && input["source_sha256"].asString() != digest)
@@ -346,7 +410,15 @@ Result<Json> extractChart(const Json& input) {
     const auto built = compileChart(source, *dialect);
     if (!built) return built.error();
     const auto& doc = built->doc;
-    const auto si = static_cast<std::size_t>(input["section"].asInt() - 1);
+    Json number = input["section"];
+    if (bySelector) {
+        std::vector<std::string> names;
+        for (const auto& sec : doc.sections) names.push_back(sec.name);
+        const auto resolved = resolveSection(names, input["section_selector"].asString());
+        if (!resolved) return resolved.error();
+        number = Json(static_cast<std::int64_t>(resolved.value()));
+    }
+    const auto si = static_cast<std::size_t>(number.asInt() - 1);
     if (si >= doc.sections.size() || !doc.finished ||
         (legacy ? !doc.fatal.empty() : !checkChart(source, *dialect).accepted))
         return R::fail("chart.extract.base", "Check the section, source dialect and END OF SONG");
@@ -384,7 +456,7 @@ Result<Json> extractChart(const Json& input) {
     if (notes.empty() || notes.size() > 4096) return R::fail("chart.extract.notes", "Expected 1 to 4096 section notes");
     const auto& lane = info.lanes[target];
     auto context = contextOf(score, sec, target, begin, end, sounding);
-    Json req = JsonObject{{"source_sha256",digest},{"section",input["section"]},{"dialect",input["dialect"]},
+    Json req = JsonObject{{"source_sha256",digest},{"section",number},{"dialect",input["dialect"]},
                           {"lane",lane.code},{"notes",std::move(notes)}};
     if (preserve) {
         req["boundary_policy"] = "preserve";

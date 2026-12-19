@@ -217,7 +217,7 @@ const char* usageText() {
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "exit codes: 0 ok, 2 bad argument (unknown option, value or name), 3 file not readable or writable, 4 input not understood, 5 refused by a rule, 6 export or write failed, 7 unknown (chart check)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -242,6 +242,7 @@ const char* usageText() {
                  "  midigenesis suggest --batch TITLES.csv|TITLES.json --out REPORT.json [--require-above 0.9] [--dialect funk] [--weights funk] [--json]   (read-only fixed-timing ceilings per title)\n"
                  "  midigenesis suggest --score-batch BATCH.json --out REPORT.json [--midi-dir DIR] [--json]   (MG-3641: O and N candidate pairs in one start; per pair the suggest object, the chart analysis with O and the E1 delta)\n"
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
+                 "      (or CHART --dialect D --section N|NAME|KIND[N]|KIND[last] --lane CODE: morph that lane's section; a section selector such as refrain[last] or verse[2] counts sections of one kind, the name up to its number)\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]|--empty] [--legacy-reader] [--out NEW.mgchart]\n"
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
                  "  midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--legacy-reader] [--out NEW.mgchart]   (mg.chart.replace/1: full notes of whole lanes or sections; one final-state check; --out only on success)\n"
@@ -249,7 +250,7 @@ const char* usageText() {
                  "      (SHA and NOTES: request.source_sha256 and request.notes of chart-extract PARENT --dialect funk --section 3 --lane BASS --boundary-policy preserve;\n"
                  "      a note is {start, duration, pitch, velocity} in ticks; scopes: start from the section start, notes end by the section end;\n"
                  "      lanes: [{\"lane\":CODE,\"notes\":[...]}] with absolute starts, keeping the parent's crossing notes unchanged; no source field)\n"
-                 "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--legacy-reader] [--out REQUEST.json]\n"
+                 "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N|NAME|KIND[N]|KIND[last] (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--legacy-reader] [--out REQUEST.json]\n"
                  "  midigenesis chart-import FILE.mid --out SONG.mgchart [--dialect funk|industrial] [--report REPORT.json]   (MG-3714: whole MIDI song -> one CHART 3 chart; report mg.chart.import/1 on stdout; refusal exit 4, nothing written)\n"
                  "  midigenesis chart-patch-profile PROFILE.json --dialect funk|industrial --lane CODE   (checks a patch profile; prints its SHA-256)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
@@ -270,7 +271,7 @@ const char* usageText() {
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--shape-notes] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]\n"
-                 "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid] [--key NOTE:scale [--chords PLAN] | --fit-parent CHART --dialect D --section N [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid] [--key NOTE:scale [--chords PLAN] | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
@@ -545,12 +546,20 @@ Result<FitSetup> fitSetup(const Args& a, bool preview) {
     if (!a.has("dialect") || !a.has("section")) return R::fail("cli.fit", "--fit-parent needs --dialect and --section");
     const auto dialect = chart::dialectFromName(a.get("dialect"));
     if (!dialect) return R::fail("cli.fit", "--dialect must be funk or industrial");
-    const auto number = cli::parseNumber(a.get("section"));
-    if (!number || *number != std::floor(*number)) return R::fail("cli.fit", "--section needs a whole number");
+    auto number = cli::parseNumber(a.get("section"));
+    const bool selector = !number && !a.get("section").empty() && !std::isdigit(static_cast<unsigned char>(a.get("section").front()));
+    if (!selector && (!number || *number != std::floor(*number))) return R::fail("cli.fit", "--section needs a whole number, NAME, KIND[N] or KIND[last]");
     auto text = readText(a.get("fit-parent"), 16 * 1024 * 1024);
     if (!text) return R::fail("cli.fit", text.error().message);
     auto built = chart::compileChart(text.value(), *dialect);
     if (!built) return R::fail("cli.fit", "the parent chart does not build: " + built.error().message);
+    if (selector) {  // MG-3765
+        std::vector<std::string> names;
+        for (const auto& sec : built.value().doc.sections) names.push_back(sec.name);
+        const auto resolved = chart::resolveSection(names, a.get("section"));
+        if (!resolved) return R::fail(resolved.error().code, "--section " + resolved.error().message);
+        number = static_cast<double>(resolved.value());
+    }
     const Composition score = chart::toComposition(built.value().song, built.value().doc);
     const int count = static_cast<int>(score.sections.size());
     if (*number < 1 || *number > count)
@@ -634,7 +643,7 @@ int cmdGenerate(const Args& a) {
     const auto brief = cli::readBriefOptions(a.opts);  // MG-1645
     if (brief.exitCode != 0) return fail(brief.exitCode, brief.message);
     auto fit = fitSetup(a, false);  // MG-3646 (nothing changes without the new options)
-    if (!fit) return fail(5, "[" + fit.error().code + "] " + fit.error().message);
+    if (!fit) return fail(chartRefusalCode(fit.error().code), "[" + fit.error().code + "] " + fit.error().message);
     auto req = requestFrom(a, brief);
     if (!req) return fail(5, req.error().message);
     if (fit.value().on && a.has("fit-parent")) req.value().key = fit.value().key;
@@ -1986,14 +1995,25 @@ void printEditResult(Json result, const Args& a) {
     std::cout << result.dump(2) << '\n';
 }
 
+// MG-3765: --section takes a 1-based number (as before) or a selector (NAME, KIND[N], KIND[last]) for chart.extract.
+bool sectionArgument(const std::string& value, Json& args) {
+    const auto number = Json::parse(value);
+    if (number && number->isInt()) {
+        args["section"] = number.value();
+        return true;
+    }
+    if (value.empty() || value.size() > 64 || std::isdigit(static_cast<unsigned char>(value.front())) || value.front() == '-') return false;
+    args["section_selector"] = value;
+    return true;
+}
+
 int cmdChartExtract(const Args& a) {
     if (a.positional.size() != 1 || !a.has("dialect") || !a.has("section") || a.has("track") == a.has("lane")) return usage();
     const auto& input = a.positional.front();
     const auto source = readText(input, 262144);
     if (!source) return fail(3, source.error().message);
-    const auto section = Json::parse(a.get("section"));
-    if (!section || !section->isInt()) return fail(2, "--section needs a 1-based integer");
-    Json args = JsonObject{{"dialect",a.get("dialect")},{"source",source.value()},{"section",section.value()}};
+    Json args = JsonObject{{"dialect",a.get("dialect")},{"source",source.value()}};
+    if (!sectionArgument(a.get("section"), args)) return fail(2, "--section needs a 1-based number, NAME, KIND[N] or KIND[last]");
     const std::string key = a.has("track") ? "track" : "lane";
     args[key] = a.get(key);
     if (a.has("source-sha256")) args["source_sha256"] = a.get("source-sha256");
@@ -2199,11 +2219,9 @@ int cmdChartWrite(const Args& a, bool morph = false) {
     limits.strictUtf8 = limits.strictIntegers = true;
     auto request = Json::parse(raw.value(), limits);
     if (morph && (a.has("lane") || a.has("section") || a.has("dialect") || a.has("source-sha256"))) {
-        const auto sec = Json::parse(a.get("section"), limits);
-        if (!sec || !sec->isInt() || !a.has("lane") || !a.has("dialect") || a.has("base"))
+        Json query = JsonObject{{"source",raw.value()},{"lane",a.get("lane")},{"dialect",a.get("dialect")},{"boundary_policy","preserve"}};
+        if (!a.has("section") || !sectionArgument(a.get("section"), query) || !a.has("lane") || !a.has("dialect") || a.has("base"))
             return fail(2, "Supply a chart, --section, --lane and --dialect together");
-        Json query = JsonObject{{"source",raw.value()},{"section",sec.value()},{"lane",a.get("lane")},
-                                {"dialect",a.get("dialect")},{"boundary_policy","preserve"}};
         if (a.has("source-sha256")) query["source_sha256"] = a.get("source-sha256");
         const auto part = chart::extractChart(query);
         if (!part) return chartRefusal(part.error(), a.get("dialect"));
@@ -2831,7 +2849,7 @@ int cmdPreview(const Args& a) {
     }
     gen::Context fx = gen::catalogFixtureContext();
     auto fit = fitSetup(a, true);  // MG-3646: without --key, --chords or --fit-parent the fixture context is unchanged
-    if (!fit) return fail(5, "[" + fit.error().code + "] " + fit.error().message);
+    if (!fit) return fail(chartRefusalCode(fit.error().code), "[" + fit.error().code + "] " + fit.error().message);
     if (fit.value().on) {
         FitSetup& f = fit.value();
         if (a.has("fit-parent")) {
