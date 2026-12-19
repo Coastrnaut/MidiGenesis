@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-3748: lane codes accepted everywhere; --hook by name or bar range; occurrence selectors; occurrences list --lane. AC-1 each listed command accepts a planted lane code. AC-2 --hook NAME and --hook BAR..BAR select the same planted occurrence. AC-3 occurrences list --lane L lists only that lane." Source: Music suggestion MS-19 (owner decision 306), CLI test-drive finding F#6 (music-testdrive/cli-f720663c14/FINDINGS.md).
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run (lead brief): each question was answered with the recommended default and recorded here.
+
+- Q: Which bar does a note belong to when it is held across a bar line? → A: The bar of its onset only.
+- Q: In what order does `occurrences list` print rows? → A: Sidecar row order (file order of the export), unchanged.
+- Q: Is a selector letter case significant (pattern names, `last`)? → A: Pattern names are case-sensitive as written in the chart; `last` is lower case; lane codes are matched exactly, then case-insensitively as a fallback when unique.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Name a lane by its chart code in every chart command (Priority: P1)
@@ -60,6 +70,7 @@ The writer knows the hook as a pattern name (`clavEnd`) or as bars (68..68), not
 
 ### Edge Cases
 
+- A note held across a bar line belongs to the bar of its onset.
 - A sidecar row with no logical id (an untraced note) is listed with `-` as id and is never selected by `--hook`.
 - A derived note (from a layer or derivation) belongs to the pattern and placement of its root written event.
 - A pattern used by two lanes: `--hook NAME` selects only the lead lane's notes.
@@ -70,14 +81,14 @@ The writer knows the hook as a pattern name (`clavEnd`) or as bars (68..68), not
 
 ### Functional Requirements
 
-- **FR-001**: `occurrences lock --lead` and `occurrences list --lane` MUST accept a lane code of the sidecar's dialect or an exact track name present in the sidecar; a code resolves to its track name before use, so a lock made with the code is byte-identical to one made with the name.
+- **FR-001**: `occurrences lock --lead` and `occurrences list --lane` MUST accept a lane code of the sidecar's dialect or an exact track name present in the sidecar; a code resolves to its track name before use (exact match first, then a unique case-insensitive match), so a lock made with the code is byte-identical to one made with the name.
 - **FR-002**: `chart-extract --lane`, `chart-morph --lane` and the `--fit-parent ... --lane` options of `generate` and `preview` MUST keep accepting lane codes (listed commands of AC-1).
 - **FR-003**: An unknown lane MUST be refused with exit code 2 (bad argument), with the valid lane codes in the message, and nothing written.
 - **FR-004**: `--hook` MUST accept comma-separated items, each a logical id, `NAME`, `NAME[K]` (K >= 1), `NAME[last]` or `A..B` (1 <= A <= B), expanded to the logical ids of the lead lane's notes they select, in the order the lock already uses (sorted, unique).
 - **FR-005**: A placement pass of a pattern MUST be one (placement, repeat) pair of the written root event, ordered in song order by section, statement, position and repeat number.
 - **FR-006**: A bar range MUST need `--midi FILE.mid` whose SHA-256 equals the sidecar's `midi_sha256`; a note's bar is the 1-based bar of its onset in that file's meter.
 - **FR-007**: An item that selects no note of the lead lane, an out-of-range K, a malformed range, a missing or mismatching `--midi` MUST exit 2 with a message naming the item, and write nothing.
-- **FR-008**: `occurrences list` MUST print one line per selected row: `logical_id<TAB>lane<TAB>NAME[K]<TAB>bar` (`-` for a missing value; bar only with `--midi`), then a final line `N notes`; no line longer than 4096 bytes.
+- **FR-008**: `occurrences list` MUST print one line per selected row: `logical_id<TAB>lane<TAB>NAME[K]<TAB>bar` (`-` for a missing value; bar only with `--midi`), in sidecar row order, then a final line `N notes`; no line longer than 4096 bytes.
 - **FR-009**: Existing lock files, the lock schema and `occurrences lock-check` MUST stay unchanged; logical-id-only invocations give the same bytes as before.
 - **FR-010**: The usage of `occurrences` MUST document the new forms.
 
