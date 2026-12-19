@@ -70,3 +70,12 @@ target_link_libraries(relation_plan_intended_check PRIVATE mg_core)
 mg_apply_flags(relation_plan_intended_check)
 add_test(NAME core.album_relation_plan_intended COMMAND mg_core_tests relation_plan_intended_check)
 set_tests_properties(core.album_relation_plan_intended PROPERTIES PASS_REGULAR_EXPRESSION "relation_plan_intended_check: OK" TIMEOUT 300)
+
+# MG-1590 (CAP-0215 AC-1): composer session statuses match the real save outcome (a failed save never shows saved).
+if(TARGET test_composer_save_status)
+    set_tests_properties(test_composer_save_status PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    get_test_property(test_composer_save_status ENVIRONMENT _mg1590_env)
+    add_test(NAME backlog.cap_0215.ac01_status_text_matches_outcome COMMAND test_composer_save_status)
+    set_tests_properties(backlog.cap_0215.ac01_status_text_matches_outcome PROPERTIES
+        ENVIRONMENT "${_mg1590_env}" RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+endif()
