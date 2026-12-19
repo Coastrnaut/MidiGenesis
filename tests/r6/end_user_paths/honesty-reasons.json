@@ -24,9 +24,10 @@
       "id": "cli-v4-target-lines-and-position-join",
       "programs": [
         "occurrences_join_position.cmake",
+        "target_lanes.cmake",
         "target_section_lines.cmake"
       ],
-      "reason": "MG-3718 join by position and measured hook gate, MG-3717 located family lines. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code, a count or line that differs, or two runs with different bytes; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+      "reason": "MG-3718 join by position and measured hook gate, MG-3722 target lanes census, MG-3717 located family lines. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code, a count or line that differs, or two runs with different bytes; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "cli-factory-reprove-envelope-ask",
