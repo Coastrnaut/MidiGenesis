@@ -149,3 +149,6 @@ lock-check against the v1 hook lock.
   sidecar hash equals the hash a lock records.
 - The thirty-second-note tolerance matches the MG-3716 onset tolerance (0.125 quarter) of the locked rules.
 - Music's accept script and the locked v4 gate change behaviour (FR-006); the owner approves before merge.
+- Both commands read local files only and make no outbound connection; they write only the `--out` file (refusing an
+  existing one) or standard output, so there is no partial write to roll back.
+- Evidence is the CTest logs of the three named tests and the lock-fix binary folder with its SHA256SUMS.
