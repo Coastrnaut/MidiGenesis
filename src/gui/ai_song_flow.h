@@ -99,6 +99,13 @@ public:
     std::vector<orch::PlanDivergence> planValueConflicts() const;
     void setUsePlanValue(const std::string& field, bool use);
     std::vector<std::string> acceptedPlanValues() const { return acceptPlanValue_; }
+    // MG-1589: the roles the generation runs (one choice per role profile; default orch::aiSongRoleChoices()' defaultOn).
+    // Reset to the default at each new plan proposal. Approval refuses an invalid choice and starts nothing.
+    std::vector<std::string> chosenRoles() const;
+    void setRoleChosen(const std::string& role, bool on);
+    void resetRoleChoice() { chosenRoles_.reset(); }
+    // The roles of the last started generation (empty before one starts).
+    const std::vector<std::string>& startedRoles() const { return startedRoles_; }
 
 public slots:
     // Re-reads the durable records and shows the step they reached (no provider contact).
@@ -150,6 +157,8 @@ private:
     std::optional<orch::PlanAsk> ask_;
     std::optional<orch::LlmPlanOutcome> proposal_;
     QString attempt_;
+    std::optional<std::vector<std::string>> chosenRoles_;  // MG-1589: unset = the default choice
+    std::vector<std::string> startedRoles_;
     std::vector<std::string> acceptPlanValue_;  // MG-1280: fields whose plan value the person chose
     bool generating_ = false;
     bool refused_ = false;  // MG-624: the newest attempt is refused
@@ -170,6 +179,8 @@ public:
     QPushButton* newPlanButton() const { return newPlan_; }  // MG-1982: shown at plan review when the plan has no notes or the like
     // MG-1280: one checkbox per plan-versus-brief conflict at plan review (object name planValueChoice_<field>).
     std::vector<QCheckBox*> planValueChoices() const { return choiceBoxes_; }
+    // MG-1589: one checkbox per role profile (20, object name roleChoice_<id>), shown at plan review.
+    std::vector<QCheckBox*> roleChoices() const { return roleBoxes_; }
     // MG-624: opens (or raises) the refused plan view; nullptr when there is no refused plan.
     RefusedPlanDialog* openRefusedPlan();
     // Runs the action the primary button offers for the current step.
@@ -182,7 +193,10 @@ private:
     void refresh();
     void refreshChoices();
     void refreshLayers();
+    void refreshRoles();
     AiSongFlow* flow_;
+    QWidget* roles_ = nullptr;  // MG-1589
+    std::vector<QCheckBox*> roleBoxes_;
     QWidget* layersRow_ = nullptr;  // MG-3538: shown before the plan is asked for
     QSpinBox* layers_ = nullptr;
     QLabel* layersInfo_ = nullptr;

@@ -230,7 +230,7 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
     origin_ = QStringLiteral("plan");
     planText_ = text;  // MG-611 follow-up: kept with a durable run so the person can resume it
     overrideProvider_ = p.useProvider ? std::move(provider) : nullptr;
-    const bool started = start(std::move(*project), std::nullopt);
+    const bool started = start(std::move(*project), p.leadBrief);  // MG-1589: a brief only when lead_composer is listed
     overrideProvider_.reset();
     return started;
 }

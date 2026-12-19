@@ -63,7 +63,7 @@ song, and its run log holds at least one entry by that role.
 2. **Given** a session listing `coordinator`, **When** it runs, **Then** the run log records the coordinator's note
    naming the roles it sequences and the budgets it applies.
 3. **Given** a session listing `lead_composer` in the AI song flow, **When** the plan is approved, **Then** the session
-   is started with a brief taken from the approved plan so the lead composer can run.
+   is started with a brief taken from the song brief the plan came from so the lead composer can run.
 
 ### Edge Cases
 
@@ -89,7 +89,7 @@ song, and its run log holds at least one entry by that role.
   with `reviewer` and `coordinator` shown always on; each choice MUST carry an accessible name with the role's title and
   state in words (not colour alone); approval MUST run exactly the chosen roles.
 - **FR-006**: When `lead_composer` is chosen in the AI song flow, the session MUST get a brief built from the approved
-  plan (the plan's genre and its length in seconds at the plan tempo) so the role runs; otherwise no brief is given (as today).
+  plan's song brief (its genre, and its target duration or 60 seconds when it has none) so the role runs; otherwise no brief is given (as today).
 - **FR-007**: An invalid choice (missing companion; no working role, meaning no chosen role other than `reviewer` and
   `coordinator`) MUST be refused at approval with the reason; nothing
   is started and the plan stays unapproved.

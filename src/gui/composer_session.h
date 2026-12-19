@@ -34,6 +34,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/cancellation.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/workspace/session_record.h"
@@ -78,6 +79,8 @@ public:
         // MG-614: coordinator roles of the session (empty = the default session); the AI song flow adds the generation
         // specialists (orch::aiSongSessionRoles()).
         std::vector<std::string> roles;
+        // MG-1589: plan-text runs that list lead_composer start with this brief (the coordinator needs one for that role).
+        std::optional<orch::CompositionBrief> leadBrief;
     };
     // MG-611: one-line cost note shown next to every tools switch.
     static QString toolCostNote();
