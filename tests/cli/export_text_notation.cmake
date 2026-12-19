@@ -47,6 +47,8 @@ ps_tree(_a "${_with}")
 ps_tree(_b "${WORK}/without/song")
 list(FILTER _a EXCLUDE REGEX "^(score\\.abc|score\\.ly|manifest\\.json)=")
 list(FILTER _b EXCLUDE REGEX "^manifest\\.json=")
+string(JOIN "|" _a ${_a})
+string(JOIN "|" _b ${_b})
 ps_check("the shared files differ:\n with    ${_a}\n without ${_b}" "${_a}" STREQUAL "${_b}")
 
 file(READ "${_with}/score.abc" _abc)

@@ -2,7 +2,7 @@
 #   locked  a locked track the writer can write as it is reaches song.mid unchanged (every note's start, end, key and
 #           velocity, read by the independent reader); a locked track with two overlapping notes of one key is refused
 #           ([production.locked_track], exit 5, track named, nothing written); the same overlap unlocked exports.
-#   bend    a track whose bend lane ends at +2048 ends at centre (raw 8192) at its last note end in song.mid and its stem,
+#   bend    a track whose bend lane ends at +2048 ends at centre (signed 0 in the reader's dump) at its last note end in song.mid and its stem,
 #           with one midi_bend_centred: line, and the product's import reads 0; a lane already at centre adds nothing.
 # cmake -DMODE=locked|bend -DCLI=<midigenesis> -DTOOL=<mg_core_tests> -DORACLE=<mg_oracle_smf> -DWORK=<dir> -P export_locked_bend.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -22,7 +22,7 @@ file(MAKE_DIRECTORY "${WORK}/out")
 
 if(MODE STREQUAL "locked")
     # Track 1 "Keys" locked, notes (start, length, key, velocity) written as they are.
-    ps_track(_keys 10 Keys keys 0 0 false "[1,0,480,60,70,0,false,\"\"],[2,480,240,64,81,0,false,\"\"],[3,960,960,67,99,0,false,\"\"],[4,960,480,72,55,0,false,\"\"]" "")
+    ps_track(_keys 10 Keys piano 0 0 false "[1,0,480,60,70,0,false,\"\"],[2,480,240,64,81,0,false,\"\"],[3,960,960,67,99,0,false,\"\"],[4,960,480,72,55,0,false,\"\"]" "")
     string(REPLACE "\"locked\":false" "\"locked\":true" _keys "${_keys}")
     ps_track(_bass 11 Bass bass 1 33 false "[5,0,1920,36,80,0,false,\"\"]" "")
     ps_project("${WORK}/clean.mgproj" 1 "" "${_keys},${_bass}")
@@ -49,7 +49,7 @@ if(MODE STREQUAL "locked")
     ps_check("clean.mid has ${_count} notes on the locked track, expected 4" _count EQUAL 4)
 
     # Two overlapping notes of key 60 on the locked track: refused, track named, nothing written.
-    ps_track(_lap 10 Keys keys 0 0 false "[1,0,960,60,90,0,false,\"\"],[2,480,960,60,90,0,false,\"\"]" "")
+    ps_track(_lap 10 Keys piano 0 0 false "[1,0,960,60,90,0,false,\"\"],[2,480,960,60,90,0,false,\"\"]" "")
     set(_unlocked "${_lap}")
     string(REPLACE "\"locked\":false" "\"locked\":true" _lap "${_lap}")
     ps_project("${WORK}/overlap.mgproj" 1 "" "${_bass},${_lap}")
@@ -80,7 +80,7 @@ elseif(MODE STREQUAL "bend")
         set(_bends "${_ev}")
         list(FILTER _bends INCLUDE REGEX "kind=bend ch=0 ")
         list(GET _bends -1 _last)
-        ps_check("the lead's last bend in ${_file} is not centre at 1920: ${_last}" "${_last}" MATCHES "tick=1920 kind=bend ch=0 value=8192$")
+        ps_check("the lead's last bend in ${_file} is not centre at 1920: ${_last}" "${_last}" MATCHES "tick=1920 kind=bend ch=0 value=0$")
         set(_pads "${_ev}")
         list(FILTER _pads INCLUDE REGEX "kind=bend ch=1 ")
         list(LENGTH _pads _np)

@@ -46,6 +46,8 @@ std::string fileState(const fs::path& p) {
 ProductionOptions productionOptions(const Composition& c, const AssistantChoice& choice, const std::string& name) {
     ProductionOptions opt;
     opt.name = name;
+    // MG-1517: the same "none" map as `midi-export` without --articulations, so stems.json records the same settings.
+    if (auto none = builtinArticulationMap("none", c.timeMap.ppq())) opt.articulation = none.value();
     opt.programChanges = choice.programChanges;
     opt.excludeMuted = choice.excludeMuted;
     if (choice.sectionClips) opt.clips = sectionClips(c);
