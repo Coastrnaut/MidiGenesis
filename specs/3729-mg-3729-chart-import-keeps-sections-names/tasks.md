@@ -48,7 +48,7 @@ the marker bars, `notes_cross_section` counted, and a note-exact round trip.
 - [X] T016 [US1] Section starts at exactly the marker bars (off-grid: nearest bar line, earlier on a tie or when the later is the song end, `marker_moved` per marker); bars laid to cover every marker tick; markers on an already-taken bar counted as loss `chart.import.markers_merged` (first keeps bar and name; `markers_dropped` no longer emitted); diagnostic `chart.import.notes_cross_section` per note sounding across a section start; splits of over-long segments unchanged, in src/mgl/chart_import.cpp
 - [X] T017 [US1] Planted tests: 10 markers with a bass anticipation across every section start -> SECTIONs equal markers, notes_cross_section = 9, no marker_moved/markers_merged, note-exact; off-grid marker moved and reported; two markers on one bar -> one section, one markers_merged; marker past the last note -> own bar; a MAP chart TAKE note past the song end + 4 x PPQ refused; update the old marker_moved/markers_dropped case, in tests/mgl/chart_import_check.cpp
 - [X] T018 [P] List notes_cross_section and markers_merged beside the chart-import report codes if the codes are listed, in docs/cli/README.md
-- [ ] T019 Build mg_core_tests and midigenesis (build token, --target); run ctest -R "^(core|cli)\.chart" -j 8
+- [X] T019 Build mg_core_tests and midigenesis (build token, --target); run ctest -R "^(core|cli)\.chart" -j 8
 
 ## Dependencies
 
