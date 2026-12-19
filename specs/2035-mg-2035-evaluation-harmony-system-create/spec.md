@@ -5,6 +5,14 @@
 **Status**: Draft
 **Input**: Ledger MG-2035 (evaluation: harmony, system: create; source CAP-0453). AC-1 local key cadence check, AC-2 counterpoint review of three-voice tracks, AC-3 every voicing mode changes notes.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: How are notes given to the upper, middle and lower voices when fewer than three start together? → A: Notes that start together keep their pitch order (higher note to the higher voice); among the voices free at that moment the system picks the assignment with the smallest total leap from each voice's last pitch (a voice with no note yet costs nothing); ties go to the outer voices first (one note: upper, then lower, then middle; two notes: upper and lower, then upper and middle, then middle and lower). After the split the three voices are named upper, middle and lower by mean pitch.
+- Q: Where does the local-key cadence reading appear? → A: As a library reading beside the MG-1985 one, with the same row and JSON shape (schema name unchanged, key source `local_estimate` added as a value); no CLI, MCP or report output changes in this feature.
+- Q: How long are the windows for a song without sections? → A: 8 bars, from bar 0, the last window shorter when the song length is not a multiple of 8.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A cadence in a passage in another key is found (Priority: P1)
@@ -60,7 +68,7 @@ The five voicing modes (close, open, drop2, drop3, spread) should each give a di
 
 - Local key: a section whose estimate ties between keys, or has no pitched notes, uses the fallback key; a declared key change inside the song wins over the local estimate for the sections it covers (a declared change is a stated fact, the estimate a guess).
 - Local key: windows on a song without sections start at bar 0 and never overlap.
-- Counterpoint: three-voice splitting follows pitch order at each moment (highest sounding note is the upper voice, lowest the lower voice); when only two notes sound, the middle voice rests and the two notes go to upper and lower.
+- Counterpoint: notes that start together keep their pitch order across the voices; when a note starts while all three voices still sound (a fourth simultaneous note), the track is treated as four-voice texture.
 - Counterpoint: a track with one voice only is not reviewed (unchanged).
 - Voicing: a chord with fewer than three notes is unchanged by drop3 (nothing to drop).
 
@@ -72,7 +80,7 @@ The five voicing modes (close, open, drop2, drop3, spread) should each give a di
 - **FR-002**: When the local estimate is undefined or tied, or when a declared key change covers the section, the local reading MUST use the key the existing MG-1985 reading would use for that section, with that reading's key source.
 - **FR-003**: The existing MG-1985 section cadence reading and its JSON MUST be unchanged.
 - **FR-004**: The local reading MUST use the same cadence rules (subtype, penultimate and final harmony, top note) as the MG-1985 reading; only the key choice differs.
-- **FR-005**: The counterpoint review MUST split a track that sounds at most three notes at once into upper, middle and lower voices by pitch order at each onset and review the pairs upper/middle, middle/lower and upper/lower with the existing two-voice rules.
+- **FR-005**: The counterpoint review MUST split a track that sounds at most three notes at once into upper, middle and lower voices (assignment rule in Clarifications) and review the pairs upper/middle, middle/lower and upper/lower with the existing two-voice rules; the pair ids are `T:upper/T:middle`, `T:middle/T:lower` and `T:upper/T:lower` for track T.
 - **FR-006**: Findings for three-voice tracks MUST name the voice pair (for example "middle and lower voices").
 - **FR-007**: Tracks with four or more simultaneous notes MUST keep the existing texture finding; two-voice tracks MUST keep their existing result.
 - **FR-008**: Drop3 on a chord of exactly three notes MUST lower the second and third voices from the top by an octave each (drop 2 and 3), in the MGL compiler voicing step and in the harmony chord realisation alike.
