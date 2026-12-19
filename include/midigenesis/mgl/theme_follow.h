@@ -10,6 +10,7 @@
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/timeline.h"
 
@@ -33,6 +34,14 @@ bool followsHarmony(const TrackStmt& t);
 // chord stay. Results are folded by octaves into 0..127. Starts, durations, velocities and motif ids are kept.
 void followHarmony(std::vector<Note>& notes, const std::vector<ChordEvent>& chords, const MusicalTimeline& tl, const KeySignature& key,
                    FollowMode mode);
+
+// MG-3760: the tonic move of a modulation for one note: the key of the chord span in force at `tick` (the last span that starts at or
+// before it); 0 when that span has no key, an unreadable key or the song tonic. d = (span tonic - song tonic) mod 12, then d > 6 -> d - 12
+// and d == 6 -> -6 (the smaller way, a tritone down).
+int keyChangeShift(const std::vector<ChordSpan>& spans, int songTonic, Tick tick);
+// MG-3760 KEY_CHANGE FOLLOW: every note moves by keyChangeShift at its start, folded by octaves into 0..127. Starts, durations, velocities
+// and motif ids are kept. Without spans in another key nothing changes.
+void followKeyChanges(std::vector<Note>& notes, const std::vector<ChordSpan>& spans, int songTonic);
 
 // Warnings "mgl.compile.theme_loop": once per (theme, harmony) where an active theme cell plays a theme that does not
 // fit the loop of its section's harmony. Used by compile and preview so validation and compile agree.

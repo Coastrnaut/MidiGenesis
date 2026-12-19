@@ -2,6 +2,7 @@
 #include "midigenesis/mgl/lint.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <map>
 #include <set>
@@ -36,6 +37,7 @@ const char* kLoop = "lint.theme.loop_length";
 const char* kSectionLength = "lint.theme.section_length";
 const char* kStrongBeat = "lint.theme.strong_beat_chord";
 const char* kDirective = "lint.directive.no_effect";  // MG-637
+const char* kKeyMismatch = "lint.theme.key_mismatch";  // MG-3760
 
 constexpr int kMaxProbeSpan = 60;
 constexpr std::uint64_t kProbeSeed = 619;
@@ -539,11 +541,57 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
     }
 }
 
+// MG-3760: a track with KEY_CHANGE KEEP plays its THEME or PHRASE as written under a modulation; name the pitch classes that are not in
+// the key in force (one finding per track, section and theme: the first span of the section in another key).
+void checkKeyMismatch(Collector& c, const Document& doc, const MotifResolution& m, const Arrangement& a, const HarmonyRealization& harm) {
+    if (!doc.key) return;
+    auto song = theory::pitchClassFromName(doc.key->tonic);
+    if (!song.ok()) return;
+    for (const auto& cell : a.cells) {
+        if (cell.muted || !cell.engine.empty() || cell.theme.empty() || cell.track >= doc.tracks.size()) continue;
+        const auto& t = doc.tracks[cell.track];
+        if (t.keyChange.value_or("follow") != "keep") continue;
+        const auto& sec = a.sections[cell.section];
+        const ChordSpan* foreign = nullptr;
+        for (const auto& sp : harm.spans)
+            if (sp.start >= sec.startTick && sp.start < sec.endTick && keyChangeShift(harm.spans, song.value(), sp.start) != 0) {
+                foreign = &sp;
+                break;
+            }
+        if (!foreign) continue;
+        auto tonic = theory::pitchClassFromName(foreign->key.tonic);
+        auto scale = theory::findScale(foreign->key.mode);
+        if (!tonic.ok() || !scale.ok()) continue;
+        SourceLocation loc;
+        std::string path;
+        const auto* notes = motifNotes(m, cell.theme, loc, path, doc);
+        if (!notes) continue;
+        std::set<int> outside;
+        for (const auto& n : *notes) {
+            if (!n.pitch) continue;
+            const int rel = ((*n.pitch - tonic.value()) % 12 + 12) % 12;
+            if (std::find(scale.value().intervals.begin(), scale.value().intervals.end(), rel) == scale.value().intervals.end()) outside.insert(((*n.pitch % 12) + 12) % 12);
+        }
+        if (outside.empty()) continue;
+        std::string names;
+        for (int pc : outside) {
+            std::string name = theory::midiPitchName(60 + pc);
+            while (!name.empty() && (std::isdigit(static_cast<unsigned char>(name.back())) || name.back() == '-')) name.pop_back();
+            names += (names.empty() ? "" : ", ") + name;
+        }
+        c.add(kKeyMismatch, Severity::Warning, t.loc, "/tracks/" + std::to_string(cell.track) + "/key_change",
+              "THEME " + cell.theme + " in section " + sec.name + " (track '" + t.name + "') plays " + names + ", which " + (outside.size() == 1 ? "is" : "are") +
+                  " not in " + foreign->key.tonic + " " + foreign->key.mode + " (KEY_CHANGE KEEP)",
+              "remove KEY_CHANGE KEEP so the theme follows the modulation, or write the theme in the new key", t.name, sec.name, cell.theme,
+              t.name + "|" + sec.name + "|" + cell.theme);
+    }
+}
+
 }  // namespace
 
 const std::vector<std::string>& lintRules() {
     static const std::vector<std::string> rules{kNames,   kChannels, kRoleGate, kEngineMin,      kMissingRegister, kBand,
-                                                kBarSum,  kBarline,  kLoop,     kSectionLength,  kStrongBeat, kDirective};
+                                                kBarSum,  kBarline,  kLoop,     kSectionLength,  kStrongBeat, kDirective, kKeyMismatch};
     return rules;
 }
 
@@ -633,9 +681,10 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
         // MG-637: the validator's no-effect warnings for plan directives (one analysis with compile and preview).
         for (const auto& d : directiveNoEffectDiagnostics(doc, *arrangement, motifs, *tl))
             c.add(kDirective, Severity::Warning, d.location, d.path, d.message, d.hint);
-        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective}) report.rulesRun.emplace_back(r);
+        checkKeyMismatch(c, doc, motifs, *arrangement, *harm);  // MG-3760
+        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective, kKeyMismatch}) report.rulesRun.emplace_back(r);
     } else {
-        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective}) report.rulesSkipped.emplace_back(r, reason);
+        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective, kKeyMismatch}) report.rulesSkipped.emplace_back(r, reason);
     }
 
     auto& f = c.out;
