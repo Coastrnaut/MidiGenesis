@@ -775,6 +775,16 @@
       "why": "MG-894: version 2 of the MG-727 MGL version corpus outcomes (documents and grammar copies shared with version 1 through ../versions/), written with r6_mgl_versions record; record tests/r6/mgl/versions-v2.version.json"
     },
     {
+      "glob": "tests/cli/expected/presets_unchanged_mg3743/hashes.txt",
+      "class": "determinism",
+      "why": "MG-3743: SHA-256 of the MIDI that every preset existing before MG-3743 generates (fixed seed, CLI); adding presets must leave them byte-identical; a value never changes in place"
+    },
+    {
+      "glob": "tests/cli/mgl_genre.cmake",
+      "class": "determinism",
+      "why": "MG-3763: SHA-256 of the MIDI of two plans without GENRE, pinned before GENRE filled open tracks; plans without GENRE must stay byte-identical; a value never changes in place"
+    },
+    {
       "glob": "tests/r6/mgl/versions-v3/manifest.json",
       "class": "determinism",
       "why": "MG-3763: version 3 of the MG-727 MGL version corpus outcomes (GENRE fills open tracks; documents and grammar copies shared with version 1 through ../versions/), written with r6_mgl_versions record; record tests/r6/mgl/versions-v3.version.json"
