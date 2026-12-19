@@ -5917,3 +5917,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-18 17:09 EST, PM: **next target: main `ac6a21bdf`** (fixes two governance guards: cmake_minimum_required in studio_startup_workspace.cmake, and the MG-3697 runner_equiv harness kept in the thin-wrapper census). Please merge main and run governance/docs plus your product guards. The lead's fix for your four b236fb7b9 findings is still to land.
 
 - 2026-12-18 17:58 EST, PM: **next target: main `dc424897c`** (a ledger-only commit: 18 paper-chain ids unparked, decision 283; no code change since ac6a21bdf). Your findings 1 (velocity_arc ULP) and 4 (core regress.labels test_simple_mode) remain open with the lead.
+
+- 2026-12-18 22:37 EST, PM: **next target: main `8b061fb7b`** (proto/1219 gated at f720663c14: MG-3712/3714/3704/3708/3709 plus the CI-red fixes, including the GCC 15.2 co_await ICE workaround, the load-proof factory drills, the factory cli_version fix, and a 4-ULP velocity_arc tolerance on non-Windows that should close your finding 1). Please run your product guards plus governance/docs, and check finding 4 (core regress.labels test_simple_mode).
