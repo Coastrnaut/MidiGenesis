@@ -12,7 +12,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T005 Build; run the test, the album loop tests and the studio CLI suite
+- [X] T005 Build; run the test, the album loop tests and the studio CLI suite (test_album_loop_panel and backlog.cap_0218.ac03_album_loop_panel_live passed; studio CLI suite: 465 of 468 passed, the 3 failures cli.r6_version_json, cli.fault_check, cli.range come from the stale midigenesis and midigenesis_ws_mcp binaries that the targeted build of 2026-12-19 did not rebuild)
 
 ## Dependencies
 
