@@ -153,7 +153,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check", "legacy-reader"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check", "legacy-reader", "strict-warnings"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
@@ -199,7 +199,7 @@ int usage() {
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation]\n"
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
-                 "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader]\n"
+                 "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader] [--strict-warnings]   (stdout: midi-export: warnings=W unplayed_controls=U; --strict-warnings: any warning exits 5, nothing written; MG-3742)\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
                  "  midigenesis occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]\n"
                  "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json   (MG-3687)\n"
@@ -214,6 +214,7 @@ int usage() {
                  "  midigenesis suggest --score-batch BATCH.json --out REPORT.json [--midi-dir DIR] [--json]   (MG-3641: O and N candidate pairs in one start; per pair the suggest object, the chart analysis with O and the E1 delta)\n"
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]|--empty] [--legacy-reader] [--out NEW.mgchart]\n"
+                 "  midigenesis chart lint FILE.mgchart --dialect funk|industrial [--json]   (read only: authored controls the MIDI never plays, by line; exit 0 none, 5 some; MG-3742)\n"
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
                  "  midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--legacy-reader] [--out NEW.mgchart]   (mg.chart.replace/1: full notes of whole lanes or sections; one final-state check; --out only on success)\n"
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--legacy-reader] [--out REQUEST.json]\n"
@@ -2125,11 +2126,12 @@ int cmdChartMidiExport(const Args& a) {
     const bool preflight=a.has("reader-check");
     if (a.positional.size() != 1 || !dialect || (preflight ? a.has("out") : a.get("out").empty()) ||
         a.opts.size() != (a.has("credit") ? 3u : 2u) + (a.has("occurrences") ? 1u : 0u) + (a.has("lineage-sidecar") ? 1u : 0u) +
-                             (a.has("lineage-trace") ? 1u : 0u) + (a.has("legacy-reader") ? 1u : 0u) ||
+                             (a.has("lineage-trace") ? 1u : 0u) + (a.has("legacy-reader") ? 1u : 0u) +
+                             (a.has("strict-warnings") ? 1u : 0u) ||
         (preflight && a.has("occurrences")) || a.has("lineage-sidecar") != a.has("lineage-trace") ||
         (a.has("lineage-sidecar") && !a.has("occurrences")))
         return fail(2, "chart export needs FILE --dialect funk|industrial --out FILE.mid [--credit TEXT] [--occurrences FILE.json "
-                       "[--lineage-sidecar PREV.json --lineage-trace TRACE.json]]");
+                       "[--lineage-sidecar PREV.json --lineage-trace TRACE.json]] [--legacy-reader] [--strict-warnings]");
     const auto& path = a.positional.front();
     if (!preflight && sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
     auto source = readText(path, 16u * 1024u * 1024u);  // MG-3714: imported songs (was 256 KiB)
@@ -2143,8 +2145,12 @@ int cmdChartMidiExport(const Args& a) {
     // MG-3620: reader diagnostics on standard error as "<severity> <code>: line N: ..."; they never change the MIDI or a
     // warning's exit code. An MG-3620 error replaces the generic refusal text of its line.
     const auto diags = chart::readerDiagnostics(result.value().doc);
+    std::size_t warnings = 0;  // MG-3742: the warning lines printed below
     for (const auto& d : diags)
-        if (d.severity != chart::Severity::Error) std::cerr << chart::diagnosticLine(d) << "\n";
+        if (d.severity != chart::Severity::Error) {
+            std::cerr << chart::diagnosticLine(d) << "\n";
+            if (d.severity == chart::Severity::Warning) ++warnings;
+        }
     // MG-3683 amendment 001: --legacy-reader reads as chart analyze does: a reader error is reported as tolerated and the
     // MIDI is still written; only a fatal reading refuses. The tolerated count is named on standard error and in the
     // --reader-check report. Without the flag nothing changes.
@@ -2155,6 +2161,7 @@ int cmdChartMidiExport(const Args& a) {
         if (legacy && problem.severity == chart::Severity::Error) {
             ++tolerated;
             std::cerr << "tolerated (legacy reader): " << problem.text() << "\n";
+            ++warnings;  // MG-3742: a tolerated error counts as a warning
             continue;
         }
         if (problem.severity == chart::Severity::Error) {
@@ -2166,10 +2173,16 @@ int cmdChartMidiExport(const Args& a) {
             return fail(4, problem.text());
         }
         std::cerr << problem.text() << "\n";
+        if (problem.severity == chart::Severity::Warning) ++warnings;
     }
     if (result.value().smf.empty()) return fail(5, "chart contains no sounding notes");
     if (legacy)
         std::cerr << "reader: legacy (MG-3683/001), tolerated_errors=" << tolerated << "\n";
+    // MG-3742: authored controls the MIDI never plays, counted once each; --strict-warnings refuses before any write.
+    const auto unplayed = chart::unplayedControls(diags);
+    if (a.has("strict-warnings") && warnings > 0)
+        return fail(5, "--strict-warnings: " + std::to_string(warnings) + " warning(s), " + std::to_string(unplayed.size()) +
+                           " unplayed authored control(s); nothing written");
     if (preflight) {
         Json report=reviewReader(result.value().doc);
         if (legacy) report["reader"] = JsonObject{{"mode", "legacy"}, {"amendment", "MG-3683/001"}, {"tolerated_errors", static_cast<std::int64_t>(tolerated)}};
@@ -2208,6 +2221,16 @@ int cmdChartMidiExport(const Args& a) {
     if (auto st = midi::writeFileAtomic(a.get("out"), result.value().smf); !st) return fail(6, st.error().message);
     if (!sidecar.empty())
         if (auto st = writeTextAtomic(a.get("occurrences"), sidecar, false); !st) return fail(6, st.error().message);
+    std::cout << "midi-export: warnings=" << warnings << " unplayed_controls=" << unplayed.size();  // MG-3742
+    if (!unplayed.empty()) {
+        std::string per;
+        for (const auto& code : chart::unplayedControlCodes()) {
+            const auto n = std::count_if(unplayed.begin(), unplayed.end(), [&](const chart::Diagnostic& d) { return d.code == code; });
+            if (n > 0) per += (per.empty() ? "" : " ") + code + "=" + std::to_string(n);
+        }
+        std::cout << " (" << per << ")";
+    }
+    std::cout << "\n";
     return 0;
 }
 

@@ -371,6 +371,12 @@ add_test(NAME cli.chart_import
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_import"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_import.cmake")
 set_tests_properties(cli.chart_import PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_import: OK" TIMEOUT 300)
+# MG-3742: export summary of unplayed authored controls, --strict-warnings and chart lint (specs/3742-*).
+add_test(NAME cli.chart_control_warnings
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_control_warnings"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_control_warnings.cmake")
+set_tests_properties(cli.chart_control_warnings PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_control_warnings: OK" TIMEOUT 300)
 # MG-3653: song factory briefs and pools (specs/3653-*).
 add_test(NAME cli.factory_pool
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
