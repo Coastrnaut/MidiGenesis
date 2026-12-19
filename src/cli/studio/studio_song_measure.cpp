@@ -1,6 +1,8 @@
 // Read-only song measures of the studio song command line (wave-1 group G023):
 //  - MG-1647 `studio melody expectancy [--track N]`: the MG-225 expectancy of every melody note, naming exactly the
 //    model's inputs (contract specs/1647-mg-1647-studio-song-cli-musician-guard/contracts/melody-expectancy.md).
+//  - MG-1648 `studio melody motifs [--track N]`: literal repeats found on the notes alone, ostinatos listed apart
+//    (contract specs/1648-mg-1648-studio-song-cli-musician-measure/contracts/melody-motifs.md).
 // Nothing is written to the workspace. Qt-free, offline: no provider, no network, no process launches.
 #include <algorithm>
 #include <cctype>
@@ -10,6 +12,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/analysis/expectancy_explain.h"
+#include "midigenesis/analysis/motif_discovery.h"
 
 namespace mg::studio {
 
@@ -68,6 +71,39 @@ CatalogInfo expectancyCatalog() {
     return c;
 }
 
+Result<Json> cmdMelodyMotifs(Invocation& inv) {
+    auto track = trackParam(inv.params);
+    if (!track.ok()) return Result<Json>(track.error());
+    auto song = songOf(inv);
+    if (!song.ok()) return Result<Json>(song.error());
+    auto d = analysis::discoverMotifs(song.value(), track.value());
+    if (!d.ok()) return Result<Json>::fail("studio.usage.track", d.error().message);
+    return analysis::motifDiscoveryJson(song.value(), d.value());
+}
+
+CatalogInfo motifsCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is read (--project)"},
+        "track": {"type": "string", "minLength": 1, "maxLength": 4, "description": "index of the one part to search (default: every pitched part that is not drums)"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "figure_notes", "ostinato_min_run", "tracks", "motifs", "ostinatos", "outcome", "note"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.studio.melody_motifs/1"]},
+        "figure_notes": {"type": "object"}, "ostinato_min_run": {"type": "integer"},
+        "tracks": {"type": "array", "items": {"type": "integer"}},
+        "motifs": {"type": "array", "items": {"type": "object", "description": "track, notes, pitches, tagged, places [{start, position, end, note_ids, tagged}] (two or more)"}},
+        "ostinatos": {"type": "array", "items": {"type": "object", "description": "track, notes, pitches, run (3 or more back to back), start, position, end, tagged"}},
+        "outcome": {"type": "string", "enum": ["found", "none"]},
+        "note": {"type": "string"}}})json");
+    c.outcomes = {"found", "none"};
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "melody", "motifs", "--input", "{song}", "--json"}, 0,
+                   "the literal repeats of every pitched part, ostinatos listed apart"},
+                  {{"studio", "melody", "motifs", "--input", "{song}", "--params", "{\"min_notes\":2}", "--json"}, 2,
+                   "an unknown parameter is refused (studio.usage.params)"}};
+    return c;
+}
+
 }  // namespace
 
 void addSongMeasureCommands(Registry& r) {
@@ -75,6 +111,10 @@ void addSongMeasureCommands(Registry& r) {
                   {0, 1, 2, 3, 4, 5, 7}, cmdMelodyExpectancy};
     ex.catalog = expectancyCatalog();
     r.add(std::move(ex));
+    CommandRow mo{"melody motifs", "literal repeats found on the notes alone, ostinatos listed apart (MG-1648)", nullptr, false,
+                  {0, 1, 2, 3, 4, 5, 7}, cmdMelodyMotifs};
+    mo.catalog = motifsCatalog();
+    r.add(std::move(mo));
 }
 
 }  // namespace mg::studio

@@ -131,3 +131,7 @@ mg_apply_flags(song_measure_check)
 add_test(NAME backlog.cap_0233.ac01_expectation_explanation_only_model_inputs COMMAND mg_core_tests song_measure_check expectancy)
 set_tests_properties(backlog.cap_0233.ac01_expectation_explanation_only_model_inputs PROPERTIES
     PASS_REGULAR_EXPRESSION "song_measure_check expectancy: OK" TIMEOUT 300)
+# MG-1648: an untagged literal repeat is a motif; an ostinato is not.
+add_test(NAME backlog.cap_0234.ac01_untagged_motif_found_ostinato_not COMMAND mg_core_tests song_measure_check motifs)
+set_tests_properties(backlog.cap_0234.ac01_untagged_motif_found_ostinato_not PROPERTIES
+    PASS_REGULAR_EXPRESSION "song_measure_check motifs: OK" TIMEOUT 300)
