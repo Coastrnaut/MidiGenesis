@@ -970,6 +970,19 @@ int creditedCase() {
     const Json same = tg::checkTarget(v1, v1, r, hooked(v1));
     TG_CHECK(same["v4"]["graded"].asDouble() == same["v1"]["graded"].asDouble());
     TG_CHECK(same["v4"]["chart"].asDouble() == same["v1"]["chart"].asDouble());
+    // Bit identity for sums whose value depends on the order (for example 0.55 + 0.55 + 0.6): the credited mean adds the
+    // families in the order the single-song GRADED does.
+    const auto k = known(v1);
+    TG_CHECK(k.size() >= 3);
+    for (double x : {0.55, 0.6, 0.85})
+        for (double y : {0.55, 0.6, 0.85})
+            for (double z : {0.55, 0.6, 0.85}) {
+                const auto r3 = rules(arr({lowerAt(k[0].first, "voice_leading_harmony", k[0].second, x),
+                                           lowerAt(k[1].first, "groove_lock", k[1].second, y),
+                                           lowerAt(k[2].first, "arrangement_texture", k[2].second, z)}));
+                const Json three = tg::checkTarget(v1, v1, r3, hooked(v1));
+                TG_CHECK(three["v4"]["graded"].asDouble() == three["v1"]["graded"].asDouble());
+            }
     return 0;
 }
 

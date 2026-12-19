@@ -990,7 +990,10 @@ double creditFamilies(const Json& parent, Json& edit) {
     Json rows = Json::array(), leftOut = Json::array(), cappedJ = Json::array();
     for (const auto& c : capped) cappedJ.push(Json(c));
     double sum = 0;
-    for (const auto& [family, pv] : p) {
+    for (const auto& family : chartFamilies()) {  // the order gradedJson sums in, so a no-op check is bit-identical
+        const auto pit = p.find(family);
+        if (pit == p.end()) continue;
+        const double pv = pit->second;
         const auto it = e.find(family);
         const bool cap = std::find(capped.begin(), capped.end(), family) != capped.end();
         const double own = it == e.end() ? 0.0 : it->second, credited = cap ? std::min(own, pv) : own;
