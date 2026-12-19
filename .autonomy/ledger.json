@@ -98023,17 +98023,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T00:46:53+00:00",
-      "updated_utc": "2026-12-18T22:25:16+00:00",
+      "updated_utc": "2026-12-19T03:46:40+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review pending_amend CX012-0170 (full-review-b:758): add acceptance",
         "full review 2026-12-12: full review pending_amend CX012-0170 (full-review-b:758): amend_ac; added AC: edit and export latency recorded per fixture",
         "Clause CX012-0170 moved to MG-1814 as an amendment (2026-12-12), not covered by this feature.",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98055,10 +98056,10 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T01:20:50+00:00",
-      "updated_utc": "2026-12-18T22:25:19+00:00",
+      "updated_utc": "2026-12-19T03:46:43+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR15-0001 (codex-handoff-2-review:208): narrow or add acceptance for the residual",
@@ -98069,7 +98070,8 @@
         "full review 2026-12-12: full review a RR15-0001 (codex-handoff-2-review:208): partial; residual to cover: Musical baseline has measured rows; exact coupled fixture requires independent event equality.; measured bar count and roles vs requested sections not recorded; MG-1010 not passed || full review b_id CX012-0159 (full-review-b:138): amend_ac; added AC: Add distinguishable odd/changing meter and modulation case for a composer when all five baselines are 4/4; good metadata or same seed alone does not show matched audible content, and repeatable wrong || full review b_id CX014-0205 (full-review-b:172): amend_ac; added AC: Test a concrete edit in a DAW, then compare reimported events and retained controls; check a valid round trip without assuming that alone proves a producer can perform the edit. This brief poses the q || full review pending_amend CX014-0230 (full-review-b:374): amend_ac; added AC: each controller type survives export and re-import or is listed as dropped",
         "Clauses RR15-0001, CX012-0159 moved to MG-3479 (2026-12-12); they are not covered by this feature. Clauses RR15-0002 and R8F06-AC05 moved to MG-3480 (2026-12-12); they are not covered by this feature.",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98272,14 +98274,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T00:59:11+00:00",
-      "updated_utc": "2026-12-18T22:25:22+00:00",
+      "updated_utc": "2026-12-19T03:46:45+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98502,20 +98505,21 @@
       "spec_path": "specs/1017-mg-1017-native-offline-mg-evidence-sources",
       "scope": "native offline `mg_evidence sources check` (citation, table, claim mapping, active use, privacy, stats); the research-owned retirement of the docs/lab tools is research work, not an MG id. Handle F36; group G4 (Wave 1). Start: PRE (additive; citations.py deleted only after proof, X06). Files: new native sources under tools/evidence (or the F09 path), planted-root tests. Shared files: S9. Draft predecessors: MG-1013 (research-tools build, soft)",
       "acceptance": "R8F36-AC01..AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each | generators not replaced: docs/lab/paper/tools/integrate.py and build_sources.py still on main",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T01:05:33+00:00",
-      "updated_utc": "2026-12-17T22:40:30+00:00",
+      "updated_utc": "2026-12-19T03:46:48+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review research_a R-IDEA-30148 (research-a-review-07:77): narrow or add acceptance for the residual",
         "full review 2026-12-12: full review research_a R-IDEA-30148 (research-a-review-07:77): partial; residual to cover: generators not replaced: docs/lab/paper/tools/integrate.py and build_sources.py still on main; MG-1017 pending",
         "Clause R-IDEA-30148 moved to MG-1116 as an amendment (2026-12-12), not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98560,17 +98564,18 @@
       "spec_path": "specs/1019-mg-1019-mgl-diagnostics-registry-moved-resources",
       "scope": "MGL diagnostics registry moved to resources/mgl; corpus taxonomy; fresh checks point at resources. Handle F07-2; group G5 (Wave 1b). Start: PRE. Files: resources/mgl, grammar outputs. Shared files: S9. Draft predecessors: MG-1018",
       "acceptance": "R8F07-AC02 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T01:42:20+00:00",
-      "updated_utc": "2026-12-17T22:40:33+00:00",
+      "updated_utc": "2026-12-19T03:46:51+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98592,17 +98597,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T01:48:28+00:00",
-      "updated_utc": "2026-12-18T22:25:27+00:00",
+      "updated_utc": "2026-12-19T03:46:53+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id CX012-0160 (full-review-b:139): add acceptance",
         "full review 2026-12-12: full review b_id CX012-0160 (full-review-b:139): amend_ac; added AC: Try offline scoped MIDI export from relocated install with no checkout in path, verify note/plan/original payload parity independently. A missing optional read that silently defaults will evade exit-o",
         "Clause CX012-0160 moved to MG-3300 as an amendment (2026-12-12), not covered by this feature.",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98621,18 +98627,19 @@
       "spec_path": "specs/1021-mg-1021-doc-dependent-critical-checks-move",
       "scope": "doc-dependent critical checks move to typed data (a structured mutant fails with a field reason; an editorial rename passes). Handle F03-b; group G5 (Wave 1b). Start: PRE. Files: tests/governance/**, tools/repo_check/** (replaced checks). Shared files: S1, S11. Draft predecessors: MG-1004, MG-1018",
       "acceptance": "R8F03-AC02 (round8-master-plan.md section 6); the feature's spec names the tests for each | typed failure vs accepted rename; oracle: typed corruption fails, valid rename passes",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T01:53:19+00:00",
-      "updated_utc": "2026-12-17T22:40:38+00:00",
+      "updated_utc": "2026-12-19T03:46:56+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a CX012-0157: residual on pending MG-1021 (no new id)",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98654,14 +98661,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T02:06:39+00:00",
-      "updated_utc": "2026-12-18T22:25:34+00:00",
+      "updated_utc": "2026-12-19T03:46:58+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98736,17 +98744,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T00:47:38+00:00",
-      "updated_utc": "2026-12-18T22:25:40+00:00",
+      "updated_utc": "2026-12-19T03:47:01+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR15-0004 (codex-handoff-2-review:210): narrow or add acceptance for the residual",
         "full review a CX012-0161 (a-review-l2:20): narrow or add acceptance for the residual",
         "full review 2026-12-12: full review a RR15-0004 (codex-handoff-2-review:210): partial; residual to cover: MG-1025 pass not recorded on main || full review a CX012-0161 (a-review-l2:20): partial; residual to cover: feature pending; legacy MIDI export/replay digest comparison; MG-1025 pending; legacy replay digest comparison not covered; MIDI export/replay digest, event order, bounds and path checks missing",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98794,17 +98803,18 @@
       "spec_path": "specs/1027-mg-1027-runbounded-mg-platform",
       "scope": "`runBounded` in mg_platform; mg_evidence_poll and the product popen users moved to it. Handle F08-5; group G6 (Wave 1b). Start: WIN (mg_evidence_poll is an RC1 binary). Files: mg_platform process unit, tools/evidence/poll. Shared files: S9. Draft predecessors: MG-1023",
       "acceptance": "R8F08-AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T00:56:42+00:00",
-      "updated_utc": "2026-12-17T22:40:47+00:00",
+      "updated_utc": "2026-12-19T03:47:04+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98830,14 +98840,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:15:26+00:00",
-      "updated_utc": "2026-12-18T22:25:46+00:00",
+      "updated_utc": "2026-12-19T03:47:07+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98861,15 +98872,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:25:04+00:00",
-      "updated_utc": "2026-12-18T22:25:54+00:00",
+      "updated_utc": "2026-12-19T03:47:10+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review traces: a CX012-0162 (work coded in pending MG-1029)",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98891,14 +98903,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:31:20+00:00",
-      "updated_utc": "2026-12-18T22:26:01+00:00",
+      "updated_utc": "2026-12-19T03:47:12+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98922,10 +98935,10 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:38:54+00:00",
-      "updated_utc": "2026-12-18T22:26:08+00:00",
+      "updated_utc": "2026-12-19T03:47:15+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id RR15-0005 (full-review-b-verify:194; full-review-b:38): add acceptance",
@@ -98934,7 +98947,8 @@
         "full review research_a R-IDEA-11935 (research-a-review-12:113): narrow or add acceptance for the residual",
         "full review 2026-12-12: full review b_id RR15-0005 (full-review-b-verify:194; full-review-b:38): amend_ac; added AC: pcps redaction: spec FR-009 (line 196/210) gives redactText and redactKey/redactSecrets different masking profiles, so identical masked text is not the AC; AC should be: each path masks the FAKE values (parity_check:55-151) and SC-004 adversarial >=1 MB inputs finish in bound. Fake keys only. || full review a CX012-0163 (a-review-l2:22): partial; residual to cover: feature pending; cross-surface (desktop/CLI/consent preview) parity; MG-1031 pending; cross-surface comparison and operation budget not covered; cross-surface (desktop/CLI/consent preview) redaction parity not tested || full review research_a R-IDEA-0045 (research-a-review-01:8): partial; residual to cover: time bound (total < 30 s, case 6 < 2 s) asserted only under NDEBUG; Debug CI runtime vs the 600 s timeout unasserted; MG-1031 pending || full review research_a R-IDEA-7064 (research-a-review-11:71): delivered; covered by MG-1031 tests/core_standalone/redaction_long_input_check.cpp:85-112 (1.2 MB case < 2 s, total < 30 s in Release, secrets redacted, 8 MiB limit) || full review research_a R-IDEA-11935 (research-a-review-12:113): partial; residual to cover: keeping versioned output away from registered study templates and keeping shared error utilities separate are not asserted by these tests",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98956,15 +98970,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:41:05+00:00",
-      "updated_utc": "2026-12-18T22:26:13+00:00",
+      "updated_utc": "2026-12-19T03:47:18+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review 2026-12-12: full review b_id CX012-0166 (full-review-b-verify:195; full-review-b:140): fits; covered by MG-1032 tests/core/util/simple_id_check.cpp:46 (MG-0999 leading zero) and :36 (18 digits) ; registered tests/core/CMakeLists.txt:1304",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -98984,18 +98999,19 @@
       "spec_path": "specs/1033-mg-1033-capability-layout-moves-tests",
       "scope": "capability layout moves of tests (tests/r6, tests/r7 included; see Q1); CTest names unchanged during the moves; gated alone. Handle F24-b; group G8 (Wave 2). Start: PRE (merge isolated). Files: tests/** moves. Shared files: S7, S11. Draft predecessors: MG-1007, MG-1004, MG-1029",
       "acceptance": "R8F24-AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T07:19:19+00:00",
-      "updated_utc": "2026-12-17T22:41:09+00:00",
+      "updated_utc": "2026-12-19T03:47:20+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Converge 2026-12-12: moves the first tranche only, 13 folders. tests/r6, tests/r7 and tests/r8 remain per its census (blocked by pins, entry folders and later moves); the rest is MG-3468.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99013,17 +99029,18 @@
       "spec_path": "specs/1034-mg-1034-test-parameterization-per-test-temp",
       "scope": "parameterization; temp isolation (TEMP per test). Handle F24-c; group G8 (Wave 2). Start: PRE. Files: test bodies being parameterized. Shared files: S7. Draft predecessors: MG-1033",
       "acceptance": "R8F24-AC02, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T07:32:12+00:00",
-      "updated_utc": "2026-12-17T22:41:13+00:00",
+      "updated_utc": "2026-12-19T03:47:23+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99041,18 +99058,19 @@
       "spec_path": "specs/1035-mg-1035-minimal-c-fixtures-replacing-23",
       "scope": "minimal C++ fixtures replacing the 23 recorded.tar.gz (5.58 MB); historical source, failure, mutation, cost, prune. Handle F25; group G8 (Wave 2). Start: PRE (AC06 prune of run-of-record archives: X06). Files: new minimal fixtures; old archives kept in history only. Shared files: S7. Draft predecessors: MG-1033",
       "acceptance": "R8F25-AC01..AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T07:40:04+00:00",
-      "updated_utc": "2026-12-17T22:41:18+00:00",
+      "updated_utc": "2026-12-19T03:47:26+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Converge 2026-12-12: AC01 to AC05 met. AC06 (prune) is met only as \"open list, prune at X06\": the mapping stays proposed and nothing is deleted before X06 (spec FR-009, FR-010). The prune is a separate step after X06.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99072,17 +99090,18 @@
       "spec_path": "specs/1036-mg-1036-dependency-aware-test-selection",
       "scope": "dependency-aware test selection: leaf change, unknown resource, rename/delete, batch; unknown or omitted dependency falls back to the full run, no cached selection. Handle F27-E (F26); group G8 (Wave 2). Start: PRE. Files: path-to-label map (new, cmake/), selection script. Shared files: S4. Draft predecessors: MG-1014, MG-1006, MG-1004",
       "acceptance": "R8F26-AC01..AC04 + R8F03-AC03, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:07:20+00:00",
-      "updated_utc": "2026-12-17T22:41:22+00:00",
+      "updated_utc": "2026-12-19T03:47:28+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99235,17 +99254,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T02:54:10+00:00",
-      "updated_utc": "2026-12-18T22:26:19+00:00",
+      "updated_utc": "2026-12-19T03:47:31+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR22-0010 (codex-handoff-3-review:9): narrow or add acceptance for the residual",
         "full review 2026-12-12: full review a RR22-0010 (codex-handoff-3-review:9): partial; residual to cover: SMF contract compares each conductor to the song conductor. Verify imported REAPER bar position and stem events against source; that DAW observation is outstanding.; DAW (REAPER) import alignment not tested; MG-1039 not passed || full review pending_amend CX012-0171 (full-review-b-verify:200; full-review-b:389): fits; covered by MG-1039 tests/export/smf_contract/SmfPackTimebase.cmake:121 (stem notes, first/end ticks, one conductor vs hand-typed; planted rejected) ; add_test tests/export/smf_contract/CMakeLists.txt:16 export.smf_pack_timebase",
         "Clause RR22-0010 moved to MG-1392 as an amendment (2026-12-12), not covered by this feature.",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99267,10 +99287,10 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T02:56:55+00:00",
-      "updated_utc": "2026-12-18T22:26:25+00:00",
+      "updated_utc": "2026-12-19T03:47:34+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id E-IDEA-0020 (full-review-b-verify:202; full-review-b:3): add acceptance",
@@ -99279,7 +99299,8 @@
         "full review 2026-12-12: full review b_id E-IDEA-0020 (full-review-b-verify:202; full-review-b:3): amend_ac; added AC: MG-1040 FR-005 (spec 121-123): only sustain (CC64) is made explicit; other controllers keep in-region events and their start state is reported (SmfPackClips.cmake:87 controller_state); AC must be added to write bend/program at tick 0 || full review b_id RR15-0006 (full-review-b-verify:203; full-review-b:39): fits; covered by MG-1040 tests/export/smf_contract/SmfPackClips.cmake:91 (tails track/pitch/start/end/cut_end vs hand-typed; planted rejected :17) ; add_test tests/export/smf_contract/CMakeLists.txt:23 export.smf_pack_clips || full review a CX012-0164 (a-review-l2:23): partial; residual to cover: feature pending; host oracle roundtrip and similarly-named folder case; MG-1040 pending; host roundtrip and fault injection not covered; host roundtrip, delayed stem and replace-fault cases missing || full review b_id CX014-0217 (full-review-b:173): amend_ac; added AC: Try exporting an isolated generated part as a named DAW-ready clip plus audition bounce with controllable lead-in/tail. Capture generator request and subsequent edits at the part level while retaining || full review traces: a RR22-0009 (work coded in pending MG-1040)",
         "Clause E-IDEA-0020 moved to MG-3481 (2026-12-12); it is not covered by this feature. Clause CX014-0217 moved to MG-3482 (2026-12-12); it is not covered by this feature. Clause CX012-0164 moved as amendments: host part to MG-1392, file part to MG-2119 (2026-12-12); it is not covered by this feature.",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99298,14 +99319,14 @@
       "spec_path": "specs/1041-mg-1041-bundle-staging-replace-consent-repeat",
       "scope": "bundle staging/replace consent, reserved names, traversal, repeat-export byte identity. Handle F11-5; group G9 (Wave 2). Start: PRE. Files: src/export/package.cpp :690-823, package.h. Shared files: S17. Draft predecessors: MG-1040, MG-1025",
       "acceptance": "R8F12-AC04, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each | Compare sorted relative-path/digest lists. Component export equality and refusal in the UI do not establish the accepted full bundle is byte identical. Repeat identity filters extensions and explicitly reports WAV outside the identity check.; MG-1041 pass not recorded on main | preview lists renderer, soundfont and versions | preview lists renderer, soundfont and versions | preview lists renderer, soundfont and versions | two exports have equal sha256; oracle: pass when \"two exports have equal sha256\" holds; planted run where it does not (test must reject) | export holds one whole revision; existing file not replaced",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T02:59:39+00:00",
-      "updated_utc": "2026-12-17T22:41:36+00:00",
+      "updated_utc": "2026-12-19T03:47:36+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR22-0011 (codex-handoff-3-review:10): narrow or add acceptance for the residual",
@@ -99316,7 +99337,8 @@
         "full review pending_amend CX013-0131 (full-review-b:833): add acceptance",
         "full review 2026-12-12: full review a RR22-0011 (codex-handoff-3-review:10): partial; residual to cover: Compare sorted relative-path/digest lists. Component export equality and refusal in the UI do not establish the accepted full bundle is byte identical. Repeat identity filters extensions and explicitly reports WAV outside the identity check.; MG-1041 pass not recorded on main || full review pending_amend CX015-0365 (full-review-b:399): amend_ac; added AC: preview lists renderer, soundfont and versions || full review pending_amend CX016-0150 (full-review-b:400): amend_ac; added AC: preview lists renderer, soundfont and versions || full review pending_amend CX016-0154 (full-review-b:401): amend_ac; added AC: preview lists renderer, soundfont and versions || full review pending_amend RR28-0002 (full-review-b-verify:204; full-review-b:418): fits; covered by MG-1041 tests/export/bundle_safety/bundle_safety_check.cpp:153 (collision_no_replace old_unchanged) ; add_test tests/export/bundle_safety/CMakeLists.txt:11 export.bundle_safety || full review pending_amend RR11-0045 (full-review-b:730): moved here from MG-1139; repeat-export byte identity is MG-1041's scope (pending); MG-1139 (passed) only covers long paths || full review pending_amend CX013-0131 (full-review-b:833): amend_ac; added AC: export holds one whole revision; existing file not replaced",
         "Clauses CX015-0365, CX016-0150, CX016-0154 moved to MG-3483 (2026-12-12); they are not covered by this feature. Clauses RR22-0011 and RR11-0045 moved to MG-2113 as an amendment (2026-12-12), not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99397,10 +99419,10 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:08:52+00:00",
-      "updated_utc": "2026-12-18T22:26:30+00:00",
+      "updated_utc": "2026-12-19T03:47:39+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id CX007-0255 (full-review-b-verify:207; full-review-b:81): add acceptance",
@@ -99419,7 +99441,8 @@
         "full review 2026-12-12: full review b_id R-IDEA-8075 (full-review-b-verify:205; full-review-b:65): fits; covered by MG-1044 proposed: planted attempt record without route fails field_missing:route (generic field_missing is asserted for repairs in tests/evidence/kit/records/s9codes/expected.json:11; route_mismatch at :106) || full review b_id R-IDEA-8099 (full-review-b-verify:206; full-review-b:67): fits; covered by MG-1044 tests/evidence/kit/records/refusal/expected.json:27 refusal_code_missing:refusal_code via tests/evidence/kit/records.cmake:589-590 (fid refusal vs hand-written expected) ; add_test tests/evidence/CMakeLists.txt:394 evidence.r8_kit_rec_* || full review b_id CX007-0255 (full-review-b-verify:207; full-review-b:81): amend_ac; added AC: MG-1044 FR-004 verifies hashes and FR-008 replay reports unavailable for a missing version/response (spec 287-290), but no FR checks that the producing command is a real recipe vs a placeholder; add that AC || full review b_id codex-wave-009:10 (full-review-b-verify:208; full-review-b:96): amend_ac; added AC: MG-1044 FR-006 (spec 280-283) covers append-only recovery at artifact/index/terminal kill points (SC-004), not a packaging step failure or raw rc retention; extend the AC || full review b_id codex-wave-010:50 (full-review-b:119): amend_ac; added AC: A resumed generation cannot inherit another cell's tool activity; fallback cost estimates are labelled. pcps: fallback cost estimates labelled as estimates || full review pending_amend CX015-0359 (full-review-b-verify:209; full-review-b:688): amend_ac; added AC: MG-1044 FR-009 (spec 291-297) records seeds, models and release_sha (field_missing asserted, s9codes/expected.json:11) and FR-005 drops paths in the sanitized view, but token/cost limits and timeout are not record fields; add them to the AC || full review pending_amend CX015-0362 (full-review-b-verify:210; full-review-b:689): amend_ac; added AC: MG-1044 FR-009 (spec 291-297) records seeds, models and release_sha (field_missing asserted, s9codes/expected.json:11) and FR-005 drops paths in the sanitized view, but token/cost limits and timeout are not record fields; add them to the AC || full review pending_amend CX015-0382 (full-review-b-verify:211; full-review-b:690): amend_ac; added AC: MG-1044 FR-009 (spec 291-297) records seeds, models and release_sha (field_missing asserted, s9codes/expected.json:11) and FR-005 drops paths in the sanitized view, but token/cost limits and timeout are not record fields; add them to the AC || full review pending_amend CX015-0469 (full-review-b-verify:212; full-review-b:691): amend_ac; added AC: MG-1044 FR-009 (spec 291-297) records seeds, models and release_sha (field_missing asserted, s9codes/expected.json:11) and FR-005 drops paths in the sanitized view, but token/cost limits and timeout are not record fields; add them to the AC || full review pending_amend CX015-0479 (full-review-b-verify:213; full-review-b:692): amend_ac; added AC: MG-1044 FR-009 (spec 291-297) records seeds, models and release_sha (field_missing asserted, s9codes/expected.json:11) and FR-005 drops paths in the sanitized view, but token/cost limits and timeout are not record fields; add them to the AC || full review pending_amend CX016-0249 (full-review-b-verify:214; full-review-b:693): amend_ac; added AC: MG-1044 FR-009 (spec 291-297) records seeds, models and release_sha (field_missing asserted, s9codes/expected.json:11) and FR-005 drops paths in the sanitized view, but token/cost limits and timeout are not record fields; add them to the AC || full review pending_amend CX017-0022 (full-review-b-verify:215; full-review-b:694): amend_ac; added AC: MG-1044 FR-009 (spec 291-297) records seeds, models and release_sha (field_missing asserted, s9codes/expected.json:11) and FR-005 drops paths in the sanitized view, but token/cost limits and timeout are not record fields; add them to the AC || full review pending_amend CX017-0034 (full-review-b-verify:216; full-review-b:695): amend_ac; added AC: MG-1044 FR-009 (spec 291-297) records seeds, models and release_sha (field_missing asserted, s9codes/expected.json:11) and FR-005 drops paths in the sanitized view, but token/cost limits and timeout are not record fields; add them to the AC || full review pending_amend codex-wave-019:71 (full-review-b-verify:217; full-review-b:696): amend_ac; added AC: MG-1044 FR-009 (spec 291-297) records seeds, models and release_sha (field_missing asserted, s9codes/expected.json:11) and FR-005 drops paths in the sanitized view, but token/cost limits and timeout are not record fields; add them to the AC || full review pending_amend codex-wave-010:12 (full-review-b:785): amend_ac; added AC: offered, called and answered counted separately || full review research_a R-IDEA-30606 (research-a-review-07:115): delivered; covered by MG-1044 tests/evidence/kit/records.cmake:530-560 evidence.r8_kit_rec_fidelity_s8/_s9 (rates flagged, rules sha256 named, hash mismatch refused) || full review traces: a codex-wave-019:20 (work coded in pending MG-1044)",
         "Converge 2026-12-12: kit run writes lineage fields only; the fidelity fields of study arms are written by MG-1109 (T017). Clauses CX007-0255, codex-wave-009:10, codex-wave-010:50, codex-wave-010:12, CX015-0359, CX015-0362, CX015-0382, CX015-0469, CX015-0479, CX016-0249, CX017-0022, CX017-0034, codex-wave-019:71 moved to MG-3511 (2026-12-12); they are not covered by this feature.",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99442,10 +99465,10 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:14:20+00:00",
-      "updated_utc": "2026-12-18T22:26:35+00:00",
+      "updated_utc": "2026-12-19T03:47:41+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a CX012-0149 (a-review-l2:14): narrow or add acceptance for the residual",
@@ -99458,7 +99481,8 @@
         "full review 2026-12-12: full review b_id R-IDEA-8072 (full-review-b-verify:218; full-review-b:63): fits; covered by MG-1045 tests/evidence/kit/verify.cmake:114-144 (G rows P, D_lock, E vs hand values; G20 P 0/|L|, D_lock 8) ; add_test tests/evidence/CMakeLists.txt:409 evidence.r8_kit_ver_* || full review a CX012-0149 (a-review-l2:14): partial; residual to cover: feature pending; accent comparison not specified; MG-1045 pending; kick/bass accent comparison after coordinated edit not covered || full review pending_amend CX015-0318 (full-review-b:234): amend_ac; added AC: same section played with fades; gain, peak, loudness and renderer shown || full review pending_amend CX016-0295 (full-review-b:235): amend_ac; added AC: same section played with fades; gain, peak, loudness and renderer shown || full review pending_amend CX017-0018 (full-review-b:236): amend_ac; added AC: same section played with fades; gain, peak, loudness and renderer shown || full review pending_amend P-E-0150 (full-review-b:782): amend_ac; added AC: same-engine batches not significant; planted contraction detected at stated n || full review pending_amend RR19-0017 (full-review-b:783): amend_ac; added AC: same-engine batches not significant; planted contraction detected at stated n || full review research_a R-IDEA-30602 (research-a-review-07:113): delivered; covered by MG-1045 tests/oracles/lock/LockContract.cmake:252-255 product leg (ProductLeg.cmake, mg_evidence kit check vs oracle; product-divergences.json empty); tests/evidence/CMakeLists.txt:405 evidence.r8_kit_ver_* || full review research_a R-IDEA-30925 (research-a-review-08:3): partial; residual to cover: rendering is optional and operator renders are only copied; no loudness match is computed or asserted; MG-1045 still pending",
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): tasks and checklists complete and the work is in 598407af0, but a predecessor is not passed and there is no divergence note, so the ledger refuses pass; left pending",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99476,17 +99500,18 @@
       "spec_path": "specs/1046-mg-1046-kit-dev-corpus-promotion",
       "scope": "versioned dev corpus (synthetic public briefs), planted regression, promotion record `mg.kit.promotion/1`, corpus drift as a separate version; consumes F19 lifecycle. Handle F46 KIT-06; group G10 (Wave 2). Start: PRE. Files: tools/evidence/kit/promote, dev corpus under resources. Shared files: S9. Draft predecessors: MG-1045, MG-1069. Later-id ordering (kept out of the Dependency line): MG-1069",
       "acceptance": "R8F37-AC01, AC02, AC04, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:18:00+00:00",
-      "updated_utc": "2026-12-17T22:41:52+00:00",
+      "updated_utc": "2026-12-19T03:47:44+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99645,17 +99670,18 @@
       "spec_path": "specs/1051-mg-1051-typed-release-checklist-exact-candidate",
       "scope": "typed release checklist, release-readiness rewrite, exact-candidate binding, stale/rerun rules, RR4 authorization rule. Handle F41-A; group G12 (Wave 2). Start: PRE. Files: tools/repo_check/checks/release_readiness.cpp, checklist data, tests/governance/r8/release_*. Shared files: S1. Draft predecessors: MG-1004, MG-1002",
       "acceptance": "R8F42-AC01, R8F45-AC03, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:24:42+00:00",
-      "updated_utc": "2026-12-17T22:41:57+00:00",
+      "updated_utc": "2026-12-19T03:47:47+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99675,14 +99701,14 @@
       "spec_path": "specs/1052-mg-1052-disposable-candidate-checks",
       "scope": "disposable candidate checks: docs/Python-absent build with a planted read; mutation map and performance rows from F24/F27. Handle F41-B; group G12 (Wave 2). Start: PRE. Files: release checks (same files). Shared files: S1. Draft predecessors: MG-1051, MG-1007, MG-1008",
       "acceptance": "R8F42-AC02, AC04, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each | demo song opens, plays and exports inside installed package | installed exe runs workflow with assets and backends | installed mcp opens and edits real project",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:37:18+00:00",
-      "updated_utc": "2026-12-17T22:42:02+00:00",
+      "updated_utc": "2026-12-19T03:47:49+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review pending_amend CX011-0064 (full-review-b:761): add acceptance",
@@ -99690,7 +99716,8 @@
         "full review pending_amend CX011-0067 (full-review-b:773): add acceptance",
         "full review 2026-12-12: full review pending_amend CX011-0064 (full-review-b:761): amend_ac; added AC: demo song opens, plays and exports inside installed package || full review pending_amend CX014-0057 (full-review-b:763): amend_ac; added AC: installed exe runs workflow with assets and backends || full review pending_amend CX011-0067 (full-review-b:773): amend_ac; added AC: installed mcp opens and edits real project",
         "Clauses CX011-0064, CX014-0057, CX011-0067 moved to MG-3484 (2026-12-12); they are not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99708,18 +99735,19 @@
       "spec_path": "specs/1053-mg-1053-documentation-count-link-checks",
       "scope": "documentation count (39 passes, 40 fails, no docs-tree/root loophole), moved prose, config exception, links offline, spec absence, native independence. Handle F44; group G12 (Wave 2). Start: PRE (the real count applies after F43). Files: count/link checker (repo_check) on planted roots. Shared files: S1. Draft predecessors: MG-1006",
       "acceptance": "R8F44-AC01..AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T05:03:06+00:00",
-      "updated_utc": "2026-12-17T22:42:07+00:00",
+      "updated_utc": "2026-12-19T03:46:28+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review 2026-12-12: full review research_a R-IDEA-11200 (research-a-review-12:77): delivered; covered by MG-1053 tools/repo_check/checks/docs_count.cpp:416-433 (governance.r8_docs_count_selftest)",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99745,10 +99773,10 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T04:39:51+00:00",
-      "updated_utc": "2026-12-18T22:26:41+00:00",
+      "updated_utc": "2026-12-19T03:47:52+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR15-0008 (codex-handoff-2-review:211): narrow or add acceptance for the residual",
@@ -99769,7 +99797,8 @@
         "full review 2026-12-12: full review a RR15-0008 (codex-handoff-2-review:211): partial; residual to cover: MG-1054 pass not recorded on main || full review a RR15-0009 (codex-handoff-2-review:212): partial; residual to cover: Finding comparisons cover requested tempo; need exact change-location branch on actual output.; MG-1054 pass not recorded on main || full review b_id RR16-0009 (full-review-b-verify:229; full-review-b:48): amend_ac; added AC: section.exists today matches by position (test_structure_adherence.cpp:273-285), so the label case fails; MG-1054 FR-009 (spec 215-220) has no label-matching rule; add it as an AC || full review a CX012-0102 (a-review-l2:6): partial; residual to cover: feature pending; no mood-only false-positive fixture, no velocity clamp case, no conflict-severity mapping case; MG-1054 pending (not gated); velocity clipping and conflict severity mapping not specified or tested; velocity clamp scaling and conflict hard mapping not tested || full review pending_amend codex-wave-010:61 (full-review-b-verify:230; full-review-b:290): fits; covered by MG-1054 tests/core_standalone/findings_check.cpp:212 (actual E major, declared D minor both carried) ; add_test tests/findings.cmake:7 core.findings || full review pending_amend CX012-0221 (full-review-b:446): amend_ac; added AC: notes listed with location and duration || full review pending_amend CX013-0021 (full-review-b-verify:232; full-review-b:485): amend_ac; added AC: MG-1054 FR-008 (spec 209-214) gives one register.out_of_range finding per note, not low/high/time-in-range values; add the AC || full review pending_amend CX013-0300 (full-review-b:542): amend_ac; added AC: tempo unit and quarter equivalent shown || full review pending_amend CX012-0234 (full-review-b:686): amend_ac; added AC: each finding links to source bars; ambiguous key labelled || full review pending_amend CX008-0122 (full-review-b:720): amend_ac; added AC: missing and extra notes listed with location, counted once || full review pending_amend CX013-0278 (full-review-b:814): amend_ac; added AC: ambiguity flagged; denominator includes invalid songs || full review pending_amend CX012-0017 (full-review-b:862): amend_ac; added AC: metric reports insufficient input with denominator || full review pending_amend CX012-0028 (full-review-b:917): amend_ac; added AC: errors grouped by bar and rule || full review c R-B-0004 (full-review-b:1144): amend_ac; added AC: add AC to MG-1054 (F13-a Finding type, location format and actual-event checks): - Gap verified: expression.microtiming (metric_registry.cpp:188) counts onsets off the sixteenth grid, so a whole bar one sixteenth or eighth late stays on grid and is not flagged; no pulse-reset or s || full review c R-B-0006 (full-review-b:1145): amend_ac; added AC: add AC to MG-1054 (F13-a Finding type, location format and actual-event checks): - Gap verified: metric_texture.cpp (MG-265) is a neutral descriptor and states polyphony is not perceived voices (S061); no finding for more than three same-family lines; add as an advisory finding ty || full review c R-G-0007 (full-review-b:1151): amend_ac; added AC: add AC to MG-1054 (F13-a Finding type, location format and actual-event checks): - Same as R-B-0004 (S023 decision, source-register.md:227-233): on-grid late bars are not flagged; bar-located finding under pending MG-1054 (RS-005) || full review research_a R-IDEA-11621 (research-a-review-12:89): delivered; covered by MG-1054 tests/core_standalone/findings_check.cpp:176-181,222-224 (findings key case, K-tie) || full review research_a R-IDEA-11623 (research-a-review-12:90): delivered; covered by MG-1054 tests/core_standalone/findings_check.cpp:244-257 (tempo_metre: tempo change at bar 9 and metre at bar 13 violated)",
         "Clauses RR16-0009, CX012-0102, CX013-0300, CX008-0122, CX013-0278, CX012-0017, CX012-0028, R-B-0004, R-G-0007, R-B-0006 moved to MG-3490 (2026-12-12); they are not covered by this feature.",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99788,14 +99817,14 @@
       "spec_path": "specs/1055-mg-1055-inspector-findings",
       "scope": "inspector: hanging note (hard), intentional silence, register clash (advisory); findings in the inspector; opt-in `--findings` JSON. Handle F13-b; group G13 (Wave 3). Start: PRE. Files: src/shell/inspector.cpp (data and findings), src/cli/adherence_cli.cpp, studio_adherence.cpp. Shared files: S19, S20. Draft predecessors: MG-1054, MG-1038",
       "acceptance": "R8F21-AC01, AC02, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each | Inspector fixture asserts the proposed repair tick. Single-commit fix and all other note identities remain unverified.; fix revision changing only the note end not implemented | MG-1055 FR-005 (spec 150) filters findings by current selection (reverse direction); selecting the finding's notes in the piano roll is not in any FR | missing sections, bars or roles flagged incomplete | missing sections, bars or roles flagged incomplete | missing sections, bars or roles flagged incomplete | missing sections, bars or roles flagged incomplete | add AC to MG-1055 (F13-b Inspector findings and opt-in findings JSON): - Gap verified: no acknowledged-list or intentional-silence mark in src/analysis or src/mgl (git grep acknowledg: 0 hits there); pending MG-1055 already names an \"intentional silence\" inspector findin",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T04:39:56+00:00",
-      "updated_utc": "2026-12-17T22:42:16+00:00",
+      "updated_utc": "2026-12-19T03:47:56+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR22-0005 (codex-handoff-3-review:4): narrow or add acceptance for the residual",
@@ -99807,7 +99836,8 @@
         "full review c RR02-0006 (full-review-b:1162): add acceptance",
         "full review 2026-12-12: full review a RR22-0005 (codex-handoff-3-review:4): partial; residual to cover: Inspector fixture asserts the proposed repair tick. Single-commit fix and all other note identities remain unverified.; MG pending (not gated or recorded pass); fix revision changing only the note end not implemented || full review pending_amend RR16-0014 (full-review-b-verify:233; full-review-b:537): amend_ac; added AC: MG-1055 FR-005 (spec 150) filters findings by current selection (reverse direction); selecting the finding's notes in the piano roll is not in any FR || full review pending_amend R-IDEA-11519 (full-review-b:938): amend_ac; added AC: missing sections, bars or roles flagged incomplete || full review pending_amend R-IDEA-21010:child (full-review-b:939): amend_ac; added AC: missing sections, bars or roles flagged incomplete || full review pending_amend R-IDEA-22716 (full-review-b:940): amend_ac; added AC: missing sections, bars or roles flagged incomplete || full review pending_amend R-IDEA-23314 (full-review-b:941): amend_ac; added AC: missing sections, bars or roles flagged incomplete || full review c RR02-0006 (full-review-b:1162): amend_ac; added AC: add AC to MG-1055 (F13-b Inspector findings and opt-in findings JSON): - Gap verified: no acknowledged-list or intentional-silence mark in src/analysis or src/mgl (git grep acknowledg: 0 hits there); pending MG-1055 already names an \"intentional silence\" inspector findin",
         "Clauses RR16-0014, RR02-0006 moved to MG-3491 (2026-12-12); they are not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99856,14 +99886,14 @@
       "spec_path": "specs/1057-mg-1057-repair-inside-protected-scope-refused",
       "scope": "repair inside protected scope refused, or a scope change asked; original kept. Handle F13-c; group G13 (Wave 3). Start: PRE. Files: findings repair path. Shared files: none. Draft predecessors: MG-1054, MG-1059. Later-id ordering (kept out of the Dependency line): MG-1059",
       "acceptance": "R8F21-AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each | MG-1057 FR-004 (spec 97-102) carries code and canonical hash (not revision) for repair only; lock id + scope change asserted (findings_repair_check.cpp:95); 'every surface' and 'unlock only for lock refusals' need an AC | duplicate of CX015-0398: MG-1057 FR-004 (spec 97-102) gives code + hash for repair refusals only; cross-surface revision display and unlock-only-for-locks need an AC | edit applied, finding gone, independent check flags harmful repair | refusal names offending event and offers in-scope repair; oracle: pass when \"refusal names offending event and offers in-scope repair\" holds; planted run where it does not (test must reject) | MG-1057 FR-004 distinguishes repair.locked and repair.outside_scope (boundary) but has no role-permission refusal; add it to the AC",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T04:39:58+00:00",
-      "updated_utc": "2026-12-17T22:42:22+00:00",
+      "updated_utc": "2026-12-19T03:47:59+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review pending_amend CX015-0398 (full-review-b-verify:234; full-review-b:561): add acceptance",
@@ -99873,7 +99903,8 @@
         "full review pending_amend CX012-0043 (full-review-b-verify:236; full-review-b:915): add acceptance",
         "full review 2026-12-12: full review pending_amend CX015-0398 (full-review-b-verify:234; full-review-b:561): amend_ac; added AC: MG-1057 FR-004 (spec 97-102) carries code and canonical hash (not revision) for repair only; lock id + scope change asserted (findings_repair_check.cpp:95); 'every surface' and 'unlock only for lock refusals' need an AC || full review pending_amend CX016-0306 (full-review-b-verify:235; full-review-b:562): amend_ac; added AC: duplicate of CX015-0398: MG-1057 FR-004 (spec 97-102) gives code + hash for repair refusals only; cross-surface revision display and unlock-only-for-locks need an AC || full review pending_amend CX012-0114 (full-review-b:818): amend_ac; added AC: edit applied, finding gone, independent check flags harmful repair || full review pending_amend CX012-0045 (full-review-b:914): moved here from MG-1043; lock refusal naming the offending event is MG-1057's refusal surface || full review pending_amend CX012-0043 (full-review-b-verify:236; full-review-b:915): amend_ac; added AC: MG-1057 FR-004 distinguishes repair.locked and repair.outside_scope (boundary) but has no role-permission refusal; add it to the AC",
         "Clauses CX015-0398, CX016-0306, CX012-0114 moved to MG-3492 (2026-12-12); they are not covered by this feature. Clause CX012-0043 moved to MG-3493 (2026-12-12); it is not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99895,16 +99926,17 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T04:39:59+00:00",
-      "updated_utc": "2026-12-18T22:26:46+00:00",
+      "updated_utc": "2026-12-19T03:48:02+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id RR11-0030 (full-review-b-verify:237; full-review-b:34): add acceptance",
         "full review 2026-12-12: full review b_id RR11-0030 (full-review-b-verify:237; full-review-b:34): amend_ac; added AC: MG-1058 US1 (spec 55-60): A1 goes 0.875 -> 0.796875 under x0.82 (change 0.078) and the fix is the declaration, not the formula; 'same within 0.01' contradicts it; AC should be 'new declaration holds on A1 variants, old fails' || full review research_a R-IDEA-30626 (research-a-review-07:121): delivered; covered by MG-1058 tests/r6/metamorphic/relation_declarations_check.cpp:149 (velocity_scale known-change) and :205 (accent_alignment formula on planted fixtures); registered tests/core/CMakeLists.txt:1021",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99929,10 +99961,10 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T07:18:00+00:00",
-      "updated_utc": "2026-12-18T22:26:52+00:00",
+      "updated_utc": "2026-12-19T03:48:06+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR22-0002 (codex-handoff-2-review:242): narrow or add acceptance for the residual",
@@ -99948,7 +99980,8 @@
         "full review 2026-12-12: full review b_id RR02-0001 (full-review-b-verify:238; full-review-b:27): fits; covered by MG-1059 tests/core_standalone/regen_scope_check.cpp:2-5 (outside-scope and locked notes byte-identical; planted change refused) ; add_test tests/regen_scope.cmake:13 core.regen_scope_standalone || full review a RR22-0002 (codex-handoff-2-review:242): partial; residual to cover: Regen refusal verified at regen_scope_check.cpp:314, not entire alternative-list UI.; MG pending (not gated or recorded pass); refusal does not offer a strategy list || full review b_id CX013-0073 (full-review-b:146): amend_ac; added AC: Check an ABA return to the same revision with an approval pending. Reject stale approval and let the musician recover the draft while a read-only observer remains open. || full review a CX013-0121 (a-review-l2:35): partial; residual to cover: feature pending; MG-1059 pending (not gated); MG pending (not gated or recorded pass) || full review b_id CX014-0085 (full-review-b-verify:239; full-review-b:162): amend_ac; added AC: MG-1059 FR-004 (spec 189-194) reports counts removed/added/shortened/left out/clipped, not the list of preserved crossing notes; FR-006 stale refusal offers regenerating, not range reconfirmation || full review b_id CX014-0191 (full-review-b:170): amend_ac; added AC: Show separately whether section structure, its notes, or both are protected before proposing a change. Offer audition, extract a phrase and preserve a refused proposal as a branch. Named-editor test s || full review pending_amend codex-wave-010:4 (full-review-b:217): amend_ac; added AC: sent neighbour notes and changed notes listed. pcps: lists the neighbour notes actually sent (payload disclosure) || full review pending_amend R-B-0026 (full-review-b-verify:240; full-review-b:591): fits; covered by MG-1059 tests/core_standalone/regen_scope_check.cpp:9 (proposal accepted only via compare-and-commit; out-of-scope result refused) ; add_test tests/regen_scope.cmake:13 || full review pending_amend CX012-0025 (full-review-b:615): amend_ac; added AC: preview separates editable bars from context || full review pending_amend CX012-0040 (full-review-b:631): amend_ac; added AC: missing track and added notes on renamed track listed apart || full review pending_amend CX012-0016 (full-review-b:633): amend_ac; added AC: preview lists controller, tempo and chord marker changes beside notes || full review research_a R-IDEA-30610 (research-a-review-07:117): delivered; covered by MG-1059 tests/regen_scope.cmake:13 core.regen_scope_standalone (AC01 locks exact, AC02 crossing table, AC03 stale refusals, AC05 determinism); :16 core.regen_scope_oracle (oracle vs boundary_golden.txt) || full review research_a R-IDEA-10152 (research-a-review-12:45): partial; residual to cover: undo label carrying the track origin not asserted (report, log and strategy text are); contract update T031 open || full review research_a R-IDEA-10935 (research-a-review-12:68): delivered; covered by MG-1059 tests/core_standalone/regen_scope/RegenScopeOracle.cmake:1-8 (core.regen_scope_oracle); tests/core_standalone/regen_scope_check.cpp:111-120 || full review research_a R-IDEA-11619 (research-a-review-12:88): partial; residual to cover: the kit positive control P1 is still not_run needs_MG-1059 (tests/evidence/kit/controls.cmake:244,346)",
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): tasks and checklists complete and the work is in 598407af0, but a predecessor is not passed and there is no divergence note, so the ledger refuses pass; left pending",
         "decision 210 park 2026-12-17",
-        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it"
+        "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99966,14 +99999,14 @@
       "spec_path": "specs/1060-mg-1060-reject-undo-restore-exact-old",
       "scope": "reject and undo restores the exact old revision; imported owned hook locked while bass/drums are generated in scope. Handle F14-b; group G14 (Wave 3). Start: PRE. Files: edit.cpp (continuation). Shared files: S13. Draft predecessors: MG-1059",
       "acceptance": "R8F14-AC04 (= R8F21-AC05), AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each | Generic reject/undo hash evidence exists; instrument-scoped imported-hook flow needs targeted control | Compare real producer ability to keep hook while changing bass, including when requested scope is impossible, then report only completed actions and note changes. In separate cases change pre-humanize | MG-1060 FR-001..006 (spec 127-142) cover revision exactness and no-op reject (spec 110), not a diff/note-id delta display; add the AC",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T07:18:04+00:00",
-      "updated_utc": "2026-12-17T22:42:37+00:00",
+      "updated_utc": "2026-12-19T03:48:09+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR22-0003 (codex-handoff-2-review:243): narrow or add acceptance for the residual",
@@ -99982,7 +100015,8 @@
         "full review 2026-12-12: full review a RR22-0003 (codex-handoff-2-review:243): partial; residual to cover: Generic reject/undo hash evidence exists; instrument-scoped imported-hook flow needs targeted control.; MG pending (not gated or recorded pass) || full review b_id CX007-0067 (full-review-b:77): amend_ac; added AC: Compare real producer ability to keep hook while changing bass, including when requested scope is impossible, then report only completed actions and note changes. In separate cases change pre-humanize || full review pending_amend CX007-0011 (full-review-b-verify:242; full-review-b:553): amend_ac; added AC: MG-1060 FR-001..006 (spec 127-142) cover revision exactness and no-op reject (spec 110), not a diff/note-id delta display; add the AC",
         "Clause CX007-0067 moved to MG-3472 (2026-12-12); it is not covered by this feature. Clause CX007-0011 moved to MG-3494 (2026-12-12); it is not covered by this feature.",
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): tasks and checklists complete and the work is in 598407af0, but a predecessor is not passed and there is no divergence note, so the ledger refuses pass; left pending",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100000,14 +100034,14 @@
       "spec_path": "specs/1061-mg-1061-read-only-regioncontext-harmonic-rhythm",
       "scope": "read-only RegionContext; harmonic join, rhythm join, empty context. Handle F15-a; group G14 (Wave 3). Start: PRE. Files: include/.../region_context.h, src/generators/region_context.cpp, tests/core_standalone/region_context_check.cpp. Shared files: S13. Draft predecessors: MG-1060, MG-1063 (math.h). Later-id ordering (kept out of the Dependency line): MG-1063",
       "acceptance": "R8F15-AC01, AC02, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each | Region context and explicit conflict assertion cover refusal, not complete hand-table positive result | Extracted neighbour chord and next-note tested, realized musical preservation separate | sustain or empty space shown with reason; pedal across edit kept",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T07:18:05+00:00",
-      "updated_utc": "2026-12-17T22:42:43+00:00",
+      "updated_utc": "2026-12-19T03:48:13+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR15-0011 (codex-handoff-2-review:213): narrow or add acceptance for the residual",
@@ -100015,7 +100049,8 @@
         "full review pending_amend CX008-0110 (full-review-b:671): add acceptance",
         "full review 2026-12-12: full review a RR15-0011 (codex-handoff-2-review:213): partial; residual to cover: Region context and explicit conflict assertion cover refusal, not complete hand-table positive result.; MG pending (not gated or recorded pass) || full review a RR18-0016 (codex-handoff-2-review:234): partial; residual to cover: Extracted neighbour chord and next-note tested, realized musical preservation separate.; MG pending (not gated or recorded pass) || full review pending_amend CX008-0110 (full-review-b:671): amend_ac; added AC: sustain or empty space shown with reason; pedal across edit kept",
         "Clauses RR15-0011, RR18-0016, CX008-0110 moved to MG-3495 (2026-12-12); they are not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100034,19 +100069,20 @@
       "spec_path": "specs/1062-mg-1062-motif-continuity-constraint-conflict-fair",
       "scope": "motif continuity, constraint conflict, fair two-arm comparison registered as kit operations. Handle F15-b; group G14 (Wave 3). Start: PRE. Files: variant_jobs.cpp context mode, F46 arm registration. Shared files: S14. Draft predecessors: MG-1061, MG-1072 (variant_jobs order), MG-1043. Later-id ordering (kept out of the Dependency line): MG-1072",
       "acceptance": "R8F15-AC03, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each | each constraint reported; attempts retained",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T10:54:41+00:00",
-      "updated_utc": "2026-12-17T22:42:48+00:00",
+      "updated_utc": "2026-12-19T03:48:16+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review pending_amend CX014-0224 (full-review-b:813): add acceptance",
         "full review 2026-12-12: full review b_id CX012-0104 (full-review-b-verify:243; full-review-b:124): fits; covered by MG-1062 tests/core_standalone/motif_continuity_check.cpp (hook offsets/steps, planted conflicts refused) ; add_test tests/regen_scope.cmake:49 core.motif_continuity || full review pending_amend CX014-0224 (full-review-b:813): amend_ac; added AC: each constraint reported; attempts retained",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100067,14 +100103,14 @@
       "spec_path": "specs/1063-mg-1063-rhythm-guide-swing-accents",
       "scope": "rhythm guide type; swing; kick/bass accent relationship; energy/space; coordinated branch; guided bass as a new operation version. Handle F18-a (slice 1); group G15 (Wave 3). Start: PRE. Files: bass_interaction.*, rhythm_guide.* (new), tests/core_standalone/rhythm_guide_check.cpp. Shared files: S13b. Draft predecessors: MG-1010, MG-1054, MG-1068 (coordinated flag), MG-1037; MG-1044 (soft, paired DEV-X1 run). Later-id ordering (kept out of the Dependency line): MG-1068",
       "acceptance": "R8F18-AC01, AC02, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each | In the exported SMF only the lead's downbeat onsets move by 30 ms; offbeats and drum onsets are unchanged; fails if: The option shifts every lead onset uniformly, or moves offbeats or drums (the unifo | Shift one planted kick and inspect independent exported notes; protection of bass alone leaves possibility that density budget drops source kick. Exercise weak kick/strong bass over budget and compare | Verify a scoped generation preserves declared pitch bounds and uses optional kick/bass guide after combined merge. A configured test or branch present does not establish rendered output or complete ga | MG-1063 FR-006 and SC-002 (spec 171-174, 201-203) require the bass set to differ from the kick set (complementary onsets); a plan-level follow-drums field is not specified | duplicate of P-E-0210: MG-1063 SC-002 (spec 201-203) expects bass onsets that differ from the kick set; restate the AC | beat-2 delay and subdivision swing set separately | varying swing, dissonance and exclusion regions each marked implemented or not | bass onsets consistently late by stated amount | MG-1063 FR-006 (spec 171-174) reports shared/complementary onsets and findings but no shifted control; add the AC",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T09:07:59+00:00",
-      "updated_utc": "2026-12-17T22:42:53+00:00",
+      "updated_utc": "2026-12-19T03:48:19+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id RR12-0015/b1 (full-review-b:35): add acceptance",
@@ -100088,7 +100124,8 @@
         "full review pending_amend CX012-0077 (full-review-b-verify:248; full-review-b:853): add acceptance",
         "full review 2026-12-12: full review b_id RR12-0015/b1 (full-review-b:35): amend_ac; added AC: In the exported SMF only the lead's downbeat onsets move by 30 ms; offbeats and drum onsets are unchanged; fails if: The option shifts every lead onset uniformly, or moves offbeats or drums (the unifo || full review b_id RR14-0009 (full-review-b-verify:244; full-review-b:36): fits; covered by MG-1063 tests/core_standalone/rhythm_guide_check.cpp:350 (report note 'coordinated kick-bass route') and parity section SC-004 ; add_test tests/rhythm_guide.cmake:8 core.rhythm_guide || full review b_id RR15-0015 (full-review-b-verify:245; full-review-b:43): fits; covered by MG-1063 tests/core_standalone/rhythm_guide_check.cpp:368 (every kick has a bass onset per section, SC-005) ; add_test tests/rhythm_guide.cmake:8 || full review b_id CX012-0107 (full-review-b:127): amend_ac; added AC: Shift one planted kick and inspect independent exported notes; protection of bass alone leaves possibility that density budget drops source kick. Exercise weak kick/strong bass over budget and compare || full review b_id CX012-0153 (full-review-b:137): amend_ac; added AC: Verify a scoped generation preserves declared pitch bounds and uses optional kick/bass guide after combined merge. A configured test or branch present does not establish rendered output or complete ga || full review pending_amend P-E-0210 (full-review-b-verify:246; full-review-b:419): amend_ac; added AC: MG-1063 FR-006 and SC-002 (spec 171-174, 201-203) require the bass set to differ from the kick set (complementary onsets); a plan-level follow-drums field is not specified || full review pending_amend RR19-0032 (full-review-b-verify:247; full-review-b:420): amend_ac; added AC: duplicate of P-E-0210: MG-1063 SC-002 (spec 201-203) expects bass onsets that differ from the kick set; restate the AC || full review pending_amend CX012-0146 (full-review-b:593): amend_ac; added AC: beat-2 delay and subdivision swing set separately || full review pending_amend CX011-0074 (full-review-b:812): amend_ac; added AC: varying swing, dissonance and exclusion regions each marked implemented or not || full review pending_amend codex-wave-010:227 (full-review-b:838): amend_ac; added AC: bass onsets consistently late by stated amount || full review pending_amend CX012-0077 (full-review-b-verify:248; full-review-b:853): amend_ac; added AC: MG-1063 FR-006 (spec 171-174) reports shared/complementary onsets and findings but no shifted control; add the AC || full review research_a R-IDEA-10826 (research-a-review-12:61): delivered; covered by MG-1063 tests/core_standalone/rhythm_guide_check.cpp:400-435 (kick lock after groove and humanize), :27-56 (default-route parity hashes)",
         "Clauses RR12-0015, CX012-0107, CX012-0153, CX012-0146, CX011-0074, codex-wave-010:227 moved to MG-3496 (2026-12-12); they are not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100106,18 +100143,19 @@
       "spec_path": "specs/1064-mg-1064-dynamics-curve-articulation",
       "scope": "dynamics curve (locked lead exact), articulation. Handle F18-b (slice 2); group G15 (Wave 3). Start: PRE (code); WIN (listening). Files: rhythm_guide.*, bass_interaction.*. Shared files: none. Draft predecessors: MG-1063; pop listening (owner session)",
       "acceptance": "R8F18-AC03, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T09:08:00+00:00",
-      "updated_utc": "2026-12-17T22:42:59+00:00",
+      "updated_utc": "2026-12-19T03:48:23+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review 2026-12-12: full review b_id RR16-0013 (full-review-b-verify:249; full-review-b:49): fits; covered by MG-1064 tests/core_standalone/dynamics_articulation_check.cpp:86 (start/pitch/duration unchanged) and locked-lead refusal (SC-002) ; add_test tests/dynamics_articulation.cmake:7 core.dynamics_articulation",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100135,14 +100173,14 @@
       "spec_path": "specs/1065-mg-1065-seven-eight-additive-meter",
       "scope": "7/8 2+2+3 through additiveMeter and a non-4/4 drum pattern; no 4/4 fallback. Handle F18-c (slice 3, after POP-06); group G15 (Wave 3). Start: PRE. Files: drum pattern units. Shared files: S13b. Draft predecessors: MG-1064",
       "acceptance": "R8F18-AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each | Compare same MIDI intended as 3+2+2 vs 2+2+3; if declared beat grouping exists elsewhere check role honors it. Test swing/triplet guide against on-grid reward and whether next regenerated section unex | Control subdivision and kit-piece density independently. Inspect actual kick accents and hi-hat counts on both odd meters, not just the time-signature label | Invite arranger to preserve a kick/bass relationship while regenerating hats in an additive meter; compare per-role beat profiles in the actual grouping. Audition a tempo-dependent soloist delay again",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T09:08:01+00:00",
-      "updated_utc": "2026-12-17T22:43:04+00:00",
+      "updated_utc": "2026-12-19T03:48:27+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id CX008-0091 (full-review-b:90): add acceptance",
@@ -100150,7 +100188,8 @@
         "full review b_id CX014-0169 (full-review-b:168): add acceptance",
         "full review 2026-12-12: full review a RR22-0012 (codex-handoff-3-review:11): partial; residual to cover: MG pending (not gated or recorded pass) || full review b_id CX008-0091 (full-review-b:90): amend_ac; added AC: Compare same MIDI intended as 3+2+2 vs 2+2+3; if declared beat grouping exists elsewhere check role honors it. Test swing/triplet guide against on-grid reward and whether next regenerated section unex || full review b_id CX013-0293 (full-review-b:159): amend_ac; added AC: Control subdivision and kit-piece density independently. Inspect actual kick accents and hi-hat counts on both odd meters, not just the time-signature label. || full review b_id CX014-0169 (full-review-b:168): amend_ac; added AC: Invite arranger to preserve a kick/bass relationship while regenerating hats in an additive meter; compare per-role beat profiles in the actual grouping. Audition a tempo-dependent soloist delay again",
         "Clauses CX008-0091, CX013-0293, CX014-0169 moved to MG-3497 (2026-12-12); they are not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100170,21 +100209,22 @@
       "spec_path": "specs/1066-mg-1066-eight-bar-source-song",
       "scope": "8-bar source to song (one composer: role runner + harmony step extracted from song.cpp keeping F18's branch), role dropout, transitions, baseline arm. Handle F17-a; group G15 (Wave 3). Start: PRE. Files: include/.../arrange/song_from_source.h, src/arrange/song_from_source.cpp, check test. Shared files: S13b. Draft predecessors: MG-1063, MG-1054, MG-1068, MG-1044. Later-id ordering (kept out of the Dependency line): MG-1068",
       "acceptance": "R8F17-AC01, AC03, AC04, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each | Source fixture compares exact locked hook tuples and section timings, and independently checks drum dropout. It does not require one whole unchanged section across all roles | Hand compare all protected source events/chords, energy contrast only when requested and sustained drum spill across nominally silent section. Proper-length identical repeats can satisfy F13 form leng",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T09:08:01+00:00",
-      "updated_utc": "2026-12-17T22:43:09+00:00",
+      "updated_utc": "2026-12-19T03:48:29+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR22-0013 (codex-handoff-3-review:12): narrow or add acceptance for the residual",
         "full review b_id CX012-0106 (full-review-b:126): add acceptance",
         "full review 2026-12-12: full review b_id RR15-0013 (full-review-b-verify:250; full-review-b:42): fits; covered by MG-1066 tests/core_standalone/song_from_source_check.cpp (64-bar tick table, protected source notes exact, SC-001) ; add_test tests/song_from_source.cmake:7 core.song_from_source || full review a RR22-0013 (codex-handoff-3-review:12): partial; residual to cover: Source fixture compares exact locked hook tuples and section timings, and independently checks drum dropout. It does not require one whole unchanged section across all roles.; MG pending (not gated or recorded pass) || full review b_id CX012-0106 (full-review-b:126): amend_ac; added AC: Hand compare all protected source events/chords, energy contrast only when requested and sustained drum spill across nominally silent section. Proper-length identical repeats can satisfy F13 form leng",
         "Clauses RR22-0013, CX012-0106 moved to MG-3498 (2026-12-12); they are not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100203,17 +100243,18 @@
       "spec_path": "specs/1067-mg-1067-odd-meter-long-form-song",
       "scope": "odd meter (3/4, 7/8 to 4/4 form, pickup policy), long form. Handle F17-b; group G15 (Wave 3). Start: PRE. Files: song_from_source.*. Shared files: S13b. Draft predecessors: MG-1066, MG-1065",
       "acceptance": "R8F17-AC02, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T09:08:02+00:00",
-      "updated_utc": "2026-12-17T22:43:15+00:00",
+      "updated_utc": "2026-12-19T03:48:32+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100235,20 +100276,21 @@
       "spec_path": "specs/1068-mg-1068-recipes-interface-validation-cli-mcp",
       "scope": "recipes.h interface (published as a contract first), stable ids, recipe validation (role/range/tempo, invalid pairing refused), `recipes validate` CLI, MCP recipe tools. Handle F19-a; group G16 (Wave 3). Start: PRE. Files: include/.../generators/recipes.h, src/generators/recipes.cpp, src/cli/recipes_cli.cpp, src/mcp/recipe_tools.cpp, tests. Shared files: S20, S17. Draft predecessors: MG-1010, MG-1018, MG-1023, MG-1030, MG-1032",
       "acceptance": "R8F19-AC01, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each | Recover task-specific controls or playable examples from original recipes and real failures before collapsing to one dashboard. Check if curated collection includes a played, edited and retained examp",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T08:21:30+00:00",
-      "updated_utc": "2026-12-17T22:43:21+00:00",
+      "updated_utc": "2026-12-19T03:48:35+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id CX007-0073 (full-review-b:79): add acceptance",
         "full review 2026-12-12: full review b_id RR15-0017 (full-review-b-verify:251; full-review-b:44): fits; covered by MG-1068 tests/core_standalone/recipes_check.cpp:5-6 (every pitched note inside declared range, identical SMF bytes per seed) ; add_test tests/generators/CMakeLists.txt:132 core.recipes || full review b_id CX007-0073 (full-review-b:79): amend_ac; added AC: Recover task-specific controls or playable examples from original recipes and real failures before collapsing to one dashboard. Check if curated collection includes a played, edited and retained examp || full review b_id CX012-0108 (full-review-b-verify:252; full-review-b:128): fits; covered by MG-1068 tests/core_standalone/recipes_check.cpp:5-6,69-71 (range validation findings and in-range composed notes) ; add_test tests/generators/CMakeLists.txt:132",
         "Clause CX007-0073 moved to MG-3499 (2026-12-12); it is not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100267,18 +100309,19 @@
       "spec_path": "specs/1069-mg-1069-recipe-lifecycle-promotion",
       "scope": "lifecycle: role-specific promotion, evidence grade, retirement with external callers, version change pairs; separate lifecycle table. Handle F19-b; group G16 (Wave 3). Start: PRE. Files: recipes.* lifecycle, promotion writes through the kit. Shared files: none. Draft predecessors: MG-1068, MG-1044",
       "acceptance": "R8F19-AC02, AC04, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T08:45:27+00:00",
-      "updated_utc": "2026-12-17T22:43:26+00:00",
+      "updated_utc": "2026-12-19T03:48:38+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review 2026-12-12: full review b_id codex-wave-009:37/b1 (full-review-b-verify:254; full-review-b:101): fits; covered by MG-1069 tests/core_standalone/recipe_lifecycle_check.cpp:120 (grade technical) and :164 (grade listening refused recipe.lifecycle.no_listening_evidence) ; add_test tests/generators/CMakeLists.txt:138 core.recipe_lifecycle",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100297,14 +100340,14 @@
       "spec_path": "specs/1070-mg-1070-motif-identity-hook-answer-rhythmic",
       "scope": "motif identity: literal hook answer, rhythmic variation, phrase ending; `figureFromNotes`. Handle F16-a; group G16 (Wave 3). Start: PRE. Files: motif_develop.* (new), motif_transforms.* (F16 single writer). Shared files: none. Draft predecessors: MG-1059 (API), MG-1054",
       "acceptance": "R8F16-AC01, AC02, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each | augmentation, inversion and fragmentation preview against linked copy | return, variation, acceleration and contrast offered | contour and rhythm kept; chord fit shown per note",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T07:18:06+00:00",
-      "updated_utc": "2026-12-17T22:43:31+00:00",
+      "updated_utc": "2026-12-19T03:48:40+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review pending_amend CX011-0002 (full-review-b:430): add acceptance",
@@ -100312,7 +100355,8 @@
         "full review pending_amend CX012-0003 (full-review-b:609): add acceptance",
         "full review 2026-12-12: full review b_id RR15-0012 (full-review-b-verify:255; full-review-b:41): fits; covered by MG-1070 tests/core_standalone/motif_develop_check.cpp:3-4,75-85 (diatonic/real answers vs hand pair tables, hook exact, out-of-range refused) ; add_test tests/regen_scope.cmake:57 core.motif_develop_standalone || full review pending_amend CX012-0231 (full-review-b-verify:256; full-review-b:429): fits; covered by MG-1070 tests/core_standalone/motif_develop_check.cpp (relation report per source/developed pair) ; add_test tests/regen_scope.cmake:57 || full review pending_amend CX011-0002 (full-review-b:430): amend_ac; added AC: augmentation, inversion and fragmentation preview against linked copy || full review pending_amend CX013-0292 (full-review-b:438): amend_ac; added AC: return, variation, acceleration and contrast offered || full review pending_amend CX012-0003 (full-review-b:609): amend_ac; added AC: contour and rhythm kept; chord fit shown per note || full review pending_amend CX016-0061 (full-review-b-verify:257; full-review-b:876): fits; covered by MG-1070 tests/core_standalone/motif_develop_check.cpp (rhythm relations vs worked tick table, SC-002) ; add_test tests/regen_scope.cmake:57",
         "Clauses CX011-0002, CX013-0292, CX012-0003 moved to MG-3500 (2026-12-12); they are not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100330,19 +100374,20 @@
       "spec_path": "specs/1071-mg-1071-imported-motif-audition-mgl-fold",
       "scope": "imported motif, constraint conflict, audition; opt-in MGL fold diagnostic; `relation` field on melody.vary. Handle F16-b; group G16 (Wave 3). Start: PRE. Files: src/mgl/directives.cpp, src/mcp/melody_tools.cpp. Shared files: S20b. Draft predecessors: MG-1070",
       "acceptance": "R8F16-AC04, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T07:18:06+00:00",
-      "updated_utc": "2026-12-17T22:43:35+00:00",
+      "updated_utc": "2026-12-19T03:48:43+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review 2026-12-12: full review b_id CX012-0105 (full-review-b-verify:258; full-review-b:125): fits; covered by MG-1071 tests/core_standalone/motif_import_check.cpp (audition pair A/B/tie/neither form, relation object vs hand) ; add_test tests/regen_scope.cmake:72 core.motif_import_standalone",
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): tasks and checklists complete and the work is in 598407af0, but a predecessor is not passed and there is no divergence note, so the ledger refuses pass; left pending",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100397,21 +100442,22 @@
       "spec_path": "specs/1073-mg-1073-audition-panels-duplicates-difference-stop",
       "scope": "panels show duplicates and factual difference; stop/cancel all-notes-off; AI refusal journey. Handle F20-b; group G17 (Wave 3). Start: PRE (AC05 assertion: X06). Files: src/gui/{ab_audition_controller,ab_audition_panel,compare_dock,candidate_decisions_panel,variant_generation_panel}.*. Shared files: none. Draft predecessors: MG-1072; MG-1078 (AC05 no-send boundary). Later-id ordering (kept out of the Dependency line): MG-1078",
       "acceptance": "R8F20-AC03 (UI), AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each | Compare backend event termination and actual silence, plus changed pitches/bars. Switch order and panel differences alone cannot establish silence. The logical stop test checks per-channel all-notes-off and release count | Candidate audition affordances: cue to the changed section; show peak-limited warnings and padding, and preserve original and gain-matched audition. Test a long silent intro and a high crest-factor no",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T10:31:23+00:00",
-      "updated_utc": "2026-12-17T22:43:44+00:00",
+      "updated_utc": "2026-12-19T03:48:46+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR22-0008 (codex-handoff-3-review:7): narrow or add acceptance for the residual",
         "full review b_id CX007-0052 (full-review-b:75): add acceptance",
         "full review 2026-12-12: full review a RR22-0008 (codex-handoff-3-review:7): partial; residual to cover: Compare backend event termination and actual silence, plus changed pitches/bars. Switch order and panel differences alone cannot establish silence. The logical stop test checks per-channel all-notes-off and release count.; MG pending (not gated or recorded pass) || full review b_id CX007-0052 (full-review-b:75): amend_ac; added AC: Candidate audition affordances: cue to the changed section; show peak-limited warnings and padding, and preserve original and gain-matched audition. Test a long silent intro and a high crest-factor no || full review pending_amend RR01-0005 (full-review-b-verify:261; full-review-b:317): fits; covered by MG-1073 tests/gui/test_ab_audition.cpp:334-392 (note-offs before switch, all-notes-off on stop) and tests/gui/test_variant_generation_panel.cpp:157 (accepted song unchanged) ; registered tests/candidate_comparison.cmake:44",
         "Clause CX007-0052 moved to MG-3502 (2026-12-12); it is not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100430,14 +100476,14 @@
       "spec_path": "specs/1074-mg-1074-first-song-task-path-audit",
       "scope": "task-path audit, redundant-step removal, first-song path with audition/export in Compose. Handle F23-1; group G17 (Wave 3). Start: PRE. Files: quick_start_wizard.cpp, level_presenter.cpp, studio_shell.cpp. Shared files: S19. Draft predecessors: MG-1072, MG-1055",
       "acceptance": "R8F23-AC01 (automated) (round8-master-plan.md section 6); the feature's spec names the tests for each | Existing task-path visibility assertions are partial proof; keyboard path needs exact observation.; keyboard-only journey is MG-1076 scope | clean icon launch not covered; icon launch vs CLI workspace and draft persistence not distinguished | proposals tab raised with new proposals",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:43:51+00:00",
+      "updated_utc": "2026-12-19T03:48:49+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR15-0022 (codex-handoff-2-review:218): narrow or add acceptance for the residual",
@@ -100445,7 +100491,8 @@
         "full review pending_amend RR28-0005 (full-review-b:533): add acceptance",
         "full review 2026-12-12: full review a RR15-0022 (codex-handoff-2-review:218): partial; residual to cover: Existing task-path visibility assertions are partial proof; keyboard path needs exact observation.; MG pending (not gated or recorded pass); keyboard-only journey is MG-1076 scope || full review b_id CX013-0119 (full-review-b-verify:262; full-review-b:149): fits; covered by MG-1074 tests/gui/test_first_song_task_path.cpp:8-9,128-143 (key-only run, interaction counts, task log) ; registered tests/qt/CMakeLists.txt:465 || full review a CX014-0064 (a-review-l2:103): partial; residual to cover: feature pending; MG-1074 pending (not gated); clean icon launch not covered; MG pending (not gated or recorded pass); icon launch vs CLI workspace and draft persistence not distinguished || full review pending_amend RR28-0005 (full-review-b:533): amend_ac; added AC: proposals tab raised with new proposals || full review pending_amend CX012-0137 (full-review-b-verify:263; full-review-b:685): fits; covered by MG-1074 tests/core_standalone/shell_simple_check.cpp:168-169 (playback unavailable keeps export available) and tests/gui/test_first_song_task_path.cpp:61 (audioDevice false) ; add_test tests/shell.cmake:22 core.shell_simple",
         "Clauses CX014-0064, RR28-0005 moved to MG-3503 (2026-12-12); they are not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100464,18 +100511,19 @@
       "spec_path": "specs/1075-mg-1075-develop-idea-task-path",
       "scope": "develop-idea path: import, lock, accompany, accept/undo scope display, stale-revision message. Handle F23-2; group G17 (Wave 3). Start: PRE. Files: studio_shell.cpp, mainwindow.cpp (non-regen parts). Shared files: S19. Draft predecessors: MG-1074, MG-1060",
       "acceptance": "R8F23-AC02 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:43:56+00:00",
+      "updated_utc": "2026-12-19T03:48:52+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review 2026-12-12: full review b_id RR15-0010 (full-review-b-verify:264; full-review-b:40): fits; covered by MG-1075 tests/core_standalone/develop_idea_check.cpp:112-117 (changes, protected, role default (no recorded engine), undo text) ; add_test tests/shell.cmake:191 core.develop_idea",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100493,14 +100541,14 @@
       "spec_path": "specs/1076-mg-1076-keyboard-journeys-focus-small-window",
       "scope": "keyboard journeys, focus loss, small window, large font. Handle F23-3; group G17 (Wave 3). Start: PRE. Files: src/shell/responsive.*, inspector.cpp UI parts, tests/gui/. Shared files: S19. Draft predecessors: MG-1075",
       "acceptance": "R8F23-AC03, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each | MG-1076 FR-005 (spec 139-144) checks critical controls visible/unclipped at 3 text sizes; pitch-label scaling and unchanged time zoom are not specified | MG-1076 FR-005 lists Compose controls (Import, Add bass and drums, Export, Lock hook, Accept); display scale is MG-402 (spec 171); extend the list or move to new | MG-1076 FR-002 (spec 131) accessible names on task-path controls; mnemonics are read but Compare A/B is not on its paths | MG-1076 has no FR on menu access-key routing per shell; add as AC (or documentation correction) | test covers hearing and accepting, not only reaching control | ctrl+2 and ctrl+tab entries match studio behaviour",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:44:01+00:00",
+      "updated_utc": "2026-12-19T03:48:55+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id CX014-0036 (full-review-b-verify:268; full-review-b:161): add acceptance",
@@ -100511,7 +100559,8 @@
         "full review pending_amend CX011-0051 (full-review-b:779): add acceptance",
         "full review 2026-12-12: full review b_id CX013-0106 (full-review-b-verify:267; full-review-b:148): fits; covered by MG-1076 tests/gui/test_access_task_paths.cpp:362 focusCases (5 focus-loss cases end on documented target, SC-002) ; registered via tests/qt/CMakeLists.txt GUI test list || full review b_id CX014-0036 (full-review-b-verify:268; full-review-b:161): amend_ac; added AC: MG-1076 FR-005 (spec 139-144) checks critical controls visible/unclipped at 3 text sizes; pitch-label scaling and unchanged time zoom are not specified || full review b_id CX014-0127 (full-review-b-verify:269; full-review-b:164): amend_ac; added AC: MG-1076 FR-005 lists Compose controls (Import, Add bass and drums, Export, Lock hook, Accept); display scale is MG-402 (spec 171); extend the list or move to new || full review b_id CX014-0139 (full-review-b-verify:270; full-review-b:166): amend_ac; added AC: MG-1076 FR-002 (spec 131) accessible names on task-path controls; mnemonics are read but Compare A/B is not on its paths || full review b_id CX014-0162 (full-review-b-verify:271; full-review-b:167): amend_ac; added AC: MG-1076 has no FR on menu access-key routing per shell; add as AC (or documentation correction) || full review pending_amend RR17-0006 (full-review-b-verify:274; full-review-b:679): fits; covered by MG-1076 tests/gui/test_access_task_paths.cpp:363 layoutCells (critical controls visible and unclipped); proposed planted tabbed-dock layout must fail naming the hidden control || full review pending_amend CX014-0053 (full-review-b:721): amend_ac; added AC: test covers hearing and accepting, not only reaching control || full review pending_amend CX011-0051 (full-review-b:779): amend_ac; added AC: ctrl+2 and ctrl+tab entries match studio behaviour",
         "Clauses CX014-0036, CX014-0127, CX014-0139, CX014-0162, CX014-0053 moved to MG-3504 (2026-12-12); they are not covered by this feature.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100530,14 +100579,14 @@
       "spec_path": "specs/1077-mg-1077-recovery-messages-invalid-brief-export",
       "scope": "recovery messages for invalid brief and export failure (cause and action, project intact, no resend). Handle F23-4; group G17 (Wave 3). Start: PRE (after F11/F22 text). Files: export_assistant_dialog.cpp, mainwindow export actions. Shared files: S16, S17, S19. Draft predecessors: MG-1076, MG-1041, MG-1091. Later-id ordering (kept out of the Dependency line): MG-1091",
       "acceptance": "R8F23-AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each | Check permission cause, exact directory, alternative destination and before/after song hash together. Catalogue action and UI routing cover components. The test hashes song and revision, but passes empty RecoveryFacts for read-only destinations | refused action named; song state unchanged. pcps: redirect refused (host/redirect allowlist); song state unchanged | saved project found with its location and recovery state",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:44:06+00:00",
+      "updated_utc": "2026-12-19T03:48:57+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR22-0014 (codex-handoff-3-review:13): narrow or add acceptance for the residual",
@@ -100546,7 +100595,8 @@
         "full review 2026-12-12: full review a RR22-0014 (codex-handoff-3-review:13): partial; residual to cover: Check permission cause, exact directory, alternative destination and before/after song hash together. Catalogue action and UI routing cover components. The test hashes song and revision, but passes empty RecoveryFacts for read-only destinations.; MG pending (not gated or recorded pass) || full review pending_amend CX008-0242 (full-review-b:229): amend_ac; added AC: refused action named; song state unchanged. pcps: redirect refused (host/redirect allowlist); song state unchanged || full review pending_amend CX016-0101 (full-review-b:681): amend_ac; added AC: saved project found with its location and recovery state",
         "Clauses CX016-0101, RR22-0014 moved to MG-3505 (2026-12-12); they are not covered by this feature.",
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): tasks and checklists complete and the work is in 598407af0, but a predecessor is not passed and there is no divergence note, so the ledger refuses pass; left pending",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100692,14 +100742,14 @@
       "spec_path": "specs/1080-mg-1080-payload-minimisation-leak-checks-through",
       "scope": "payload minimisation and leak checks through the F10 scanner. Handle F39-C; group G18 (Wave 4). Start: X06 (code may be drafted PRE on the branch). Files: redaction call sites on the provider path. Shared files: S15. Draft predecessors: MG-1031, MG-1078",
       "acceptance": "R8F39-AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each | 2 MB withheld case not confirmed | planted details recalled at 0.9; few false flags; no outbound connection. pcps: local detection, no outbound connection; flagged details must not be logged unredacted | planted details recalled at 0.9; few false flags; no outbound connection. pcps: as row 223",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T08:33:58+00:00",
-      "updated_utc": "2026-12-17T22:44:10+00:00",
+      "updated_utc": "2026-12-19T03:49:00+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR04-0014 (full-review-a:93): narrow or add acceptance for the residual",
@@ -100707,7 +100757,8 @@
         "full review pending_amend RR19-0027 (full-review-b:226): add acceptance",
         "full review 2026-12-12: full review a RR04-0014 (full-review-a:93): partial; residual to cover: MG pending (not gated or recorded pass); 2 MB withheld case not confirmed || full review pending_amend P-E-0152 (full-review-b:225): amend_ac; added AC: planted details recalled at 0.9; few false flags; no outbound connection. pcps: local detection, no outbound connection; flagged details must not be logged unredacted || full review pending_amend RR19-0027 (full-review-b:226): amend_ac; added AC: planted details recalled at 0.9; few false flags; no outbound connection. pcps: as row 223",
         "NOT DONE here: clauses P-E-0152, RR19-0027 moved to MG-3470 (2026-12-12); they are not covered by this feature. MG-3470 starts early in the cleanup phase.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100726,17 +100777,18 @@
       "spec_path": "specs/1081-mg-1081-paid-program-split",
       "scope": "move real_validation out of mg_qt_tests into mg_real_run; the paid program is never a test. Handle F39-D (with F27-C); group G18 (Wave 4). Start: X06. Files: new mg_real_run target, tests/qt registration. Shared files: S5, S6. Draft predecessors: MG-1078, MG-1013",
       "acceptance": "paid program split (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T08:37:08+00:00",
-      "updated_utc": "2026-12-17T22:44:13+00:00",
+      "updated_utc": "2026-12-19T03:49:03+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100755,17 +100807,18 @@
       "spec_path": "specs/1082-mg-1082-mg-965-reconciliation-thin-wrapper",
       "scope": "MG-965 state reconciled (T007..T009 mismatches, PM decision), thin wrappers replaced, Paper v1 path. Handle F35-A; group G18 (Wave 4). Start: X06. Files: scripts/experiments/{run_experiment,studio,evidence,freeze,corpus,smf}.py, tests/governance/r7/thin_wrappers_*. Shared files: S8. Draft predecessors: X06, MG-1081, MG-1015",
       "acceptance": "R8F35-AC01, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T10:49:40+00:00",
-      "updated_utc": "2026-12-17T22:44:17+00:00",
+      "updated_utc": "2026-12-19T03:49:05+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100784,19 +100837,20 @@
       "spec_path": "specs/1083-mg-1083-family-d-python-tests-converted",
       "scope": "family D (138 files) converted: active checks to C++ tests or cmake -P with hand expected values; historical parity to the extended tier and retired with the old side; workspace oracles. Handle F35-B; group G19 (Wave 4). Start: X06. Files: tests/scripts/, tests/r6/{runner,r7,pipeline,process,release}, tests/evidence oracles. Shared files: S7, S11. Draft predecessors: MG-1082, MG-1014",
       "acceptance": "R8F35-AC02 (round8-master-plan.md section 6); the feature's spec names the tests for each | the audit rows (24/8/2) are checked, but the migrations themselves (native tests with hand-reviewed frozen expectations, old-vs-new comparison) are not done on main (MG-1084)",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T11:04:57+00:00",
-      "updated_utc": "2026-12-17T22:44:20+00:00",
+      "updated_utc": "2026-12-19T03:49:08+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review research_a R-IDEA-10155 (research-a-review-12:46): narrow or add acceptance for the residual",
         "full review 2026-12-12: full review research_a R-IDEA-10155 (research-a-review-12:46): partial; residual to cover: the audit rows (24/8/2) are checked, but the migrations themselves (native tests with hand-reviewed frozen expectations, old-vs-new comparison) are not done on main (MG-1084) || full review traces: a codex-wave-009:50 (work coded in pending MG-1083)",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100816,18 +100870,19 @@
       "spec_path": "specs/1084-mg-1084-no-python-policy-test-python",
       "scope": "no-Python policy test (only .specify/ and the Ableton path), exceptions, retirement of find_package(Python3) and PYTHONDONTWRITEBYTECODE. Handle F35-C; group G19 (Wave 4). Start: X06. Files: root CMakeLists.txt :104-106, Python-coupled lines in tests/*/CMakeLists.txt. Shared files: S5, S7. Draft predecessors: MG-1083, MG-1048, MG-1050, MG-1085. Later-id ordering (kept out of the Dependency line): MG-1085",
       "acceptance": "R8F35-AC04, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:44:26+00:00",
+      "updated_utc": "2026-12-19T03:49:11+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review traces: a CX012-0117 (work coded in pending MG-1084)",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100847,17 +100902,18 @@
       "spec_path": "specs/1085-mg-1085-entry-retirements-kit-op-migration",
       "scope": "entry retirements and kit-op migration of the 6 kit-op entries; recovery. Handle F31-C; group G19 (Wave 4). Start: X06. Files: scripts/experiments/eNN/, tools/evidence/entries/, tests/r6/eNN/, frozen.json and evidence_registry.json rows. Shared files: S8. Draft predecessors: MG-1016, MG-1046, MG-1082",
       "acceptance": "R8F31-AC06 + the 15 retirements (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:44:30+00:00",
+      "updated_utc": "2026-12-19T03:49:13+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100875,18 +100931,19 @@
       "spec_path": "specs/1086-mg-1086-feature-lifecycle-specs-folder-deletion",
       "scope": "feature lifecycle; physical deletion of specs/ folders after the reader map. Handle F02-b; group G19 (Wave 4). Start: X06 (disposable-repo tests PRE). Files: tools/ledger (lifecycle), deletions. Shared files: S2. Draft predecessors: MG-1003, owner amendment (no specs/ on main), Q-R8-1",
       "acceptance": "R8F02-AC04, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T06:28:39+00:00",
-      "updated_utc": "2026-12-17T22:44:33+00:00",
+      "updated_utc": "2026-12-19T03:49:16+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Owner decision 2026-12-12 ~13:03 EST (PM session; owner-decisions-2026-12-12.md; Codex sheet 11.7.189 9c2ec62f5): CLAUDE.md spec-folder retirement amendment approved, effective after X06 (signed waves of at most 100; archive tag needs separate authorization). CLAUDE.md text applied only with the owner words confirmed in the lead session.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101032,18 +101089,19 @@
       "spec_path": "specs/1089-mg-1089-pack-clip-placement-check",
       "scope": "pack and clip placement check: one origin, clip intervals, single conductor. Handle F22-2; group G20 (Wave 4). Start: PRE. Files: tests/daw/. Shared files: none. Draft predecessors: MG-1088, MG-1041",
       "acceptance": "R8F22-AC02 (native) (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T05:54:02+00:00",
-      "updated_utc": "2026-12-17T22:44:37+00:00",
+      "updated_utc": "2026-12-19T03:49:19+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Amendment docs/lab/engineering/rounds/round8/amendments/001-no-manual-daw.md (2026-12-10): no manual DAW steps; the host steps of this id's acceptance are REAPER 7.86 Lua automated steps (or recorded unavailable), restated there; round8-master-plan.md unchanged",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101204,21 +101262,22 @@
       "spec_path": "specs/1092-mg-1092-fault-map-reliability-tests",
       "scope": "fault map (F40-fault-map rows confirmed by a reviewer), crash save, concurrency, disk full, malformed SMF/MGL/JSON corpus, process cleanup. Handle F40-A; group G21 (Wave 4). Start: PRE (separate processes; F08 changes by request). Files: tests/reliability/ (new). Shared files: none. Draft predecessors: MG-1025, MG-1034, MG-1059",
       "acceptance": "R8F40-AC01, AC02, AC03 + MAL, PROC (round8-master-plan.md section 6); the feature's spec names the tests for each | MG-1092 FR-001..FR-008 (spec.md:199-225) cover crash save, concurrency, write failure, malformed input and process cleanup only; debounce resume, multi-byte title boundary and SQLite WAL are not listed. AC must add them (or new id) | active revision equals independently recorded one; previous pack bytes intact; oracle: independent revision record and pack digest",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T10:23:37+00:00",
-      "updated_utc": "2026-12-17T22:44:40+00:00",
+      "updated_utc": "2026-12-19T03:49:22+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id CX012-0121 (full-review-b-verify:292; full-review-b:134): add acceptance",
         "full review a CX012-0122: residual on pending MG-1092 (no new id)",
         "full review 2026-12-12: full review b_id CX012-0121 (full-review-b-verify:292; full-review-b:134): amend_ac; added AC: MG-1092 FR-001..FR-008 (spec.md:199-225) cover crash save, concurrency, write failure, malformed input and process cleanup only; debounce resume, multi-byte title boundary and SQLite WAL are not listed. AC must add them (or new id)",
         "NOT DONE here: clause CX012-0121 moved to MG-3471 (2026-12-12); it is not covered by this feature. MG-3471 starts early in the cleanup phase.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101236,17 +101295,18 @@
       "spec_path": "specs/1093-mg-1093-path-symlink-device-name-unicode",
       "scope": "path, symlink, device names, Unicode cut; shared name rule requested from F08. Handle F40-B; group G21 (Wave 4). Start: PRE. Files: tests/reliability/paths. Shared files: S12. Draft predecessors: MG-1092",
       "acceptance": "R8F40-AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T10:40:44+00:00",
-      "updated_utc": "2026-12-17T22:44:44+00:00",
+      "updated_utc": "2026-12-19T03:49:25+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101268,19 +101328,20 @@
       "spec_path": "specs/1094-mg-1094-sanitizers-platform-matrix-license-rerun",
       "scope": "sanitizers (option and CI jobs by F27 request), platform matrix, dependency/license rerun, beginner walkthrough. Handle F40-C; group G21 (Wave 4). Start: X06. Files: sanitizer suppressions, F40 spec. Shared files: S3. Draft predecessors: MG-1093, MG-1011, MG-1084, MG-1078, MG-1091",
       "acceptance": "R8F40-AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each | no crash in time box; planted out-of-bounds read found",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:44:48+00:00",
+      "updated_utc": "2026-12-19T03:49:28+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Amended from the lead's list of 2026-12-12: RR16-0017, moved from MG-1037, word for word (PM 2026-12-12). No sanitizer claim for MIDI import until it runs.",
         "Amended 2026-12-12 with RR16-0017 from MG-1037, word for word (PM). No claim that MIDI import ran under a sanitizer until that run is recorded.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101298,20 +101359,21 @@
       "spec_path": "specs/1095-mg-1095-owner-approved-more-space-control",
       "scope": "approved \"more space\" control with note diff (owner approval first), recorded owner task sessions. Handle F23-5; group G22 (Wave 5). Start: WIN. Files: studio_shell.cpp, tests/gui/. Shared files: S19. Draft predecessors: MG-1077; owner approval",
       "acceptance": "R8F23-AC06, R8F23-AC01/AC02 human parts, R8F12-AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each | fewer notes, diff, reject exact; oracle: locked notes changed or reject not exact | preview per track, one revision, undo hash; oracle: undo hash mismatch | density diff (rests, starts, register, overlap) shown and rejectable; oracle: independent MIDI diff of what changed vs what was claimed",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:44:51+00:00",
+      "updated_utc": "2026-12-19T03:49:31+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a RR15-0021: residual on pending MG-1095 (no new id)",
         "full review a RR22-0015: residual on pending MG-1095 (no new id)",
         "full review a CX012-0111: residual on pending MG-1095 (no new id)",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101331,14 +101393,14 @@
       "spec_path": "specs/1096-mg-1096-first-offline-song-latency-pop",
       "scope": "first offline song and latency on the pop slice; human task or \"not evaluated\"; runs with F41-C. Handle F20-c; group G22 (Wave 5). Start: WIN. Files: journey assertions. Shared files: none. Draft predecessors: MG-1073, MG-1066, MG-1056",
       "acceptance": "R8F20-AC01, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each | queue, setup and provider times recorded separately. pcps: provider time measured from records only; no extra calls | queue, setup and provider times recorded separately. pcps: as row 739 | queue, setup and provider times recorded separately. pcps: as row 739 | recording and verification time reported apart from generation time | time to first playback; oracle: measured latency",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:44:55+00:00",
+      "updated_utc": "2026-12-19T03:49:35+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review pending_amend CX015-0321 (full-review-b:741): add acceptance",
@@ -101347,7 +101409,8 @@
         "full review pending_amend CX015-0164 (full-review-b:757): add acceptance",
         "full review a CX014-0088: residual on pending MG-1096 (no new id)",
         "full review 2026-12-12: full review pending_amend CX015-0321 (full-review-b:741): amend_ac; added AC: queue, setup and provider times recorded separately. pcps: provider time measured from records only; no extra calls || full review pending_amend CX016-0228 (full-review-b:742): amend_ac; added AC: queue, setup and provider times recorded separately. pcps: as row 739 || full review pending_amend CX016-0229 (full-review-b:743): amend_ac; added AC: queue, setup and provider times recorded separately. pcps: as row 739 || full review pending_amend R-IDEA-8052 (full-review-b:744): route dropped (codex 11.7.150): non-finite threshold error is an input-validation feature | codex 11.7.150 drop_route: Keep only the analysis-error route (serialization error with source-line diagnostic); remove the MG-1096 provider-latency routing at capability-regroup.tsv:2067-2070 and :3061; no latency amendment || full review pending_amend CX015-0164 (full-review-b:757): amend_ac; added AC: recording and verification time reported apart from generation time",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101367,19 +101430,20 @@
       "spec_path": "specs/1097-mg-1097-preliminary-qualification",
       "scope": "preliminary qualification (6A): pop tasks, REAPER v3/Ableton records, starter MIDI rights review. Handle F41-C; group G22 (Wave 5). Start: WIN. Files: checklist data, release records. Shared files: S1. Draft predecessors: MG-1051, MG-1091, MG-1096",
       "acceptance": "R8F41-AC01..AC06, R8F42-AC05, R8F45-AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each | intended event change and outside-event identity; oracle: outside events byte-identical, intended change present",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:44:58+00:00",
+      "updated_utc": "2026-12-19T03:49:39+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Amendment docs/lab/engineering/rounds/round8/amendments/001-no-manual-daw.md (2026-12-10): no manual DAW steps; the host steps of this id's acceptance are REAPER 7.86 Lua automated steps (or recorded unavailable), restated there; round8-master-plan.md unchanged",
         "full review a CX012-0147: residual on pending MG-1097 (no new id)",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101398,17 +101462,18 @@
       "spec_path": "specs/1098-mg-1098-final-readiness",
       "scope": "final readiness (7): drift/lineage reuse, signoffs, owner decision, research protocol handoff. Handle F41-D; group G22 (Wave 5). Start: X06. Files: release_readiness data. Shared files: S1. Draft predecessors: MG-1097, MG-1100, MG-1002. Later-id ordering (kept out of the Dependency line): MG-1100",
       "acceptance": "R8F45-AC01, AC02, AC06, R8F42-AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:01+00:00",
+      "updated_utc": "2026-12-19T03:49:43+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101424,11 +101489,11 @@
       "spec_path": "specs/1099-mg-1099-documentation-consolidation-below-40-docs",
       "scope": "count and plan only, zero deletion: count record 1, the disposition lists, the owner answers, the projection, the protected steps, the amendment text and the split of the deletions into MG-1112..MG-1126 (the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e)); zero files changed outside its folder, so it can pass on a later gate. The deletions themselves are MG-1112..MG-1126. Handle F43-a; group G22 (Wave 5). Start: PRE (no deletion). Files: its spec folder only. Shared files: none. Draft predecessors: none (narrowed 2026-12-10; the deletions keep MG-1018, MG-1053, MG-1086, MG-1087 as predecessors)",
       "acceptance": "R8F43-AC06 (round8-master-plan.md section 6; the map is the evidence); SC-001..SC-007 of its spec; the branch diff outside the feature folder is empty; the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 1,
       "source_revision": "69bdf1c163838ecfa39a990d6e28ba7737cca177",
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:04+00:00",
+      "updated_utc": "2026-12-19T03:49:46+00:00",
       "checks": [
         {
           "name": "configure",
@@ -101494,13 +101559,14 @@
       "evidence": [
         ".autonomy/evidence/MG-1000/20261211T204803Z/manifest.json"
       ],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Narrowed 2026-12-10 (owner and PM agreed 09:42 EST, routine lead allocation): count and plan only, zero deletion, Dependency none; the deletions are MG-1112..MG-1126 (A MG-1112, B MG-1113, C MG-1114, D1-D6 MG-1115..MG-1120, D0 MG-1121, D7 MG-1122, E MG-1123, E2 registration fold MG-1124, F MG-1125, G MG-1126) from count-record.md section 12 at 54d52008e. Execution: nothing runs before the experiments end; MG-1123 and MG-1124 wait for X06.",
         "Amendment docs/lab/engineering/rounds/round8/amendments/002-docs-tooling-reconciled.md (owner via the PM 12:22 EST 2026-12-10, 'yes, reconcile the master plan'): master-plan 'no Sphinx' lines superseded by steer 11.10 and CLAUDE.md 547e7db7f; locked docs env only; <40 docs and the nine-file manual unchanged; no docs work starts from it.",
         "Amendment 003 (specs/1099-*/amendments/003.md): docs/lab/engineering/rounds/round7/backlog.md line 37 may be repointed although it is outside the feature folder (lead-ordered exception to FR-006 and SC-004).",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101519,14 +101585,14 @@
       "spec_path": "specs/1100-mg-1100-14-final-documents",
       "scope": "the 14 final files (first song, composer, reference, engineering, research), written on the qualified candidate. Handle F43-b; group G22 (Wave 5). Start: X06. Files: the 14 final files, test READMEs. Shared files: none. Draft predecessors: MG-1099, MG-1097",
       "acceptance": "R8F43-AC01..AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each | MG-1100 SC-005 (spec.md:195) lists stale commands, invented names, unbacked quality labels and publication claims; a pending-claim-vs-ledger rule is not named. AC to add | Same gap as P-E-0125: MG-1100 FR/SC (spec.md:150-195) do not name a pending-note vs ledger-state check. AC to add | MG-1100 FR-004 checks runnable blocks but nothing forbids build-tool steps or requires a one-page first-song path; restate as the executable AC given | MG-1100 FR-005 (spec.md:164) governs quality labels and digests, not labelling proposed abilities; AC needed",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:08+00:00",
+      "updated_utc": "2026-12-19T03:49:49+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Owner 2026-12-10 09:42 EST (PM session), verbatim: \"Manual in 9 files (Recommended)\": MG-1100 is capped at 9 manual files (MG-1099 split, count-record.md section 12 at 54d52008e).",
@@ -101536,7 +101602,8 @@
         "full review b_id P-E-0140 (full-review-b-verify:306; full-review-b:25): add acceptance",
         "full review b_id codex-wave-009:75 (full-review-b-verify:307; full-review-b:107): add acceptance",
         "full review 2026-12-12: full review b_id P-E-0100 (full-review-b-verify:293; full-review-b:12): fits; covered by MG-1100 proposed: docs check finds --grant-propose in the MCP setup page and album metrics in usage || full review b_id P-E-0120 (full-review-b-verify:294; full-review-b:13): already_met; covered by MG-1100 tools/repo_check/checks/guide_audit_facts.cpp:126-154 (cites run record, figure >= known_cost_usd), planted :229 ; caller tests/repo_check/batches/r6-273.cmake:24 (docs.guide_audit_facts) and :26 (_negative) || full review b_id P-E-0121 (full-review-b-verify:295; full-review-b:14): already_met; covered by MG-1100 tools/repo_check/checks/guide_audit_facts.cpp:44,163-166 (stale 'does not offer the *Recover* prompt' fails; link workspace-format.md#after-a-crash required), planted :234 ; caller tests/repo_check/batches/r6-273.cmake:24,26 || full review b_id P-E-0124 (full-review-b-verify:296; full-review-b:15): fits; covered by MG-1100 partial: docs.check runs mg-verify blocks in a fresh scratch dir (docs_check.cpp:9-13); proposed: rule that each path is created earlier or named in a 'files used' sentence || full review b_id P-E-0125 (full-review-b-verify:297; full-review-b:16): amend_ac; added AC: MG-1100 SC-005 (spec.md:195) lists stale commands, invented names, unbacked quality labels and publication claims; a pending-claim-vs-ledger rule is not named. AC to add. || full review b_id P-E-0126 (full-review-b-verify:298; full-review-b:17): fits; covered by MG-1100 partial: claims_docs.cpp:244 RS6 (stale not-done row) planted :562 ; caller tests/repo_check/batches/mg-866-claims.cmake:7 || full review b_id P-E-0127 (full-review-b-verify:299; full-review-b:18): fits; covered by MG-1100 proposed: every '<name> panel' phrase in volumes equals a dock or tab label of the default shell || full review b_id P-E-0128 (full-review-b-verify:300; full-review-b:19): fits; covered by MG-1100 proposed: troubleshooting exit examples compare message and exit code per row || full review b_id P-E-0129 (full-review-b-verify:301; full-review-b:20): fits; covered by MG-1100 proposed: docs check fails on 'does not add compositions to the library' || full review b_id P-E-0130 (full-review-b-verify:302; full-review-b:21): fits; covered by MG-1100 proposed: quickstart names the default folder and a reopen command that runs offline || full review b_id P-E-0131 (full-review-b-verify:303; full-review-b:22): fits; covered by MG-1100 proposed: album usage verbs in docs equal the album command table || full review b_id P-E-0133 (full-review-b-verify:304; full-review-b:23): fits; covered by MG-1100 proposed: tutorial.md content checked against the retired-name table (tests/r6/process/retired_names.cmake) || full review b_id P-E-0137 (full-review-b-verify:305; full-review-b:24): amend_ac; added AC: Same gap as P-E-0125: MG-1100 FR/SC (spec.md:150-195) do not name a pending-note vs ledger-state check. AC to add. || full review b_id P-E-0140 (full-review-b-verify:306; full-review-b:25): amend_ac; added AC: MG-1100 FR-004 checks runnable blocks but nothing forbids build-tool steps or requires a one-page first-song path; restate as the executable AC given. || full review b_id codex-wave-009:75 (full-review-b-verify:307; full-review-b:107): amend_ac; added AC: MG-1100 FR-005 (spec.md:164) governs quality labels and digests, not labelling proposed abilities; AC needed",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101555,14 +101622,14 @@
       "spec_path": "specs/1101-mg-1101-final-turn-without-tools",
       "scope": "final turn without tools at the tool-loop limit. Today `runToolLoop` (src/ai/toolloop.cpp:66 clamps maxIterations to 1..32; :190 returns `tool.loop_limit`) ends the cell with no final answer. New behaviour: when the limit is hit, send exactly one request with tools withheld. Its worst-case cost (max output tokens at the provider price) is reserved before the request. Its outcome is a valid answer or an invalid outcome with a reason, and it is journaled so a resume never sends it again (never a resend). Tests on a mock provider and transport spy: (1) the limit is hit; (2) exactly one tools-withheld request follows (the spy counts 1, the request has no tool list); (3a) a valid final answer is accepted; (3b) a tool call or malformed reply in the final turn gives an invalid outcome with no further request; (4) a reserve shortfall refuses the final turn before any send; (5) resume after a crash between the final send and its result records uncertain and does not resend. `studio_toolsafety_limits.cpp` scripts never_ends/repeat_call get the new expected sequence. Handle F39-E; group G18 (Wave 4). Start: X06; backlog only, never on the frozen build. Files: src/ai/toolloop.cpp, include/midigenesis/ai/toolloop.h (an option such as finalTurnWithoutTools, default on only for the post-X06 build), src/mcp/studio/studio_toolsafety_limits.cpp, src/cli/studio_toolsafety_inject.cpp (code mapping), toolloop journal hooks. Shared files: none (toolloop.cpp has no other Round 8 writer). Draft predecessors: MG-1079 (reserve), MG-1078 (transport spy)",
       "acceptance": "R8F39-AC02, AC03 (spec item from the RP-031 A+B research finding; appended id so no row is renumbered) (round8-master-plan.md section 6); the feature's spec names the tests for each | user inspection of unfinished work after refusal not asserted; entry-point coverage beyond studio roles/probe unverified; allocated to MG-1101, pending; user inspection of unfinished work after refusal not covered | Expose whether a musical attempt can still be repaired; preserve candidate history through validation. Test the last allowed reply separately from a global cap trip.. pcps: last reply separate from global cap trip; cap stays hard | qualification of the fixed route before a tools-on vs tools-off study is not asserted (mock only | no serialized-payload test proves the real provider accepts tool_use history with no tool list; spec keeps paid routes off until research answers (specs/1101-mg-1101-final-turn-without-tools/spec.md:182-183)",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T08:40:46+00:00",
-      "updated_utc": "2026-12-17T22:45:12+00:00",
+      "updated_utc": "2026-12-19T03:49:53+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a CX002-0031 (full-review-a2:63): narrow or add acceptance for the residual",
@@ -101572,7 +101639,8 @@
         "full review 2026-12-12: full review a RR22-0016 (codex-handoff-3-review:15): partial; residual to cover: MG pending (not gated or recorded pass) || full review a CX002-0031 (full-review-a2:63): partial; residual to cover: user inspection of unfinished work after refusal not asserted; entry-point coverage beyond studio roles/probe unverified; allocated to MG-1101, pending; MG pending (not gated or recorded pass); user inspection of unfinished work after refusal not covered || full review b_id CX013-0247 (full-review-b:151): amend_ac; added AC: Expose whether a musical attempt can still be repaired; preserve candidate history through validation. Test the last allowed reply separately from a global cap trip.. pcps: last reply separate from global cap trip; cap stays hard || full review research_a R-IDEA-44129 (research-a-review-04:128): delivered; covered by MG-1101 tests/core_standalone/final_turn_check.cpp:125 (core.final_turn: limit 4 -> 5 sends, 5th with 0 tools) || full review research_a R-IDEA-30935 (research-a-review-08:4): partial; residual to cover: qualification of the fixed route before a tools-on vs tools-off study is not asserted (mock only; MG-1101 pending) || full review research_a R-IDEA-6375 (research-a-review-10:86): delivered; covered by MG-1101 tests/core_standalone/final_turn_check.cpp:124-156 (core.final_turn) || full review research_a R-IDEA-7062 (research-a-review-11:70): delivered; covered by MG-1101 tests/core_standalone/final_turn_check.cpp:1-11 (answered: N+1th send with 0 tools; invalid; journal refusal before send; resume sends 0); tests/cli/studio/toolsafety/toolsafety_limits_check.cpp:43 || full review research_a R-IDEA-10310 (research-a-review-12:53): partial; residual to cover: no serialized-payload test proves the real provider accepts tool_use history with no tool list; spec keeps paid routes off until research answers (specs/1101-mg-1101-final-turn-without-tools/spec.md:182-183) || full review research_a R-IDEA-10925 (research-a-review-12:66): delivered; covered by MG-1101 tests/core_standalone/final_turn_check.cpp:1-11 (core.final_turn: answered, invalid, journal, resume)",
         "Clause CX013-0247 moved to MG-3506 (2026-12-12); it is not covered by this feature. Clauses R-IDEA-10310, R-IDEA-30935 moved to MG-3516 (2026-12-12); they are not covered by this feature. Money cap for the small experiments: 56 USD, from January 1 (A3 8, A1 25, A5 3, A2 20), and no send before the new keys exist (owner 2026-12-11 about 17:25 EST, \"approved as recommended\"; research/paper docs/lab/claude-code-arm/small-experiments-slate-v1.md). Recorded here because A2 needs this feature's wiring.",
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): tasks and checklists complete and the work is in 598407af0, but a predecessor is not passed and there is no divergence note, so the ledger refuses pass; left pending",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102107,18 +102175,19 @@
       "spec_path": "specs/1112-mg-1112-generated-outputs-out-of-docs",
       "scope": "164 R15 files plus `feature-evidence.md`: every generator (`cmake/regen_generated.cmake`, `cmake/goldens_update.cmake`, `mg_ledger evidence`, `mg_ledger owner-review`) writes outside `docs/`; generated goldens become test resources; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id A. Predecessor note: the 2 ledger views move only with CLAUDE.md amendment (b) of count-record.md section 11 in the owner's words. Group G22 (Wave 5). Start: after the experiments end. Files: the generators and their outputs. Shared files: none",
       "acceptance": "recount: 0 generated-marker files under `docs/`; regeneration byte-identical at the new paths; `governance.owner_review` green; no generated prose re-tracked under a data folder without a machine reader (R8F44-AC02 negative); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:16+00:00",
+      "updated_utc": "2026-12-19T03:49:56+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): phase 2 wave 1 merged fc7817c14 and green in gate 4; pass held: 8 open tasks in tasks.md, predecessors MG-1099 and MG-1018 not passed",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102140,14 +102209,14 @@
       "spec_path": "specs/1113-mg-1113-reader-migration-resource-moves",
       "scope": "1,350 non-prose resources and the 170 code-read prose files: readers repointed, machine-read files moved to resource paths, human prose queued for the manual; likely split by area (public `docs/cli`, `docs/mgl`, `docs/mcp`; `docs/lab/reference` and catalogs; engineering register and rounds data) under cycle-time rule 7; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id B. Group G22 (Wave 5). Start: after the experiments end. Files: the moved resources and their readers. Shared files: none",
       "acceptance": "`git grep` finds no reader of any moved path; the recount shows the rows gone from `docs/`; targeted tests and the batch gate green; Windows outputs byte-identical; the feature's spec names the tests for each | MG-1113 FR-002/FR-007 (spec.md:91,97) repoint readers only; links are listed, not fixed, and exported bundles are not named. AC: exported bundle checklist links resolve after each wave | derivation and caller globs checked; zero references not trusted alone | Inspect the tracked help default itself. It still contains docs/lab/p1/RESULTS.md. -- covered by a test assertion that fails when the behaviour is planted out | packaged default resolved; oracle: checkout-relative path used",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:19+00:00",
+      "updated_utc": "2026-12-19T03:50:00+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id codex-wave-009:71 (full-review-b-verify:319; full-review-b:106): add acceptance",
@@ -102157,7 +102226,8 @@
         "full review 2026-12-12: full review b_id codex-wave-009:71 (full-review-b-verify:319; full-review-b:106): amend_ac; added AC: MG-1113 FR-002/FR-007 (spec.md:91,97) repoint readers only; links are listed, not fixed, and exported bundles are not named. AC: exported bundle checklist links resolve after each wave. || full review pending_amend CX012-0018 (full-review-b:762): amend_ac; added AC: derivation and caller globs checked; zero references not trusted alone",
         "Wave W2 (84 pages) is its own feature, MG-3459; waves W3 to W5 stay here.",
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): phase 2 wave 1 merged fc7817c14 and green in gate 4; pass held: 13 open tasks in tasks.md, predecessors MG-1099, MG-1018, MG-1053, MG-1086, MG-1087 not passed",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102176,18 +102246,19 @@
       "spec_path": "specs/1114-mg-1114-test-tool-readme-fold",
       "scope": "45 test READMEs and 3 script/example READMEs folded into the manual testing volume (MG-1100, or the manual's Wave 0); files removed after X06; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id C. Group G22 (Wave 5). Start: after the experiments end; removal after X06. Files: tests/**/README*, scripts/ and examples/ READMEs, the manual testing volume. Shared files: none",
       "acceptance": "0 `README*`/`SOURCE*`/`NOTES*` prose under `tests/`, `scripts/`, `examples/`; each folded section names its source path and commit; no test reads a README; the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:23+00:00",
+      "updated_utc": "2026-12-19T03:50:03+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): phase 2 wave 1 merged fc7817c14 and green in gate 4; pass held: 11 open tasks in tasks.md, predecessors MG-1099 and MG-1100 not passed",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102206,18 +102277,19 @@
       "spec_path": "specs/1115-mg-1115-reproduce-rules-source",
       "scope": "`mg_evidence reproduce` reads `v2/reproduction-rules.md` by a fixed path and records its sha256 (`tools/evidence/reproduce_track.h`, `reproduce_track.cpp`); give it a pinned commit-and-sha256 source, update `tests/r6/r7/reproduce_check.py` and the cite-only readers; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D1. Group G22 (Wave 5). Start: after the experiments end. Files: tools/evidence/reproduce_track.*, its tests. Shared files: none",
       "acceptance": "reproduce reports a byte-identical rules sha256 before and after on dev fixtures; no reader opens the working-tree path; then the file may merge into topic 3; the feature's spec names the tests for each | whole promise: nothing on main does it -- covered by a test assertion that fails when the behaviour is planted out",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:26+00:00",
+      "updated_utc": "2026-12-19T03:50:07+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review research_a R-IDEA-43947: residual on pending MG-1115 (no new id)",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102235,19 +102307,20 @@
       "spec_path": "specs/1116-mg-1116-citations-check-sources",
       "scope": "the citations check (`scripts/experiments/citations.py`, `tests/r6/paper/citations/test_citations.py`, `governance.r6_citations_*`) reads `tools/integrate.py`'s counting rule, `SOURCES.md`, `sources.json`, `bibliography.bib`, `evidence-register.json` and the `C##`/`review-*.json` files; move the counting rule to its Round 8 C++ home (after the Round 8 C++ citations work) and repoint the check to the merged topic files (`sources.md`, `assertionoutline.md`) or pinned sources; `SOURCES.md` -> `sources.md` as a two-step `git mv` with its readers in the same change; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D2. Group G22 (Wave 5). Start: after the experiments end. Files: the citations check and its readers. Shared files: none",
       "acceptance": "`governance.r6_citations_recount` gives the same counted links before and after; `integrate.py` writes nothing before its 8 outputs merge; no reader of a deleted path remains; the feature's spec names the tests for each | whole promise: nothing on main does it -- covered by a test assertion that fails when the behaviour is planted out | docs/lab/paper/tools/integrate.py and build_sources.py are retired: no file with either name is on main and no reader of them remains. Settle the order with MG-3446 first, which adds checks to build_sources.py",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:31+00:00",
+      "updated_utc": "2026-12-19T03:50:10+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review research_a R-IDEA-43948: residual on pending MG-1116 (no new id)",
         "Amended from the lead's list of 2026-12-12: R-IDEA-30148, moved from MG-1017 (row E); the scripts are research-owned.",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102266,17 +102339,18 @@
       "spec_path": "specs/1117-mg-1117-style-band-sources",
       "scope": "`tools/repo_check/checks/style_band_sources.cpp` (`governance.r6_style_band_sources`) reads the `C13`, `C15`, `C16` JSON; repoint it to the merged evidence in `assertionoutline.md` or a pinned commit; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D3. Group G22 (Wave 5). Start: after the experiments end. Files: tools/repo_check/checks/style_band_sources.cpp, its test. Shared files: none",
       "acceptance": "check result identical before and after; no read of `evidence/literature/C*.json`; the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:34+00:00",
+      "updated_utc": "2026-12-19T03:50:13+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102295,18 +102369,19 @@
       "spec_path": "specs/1118-mg-1118-x1-census-input",
       "scope": "`tests/cmake/x1_census.cmake` (`regression.x1_census`) reads `exp/briefs.json` (sha256-pinned) and cites `exp/x12_run.py`; move the input to `tests/fixtures/` unchanged or read it by pinned commit; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D4. Group G22 (Wave 5). Start: after the experiments end. Files: tests/cmake/x1_census.cmake, the input. Shared files: none",
       "acceptance": "census identical; `briefs.json` sha256 equals the `artifact-manifest.json` pin; the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:38+00:00",
+      "updated_utc": "2026-12-19T03:50:17+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Reader migration landed at 9deed70b4 (a4e67d329; regression.x1_census and regression.x1_census_negative passed at gate 6, run 20261215T072418Z). Left pending: predecessors MG-1099 and MG-1113 still pending, and tasks T004, T006, T008 (run steps) are unticked",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102325,17 +102400,18 @@
       "spec_path": "specs/1119-mg-1119-corpus-census-input",
       "scope": "`tests/r6/corpus/corpus_census_check.cpp` reads `exp/x8-results.md` (`kX8`, CC-002 plan counts); repoint it to topic 5 or a pinned commit; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D5. Group G22 (Wave 5). Start: after the experiments end. Files: tests/r6/corpus/corpus_census_check.cpp. Shared files: none",
       "acceptance": "CC-002 counts identical before and after; the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:41+00:00",
+      "updated_utc": "2026-12-19T03:50:20+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102353,17 +102429,18 @@
       "spec_path": "specs/1120-mg-1120-manuscript-readers",
       "scope": "`tools/evidence/tables.h` (`kManuscriptFile`) and `tests/r6/paper/drift/drift.cpp` (`governance.r6_drift_*`) read `manuscript.md`; its path stays, but appendices A-J move to topic 3, so both readers are re-checked against the rewritten file; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D6. Group G22 (Wave 5). Start: after the experiments end. Files: tools/evidence/tables.h, tests/r6/paper/drift/drift.cpp. Shared files: none",
       "acceptance": "`governance.r6_drift_*` and the tables output pass on the rewritten manuscript; no table source left in a moved appendix; the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:44+00:00",
+      "updated_utc": "2026-12-19T03:50:24+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102387,17 +102464,18 @@
       "spec_path": "specs/1121-mg-1121-paper-merge-research-map",
       "scope": "research performs the merge of research-owned text by its map (research map e34ec8af3: 562 -> 19; 527 into topics, 7 records, 28 deleted); engineering only lands it through gates once D1-D6 (MG-1115..MG-1120) are done for the files they block; `v2/equivalence-checklist.md` content goes to engineering's testing volume (MG-1114), not topic 5. Also needs X06 and research's closing verdict (not ledger ids). Owner 2026-12-10 09:26 EST: \"researches merge plan, but dont lose the assertion outline\". the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D0. Group G22 (Wave 5). Start: X06. Files: docs/lab/paper (research-owned). Shared files: none",
       "acceptance": "research's final set present (19); `assertionoutline.md` kept whole (20 claims, 80 reasons, every E-line; census of claim ids, reason ids and evidence keys with locators identical before and after; any reshaping refused without a separate owner decision); the 8 records and `deviations.md` byte-unchanged (append-only rows excepted); hash-pinned working files deleted only after X06 plus amendment 11 a, each with a locator row whose `git show <commit>:<path> | sha256sum` matches the recorded pin; the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:47+00:00",
+      "updated_utc": "2026-12-19T03:50:27+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102415,18 +102493,19 @@
       "spec_path": "specs/1122-mg-1122-research-files-outside-paper",
       "scope": "placeholder for research's second map (rulings 26.6: the other `docs/lab` research folders); scope, readers and acceptance are taken from that map when it lands (a wording note then, no new id); the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id D7. Group G22 (Wave 5). Start: after research's second map. Files: from that map. Shared files: none",
       "acceptance": "to be filled from research's second map; the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:50+00:00",
+      "updated_utc": "2026-12-19T03:50:30+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Reader migration (song-fit inputs decoupled from lab paths, a4e67d329) landed at 9deed70b4. Left pending: acceptance waits on research's second map (T001-T009 all unticked) and predecessor MG-1099 is pending",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102446,17 +102525,18 @@
       "spec_path": "specs/1123-mg-1123-protected-fold-after-x06",
       "scope": "205 fold paths and the 3 legal moves, by the steps of count-record.md section 10, in signed waves; also needs the X06 closeout and amendment 11 a (not ledger ids). Legal moves, owner 2026-12-10 09:42 EST (PM session), verbatim: \"Approve the moves (Recommended)\": `dependencies.json` moves out of `docs/`, and the GFDL and LGPL texts fold complete into THIRD_PARTY_NOTICES; the MIT license is unchanged. The 5 engineering registration files are not folded here (MG-1124). the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id E. Group G22 (Wave 5). Start: X06. Files: the fold paths, THIRD_PARTY_NOTICES, dependencies.json. Shared files: none",
       "acceptance": "locator check green for every folded path; owner approval per path recorded; archive tag only on its separate authorization; registration files byte-unchanged; the GFDL and LGPL texts complete in THIRD_PARTY_NOTICES and the MIT license byte-unchanged; no reader of the old `dependencies.json` path; the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:53+00:00",
+      "updated_utc": "2026-12-19T03:50:34+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102474,17 +102554,18 @@
       "spec_path": "specs/1124-mg-1124-registration-file-fold",
       "scope": "owner 2026-12-10 09:42 EST (PM session), verbatim: \"Fold after closeout\": the 5 engineering registration files fold after X06, with a `tools/ledger/repath.cpp` change and a locator table, in one signed wave. Separate from MG-1123 because MG-1123 keeps the registration files byte-unchanged. Also needs the X06 closeout (not a ledger id). the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id E (registration fold). Group G22 (Wave 5). Start: X06. Files: the 5 registration files, tools/ledger/repath.cpp, the locator table. Shared files: none",
       "acceptance": "each of the 5 files resolves through the locator table from git objects (commit, path, sha256 equal to the recorded bytes); `mg_ledger registration-unchanged` and the repath tests pass with the new paths; one signed wave with the owner's approval recorded; the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:56+00:00",
+      "updated_utc": "2026-12-19T03:50:37+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102503,18 +102584,19 @@
       "spec_path": "specs/1125-mg-1125-retire-merge-waves",
       "scope": "349 retire and 39 merge rows, `steer.md`, `inventory-review.md`, and rows for the 17 cited-untracked paths; also needs X06 (not a ledger id); the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id F. Group G22 (Wave 5). Start: X06. Files: the retire and merge rows. Shared files: none",
       "acceptance": "owner approval per path; each wave a new count record; the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:45:58+00:00",
+      "updated_utc": "2026-12-19T03:50:40+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): phase 2 wave 1 merged fc7817c14 and green in gate 4; pass held: 14 open tasks in tasks.md, predecessors MG-1100 and MG-1113 not passed",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -102540,18 +102622,19 @@
       "spec_path": "specs/1126-mg-1126-permanent-count-check-final-recount",
       "scope": "permanent C++ count check under `tools/repo_check` (a planted 40th file fails, an unknown class fails, moved or disguised prose is counted) and the final recount at or under 39; the MG-1099 split (owner and PM agreed 2026-12-10 09:42 EST, a routine lead allocation; source `specs/1099-mg-1099-documentation-consolidation-below-40-docs/count-record.md` section 12 at 54d52008e), id G. Group G22 (Wave 5). Start: X06. Files: tools/repo_check (new check), its tests. Shared files: none",
       "acceptance": "R8F44-AC01/AC02; final record total at or under 39; the feature's spec names the tests for each | live-tree count test (governance.r8_docs_count_live) not registered on main; only MG-1053's planted self-test (tests/repo_check/batches/r8-g12.cmake:5) exists -- covered by a test assertion that fails when the behaviour is planted out",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T22:46:02+00:00",
+      "updated_utc": "2026-12-19T03:50:43+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only F-programme id; spec kept, never deleted; unpark by owner or lead decision)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review research_a R-IDEA-43946: residual on pending MG-1126 (no new id)",
-        "decision 210 park 2026-12-17"
+        "decision 210 park 2026-12-17",
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -184762,7 +184845,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T02:58:47+00:00",
+  "updated_utc": "2026-12-19T03:50:46+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
