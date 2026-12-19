@@ -125,7 +125,10 @@ private slots:
         QCOMPARE(mcp::classifyTool(*reg.find("chart.from_score")), mcp::ToolAdmission::Analyze);
         QCOMPARE(mcp::classifyTool(*reg.find("chart.format_preview")), mcp::ToolAdmission::Analyze);
         QCOMPARE(mcp::classifyTool(*reg.find("chart.check")), mcp::ToolAdmission::Analyze);
-        for (const char* bad : {"evaluate.critique_support", "mgl.compile_candidate", "candidate.create"})
+        // MG-2172: the critique check is song-bound too (the critic's workspace binding fills in the song).
+        QCOMPARE(mcp::classifyTool(*reg.find("evaluate.critique_support")), mcp::ToolAdmission::Read);
+        QVERIFY(mcp::isSongBoundTool("evaluate.critique_support"));
+        for (const char* bad : {"mgl.compile_candidate", "candidate.create"})
             QCOMPARE(mcp::classifyTool(*reg.find(bad)), mcp::ToolAdmission::Inadmissible);
         QVERIFY(mcp::isSongBoundTool("chart.patch") && !mcp::isSongBoundTool("song.propose"));
         QVERIFY(!mcp::roleProjection(*reg.find("chart.patch"), {}).value()["properties"].contains("project_id"));
