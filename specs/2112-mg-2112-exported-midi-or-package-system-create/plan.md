@@ -1,113 +1,38 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-2112 locked tracks, older version export, bend centre
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/w1-g021-export` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two checks in the production MIDI build (`buildProductionSmf`, src/export/production_midi.cpp): before writing, a writer
+rewrite that touches a locked track or note refuses with `production.locked_track`; a track whose last bend is not
+centre gets a centre bend in the export-time copy (song file, stems, clips) and a `bendsCentred` line. AC-2 is a test on
+the existing version store: a new slot in the MG-564 corruption test damages the newest version's stored content in a
+copy and exports the second newest.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC), CMake
+**Primary Dependencies**: mg_core (export, midi), mg_workspace_qt (SQLite store, test only)
+**Testing**: CTest; CMake script test with mg_oracle_smf (independent reader) and a Qt test function (offscreen not needed: GUI-less)
+**Target Platform**: Windows x64 (Linux, macOS dev)
+**Constraints**: mg_core stays Qt-free; songs without locked rewrites or off-centre last bends export byte-identically
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core: changes are in src/export (mg_core); the Qt test only reads the store. PASS
+- Locks enforced (CLAUDE.md "Enforce track/chord/note locks"): this feature extends it to export. PASS
+- Offline, no network. PASS
+- Preserve fixture hashes: only songs with locked rewrites (now refused) or off-centre last bends change. PASS (documented)
 
 ## Project Structure
 
-### Documentation (this feature)
+- include/midigenesis/export/production_midi.h: `ProductionSmf::bendsCentred`, `ProductionResult::bendsCentred` (lines)
+- src/export/production_midi.cpp: locked check after `compositionToSmf`; centring before it
+- src/cli/main.cpp: `midi_bend_centred:` lines in `midi-export`
+- tests/cli/export_locked_bend.cmake + registration in tests/cli/CMakeLists.txt (AC-1, AC-3)
+- tests/workspace_qt/test_fault_corruption.cpp: slot `olderVerifiedRevisionExports`; tests/fault_storage.cmake registration (AC-2)
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
+## Phase 0/1
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+See research.md, data-model.md, contracts/export-rules.md, quickstart.md.
