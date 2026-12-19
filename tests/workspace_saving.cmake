@@ -195,6 +195,11 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_portable_transcripts workspace_qt/test_workspace_portable_transcripts.cpp)
     target_link_libraries(test_workspace_portable_transcripts PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_portable_transcripts PROPERTIES RUN_SERIAL TRUE)
+    # MG-1308: import a protected archive as a new song: music plays without a secret; three wrong-passphrase opens are
+    # refused and change nothing; no plain text anywhere; the right key still opens it; skipped-transcript import plant.
+    mg_add_backlog_qtest(backlog.cap_0022.ac01_import_archive_locked_transcript import_locked_transcript_check workspace_qt/import_locked_transcript_check.cpp)
+    target_link_libraries(import_locked_transcript_check PRIVATE mg_workspace_qt)
+    set_tests_properties(backlog.cap_0022.ac01_import_archive_locked_transcript PROPERTIES RUN_SERIAL TRUE)
 endif()
 
 # MG-356: persistence end-to-end - a child process runs a song's life to each of 8 stages (brief, intent, dispatched,

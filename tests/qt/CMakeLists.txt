@@ -52,6 +52,22 @@ if(MIDIGENESIS_BUILD_QT)
     # full parallel run the worker is starved and the case fails with no output (gates I and M, 2026-12-04; passes alone).
     set_tests_properties(test_sandbox PROPERTIES RUN_SERIAL TRUE)
 
+    # Backlog acceptance checks with Qt: the program `prog` (not matched by the test_*.cpp globs) registered under the
+    # acceptance test name `testname`, with the same environment as mg_add_qtest.
+    function(mg_add_backlog_qtest testname prog)
+        mg_test_program(mg_qt_tests ${prog} ${ARGN})
+        target_link_libraries(${prog} PRIVATE mg_core Qt6::Test Qt6::Core)
+        set_target_properties(${prog} PROPERTIES AUTOMOC ON)
+        mg_apply_flags(${prog})
+        add_test(NAME ${testname} COMMAND mg_qt_tests ${prog})
+        set_tests_properties(${testname} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endfunction()
+    # MG-1300: keyring unavailable or locked -> storage error, recovery offers (offline, local model), no pasted canary in
+    # any file after quitting; plaintext settings fallback plant found (mock keyring and model list only).
+    mg_add_backlog_qtest(backlog.cap_0014.ac01_keyring_unavailable_no_canary key_custody_recovery_check qt/key_custody_recovery_check.cpp)
+    target_link_libraries(key_custody_recovery_check PRIVATE mg_qtsupport Qt6::Network)
+
     # MG-323: SQLite workspace adapter (mg_workspace_qt) through the workspace service on real files, and the fixture
     # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
     mg_add_qtest(mg_qt_tests test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)

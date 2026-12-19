@@ -58,6 +58,7 @@ struct RevisionRequestSpec {
     bool mock = false;                          // provider route: the host's adapter is a scripted mock
     bool includeAnnotation = false;             // include the candidate's latest annotation note (MG-503)
     bool includePreferenceReasons = false;      // include the reasons of active choices naming the candidate (MG-504)
+    std::string revises;  // MG-1297: the failed or refused request this one revises (record key written only when set)
 };
 
 struct RevisionPayload {
@@ -90,6 +91,7 @@ struct RevisionRequestView {
     int dispatches = 0;
     std::string child;  // stored child candidate record hash
     std::string code;   // refused / failed code
+    std::string revises;  // MG-1297: the request this one revises; empty for every other request
     ws::UtcTime at;
     std::string stateText() const;
 };
@@ -128,6 +130,16 @@ struct RevisionReply {
 // orch.revision.dispatch (not the open dispatch), ws.service.read_only, ws.store.*.
 Result<RevisionRequestView> finishRevisionDispatch(ws::WorkspaceService& song, ws::IdGenerator& ids, const RevisionDispatch& dispatch,
                                                    const Result<RevisionReply>& reply, ws::UtcTime at);
+
+// MG-1297: the person revises a request whose outcome was failed or refused (opened from the history). A NEW request is
+// saved through saveRevisionRequest with every saved field of the original (candidate, region, tracks, chosen notes,
+// route, provider profile, model label, inclusions, offline edit) and the new text, linked by `revises`. Nothing is
+// dispatched, applied or sent, no budget is reserved and the original's records, the candidate and every branch head stay
+// as they were; sending the new request later goes through beginRevisionDispatch (consent). Saved, uncertain (may have
+// been charged; MG-505 no-resend) and stored requests are refused. Errors: orch.revision.not_permitted,
+// ws.service.read_only, orch.revision.unknown, orch.revision.not_failed, plus those of saveRevisionRequest.
+Result<RevisionRequestView> reviseFailedRevision(ws::WorkspaceService& song, ws::IdGenerator& ids, std::string_view requestId,
+                                                 std::string text, const TaskActor& actor, ws::UtcTime at);
 
 // From records only; never sends anything. Oldest first.
 Result<std::vector<RevisionRequestView>> revisionRequests(ws::WorkspaceService& song, const ws::TaskId& task);

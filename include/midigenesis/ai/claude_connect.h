@@ -27,8 +27,16 @@ inline constexpr std::size_t kMinClaudeKeyLength = 20;   // same shape rule as m
 inline constexpr std::size_t kMaxClaudeKeyLength = 512;
 inline constexpr const char* kKeyRedactionMarker = "[REDACTED]";
 
-// Trims ASCII whitespace; then 20..512 printable ASCII characters without spaces. Code connect.key_format. The returned
-// error message never contains the key.
+// MG-1300: why a pasted value is not a Claude key. WrongProvider: a well-known key prefix of another AI provider
+// (sk-proj-, sk-svcacct-, sk-or-, AIza, gsk_, xai-, hf_, pplx-). Url: a web address (contains "://", or starts, in any
+// letter case, with www., console.anthropic.com, api.anthropic.com or claude.ai) such as the console page.
+enum class KeyShapeIssue { None, Empty, TooShort, TooLong, BadCharacters, WrongProvider, Url };
+// The issue of the trimmed value (None for a value of Claude key shape). Sends nothing.
+KeyShapeIssue keyShapeIssue(std::string_view key);
+std::string keyShapeIssueName(KeyShapeIssue i);  // none | empty | too_short | too_long | bad_characters | wrong_provider | url
+// Trims ASCII whitespace; then refuses every KeyShapeIssue, so 20..512 printable ASCII characters without spaces that
+// are neither another provider's key nor a web address. Code connect.key_format. The returned error message never
+// contains the key.
 Result<std::string> validateKeyShape(std::string_view key);
 // Replaces every occurrence of `key` (when non-empty) and of key-like tokens (sk-ant-..., Bearer <token>) with
 // [REDACTED]. Safe on any text.
@@ -119,6 +127,7 @@ struct ConnectError {
     std::string code;     // connect.<name>
     std::string message;  // user-facing, redacted
     int httpStatus = 0;
+    std::string reason;   // MG-1300: keyShapeIssueName for a KeyFormat error; empty otherwise
 };
 // The fixed user-facing sentence of a kind (what happened and what to do).
 std::string connectErrorMessage(ConnectErrorKind k);
@@ -126,6 +135,13 @@ ConnectError makeConnectError(ConnectErrorKind k, std::string detail = {}, int h
 // Maps a provider failure of the model list request to a connect error kind (401 invalid key, 403 no access, 429/529
 // rate limited, transport failures network, ...).
 ConnectErrorKind classifyModelsFailure(const ProviderFailure& f);
+
+// MG-1300: what the studio offers when a connect fails because the key cannot be kept in the secure store (keyring
+// unavailable or locked): exactly work offline and use a local model, never saving the key anywhere else. Empty for
+// every other error.
+enum class RecoveryOffer { WorkOffline, LocalModel };
+std::string recoveryOfferName(RecoveryOffer o);  // work_offline | local_model
+std::vector<RecoveryOffer> connectRecoveryOffers(const ConnectError& e);
 
 // --- Ports ---------------------------------------------------------------------------------------------------------
 

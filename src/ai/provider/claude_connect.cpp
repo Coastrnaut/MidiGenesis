@@ -76,16 +76,69 @@ std::string redacted(std::string text, std::string_view key) { return redactKey(
 
 }  // namespace
 
-Result<std::string> validateKeyShape(std::string_view key) {
+namespace {
+bool startsWithNoCase(std::string_view s, std::string_view prefix) {
+    if (s.size() < prefix.size()) return false;
+    for (std::size_t i = 0; i < prefix.size(); ++i) {
+        char a = s[i], b = prefix[i];
+        if (a >= 'A' && a <= 'Z') a = static_cast<char>(a - 'A' + 'a');
+        if (b >= 'A' && b <= 'Z') b = static_cast<char>(b - 'A' + 'a');
+        if (a != b) return false;
+    }
+    return true;
+}
+}  // namespace
+
+KeyShapeIssue keyShapeIssue(std::string_view key) {
     const auto k = trim(key);
-    auto fail = [](const char* why) { return Result<std::string>::fail("connect.key_format", why); };
-    if (k.empty()) return fail("Paste your Claude API key into the field first.");
-    if (k.size() < kMinClaudeKeyLength) return fail("This does not look like a Claude API key: it is too short. Copy the whole key from the Claude Console.");
-    if (k.size() > kMaxClaudeKeyLength) return fail("This does not look like a Claude API key: it is too long.");
+    if (k.empty()) return KeyShapeIssue::Empty;
+    // A web address first: a console URL is refused as an address whatever its length.
+    if (k.find("://") != std::string_view::npos) return KeyShapeIssue::Url;
+    for (std::string_view host : {"www.", "console.anthropic.com", "api.anthropic.com", "claude.ai"})
+        if (startsWithNoCase(k, host)) return KeyShapeIssue::Url;
+    for (std::string_view prefix : {"sk-proj-", "sk-svcacct-", "sk-or-", "AIza", "gsk_", "xai-", "hf_", "pplx-"})
+        if (k.substr(0, prefix.size()) == prefix) return KeyShapeIssue::WrongProvider;
+    if (k.size() < kMinClaudeKeyLength) return KeyShapeIssue::TooShort;
+    if (k.size() > kMaxClaudeKeyLength) return KeyShapeIssue::TooLong;
     for (char c : k)
-        if (static_cast<unsigned char>(c) <= 0x20 || static_cast<unsigned char>(c) >= 0x7f)
-            return fail("This does not look like a Claude API key: it contains spaces or characters a key never has.");
-    return std::string(k);
+        if (static_cast<unsigned char>(c) <= 0x20 || static_cast<unsigned char>(c) >= 0x7f) return KeyShapeIssue::BadCharacters;
+    return KeyShapeIssue::None;
+}
+
+std::string keyShapeIssueName(KeyShapeIssue i) {
+    switch (i) {
+        case KeyShapeIssue::None: return "none";
+        case KeyShapeIssue::Empty: return "empty";
+        case KeyShapeIssue::TooShort: return "too_short";
+        case KeyShapeIssue::TooLong: return "too_long";
+        case KeyShapeIssue::BadCharacters: return "bad_characters";
+        case KeyShapeIssue::WrongProvider: return "wrong_provider";
+        case KeyShapeIssue::Url: return "url";
+    }
+    return "none";
+}
+
+Result<std::string> validateKeyShape(std::string_view key) {
+    auto fail = [](const char* why) { return Result<std::string>::fail("connect.key_format", why); };
+    switch (keyShapeIssue(key)) {
+        case KeyShapeIssue::None: return std::string(trim(key));
+        case KeyShapeIssue::Empty: return fail("Paste your Claude API key into the field first.");
+        case KeyShapeIssue::TooShort: return fail("This does not look like a Claude API key: it is too short. Copy the whole key from the Claude Console.");
+        case KeyShapeIssue::TooLong: return fail("This does not look like a Claude API key: it is too long.");
+        case KeyShapeIssue::BadCharacters: return fail("This does not look like a Claude API key: it contains spaces or characters a key never has.");
+        case KeyShapeIssue::WrongProvider: return fail("This looks like a key for another AI provider, not a Claude API key. Nothing was sent. Copy a key from the Claude Console.");
+        case KeyShapeIssue::Url: return fail("This is a web address, not a key. Nothing was sent. Open the page, copy the API key itself and paste it here.");
+    }
+    return fail("This does not look like a Claude API key.");
+}
+
+std::string recoveryOfferName(RecoveryOffer o) {
+    return o == RecoveryOffer::WorkOffline ? "work_offline" : "local_model";
+}
+
+std::vector<RecoveryOffer> connectRecoveryOffers(const ConnectError& e) {
+    if (e.kind != ConnectErrorKind::StoreFailed) return {};
+    return {RecoveryOffer::WorkOffline, RecoveryOffer::LocalModel};
 }
 
 std::string redactKey(std::string text, std::string_view key) {
@@ -417,6 +470,7 @@ ValidationOutcome ClaudeConnector::validate(std::string_view key, bool consentAc
     if (!shaped.ok()) {
         out.error = makeConnectError(ConnectErrorKind::KeyFormat);
         out.error.message = shaped.error().message;  // fixed text, never the key
+        out.error.reason = keyShapeIssueName(keyShapeIssue(key));  // MG-1300: typed cause, before any request
         return out;
     }
     const std::string k = shaped.value();
