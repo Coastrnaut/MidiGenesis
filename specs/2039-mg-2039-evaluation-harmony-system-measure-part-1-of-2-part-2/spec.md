@@ -19,6 +19,17 @@ an F chord counts as fully "on the chord" if it fits C, even when it clashes for
 the one the frozen E29 experiment used, with its 0.5 line; it stays as it is. This feature adds a second, descriptive
 reading that follows the note through every chord it sounds under.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Which surfaces show the span share? → A: The adherence instrument (`studio adherence --plan` and `evaluate.adherence`
+  with a plan), in its chord fit block; no new command, tool or metric id.
+- Q: How precise is the shown share? → A: Rounded to 6 decimals like the onset share; uncovered time is an integer tick
+  count.
+- Q: When a song has no chord map, what do the span fields show? → A: span share null and uncovered ticks null, with the
+  existing "no chord map" reason.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A held note is judged under every chord it sounds over (Priority: P1)
@@ -94,6 +105,8 @@ one. The onset share keeps its 0.5 line, its pass and margin, marked uncalibrate
   beside the unchanged onset share, onset pass and onset margin; and once for the block an empty span pass line and the
   text "no pass line until research calibrates one".
 - **FR-006**: The span share MUST NOT enter the instrument's outcome or any pass/fail decision.
+- **FR-008**: The span share MUST be rounded to 6 decimals and the uncovered time given as whole ticks; with no chord
+  map both MUST be null and the existing "no chord map" reason kept.
 - **FR-007**: The onset share, its 0.5 line, the autonomy loop that uses it (E29), the CHART, the metric registry (no
   new metric id) and the song metric values MUST NOT change.
 
