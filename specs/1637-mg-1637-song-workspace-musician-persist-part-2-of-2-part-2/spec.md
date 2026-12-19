@@ -85,7 +85,7 @@ project file, export the song; the declaration is equal in each.
   address (an http or https address, at most 2000 characters, no spaces) and date (a real calendar date, YYYY-MM-DD);
   no field may contain control characters.
 - **FR-002**: Recording a declaration MUST store exactly one new version of the song that differs from the previous one
-  only by the added declaration, through the song workspace, with the version the person read; an out-of-date version is
+  only by the added declaration (notes, locks and the attached or detached state of its plan are unchanged), through the song workspace, with the version the person read; an out-of-date version is
   refused.
 - **FR-003**: Only the person may record a declaration; an assistant is refused and nothing is stored.
 - **FR-004**: Declarations MUST be kept, in order, in every later version, in the project file, in the song text (JSON)
@@ -107,7 +107,8 @@ project file, export the song; the declaration is equal in each.
   fields are equal to what was recorded; the portable archive carries the stored versions unchanged (MG-353), so it
   carries them too.
 - **SC-002**: 0 versions stored by any refused declaration (invalid field, out of date, assistant, 65th).
-- **SC-003**: An export of a song without declarations is byte-identical to the same export before this feature.
+- **SC-003**: An export of a song without declarations has no declaration entry, so its bundle manifest and song text
+  are byte-identical to the same export before this feature.
 
 ## Assumptions
 
