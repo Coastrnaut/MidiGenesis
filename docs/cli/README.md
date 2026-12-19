@@ -35,6 +35,23 @@ rule. `--help` may be given more than once. Only these options are repeatable, a
 - `midigenesis factory parity`: `--catalogue` starts a group, and `--status`, `--profile`, `--overrides`, `--reason-map`
   and `--prints` belong to the group they follow.
 
+## Read-only song measures (MG-1647, MG-1648, MG-1649)
+
+Three studio commands describe a song's notes and change nothing (`--project DIR [--branch B]` or `--input SONG.mid`):
+
+- `studio melody expectancy [--track N]`: the MG-225 expectancy of every melody note (the highest note at each start of
+  the lead track, or of track N). Each note lists exactly the inputs the model reads (`pitch_before_previous`,
+  `previous_pitch`, `pitch`; an absent one is null), the four parts of the score and the total. Loudness, length,
+  instrument, channel and other tracks are not inputs, so changing them leaves the output unchanged. A model estimate,
+  not a perceptual measurement.
+- `studio melody motifs [--track N]`: literal repeats (same pitches and timing) of 4 to 8 melody notes in each pitched
+  part, tagged or not. A figure played three or more times back to back is listed under `ostinatos` and never as a motif.
+- `studio song dead-sections`: whole bars where no unmuted part sounds, as advisory `song.dead_section` findings in the
+  shared findings form. A lead rest while the band plays is not dead.
+
+A track that does not exist or has no pitched notes is refused with exit 2 (`studio.usage.track`); an unknown request
+parameter with exit 2 (`studio.usage.params`).
+
 ## Write or revise MG Chart source
 
 To review an existing performance, extract the complete section first.
