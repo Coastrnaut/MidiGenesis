@@ -8,6 +8,15 @@
 
 **Input**: User description: "MG-3750: consistent --help, quiet stderr, no huge one-line stdout. AC-1 --help of each listed command matches the documented layout. AC-2 a planted successful run writes nothing to stderr. AC-3 no listed command writes a stdout line over the limit on the planted inputs." Source: Music suggestion MS-21, CLI test-drive findings F#12, F#13, F#16.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Where does a command's usage go when it is called wrongly? → A: stderr, exit 2, stdout empty (stdout stays for results only).
+- Q: What is the stdout line limit? → A: 4096 bytes, except the chart text when it is printed without `--out` (FR-006).
+- Q: Does stdout keep `source` when `--out` wrote the file? → A: No; `source` is left out and `out` names the file; `source_sha256` still identifies the bytes.
+- Q: Does `midigenesis` with no arguments change? → A: No; it still prints the general usage on stdout and exits 2 (scripts and the MCP parity check read it).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask one command for its own help (Priority: P1)
