@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 172
+Catalog version: mg.studio.catalog/1 minor 175
 
-Commands: 172. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 175. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -12902,6 +12902,286 @@ Output schema (`result`):
     "notes",
     "notes_sha256",
     "realisation"
+  ],
+  "type": "object"
+}
+```
+
+## studio melody expectancy
+
+the expectancy of every melody note and the inputs the model reads (MG-1647)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `explained`, `too_short`
+
+Examples:
+
+- `studio melody expectancy --input {song} --json` -> exit 0: the expectancy of every melody note with the inputs the model reads
+- `studio melody expectancy --input {song} --params {"velocity_weight":1} --json` -> exit 2: an input the model does not read is refused (studio.usage.params) before the song is read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "index of the melody track (default: the first lead track, else the first pitched track)",
+      "maxLength": 4,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "melody_notes": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "model_inputs": {
+      "description": "everything the MG-225 model reads: pitch_before_previous, previous_pitch, pitch",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "note": {
+      "type": "string"
+    },
+    "notes": {
+      "items": {
+        "description": "index, tick, position, id, pitch, inputs (exactly model_inputs; absent = null), parts {proximity, registral_direction, intervallic_difference, registral_return}, total",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "explained",
+        "too_short"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.melody_expectancy/1"
+      ],
+      "type": "string"
+    },
+    "scored": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "track": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "track_name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "track",
+    "model_inputs",
+    "melody_notes",
+    "scored",
+    "notes",
+    "outcome",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio melody motifs
+
+literal repeats found on the notes alone, ostinatos listed apart (MG-1648)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `found`, `none`
+
+Examples:
+
+- `studio melody motifs --input {song} --json` -> exit 0: the literal repeats of every pitched part, ostinatos listed apart
+- `studio melody motifs --input {song} --params {"min_notes":2} --json` -> exit 2: an unknown parameter is refused (studio.usage.params)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "index of the one part to search (default: every pitched part that is not drums)",
+      "maxLength": 4,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "figure_notes": {
+      "type": "object"
+    },
+    "motifs": {
+      "items": {
+        "description": "track, notes, pitches, tagged, places [{start, position, end, note_ids, tagged}] (two or more)",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "note": {
+      "type": "string"
+    },
+    "ostinato_min_run": {
+      "type": "integer"
+    },
+    "ostinatos": {
+      "items": {
+        "description": "track, notes, pitches, run (3 or more back to back), start, position, end, tagged",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "found",
+        "none"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.melody_motifs/1"
+      ],
+      "type": "string"
+    },
+    "tracks": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "figure_notes",
+    "ostinato_min_run",
+    "tracks",
+    "motifs",
+    "ostinatos",
+    "outcome",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio song dead-sections
+
+whole bars where no part sounds, as located findings (MG-1649)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `dead_sections`, `none`
+
+Examples:
+
+- `studio song dead-sections --input {song} --json` -> exit 0: the whole bars where no part sounds (a lead rest over a playing band is not listed)
+- `studio song dead-sections --input {song} --params {"min_bars":2} --json` -> exit 2: an unknown parameter is refused (studio.usage.params)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "bars_examined": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "counts": {
+      "type": "object"
+    },
+    "findings": {
+      "items": {
+        "description": "code song.dead_section, advisory, violated, location {position, start_tick, end_tick, section}, first_bar, bars",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "dead_sections",
+        "none"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.findings/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "counts",
+    "findings",
+    "bars_examined",
+    "outcome",
+    "note"
   ],
   "type": "object"
 }

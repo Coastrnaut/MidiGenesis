@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 103,
     "mcp-route": 3,
-    "schema": 339,
+    "schema": 341,
     "sidecar": 1,
-    "studio": 172,
+    "studio": 175,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -335,11 +335,11 @@
     {
       "kind": "cli",
       "name": "factory parity",
-      "owner": "MG-3666",
+      "owner": "MG-1646",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/3666-mg-3666-factory-parity-proof",
+      "spec_path": "specs/1646-mg-1646-studio-song-cli-musician-create-part-3",
       "support": "supported"
     },
     {
@@ -6171,6 +6171,24 @@
     },
     {
       "kind": "schema",
+      "name": "mg.studio.melody_expectancy/1",
+      "owner": "MG-1647",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1647-mg-1647-studio-song-cli-musician-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio.melody_motifs/1",
+      "owner": "MG-1648",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1648-mg-1648-studio-song-cli-musician-measure",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.studio.metrics/1",
       "owner": "MG-691",
       "owner_source": "source-header",
@@ -7548,6 +7566,24 @@
     },
     {
       "kind": "studio",
+      "name": "melody expectancy",
+      "owner": "MG-1647",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/1647-mg-1647-studio-song-cli-musician-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "melody motifs",
+      "owner": "MG-1647",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/1647-mg-1647-studio-song-cli-musician-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "metrics",
       "owner": "MG-733",
       "owner_source": "spec",
@@ -7940,6 +7976,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/716-mg-716-brief-perturbation-robustness-harness-on-the-pla",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "song dead-sections",
+      "owner": "MG-1647",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/1647-mg-1647-studio-song-cli-musician-guard",
       "support": "supported"
     },
     {

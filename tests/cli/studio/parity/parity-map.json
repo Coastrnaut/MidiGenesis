@@ -1550,6 +1550,39 @@
         }
       ]
     },
+    "melody expectancy": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_measure.cpp",
+          "calls": [
+            "analysis::explainExpectancy"
+          ]
+        }
+      ]
+    },
+    "melody motifs": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_measure.cpp",
+          "calls": [
+            "analysis::discoverMotifs"
+          ]
+        }
+      ]
+    },
+    "song dead-sections": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_measure.cpp",
+          "calls": [
+            "analysis::deadSections"
+          ]
+        }
+      ]
+    },
     "theory check": {
       "kind": "cli_only",
       "cli": [
