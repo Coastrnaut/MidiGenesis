@@ -16,7 +16,7 @@
   change that an option is named.
 - Q: Does the check itself decide whether a contract's folder is gated before accepting a known entry? → A: no; the
   check reads only the specs folder and the list. FR-010 is kept by review: each entry's reason names the gate or record
-  of the folder, and the list only shrinks.
+  of the folder, or the pending id whose planned command is not built yet.
 - Q: What does the check print? → A: the mg_evidence result document (counts, findings, known, stale); without `--json`
   one line per finding `contract: mg_evidence COMMAND --OPTION is not an option of the tool`.
 
@@ -101,7 +101,7 @@ list with a reason.
 - **SC-001**: On the repository, 0 unknown findings.
 - **SC-002**: A planted missing option is found in 100% of runs, and the message names the tool and the option.
 - **SC-003**: The members.json drift of MG-3713's contract is gone without a known-list entry (MG-3720 made it real).
-- **SC-004**: The known list only shrinks after this feature: each entry names a gated folder and a reason.
+- **SC-004**: Every known entry carries a reason naming a gated folder or a pending id; stale entries are reported.
 
 ## Assumptions
 

@@ -24,7 +24,7 @@
 
 - [x] CHK009 Is the known list's line format defined, including comments and the reason field? [Clarity, Spec §FR-006]
 - [x] CHK010 Are stale entries' handling and the "only shrinks" rule stated? [Completeness, Spec §FR-006, §SC-004]
-- [x] CHK011 Is who may be listed (gated folders only) stated and how it is kept? [Consistency, Spec §FR-010, Clarifications]
+- [x] CHK011 Is who may be listed (gated history, or a pending feature's planned command) stated and how it is kept? [Consistency, Spec §FR-010, Clarifications]
 
 ## Scope and acceptance
 
