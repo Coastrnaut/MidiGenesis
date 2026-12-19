@@ -16,6 +16,18 @@ is counted as `chart.import.track_names_dropped`. On one song the import also co
 `midi-export` warned "no notes start in bar 75". Without sections, `chart-extract --section`, per-section families
 (MG-3717) and section-level edits do not work on imported songs.
 
+## Clarifications
+
+### Session 2026-12-19 (autonomous defaults, recorded as reversible lead decisions)
+
+- Q: Can an explicit title still be given by a caller? → A: yes; a caller that sets a title (the core option) keeps it.
+  The CLI and the MCP tool set none, so they take the track-0 name (FR-007).
+- Q: Does the relaxed last-section rule (FR-012) change hand-written charts? → A: no; it applies only to charts with
+  MAP lines, which only the importer writes. Every other chart keeps "TAKE exceeds section".
+- Q: Are lane names kept for same-pitch overlap lanes too? → A: no; only the part's primary lane carries `name=`, so
+  each source name appears once; overlap lanes keep the dialect names.
+- Q: Does the MCP tool follow the same rules? → A: yes, it calls the same core importer (parity stays exact).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Markers become sections (Priority: P1)
