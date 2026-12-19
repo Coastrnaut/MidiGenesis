@@ -10,6 +10,18 @@
 that stressed syllables fall on strong beats in at least 80% of cases." Test `core.melody.lyrics_stress_alignment`
 [fail: syllables are mapped one per note ignoring stress]. Source CAP-0151; actor: musician (interact).
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run: each answer is a documented, reversible lead default.
+
+- Q: Which notes form "the melody" that the lyric is set onto? → A: The notes passed in (one lead line); onsets in time order, one per distinct onset (the highest pitch at that onset).
+- Q: What counts as a stressed syllable "falling on a strong beat"? → A: The first onset of its group is on a strong slot (FR-004); later notes of a melisma are not counted.
+- Q: What does "in at least 80% of cases" count over? → A: The stressed syllables that are set (left-out syllables are not counted), as the share stressed-on-strong / stressed-set.
+- Q: Must the groups cover the melody's trailing notes after the last syllable? → A: Yes; the last syllable takes every remaining onset (a closing melisma), so no melody note is left without a syllable.
+- Q: How large a lyric and melody must the setter handle? → A: Up to the MG-1613 limits (512 syllables) and 4,096 melody onsets; larger melodies are refused with `composer.brief.lyrics` naming the onset limit.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Fit my words to the melody I already have (Priority: P1)
@@ -59,6 +71,7 @@ and that share, so the musician sees when the melody cannot carry the words.
   highest pitch), so a chord is never split between syllables.
 - Lyric line breaks are kept in the report (each syllable's line) but do not constrain the grouping.
 - Invalid lyric text: refused with the MG-1613 error `composer.brief.lyrics`.
+- A melody of more than 4,096 onsets: refused with `composer.brief.lyrics`.
 
 ## Requirements *(mandatory)*
 
