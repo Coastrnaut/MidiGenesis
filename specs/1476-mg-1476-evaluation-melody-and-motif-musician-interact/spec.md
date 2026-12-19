@@ -83,13 +83,14 @@ and that share, so the musician sees when the melody cannot carry the words.
   melody onsets; groups are in order, start at the first onset, and together cover every onset from the first to the last.
 - **FR-003**: Among all such groupings, the setter MUST choose one that (1) maximises the number of stressed syllables whose
   group starts on a strong beat, then (2) maximises the number of unstressed syllables whose group starts off a strong beat,
-  then (3) gives earlier syllables shorter groups (melisma toward the end).
+  then (3) starts each syllable as early as possible (the smallest sequence of
+  group start onsets, compared syllable by syllable), so melismas fall toward the end.
 - **FR-004**: Strong beats are the MG-1613 strong eighth slots (4/4 beats 1 and 3; 6/8 eighths 1 and 4; 12/8 eighths 1 and
   7; other metres beat 1), read from the song's time map at each onset; an onset off the eighth grid is not strong.
 - **FR-005**: When syllables outnumber onsets, the first syllables up to the number of onsets are set (one onset each) and
   the rest are reported as left out.
-- **FR-006**: The setter MUST report syllables set, left out, stressed, stressed on strong beats, and the share (absent
-  when no syllable is stressed), and for each set syllable its text, line, first onset tick and note count.
+- **FR-006**: The setter MUST report syllables set, left out, stressed, stressed on strong beats, and the share = stressed on
+  strong / stressed, both over set syllables (absent when no set syllable is stressed), and for each set syllable its text, line, first onset tick and note count.
 - **FR-007**: The setter MUST be deterministic, offline and part of the Qt-free core; it changes no CHART rule or metric.
 
 ### Key Entities
