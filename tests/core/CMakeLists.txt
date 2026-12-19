@@ -1667,6 +1667,13 @@ add_test(NAME backlog.cap_0010.ac02_stress_scene_p95 COMMAND mg_core_tests whole
 set_tests_properties(backlog.cap_0010.ac02_stress_scene_p95 PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 add_test(NAME backlog.cap_0010.ac03_forced_raster_click_identity COMMAND mg_core_tests whole_song_bench_check ac03)
 set_tests_properties(backlog.cap_0010.ac03_forced_raster_click_identity PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
+# MG-1297: a failed revision request is revised from the history: saved, linked, nothing dispatched (event-log count
+# and a counting scripted mock); original, candidate and branch head unchanged; dispatching revise plant (Qt-free).
+mg_test_program(mg_core_tests revise_failed_request_check core_standalone/revise_failed_request_check.cpp)
+target_link_libraries(revise_failed_request_check PRIVATE mg_core)
+mg_apply_flags(revise_failed_request_check)
+add_test(NAME backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch COMMAND mg_core_tests revise_failed_request_check)
+set_tests_properties(backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch PROPERTIES PASS_REGULAR_EXPRESSION "revise_failed_request_check: OK" TIMEOUT 300)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
