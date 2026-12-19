@@ -12,7 +12,8 @@
   request.network)` (no DNS lookup, no connection).
 
 `transportFailure(result)` for 3xx: kind PolicyRefused, code `net.redirect`, message
-`HTTP <status> redirect to <host> refused (<decision code>); redirects are never followed` (target part omitted when
-there is no target).
+`HTTP <status> redirect refused (to <host>, <decision code>); redirects are never followed` (the existing prefix is
+kept); an allowed target reads `allowed by the network policy`, an unparsable one `to an invalid address`; the part in
+brackets is omitted when there is no `Location`.
 
 Test of record: `backlog.cap_0072.ac01_enforce_host_allowlist_redirect` (`mg_qt_tests test_redirect_allowlist`).

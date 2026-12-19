@@ -366,6 +366,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0161.ac01_drum_fill_last_bar_only COMMAND mg_qt_tests test_mcp_rhythm fillBeforeSectionLastBarOnly)
     set_tests_properties(backlog.cap_0161.ac01_drum_fill_last_bar_only PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1358: redirect targets and relay hosts are judged by the allowlist (fake servers on 127.0.0.1 only).
+    add_test(NAME backlog.cap_0072.ac01_enforce_host_allowlist_redirect COMMAND mg_qt_tests test_redirect_allowlist)
+    set_tests_properties(backlog.cap_0072.ac01_enforce_host_allowlist_redirect PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1356: the recorded provider latency leaves out the key lookup (fake server on 127.0.0.1, fake keys).
     add_test(NAME backlog.cap_0070.ac01_start_latency_timer_after_credential COMMAND mg_qt_tests test_provider_latency)
     set_tests_properties(backlog.cap_0070.ac01_start_latency_timer_after_credential PROPERTIES TIMEOUT 300 ENVIRONMENT

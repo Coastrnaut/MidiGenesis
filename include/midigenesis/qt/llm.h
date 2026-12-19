@@ -15,6 +15,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -96,6 +97,10 @@ struct GuardedHttpResult {
     QString errorString;
     qint64 elapsedMs = 0;
     int timeoutMs = 0;
+    // MG-1358: for a 3xx answer, the host of its Location (resolved against the request URL) and the network policy's
+    // decision for that target. Never followed, resolved or contacted; empty and unset for other answers.
+    QString redirectTarget;
+    std::optional<PolicyDecision> redirectDecision;
 };
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel);
 // MG-1196: true when any part of the POST left this program: an answer arrived (a redirect or an error included) or body
