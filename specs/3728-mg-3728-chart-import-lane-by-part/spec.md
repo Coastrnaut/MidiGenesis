@@ -17,6 +17,19 @@ wrote the trumpet onto the track named "08 Electric bass"; REAPER routes by trac
 the bass instrument, and every lane-aware rule (bass-kick lock, per-instrument range bounds, hook and lead lanes) read
 the song wrongly.
 
+## Clarifications
+
+### Session 2026-12-19 (autonomous defaults, recorded as reversible lead decisions)
+
+- Q: Does the report keep its schema name now that parts gain fields? → A: yes, `mg.chart.import/1`; the new part
+  fields and the `diagnostics` list are additive, and every existing field keeps its meaning.
+- Q: Does the MCP tool `chart.import_midi` follow the same lane rule? → A: yes; it calls the same core importer, so its
+  chart and report stay equal to the CLI's (the MG-3714 parity test covers it).
+- Q: Should a warning ever stop the import? → A: no; `lane_by_order` and `lane_by_program` are reported only, exit
+  code 0. Refusals stay the MG-3714 codes.
+- Q: Which dialect does the name rule use? → A: the import's dialect (funk by default, industrial on request); the same
+  three steps apply to both, each with its own lane names and program table.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Named tracks land on their own lanes (Priority: P1)
