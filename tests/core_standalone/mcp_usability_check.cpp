@@ -243,6 +243,17 @@ int checkStyles() {
     for (const char* n : {"common_practice", "pop_rock", "electronic"}) expected.insert(n);
     CHECK(std::set<std::string>(names.begin(), names.end()) == expected);
     CHECK(calibrated == 3);
+    // MG-1888: the output names the calibration set (36 synthetic pieces + their fixed-rule variants), never human-referenced
+    const auto pieces = static_cast<std::int64_t>(analysis::syntheticCalibrationSet().size());
+    const auto variants = static_cast<std::int64_t>(analysis::richCalibrationSet().size()) - pieces;
+    const auto namesSet = [&](const Json& cs) {
+        return cs.isObject() && cs["version"].asString() == analysis::kRichCalibrationSetVersion && cs["pieces"].asInt() == pieces &&
+               cs["variants"].asInt() == variants && !cs["human_referenced"].asBool() &&
+               has(cs["description"].asString(), std::to_string(pieces) + " synthetic pieces + " + std::to_string(variants) + " fixed-rule variants") &&
+               has(cs["description"].asString(), "not human-referenced") && has(cs["description"].asString(), "not the MG-661");
+    };
+    CHECK(pieces == 36 && variants == 180);
+    CHECK(sc(st).contains("calibration_set") && namesSet(sc(st)["calibration_set"]));
     // every listed style is accepted by evaluate.metrics; an unknown one is refused and points to metrics.styles
     auto o = openOnly(h);
     CHECK(o);
@@ -250,7 +261,9 @@ int checkStyles() {
         Json a = target(*o);
         a["style"] = Json(n);
         a["ids"] = strings({"melody.stepwise_ratio"});
-        CHECK(!isError(h.call("evaluate.metrics", a)));
+        auto m = h.call("evaluate.metrics", a);
+        CHECK(!isError(m));
+        CHECK(sc(m).contains("calibration_set") && namesSet(sc(m)["calibration_set"]));
     }
     Json bad = target(*o);
     bad["style"] = Json("pop");

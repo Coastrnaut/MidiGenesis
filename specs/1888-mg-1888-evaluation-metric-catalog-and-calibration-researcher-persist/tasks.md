@@ -27,6 +27,10 @@
 
 - [X] T009 Build mg_core_tests; run `evaluation.calibration_degenerate_bands`, `core.mcp_usability_standalone` and the calibration/mcp evaluation unit tests through the test token
 
+## Phase 6: Convergence (research clearance conditions, 2026-12-19)
+
+- [X] T010 `metrics.styles` and `evaluate.metrics` (with a style) name the calibration set in a `calibration_set` object (version mg.calibration.synthetic.v2, 36 synthetic pieces + 180 fixed-rule variants, human_referenced false, "not the MG-661 style-bands.md bands"); output schemas, tools.catalog.txt hashes and the toolsafety census descriptions regenerated with the project writers; mcp_usability_check asserts the field names the set; syntheticCalibrationSet() stays byte-identical and selectable (its unit tests and fixture hashes unchanged), in src/mcp/tools/evaluation_tools.cpp and tests/core_standalone/mcp_usability_check.cpp
+
 ## Dependencies
 
-T001, T002 → T003, T006 → T004 → T005, T007, T008 → T009.
+T001, T002 → T003, T006 → T004 → T005, T007, T008 → T009 → T010.
