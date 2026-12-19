@@ -1286,6 +1286,12 @@ int cmdAliases(const Args& a) {
         for (const auto& p : r.alsoMatched) also.push_back(Json(p));
         Json out = Json(JsonObject{{"words", Json(gen::normalizePromptWords(a.get("resolve")))}, {"preset", Json(r.preset)}, {"matched", Json(r.matchedPhrase)},
                                    {"fallback", Json(r.fallback)}, {"alsoMatched", Json(also)}, {"announcement", Json(r.announcement)}});
+        if (!r.unmatchedGenre.empty()) {  // MG-3743: a genre word without a preset and the presets suggested for it
+            JsonArray sug;
+            for (const auto& p : r.suggestions) sug.push_back(Json(p));
+            out["unmatchedGenre"] = Json(r.unmatchedGenre);
+            out["suggestions"] = Json(std::move(sug));
+        }
         std::cout << out.dump(1) << "\n";
         return 0;
     }

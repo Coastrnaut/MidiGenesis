@@ -77,7 +77,7 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 
 - **Engines.** <!--count:strategies-->292 catalog strategies (melody, harmony, counterpoint and canon, rhythm and
   groove, bass, accompaniment, arpeggio, mathematical, stochastic, automata, spectral, form, orchestration,
-  expression, transitions) and <!--count:presets-->57 genre profiles. See the [engines guide](guides/engines.md).
+  expression, transitions) and <!--count:presets-->59 genre profiles. See the [engines guide](guides/engines.md).
 - **MGL.** A plan language with validator, formatter, compiler, decompiler, patches and previews
   ([MGL reference](mgl/README.md)); MGL 1 has <!--count:mgl-constructs-->148 constructs.
 - **Evaluation.** <!--count:metrics-->118 explained metrics with calibration, multiobjective ranking and an evaluation
@@ -303,7 +303,7 @@ Open an issue with the steps, the expected and the actual result, and the versio
 
 The engines that write notes are catalog strategies: deterministic, parameterised generators, each with an id,
 category, roles, parameter ranges, provenance and a fixture hash. The catalog currently holds
-<!--count:strategies-->293 strategies, and `midigenesis generate --preset` accepts <!--count:presets-->57 genre
+<!--count:strategies-->293 strategies, and `midigenesis generate --preset` accepts <!--count:presets-->59 genre
 profiles that combine them (both numbers are compared with the built tool by the documentation checker).
 
 | Page | Contents |

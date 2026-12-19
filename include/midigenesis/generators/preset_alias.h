@@ -29,6 +29,11 @@ struct PresetResolution {
     bool fallback = false;
     std::vector<std::string> alsoMatched;  // distinct presets, first-appearance order, never `preset`
     std::string announcement;              // always non-empty
+    // MG-3743: on a fallback only, the first genre word of the prompt that names no preset (from a fixed, documented
+    // list), the catalogued presets suggested for it, and the later such words. Empty when no listed word appears.
+    std::string unmatchedGenre;
+    std::vector<std::string> suggestions;
+    std::vector<std::string> otherUnmatched;
 };
 
 // Normalised words of `text` joined by single spaces.

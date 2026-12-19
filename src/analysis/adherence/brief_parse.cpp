@@ -313,9 +313,12 @@ Result<Json> briefAdherenceJson(const AdherenceBrief& brief, const Composition& 
     if (brief.prompt) {
         const auto rep = promptAdherence(*brief.prompt, c);
         JsonArray items;
-        for (const auto& i : rep.items)
-            items.emplace_back(JsonObject{{"constraint", Json(i.constraint)}, {"requested", Json(i.requested)}, {"actual", Json(i.actual)},
-                                          {"hard", Json(i.hard)}, {"satisfied", Json(i.satisfied)}});
+        for (const auto& i : rep.items) {
+            JsonObject o{{"constraint", Json(i.constraint)}, {"requested", Json(i.requested)}, {"actual", Json(i.actual)},
+                         {"hard", Json(i.hard)}, {"satisfied", Json(i.satisfied)}};
+            if (!i.reason.empty()) o["reason"] = Json(i.reason);  // MG-3743
+            items.emplace_back(std::move(o));
+        }
         out["prompt"] = Json(JsonObject{{"score", Json(rep.score)}, {"hard_violations", Json(rep.hardViolations)}, {"items", Json(std::move(items))}});
     }
     if (brief.structure) {

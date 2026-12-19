@@ -96,7 +96,7 @@ MG_TEST_MAIN(preset_aliases_check) {
     std::set<std::string> phrases;
     std::set<std::string> catalogue;
     for (const auto& g : gen::genreProfiles()) catalogue.insert(g.preset.id);
-    check(catalogue.size() == 57, "catalogue has 57 presets (got " + std::to_string(catalogue.size()) + ")");
+    check(catalogue.size() == 59, "catalogue has 59 presets (MG-3743 adds industrial_metal and metal) (got " + std::to_string(catalogue.size()) + ")");
     for (std::size_t i = 0; i < table.size(); ++i) {
         const auto& a = table[i];
         check(!a.phrase.empty(), "alias phrase non-empty");
@@ -198,7 +198,7 @@ MG_TEST_MAIN(preset_aliases_check) {
         check(w.ok() && w.value().basis == p.basis, id + ": weightProfileFor resolves the preset");
     }
     std::printf("weights: %zu presets, %zu authored, %zu derived, %zu neutral\n", all.size(), nAuthored, nDerived, nNeutral);
-    check(nAuthored + nDerived + nNeutral == 57, "57 of 57 presets weighted");
+    check(nAuthored + nDerived + nNeutral == 59, "59 of 59 presets weighted");
     {
         auto bad = analysis::weightProfileFor("no_such_profile");
         check(!bad.ok() && bad.error().code == "score.unknown_profile", "unknown profile still fails with score.unknown_profile");
