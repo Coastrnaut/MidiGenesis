@@ -766,7 +766,7 @@ or candidate; nothing in the session changes.
   `evaluate.compare` (project or `candidate_a` versus `candidate_b`: MG-276 differences; with `objectives` the MG-274 dominance
   relation on those objectives only) and `evaluate.uncertainty` (MG-273 sensitivity sweep, `steps` 1..6, confidence summary).
 - `evaluate.adherence` (research mismatch item 11a, 2026-12-03): compares the target with a brief item by item, the MG-084
-  prompt items (tempo, key against the declared key with the notes-only estimate shown, meter, duration, genre, instruments)
+  prompt items (tempo, key against the key estimated from the notes, with the declared key shown and not used, MG-2040, meter, duration, genre, instruments)
   and the MG-271 structure items (sections by order: bars, energy, roles, motif return, key; song roles, excluded pitch
   classes), each hard or soft with requested and actual values and, for structure items, the region (section, bars, ticks,
   track, note ids). Exactly one of `brief` (closed object: `prompt` compiled offline by the deterministic prompt compiler,
