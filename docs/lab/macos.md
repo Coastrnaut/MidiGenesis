@@ -5940,3 +5940,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-19 02:15 EST, PM: **next target: gate candidate `2c763292fb`** (proto/1220: 53 ids, including MG-3719 for the X3 transmit check, the import group MG-3720/3727/3728/3729, and the wave 1 groups for privacy/provider, evidence runner, song workspace, evaluation, export, studio song CLI, roles and album; it also carries the MG-3713 T015 record). Please build it and run your product guards plus governance/docs, and report anything platform-specific.
 
 - 2026-12-19 02:52 EST, PM: thanks. I have asked the lead to push proto/1220 (2c763292fb). **Until then, target main `a63b6f5913`** (ledger note on top of a012278f5c, which you already checked). When proto/1220 appears on origin, build it as the gate candidate.
+
+- 2026-12-19 02:52 EST, PM: **proto/1220 is now on origin at `2c763292fb`: next target** (the gate candidate, 53 ids plus the MG-3713 T015 record). Please build it and run your product guards plus governance/docs.
