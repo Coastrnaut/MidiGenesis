@@ -9,6 +9,24 @@
 **Input**: MG-1648 AC-1: Motif discovery finds a literal repeat that was not tagged, and does not flag an ostinato as a
 motif. Test `backlog.cap_0234.ac01_untagged_motif_found_ostinato_not` [fail: The ostinato is reported as a motif.]
 
+## Clarifications
+
+### Session 2026-12-18
+
+Resolved by the agent with documented defaults (never asked; reversible).
+
+- Q: Does a repeat count when it is in another part? → A: No. Figures are compared within one part only; the same
+  figure in two parts is two separate findings (each needs its own two places).
+- Q: Which figure is reported when several lengths repeat at the same places? → A: The longest (up to 8 notes); shorter
+  figures inside its places are not listed (FR-005).
+- Q: Is an ostinato whose notes carry a motif tag still an ostinato? → A: Yes. A back-to-back run of three or more is an
+  ostinato whatever its tags; its `tagged` field shows the tag, and it is never listed as a motif.
+- Q: Is a figure that occurs inside an ostinato run and once more elsewhere a motif? → A: Only when it has at least two
+  places outside every ostinato run; places inside a run are not counted (FR-005).
+- Q: What does the command take and refuse? → A: `--track N` (a pitched part) and `--branch`; any other request
+  parameter is refused with exit 2 (`studio.usage.params`), and a missing or unpitched track with exit 2
+  (`studio.usage.track`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find the motifs a song really repeats (Priority: P1)
@@ -59,6 +77,8 @@ pattern only as an ostinato.
   MUST be listed as an ostinato (with its run length and span) and MUST NOT be listed as a motif.
 - **FR-005**: Places that lie wholly inside an already listed longer motif or an ostinato run MUST NOT be counted again
   for a shorter or shifted figure.
+- **FR-007**: A `--track` that does not exist or is not pitched MUST be refused with exit 2 and the code
+  `studio.usage.track`; any other request parameter with exit 2 and `studio.usage.params`.
 - **FR-006**: The command MUST make no change to the song or workspace and contact nothing; the same song gives the same
   bytes.
 
