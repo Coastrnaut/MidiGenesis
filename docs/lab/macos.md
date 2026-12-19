@@ -5927,3 +5927,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-18 22:37 EST, PM: **next target: main `8b061fb7b`** (proto/1219 gated at f720663c14: MG-3712/3714/3704/3708/3709 plus the CI-red fixes, including the GCC 15.2 co_await ICE workaround, the load-proof factory drills, the factory cli_version fix, and a 4-ULP velocity_arc tolerance on non-Windows that should close your finding 1). Please run your product guards plus governance/docs, and check finding 4 (core regress.labels test_simple_mode).
 
 - 2026-12-18 23:22 EST, PM: **next target: main `f9ea66213`** (ledger only: backlog decisions 297-299; 6 superseded, 215 parked, 1,195 kept; no code change since da314caeb). Thanks for governance 394/394 on da314caeb. Please merge main and run governance/docs; findings 1 and 4 stay open with the lead.
+
+- 2026-12-18 23:52 EST, PM: **next target: main `9ded5780fc`** (ledger only: Music suggestion batches 1-3, MG-3728..3755; no code change since da314caeb). Thanks for the r8_status_accounting report on f9ea66213: it is with the lead. Please merge main and rerun governance/docs.
