@@ -186320,14 +186320,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T04:34:45+00:00",
+      "updated_utc": "2026-12-19T04:35:26+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "MG-3713 T015 record 9404e366f4; research ruling fidelity-t015-ruling.md",
-        "Research proposals P4 and P6 (proposals-20261219.md) folded in. P4: a contract test runs chart-import then chart export on a planted fixture per dialect and 0 are refused for format; the MG-3713 set A re-run shows 0 \"LANE needs a lane\". P6: a planted runner configuration with a missing required option refuses before any row is written, logged as a runner fault, never a row result."
+        "Research proposals P4 and P6 (proposals-20261219.md) folded in. P4: a contract test runs chart-import then chart export on a planted fixture per dialect and 0 are refused for format; the MG-3713 set A re-run shows 0 \"LANE needs a lane\". P6: a planted runner configuration with a missing required option refuses before any row is written, logged as a runner fault, never a row result.",
+        "Research ruling on T015 (fidelity-t015-ruling.md; exit -1 classification c18f7efc accepted: 200 giga rows void runner faults, set B not executed for 396, 4 no_section_cut count). Conditions: (a) re-run uses the same member list sha with no member containing % dropped or renamed; a working copy only if its bytes hash to the original, hash recorded per row; (b) a per-stage timeout records a real hang as a category-2 loss (timeout), never a hung run; (c) planted tests for a path containing % and one containing a quote."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -186534,7 +186535,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T04:34:47+00:00",
+  "updated_utc": "2026-12-19T04:35:33+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
