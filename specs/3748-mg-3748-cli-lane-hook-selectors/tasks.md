@@ -29,7 +29,7 @@
 
 ## Phase 6: Tests and polish
 
-- [ ] T010 Write tests/cli/occurrence_selectors.cmake (AC-1 code accepted by occurrences lock/list, chart-extract and chart-morph; code and name locks byte-identical; AC-2 `clavEnd[last]` equals the bar-range lock; AC-3 list --lane BASS only BASS rows with the right count; refusals exit 2 and write nothing) and register `cli.occurrence_selectors` in tests/cli/CMakeLists.txt
+- [ ] T010 Write tests/cli/occurrence_selectors.cmake (AC-1 code accepted by occurrences lock/list, chart-extract, chart-morph and preview --fit-parent --lane; code and name locks byte-identical; AC-2 `clavEnd[last]` equals the bar-range lock; AC-3 list --lane BASS only BASS rows with the right count and no stdout line over 4096 bytes; refusals exit 2 and write nothing) and register `cli.occurrence_selectors` in tests/cli/CMakeLists.txt
 - [ ] T011 Build `midigenesis` and run `ctest -R "cli\.(occurrence_selectors|occurrence_lock|midi_export_occurrences)"`
 
 ## Dependencies
