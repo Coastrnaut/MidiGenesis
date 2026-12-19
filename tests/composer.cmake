@@ -92,6 +92,7 @@ endif()
 # MG-1596 (CAP-0218 AC-3): the album loop panel runs the loop offline and its live view matches
 # `studio auto album-status` for the same run (MG_WS names the midigenesis_ws binary; offline only, nothing is sent).
 if(TARGET test_album_loop_panel)
+    target_compile_definitions(test_album_loop_panel PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     set_tests_properties(test_album_loop_panel PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     if(TARGET midigenesis_ws)
         get_test_property(test_album_loop_panel ENVIRONMENT _mg1596_env)
