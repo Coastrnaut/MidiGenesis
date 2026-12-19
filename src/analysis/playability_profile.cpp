@@ -27,7 +27,7 @@ std::string sourceName(theory::RangeSource s) {
 // Minimal number of groups covering the sorted pitches, each group spanning at most `span` semitones (greedy from the
 // lowest pitch, which is minimal for covering points on a line with fixed-length intervals).
 int handsNeeded(std::vector<int> pitches, int span) {
-    std::sort(pitches.begin(), pitches.end());
+    std::stable_sort(pitches.begin(), pitches.end());  // ints: the order is total either way (unspecified-order guard)
     int groups = 0;
     std::size_t i = 0;
     while (i < pitches.size()) {
