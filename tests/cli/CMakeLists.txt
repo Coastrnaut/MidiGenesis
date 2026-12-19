@@ -1018,6 +1018,19 @@ add_test(NAME backlog.cap_0172.ac01_studio_export_production_midi
 set_tests_properties(backlog.cap_0172.ac01_studio_export_production_midi PROPERTIES PASS_REGULAR_EXPRESSION "export_studio_production: OK"
     TIMEOUT 300)
 
+# MG-2112: the production export keeps locked tracks unchanged or refuses naming the track (ac01), and ends a pitch bend
+# lane at centre in the song file and stem, read back by the independent reader and the product import (ac03).
+foreach(_mg_case locked:ac01_export_locked_track_unchanged_refuse bend:ac03_export_pitch_bend_centre_exactly)
+    string(REPLACE ":" ";" _mg_parts "${_mg_case}")
+    list(GET _mg_parts 0 _mg_mode)
+    list(GET _mg_parts 1 _mg_name)
+    add_test(NAME backlog.cap_0497.${_mg_name}
+        COMMAND ${CMAKE_COMMAND} -DMODE=${_mg_mode} "-DCLI=$<TARGET_FILE:midigenesis>" "-DTOOL=$<TARGET_FILE:mg_core_tests>"
+                "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_locked_bend_${_mg_mode}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_locked_bend.cmake")
+    set_tests_properties(backlog.cap_0497.${_mg_name} PROPERTIES PASS_REGULAR_EXPRESSION "export_locked_bend: OK" TIMEOUT 300)
+endforeach()
+
 # MG-1524: `export --dir --text-notation` writes score.abc (read back by the product's ABC reader) and score.ly (structure
 # checked, engraved when LilyPond is installed); without the option the bundle keeps its bytes; refusals write nothing.
 find_program(MG_LILYPOND lilypond)

@@ -351,11 +351,27 @@ int chordLengths() {
     }
     return 0;
 }
+// MG-2112: the product's import of a written MIDI file: per track with a pitch bend, "last_bend track=N value=V"
+// (N 1-based in import order, V signed, centre 0). Always passes when the file reads; the caller checks the lines.
+int lastBend(int argc, char** argv) {
+    if (argc < 1) return 2;
+    auto b = midi::readFileBytes(argv[0]);
+    if (!b.ok()) return 1;
+    const Composition c = imported(b.value());
+    if (c.tracks.empty()) return 1;
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        const ControlEvent* last = nullptr;
+        for (const auto& ce : c.tracks[i].controls)
+            if (ce.type == ControlType::PitchBend && (!last || ce.tick >= last->tick)) last = &ce;
+        if (last) std::printf("last_bend track=%zu value=%d\n", i + 1, last->b);
+    }
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(midi_round_trip_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
-    const int failed = mode == "reexport" ? reexport() : mode == "examples" ? examples(argc - 2, argv + 2) : mode == "chords" ? chords() : mode == "roles" ? roles() : mode == "ai_mark" ? aiMark() : mode == "chord_lengths" ? chordLengths() : 2;
+    const int failed = mode == "reexport" ? reexport() : mode == "examples" ? examples(argc - 2, argv + 2) : mode == "chords" ? chords() : mode == "roles" ? roles() : mode == "ai_mark" ? aiMark() : mode == "chord_lengths" ? chordLengths() : mode == "last_bend" ? lastBend(argc - 2, argv + 2) : 2;
     if (failed == 0) std::printf("midi_round_trip_check %s: OK\n", mode.c_str());
     return failed;
 }

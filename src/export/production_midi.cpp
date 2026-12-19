@@ -378,7 +378,43 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
                 return a.tick != b.tick ? a.tick < b.tick : rank(a) < rank(b);
             });
     }
+    // MG-2112: a track whose last pitch bend is not centre gets a bend back to centre at its end (the later of its last
+    // note end and its last bend), so a player is not left detuned. Song file, stems and clips are built from this copy.
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        auto& t = c.tracks[ti];
+        const ControlEvent* last = nullptr;
+        for (const auto& ce : t.controls)
+            if (ce.type == ControlType::PitchBend && (!last || ce.tick >= last->tick)) last = &ce;
+        if (!last || last->b == 0) continue;
+        Tick at = last->tick;
+        for (const auto& n : t.notes) at = std::max(at, n.end());
+        t.controls.push_back({at, ControlType::PitchBend, 0, 0});
+        out.bendsCentred.push_back("track " + std::to_string(ti + 1) + " \"" + displayName(t) + "\": pitch bend back to centre at tick " + std::to_string(at));
+    }
     out.song = midi::compositionToSmf(c, midi::SmfExportVersion::V3, &out.midiReport);
+    // MG-2112: a locked track or note reaches the song file unchanged; when the writer would change it, refuse and name it.
+    {
+        std::size_t locked = 0;
+        const midi::SmfOverlapRewrite* first = nullptr;
+        for (const auto& rw : out.midiReport.rewrites) {
+            if (rw.track < 0 || static_cast<std::size_t>(rw.track) >= c.tracks.size()) continue;
+            const auto& t = c.tracks[static_cast<std::size_t>(rw.track)];
+            bool hit = t.locked;
+            for (const auto& n : t.notes)
+                if (n.locked && (n.id == rw.earlierId || n.id == rw.laterId)) hit = true;
+            if (!hit) continue;
+            if (!first) first = &rw;
+            ++locked;
+        }
+        if (first) {
+            const auto& t = c.tracks[static_cast<std::size_t>(first->track)];
+            const Tick at = first->laterStart;  // where the second note starts inside the first
+            std::string msg = "track " + std::to_string(first->track + 1) + " \"" + displayName(t) + "\" is locked: the MIDI writer would change key " +
+                              std::to_string(first->pitch) + " at tick " + std::to_string(at) + " (two overlapping notes of the same key on one channel)";
+            if (locked > 1) msg += " (and " + std::to_string(locked - 1) + " more changes on locked tracks or notes)";
+            return R::fail("production.locked_track", msg + "; unlock it or remove the overlap");
+        }
+    }
     // Keyswitch notes go before the first note event of each track so that, at equal ticks, the keyswitch note-on
     // precedes the musical note-on (the writer's ordering is stable within a rank).
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
@@ -1091,6 +1127,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     if (auto st = write(songFile, songBytes); !st) { cleanup(); return st.error(); }
     res.songSha256 = sha256Hex(songBytes);
     res.midiReport = songFileReport(p, opt);
+    res.bendsCentred = p.bendsCentred;  // MG-2112
 
     Json meta = Json::object();
     meta["format"] = "mg.stems";
