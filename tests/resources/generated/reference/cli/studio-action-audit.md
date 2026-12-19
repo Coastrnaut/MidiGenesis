@@ -9,8 +9,8 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 146 | none 100, planned 15, studio 31 |
-| legacy | 117 | legacy 92, planned 13, studio 12 |
-| mcp | 96 | mcp 73, planned 7, studio 16 |
+| legacy | 118 | legacy 93, planned 13, studio 12 |
+| mcp | 97 | mcp 74, planned 7, studio 16 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -186,6 +186,7 @@ None.
 | midigenesis | catalog | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | chart check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-extract | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | chart-import | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-morph | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-patch-profile | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-replace | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -314,6 +315,7 @@ None.
 | chart.from_score | studio | chart from-score |
 | chart.headroom | studio | chart headroom |
 | chart.identity_check | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| chart.import_midi | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | chart.morph | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | chart.patch | studio | chart patch |
 | chart.write | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |

@@ -7384,6 +7384,7 @@ Examples:
 
 - `studio metrics batch --list {song} --out {outdir}/table.tsv --json` -> exit 2: without --all the command is refused with studio.usage.metrics_batch (the table always holds every registered metric)
 - `studio metrics batch --all --out {outdir}/table.tsv --json` -> exit 2: without --list the command is refused with studio.usage.metrics_batch
+- `studio metrics batch --list {song} --all --out {outdir}/table.tsv --window-bars 4 --json` -> exit 2: --window-bars without --part drums is refused with studio.usage.metrics_batch
 
 Parameter schema:
 
@@ -7394,6 +7395,12 @@ Parameter schema:
     "all": {
       "description": "every registered metric, as analyze --all (required)",
       "type": "boolean"
+    },
+    "drum_map": {
+      "description": "with part: text file of FROM<TAB>TO drum pitch lines (TO empty or - drops the note); unlisted pitches kept",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     },
     "jobs": {
       "description": "threads, 1 to 16 (default 1); the table is the same for every value",
@@ -7421,6 +7428,18 @@ Parameter schema:
     "overwrite": {
       "description": "replace an existing table",
       "type": "boolean"
+    },
+    "part": {
+      "description": "score only the drum part (channel 10 or a Drums/Percussion track); refuses lead_lane_from (MG-3708)",
+      "enum": [
+        "drums"
+      ],
+      "type": "string"
+    },
+    "window_bars": {
+      "description": "with part: score non-overlapping windows of 1 to 64 bars, one row each; a trailing partial window is counted, not scored",
+      "pattern": "^[0-9]{1,2}$",
+      "type": "string"
     }
   },
   "required": [
@@ -7438,6 +7457,9 @@ Output schema (`result`):
 {
   "description": "mg.metrics_batch.summary.v1: the table's row counts, its scorer digest and the written file",
   "properties": {
+    "drum_map_sha256": {
+      "type": "string"
+    },
     "failed": {
       "minimum": 0,
       "type": "integer"
@@ -7459,6 +7481,16 @@ Output schema (`result`):
     "out": {
       "type": "object"
     },
+    "part": {
+      "enum": [
+        "drums"
+      ],
+      "type": "string"
+    },
+    "partial_windows_skipped": {
+      "minimum": 0,
+      "type": "integer"
+    },
     "rows": {
       "minimum": 1,
       "type": "integer"
@@ -7478,6 +7510,14 @@ Output schema (`result`):
     },
     "source_commit": {
       "type": "string"
+    },
+    "window_bars": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "windows": {
+      "minimum": 0,
+      "type": "integer"
     }
   },
   "required": [

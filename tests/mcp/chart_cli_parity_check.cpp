@@ -189,7 +189,7 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
                    toolMessage(b) == "chart.export.invalid: " + cliMessage(slurp(work / "broken-export.err")),
                "same refusal text for broken chart text");
     }
-    // 7. Size limits: 262144 bytes of chart text on both sides.
+    // 7. Size limits: 262144 bytes of chart text for chart-extract and both tools; midi-export reads up to 16 MiB (MG-3714).
     {
         const std::string big = slurp(work / "oversize.mgchart");
         expect(big.size() == 262145, "oversize fixture size");  // no trailing newline (CMake would write CRLF)

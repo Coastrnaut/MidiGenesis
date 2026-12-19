@@ -17,6 +17,7 @@
 
 #include "ai_connection_wiring.h"
 #include "ai_verb_transport.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/qt/factory_cli_route.h"
 #include "midigenesis/core/fs.h"
@@ -372,7 +373,7 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
     env.resolve = [route](const fac::Arm& arm, const fs::path&) -> Result<std::unique_ptr<fac::Route>> {
         using R = Result<std::unique_ptr<fac::Route>>;
         if (arm.route != "cli" || !route->program()) return R::fail("factory.route_unavailable", "Claude Code is not connected");
-        if (route->program()->cliVersion != arm.cliVersion)
+        if (!ai::sameCliVersion(route->program()->cliVersion, arm.cliVersion))
             return R::fail("factory.cli_version", "Claude Code changed version since the plan; a new version is a new plan. Nothing was sent.");
         qt::FactoryCliRouteFacts f;
         f.program = *route->program();

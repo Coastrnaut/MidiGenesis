@@ -311,6 +311,12 @@ target_link_libraries(gate_reasons_check PRIVATE mg_core)
 mg_apply_flags(gate_reasons_check)
 add_test(NAME core.gate_reasons COMMAND mg_core_tests gate_reasons_check)
 set_tests_properties(core.gate_reasons PROPERTIES PASS_REGULAR_EXPRESSION "gate_reasons_check: OK")
+# MG-3712: every GM guitar and bass program has its own range (planted notes at both ends and one beyond; gate text).
+mg_test_program(mg_core_tests catalogue_ranges_check core_standalone/catalogue_ranges_check.cpp)
+target_link_libraries(catalogue_ranges_check PRIVATE mg_core)
+mg_apply_flags(catalogue_ranges_check)
+add_test(NAME core.mg_3712_catalogue_ranges COMMAND mg_core_tests catalogue_ranges_check)
+set_tests_properties(core.mg_3712_catalogue_ranges PROPERTIES PASS_REGULAR_EXPRESSION "catalogue_ranges_check: OK")
 # MG-828: Qt-free online-offer withdraw (a cancelled connection journey restores the recorded mode, choice and
 # provider without an announcement; refused after connect/fallback and for an inconsistent snapshot; every preset).
 mg_test_program(mg_core_tests r6_online_offer_withdraw_check core_standalone/r6_online_offer_withdraw_check.cpp)

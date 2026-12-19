@@ -994,9 +994,9 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
 - **Where**: a section, once per lane.
 - **Accepted**: funk and industrial, CHART 1 to 3.
 - **Units and ranges**: all integers.
-  - **start**: ticks at 480 per quarter (120 per sixteenth), counted from the start of the section's first bar.
-    0 to 100000000.
-  - **duration**: ticks, 1 to 100000000.
+  - **start**: ticks at 480 per quarter (120 per sixteenth), or at the chart's PPQ line (CHART 3), counted from the
+    start of the section's first bar. 0 to 100000000.
+  - **duration**: ticks, 1 to 100000000; CHART 3 also takes 0 (the note-off follows the note-on at the same tick).
   - **pitch**: 0 to 127.
   - **velocity**: 1 to 127.
   - At most 4096 notes on one line.
@@ -1081,6 +1081,26 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
   - in a notes, guitar or anvil pattern: `chart.syntax.unknown_word` (error);
   - in a drum or KIT pattern: `chart.instrument.unknown_drum` (error), since the word is read as a drum row;
   - in a section: `chart.syntax.place` (error), since the word is read as a place.
+
+## Imported songs: LANE, PPQ and MAP
+
+`midigenesis chart-import` (MG-3714) writes three CHART 3 header lines so that a whole MIDI song survives the round
+trip exactly. They stand before the first PAT or SECTION line; anywhere else, and before CHART 3, they are the
+`chart.syntax.outside` error they always were. A chart without them builds exactly as before. Every refusal below is
+`chart.read.other` (error).
+
+- **LANE**: `LANE <lane> channel=<1..16> [program=<0..127>]`. The lane's notes, controllers and bends use that MIDI
+  channel, and with `program=` the lane's track gets one program change at tick 0, right after its track name.
+  Refused: an unknown lane, a second LANE line for one lane, a missing channel, a value out of range, an unknown or
+  repeated option.
+- **PPQ**: `PPQ <1..32767>`. The MIDI file's ticks per quarter note; TAKE starts and durations and bar sizes use it.
+  With a PPQ other than 480 the chart holds no PAT or LAYER line, and its sections hold only TAKE, METRE and CHORDS
+  lines; every bar must be a whole number of ticks. Refused: a second PPQ line, a value out of range.
+- **MAP**: `MAP exact`, `MAP TEMPO <tick> <microseconds per quarter>`, `MAP METRE <tick> <n>/<d> <clocks> <32nds>`
+  (d a power of two) and `MAP KEY <tick> <sharps or flats> <mode>`. Any MAP line makes the MAP events the song's whole
+  tempo, time-signature and key map, each written as given at its absolute tick: the header TEMPO, the bar metres
+  and KEY then write no such events, and a section TEMPO line is refused. Refused: events out of time order, a value
+  out of range, a denominator that is not a power of two, an event after the end of the song (stops the build).
 
 ## Examples
 

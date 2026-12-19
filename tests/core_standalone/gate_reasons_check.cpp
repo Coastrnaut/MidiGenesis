@@ -73,9 +73,9 @@ MG_TEST_MAIN(gate_reasons_check) {
         check(r.profile && r.profile->name == "synth_bass" && r.source == theory::RangeSource::Program, "bass + program 38 -> synth_bass from PROGRAM");
         auto cello = theory::instrumentForTrack(TrackRole::Strings, 42);
         check(cello.profile && cello.profile->name == "cello" && cello.source == theory::RangeSource::Program, "strings + program 42 -> cello");
-        auto unknown = theory::instrumentForTrack(TrackRole::Bass, 39);
+        auto unknown = theory::instrumentForTrack(TrackRole::Bass, 87);  // MG-3712: 39 is catalogued now
         check(unknown.profile && unknown.profile->name == "synth_bass" && unknown.source == theory::RangeSource::RoleDefault,
-              "bass + uncatalogued program 39 -> role default");
+              "bass + uncatalogued program 87 -> role default");
         auto other = theory::instrumentForTrack(TrackRole::Bass, 0);  // program 0 is the piano's, another role
         check(other.profile && other.profile->name == "synth_bass" && other.source == theory::RangeSource::RoleDefault,
               "a program catalogued under another role is not used");
@@ -105,9 +105,9 @@ MG_TEST_MAIN(gate_reasons_check) {
 
     // ---- role default named when PROGRAM is not catalogued for the role ----
     {
-        auto g = hardGate(bassSong(26, 39), GateConfig{});
+        auto g = hardGate(bassSong(26, 87), GateConfig{});  // MG-3712: 39 is catalogued now
         auto range = withCode(g, "gate.range");
-        check(!g.passed && !range.empty() && has(range[0]->message, "role default") && has(range[0]->message, "PROGRAM 39"),
+        check(!g.passed && !range.empty() && has(range[0]->message, "role default") && has(range[0]->message, "PROGRAM 87"),
               "uncatalogued program: reason says the role default range was used");
     }
 

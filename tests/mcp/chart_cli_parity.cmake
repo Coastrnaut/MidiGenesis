@@ -44,7 +44,13 @@ cli(broken-export midi-export "${WORK}/broken.mgchart" --dialect funk --out "${W
 string(REPEAT "#" 262145 pad)
 file(WRITE "${WORK}/oversize.mgchart" "${pad}")
 cli(oversize-extract chart-extract "${WORK}/oversize.mgchart" --dialect funk --section 1 --lane BASS)
-cli(oversize-export midi-export "${WORK}/oversize.mgchart" --dialect funk --out "${WORK}/oversize.mid")
+# MG-3714: midi-export reads charts up to 16 MiB (imported songs), so its cap case is one byte over 16777216.
+string(REPEAT "#" 262144 block)
+string(REPEAT "${block}" 64 bigpad)
+unset(block)
+file(WRITE "${WORK}/oversize-export.mgchart" "${bigpad}#")
+unset(bigpad)
+cli(oversize-export midi-export "${WORK}/oversize-export.mgchart" --dialect funk --out "${WORK}/oversize.mid")
 
 # Experiment status, cancel and resume over synthetic run workspaces (no Python run is started).
 set(run "${WORK}/run-running")

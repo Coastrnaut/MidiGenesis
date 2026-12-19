@@ -110,7 +110,7 @@ std::vector<int> wirePitchOrder(const BuiltLane& lane) {
 
 std::vector<std::uint8_t> writeSmf(const BuiltSong& song) {
     if (!song.written) return {};
-    const int end = song.now + kTail;
+    const int end = song.now + (song.ppq == kPpq ? kTail : 4 * song.ppq);
     std::vector<std::uint8_t> tracks;
     std::vector<Ev> head = {{0, 0, meta(3, bytesOf(song.title))}, {0, 0, meta(1, bytesOf(song.credit))}};
     for (const auto& m : song.meta) head.push_back({m.tick, 0, meta(m.kind, m.data)});
@@ -118,12 +118,15 @@ std::vector<std::uint8_t> writeSmf(const BuiltSong& song) {
     chunk(tracks, std::move(head));
     for (const auto& lane : song.lanes) {
         std::vector<Ev> ev = {{0, 0, meta(3, bytesOf(lane.info.trackName))}};
-        for (const auto& e : lane.events) ev.push_back({e.tick, 1, e.bytes});
         const auto ch = static_cast<std::uint8_t>(lane.info.channel);
+        if (lane.program)  // MG-3714: a LANE line's program, right after the track name
+            ev.push_back({0, 0, {static_cast<std::uint8_t>(0xC0 | ch), static_cast<std::uint8_t>(*lane.program)}});
+        for (const auto& e : lane.events) ev.push_back({e.tick, 1, e.bytes});
         for (const auto& group : soundingGroups(lane))
             for (const auto& n : group) {
                 ev.push_back({n.start, 3, {static_cast<std::uint8_t>(0x90 | ch), static_cast<std::uint8_t>(n.pitch), static_cast<std::uint8_t>(n.vel)}});
-                ev.push_back({n.start + n.length, 2, {static_cast<std::uint8_t>(0x80 | ch), static_cast<std::uint8_t>(n.pitch), 0}});
+                // MG-3714: a zero-length TAKE note ends after its own start (rank 4), never before it.
+                ev.push_back({n.start + n.length, n.length == 0 ? 4 : 2, {static_cast<std::uint8_t>(0x80 | ch), static_cast<std::uint8_t>(n.pitch), 0}});
             }
         ev.push_back({end, 9, meta(0x2F, {})});
         chunk(tracks, std::move(ev));
@@ -132,14 +135,15 @@ std::vector<std::uint8_t> writeSmf(const BuiltSong& song) {
     const auto count = static_cast<std::uint16_t>(song.lanes.size() + 1);
     file.push_back(static_cast<std::uint8_t>(count >> 8));
     file.push_back(static_cast<std::uint8_t>(count));
-    file.push_back(static_cast<std::uint8_t>(kPpq >> 8));
-    file.push_back(static_cast<std::uint8_t>(kPpq & 0xFF));
+    file.push_back(static_cast<std::uint8_t>(song.ppq >> 8));
+    file.push_back(static_cast<std::uint8_t>(song.ppq & 0xFF));
     file.insert(file.end(), tracks.begin(), tracks.end());
     return file;
 }
 
 Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::map<StableId, NoteTrace>* traces) {
     Composition c;
+    if (song.ppq != kPpq) c.timeMap = TimeMap(song.ppq);  // MG-3714: a chart's PPQ line
     c.title = song.title;
     c.keyDeclared = doc.declaredKey.has_value();
     if (doc.declaredKey) c.key = *doc.declaredKey;
@@ -206,6 +210,7 @@ Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::
         }
         t.channel = lane.info.channel;
         t.sourceChannel = lane.info.channel;
+        if (lane.program) t.program = *lane.program;  // MG-3714
         t.engine = "mgchart";
         for (const auto& group : soundingGroups(lane))
             for (const auto& n : group) {

@@ -160,4 +160,10 @@ struct CliPreflight {
 // Qt-free; reads nothing but the given names. Owner Q6: never a value, never a credential file.
 CliPreflight cliAuthPreflight(const EnvMap& parent, const EnvMap& extra, std::string cliVersion, std::string binarySha256);
 
+// The version token of a Claude Code `--version` answer: "2.1.332 (Claude Code)" gives "2.1.332". The first
+// whitespace-separated word when it starts with a digit; otherwise the trimmed text unchanged.
+std::string cliVersionToken(std::string_view text);
+// True when two recorded or reported Claude Code versions name the same version token.
+bool sameCliVersion(std::string_view a, std::string_view b);
+
 }  // namespace mg::ai
