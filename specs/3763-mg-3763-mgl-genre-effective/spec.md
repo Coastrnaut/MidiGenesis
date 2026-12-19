@@ -14,6 +14,17 @@ Since MG-1396 an MGL plan may state `GENRE <preset id>`. It is checked against t
 with `mgl.sem.unknown_genre` and a "did you mean"), kept with the song and compared with a brief by `analyze`, but it
 changes no note. Every MGL song in a genre therefore needs the same engine and instrument boilerplate by hand.
 
+## Clarifications
+
+### Session 2026-12-19 (autonomous defaults, recorded as reversible lead decisions)
+
+- Q: Does a filled engine start only at the preset's activation energy, or play in every section? → A: every section the
+  track plays, exactly as if the plan had an ENGINE line; the preset's activation energy is not applied (FR-001).
+- Q: Where do the genre_default notes appear? → A: wherever compile diagnostics appear (`mgl compile`, preview, the
+  MCP and workspace compile paths); `mgl validate` without a compile is unchanged (FR-003).
+- Q: Does the filled engine get the preset's engine parameters? → A: no; the preset entries carry no parameters
+  beyond the engine id, so the engine runs with its defaults and any PARAM the track states (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - GENRE fills what a track leaves open (Priority: P1)
@@ -67,8 +78,8 @@ funk preset's engines and instruments for those roles, and the compile says what
 ### Functional Requirements
 
 - **FR-001**: With `GENRE <preset>` stated, a track whose role the preset has and which states no ENGINE, no THEME and
-  no IN block with ENGINE or THEME MUST play the preset's engine for that role (its activation energy kept as the
-  preset defines it is out of scope: the engine plays in every section, like an ENGINE line).
+  no IN block with ENGINE or THEME MUST play the preset's engine for that role in every section it plays, as if the plan had
+  that ENGINE line.
 - **FR-002**: With GENRE stated, a track whose role the preset has, which states no INSTRUMENT and no PROGRAM, and whose
   preset entry names an instrument MUST use that instrument (its program and playable range).
 - **FR-003**: Each filled field MUST be reported as a note `mgl.compile.genre_default`, for example
