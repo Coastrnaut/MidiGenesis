@@ -5,7 +5,7 @@
 ## Summary
 
 A new read-only analysis in mg_core: `playabilityProfile(song)` resolves each pitched part to its instrument with the
-MG-618 rule (`theory::instrumentForTrack(role, program)`), then at every note onset counts the part's sounding notes
+MG-618 rule (`theory::instrumentInSong(song, role, program)`, which adds the song's tuning to `instrumentForTrack`), then at every note onset counts the part's sounding notes
 against the instrument's `maxPolyphony` and, for keyboard instruments listed in a new hand-span table (acoustic_piano,
 electric_piano: 2 hands, 14 semitones each), splits the sounding pitches greedily from the lowest into hand groups.
 Each over-limit note is a located finding (part, tick, 1-based bar and beat, pitch and name, measured value, limit,
@@ -15,7 +15,7 @@ instrument). `playabilityText` gives one line per finding, one per part, then to
 
 **Language/Version**: C++20 (MSVC primary; GCC and Clang through the same code).
 **Primary Dependencies**: `Composition`, `TimeMap::tickToBar` / `barToTick` / `ticksPerBeat`,
-`theory::instrumentForTrack`, `theory::midiPitchName`.
+`theory::instrumentInSong` (low_tuning.h), `theory::midiPitchName`.
 **Storage**: none.
 **Testing**: `tests/analysis/playability_profile_check.cpp` (runner `mg_core_tests`) registered in
 `tests/analysis/CMakeLists.txt` as `core.analysis.playability_profile`.

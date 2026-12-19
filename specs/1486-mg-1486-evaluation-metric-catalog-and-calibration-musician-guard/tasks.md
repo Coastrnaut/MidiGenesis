@@ -10,7 +10,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 Implement the hand-span table (acoustic_piano 2 hands / 14 semitones, electric_piano 2 / 14) and `handSpanFor` in src/analysis/playability_profile.cpp
-- [ ] T003 Implement part selection (role not drums or percussion, channel not 9) and instrument resolution with source ("program" | "role default" | "tuning") via `theory::instrumentForTrack` in src/analysis/playability_profile.cpp
+- [ ] T003 Implement part selection (role not drums or percussion, channel not 9) and instrument resolution with source ("program" | "role default" | "tuning") via `theory::instrumentInSong` in src/analysis/playability_profile.cpp
 
 ## Phase 3: User Story 1 - polyphony by bar and note (P1)
 

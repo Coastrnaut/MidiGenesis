@@ -178,3 +178,9 @@ add_test(NAME core.analysis.boundary_cadence_labels COMMAND mg_core_tests bounda
 set_tests_properties(core.analysis.boundary_cadence_labels PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check labels: OK" TIMEOUT 300)
 add_test(NAME core.analysis.punch_joins COMMAND mg_core_tests boundary_cadence_check joins)
 set_tests_properties(core.analysis.punch_joins PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check joins: OK" TIMEOUT 300)
+# MG-1486: playability profile (simultaneous-note limit and keyboard hand span, located by bar and note).
+mg_test_program(mg_core_tests playability_profile_check "${CMAKE_CURRENT_LIST_DIR}/playability_profile_check.cpp")
+target_link_libraries(playability_profile_check PRIVATE mg_core)
+mg_apply_flags(playability_profile_check)
+add_test(NAME core.analysis.playability_profile COMMAND mg_core_tests playability_profile_check)
+set_tests_properties(core.analysis.playability_profile PROPERTIES PASS_REGULAR_EXPRESSION "playability_profile_check: OK" TIMEOUT 300)
