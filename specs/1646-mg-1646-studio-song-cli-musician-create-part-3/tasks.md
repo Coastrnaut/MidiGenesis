@@ -32,8 +32,7 @@
 ## Phase 5: Polish
 
 - [X] T010 State the rule and list the repeatable options outside the studio in `docs/cli/README.md` (FR-007)
-- [ ] T011 Add the test row to `tests/test-audit.tsv`
-- [ ] T012 Build Release and run the feature test plus the CLI, workspace CLI and studio suites; fix any test that relied on a repeated option
+- [X] T012 Build Release and run the feature test plus the CLI, workspace CLI and studio suites; fix any test that relied on a repeated option
 
 ## Dependencies
 
@@ -46,3 +45,9 @@ T005, T006 + T008 and T009 touch different files and can be written side by side
 ## Implementation strategy
 
 US1 alone delivers the rule; US2 keeps the documented lists working and must land in the same change so nothing breaks.
+
+- Deferred (not a task of this branch): the `tests/test-audit.tsv` row comes from the lead's census regeneration (`mg_repo_check test-audit --write` on the release census); owner rule 2026-12-19, minimal builds and own tests, leaves it to the gate.
+
+## Converge 2026-12-19
+
+Assessed the code against spec, plan and tasks after the targeted build: no unbuilt work; nothing appended.

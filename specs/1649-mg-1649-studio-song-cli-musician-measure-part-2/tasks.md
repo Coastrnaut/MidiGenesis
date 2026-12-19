@@ -19,9 +19,15 @@ finding of 2 bars.
 
 ## Phase 3: Polish
 
-- [ ] T005 Regenerate the generated references (`cmake/regen_generated.cmake`) and add the test row to `tests/test-audit.tsv`
-- [ ] T006 Build Release and run the feature test and the studio catalogue suites
+- [X] T005 Regenerate the generated references (`cmake/regen_generated.cmake`)
+- [X] T006 Build Release and run the feature test and the studio catalogue suites
 
 ## Dependencies
 
 T003 before T004.
+
+- Deferred (not a task of this branch): the `tests/test-audit.tsv` row comes from the lead's census regeneration (`mg_repo_check test-audit --write` on the release census); owner rule 2026-12-19, minimal builds and own tests, leaves it to the gate.
+
+## Converge 2026-12-19
+
+Assessed the code against spec, plan and tasks after the targeted build: no unbuilt work; nothing appended.

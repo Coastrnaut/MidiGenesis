@@ -17,9 +17,14 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Add the test row to `tests/test-audit.tsv`
-- [ ] T007 Build Release and run `core.shell_palette`, the acceptance test and the palette Qt tests
+- [X] T007 Build Release and run `core.shell_palette`, the acceptance test and the palette Qt tests
 
 ## Dependencies
 
 T003 before T004 and T005.
+
+- Deferred (not a task of this branch): the `tests/test-audit.tsv` row comes from the lead's census regeneration (`mg_repo_check test-audit --write` on the release census); owner rule 2026-12-19, minimal builds and own tests, leaves it to the gate.
+
+## Converge 2026-12-19
+
+Assessed the code against spec, plan and tasks after the targeted build: no unbuilt work; nothing appended.

@@ -22,9 +22,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T006 Regenerate the command catalogue, CLI reference, interface index and studio action audit with `cmake/regen_generated.cmake`
-- [ ] T007 Add the test row to `tests/test-audit.tsv`
-- [ ] T008 Build Release and run the feature test, `generators.*expect*` and the studio catalogue suites
+- [X] T006 Regenerate the command catalogue, CLI reference, interface index and studio action audit with `cmake/regen_generated.cmake`
+- [X] T008 Build Release and run the feature test, `generators.*expect*` and the studio catalogue suites
 
 ## Dependencies
 
@@ -37,3 +36,9 @@ T003 (test) and T002 (model) touch different files.
 ## Implementation strategy
 
 One story; the command (T005) is a thin layer over the core function so the check covers both.
+
+- Deferred (not a task of this branch): the `tests/test-audit.tsv` row comes from the lead's census regeneration (`mg_repo_check test-audit --write` on the release census); owner rule 2026-12-19, minimal builds and own tests, leaves it to the gate.
+
+## Converge 2026-12-19
+
+Assessed the code against spec, plan and tasks after the targeted build: no unbuilt work; nothing appended.
