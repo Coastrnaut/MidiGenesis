@@ -10335,3 +10335,27 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3723 — velocity_arc uses a portable sine so CHART bytes match on every platform
 
 **Dependency:** MG-3527. **Spec slug:** mg-3723-velocity-arc-portable-sin. **Scope:** Replace std::sin in velocity_arc (analysis.cpp:571) with the portable pmath sine so Linux and macOS match Windows byte for byte, and remove the 4-ULP off-Windows tolerance from cli.chart_bytes_mg3527. **Acceptance:** AC-1: cli.chart_bytes_mg3527 passes byte-exact on Windows, Linux and macOS without tolerance. AC-2: Windows CHART bytes unchanged.
+
+#### MG-3724 — CHART v2 remedy: hook_development and energy_arc one-sided where section 9 rose
+
+**Dependency:** MG-3716. **Spec slug:** mg-3724-chart-v2-one-sided-remedy. **Scope:** In the genres where the section 9 rerun on MG-3716 showed rises (research chart2 section 17), hook_development and energy_arc become one-sided P5/P95 gates instead of graded terms; groove_lock is reviewed on the same run. Locked rules files are versioned explicitly; the combined section 9 rerun (C0-C10 pooled and per genre, both eligible sets, C1 sanity bar, v1 165 before/after) is reported for research ruling and the owner re-lock card. Nothing merges to main before that ruling. **Acceptance:** AC-1: each changed genre term is one-sided P5/P95 and named in the rules version note. AC-2: unchanged genres score byte-identically. AC-3: the combined section 9 rerun report exists with C0-C10 pooled and per genre, both eligible sets, the C1 sanity bar and the v1 165 before/after. AC-4: goldens that move carry an explicit version change.
+
+#### MG-3725 — no v4 target-check gate passes as not_measured
+
+**Dependency:** MG-3718. **Spec slug:** mg-3725-v4-gate-not-measured-refuses. **Scope:** Every v4 target-check gate that cannot measure refuses with reason <gate>_not_measured (extends MG-3718 from the hook gate to all gates). **Acceptance:** AC-1: a planted chart with no hook definition fails with hook_not_measured. AC-2: a planted chart with each gate's input removed fails for each gate with <gate>_not_measured. AC-3: the v1 165 check is unchanged.
+
+#### MG-3726 — chart writer never emits zero-length notes
+
+**Dependency:** MG-3683. **Spec slug:** mg-3726-chart-writer-no-zero-length. **Scope:** The chart writer refuses or diagnoses a zero-duration note with a named diagnostic; it never writes one silently. **Acceptance:** AC-1: a planted zero-duration input gives a named diagnostic. AC-2: a census of the v1 400 reports 0 zero-length notes written by the current build. AC-3: any moved golden carries an explicit version change.
+
+#### MG-3727 — every CLI option named in contracts exists in the tool parser
+
+**Dependency:** MG-3713. **Spec slug:** mg-3727-contract-options-exist. **Scope:** A check compares the CLI options named in specs contracts with each tool's option parser and fails on any option that is named but missing. **Acceptance:** AC-1: the check passes on the current tree after fixes. AC-2: a planted contract naming one missing option fails the check, naming the tool and option.
+
+#### MG-3728 — chart-import names lanes by part, not channel order
+
+**Dependency:** MG-3714. **Spec slug:** mg-3728-chart-import-lane-by-part. **Scope:** chart-import (all dialects, funk first) names each lane from the track name, then the GM program, then channel order with a warning; midi-export writes each lane to the matching track. Fixes Music's finding that funk channels vary per song and a trumpet became BASS. **Acceptance:** AC-1: a planted file with a trumpet on ch2 and a bass on ch8 imports trumpet and bass to the right lanes by track name. AC-2: with no track names, lanes follow the GM program. AC-3: with neither, order is used and a named warning is printed. AC-4: import then midi-export puts every lane back on its own track.
+
+#### MG-3729 — chart-import keeps section markers, song title and track names; no trailing empty bar
+
+**Dependency:** MG-3714. **Spec slug:** mg-3729-chart-import-keeps-sections-names. **Scope:** chart-import turns marker events into SECTIONs (so chart-extract --section and MG-3717 work on imported songs), takes SONG from the track-0 title, keeps track names, and does not add a trailing empty bar from the end-of-track position. **Acceptance:** AC-1: a planted file with 3 markers imports as 3 SECTIONs at the marker bars and none counted as text_dropped. AC-2: SONG equals the planted track-0 title. AC-3: lane track names round-trip. AC-4: a planted file whose end-of-track lies after the last note imports with no extra empty bar and exports without a bar warning.
