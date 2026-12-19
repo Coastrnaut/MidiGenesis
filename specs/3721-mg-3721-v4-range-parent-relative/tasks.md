@@ -25,7 +25,7 @@
 ## Phase 4: User Story 2 - scores and single-song reports do not move (P1)
 
 - [X] T007 [US2] In the `range_parent` case, assert `scoreTarget` of the parent reports range fail with the absolute count and the same CHART as before (gate 0) in tests/analysis/v4_target_check.cpp
-- [ ] T008 [US2] Record AC-4 / SC-002 in the combined §9 rerun record (MidiGenesis-tmp/chart2/s9-remedy-<sha>.md): v1 165 scored on the branch build compared with lock/v1-check-songs.json, and the before/after of all branch changes
+- [X] T008 [US2] Record AC-4 / SC-002 in the combined §9 rerun record (MidiGenesis-tmp/chart2/s9-remedy-<sha>.md): v1 165 scored on the branch build compared with lock/v1-check-songs.json, and the before/after of all branch changes
 
 ## Phase 5: Polish
 

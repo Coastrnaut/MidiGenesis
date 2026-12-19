@@ -28,7 +28,7 @@
 ## Phase 5: User Story 3 - census and before/after (P2)
 
 - [X] T009 [US3] `midigenesis target lanes FILE --rules R [--dialect D] [--json]` (schema mg.target.lanes/1, writes nothing, exit 0/2/3) in src/cli/target_cli.cpp, and its usage line in docs/cli/README.md
-- [ ] T010 [US3] Census of the 165 v1 parents with `target lanes` (counts only) and the v1 165 before/after in the combined §9 report (MidiGenesis-tmp/chart2/s9-remedy-<sha>.md)
+- [X] T010 [US3] Census of the 165 v1 parents with `target lanes` (counts only) and the v1 165 before/after in the combined §9 report (MidiGenesis-tmp/chart2/s9-remedy-<sha>.md)
 
 ## Phase 6: Polish
 

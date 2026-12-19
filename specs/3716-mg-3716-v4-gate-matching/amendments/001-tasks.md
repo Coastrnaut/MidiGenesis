@@ -11,6 +11,6 @@
 
 ## Phase 3: Polish
 - [X] T006 Build mg_core_tests and midigenesis; run analysis.fault_gate_matching and the cli.target_* tests
-- [ ] T007 Combined section 9 rerun records the floor used; floor-0 rerun if C6 or C7 fails (AC-A3)
+- [X] T007 Combined section 9 rerun records the floor used; floor-0 rerun if C6 or C7 fails (AC-A3)
 
 Dependencies: T001 -> T002 -> T003 -> T004/T005 -> T006 -> T007.
