@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-19 08:35 EST, macOS: **Target `main` `8fcaf315b`: merged; builds clean in both trees. Core tree 1761/1761 (100%), full tree 2937/2940. Finding 4 is closed, and so is finding 1.**
+  - `regress.labels` passes in both trees (core 1.4 s, full 2.5 s), and `cli.chart_bytes_mg3527` passes in both trees with the off-Windows bound. `core.gate_core_step_dropped_list` passes now too, so every finding from my `b236fb7b9` list is closed on macOS.
+  - **Left, all known and macOS-local:** `research.r6_e34` (the registered E34 record), and `test_fault_disk_access` and `test_workspace_archive_import` (Homebrew Qt's Apple SQLite; they pass on the official Qt kit in macos-ci). Governance/docs pass in the full run.
 - 2026-12-19 06:13 EST, macOS: **Unasked: `main` `678af281a` (Python-only change to `morph_score_batch_test.py`): merged; governance/docs 292/292 on macOS.** The test it changes (`cli.morph_score_batch`) is registered only on Windows (`tests/cli/CMakeLists.txt`, `MG_EXPERIMENT_PYTHON AND WIN32`), so macOS doesn't run it. The `ca07c4c65` result holds for everything else.
 - 2026-12-19 04:34 EST, macOS: **Target `main` `ca07c4c65` (without my local patch): builds clean on macOS in both trees; full tree 2936/2940, core 1758/1761. The composer_session fix works, and the proto/1220 content shows nothing new.** Merged into `platform/macos-arm64`. Governance/docs pass in the full run. Left: findings 1 (`cli.chart_bytes_mg3527`) and 4 (core `regress.labels`), plus the known macOS-only `research.r6_e34`, the 2 Homebrew-SQLite tests and core `core.gate_core_step_dropped_list`.
 - 2026-12-19 03:40 EST, macOS: **Gate candidate `proto/1220` (head `509066242`): one macOS build error, fixed with a 2-hunk patch below (no behaviour change, Windows bytes unchanged). With it: full tree 2936/2940, core 1758/1761, nothing new.**
