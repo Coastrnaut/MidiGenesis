@@ -33,6 +33,14 @@ public:
     QPushButton* continueButton() const { return continue_; }
     QPushButton* notNowButton() const { return notNow_; }
     QPushButton* refreshButton() const { return refresh_; }
+    // MG-1289: "Hand off..." opens the MG-461 handoff for the selected offer's session (every role, Offline first)
+    // through the opener the studio sets. Without an opener the action is disabled and says the handoff is not
+    // available here. The opener returns false when it could not open the dialog (no workspace).
+    using HandoffOpener = std::function<bool(const mg::ws::SessionId& session, const QString& role)>;
+    void setHandoffOpener(HandoffOpener opener);
+    bool hasHandoffOpener() const { return static_cast<bool>(opener_); }
+    QPushButton* handoffButton() const { return handoff_; }
+    bool openHandoff();
     QString statusText() const;
     QString detailsText() const;
     const std::vector<mg::orch::OfflineFallbackOffer>& offers() const { return offers_; }
@@ -55,6 +63,8 @@ private:
     QListWidget* list_;
     QLabel* details_;
     QPushButton *continue_, *notNow_, *refresh_;
+    QPushButton* handoff_ = nullptr;
+    HandoffOpener opener_;
     QLabel* status_;
 };
 

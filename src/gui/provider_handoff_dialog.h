@@ -73,4 +73,9 @@ private:
     QLabel* status_ = nullptr;
 };
 
+// MG-1289: opens the handoff for one song session from the failure notice: every role, Offline selected (the first
+// target; no provider target is offered on this path), preview refreshed. The dialog is non-modal and deleted on close.
+ProviderHandoffDialog* openOfflineHandoff(mg::ws::WorkspaceService& song, mg::orch::SessionService& sessions,
+                                          const mg::ws::SessionId& session, QWidget* parent);
+
 }  // namespace mg::gui

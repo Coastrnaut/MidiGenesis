@@ -177,6 +177,10 @@ void TestLocalCompatible::truncatedBeforeAnswerIsTyped() {
     QVERIFY(!r.failure.retryable);
     QVERIFY(QString::fromStdString(adviseFailure(r.failure).remediation).contains("output limit"));
     QVERIFY(r.usage.reported);  // spent tokens stay visible to the budget
+    // MG-1293: the reported breakdown reaches the visible message
+    QVERIFY(r.usage.reasoningReported);
+    QVERIFY2(QString::fromStdString(r.failure.message).contains("64 of the 64 output tokens were reasoning tokens"),
+             r.failure.message.c_str());
     // a truncated but non-empty answer is still returned (the caller decides), with the stop reason
     MockHttpServer partial;
     partial.body = reasoningReply("partial answer", "length", 64, 10);

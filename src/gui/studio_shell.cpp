@@ -37,6 +37,7 @@
 #include "focus_recovery.h"
 #include "notification_area.h"
 #include "offline_fallback_panel.h"
+#include "provider_handoff_dialog.h"
 #include "cost_token_panel.h"
 #include "factory_panel.h"
 #include "factory_run_page.h"
@@ -1312,6 +1313,13 @@ void StudioShell::consolidateDocks() {
             return svc ? &svc->store() : nullptr;
         };
         auto* fallback = new OfflineFallbackPanel(storeOf, composer);
+        // MG-1289: the notice reaches the MG-461 handoff (offline first) for the failed work's session.
+        fallback->setHandoffOpener([provider, fallback](const ws::SessionId& session, const QString&) {
+            auto* s = provider->services();
+            if (!s) return false;
+            openOfflineHandoff(s->song, s->sessions, session, fallback);
+            return true;
+        });
         addTab(fallback, "offline_fallback", tr("Offline fallback"));
         // MG-463: read-only cost and token view of the song's durable provider ledger.
         auto* costs = new CostTokenPanel(storeOf, {}, composer);

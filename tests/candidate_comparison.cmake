@@ -63,3 +63,12 @@ if(TEST test_loop_region_audition)
   set_tests_properties(test_loop_region_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/ab_player.cmake")
+
+# MG-1287 (backlog.cap_0001.ac01): the A/B player's passage audition within the rendered-audio memory limit, with peak
+# and steady memory reported (specs/1287-mg-1287-privacy-provider-a-b-player-musician-interact).
+mg_test_program(mg_core_tests ab_passage_audition_check core_standalone/ab_passage_audition_check.cpp)
+target_link_libraries(ab_passage_audition_check PRIVATE mg_core)
+mg_apply_flags(ab_passage_audition_check)
+add_test(NAME backlog.cap_0001.ac01_audition_section_local_render_within COMMAND mg_core_tests ab_passage_audition_check)
+set_tests_properties(backlog.cap_0001.ac01_audition_section_local_render_within PROPERTIES
+    PASS_REGULAR_EXPRESSION "ab_passage_audition_check: OK" TIMEOUT 300)

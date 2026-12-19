@@ -99,7 +99,9 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
     a.retryable = f.retryable;
     if (f.code == "response.truncated") {  // MG-178
         a.title = "Answer cut off";
-        a.remediation = "The output limit was used up before any answer: raise the output limit (reasoning models spend part of it on hidden reasoning).";
+        // MG-1293: no cause asserted here; the failure message carries the reasoning share only when it was reported.
+        a.remediation = "The output limit was used up before any answer: raise the output limit. The message says how many "
+                        "output tokens were reasoning tokens when the provider reported it.";
         a.userAction = true;
         return a;
     }
@@ -150,13 +152,22 @@ StructuredResponse normalizeResponse(StructuredResponse r) {
         r.failure = makeFailure(FailureKind::ContextExhausted, "context.exhausted",
                                 "the conversation filled the model's context window and the answer was cut off");
     }
-    // MG-178: the output limit was reached before any answer (reasoning models spend output tokens on hidden
-    // reasoning first): a typed truncation, not a parse error. Usage stays for the budget ledger.
+    // MG-178: the output limit was reached before any answer: a typed truncation, not a parse error. Usage stays for the
+    // budget ledger. MG-1293: the message states the reasoning share only when the provider reported it, and otherwise
+    // says it is not known (no cause asserted).
     if (r.ok && r.stopReason == StopReason::MaxTokens && r.text.find_first_not_of(" \t\r\n") == std::string::npos && r.toolCalls.empty()) {
         r.ok = false;
         r.text.clear();
-        r.failure = makeFailure(FailureKind::LimitExceeded, "response.truncated",
-                                "the output limit was reached before any answer was produced; raise the output limit (reasoning models use part of it for hidden reasoning)",
+        std::string msg = "the output limit was reached before any answer was produced";
+        if (!r.usage.reported)
+            msg += "; the provider did not report its token counts";
+        else if (r.usage.reasoningReported)
+            msg += ": " + std::to_string(r.usage.reasoningTokens) + " of the " + std::to_string(r.usage.outputTokens) +
+                   " output tokens were reasoning tokens";
+        else
+            msg += " (" + std::to_string(r.usage.outputTokens) +
+                   " output tokens); the provider did not report how many were reasoning tokens";
+        r.failure = makeFailure(FailureKind::LimitExceeded, "response.truncated", msg + "; raise the output limit",
                                 200);  // an exchange took place (the budget charges its usage)
     }
     return r;

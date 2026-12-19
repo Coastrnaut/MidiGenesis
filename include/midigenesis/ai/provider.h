@@ -120,6 +120,9 @@ struct TokenUsage {
     // API reports them; 0 and "" = not reported. Read by the usage rows only.
     std::int64_t cacheCreation1hInputTokens = 0;
     std::string serviceTier;
+    // MG-1293: true only when the provider gave a reasoning breakdown (reasoningTokens is then meaningful, 0 included);
+    // false = not reported, so no message may name hidden reasoning as the cause of a cut-off. In memory only.
+    bool reasoningReported = false;
 };
 // A reported tier name, or "" for text that is none of the three documented names.
 inline std::string knownServiceTier(const std::string& reported) {

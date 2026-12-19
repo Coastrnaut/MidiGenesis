@@ -607,7 +607,9 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
         const auto u = root["usage"].toObject();
         out.usage.inputTokens = u["prompt_tokens"].toInteger();
         out.usage.outputTokens = u["completion_tokens"].toInteger();
-        out.usage.reasoningTokens = u["completion_tokens_details"].toObject()["reasoning_tokens"].toInteger();  // MG-178
+        const auto details = u["completion_tokens_details"].toObject();
+        out.usage.reasoningTokens = details["reasoning_tokens"].toInteger();  // MG-178
+        out.usage.reasoningReported = details.contains("reasoning_tokens");   // MG-1293: a breakdown was reported
         out.usage.reported = true;
     }
     out.model = root["model"].toString(model).toStdString();

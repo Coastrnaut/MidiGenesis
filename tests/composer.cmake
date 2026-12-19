@@ -70,3 +70,12 @@ target_link_libraries(relation_plan_intended_check PRIVATE mg_core)
 mg_apply_flags(relation_plan_intended_check)
 add_test(NAME core.album_relation_plan_intended COMMAND mg_core_tests relation_plan_intended_check)
 set_tests_properties(core.album_relation_plan_intended PROPERTIES PASS_REGULAR_EXPRESSION "relation_plan_intended_check: OK" TIMEOUT 300)
+
+# MG-1288 (backlog.cap_0002.ac01): no tempo or metre nobody chose is sent to the planner
+# (specs/1288-mg-1288-privacy-provider-mgl-plan-and-diagnostics-musician-interact).
+mg_test_program(mg_core_tests plan_unstated_tempo_check core_standalone/plan_unstated_tempo_check.cpp)
+target_link_libraries(plan_unstated_tempo_check PRIVATE mg_core)
+mg_apply_flags(plan_unstated_tempo_check)
+add_test(NAME backlog.cap_0002.ac01_leave_tempo_metre_unset_unless_state COMMAND mg_core_tests plan_unstated_tempo_check)
+set_tests_properties(backlog.cap_0002.ac01_leave_tempo_metre_unset_unless_state PROPERTIES
+    PASS_REGULAR_EXPRESSION "plan_unstated_tempo_check: OK" TIMEOUT 300)
