@@ -179,6 +179,7 @@ Result<Rules> parseRules(const std::string& textIn) {
             !read("note_count_slack", slack, 1e6) || !read("note_count_floor", floor, 1e6) ||
             !read("onset_tolerance_quarters", r.gate.onsetToleranceQuarters, 64))
             return invalid("gate values must be numbers >= 0 (shares <= 1)");
+        if (floor != static_cast<double>(static_cast<int>(floor))) return invalid("gate note_count_floor must be a whole number >= 0");
         r.gate.noteCountSlack = static_cast<int>(slack);
         r.gate.noteCountFloor = static_cast<int>(floor);
     }

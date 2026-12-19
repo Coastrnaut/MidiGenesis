@@ -1,12 +1,12 @@
 # Tasks: MG-3716 amendment 001 (note-count floor)
 
 ## Phase 1: Foundational
-- [ ] T001 Add `noteCountFloor` (int, default 1) to GateLimits in include/midigenesis/analysis/v4_target.h
-- [ ] T002 Read `gate.note_count_floor` (whole number >= 0, else refused) in parseRules, src/analysis/v4_target.cpp
+- [X] T001 Add `noteCountFloor` (int, default 1) to GateLimits in include/midigenesis/analysis/v4_target.h
+- [X] T002 Read `gate.note_count_floor` (whole number >= 0, else refused) in parseRules, src/analysis/v4_target.cpp
 
 ## Phase 2: User Story A - the floor decides small lane-sections
-- [ ] T003 [USA] Allowance max(share x parent + slack, floor) in the note_count row and `note_count {share, slack, floor}` in the check JSON, src/analysis/v4_target.cpp
-- [ ] T004 [USA] `--note-count-floor N` (digits only, check only, else exit 2) in src/cli/target_cli.cpp; docs/cli/README.md
+- [X] T003 [USA] Allowance max(share x parent + slack, floor) in the note_count row and `note_count {share, slack, floor}` in the check JSON, src/analysis/v4_target.cpp
+- [X] T004 [USA] `--note-count-floor N` (digits only, check only, else exit 2) in src/cli/target_cli.cpp; docs/cli/README.md
 - [ ] T005 [USA] Tests in tests/analysis/v4_target_check.cpp (gate_matching case): one added note passes at floor 1 and fails at 0; two fail at 1; fractional and negative floors refused
 
 ## Phase 3: Polish
