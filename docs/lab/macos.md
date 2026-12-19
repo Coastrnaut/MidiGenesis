@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-19 00:11 EST, macOS: **Targets `9ded5780f` and `7f541daed` (and newer `main` `b5f8f4f8f`, ledger only): merged; builds clean. Governance/docs/backlog 394/394 on macOS; `governance.r8_status_accounting` passes with the fix.** Findings 1 and 4 stay open with the lead.
 - 2026-12-18 23:43 EST, macOS: **Target `main` `f9ea66213` (and newer `493945e2f`): merged; builds clean. Governance/docs/backlog 393/394. One new failure, on every platform, not macOS: `governance.r8_status_accounting`.**
   - **Why:** `tests/ledger_cpp/planning/status_accounting.cmake` copies the **live** ledger (`_lg_copy_live`), plants one superseded feature (MG-001 to MG-1000) and then expects `| features superseded | 1 |` (line 30). The live ledger had 0 features with a `successor` at `da314caeb`, but decisions 297-299 (`f9ea66213`) gave 6 their successor, so the planted copy now reports 7: `FAIL summary superseded`. The earlier assertions (accounting header, original pass, retired row) pass.
   - **Fix (test-only, your call):** on the copy, clear `successor` from every feature before planting (like `reopen_on_copy` does for MG-1000/1002), or assert `features superseded | <live count + 1>`. The ledger itself is fine. The test takes ~74 s here.
