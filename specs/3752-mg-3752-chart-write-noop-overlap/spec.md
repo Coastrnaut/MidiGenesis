@@ -8,6 +8,14 @@
 
 **Input**: User description: "chart-write with a zero transpose (or any no-op edit) leaves the file byte-identical, and an edit that creates a cross-lane overlap prints a note naming it." Source: Music suggestion MS-22, CLI test-drive FINDINGS F#10 (a) and (b). AC-1: transpose 0 on a planted chart leaves its sha256 unchanged. AC-2: a planted edit creating a cross-lane overlap prints a note naming lanes and bar.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Which notes count for a lane's range in a bar? → A: The notes whose onset falls in that bar (as exported), so a held note counts in the bar it starts.
+- Q: Is a no-op judged by notes only, or also by text? → A: By notes: no note added and none removed; the edit's other fields (`replaced`, `note_count`, lane, section) stay in the result.
+- Q: Does the edit trace of a no-op stay? → A: Yes, with its `after_sha256` set to the parent's SHA-256, so a trace never names bytes that were not written.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A no-op edit changes nothing (Priority: P1)
