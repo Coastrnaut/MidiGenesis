@@ -72,7 +72,7 @@ Generated from messages.json by `mg_repo_check ux-trust render`; do not edit by 
 - What is safe: Revision 41 is the last saved revision and is safe. Nothing is sent to any provider until you choose.
 - Not saved: A note drag that was in progress when the studio stopped.
 - Actions: "Inspect unfinished tasks" (Opens the recovery list in History); "Restore as a new song" (Copies revision 41 into a new song folder)
-- Today: Today the studio asks: A recovery journal was found. Restore the last autosaved state? (yes/no)
+- Today: Today the studio asks: A recovery journal was found. Restore the last autosaved state? (Yes restores, No keeps it for later, Discard asks to confirm)
 
 #### reopen-pending-tasks
 

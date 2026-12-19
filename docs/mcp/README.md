@@ -23,7 +23,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->97 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->101 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md).
 
 ## Set up
@@ -391,7 +391,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->97 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->101 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](#tools-mg-183).
@@ -627,6 +627,25 @@ Tools never accept or return file-system paths:
 - Workspace failures are tool errors (`isError: true`, text `mcp.workspace.<code>: <message>`) and never include an absolute
   path. Candidates live only in memory and vanish when the session closes or the server exits.
 
+### Songs written by id (MG-3757)
+
+An assistant writes a song over MCP without any path: the song lives in the session's memory as a real workspace whose
+own `main` branch is never changed; every commit is an `agent_patch` version on the song's draft branch `writing`.
+
+- `workspace.create_song` {`session_id`, `title` (1..200), `mgl`} compiles the plan (same limits as `workspace.open_project`)
+  and commits it as the first revision → `song_id` (`g_` + 32 hex), `revision`, `summary` (title, tracks with note
+  counts, total notes). Capabilities `workspace.session`, `candidate.write`.
+- `workspace.open_song` {`session_id`, `song_id`} → `revision`, the plan text `mgl` and the summary (`score.read`).
+- `workspace.revise_song` {`session_id`, `song_id`, `base_revision`, `transaction`} applies an MGL patch (locks enforced)
+  to the current revision and keeps the result as a proposal (`q_` + 32 hex) with its diff; nothing changes yet. The
+  patch's own `base_revision` is not used; the tool's `base_revision` must be the song's revision (`ws.service.stale`).
+- `workspace.commit_song` {`session_id`, `song_id`, `proposal_id`, `base_revision`} commits the proposal when the song is
+  still at `base_revision` (`ws.service.stale`, `ws.service.noop` otherwise) → new `revision` and summary. A session the
+  embedding application restricted to a role may only propose: its commit is refused with `mcp.workspace.propose_only`.
+- Songs count with open projects (16 per session) and proposals with candidates (32 per session); they vanish with the
+  session. Refusals: `mcp.workspace.unknown_session`, `unknown_song`, `unknown_proposal`, `too_many_projects`,
+  `too_many_candidates`, `invalid_plan`, `bad_title`, `transaction_refused`, `propose_only`.
+
 ### Inspection tools (MG-186)
 
 Read-only views (side effect `read_only`; nothing in the session, project, candidate or on disk changes). Contract:
@@ -766,7 +785,7 @@ or candidate; nothing in the session changes.
   `evaluate.compare` (project or `candidate_a` versus `candidate_b`: MG-276 differences; with `objectives` the MG-274 dominance
   relation on those objectives only) and `evaluate.uncertainty` (MG-273 sensitivity sweep, `steps` 1..6, confidence summary).
 - `evaluate.adherence` (research mismatch item 11a, 2026-12-03): compares the target with a brief item by item, the MG-084
-  prompt items (tempo, key against the declared key with the notes-only estimate shown, meter, duration, genre, instruments)
+  prompt items (tempo, key against the key estimated from the notes, with the declared key shown and not used, MG-2040, meter, duration, genre, instruments)
   and the MG-271 structure items (sections by order: bars, energy, roles, motif return, key; song roles, excluded pitch
   classes), each hard or soft with requested and actual values and, for structure items, the region (section, bars, ticks,
   track, note ids). Exactly one of `brief` (closed object: `prompt` compiled offline by the deterministic prompt compiler,

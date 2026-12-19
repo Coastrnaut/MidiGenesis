@@ -50,18 +50,20 @@ list(APPEND MG_CORE_SOURCES "${MG_WORKSPACE_SCHEMA_SOURCE}")
 # Host and process measurements for the test tools (chore C47a): Windows has them in platform_windows.cpp, Linux in
 # host_info_linux.cpp (procfs), macOS in host_info_macos.cpp (host_statistics, task_info, sysctl, libproc; MAC-RUN-007);
 # other POSIX targets answer "not available". The no-follow open path (MAC-RUN-010): macOS nofollow_macos.cpp, every
-# other target nofollow_passthrough.cpp (path unchanged).
+# other target nofollow_passthrough.cpp (path unchanged). MG-2022 no-network launch: net_isolation_linux.cpp (seccomp),
+# net_isolation_macos.cpp (sandbox-exec), every other target net_isolation_none.cpp.
 if(WIN32)
-    set(_mg_platform_impl platform/platform_windows.cpp platform/tree_runner_windows.cpp platform/nofollow_passthrough.cpp)
+    set(_mg_platform_impl platform/platform_windows.cpp platform/tree_runner_windows.cpp platform/nofollow_passthrough.cpp
+        platform/net_isolation_none.cpp)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_linux.cpp
-        platform/nofollow_passthrough.cpp)
+        platform/nofollow_passthrough.cpp platform/net_isolation_linux.cpp)
 elseif(APPLE)
     set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_macos.cpp
-        platform/nofollow_macos.cpp)
+        platform/nofollow_macos.cpp platform/net_isolation_macos.cpp)
 else()
     set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_unavailable.cpp
-        platform/nofollow_passthrough.cpp)
+        platform/nofollow_passthrough.cpp platform/net_isolation_none.cpp)
 endif()
 add_library(mg_platform STATIC platform/platform.cpp ${_mg_platform_impl}
     "${PROJECT_SOURCE_DIR}/include/midigenesis/core/platform.h")

@@ -1,6 +1,7 @@
 // MG-295 MIDI production export (see include/midigenesis/export/production_midi.h). Qt-free; no network.
 #include "midigenesis/export/production_midi.h"
 
+#include "midigenesis/export/ai_provenance.h"
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -831,6 +832,8 @@ std::string dawImportChecklist(const Json& m) {
         o << "- [ ] Track " << l["track"].asInt() << ": " << l["target"].asString() << " (" << l["interpolation"].asString() << ", " << l["events"].asInt()
           << " events) visible as an envelope / automation lane on the clip\n";
     }
+    o << "\n## Known limits\n\n";  // MG-2120: what a MIDI file cannot carry (no box: nothing to check)
+    for (const auto& n : exportNotices()) o << "- " << n.code << ": " << n.text << "\n";
     o << "\n## Result\n\n- DAW and version:\n- Date and person:\n- Observed differences:\n- Result (passed / failed): pending\n";
     return o.str();
 }

@@ -3,6 +3,8 @@
   "chord_fit" : 
   {
     "in_outcome" : false,
+    "span_note" : "span_chord_tone_time follows each note through every chord sounding under it (time-weighted); no pass line until research calibrates one. chord_tone_time judges the whole note by the chord at its onset (the frozen E29 reading, 0.5 line)",
+    "span_pass_line" : null,
     "threshold" : 0.5,
     "threshold_status" : "uncalibrated",
     "tracks" : 
@@ -14,8 +16,10 @@
         "notes" : 320,
         "pass" : true,
         "role" : "bass",
+        "span_chord_tone_time" : 0.875,
         "strong_beat_chord_tones" : 1.0,
-        "track" : "BASS"
+        "track" : "BASS",
+        "uncovered_ticks" : 0
       },
       {
         "chord_tone_time" : 1.0,
@@ -24,8 +28,10 @@
         "notes" : 240,
         "pass" : true,
         "role" : "piano",
+        "span_chord_tone_time" : 1.0,
         "strong_beat_chord_tones" : 1.0,
-        "track" : "KEYS"
+        "track" : "KEYS",
+        "uncovered_ticks" : 0
       },
       {
         "chord_tone_time" : 0.82258100000000001,
@@ -34,8 +40,10 @@
         "notes" : 128,
         "pass" : true,
         "role" : "lead",
+        "span_chord_tone_time" : 0.82258100000000001,
         "strong_beat_chord_tones" : 1.0,
-        "track" : "LEAD"
+        "track" : "LEAD",
+        "uncovered_ticks" : 0
       }
     ]
   },

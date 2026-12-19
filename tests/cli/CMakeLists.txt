@@ -402,6 +402,24 @@ add_test(NAME cli.chart_import
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_import"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_import.cmake")
 set_tests_properties(cli.chart_import PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_import: OK" TIMEOUT 300)
+# MG-3742: export summary of unplayed authored controls, --strict-warnings and chart lint (specs/3742-*).
+add_test(NAME cli.chart_control_warnings
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_control_warnings"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_control_warnings.cmake")
+set_tests_properties(cli.chart_control_warnings PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_control_warnings: OK" TIMEOUT 300)
+# MG-3747: chart exports write the chart's SOUND programs; --no-program-changes opts out (specs/3747-*).
+add_test(NAME cli.chart_sound_programs
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_sound_programs"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_sound_programs.cmake")
+set_tests_properties(cli.chart_sound_programs PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_sound_programs: OK" TIMEOUT 300)
+# MG-3754: delivery-folder audit against a manifest (specs/3754-*).
+add_test(NAME cli.delivery_audit
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/delivery_audit"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/delivery_audit.cmake")
+set_tests_properties(cli.delivery_audit PROPERTIES PASS_REGULAR_EXPRESSION "cli.delivery_audit: OK" TIMEOUT 300)
 # MG-3653: song factory briefs and pools (specs/3653-*).
 add_test(NAME cli.factory_pool
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -761,6 +779,22 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()
+# MG-1631: compose --time-limit takes whole seconds 1..604800; 0 is a usage error before any folder is opened.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.ws_compose_time_limit_usage
+        COMMAND midigenesis_ws compose "${CMAKE_CURRENT_BINARY_DIR}/mg1631_no_workspace" --time-limit 0)
+    set_tests_properties(cli.ws_compose_time_limit_usage PROPERTIES
+        PASS_REGULAR_EXPRESSION "--time-limit takes whole seconds from 1 to 604800; nothing was written" TIMEOUT 120
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-1637: reference --add needs every field and the base token; refused before any folder is opened.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.ws_reference_usage
+        COMMAND midigenesis_ws reference "${CMAKE_CURRENT_BINARY_DIR}/mg1637_no_workspace" --add --reference R --licence L)
+    set_tests_properties(cli.ws_reference_usage PROPERTIES
+        PASS_REGULAR_EXPRESSION "--add needs --base, --reference, --licence, --declared-by, --url and --date" TIMEOUT 120
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-878 (followups1206): write commands refuse a folder without a workspace and leave it unchanged; every legacy
 # import announces its migration (cmake -P on midigenesis_ws and midigenesis; judged by exit code and an OK line).
 if(TARGET midigenesis_ws AND TARGET midigenesis)
@@ -1064,6 +1098,24 @@ if(TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/studio_export_ai_provenance.cmake")
     set_tests_properties(cli.studio_export_ai_provenance PROPERTIES PASS_REGULAR_EXPRESSION "studio_export_ai_provenance: OK"
         TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
+# MG-2120 backlog.cap_0503.*: the licence mark, the losses and the notices of a MIDI export, read back with the
+# independent SMF reader.
+if(TARGET midigenesis_studio_core)
+    foreach(_mg2120 IN ITEMS "ac01|mark_ai_involvement_exported_file" "ac02|show_losse_midi_export"
+                             "ac03|show_midi_carrie_no_timbre" "ac04|show_polymeter_known_limit")
+        string(REPLACE "|" ";" _mg2120 "${_mg2120}")
+        list(GET _mg2120 0 _part)
+        list(GET _mg2120 1 _slug)
+        add_test(NAME backlog.cap_0503.${_part}_${_slug}
+            COMMAND ${CMAKE_COMMAND} -DPART=${_part} "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                    "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                    "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_marks_${_part}"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/export_marks.cmake")
+        set_tests_properties(backlog.cap_0503.${_part}_${_slug} PROPERTIES PASS_REGULAR_EXPRESSION "export_marks ${_part}: OK"
+            TIMEOUT 900 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    endforeach()
 endif()
 
 # MG-2246: `studio export --format production`, the same folder as `midi-export`.
@@ -1858,3 +1910,12 @@ if(TARGET midigenesis_studio_core AND TARGET midigenesis)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_bytes_mg3527" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_bytes_mg3527.cmake")
     set_tests_properties(cli.chart_bytes_mg3527 PROPERTIES TIMEOUT 600)
 endif()
+# MG-3743: the 57 presets that existed before industrial_metal and metal generate byte-identical seed-1 MIDI.
+add_test(NAME cli.presets_unchanged_mg3743
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DHASHES=${CMAKE_CURRENT_SOURCE_DIR}/cli/expected/presets_unchanged_mg3743/hashes.txt"
+                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/presets_unchanged_mg3743" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/presets_unchanged.cmake")
+set_tests_properties(cli.presets_unchanged_mg3743 PROPERTIES PASS_REGULAR_EXPRESSION "presets_unchanged: OK" TIMEOUT 900)
+# MG-3762: the kick/bass lock as an edit that never drops a note (midigenesis kick-lock).
+add_test(NAME cli.kick_lock_mg3762 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/kick_lock_mg3762"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/kick_lock.cmake")
+set_tests_properties(cli.kick_lock_mg3762 PROPERTIES PASS_REGULAR_EXPRESSION "kick_lock: OK" TIMEOUT 300)

@@ -86,7 +86,10 @@ struct KeyEstimate { KeySignature key; double correlation; };
 KeyEstimate estimateKey(const Composition& c, KeyEvidence evidence = KeyEvidence::NotesAndFinalChord);
 
 // ---------------- MG-084 prompt adherence ----------------
-struct AdherenceItem { std::string constraint; std::string requested; std::string actual; bool hard; bool satisfied; };
+struct AdherenceItem {
+    std::string constraint; std::string requested; std::string actual; bool hard; bool satisfied;
+    std::string reason{};  // MG-3743: why an item is unmet when the fields alone do not say it; written only when non-empty
+};
 struct AdherenceReport { std::vector<AdherenceItem> items; double score = 0.0; bool hardViolations = false; };
 AdherenceReport promptAdherence(const ai::ConstraintSet& requested, const Composition& c);
 

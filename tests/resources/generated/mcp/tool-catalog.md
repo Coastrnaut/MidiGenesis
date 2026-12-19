@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 97 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 92 | `tools/list` |
+| Tool contracts | 101 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 96 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 293 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -131,7 +131,11 @@ Counts are reported per kind and never summed.
 | `score.sections` | List score sections | read_only | score.read, workspace.session | project_id, session_id | candidate_id, limit, offset |
 | `score.summary` | Summarize a score | read_only | score.read, workspace.session | project_id, session_id | candidate_id |
 | `workspace.close_session` | Close a workspace session | candidate_write | workspace.session | session_id | - |
+| `workspace.commit_song` | Commit a proposed revision | candidate_write | workspace.session, candidate.write | base_revision, proposal_id, session_id, song_id | - |
+| `workspace.create_song` | Create a song from an MGL plan | candidate_write | workspace.session, candidate.write | mgl, session_id, title | - |
 | `workspace.list_projects` | List workspace projects | read_only | workspace.session | session_id | - |
 | `workspace.open_project` | Open a project read-only | read_only | workspace.session, score.read | project_id, session_id | - |
 | `workspace.open_session` | Open a workspace session | candidate_write | workspace.session | - | - |
+| `workspace.open_song` | Read a song by id | read_only | workspace.session, score.read | session_id, song_id | - |
 | `workspace.quota` | Show tool-call quotas | read_only | workspace.session | - | session_id |
+| `workspace.revise_song` | Propose a revision of a song | candidate_write | workspace.session, candidate.write | base_revision, session_id, song_id, transaction | - |

@@ -478,14 +478,15 @@ MG_TEST_MAIN(chart_import_check) {
         }
     }
     {
-        // Off-bar markers move to the nearest bar line; a marker on a bar line crossed by a note moves to a free one or
-        // is dropped; markers at the end are dropped; no markers -> no_markers; no title -> no_title.
+        // Off-bar markers move to the nearest bar line and are reported; a marker on a bar line crossed by a note keeps
+        // its bar (amendment 2026-12-19 (b)); a marker after the last note gets its own bar; no markers -> no_markers;
+        // no title -> no_title.
         Trk c;
         c.tempo(0, 500000);
         c.sig(0, 4, 2);
-        c.meta(1920 + 100, 0x06, nameBytes("Near two"));      // -> bar 2
-        c.meta(3 * 1920 - 50, 0x06, nameBytes("Near four"));  // -> bar 4, crossed by the long note -> bar 3 (earlier on a tie)
-        c.meta(6 * 1920, 0x06, nameBytes("Too late"));        // the song has 6 bars: at the end
+        c.meta(1920 + 100, 0x06, nameBytes("Near two"));      // -> bar 2 (moved)
+        c.meta(3 * 1920 - 50, 0x06, nameBytes("Near four"));  // -> bar 4 (moved), crossed by the long note: stays
+        c.meta(6 * 1920, 0x06, nameBytes("Late"));            // after the last note's bar: its own bar 7
         Trk t;
         for (int i = 0; i < 12; ++i) t.note(i * 960, 400, 1, 50, 80);
         t.note(3 * 1920 - 240, 960, 2, 70, 80);  // across the bar 3/4 line
@@ -493,16 +494,87 @@ MG_TEST_MAIN(chart_import_check) {
         const std::string chart = roundTrip("MG-3729 moved markers", bytes);
         const auto r = importMidi(bytes);
         const auto secs = sectionLines(chart);
-        check(secs.size() == 3 && secs[0].rfind("SECTION \"Part 1\" bars=1 ", 0) == 0 && secs[1].rfind("SECTION \"Near two\" bars=1 ", 0) == 0 &&
-                  secs[2].rfind("SECTION \"Near four\" bars=4 ", 0) == 0,
-              "markers moved to free bar lines; leading bars are Part 1");
-        check(hasProblem(r, "chart.import.marker_moved", false) && hasProblem(r, "chart.import.markers_dropped", true) &&
-                  hasProblem(r, "chart.import.no_title", false),
-              "marker_moved, markers_dropped and no_title are reported");
+        check(secs.size() == 4 && secs[0].rfind("SECTION \"Part 1\" bars=1 ", 0) == 0 && secs[1].rfind("SECTION \"Near two\" bars=2 ", 0) == 0 &&
+                  secs[2].rfind("SECTION \"Near four\" bars=3 ", 0) == 0 && secs[3].rfind("SECTION \"Late\" bars=1 ", 0) == 0,
+              "off-grid markers moved to the nearest bar line; a crossed bar line keeps its marker; leading bars are Part 1");
+        int moved = 0, crossing = 0;
+        for (const auto& d : r.report["diagnostics"].asArray()) {
+            if (d["code"].asString() == "chart.import.marker_moved") moved = static_cast<int>(d["count"].asInt());
+            if (d["code"].asString() == "chart.import.notes_cross_section") crossing = static_cast<int>(d["count"].asInt());
+        }
+        check(moved == 2 && crossing == 1 && !hasProblem(r, "chart.import.markers_merged", true) &&
+                  !hasProblem(r, "chart.import.markers_dropped", true) && hasProblem(r, "chart.import.no_title", false),
+              "marker_moved per moved marker, the crossing note counted, no marker dropped, no_title reported");
         Trk plain;
         for (int i = 0; i < 4; ++i) plain.note(i * 480, 400, 0, 60, 80);
         const auto r2 = importMidi(smf(1, 480, {plain}));
         check(hasProblem(r2, "chart.import.no_markers", false) && sectionLines(r2.chart).size() == 1, "no markers: one section and no_markers");
+    }
+    {
+        // SC-006 (amendment 2026-12-19 (b)): the bass anticipates the downbeat at every section start; the 10 SECTIONs
+        // still equal the 10 markers, every anticipation stays in the earlier section and is counted, note-exact.
+        const std::vector<std::string> names = {"Intro", "Pocket", "Vamp A", "Lift", "Vamp B", "Trio Stop", "Vamp C", "Lift 2", "Vamp D", "Coda"};
+        const std::vector<int> at = {0, 2, 4, 5, 8, 10, 11, 13, 16, 18};
+        Trk c;
+        c.tempo(0, 500000);
+        c.sig(0, 4, 2);
+        for (std::size_t i = 0; i < names.size(); ++i) c.meta(at[i] * 1920LL, 0x06, nameBytes(names[i]));
+        Trk drums, bass;
+        for (int i = 0; i < 40; ++i) drums.note(i * 960, 120, 9, 36 + 2 * (i % 2), 100);
+        for (std::size_t i = 1; i < at.size(); ++i) {
+            bass.note(at[i] * 1920LL - 240, 480, 1, 40 + static_cast<int>(i), 90);  // an eighth before the line, across it
+            bass.note(at[i] * 1920LL + 480, 240, 1, 33 + static_cast<int>(i), 80);
+        }
+        bass.note(19 * 1920 + 960, 2400, 1, 45, 70);  // rings 480 ticks past the song end (inside the 4-quarter tail)
+        const auto bytes = smf(1, 480, {c, drums, bass});
+        const std::string chart = roundTrip("MG-3729 anticipations at every section start", bytes);
+        const auto secs = sectionLines(chart);
+        bool same = secs.size() == names.size();
+        for (std::size_t i = 0; same && i < names.size(); ++i) {
+            const int bars = (i + 1 < at.size() ? at[i + 1] : 20) - at[i];
+            same = secs[i].rfind("SECTION \"" + names[i] + "\" bars=" + std::to_string(bars) + " ", 0) == 0;
+        }
+        check(same, "SC-006: 10 markers with anticipations -> 10 SECTIONs with the same names and start bars");
+        const auto r = importMidi(bytes);
+        int crossing = 0;
+        for (const auto& d : r.report["diagnostics"].asArray())
+            if (d["code"].asString() == "chart.import.notes_cross_section") crossing = static_cast<int>(d["count"].asInt());
+        check(crossing == 9 && !hasProblem(r, "chart.import.marker_moved", false) && !hasProblem(r, "chart.import.markers_merged", true),
+              "SC-006: the 9 anticipations are counted; no marker moved or merged (" + std::to_string(crossing) + ")");
+        auto built = compileChart(chart, Dialect::Funk, {});
+        if (built.ok()) {
+            const auto ms = markersOf(built.value().smf);
+            bool back = ms.size() == names.size();
+            for (std::size_t i = 0; back && i < names.size(); ++i) back = ms[i].first == names[i] && ms[i].second == at[i] * 1920LL;
+            check(back, "SC-006: the export has the same 10 markers at the same ticks");
+        }
+    }
+    {
+        // Two markers on one bar line: one section named after the first, one markers_merged loss.
+        Trk c;
+        c.tempo(0, 500000);
+        c.meta(0, 0x06, nameBytes("A"));
+        c.meta(1920, 0x06, nameBytes("B"));
+        c.meta(1920, 0x06, nameBytes("B too"));
+        Trk t;
+        for (int i = 0; i < 8; ++i) t.note(i * 480, 400, 0, 60, 80);
+        const auto bytes = smf(1, 480, {c, t});
+        const auto secs = sectionLines(roundTrip("MG-3729 two markers on one bar", bytes));
+        const auto r = importMidi(bytes);
+        check(secs.size() == 2 && secs[1].rfind("SECTION \"B\" bars=1 ", 0) == 0 && hasProblem(r, "chart.import.markers_merged", true),
+              "two markers on one bar: one section named after the first, markers_merged reported");
+    }
+    {
+        // FR-012: in a MAP chart a TAKE note may ring into later sections, up to 4 x PPQ past the song end; no further.
+        const auto mapChart = [](const std::string& lastTake) {
+            return "CHART 3\nSONG \"M\"\nPPQ 480\nMETRE 4/4\nMAP exact\nMAP TEMPO 0 500000\nLANE BASS channel=2\n"
+                   "SECTION \"a\" bars=1 metre=4/4\nTAKE BASS 0 2400 40 100\nSECTION \"b\" bars=1 metre=4/4\n" + lastTake + "\nEND OF SONG\n";
+        };
+        auto ok = compileChart(mapChart("TAKE BASS 0 3840 41 100"), Dialect::Funk, {});
+        check(ok.ok(), "MAP chart: a TAKE note rings into the next section and to song end + 4 quarters" +
+                           (ok.ok() ? std::string() : ": " + ok.error().message));
+        auto bad = compileChart(mapChart("TAKE BASS 0 3841 41 100"), Dialect::Funk, {});
+        check(!bad.ok(), "MAP chart: a TAKE note past the song end + 4 quarters is refused");
     }
     {
         // AC-4 and P11: the end of track lies 2 bars after the last note; the last note rings 1 tick past its bar line.

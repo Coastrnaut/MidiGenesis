@@ -1384,6 +1384,12 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "chart lint",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "chart-extract",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -1415,6 +1421,12 @@
     },
     {
       "command": "chart-write",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "delivery-audit",
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
@@ -1544,6 +1556,12 @@
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
+      "command": "kick-lock",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "lanes check",
@@ -2012,6 +2030,12 @@
       "coverage": "studio",
       "program": "midigenesis_ws",
       "value": "branch promote"
+    },
+    {
+      "command": "reference",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
     },
     {
       "command": "reimport",
@@ -2594,6 +2618,18 @@
     {
       "coverage": "mcp",
       "matched": "workspace.*",
+      "tool": "workspace.commit_song",
+      "value": "MCP session, permission or guide tool; no counterpart outside MCP"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "workspace.*",
+      "tool": "workspace.create_song",
+      "value": "MCP session, permission or guide tool; no counterpart outside MCP"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "workspace.*",
       "tool": "workspace.list_projects",
       "value": "MCP session, permission or guide tool; no counterpart outside MCP"
     },
@@ -2612,7 +2648,19 @@
     {
       "coverage": "mcp",
       "matched": "workspace.*",
+      "tool": "workspace.open_song",
+      "value": "MCP session, permission or guide tool; no counterpart outside MCP"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "workspace.*",
       "tool": "workspace.quota",
+      "value": "MCP session, permission or guide tool; no counterpart outside MCP"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "workspace.*",
+      "tool": "workspace.revise_song",
       "value": "MCP session, permission or guide tool; no counterpart outside MCP"
     }
   ],
@@ -2629,20 +2677,20 @@
         "studio": 31
       },
       "legacy": {
-        "legacy": 94,
+        "legacy": 98,
         "planned": 13,
         "studio": 12
       },
       "mcp": {
-        "mcp": 74,
+        "mcp": 78,
         "planned": 7,
         "studio": 16
       }
     },
     "experiments": 18,
     "ia": 146,
-    "legacy": 119,
-    "mcp": 97,
+    "legacy": 123,
+    "mcp": 101,
     "unmapped": 0,
     "violations": 0
   }

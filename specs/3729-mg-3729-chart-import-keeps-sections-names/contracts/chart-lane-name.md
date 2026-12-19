@@ -5,5 +5,9 @@
 Refusals (reader errors on the line): an unterminated or empty quote, a second name, text after the closing quote.
 
 chart-import report (`mg.chart.import/1`, additive): `diagnostics[]` codes `chart.import.marker_moved`,
-`chart.import.no_markers`, `chart.import.no_title`; `losses[]` code `chart.import.markers_dropped`.
+`chart.import.notes_cross_section`, `chart.import.no_markers`, `chart.import.no_title`; `losses[]` code
+`chart.import.markers_merged`. SECTION start bars equal the marker bars (off-grid markers snapped and reported).
+
+TAKE in a chart with MAP lines: a note may ring past its section's end; no note may end more than 4 x PPQ ticks after
+the song end ("TAKE exceeds section"). Charts without MAP lines keep the per-section rule.
 SONG = track 0's first non-empty name (else "Imported MIDI"). SECTION names = marker texts.

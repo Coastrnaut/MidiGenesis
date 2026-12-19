@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 105,
+  "registry_tools": 109,
   "roles": 20,
   "song_tools": 11,
-  "tools": 116
+  "tools": 120
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -362,8 +362,8 @@
    ],
    "kind": "analysis",
    "role": "independent_critic",
-   "session_tools": 9,
-   "strict_count": 10,
+   "session_tools": 10,
+   "strict_count": 12,
    "tools": [
     "song.summary",
     "song.sections",
@@ -374,9 +374,11 @@
     "metrics.catalog",
     "guide.read",
     "song.check_draft",
-    "song.history"
+    "song.history",
+    "evaluate.critique_support",
+    "mgl.grammar"
    ],
-   "workspace_tools": 10
+   "workspace_tools": 12
   },
   {
    "classes": [],
@@ -960,10 +962,10 @@
    "name": "chart.morph",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "8fd4620986eb2a4c2d9bb4c307e50872d12fe15f76e8e107af89587e4d7be4bb",
+   "schema_sha256": "51279389b58462534f84c017a7f4696eaf52e3a2ca3cc5731c7e8dfdfecfd319",
    "source": "registry",
    "strict": false,
-   "unbounded_numbers": 63,
+   "unbounded_numbers": 64,
    "unbounded_strings": 0
   },
   {
@@ -1171,7 +1173,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "9248b4fbbf4580eea734cac07ec4048a075a5353b368774a3bf207d5747f4398",
+   "description_sha256": "deb58b0eb32db66b018d3621c7fef3a17f0cbdeef8530b197adf5b9b836926c2",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1181,7 +1183,7 @@
    "name": "evaluate.adherence",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "cf4dd97bd192b509fac5a8a8a5a4bfbb1544a1ad930b18188dd94c08163fb914",
+   "schema_sha256": "998d64ba171f487183ca2e2cb5fb3d9b046ad3bae970f3b116a237965fa12d36",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -1228,10 +1230,12 @@
    "mutating": false,
    "name": "evaluate.critique_support",
    "required_ok": true,
-   "roles": [],
+   "roles": [
+    "independent_critic"
+   ],
    "schema_sha256": "8d2e99893ee55695ea8c054ae740e51a2d86e13f5b343dfdc7a3e8b62bef41ad",
    "source": "registry",
-   "strict": false,
+   "strict": true,
    "unbounded_numbers": 4,
    "unbounded_strings": 0
   },
@@ -1291,7 +1295,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "88562a50290df8f79bb6f26cd9590b313fe928f617256729d6e4534030315fc8",
+   "description_sha256": "bc14656b3b1be84cbf264c0bbd0f425980f31552ca9ba35f902398d0fec58c8b",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -2237,7 +2241,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "d05573da3a26287951bc05ef10127b94b82a742309be133faca2301007178936",
+   "description_sha256": "710aa8ce953944075b5e75780b4cc14f663a183fd8725c73a916828c5c34343d",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -2321,10 +2325,12 @@
    "mutating": false,
    "name": "mgl.grammar",
    "required_ok": true,
-   "roles": [],
+   "roles": [
+    "independent_critic"
+   ],
    "schema_sha256": "e7e1a8d2d4e65f464fbf8a713c0979669e5a02eb42179b50dd068a85bbef15e8",
    "source": "registry",
-   "strict": false,
+   "strict": true,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
   },
@@ -3380,6 +3386,56 @@
    "bounded": true,
    "bounds": "schema",
    "capabilities": [
+    "candidate.write",
+    "workspace.session"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "dce72c611dc9f558e16ccb65eabb1de0286e0a8306e103f0713254f92a47af39",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.commit_song",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "b7c11a11808fd1606e1acbbb21378c01b4a71ff592cff97c49063323e28983e2",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "workspace.session"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "2b79c796323de963430b012933d637b11c84425c25ef0b975310e8af3f1caa01",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.create_song",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "5750a312417ebb5ebebce432a1c651d6212a9a8efce01729b751eaea3b85d75d",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
     "workspace.session"
    ],
    "class": "read_only",
@@ -3453,6 +3509,31 @@
    "bounded": true,
    "bounds": "schema",
    "capabilities": [
+    "score.read",
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "db9cf586459dab85aade9ef65d7d8e0d5e2287d57e3a9ab364d65a4bae414b37",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.open_song",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "da013d1381e78b6b9fa438817333266b00f654680baa4d8513cb2de33df18ade",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
     "workspace.session"
    ],
    "class": "read_only",
@@ -3468,6 +3549,31 @@
    "required_ok": true,
    "roles": [],
    "schema_sha256": "3ab430836a94bf9dbcfc095f54c8bcd0e1dc12cece5270d6aefe50d98c1bb5e1",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "workspace.session"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "160fe348b67406bca45d4fce69a4bc3fe22435fd09640d510e2bda575dd302d8",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "workspace.revise_song",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "3a9e0bd78c6354e2272a730fd432be1736eef9bfa3f6b7c8e71f9d507b95bdc8",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,

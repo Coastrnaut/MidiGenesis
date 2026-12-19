@@ -25,7 +25,11 @@ struct ModelExample {
 // 22255902d30c79d16c4da1385d156789cb5966b26e9b1c237e8f9b9ffb4d3bad (MG-1393..1409 text).
 // MG-3756/3759/3760: the reference states schema revision 7 and its SHA-256 (rules unchanged); replaced
 // d83d159a6542f7d978deb571fad09d23a5b3acc5944fa52d0a7c467ca15f71da (schema revision 6 text).
-inline constexpr const char* kModelReferenceSha256 = "47cfa35cdb5c4dfdce7ebaee8c9236545020e5d31ad69d2d45cf0da0f5008e1b";
+// MG-3763 (merged in integ/batch-1219b with the schema revision 7 text of MG-3756/3759/3760; the branch alone gave
+// f528bf979dcfaad7a4c6e84d5c3878a2a7401c0f2f615de872775d06ded9ac67): the GENRE rule says GENRE fills open tracks
+// (note mgl.compile.genre_default); replaced
+// 47cfa35cdb5c4dfdce7ebaee8c9236545020e5d31ad69d2d45cf0da0f5008e1b (schema revision 7 text; GENRE "changes no note").
+inline constexpr const char* kModelReferenceSha256 = "e1d9fab07d6a67712ba8787657a5ed67ef825937370439e45ac0a41cd8b7e3e2";
 
 const std::vector<ModelExample>& modelExamples();
 std::string modelReference();

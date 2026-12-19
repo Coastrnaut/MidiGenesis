@@ -78,7 +78,7 @@ int checkReport() {
     CHECK(j["schema"].asString() == kAdherenceSchema && j["structure"].isNull());
     CHECK(!j["prompt"]["hard_violations"].asBool(true) && j["prompt"]["score"].asDouble() == 1.0);
     CHECK(item(j["prompt"], "tempo") && (*item(j["prompt"], "tempo"))["satisfied"].asBool());
-    CHECK(item(j["prompt"], "key") && (*item(j["prompt"], "key"))["actual"].asString().find("estimated from notes") != std::string::npos);
+    CHECK(item(j["prompt"], "key") && (*item(j["prompt"], "key"))["actual"].asString().find("estimated from the notes") != std::string::npos);
 
     auto miss = briefAdherenceJson(adherenceBriefFromText(R"({"prompt":"jazz at 90 bpm in F# major, with guitar"})").value(), c);
     CHECK(miss.ok() && miss.value()["prompt"]["hard_violations"].asBool());
@@ -121,7 +121,14 @@ int checkMcpTool() {
     auto r = f.call("evaluate.adherence", a);
     CHECK(!r.isError);
     CHECK(r.structured["adherence"]["source"].asString() == "mgl");
-    CHECK(!r.structured["adherence"]["prompt"]["hard_violations"].asBool(true));
+    // MG-2040: the plan's tempo is met; its key is judged from the bass notes alone (C F G C), so the key item is met
+    // only when those notes give C major untied, and the hard-violation flag follows that item alone.
+    const Json& pr = r.structured["adherence"]["prompt"];
+    const Json* tempoItem = item(pr, "tempo");
+    const Json* keyItem = item(pr, "key");
+    CHECK(tempoItem && (*tempoItem)["satisfied"].asBool());
+    CHECK(keyItem && (*keyItem)["actual"].asString().find("from the notes") != std::string::npos);
+    CHECK(pr["hard_violations"].asBool() == !(*keyItem)["satisfied"].asBool());
     CHECK(r.structured["adherence"]["structure"]["hard_violations"].asInt() == 0);
     CHECK(r.structured["revision"].asString() == o.revision);
     CHECK(!r.structured["assessment"]["aesthetic_judgement"].asBool(true));

@@ -175,7 +175,7 @@ $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --s
 wrote ref.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
 ```
 
-- `--preset` picks one of the <!--count:presets-->57 genre profiles (`midigenesis presets` lists them; see the
+- `--preset` picks one of the <!--count:presets-->59 genre profiles (`midigenesis presets` lists them; see the
   [engines guide](engines.md)).
 - `--key` takes `NOTE:scale`, for example `D:minor`, `F#:dorian` or `C` (major); `--form` overrides the preset form
   with `label:bars,...`; `--title` sets the song title.
@@ -254,7 +254,7 @@ $ midigenesis catalog
 293 strategies
 $ midigenesis presets
 ...
-57 presets
+59 presets
 ```
 
 Plans in MGL are covered in the [MGL reference](../mgl/README.md), with a short sample plan in
@@ -490,7 +490,7 @@ $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --s
 wrote ref.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
 ```
 
-- `--preset` picks one of the <!--count:presets-->57 genre profiles (`midigenesis presets` lists them; see the
+- `--preset` picks one of the <!--count:presets-->59 genre profiles (`midigenesis presets` lists them; see the
   [engines guide](engines.md#genre-presets-and-profiles)).
 - `--key` takes `NOTE:scale`, for example `D:minor`, `F#:dorian` or `C` (major).
 - `--form` overrides the preset form with `label:bars,...`, for example `--form "a1:8,a2:8,b:8,a3:8"`.
@@ -607,7 +607,7 @@ $ midigenesis catalog
 293 strategies
 $ midigenesis presets
 ...
-57 presets
+59 presets
 ```
 
 The catalog is described in [the strategy catalog](../README.md#strategy-catalog); plans in MGL are covered in the

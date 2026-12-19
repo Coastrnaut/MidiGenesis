@@ -359,7 +359,7 @@ void TestMglHarmony::voicings() {
     const std::vector<Case> cases = {
         {"CLOSE", "Cmaj7", {60, 64, 67, 71}}, {"OPEN", "Cmaj7", {60, 67, 71, 76}}, {"DROP2", "Cmaj7", {55, 60, 64, 71}},
         {"DROP3", "Cmaj7", {52, 60, 67, 71}}, {"SPREAD", "Cmaj7", {48, 64, 67, 71}}, {"CLOSE", "C", {60, 64, 67}},
-        {"DROP3", "C", {52, 60, 67}},  // fewer than four voices: drop3 behaves as drop2
+        {"DROP3", "C", {48, 52, 67}},  // MG-2035: three voices: drop 2 and 3 (second and third from the top down)
         {"OPEN", "Am", {69, 76, 84}},  // A3 is above middle C: close = 69 72 76, 2nd-lowest raised
     };
     for (const auto& c : cases) {

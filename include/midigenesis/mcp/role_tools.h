@@ -44,7 +44,9 @@ Result<Json> strictProjection(const Json& inputSchema, const std::vector<std::st
 // MG-3601: song-bound registry tools. Their `project_id` names the song workspace the role bridge binds (the MCP
 // song workspace of buildRoleClientTools), so they are admitted although they name a project: the offered schema leaves
 // project_id out and the handler sets it to the bound workspace's id. They are never offered in the session binding.
-inline constexpr const char* kSongBoundTools[] = {"chart.format_preview", "chart.from_score", "chart.patch"};
+// MG-2172: evaluate.critique_support measures its facts from the bound song; its optional session and candidate fields are
+// never offered (strict projection), so the bridge's project_id alone selects the song.
+inline constexpr const char* kSongBoundTools[] = {"chart.format_preview", "chart.from_score", "chart.patch", "evaluate.critique_support"};
 bool isSongBoundTool(std::string_view name);
 // The strict schema a role is offered for `spec`: strictProjection, after removing project_id from a song-bound tool.
 Result<Json> roleProjection(const ToolSpec& spec, const std::vector<std::string>& optional);

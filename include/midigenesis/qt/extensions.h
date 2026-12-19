@@ -29,11 +29,15 @@ public:
     Status enable(const ExtensionManifest& m);   // explicit user action; refuses invalid/mismatched manifests
     void disable(const QString& id);
     bool enabled(const QString& id) const;
+    // MG-2022: extensions start with network access blocked on Linux and macOS (enable() is refused with
+    // worker.isolation when that cannot be set up); true when the enabled extension runs isolated.
+    bool networkIsolated(const QString& id) const;
     // Asks an enabled generator extension for notes in [startTick, endTick); results are validated.
     Result<std::vector<Note>> generate(const QString& id, Tick startTick, Tick endTick, int low, int high);
 
 private:
     std::map<QString, std::unique_ptr<WorkerHost>> hosts_;
+    std::map<QString, bool> isolated_;
 };
 
 }  // namespace mg::qt

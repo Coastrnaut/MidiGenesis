@@ -1117,7 +1117,7 @@ QJsonArray Harness::probes() {
                QStringLiteral("%1 staged change(s) before closing, %2 after reopening; the score alone is saved").arg(before).arg(after),
                before > 0 && after == 0);
     }
-    {  // J5-F1: No at the recovery prompt deletes the journal
+    {  // J5-F1: No at the recovery prompt deleted the journal (fixed by MG-1632: No keeps it; reproduced is false since)
         start("J5-F1");
         {
             auto& a = openWindow();

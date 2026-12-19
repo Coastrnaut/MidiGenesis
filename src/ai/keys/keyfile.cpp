@@ -372,10 +372,13 @@ void AccountFailoverProvider::emitNotice(AccountNotice n) {
 
 StructuredResponse AccountFailoverProvider::send(const StructuredRequest& req) {
     const int maxSwitches = std::max(0, pool_.size() - 1);
+    std::int64_t lookupMs = 0;  // MG-1356: the key lookups of every attempt, excluded from latency by the timers
     for (int switches = 0;; ++switches) {
         const int index = pool_.activeIndex();
         const std::string email = pool_.activeEmail();
         StructuredResponse r = inner_.send(req);
+        lookupMs += r.credentialReadMs;
+        r.credentialReadMs = lookupMs;
         if (r.ok || index < 0) return r;  // success, or the Credential Manager key: no account policy applies
         const ProviderFailure& f = r.failure;
         if (isUnusableKeyFailure(f.kind)) {

@@ -21,6 +21,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/pipeline.h"
@@ -395,7 +396,9 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
     x << "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
       << "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">\n"
       << "<score-partwise version=\"4.0\">\n<work><work-title>" << xmlEscape(c.title) << "</work-title></work>\n"
-      << "<identification><encoding><software>MidiGenesis " << MIDIGENESIS_VERSION << "</software></encoding>";
+      << "<identification>";
+    if (!options.licence.empty()) x << "<rights>" << xmlEscape(options.licence) << "</rights>";  // MG-2120
+    x << "<encoding><software>MidiGenesis " << MIDIGENESIS_VERSION << "</software></encoding>";
     if (aiProvenance)  // MG-1225: opt-in mark, one miscellaneous field after the encoding
         x << "<miscellaneous><miscellaneous-field name=\"midigenesis-ai-provenance\">" << xmlEscape(aiProvenance->text()) << "</miscellaneous-field></miscellaneous>";
     x << "</identification>\n<part-list>\n";
@@ -739,6 +742,7 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     // MG-1543/MG-1544 opt-in song switches: written only when on, so existing packages stay byte-identical; a package
     // made with a switch rebuilds the same song.
     if (r.reuseTheme) j["reuseTheme"] = true;
+    if (r.shareLabelMaterial) j["shareLabelMaterial"] = true;  // MG-2024: written only when on
     if (r.independentBass) j["independentBass"] = true;
     if (r.guardPadBass) j["guardPadBass"] = true;
     if (r.drumsFollowBass) j["drumsFollowBass"] = true;  // MG-2073: written only when on
@@ -768,6 +772,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     for (const auto& ro : j["roles"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.roles.push_back(x.value()); }
     for (const auto& [k, v] : j["strategyOverride"].asObject()) { auto x = roleFromName(k); if (x) r.strategyOverride[x.value()] = v.asString(); }
     r.reuseTheme = j["reuseTheme"].asBool(false);            // MG-1543
+    r.shareLabelMaterial = j["shareLabelMaterial"].asBool(false);  // MG-2024
     r.independentBass = j["independentBass"].asBool(false);  // MG-1543
     r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
     r.drumsFollowBass = j["drumsFollowBass"].asBool(false);  // MG-2073
@@ -985,12 +990,13 @@ Result<Composition> withoutMutedTracks(const Composition& song) {
 
 // ---------------- MG-103 ----------------
 namespace {
-std::vector<std::uint8_t> trackFile(const Composition& c, std::size_t ti, const AiProvenanceMark* mark) {
+std::vector<std::uint8_t> trackFile(const Composition& c, std::size_t ti, const AiProvenanceMark* mark, const std::string& licence) {
     Composition one = c;
     one.tracks = {c.tracks[ti]};
     auto f = midi::compositionToSmf(one);
     midi::namePartFile(f);  // SMF export version 2: the part name is the first track name a DAW sees
     if (mark) addToSmf(*mark, f);  // MG-1225
+    addLicenceToSmf(licence, f);   // MG-2120: before the mark
     return midi::writeSmf(f);
 }
 
@@ -1073,8 +1079,9 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
 #define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return failed(Error{"bundle.io", "[" + _st.error().code + "] " + _st.error().message}); } } while (0)
     midi::SmfExportReport midiReport;
     const AiProvenanceMark* mark = opt.aiProvenance ? &*opt.aiProvenance : nullptr;  // MG-1225 (opt-in)
-    auto marked = [mark](midi::SmfFile f) {
+    auto marked = [mark, &opt](midi::SmfFile f) {
         if (mark) addToSmf(*mark, f);
+        addLicenceToSmf(opt.licence, f);  // MG-2120: before the mark
         return midi::writeSmf(f);
     };
     midi::SmfFile full = midi::compositionToSmf(heard, midi::SmfExportVersion::V3, &midiReport);
@@ -1095,7 +1102,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
         if (opt.excludeMuted && c.tracks[i].muted) continue;  // the other files keep their numbers
         char idx[24]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
-        MG_TRY(writeBytes("tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid", trackFile(c, i, mark)));
+        MG_TRY(writeBytes("tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid", trackFile(c, i, mark, opt.licence)));
     }
     std::vector<std::pair<std::string, midi::SmfExportReport>> midiReports{{"full_composition.mid", midiReport}};  // MG-648
     if (opt.includeVariations)
@@ -1135,7 +1142,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     // structure check are written here and returned to the caller, never dropped silently.
     std::optional<MusicXmlReport> musicXml;
     if (opt.includeMusicXml) {
-        auto mx = toMusicXml(heard, mark, {opt.chordSymbols});
+        auto mx = toMusicXml(heard, mark, {opt.chordSymbols, opt.licence});
         if (!mx) { cleanup(); return failed(mx.error()); }
         musicXml = std::move(mx).take();
         Json uns = Json::array(); for (auto& u : musicXml->unsupported) uns.push(u);
@@ -1190,6 +1197,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     manifest["audio"] = audioInfo;
     if (opt.excludeMuted) manifest["excludeMuted"] = true;
     manifest["files"] = files;
+    // MG-1637: the song's reference licence declarations, only when it has some (other manifests keep their bytes).
+    if (auto refs = licenceDeclarationsOf(c); refs.ok() && !refs.value().empty()) manifest["referenceLicences"] = licenceDeclarationsJson(refs.value());
     // MG-1041 (FR-006, Clarifications answer 5): the repeat-export identity contract of this bundle.
     {
         Json identity = Json::object();

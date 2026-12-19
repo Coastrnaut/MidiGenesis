@@ -134,7 +134,8 @@ MG_TEST_MAIN_ARGS(genre_presets_check, int argc, char** argv) {
     const auto& registry = gen::GeneratorRegistry::builtin();
 
     // ---- FR-001: appended in order after the 52 earlier profiles ----
-    check(all.size() == kEarlierProfiles + kIds.size(), "catalogue has 57 profiles (got " + std::to_string(all.size()) + ")");
+    // MG-3743 appends industrial_metal and metal after these five; the MG-635 block keeps its place.
+    check(all.size() == kEarlierProfiles + kIds.size() + 2, "catalogue has 59 profiles (got " + std::to_string(all.size()) + ")");
     for (std::size_t i = 0; i < kIds.size() && kEarlierProfiles + i < all.size(); ++i)
         check(all[kEarlierProfiles + i].preset.id == kIds[i], "profile " + std::to_string(kEarlierProfiles + i) + " is " + kIds[i]);
     for (std::size_t i = 0; i < std::min(all.size(), kEarlierProfiles); ++i)

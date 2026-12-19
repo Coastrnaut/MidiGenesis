@@ -93,6 +93,14 @@ void mergeReaderDiagnostics(const std::vector<Diagnostic>& diags, std::vector<Di
 // The text form judges route on: "<severity> <code>: <message>", e.g. "warning chart.control.outside: line 8: ...".
 std::string diagnosticLine(const Diagnostic& d);
 
+// MG-3742: "unplayed authored controls": reader warnings whose code says an authored mark is never carried into the MIDI.
+// The fixed list, in report order: chart.control.outside, chart.control.ramp_past_end, chart.velocity.not_carried,
+// chart.velocity.rest_only, chart.mark.short_ignored. The chart export's summary and `chart lint` both count with this.
+const std::vector<std::string>& unplayedControlCodes();
+bool isUnplayedControlCode(std::string_view code);
+// The warnings of `diags` with an unplayed-control code, sorted by line, then by the code's place in the list.
+std::vector<Diagnostic> unplayedControls(const std::vector<Diagnostic>& diags);
+
 // ---------------- corpus (FR-007) ----------------
 struct CheckSide {
     std::string state;  // checked | missing

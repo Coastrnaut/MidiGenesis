@@ -27,7 +27,7 @@ track lead strategy=contour_wave notes=...
 
 ## Genre presets and profiles
 
-`--preset` accepts <!--count:presets-->57 genre profiles: 10 historical presets (such as `progressive_trance`, the
+`--preset` accepts <!--count:presets-->59 genre profiles: 10 historical presets (such as `progressive_trance`, the
 default, `techno`, `ambient`, `classical` and `jazz`) and newer profiles, each with its family, metre, tempo range,
 form and the strategy for each role. `midigenesis presets` lists them (id, family, metre, default tempo, name).
 
@@ -37,7 +37,7 @@ progressive_trance	electronic	4/4	128	Progressive trance	historical
 ...
 folk_waltz	acoustic	3/4	96	Folk waltz
 ...
-57 presets
+59 presets
 $ midigenesis generate --preset folk_waltz --form verse:8 --seed 2 --out waltz.mid
 wrote waltz.mid bars=8 ...
 ```
@@ -456,7 +456,7 @@ track lead strategy=contour_wave notes=...
 
 ### Genre presets and profiles
 
-`--preset` accepts <!--count:presets-->57 genre profiles: the 10 historical presets below (unchanged since the first version)
+`--preset` accepts <!--count:presets-->59 genre profiles: the 10 historical presets below (unchanged since the first version)
 and the profiles added in MG-250 and MG-635, each with its family, metre, tempo range, form and the strategy for each role.
 `midigenesis presets` lists them (id, family, metre, default tempo, name); [genre profiles](#genre-profiles-mg-250)
 documents every one. Profiles describe generic stylistic conventions; none names or imitates an artist or a work.
@@ -467,7 +467,7 @@ progressive_trance	electronic	4/4	128	Progressive trance	historical
 ...
 folk_waltz	acoustic	3/4	96	Folk waltz
 ...
-57 presets
+59 presets
 $ midigenesis generate --preset folk_waltz --form verse:8 --seed 2 --out waltz.mid
 wrote waltz.mid bars=8 ...
 ```
@@ -749,8 +749,8 @@ are textbook technique (see MG-223). Original implementation; no copied code or 
 
 ### Genre profiles (MG-250)
 
-The song engine offers 57 genre profiles: the 10 historical MG-060 presets (unchanged), 42 profiles added in
-MG-250 and 5 popular-song profiles added in MG-635. Each profile is selected by id (`midigenesis generate --preset <id>`, AI plans, campaigns) and composes a
+The song engine offers 59 genre profiles: the 10 historical MG-060 presets (unchanged), 42 profiles added in
+MG-250, 5 popular-song profiles added in MG-635 and 2 heavy profiles (`industrial_metal`, `metal`) added in MG-3743. Each profile is selected by id (`midigenesis generate --preset <id>`, AI plans, campaigns) and composes a
 complete multitrack song with existing engines only. API: `include/midigenesis/generators/genre_profiles.h`
 (`genreProfiles()`, `findGenreProfile()`, `profileRequest()`, which also applies the profile's metre; the CLI
 composes in 4/4: it has no metre option).
@@ -850,6 +850,8 @@ widened by 0.05) and a weight profile of the same name, and has an original MGL 
 | `lofi_hiphop` | Lo-fi hip-hop | popular | 4/4 | 60-84 (74) | F major | `intro:4,loop1:16,loop2:16,break:8,loop3:16,outro:4` | swing_16th 0.25; light 16th swing (about 1.2:1), relaxed placement | jazz grammar, 1 bar(s)/chord; seventh-chord loop | Drums: `drums_breakbeat` from energy 0.3; Bass: `gv_laid_back_bass` (electric_bass); Piano: `comp_comping` (electric_piano); Lead: `contour_descending` (clean_guitar) from energy 0.5 | S1250, S1251, S1252, S1253 |
 | `rnb` | R&B | popular | 4/4 | 60-100 (80) | Eb major | `intro:4,verse1:16,chorus1:16,verse2:16,chorus2:16,bridge:8,chorus3:16,outro:8` | laid_back 0.25; laid-back groove, ghost notes, anticipating bass | jazz grammar, 1 bar(s)/chord; extended-chord loops | Drums: `drums_broken_beat`; Bass: `bi_syncopated_anticipation` (electric_bass); Piano: `gv_ghost_variation` (electric_piano); Strings: `pad_voice_led` (strings) from energy 0.45; Lead: `ornamented_phrase` (synth_lead) | S1256, S1253 |
 | `trap` | Trap | popular | 4/4 | 130-160 (140) | C#/Db minor | `intro:8,hook1:16,verse1:16,hook2:16,verse2:16,hook3:16,outro:8` | straight 0.00; half-time snare at a doubled tempo, triplet layer, near-quantized | pop grammar, 2 bar(s)/chord; natural minor static loop | Drums: `drums_half_time`; Percussion: `rg_hemiola` from energy 0.3; Bass: `bass_pedal` (synth_bass); Chords: `comp_ostinato` (electric_piano); Lead: `contour_inverted_arch` (synth_lead) from energy 0.4 | S1254, S1255, S1253 |
+| `industrial_metal` | Industrial metal | electronic | 4/4 | 100-150 (128) | E phrygian | `intro:8,verse1:16,chorus1:16,verse2:16,chorus2:16,breakdown:8,chorus3:16,outro:8` | straight 0.00; machine-tight four-on-the-floor with a metallic percussion layer | modal grammar, 4 bar(s)/chord; static phrygian harmony | Drums: `drums_four_on_floor`; Percussion: `euclid_drum_layers` from energy 0.3; Bass: `bass_pedal` (synth_bass); Guitar: `comp_ostinato` (distortion_guitar); Lead: `motif_repetition` (synth_lead) from energy 0.6 | general practice convention (MG-3743) |
+| `metal` | Metal | popular | 4/4 | 100-180 (150) | E minor | `intro:8,riff:8,verse1:16,chorus1:16,verse2:16,chorus2:16,solo:16,chorus3:16,outro:8` | straight 0.00; fast straight rock drums with the bass on the kick | modal grammar, 2 bar(s)/chord; natural minor riffs | Drums: `drums_rock`; Bass: `bass_root_fifth` (picked_bass); Guitar: `comp_ostinato` (distortion_guitar); Lead: `additive_meter_riff` (overdriven_guitar) from energy 0.3 | general practice convention (MG-3743) |
 
 ### Arrangement templates (MG-251)
 
@@ -1060,7 +1062,7 @@ The prompt compiler also reads a stated tempo (MG-064, widened 2026-12-03 after 
 
 ### Analysis profile
 
-`midigenesis analyze FILE` scores the composite with the project's recorded preset; every one of the 57 presets has a
+`midigenesis analyze FILE` scores the composite with the project's recorded preset; every one of the 59 presets has a
 weight profile (`basis` authored, derived from a related authored profile, or neutral; see
 [Why these aliases and profiles](#why-these-aliases-and-profiles)). A file without a recorded preset is scored with the default profile and the
 output says so in `profileNote`; an unknown `--weights` name prints `compositeError`.
@@ -1105,9 +1107,11 @@ Origin `id` and `name` come from each preset's id and display name; `synonym` en
 | country | `country_shuffle` | synonym |
 | country shuffle | `country_shuffle` | id |
 | dark ambient | `dark_ambient` | id |
+| death metal | `metal` | synonym |
 | deep house | `deep_house` | id |
 | dnb | `drum_and_bass` | synonym |
 | dodecaphonic | `serial_twelve_tone` | synonym |
+| doom metal | `metal` | synonym |
 | downtempo | `downtempo` | id |
 | drone | `drone_meditation` | synonym |
 | drone meditation | `drone_meditation` | id |
@@ -1134,11 +1138,15 @@ Origin `id` and `name` come from each preset's id and display name; `synonym` en
 | halftime | `halftime_bass` | synonym |
 | halftime bass | `halftime_bass` | id |
 | hard rock | `rock` | synonym |
+| heavy metal | `metal` | synonym |
 | hip hop | `boom_bap` | synonym |
 | hiphop | `boom_bap` | synonym |
 | house | `house` | id |
 | hymn | `chorale` | synonym |
 | indie rock | `rock` | synonym |
+| industrial | `industrial_metal` | synonym |
+| industrial metal | `industrial_metal` | id |
+| industrial rock | `industrial_metal` | synonym |
 | irish | `celtic_jig` | synonym |
 | jazz | `jazz` | id |
 | jazz aaba | `jazz` | name |
@@ -1156,6 +1164,7 @@ Origin `id` and `name` come from each preset's id and display name; `synonym` en
 | lofi hiphop | `lofi_hiphop` | id |
 | march | `march` | id |
 | meditation | `drone_meditation` | synonym |
+| metal | `metal` | id |
 | minimalism | `minimalist_process` | synonym |
 | minimalist | `minimalist_process` | synonym |
 | minimalist process | `minimalist_process` | id |
@@ -1165,6 +1174,7 @@ Origin `id` and `name` come from each preset's id and display name; `synonym` en
 | modal polyphony | `renaissance_polyphony` | name |
 | neo soul | `rnb` | synonym |
 | nocturne | `nocturne` | id |
+| nu metal | `metal` | synonym |
 | orchestral | `classical` | synonym |
 | outrun | `synthwave` | synonym |
 | piano solo | `piano_solo` | id |
@@ -1199,6 +1209,8 @@ Origin `id` and `name` come from each preset's id and display name; `synonym` en
 | synth wave | `synthwave` | synonym |
 | synthwave | `synthwave` | id |
 | techno | `techno` | id |
+| thrash | `metal` | synonym |
+| thrash metal | `metal` | synonym |
 | trance | `progressive_trance` | synonym |
 | trap | `trap` | id |
 | trip hop | `trip_hop` | id |
@@ -1210,7 +1222,7 @@ Origin `id` and `name` come from each preset's id and display name; `synonym` en
 | uk two step | `uk_two_step` | id |
 | waltz | `folk_waltz` | synonym |
 
-Total: 138 aliases.
+Total: 148 aliases.
 
 ### Why these aliases and profiles
 
@@ -1232,6 +1244,8 @@ Decisions:
 - The announcement says that no genre word matched. It does not name the word the person meant, because the program cannot
   tell which unknown word was a genre ("reggaeton" and "sea" look alike to it). The research criterion asked for the
   requested preset to be named; when a genre has no preset there is nothing to name. This is a recorded deviation.
+  MG-3743 narrows it: a word from the fixed list of genre words without a preset (below) is named, with suggestions;
+  any other unknown word is still not named.
 - Three behaviour changes were intended. "rock" selects the MG-635 `rock` preset, while "progressive rock" and "prog rock"
   still select `progressive_rock`. "waltz" selects `folk_waltz`; it used to set 3/4 on the default preset. Newly matched
   words such as "hip hop", "blues", "country" and "house" follow their preset instead of the default.
@@ -1258,17 +1272,42 @@ Decisions:
 | drone, meditation, generative | drone_meditation, drone_meditation, generative_ambient | short names |
 | twelve tone, 12 tone, serial, dodecaphonic, minimalist, minimalism, stochastic, fractal, l system, polymetric, spectral, avant garde | experimental presets | short names of the technique each experimental preset is built on |
 | funky | funk | adjective form |
+| industrial, industrial rock | industrial_metal | MG-3743: the catalogue's industrial preset ("industrial metal" is its name) |
+| heavy metal, thrash, thrash metal, doom metal, death metal, nu metal | metal | MG-3743: metal sub-styles closest to the general metal preset ("metal" is its id) |
 
 These words are left out because they fit several presets: "electronic", "edm", "folk", "latin", "chill", "prog" and
 "rap". They use the announced fallback.
 
-**Analysis profiles.** The 57 presets have 15 authored profiles, 36 derived and 6 neutral:
+**Genre words without a preset (MG-3743).** When a prompt falls back, the first of these words it contains is named in
+the notice with suggestions ("did you mean ...?"), and `adherence` lists a failed soft genre item with a reason, so the
+score falls below 1.0. Prompts without any of these words are unchanged.
+
+| Word(s) | Suggested preset(s) |
+|---|---|
+| punk, grunge, emo, shoegaze, ska | rock |
+| hardcore, grindcore | metal |
+| ebm, goth | industrial_metal |
+| disco | house |
+| gospel | rnb |
+| afrobeat | funk |
+| salsa | latin_jazz |
+| reggae, dub | downtempo |
+| electronic | techno, house, synthwave |
+| edm | house, progressive_trance |
+| folk | folk_waltz, celtic_jig, singer_songwriter |
+| latin | latin_jazz, bossa_nova |
+| chill | downtempo, lofi_hiphop |
+| prog | progressive_rock, progressive_trance |
+| rap | boom_bap, trap |
+
+**Analysis profiles.** The 59 presets have 15 authored profiles, 38 derived and 6 neutral:
 
 - **Authored** (the 10 historical ones and the 5 from MG-635): `progressive_trance`, `techno`, `ambient`, `synthwave`,
   `classical`, `cinematic`, `jazz`, `progressive_rock`, `piano_solo`, `experimental`, `pop`, `rock`, `lofi_hiphop`, `rnb`
   and `trap`.
-- **Derived**: a preset copies the weights and point targets of a related authored profile. Three are chosen one by one:
-  `chiptune` from `synthwave`, `funk` from `rnb` and `boom_bap` from `lofi_hiphop`. The others follow their family:
+- **Derived**: a preset copies the weights and point targets of a related authored profile. Five are chosen one by one:
+  `chiptune` from `synthwave`, `funk` from `rnb`, `boom_bap` from `lofi_hiphop`, and `industrial_metal` and `metal` from
+  `rock` (MG-3743; the analysis profile `industrial` of MG-3636 is a different, separate profile). The others follow their family:
   electronic from `techno`, ambient from `ambient`, classical from `classical`, jazz from `jazz` and experimental from
   `experimental`.
 - **Neutral**: the acoustic family has no related authored profile. Its presets (`folk_waltz`, `bluegrass_breakdown`,

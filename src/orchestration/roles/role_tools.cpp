@@ -87,7 +87,10 @@ std::vector<RoleToolSet> buildSets() {
         // ---- analysis: reads and measurement, never propose ----
         {"independent_critic",
          {S("song.summary"), S("song.sections"), S("song.notes"), S("song.harmony"), S("song.motifs"), S("song.metrics"),
-          A("metrics.catalog", {"family"}), A("guide.read"), check(), wsHistory()}},
+          A("metrics.catalog", {"family"}), A("guide.read"), check(), wsHistory(),
+          // MG-2172: the critique-support check (song-bound, on the song this task works on) and the MGL grammar; no
+          // benefit is claimed for either until it is measured (MG-375 rule).
+          {"evaluate.critique_support", C::Read, {}, ToolSource::Registry, Av::WorkspaceOnly}, A("mgl.grammar", {"code"})}},
         {"revision_specialist", {}},  // never consults a provider
         {"harmonic_analyst",
          {S("song.summary"), S("song.harmony"), S("song.notes"), S("song.metrics"), A("metrics.catalog", {"family"}), A("guide.read"), check()}},

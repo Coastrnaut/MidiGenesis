@@ -111,6 +111,10 @@ add_test(NAME cli.mgl_patch_flow COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:m
 # MG-1600: ABC tunes and JSON note lists import through the MGL loader and compiler; refused values keep the MGL code.
 add_test(NAME cli.mgl_import COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/import"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_import.cmake")
+# MG-3764: `mgl decompile` keeps one track per song track; --overlap-lanes gives the MG-665 lanes, named (specs/3764-*).
+add_test(NAME cli.mgl_decompile_overlap COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/decompile_overlap"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_decompile_overlap.cmake")
+set_tests_properties(cli.mgl_decompile_overlap PROPERTIES PASS_REGULAR_EXPRESSION "cli.mgl_decompile_overlap: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests note_import_check core_standalone/note_import_check.cpp)
 target_link_libraries(note_import_check PRIVATE mg_core)
 mg_apply_flags(note_import_check)
@@ -119,9 +123,15 @@ set_tests_properties(backlog.cap_0220.ac01_abc_json_import_via_mgl PROPERTIES PA
 # MG-1398: a project compiled from a plan decompiles to that plan; --notes and edited songs give the exact-note plan.
 add_test(NAME mgl.decompile.plan_level_roundtrip COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
          "-DPLAN=${MG_MGL_FX}/compile/reference.mgl" "-DDIR=${MG_MGL_OUT}/plan_level" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_plan_level_roundtrip.cmake")
-# MG-1396: the genre of a plan is checked, recorded in the project and compared with a brief; it changes no MIDI byte.
+# MG-1396: the genre of a plan is checked, recorded in the project and compared with a brief; MG-3763: it fills open tracks.
 add_test(NAME mgl.genre.kept_and_checked COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/genre"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre.cmake")
+# MG-3763: GENRE fills the engine and instrument of open tracks, with one note per fill (Qt-free).
+mg_test_program(mg_core_tests mgl_genre_defaults_check core_standalone/mgl_genre_defaults_check.cpp)
+target_link_libraries(mgl_genre_defaults_check PRIVATE mg_core)
+mg_apply_flags(mgl_genre_defaults_check)
+add_test(NAME core.mgl_genre_defaults_mg3763 COMMAND mg_core_tests mgl_genre_defaults_check)
+set_tests_properties(core.mgl_genre_defaults_mg3763 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_genre_defaults_check: OK")
 # MG-1393: channel pressure, poly pressure and an MPE part of a plan in the written MIDI file, and their report.
 mg_test_program(mg_core_tests mgl_pressure_check core_standalone/mgl_pressure_check.cpp)
 target_link_libraries(mgl_pressure_check PRIVATE mg_core mg_test_harness)

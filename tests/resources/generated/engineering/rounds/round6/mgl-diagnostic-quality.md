@@ -8,7 +8,7 @@ Each seeded instance scores the first diagnostic of its seeded code: Q1 register
 offending text, Q4 non-empty hint. Rates are `rate [Wilson 95% low, high] (hits/scored)`; `-` = not scored. Errors only in the
 primary tables; warnings and notes are listed apart.
 
-Instances: 3825 hand-written seed variants, 30 MG-726 invalid-mode cases.
+Instances: 3850 hand-written seed variants, 30 MG-726 invalid-mode cases.
 
 ## All errors
 
@@ -185,6 +185,7 @@ Instances: 3825 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.compile.ending` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 0.000 [0.000, 0.133] (0/25) |
 | `mgl.compile.energy_arranged` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 0.000 [0.000, 0.133] (0/25) |
 | `mgl.compile.engine_fallback` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
+| `mgl.compile.genre_default` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) |
 | `mgl.compile.max_leap` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.no_sections` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | - | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.pickup_empty` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
@@ -232,6 +233,8 @@ Instances: 3825 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.decompile.motif` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.mute_solo` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.overlap` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
+| `mgl.decompile.overlap_merged` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
+| `mgl.decompile.overlap_trimmed` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.plan_not_used` | decompile | mgl.decompile.plan_level_roundtrip covers it: it needs a project with an edited song, not a plan text |
 | `mgl.decompile.pressure` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.program_change` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |

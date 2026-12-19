@@ -353,4 +353,31 @@ void mergeReaderDiagnostics(const std::vector<Diagnostic>& diags, std::vector<Di
 
 std::string diagnosticLine(const Diagnostic& d) { return std::string(severityName(d.severity)) + " " + d.code + ": " + d.message; }
 
+const std::vector<std::string>& unplayedControlCodes() {  // MG-3742
+    static const std::vector<std::string> codes = {"chart.control.outside", "chart.control.ramp_past_end", "chart.velocity.not_carried",
+                                                   "chart.velocity.rest_only", "chart.mark.short_ignored"};
+    return codes;
+}
+
+bool isUnplayedControlCode(std::string_view code) {
+    for (const auto& c : unplayedControlCodes())
+        if (c == code) return true;
+    return false;
+}
+
+std::vector<Diagnostic> unplayedControls(const std::vector<Diagnostic>& diags) {
+    const auto rank = [](const std::string& code) {
+        const auto& codes = unplayedControlCodes();
+        return static_cast<std::size_t>(std::find(codes.begin(), codes.end(), code) - codes.begin());
+    };
+    std::vector<Diagnostic> out;
+    for (const auto& d : diags)
+        if (d.severity == Severity::Warning && isUnplayedControlCode(d.code)) out.push_back(d);
+    std::stable_sort(out.begin(), out.end(), [&](const Diagnostic& a, const Diagnostic& b) {
+        if (a.span.line != b.span.line) return a.span.line < b.span.line;
+        return rank(a.code) < rank(b.code);
+    });
+    return out;
+}
+
 }  // namespace mg::chart

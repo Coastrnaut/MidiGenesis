@@ -54,7 +54,7 @@ range    = "BAR" Integer | "BARS" Integer ".." Integer ;
 
 ```text
 composition = "COMPOSITION" String ;
-genre       = "GENRE" word ;                           (a preset id; changes no note)
+genre       = "GENRE" word ;                           (a preset id; fills open tracks)
 channels    = "CHANNELS" "REPEAT" ;                    (more than 15 melodic tracks share channels; for a DAW)
 arrange     = "ARRANGE" "ENERGY" ;                     (section ENERGY also shapes the arrangement)
 ppq         = "PPQ" Integer ;                          (pulses per quarter note)
@@ -97,6 +97,12 @@ SECTION OUTRO 1 BAR { TYPE OUTRO; ENERGY 0.4 }
 HARMONY loop { F#m | E | D | C#m }
 TRACK PAD { ENGINE pad_voice_led; ROLE PAD }
 ```
+
+`GENRE` (MG-3763) fills what a track leaves open from the preset's part for the track's role (its `ROLE`, else its
+`INSTRUMENT`'s role): a track with no `ENGINE`, `THEME`, IN material or `PATCH` takes the preset's engine, and a track
+with no `INSTRUMENT` and no `PROGRAM` takes the preset's instrument. Each fill is a note
+`mgl.compile.genre_default` (`track BASS: ENGINE bass_syncopated from GENRE funk`); nothing the plan states changes, a
+role the preset has no part for is left as written, and a plan without `GENRE` compiles exactly as before.
 
 ## SECTION
 
@@ -164,7 +170,7 @@ The default harmony name is `main`. Bars are separated by `|`; several chords in
 
 - `VOICING` shapes the chords of `ENGINE` tracks that play chords (not leads, winds, brass, bass or drums), counted from the
   close position below the highest note: `CLOSE`; `OPEN` puts the second voice from the bottom an octave up; `DROP2` and
-  `DROP3` put the second or third voice from the top an octave down (`DROP3` of three voices is `DROP2`); `SPREAD` puts the
+  `DROP3` put the second or third voice from the top an octave down (on three voices `DROP3` puts both the second and the third voice from the top an octave down, MG-2035; before, it gave the `DROP2` notes); `SPREAD` puts the
   lowest voice an octave down. A chord without room in the track's `REGISTER` stays as the engine played it. Without a
   chord that follows it, `VOICING` warns `mgl.compile.no_effect`.
 - `CADENCE` (repeatable) is checked against the chords at the given bar (default: the last bar) and shapes the ENGINE

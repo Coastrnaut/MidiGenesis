@@ -214,8 +214,8 @@ void TestMcpEvaluation::metricVectorMatchesLibrary() {
     QCOMPARE(one.structured["items"].size(), std::size_t{1});
     const std::string fs = one.structured["items"].asArray()[0]["fit_source"].asString();
     QVERIFY2(fs == "calibrated" || fs == "advisory", one.text.c_str());
-    // calibrated interpretation (MG-273 synthetic reference set)
-    auto prof = analysis::calibrateMetrics(analysis::syntheticCalibrationSet());
+    // calibrated interpretation (MG-1888: the richer synthetic reference set, built on the MG-273 set)
+    auto prof = analysis::calibrateMetrics(analysis::richCalibrationSet());
     QVERIFY(prof.ok());
     auto cal = f.call("evaluate.metrics", with(target(o), {{"style", Json("pop_rock")}, {"limit", Json(200)}}));
     expectAssessment(cal);

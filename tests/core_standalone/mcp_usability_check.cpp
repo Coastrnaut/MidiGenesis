@@ -243,6 +243,17 @@ int checkStyles() {
     for (const char* n : {"common_practice", "pop_rock", "electronic"}) expected.insert(n);
     CHECK(std::set<std::string>(names.begin(), names.end()) == expected);
     CHECK(calibrated == 3);
+    // MG-1888: the output names the calibration set (36 synthetic pieces + their fixed-rule variants), never human-referenced
+    const auto pieces = static_cast<std::int64_t>(analysis::syntheticCalibrationSet().size());
+    const auto variants = static_cast<std::int64_t>(analysis::richCalibrationSet().size()) - pieces;
+    const auto namesSet = [&](const Json& cs) {
+        return cs.isObject() && cs["version"].asString() == analysis::kRichCalibrationSetVersion && cs["pieces"].asInt() == pieces &&
+               cs["variants"].asInt() == variants && !cs["human_referenced"].asBool() &&
+               has(cs["description"].asString(), std::to_string(pieces) + " synthetic pieces + " + std::to_string(variants) + " fixed-rule variants") &&
+               has(cs["description"].asString(), "not human-referenced") && has(cs["description"].asString(), "not the MG-661");
+    };
+    CHECK(pieces == 36 && variants == 180);
+    CHECK(sc(st).contains("calibration_set") && namesSet(sc(st)["calibration_set"]));
     // every listed style is accepted by evaluate.metrics; an unknown one is refused and points to metrics.styles
     auto o = openOnly(h);
     CHECK(o);
@@ -250,7 +261,9 @@ int checkStyles() {
         Json a = target(*o);
         a["style"] = Json(n);
         a["ids"] = strings({"melody.stepwise_ratio"});
-        CHECK(!isError(h.call("evaluate.metrics", a)));
+        auto m = h.call("evaluate.metrics", a);
+        CHECK(!isError(m));
+        CHECK(sc(m).contains("calibration_set") && namesSet(sc(m)["calibration_set"]));
     }
     Json bad = target(*o);
     bad["style"] = Json("pop");
@@ -659,12 +672,19 @@ int checkDegenerate() {
     a["ids"] = strings({"harmony.cadence_strength", "melody.leap_recovery", "melody.stepwise_ratio"});
     auto m = h.call("evaluate.metrics", a);
     CHECK(!isError(m));
-    for (const char* id : {"harmony.cadence_strength", "melody.leap_recovery"}) {
+    // MG-1888: the richer reference set may give these bands spread; each is flagged exactly when its band (fitted on the
+    // richer set) is degenerate, and a flagged band always reads the advisory fit.
+    const auto prof = analysis::calibrateMetrics(analysis::richCalibrationSet());
+    CHECK(prof.ok());
+    for (const char* id : {"harmony.cadence_strength", "melody.leap_recovery", "melody.stepwise_ratio"}) {
         const Json* x = item(sc(m), id);
-        CHECK(x && (*x)["band_degenerate"].asBool(false) && (*x)["fit_source"].asString() == "advisory");
+        const auto* td = analysis::findTarget(prof.value(), "pop_rock", id);
+        CHECK(x && td && td->sufficient);
+        const bool degenerate = analysis::degenerateBand(*td);
+        CHECK((*x)["band_degenerate"].asBool(!degenerate) == degenerate);
+        CHECK((*x)["fit_source"].asString() == (degenerate ? "advisory" : "calibrated"));
+        std::printf("pop_rock %s: band %s\n", id, degenerate ? "degenerate (advisory fit)" : "calibrated");
     }
-    const Json* sw = item(sc(m), "melody.stepwise_ratio");
-    CHECK(sw && !(*sw)["band_degenerate"].asBool(true) && (*sw)["fit_source"].asString() == "calibrated");
     return 0;
 }
 
@@ -672,7 +692,7 @@ int checkDegenerate() {
 struct JourneyResult {
     std::string candidateRevision;
     double before = 0, after = 0;
-    std::string fitBefore, fitAfter;
+    std::string metric, fitBefore, fitAfter;
     double low = 0, high = 0;
     int calls = 0, errors = 0;
     bool gate = false;
@@ -681,7 +701,9 @@ struct JourneyResult {
 
 constexpr const char* kSong = "rock_iron_road.mgl";
 constexpr const char* kStyle = "pop_rock";
-constexpr const char* kMetric = "melody.stepwise_ratio";
+// MG-1888: the journey measures the first of these metrics whose calibrated band (richer reference set) is not degenerate
+// and does not hold the LEAD (before MG-1888 this was always melody.stepwise_ratio).
+const char* const kMetrics[] = {"melody.stepwise_ratio", "melody.interval_entropy", "melody.pitch_entropy", "interval.leap_ratio"};
 constexpr const char* kTrack = "LEAD";
 
 std::optional<JourneyResult> runJourney() {
@@ -701,12 +723,21 @@ std::optional<JourneyResult> runJourney() {
     Json m = target(*o);
     m["track"] = Json(kTrack);
     m["style"] = Json(kStyle);
-    m["ids"] = strings({kMetric, "melody.interval_entropy", "melody.pitch_entropy", "interval.leap_ratio"});
+    m["ids"] = strings({kMetrics[0], kMetrics[1], kMetrics[2], kMetrics[3]});
     m["compact"] = Json(true);
     auto before = h.call("evaluate.metrics", m);
     if (isError(before)) return std::nullopt;
-    const Json* b = item(sc(before), kMetric);
-    if (!b || (*b)["fit_source"].asString() != "calibrated" || (*b)["band_degenerate"].asBool(true)) return std::nullopt;
+    const Json* b = nullptr;
+    for (const char* id : kMetrics) {
+        const Json* x = item(sc(before), id);
+        if (!x || (*x)["fit_source"].asString() != "calibrated" || (*x)["band_degenerate"].asBool(true)) continue;
+        if ((*x)["fit"].asString() == "within") continue;
+        b = x;
+        jr.metric = id;
+        break;
+    }
+    if (!b) return std::nullopt;
+    const std::string kMetric = jr.metric;
     jr.before = (*b)["value"].asDouble();
     jr.fitBefore = (*b)["fit"].asString();
     jr.low = (*b)["band_low"].asDouble();
@@ -716,11 +747,11 @@ std::optional<JourneyResult> runJourney() {
     for (const auto& s : jr.sections)
         genes.push_back(gene(kTrack, s.c_str(), {"antecedent_consequent", "phrase_compound_period", "motif_interpolation", "contour_arch"}));
     JsonArray objs;
-    objs.push_back(objective(kMetric, "target", jr.low, jr.high));
+    objs.push_back(objective(kMetric.c_str(), "target", jr.low, jr.high));
     Json sa = searchArgs(*o, genes, Json(objs), 7);
     sa["population"] = Json(8);
-    sa["generations"] = Json(2);
-    sa["max_evaluations"] = Json(24);
+    sa["generations"] = Json(4);  // MG-1888: the richer bands are narrower than the old stepwise_ratio miss
+    sa["max_evaluations"] = Json(48);
     sa["require_gate"] = Json(true);
     sa["compact"] = Json(true);
     auto search = h.call("evolve.search", sa);
@@ -750,6 +781,8 @@ int checkJourney() {
     CHECK(r);
     CHECK(r->calls <= 8);
     CHECK(r->errors == 0);
+    std::printf("journey metric %s: %.3f %s -> %.3f %s (band %.3f..%.3f)\n", r->metric.c_str(), r->before, r->fitBefore.c_str(), r->after,
+                r->fitAfter.c_str(), r->low, r->high);
     CHECK(r->fitBefore == "below" || r->fitBefore == "above");
     CHECK(r->fitAfter == "within");
     CHECK(r->after >= r->low && r->after <= r->high);
@@ -760,7 +793,7 @@ int checkJourney() {
     for (const auto& s : r->sections) secs += (secs.empty() ? "" : ",") + s;
     std::printf("journey (SCRIPTED agent, not a model): song %s, track %s in [%s], style %s, metric %s %.3f %s -> %.3f %s "
                 "(band %.3f..%.3f), gate on candidate %s, %d MCP calls, %d errors, repeat run identical\n",
-                kSong, kTrack, secs.c_str(), kStyle, kMetric, r->before, r->fitBefore.c_str(), r->after, r->fitAfter.c_str(), r->low,
+                kSong, kTrack, secs.c_str(), kStyle, r->metric.c_str(), r->before, r->fitBefore.c_str(), r->after, r->fitAfter.c_str(), r->low,
                 r->high, r->gate ? "passed" : "failed", r->calls, r->errors);
     return 0;
 }

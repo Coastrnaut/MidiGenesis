@@ -201,6 +201,90 @@ ToolOutcome discardCandidate(const Json& a, ToolContext& ctx) {
 }
 
 const char* kRevision = R"({"type":"string","maxLength":67})";
+
+// ---------------- MG-3757: songs written by id ----------------
+constexpr const char* kSongId = R"({"type":"string","minLength":34,"maxLength":34,"pattern":"^g_[0-9a-f]{32}$","description":"opaque song id from workspace.create_song, valid only in its session"})";
+constexpr const char* kProposalId = R"({"type":"string","minLength":34,"maxLength":34,"pattern":"^q_[0-9a-f]{32}$","description":"opaque proposal id from workspace.revise_song"})";
+constexpr const char* kSongRevision = R"({"type":"string","minLength":1,"maxLength":128,"description":"song revision returned by the last song tool; a change prepared against an older one is refused"})";
+constexpr const char* kSummarySchema = R"({"type":"object","required":["title","tracks","notes"],"properties":{"title":{"type":"string"},
+    "tracks":{"type":"array","items":{"type":"object","required":["name","notes"],"properties":{"name":{"type":"string"},"notes":{"type":"integer","minimum":0}}}},
+    "notes":{"type":"integer","minimum":0}}})";
+
+Json songSummary(const SongState& st) {
+    JsonArray tracks;
+    std::int64_t total = 0;
+    for (const auto& tr : st.score.tracks) {
+        Json e = Json::object();
+        e["name"] = Json(tr.name);
+        e["notes"] = Json(static_cast<std::int64_t>(tr.notes.size()));
+        total += static_cast<std::int64_t>(tr.notes.size());
+        tracks.push_back(std::move(e));
+    }
+    Json r = Json::object();
+    r["title"] = Json(st.title);
+    r["tracks"] = Json(std::move(tracks));
+    r["notes"] = Json(total);
+    return r;
+}
+
+ToolOutcome createSong(const Json& a, ToolContext& ctx) {
+    if (!ctx.workspace) return noWorkspace();
+    auto st = ctx.workspace->createSong(a["session_id"].asString(), a["title"].asString(), a["mgl"].asString());
+    if (!st.ok()) return fail(st.error());
+    Json r = Json::object();
+    r["song_id"] = Json(st->songId);
+    r["revision"] = Json(st->revision);
+    r["summary"] = songSummary(st.value());
+    return ok(std::move(r));
+}
+
+ToolOutcome openSong(const Json& a, ToolContext& ctx) {
+    if (!ctx.workspace) return noWorkspace();
+    auto st = ctx.workspace->openSong(a["session_id"].asString(), a["song_id"].asString());
+    if (!st.ok()) return fail(st.error());
+    Json r = Json::object();
+    r["song_id"] = Json(st->songId);
+    r["revision"] = Json(st->revision);
+    r["mgl"] = Json(st->mgl);
+    r["summary"] = songSummary(st.value());
+    return ok(std::move(r));
+}
+
+ToolOutcome reviseSong(const Json& a, ToolContext& ctx) {
+    if (!ctx.workspace) return noWorkspace();
+    auto tx = mgl::loadTransactionJson(a["transaction"].asString());
+    if (!tx.ok()) {
+        std::string msg = "invalid transaction";
+        for (const auto& d : tx.diagnostics)
+            if (d.severity == mgl::Severity::Error) { msg = d.code + ": " + d.message; break; }
+        return errorOutcome(msg, "/transaction");
+    }
+    auto p = ctx.workspace->reviseSong(a["session_id"].asString(), a["song_id"].asString(), a["base_revision"].asString(), *tx.transaction);
+    if (!p.ok()) return fail(p.error());
+    const auto& d = p.value()->diff;
+    Json diff = Json::object();
+    diff["notes_added"] = countOf(d.notesAdded);
+    diff["notes_removed"] = countOf(d.notesRemoved);
+    diff["notes_modified"] = countOf(d.notesModified);
+    diff["tracks_changed"] = stringsArray(d.tracksChanged);
+    diff["sections_changed"] = stringsArray(d.sectionsChanged);
+    Json r = Json::object();
+    r["proposal_id"] = Json(p.value()->id);
+    r["base_revision"] = Json(p.value()->baseToken);
+    r["diff"] = std::move(diff);
+    return ok(std::move(r));
+}
+
+ToolOutcome commitSong(const Json& a, ToolContext& ctx) {
+    if (!ctx.workspace) return noWorkspace();
+    auto st = ctx.workspace->commitSong(a["session_id"].asString(), a["song_id"].asString(), a["proposal_id"].asString(),
+                                        a["base_revision"].asString());
+    if (!st.ok()) return fail(st.error());
+    Json r = Json::object();
+    r["revision"] = Json(st->revision);
+    r["summary"] = songSummary(st.value());
+    return ok(std::move(r));
+}
 const char* kStrings = R"({"type":"array","maxItems":10000,"items":{"type":"string"}})";
 
 }  // namespace
@@ -275,6 +359,48 @@ void registerWorkspaceTools(ToolRegistry& r) {
         inputSchema({{"session_id", kSessionId}, {"candidate_id", kCandidateId}}, {"session_id", "candidate_id"}),
         R"({"type":"object","required":["discarded"],"properties":{"discarded":{"type":"boolean"}}})",
         {"candidate.write"}, SideEffect::CandidateWrite, discardCandidate);
+
+    // MG-3757: create, read, revise and commit the song being written, by id. Songs live in session memory; commits go to
+    // the song's draft branch "writing" (the person's main branch is never changed); a role-restricted session can only
+    // propose.
+    const auto withSummary = [](const char* base, std::initializer_list<const char*> revisionKeys, bool summary = true) {
+        Json o = Json::parse(base).value();
+        if (summary) o["properties"]["summary"] = Json::parse(kSummarySchema).value();
+        for (const char* k : revisionKeys) o["properties"][k] = Json::parse(kSongRevision).value();
+        return o.dump();
+    };
+    const std::string createOut = withSummary(R"({"type":"object","required":["song_id","revision","summary"],"properties":{"song_id":{"type":"string","pattern":"^g_[0-9a-f]{32}$"}}})", {"revision"});
+    add("workspace.create_song", "Create a song from an MGL plan",
+        "Compiles an MGL plan into a new song held in this session (never on disk) and commits it as the song's first "
+        "revision. Returns the song id, its revision and a summary (title, tracks with note counts, total notes).",
+        inputSchema({{"session_id", kSessionId}, {"title", R"({"type":"string","minLength":1,"maxLength":200})"},
+                     {"mgl", R"({"type":"string","minLength":1,"maxLength":1048576,"description":"MGL plan text or MGL JSON"})"}},
+                    {"session_id", "title", "mgl"}),
+        createOut.c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, createSong);
+    const std::string openOut = withSummary(R"({"type":"object","required":["song_id","revision","mgl","summary"],"properties":{"song_id":{"type":"string"},"mgl":{"type":"string"}}})", {"revision"});
+    add("workspace.open_song", "Read a song by id",
+        "Returns the current revision of a song created in this session, its MGL plan text and a summary.",
+        inputSchema({{"session_id", kSessionId}, {"song_id", kSongId}}, {"session_id", "song_id"}), openOut.c_str(),
+        {"workspace.session", "score.read"}, SideEffect::ReadOnly, openSong);
+    Json reviseIn = inputSchema({{"session_id", kSessionId}, {"song_id", kSongId}, {"base_revision", kSongRevision},
+                                 {"transaction", R"({"type":"string","minLength":2,"maxLength":262144})"}},
+                                {"session_id", "song_id", "base_revision", "transaction"});
+    reviseIn["properties"]["transaction"]["description"] =
+        Json(std::string(transactionOpsDoc()) + " The patch's own base_revision is not used: base_revision of this tool is the song revision.");
+    const std::string reviseOut = withSummary(R"({"type":"object","required":["proposal_id","base_revision","diff"],"properties":{"proposal_id":{"type":"string","pattern":"^q_[0-9a-f]{32}$"},
+        "diff":{"type":"object","properties":{"notes_added":{"type":"integer","minimum":0},"notes_removed":{"type":"integer","minimum":0},
+        "notes_modified":{"type":"integer","minimum":0},"tracks_changed":{"type":"array","items":{"type":"string"}},"sections_changed":{"type":"array","items":{"type":"string"}}}}}})", {"base_revision"}, false);
+    add("workspace.revise_song", "Propose a revision of a song",
+        "Applies an MGL transaction to the current revision of a song (locked tracks, sections, chords and notes are refused) "
+        "and keeps the result as a proposal with its diff. Nothing changes until workspace.commit_song.",
+        std::move(reviseIn), reviseOut.c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, reviseSong);
+    const std::string commitOut = withSummary(R"({"type":"object","required":["revision","summary"],"properties":{}})", {"revision"});
+    add("workspace.commit_song", "Commit a proposed revision",
+        "Commits a proposal as the song's new revision when base_revision is still the song's revision (else ws.service.stale). "
+        "A session restricted to a role may only propose (mcp.workspace.propose_only).",
+        inputSchema({{"session_id", kSessionId}, {"song_id", kSongId}, {"proposal_id", kProposalId}, {"base_revision", kSongRevision}},
+                    {"session_id", "song_id", "proposal_id", "base_revision"}),
+        commitOut.c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, commitSong);
 }
 
 }  // namespace mg::mcp

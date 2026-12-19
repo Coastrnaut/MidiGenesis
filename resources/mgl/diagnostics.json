@@ -361,6 +361,16 @@
       "template": "engine bass_octave failed for track {x} in section A ([gen.bad_range] bass range must span at least an octave); section written by fallback engine contour_arch"
     },
     {
+      "code": "mgl.compile.genre_default",
+      "example": "MGL 1\\x0aGENRE FUNK\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\\x0aTRACK BASS { ROLE bass }",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "compile checks",
+      "severity": "note",
+      "stage": "compile",
+      "template": "track {x}: ENGINE bass_syncopated from GENRE funk"
+    },
+    {
       "code": "mgl.compile.invalid_score",
       "hint": "sometimes",
       "rule": "compile checks",
@@ -609,6 +619,24 @@
       "severity": "note",
       "stage": "decompile",
       "template": "{n} same-pitch overlapping note(s) were moved to overflow lane track(s)",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.overlap_merged",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "warning",
+      "stage": "decompile",
+      "template": "{n} note(s) starting with another note of the same pitch were left out",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.overlap_trimmed",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "warning",
+      "stage": "decompile",
+      "template": "{n} same-pitch overlapping note(s) were shortened to end where the next note of that pitch starts",
       "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
     },
     {
@@ -2422,6 +2450,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 252,
+  "count": 255,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

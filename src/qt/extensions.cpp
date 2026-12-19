@@ -50,9 +50,12 @@ Status ExtensionHost::enable(const ExtensionManifest& m) {
     if (!m.valid) return Status::fail("extension.invalid", "extension refused: " + m.problem.toStdString());
     if (!QFileInfo::exists(m.executable)) return Status::fail("extension.missing", "extension executable not found");
     auto host = std::make_unique<WorkerHost>();
-    auto info = host->start(m.executable, {});
+    WorkerLimits limits;
+    limits.noNetwork = true;  // MG-2022
+    auto info = host->start(m.executable, {}, limits);
     if (!info) return info.error();
     if (!info.value().capabilities.contains("generator")) return Status::fail("extension.capability", "extension does not provide a generator");
+    isolated_[m.id] = info.value().networkIsolated;
     hosts_[m.id] = std::move(host);
     return okStatus();
 }
@@ -60,6 +63,12 @@ Status ExtensionHost::enable(const ExtensionManifest& m) {
 void ExtensionHost::disable(const QString& id) {
     auto it = hosts_.find(id);
     if (it != hosts_.end()) { it->second->stop(); hosts_.erase(it); }
+    isolated_.erase(id);
+}
+
+bool ExtensionHost::networkIsolated(const QString& id) const {
+    auto it = isolated_.find(id);
+    return enabled(id) && it != isolated_.end() && it->second;
 }
 
 bool ExtensionHost::enabled(const QString& id) const { auto it = hosts_.find(id); return it != hosts_.end() && it->second->running(); }

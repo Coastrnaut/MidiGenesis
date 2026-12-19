@@ -3,7 +3,7 @@
 // critique text is split into statements and each is labelled supported, contradicted, unsupported or not checkable
 // against the facts given (MG-701 per-song shape) or measured from an opened project or candidate (registered metric
 // values, sections and the independent critic's findings). Contradicted and unsupported statements are marked in a
-// copy, never removed. Changes nothing; in no in-app role tool set (a separate, reviewed decision). Qt-free, offline.
+// copy, never removed. Changes nothing. MG-2172: offered to the independent critic as a song-bound role tool (the bound song's main head). Qt-free, offline.
 // Contract: specs/747-mg-747-critique-check-studio-command-mcp-tool-and-comme/contracts/critique-check.md.
 #include <string>
 
@@ -11,6 +11,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/orchestration/critique_check_guard.h"
 #include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/workspace/service.h"
 #include "tool_support.h"
 
 namespace mg::mcp {
@@ -34,6 +35,17 @@ ToolOutcome critiqueSupport(const Json& a, ToolContext& ctx) {
         if (!song["sections"].isArray()) song["sections"] = Json::array();
         facts = orch::critiqueFactSetFromJson(song);
         source = "file";
+    } else if (ctx.songWorkspace && a.contains("project_id") && !a.contains("session_id") && !a.contains("candidate_id")) {
+        // MG-2172: the in-app role bridge binds this tool to its song workspace and fills in project_id; the facts are
+        // measured from that song's main head. Another project id is refused.
+        auto snap = ctx.songWorkspace->snapshot("main");
+        if (!snap.ok()) return fail(snap.error().code, snap.error().message, "/project_id");
+        if (snap.value().workspace.str() != a["project_id"].asString(""))
+            return fail("mcp.critique.unknown_project", "unknown project id; the check reads the bound song only", "/project_id");
+        orch::CriticInput input;
+        input.score = snap.value().envelope.score;
+        facts = orch::critiqueFactsFromScore(input.score, orch::critique(input));
+        source = "song";
     } else {
         auto t = resolveTarget(a, ctx);
         if (!t.ok()) return fail(t.error());

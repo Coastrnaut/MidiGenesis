@@ -559,6 +559,23 @@ void StudioDocument::clearJournal(bool force) {
     journalWritten_ = false;
 }
 
+bool StudioDocument::keepJournalForLater() {
+    if (journalPath_.isEmpty()) return false;
+    const QFileInfo kept(journalPath_);
+    const QString suffix = kept.completeSuffix().isEmpty() ? QString() : "." + kept.completeSuffix();
+    for (int n = 2; n <= 99; ++n) {
+        const QString candidate = kept.dir().filePath(kept.baseName() + "-" + QString::number(n) + suffix);
+        if (!QFileInfo::exists(candidate)) {
+            journalPath_ = candidate;
+            journalWritten_ = false;
+            return true;
+        }
+    }
+    journalPath_.clear();  // no free name: no autosave rather than writing into the kept journal
+    journalWritten_ = false;
+    return false;
+}
+
 Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QString* summary) {
     if (!ws_) {
         if (stopDispatch) stopDispatch();

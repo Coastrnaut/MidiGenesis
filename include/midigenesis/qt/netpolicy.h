@@ -46,7 +46,7 @@ struct PolicyDecision {
     QString code;    // net.offline, net.local_only, net.bad_url, net.too_long, net.scheme, net.userinfo,
                      // net.not_allowlisted, net.port, net.private_address, net.ok_loopback, net.ok_allowlisted,
                      // MG-170: net.noncanonical_address, net.mapped_address, net.ok_local_profile,
-                     //         net.resolved_private, net.dns_failed
+                     //         net.resolved_private, net.dns_failed; MG-1358: net.relay_endpoint
     QString reason;  // human-readable
     QUrl url;        // normalised URL when allowed
 };

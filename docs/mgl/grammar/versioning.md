@@ -68,7 +68,7 @@ copies taken from the repository history:
 
 For revisions 2 to 7, the new construct existed only as a documentation example at its commit. Each of these
 revisions therefore has one or two short plans built around that example. For every document,
-[manifest.json](../../../tests/r6/mgl/versions-v2/manifest.json) records the expected outcome on the current build:
+[manifest.json](../../../tests/r6/mgl/versions-v3/manifest.json) records the expected outcome on the current build:
 
 - accepted: compiles at seed 1 to the recorded SHA-256 of the MIDI file (export version 3).
 - migrated: the applied step names and notes, then the accepted fields.
@@ -85,6 +85,16 @@ Checks:
   every step is named in the table above, and that every migrated corpus document records its steps.
 - `governance.r6_mgl_grammar_diff` compares the committed grammar with the frozen copy of its revision. It fails on
   any structural change without a revision bump, and checks the class recorded for each revision.
+
+## Recorded behaviour changes
+
+Changes that keep every document valid but change the compiled notes of some documents. Each is recorded here and in
+its feature notes; corpus outcomes that change are recorded in a new corpus version.
+
+| Feature | Change | Corpus |
+|---|---|---|
+| MG-3763 | `GENRE` fills the engine and instrument of tracks that state none (note `mgl.compile.genre_default`) | version 3: `r4-example-genre-theme-meter` |
+| MG-2035 | `VOICING DROP3` on three voices puts the second and the third voice from the top an octave down; before, it gave the `DROP2` notes | no corpus document changed |
 
 ## Known breaks
 

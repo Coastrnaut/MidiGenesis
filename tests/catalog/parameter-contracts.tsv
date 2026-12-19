@@ -138,6 +138,7 @@ motif_sequence_down	in_place	mode	-	-	-	-	true	01722b2f5dcb	3f3e653d6d9d	-	in-pl
 motif_sequence_up	length	count (notes)	3	8	5	true	true	06e6a4dfa973	a60f28a62e91	9320f7edda47	changes output
 motif_sequence_up	chord_snap	switch 0/1	0	1	0	true	true	a60f28a62e91	a60f28a62e91	a02575549738	changes output
 motif_sequence_up	in_place	mode	-	-	-	-	true	f65dd065d96c	7daaf910c825	-	in-place: re-pitches existing notes
+mp_phase_shift	step_bars	bars	1	16	2	true	true	12b07f9af284	c18f36e42ad3	194aa6edadad	changes output
 ornamented_phrase	amount	fraction 0..1	0	1	0.4	false	true	1ea67f1c8207	d9da02b144b3	cdc45237e0f8	changes output
 pad_evolving_sparse	evolve	probability	0	1	0.5	false	true	4e4b102d6a99	d72d2bb6af63	d72d2bb6af63	changes output
 phrase_antecedent_expansion	unit_bars	bars	1	4	2	true	true	b41ddc762b13	0a7d4923640a	3fdc5f8a1460	changes output

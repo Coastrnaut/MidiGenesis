@@ -166,6 +166,10 @@ struct StructuredResponse {
     // MG-1214: the answer's content blocks in order when it had a thinking or redacted_thinking block (see ChatTurn);
     // empty otherwise and after a refusal or parse failure. Never logged, hashed, shown or written to a file.
     std::vector<Json> contentBlocks;
+    // MG-1356: the time the adapter spent reading its key for this request (all attempts for a decorator that sends
+    // more than once), 0 when no key was read. Latency timers subtract it; it is never serialised, hashed, logged,
+    // written to a transcript or shown.
+    std::int64_t credentialReadMs = 0;
 };
 
 std::optional<ProviderFailure> validateRequest(const StructuredRequest& req, const ProviderCapabilities& caps);

@@ -77,6 +77,7 @@ const Row kRows[] = {
     {"mgl.compile.engine_failed", 'e', 's', "engine {x} failed for track {x} in section {x}: [{code}] {message}",
      "needs an engine that fails at run time; no shipped engine fails on a validated plan"},
     {"mgl.compile.engine_fallback", 'w', 'a', "", ""},
+    {"mgl.compile.genre_default", 'n', 'n', "", ""},  // MG-3763
     {"mgl.compile.invalid_score", 'e', 's', "the compiled composition is not valid: {x}",
      "internal consistency guard after compile; a validated plan does not reach it"},
     {"mgl.compile.locked_chord", 'e', 's', "{lock message}", kBase},
@@ -105,6 +106,8 @@ const Row kRows[] = {
     {"mgl.decompile.motif", 'n', 's', "{n} motif definition(s) or motif tag(s) are not carried by the plan", kMidi},
     {"mgl.decompile.mute_solo", 'n', 's', "{n} mute/solo flag(s) are not carried by the plan", kMidi},
     {"mgl.decompile.overlap", 'n', 's', "{n} same-pitch overlapping note(s) were moved to overflow lane track(s)", kMidi},
+    {"mgl.decompile.overlap_merged", 'w', 's', "{n} note(s) starting with another note of the same pitch were left out", kMidi},
+    {"mgl.decompile.overlap_trimmed", 'w', 's', "{n} same-pitch overlapping note(s) were shortened to end where the next note of that pitch starts", kMidi},
     {"mgl.decompile.plan_not_used", 'n', 's', "the project's own plan no longer gives this song; the plan below holds the exact notes instead",
      "mgl.decompile.plan_level_roundtrip covers it: it needs a project with an edited song, not a plan text"},
     {"mgl.decompile.pressure", 'w', 's', "{n} channel or polyphonic pressure event(s) are not carried by the plan and were dropped", kMidi},

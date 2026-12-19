@@ -46,6 +46,17 @@ DecompileResult decompile(const Composition& c, std::string_view plan);
 // Imports Standard MIDI File bytes with midi::readSmf + smfToComposition, then decompiles. Malformed input: mgl.decompile.midi.
 DecompileResult decompileMidi(const std::vector<std::uint8_t>& smfBytes);
 
+// MG-3764: overlapLanes = true (the default, and every internal caller) keeps MG-665's lossless overflow lanes;
+// false keeps each track whole: an earlier same-pitch note is shortened to end where the next one starts, and of two
+// same-pitch notes starting together the earlier in (start, pitch, id) order is left out; both are counted
+// (mgl.decompile.overlap_trimmed / overlap_merged). `midigenesis mgl decompile` uses false unless --overlap-lanes.
+struct DecompileOptions {
+    bool overlapLanes = true;
+};
+DecompileResult decompile(const Composition& c, const DecompileOptions& options);
+DecompileResult decompile(const Composition& c, std::string_view plan, const DecompileOptions& options);
+DecompileResult decompileMidi(const std::vector<std::uint8_t>& smfBytes, const DecompileOptions& options);
+
 // Canonical comparable form of the events MGL supports. Program changes and pressure are excluded; for CC and pitch bend
 // the last event per (tick, kind, controller) counts; same-pitch overlapping notes keep the earlier note (unless
 // RoundtripOptions::keepOverlaps); chords are cut at bar lines; section labels are excluded (compare names through

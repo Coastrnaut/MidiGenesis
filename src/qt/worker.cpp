@@ -7,6 +7,11 @@
 
 #include <algorithm>
 
+#include "midigenesis/core/net_isolation.h"
+#ifndef _WIN32
+#include <unistd.h>
+#endif
+
 namespace mg::qt {
 
 WorkerHost::~WorkerHost() { stop(); }
@@ -69,7 +74,30 @@ Result<WorkerInfo> WorkerHost::start(const QString& program, const QStringList& 
     proc_ = std::make_unique<QProcess>();
     proc_->setProcessChannelMode(QProcess::SeparateChannels);
     proc_->setStandardErrorFile(QProcess::nullDevice());
-    proc_->start(program, args);
+    bool isolated = false;
+    if (limits_.noNetwork) {
+        std::vector<std::string> a;
+        for (const auto& x : args) a.push_back(x.toStdString());
+        const auto launch = platform::noNetworkLaunch(program.toStdString(), a);
+        if (!launch.supported && launch.required) {
+            proc_.reset();
+            return Result<WorkerInfo>::fail("worker.isolation", "refused: network isolation unavailable (" + launch.why + ")");
+        }
+        if (launch.supported) {
+            QStringList qa;
+            for (const auto& x : launch.args) qa << QString::fromStdString(x);
+#ifndef _WIN32
+            if (launch.childHook)  // between fork and exec; a filter that cannot be installed ends the child before exec
+                proc_->setChildProcessModifier([] { if (!platform::denyNetworkInThisProcess()) ::_exit(126); });
+#endif
+            isolated = true;
+            proc_->start(QString::fromStdString(launch.program), qa);
+        } else {
+            proc_->start(program, args);
+        }
+    } else {
+        proc_->start(program, args);
+    }
     if (!proc_->waitForStarted(limits_.handshakeTimeoutMs)) {
         proc_.reset();
         return Result<WorkerInfo>::fail("worker.start_failed", "could not start worker '" + program.toStdString() + "'");
@@ -89,6 +117,7 @@ Result<WorkerInfo> WorkerHost::start(const QString& program, const QStringList& 
     for (const auto& c : o["capabilities"].toArray()) info.capabilities << c.toString();
     info.license = o["license"].toObject();
     info.maxMemoryMb = o["resources"].toObject()["maxMemoryMb"].toInt();
+    info.networkIsolated = isolated;
     return info;
 }
 

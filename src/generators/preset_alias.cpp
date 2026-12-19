@@ -53,6 +53,25 @@ const std::vector<std::pair<const char*, const char*>>& curatedSynonyms() {
         {"polymetric", "polymetric_additive"}, {"spectral", "spectral_drift"}, {"avant garde", "experimental"},
         // popular
         {"funky", "funk"},
+        // MG-3743 heavy presets (the ids and names "metal" and "industrial metal" are aliases by themselves)
+        {"industrial", "industrial_metal"}, {"industrial rock", "industrial_metal"},
+        {"heavy metal", "metal"}, {"thrash", "metal"}, {"thrash metal", "metal"}, {"doom metal", "metal"},
+        {"death metal", "metal"}, {"nu metal", "metal"},
+    };
+    return v;
+}
+
+// MG-3743: genre words that name no preset, with the catalogued presets to suggest (docs/guides/engines.md lists them).
+// Checked only when the prompt falls back to the default preset; none of these words is an alias.
+const std::vector<std::pair<const char*, std::vector<const char*>>>& unmatchedGenreWords() {
+    static const std::vector<std::pair<const char*, std::vector<const char*>>> v = {
+        {"punk", {"rock"}}, {"grunge", {"rock"}}, {"emo", {"rock"}}, {"shoegaze", {"rock"}}, {"ska", {"rock"}},
+        {"hardcore", {"metal"}}, {"grindcore", {"metal"}}, {"ebm", {"industrial_metal"}}, {"goth", {"industrial_metal"}},
+        {"disco", {"house"}}, {"gospel", {"rnb"}}, {"afrobeat", {"funk"}}, {"salsa", {"latin_jazz"}},
+        {"reggae", {"downtempo"}}, {"dub", {"downtempo"}},
+        {"electronic", {"techno", "house", "synthwave"}}, {"edm", {"house", "progressive_trance"}},
+        {"folk", {"folk_waltz", "celtic_jig", "singer_songwriter"}}, {"latin", {"latin_jazz", "bossa_nova"}},
+        {"chill", {"downtempo", "lofi_hiphop"}}, {"prog", {"progressive_rock", "progressive_trance"}}, {"rap", {"boom_bap", "trap"}},
     };
     return v;
 }
@@ -160,6 +179,24 @@ PresetResolution resolvePromptPreset(std::string_view prompt) {
         r.fallback = true;
         r.announcement = std::string("no genre word in the prompt matched a preset; using the default preset ") + kPromptFallbackPreset +
                          " (see: midigenesis aliases)";
+        // MG-3743: name the first listed genre word that has no preset and suggest catalogued ones.
+        for (const auto& w : words) {
+            for (const auto& [word, presets] : unmatchedGenreWords()) {
+                if (w != word) continue;
+                if (r.unmatchedGenre.empty()) {
+                    r.unmatchedGenre = word;
+                    for (const char* p : presets) r.suggestions.push_back(p);
+                } else if (w != r.unmatchedGenre && std::find(r.otherUnmatched.begin(), r.otherUnmatched.end(), w) == r.otherUnmatched.end()) {
+                    r.otherUnmatched.push_back(w);
+                }
+            }
+        }
+        if (!r.unmatchedGenre.empty()) {
+            r.announcement += "; \"" + r.unmatchedGenre + "\" names no preset (did you mean ";
+            for (std::size_t i = 0; i < r.suggestions.size(); ++i)
+                r.announcement += (i ? (i + 1 == r.suggestions.size() ? " or " : ", ") : "") + r.suggestions[i];
+            r.announcement += "?)";
+        }
         return r;
     }
     std::vector<std::pair<std::size_t, std::size_t>> accepted;  // spans of accepted matches

@@ -217,6 +217,107 @@ std::vector<CalibrationReference> syntheticCalibrationSet() {
     return out;
 }
 
+namespace {
+
+bool isDrumTrack(const Track& t) { return t.role == TrackRole::Drums || t.channel == 9; }
+
+// MG-1888 fixed-rule variants of one reference piece; `s` (1..3) is the strength, chosen from the source variant.
+Composition richVariant(const Composition& src, const std::string& edit, int s) {
+    Composition c = src;
+    if (edit == "thin") {
+        const int every = 2 + s;  // drop one note in every 3..5 of each pitched part
+        for (auto& t : c.tracks) {
+            if (isDrumTrack(t)) continue;
+            std::vector<Note> kept;
+            for (std::size_t i = 0; i < t.notes.size(); ++i)
+                if (static_cast<int>(i % static_cast<std::size_t>(every)) != 1 || t.notes.size() < 4) kept.push_back(t.notes[i]);
+            t.notes = std::move(kept);
+        }
+    } else if (edit == "dynamics") {
+        int i = 0;
+        for (auto& t : c.tracks)
+            for (auto& n : t.notes) {
+                const int swing = ((i++ * 7) % 9 - 4) * 3 * s;  // -12s..+12s around the written velocity
+                n.velocity = std::clamp(n.velocity - 6 * s + swing, 1, 127);
+            }
+    } else if (edit == "length") {
+        static const double factor[4] = {1.0, 0.5, 0.7, 0.85};
+        for (auto& t : c.tracks)
+            if (!isDrumTrack(t))
+                for (auto& n : t.notes) n.duration = std::max<Tick>(30, static_cast<Tick>(std::lround(n.duration * factor[s])));
+    } else if (edit == "timing") {
+        int i = 0;
+        for (auto& t : c.tracks) {
+            if (isDrumTrack(t)) continue;
+            for (auto& n : t.notes) n.start = std::max<Tick>(0, n.start + ((i++ * 5) % 7 - 3) * 4 * s);
+            std::stable_sort(t.notes.begin(), t.notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+        }
+    } else if (edit == "ending") {
+        // contour: every (5 - s)th note of the melodic parts an octave away; ending: the last bar on the dominant
+        for (auto& t : c.tracks) {
+            if (isDrumTrack(t) || t.role == TrackRole::Bass || !(t.role == TrackRole::Lead || t.role == TrackRole::Arpeggio)) continue;
+            for (std::size_t i = 0; i < t.notes.size(); ++i)
+                if (static_cast<int>(i % static_cast<std::size_t>(5 - s)) == 2) {
+                    auto& n = t.notes[i];
+                    n.pitch = n.pitch + 12 <= 108 && i % 2 ? n.pitch + 12 : std::max(21, n.pitch - 12);
+                }
+        }
+        if (!c.chords.empty()) {
+            auto ch = theory::romanToChord("V", c.key);
+            if (ch.ok()) {
+                auto& last = c.chords.back();
+                const Tick a = last.start, b = last.start + last.duration;
+                const int shift = ((ch.value().root - last.root) % 12 + 12) % 12;
+                last.symbol = ch.value().symbol();
+                last.roman = "V";
+                last.root = ch.value().root;
+                last.pitchClasses = ch.value().pitchClasses();
+                for (auto& t : c.tracks) {
+                    if (isDrumTrack(t)) continue;
+                    for (auto& n : t.notes)
+                        if (n.start >= a && n.start < b) n.pitch = std::clamp(n.pitch + (shift > 6 ? shift - 12 : shift), 0, 127);
+                }
+            }
+        }
+    }
+    for (auto& t : c.tracks) t.sortEvents();
+    return c;
+}
+
+}  // namespace
+
+std::vector<CalibrationReference> richCalibrationSet() {
+    static const char* const kEdits[] = {"thin", "dynamics", "length", "timing", "ending"};
+    const auto base = syntheticCalibrationSet();
+    std::vector<CalibrationReference> out = base;
+    for (std::size_t k = 0; k < base.size(); ++k) {
+        const auto& src = base[k];
+        for (int e = 0; e < 5; ++e) {
+            CalibrationReference r;
+            r.id = src.id + "_" + kEdits[e];
+            r.style = src.style;
+            r.split = src.split;
+            r.provenance = std::string("synthetic original fixture (MG-1888, ") + kRichCalibrationSetVersion + "): fixed-rule '" + kEdits[e] +
+                           "' variant of " + src.id + " built in src/analysis/calibration.cpp; not a corpus; no copied music; no human ratings";
+            r.composition = richVariant(src.composition, kEdits[e], 1 + static_cast<int>((k + static_cast<std::size_t>(e)) % 3));
+            r.composition.title = "MG-1888 synthetic reference " + r.id;
+            out.push_back(std::move(r));
+        }
+    }
+    return out;
+}
+
+bool degenerateBand(const TargetDistribution& t) { return t.sufficient && t.high - t.low <= 2.0 * kCalibrationBandMargin + 1e-9; }
+
+StyleFit styleFit(const MetricValue& v, const CalibrationProfile& p, const std::string& style) {
+    StyleFit f;
+    f.target = findTarget(p, style, v.id);
+    f.degenerate = f.target && degenerateBand(*f.target);
+    f.calibrated = f.target && f.target->sufficient && !f.degenerate;
+    f.fit = f.degenerate ? interpretMetric(v, style) : interpretCalibrated(v, p, style);
+    return f;
+}
+
 std::vector<MetricValue> computeSymbolicMetrics(const Composition& c) {
     std::vector<MetricValue> all;
     for (const auto& m : computeMetrics(c)) {

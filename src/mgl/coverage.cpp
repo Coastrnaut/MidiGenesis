@@ -44,7 +44,7 @@ std::vector<ConstructInfo> build() {
     // ---- document ----
     v.push_back(c("document.version", K::Statement, "/mgl_version", "MGL 1", "Declares language version 1; required and first; other versions are refused (mgl.parse.unsupported_version, mgl.schema.unsupported_version) or migrated explicitly.", R::Validated, "MG-147"));
     v.push_back(c("document.title", K::Statement, "/title", "COMPOSITION \"Title\"", "Free-text title (1..256 UTF-8 bytes), copied to the composition title; inert data.", R::Compiled, "MG-147"));
-    v.push_back(c("document.genre", K::Statement, "/genre", "GENRE POP", "Stated genre: an id of `midigenesis presets`. It changes no note; the compiled song records it and `midigenesis analyze` compares it with the brief.", R::Recorded, "MG-1396"));
+    v.push_back(c("document.genre", K::Statement, "/genre", "GENRE POP", "Stated genre: an id of `midigenesis presets`. A track with no ENGINE, THEME, IN material or PATCH takes the preset's engine for its role, and a track with no INSTRUMENT or PROGRAM its instrument (note mgl.compile.genre_default); nothing the plan states changes. The compiled song records it and `midigenesis analyze` compares it with the brief.", R::Compiled, "MG-3763"));
     v.push_back(c("document.arrange", K::Statement, "/arrange", "ARRANGE ENERGY", "Section ENERGY also shapes ENGINE cells: pad, strings, arpeggio, winds, brass and percussion rest below 0.4 (PARAM energy_entry sets a track's own entry), pitched non-drum cells keep 0.4 + 1.2 e of their onsets (chords whole) below 0.5, and pitched non-bass cells double strong-beat notes an octave up from 0.7. Without it every plan compiles as before.", R::Compiled, "MG-3756"));
     v.push_back(c("document.channels", K::Statement, "/channels", "CHANNELS REPEAT", "For a file that a DAW plays: after the 15th melodic channel the other melodic tracks use the channels again, with one warning. Without it more than 15 melodic tracks without CHANNEL are refused (mgl.arr.too_many_tracks).", R::Compiled, "MG-3546"));
     v.push_back(c("document.ppq", K::Statement, "/ppq", "PPQ 960", "Ticks per quarter note of the compiled score (default 480).", R::Compiled, "MG-147"));
@@ -169,7 +169,7 @@ std::vector<ConstructInfo> build() {
            {{"close", "Chord tones within one octave below the highest."},
             {"open", "Close, with the second voice from the bottom an octave higher."},
             {"drop2", "Close, with the second voice from the top an octave lower."},
-            {"drop3", "Close, with the third voice from the top an octave lower (three voices: the second)."},
+            {"drop3", "Close, with the third voice from the top an octave lower (three voices: the second and the third, MG-2035)."},
             {"spread", "Close, with the lowest voice an octave lower."}});
     values("cadence", "/harmonies/*/cadences/*/type", "CADENCE ", R::Validated, "MG-152",
            {{"authentic", "The cadence bar must move dominant to tonic (mgl.harm.cadence_mismatch otherwise); the melody lands on the tonic by step."},

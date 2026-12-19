@@ -459,6 +459,20 @@ target_link_libraries(role_tool_use_check PRIVATE mg_mcp)
 mg_apply_flags(role_tool_use_check)
 add_test(NAME core.role_tool_use COMMAND mg_core_tests role_tool_use_check)
 set_tests_properties(core.role_tool_use PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_use_check: OK")
+# MG-2172: the critic's critique-check and grammar tools; every role profile dispatched or listed as never run
+mg_test_program(mg_core_tests critic_tools_dispatch_check core_standalone/critic_tools_dispatch_check.cpp)
+target_link_libraries(critic_tools_dispatch_check PRIVATE mg_mcp)
+mg_apply_flags(critic_tools_dispatch_check)
+add_test(NAME backlog.cap_0536.ac01_critique_subset_within_20_tools COMMAND mg_core_tests critic_tools_dispatch_check critic_tools)
+set_tests_properties(backlog.cap_0536.ac01_critique_subset_within_20_tools PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "critic_tools_dispatch_check critic_tools: OK")
+add_test(NAME backlog.cap_0536.ac02_every_role_dispatched_or_listed COMMAND mg_core_tests critic_tools_dispatch_check dispatch)
+set_tests_properties(backlog.cap_0536.ac02_every_role_dispatched_or_listed PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "critic_tools_dispatch_check dispatch: OK")
+# MG-2120: the licence mark and the export notices (used by backlog.cap_0503.*, tests/cli/studio/export/export_marks.cmake).
+mg_test_program(mg_core_tests export_marks_check core_standalone/export_marks_check.cpp)
+target_link_libraries(export_marks_check PRIVATE mg_core)
+mg_apply_flags(export_marks_check)
 # MG-3531 (RP-759 AC-3) core.propose_change_fuzz: seed 3531, 512 generated inputs to the in-app song_propose_change tool
 # of a composer-session role on a song with a locked track; the song never changes without the person. The planted run
 # approves one staged change and must catch it.
@@ -523,6 +537,18 @@ target_link_libraries(preset_aliases_check PRIVATE mg_core)
 mg_apply_flags(preset_aliases_check)
 add_test(NAME core.preset_aliases COMMAND mg_core_tests preset_aliases_check)
 set_tests_properties(core.preset_aliases PROPERTIES PASS_REGULAR_EXPRESSION "preset_aliases_check: OK")
+# MG-3743: industrial_metal and metal presets, derived:rock weights, honest unmatched-genre adherence (Qt-free).
+mg_test_program(mg_core_tests genre_preset_industrial_check core_standalone/genre_preset_industrial_check.cpp)
+target_link_libraries(genre_preset_industrial_check PRIVATE mg_core)
+mg_apply_flags(genre_preset_industrial_check)
+add_test(NAME core.genre_preset_industrial_mg3743 COMMAND mg_core_tests genre_preset_industrial_check)
+set_tests_properties(core.genre_preset_industrial_mg3743 PROPERTIES PASS_REGULAR_EXPRESSION "genre_preset_industrial_check: OK")
+# MG-3762: the kick/bass lock as an edit that never drops a note (Qt-free, planted tracks).
+mg_test_program(mg_core_tests kick_lock_check core_standalone/kick_lock_check.cpp)
+target_link_libraries(kick_lock_check PRIVATE mg_core)
+mg_apply_flags(kick_lock_check)
+add_test(NAME core.kick_lock_mg3762 COMMAND mg_core_tests kick_lock_check)
+set_tests_properties(core.kick_lock_mg3762 PROPERTIES PASS_REGULAR_EXPRESSION "kick_lock_check: OK")
 # MG-647: Qt-free objective-conflict diagnostic, one unknown policy for every ranker, Chebyshev and weight-sweep
 # rankers (synthetic pools with known tau, fronts and missingness; every preset incl. core-only).
 foreach(_r6 IN ITEMS objective_conflict chebyshev unknown_policy)
@@ -965,7 +991,7 @@ set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PRO
 # MG-727: MGL version corpus and migration registry (Qt-free program, mg_core only; every preset). The frozen
 # corpus, its recorded outcomes and the grammar revision records live in tests/r6/mgl/versions (contract
 # docs/mgl/grammar/versioning.md); `r6_mgl_versions record <dir>` rewrites the recorded outcomes (never run by a test).
-set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions-v2")
+set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions-v3")  # MG-3763: version 3 (GENRE fills open tracks)
 mg_test_program(mg_core_tests r6_mgl_versions r6/mgl/versions/version_corpus.cpp)
 target_link_libraries(r6_mgl_versions PRIVATE mg_core)
 mg_apply_flags(r6_mgl_versions)
@@ -1917,3 +1943,15 @@ set_tests_properties(backlog.cap_0219.ac01_show_one_effective_role_pitch_range_ 
 set_tests_properties(backlog.cap_0219.ac02_show_role_tool_set_before_run PROPERTIES PASS_REGULAR_EXPRESSION "role_screen_check ac2: OK" TIMEOUT 300)
 set_tests_properties(backlog.cap_0219.ac03_show_stored_example_output_role PROPERTIES PASS_REGULAR_EXPRESSION "role_screen_check ac3: OK" TIMEOUT 300)
 set_tests_properties(backlog.cap_0219.ac04_show_task_graph_difference_after_con PROPERTIES PASS_REGULAR_EXPRESSION "role_screen_check ac4: OK" TIMEOUT 300)
+# MG-1495: audition the song with its accent grid shifted (velocities only, in a copy); the song and its MIDI unchanged.
+mg_test_program(mg_core_tests accent_audition_check core_standalone/accent_audition_check.cpp)
+target_link_libraries(accent_audition_check PRIVATE mg_core)
+mg_apply_flags(accent_audition_check)
+add_test(NAME backlog.cap_0162.ac01_audition_shifted_accent_grid COMMAND mg_core_tests accent_audition_check)
+set_tests_properties(backlog.cap_0162.ac01_audition_shifted_accent_grid PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "accent_audition_check: OK")
+# MG-1496: infill honours per-bar density, polyphony, pitch range and busyness (opt-in regeneration controls).
+mg_test_program(mg_core_tests infill_controls_check core_standalone/infill_controls_check.cpp)
+target_link_libraries(infill_controls_check PRIVATE mg_core)
+mg_apply_flags(infill_controls_check)
+add_test(NAME backlog.cap_0162.ac02_infill_honours_controls COMMAND mg_core_tests infill_controls_check)
+set_tests_properties(backlog.cap_0162.ac02_infill_honours_controls PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "infill_controls_check: OK")

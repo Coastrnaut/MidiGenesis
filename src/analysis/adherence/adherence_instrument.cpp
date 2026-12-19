@@ -2,6 +2,7 @@
 // brief, the instrument plan from MGL, the plan-vs-brief and score-vs-targets report and the requested-form check.
 // See brief_adherence.h. Read-only, deterministic, offline, Qt-free.
 #include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/analysis/chord_fit_span.h"
 
 #include <algorithm>
 #include <cmath>
@@ -517,7 +518,12 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
 
     // Chord fit per track (descriptive; not part of the outcome).
     JsonArray tracks;
+    // MG-2039: the span reading beside the onset one (same tracks, same order), descriptive and without a pass line.
+    const auto spans = spanChordFitByTrack(score, harmonicSettingsFrom(score));
+    std::size_t spanIndex = 0;
     for (const auto& t : melodyChordFitByTrack(score, harmonicSettingsFrom(score))) {
+        const SpanChordFit* sp = spanIndex < spans.size() ? &spans[spanIndex] : nullptr;
+        ++spanIndex;
         Json o = Json::object();
         o["track"] = Json(t.track);
         o["role"] = Json(t.role);
@@ -527,18 +533,26 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
             o["strong_beat_chord_tones"] = Json();
             o["pass"] = Json();
             o["margin"] = Json();
+            o["span_chord_tone_time"] = Json();
+            o["uncovered_ticks"] = Json();
             o["reason"] = Json("no chord map");
         } else {
             o["chord_tone_time"] = Json(round6(t.chordToneTime));
             o["strong_beat_chord_tones"] = t.strongBeatChordTones ? Json(round6(*t.strongBeatChordTones)) : Json();
             o["pass"] = Json(t.chordToneTime >= kChordFitThreshold);
             o["margin"] = Json(round6(t.chordToneTime - kChordFitThreshold));
+            o["span_chord_tone_time"] = sp && sp->share ? Json(round6(*sp->share)) : Json();
+            o["uncovered_ticks"] = sp ? Json(static_cast<std::int64_t>(sp->uncoveredTicks)) : Json();
         }
         o["in_scale_time"] = Json(round6(t.inScaleTime));
         tracks.push_back(std::move(o));
     }
     out["chord_fit"] = Json(JsonObject{{"threshold", Json(kChordFitThreshold)}, {"threshold_status", Json("uncalibrated")},
-                                       {"in_outcome", Json(false)}, {"tracks", Json(std::move(tracks))}});
+                                       {"in_outcome", Json(false)}, {"tracks", Json(std::move(tracks))},
+                                       {"span_pass_line", Json()},
+                                       {"span_note", Json("span_chord_tone_time follows each note through every chord sounding under it "
+                                                          "(time-weighted); no pass line until research calibrates one. chord_tone_time "
+                                                          "judges the whole note by the chord at its onset (the frozen E29 reading, 0.5 line)")}});
 
     std::sort(failed.begin(), failed.end());
     JsonArray fl;

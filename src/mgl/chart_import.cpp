@@ -2,7 +2,8 @@
 //
 // The chart it writes is CHART 3 with the song's own PPQ (PPQ line), its exact tempo, metre and key map (MAP lines),
 // one LANE line per used lane (channel and program) and one TAKE line per used lane and section (literal notes in
-// ticks from the section start). Sections are cut at bar lines that no note crosses. Bars follow the song's time
+// ticks from the section start). Sections start at the song's markers (MG-3729; a note sounding across a start stays in
+// the earlier TAKE); other cuts fall on bar lines that no note crosses. Bars follow the song's time
 // signatures when they can (every signature on a bar line, a bar a whole number of ticks); otherwise they are plain
 // containers of four quarters, and the MAP lines still carry the real signatures.
 #include "midigenesis/mgl/chart_import.h"
@@ -515,6 +516,7 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
     std::int64_t needOn = 1, needAll = 1;
     for (const auto& n : song.notes) needOn = std::max(needOn, n.onset + 1), needAll = std::max({needAll, n.onset + n.duration, n.onset + 1});
     for (const auto& e : song.map) needAll = std::max(needAll, e.tick);
+    for (const auto& m : song.markers) needOn = std::max(needOn, m.tick + 1), needAll = std::max(needAll, m.tick + 1);  // no marker is dropped
     auto bars = layBars(song, needOn);
     if (needAll > bars.back().start + bars.back().size + 4LL * song.ppq) bars = layBars(song, needAll);
     const std::size_t nb = bars.size();
@@ -537,49 +539,30 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
         run += crossDiff[b];
         crossed[b] = run != 0;
     }
-    // Sections (MG-3729): marker starts, moved to the nearest free bar line or merged; each segment cut by the size limits.
+    // Sections (MG-3729, amended 2026-12-19 (b)): each marker starts a section at exactly its bar line; an off-grid
+    // marker moves to the nearest bar line (earlier on a tie, or when the later line is the song end). A start never
+    // moves for a note sounding across it: the note stays in the earlier section (counted below). Markers on a bar
+    // line already taken merge into the first (loss markers_merged). Each segment is then cut by the size limits.
     struct Start {
         std::size_t bar;
         std::string name;
     };
     std::vector<Start> marks;
     {
-        std::vector<std::pair<std::size_t, std::string>> snapped;  // (bar line, name); bar line nb = the song end
+        std::set<std::size_t> takenBars;
         for (const auto& m : song.markers) {
             const auto up = static_cast<std::size_t>(std::lower_bound(starts.begin(), starts.end(), m.tick) - starts.begin());
             std::size_t b = up;
-            const std::int64_t upTick = up < nb ? starts[up] : songEnd;
-            if (upTick != m.tick && up > 0 && m.tick - starts[up - 1] <= upTick - m.tick) b = up - 1;
-            const std::int64_t at = b < nb ? starts[b] : songEnd;
-            if (at != m.tick) diagnose("chart.import.marker_moved", m.track);
-            if (b >= nb) {
-                song.lose("chart.import.markers_dropped", m.track, m.tick);
+            if (up >= nb || starts[up] != m.tick) {  // off the grid (up > 0: starts[0] = 0 <= tick)
+                b = up - 1;
+                if (up < nb && starts[up] - m.tick < m.tick - starts[up - 1]) b = up;
+                diagnose("chart.import.marker_moved", m.track);
+            }
+            if (!takenBars.insert(b).second) {
+                song.lose("chart.import.markers_merged", m.track, m.tick);
                 continue;
             }
-            snapped.push_back({b, cleanName(m.data)});
-        }
-        for (std::size_t i = 0; i < snapped.size(); ++i) {
-            std::size_t b = snapped[i].first;
-            const std::size_t prev = marks.empty() ? 0 : marks.back().bar + 1;  // the first bar a start may take
-            std::size_t next = nb;
-            for (std::size_t j = i + 1; j < snapped.size(); ++j)
-                if (snapped[j].first > b) {
-                    next = snapped[j].first;
-                    break;
-                }
-            bool ok = b >= prev && (b == 0 || !crossed[b]);
-            if (!ok && b >= prev) {  // the nearest free bar line strictly between the neighbouring starts, earlier on a tie
-                for (std::size_t d = 1; !ok && (b >= prev + d || b + d < next); ++d) {
-                    if (b >= prev + d && (b - d == 0 || !crossed[b - d])) b -= d, ok = true;
-                    else if (b + d < next && !crossed[b + d]) b += d, ok = true;
-                }
-                if (ok) diagnose("chart.import.marker_moved", -1);
-            }
-            if (!ok) {
-                song.lose("chart.import.markers_dropped", -1, -1);
-                continue;
-            }
-            marks.push_back({b, snapped[i].second});
+            marks.push_back({b, cleanName(m.data)});
         }
     }
     if (song.markers.empty()) diagnose("chart.import.no_markers", -1);
@@ -615,6 +598,16 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
             else if (piece > 1) name += " " + std::to_string(piece);
             sections.push_back({b0, best, name});
             b0 = best;
+        }
+    }
+
+    // MG-3729: notes sounding across a section start stay in the earlier section's TAKE; each is counted once.
+    {
+        std::vector<std::int64_t> secStarts;
+        for (std::size_t i = 1; i < sections.size(); ++i) secStarts.push_back(bars[sections[i].b0].start);
+        for (const auto& pl : placed) {
+            const auto it = std::upper_bound(secStarts.begin(), secStarts.end(), pl.note.onset);
+            if (it != secStarts.end() && *it < pl.note.onset + pl.note.duration) diagnose("chart.import.notes_cross_section", pl.note.track);
         }
     }
 

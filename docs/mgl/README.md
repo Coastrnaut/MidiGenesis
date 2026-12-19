@@ -124,7 +124,7 @@ midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [
 midigenesis mgl inspect PLAN [--base FILE.mgproj]
 midigenesis mgl revision PLAN PROJECT.mgproj
 midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
-midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--out FILE] [--json]
+midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--overlap-lanes] [--out FILE] [--json]
 midigenesis mgl import FILE.abc|FILE.json [--format abc|json] [--out PLAN] [--project FILE.mgproj]
 midigenesis mgl schema|examples|coverage [--out FILE]
 midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
@@ -206,6 +206,11 @@ compiling it with the same seed gives the same file. `--notes` asks for the exac
 one compiled with `--follow-chords`, `--drum-feel`, `--engine-mode` or `--base` (a plan does not keep these options),
 always gives the exact-note plan, with the note `mgl.decompile.plan_not_used`.
 
+Same-pitch notes that overlap on one track stay on that track (MG-3764): a note is shortened to end where the next
+note of that pitch starts (`mgl.decompile.overlap_trimmed`), and a note that starts together with another of the same
+pitch is left out (`mgl.decompile.overlap_merged`). `--overlap-lanes` keeps them all on separate `<track>_overlap`
+tracks instead, as before.
+
 A file that is not a plan is refused with a located diagnostic and a non-zero exit code (5 here; see the exit codes
 above):
 
@@ -242,6 +247,13 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
 `THEME HOOK { METER 4/4; MOTIF C5 D5 E5 F5; RHYTHM 1/4 1/4 1/4 1/4 }` says that the theme is written in 4/4. In a 3/4
 section each written bar is regrouped into one 3/4 bar, here 1/4 1/4 1/8 1/8, so the theme starts on beat 1 in every
 statement. Without `METER` the theme keeps its durations and runs across the bar lines, as before.
+
+### One meter at a time (MG-2120)
+
+Polymeter, where tracks play in different meters at the same time, is a known limit: one meter applies to all tracks at
+a time, and neither MGL nor the MIDI export can write tracks in different meters at once. A theme with its own `METER`
+is regrouped into the section's meter (above). `midigenesis midi-export` and `studio export` print this as the
+`polymeter` notice, beside `midi_no_timbre` (a MIDI file holds notes and controllers but no sound).
 
 ### Genre (MG-1396)
 

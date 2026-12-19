@@ -21,6 +21,7 @@
 #include <QTimer>
 
 #include <algorithm>
+#include <chrono>
 #include <cstring>
 #if QT_CONFIG(ssl)
 #include <QSslConfiguration>
@@ -277,6 +278,20 @@ bool requestLeft(const GuardedHttpResult& r) {
     return r.decision.allowed && (r.status != 0 || r.uploadStarted || r.uploadComplete || r.resendRefused);
 }
 
+namespace {
+// MG-1358: a 3xx answer is never followed; its target is judged with the same network rules (no lookup, no connection),
+// so the refusal names where the redirect pointed and why that host is or is not allowed.
+void judgeRedirect(const GuardedHttpRequest& r, GuardedHttpResult& out) {
+    if (out.status < 300 || out.status >= 400) return;
+    const auto it = out.headers.find(QByteArray("location"));
+    if (it == out.headers.end() || it->second.trimmed().isEmpty()) return;
+    const QUrl target = QUrl(r.url).resolved(QUrl::fromEncoded(it->second.trimmed()));
+    out.redirectTarget = target.host();  // lower case (QUrl); a trailing dot is dropped as the policy does
+    while (out.redirectTarget.endsWith(QLatin1Char('.'))) out.redirectTarget.chop(1);
+    out.redirectDecision = evaluateEndpoint(target.toString(QUrl::FullyEncoded), r.network);
+}
+}  // namespace
+
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel) {
     detail::countTransportAttempt();  // MG-292: every call, including those the policy refuses
     GuardedHttpResult out;
@@ -301,6 +316,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     // MAC-TEST-038: a plain-http GET (local model listing and detection) uses one connection attempt, never resent.
     if (r.method == "GET" && !r.onChunk && out.decision.url.scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) == 0) {
         plainHttpGet(r, cancel, out);
+        judgeRedirect(r, out);
         return out;
     }
     QNetworkAccessManager nam;
@@ -386,6 +402,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     out.resendRefused = reply->error() == QNetworkReply::ContentReSendError;
     out.errorString = reply->errorString();
     reply->deleteLater();
+    judgeRedirect(r, out);
     return out;
 }
 
@@ -399,9 +416,15 @@ std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult&
     if (r.idleTimedOut) return makeFailure(FailureKind::Timeout, "provider.stream_idle", "no data received from the stream in time; partial output discarded");
     if (r.timedOut) return makeFailure(FailureKind::Timeout, "provider.timeout", "timeout after " + std::to_string(r.timeoutMs) + " ms");
     if (r.tooLarge) return makeFailure(FailureKind::MalformedResponse, "response.malformed", "response too large", r.status);
-    if (r.status >= 300 && r.status < 400)
+    if (r.status >= 300 && r.status < 400) {
+        // MG-1358: name the target host and its policy decision (hosts only; never the key or the body).
+        std::string target;
+        if (r.redirectDecision)
+            target = " (to " + (r.redirectTarget.isEmpty() ? std::string("an invalid address") : r.redirectTarget.toStdString()) + ", " +
+                     (r.redirectDecision->allowed ? std::string("allowed by the network policy") : r.redirectDecision->code.toStdString()) + ")";
         return makeFailure(FailureKind::PolicyRefused, "net.redirect",
-                           "HTTP " + std::to_string(r.status) + " redirect refused; redirects are never followed", r.status);
+                           "HTTP " + std::to_string(r.status) + " redirect refused" + target + "; redirects are never followed", r.status);
+    }
     if (r.status >= 400) return std::nullopt;  // provider-specific error parsing
     // RP-179 (C12-R3): the body was sent in full and no reply status arrived: the provider may have processed (and
     // charged) the request. Kind Network keeps the MG-832 unknown-outcome path: recorded as sent with the worst-case
@@ -516,7 +539,16 @@ mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
     return c;
 }
 
+// MG-1356: every result carries the time spent reading the optional bearer token (0 when none was read), so the
+// latency timers outside the adapter can leave the lookup out.
 mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::StructuredRequest& req) {
+    keyReadMs_ = 0;
+    auto r = sendOnce(req);
+    r.credentialReadMs = keyReadMs_;
+    return r;
+}
+
+mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::StructuredRequest& req) {
     using namespace mg::ai;
     // MG-139: the networking policy is evaluated before any network object exists.
     const auto decision = evaluateEndpoint(cfg_.baseUrl, cfg_.network);
@@ -558,7 +590,9 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     hr.headers = {{"content-type", "application/json"}};
     hr.resolver = cfg_.resolver;
     // MG-178: optional bearer token, read on demand and scrubbed from every failure text.
+    const auto keyReadStart = std::chrono::steady_clock::now();
     std::optional<QString> token = cfg_.apiToken ? cfg_.apiToken() : std::nullopt;
+    keyReadMs_ = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - keyReadStart).count();
     if (token && !token->trimmed().isEmpty()) hr.headers.push_back({"authorization", "Bearer " + token->trimmed().toUtf8()});
     else token.reset();
     auto scrub = [&token](StructuredResponse r) {

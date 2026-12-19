@@ -11,8 +11,12 @@
 
 namespace mg::gen::mph {
 
-int phaseOffset(int bar, int n) { return (bar / 2) % n; }
-int phaseCycleBars(int n) { return 2 * n; }
+int phaseOffset(int bar, int n, int step) { return (bar / std::max(1, step)) % n; }
+int phaseCycleBars(int n, int step) { return std::max(1, step) * n; }
+int phaseStepBars(const StrategyInput& in) {
+    const double v = in.param("step_bars");  // MG-1498; absent (direct calls) = the default
+    return v >= 1.0 ? static_cast<int>(v) : kDefaultPhaseStepBars;
+}
 
 std::vector<int> nextPermutation(std::vector<int> v) {
     // Lexicographic successor: rightmost ascent i, swap with the rightmost element greater than v[i], reverse the
@@ -108,17 +112,19 @@ RV subtractive(const Grid& g, RandomStream& rng) {
     return out;
 }
 
-// Voice A plays the cell on even ranks; voice B plays it one rank higher, locked at offset d in even bars and gaining
-// one slot over odd bars (N + 1 evenly spaced notes in the bar).
+// Voice A plays the cell on even ranks; voice B plays it one rank higher at offset d = floor(b / L) mod N (L = step_bars,
+// MG-1498), locked in every bar of a step group except its last, over which it gains one slot (N + 1 evenly spaced
+// notes in the bar). L = 2 (the default) is the original rule: locked even bars, drift odd bars.
 RV phaseShift(const Grid& g, RandomStream& rng) {
+    const int L = phaseStepBars(g.in);
     Row cell;
     for (int i = 0; i < g.N; ++i) cell.push_back(2 * pick(rng, static_cast<std::size_t>(P(g) / 2)));
     Notes out;
     for (int b = 0; b < g.in.bars; ++b) {
         Tick bar = g.bar(b), len = g.bar(b + 1) - bar;
         for (int j = 0; j < g.N; ++j) out.push_back(mk(bar + j * g.h, g.h, pitch(g, cell[static_cast<std::size_t>(j)]), 88));
-        int d = phaseOffset(b, g.N);
-        if (b % 2 == 0) {
+        int d = phaseOffset(b, g.N, L);
+        if (b % L != L - 1) {
             for (int j = 0; j < g.N; ++j)
                 out.push_back(mk(bar + j * g.h, g.h, pitch(g, cell[static_cast<std::size_t>((j + d) % g.N)] + 1), 70));
         } else {
@@ -217,7 +223,10 @@ void registerMinimalismPhaseStrategies(GeneratorRegistry& r) {
     };
     for (const auto& d : defs) {
         std::string id = d.id;
-        addStrategy(r, makeInfo(d.id, d.name, "minimalism", {TrackRole::Lead}, d.desc, std::string(d.src) + "; original implementation"),
+        std::vector<ParamSpec> params;
+        if (id == "mp_phase_shift")  // MG-1498: phase step length in bars
+            params.push_back({"step_bars", 1, kMaxPhaseStepBars, kDefaultPhaseStepBars, "bars per phase step of the upper voice (the last bar of each step drifts)", true});
+        addStrategy(r, makeInfo(d.id, d.name, "minimalism", {TrackRole::Lead}, d.desc, std::string(d.src) + "; original implementation", std::move(params)),
                     [id](const StrategyInput& in, RandomStream& rng) -> RV { return minimalismPhaseStrategy(id, in, rng); });
     }
 }

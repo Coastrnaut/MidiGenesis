@@ -68,7 +68,7 @@ MG-303 failure points replayed by the script. *Reproduced* means the scripted ac
 | J1-F5 | Ctrl+S on an unsaved song, then Cancel in the save dialog | song still unsaved: yes; no project file: yes; only sign is the title asterisk: yes; no message in the status bar: no | yes |
 | J3-F1 | Generate proposals in the workbench on a song made by composing (no MGL plan) | 0 proposals: yes; workbench status: `No plan is stored with this piece; load a plan to get proposals.` | yes |
 | J4-F2 | Run an offline session from the brief, close and reopen the studio | 1 staged change(s) before closing, 0 after reopening; the score alone is saved | yes |
-| J5-F1 | Answer No at the startup recovery prompt | journal present before: yes; journal present after: no; no confirmation dialog: yes | yes |
+| J5-F1 | Answer No at the startup recovery prompt | journal present before: yes; journal present after: yes; no confirmation dialog: yes | no |
 | J6-F3 | Export production MIDI and inspect the folder dialog and the output | dialog mode: folder only; separate output-name field: no; output folder 'Untitled' for song title 'Untitled' | yes |
 
 ## Steps
