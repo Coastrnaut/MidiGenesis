@@ -64,6 +64,7 @@ A section sharing a label but not its length (or its declared energy or tension,
 - **FR-005**: A sharing section has, in every track, exactly the notes that track has in the first section, at the same offsets from the section start, after every other generation step (including groove and humanization) except the lyric and the final-chorus lift; its own notes are replaced.
 - **FR-006**: With the setting off, the generated song is byte-identical to today's for every request.
 - **FR-007**: The report lists one note per shared section ("section chorus2: shares chorus1's material (label chorus)") and one per unshared same-label section with its reason.
+- **FR-008**: A saved song package records the setting when it is on (and only then), so the song regenerates identically; packages saved without it are unchanged.
 
 ### Key Entities
 
