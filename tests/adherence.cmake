@@ -22,3 +22,10 @@ target_link_libraries(requested_key_check PRIVATE mg_core)
 mg_apply_flags(requested_key_check)
 add_test(NAME adherence.requested_vs_estimated_key COMMAND mg_core_tests requested_key_check)
 set_tests_properties(adherence.requested_vs_estimated_key PROPERTIES PASS_REGULAR_EXPRESSION "requested_key_check: OK" TIMEOUT 300)
+
+# MG-2039: duration-aware chord fit (span reading, no pass line) beside the unchanged onset reading. Qt-free.
+mg_test_program(mg_core_tests chord_fit_span_check core_standalone/chord_fit_span_check.cpp)
+target_link_libraries(chord_fit_span_check PRIVATE mg_core)
+mg_apply_flags(chord_fit_span_check)
+add_test(NAME evaluation.chord_fit_span COMMAND mg_core_tests chord_fit_span_check)
+set_tests_properties(evaluation.chord_fit_span PROPERTIES PASS_REGULAR_EXPRESSION "chord_fit_span_check: OK" TIMEOUT 300)
