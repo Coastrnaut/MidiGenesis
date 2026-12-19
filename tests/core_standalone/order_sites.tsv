@@ -148,6 +148,7 @@ src/generators/engines/reaction_automata.cpp	1	values	whole numbers	std::sort(f.
 src/generators/genre_profiles.cpp	1	values	names or ids (text)	std::sort(roles.begin(), roles.end());
 src/generators/harmonic_progressions.cpp	1	values	pairs compared by both members	std::sort(ranked.begin(), ranked.end());
 src/generators/harmonize.cpp	1	values	whole numbers	std::sort(pitches.begin(), pitches.end());
+src/generators/lyric_prosody.cpp	1	values	whole numbers (MG-1476 melody onsets)	std::sort(out.onsets.begin(), out.onsets.end());
 src/generators/melody_search.cpp	1	total	the callers pass one band per phrase start	std::sort(bands.begin(), bands.end(), [](const PhraseBand& a, const PhraseBand& b) { return a.start < b.start; });
 src/generators/melody_search.cpp	2	values	whole numbers	std::sort(starts.begin(), starts.end());
 src/generators/preset_alias.cpp	1	total	the phrase decides last; core.preset_aliases keeps phrases unique	std::sort(matches.begin(), matches.end(), [](const Match& a, const Match& b) {
