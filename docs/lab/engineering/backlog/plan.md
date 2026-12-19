@@ -10351,3 +10351,11 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3727 — every CLI option named in contracts exists in the tool parser
 
 **Dependency:** MG-3713. **Spec slug:** mg-3727-contract-options-exist. **Scope:** A check compares the CLI options named in specs contracts with each tool's option parser and fails on any option that is named but missing. **Acceptance:** AC-1: the check passes on the current tree after fixes. AC-2: a planted contract naming one missing option fails the check, naming the tool and option.
+
+#### MG-3728 — chart-import names lanes by part, not channel order
+
+**Dependency:** MG-3714. **Spec slug:** mg-3728-chart-import-lane-by-part. **Scope:** chart-import (all dialects, funk first) names each lane from the track name, then the GM program, then channel order with a warning; midi-export writes each lane to the matching track. Fixes Music's finding that funk channels vary per song and a trumpet became BASS. **Acceptance:** AC-1: a planted file with a trumpet on ch2 and a bass on ch8 imports trumpet and bass to the right lanes by track name. AC-2: with no track names, lanes follow the GM program. AC-3: with neither, order is used and a named warning is printed. AC-4: import then midi-export puts every lane back on its own track.
+
+#### MG-3729 — chart-import keeps section markers, song title and track names; no trailing empty bar
+
+**Dependency:** MG-3714. **Spec slug:** mg-3729-chart-import-keeps-sections-names. **Scope:** chart-import turns marker events into SECTIONs (so chart-extract --section and MG-3717 work on imported songs), takes SONG from the track-0 title, keeps track names, and does not add a trailing empty bar from the end-of-track position. **Acceptance:** AC-1: a planted file with 3 markers imports as 3 SECTIONs at the marker bars and none counted as text_dropped. AC-2: SONG equals the planted track-0 title. AC-3: lane track names round-trip. AC-4: a planted file whose end-of-track lies after the last note imports with no extra empty bar and exports without a bar warning.
