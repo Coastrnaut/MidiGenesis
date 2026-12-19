@@ -91,6 +91,7 @@ that bar's chord changes.
 - A chord with no roman numeral: only the key-signature rule applies, so no conflict is named.
 - A scale-degree spelling that would need a double accidental: the key-signature spelling is chosen and both are named.
 - Drum parts never contribute to the analysis.
+- If the registry had no card for harmony.chord_tone_ratio, the tooltip would be empty, never invented text.
 
 ## Requirements *(mandatory)*
 
