@@ -26,10 +26,11 @@ decision.
   not quality).
 - Q: What does the panel show without a song workspace? → A: A line saying the album needs an open project; every action
   reports the same and changes nothing.
-- Q: Is the panel docked in the studio window in this feature? → A: No. Docking a new panel also changes the panel help,
-  the shell layout and levels, the information-architecture catalogue and the generated panel reference and their
-  fixtures; that is left to the lead's integration step as one change (decision recorded for review). The panel is a
-  complete widget for the studio window, tested on its own.
+- Q: Is the panel docked in the studio window in this feature? → A: Yes (revised 2026-12-19 on the coordinator's ruling;
+  the first answer, "No, left to the lead's integration step", is superseded because the AC names the studio window).
+  It is the dock `dockAlbum` (View > Panels > Album, bottom area, Arrange page, Professional level), with its panel help,
+  shell layout and levels entries, IA catalogue item, generated panel reference and the MG-1074 before-list updated in
+  the same change, each with a version note.
 - Q: How is "same hashes" tested? → A: Panel export into one folder; then, with the project closed, the real
   `midigenesis_ws studio album export` into another; the file names, the bytes of every bundle file and the hashes in
   both results must match.
@@ -74,6 +75,8 @@ the CLI export of the same project gives the same bundle.
 - **FR-004**: Refusals MUST be shown with their code and message; the panel never changes the album on a refusal.
 - **FR-005**: Every control MUST have an accessible name and keyboard access.
 - **FR-006**: The music core stays free of the user-interface library; the panel lives in the studio layer.
+- **FR-007**: The panel MUST be docked in the studio window as `dockAlbum`, reachable from View > Panels > Album, and listed
+  in the IA catalogue, panel help, shell layout and levels like the other docks.
 
 ### Key Entities
 

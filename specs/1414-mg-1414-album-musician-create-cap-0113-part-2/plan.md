@@ -53,3 +53,9 @@ area, Arrange page, Professional level). Every shared surface file changed for i
 
 The panel's object names are set with literals at each widget so the UX inventory reads them. When docked the panel takes
 the project folder from the open document's workspace folder at each action.
+
+## Plan step (Skill tool, 2026-12-19)
+
+Re-run through `/speckit-plan` with the docking ruling: spec clarification revised and FR-007 added; research.md marks
+the old decision superseded; the constitution check still passes (mg_core Qt-free, panel in mg_gui, offline). The
+docking table above is the design; contracts, data model and quickstart are otherwise unchanged.
