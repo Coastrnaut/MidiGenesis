@@ -116,10 +116,11 @@ class ChartSink:
 
 
 def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lead, credit, start, emit_edits,
-                charts=None, count=COUNT):
+                charts=None, count=COUNT, seconds=None):
     """MG-3641: apply each setting with chart-morph, then score O and every setting in one
     `midigenesis suggest --score-batch` start (CHART, MIDI, chart_v2 and the E1 delta). A screen only: the motion,
-    patch, timing and protection checks of the full review do not run, so it never recommends."""
+    patch, timing and protection checks of the full review do not run, so it never recommends.
+    budget_seconds reports the configured seconds as given, as the full review does (not deadline-start, a float sum)."""
     work=runner.work
     o_mid=work/"original.mid"
     runner.call(runner.cli,"midi-export",base,"--dialect",runner.dialect,"--out",o_mid,
@@ -180,7 +181,7 @@ def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lea
             control.update(status=d["status"],delta=d["delta"],midi_sha256=d["midi_sha256"])
     shortlist=[d["index"] for d in sorted((d for d in scored if d["status"]=="dual gain"),
                key=lambda d:(min(d["delta"].values()),sum(d["delta"].values()),-d["index"]),reverse=True)]
-    return dict(catalogue=audit,pinned=trace,scoring="batch",budget_seconds=runner.deadline-start,scorer_starts=1 if cands else 0,requested=count,
+    return dict(catalogue=audit,pinned=trace,scoring="batch",budget_seconds=seconds,scorer_starts=1 if cands else 0,requested=count,
                 proposed=len(edits),scored=len(scored),distinct=len({d["midi_sha256"] for d in scored}),
                 eligible=len(shortlist),shortlist=shortlist,complete=False,completion_reason="batch_screen",
                 primary_complete=len(scored)==len(edits),attribution_complete=False,decisions=decisions,
@@ -412,7 +413,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
             return covered(dict(requested=count,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
                         catalogue=audit,pinned=trace,primary_complete=True,attribution_complete=True,completion_reason="no_distinct_settings",timed_out=False,decision="retain original: no distinct performance settings",recommendation=None),untested())
         if batch_score:
-            result=batch_morph(runner,base,part,edits,knobs,trace,audit,raw,sha256,lead,credit,start,emit_edits,charts,count)
+            result=batch_morph(runner,base,part,edits,knobs,trace,audit,raw,sha256,lead,credit,start,emit_edits,charts,count,seconds)
             # MG-3647 coverage on the batch path too: one record per setting from chart-morph's event changes.
             done=result.pop("_coverage")
             return covered(result,[cov.record("setting-%d"%i,asked[i-1],*done[i]) if i in done else
