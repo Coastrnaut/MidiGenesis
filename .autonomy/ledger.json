@@ -173227,13 +173227,46 @@
       "spec_path": "specs/3525-mg-3525-reader-enter-tests",
       "scope": "After the 1000 features in order. No ledger item names these codes",
       "acceptance": "AC-1: One small file each makes the reader refuse with tick_overflow, meta_too_large and sysex_too_large; nothing is imported. | AC-2: Enter works in the instrument browser, the panels, the start screen and the settings; a planted view that ignores it fails",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c9f855da5fb66bce27ba4a38d3f70f6f34d7acb2",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-19T00:09:11+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/configure.log",
+          "log_sha256": "6ada56a2609e4a6ecb2030f8d0591e671a8f5e17b0978ccee8d8e58b4ac8c828",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "backlog\\.mg_3525"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/build-release.log",
+          "log_sha256": "68a91254983b7b54181dfbc69d6745eabb27e69f7562ff7baf4edbdf3746e28f",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "backlog\\.mg_3525"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/test-product.log",
+          "log_sha256": "2762873a8b8bc7f7a3b48bd7677da2463cd21725bb75585b3dcd4caae0515ccc",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "backlog\\.mg_3525"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3704/20261218T230359Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -183931,13 +183964,46 @@
       "spec_path": "specs/3702-mg-3702-chart-velocity-frozen-crossings",
       "scope": "Chart scoring, accept and stamp/report outputs: compute CHART with the velocity_range term held at the original (O) value; print that reading as the official crossing count and label the 184 and 0.5-cap readings as record-only",
       "acceptance": "Every acceptance, stamp and report that prints a crossing count shows the velocity_range-at-O reading as official and labels the others; a velocity-only edit cannot change the official crossing verdict (planted test); funk official count on the 13 crossings reproduces 0 of 13 on fixture equivalents; non-crossing scores unchanged byte for byte",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-18T15:42:09+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c9f855da5fb66bce27ba4a38d3f70f6f34d7acb2",
+      "started_utc": "2026-12-18T15:43:05+00:00",
+      "updated_utc": "2026-12-19T00:08:56+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/configure.log",
+          "log_sha256": "6ada56a2609e4a6ecb2030f8d0591e671a8f5e17b0978ccee8d8e58b4ac8c828",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "^cli\\.chart_(velocity_official|accept|score_batch)$|^core\\.experiment_(witness|runner_fixes)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/build-release.log",
+          "log_sha256": "68a91254983b7b54181dfbc69d6745eabb27e69f7562ff7baf4edbdf3746e28f",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "^cli\\.chart_(velocity_official|accept|score_batch)$|^core\\.experiment_(witness|runner_fixes)"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/test-product.log",
+          "log_sha256": "2762873a8b8bc7f7a3b48bd7677da2463cd21725bb75585b3dcd4caae0515ccc",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "^cli\\.chart_(velocity_official|accept|score_batch)$|^core\\.experiment_(witness|runner_fixes)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3704/20261218T230359Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -183959,13 +184025,46 @@
       "spec_path": "specs/3703-mg-3703-studio-metrics-batch",
       "scope": "CLI (Qt-free core + studio command): score a list of MIDI files (or titles) with every registered metric in one run and write one table: one row per file, one column per metric, unknown as empty, a per-metric precondition status column set, the file sha256 and the scorer sha. Lead lane per file from an optional mapping",
       "acceptance": "studio metrics batch --list files.tsv --all [--lead-lane-from map] --out table.tsv produces a deterministic table (byte-identical rerun); values equal analyze --all per file for every metric; precondition status explains every empty cell; 6,000 files run without per-file process start; no metric value changes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-18T15:52:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c9f855da5fb66bce27ba4a38d3f70f6f34d7acb2",
+      "started_utc": "2026-12-18T15:55:23+00:00",
+      "updated_utc": "2026-12-19T00:09:05+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/configure.log",
+          "log_sha256": "6ada56a2609e4a6ecb2030f8d0591e671a8f5e17b0978ccee8d8e58b4ac8c828",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "metrics_batch"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/build-release.log",
+          "log_sha256": "68a91254983b7b54181dfbc69d6745eabb27e69f7562ff7baf4edbdf3746e28f",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "metrics_batch"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/test-product.log",
+          "log_sha256": "2762873a8b8bc7f7a3b48bd7677da2463cd21725bb75585b3dcd4caae0515ccc",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "metrics_batch"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3704/20261218T230359Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -184130,12 +184229,45 @@
       "scope": "C++ giga-select (Qt-free, mg_evidence) analogous to lakh-select: read the GigaMIDI metadata CSV, assign label tiers G1 Musicmap, G2 tagtraum field, G3 artist majority from a hashed mapping file, de-duplicate by byte MD5 (Lakh first) then a shared note-content sha256 (drum flag, pitch, onset and duration at 1/48 beat; velocity, tempo, meta and track order ignored), apply research-lakh.md 1.4 filters and artist folds, write corpus.tsv in the MG-3704 schema plus a source column",
       "acceptance": "Byte-identical reruns; every drop counted under one reason; content hash shared with lakh-select and tested on synthetic duplicates; counts match research amendment 4 tier counts; nothing from the dataset, no path lists or per-song rows in any repo",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-18T17:41:20+00:00",
-      "checks": [],
-      "evidence": [],
+      "attempts": 1,
+      "source_revision": "c9f855da5fb66bce27ba4a38d3f70f6f34d7acb2",
+      "started_utc": "2026-12-18T17:47:23+00:00",
+      "updated_utc": "2026-12-19T00:09:08+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/configure.log",
+          "log_sha256": "6ada56a2609e4a6ecb2030f8d0591e671a8f5e17b0978ccee8d8e58b4ac8c828",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "^evidence\\.giga_"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/build-release.log",
+          "log_sha256": "68a91254983b7b54181dfbc69d6745eabb27e69f7562ff7baf4edbdf3746e28f",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "^evidence\\.giga_"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3704/20261218T230359Z/test-product.log",
+          "log_sha256": "2762873a8b8bc7f7a3b48bd7677da2463cd21725bb75585b3dcd4caae0515ccc",
+          "kind": "native-windows",
+          "run_id": "20261218T230359Z",
+          "tests": "^evidence\\.giga_"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3704/20261218T230359Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -184434,7 +184566,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T23:17:55+00:00",
+  "updated_utc": "2026-12-19T00:09:13+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
