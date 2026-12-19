@@ -37,6 +37,11 @@ Ownership: `[x]` means the reviewer (this agent, autonomous run) judged the item
 - [x] CHK015 Is the Qt-free, offline, seeded constraint stated? [Non-Functional, Spec §FR-005]
 - [x] CHK016 Is the carried row outside scope named? [Assumption, Spec §Assumptions]
 
+## Added by the Skill run (2026-12-19)
+
+- [ ] CHK017 Is it stated that one hook can link to several target songs (one link per target)? [Completeness, contracts §4]
+- [ ] CHK018 Is the order of the links in the report fixed (source album order, hook order, target album order)? [Clarity, Spec §FR-005, contracts §5]
+
 ## Notes
 
 - All items reviewed 2026-12-18; none unmet.
