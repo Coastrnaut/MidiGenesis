@@ -309,6 +309,11 @@ add_test(NAME cli.replace_errors
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/replace_errors" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/replace_errors.cmake")
 set_tests_properties(cli.replace_errors PROPERTIES PASS_REGULAR_EXPRESSION "replace_errors: OK" TIMEOUT 300)
+# MG-3752: a no-op edit keeps the parent's bytes; an edit into another lane's register prints a note.
+add_test(NAME cli.write_noop_overlap
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/write_noop_overlap" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/write_noop_overlap.cmake")
+set_tests_properties(cli.write_noop_overlap PROPERTIES PASS_REGULAR_EXPRESSION "write_noop_overlap: OK" TIMEOUT 300)
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
