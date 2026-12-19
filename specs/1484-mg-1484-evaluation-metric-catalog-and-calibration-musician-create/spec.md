@@ -12,6 +12,18 @@ results side by side, each with its analyser version, and does not regenerate an
 (artifact: metric catalog and calibration); actor: musician. The ledger's AC-2 is a research item and is not part of
 this feature.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run: each answer is a documented, reversible lead default.
+
+- Q: Where are analysis records kept? → A: In a folder the caller names (for a project directory, its `analysis/` folder); one sub-folder per revision id, one JSON file per analyser version.
+- Q: How is a version turned into a file name? → A: The file name is the lower-case hex SHA-256 of the version text plus `.json`; the version text itself is stored in the record, so any allowed version text is safe on every platform.
+- Q: What counts as an "identical" result when storing again? → A: The same canonical JSON text of the result document (keys sorted, as the core JSON writer prints them) and the same score hash.
+- Q: Which revision is re-analysed when a branch is named rather than a revision? → A: Only revision ids are accepted here; callers resolve a branch to its head revision first.
+- Q: Is the default analyser's version the build's engine version? → A: Yes: `midigenesis <version>` (the workspace's engine identity), with the core metric analysis as its result.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Re-analyse without losing the old reading (Priority: P1)
