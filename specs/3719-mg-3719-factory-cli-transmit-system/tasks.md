@@ -30,7 +30,7 @@
 
 **Independent test**: an API-key variable refuses with cli.api_key_env; record has reached_model false, model_served "", 0 tokens.
 
-- [ ] T008 [US3] Test first: run with ANTHROPIC_API_KEY set on a planned cell: record code cli.api_key_env, bench.reached_model false, model_served "", usage 0/0; and the in-process mismatch outcome through the route sender has reachedModel false, empty model, 0 tokens, in tests/cli/factory/test_factory_cli_route.cpp
+- [ ] T008 [US3] Test first: run with ANTHROPIC_API_KEY set on a planned cell: record code cli.api_key_env, bench.reached_model false, model_served "", usage 0/0; and, in process, a ClaudeCodeCliProvider whose checkTransmitted is makeFactoryTransmitCheck(a different planned request) refuses with factory.transmit_mismatch with lastStarted() false, lastStreamModel() empty and 0 tokens (inside a run the route builds both sides from the same request, so the mismatch is reached at the provider), in tests/cli/factory/test_factory_cli_route.cpp
 - [ ] T009 [US3] Add `lastStarted()` and `lastStreamModel()` to ClaudeCodeCliProvider in include/midigenesis/qt/claude_cli.h and src/qt/claude_cli_provider.cpp (reset per send; stream model taken before the pinned fill-in)
 - [ ] T010 [US3] Add `std::optional<bool> reachedModel` to SendOutcome in include/midigenesis/ai/factory.h; CliSender sets it from lastStarted() and sets response.model to lastStreamModel() ("" when not started or none reported) in src/qt/factory_cli_route.cpp
 - [ ] T011 [US3] Use `out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported)` for the bench part in src/ai/factory/factory_run.cpp
@@ -42,7 +42,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T014 Build the needed targets and run cli.factory_cli_route plus the targeted factory, cli_send_guard, claude_cli and studio preview tests (quickstart.md steps 1-2)
+- [ ] T014 Build the needed targets and run cli.factory_cli_route plus the targeted factory, cli_send_guard, claude_cli and studio preview tests (quickstart.md steps 1-2); the existing consent, no-resend and route-mismatch cases in the same test cover FR-009
 - [ ] T015 Plan-hash stability: re-plan copies of MidiGenesis-tmp/x3-diag/fresh/{funk,industrial} with the new build and compare plan sha256 and request sha256 lines with plan-funk.txt and plan-industrial.txt (quickstart.md step 3)
 
 ## Dependencies
