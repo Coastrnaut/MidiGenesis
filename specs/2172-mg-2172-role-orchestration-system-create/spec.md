@@ -99,7 +99,8 @@ and the never-run list together hold every built-in role profile exactly once, e
   (analyze), and MUST stay at or under the table's per-role cap of 16 tools (and so under the owner's 20-tool limit).
 - **FR-002**: `evaluate.critique_support` MUST be offered only in the workspace binding, as a song-bound tool: the
   offered schema leaves out `project_id` (and every session, candidate or path field) and the handler fills in the bound
-  song; it MUST never be offered in the session binding.
+  song; it MUST never be offered in the session binding. When the bound song cannot be read the call fails with the
+  song workspace's error code; a project id other than the bound song's is refused with `mcp.critique.unknown_project`.
 - **FR-003**: `mgl.grammar` MUST be offered in both bindings and take only its optional `code` parameter.
 - **FR-004**: The registry validation of all role tool sets MUST report no issues after the change, and the role-set
   rule check MUST still refuse a set over the cap.
@@ -138,3 +139,5 @@ and the never-run list together hold every built-in role profile exactly once, e
 - The table's cap of 16 stays; it is stricter than the owner's 20-tool rule, which the acceptance names.
 - "Shipped role profile" means the 20 built-in role profiles of the role registry.
 - The coordinator runs offline in the tests; no provider is called and no spend happens.
+- Predecessors, all passed: MG-747 (critique-support check), MG-751 (`mgl.grammar`), MG-218 (coordinator), MG-611
+  (role tool sets), MG-3601 (song-bound tools).
