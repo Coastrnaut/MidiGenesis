@@ -8,23 +8,23 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is every part of the skeleton (title, key, tempo, metre, sections, harmony, tracks) specified? [Completeness, Spec §Clarifications]
-- [ ] CHK002 - Is the handling of historical templates without roles defined? [Coverage, Spec §Clarifications]
+- [x] CHK001 - Is every part of the skeleton (title, key, tempo, metre, sections, harmony, tracks) specified? [Completeness, Spec §Clarifications]
+- [x] CHK002 - Is the handling of historical templates without roles defined? [Coverage, Spec §Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK003 - Is the engine choice per role defined? [Clarity, Spec §Clarifications]
-- [ ] CHK004 - Is the command's input, output and error behaviour specified? [Clarity, Spec §FR-004, Contracts]
+- [x] CHK003 - Is the engine choice per role defined? [Clarity, Spec §Clarifications]
+- [x] CHK004 - Is the command's input, output and error behaviour specified? [Clarity, Spec §FR-004, Contracts]
 
 ## Compatibility and Determinism
 
-- [ ] CHK005 - Is the text required to be canonical (format check accepts it)? [Consistency, Spec §Clarifications]
-- [ ] CHK006 - Is the output deterministic for one template and key (no seed or time in it)? [Clarity, Plan §Design]
+- [x] CHK005 - Is the text required to be canonical (format check accepts it)? [Consistency, Spec §Clarifications]
+- [x] CHK006 - Is the output deterministic for one template and key (no seed or time in it)? [Clarity, Plan §Design]
 
 ## Acceptance and Evidence
 
-- [ ] CHK007 - Can 'validates for every template' be measured over the whole catalog? [Measurability, Spec §SC-001]
-- [ ] CHK008 - Are the tests that carry the evidence named? [Traceability, Plan §Evidence]
+- [x] CHK007 - Can 'validates for every template' be measured over the whole catalog? [Measurability, Spec §SC-001]
+- [x] CHK008 - Are the tests that carry the evidence named? [Traceability, Plan §Evidence]
 
 ## Notes
 

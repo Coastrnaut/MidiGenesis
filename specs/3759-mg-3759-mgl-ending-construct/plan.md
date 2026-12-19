@@ -50,6 +50,13 @@ tests/core_standalone/mgl_arrange_group_check.cpp, tests/mgl/CMakeLists.txt
    register range; length s1 - H.
 4. Fade: notes starting in [start of last n bars, s1): v' = clamp(round(v (1 - 0.8 t)), 1, 127).
 
+## Evidence
+
+- `mgl.arrange.ending_hit` (AC-1, SC-001): beat 1 and beat 3 hits; chord tones, kick and crash, nothing after the end.
+- `mgl.arrange.ending_fade` (AC-2, SC-002): falling bar means over the faded bars.
+- `mgl.arrange.ending_checks` (edge cases): not on the last section, ranges, round trip through format.
+- Byte-identity without ENDING (AC-3, SC-003): the existing compile and corpus pin tests.
+
 ## Complexity Tracking
 
 None.

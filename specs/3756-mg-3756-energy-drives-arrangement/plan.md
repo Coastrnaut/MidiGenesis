@@ -54,6 +54,15 @@ tests/core_standalone/mgl_arrange_group_check.cpp, tests/mgl/CMakeLists.txt, tes
 5. Guard: a CMake script lists src/mgl/chart*.cpp, src/analysis/*.cpp and src/mgl/*metric*.cpp and fails if any names
    `contrast.h` or `sectionContrast`.
 
+## Evidence
+
+- `mgl.arrange.energy_rest_thin_double` (AC-1, SC-001): planted 0.2/0.8 plan; onsets, playing tracks and span.
+- `mgl.arrange.energy_off_unchanged` (FR-002): the same plan without the switch keeps equal onsets in both sections.
+- `mgl.arrange.contrast_pairs` (AC-2, SC-002): three sections give two pairs; flag set without the switch, clear with it.
+- `cli.mgl_contrast_text`, `cli.mgl_contrast_json` (FR-008).
+- `mgl.arrange.contrast_guard` (AC-3, SC-004): CMake script over the CHART and metric sources.
+- Byte-identity of every other plan: the existing compile and corpus pin tests (`cli.mgl_compile_*`, `mgl.corpus*`).
+
 ## Complexity Tracking
 
 None.

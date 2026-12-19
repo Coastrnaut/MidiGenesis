@@ -44,6 +44,13 @@ tests/core_standalone/mgl_arrange_group_check.cpp, tests/mgl/CMakeLists.txt
    omitted when all do.
 4. CLI: --template (required), --key, --out. Unknown id: exit 2 listing ids. Bad key: exit 2.
 
+## Evidence
+
+- `mgl.arrange.scaffold_all_validate` (AC-1, SC-001): every catalog template; validate and format check.
+- `mgl.arrange.scaffold_compiles_in_order` (AC-2, SC-002): song_verse_chorus_short sections and bars; drums not in OUTRO.
+- `cli.mgl_scaffold_stdout`, `cli.mgl_scaffold_unknown` (FR-004).
+- Determinism: the text depends only on the template and key (no seed, time or path); the test writes it twice and compares.
+
 ## Complexity Tracking
 
 None.

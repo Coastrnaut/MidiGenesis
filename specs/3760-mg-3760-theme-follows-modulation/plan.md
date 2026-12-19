@@ -49,6 +49,13 @@ tests/core_standalone/mgl_arrange_group_check.cpp, tests/mgl/CMakeLists.txt
    notes whose span key differs from the song key and lie outside that key's scale -> one warning per (track,
    section, theme) naming them. Rule added to lintRules() and rulesRun.
 
+## Evidence
+
+- `mgl.arrange.key_follow` (AC-1, SC-001): modulated chorus pitch classes in F# dorian, first chorus as written.
+- `mgl.arrange.key_keep_lint` (AC-2, SC-002): KEEP keeps pitches; lint names THEME, section and G; default has no finding.
+- `mgl.arrange.key_no_modulation` (AC-3): without MODULATE, FOLLOW and KEEP compile to the same bytes; the existing pins
+  cover every other plan (SC-003).
+
 ## Complexity Tracking
 
 None.

@@ -46,6 +46,13 @@ tests/core_standalone/mgl_arrange_group_check.cpp, tests/mgl/CMakeLists.txt
    copy. Receipt JSON: ok, beforeRevision, afterRevision, fromBar, toBar, notesAdded, notesRemoved, notesModified.
    Refusals print `error: [code] message` and exit 5 (validation).
 
+## Evidence
+
+- `mgl.arrange.fill_keeps_groove` (AC-1, SC-001): 1-bar and 2-bar fills; notes outside the window identical, engine kept.
+- `mgl.arrange.fill_lock_refused` (AC-2, SC-002): locked note, track and section; revision unchanged.
+- `mgl.arrange.fill_undo` (AC-3, SC-003): undo gives the before revision.
+- `cli.mgl_fill_dry_run`, `cli.mgl_fill_first_section` (FR-006 receipt and refusal exit 5).
+
 ## Complexity Tracking
 
 None.
