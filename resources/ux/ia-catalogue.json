@@ -2630,6 +2630,36 @@
    "reachable_today": true
   },
   {
+   "id": "tab:dockRoles/album_loop",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Album loop",
+   "purpose": "Run the autonomous album loop offline and watch its anytime curve, decision log and fault counts.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "Roles > Album loop (MG-1596)",
+   "home": {
+    "type": "panels",
+    "target": "ai_roles"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Album loop"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "Runs the album loop offline from an album brief; the view is the same one `studio auto album-status` prints. Nothing is sent.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "panel:RegionLockPanel",
    "kind": "panel",
    "shells": [

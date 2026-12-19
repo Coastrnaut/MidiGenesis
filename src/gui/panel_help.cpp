@@ -268,6 +268,7 @@ const std::vector<EmptyRule>& emptyRules() {
         {"tab:dockRoles/conflicts", K::NoWorkspace, nullptr},
         {"tab:dockRoles/results", K::NoWorkspace, nullptr},
         {"tab:dockRoles/stages", K::NoWorkspace, nullptr},
+        {"tab:dockRoles/album_loop", K::NoWorkspace, nullptr},  // MG-1596
         {"panel:RegionLockPanel", K::NoNotes, nullptr},
         {"panel:ArrangementTemplatePanel", K::Never, kCatalogue},
         {"panel:TimelineComparePanel", K::NoWorkspace, nullptr},
