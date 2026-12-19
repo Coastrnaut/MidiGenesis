@@ -39,3 +39,15 @@ add_test(NAME backlog.cap_0453.ac02_extend_counterpoint_review_three_voi COMMAND
 add_test(NAME backlog.cap_0453.ac03_realize_chord_voicing_mode_note COMMAND mg_core_tests harmony_create_check voicing)
 set_tests_properties(backlog.cap_0453.ac01_apply_local_key_cadence_check backlog.cap_0453.ac02_extend_counterpoint_review_three_voi
                      backlog.cap_0453.ac03_realize_chord_voicing_mode_note PROPERTIES PASS_REGULAR_EXPRESSION "harmony_create_check: OK" TIMEOUT 300)
+
+# MG-2034: section contrast and section fit details, artifact repeatability contracts, threshold text. Qt-free.
+mg_test_program(mg_core_tests section_present_check core_standalone/section_present_check.cpp)
+target_link_libraries(section_present_check PRIVATE mg_core)
+mg_apply_flags(section_present_check)
+add_test(NAME backlog.cap_0452.ac01_show_declared_fallback_segmentation COMMAND mg_core_tests section_present_check contrast)
+add_test(NAME backlog.cap_0452.ac02_show_excluded_section_tied_candidate COMMAND mg_core_tests section_present_check fit)
+add_test(NAME backlog.cap_0452.ac03_show_repeatability_contract_artifact COMMAND mg_core_tests section_present_check contract)
+add_test(NAME backlog.cap_0452.ac04_show_threshold_beside_near_threshold COMMAND mg_core_tests section_present_check threshold)
+set_tests_properties(backlog.cap_0452.ac01_show_declared_fallback_segmentation backlog.cap_0452.ac02_show_excluded_section_tied_candidate
+                     backlog.cap_0452.ac03_show_repeatability_contract_artifact backlog.cap_0452.ac04_show_threshold_beside_near_threshold
+                     PROPERTIES PASS_REGULAR_EXPRESSION "section_present_check: OK" TIMEOUT 300)
