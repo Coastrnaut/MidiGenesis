@@ -10,6 +10,23 @@
 the LilyPond file compiles without errors. Test `backlog.cap_0173.ac03_export_lilypond_and_abc` [fail: The ABC file omits the `K:` header,
 so parsers reject it.]
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (autonomous run).
+
+- Q: How are black keys spelled? → A: As sharps (ABC `^C`, LilyPond `cis`); every ABC note carries its accidental (`^`, `=`) so the
+  pitch never depends on the key signature or on an earlier note in the bar.
+- Q: Are velocities, articulations or controllers written? → A: No; both formats get pitches and rhythm only. The MusicXML score
+  stays the file for dynamics. This is stated in a comment line at the top of each file.
+- Q: How are tempo and metre changes written? → A: At the bar where they take effect: ABC inline fields `[M:3/4]`, `[Q:1/4=100]`;
+  LilyPond `\time` and `\tempo` in every staff at that bar. A tempo change inside a bar moves to the start of that bar and counts as
+  moved to the grid.
+- Q: Which clef does a voice get? → A: Bass clef when the average pitch of its notes is below middle C (60), otherwise treble.
+- Q: How is a voice named? → A: After its part (`Bass`, `Bass 2` for a further voice); the ABC `V:` id is a number, the name goes in
+  `name="..."`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Notation files beside the MIDI (Priority: P1)
