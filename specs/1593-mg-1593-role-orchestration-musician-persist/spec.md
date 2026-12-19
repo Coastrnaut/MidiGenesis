@@ -1,131 +1,81 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Role tool turns and role tools off in the composer session (MG-1593)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g025-roles`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-1593 (CAP-0217, AC-1): "role tool turns and role tools off work on main." Test
+`backlog.cap_0217.ac01_port_role_tool_option_main_product` (fail: option exists only on a side branch). Carried MG-1588
+AC-1: runs with tools off are their own labelled arm, never pooled with tool-use arms or with MG-375's registered
+comparison; the tools-off reference is "no tool definitions, one turn per role"; refused combinations are listed in the
+test.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Choose how many tool turns a role may take (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
-
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+In the composer session the musician sets "Tool turns per role" (2..8, default 4) next to "Let the AI use musical tools".
+A run with a provider and tools on lets each role take at most that many provider turns. The run log names the arm:
+"arm: tool use, up to N turns per role". The number is kept in the resume record so a resumed run keeps it.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** tools on and 3 turns, **When** the run starts with a provider, **Then** the session's tool policy allows 3
+   turns per role and the log says "arm: tool use, up to 3 turns per role".
+2. **Given** a saved resume record with 3 turns, **When** it is reloaded, **Then** the turns are 3; an older record
+   without the value loads the default 4.
 
----
+### User Story 2 - Switch role tools off as a separate arm (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+With tools off, a provider run sends no tool definitions and each role makes one provider turn. The log says
+"arm: tools off (no tool definitions, one turn per role)"; it is never labelled or counted as a tool-use run.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** tools off and a (mock) provider, **When** the run finishes, **Then** every request sent had 0 tool
+   definitions, each role made at most one provider call, and the log has the tools-off arm line.
 
----
+### User Story 3 - Refused combinations (Priority: P1)
 
-### User Story 3 - [Brief Title] (Priority: P3)
+**Acceptance Scenarios**: each is refused before anything is sent, with a status that names the reason, and nothing starts:
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. tools on with turns outside 2..8 ("tool turns must be 2..8");
+2. tools off with turns other than the default ("tools off makes one turn per role; turns do not apply");
+3. resuming an interrupted run with a different tools setting than it started with ("the run started with tools
+   on/off; resume with the same setting").
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Offline runs (no provider) make no provider turns; the arm line still states the setting chosen.
+- The panel's turns box is disabled while tools are off, so the panel cannot form combination 2.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The session MUST accept a "tool turns per role" setting (2..8, default 4) used as the per-role turn limit
+  when tools are on.
+- **FR-002**: With tools off, provider requests MUST carry no tool definitions and each role makes at most one turn.
+- **FR-003**: Each run MUST log exactly one arm line: "arm: tool use, up to N turns per role" or "arm: tools off (no tool
+  definitions, one turn per role)".
+- **FR-004**: The resume record MUST keep the turns; a missing value loads 4.
+- **FR-005**: The three refused combinations MUST be refused before any request, naming the reason; nothing starts.
+- **FR-006**: The panel MUST offer the turns box with an accessible name, disabled while tools are off.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Tool arm**: tool use (with N turns) or tools off; recorded in the run log and the resume record.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the test, 0 tool definitions are sent in the tools-off run and the arm lines match FR-003 (2 of 2 runs).
+- **SC-002**: All 3 refused combinations are refused with 0 requests sent.
+- **SC-003**: The chosen turns survive a resume-record round trip (1 of 1).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The provider in tests is the existing mock (protocol test, not a real model); no network.
+- Pooling rules for experiments (never pooled with MG-375) are kept by the distinct arm label; experiment pipelines are
+  out of scope.
