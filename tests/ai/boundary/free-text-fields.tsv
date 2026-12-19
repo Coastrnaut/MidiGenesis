@@ -664,6 +664,8 @@ tool-result	mcp:evaluate.gate:out/diagnostics/*/message	data-only	mcp-results	-
 tool-result	mcp:evaluate.gate:out/diagnostics/*/track	data-only	mcp-results	-
 tool-result	mcp:evaluate.gate:out/revision	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/assessment/statement	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/calibration_set/description	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/calibration_set/version	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/items/*/direction	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/items/*/explanation	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/items/*/family	data-only	mcp-results	-
@@ -924,6 +926,8 @@ tool-result	mcp:metrics.catalog:out/items/*/kind	data-only	mcp-results	-
 tool-result	mcp:metrics.catalog:out/items/*/scope	data-only	mcp-results	-
 tool-result	mcp:metrics.catalog:out/items/*/units	data-only	mcp-results	-
 tool-result	mcp:metrics.catalog:out/schema_version	data-only	mcp-results	-
+tool-result	mcp:metrics.styles:out/calibration_set/description	data-only	mcp-results	-
+tool-result	mcp:metrics.styles:out/calibration_set/version	data-only	mcp-results	-
 tool-result	mcp:metrics.styles:out/note	data-only	mcp-results	-
 tool-result	mcp:metrics.styles:out/schema_version	data-only	mcp-results	-
 tool-result	mcp:metrics.styles:out/styles/*/degenerate_metric_ids/*	data-only	mcp-results	-
