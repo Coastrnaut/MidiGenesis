@@ -10427,3 +10427,39 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3746 — render difference check between parent and child
 
 **Dependency:** MG-3735. **Spec slug:** mg-3746-render-difference-check. **Scope:** A command compares parent and child renders (or their render MIDI) and lists where they actually sound different by lane and bar, ignoring differences below a stated threshold. **Acceptance:** AC-1: a planted pair differing in one bar of one lane reports that lane and bar only. AC-2: identical renders report no difference. AC-3: a difference below the threshold is not reported.
+
+#### MG-3747 — exported MIDI carries the chart's SOUND programs
+
+**Dependency:** MG-3714. **Spec slug:** mg-3747-export-writes-programs. **Scope:** Delivered and exported MIDI write a Program Change per track from the chart's SOUND programs by default, with an opt-out flag; the export summary states which tracks have programs. **Acceptance:** AC-1: a planted chart with 3 SOUND programs exports 3 tracks each starting with the matching Program Change. AC-2: with the opt-out no Program Change is written and the summary says so. AC-3: a chart without SOUND lines exports byte-identically to today.
+
+#### MG-3748 — lane codes accepted everywhere; --hook by name or bar range; occurrences list --lane
+
+**Dependency:** MG-3714. **Spec slug:** mg-3748-cli-lane-hook-selectors. **Scope:** Every command that takes a lane accepts lane codes; --hook takes a pattern name or a bar range; occurrences list takes --lane. **Acceptance:** AC-1: each command listed in the spec accepts a planted lane code. AC-2: --hook NAME and --hook BAR..BAR select the same planted occurrence. AC-3: occurrences list --lane L lists only that lane.
+
+#### MG-3749 — one exit code for bad arguments, one for rule refusals
+
+**Dependency:** MG-3714. **Spec slug:** mg-3749-cli-exit-codes. **Scope:** Commands use one documented exit code for bad arguments (unknown option or value) and another for rule refusals; analyze --weights with an unknown name fails. **Acceptance:** AC-1: an unknown option on each listed command exits with the bad-argument code. AC-2: a planted rule refusal exits with the refusal code. AC-3: analyze --weights nosuch exits with the bad-argument code naming the value.
+
+#### MG-3750 — consistent --help, quiet stderr, no huge one-line stdout
+
+**Dependency:** MG-3714. **Spec slug:** mg-3750-cli-help-output-hygiene. **Scope:** Every command prints --help in one consistent format, keeps stderr free of non-diagnostic noise, and never writes a single stdout line longer than the stated limit (long output is wrapped or written to a file). **Acceptance:** AC-1: --help of each listed command matches the documented layout. AC-2: a planted successful run writes nothing to stderr. AC-3: no listed command writes a stdout line over the limit on the planted inputs.
+
+#### MG-3751 — chart-replace error messages name the real problem; request example
+
+**Dependency:** MG-3714. **Spec slug:** mg-3751-chart-replace-errors. **Scope:** chart-replace errors name the actual cause (which field, which line) and --help shows a working request example. **Acceptance:** AC-1: each planted bad request from FINDINGS F#8 gives an error naming the field and line. AC-2: the --help example runs successfully on a planted chart.
+
+#### MG-3752 — chart-write transpose by 0 is a byte-identical no-op; cross-lane overlap note
+
+**Dependency:** MG-3714. **Spec slug:** mg-3752-chart-write-noop-transpose. **Scope:** chart-write with a zero transpose (or any no-op edit) leaves the file byte-identical, and an edit that creates a cross-lane overlap prints a note naming it. **Acceptance:** AC-1: transpose 0 on a planted chart leaves its sha256 unchanged. AC-2: a planted edit creating a cross-lane overlap prints a note naming lanes and bar.
+
+#### MG-3753 — receipts for section transfers between charts
+
+**Dependency:** MG-3717. **Spec slug:** mg-3753-section-transfer-receipts. **Scope:** A section transfer writes a receipt naming source chart and section, target chart and section, lanes, note counts and hashes before and after. **Acceptance:** AC-1: a planted transfer writes a receipt whose hashes match the files. AC-2: rerunning the transfer from the receipt reproduces the same target bytes.
+
+#### MG-3754 — delivery-folder audit
+
+**Dependency:** MG-3714. **Spec slug:** mg-3754-delivery-folder-audit. **Scope:** A command audits a delivery folder: every expected file present, hashes match the manifest, no stray files, MIDI tracks and programs as declared. **Acceptance:** AC-1: a planted complete folder passes. AC-2: a missing file, a changed hash and a stray file are each reported by name.
+
+#### MG-3755 — edit-run rollup, report-only
+
+**Dependency:** MG-3736. **Spec slug:** mg-3755-edit-run-rollup. **Scope:** A report-only rollup of an edit run (titles, checks used, verdicts, gate faults by family) that never ranks titles by CHART score and is never an optimisation target. **Acceptance:** AC-1: a planted run log of 3 titles gives the rollup with counts matching the logs. AC-2: the rollup contains no per-title CHART score ranking.
