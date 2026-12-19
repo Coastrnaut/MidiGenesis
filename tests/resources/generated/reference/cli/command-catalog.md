@@ -20209,7 +20209,7 @@ Parameter schema:
       "type": "integer"
     },
     "original": {
-      "description": "original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637)",
+      "description": "original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637); required with a banded profile (industrial-v2), whose composite is anchored to O (MG-3683)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -20280,6 +20280,33 @@ Output schema (`result`):
     },
     "composite": {
       "properties": {
+        "anchor": {
+          "description": "MG-3683 amendment 003: banded profiles only; the composite is anchored to the original O (each term credits at most O's fit)",
+          "properties": {
+            "capped": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "lost": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "original_sha256": {
+              "type": "string"
+            },
+            "rule": {
+              "enum": [
+                "mg.v2.anchor/1"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
         "basis": {
           "type": "string"
         },
@@ -20294,7 +20321,7 @@ Output schema (`result`):
           "type": "array"
         },
         "missing_terms": {
-          "description": "MG-3683 amendment 002: banded profiles only; the unknown terms",
+          "description": "MG-3683 amendment 002: banded profiles only; the unknown terms (amendment 003: and the lost terms)",
           "items": {
             "type": "string"
           },

@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 103,
     "mcp-route": 3,
-    "schema": 339,
+    "schema": 340,
     "sidecar": 1,
     "studio": 172,
     "trace": 2
@@ -6563,6 +6563,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/494-mg-494-resume-retry-routing",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.v2.anchor/1",
+      "owner": "MG-3683",
+      "owner_source": "map",
+      "registry": "source",
+      "spec_path": "specs/3683-mg-3683-industrial-profile-calibration",
       "support": "supported"
     },
     {
