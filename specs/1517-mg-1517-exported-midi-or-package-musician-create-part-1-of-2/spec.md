@@ -11,6 +11,19 @@
 export writes the plain SMF bundle when production MIDI is chosen.] Carried: MG-1786 AC-2 (the CLI production MIDI export equals the
 studio export for the same revision, file for file; fail: the CLI omits the tempo map track), covered by the same comparison.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Where does the studio show the report lines? → A: In the dialog's status text under the success message, one line each,
+  headed by the same "export_report: <song file> items=<n>" line the command prints; the window's status bar keeps its one-line summary.
+- Q: Do audio previews or section clips take part in the comparison? → A: No. They are other items; the test ticks the song file,
+  the track files and the stem metadata only (the production items).
+- Q: Which `midi-export` call is the reference? → A: `midi-export SONG --dir PARENT --name NAME` with no other flag, where NAME is the
+  name the dialog uses; the dialog's defaults (program changes on, muted tracks kept) are the command's defaults.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Production MIDI from the studio is the same as from the command line (Priority: P1)
@@ -54,8 +67,8 @@ report lines.
   that `midigenesis midi-export` uses, with the same options for the same choices (name, muted tracks, program changes).
 - **FR-002**: The result of the guided export MUST carry the export report of the song file (rewrites and key approximations) that
   the production export built.
-- **FR-003**: The studio MUST show that report as the same lines `midi-export` prints (one line per rewrite or approximation, in the
-  same order), and nothing when it is empty.
+- **FR-003**: The studio MUST show that report in the dialog's status text as the same lines `midi-export` prints (the
+  `export_report: <song file> items=<n>` head line, then one line per rewrite or approximation, in the same order), and nothing when it is empty.
 - **FR-004**: Every file the guided export writes for the production items MUST be byte-identical to the file of the same relative
   name written by `midigenesis midi-export` for the same song and name.
 - **FR-005**: The guided export MUST NOT write any file of the plain bundle (`full_composition.mid`, `composition.json`, `score.musicxml`,
