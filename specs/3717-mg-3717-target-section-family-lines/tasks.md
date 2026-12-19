@@ -26,7 +26,14 @@
 - [X] T007 Document the lines and the JSON keys in docs/cli/README.md
 - [X] T008 Build midigenesis and run cli.target_section_lines, cli.fault_check, cli.occurrences_join_position and analysis.fault_*; all pass
 - [X] T009 Rescore the 165 v1 parents with the new binary: CHART and graded values unchanged (SC-003)
-- [ ] T010 Research 2026-12-19 condition 2: descriptive direction words: direction "low"/"high" in src/analysis/v4_target.cpp (text lines in src/cli/target_cli.cpp read it), tests/cli/target_section_lines.cmake asserts low|high and no raise/lower/fix/target, docs/cli/README.md; condition 1 identity evidence: target check --json numeric fields byte-identical with and without MG-3717 (C:/GIT/MidiGenesis-tmp/mg3717-identity/RESULT.md)
+- [X] T010 Research 2026-12-19 condition 2: descriptive direction words: direction "low"/"high" in src/analysis/v4_target.cpp (text lines in src/cli/target_cli.cpp read it), tests/cli/target_section_lines.cmake asserts low|high and no raise/lower/fix/target, docs/cli/README.md; condition 1 identity evidence: target check --json numeric fields byte-identical with and without MG-3717 (C:/GIT/MidiGenesis-tmp/mg3717-identity/RESULT.md)
+
+Note 2026-12-19 (T010): research 2026-12-19 condition 2: descriptive direction words, done (low|high). Condition 1
+evidence: C:/GIT/MidiGenesis-tmp/mg3717-identity/RESULT.md (sha256 b9c6def0c3c59227a6f2d53dc432541dcd18856147f1a00ac81f19084deb3076):
+target check and target score --json on the MG-3716 gate-matching fixtures (v1 vs thin, add, repitch; score on all four),
+shipped RnB rules and the 0.999 test copy, 14 cases; with section_families and low_sections removed, every other byte
+(CHART, graded, gate values, family scores, terms, thresholds, verdict) is identical to a build with the MG-3717 blocks
+disabled, and exit codes match. Condition 3 holds: the low test reads r.threshold from the rules file in use.
 
 ## Dependencies
 
