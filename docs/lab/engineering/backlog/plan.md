@@ -10507,3 +10507,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3766 — declared tunings widen a lane's range bound
 
 **Dependency:** MG-3722. **Spec slug:** mg-3766-declared-tuning-range. **Scope:** A declared tuning (drop D, drop C, 5- or 7-string) widens that lane's range bound by the tuning offset so it does not trip the range gate; built after the CHART re-lock, not on the remedy branch. **Acceptance:** AC-1: a planted drop-D guitar lane with a low D passes range. AC-2: the same lane without the declared tuning fails range. AC-3: a planted 5-string bass lane with a low B passes range when declared.
+
+#### MG-3767 — Export: SOUND programs default-on once factory/suggest/review bytes agree
+
+**Dependency:** MG-3747. **Spec slug:** mg-3767-export-sound-programs-default-on. **Scope:** Switch the SOUND-program export of MG-3747 from opt-in (--sound-programs) to default-on, once the factory, suggest and review outputs (cli.factory_post, factory_parity, factory_reprove, suggest_batch, morph_score_batch) are re-pinned or agree byte for byte. **Acceptance:** Chart export writes SOUND programs by default (MG-3747 AC-2 default-on); an opt-out remains; the factory, suggest and review byte guards pass with their pins updated explicitly and the change recorded.
