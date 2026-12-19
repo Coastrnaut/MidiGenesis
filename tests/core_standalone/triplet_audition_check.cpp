@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/project.h"
 #include "midigenesis/export/triplet_audition.h"
 
 using namespace mg;
@@ -152,7 +153,7 @@ MG_TEST_MAIN(triplet_audition_check) {
     std::vector<float> partB(buf.samples.begin() + static_cast<long>(pFrame * buf.channels), buf.samples.end());
     TA_CHECK(partA != partB);
     // the song is unchanged
-    TA_CHECK(song == before);
+    TA_CHECK(projectText(song) == projectText(before));
 
     // ---- US2: counts (passage from bar 1 holds the planted collision) ----
     auto whole = audio::tripletVariants(song, {0, 1});

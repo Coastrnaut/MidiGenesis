@@ -10,6 +10,7 @@
 #include <string>
 
 #include "midigenesis/analysis/calibration.h"
+#include "midigenesis/core/project.h"
 
 using namespace mg;
 namespace an = mg::analysis;
@@ -42,13 +43,13 @@ MG_TEST_MAIN(calibration_degenerate_check) {
     for (std::size_t i = 0; i < rich.size(); ++i) {
         CD_CHECK(ids.insert(rich[i].id).second);
         CD_CHECK(!rich[i].provenance.empty());
-        if (i < v1.size()) CD_CHECK(rich[i].id == v1[i].id && rich[i].composition == v1[i].composition);
+        if (i < v1.size()) CD_CHECK(rich[i].id == v1[i].id && projectText(rich[i].composition) == projectText(v1[i].composition));
     }
     for (std::size_t k = 0; k < v1.size(); ++k)
         for (int e = 0; e < 5; ++e) {
             const auto& r = rich[v1.size() + k * 5 + static_cast<std::size_t>(e)];
             CD_CHECK(r.id.rfind(v1[k].id + "_", 0) == 0 && r.style == v1[k].style && r.split == v1[k].split);
-            CD_CHECK(!(r.composition == v1[k].composition));
+            CD_CHECK(projectText(r.composition) != projectText(v1[k].composition));
         }
     auto p1 = an::calibrateMetrics(v1);
     auto p1again = an::calibrateMetrics(an::syntheticCalibrationSet());

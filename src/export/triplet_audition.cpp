@@ -153,7 +153,7 @@ Result<TripletAudition> tripletAudition(const Composition& song, const TripletPa
     auto perc = render(v.value().percussion, opt);
     if (!perc) return perc.error();
     TripletAudition out;
-    out.variants = std::move(v).value();
+    out.variants = v.value();
     out.audio.sampleRate = lead.value().sampleRate;
     out.audio.channels = lead.value().channels;
     out.audio.samples = lead.value().samples;
