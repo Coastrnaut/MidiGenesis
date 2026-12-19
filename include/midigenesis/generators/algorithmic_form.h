@@ -35,6 +35,23 @@ std::string formPlan(const std::string& id, int bars);
 // The notes strategy `id` renders from the same stream the registered strategy receives.
 Result<std::vector<Note>> algorithmicFormStrategy(const std::string& id, const StrategyInput& in, RandomStream& rng);
 
+// MG-1464 sonata plan: the sections of a sonata form realised from one theme pair (see
+// specs/1464-mg-1464-evaluation-form-and-tension-musician-create-part-2). The registered af_sonata strategy is unchanged;
+// song generation uses this entry point when the song's sections form a sonata form.
+struct SonataSpan {
+    std::string label;
+    int bars = 0;
+};
+// True when the labels theme1, theme2, development, recap_theme1 and recap_theme2 are all present.
+bool isSonataForm(const std::vector<std::string>& labels);
+// The role a section label plays: introduction, theme1, transition, theme2, closing, exposition_repeat, development,
+// retransition, recap_theme1, recap_theme2 or coda; any other label is "development".
+std::string sonataRole(const std::string& label);
+// Notes of the whole span [in.startBar, in.startBar + in.bars) with each section playing its role (spec FR-002):
+// theme 1 and theme 2 are drawn once from `rng` (the engine's first two lines); the dominant is four scale steps up.
+// Errors: form.infeasible (engine limits, or section bars not summing to in.bars), form.budget (step budget).
+Result<std::vector<Note>> sonataFormNotes(const std::vector<SonataSpan>& sections, const StrategyInput& in, RandomStream& rng);
+
 // Appends the six MG-244 strategies (af_*). Called at the end of registerBuiltinStrategies.
 void registerAlgorithmicFormStrategies(GeneratorRegistry& r);
 

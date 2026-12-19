@@ -9,6 +9,7 @@
 #include <set>
 
 #include "midigenesis/core/validate.h"
+#include "midigenesis/generators/algorithmic_form.h"
 #include "midigenesis/generators/arrangement_templates.h"
 #include "midigenesis/generators/bass_interaction.h"
 #include "midigenesis/generators/genre_profiles.h"
@@ -577,6 +578,29 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         t.program = lane.program;
         t.engine = rs.strategy;
         auto info = reg.info(rs.strategy).value();
+        // MG-1464: af_sonata in a sonata form realises one plan (one theme pair) over the whole song; each section
+        // below takes its notes from it. A refused plan keeps the per-section route, reported.
+        std::optional<std::vector<Note>> sonataPlan;
+        if (rs.strategy == "af_sonata" && !c.sections.empty() && c.sections.front().startBar == 0) {
+            std::vector<std::string> labels;
+            std::vector<af::SonataSpan> spans;
+            for (const auto& s : c.sections) {
+                labels.push_back(s.label);
+                spans.push_back({s.label, s.bars});
+            }
+            if (af::isSonataForm(labels)) {
+                Section whole{"sonata", "sonata", 0, c.totalBars(), 0.5};
+                StrategyInput win = roleSectionInput(rs, info, ctx, whole, lane, req.roleParams);
+                auto stream = root.substream(t.name + "#sonata");
+                auto plan = af::sonataFormNotes(spans, win, stream);
+                if (plan) {
+                    sonataPlan = std::move(plan).value();
+                    rep.notes.push_back(t.name + ": af_sonata realises the sonata sections");
+                } else {
+                    rep.notes.push_back(t.name + ": sonata plan refused (" + plan.error().code + "); per-section route");
+                }
+            }
+        }
         for (std::size_t si = 0; si < c.sections.size(); ++si) {
             const auto& s = c.sections[si];
             if (s.energy < rs.minEnergy) continue;
@@ -620,7 +644,14 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                     rep.notes.push_back("section " + s.label + ": coordinated bass fell back to " + rs.strategy + " (" + why + ")" +
                                         (req.kickBassBudget > 0 ? "; the bass budget " + std::to_string(req.kickBassBudget) + " does not apply here" : std::string()));
             }
-            auto run = guided ? *guided : runWithFallback(reg, rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
+            std::optional<SectionRun> fromPlan;
+            if (sonataPlan && !guided) {
+                const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+                fromPlan = SectionRun{};
+                for (const auto& n : *sonataPlan)
+                    if (n.start >= a && n.start < b) fromPlan->notes.push_back(n);
+            }
+            auto run = guided ? *guided : fromPlan ? *fromPlan : runWithFallback(reg, rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
             if (run.fallback) {
                 rep.notes.push_back(describeFallback(*run.fallback, t.name, s.label));
                 rep.fallbacks.push_back({t.name, s.label, *run.fallback});
