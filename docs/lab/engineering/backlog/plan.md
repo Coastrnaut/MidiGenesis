@@ -10463,3 +10463,43 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3755 — edit-run rollup, report-only
 
 **Dependency:** MG-3736. **Spec slug:** mg-3755-edit-run-rollup. **Scope:** A report-only rollup of an edit run (titles, checks used, verdicts, gate faults by family) that never ranks titles by CHART score and is never an optimisation target. **Acceptance:** AC-1: a planted run log of 3 titles gives the rollup with counts matching the logs. AC-2: the rollup contains no per-title CHART score ranking.
+
+#### MG-3756 — ENERGY drives the arrangement, with a report-only contrast readout
+
+**Dependency:** MG-3714. **Spec slug:** mg-3756-energy-drives-arrangement. **Scope:** ENERGY changes the arrangement (density, active roles, register spread), not only velocity, and a report-only contrast readout shows the section-to-section contrast; the readout is never a CHART target. **Acceptance:** AC-1: two planted sections with ENERGY 2 and 8 differ in density and active roles, not only velocity. AC-2: the contrast readout lists each section pair. AC-3: no CHART term reads the readout.
+
+#### MG-3757 — MCP creates, revises and commits the song being written by id
+
+**Dependency:** MG-3714. **Spec slug:** mg-3757-mcp-song-create-commit. **Scope:** MCP tools create a song, open it, apply a revision and commit it, addressed by opaque ids with no paths; role tasks stay propose-only and commits go through the song workspace service's validated atomic commit. **Acceptance:** AC-1: over MCP, a planted brief creates a song id, a revision is applied and committed, and reopening shows it. AC-2: no tool accepts or returns a file path. AC-3: a role-scoped session can only propose; its commit is refused.
+
+#### MG-3758 — transactional fill into the next section
+
+**Dependency:** MG-3714. **Spec slug:** mg-3758-transactional-fill. **Scope:** A fill tool writes a fill as one transactional edit into the last bar or bars before the next section, keeping the existing groove notes outside the fill window and refusing on a lock. **Acceptance:** AC-1: a planted 8-bar section gets a 1-bar fill in bar 8 with bars 1-7 byte-identical. AC-2: a locked bar refuses the fill. AC-3: undo restores the exact old revision.
+
+#### MG-3759 — MGL ENDING construct
+
+**Dependency:** MG-3714. **Spec slug:** mg-3759-mgl-ending-construct. **Scope:** MGL gains an ENDING construct (for example ritardando, final hit, fade or button) that the composer renders as the song's last section. **Acceptance:** AC-1: a planted song with ENDING hit ends on one chord hit on the declared beat. AC-2: ENDING fade reduces velocity over the declared bars. AC-3: a song without ENDING is byte-identical to today.
+
+#### MG-3760 — fixed THEME follows a modulation; lint
+
+**Dependency:** MG-3714. **Spec slug:** mg-3760-theme-follows-modulation. **Scope:** A fixed THEME played after a KEY change is transposed to the new key (or kept with an explicit flag), and a lint flags a THEME that clashes with the current key. **Acceptance:** AC-1: a planted song with a modulation plays the theme in the new key. AC-2: with the keep flag it stays and the lint names it. AC-3: songs without modulation are byte-identical.
+
+#### MG-3761 — arrangement template writes an MGL skeleton
+
+**Dependency:** MG-3714. **Spec slug:** mg-3761-template-mgl-skeleton. **Scope:** An arrangement template can be written out as an MGL skeleton (sections, lengths, roles, ENERGY) that validates and composes. **Acceptance:** AC-1: each planted template writes a skeleton that mgl validate accepts. AC-2: composing the skeleton gives the template's sections in order.
+
+#### MG-3762 — kick/bass lock as a chart edit that never drops notes
+
+**Dependency:** MG-3714. **Spec slug:** mg-3762-kick-bass-lock-edit. **Scope:** The kick/bass lock becomes a chart edit that moves bass onsets toward kick onsets within a window and never deletes a bass note. **Acceptance:** AC-1: on a planted groove, bass onsets within the window align to kicks. AC-2: the bass note count is unchanged. AC-3: notes outside the window are untouched.
+
+#### MG-3763 — GENRE in MGL changes generation
+
+**Dependency:** MG-3743. **Spec slug:** mg-3763-mgl-genre-effective. **Scope:** GENRE funk (and every listed genre) in MGL selects the genre preset for generation, or the validator reports that it is ignored. **Acceptance:** AC-1: a planted song with GENRE funk composes with the funk preset. AC-2: an unknown genre gives a validator note. AC-3: songs without GENRE are byte-identical.
+
+#### MG-3764 — _overlap tracks no longer split lanes on export
+
+**Dependency:** MG-3714. **Spec slug:** mg-3764-overlap-track-split. **Scope:** Overlapping notes in one lane are exported without splitting the lane into an _overlap track (or the split is opt-in and named in the summary). **Acceptance:** AC-1: a planted lane with two overlapping notes exports as one track. AC-2: the summary names any opt-in split.
+
+#### MG-3765 — section selectors like chorus[last]
+
+**Dependency:** MG-3748. **Spec slug:** mg-3765-section-selectors-last. **Scope:** Section selectors accept chorus[last], chorus[2] and similar across the CLI and MCP. **Acceptance:** AC-1: chorus[last] and chorus[N] select the planted sections. AC-2: an index out of range is a bad-argument error.

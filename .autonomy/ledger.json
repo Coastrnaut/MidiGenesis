@@ -186379,7 +186379,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T04:34:45+00:00",
+      "updated_utc": "2026-12-19T04:58:15+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -186387,7 +186387,8 @@
       "notes": [
         "research chart2 section 18; owner re-lock card (section 17 remedy); needs owner approval before merge",
         "owner decision 302 (via PM, 2026-12-19, with Music's range fix): bass 23-67; synth basses open like pads (no bounds); guitar 35-88 with industrial lead guitar up to 91; winds and brass per GM program; pads open; piano unchanged; a source cited per bound. Built on one branch with MG-3716/3718/3721/3724 and the max(15%, 1 note) floor; one combined section 9 rerun; research rules, then owner re-lock card; nothing on main before.",
-        "Research proposal P3 (proposals-20261219.md) folded in: lane role comes from the GM program, not the role word; a planted lane named winds with a bass program gets bass bounds; a per-lane role census of v1 is reported and no lane range margin exceeds 12 st without a role diagnostic."
+        "Research proposal P3 (proposals-20261219.md) folded in: lane role comes from the GM program, not the role word; a planted lane named winds with a bass program gets bass bounds; a per-lane role census of v1 is reported and no lane range margin exceeds 12 st without a role diagnostic.",
+        "Music suggestion MS-34 (batch 4, WRITING-FINDINGS.md S9) folded in: a declared tuning such as drop-D widens that lane's range bound by the tuning offset, so it does not trip the range gate."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -187319,9 +187320,289 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3756",
+      "name": "ENERGY drives the arrangement, with a report-only contrast readout",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3714"
+      ],
+      "slug": "mg-3756-energy-drives-arrangement",
+      "spec_path": "specs/3756-mg-3756-energy-drives-arrangement",
+      "scope": "ENERGY changes the arrangement (density, active roles, register spread), not only velocity, and a report-only contrast readout shows the section-to-section contrast; the readout is never a CHART target",
+      "acceptance": "AC-1: two planted sections with ENERGY 2 and 8 differ in density and active roles, not only velocity. AC-2: the contrast readout lists each section pair. AC-3: no CHART term reads the readout",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:58:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 4 (owner decision 306), music-suggestions/SUGGESTIONS.md; steps and acceptance in music-testdrive/writing-f720663c14/WRITING-FINDINGS.md (spec takes them verbatim, planted fixtures only) MS-26 (P1, S1)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3757",
+      "name": "MCP creates, revises and commits the song being written by id",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3714"
+      ],
+      "slug": "mg-3757-mcp-song-create-commit",
+      "spec_path": "specs/3757-mg-3757-mcp-song-create-commit",
+      "scope": "MCP tools create a song, open it, apply a revision and commit it, addressed by opaque ids with no paths; role tasks stay propose-only and commits go through the song workspace service's validated atomic commit",
+      "acceptance": "AC-1: over MCP, a planted brief creates a song id, a revision is applied and committed, and reopening shows it. AC-2: no tool accepts or returns a file path. AC-3: a role-scoped session can only propose; its commit is refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:58:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 4 (owner decision 306), music-suggestions/SUGGESTIONS.md; steps and acceptance in music-testdrive/writing-f720663c14/WRITING-FINDINGS.md (spec takes them verbatim, planted fixtures only) MS-27 (P1, S3)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3758",
+      "name": "transactional fill into the next section",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3714"
+      ],
+      "slug": "mg-3758-transactional-fill",
+      "spec_path": "specs/3758-mg-3758-transactional-fill",
+      "scope": "A fill tool writes a fill as one transactional edit into the last bar or bars before the next section, keeping the existing groove notes outside the fill window and refusing on a lock",
+      "acceptance": "AC-1: a planted 8-bar section gets a 1-bar fill in bar 8 with bars 1-7 byte-identical. AC-2: a locked bar refuses the fill. AC-3: undo restores the exact old revision",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:58:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 4 (owner decision 306), music-suggestions/SUGGESTIONS.md; steps and acceptance in music-testdrive/writing-f720663c14/WRITING-FINDINGS.md (spec takes them verbatim, planted fixtures only) MS-28 (P1, S4)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3759",
+      "name": "MGL ENDING construct",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3714"
+      ],
+      "slug": "mg-3759-mgl-ending-construct",
+      "spec_path": "specs/3759-mg-3759-mgl-ending-construct",
+      "scope": "MGL gains an ENDING construct (for example ritardando, final hit, fade or button) that the composer renders as the song's last section",
+      "acceptance": "AC-1: a planted song with ENDING hit ends on one chord hit on the declared beat. AC-2: ENDING fade reduces velocity over the declared bars. AC-3: a song without ENDING is byte-identical to today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:58:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 4 (owner decision 306), music-suggestions/SUGGESTIONS.md; steps and acceptance in music-testdrive/writing-f720663c14/WRITING-FINDINGS.md (spec takes them verbatim, planted fixtures only) MS-29 (P1, S7)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3760",
+      "name": "fixed THEME follows a modulation; lint",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3714"
+      ],
+      "slug": "mg-3760-theme-follows-modulation",
+      "spec_path": "specs/3760-mg-3760-theme-follows-modulation",
+      "scope": "A fixed THEME played after a KEY change is transposed to the new key (or kept with an explicit flag), and a lint flags a THEME that clashes with the current key",
+      "acceptance": "AC-1: a planted song with a modulation plays the theme in the new key. AC-2: with the keep flag it stays and the lint names it. AC-3: songs without modulation are byte-identical",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:58:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 4 (owner decision 306), music-suggestions/SUGGESTIONS.md; steps and acceptance in music-testdrive/writing-f720663c14/WRITING-FINDINGS.md (spec takes them verbatim, planted fixtures only) MS-30 (P1, S8)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3761",
+      "name": "arrangement template writes an MGL skeleton",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3714"
+      ],
+      "slug": "mg-3761-template-mgl-skeleton",
+      "spec_path": "specs/3761-mg-3761-template-mgl-skeleton",
+      "scope": "An arrangement template can be written out as an MGL skeleton (sections, lengths, roles, ENERGY) that validates and composes",
+      "acceptance": "AC-1: each planted template writes a skeleton that mgl validate accepts. AC-2: composing the skeleton gives the template's sections in order",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:58:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 4 (owner decision 306), music-suggestions/SUGGESTIONS.md; steps and acceptance in music-testdrive/writing-f720663c14/WRITING-FINDINGS.md (spec takes them verbatim, planted fixtures only) MS-31 (P2, S2)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3762",
+      "name": "kick/bass lock as a chart edit that never drops notes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3714"
+      ],
+      "slug": "mg-3762-kick-bass-lock-edit",
+      "spec_path": "specs/3762-mg-3762-kick-bass-lock-edit",
+      "scope": "The kick/bass lock becomes a chart edit that moves bass onsets toward kick onsets within a window and never deletes a bass note",
+      "acceptance": "AC-1: on a planted groove, bass onsets within the window align to kicks. AC-2: the bass note count is unchanged. AC-3: notes outside the window are untouched",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:58:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 4 (owner decision 306), music-suggestions/SUGGESTIONS.md; steps and acceptance in music-testdrive/writing-f720663c14/WRITING-FINDINGS.md (spec takes them verbatim, planted fixtures only) MS-32 (P2, S5)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3763",
+      "name": "GENRE in MGL changes generation",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3743"
+      ],
+      "slug": "mg-3763-mgl-genre-effective",
+      "spec_path": "specs/3763-mg-3763-mgl-genre-effective",
+      "scope": "GENRE funk (and every listed genre) in MGL selects the genre preset for generation, or the validator reports that it is ignored",
+      "acceptance": "AC-1: a planted song with GENRE funk composes with the funk preset. AC-2: an unknown genre gives a validator note. AC-3: songs without GENRE are byte-identical",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:58:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 4 (owner decision 306), music-suggestions/SUGGESTIONS.md; steps and acceptance in music-testdrive/writing-f720663c14/WRITING-FINDINGS.md (spec takes them verbatim, planted fixtures only) MS-33 (P2, S6)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3764",
+      "name": "_overlap tracks no longer split lanes on export",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3714"
+      ],
+      "slug": "mg-3764-overlap-track-split",
+      "spec_path": "specs/3764-mg-3764-overlap-track-split",
+      "scope": "Overlapping notes in one lane are exported without splitting the lane into an _overlap track (or the split is opt-in and named in the summary)",
+      "acceptance": "AC-1: a planted lane with two overlapping notes exports as one track. AC-2: the summary names any opt-in split",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:58:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 4 (owner decision 306), music-suggestions/SUGGESTIONS.md; steps and acceptance in music-testdrive/writing-f720663c14/WRITING-FINDINGS.md (spec takes them verbatim, planted fixtures only) MS-35 (P2, S10)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3765",
+      "name": "section selectors like chorus[last]",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3748"
+      ],
+      "slug": "mg-3765-section-selectors-last",
+      "spec_path": "specs/3765-mg-3765-section-selectors-last",
+      "scope": "Section selectors accept chorus[last], chorus[2] and similar across the CLI and MCP",
+      "acceptance": "AC-1: chorus[last] and chorus[N] select the planted sections. AC-2: an index out of range is a bad-argument error",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-19T04:58:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music suggestion batch 4 (owner decision 306), music-suggestions/SUGGESTIONS.md; steps and acceptance in music-testdrive/writing-f720663c14/WRITING-FINDINGS.md (spec takes them verbatim, planted fixtures only) MS-36 (P3, S11); CLI consistency group"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T04:48:28+00:00",
+  "updated_utc": "2026-12-19T04:58:17+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -187537,7 +187818,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2469,
+    "count": 2479,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
