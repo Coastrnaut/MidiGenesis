@@ -1,113 +1,76 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: The studio's production MIDI export equals `midi-export`, report included
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/w1-g021-export` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1517-mg-1517-exported-midi-or-package-musician-create-part-1-of-2/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The guided export (MG-524) already writes its MIDI files through `exportProductionMidi`, the function `midi-export` calls, but it
+throws away the MG-830 export report of the song file. The result gains that report and the name of the song file; one shared
+function gives the report lines that `printMidiExportReport` prints, the command keeps printing them and the dialog shows them
+in its status text. A CTest script exports one song both ways (the core assistant through a test program, the real
+`midigenesis midi-export`) and compares the file trees by SHA-256 and the report lines.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, Apple Clang), CMake 3.25 scripts for the test
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (`exporter::runAssistantExport`, `exportProductionMidi`, `midiExportReportLines`); Qt 6 Widgets only in
+the dialog (src/gui)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files in the chosen folder; nothing new
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `backlog.cap_0172.ac01_studio_export_production_midi` (CMake script + `mg_core_tests export_guard_check`);
+the existing export assistant tests stay unchanged
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS development
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop app + CLI over a Qt-free core
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none new (one more vector copy per export)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: mg_core stays Qt-free; the files written by both paths are unchanged byte for byte; offline
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 2 core files, 1 GUI file, 1 CLI call site, 1 test program mode, 1 test script
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: no new dependency. PASS
+- II Offline deterministic core: core change is a returned value only; outputs unchanged. PASS
+- III Modular engines: report built in mg_core, shown by the GUI. PASS
+- IV Verified MIDI correctness: the test compares the bytes of both exports. PASS
+- V Proportionate verification: one focused test plus the existing export tests of the touched area. PASS
+- VI/VII: no claims, no data. PASS
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1517-mg-1517-exported-midi-or-package-musician-create-part-1-of-2/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/report-lines.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/export/export_assistant.h   AssistantResult: songFile, midiReport
+include/midigenesis/export/package.h            midiExportReportText(target, report)
+src/export/export_assistant.cpp                 keeps the production report
+src/export/package.cpp                          printMidiExportReport uses midiExportReportText
+src/gui/export_assistant_dialog.cpp             shows the lines in the status text
+tests/core_standalone/export_guard_check.cpp    mode studio_production
+tests/cli/export_studio_production.cmake        the comparison
+tests/core/CMakeLists.txt                       registers the test
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: existing modules; no new library or target.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
