@@ -34,7 +34,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T008 Build mg_core_tests and mg_qt_tests; run `backlog\.cap_0014\.|backlog\.cap_0014\.ac01|test_claude_connect|test_credentials` and record the results in quickstart.md
+- [ ] T008 Build mg_core_tests and mg_qt_tests; run `backlog\.cap_0014\.|test_claude_connect|test_credentials` and record the results in quickstart.md
 
 ## Dependencies
 
