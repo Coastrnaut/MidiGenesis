@@ -9,7 +9,7 @@ SpellingExplanation explainSpelling(const ChordEvent& chord, const KeySignature&
 std::string harmonyTooltip();
 std::vector<HarmonyPassage> harmonyPassages(const HarmonyOverlay& overlay);
 std::string harmonyStateName(BarHarmonyState s);
-std::string harmonyPassageText(const std::vector<HarmonyPassage>& passages);   // "<state>: bar <first> (<n> bars)" per line
+std::string harmonyPassageText(const std::vector<HarmonyPassage>& passages);   // "<state>: bar <first> (<n> bar|bars)" per line
 ```
 
 Errors of `chooseAnalysedChord`: `harmony.bad_bar` (outside the overlay), `harmony.no_analysis` (bar not Analysed).
