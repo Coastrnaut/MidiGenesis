@@ -7,6 +7,16 @@
 zero-length notes, and in the locked genres 51 of 70 of them are refused at C0 by fault_rise or gate_term). The chart
 writer refuses or diagnoses a zero-duration note; it never writes one silently.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Should the writer refuse, drop or diagnose a zero-length note? → A: Diagnose and keep writing it. Refusing or
+  dropping would break MG-3714's faithful round trip of a source file that holds such notes; the named warning makes
+  every one visible (research P2 allows "refuses or diagnoses"; reversible lead decision).
+- Q: One diagnostic per note or per lane? → A: Per lane, with count and first tick, so a file with hundreds of them stays
+  readable.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A zero-length note is named (Priority: P1)
