@@ -35,3 +35,9 @@ tests/composer.cmake    # album.hook_links
 
 Phase 0 [research.md](research.md); Phase 1 [data-model.md](data-model.md), [contracts/album-hook-links.md](contracts/album-hook-links.md),
 [quickstart.md](quickstart.md). Post-design constitution check unchanged.
+
+## Plan step (Skill tool, 2026-12-19)
+
+Re-run through `/speckit-plan`: no NEEDS CLARIFICATION; the constitution check passes before and after design (Qt-free
+core, offline, seeded, canonical JSON); research.md, data-model.md, contracts and quickstart.md agree with the spec. No
+artifact changed.
