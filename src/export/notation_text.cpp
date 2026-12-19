@@ -166,7 +166,10 @@ Result<TextNotation> toTextNotation(const Composition& c) {
             pitchSum += n.pitch;
             songEnd = std::max(songEnd, g.end);
         }
-        std::sort(notes.begin(), notes.end(), [](const GridNote& a, const GridNote& b) { return a.start != b.start ? a.start < b.start : a.pitch > b.pitch; });
+        std::sort(notes.begin(), notes.end(), [](const GridNote& a, const GridNote& b) {
+            if (a.start != b.start) return a.start < b.start;
+            return a.pitch != b.pitch ? a.pitch > b.pitch : a.end < b.end;
+        });
         const bool bass = pitchSum < 60LL * static_cast<long long>(notes.size());
         std::vector<Voice> mine;
         for (const auto& n : notes) {

@@ -9,6 +9,7 @@ src/analysis/adherence/adherence_instrument.cpp	1	values	names or ids (text)	std
 src/analysis/adherence/adherence_instrument.cpp	1	values	whole numbers	std::sort(pcs.begin(), pcs.end());
 src/analysis/adherence/adherence_instrument.cpp	1	values	whole numbers	std::sort(v.begin(), v.end());
 src/analysis/adherence/structure_adherence.cpp	1	values	whole numbers	std::sort(bounds.begin(), bounds.end());
+src/analysis/album/album_hook_links.cpp	1	total	MG-1879: one candidate per fingerprint unit (map keys), so the unit decides every tie	std::sort(cands.begin(), cands.end(), [](const Candidate& a, const Candidate& b) {
 src/analysis/album/album_links.cpp	1	values	whole numbers	std::sort(all.begin(), all.end());
 src/analysis/album/album_links.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(rates.begin(), rates.end());
 src/analysis/album/album_links.cpp	1	values	whole numbers	std::sort(v.begin(), v.end());
@@ -119,6 +120,7 @@ src/export/channel_plan.cpp	1	values	MG-3582: control events ordered by every fi
 src/export/channel_plan.cpp	1	values	MG-3582: sounding notes ordered by key, start and end, every field they hold	std::sort(v.begin(), v.end(), [](const Sounding& x, const Sounding& y) {
 src/export/fluidsynth.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
 src/export/lane_export.cpp	1	values	whole numbers: start, length and key	std::sort(v.begin(), v.end());
+src/export/notation_text.cpp	1	values	MG-1517: start, pitch and end, every member of GridNote	std::sort(notes.begin(), notes.end(), [](const GridNote& a, const GridNote& b) {
 src/export/package.cpp	1	values	whole numbers	for (auto& l : copies) { std::sort(l.pitches.begin(), l.pitches.end()); layers.push_back(std::move(l)); }
 src/export/package.cpp	1	values	whole numbers	std::nth_element(pitches.begin(), pitches.begin() + static_cast<std::ptrdiff_t>(pitches.size() / 2), pitches.end());
 src/export/package.cpp	1	total	the time map holds one tempo change per tick	std::sort(laterTempi.begin(), laterTempi.end(), [](const TempoChange& a, const TempoChange& b) { return a.tick < b.tick; });
@@ -149,6 +151,7 @@ src/generators/harmonize.cpp	1	values	whole numbers	std::sort(pitches.begin(), p
 src/generators/melody_search.cpp	1	total	the callers pass one band per phrase start	std::sort(bands.begin(), bands.end(), [](const PhraseBand& a, const PhraseBand& b) { return a.start < b.start; });
 src/generators/melody_search.cpp	2	values	whole numbers	std::sort(starts.begin(), starts.end());
 src/generators/preset_alias.cpp	1	total	the phrase decides last; core.preset_aliases keeps phrases unique	std::sort(matches.begin(), matches.end(), [](const Match& a, const Match& b) {
+src/generators/preview_apply.cpp	1	not-output	MG-1608: notes tied on start, pitch, duration and velocity are compared only by that key, and the written notes stay in the track as applied	std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return noteKey(a) < noteKey(b); });
 src/generators/recipe_lifecycle.cpp	1	total	an entry with the same recipe, version and use case is removed first	std::sort(v.begin(), v.end(), [](const LifecycleEntry& a, const LifecycleEntry& b) {
 src/generators/region_context.cpp	1	values	whole numbers	std::sort(side.otherOnsets.begin(), side.otherOnsets.end());
 src/generators/rhythm_arrangement.cpp	1	values	whole numbers	std::sort(tones.begin(), tones.end());
