@@ -915,11 +915,11 @@
     {
       "kind": "cli",
       "name": "target check",
-      "owner": "MG-3715",
+      "owner": "MG-3716",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/3715-mg-3715-v4-fault-target",
+      "spec_path": "specs/3716-mg-3716-v4-gate-matching",
       "support": "supported"
     },
     {
