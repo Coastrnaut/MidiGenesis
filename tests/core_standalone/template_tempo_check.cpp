@@ -1,0 +1,136 @@
+// MG-1585 backlog.cap_0211.ac02_template_keeps_tempo_ramp: applying an arrangement template (MG-442) that places an
+// outro keeps the outro's ritardando on the placed outro and leaves the original song's tempo map untouched. A repeated
+// short source carries its tempo points in every repeat (none past the section's end); a single-tempo song keeps one
+// tempo point. Qt-free, offline, deterministic.
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "midigenesis/arrange/templates.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+using namespace mg;
+using namespace mg::arrange;
+
+namespace {
+
+constexpr Tick B = 1920;  // 4/4 at 480 ppq
+constexpr Tick Q = 480;
+
+Section sec(const char* label, const char* type, int start, int bars, double energy) {
+    Section s;
+    s.label = label;
+    s.type = type;
+    s.startBar = start;
+    s.bars = bars;
+    s.energy = energy;
+    return s;
+}
+
+gen::TemplateSection tsec(const char* label, const char* type, int bars, double energy) {
+    gen::TemplateSection s;
+    s.label = label;
+    s.type = type;
+    s.bars = bars;
+    s.energy = energy;
+    return s;
+}
+
+// intro bars 0-3, verse 4-7, outro 8-11; 100 BPM, the outro slowing to 90, 80, 70 on beats 2-4 of its last bar.
+Composition song(bool ramp) {
+    Composition c;
+    c.title = "tempo fixture";
+    c.timeMap.setTempo(0, 100.0);
+    c.sections = {sec("intro", "intro", 0, 4, 0.3), sec("verse", "verse", 4, 4, 0.5), sec("outro", "outro", 8, 4, 0.3)};
+    Track tr;
+    tr.id = c.allocateId();
+    tr.name = "keys";
+    tr.role = TrackRole::Piano;
+    tr.channel = 0;
+    for (int bar = 0; bar < 12; ++bar) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = bar * B;
+        n.duration = Q;
+        n.pitch = 60 + bar;
+        tr.notes.push_back(n);
+    }
+    c.tracks.push_back(tr);
+    if (ramp) {
+        c.timeMap.setTempo(11 * B + Q, 90.0);
+        c.timeMap.setTempo(11 * B + 2 * Q, 80.0);
+        c.timeMap.setTempo(11 * B + 3 * Q, 70.0);
+    }
+    return c;
+}
+
+gen::ArrangementTemplate form(std::vector<gen::TemplateSection> sections) {
+    gen::ArrangementTemplate t;
+    t.id = "tempo_form";
+    t.name = "Tempo form";
+    t.family = "test";
+    t.description = "test-only form";
+    t.sources = "test";
+    t.historical = true;  // test-only: no declared window
+    t.sections = std::move(sections);
+    return t;
+}
+
+bool sameTempos(const TimeMap& a, const TimeMap& b) {
+    if (a.tempos().size() != b.tempos().size()) return false;
+    for (std::size_t i = 0; i < a.tempos().size(); ++i)
+        if (a.tempos()[i].tick != b.tempos()[i].tick || a.tempos()[i].microsPerQuarter != b.tempos()[i].microsPerQuarter) return false;
+    return true;
+}
+
+}  // namespace
+
+MG_TEST_MAIN(template_tempo_check) {
+    // SC-001 / SC-002: intro 4, verse 4, outro 4, then a closing verse; the outro is placed at bars 8-11 of the result
+    // and the verse after it starts back at 100 BPM.
+    {
+        const Composition s = song(true);
+        const TimeMap before = s.timeMap;
+        auto r = adaptToTemplate(s, form({tsec("intro", "intro", 4, 0.3), tsec("verse", "verse", 4, 0.5), tsec("outro", "outro", 4, 0.3),
+                                          tsec("verse2", "verse", 4, 0.5)}));
+        CHECK(r.ok());
+        const auto& a = r.value();
+        const TimeMap& tm = a.result.timeMap;
+        CHECK(a.sections[2].sourceLabel == "outro");
+        CHECK(tm.bpmAt(11 * B + Q) == 90.0 && tm.bpmAt(11 * B + 2 * Q) == 80.0 && tm.bpmAt(11 * B + 3 * Q) == 70.0);  // 3 of 3
+        CHECK(tm.bpmAt(0) == 100.0 && tm.bpmAt(8 * B) == 100.0 && tm.bpmAt(11 * B) == 100.0);
+        CHECK(tm.bpmAt(12 * B) == 100.0 && tm.bpmAt(16 * B - 1) == 100.0);  // the closing verse at its own tempo
+        CHECK(tm.tempos().size() == 5);  // 100, 90, 80, 70, 100
+        CHECK(sameTempos(s.timeMap, before));  // the original is untouched
+        bool carriedNotice = false, droppedNotice = false;
+        for (const auto& n : a.notices) {
+            if (n.find("3 tempo change(s) carried") != std::string::npos) carriedNotice = true;
+            if (n.find("dropped") != std::string::npos && n.find("tempo") != std::string::npos) droppedNotice = true;
+        }
+        CHECK(carriedNotice && !droppedNotice);
+        std::printf("placed outro: 90/80/70 BPM at bar 12 beats 2-4, the rest at 100 BPM; original map unchanged (%zu points)\n", before.tempos().size());
+    }
+    // The outro placed first and twice as long (two repeats): each repeat carries the ramp; a 6-bar outro cuts the
+    // second repeat after 2 bars, so its ramp (in the source's last bar) is not placed.
+    {
+        const Composition s = song(true);
+        auto twice = adaptToTemplate(s, form({tsec("outro", "outro", 8, 0.3), tsec("verse", "verse", 4, 0.5)}));
+        CHECK(twice.ok());
+        const TimeMap& t2 = twice.value().result.timeMap;
+        CHECK(t2.bpmAt(3 * B + 3 * Q) == 70.0 && t2.bpmAt(4 * B) == 100.0 && t2.bpmAt(7 * B + 3 * Q) == 70.0 && t2.bpmAt(8 * B) == 100.0);
+        auto cut = adaptToTemplate(s, form({tsec("outro", "outro", 6, 0.3), tsec("verse", "verse", 4, 0.5)}));
+        CHECK(cut.ok());
+        const TimeMap& t3 = cut.value().result.timeMap;
+        CHECK(t3.bpmAt(3 * B + 3 * Q) == 70.0 && t3.bpmAt(4 * B) == 100.0 && t3.bpmAt(6 * B - 1) == 100.0 && t3.tempos().size() == 4);
+    }
+    // SC-003: a single-tempo song keeps one tempo point.
+    {
+        auto r = adaptToTemplate(song(false), form({tsec("intro", "intro", 4, 0.3), tsec("outro", "outro", 8, 0.3)}));
+        CHECK(r.ok() && r.value().result.timeMap.tempos().size() == 1 && r.value().result.timeMap.bpmAt(0) == 100.0);
+    }
+    std::printf("template_tempo_check: OK\n");
+    return 0;
+}

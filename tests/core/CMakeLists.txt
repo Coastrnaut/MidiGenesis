@@ -334,6 +334,12 @@ target_link_libraries(performance_curves_check PRIVATE mg_core)
 mg_apply_flags(performance_curves_check)
 add_test(NAME backlog.cap_0535b.ac01_propose_tempo_pedal_cc_curves COMMAND mg_core_tests performance_curves_check)
 set_tests_properties(backlog.cap_0535b.ac01_propose_tempo_pedal_cc_curves PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "performance_curves_check: OK")
+# MG-1585 arrangement templates keep the tempo map of placed sections (CAP-0211 part 2).
+mg_test_program(mg_core_tests template_tempo_check core_standalone/template_tempo_check.cpp)
+target_link_libraries(template_tempo_check PRIVATE mg_core)
+mg_apply_flags(template_tempo_check)
+add_test(NAME backlog.cap_0211.ac02_template_keeps_tempo_ramp COMMAND mg_core_tests template_tempo_check)
+set_tests_properties(backlog.cap_0211.ac02_template_keeps_tempo_ramp PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "template_tempo_check: OK")
 # MG-828: Qt-free online-offer withdraw (a cancelled connection journey restores the recorded mode, choice and
 # provider without an announcement; refused after connect/fallback and for an inconsistent snapshot; every preset).
 mg_test_program(mg_core_tests r6_online_offer_withdraw_check core_standalone/r6_online_offer_withdraw_check.cpp)
