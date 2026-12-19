@@ -288,6 +288,37 @@ add_test(NAME cli.occurrence_lock
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/occurrence_lock"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/occurrence_lock.cmake")
 set_tests_properties(cli.occurrence_lock PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_lock: OK" TIMEOUT 300)
+# MG-3748: lane codes and --hook selectors (pattern, NAME[K], bar range) and `occurrences list`.
+add_test(NAME cli.occurrence_selectors
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/occurrence_selectors"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/occurrence_selectors.cmake")
+set_tests_properties(cli.occurrence_selectors PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_selectors: OK" TIMEOUT 300)
+# MG-3749: exit 2 for bad arguments and 5 for refusals by a rule on the chart commands and analyze.
+add_test(NAME cli.exit_codes
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/exit_codes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/exit_codes.cmake")
+set_tests_properties(cli.exit_codes PROPERTIES PASS_REGULAR_EXPRESSION "exit_codes: OK" TIMEOUT 300)
+# MG-3750: per-command --help, quiet stderr and stdout lines of at most 4096 bytes on the chart commands.
+add_test(NAME cli.help_output
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/help_output" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/help_output.cmake")
+set_tests_properties(cli.help_output PROPERTIES PASS_REGULAR_EXPRESSION "help_output: OK" TIMEOUT 300)
+# MG-3751: chart-replace refusals name the field or note and its request line; the --help example runs.
+add_test(NAME cli.replace_errors
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/replace_errors" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/replace_errors.cmake")
+set_tests_properties(cli.replace_errors PROPERTIES PASS_REGULAR_EXPRESSION "replace_errors: OK" TIMEOUT 300)
+# MG-3752: a no-op edit keeps the parent's bytes; an edit into another lane's register prints a note.
+add_test(NAME cli.write_noop_overlap
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/write_noop_overlap" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/write_noop_overlap.cmake")
+set_tests_properties(cli.write_noop_overlap PROPERTIES PASS_REGULAR_EXPRESSION "write_noop_overlap: OK" TIMEOUT 300)
+# MG-3765: --section NAME, KIND[N] and KIND[last] in chart-extract, chart-morph and --fit-parent.
+add_test(NAME cli.section_selectors
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/section_selectors" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/section_selectors.cmake")
+set_tests_properties(cli.section_selectors PROPERTIES PASS_REGULAR_EXPRESSION "section_selectors: OK" TIMEOUT 600)
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
@@ -487,6 +518,30 @@ add_test(NAME cli.fault_check
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/fault_check"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/fault_check.cmake")
 set_tests_properties(cli.fault_check PROPERTIES TIMEOUT 600)
+# MG-3718: occurrences join --by-position (no trace) and the measured hook gate of target check (research 16a).
+add_test(NAME cli.occurrences_join_position
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}/target"
+            "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/occurrences_join_position"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/occurrences_join_position.cmake")
+set_tests_properties(cli.occurrences_join_position PROPERTIES PASS_REGULAR_EXPRESSION "occurrences_join_position: OK" TIMEOUT 600)
+# MG-3717: target check|score name the section where each low CHART family is lowest (text and JSON).
+add_test(NAME cli.target_section_lines
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}/target"
+            "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/target_section_lines"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/target_section_lines.cmake")
+set_tests_properties(cli.target_section_lines PROPERTIES PASS_REGULAR_EXPRESSION "target_section_lines: OK" TIMEOUT 600)
+# MG-3722: target lanes lists each lane's program, role word and range family, and writes nothing.
+add_test(NAME cli.target_lanes
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}/target"
+            "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/target_lanes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/target_lanes.cmake")
+set_tests_properties(cli.target_lanes PROPERTIES PASS_REGULAR_EXPRESSION "target_lanes: OK" TIMEOUT 600)
 add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 # MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.
@@ -582,8 +637,9 @@ add_test(NAME cli.analyze_profile_explicit_derived COMMAND midigenesis analyze "
 set_tests_properties(cli.analyze_profile_explicit_derived PROPERTIES FIXTURES_REQUIRED cli_house
     PASS_REGULAR_EXPRESSION "\"profile\": \"downtempo\".*\"source\": \"explicit\"")
 add_test(NAME cli.analyze_profile_unknown COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mgproj" --weights no_such_profile)
+# MG-3749: an unknown --weights profile is a bad argument (exit 2, checked by cli.exit_codes), no longer a report field.
 set_tests_properties(cli.analyze_profile_unknown PROPERTIES FIXTURES_REQUIRED cli_house
-    PASS_REGULAR_EXPRESSION "\"compositeError\": \"no weight profile for 'no_such_profile'")
+    PASS_REGULAR_EXPRESSION "\\[analyze\\.weights\\] --weights no_such_profile: no weight profile for 'no_such_profile'")
 add_test(NAME cli.analyze_profile_default COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mid")
 set_tests_properties(cli.analyze_profile_default PROPERTIES FIXTURES_REQUIRED cli_house
     PASS_REGULAR_EXPRESSION "\"source\": \"default\".*\"profileNote\": \"no preset recorded")

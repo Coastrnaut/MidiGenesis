@@ -36,7 +36,7 @@ inline constexpr double kBandOverlapShare = 0.5;
 const std::vector<std::string>& lintRules();
 
 struct LintFinding {
-    std::string rule;                     // one of lintRules(), or lint.too_many_findings
+    std::string rule;                     // one of lintRules(), lint.theme.key_mismatch (MG-3760) or lint.too_many_findings
     Severity severity = Severity::Warning;  // Error or Warning
     SourceLocation location;              // text input: line/column of the statement; 0 when unknown
     std::string path;                     // plan JSON pointer of the statement ("/tracks/3")

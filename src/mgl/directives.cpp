@@ -193,6 +193,81 @@ std::vector<ControlEvent> controllerCurve(const ControllerCurve& curve, Tick s0,
     return out;
 }
 
+namespace {
+// MG-3759: the pitch of pitch class `pc` in low..high nearest `target` (ties: lower); none when no octave fits.
+std::optional<int> pitchNear(int pc, int target, int low, int high) {
+    std::optional<int> best;
+    for (int p = std::max(0, low); p <= std::min(127, high); ++p)
+        if (((p % 12) + 12) % 12 == pc && (!best || std::abs(p - target) < std::abs(*best - target))) best = p;
+    return best;
+}
+}  // namespace
+
+bool applyEndingHit(std::vector<Note>& notes, Tick barStart, Tick hit, Tick end, TrackRole role, const std::vector<ChordEvent>& chords, int low, int high) {
+    if (notes.empty() || end <= hit) return false;
+    int velocity = 0;
+    const Note* last = nullptr;
+    for (const auto& n : notes) {
+        if (n.start >= barStart && n.start < hit) velocity = std::max(velocity, n.velocity);
+        if (n.start < hit && (!last || n.start > last->start || (n.start == last->start && n.pitch > last->pitch))) last = &n;
+    }
+    if (!last)
+        for (const auto& n : notes)
+            if (!last || n.start > last->start || (n.start == last->start && n.pitch > last->pitch)) last = &n;
+    const int lastPitch = last->pitch;
+    Note proto = *last;  // keeps channel-free fields (articulation, motif id) of the cell's last note
+    proto.motifId.clear();
+    if (velocity == 0) velocity = 100;
+    std::erase_if(notes, [&](const Note& n) { return n.start >= hit; });
+    for (auto& n : notes)
+        if (n.end() > hit) n.duration = hit - n.start;
+    std::erase_if(notes, [](const Note& n) { return n.duration <= 0; });
+    std::vector<int> pitches;
+    const bool drums = role == TrackRole::Drums || role == TrackRole::Percussion;
+    const ChordEvent* chord = nullptr;
+    for (const auto& ch : chords)
+        if (ch.start <= hit && hit < ch.start + ch.duration) chord = &ch;
+    const int middle = (std::max(0, low) + std::min(127, high)) / 2;
+    if (drums) pitches = {36, 49};
+    else if (!chord || chord->pitchClasses.empty()) pitches = {lastPitch};
+    else if (role == TrackRole::Bass) {
+        if (auto p = pitchNear(chord->root, middle, low, high)) pitches = {*p};
+    } else if (role == TrackRole::Piano || role == TrackRole::Pad || role == TrackRole::Strings || role == TrackRole::Guitar ||
+               role == TrackRole::Chords || role == TrackRole::Brass) {
+        std::set<int> chosen;  // distinct pitches, low to high
+        for (int pc : chord->pitchClasses)
+            if (auto p = pitchNear(pc, middle, low, high)) chosen.insert(*p);
+        pitches.assign(chosen.begin(), chosen.end());
+    } else {
+        std::optional<int> best;
+        for (int pc : chord->pitchClasses)
+            if (auto p = pitchNear(pc, lastPitch, low, high); p && (!best || std::abs(*p - lastPitch) < std::abs(*best - lastPitch) ||
+                                                                    (std::abs(*p - lastPitch) == std::abs(*best - lastPitch) && *p < *best)))
+                best = p;
+        pitches = {best.value_or(lastPitch)};
+    }
+    for (int p : pitches) {
+        Note n = proto;
+        n.id = 0;
+        n.locked = false;
+        n.start = hit;
+        n.duration = end - hit;
+        n.pitch = std::clamp(p, 0, 127);
+        n.velocity = std::clamp(velocity, 1, 127);
+        notes.push_back(n);
+    }
+    return true;
+}
+
+void applyEndingFade(std::vector<Note>& notes, Tick from, Tick end) {
+    if (end <= from) return;
+    for (auto& n : notes) {
+        if (n.start < from || n.start >= end) continue;
+        const double t = double(n.start - from) / double(end - from);
+        n.velocity = std::clamp(static_cast<int>(std::lround(n.velocity * (1.0 - 0.8 * t))), 1, 127);
+    }
+}
+
 void applyVelocityCurve(std::vector<Note>& notes, const MusicalTimeline& tl, int startBar, int bars, int from, int to) {
     std::map<int, std::vector<Note*>> inBar;  // bar of the section, from 0; -1 = before it
     for (auto& n : notes) {

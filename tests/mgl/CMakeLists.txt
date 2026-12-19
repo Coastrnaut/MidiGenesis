@@ -483,6 +483,13 @@ mg_apply_flags(chart_empty_take_check)
 add_test(NAME core.chart_empty_take COMMAND mg_core_tests chart_empty_take_check)
 set_tests_properties(core.chart_empty_take PROPERTIES PASS_REGULAR_EXPRESSION "chart_empty_take_check: OK" TIMEOUT 300)
 
+# MG-3726 (research P2): a zero-length verbatim note is written with the named warning chart.write.zero_length_note.
+mg_test_program(mg_core_tests chart_zero_length_check mgl/chart_zero_length_check.cpp)
+target_link_libraries(chart_zero_length_check PRIVATE mg_core)
+mg_apply_flags(chart_zero_length_check)
+add_test(NAME mgl.chart_zero_length_diagnostic COMMAND mg_core_tests chart_zero_length_check)
+set_tests_properties(mgl.chart_zero_length_diagnostic PROPERTIES PASS_REGULAR_EXPRESSION "chart_zero_length_check: OK" TIMEOUT 300)
+
 # MG-3681: regression cases of the week's failures as product guards (tier_gate, never full or windows_only).
 mg_test_program(mg_core_tests regress_term_set_check mgl/regress_term_set_check.cpp)
 target_link_libraries(regress_term_set_check PRIVATE mg_core)
@@ -495,3 +502,32 @@ target_link_libraries(chart_import_check PRIVATE mg_mcp mg_core)
 mg_apply_flags(chart_import_check)
 add_test(NAME core.chart_import COMMAND mg_core_tests chart_import_check)
 set_tests_properties(core.chart_import PROPERTIES PASS_REGULAR_EXPRESSION "chart_import_check: OK" TIMEOUT 300)
+# MG-3756, MG-3758, MG-3759, MG-3760, MG-3761: ARRANGE ENERGY and the contrast readout, a transactional fill, ENDING, KEY_CHANGE and
+# MGL skeletons from arrangement templates (specs/3756-*, 3758-*, 3759-*, 3760-*, 3761-*). Planted plans only.
+mg_test_program(mg_core_tests mgl_arrange_group_check core_standalone/mgl_arrange_group_check.cpp)
+target_link_libraries(mgl_arrange_group_check PRIVATE mg_core)
+mg_apply_flags(mgl_arrange_group_check)
+foreach(_mg3756_case IN ITEMS energy:energy_rest_thin_double energy_off:energy_off_unchanged contrast:contrast_pairs fill:fill_keeps_groove
+        fill_lock:fill_lock_refused fill_undo:fill_undo ending_hit:ending_hit ending_fade:ending_fade ending_checks:ending_checks
+        key_follow:key_follow key_keep:key_keep_lint key_none:key_no_modulation key_dorian:key_dorian_planted scaffold_validate:scaffold_all_validate
+        scaffold_compile:scaffold_compiles_in_order)
+    string(REPLACE ":" ";" _mg3756_pair "${_mg3756_case}")
+    list(GET _mg3756_pair 0 _mg3756_arg)
+    list(GET _mg3756_pair 1 _mg3756_name)
+    add_test(NAME mgl.arrange.${_mg3756_name} COMMAND mg_core_tests mgl_arrange_group_check ${_mg3756_arg})
+    set_tests_properties(mgl.arrange.${_mg3756_name} PROPERTIES PASS_REGULAR_EXPRESSION "mgl_arrange_group_check ${_mg3756_arg}: OK")
+endforeach()
+add_test(NAME mgl.arrange.contrast_guard COMMAND ${CMAKE_COMMAND} "-DSRC=${PROJECT_SOURCE_DIR}" "-DWORK=${MG_MGL_OUT}/contrast_guard"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/mgl/contrast_guard.cmake")
+set_tests_properties(mgl.arrange.contrast_guard PROPERTIES PASS_REGULAR_EXPRESSION "contrast_guard: OK")
+mg_mgl_cli(contrast_text 0 "mgl|contrast|${MG_MGL_FX}/arrange/energy.mgl" "-DREGEX=pair LOW -> HIGH energy 0.20 -> 0.80 playing 3 -> 4")
+mg_mgl_cli(contrast_json 0 "mgl|contrast|${MG_MGL_FX}/arrange/energy.mgl|--seed|3|--json" "-DREGEX=\"contrast_below_intent\": false")
+mg_mgl_cli(scaffold_stdout 0 "mgl|scaffold|--template|song_radio_single|--key|D_MINOR" "-DREGEX=KEY D_MINOR")
+mg_mgl_cli(scaffold_unknown 2 "mgl|scaffold|--template|no_such_form" "-DREGEX=mgl.scaffold.unknown_template")
+mg_mgl_cli(arrange_energy_project 0 "mgl|compile|${MG_MGL_FX}/arrange/energy.mgl|--seed|1|--out|${MG_MGL_OUT}/arrange_energy.mid|--project|${MG_MGL_OUT}/arrange_energy.mgproj")
+set_tests_properties(cli.mgl_arrange_energy_project PROPERTIES FIXTURES_SETUP mgl_arrange_project)
+mg_mgl_cli(fill_dry_run 0 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT}/arrange_energy.mgproj|--track|DRUMS|--before|HIGH|--seed|7|--dry-run"
+           "-DREGEX=\"fromBar\": 4")
+mg_mgl_cli(fill_first_section 5 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT}/arrange_energy.mgproj|--track|DRUMS|--before|LOW|--seed|1|--dry-run"
+           "-DREGEX=mgl.fill.no_bar_before")
+set_tests_properties(cli.mgl_fill_dry_run cli.mgl_fill_first_section PROPERTIES FIXTURES_REQUIRED mgl_arrange_project)

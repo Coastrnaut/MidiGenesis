@@ -91,6 +91,16 @@
       "template": "THEME {x} note 3 (G4, 1/2) starts in bar 1 and sounds past the bar line"
     },
     {
+      "code": "lint.theme.key_mismatch",
+      "example": "MGL 1\\x0aKEY E_DORIAN\\x0aSECTION C1 1 BAR\\x0aSECTION C2 1 BAR { HARMONY lift }\\x0aHARMONY main { i }\\x0aHARMONY lift { i; MODULATE F#_DORIAN AT BAR 1 }\\x0aTHEME HOOK { MOTIF E5 G5 B5 E6 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; KEY_CHANGE KEEP }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "track_key_change",
+      "severity": "warning",
+      "stage": "lint",
+      "template": "THEME HOOK in section C2 (track 'LEAD') plays G, which is not in F# dorian (KEY_CHANGE KEEP)"
+    },
+    {
       "code": "lint.theme.loop_length",
       "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 6 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 6 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }",
       "example_kind": "plan",
@@ -310,6 +320,26 @@
       "severity": "note",
       "stage": "compile",
       "template": "track {x} has no ENGINE or THEME, so it stays empty"
+    },
+    {
+      "code": "mgl.compile.ending",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aSECTION A 2 BARS { ENDING HIT }\\x0aHARMONY main { C | G }\\x0aTRACK P { ENGINE pad_voice_led; ROLE PAD }",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "section_ending",
+      "severity": "note",
+      "stage": "compile",
+      "template": "ENDING HIT in section A: 1 tracks end on one hit at bar 2 beat 1"
+    },
+    {
+      "code": "mgl.compile.energy_arranged",
+      "example": "MGL 1\\x0aARRANGE ENERGY\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\\x0aTRACK P { ENGINE pad_voice_led; ROLE PAD; CHANNEL 1 }",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "arrange",
+      "severity": "note",
+      "stage": "compile",
+      "template": "ARRANGE ENERGY: 0 cells rest, 0 thinned, 0 doubled"
     },
     {
       "code": "mgl.compile.engine_failed",
@@ -652,6 +682,60 @@
       "stage": "value",
       "template": "invalid duration '{x}': {why}",
       "unreachable": "internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*)"
+    },
+    {
+      "code": "mgl.fill.bars",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "a fill is 1..4 bars, not {n}",
+      "unreachable": "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it"
+    },
+    {
+      "code": "mgl.fill.locked",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "track '{x}' has a locked note in bar {n}; the fill was not applied",
+      "unreachable": "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it"
+    },
+    {
+      "code": "mgl.fill.no_bar_before",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "section '{x}' is the first; there is no bar before it",
+      "unreachable": "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it"
+    },
+    {
+      "code": "mgl.fill.section_override",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "track '{x}' uses engine '{x}' in section '{x}'",
+      "unreachable": "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it"
+    },
+    {
+      "code": "mgl.fill.unknown_section",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "the plan has no section '{x}'",
+      "unreachable": "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it"
+    },
+    {
+      "code": "mgl.fill.unknown_track",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "the plan has no track '{x}'",
+      "unreachable": "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it"
     },
     {
       "code": "mgl.fmt.comments_dropped",
@@ -1550,6 +1634,33 @@
       "unreachable": "resource limit far above the census inputs; the MG-166 robustness tests exercise it"
     },
     {
+      "code": "mgl.scaffold.bad_key",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "the skeleton with KEY {x} does not parse: {x}",
+      "unreachable": "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it"
+    },
+    {
+      "code": "mgl.scaffold.format",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "the skeleton cannot be formatted",
+      "unreachable": "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it"
+    },
+    {
+      "code": "mgl.scaffold.unknown_template",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "unknown template '{x}'; templates: {x}",
+      "unreachable": "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it"
+    },
+    {
       "code": "mgl.schema.beat",
       "example": "{\"mgl_version\":1,\"themes\":[{\"name\":\"T\",\"motif\":[\"C4\"],\"transforms\":[{\"op\":\"augment\",\"factor\":\"0\"}]}]}",
       "example_kind": "plan",
@@ -1784,6 +1895,16 @@
       "severity": "error",
       "stage": "semantic",
       "template": "duplicate section name '{x}'"
+    },
+    {
+      "code": "mgl.sem.ending_not_last",
+      "example": "MGL 1\\x0aSECTION A 2 BARS { ENDING HIT }\\x0aSECTION B 2 BARS",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "section_ending",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "section 'A' has an ENDING but is not the last section"
     },
     {
       "code": "mgl.sem.engine_disabled",
@@ -2301,6 +2422,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 239,
+  "count": 252,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

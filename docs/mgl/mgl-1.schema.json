@@ -512,6 +512,19 @@
         "bars": {
           "$ref": "#/$defs/int32"
         },
+        "ending": {
+          "enum": [
+            "hit",
+            "fade"
+          ],
+          "type": "string"
+        },
+        "ending_bars": {
+          "$ref": "#/$defs/int32"
+        },
+        "ending_beat": {
+          "$ref": "#/$defs/beat"
+        },
         "energy": {
           "type": "number"
         },
@@ -682,6 +695,13 @@
         "instrument": {
           "$ref": "#/$defs/identifier"
         },
+        "key_change": {
+          "enum": [
+            "follow",
+            "keep"
+          ],
+          "type": "string"
+        },
         "max_leap": {
           "$ref": "#/$defs/int32"
         },
@@ -771,6 +791,12 @@
   "additionalProperties": false,
   "description": "MidiGenesis Music Genesis Language (MGL) version 1 JSON plan. Structural schema generated from the closed loader (contract mgl-ast-v1.md sections 3 and 9); necessary, not sufficient. Not expressed here and checked by the loader or semantic validation: numeric ranges (tempo, PPQ, bars, channel 1..16, program 0..127, velocity, energy), duration terms 1..65536 with a reduced denominator that is a power of two, the title limit of 256 UTF-8 bytes (the schema counts code points), references between names, theme and phrase cycles, engine parameter contracts, and keys, scales, chords, roles and instruments known to the theory library. Optional fields are omitted, never null.",
   "properties": {
+    "arrange": {
+      "enum": [
+        "energy"
+      ],
+      "type": "string"
+    },
     "channels": {
       "enum": [
         "repeat"
@@ -855,5 +881,5 @@
   ],
   "title": "MGL plan, version 1",
   "type": "object",
-  "x-mgl-schema-revision": 6
+  "x-mgl-schema-revision": 7
 }

@@ -8,6 +8,7 @@
 // and 3), 6/8 eighths 1 and 4, 12/8 eighths 1 and 7, every other metre eighth 1 (beat 1). Pitches keep the composed lead
 // note sounding at the onset, else the chord tone nearest to the previous pitch. Part of mg_core: no Qt, no network.
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -62,5 +63,32 @@ LyricPlacement placeLyric(const Lyric& lyric, const Composition& song, int start
 // report lines ("lyric: N syllables set, M left out", "lyric: no stress marks were given", or "lyric not set: no lead
 // track"). The lyric starts at the first section of type verse, else bar 1. Errors: composer.brief.lyrics.
 Result<std::vector<std::string>> applyLyric(Composition& song, std::string_view lyricText);
+
+// MG-1476: set a lyric onto an existing melody without changing it (contract:
+// specs/1476-mg-1476-evaluation-melody-and-motif-musician-interact/contracts/lyric-setting.md). Each set syllable gets a
+// group of one or more consecutive melody onsets (distinct note starts; zero-length notes ignored); groups are in order,
+// start at the first onset and cover every onset. Among all groupings the setter takes one that puts the most stressed
+// syllables on strong slots (the placeLyric rule; an onset off the eighth grid is not strong), then the most unstressed
+// syllables off them, then starts each syllable as early as possible, so melismas fall toward the end. Syllables beyond
+// the number of onsets are left out. Error composer.brief.lyrics when the melody has more than 4,096 onsets.
+inline constexpr std::size_t kMaxLyricMelodyOnsets = 4096;
+struct LyricGroup {
+    std::size_t syllable = 0;  // over all lines
+    std::size_t line = 0;
+    std::string text;
+    bool stressed = false;
+    std::size_t firstOnset = 0;  // index into LyricSetting::onsets
+    std::size_t noteCount = 1;   // >= 1 onsets
+    Tick startTick = 0;
+};
+struct LyricSetting {
+    std::vector<Tick> onsets;
+    std::vector<LyricGroup> groups;
+    std::size_t set = 0, leftOut = 0;
+    std::size_t stressed = 0, stressedOnStrong = 0;  // over set syllables
+    std::optional<double> share;  // stressedOnStrong / stressed; absent when no set syllable is stressed
+    bool stressMarks = false;     // the lyric marks at least one stressed syllable
+};
+Result<LyricSetting> setLyricOnMelody(const Lyric& lyric, const TimeMap& timeMap, const std::vector<Note>& melody);
 
 }  // namespace mg::gen

@@ -84,6 +84,7 @@ Result<std::vector<Stored>> readAll(ws::StoreReader& rd, const std::optional<std
             s.view.model = j["model"].asString();
             s.view.mock = j["mock"].asBool();
             s.view.payloadHash = j["payloadHash"].asString();
+            s.view.revises = j["revises"].asString();
             if (j["included"].isArray())
                 for (const auto& v : j["included"].asArray()) s.view.included.push_back(v.asString());
             s.view.at = it->createdAt;
@@ -109,6 +110,7 @@ Result<std::vector<Stored>> readAll(ws::StoreReader& rd, const std::optional<std
             s.spec.providerProfile = s.view.providerProfile;
             s.spec.model = s.view.model;
             s.spec.mock = s.view.mock;
+            s.spec.revises = s.view.revises;
             s.spec.includeAnnotation = std::find(s.view.included.begin(), s.view.included.end(), "annotation") != s.view.included.end();
             s.spec.includePreferenceReasons =
                 std::find(s.view.included.begin(), s.view.included.end(), "preference_reasons") != s.view.included.end();
@@ -310,6 +312,7 @@ Result<RevisionRequestView> saveRevisionRequest(ws::WorkspaceService& song, ws::
     p["included"] = std::move(inc);
     if (spec.typedEdit) p["typedEdit"] = nativeJson(*spec.typedEdit);
     if (spec.exactEdit) p["exactEdit"] = notePatchToJson(*spec.exactEdit);
+    if (!spec.revises.empty()) p["revises"] = Json(spec.revises);  // MG-1297: older records stay byte-identical
     p["actor"] = Json("user");
     std::string id;
     if (auto s = append(song, ids, kRevisionRequestEvent, corr.value().task, p, at, &id); !s.ok()) return s.error();
@@ -415,6 +418,25 @@ Result<RevisionRequestView> finishRevisionDispatch(ws::WorkspaceService& song, w
         return recordResult(song, ids, st, "refused", "", child.error().code, at, dispatch.dispatch);
     }
     return recordResult(song, ids, st, "stored", child.value().stored.recordHash, "", at, dispatch.dispatch);
+}
+
+Result<RevisionRequestView> reviseFailedRevision(ws::WorkspaceService& song, ws::IdGenerator& ids, std::string_view requestId,
+                                                 std::string text, const TaskActor& actor, ws::UtcTime at) {
+    if (actor.kind != TaskActorKind::User) return fail("orch.revision.not_permitted", "only the person revises a request");
+    if (song.readOnly()) return fail("ws.service.read_only", "the workspace is read-only; nothing was saved");
+    auto st = findRequest(song, requestId);
+    if (!st.ok()) return st.error();
+    const Stored& orig = st.value();
+    if (orig.view.state != RevisionState::Failed && orig.view.state != RevisionState::Refused)
+        return fail("orch.revision.not_failed", "only a failed or refused request can be revised; this one is " +
+                                                    std::string(revisionStateName(orig.view.state)));
+    RevisionRequestSpec spec = orig.spec;
+    spec.text = std::move(text);
+    spec.typedEdit = orig.typedEdit;
+    spec.exactEdit = orig.exactEdit;
+    spec.revises = orig.view.id;
+    // Saved only: no dispatch, no apply, no provider (MG-1297 FR-004).
+    return saveRevisionRequest(song, ids, spec, actor, at);
 }
 
 Result<std::vector<RevisionRequestView>> revisionRequests(ws::WorkspaceService& song, const ws::TaskId& task) {

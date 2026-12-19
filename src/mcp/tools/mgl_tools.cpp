@@ -978,16 +978,18 @@ void registerMglTools(ToolRegistry& r) {
     ToolSpec extract;
     extract.name = "chart.extract";
     extract.title = "Extract one performance from a chart";
-    extract.description = "Read one 1-based section and one lane code or exact track name. Return a 480 PPQ local "
+    extract.description = "Read one section (a 1-based section number, or section_selector: a NAME, KIND[N] or KIND[last] such "
+                          "as refrain[last]) and one lane code or exact track name. Return a 480 PPQ local "
                           "chart.write request. Add the original source to request before passing it to chart.write. "
                           "Crossing notes require boundary_policy preserve. No file or workspace access.";
     extract.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,
-      "required":["dialect","source","section"],"properties":{
+      "required":["dialect","source"],"properties":{
       "boundary_policy":{"type":"string","enum":["preserve"],"maxLength":8},
       "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
       "lane":{"type":"string","minLength":1,"maxLength":32},"track":{"type":"string","minLength":1,"maxLength":128,"description":"Exact track name or id:<n> from this chart"},
       "source":{"type":"string","minLength":1,"maxLength":262144},"source_sha256":{"type":"string","minLength":64,"maxLength":64},
-      "section":{"type":"integer","minimum":1,"maximum":262144}}})js").value();
+      "section":{"type":"integer","minimum":1,"maximum":262144},
+      "section_selector":{"type":"string","minLength":1,"maxLength":64,"description":"NAME, KIND[N] or KIND[last]; instead of section"}}})js").value();
     extract.outputSchema = Json::parse(R"js({"type":"object","required":["request","track","begin_tick","end_tick"],
       "properties":{"section_name":{"type":"string"},"track":{"type":"string"},"ppq":{"type":"integer"},
       "track_id":{"type":"integer"},

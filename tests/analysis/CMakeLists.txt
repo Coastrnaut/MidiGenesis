@@ -178,3 +178,15 @@ add_test(NAME core.analysis.boundary_cadence_labels COMMAND mg_core_tests bounda
 set_tests_properties(core.analysis.boundary_cadence_labels PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check labels: OK" TIMEOUT 300)
 add_test(NAME core.analysis.punch_joins COMMAND mg_core_tests boundary_cadence_check joins)
 set_tests_properties(core.analysis.punch_joins PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check joins: OK" TIMEOUT 300)
+# MG-3716: the edit gates match notes by lane and onset and count against the parent's section map (v4 pilot false positives).
+add_test(NAME analysis.fault_gate_matching COMMAND mg_core_tests v4_target_check gate_matching "${PROJECT_SOURCE_DIR}/tests/fixtures/target/gate-matching")
+set_tests_properties(analysis.fault_gate_matching PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check gate_matching: OK" TIMEOUT 300)
+# MG-3721: the v4 check's range row is parent-relative (research chart2 §18.3).
+add_test(NAME analysis.fault_range_parent_relative COMMAND mg_core_tests v4_target_check range_parent)
+set_tests_properties(analysis.fault_range_parent_relative PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check range_parent: OK" TIMEOUT 300)
+# MG-3722: range bounds by General MIDI program (decision 302, research §18.4 and P3).
+add_test(NAME analysis.range_bounds_program COMMAND mg_core_tests v4_target_check range_bounds)
+set_tests_properties(analysis.range_bounds_program PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check range_bounds: OK" TIMEOUT 300)
+# MG-3718 (research 16a): the hook gate is measured by position or fails "hook not measured".
+add_test(NAME analysis.fault_hook_measured COMMAND mg_core_tests v4_target_check hook)
+set_tests_properties(analysis.fault_hook_measured PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check hook: OK" TIMEOUT 300)

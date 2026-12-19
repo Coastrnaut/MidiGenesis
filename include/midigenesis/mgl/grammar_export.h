@@ -18,7 +18,8 @@
 namespace mg::mgl {
 
 inline constexpr const char* kMglGrammarId = "midigenesis.mgl.grammar.v1";
-inline constexpr int kMglGrammarRevision = 4;  // 2: GENRE, PRESSURE, THEME item METER; 3: CHANNELS REPEAT; 4: SCALE, DIATONIC and the items of MG-1478, MG-1519, MG-1465, MG-1404
+inline constexpr int kMglGrammarRevision = 5;  // 2: GENRE, PRESSURE, THEME item METER; 3: CHANNELS REPEAT; 4: SCALE, DIATONIC and the items of MG-1478, MG-1519, MG-1465, MG-1404;
+                                              // 5: ARRANGE ENERGY, section ENDING, track KEY_CHANGE (MG-3756, MG-3759, MG-3760)
 
 struct GrammarProduction {
     std::string name;                           // lower snake case, unique

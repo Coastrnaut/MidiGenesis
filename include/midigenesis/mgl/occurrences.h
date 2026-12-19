@@ -2,6 +2,7 @@
 // MG-3677: the export occurrence sidecar (mg.export.occurrences/1), lineage-stable logical ids and the trace join
 // (mg.occurrences.join/1). See specs/3677-mg-3677-export-occurrence-sidecar/contracts/occurrences.md. Qt-free, offline,
 // deterministic: the same inputs give the same bytes.
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -38,5 +39,33 @@ Result<Json> occurrenceSidecar(const CompileOutput& compiled, const std::string&
 // occurrences.lineage_missing (a sidecar lacks a note the trace names on its side).
 Result<Json> joinTrace(const std::vector<Json>& traces, const std::string& traceText, const Json& before,
                        const std::string& beforeText, const Json& after, const std::string& afterText);
+
+// MG-3718: matching by position, for charts edited directly as text (no edit trace). A note of an exported file: its
+// lane (track name), onset and duration in ticks, pitch and MG-3676 note id (the sidecar's midi_id).
+struct PositionNote {
+    std::string lane;
+    std::int64_t onset = 0, duration = 0;
+    int pitch = 0;
+    std::string midiId;
+};
+struct PositionMatch {
+    std::vector<std::pair<std::size_t, std::size_t>> pairs;  // (before index, after index), same lane
+    std::vector<std::size_t> beforeOnly, afterOnly;          // unmatched notes, in input order
+};
+// The notes of an exported SMF and its ticks per quarter. Refusal occurrences.midi.
+Result<std::pair<std::vector<PositionNote>, int>> positionNotes(const std::vector<std::uint8_t>& smf);
+// Per lane, a before note and an after note are the same position when their onsets and their durations each differ by
+// at most `tolerance` ticks, whatever their pitch. Same pitch is paired first, then any pitch; among candidates the
+// nearer onset, then the nearer duration, then the nearer pitch, then the earlier note wins. Deterministic.
+PositionMatch matchByPosition(const std::vector<PositionNote>& before, const std::vector<PositionNote>& after, std::int64_t tolerance);
+// The position tolerance for a file: a thirty-second note (ticks per quarter / 8, at least 1).
+std::int64_t positionTolerance(int ticksPerQuarter);
+// mg.occurrences.join/1 without a trace: the two sidecars' rows matched by lane, onset and duration through their
+// exported MIDI files (each must be the file its sidecar names by midi_sha256). A paired note whose pitch differs is
+// "changed", an unpaired before note "removed", an unpaired after note "added"; unchanged notes are not listed.
+// Refusals: occurrences.schema, occurrences.midi (bytes not a plain SMF), occurrences.midi_mismatch (sha256 differs),
+// occurrences.lineage_missing (a note without a sidecar row).
+Result<Json> joinByPosition(const Json& before, const std::string& beforeText, const std::vector<std::uint8_t>& beforeMidi,
+                            const Json& after, const std::string& afterText, const std::vector<std::uint8_t>& afterMidi);
 
 }  // namespace mg::chart

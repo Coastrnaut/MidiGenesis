@@ -69,13 +69,13 @@ public:
             if (atEnd()) break;
             const Token& tok = cur();
             // MG-1396, MG-3546, MG-1404: GENRE, CHANNELS and SCALE are not reserved words
-            const bool plainWord = tok.kind == TokenKind::Identifier && (tok.text == "GENRE" || tok.text == "CHANNELS" || tok.text == "SCALE");
+            const bool plainWord = tok.kind == TokenKind::Identifier && (tok.text == "GENRE" || tok.text == "CHANNELS" || tok.text == "SCALE" || tok.text == "ARRANGE");
             if (plainWord || (tok.kind == TokenKind::Keyword && contains(kStatementKeywords, tok.text))) {
                 const int line = tok.loc.line;
                 if (!statement(doc)) syncStatement(line);
                 continue;
             }
-            std::string hint = "statements start with MGL, COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, TEMPO, KEY, SCALE, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
+            std::string hint = "statements start with MGL, COMPOSITION, GENRE, CHANNELS, ARRANGE, PPQ, PICKUP, TEMPO, KEY, SCALE, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
             if ((tok.kind == TokenKind::Identifier) && contains(kStatementKeywords, upper(tok.text)))
                 hint = "keywords are uppercase: write " + upper(tok.text);
             sink_.error("mgl.parse.unexpected_token", "unexpected " + describe(tok) + " at the start of a statement", {}, tok.loc, hint);
@@ -140,7 +140,9 @@ private:
     }
 
     bool isItemKeyword(Ctx ctx, const Token& t) const {
-        if (ctx == Ctx::Track && t.kind == TokenKind::Identifier) return t.text == "DRUM_MAP" || t.text == "MAX_LEAP";  // MG-1404: not reserved words
+        if (ctx == Ctx::Track && t.kind == TokenKind::Identifier)  // MG-1404, MG-3760: not reserved words
+            return t.text == "DRUM_MAP" || t.text == "MAX_LEAP" || t.text == "KEY_CHANGE";
+        if (ctx == Ctx::Section && t.kind == TokenKind::Identifier) return t.text == "ENDING";  // MG-3759: not a reserved word
         if (t.kind != TokenKind::Keyword) return false;
         switch (ctx) {
             case Ctx::Section: return contains(kSectionItems, t.text);
@@ -326,6 +328,16 @@ private:
             bump();
             return true;
         }
+        if (k == "ARRANGE") {  // MG-3756: ARRANGE ENERGY; ARRANGE is not a reserved word
+            const bool dup = duplicateStatement(kw);
+            if (!isKw("ENERGY")) return expected("ENERGY", "write ARRANGE ENERGY: section ENERGY then also shapes density, playing roles and register");
+            if (!dup) {
+                mark("/arrange", cur().loc);
+                doc.arrangeEnergy = true;
+            }
+            bump();
+            return true;
+        }
         if (k == "PPQ") {
             const bool dup = duplicateStatement(kw);
             mark("/ppq", cur().loc);
@@ -447,9 +459,9 @@ private:
 
     static std::string itemHint(Ctx ctx) {
         switch (ctx) {
-            case Ctx::Section: return "section items: TYPE, ENERGY, TENSION, VELOCITY, BAR, BARS, HARMONY";
+            case Ctx::Section: return "section items: TYPE, ENERGY, TENSION, VELOCITY, BAR, BARS, HARMONY, ENDING";
             case Ctx::Theme: return "theme items: MOTIF, INTERVALS, RHYTHM, METER, PICKUP, DEVELOPMENT, TRANSFORM";
-            case Ctx::Track: return "track items: ENGINE, ROLE, FOLLOW, REGISTER, THEME, VARIATION, PARAM, SECTIONS, CHANNEL, PROGRAM, INSTRUMENT, DENSITY, DRUM_MAP, MAX_LEAP, IN";
+            case Ctx::Track: return "track items: ENGINE, ROLE, FOLLOW, REGISTER, THEME, VARIATION, PARAM, SECTIONS, CHANNEL, PROGRAM, INSTRUMENT, DENSITY, DRUM_MAP, MAX_LEAP, KEY_CHANGE, IN";
             case Ctx::Override: return "section override items: ENGINE, THEME, DENSITY, PARAM, VARIATION, CC, MUTE";
         }
         return {};
@@ -495,6 +507,34 @@ private:
         return true;
     }
 
+    // MG-3759: ENDING HIT [AT BEAT b] or ENDING FADE [n BARS|BAR]; HIT and FADE are not reserved words.
+    bool ending(SectionStmt& s, const std::string& sp, bool dup) {
+        mark(sp + "/ending", cur().loc);
+        const bool hit = isKind(TokenKind::Identifier) && cur().text == "HIT";
+        const bool fade = isKind(TokenKind::Identifier) && cur().text == "FADE";
+        if (!hit && !fade) return expected("HIT or FADE after ENDING (ENDING HIT, ENDING FADE 2 BARS)");
+        bump();
+        if (!dup) s.ending = hit ? "hit" : "fade";
+        if (hit && isKw("AT")) {
+            bump();
+            if (!isKw("BEAT")) return expected("BEAT after AT (ENDING HIT AT BEAT 3)");
+            bump();
+            mark(sp + "/ending_beat", cur().loc);
+            auto b = beat();
+            if (!b) return false;
+            if (!dup) s.endingBeat = *b;
+        }
+        if (fade && isKind(TokenKind::Integer)) {
+            mark(sp + "/ending_bars", cur().loc);
+            auto n = integer("the number of bars the fade takes");
+            if (!n) return false;
+            if (!isKw("BARS") && !isKw("BAR")) return expected("BARS after the fade length (ENDING FADE 2 BARS)");
+            bump();
+            if (!dup) s.endingBars = *n;
+        }
+        return true;
+    }
+
     bool section(Document& doc, const Token& kw) {
         SectionStmt s;
         s.loc = kw.loc;
@@ -517,6 +557,7 @@ private:
                 bump();
                 if (ik.text == "BAR" || ik.text == "BARS") return barLevel(s, ik, sp + "/levels/" + std::to_string(s.levels.size()));
                 const bool dup = duplicateItem(seen, ik);
+                if (ik.text == "ENDING") return ending(s, sp, dup);  // MG-3759
                 mark(sp + (ik.text == "TYPE" ? "/type" : ik.text == "ENERGY" ? "/energy" : ik.text == "TENSION" ? "/tension" : ik.text == "VELOCITY" ? "/velocity" : "/harmony"), cur().loc);
                 if (ik.text == "TYPE") { auto v = word("a section type"); if (!v) return false; if (!dup) s.type = *v; return true; }
                 if (ik.text == "ENERGY") {
@@ -1405,6 +1446,15 @@ private:
                     notes.push_back(*note);
                 } while (isKind(TokenKind::Integer));
                 if (!dup) tr.drumMap = std::move(notes);
+                return true;
+            }
+            if (k == "KEY_CHANGE") {  // MG-3760
+                mark(trp + "/key_change", cur().loc);
+                const bool follow = isKind(TokenKind::Identifier) && cur().text == "FOLLOW";
+                const bool keep = isKind(TokenKind::Identifier) && cur().text == "KEEP";
+                if (!isKw("FOLLOW") && !follow && !keep) return expected("FOLLOW or KEEP after KEY_CHANGE");
+                if (!dup) tr.keyChange = keep ? "keep" : "follow";
+                bump();
                 return true;
             }
             if (k == "MAX_LEAP") {

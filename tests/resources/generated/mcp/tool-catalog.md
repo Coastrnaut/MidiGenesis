@@ -51,7 +51,7 @@ Counts are reported per kind and never summed.
 | `chart.analyze` | Analyze MG Chart text | read_only | mgl.read | dialect, source, weights | lead_lane, loop_bars, original, references |
 | `chart.check` | Check MG Chart text | read_only | mgl.read | dialect, source | kit_revision, lanes, version |
 | `chart.export_midi` | Export MG Chart text as MIDI | read_only | mgl.read | dialect, source | credit |
-| `chart.extract` | Extract one performance from a chart | read_only | mgl.read | dialect, section, source | boundary_policy, lane, source_sha256, track |
+| `chart.extract` | Extract one performance from a chart | read_only | mgl.read | dialect, source | boundary_policy, lane, section, section_selector, source_sha256, track |
 | `chart.format_preview` | Preview the canonical form of MG Chart text | read_only | mgl.read | - | dialect, project_id, text |
 | `chart.from_score` | MG Chart of the current score | read_only | mgl.read | project_id | - |
 | `chart.headroom` | Per-title headroom under the current guards | read_only | mgl.read | current, dialect, original, weights | lead_lane, parent, witnesses |

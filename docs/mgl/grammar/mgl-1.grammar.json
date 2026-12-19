@@ -104,8 +104,8 @@
       "kind": "statement",
       "limits": {},
       "name": "statement",
-      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
-      "rhs": "composition | genre | channels | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch",
+      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
+      "rhs": "composition | genre | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch",
       "sentences": [
         "PPQ 480",
         "TEMPO 120"
@@ -171,6 +171,27 @@
       "rhs": "'CHANNELS' , 'REPEAT'",
       "sentences": [
         "CHANNELS REPEAT"
+      ]
+    },
+    {
+      "ast": "Document",
+      "codes": [
+        "mgl.parse.duplicate_statement",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.compile.energy_arranged"
+      ],
+      "kind": "statement",
+      "limits": {
+        "ARRANGE": "once_per_document"
+      },
+      "name": "arrange",
+      "note": "Section ENERGY also shapes the arrangement: support roles rest below 0.4 (PARAM energy_entry sets a track's own entry), pitched tracks keep fewer onsets below 0.5 and get strong-beat octave doublings from 0.7; at most once (MG-3756).",
+      "rhs": "'ARRANGE' , \"ENERGY\"",
+      "sentences": [
+        "ARRANGE ENERGY"
       ]
     },
     {
@@ -352,7 +373,7 @@
       },
       "name": "section_item",
       "note": "ENERGY a TO b ramps velocities; TENSION 0..1 (0.5 neutral); HARMONY selects a named harmony (default main).",
-      "rhs": "\"TYPE\" , word | \"ENERGY\" , number , [ \"TO\" , number ] | \"TENSION\" , number | \"HARMONY\" , name | section_velocity | section_level",
+      "rhs": "\"TYPE\" , word | \"ENERGY\" , number , [ \"TO\" , number ] | \"TENSION\" , number | \"HARMONY\" , name | section_velocity | section_level | section_ending",
       "sentences": [
         "TYPE VERSE",
         "ENERGY 0.2 TO 0.6",
@@ -361,6 +382,33 @@
         "BAR 3 INTENSITY 0.2",
         "BARS 1..2 POLYPHONY 1",
         "HARMONY main"
+      ]
+    },
+    {
+      "ast": "SectionStmt",
+      "codes": [
+        "mgl.parse.duplicate_item",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS { %s }\n",
+      "follow": [
+        "mgl.sem.ending_not_last",
+        "mgl.sem.range",
+        "mgl.sem.contradiction",
+        "mgl.compile.ending"
+      ],
+      "kind": "item",
+      "limits": {
+        "ENDING": "once"
+      },
+      "name": "section_ending",
+      "note": "Only on the last section. HIT: from the beat of the last bar every playing track holds one final hit (drums kick and crash, bass the root, the others chord tones); FADE: velocities of the last n bars (default 2) fall to 20 percent (MG-3759).",
+      "rhs": "'ENDING' , ( 'HIT' , [ \"AT\" , \"BEAT\" , beat ] | 'FADE' , [ Integer , ( \"BARS\" | \"BAR\" ) ] )",
+      "sentences": [
+        "ENDING HIT",
+        "ENDING HIT AT BEAT 3",
+        "ENDING FADE 2 BARS",
+        "ENDING FADE 1 BAR"
       ]
     },
     {
@@ -1085,7 +1133,7 @@
       },
       "name": "track_item",
       "note": "CHANNEL 1..16, PROGRAM 0..127; IN <section> overrides one section; PARAM names appear once each.",
-      "rhs": "\"ENGINE\" , Identifier | \"ROLE\" , word | \"FOLLOW\" , follow | \"REGISTER\" , pitch , \"..\" , pitch | \"THEME\" , name | \"VARIATION\" , number | \"PARAM\" , param | \"SECTIONS\" , name , { \",\" , name } | \"CHANNEL\" , Integer | \"PROGRAM\" , Integer | \"INSTRUMENT\" , name | \"DENSITY\" , number | \"IN\" , name , \"{\" , { \";\" | override_item } , \"}\" | track_drum_map | track_max_leap",
+      "rhs": "\"ENGINE\" , Identifier | \"ROLE\" , word | \"FOLLOW\" , follow | \"REGISTER\" , pitch , \"..\" , pitch | \"THEME\" , name | \"VARIATION\" , number | \"PARAM\" , param | \"SECTIONS\" , name , { \",\" , name } | \"CHANNEL\" , Integer | \"PROGRAM\" , Integer | \"INSTRUMENT\" , name | \"DENSITY\" , number | \"IN\" , name , \"{\" , { \";\" | override_item } , \"}\" | track_drum_map | track_max_leap | track_key_change",
       "sentences": [
         "ENGINE pad_voice_led",
         "ROLE BASS",
@@ -1147,6 +1195,28 @@
       "rhs": "'MAX_LEAP' , Integer",
       "sentences": [
         "MAX_LEAP 12"
+      ]
+    },
+    {
+      "ast": "TrackStmt",
+      "codes": [
+        "mgl.parse.duplicate_item",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS\nTRACK T { %s }\n",
+      "follow": [
+        "lint.theme.key_mismatch"
+      ],
+      "kind": "item",
+      "limits": {
+        "KEY_CHANGE": "once"
+      },
+      "name": "track_key_change",
+      "note": "How the track's THEME or PHRASE notes meet a modulation: FOLLOW (default) moves them by the tonic interval of the key in force; KEEP plays them as written (MG-3760).",
+      "rhs": "'KEY_CHANGE' , ( \"FOLLOW\" | 'KEEP' )",
+      "sentences": [
+        "KEY_CHANGE KEEP",
+        "KEY_CHANGE FOLLOW"
       ]
     },
     {
@@ -1375,13 +1445,13 @@
     "=",
     ".."
   ],
-  "revision": 4,
+  "revision": 5,
   "semantics": "docs/mgl/README.md",
   "start": [
     "document",
     "patch"
   ],
-  "table_sha256": "6c27e063697614c1ba6254bdc5dace04f549282d9ea3a850749f6c5e0e3a4571",
+  "table_sha256": "4fee12811ce90576bd55522cbe8fa6ee264d54b2df41c13f43831c823e7a7b72",
   "terminals": [
     {
       "codes": [

@@ -5,6 +5,9 @@
 
 #include <cmath>
 #include <cstdio>
+#include <fstream>
+#include <optional>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -259,6 +262,16 @@ int familiesCase() {
     return 0;
 }
 
+// MG-3718: check inputs with a measured hook (the guitar's first note), so the hook gate is measured, not failed as
+// "hook not measured".
+tg::CheckInputs hooked(const tg::SongInput& s) {
+    tg::CheckInputs in;
+    for (const auto& t : s.song.tracks)
+        if (t.name == "gtr") in.hookNotes = std::vector<chart::PositionNote>{{t.name, t.notes[0].start, t.notes[0].duration, t.notes[0].pitch, ""}};
+    in.hookSource = "plan";
+    return in;
+}
+
 int thresholdCase() {
     const auto s = baseSong();
     const auto k = known(s);
@@ -271,9 +284,9 @@ int thresholdCase() {
     TG_CHECK(tg::scoreTarget(s, rules(terms, at), {})["verdict"].asString() == "FAIL");
     TG_CHECK(tg::scoreTarget(s, rules(terms), {})["verdict"].asString() == "FAIL");  // 0.7 < 0.9
     const Json full = arr({lowerAt(k[0].first, "groove_lock", k[0].second, 1)});
-    const Json pass = tg::checkTarget(s, s, rules(full), {});
+    const Json pass = tg::checkTarget(s, s, rules(full), hooked(s));
     TG_CHECK(pass["verdict"].asString() == "PASS" && pass["v4"]["reasons"].size() == 0);
-    TG_CHECK(pass.dump() == tg::checkTarget(s, s, rules(full), {}).dump());  // byte-identical
+    TG_CHECK(pass.dump() == tg::checkTarget(s, s, rules(full), hooked(s)).dump());  // byte-identical
     return 0;
 }
 
@@ -332,7 +345,9 @@ Track& lane(tg::SongInput& s, const std::string& name) {
 int gateCase() {
     const auto v1 = baseSong();
     const auto r = rules(passingTerms(v1), withFaults({"range", "parse", "clash"}));
-    auto reasonsOf = [&](const tg::SongInput& v4, const tg::CheckInputs& in = {}) { return tg::checkTarget(v1, v4, r, in)["v4"]; };
+    auto reasonsOf = [&](const tg::SongInput& v4, const std::optional<tg::CheckInputs>& in = std::nullopt) {
+        return tg::checkTarget(v1, v4, r, in ? *in : hooked(v1))["v4"];
+    };
     auto only = [&](const Json& song, const std::string& reason) {
         return song["chart"].asDouble() == 0.0 && song["reasons"].size() == 1 && hasReason(song, reason);
     };
@@ -568,7 +583,309 @@ int stabCase() {
     return 0;
 }
 
+// MG-3716: the two v4 pilot false positives, on chart fixtures whose builder humanizes from one seeded stream
+// (tests/fixtures/target/gate-matching), and the 15 percent band and the parent's section map on planted songs.
+tg::SongInput chartAt(const std::string& dir, const std::string& name) {
+    std::ifstream f(dir + "/" + name + ".mgchart", std::ios::binary);
+    const std::string bytes((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    auto in = tg::loadChartInput(bytes, chart::Dialect::Funk);
+    if (!in) std::printf("chart %s refused: %s\n", name.c_str(), in.error().message.c_str());
+    return in.value();
+}
+
+int gateMatchingCase(const std::string& dir) {
+    Json gate = Json::object();
+    gate["register_semitones"] = 5;
+    gate["note_count_share"] = 0.15;
+    gate["note_count_slack"] = 0;  // the locked rules files' value: no allowance beyond the 15 percent
+    gate["onset_tolerance_quarters"] = 0.125;
+    Json extra = Json::object();
+    extra["gate"] = gate;
+    const auto v1 = chartAt(dir, "v1");
+    const auto r = rules(passingTerms(v1), extra);
+    auto status = [&](const tg::SongInput& parent, const tg::SongInput& child, const std::string& reason) {
+        return gateStatus(tg::editGates(parent, child, r)["gate"], reason);
+    };
+    TG_CHECK(r.gate.noteCountSlack == 0);
+    TG_CHECK(status(v1, v1, "onset_shift") == "pass" && status(v1, v1, "note_count") == "pass");
+    // AC-1 (pilot 114 c02, 169 c04): the talk call's Bb4 Ab4 becomes Ab4 Gb4 at the same onsets. The parent's Ab4 sits
+    // one step after the child's; matched by lane and onset, nothing moved.
+    const auto repitch = chartAt(dir, "repitch");
+    TG_CHECK(status(v1, repitch, "onset_shift") == "pass");
+    TG_CHECK(status(v1, repitch, "note_count") == "pass");
+    // AC-2 (pilot 084 c02, 166 c02/c03): one added bass note per bar of section A (28 -> 32, 14 percent). The builder's
+    // random stream moves every later attack by a few ticks, and section B's crash sounds 2 ticks before its bar line
+    // in the child but 1 tick after it in the parent; it still counts in section B, and nothing reads as moved.
+    const auto add = chartAt(dir, "add");
+    TG_CHECK(status(v1, add, "note_count") == "pass");
+    TG_CHECK(status(v1, add, "onset_shift") == "pass");
+    // Beyond the band: two of seven bass notes per bar removed in section A (28 -> 20, 29 percent) fails, on that
+    // lane-section only, and the removed notes are not shifts.
+    const auto thin = chartAt(dir, "thin");
+    TG_CHECK(status(v1, thin, "note_count") == "fail");
+    const Json thinGates = tg::editGates(v1, thin, r);
+    const Json off = [&] {
+        for (const auto& g : thinGates["gate"].asArray())
+            if (g["reason"].asString() == "note_count") return g["detail"];
+        return Json();
+    }();
+    TG_CHECK(off.size() == 1 && off.asArray()[0]["section"].asInt() == 1 && off.asArray()[0]["v1"].asInt() == 28 &&
+             off.asArray()[0]["v4"].asInt() == 20);
+    TG_CHECK(status(v1, thin, "onset_shift") == "pass");
+
+    // Planted: the band edges per lane-section (keys: 16 notes in each 4-bar section; 15 percent = 2.4 notes).
+    auto p1 = baseSong();
+    p1.sections = {{"A", 0, 4}, {"B", 4, 4}};
+    p1.song.sections.clear();
+    const auto rp = rules(passingTerms(p1), extra);
+    auto planted = [&](const tg::SongInput& child, const std::string& reason) {
+        return gateStatus(tg::editGates(p1, child, rp)["gate"], reason);
+    };
+    auto drop = [&](int n) {  // drop n keys notes from section B
+        auto c = p1;
+        auto& k = lane(c, "keys").notes;
+        for (int i = 0; i < n; ++i)
+            for (auto it = k.begin(); it != k.end(); ++it)
+                if (it->start >= 4 * kBar) {
+                    k.erase(it);
+                    break;
+                }
+        return c;
+    };
+    TG_CHECK(planted(drop(2), "note_count") == "pass");  // 2 of 16: within 2.4
+    TG_CHECK(planted(drop(3), "note_count") == "fail");  // 3 of 16: beyond
+    auto added = p1;
+    lane(added, "keys").notes.push_back(note(9100, 4 * kBar + kS, kS, 69));
+    lane(added, "keys").notes.push_back(note(9101, 5 * kBar + kS, kS, 69));
+    TG_CHECK(planted(added, "note_count") == "pass");  // 18 of 16: within 2.4
+    // An attack nudged a few ticks before a section start counts in that section; one a sixteenth before does not
+    // (with a zero band, so that one note across a section line fails).
+    Json zeroGate = gate;
+    zeroGate["note_count_share"] = 0.0;
+    zeroGate["note_count_floor"] = 0;  // MG-3716 amendment 001: the literal band, without the one-note floor
+    Json zeroExtra = Json::object();
+    zeroExtra["gate"] = zeroGate;
+    const auto rz = rules(passingTerms(p1), zeroExtra);
+    auto zero = [&](const tg::SongInput& child) { return gateStatus(tg::editGates(p1, child, rz)["gate"], "note_count"); };
+    auto nudged = p1;
+    for (auto& n : lane(nudged, "bass").notes)
+        if (n.start == 4 * kBar) n.start -= 3;
+    TG_CHECK(zero(nudged) == "pass" && planted(nudged, "onset_shift") == "pass");
+    auto early = p1;
+    for (auto& n : lane(early, "bass").notes)
+        if (n.start == 4 * kBar) n.start -= kS;
+    TG_CHECK(zero(early) == "fail");
+    // MG-3716 amendment 001: max(15 percent, 1 note) per lane-section. With a zero share, one added note passes under the
+    // default floor of 1 and fails at floor 0 (the literal band); two added notes fail under the floor.
+    TG_CHECK(rp.gate.noteCountFloor == 1);
+    Json floorGate = gate;
+    floorGate["note_count_share"] = 0.0;
+    Json floorExtra = Json::object();
+    floorExtra["gate"] = floorGate;
+    const auto rf = rules(passingTerms(p1), floorExtra);
+    TG_CHECK(rf.gate.noteCountFloor == 1);
+    auto floorStatus = [&](const tg::SongInput& child) { return gateStatus(tg::editGates(p1, child, rf)["gate"], "note_count"); };
+    auto one = p1;
+    lane(one, "keys").notes.push_back(note(9200, 4 * kBar + kS, kS, 69));
+    auto two = one;
+    lane(two, "keys").notes.push_back(note(9201, 5 * kBar + kS, kS, 69));
+    TG_CHECK(floorStatus(one) == "pass");
+    TG_CHECK(floorStatus(two) == "fail");
+    TG_CHECK(zero(one) == "fail");
+    // Amendment 001 clarification: a fractional or negative floor is refused.
+    for (double bad : {1.5, -1.0}) {
+        Json badGate = gate;
+        badGate["note_count_floor"] = bad;
+        Json badExtra = Json::object();
+        badExtra["gate"] = badGate;
+        TG_CHECK(!tg::parseRules(rulesText(passingTerms(p1), badExtra)));
+    }
+    // AC-3: the child's own section map is ignored; the parent's decides.
+    auto remapped = p1;
+    remapped.sections = {{"X", 0, 2}, {"Y", 2, 6}};
+    TG_CHECK(planted(remapped, "note_count") == "pass");
+    auto reparent = p1;
+    reparent.sections = {{"X", 0, 2}, {"Y", 2, 6}};
+    TG_CHECK(gateStatus(tg::editGates(reparent, drop(3), rp)["gate"], "note_count") == "pass");  // 3 of 24 in Y: within 3.6
+    // AC-1 planted: a re-pitched bass note with its own pitch one beat away in the parent is not a shift, and a
+    // real move still is.
+    auto rp1 = p1;
+    lane(rp1, "bass").notes[1].pitch = lane(rp1, "bass").notes[0].pitch;
+    TG_CHECK(planted(rp1, "onset_shift") == "pass");
+    auto moved = p1;
+    lane(moved, "bass").notes[2].start += kQ / 2;
+    TG_CHECK(planted(moved, "onset_shift") == "fail");
+    return 0;
+}
+
+// MG-3718 (research 16a): the hook gate never passes unmeasured. Without a lock-check record it matches v1's hook notes
+// against v4 by lane, onset and duration; with no hook definition at all it fails "hook not measured".
+int hookCase() {
+    const auto v1 = baseSong();
+    const auto r = rules(passingTerms(v1));
+    auto hookRow = [&](const tg::SongInput& v4, const tg::CheckInputs& in) {
+        const Json report = tg::checkTarget(v1, v4, r, in);
+        for (const auto& g : report["v4"]["gate"].asArray())
+            if (g["reason"].asString() == "hook") return g;
+        return Json();
+    };
+    const auto in = hooked(v1);
+    TG_CHECK(hookRow(v1, in)["status"].asString() == "pass");
+    TG_CHECK(hookRow(v1, in)["detail"]["source"].asString() == "plan");
+    // A few ticks of humanizer jitter on the hook note: intact.
+    auto jitter = v1;
+    lane(jitter, "gtr").notes[0].start += 3;
+    TG_CHECK(hookRow(jitter, in)["status"].asString() == "pass");
+    // A re-pitched hook note: broken (changed), no trace needed.
+    auto repitched = v1;
+    lane(repitched, "gtr").notes[0].pitch += 2;
+    const Json broken = hookRow(repitched, in);
+    TG_CHECK(broken["status"].asString() == "fail" && broken["detail"]["changed"].asArray()[0]["kind"].asString() == "changed");
+    TG_CHECK(hasReason(tg::checkTarget(v1, repitched, r, in)["v4"], "hook"));
+    // A removed or moved hook note: broken (missing).
+    auto moved = v1;
+    lane(moved, "gtr").notes[0].start += kQ;
+    TG_CHECK(hookRow(moved, in)["detail"]["changed"].asArray()[0]["kind"].asString() == "missing");
+    // No hook definition and no record: fail "hook not measured" in the check; editGates (section 9 harness) keeps
+    // the hook unmeasured instead.
+    const Json none = hookRow(v1, {});
+    TG_CHECK(none["status"].asString() == "fail" && none["detail"].asString() == "hook not measured");
+    TG_CHECK(tg::checkTarget(v1, v1, r, {})["v4"]["chart"].asDouble() == 0.0);
+    TG_CHECK(gateStatus(tg::editGates(v1, v1, r)["gate"], "hook") == "not_measured");
+    TG_CHECK(gateStatus(tg::editGates(v1, repitched, r, in)["gate"], "hook") == "fail");
+    // The plan's hook key parses; a malformed one is refused.
+    auto plan = tg::parsePlan(R"({"schema":"mg.target.plan/1","hook":{"lead":"gtr","ids":["L1","L2"]}})");
+    TG_CHECK(plan && plan.value().hookLead == "gtr" && plan.value().hookIds.size() == 2);
+    TG_CHECK(!tg::parsePlan(R"({"schema":"mg.target.plan/1","hook":{"lead":"gtr","ids":[]}})"));
+    // Hook ids need a chart v1.
+    TG_CHECK(!tg::hookFromIds(v1, "gtr", {"L1"}));
+    return 0;
+}
+
 }  // namespace
+
+// MG-3721 (research §18.3): the range row of a v4 check is parent-relative; v1's row and target score stay absolute.
+int rangeParentCase() {
+    auto v1 = baseSong();
+    lane(v1, "bass").notes[0].pitch = 20;  // below every bass bound: an out-of-range parent
+    const auto r = rules(passingTerms(v1), withFaults({"range", "parse", "clash"}));
+    auto rangeRow = [&](const tg::SongInput& v4) {
+        const Json rep = tg::checkTarget(v1, v4, r, hooked(v1));  // kept alive: the loop must not read a destroyed temporary
+        for (const auto& g : rep["v4"]["gate"].asArray())
+            if (g["reason"].asString() == "range") return g;
+        return Json();
+    };
+    const auto lanes1 = tg::rangeByLane(v1, r);
+    TG_CHECK(lanes1 && lanes1->at("bass").notes == 1 && lanes1->at("bass").margin > 0 && lanes1->at("keys").notes == 0);
+    // AC-1: an edit of another lane adds nothing out of range: pass; the v1 row still fails with the absolute count.
+    auto keysEdit = v1;
+    lane(keysEdit, "keys").notes[0].pitch = 65;
+    const Json report = tg::checkTarget(v1, keysEdit, r, hooked(v1));
+    TG_CHECK(rangeRow(keysEdit)["status"].asString() == "pass");
+    TG_CHECK(rangeRow(keysEdit)["code"].asString() == "chart.gate.range");
+    TG_CHECK(gateStatus(report["v1"]["gate"], "range") == "fail" && hasReason(report["v1"], "range"));
+    TG_CHECK(report["v4"]["faults"]["counts"]["range"].asInt() == 1);  // the located faults list is unchanged
+    TG_CHECK(gateStatus(tg::editGates(v1, keysEdit, r)["gate"], "range") == "pass");
+    TG_CHECK(gateStatus(tg::checkTarget(v1, v1, r, hooked(v1))["v4"]["gate"], "range") == "pass");
+    // AC-2: one added out-of-range note in a lane fails and names the lane.
+    auto added = v1;
+    lane(added, "bass").notes[1].pitch = 20;
+    const Json a = rangeRow(added);
+    TG_CHECK(a["status"].asString() == "fail" && a["detail"].size() == 1);
+    TG_CHECK(a["detail"].asArray()[0]["lane"].asString() == "bass" && a["detail"].asArray()[0]["kind"].asString() == "added");
+    TG_CHECK(a["detail"].asArray()[0]["v1_notes"].asInt() == 1 && a["detail"].asArray()[0]["v4_notes"].asInt() == 2);
+    TG_CHECK(gateStatus(tg::editGates(v1, added, r)["gate"], "range") == "fail");
+    // AC-3: the parent's note pushed further out widens the margin and fails.
+    auto widened = v1;
+    lane(widened, "bass").notes[0].pitch = 17;
+    const Json w = rangeRow(widened);
+    TG_CHECK(w["status"].asString() == "fail" && w["detail"].asArray()[0]["kind"].asString() == "widened");
+    TG_CHECK(w["detail"].asArray()[0]["v4_margin"].asInt() == w["detail"].asArray()[0]["v1_margin"].asInt() + 3);
+    // A fault removed by the edit passes; a fault moved inward plus a new one in the same lane fails on the count.
+    auto fixed = v1;
+    lane(fixed, "bass").notes[0].pitch = 36;
+    TG_CHECK(rangeRow(fixed)["status"].asString() == "pass");
+    auto swap = v1;
+    lane(swap, "bass").notes[0].pitch = 36;
+    lane(swap, "bass").notes[1].pitch = 20;
+    TG_CHECK(rangeRow(swap)["status"].asString() == "pass");  // same count, same margin: a moved fault of equal size
+    auto swapMore = swap;
+    lane(swapMore, "bass").notes[2].pitch = 21;
+    TG_CHECK(rangeRow(swapMore)["status"].asString() == "fail");
+    // US2: target score of the parent keeps the absolute row (gate 0) and the scores do not depend on the check.
+    const Json sc = tg::scoreTarget(v1, r, {})["song"];
+    TG_CHECK(gateStatus(sc["gate"], "range") == "fail" && sc["chart"].asDouble() == 0.0);
+    TG_CHECK(near(report["v4"]["graded"].asDouble(), tg::scoreTarget(keysEdit, r, {})["song"]["graded"].asDouble()));
+    // Range not configured: not_measured, as before.
+    const auto noRange = rules(passingTerms(v1), withFaults({"parse"}));
+    TG_CHECK(!tg::rangeByLane(v1, noRange));
+    TG_CHECK(gateStatus(tg::checkTarget(v1, added, noRange, hooked(v1))["v4"]["gate"], "range") == "not_measured");
+    return 0;
+}
+
+// MG-3722 (decision 302, research §18.4 and P3): range bounds by General MIDI program, never by the role word.
+int rangeBoundsCase() {
+    const auto base = baseSong();
+    auto ruleSet = [&](const Json& lanes) {
+        Json extra = withFaults({"range"});
+        if (lanes.isArray()) extra["lanes"] = lanes;
+        return rules(passingTerms(base), extra);
+    };
+    const auto r = ruleSet(Json());
+    // One planted lane of the given program and role word, playing the given pitches.
+    auto planted = [&](const std::string& name, TrackRole role, int program, std::vector<int> pitches) {
+        tg::SongInput s = base;
+        Track t = track(50, name, role, 3, program);
+        StableId id = 5000;
+        Tick at = 0;
+        for (int p : pitches) t.notes.push_back(note(++id, at, kQ, p)), at += kBar;
+        s.song.tracks = {t};
+        return s;
+    };
+    auto outCount = [&](const tg::SongInput& s, const tg::Rules& rr) { return *tg::locateFaults(s, rr, {}, nullptr).counts.at("range"); };
+    auto inRange = [&](const std::string& name, TrackRole role, int program, int pitch) {
+        return outCount(planted(name, role, program, {pitch}), r) == 0;
+    };
+    // US1: bass 23..67 (program 33), guitar 35..88 (program 29), industrial lead guitar to 91, synths open, piano unchanged.
+    TG_CHECK(inRange("bass", TrackRole::Bass, 33, 23) && inRange("bass", TrackRole::Bass, 33, 67));
+    TG_CHECK(!inRange("bass", TrackRole::Bass, 33, 22) && !inRange("bass", TrackRole::Bass, 33, 68));
+    TG_CHECK(inRange("gtr", TrackRole::Guitar, 29, 35) && inRange("gtr", TrackRole::Guitar, 29, 88));
+    TG_CHECK(!inRange("gtr", TrackRole::Guitar, 29, 34) && !inRange("gtr", TrackRole::Guitar, 29, 89));
+    TG_CHECK(inRange("15 Guitar lead and squeals", TrackRole::Guitar, 30, 91));
+    TG_CHECK(!inRange("15 Guitar lead and squeals", TrackRole::Guitar, 30, 92));
+    TG_CHECK(!inRange("gtr", TrackRole::Guitar, 30, 91));  // a non-lead guitar keeps 88
+    auto industrial = planted("lead guitar", TrackRole::Guitar, 30, {91});
+    industrial.song.metadata["mgchart.dialect"] = "industrial";
+    TG_CHECK(outCount(industrial, r) == 0);
+    for (int program : {38, 39, 89, 81, 50, 62})
+        TG_CHECK(inRange("synth", TrackRole::Pad, program, 0) && inRange("synth", TrackRole::Pad, program, 127));
+    TG_CHECK(inRange("piano", TrackRole::Piano, 0, 21) && inRange("piano", TrackRole::Piano, 0, 108) && !inRange("piano", TrackRole::Piano, 0, 20));
+    TG_CHECK(tg::rangeFamilyFor(4, false).low == 28 && tg::rangeFamilyFor(4, false).high == 103);  // electric piano unchanged
+    // US2: the program decides. A rules lane with role winds and a bass program gets bass bounds (AC-4).
+    Json lanes = Json::array();
+    lanes.push(Json(JsonObject{{"name", Json("winds")}, {"class", Json("horn")}, {"role", Json("winds")}}));
+    const auto rw = ruleSet(lanes);
+    TG_CHECK(outCount(planted("winds", TrackRole::Winds, 33, {30}), rw) == 0);
+    TG_CHECK(inRange("tenor", TrackRole::Winds, 66, 45));   // tenor sax, not the flute's 60
+    TG_CHECK(!inRange("tenor", TrackRole::Winds, 66, 43));
+    TG_CHECK(tg::rangeFamilyFor(66, false).family == "winds" && tg::rangeFamilyFor(57, false).family == "brass");
+    // FR-004: a margin above 12 carries the role diagnostic; 12 does not.
+    auto detail = [&](const tg::SongInput& s, const tg::Rules& rr) {
+        for (const auto& f : tg::locateFaults(s, rr, {}, nullptr).list)
+            if (f.family == "range") return f.detail;
+        return std::string();
+    };
+    const std::string far = detail(planted("winds", TrackRole::Winds, 33, {10}), rw);  // 13 below 23
+    TG_CHECK(far.find("role check: program 33 is bass, lane role winds (disagrees)") != std::string::npos);
+    TG_CHECK(detail(planted("bass", TrackRole::Bass, 33, {11}), r).find("role check") == std::string::npos);  // 12 below
+    TG_CHECK(detail(planted("bass", TrackRole::Bass, 33, {10}), r).find("(agrees)") != std::string::npos);
+    // The lane report of the census.
+    const auto rep = tg::laneReports(planted("winds", TrackRole::Winds, 33, {10, 40}), rw);
+    TG_CHECK(rep.size() == 1 && rep[0].program == 33 && rep[0].role == roleName(TrackRole::Winds) && rep[0].range.family == "bass");
+    TG_CHECK(rep[0].notes == 2 && rep[0].outOfRange == 1 && rep[0].margin == 13 && !rep[0].roleAgrees && rep[0].diagnostic);
+    TG_CHECK(tg::laneReports(base, r).size() == 3);  // drums are never range-checked
+    return 0;
+}
 
 MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     const std::string wanted = argc > 1 ? argv[1] : "";
@@ -584,6 +901,10 @@ MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     if (wanted == "wrong_chord") failed = wrongChordCase();
     if (wanted == "clutter") failed = clutterCase();
     if (wanted == "stab") failed = stabCase();
+    if (wanted == "hook") failed = hookCase();
+    if (wanted == "range_parent") failed = rangeParentCase();
+    if (wanted == "range_bounds") failed = rangeBoundsCase();
+    if (wanted == "gate_matching" && argc > 2) failed = gateMatchingCase(argv[2]);
     if (failed == 0) std::printf("v4_target_check %s: OK\n", wanted.c_str());
     return failed;
 }

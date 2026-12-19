@@ -393,6 +393,27 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
+        "smf_sha256": "acda18d8808d0be414f5ff841378383f34ffb23d879ff58e036e8844e9a4a45a"
+      },
+      "file": "../versions/docs/r7-example-arrange-ending.mgl",
+      "file_sha256": "c07ca68f4c24bb37e56d568f50eb44d5b119e84657d635a934b6593d14147a24",
+      "form": "text",
+      "id": "r7-example-arrange-ending",
+      "origin": {
+        "commit": "PENDING",
+        "kind": "example",
+        "path": "docs/mgl/grammar.md"
+      },
+      "revision": "7",
+      "seed": 1
+    },
+    {
+      "expect": {
+        "errors": [],
+        "from_version": null,
+        "migrations": [],
+        "notes": {},
+        "outcome": "accepted",
         "smf_sha256": "5d6dcfb7ea700fb60d6af3f7424bc150e4146a53a5b9454b4d08d44f27739341"
       },
       "file": "../versions/docs/current-main-01.mgl",
@@ -503,14 +524,22 @@
       "revision": 4,
       "snapshot": "../versions/grammar/mgl-1.r4.grammar.json",
       "snapshot_sha256": "846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0d77f28b7c"
+    },
+    {
+      "classification": "additive",
+      "commit": "PENDING",
+      "language": "MGL 1",
+      "revision": 5,
+      "snapshot": "../versions/grammar/mgl-1.r5.grammar.json",
+      "snapshot_sha256": "29d0e700166854d909bfd9267c8fb339ea651ad6335ed996c4d90660ce9bbf10"
     }
   ],
-  "grammar_revision": 4,
+  "grammar_revision": 5,
   "major": 1,
   "note": "MG-727 (R6-171) frozen MGL version corpus; contract docs/mgl/grammar/versioning.md. expect blocks are written by `r6_mgl_versions record` and reviewed by hand.",
   "previous": "tests/r6/mgl/versions/manifest.json",
   "reason": "MG-894: section ENERGY scales note velocities, so the recorded smf_sha256 of documents that declare a section ENERGY other than 0.5 changed. Version 1 (tests/r6/mgl/versions/manifest.json) is kept; documents and grammar snapshots are shared with version 1. expect blocks written by `r6_mgl_versions record tests/r6/mgl/versions-v2`.",
   "schema": "mg.mgl.versions/1",
-  "schema_revision": 6,
+  "schema_revision": 7,
   "version": 2
 }

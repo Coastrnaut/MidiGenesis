@@ -435,7 +435,7 @@ target_link_libraries(restyle_check PRIVATE mg_core)
 mg_apply_flags(restyle_check)
 add_test(NAME core.melody.restyle_bars_keeps_relations COMMAND mg_core_tests restyle_check)
 set_tests_properties(core.melody.restyle_bars_keeps_relations PROPERTIES PASS_REGULAR_EXPRESSION "restyle_check: OK" TIMEOUT 300)
-# MG-1477: the harmonicity dial of chord_tone_weighted. Written, not run.
+# MG-1477: the harmonicity dial of chord_tone_weighted.
 mg_test_program(mg_core_tests harmonicity_dial_check core_standalone/harmonicity_dial_check.cpp)
 target_link_libraries(harmonicity_dial_check PRIVATE mg_core)
 mg_apply_flags(harmonicity_dial_check)
@@ -477,3 +477,24 @@ target_link_libraries(protect_writes_refusal_core_check PRIVATE mg_mcp)
 mg_apply_flags(protect_writes_refusal_core_check)
 add_test(NAME core.protect_writes_refusals COMMAND mg_core_tests protect_writes_refusal_core_check)
 set_tests_properties(core.protect_writes_refusals PROPERTIES PASS_REGULAR_EXPRESSION "protect_writes_refusal_check: OK" TIMEOUT 300)
+
+# MG-1474: the song-level theme stream of MGL compile and its phrase-structure report.
+mg_test_program(mg_core_tests song_theme_stream_check core_standalone/song_theme_stream_check.cpp)
+target_link_libraries(song_theme_stream_check PRIVATE mg_core)
+mg_apply_flags(song_theme_stream_check)
+add_test(NAME mgl.compile.song_level_theme_stream COMMAND mg_core_tests song_theme_stream_check)
+set_tests_properties(mgl.compile.song_level_theme_stream PROPERTIES PASS_REGULAR_EXPRESSION "song_theme_stream_check: OK" TIMEOUT 300)
+
+# MG-1476: set a stress-marked lyric onto an existing melody.
+mg_test_program(mg_core_tests lyric_setting_check core_standalone/lyric_setting_check.cpp)
+target_link_libraries(lyric_setting_check PRIVATE mg_core)
+mg_apply_flags(lyric_setting_check)
+add_test(NAME core.melody.lyrics_stress_alignment COMMAND mg_core_tests lyric_setting_check)
+set_tests_properties(core.melody.lyrics_stress_alignment PROPERTIES PASS_REGULAR_EXPRESSION "lyric_setting_check: OK" TIMEOUT 300)
+
+# MG-1480: theme search across transforms (inversion) and roles.
+mg_test_program(mg_core_tests theme_search_check core_standalone/theme_search_check.cpp)
+target_link_libraries(theme_search_check PRIVATE mg_core)
+mg_apply_flags(theme_search_check)
+add_test(NAME core.theme_search.transforms_and_roles COMMAND mg_core_tests theme_search_check)
+set_tests_properties(core.theme_search.transforms_and_roles PROPERTIES PASS_REGULAR_EXPRESSION "theme_search_check: OK" TIMEOUT 300)

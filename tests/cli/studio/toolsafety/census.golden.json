@@ -802,7 +802,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "c9c7f967ac26aab2a8887f26f616907e9da2f0e17969d18f30c06171f3123194",
+   "description_sha256": "34204645cff1d9d2d418a9819a367fb70fc63608321a69fa706da8c912d27e0c",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -812,7 +812,7 @@
    "name": "chart.extract",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "cbafeb8425c0e569e60b58e5f0d676c1fabd928e3f730e80f5125860ddcef6ee",
+   "schema_sha256": "af42c052762b1da406338dd98adbb1db18bfe20c9526ed0502c600bb29a0abad",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
