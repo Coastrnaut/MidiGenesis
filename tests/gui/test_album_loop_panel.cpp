@@ -4,6 +4,8 @@
 //  - its final view equals composer::albumLoopView read through a fresh store connection, and, when MG_WS names the
 //    midigenesis_ws binary (the registered backlog test), `studio auto album-status --album-run N` for the same run;
 //  - the curve has one point per album_check record; main's head is unchanged.
+// The composer headers come before every Qt header (album.h has a member named `slots`).
+#include "midigenesis/composer/album_loop_view.h"
 #include "mg_test_main.h"
 #include <QListWidget>
 #include <QProcess>
@@ -13,7 +15,6 @@
 
 #include "album_loop_panel.h"
 #include "document.h"
-#include "midigenesis/composer/album_loop_view.h"
 #include "midigenesis/orchestration/autonomy_log.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/service.h"

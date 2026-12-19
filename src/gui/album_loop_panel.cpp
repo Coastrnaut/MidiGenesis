@@ -1,4 +1,10 @@
 // MG-1596: the album loop panel. See album_loop_panel.h.
+// The composer headers come before every Qt header: album.h has a member named `slots` (a Qt keyword macro).
+#include "midigenesis/composer/album_loop_view.h"
+#include "midigenesis/composer/autonomous_album.h"
+#include "midigenesis/orchestration/autonomy_log.h"
+#include "midigenesis/orchestration/session_service.h"
+
 #include "album_loop_panel.h"
 
 #include <QFile>
@@ -10,11 +16,6 @@
 #include <QThread>
 #include <QTimer>
 #include <QVBoxLayout>
-
-#include "midigenesis/composer/album_loop_view.h"
-#include "midigenesis/composer/autonomous_album.h"
-#include "midigenesis/orchestration/autonomy_log.h"
-#include "midigenesis/orchestration/session_service.h"
 
 namespace mg::gui {
 
