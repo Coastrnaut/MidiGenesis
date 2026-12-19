@@ -83,11 +83,36 @@ bool symbolic(const analysis::MetricSpec* s) { return s && s->family != "audio";
 
 const analysis::CalibrationProfile* calibration() {
     static const std::optional<analysis::CalibrationProfile> p = [] () -> std::optional<analysis::CalibrationProfile> {
-        auto r = analysis::calibrateMetrics(analysis::syntheticCalibrationSet());
+        auto r = analysis::calibrateMetrics(analysis::richCalibrationSet());  // MG-1888 richer set
         if (!r.ok()) return std::nullopt;
         return r.value();
     }();
     return p ? &*p : nullptr;
+}
+
+// MG-1888 follow-up (research condition 1): every output that reads the calibrated bands names the set they came from.
+// The bands are fitted partly on generated fixed-rule variants, so they are synthetic and never human-referenced; they
+// are also not the MG-661 style-bands.md bands. The original set, syntheticCalibrationSet(), is unchanged.
+Json calibrationSetJson() {
+    static const Json j = [] {
+        const auto pieces = static_cast<std::int64_t>(analysis::syntheticCalibrationSet().size());
+        const auto variants = static_cast<std::int64_t>(analysis::richCalibrationSet().size()) - pieces;
+        Json o = Json::object();
+        o["version"] = Json(analysis::kRichCalibrationSetVersion);
+        o["pieces"] = Json(pieces);
+        o["variants"] = Json(variants);
+        o["description"] = Json(std::to_string(pieces) + " synthetic pieces + " + std::to_string(variants) +
+                                " fixed-rule variants; synthetic, not human-referenced; not the MG-661 style-bands.md bands");
+        o["human_referenced"] = Json(false);
+        return o;
+    }();
+    return j;
+}
+
+Json calibrationSetSchema() {
+    return parse(R"({"type":"object","required":["version","pieces","variants","description","human_referenced"],"properties":{
+      "version":{"type":"string"},"pieces":{"type":"integer","minimum":0},"variants":{"type":"integer","minimum":0},
+      "description":{"type":"string"},"human_referenced":{"type":"boolean","enum":[false]}}})");
 }
 
 bool knownStyle(const std::string& style) {
@@ -130,10 +155,8 @@ bool selected(const Json& a, const std::string& id) {
 
 // MG-627: a calibrated band whose calibration values have no spread (10th and 90th percentiles equal) collapses to
 // width <= 2 x the calibration margin (e.g. 0..0.02, 0.98..1, 0.48..0.52); such bands are degenerate and the fit is
-// read from the advisory range instead.
-bool degenerateBand(const analysis::TargetDistribution& td) {
-    return td.sufficient && td.high - td.low <= 2.0 * analysis::kCalibrationBandMargin + 1e-9;
-}
+// read from the advisory range instead. MG-1888: the rule is analysis::degenerateBand and the fit analysis::styleFit.
+using analysis::degenerateBand;
 
 // MG-627 metric scope: track (by name, first match) and a region (section label or 1-based score bars, as score.notes).
 struct MetricScope {
@@ -335,8 +358,9 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
         if (!style.empty()) {
             const analysis::TargetDistribution* td = profile ? analysis::findTarget(*profile, style, v.id) : nullptr;
             if (td && td->sufficient) {
-                const bool degenerate = degenerateBand(*td);  // MG-627: degenerate bands fall back to the advisory range
-                e["fit"] = Json(analysis::targetFitName(degenerate ? analysis::interpretMetric(v, style) : analysis::interpretCalibrated(v, *profile, style)));
+                const auto sf = analysis::styleFit(v, *profile, style);  // MG-627: degenerate bands fall back to the advisory range
+                const bool degenerate = sf.degenerate;
+                e["fit"] = Json(analysis::targetFitName(sf.fit));
                 e["fit_source"] = Json(degenerate ? "advisory" : "calibrated");
                 e["band_low"] = Json(td->low);
                 e["band_high"] = Json(td->high);
@@ -357,6 +381,7 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
     r["summary"] = std::move(s);
     r["scope"] = scopeJson(scope.value());
     r["compact"] = Json(compact);
+    if (!style.empty()) r["calibration_set"] = calibrationSetJson();  // MG-1888: names the set behind the calibrated bands
     if (family.empty() && !a.contains("ids") && first == 0) {  // MG-3056: once, with the first page of the whole evaluation
         analysis::PlayingScope part;
         part.track = static_cast<int>(scope.value().trackIndex);
@@ -408,7 +433,8 @@ ToolOutcome styles(const Json&, ToolContext&) {
     Json r = Json::object();
     r["styles"] = Json(std::move(items));
     r["schema_version"] = Json(analysis::kMetricSchemaVersion);
-    r["note"] = Json("calibrated styles interpret metrics against bands from a synthetic calibration set; degenerate bands (no spread "
+    r["calibration_set"] = calibrationSetJson();  // MG-1888
+    r["note"] = Json("calibrated styles interpret metrics against bands from a synthetic calibration set (see calibration_set); degenerate bands (no spread "
                      "in the calibration values) are read against the advisory range; other styles use the advisory table only");
     return ok(std::move(r));
 }
@@ -700,7 +726,8 @@ void registerEvaluationTools(ToolRegistry& r) {
             std::string("Returns the symbolic registered metrics of an opened project or candidate in registry order (paged; filter by "
                         "family or ids): value (omitted when unknown, never zero), raw value, units, confidence, explanation, what a higher "
                         "value means and the advisory range; with a style, whether the value lies below, within or above the calibrated "
-                        "or advisory band (a degenerate calibrated band, band_degenerate, is read against the advisory range; see metrics.styles). "
+                        "or advisory band (a degenerate calibrated band, band_degenerate, is read against the advisory range; see metrics.styles); "
+                        "calibration_set names the synthetic set the calibrated bands come from (never human-referenced). "
                         "Optional scope: track (name, or id:<n> for a repeated name) and section or from_bar/to_bar measure only those notes (scope in the result). "
                         "compact keeps id, value, confidence, unknown and the fit (descriptors, prose and, with a style, the advisory range "
                         "are omitted).") + measuring,
@@ -717,6 +744,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                                 "whole_song":{"type":"boolean"},"track":{"type":"string"},"track_index":{"type":"integer","minimum":-1},"section":{"type":"string"},
                                 "from_bar":{"type":"integer","minimum":-1},"to_bar":{"type":"integer","minimum":-1},"notes":{"type":"integer","minimum":0}}})")},
                               {"compact", parse(R"({"type":"boolean"})")},
+                              {"calibration_set", calibrationSetSchema()},
                               {"playing", playingSchema()},
                               {"assessment", assessmentSchema()}}),
             {"score.read"}, SideEffect::ReadOnly, metrics);
@@ -724,9 +752,13 @@ void registerEvaluationTools(ToolRegistry& r) {
     addTool(r, "metrics.styles", "List interpretation styles",
             "Lists every style evaluate.metrics accepts, sorted: whether it has calibrated bands, how many, how many are degenerate "
             "(no spread in the calibration values; read against the advisory range) and their metric ids, and how many advisory ranges "
-            "it has. Styles change interpretation only, never values. Read only.",
+            "it has, and calibration_set, the synthetic set the calibrated bands come from (never human-referenced). Styles change "
+            "interpretation only, never values. Read only.",
             objectSchema({}, {}),
-            parse(R"({"type":"object","required":["styles","schema_version","note"],"properties":{"schema_version":{"type":"string"},"note":{"type":"string"},
+            parse(R"({"type":"object","required":["styles","schema_version","calibration_set","note"],"properties":{"schema_version":{"type":"string"},"note":{"type":"string"},
+              "calibration_set":{"type":"object","required":["version","pieces","variants","description","human_referenced"],"properties":{
+                "version":{"type":"string"},"pieces":{"type":"integer","minimum":0},"variants":{"type":"integer","minimum":0},
+                "description":{"type":"string"},"human_referenced":{"type":"boolean","enum":[false]}}},
               "styles":{"type":"array","items":{"type":"object","required":["name","calibrated","calibrated_metrics","degenerate_bands","degenerate_metric_ids","advisory_metrics"],"properties":{
                 "name":{"type":"string"},"calibrated":{"type":"boolean"},"calibrated_metrics":{"type":"integer","minimum":0},"degenerate_bands":{"type":"integer","minimum":0},
                 "degenerate_metric_ids":{"type":"array","items":{"type":"string"}},"advisory_metrics":{"type":"integer","minimum":0}}}}}})"),

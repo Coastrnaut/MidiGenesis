@@ -33,6 +33,13 @@ struct CalibrationReference {
 // is held-out. Every piece is labelled "synthetic original fixture (MG-273); not a corpus; no human ratings".
 std::vector<CalibrationReference> syntheticCalibrationSet();
 
+// MG-1888 richer set (version 2): every piece of syntheticCalibrationSet() followed by five fixed-rule variants of it
+// ("thin", "dynamics", "length", "timing", "ending"), id "<source id>_<edit>", each in its source piece's split. The
+// variants move note density, loudness, note length, timing, melodic contour and the ending, so that fewer bands are
+// degenerate. Original synthetic material, no corpus. syntheticCalibrationSet() itself is unchanged.
+inline constexpr const char* kRichCalibrationSetVersion = "mg.calibration.synthetic.v2";
+std::vector<CalibrationReference> richCalibrationSet();
+
 struct TargetDistribution {
     std::string style;
     std::string metricId;
@@ -96,6 +103,18 @@ Result<SensitivitySweep> sensitivitySweep(const Composition& c, Perturbation kin
 
 // Symbolic registered metrics (all families except audio), registry order, unchanged registry computations.
 std::vector<MetricValue> computeSymbolicMetrics(const Composition& c);
+
+// MG-627 rule (MG-1888 moved here): a sufficient band no wider than twice the calibration margin is degenerate.
+bool degenerateBand(const TargetDistribution& t);
+// The fit a reader shows for one metric in one style: the calibrated band when the style has a sufficient,
+// non-degenerate target; the advisory interpretation when the band is degenerate or missing.
+struct StyleFit {
+    TargetFit fit = TargetFit::Unknown;
+    bool calibrated = false;   // fit read from the calibrated band
+    bool degenerate = false;   // the style has a degenerate band for the metric (flagged band_degenerate)
+    const TargetDistribution* target = nullptr;  // the style's target, if any
+};
+StyleFit styleFit(const MetricValue& v, const CalibrationProfile& p, const std::string& style);
 
 std::string calibrationReportJson(const CalibrationProfile& p);
 

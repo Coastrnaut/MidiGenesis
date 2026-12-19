@@ -46,6 +46,7 @@ const std::map<std::string, std::string>& unitsByName() {
         {"statements", "count (statements per phrase)"},
         {"step", "semitones"},
         {"surprises", "count (notes per two-bar phrase)"},
+        {"step_bars", "bars"},
         {"swing", "fraction 0..1"},
         {"temperature", "softmax temperature"},
         {"unit_bars", "bars"},

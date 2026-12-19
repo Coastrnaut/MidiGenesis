@@ -77,6 +77,11 @@ struct ComposeRequest {
     // earlier section's type and bar count restates that section's final notes, moved to its start, with strong-beat
     // notes re-fitted to the chords now under them (MG-621 snap). One report note per restated section.
     bool reuseTheme = false;
+    // MG-2024 label material reuse (opt-in; false = the exact existing route): a later section of the same type (label
+    // without its trailing number: chorus1, chorus2 -> chorus), bar count, energy, declared tension and template part list
+    // as an earlier one takes that section's chords and, in every track, its notes (after groove and humanization, before
+    // the lyric and the final-chorus lift). One report note per shared section and per same-type section not shared.
+    bool shareLabelMaterial = false;
     // MG-1544 pad and bass guard (opt-in; false = the exact existing route; lead 2026-12-12 21:23): each section of a
     // Pad or Bass track is passed through guardPadBassLine unless the engine that really played it (after any
     // fallback) is declared sustained (StrategyInfo::sustained) or the role is in oneNoteRiff; a Pad is judged by its

@@ -740,6 +740,7 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     // MG-1543/MG-1544 opt-in song switches: written only when on, so existing packages stay byte-identical; a package
     // made with a switch rebuilds the same song.
     if (r.reuseTheme) j["reuseTheme"] = true;
+    if (r.shareLabelMaterial) j["shareLabelMaterial"] = true;  // MG-2024: written only when on
     if (r.independentBass) j["independentBass"] = true;
     if (r.guardPadBass) j["guardPadBass"] = true;
     if (r.drumsFollowBass) j["drumsFollowBass"] = true;  // MG-2073: written only when on
@@ -769,6 +770,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     for (const auto& ro : j["roles"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.roles.push_back(x.value()); }
     for (const auto& [k, v] : j["strategyOverride"].asObject()) { auto x = roleFromName(k); if (x) r.strategyOverride[x.value()] = v.asString(); }
     r.reuseTheme = j["reuseTheme"].asBool(false);            // MG-1543
+    r.shareLabelMaterial = j["shareLabelMaterial"].asBool(false);  // MG-2024
     r.independentBass = j["independentBass"].asBool(false);  // MG-1543
     r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
     r.drumsFollowBass = j["drumsFollowBass"].asBool(false);  // MG-2073
