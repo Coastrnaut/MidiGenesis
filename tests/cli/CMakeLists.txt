@@ -1018,6 +1018,20 @@ add_test(NAME backlog.cap_0172.ac01_studio_export_production_midi
 set_tests_properties(backlog.cap_0172.ac01_studio_export_production_midi PROPERTIES PASS_REGULAR_EXPRESSION "export_studio_production: OK"
     TIMEOUT 300)
 
+# MG-1524: `export --dir --text-notation` writes score.abc (read back by the product's ABC reader) and score.ly (structure
+# checked, engraved when LilyPond is installed); without the option the bundle keeps its bytes; refusals write nothing.
+find_program(MG_LILYPOND lilypond)
+set(_mg_lilypond_arg "")
+if(MG_LILYPOND)
+    set(_mg_lilypond_arg "-DLILYPOND=${MG_LILYPOND}")
+endif()
+add_test(NAME backlog.cap_0173.ac03_export_lilypond_and_abc
+    COMMAND ${CMAKE_COMMAND} "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DCLI=$<TARGET_FILE:midigenesis>" ${_mg_lilypond_arg}
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_text_notation"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_text_notation.cmake")
+set_tests_properties(backlog.cap_0173.ac03_export_lilypond_and_abc PROPERTIES PASS_REGULAR_EXPRESSION "export_text_notation: OK"
+    TIMEOUT 300)
+
 # MG-759: `studio album relations --json` on scratch projects (default plan, --plan FILE valid/invalid/missing,
 # a stored plan, a one-track album). The script fails with FATAL_ERROR on any failed check (exit code is the verdict).
 if(TARGET midigenesis_ws)

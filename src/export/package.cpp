@@ -1014,6 +1014,13 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         audible = std::move(rest.value());
     }
     const Composition& heard = audible ? *audible : c;
+    // MG-1524: the text notation is made before anything is written, so a refusal leaves nothing behind.
+    std::optional<TextNotation> textNotation;
+    if (opt.textNotation) {
+        auto tn = toTextNotation(heard);
+        if (!tn) return tn.error();
+        textNotation = std::move(tn).take();
+    }
     const std::string& safe = target.value().safe;
     const fs::path& parent = target.value().parent;
     const fs::path& finalDir = target.value().folder;
@@ -1150,6 +1157,10 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         audioInfo["instrumentSet"] = opt.audioBackend ? opt.audioBackend->name() : std::string(audio::kInstrumentSetId);
     }
     if (musicXml) MG_TRY(writeText("score.musicxml", musicXml->xml));
+    if (textNotation) {  // MG-1524
+        MG_TRY(writeText("score.abc", textNotation->abc));
+        MG_TRY(writeText("score.ly", textNotation->ly));
+    }
     // MG-648 (R6-027): one export report sidecar listing every dropped, changed or fixed detail (never silent).
     ExportDropReport dropReport = makeExportDropReport(musicXml ? &*musicXml : nullptr, midiReports);
     if (opt.excludeMuted) reportMutedTracks(dropReport, c, "full_composition.mid");
@@ -1250,8 +1261,10 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     aboutEarlier.insert(aboutEarlier.end(), formatNotes.begin(), formatNotes.end());
     if (std::string kept = detail::keptCopiesNote(target.value(), notRemoved); !kept.empty()) aboutEarlier.push_back(std::move(kept));
     written.push_back("manifest.json");
-    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(aboutEarlier),
-                        musicXml ? scoreNotation(musicXml->xml) : std::vector<ScoreFinding>{}};
+    BundleResult done{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(aboutEarlier),
+                      musicXml ? scoreNotation(musicXml->xml) : std::vector<ScoreFinding>{}};
+    done.textNotation = std::move(textNotation);
+    return done;
 }
 
 }  // namespace mg::exporter

@@ -344,7 +344,7 @@ mg_apply_flags(musicxml_chord_symbols_check)
 add_test(NAME core.musicxml_chord_symbols COMMAND mg_core_tests musicxml_chord_symbols_check)
 set_tests_properties(core.musicxml_chord_symbols PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_chord_symbols_check: OK")
 # MG-1526, MG-1527, MG-1529, MG-1532, MG-1603, MG-2117: what a song keeps through an export and an import (Qt-free).
-foreach(_mg_program IN ITEMS midi_round_trip_check musicxml_import_check export_guard_check)
+foreach(_mg_program IN ITEMS midi_round_trip_check musicxml_import_check export_guard_check notation_text_check)
     mg_test_program(mg_core_tests ${_mg_program} core_standalone/${_mg_program}.cpp)
     target_link_libraries(${_mg_program} PRIVATE mg_core)
     mg_apply_flags(${_mg_program})
