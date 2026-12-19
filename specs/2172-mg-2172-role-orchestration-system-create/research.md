@@ -23,3 +23,12 @@
 
 ## R5: The tool cap
 - Decision: keep `kMaxRoleTools = 16`; the critic's set becomes 12 entries.
+
+## Behaviour change noted at convergence (2026-12-19)
+
+- On a stdio MCP server with a bound song workspace, an `evaluate.critique_support` call that gives `project_id` and no
+  `session_id` or `candidate_id` now measures from the bound song's main head (`facts_source` song). Before MG-2172 the
+  same call failed with the unknown-session code. Calls with `session_id`, `candidate_id` or explicit facts are unchanged;
+  another project id is refused with `mcp.critique.unknown_project`.
+- The MG-747 check `mcp.r6_critique_check` asserted that no role set holds the tool; it now asserts that only the
+  independent critic's set does (this feature is the reviewed decision that check deferred to).
