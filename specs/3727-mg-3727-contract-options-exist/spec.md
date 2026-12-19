@@ -59,7 +59,8 @@ list with a reason.
 - Commands that parse their own words (raw commands) are counted but their options are not checked.
 - `mg_evidence --help` and `mg_evidence --version` lines are not command lines.
 - An option written as `--name=value` or followed by `]`, `,`, `)` or `|` is read as `--name`.
-- A missing or unreadable `--specs` folder is a usage or io error, not a pass.
+- A missing `--specs` option is a usage error (exit 2); a missing or unreadable folder or known list is an io error
+  (exit 3), never a pass.
 
 ## Requirements *(mandatory)*
 
@@ -78,7 +79,8 @@ list with a reason.
   `#` lines are comments. A finding matching an entry is reported as known; an entry matching no finding is reported as
   stale. Neither fails the check.
 - **FR-007**: The check MUST exit 5 with `evidence.validation.contract_option` when any finding is not known, and 0
-  otherwise; the result lists contracts read, lines checked, findings, known and stale entries.
+  otherwise (2 usage, 3 io as in Edge Cases); the result lists contracts read, lines checked, findings, known and
+  stale entries.
 - **FR-008**: CTest MUST run the check on the repository's specs folder with `tools/evidence/contract_options_known.txt`.
 - **FR-009**: A planted test MUST cover a good line, a missing option and an unknown command.
 - **FR-010**: Drift in contracts of features not yet gated MUST be fixed (in code when the option is meant to exist);
