@@ -7,6 +7,14 @@
 contributions shown; AC-2 excluded and tied sections listed; AC-3 repeatability contract per artifact; AC-4 a value next
 to its threshold is never rounded onto it.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Which artifact kinds carry a contract? → A: A fixed list by file kind: `.mid` (song MIDI) is `canonical_notes`; `.json` (reports, manifests), `.mgl` (plans), `.csv` and `.txt` (indexes, logs of record) are `byte_identical`; any other kind is reported as having no contract, never compared silently.
+- Q: When are two section shares "tied" at the minimum? → A: When their shares are exactly equal as computed (same strong and chord-tone counts ratio); no tolerance, matching the metric's strict comparison.
+- Q: Which decimals count as "normal" for the threshold printer? → A: The caller passes them (two in the planted cases); extra decimals are added one at a time up to 6.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Section contrast shows how it was measured (Priority: P1)
@@ -98,7 +106,8 @@ A value of 0.0496 against a 0.05 lower threshold prints as 0.05 at two decimals 
   notes, mark the sections with fewer than four strong-beat melody notes as excluded, and list every qualifying section
   whose share equals the minimum as tied; the minimum MUST equal `song.melody_fit_section_min` when known.
 - **FR-004**: Every artifact kind the reproduction checks compare MUST declare one contract, `byte_identical` or
-  `canonical_notes`; the list is fixed and readable.
+  `canonical_notes`; the list is fixed and readable (kinds in Clarifications); an unlisted kind has no contract and is
+  refused by the checker.
 - **FR-005**: The repeatability checker MUST compare two copies by the declared contract: bytes for `byte_identical`;
   for `canonical_notes`, the notes of both files (track, start, duration, pitch, velocity, channel) sorted the same
   way, plus tempo, meter and key events; it MUST name the first difference.
