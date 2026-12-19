@@ -1,131 +1,86 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Command palette music-term synonyms and an exact selection target
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/w1-g023-studio-song-cli`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1650 AC-3: Typing a music term or synonym in the command palette lists the matching command with its
+shortcut, and keyboard selection names the exact target. Test `backlog.cap_0234.ac03_palette_music_term_synonyms`
+[fail: A synonym finds nothing.] AC-4 is merged into AC-3 (same test).
+
+## Clarifications
+
+### Session 2026-12-18
+
+Resolved by the agent with documented defaults (never asked; reversible).
+
+- Q: Which music terms are added? → A: The song-structure and musical-view commands that had none: motif lane (motif,
+  theme, hook, riff), harmony lane (chord lane, changes, progression), energy curve (dynamics, intensity, build up),
+  section inspector (verse, chorus, bridge, form, song structure), Import MIDI (import midi, load midi, smf) and Tuning
+  (temperament, concert pitch, a440). Existing synonyms stay as they are.
+- Q: What does "names the exact target" mean? → A: When the selection moves (arrow keys, Page keys, Home/End or a new
+  query), the palette status line says what Enter will do: the entry's label, its menu path, its keys when it has any,
+  and its exact target (the command id it runs, the panel it opens or the settings place it opens), plus the reason
+  when it is unavailable. The same words are what a screen reader hears from the status line.
+- Q: Where is the shortcut shown? → A: In the result row, as today (label - description - keys); the status line repeats
+  it for the selected row.
+- Q: Does a synonym outrank a label match? → A: No; the existing ranking stays (label first, then aliases), so adding
+  synonyms changes no existing query's first result.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Find a command by the musical word I know (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A musician opens the command palette and types "verse", "riff" or "dynamics". The matching command appears with its
+keys, and moving through the results with the keyboard tells them exactly what Enter will run or open.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: musicians think in song terms, not menu names; a synonym that finds nothing looks like a missing
+feature, and a selection that does not say its target makes keyboard and screen-reader use guesswork.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: in both shells, type each new synonym; its command is in the first three results with its keys
+shown; press Down and Up; the status line names the selected entry's exact target each time.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the palette is open, **When** a music synonym from the list is typed, **Then** the matching command is in the
+   first three results and its row shows its keys when it has any.
+2. **Given** results are listed, **When** the selection moves by keyboard, **Then** the status line names the selected
+   entry: label, menu path, keys (when any) and the exact target (command id, panel or settings place).
+3. **Given** the selected entry is unavailable, **When** it is selected, **Then** the status line also gives the reason.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- No result: the status line says that nothing matches (as today) and names no target.
+- An entry with no keys: the status line says so ("no keys") rather than leaving a gap.
+- A synonym matching several commands: all are listed; ranking is unchanged.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The palette synonyms MUST include the terms listed in the clarifications, each pointing at an existing
+  window command.
+- **FR-002**: Every synonym MUST be lower case and point at a known command (as the existing alias rule requires).
+- **FR-003**: A typed synonym MUST bring its command into the first three results in the window's full command list.
+- **FR-004**: Each result row MUST show its keys when the entry has any (unchanged behaviour, now covered for the new
+  synonyms).
+- **FR-005**: Whenever the selected row changes, the status line MUST state the selected entry's label, menu path,
+  keys (or "no keys"), exact target and, when unavailable, the reason.
+- **FR-006**: Nothing is stored and no network object is created (unchanged).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Target text**: one line describing the selected entry and what Enter does.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of the new synonyms find their command in the first three results.
+- **SC-002**: After each of several keyboard moves, the status line names the selected entry's exact target.
+- **SC-003**: Every existing music-term query still finds its command in the first three results.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The command list is the window's commands at open time (no new commands are added by this feature).
+- Carried rows MG-1654 and MG-1656 are not part of this feature.
