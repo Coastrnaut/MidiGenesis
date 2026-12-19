@@ -66,7 +66,7 @@ src/export/package.cpp                          printMidiExportReport uses midiE
 src/gui/export_assistant_dialog.cpp             shows the lines in the status text
 tests/core_standalone/export_guard_check.cpp    mode studio_production
 tests/cli/export_studio_production.cmake        the comparison
-tests/core/CMakeLists.txt                       registers the test
+tests/cli/CMakeLists.txt                        registers the test (needs the midigenesis target)
 ```
 
 **Structure Decision**: existing modules; no new library or target.
