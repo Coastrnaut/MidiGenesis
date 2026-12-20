@@ -468,6 +468,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0242.ac02_energy_target_candidate COMMAND mg_studio_tests test_energy_candidate candidateRaisesSection acceptDiscardStale refusals)
     set_tests_properties(backlog.cap_0242.ac02_energy_target_candidate PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1658 (CAP-0237 AC-1): audio level per bar of the FluidSynth render, beside the Energy curve's MIDI proxies.
+    add_test(NAME backlog.cap_0237.ac01_audio_level_per_bar COMMAND mg_studio_tests test_audio_level levelsPerBar viewBesideEnergyCurve refusesWithoutSoundFont)
+    set_tests_properties(backlog.cap_0237.ac01_audio_level_per_bar PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1650 (CAP-0234 AC-3/AC-4): music synonyms list their command with its keys; keyboard selection names the target.
     add_test(NAME backlog.cap_0234.ac03_palette_music_term_synonyms COMMAND mg_studio_tests test_command_palette musicSynonymsListKeysAndTarget)
     set_tests_properties(backlog.cap_0234.ac03_palette_music_term_synonyms PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
