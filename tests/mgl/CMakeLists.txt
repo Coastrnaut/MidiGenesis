@@ -280,6 +280,12 @@ target_link_libraries(repair_turn_payload_check PRIVATE mg_core)
 mg_apply_flags(repair_turn_payload_check)
 add_test(NAME ai.repair_turn_payload COMMAND mg_core_tests repair_turn_payload_check)
 set_tests_properties(ai.repair_turn_payload PROPERTIES PASS_REGULAR_EXPRESSION "repair_turn_payload_check: OK" TIMEOUT 300)
+# MG-1967: mute, entry and density overrides on a section produce the planned track activity. Planted plans only.
+mg_test_program(mg_core_tests section_overrides_check "${CMAKE_CURRENT_LIST_DIR}/section_overrides_check.cpp")
+target_link_libraries(section_overrides_check PRIVATE mg_core)
+mg_apply_flags(section_overrides_check)
+add_test(NAME mgl.section_overrides COMMAND mg_core_tests section_overrides_check)
+set_tests_properties(mgl.section_overrides PROPERTIES PASS_REGULAR_EXPRESSION "section_overrides_check: OK" TIMEOUT 300)
 
 # MG-3546: CHANNELS REPEAT, more than 15 melodic tracks in a plan and in a song made from eight bars. Written and compiled, not run.
 mg_test_program(mg_core_tests mgl_repeat_channels_check core_standalone/mgl_repeat_channels_check.cpp)
