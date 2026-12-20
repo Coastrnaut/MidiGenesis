@@ -14,6 +14,16 @@ bar's chords only when they split it equally. A bar holding C for three beats an
 re-imported MIDI with chord marks) makes the decompiler drop the whole harmony of the song with
 `mgl.decompile.chord`, so FOLLOW HARMONY, cadence and chord-tone checks lose their reference after re-import.
 
+## Clarifications
+
+### Session 2026-12-19 (autonomous defaults, recorded as reversible lead decisions)
+
+- Q: Is the same-chord merge of FR-004 applied to both sides of every round-trip comparison? → A: yes; it is part of
+  the projection, so plans that already write `C C` compare as before (both sides merge alike).
+- Q: Do locked chords change? → A: no; the existing `mgl.decompile.lock` note is unchanged.
+- Q: Is the 16-part cap a product limit of MGL? → A: no; it is a decompile limit only; hand-written plans keep their
+  current rules.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Unequal chords in a bar survive decompile (Priority: P1)
