@@ -191334,9 +191334,66 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3768",
+      "name": "CLI backend: disable Claude Code built-in plugins in headless calls",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3719"
+      ],
+      "slug": "mg-3768-cli-builtin-plugins-off",
+      "spec_path": "specs/3768-mg-3768-cli-builtin-plugins-off",
+      "scope": "The Claude Code CLI child (claude_cli_args) passes enabledPlugins {<name>@builtin:false} for every built-in plugin the CLI reports, inside its own --settings JSON, so the isolation void rule 'plugins' no longer fires; no user/global settings touched; the void rule stays",
+      "acceptance": "AC-1: a planted init event listing builtin plugins still voids the cell (rule unchanged). AC-2: the built --settings JSON contains disableAllHooks true and every known builtin plugin set false; a no-send loopback probe (ANTHROPIC_BASE_URL=127.0.0.1:9) shows plugins []. AC-3: no user, project or global Claude Code settings file is written. AC-4: the prompt bytes sent are unchanged; only the recorded flags differ",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T01:43:11+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-19 under decision 311: X3/X4 cells were voided by builtin cc-plugin-* loading (2.1.332 and 2.1.353); no-send probe 3 showed enabledPlugins false in --settings clears them (CONSENT-NOTE 537ccbae). Research ruling on flag change pending."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3769",
+      "name": "Factory CLI runner: automatic usage reader for run, rerun and interleave",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3662",
+        "MG-3768"
+      ],
+      "slug": "mg-3769-factory-cli-auto-usage",
+      "spec_path": "specs/3769-mg-3769-factory-cli-auto-usage",
+      "scope": "The midigenesis_ws factory runner (run, rerun, interleave) gains an opt-in --auto-usage flag that takes before- and after-send usage readings with MG-3662's reader (the same /usage report the studio route reads, owner decision 218), so a run continues while readings are fresh and under the limits instead of pausing after every send. Typed readings stay the default; the 79% weekly stop, the five-hour pause, consent, byte checks and no automatic resend are unchanged",
+      "acceptance": "AC-1: with --auto-usage and a planted reader below the limits, a 3-cell planted run sends all 3 cells without a typed reading and records usage_source reader, before and after, per cell. AC-2: a planted reading at 79% weekly stops the run before the next send (cli.usage.weekly_stop); at the five-hour limit it pauses. AC-3: a reader failure or unparsable report pauses with factory.usage_unknown and sends nothing; nothing is estimated. AC-4: without --auto-usage behaviour is byte-identical to today. AC-5: no credentials are read; the reader only runs the CLI's usage report with the run's isolation environment",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T02:27:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-19 under decision 311: Music's Factory-200 (decisions 316-320) would otherwise need ~200 manual usage cycles overnight."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-19T22:26:04+00:00",
+  "updated_utc": "2026-12-20T02:28:04+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -191552,7 +191609,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2481,
+    "count": 2483,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
