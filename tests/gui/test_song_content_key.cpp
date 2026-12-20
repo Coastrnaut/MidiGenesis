@@ -141,5 +141,5 @@ void TestSongContentKey::declaredVsEstimatedKey() {
     QCOMPARE(lines, expect);
 }
 
-MG_TEST_MAIN(TestSongContentKey)
+MG_QTEST_MAIN(test_song_content_key, TestSongContentKey)
 #include "test_song_content_key.moc"
