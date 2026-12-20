@@ -14,6 +14,7 @@
 #include <optional>
 
 #include "midigenesis/core/time.h"
+#include "midigenesis/pianoroll/authorship.h"
 #include "midigenesis/pianoroll/backend_select.h"
 #include "midigenesis/pianoroll/clipboard.h"
 #include "midigenesis/pianoroll/drawlist.h"
@@ -155,6 +156,13 @@ public:
     // The new notes become the selection. The clipboard is an in-memory snapshot (never persisted, not the system
     // clipboard).
     void setSong(const mg::Composition* song) { song_ = song; }
+    // MG-1567: who wrote each note (person, model or unknown), folded from the song's version history by the editor.
+    // Note labels get a text mark ("AI", "?"), note descriptions say who wrote the note, and the roll's tooltip and
+    // description state the active track's counts. View state only; never written.
+    void setNoteAuthorship(mg::roll::NoteAuthorship authorship);
+    const mg::roll::NoteAuthorship& noteAuthorship() const { return authorship_; }
+    QString authorshipText() const;  // active track line, or the no-history line; "" before any authorship is set
+    bool hasAuthorship() const { return authorshipSet_; }
     const mg::roll::NoteClipboard& clipboard() const { return clipboard_; }
     void setPasteMapping(const mg::roll::TrackMapping& mapping);
     const mg::roll::TrackMapping& pasteMapping() const { return mapping_; }
@@ -337,6 +345,8 @@ private:
     // and focus loss cancel a drag and restore the selection from before the press (no edit).
     void updateHover(const QPoint& p);
     const mg::Composition* song_ = nullptr;
+    mg::roll::NoteAuthorship authorship_;  // MG-1567
+    bool authorshipSet_ = false;
     mg::roll::GuideSettings guides_{false, false};
     mg::roll::NoteClipboard clipboard_;
     mg::roll::TrackMapping mapping_;

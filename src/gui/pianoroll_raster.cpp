@@ -556,6 +556,17 @@ DrawList LayeredRollWidget::currentDrawList() const {
             return label;
         };
     }
+    // MG-1567: a text mark before the label of a note written by a model ("AI") or by an unknown author ("?").
+    if (theme.noteLabel && authorship_.known) {
+        auto base = theme.noteLabel;
+        const auto* who = &authorship_;
+        theme.noteLabel = [who, base](const NoteItem& n, bool active) {
+            std::string label = base(n, active);
+            const std::string_view mark = mg::roll::authorMark(who->of(n.id));
+            if (!mark.empty()) label = std::string(mark) + (label.empty() ? "" : " ") + label;
+            return label;
+        };
+    }
     DrawList dl = buildDrawListCached(gridCache_, *scene_, order_, vp_, theme, timeMap_, gesture_.selectedIds());  // MG-430
     // MG-413: transient drag preview (dashed outlines in the Overlay layer); never written to the song.
     const std::vector<PixelRect> preview = previewRects(*scene_, vp_, gesture_.preview());
@@ -814,6 +825,23 @@ void LayeredRollWidget::forgetSong() {
     update();
 }
 
+void LayeredRollWidget::setNoteAuthorship(mg::roll::NoteAuthorship authorship) {
+    if (authorshipSet_ && authorship == authorship_) return;
+    authorship_ = std::move(authorship);
+    authorshipSet_ = true;
+    QString tip = authorshipText();
+    if (authorship_.known) tip += tr("\nNote marks: AI = written by a model, ? = author unknown, no mark = written by a person.");
+    setToolTip(tip);
+    updateAccessibleText();
+    update();
+}
+
+QString LayeredRollWidget::authorshipText() const {
+    if (!authorshipSet_) return {};
+    static const mg::Composition none;
+    return QString::fromStdString(mg::roll::trackAuthorshipText(authorship_, song_ ? *song_ : none, order_.active));
+}
+
 void LayeredRollWidget::updateAccessibleText() {
     QString d = tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText();
     if (!scopeText_.isEmpty()) d += QLatin1Char(' ') + scopeText_;
@@ -823,6 +851,7 @@ void LayeredRollWidget::updateAccessibleText() {
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
     if (!gesture_.timeRange().empty()) d += QLatin1Char(' ') + timeRangeText() + QLatin1Char('.');  // MG-1560
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
+    if (authorshipSet_) d += QLatin1Char(' ') + authorshipText() + QLatin1Char('.');  // MG-1567
     d += QLatin1Char(' ') + guideText();  // MG-425
     d += QLatin1Char(' ') + tr("Rendering: %1.").arg(renderPathText());  // MG-429
     if (glSurface_) glSurface_->update();
