@@ -56,7 +56,7 @@ studio's notices after the job ends.
 
 - **FR-001**: For every fallback in a completed studio compose, the studio MUST show one line naming the section, the
   track, the engine asked for and the engine that played, or "left silent" when none played.
-- **FR-002**: The lines MUST follow the compose report's order (track order within the song's section order).
+- **FR-002**: The lines MUST follow the compose report's order.
 - **FR-003**: A compose with no fallback MUST show no fallback line.
 - **FR-004**: The offline Write result of the brief panel MUST include the same lines.
 - **FR-005**: The announcement MUST NOT change the composed music (notes, metadata or saved song are unchanged).
