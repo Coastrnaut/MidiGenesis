@@ -48,6 +48,8 @@ Resolved by the agent with documented defaults (autonomous run, never asked; rev
   record is already checked by `core.studio_song_accept_plan_value`.
 - Q: Is AC-4 new work? → A: The choice itself and its recording are already met by MG-1280; this feature adds the
   parity proof. The report names it as partly met.
+- Q: Does the section list follow later approvals without a reopen? → A: Yes. It is read again whenever the flow's
+  composer session reports a change (an approval, a rejection or a finished role), so it never shows an old state.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -107,6 +109,7 @@ values with the shared rule's result for the same list.
 - **FR-004**: The section list MUST be hidden at brief, plan and review.
 - **FR-005**: The window's per-field plan value choice MUST give the same decisions and the same adopted tempo and
   metre as the CLI's accept-plan-value list for the same plan and list.
+- **FR-007**: The section list MUST be read again whenever the composer session reports a change.
 - **FR-006**: States are words, readable by a screen reader; no colour carries meaning.
 
 ## Success Criteria *(mandatory)*
