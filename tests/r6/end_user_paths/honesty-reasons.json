@@ -786,6 +786,13 @@
         "export_marks.cmake"
       ],
       "reason": "MG-2120 export-marks driver (backlog.cap_0503.*). Every check counts a failure, and any failure ends in message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "cli-lab-present-mg1551",
+      "programs": [
+        "mg1551_lab_present.cmake"
+      ],
+      "reason": "MG-1551 lab present driver (weight profile disclosure, rank reversals, zero-change refine and regenerate offer). Every failed check is counted and the script then calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when the count is 0, so the pattern adds nothing to the exit code."
     }
   ]
 }
