@@ -292,6 +292,12 @@ target_link_libraries(brief_form_check PRIVATE mg_core)
 mg_apply_flags(brief_form_check)
 add_test(NAME ai.brief_form_check COMMAND mg_core_tests brief_form_check)
 set_tests_properties(ai.brief_form_check PROPERTIES PASS_REGULAR_EXPRESSION "brief_form_check: OK" TIMEOUT 300)
+# MG-1975: the songs2 register and texture lessons as opt-in advisory plan hints (plan.lessons v1).
+mg_test_program(mg_core_tests prompt_kit_lessons_check "${CMAKE_CURRENT_LIST_DIR}/prompt_kit_lessons_check.cpp")
+target_link_libraries(prompt_kit_lessons_check PRIVATE mg_core)
+mg_apply_flags(prompt_kit_lessons_check)
+add_test(NAME ai.prompt_kit_lessons COMMAND mg_core_tests prompt_kit_lessons_check)
+set_tests_properties(ai.prompt_kit_lessons PROPERTIES PASS_REGULAR_EXPRESSION "prompt_kit_lessons_check: OK" TIMEOUT 300)
 
 # MG-3546: CHANNELS REPEAT, more than 15 melodic tracks in a plan and in a song made from eight bars. Written and compiled, not run.
 mg_test_program(mg_core_tests mgl_repeat_channels_check core_standalone/mgl_repeat_channels_check.cpp)
