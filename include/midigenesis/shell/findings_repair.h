@@ -40,4 +40,20 @@ RepairResult checkRepairScope(const Composition& original, const Composition& pr
 // {status, code, violated_locks, scope_change, message, original_hash, repaired_hash, diff}
 Json toJson(const RepairResult& r);
 
+// MG-3779: what the studio loads to audition one finding before and after its repair (contract:
+// specs/3779-mg-3779-finding-audition-before-after/contracts/finding-audition.md). The repaired copy is requestRepair's
+// (locks and scope checked); bars are 1-based: startBar holds the finding's start tick, lastBar its last tick (end tick
+// minus one). Refusal order: finding.no_location (no tick span), then requestRepair's refusals. The song is never changed.
+struct FindingAudition {
+    std::string status;    // planned | refused
+    std::string code;      // "" | finding.no_location | repair.*
+    std::string message;   // the refusal reason ("" when planned)
+    std::optional<Composition> repaired;  // only when planned
+    std::string diff;      // the repair's change, e.g. "note 17: end 3840 -> 1440"
+    std::string location;  // analysis::locationText of the finding
+    int startBar = 0, lastBar = 0;
+    std::string text;      // one sentence: code, location, bars, change (or the refusal)
+};
+FindingAudition planFindingAudition(const Composition& song, const analysis::Finding& finding);
+
 }  // namespace mg::shell
