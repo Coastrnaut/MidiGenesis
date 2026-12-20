@@ -129823,7 +129823,7 @@
       "slug": "mg-1856-user-documentation-operator-guard-part-2",
       "spec_path": "specs/1856-mg-1856-user-documentation-operator-guard-part-2",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor operator; artifact user documentation; class product; drafted by joint. Source CAP-0341; source units: RR06-0002; CX016-0069; RR07-0002; R-IDEA-43945; P-E-0173; RR19-0008. Nearest: MG-1076; MG-332; MG-662; MG-336. Start: owner-start; split from CAP-0341 by the full review; artifact README and guide commands [feature: check documented commands offline]",
-      "acceptance": "AC-2: Each command shown in the README and the guides is tagged with its host (Windows, Linux or macOS) and runs offline on that host with the documented exit code. Test docs.documented_commands_run [fail: A documented command fails or needs the network on its named host.]",
+      "acceptance": "AC-2: Each product-tool console command shown in the README and the guides is tagged with its host (Windows, Linux or macOS) and runs offline on that host with the documented exit code. Test docs.documented_commands_run [fail: A documented command fails or needs the network on its named host.]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -129834,7 +129834,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0341 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1076; MG-332; MG-662; MG-336. Split part 2 of CAP-0341 by the full review"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0341 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1076; MG-332; MG-662; MG-336. Split part 2 of CAP-0341 by the full review",
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the build guide's cmake and ctest commands move to MG-3784 (checked for existence, not run)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -129928,7 +129929,7 @@
       "slug": "mg-1860-user-documentation-operator-interact",
       "spec_path": "specs/1860-mg-1860-user-documentation-operator-interact",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor operator; artifact user documentation; class product; drafted by research. Source CAP-0342; source units: R-IDEA-6386. Nearest: MG-637; MG-342; MG-609. Start: owner-start",
-      "acceptance": "AC-1: Every audit row marked planned in the studio action audit gets a headless studio command, and the audit fails when a row marked studio has no command. Test backlog.cap_0342.ac01_cover_remaining_studio_action_headle [fail: A planned row is relabelled studio with no command and the audit passes.]",
+      "acceptance": "AC-1: Every audit row marked planned in the studio action audit whose action already has a headless studio command is marked studio with that command, and the audit fails when a row marked studio has no command or a planned row names a feature that has passed. Test backlog.cap_0342.ac01_cover_remaining_studio_action_headle [fail: A planned row is relabelled studio with no command and the audit passes.]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -129939,7 +129940,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0342 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-637; MG-342; MG-609. Full review: fix_ac (full-review-cap2:27; research-check-R2:25)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0342 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-637; MG-342; MG-609. Full review: fix_ac (full-review-cap2:27; research-check-R2:25)",
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): rows that need new studio commands move to MG-3783."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192829,9 +192831,65 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3783",
+      "name": "user documentation, operator: interact - new headless studio commands for audit rows with no studio equivalent (split from MG-1860)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1860"
+      ],
+      "slug": "mg-3783-studio-audit-new-headless-commands",
+      "spec_path": "specs/3783-mg-3783-studio-audit-new-headless-commands",
+      "scope": "Add headless studio commands for the studio action audit rows that have no studio equivalent today (render and audio preview, ws album show/set/history/metrics, MCP metrics.styles, MCP export.lanes), and mark those rows studio",
+      "acceptance": "AC-1: Each audit row still marked planned after MG-1860 gets a headless studio command with a test, and the audit lists no planned row. Test backlog.cap_0342.ac02_new_headless_commands [fail: A planned row remains, or a row is marked studio with no command.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T15:46:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20; the slot-8 agent estimated the parent well over 3 h). Parent: MG-1860 keeps the relabel of rows that already map to studio commands and the audit rule."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3784",
+      "name": "user documentation, operator: guard - build guide commands checked (split from MG-1856)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1856"
+      ],
+      "slug": "mg-3784-docs-build-guide-commands-checked",
+      "spec_path": "specs/3784-mg-3784-docs-build-guide-commands-checked",
+      "scope": "Check the build guide's cmake and ctest commands without building the product: every preset, target and option named in a documented command exists in CMakePresets.json or the CMake files, and each command is tagged with its host",
+      "acceptance": "AC-1: Every cmake or ctest command in the build guide names only presets, targets and options that exist, and carries a host tag; a planted unknown preset fails the check. Test docs.build_guide_commands_exist [fail: A documented build command names a preset or target that does not exist and the check passes.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T15:46:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20; the slot-8 agent estimated the parent well over 3 h). Lead decision (reversible): build commands are checked for existence of the presets, targets and options they name, not run, because running them builds the product. Parent: MG-1856 keeps the product-tool console commands."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T15:32:05+00:00",
+  "updated_utc": "2026-12-20T15:46:31+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -193059,7 +193117,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2496,
+    "count": 2498,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
