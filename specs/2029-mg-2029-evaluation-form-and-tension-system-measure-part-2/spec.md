@@ -74,6 +74,7 @@ As the system measuring a song, I want to infer its form (a letter per section, 
 
 - **Unit**: a section, or a 4-bar block when the song has no sections.
 - **Form**: the letter sequence of the units, letters given in order of first appearance.
+- **Match up to renaming**: two forms match when relabelling both in order of first appearance gives the same sequence (so ABAB and XYXY match; ABAB and ABBA do not).
 
 ## Success Criteria *(mandatory)*
 
@@ -85,4 +86,4 @@ As the system measuring a song, I want to infer its form (a letter per section, 
 
 - Onset positions are compared on a grid of a 32nd of a beat (an eighth of a beat), so tiny timing jitter still matches.
 - The reading is a library function in the analysis module with a test; a CLI or studio view can show it later under its own id.
-- The 50 planted songs are built in the test from a fixed seed (no external corpus).
+- The 50 planted songs are built in the test from a fixed seed (no external corpus): each picks one of the planted forms, writes new random material (lead, chords and bass) for each new letter, and for each repeat copies it with, at random, a transposition of 0 to +5 semitones and up to one changed note in ten; every song has the same drum pattern in every section and about a third of them hold a pedal note under every section.
