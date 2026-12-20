@@ -91,6 +91,8 @@ compute the same field, so a wrong product value is caught by a check that does 
 - Q: Does adding fields need a new schema version? → A: No. `mg.stats.paired/1` gains optional keys only; every existing
   key keeps its value, so existing readers are unaffected. The committed captures of `cli.r7_stats_paired` are
   re-recorded and differ only by the new key.
+- Q: Is the key present when its value is null? → A: Yes; exactly one of the two keys is always present (null when
+  not estimable), so readers never confuse a missing key with an omitted computation.
 - Q: Is "reported with zeros" a new key? → A: No; the existing `zeros` key of the same result is the zero count.
 
 ## Requirements *(mandatory)*
@@ -102,7 +104,7 @@ compute the same field, so a wrong product value is caught by a check that does 
   the zero method is not pratt.
 - **FR-002**: When the zero method is pratt, the command MUST instead add `rank_biserial_pratt`, computed with the zeros
   ranked and then dropped, and MUST NOT add `rank_biserial`.
-- **FR-003**: When W+ + W- = 0 the field MUST be null; the result's `reason` is "no non-zero differences" when some
+- **FR-003**: Exactly one of the two keys MUST always be present. When W+ + W- = 0 the field MUST be null; the result's `reason` is "no non-zero differences" when some
   differences exist and all are zero, and "no units" when there are none.
 - **FR-004**: The result MUST keep the existing `zeros` count beside the field, and every existing key MUST keep its
   value (schema `mg.stats.paired/1`, optional keys only).
