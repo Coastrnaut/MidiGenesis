@@ -11,6 +11,17 @@ count-in plays click and drums during the count-in, starts the take after it, pl
 step, and exports with no click notes. Test `backlog.cap_0204.ac01_record_with_count_in` (fail: the take starts during
 the count-in, or click notes end up in the take or export).
 
+## Clarifications
+
+### Session 2026-12-20
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Which sounds does the count-in use? → A: General MIDI percussion on channel 10: high wood block (76) on the first beat of each bar, low wood block (77) on the other beats, velocity 100/80; drums add bass drum (36) on beat 1 and closed hi-hat (42) on every eighth note.
+- Q: When does the take clock start? → A: At the input clock time when recording was started plus the count-in length; a note whose note-on comes before that is dropped, as is its note-off.
+- Q: Where is the count-in chosen? → A: In the Transport menu ("Count-in: off / 1 bar / 2 bars" and "Count-in drums"); default 1 bar, drums off.
+- Q: What does "within one grid step" measure? → A: The distance between a note's recorded start and the beat it was played on, with the grid a sixteenth note; human timing error up to 20 ms is in range.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Count in, then record (Priority: P1)
@@ -42,7 +53,7 @@ beats after it; check the kept take, the song and the exported file.
 - Count-in off (0 bars): recording starts at once, exactly as before.
 - A note held from the count-in into the take: it is not recorded (it began before the take).
 - No MIDI output chosen: the count-in still waits its length; the status says the click could not be played.
-- Stopping during the count-in: no take is kept ("Recording stopped during the count-in").
+- Stopping during the count-in: no take is kept ("Recording stopped during the count-in"), and the click stops.
 - The meter and tempo at the record position set the count-in length (for example 3 clicks in 3/4).
 
 ## Requirements *(mandatory)*
@@ -50,7 +61,7 @@ beats after it; check the kept take, the song and the exported file.
 ### Functional Requirements
 
 - **FR-001**: The musician MUST be able to choose a count-in of 0, 1 or 2 bars, and whether it plays drums as well as
-  the click; the choice lasts for the session (not stored in the song).
+  the click; the choice lasts for the session (not stored in the song); default 1 bar, drums off.
 - **FR-002**: With a count-in, starting a recording MUST schedule the click (one per beat, first beat accented) and,
   when chosen, the drum pattern for the count-in length, on the MIDI output only.
 - **FR-003**: The take MUST start after the count-in, at the record position; notes begun during the count-in MUST be
