@@ -34,6 +34,7 @@ class QLabel;
 class QPushButton;
 class QCheckBox;
 class QSpinBox;
+class QListWidget;
 
 namespace mg::gui {
 
@@ -106,6 +107,12 @@ public:
     void resetRoleChoice() { chosenRoles_.reset(); }
     // The roles of the last started generation (empty before one starts).
     const std::vector<std::string>& startedRoles() const { return startedRoles_; }
+    // MG-3775: at generate and approve with an adopted plan, one row per plan section and where it stands in the guided
+    // session (composer::planSectionStates); empty at the other steps. Read from the stored records only (nothing sent):
+    // on begin(), after an approval and whenever the composer session reports a change. When a record cannot be read the
+    // rows stay empty and planSectionsNote() says why.
+    const std::vector<composer::PlanSectionState>& planSections() const { return planSections_; }
+    QString planSectionsNote() const { return planSectionsNote_; }
 
 public slots:
     // Re-reads the durable records and shows the step they reached (no provider contact).
@@ -125,6 +132,9 @@ signals:
     void fallbackRequired(const QString& reason);
     void generationStarted();
     void planValueChoicesChanged();  // MG-1280
+    void planSectionsChanged();      // MG-3775
+    // MG-3775: on (re)open at generate or approve, the adopted plan as MGL for the plan card, with its source.
+    void adoptedPlanReady(const QString& mgl, const QString& source);
 
 private:
     void setStep(composer::AiFlowStep s);
@@ -137,6 +147,7 @@ private:
     ws::WorkspaceService* song() const;
     std::string branch() const;
     orch::PlanDraft repairBase() const;
+    void refreshAdoptedPlan(bool showPlan);  // MG-3775
 
     StudioDocument* doc_;
     ComposerSessionService* composer_;
@@ -160,6 +171,8 @@ private:
     std::optional<std::vector<std::string>> chosenRoles_;  // MG-1589: unset = the default choice
     std::vector<std::string> startedRoles_;
     std::vector<std::string> acceptPlanValue_;  // MG-1280: fields whose plan value the person chose
+    std::vector<composer::PlanSectionState> planSections_;  // MG-3775
+    QString planSectionsNote_;                              // MG-3775
     bool generating_ = false;
     bool refused_ = false;  // MG-624: the newest attempt is refused
     QFutureWatcher<ai::StructuredResponse>* watcher_;
@@ -181,6 +194,8 @@ public:
     std::vector<QCheckBox*> planValueChoices() const { return choiceBoxes_; }
     // MG-1589: one checkbox per role profile (20, object name roleChoice_<id>), shown at plan review.
     std::vector<QCheckBox*> roleChoices() const { return roleBoxes_; }
+    // MG-3775: the read-only "Plan sections" list (object name aiSongPlanSections), shown at generate and approve.
+    QListWidget* planSectionsList() const { return sections_; }
     // MG-624: opens (or raises) the refused plan view; nullptr when there is no refused plan.
     RefusedPlanDialog* openRefusedPlan();
     // Runs the action the primary button offers for the current step.
@@ -194,6 +209,8 @@ private:
     void refreshChoices();
     void refreshLayers();
     void refreshRoles();
+    void refreshSections();  // MG-3775
+    QListWidget* sections_ = nullptr;
     AiSongFlow* flow_;
     QWidget* roles_ = nullptr;  // MG-1589
     std::vector<QCheckBox*> roleBoxes_;
