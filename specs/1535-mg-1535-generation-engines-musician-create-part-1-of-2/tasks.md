@@ -29,7 +29,7 @@
 ## Phase 5: Polish
 
 - [X] T008 Build `mg_core_tests`; run `^backlog\.cap_0180\.ac01_`
-- [ ] T009 Interface index and test-honesty checks (no new schema, CLI or MCP surface; new driver entry only if required)
+- [X] T009 Interface index and test-honesty checks (no new schema, CLI or MCP surface; new driver entry only if required)
 
 ## Dependencies
 

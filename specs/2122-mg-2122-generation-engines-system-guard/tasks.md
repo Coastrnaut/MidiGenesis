@@ -29,8 +29,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Build `bass_guard_check` and `melody_guards_check`; run `^(backlog\.cap_0505\.|core\.melody_guards$)` (guards-off digests and five-band table unchanged)
-- [ ] T010 Interface index check (no new schema literal, CLI command or MCP tool expected) and the test-honesty entry for the new driver program in tests/r6/end_user_paths/honesty-reasons.json if required
+- [X] T009 Build `bass_guard_check` and `melody_guards_check`; run `^(backlog\.cap_0505\.|core\.melody_guards$)` (guards-off digests and five-band table unchanged)
+- [X] T010 Interface index check (no new schema literal, CLI command or MCP tool expected) and the test-honesty entry for the new driver program in tests/r6/end_user_paths/honesty-reasons.json if required
 
 ## Dependencies
 
