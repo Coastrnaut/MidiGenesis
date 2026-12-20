@@ -355,6 +355,7 @@ std::vector<exporter::SoundFontRights> approvedSoundFonts(const QStringList& man
 std::int64_t soundFontFingerprintReads() { return gFingerprintReads.load(); }
 
 // ---------------- MG-1429 path spellings ----------------
+#ifdef _WIN32  // only the Windows short-path spelling needs it
 namespace {
 bool isAscii(const QString& s) {
     for (QChar ch : s)
@@ -362,6 +363,7 @@ bool isAscii(const QString& s) {
     return true;
 }
 }  // namespace
+#endif
 
 std::vector<SoundFontSpelling> soundFontPathSpellings(const QString& path) {
     std::vector<SoundFontSpelling> out;
