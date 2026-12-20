@@ -45,7 +45,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T019 Regenerate the interface index if a new interface literal appears; run governance.interface_index and governance.r6_test_honesty (add honesty reasons for new pass-pattern tests)
+- [X] T019 Regenerate the interface index if a new interface literal appears; run governance.interface_index and governance.r6_test_honesty (add honesty reasons for new pass-pattern tests)
 - [ ] T020 `git merge main`, targeted tests (feature, factory, cli_usage_reader, provider, keys, spend-safety, governance), `ctest --preset agent-ninja-product`
 
 ## Dependencies
@@ -59,5 +59,5 @@ MVP = Phase 2 + US1 + US2 (guard on and enforced in CTest); then US3, US4, polis
 
 ## Phase 8: Convergence
 
-- [ ] T021 Add a factory-built live provider case (ProviderFactory chain, local endpoint on an unregistered loopback port, network mode LocalOnly) that fails with `provider.live_refused` and creates no network object, in tests/qt/test_provider_factory.cpp per FR-012 (partial)
-- [ ] T022 Assert the one-line stderr refusal (`provider.live_refused route=<route> target=<target>`) and that it holds no prompt text, in tests/qt/test_claude_cli_live_guard.cpp per FR-004 (partial)
+- [X] T021 Add a factory-built live provider case (ProviderFactory chain, local endpoint on an unregistered loopback port, network mode LocalOnly) that fails with `provider.live_refused` and creates no network object, in tests/qt/test_provider_factory.cpp per FR-012 (partial)
+- [X] T022 Assert the one-line stderr refusal (`provider.live_refused route=<route> target=<target>`) and that it holds no prompt text, in tests/qt/test_claude_cli_live_guard.cpp per FR-004 (partial)
