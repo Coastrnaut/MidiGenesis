@@ -1,0 +1,42 @@
+#pragma once
+// MG-3771: a factory run cell becomes a song record (mg.factory.song/2) without hand assembly. Qt-free; starts no
+// program and sends nothing. Reads the run folder (run.json, run-id.json, envelope.json, cells/NNN/request.txt,
+// system.txt, the latest attempt's record.json and reply.txt) and the brief pool, checks every refusal rule before any
+// write, re-assembles the prompt, then writes the record through factory_record (header, send and result events with
+// the attempt's original times). Fields an older run folder lacks come from documented fallbacks listed in the
+// header's from_cell block. Contract: specs/3771-mg-3771-factory-record-from-cell/contracts/cli.md and data-model.md.
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::factory {
+
+inline constexpr const char* kFromCellSchema = "mg.factory.from_cell/1";
+
+struct FromCellInput {
+    std::string runDir;
+    int cell = 0;
+    std::string songDir;
+    std::string poolPath;  // "" = RUN/../pool.json
+    std::string gateRef;   // "" = none; used only when the attempt records no gated build
+    std::optional<std::string> nowUtc;  // test seam for the "now" fallback, "YYYY-MM-DDTHH:MM:SSZ"
+};
+
+struct FromCellResult {
+    Json header;
+    std::string headerSha256;
+    int attempt = 0;
+    std::vector<std::pair<std::string, std::string>> fallbacks;  // {field, source}
+};
+
+// Errors: factory.from_cell_refused, factory.from_cell_route, factory.from_cell_prompt, factory.from_cell_pool,
+// factory.from_cell_build, factory.record_exists, factory.record_* (the record's own checks), cli.io / io.* (a read or
+// write failure), cli.parse (a JSON file that is not JSON). Nothing is written on any refusal; a write failure removes
+// the song folder this call created.
+Result<FromCellResult> recordFromCell(const FromCellInput& in);
+
+}  // namespace mg::factory

@@ -10,6 +10,7 @@
 //                        hang_tree (MG-3668: the one mode that starts a program: one silent_hang copy of this fake,
 //                        its pid written to FAKE_CLAUDE_CHILD_PID, then hangs; tests see the whole tree ended)
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
+//                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
 //                        fake refuses (exit 4, "fake.case_mismatch" on stderr) when MG_FAKE_CLAUDE_CASE_ID differs from
 //                        case.json's id or the transmitted text (system prompt, blank line, standard input; just the
@@ -19,6 +20,7 @@
 #include <cstdio>
 #include <algorithm>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -256,7 +258,34 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     // In any mode, `-p /usage` with FAKE_CLAUDE_USAGE_FIXTURE set prints that report (a send and its reading in one rig).
     const bool usageCall = std::find(args.begin(), args.end(), "/usage") != args.end();
     if (mode == "usage" || (usageCall && !envOr("FAKE_CLAUDE_USAGE_FIXTURE").empty())) {
-        std::ifstream in(mode == "usage" ? fixture : envOr("FAKE_CLAUDE_USAGE_FIXTURE"), std::ios::binary);
+        std::string report = mode == "usage" ? fixture : envOr("FAKE_CLAUDE_USAGE_FIXTURE");
+        // MG-3773: FAKE_CLAUDE_USAGE_ONCE names a report printed on the first call only (a `.used` file marks it).
+        if (const std::string once = envOr("FAKE_CLAUDE_USAGE_ONCE"); !once.empty() && !std::filesystem::exists(once + ".used")) {
+            std::ofstream(once + ".used") << "used\n";
+            report = once;
+        }
+        // MG-3773: FAKE_CLAUDE_USAGE_BUSY names a marker file: a call that starts while another holds it prints a
+        // garbled report (two reads clashing); otherwise it holds the marker for 300 ms while it answers.
+        const std::string busy = envOr("FAKE_CLAUDE_USAGE_BUSY");
+        bool clash = false;
+        if (!busy.empty()) {
+            std::error_code ec;
+            if (std::filesystem::exists(busy)) {
+                clash = true;
+            } else {
+                std::ofstream(busy) << "busy\n";
+                std::this_thread::sleep_for(std::chrono::milliseconds(300));
+            }
+            if (!clash) {
+                std::ifstream in(report, std::ios::binary);
+                std::cout << std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()) << std::flush;
+                std::filesystem::remove(busy, ec);
+                return std::atoi(envOr("FAKE_CLAUDE_USAGE_EXIT", "0").c_str());
+            }
+            std::cout << "usage report busy: another read is in progress" << std::flush;
+            return 0;
+        }
+        std::ifstream in(report, std::ios::binary);
         std::cout << std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()) << std::flush;
         return std::atoi(envOr("FAKE_CLAUDE_USAGE_EXIT", "0").c_str());
     }
