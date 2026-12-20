@@ -649,6 +649,18 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.no_live_calls_env",
+      "invariant": "MG-3774: every configured CTest test runs with MG_NO_LIVE_CALLS=1, so no test can reach a live model (Claude Code, Claude API, compatible HTTPS, LM Studio); mg_repo_check no-live-calls on the ctest --show-only=json-v1 list",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "planted cases in tests/governance/no_live_calls/no_live_calls.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.no_round_wording",
       "invariant": "MG-1185: no area of the tracked tree has more live round wording (lines, paths) than docs/lab/history-words/engineering-ratchet.tsv allows, and no ratchet value rose against the base revision",
       "consumers": [
