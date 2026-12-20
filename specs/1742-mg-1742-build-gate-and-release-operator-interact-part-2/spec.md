@@ -59,6 +59,8 @@ at most 8 parallel jobs with no `-j` typed.
 - A test preset that inherits from a preset that inherits again: the job count is taken from the nearest preset in the
   chain that sets it.
 - An inherited name that does not exist in the file is a failure, not a silent skip.
+- A presets file with an `include` field (presets pulled in from other files) is reported as unsupported, a failure,
+  rather than checked partly; the file has none today.
 
 ## Requirements *(mandatory)*
 
@@ -68,7 +70,8 @@ at most 8 parallel jobs with no `-j` typed.
   job count of 8.
 - **FR-002**: The test MUST check every test preset whose name starts with `agent-` for an execution job count of 8,
   taken from the preset itself or the nearest preset in its inherits chain that sets one.
-- **FR-003**: A missing count, a different value, a missing inherited preset, or no agent build or test preset at all
+- **FR-003**: A missing count, a different value, a missing inherited preset, an `include` field, or no agent build or
+  test preset at all
   MUST each be a failure naming the preset (and the value found).
 - **FR-004**: The test MUST run the same check on two planted copies of the presets (limit removed from one agent
   build preset; an agent test preset's limit set to 16) and require each to be refused.
