@@ -113,6 +113,11 @@ struct ComposeRequest {
     // lift (octave-folded into 0..127), chords starting there are rebuilt from their roman numeral in the lifted key, and
     // one KeyChange is recorded at that section's bar. Errors: song.bad_lift, song.no_final_chorus.
     int finalChorusLift = 0;
+    // MG-1530 boundary-aware melody endings (opt-in; false = the exact existing route): after the lyric step, in every
+    // section each Lead track's last note moves to the nearest chord tone and is held to the section end (removed and
+    // retried on the previous note while it is not longer than the section's median note). The song records
+    // metadata melody_endings=boundary; one report note per changed section.
+    bool boundaryMelody = false;
 };
 
 struct ComposeReport {

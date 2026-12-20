@@ -1829,14 +1829,26 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     // MG-648 (R6-027): every dropped, changed or fixed detail is an item of export_report.json; say how many.
     const QString drops = r.value().dropReport.items.empty()
                               ? QString()
-                              : tr("; %n export difference(s) listed in export_report.json", nullptr, static_cast<int>(r.value().dropReport.items.size()));
+                              : tr("; %n export difference(s) listed in export_report.json", nullptr, static_cast<int>(r.value().dropReport.items.size())) +
+                                    [&] {  // MG-1530: MIDI, score and key-name counts apart
+                                        const auto sum = exporter::summarizeLosses(r.value().dropReport);
+                                        return tr(" (MIDI losses %1, MusicXML losses %2, key name changes %3)").arg(sum.midi).arg(sum.musicxml).arg(sum.keyNames);
+                                    }();
     // MG-1041 amendment 001: an earlier interrupted export, or an older copy that was kept (empty for a normal export).
     QString leftovers = putBack ? QStringLiteral("; ") + tr("a copy left by an earlier export was put back and then replaced") : QString();
     for (const auto& n : r.value().notes) leftovers += QStringLiteral("; ") + QString::fromStdString(n);
     if (const int mistakes = static_cast<int>(r.value().notation.size()))  // MG-1529
         leftovers += tr("; %n mistake(s) in the notation of the score, first: ", nullptr, mistakes) + QString::fromStdString(r.value().notation.front().text());
+    // MG-1533 (CAP-0178 AC-6): the register check's one line beside the success message (it never blocks the export).
+    leftovers += QStringLiteral("; ") + QString::fromStdString(exporter::registerCheck(doc_->comp()).line);
     statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops) +
                              leftovers);
+    // MG-1533 (CAP-0178 AC-5): the export report view, one row per item of export_report.json in the same order; the
+    // status bar's tool tip and accessible description show it.
+    exportReportView_.clear();
+    for (const auto& row : exporter::exportReportRows(r.value().dropReport)) exportReportView_ << QString::fromStdString(row);
+    statusBar()->setToolTip(exportReportView_.isEmpty() ? QString() : tr("Export report (export_report.json):") + QLatin1Char('\n') + exportReportView_.join(QLatin1Char('\n')));
+    statusBar()->setAccessibleDescription(statusBar()->toolTip());
     return okStatus();
 }
 

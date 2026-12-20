@@ -18,3 +18,11 @@ mgl-grammar-ebnf windows 20a402266f5250165ed71f3259588fe6a1e9db120c94d7901c7bc85
 # mgl-1.r5.grammar.json in the MGL grammar versions manifests): both grammar forms are pinned anew; the earlier lines stay as records.
 mgl-grammar-json windows 29d0e700166854d909bfd9267c8fb339ea651ad6335ed996c4d90660ce9bbf10 midigenesis mgl grammar --json
 mgl-grammar-ebnf windows 4e34ccb62bfa2a139601a7ba06bc5442d7408e1cb7858a2e416343b541323663 midigenesis mgl grammar
+# MG-1959 grammar revision 6 (STYLE; snapshot mgl-1.r6.grammar.json in the MGL grammar versions manifests): both grammar
+# forms are pinned anew; the earlier lines stay as records.
+mgl-grammar-json windows 50fb1768441ee3b66537615a35ca8dde9c394be0d0aa54a7b38329f4e6d61cec midigenesis mgl grammar --json
+mgl-grammar-ebnf windows 1cd88fbf4c1cdec9c85d7f5b70dab774298c9abd9fa7066f25130f9ee2084a9b midigenesis mgl grammar
+# Integration of revision 6 with MG-1401 (integ/w1-batch-a): FOLLOW note text and follow codes changed (editorial, no revision
+# bump); both grammar forms are pinned anew; the earlier lines stay as records.
+mgl-grammar-json windows 0c79b2e6058075fcbad70510a2b011f4d42b73ce097f359faaa2ed95d629a22e midigenesis mgl grammar --json
+mgl-grammar-ebnf windows ba98ee3ae4d75bd2c64a6f07a4b451a9bb0ffa023c01a9c795f743b5d59b7632 midigenesis mgl grammar

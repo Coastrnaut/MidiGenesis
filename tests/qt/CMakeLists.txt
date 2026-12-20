@@ -372,6 +372,10 @@ if(MIDIGENESIS_BUILD_QT)
             add_dependencies(${n} midigenesis_ws)
             set_tests_properties(${n} PROPERTIES TIMEOUT 600 RESOURCE_LOCK qt-offscreen)
         endif()
+        if(n STREQUAL "test_region_lock_cli_golden")  # MG-2107: the panel against the studio CLI in process
+            target_link_libraries(${n} PRIVATE mg_studio_cli)
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300 RESOURCE_LOCK qt-offscreen)
+        endif()
         if(n STREQUAL "test_candidate_flow_gui")  # MG-3590 T001
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
@@ -392,6 +396,14 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1614: the record's test name for one slot of the variant window test (offscreen, no provider).
     add_test(NAME backlog.cap_0223.ac07_duplicate_take_try_another_seed COMMAND mg_studio_tests test_variant_generation_panel tryAnotherSeed)
     set_tests_properties(backlog.cap_0223.ac07_duplicate_take_try_another_seed PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2107: the Region Lock panel and `studio lock add|remove --kind region` give the same lock state (offscreen).
+    add_test(NAME backlog.cap_0492c.ac01_region_lock_panel_cli_golden COMMAND mg_studio_tests test_region_lock_cli_golden)
+    set_tests_properties(backlog.cap_0492c.ac01_region_lock_panel_cli_golden PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1397: apply a diagnostic's fix in the studio MGL editor, then Undo (offscreen).
+    add_test(NAME gui.mgl_editor.apply_fix_and_undo COMMAND mg_studio_tests test_mgl_editor applyFixAndUndo)
+    set_tests_properties(gui.mgl_editor.apply_fix_and_undo PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2495: resize a note with clicks only, against a snapped drag (offscreen).
     # MG-1492: drum fill before a section, preview then undo (written, not run).
@@ -558,7 +570,7 @@ if(MIDIGENESIS_BUILD_QT)
     set_target_properties(test_r6_spend_safety PROPERTIES AUTOMOC ON)
     mg_apply_flags(test_r6_spend_safety)
     add_test(NAME gui.r6_composer_respects_session_limits COMMAND mg_studio_tests test_r6_spend_safety limitCostRefusedBeforeSending
-             limitRequestsHoldsExactly limitUnlimitedControl flowChainUsesStricterLimits saveFailurePausesComposer)
+             limitRequestsHoldsExactly limitUnlimitedControl flowChainUsesStricterLimits saveFailurePausesComposer limitViewsReadNoLiveRun)
     add_test(NAME gui.r6_cost_panel_shows_spend COMMAND mg_studio_tests test_r6_spend_safety costPanelShowsSummedSpend
              costPanelUncertainAfterReopen costPanelKeyboardAndNames)
     set_tests_properties(gui.r6_composer_respects_session_limits gui.r6_cost_panel_shows_spend PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300

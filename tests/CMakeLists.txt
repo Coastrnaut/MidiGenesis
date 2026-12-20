@@ -94,6 +94,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/smf_contract/CMakeLists.txt")
 # MG-1041 (the refactor plan F11-5): bundle staging, replace consent, safe names, repeat identity (export.bundle_safety).
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/bundle_safety/CMakeLists.txt")
+# MG-1530/MG-1533: export owner checks (backlog.cap_0175, backlog.cap_0178).
+include("${CMAKE_CURRENT_SOURCE_DIR}/export/export_owner.cmake")
 # MG-1088 (the refactor plan F22-1): REAPER report schema 2, exact note/event comparator (daw.reaper_schema2_exact).
 include("${CMAKE_CURRENT_SOURCE_DIR}/daw/CMakeLists.txt")
 # MG-1059..1071 (the refactor plan F14-F16): scoped regeneration, proposals and undo, region context, motif development.

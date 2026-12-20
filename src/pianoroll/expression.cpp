@@ -97,6 +97,27 @@ std::vector<LaneValue> drawLine(const ExpressionLane& lane, Tick t0, int v0, Tic
     return out;
 }
 
+// MG-1533: as drawLine, but every grid point is kept (a ramp at the chosen spacing); sustain keeps drawLine's on/off line.
+std::vector<LaneValue> rampLine(const ExpressionLane& lane, Tick t0, int v0, Tick t1, int v1, const std::function<Tick(Tick)>& next) {
+    if (lane.kind == LaneKind::Sustain) return drawLine(lane, t0, v0, t1, v1, next);
+    if (t1 < t0) {
+        std::swap(t0, t1);
+        std::swap(v0, v1);
+    }
+    t0 = std::max<Tick>(0, t0);
+    t1 = std::clamp<Tick>(t1, t0, kMaxTick - 1);
+    std::vector<Tick> ticks{t0};
+    for (Tick t = next ? next(t0) : t1; t > ticks.back() && t < t1 && ticks.size() < 100'000; t = next(t)) ticks.push_back(t);
+    if (ticks.back() != t1) ticks.push_back(t1);
+    std::vector<LaneValue> out;
+    for (Tick t : ticks) {
+        std::int64_t v = v1;
+        if (t1 != t0) v = roundDiv(std::int64_t(v0) * (t1 - t0) + std::int64_t(v1 - v0) * (t - t0), t1 - t0);
+        out.push_back({t, normalise(lane, v)});
+    }
+    return out;
+}
+
 std::string ExpressionEdit::label() const {
     if (points.empty()) return "Erase " + lane.name() + " on track " + id(trackId);
     return "Draw " + lane.name() + " (" + std::to_string(points.size()) + (points.size() == 1 ? " point" : " points") +

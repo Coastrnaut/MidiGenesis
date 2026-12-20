@@ -1,5 +1,6 @@
 #pragma once
 // MidiGenesis Studio shell (MG-107) with session resilience (MG-122) and accessibility options (MG-119).
+#include <QStringList>
 #include <QMainWindow>
 #include <QPointer>
 #include <atomic>
@@ -269,6 +270,8 @@ public:
     // File actions without dialogs (the menu actions call these after asking for a location).
     Status saveProjectAs(const QString& path);  // saves and adds/updates the library entry
     Status exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo = {});
+    // MG-1533: the rows of the last bundle export's report view (one per export_report.json item, same order).
+    const QStringList& exportReportView() const { return exportReportView_; }
     Status exportProductionMidiTo(const QString& parentDir, const QString& name);  // MG-295
     // MG-3591: File > Export MIDI file... writes the song through the channel plan (export/export_planned.h): every lane gets
     // a port and channel, compatible lanes share. `split` allows more than one port: then one file per used port is written
@@ -390,6 +393,7 @@ private:
     qt::MidiOutputService* midiOutput_ = nullptr;      // MG-523
     ExportAssistantDialog* exportAssistant_ = nullptr;  // MG-524
     int exportAttempts_ = 0;                              // MG-1077
+    QStringList exportReportView_;                        // MG-1533: rows of the last bundle export report
     QStringList lastExportPlanReport_;                    // MG-3591
     std::function<QString()> midiFilePathProvider_;       // MG-3591
     std::string nextExportFail_;                          // MG-1077 test hook

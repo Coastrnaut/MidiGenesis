@@ -78,6 +78,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `exportStemMetadata` | control | Guided export dialog | Global | Both | File menu > Guided export > Stem metadata | 1 | MG-524 stems.json and DAW import checklist |
 | `exportAudioPreviews` | control | Guided export dialog | Global | Both | File menu > Guided export > Audio previews | 1 | MG-524 song and per-track WAV |
 | `exportNoProgramChanges` | control | Guided export dialog | Global | Both | File menu > Guided export > No program changes | 1 | MG-2246 MIDI without program changes; the sounds are chosen in the DAW |
+| `exportLossPreview` | control | Guided export dialog | Global | Both | File menu > Guided export > Export loss preview | 1 | MG-1530: per track, what the export fills with defaults and which controllers it leaves out, before anything is written |
 | `exportSplitPorts` | control | Export MIDI file dialog | Global | Both | File menu > Export MIDI file > Split across files when needed | 1 | MG-3591 one file per port when the lanes need more than 16 channels |
 | `exportKeepSourceRoutes` | control | Export MIDI file dialog | Global | Both | File menu > Export MIDI file > Keep source routes | 1 | MG-3591 an imported song goes back to its ports and channels |
 | `plannedMidiExportDialog` | control | Export MIDI file dialog | Global | Both | File menu > Export MIDI file | 1 | MG-3591 the two choices of the MIDI file export |
@@ -822,6 +823,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `mglApply` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | Apply is one undo step and respects locks; MG-464: over hand-edited music (or music without an accepted plan) it compiles only on a second Apply |
 | `mglCheck` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglComplete` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglApplyFix` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-1397: applies the suggested fix of the selected problem as one undoable edit |
 | `mglPlanState` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-328: accepted, detached or draft plan state as text |
 | `mglSaveDraft` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-328: saves the editor text as a workspace draft, never the accepted plan |
 | `mglDiagnostics` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |

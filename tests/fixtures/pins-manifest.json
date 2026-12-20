@@ -6896,6 +6896,42 @@
       "why": "MG-1109 scoped request goldens, version 4 (evolution.scoped_request reads the .v4 files; v1, v2 and v3 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 7 (MG-3756, MG-3759, MG-3760) and the MG-3763 GENRE rule (GENRE fills missing ENGINE and INSTRUMENT); both had been recorded separately as .v3 on main and on the MG-3763 branch, so the merged text (integ/batch-1219b) is version 4; written by scoped_request_test --write, never an edit in place"
     },
     {
+      "path": "tests/fixtures/scoped/T_S.v5.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "28ac8bd1cf18a07bf9d59a73b959261137d508689795d9298f570be50fa0c16d"
+      ],
+      "why": "MG-1109 scoped request goldens, version 5 (evolution.scoped_request reads the .v5 files; v1 to v4 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 8 and STYLE (MG-1959: STYLE in the statement order and one STYLE rule line, trimmed in integ/batch-1220d to keep the composed plan prompt within its budget); MG-1530 boundaryMelody is written only when on and adds no byte; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.v5.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "5c5b6caa641e53254367475cd63746d3195e06ee19a17a1b116794b055bbb037"
+      ],
+      "why": "MG-1109 scoped request goldens, version 5 (evolution.scoped_request reads the .v5 files; v1 to v4 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 8 and STYLE (MG-1959: STYLE in the statement order and one STYLE rule line, trimmed in integ/batch-1220d to keep the composed plan prompt within its budget); MG-1530 boundaryMelody is written only when on and adds no byte; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v5.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "28ac8bd1cf18a07bf9d59a73b959261137d508689795d9298f570be50fa0c16d"
+      ],
+      "why": "MG-1109 scoped request goldens, version 5 (evolution.scoped_request reads the .v5 files; v1 to v4 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 8 and STYLE (MG-1959: STYLE in the statement order and one STYLE rule line, trimmed in integ/batch-1220d to keep the composed plan prompt within its budget); MG-1530 boundaryMelody is written only when on and adds no byte; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v5.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "3a63aa8889f9a15d636838b5f4918bb87a51f59211de6e51af461d85831df428"
+      ],
+      "why": "MG-1109 scoped request goldens, version 5 (evolution.scoped_request reads the .v5 files; v1 to v4 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 8 and STYLE (MG-1959: STYLE in the statement order and one STYLE rule line, trimmed in integ/batch-1220d to keep the composed plan prompt within its budget); MG-1530 boundaryMelody is written only when on and adds no byte; written by scoped_request_test --write, never an edit in place"
+    },
+    {
       "path": "tests/fixtures/style-bands/literature/C13.json",
       "class": "input",
       "count": 45,

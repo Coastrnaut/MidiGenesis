@@ -446,16 +446,39 @@ Result<std::string> editLock(Composition& c, const Json& params, bool add) {
                 return R(lockError("region lock " + id + ": " + st.error().message + " (" + st.error().code + ")"));
             return "region lock " + id;
         }
+        // MG-2107: --scope section|track|chord|note|range (default range), the same five region locks as the Region
+        // Lock panel, built into the same request the panel builds.
+        const std::string scope = str(params, "scope").empty() ? std::string("range") : str(params, "scope");
+        arrange::RegionLockRequest r;
+        if (scope == "section") r.scope = arrange::RegionScope::Section;
+        else if (scope == "track") r.scope = arrange::RegionScope::Track;
+        else if (scope == "chord") r.scope = arrange::RegionScope::Chord;
+        else if (scope == "note") r.scope = arrange::RegionScope::Note;
+        else if (scope == "range") r.scope = arrange::RegionScope::Range;
+        else return R(lockError("--scope must be section, track, chord, note or range"));
         auto a = intParam(params, "start_bar");
         auto b = intParam(params, "end_bar");
         if (!a.ok()) return R(a.error());
         if (!b.ok()) return R(b.error());
-        if (!a.value() || !b.value()) return R(lockError("--kind region needs --start-bar A --end-bar B (0-based bars, end exclusive)"));
-        arrange::RegionLockRequest r;
-        r.scope = arrange::RegionScope::Range;
-        r.startBar = *a.value();
-        r.endBar = *b.value();
-        if (!str(params, "tracks").empty()) {
+        const bool hasTracks = !str(params, "tracks").empty();
+        if (r.scope == arrange::RegionScope::Section) {
+            if (a.value() || b.value() || hasTracks)
+                return R(lockError("--scope section locks the whole section: --start-bar, --end-bar and --tracks are refused"));
+            const std::string label = str(params, "section");
+            if (label.empty()) return R(lockError("--scope section needs --section LABEL"));
+            const auto at = findSection(c.sections, label);
+            if (!at.ok()) return R(lockError(at.error().message + " (nothing to lock)"));
+            r.section = at.value();
+        } else {
+            if (!a.value() || !b.value())
+                return R(lockError("--kind region --scope " + scope + " needs --start-bar A --end-bar B (0-based bars, end exclusive)"));
+            r.startBar = *a.value();
+            r.endBar = *b.value();
+            if (r.scope == arrange::RegionScope::Chord && hasTracks) return R(lockError("--scope chord locks chords only: --tracks is refused"));
+            if ((r.scope == arrange::RegionScope::Track || r.scope == arrange::RegionScope::Note) && !hasTracks)
+                return R(lockError("--scope " + scope + " needs --tracks ID,ID,..."));
+        }
+        if (hasTracks) {
             r.tracks = idList(str(params, "tracks"));
             if (r.tracks.empty()) return R(lockError("--tracks must be track ids: ID,ID,..."));
         }
@@ -577,7 +600,8 @@ std::string lockParams() {
     return std::string(R"js({"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {)js") + kBranchProp +
            R"js(, "kind": {"type": "string", "enum": ["track", "section", "region", "note", "chord"]},
         "track": {"type": "string", "minLength": 1, "maxLength": 32, "description": "track id (kind track)"},
-        "section": {"type": "string", "minLength": 1, "maxLength": 256, "description": "section label (kind section)"},
+        "section": {"type": "string", "minLength": 1, "maxLength": 256, "description": "section label (kind section; kind region with scope section)"},
+        "scope": {"type": "string", "enum": ["section", "track", "chord", "note", "range"], "description": "what a region lock protects, as the Region Lock panel (kind region, add; default range)"},
         "notes": {"type": "string", "minLength": 1, "maxLength": 65536, "description": "note ids ID,ID,... (kind note)"},
         "chord": {"type": "string", "minLength": 1, "maxLength": 32, "description": "chord index (kind chord)"},
         "start_bar": {"type": "string", "minLength": 1, "maxLength": 32, "description": "first bar, 0-based (kind region, add)"},
@@ -644,8 +668,9 @@ void addEditCommands(Registry& r) {
              "read", {{{"studio", "lock", "list", "--input", "{song}", "--json"}, 0, "the locks of the head of main"}}, "optional"));
 
     add(r, "lock add",
-        "lock a track (--track ID), section (--section LABEL), bar region (--start-bar A --end-bar B [--tracks IDS] --reason TEXT), notes "
-        "(--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run)",
+        "lock a track (--track ID), section (--section LABEL), region (--kind region [--scope section|track|chord|note|range] with --section "
+        "LABEL or --start-bar A --end-bar B [--tracks IDS], --reason TEXT, as the Region Lock panel), notes (--notes IDS) or chord "
+        "(--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run)",
         true, cmdLockAdd,
         info(lockParams(), lockOutput(), "write",
              {{{"studio", "lock", "add", "--kind", "region", "--start-bar", "0", "--end-bar", "1", "--reason", "approved opening", "--input",
