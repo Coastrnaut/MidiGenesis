@@ -8,6 +8,14 @@
 
 **Input**: Ledger MG-1459 "critique report, musician: create", kept part AC-2 only (AC-1, the before/after audition, moved to MG-3779 by the lead split of 2026-12-20): "`studio critique run --provider local:qwen` runs the critic against a loopback LM Studio model under the consent rules; when no local model is reachable it is refused as unavailable with exit 7, and it never falls back to a remote provider. Test cli.studio_critique.local_qwen [fail: The run silently falls back to a remote provider, or crashes instead of being refused.]"
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Is reachability checked with a separate probe request before the critique, or by the critique's own single request? → A: By the single commentary request only; no separate probe. If its connection fails before any byte is sent, the run is refused as unavailable (exit 7); there is still at most one connection attempt.
+- Q: Does the local critic also reach MCP or the in-app window through this feature? → A: No; only the `studio critique run` command line of the networked host (`midigenesis_ws`). The Qt-free `mg_studio` host refuses with `studio.host.no_local_model`.
+- Q: Is a budget session or a provider census record needed for the local critic? → A: No; 0 USD, as for `critique s5a`. Consent is still required before the first connection.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Critique a song with my own local model (Priority: P1)
@@ -61,7 +69,7 @@ When LM Studio is not running, the musician gets a clear refusal, not a crash an
 - **FR-002**: The command MUST accept `--endpoint` (default `http://127.0.0.1:1234`) and `--model` (default `qwen/qwen3.8-27b`) for the local critic, with the same endpoint rules as `studio critique s5a` (http only, no user information, a valid port).
 - **FR-003**: Before any connection the command MUST find a consent grant recorded by the studio window for that server and model under the current local consent text; without one it MUST refuse with `studio.consent.required` (exit 8). The command line never asks.
 - **FR-004**: The command MUST refuse an endpoint whose host is not loopback (127.0.0.1, ::1 or localhost) with `studio.provider.not_loopback` (exit 7) before any connection; the host MUST also refuse a redirect or a non-loopback resolution.
-- **FR-005**: The local critic MUST send at most one request (the critic's commentary request), never retry or resend it, and never send it to any other provider.
+- **FR-005**: The local critic MUST make no probe or extra connection and MUST send at most one request (the critic's commentary request), never retry or resend it, and never send it to any other provider.
 - **FR-006**: When the local server cannot be reached and nothing was sent, the command MUST refuse with the new code `studio.provider.unavailable` (exit 7), say that nothing was sent and that no other provider is tried, and record nothing.
 - **FR-007**: A host without network code MUST refuse with `studio.host.no_local_model` (exit 7).
 - **FR-008**: On success the command MUST record one critique (state `staged`, critic `role`) whose findings are the offline measured findings of the revision, and whose provenance names provider class `local`, `remote` false, `is_mock` false, `cost_usd` 0, the endpoint, the model and whether the request was sent.
