@@ -9,6 +9,25 @@ right but their values move the lock, so they are implemented under new versione
 their fixture and capture hashes stay byte-identical; the CHART keeps reading the old ids until a later re-lock; AC-5
 is additive.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: How is the confidence of a `melody.*_v2` value combined across leads? → A: The interval-count weighted mean of the
+  per-lead confidences, over the leads where the metric is known; the explanation names the number of leads scored.
+- Q: When is a `melody.*_v2` value unknown? → A: When at least two leads qualify but the metric is unknown on every one
+  of them; the reason is the first lead's reason. With fewer than two qualifying leads the old id's value, confidence,
+  unknown flag and explanation are copied (explanation prefixed "single lead:").
+- Q: Does `voice.parallel_perfect_rate_v2` count a part that holds a note (no new onset) as moving? → A: No: a part
+  moves when its highest sounding pitch differs between the two onsets; a held or repeated pitch does not move.
+- Q: Which onsets bound the voice transitions? → A: Consecutive distinct onset ticks of pitched notes with duration > 0
+  over all pitched parts, as the old id's sonority stream.
+- Q: Which ids, family and order are registered? → A: Family `versioned`, appended after `coordination`:
+  voice.parallel_perfect_rate_v2, harmony.cadence_strength_v2, longform.final_resolution_v2, the eight melody.*_v2 in
+  baseline order, harmony.chromaticism_weighted; each _v2 has version 2.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Voice pairs follow the parts, not their register order (Priority: P1)
