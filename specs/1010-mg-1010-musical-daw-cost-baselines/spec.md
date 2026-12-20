@@ -52,7 +52,8 @@ with the recommended default under the owner's standing autonomy rule; reversibl
   label without notes shows 0 notes. `sections_match` is `yes` when the measured `label:bars` sequence equals the
   requested form, `no` otherwise, `-` when no form was requested.
 - Q: What does "roles" mean in the record? → A: The names (track-name events) of the tracks that hold at least one
-  note event, in file order, joined by `;`; read only as labels, `-` when none. A track without notes is not a role.
+  note event, in file order, joined by `;`; read only as labels, `-` when none. A track without notes is not a role; a
+  track with notes but no name is `(unnamed)`; tab, newline and `;` inside a name become `_`.
 - Q: How is the modulation case handled when `generate` takes only one `--key`? → A: It cannot be requested, so it is
   not generated or simulated: the status record gains the row `R8F06-AC04-modulation` `not evaluated (generate has no
   modulation request: one --key)` with `needs_review yes`. A generated key change would still show as out-of-scale
@@ -169,7 +170,8 @@ attempt summaries only)`.
   stay accepted); no holdout or registered experiment input is read. A requested meter or form is passed to the
   generator as `--meter` and `--form`; `-` passes nothing.
 - **FR-003**: Tempo and notes MUST be read from the generated MIDI file by the independent file-format reader (MG-861
-  oracle reader); the project file, plan or any generator metadata MUST NOT be read.
+  oracle reader); the project file, plan or any generator metadata MUST NOT be read as a measurement (the only labels
+  read are those FR-013 names, and their positions and content are measured from ticks and note events).
 - **FR-004**: For each case the record MUST list: case, preset, requested tempo, requested key, measured first tempo
   (BPM, three decimals, or `default (no tempo event)`), tempo change count, tempo deviation in percent (three
   decimals), pitched note count, drum note count, in-scale fraction (three decimals or `n/a`), out-of-scale pitch
