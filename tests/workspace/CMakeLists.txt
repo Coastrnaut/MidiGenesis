@@ -119,6 +119,8 @@ mg_test_program(mg_core_tests workspace_writer_core_check core_standalone/worksp
 target_link_libraries(workspace_writer_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_writer_core_check)
 add_test(NAME core.workspace_writer_standalone COMMAND mg_core_tests workspace_writer_core_check)
+# Kept RUN_SERIAL: it fails when a submission takes 20 ms or more or the 5 ms heartbeat misses by 100 ms
+# (workspace_writer_check.cpp), and other tests running beside it can starve its threads; it shares no files.
 set_tests_properties(core.workspace_writer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_writer_check: OK" RUN_SERIAL TRUE)
 
 # MG-547: Qt-free bounded job scheduler and thread roles (bounds, refusal, priority, cancellation latency, shutdown).
@@ -126,6 +128,8 @@ mg_test_program(mg_core_tests jobs_core_check core_standalone/jobs_check.cpp)
 target_link_libraries(jobs_core_check PRIVATE mg_core)
 mg_apply_flags(jobs_core_check)
 add_test(NAME core.jobs_standalone COMMAND mg_core_tests jobs_core_check)
+# Kept RUN_SERIAL: it fails when refusing a job takes 50 ms or more (jobs_check.cpp, one sample, no retry), and other
+# tests running beside it can starve its threads; it shares no files.
 set_tests_properties(core.jobs_standalone PROPERTIES PASS_REGULAR_EXPRESSION "jobs_check: OK" RUN_SERIAL TRUE TIMEOUT 120)
 
 # MG-548: Qt-free memory budget (caps, song-copy estimate, legacy undo history byte cap).
