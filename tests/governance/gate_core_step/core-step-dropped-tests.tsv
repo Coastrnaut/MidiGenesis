@@ -2,6 +2,7 @@ test	reason	in_release_suite
 adherence.requested_vs_estimated_key	same test, same sources, runs in test-release	yes
 ai.album_bible_arm	same test, same sources, runs in test-release	yes
 ai.call_identity	same test, same sources, runs in test-release	yes
+ai.call_identity_context_length	same test, same sources, runs in test-release	yes
 ai.capability_fingerprint	same test, same sources, runs in test-release	yes
 ai.content_scope	same test, same sources, runs in test-release	yes
 ai.grammar_decoding	same test, same sources, runs in test-release	yes

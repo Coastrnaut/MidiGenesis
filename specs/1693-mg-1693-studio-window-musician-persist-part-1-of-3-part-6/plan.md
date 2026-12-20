@@ -33,7 +33,7 @@ src/ai/provider/call_identity.cpp             # write/read/compare the field; re
 src/qt/provider_factory.cpp                   # local route: localRuntime(o.local->contextTokens)
 tests/ai/identity/context_length_check.cpp    # new test program
 tests/ai/identity/identity.cmake              # registration of ai.call_identity_context_length
-tests/r6/end_user_paths/honesty-reasons.json  # entry for the new PASS_REGULAR_EXPRESSION test
+tests/governance/gate_core_step/core-step-dropped-tests.tsv  # row: dropped by the core filter like ai.call_identity (honesty: existing test-runners entry)
 tests/resources/generated/reference/interfaces/interface-index.json  # regenerated for the schema literal
 ```
 

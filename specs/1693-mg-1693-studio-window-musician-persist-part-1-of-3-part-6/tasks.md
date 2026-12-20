@@ -14,7 +14,7 @@
 
 - [ ] T003 [US1] Local route uses `mg::ai::localRuntime(o.local->contextTokens)` in `identityResolverFor` in src/qt/provider_factory.cpp
 - [ ] T004 [P] [US1] Write tests/ai/identity/context_length_check.cpp: mock local route with 8192 (known, settings), with 0 (unavailable, reason), cloud route (unavailable, cloud reason), all stored and read back through `CallIdentityLog`; a planted schema 1 line reads with the schema 1 reason; damaged schema 2 lines (missing field, value "0", value "abc", source "server") are bad lines; comparison names `runtime.context_length`; prints "context_length_check: OK"
-- [ ] T005 [US1] Register `ai.call_identity_context_length` (PASS_REGULAR_EXPRESSION "context_length_check: OK", LABELS ai) in tests/ai/identity/identity.cmake and add its entry to tests/r6/end_user_paths/honesty-reasons.json
+- [ ] T005 [US1] Register `ai.call_identity_context_length` (PASS_REGULAR_EXPRESSION "context_length_check: OK", LABELS ai) in tests/ai/identity/identity.cmake (covered by the existing honesty entry "test-runners" for mg_core_tests.exe) and add its row to tests/governance/gate_core_step/core-step-dropped-tests.tsv (the core filter drops it like ai.call_identity)
 
 ## Phase 3: Polish
 
