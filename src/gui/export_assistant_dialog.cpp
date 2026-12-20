@@ -80,6 +80,11 @@ ExportAssistantDialog::ExportAssistantDialog(StudioDocument* doc, BackendFn back
     plan_->setObjectName("exportPlan");
     plan_->setAccessibleName(tr("Files to be written"));
     root->addWidget(plan_, 1);
+    // MG-1530 (CAP-0175 AC-3): per track, what is filled with defaults and which controllers are left out, as two lines.
+    lossPreview_ = new QListWidget(this);
+    lossPreview_->setObjectName("exportLossPreview");
+    lossPreview_->setAccessibleName(tr("Export loss preview"));
+    root->addWidget(lossPreview_);
     status_ = new QLabel(this);
     status_->setObjectName("exportStatus");
     status_->setAccessibleDescription(tr("Export status"));
@@ -139,11 +144,20 @@ exporter::AssistantChoice ExportAssistantDialog::choice() const {
 QString ExportAssistantDialog::planText() const {
     QStringList lines;
     for (int i = 0; i < plan_->count(); ++i) lines << plan_->item(i)->text();
+    for (int i = 0; i < lossPreview_->count(); ++i) lines << lossPreview_->item(i)->text();  // MG-1530
     return status_->text() + "\n" + lines.join('\n');
 }
 
 void ExportAssistantDialog::refreshPlan() {
     plan_->clear();
+    lossPreview_->clear();
+    {
+        exporter::LossPreviewOptions lo;
+        lo.programChanges = !noProgramChanges_->isChecked();
+        lo.excludeMuted = excludeMuted_->isChecked();
+        for (const auto& line : exporter::trackLossPreviewLines(exporter::trackLossPreview(doc_->comp(), lo)))
+            lossPreview_->addItem(QString::fromStdString(line));
+    }
     shown_.reset();
     auto setStatus = [this](const QString& text) {
         if (status_->text() == text) return;
@@ -252,6 +266,8 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
                          .arg(r.value().replaced.size())
                          .arg(r.value().audioError.empty() ? QString() : tr("; audio previews failed: %1").arg(QString::fromStdString(r.value().audioError))) +
                      (shared.isEmpty() ? QString() : QStringLiteral(". ") + shared));
+    // MG-1533 (CAP-0178 AC-6): the register check's one line beside the success message.
+    status_->setText(status_->text() + QLatin1Char('\n') + QString::fromStdString(exporter::registerCheck(doc_->comp()).line));
     // MG-1517: the export report of the song file, the lines `midigenesis midi-export` prints for the same song.
     QStringList report;
     for (const auto& line : exporter::midiExportReportText(r.value().songFile, r.value().midiReport)) report << QString::fromStdString(line);

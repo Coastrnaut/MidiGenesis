@@ -35,16 +35,20 @@ std::vector<GrammarProduction> buildProductions() {
          {"MGL 1\nTEMPO 90; KEY C_MAJOR\nSECTION A 4 BARS", "MGL 1;"},
          "A plan: the header MGL 1 first, then statements separated by line breaks or ';'."});
     add({"statement", "statement",
-         "composition | genre | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch", "",
+         "composition | genre | style | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch", "",
          {"mgl.parse.unexpected_token", "mgl.parse.duplicate_statement"}, {}, {}, kStmt,
          {"PPQ 480", "TEMPO 120"},
-         "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
+         "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
     add({"composition", "statement", R"("COMPOSITION" , String)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.schema.string_length"}, {{"COMPOSITION", kOncePerDocument}}, kStmt, {"COMPOSITION \"Night Bus\""},
          "The title (1..256 bytes)."});
     add({"genre", "statement", R"('GENRE' , word)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected", "mgl.parse.bad_enum"},
          {"mgl.sem.unknown_genre"}, {{"GENRE", kOncePerDocument}}, kStmt, {"GENRE POP"},
          "The stated genre, an id of `midigenesis presets`; at most once. It is recorded and changes no note."});
+    add({"style", "statement", R"('STYLE' , word)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected", "mgl.parse.bad_enum"},
+         {"mgl.sem.bad_style"}, {{"STYLE", kOncePerDocument}}, kStmt, {"STYLE LOFI"},
+         "MG-1959: the stated style, a free word of 1 to 32 letters, digits or underscores; at most once. It is recorded "
+         "and changes no note; `mgl validate --brief` compares it with the brief genre."});
     add({"channels", "statement", R"('CHANNELS' , 'REPEAT')", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {}, {{"CHANNELS", kOncePerDocument}}, kStmt, {"CHANNELS REPEAT"},
          "For a file that a DAW plays: more than 15 melodic tracks share the melodic channels; at most once."});
@@ -210,8 +214,9 @@ std::vector<GrammarProduction> buildProductions() {
          {"lint.theme.key_mismatch"}, {{"KEY_CHANGE", kOnce}}, "MGL 1\nSECTION A 4 BARS\nTRACK T { %s }\n", {"KEY_CHANGE KEEP", "KEY_CHANGE FOLLOW"},
          "How the track's THEME or PHRASE notes meet a modulation: FOLLOW (default) moves them by the tonic interval of the key in force; KEEP plays them as written (MG-3760)."});
     add({"follow", "operand", R"("HARMONY" , [ Identifier , [ follow_mode ] ] | "TRACK" , name)", "FollowSpec", {"mgl.parse.expected"},
-         {"mgl.sem.unknown_reference", "mgl.compile.unrealized"}, {}, "MGL 1\nTRACK T { FOLLOW %s }\n",
-         {"HARMONY", "HARMONY main SNAP", "TRACK BASS"}, "FOLLOW TRACK and FOLLOW on engine tracks are recorded only."});
+         {"mgl.sem.unknown_reference", "mgl.compile.no_effect"}, {}, "MGL 1\nTRACK T { FOLLOW %s }\n",
+         {"HARMONY", "HARMONY main SNAP", "TRACK BASS"},
+         "FOLLOW TRACK, and FOLLOW HARMONY on an engine track that names another harmony or a mode, change no note and warn (MG-1401)."});
     add({"follow_mode", "value", R"('SNAP' | 'TRANSPOSE')", "", {"mgl.parse.expected"}, {}, {}, "MGL 1\nTRACK T { FOLLOW HARMONY main %s }\n",
          {"SNAP", "transpose"}, "Only after an explicit harmony name."});
     add({"param", "operand", R"(Identifier , "=" , number)", "", {"mgl.parse.expected"},

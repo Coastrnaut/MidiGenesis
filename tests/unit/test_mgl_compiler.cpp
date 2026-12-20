@@ -295,10 +295,12 @@ void TestMglCompiler::referenceStructure() {
     for (const auto& e : r.sourceMap.entries)
         if (e.kind == mgl::SourceKind::Notes && e.section == "THEME" && e.scorePath == "/tracks/1") waveCell = e.origin == "contour_wave";
     QVERIFY2(waveCell, "override engine must generate the LEAD THEME cell");
-    // MG-637: VARIATION and DEVELOPMENT are realized (no note, no no-effect warning); FOLLOW on an engine track is not.
+    // MG-637: VARIATION and DEVELOPMENT are realized (no note, no no-effect warning). MG-1401: BASS's FOLLOW HARMONY (no
+    // target, no mode) on an ENGINE track whose sections play main is realized too, so it reports nothing.
     QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.unrealized", "/tracks/1/variation"));
     QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.no_effect", "/tracks/1/variation"));
-    QVERIFY(hasDiag(r.diagnostics, "mgl.compile.unrealized", "/tracks/0/follow"));
+    QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.unrealized", "/tracks/0/follow"));
+    QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.no_effect", "/tracks/0/follow"));
     QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.unrealized", "/themes/0/development"));
     QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.no_effect", "/themes/0/development"));
     QVERIFY(!mgl::hasErrors(r.diagnostics));
@@ -722,7 +724,8 @@ void TestMglCompiler::overrideThemeErrors() {
     // an override with both ENGINE and THEME uses the engine and says the theme is ignored
     const auto both = compileOk(parseOk("MGL 1\nSECTION A 2 BARS\nHARMONY { C | G }\nTHEME T { MOTIF C5; RHYTHM 1/1 }\n"
                                         "TRACK B { ROLE BASS; REGISTER C2..C3; IN A { ENGINE bass_octave; THEME T } }\n"));
-    QVERIFY2(hasDiag(both.diagnostics, "mgl.compile.unrealized", "/tracks/0/overrides/0/theme"), describe(both.diagnostics).c_str());
+    QVERIFY2(hasDiag(both.diagnostics, "mgl.compile.no_effect", "/tracks/0/overrides/0/theme"), describe(both.diagnostics).c_str());  // MG-1401
+    QVERIFY(!hasDiag(both.diagnostics, "mgl.compile.unrealized", "/tracks/0/overrides/0/theme"));
     for (const auto& n : track(*both.composition, "B")->notes) QVERIFY(n.motifId.empty());
 }
 

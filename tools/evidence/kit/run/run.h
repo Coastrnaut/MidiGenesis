@@ -6,6 +6,7 @@
 #include "cli.h"
 
 #include <cstdint>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -29,6 +30,12 @@ std::vector<std::size_t> armOrder(OrderGen& g, std::size_t arms);
 // The plan's sha256: sha256 of the compact canonical plan without plan_sha256, plus LF.
 std::string planSha256(const mg::Json& plan);
 
+// MG-1764: each cell's private folder. freshCellWorkspace removes a leftover `<root>/work/<cell id>/`, creates it and its
+// `cache/` and returns the folder; a failure throws EvidenceError 5 `evidence.kit.cell_workspace`.
+std::filesystem::path freshCellWorkspace(const std::filesystem::path& root, const std::string& cellId);
+// MG-1764: the sha256 of the folder listing: one line per entry, `<path>\t<dir|bytes>\t<sha256 or ->`, paths relative to
+// `dir` with `/` separators, in byte order, each line LF-terminated.
+std::string workspaceListingSha256(const std::filesystem::path& dir);
 std::vector<Command> runCommands();  // kit plan | run | parity | overhead | operations
 
 }  // namespace mgevidence::kit

@@ -26,12 +26,27 @@ inline constexpr int kMinBackupKeep = 1, kMaxBackupKeep = 365;
 inline constexpr std::uint64_t kMinBackupQuotaBytes = 16ull << 20, kMaxBackupQuotaBytes = 1ull << 40;
 inline constexpr std::uint64_t kDefaultBackupQuotaBytes = 1ull << 30;
 
+// MG-2180 (specs/2180-mg-2180-song-workspace-system-create-part-3/contracts/tiered-thinning.md): optional retention
+// tiers. A scheduled backup belongs to the first tier whose window (hours back from the planning time) covers its age;
+// inside a tier at most one backup per spacing interval (whole intervals from the Unix epoch, UTC) stays, the newest.
+// Scheduled backups older than the last window are thinning candidates. Candidates go through the same guard as the
+// keep count: a backup holding a version id found nowhere else stays. With tiers set, they replace the keep count; the
+// quota rule still runs afterwards. No tiers = the MG-348 plan unchanged.
+inline constexpr std::size_t kMaxBackupTiers = 8;
+inline constexpr int kMaxBackupTierWindowHours = 87600;  // 10 years
+struct BackupTier {
+    int windowHours = 0;
+    int spacingHours = 0;
+    bool operator==(const BackupTier&) const = default;
+};
+
 struct BackupPolicy {
     bool enabled = true;
     int intervalHours = 24;
     int keepScheduled = 7;
     std::uint64_t quotaBytes = kDefaultBackupQuotaBytes;
     std::string root;  // UTF-8 folder; the studio's default is <workspace>/backups
+    std::vector<BackupTier> tiers;  // MG-2180; empty = keep-count rule
 };
 Status validateBackupPolicy(const BackupPolicy& p);  // ws.backup.policy
 
@@ -40,6 +55,7 @@ struct RotationInput {
     std::map<std::string, std::uint64_t> folderBytes;  // by directory
     std::set<std::string> liveRevisions;               // version ids of the live song
     BackupPolicy policy;
+    UtcTime now;  // MG-2180: planning time for tier ages (the scheduler's tick time); unused without tiers
 };
 struct RotationPlan {
     std::vector<std::string> remove;  // directories, oldest first

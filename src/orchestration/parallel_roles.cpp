@@ -5,8 +5,11 @@
 #include <atomic>
 #include <chrono>
 #include <exception>
+#include <map>
+#include <optional>
 #include <set>
 #include <thread>
+#include <tuple>
 #include <utility>
 
 #include "midigenesis/core/project.h"
@@ -347,6 +350,40 @@ struct MergedEntry {
     bool harmonic = false;
 };
 
+// MG-2181 AC-4: clashes of the merged song between tracks written by two different merged jobs, not in the base song.
+std::vector<CrossRoleClash> crossRoleClashes(const Composition& baseSong, const Composition& mergedSong,
+                                             const std::vector<MergedEntry>& entries) {
+    std::map<std::string, std::set<std::size_t>> writers;  // track name -> merged entries that wrote notes there
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        for (const auto& cell : entries[i].footprint.cells) writers[cell.first].insert(i);
+        for (const auto& t : entries[i].footprint.tracks) writers[t].insert(i);
+    }
+    using Key = std::tuple<std::string, std::string, int, int, Tick>;
+    std::set<Key> before;
+    for (const auto& f : analysis::lineClashes(baseSong).findings)
+        if (f.kind == analysis::LineFindingKind::Clash) before.insert({f.partA, f.partB, f.pitchA, f.pitchB, f.tick});
+    std::vector<CrossRoleClash> out;
+    for (const auto& f : analysis::lineClashes(mergedSong).findings) {
+        if (f.kind != analysis::LineFindingKind::Clash) continue;
+        if (before.count({f.partA, f.partB, f.pitchA, f.pitchB, f.tick})) continue;
+        const auto a = writers.find(f.partA), b = writers.find(f.partB);
+        if (a == writers.end() || b == writers.end()) continue;
+        // Two different jobs: some writer of A differs from some writer of B (pick the first such pair in plan order).
+        std::optional<std::pair<std::size_t, std::size_t>> pair;
+        for (std::size_t x : a->second) {
+            for (std::size_t y : b->second)
+                if (x != y) {
+                    pair = std::make_pair(x, y);
+                    break;
+                }
+            if (pair) break;
+        }
+        if (!pair) continue;
+        out.push_back(CrossRoleClash{entries[pair->first].key, entries[pair->second].key, f});
+    }
+    return out;
+}
+
 }  // namespace
 
 bool changesHarmonicContext(const RoleJob& job) {
@@ -537,6 +574,7 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
             report.mergedBranch = saved.value().branch;
             report.mergedRevision = saved.value().revision.str();
             report.mergedHash = saved.value().hash;
+            if (mergedFootprints.size() >= 2) report.crossRoleClashes = crossRoleClashes(base.envelope.score, merged, mergedFootprints);
         }
     }
     report.budget = budget.usage();
