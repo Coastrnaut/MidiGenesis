@@ -2290,7 +2290,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "11f350d260ea9d2267ab1ef8794729a31f07a3548433ddd91a286c6615a59b0a",
+   "description_sha256": "f31616cbfe4ee9c23a994c529873d4124ffb1ea39af98f51b04a2308af34d756",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -2302,7 +2302,7 @@
    "roles": [
     "form_specialist"
    ],
-   "schema_sha256": "aed854aaf8b8c7acfd8b6ab44d8faabe6e7884155dd53a79491bd2e368a4dfcc",
+   "schema_sha256": "874f2b0726f6681ce8e1b90d1f660ed0d1fa678a3f379e23cf2030940fc9c9ac",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -2390,7 +2390,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "12790ac3b87caa5690da6d98c7877c4c84c6b73c5f912b8f78d1bca89cdee3cb",
+   "description_sha256": "26804b5eaa94d55db81ea5458c595c65281884e0500d46e6de7101b573328b15",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -2402,7 +2402,7 @@
    "roles": [
     "form_specialist"
    ],
-   "schema_sha256": "74dd5cdbc6ca6b2a8d115c7bf22aae87c4debfd5c6d306c41573cb0044f47ad8",
+   "schema_sha256": "ec77e54b8cc6fda47cda36e9c6d8ac93a595c25def9a2bc8de1e79c5b5ab0a30",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
