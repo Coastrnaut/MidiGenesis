@@ -277,7 +277,8 @@ int modeRun(const fs::path& dir) {
     EXPECT(r.code == 7 && r.errCode() == "studio.critique.provider_required", "role critic without --provider exits 7 " + describe(r));
     r = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "offline", "--project", "p"}, song.host);
     EXPECT(r.code == 7 && r.errCode() == "studio.critique.provider_required", "--provider offline exits 7 " + describe(r));
-    r = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "local:qwen", "--project", "p"}, song.host);
+    // MG-1459: local:qwen is now the local critic (mode local); any other local provider is still refused here.
+    r = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "local:other", "--project", "p"}, song.host);
     EXPECT(r.code == 7 && r.errCode() == "studio.provider.unavailable_in_cli", "a local provider exits 7 " + describe(r));
     r = runStudio({"studio", "critique", "run", "--critic", "role", "--role", "nosuch", "--provider", "offline", "--project", "p"}, song.host);
     EXPECT(r.code == 2 && r.errCode() == "studio.usage.role", "an unknown role exits 2 " + describe(r));

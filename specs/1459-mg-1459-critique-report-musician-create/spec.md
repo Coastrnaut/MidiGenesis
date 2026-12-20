@@ -90,7 +90,7 @@ When LM Studio is not running, the musician gets a clear refusal, not a crash an
 - **SC-001**: In the test `cli.studio_critique.local_qwen`, the success case makes exactly 1 request to the stand-in and exits 0.
 - **SC-002**: The unreachable case exits 7 with `studio.provider.unavailable` and records 0 critiques, in 100% of runs.
 - **SC-003**: The no-consent and non-loopback cases make 0 connections.
-- **SC-004**: The existing critique tests (`core.r6_studio_critique_run`, `cli.r6_studio_critique`) still pass unchanged.
+- **SC-004**: The existing critique tests (`core.r6_studio_critique_run`, `cli.r6_studio_critique`) still pass; their one case that expected `local:qwen` to be refused as `studio.provider.unavailable_in_cli` now names another local provider (`local:other`), which is still refused that way.
 
 ## Assumptions
 
