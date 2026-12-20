@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Licence register primary sources (MG-1738)
+# Specification Quality Checklist: Registered run start from a freeze record (MG-1743)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-20
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Field names of the claim register, the check name and the test name are product-facing contracts (CLAUDE.md), not
+- Command names, option names (`--evidence-record`), refusal codes and the test name are product-facing contracts (CLAUDE.md), not
   internal implementation details.
