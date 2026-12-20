@@ -1005,7 +1005,7 @@ int notMeasuredCase() {
     };
     // Every gate configured and measured: no refusal.
     Json terms = passingTerms(v1);
-    terms.push(term(k[0].first, "groove_lock", "lower", k[0].second - 2, 0, 0, k[0].second + 2, "gate"));
+    terms.push(term(k[1].first, "groove_lock", "lower", k[1].second - 2, 0, 0, k[1].second + 2, "gate"));  // k[0] is passingTerms' graded term
     const auto full = rules(terms, withFaults({"range", "parse", "clash", "wrong_chord", "clutter", "stab"}));
     const Json ok = tg::checkTarget(v1, v1, full, hooked(v1));
     TG_CHECK(ok["verdict"].asString() == "PASS" && ok["v4"]["reasons"].size() == 0);
@@ -1028,7 +1028,7 @@ int notMeasuredCase() {
     // (a) unknown in the parent and the edit (funk 114/139, development.transformation_diversity): not applied, no
     // refusal, named under not_measured on both sides; the no-op CHART is bit-equal to the single-song CHART.
     Json unknownTerms = terms;
-    unknownTerms.push(term(unknownMetric, "development", "lower", 0, 0, 0, 1, "gate"));
+    unknownTerms.push(term(unknownMetric, "form_contrast", "lower", 0, 0, 0, 1, "gate"));
     const auto unknownRules = rules(unknownTerms, faults6);
     const Json both = tg::checkTarget(v1, v1, unknownRules, hooked(v1));
     const Json gt = both["v4"];
@@ -1048,7 +1048,7 @@ int notMeasuredCase() {
     std::string gone;
     double goneV = 0;
     auto inTerms = [&](const std::string& id) {
-        for (const auto& t : terms.asArray())
+        for (const auto& t : passingTerms(v1).asArray())
             if (t["metric"].asString() == id) return true;
         return false;
     };
@@ -1061,8 +1061,8 @@ int notMeasuredCase() {
     }
     TG_CHECK(!gone.empty());
     auto withGate = [&](double p5, double p95) {
-        Json t = terms;
-        t.push(term(gone, "development", "lower", p5, 0, 0, p95, "gate"));
+        Json t = passingTerms(v1);  // the only gate term is the one under test
+        t.push(term(gone, "form_contrast", "lower", p5, 0, 0, p95, "gate"));
         return rules(t, faults6);
     };
     auto has = [&](const Json& song, const std::string& reason) {
