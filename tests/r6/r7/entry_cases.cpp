@@ -702,6 +702,7 @@ DryRun dryRun(const Args& a, const std::string& entry, const std::vector<std::st
         }
     };
     copy("docs/lab/engineering/rounds/round6/claim-table-rules.md");
+    copy("docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json");  // MG-2084: the guard fails closed without it
     copy("tests/fixtures/r6/manifest.json");
     for (const auto& de : fs::directory_iterator(a.src / "scripts" / "experiments" / ("e" + nn), ec))
         if (de.is_regular_file() && de.path().extension() == ".py")

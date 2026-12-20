@@ -246,6 +246,7 @@ backlog.cap_0477a.ac03_lofi_late_beat2_snare	same test, same sources, runs in te
 backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords	same test, same sources, runs in test-release	yes
 backlog.cap_0477c.ac02_drum_fill_at_section_edges	same test, same sources, runs in test-release	yes
 backlog.cap_0477d.ac01_accent_metric_real_bar_grouping	same test, same sources, runs in test-release	yes
+backlog.cap_0484a.ac01_revision_history_tamper_evident	same test, same sources, runs in test-release	yes
 backlog.cap_0488.ac01_append_attempt_attempt_ledger	same test, same sources, runs in test-release	yes
 backlog.cap_0490b.ac01_refuse_test_dll_in_package	same test, same sources, runs in test-release	yes
 backlog.cap_0497.ac01_export_locked_track_unchanged_refuse	same test, same sources, runs in test-release	yes
@@ -724,6 +725,7 @@ evidence.giga_select	same test, same sources, runs in test-release	yes
 evidence.groove_reference	same test, same sources, runs in test-release	yes
 evidence.harmonise_families	same test, same sources, runs in test-release	yes
 evidence.harmonise_one_family_refused	same test, same sources, runs in test-release	yes
+evidence.history_prov	same test, same sources, runs in test-release	yes
 evidence.kit_records_bundle_parts	same test, same sources, runs in test-release	yes
 evidence.kit_records_sealed_names	same test, same sources, runs in test-release	yes
 evidence.kit_records_sha256sums	same test, same sources, runs in test-release	yes
@@ -866,6 +868,11 @@ evidence.r8_token_bound_refusals	same test, same sources, runs in test-release	y
 evidence.role_passk	same test, same sources, runs in test-release	yes
 evidence.role_passk_refusals	same test, same sources, runs in test-release	yes
 evidence.run_preflight_selftest	same test, same sources, runs in test-release	yes
+evidence.status_guard_list	same test, same sources, runs in test-release	yes
+evidence.status_guard_malformed	same test, same sources, runs in test-release	yes
+evidence.status_guard_paid	same test, same sources, runs in test-release	yes
+evidence.status_guard_sealed	same test, same sources, runs in test-release	yes
+evidence.status_guard_single	same test, same sources, runs in test-release	yes
 evolution.scoped_request	same test, same sources, runs in test-release	yes
 export.bundle_safety	same test, same sources, runs in test-release	yes
 export.musicxml_xsd	same test, same sources, runs in test-release	yes
