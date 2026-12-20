@@ -48,4 +48,5 @@ T032, through the test token (`ctest --preset agent-ninja-release -j 8 --timeout
   `test_export`, `test_shell_parity`, `test_recovery_messages`, `test_studio_recovery`, `test_recovery_journal_kept`,
   `core.revision_store_recovery`, `core.workspace_recovery_standalone`, the `export.smf_*` tests. 30 of 30 passed;
   `export.musicxml_xsd` reported skipped (its own skip rule).
+- Amendment 002's dry-run test `core.r6_studio_export_manifest` passed (1 of 1).
 - `^(governance|docs)\.` is not run by agents since owner decision 96 (cycle-time rule 2); the gate and CI run it.
