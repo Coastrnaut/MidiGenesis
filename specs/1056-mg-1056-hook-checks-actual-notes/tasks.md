@@ -54,3 +54,9 @@ MVP = US1 + US2; US3 completes the rejection rules.
 
 - [X] T014 Wording note in `research.md` R4: superseded by FR-003b (no FR or SC id changes)
 - [x] T015 Hand fixture in `tests/core_standalone/hook_checks_check.cpp`: intervals [2, 2, 2] -> share 1.0 (FR-003b), which the R4 reading would give as 0.5; run the hook check test and `^(governance|docs)\.` through the test token (fixture on main since 8b7aa1bfc, checked by hand against the source 2026-12-12; only the run is open: run deferred to the final test run). Run 2026-12-20 on feat/g-findings-regen (slot 2): core.hook_checks passed (agent-ninja-release, through the test token); the `^(governance|docs)\.` part is run by CI under owner decision 96 (cycle-time rule 2 as amended), not by agents
+
+## Phase 9: Convergence
+
+- [ ] T016 Verify the `hook.identical` finding states `identity: "notes"` and `velocity_differs`, and that an accent-only variant is still rejected with the velocity note in its message, in case reject of `tests/core_standalone/hook_checks_check.cpp` per amendment 001 / CX012-0150 (partial)
+- [ ] T017 Verify case pop: three different valid 2-bar candidates in C major with findings; a strong-beat F over C located (1.1.0) and unchanged; the weak-beat planted control not reported; keeping #2 records index 1 with its notes unchanged, per amendment 001 / RR15-0025 (partial)
+- [ ] T018 Run `core.hook_checks` through the test token per amendment 001 (partial)
