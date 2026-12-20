@@ -8,6 +8,15 @@
 
 **Input**: User description: "MG-2639 (extends passed MG-673 TENSION and CADENCE realisation, part 1 of 2; source R8-366). AC-1: Output identifies local key, phrase and cadence evidence, not just target met. AC-2: Test named constructs on realised events." Lead brief scope: AC-1 and AC-2 (the CADENCE construct); ACs 3-8 stay open for part 2.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: How is the deciding note's position given? → A: As the absolute tick and the 1-based score bar of the compiled song; the test matches on track, tick and pitch.
+- Q: Is the note length the one at the check or the compiled one? → A: The length at the check (the one the MG-673 rule judged); the compiled song may shorten a note at a section end, so the test does not compare lengths.
+- Q: How is the local key written? → A: Sharp tonic name and the scale name as stored ("G major", "D minor"), from the key in force at the cadence bar of the compiled song.
+- Q: Does the command-line compile print the evidence? → A: No, not in part 1; it is part of the compile result and its JSON form, so no existing command output changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See why a cadence counts as realised (Priority: P1)
@@ -51,7 +60,7 @@ A reviewer wants the CADENCE construct checked on the notes the song really cont
 ### Functional Requirements
 
 - **FR-001**: The compile result MUST carry one cadence evidence entry per realised cadence point, in time order, with: type, harmony name, section name, phrase number within the section (1-based count of this harmony's passes in the section up to this cadence), score bar of the cadence chord (1-based), local key at that bar, approach chord (as written and spelled, or absent) and arrival chord (as written and spelled), and whether the cadence is realised.
-- **FR-002**: For every pitched ENGINE track that plays the cadence point, the entry MUST give the track name, its outcome (met, missed, no note) and, unless no note, the deciding note: pitch, start position (score bar and beat) and length, using the same rule as the MG-673 check (line roles: last note starting in the cadence chord; bass: first note; other pitched roles: highest note of the first onset).
+- **FR-002**: For every pitched ENGINE track that plays the cadence point, the entry MUST give the track name, its outcome (met, missed, no note) and, unless no note, the deciding note: pitch, start (absolute tick and 1-based score bar) and length at the check, using the same rule as the MG-673 check (line roles: last note starting in the cadence chord; bass: first note; other pitched roles: highest note of the first onset).
 - **FR-003**: The deciding note MUST be a note of the compiled song (same track, start and pitch).
 - **FR-004**: A cadence is realised when at least one track has a note and no track misses (the MG-673 rule); the existing warnings are unchanged.
 - **FR-005**: The evidence MUST be available as a readable JSON object so tools and the studio can show it.
