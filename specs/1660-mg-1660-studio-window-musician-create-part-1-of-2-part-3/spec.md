@@ -11,6 +11,19 @@ layout, and resetting one layout leaves the other saved layouts unchanged. Test
 `backlog.cap_0237.ac04_dock_reachable_reset_isolated` [fail: Reset changes other layouts, or the inspector stays
 off-screen.]
 
+## Clarifications
+
+### Session 2026-12-20
+
+Resolved by the agent with documented defaults (autonomous run, never asked; reversible).
+
+- Q: Should the unreachable floating panel be moved onto a screen instead of docked? → A: Docked on its default side;
+  a docked panel is always inside the window, and the musician can float it again. (FR-002)
+- Q: Is the corrected placement saved at once? → A: No; it becomes part of the layout only when the musician saves the
+  layout (View > Save layout), as for any other panel move.
+- Q: Does the fix apply only to the Inspector? → A: To every panel shown through its show command; the Inspector is the
+  tested case. (FR-001)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Get the inspector back after a restored layout (Priority: P1)
