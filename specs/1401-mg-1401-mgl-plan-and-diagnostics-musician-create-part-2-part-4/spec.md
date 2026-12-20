@@ -19,6 +19,14 @@
   5. a `PHRASE` that no track plays.
 - The diagnostic registry still describes `mgl.compile.no_effect` as dead ("no code in src/mgl emits it"), which is wrong.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Should a FOLLOW or THEME the compiler cannot realise be refused with an error, or accepted with a warning? → A: Refused with the error `mgl.compile.unrealized_refused` (the AC's wording); only constructs that can act in general but change nothing in this plan (VOICING without room, an unplaced PHRASE) are warnings (`mgl.compile.no_effect`).
+- Q: Does GENRE count as an unrealised construct that must be refused? → A: No; GENRE is realised as song metadata (`mgl.genre`, MG-1396) and asks for no note change, so it keeps its `mgl.compile.unrealized` note.
+- Q: What happens to a saved song whose stored plan has a construct that is now refused? → A: The saved composition is untouched and still opens; only the next validate or compile of that plan reports the error, so the person or the AI repairs the plan before the next commit.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A plan never silently ignores what the musician wrote (Priority: P1)
@@ -47,6 +55,7 @@ A musician (or the in-app AI) writes a plan with `FOLLOW TRACK BASS` on an arpeg
 - `GENRE` is realised as song metadata (`mgl.genre`, read by `analyze` against the brief, MG-1396); it is not a note-level instruction, so it keeps its `mgl.compile.unrealized` note. It is the only construct left on that code.
 - A refused construct is reported once per occurrence (each track, each `IN` block) at its own path, in plan order.
 - `FOLLOW HARMONY` on a THEME track (MG-620) is unchanged.
+- A saved song whose stored plan holds a refused construct still opens with its composition; the refusal appears at its next validate or compile.
 - A track with neither ENGINE nor THEME and a `FOLLOW HARMONY` plays nothing; it keeps its `mgl.compile.empty_track` note and is not refused for the FOLLOW.
 - Plans in the repository's fixtures and corpora that use a refused construct are updated (the construct removed) or their expected outputs are re-recorded, each listed in the versioning record.
 
