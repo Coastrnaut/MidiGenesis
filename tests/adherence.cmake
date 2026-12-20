@@ -51,3 +51,19 @@ add_test(NAME backlog.cap_0452.ac04_show_threshold_beside_near_threshold COMMAND
 set_tests_properties(backlog.cap_0452.ac01_show_declared_fallback_segmentation backlog.cap_0452.ac02_show_excluded_section_tied_candidate
                      backlog.cap_0452.ac03_show_repeatability_contract_artifact backlog.cap_0452.ac04_show_threshold_beside_near_threshold
                      PROPERTIES PASS_REGULAR_EXPRESSION "section_present_check: OK" TIMEOUT 300)
+
+# MG-1439: candidates ranked by the distance between their per-bar tonal tension and a drawn curve; the ranking follows
+# the curve (rising and falling curves flip it) and the tension-density correlation is labelled "not a quality measure".
+# The core check runs first (and writes the planted candidates), then `midigenesis tension-rank` on both curves.
+mg_test_program(mg_core_tests tension_rank_check core_standalone/tension_rank_check.cpp)
+target_link_libraries(tension_rank_check PRIVATE mg_core)
+mg_apply_flags(tension_rank_check)
+if(TARGET midigenesis)
+    add_test(NAME backlog.cap_0126.ac01_draw_target_tension_curve_bar
+             COMMAND ${CMAKE_COMMAND} "-DCORE_TESTS=$<TARGET_FILE:mg_core_tests>" "-DCLI=$<TARGET_FILE:midigenesis>"
+                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/tension_rank" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/tension_rank.cmake")
+    set_tests_properties(backlog.cap_0126.ac01_draw_target_tension_curve_bar PROPERTIES PASS_REGULAR_EXPRESSION "tension_rank: OK" TIMEOUT 300)
+else()
+    add_test(NAME backlog.cap_0126.ac01_draw_target_tension_curve_bar COMMAND mg_core_tests tension_rank_check)
+    set_tests_properties(backlog.cap_0126.ac01_draw_target_tension_curve_bar PROPERTIES PASS_REGULAR_EXPRESSION "tension_rank_check: OK" TIMEOUT 300)
+endif()

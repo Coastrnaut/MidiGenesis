@@ -31,6 +31,8 @@ struct EvaluationView {
     std::vector<std::vector<double>> selfSimilarity;  // B x B (formSelfSimilarityMatrix), empty without pitched onsets
     std::vector<CurvePoint> tension;                  // per bar; tonalTensionCurve tension (0..1)
     std::vector<CurvePoint> energy;                   // per bar; onsets per quarter x mean velocity / 127, scaled by the max bar
+    double energyScaleRaw = 0.0;                      // MG-1438: the max bar's raw value (the denominator); 0 when no material
+    std::optional<int> energyScaleBar;                // MG-1438: that bar (0-based, first of equals); unset when no material
     std::vector<std::string> breakdownMetricIds;
     std::vector<TrackBreakdown> tracks;               // tracks with at least one note
     std::string note;

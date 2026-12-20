@@ -112,6 +112,25 @@ private slots:
         QCOMPARE(requests.count(), 0);
         QCOMPARE(dump(doc.comp()), dump(c));
     }
+    // MG-1438: the selected section's inspection shows its per-bar values and both denominators, and follows the
+    // selection.
+    void inspectionOfSelectedSection() {
+        StudioDocument doc;
+        doc.setComposition(song(), "load");
+        EnergyCurvePanel panel(&doc);
+        auto* combo = panel.findChild<QComboBox*>("energyTargetSection");
+        QVERIFY(combo);
+        combo->setCurrentIndex(0);
+        QString t = panel.inspectionText();
+        QVERIFY2(t.startsWith("verse (section 1, bars 1-2)"), qPrintable(t));
+        QVERIFY(t.contains("over 2 of 2 bars with material"));
+        QVERIFY(t.contains("bar 1: ") && t.contains("bar 2: "));
+        QVERIFY(t.contains("the busiest bar of the song (raw "));
+        combo->setCurrentIndex(1);
+        t = panel.inspectionText();
+        QVERIFY2(t.startsWith("chorus (section 2, bars 3-4)"), qPrintable(t));
+        QVERIFY(t.contains("bar 4: 1.00"));  // the busiest bar (highest velocity) is the scale
+    }
 };
 
 MG_QTEST_MAIN(test_energy_curve_panel, TestEnergyCurvePanel)
