@@ -8,6 +8,14 @@
 
 **Input**: Ledger MG-3779 (split from MG-1459 AC-1 by the lead on 2026-12-20): "Studio: a located critique finding can be auditioned before and after its repair at its location (uses the existing A/B audition). AC-1: A located finding can be auditioned before and after its repair at its location. Test gui.critique.finding_audition_before_after [fail: The finding cannot be auditioned at its location.]"
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Where does the panel get its findings from? → A: The host gives the panel the song and its findings (the inspector findings of the published song, with the import report when the song came from a MIDI file); the panel never re-reads files.
+- Q: Which bar is "the finding's last bar" when its tick span ends exactly on a bar line? → A: The bar holding the last tick inside the span (end tick minus one), so a span ending on a bar line does not add the next bar; a span with no ticks (song-wide) is refused before any loading.
+- Q: Which sides does the audition start on? → A: Side A ("before repair"), paused at the start bar, as the existing A/B load does.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear a finding before and after its repair (Priority: P1)
@@ -44,7 +52,7 @@ labelled "before repair" and "after repair", a switch keeps the position, and th
 - **FR-001**: The studio MUST offer a finding audition panel listing the song's located findings (inspector findings, MG-1055), each with its code, location text and message.
 - **FR-002**: For the chosen finding, "Audition before and after repair" MUST build the repaired copy with the existing repair rule (lock and scope checked, MG-1057) and never change the song.
 - **FR-003**: On a repaired copy, the panel MUST load the existing A/B audition with side A = the song and side B = the repaired copy, labelled "before repair" and "after repair".
-- **FR-004**: The audition MUST start both sides at the first beat of the bar holding the finding's start tick and loop the bars from that bar to the bar holding the finding's last tick, with one bar of lead-in and one of lead-out.
+- **FR-004**: The audition MUST start both sides at the first beat of the bar holding the finding's start tick and loop the bars from that bar to the bar holding the finding's last tick (end tick minus one), with one bar of lead-in and one of lead-out.
 - **FR-005**: The panel MUST state in words what is loaded: the finding's code and location, the bars looped and what the repair changed.
 - **FR-006**: A refused repair MUST be stated in words with its code and reason; nothing is loaded and an earlier audition stays as it was.
 - **FR-007**: Nothing is committed to the song and nothing is sent anywhere.
