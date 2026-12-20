@@ -348,6 +348,21 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(fullsong.fsb_${_fsb_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1144 FS-D: one identical validation call inside the fullsong window loop (fsd_* mock scripts, transport spy; no
+    # key, no transport). One program, one ctest per slot.
+    mg_test_program(mg_qt_tests fsd_same_call qt/fs/fsd_same_call.cpp)
+    target_link_libraries(fsd_same_call PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
+    set_target_properties(fsd_same_call PROPERTIES AUTOMOC ON)
+    mg_apply_flags(fsd_same_call)
+    foreach(_fsd IN ITEMS same_call_both_arms:sameCall formatter:formatter plan_feedback:planFeedback strict_options:strictOptions
+                          matched_requests:matched planted_negatives:negatives defaults:defaults)
+        string(REPLACE ":" ";" _fsd_pair "${_fsd}")
+        list(GET _fsd_pair 0 _fsd_name)
+        list(GET _fsd_pair 1 _fsd_slot)
+        add_test(NAME fullsong.fsd_${_fsd_name} COMMAND mg_qt_tests fsd_same_call ${_fsd_slot})
+        set_tests_properties(fullsong.fsd_${_fsd_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-1134 FS-C: fullsong records and resume (scripted mock adapters, planted stops in a child process). The local-model
     # slot is an operator step: it reports skipped (77) unless MG1134_LOCAL_QUALIFY=1 and a loopback server answers.
     mg_test_program(mg_qt_tests fsc_run_child tools/fsc_run_child.cpp)

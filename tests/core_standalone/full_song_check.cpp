@@ -128,9 +128,36 @@ int runMock(WorkflowVariant variant, const Composition& reference, const std::ve
     return 0;
 }
 
+// MG-1144 (D1, FR-003..FR-005): the shared issue formatter, its order, cut, unparsable line and frozen format hash.
+int checkIssueFormatter() {
+    const std::vector<IngestIssue> issues = {{"ingest.track", "/patch/add/1/track", "unknown track"},
+                                             {"ingest.pitch", "/patch/add/0/pitch", "pitch outside 0..127"},
+                                             {"ingest.pitch", "/patch/add/0/pitch", "a pitch outside the track range"}};
+    const auto lines = formatIngestIssueLines(issues);
+    CHECK(lines.size() == 3 && lines[0] == "ingest.pitch /patch/add/0/pitch: a pitch outside the track range" &&
+          lines[1] == "ingest.pitch /patch/add/0/pitch: pitch outside 0..127" && lines[2] == "ingest.track /patch/add/1/track: unknown track");
+    std::vector<IngestIssue> many;
+    for (int i = 24; i >= 0; --i) many.push_back({"ingest.pitch", "/patch/add/" + std::to_string(100 + i) + "/pitch", "pitch outside 0..127"});
+    const auto cut = formatIngestIssueLines(many);
+    CHECK(cut.size() == kIssueLineLimit && kIssueLineLimit == 20 && std::is_sorted(cut.begin(), cut.end()));
+    CHECK(formatUnparsableDraftLine() == "ingest.json: the draft is not valid JSON");
+    CHECK(issueTextFormatSha256() == "f3e8ba12483a6b170b75f6e3168dacf2eac455d62be4ab7e68e24bb287aee37b");  // frozen
+    return 0;
+}
+
 int checkMockVariants(const FullSongReport& offline, const Composition& reference, const std::vector<StudyWindow>& windows) {
     FullSongReport plan, tools;
     if (runMock(WorkflowVariant::PlanOnly, reference, windows, plan) || runMock(WorkflowVariant::ToolUse, reference, windows, tools)) return 1;
+    // MG-1144 (FR-001, FR-010): one validation call per draft in both arms; native windows 0/0.
+    for (const FullSongReport* r : {&plan, &tools}) {
+        CHECK(r->fsdWindows.size() == windows.size());
+        std::int64_t drafts = 0;
+        for (const auto& f : r->fsdWindows) {
+            CHECK(f.drafts == f.validationCalls);
+            drafts += f.drafts;
+        }
+        CHECK(drafts == static_cast<std::int64_t>(windows.size() + full_song_mocks::errorWindows(windows)));
+    }
     const auto errors = static_cast<std::int64_t>(full_song_mocks::errorWindows(windows));
     const auto n = static_cast<std::int64_t>(windows.size());
     for (const FullSongReport* r : {&plan, &tools}) {
@@ -304,7 +331,7 @@ MG_TEST_MAIN(full_song_core_check) {
         const Composition reference = ref.value();
         const auto windows = studyWindows(reference);
         FullSongReport offline;
-        if (checkPlanShape(reference, windows) || checkOffline(offline) || checkMockVariants(offline, reference, windows) ||
+        if (checkIssueFormatter() || checkPlanShape(reference, windows) || checkOffline(offline) || checkMockVariants(offline, reference, windows) ||
             checkStubbornWindow(offline, reference, windows) || checkProviderWindows(offline, reference, windows) || checkExtraWindowTools(offline, reference, windows) ||
             checkLeadReadsMergedHarmony(offline, reference, windows) || checkBudgetAndGate(reference, windows))
             return 1;
