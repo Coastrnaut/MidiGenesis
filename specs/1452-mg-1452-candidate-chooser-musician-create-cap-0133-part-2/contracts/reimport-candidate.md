@@ -5,7 +5,7 @@ Header `midigenesis/orchestration/reimport_candidate.h`, namespace `mg::orch`, p
 `Result<ReimportCandidate> reimportAsCandidate(ws::WorkspaceService& song, const std::string& path, std::optional<std::string> origin, const ws::Actor& person)`
 
 1. Origin: `origin` (version id, branch or named version) when given, else member `revision` of
-   `<directory>/<file stem>.manifest.json`. Neither: `cand.reimport.origin`. Unresolvable: `cand.reimport.origin`.
+   `<directory>/<file stem>.manifest.json`. A manifest naming another workspace (member `workspace`) or not readable counts as none. Neither: `cand.reimport.origin`. Unresolvable: `cand.reimport.origin`.
 2. The file is read with the MIDI reader (errors `ws.import.read`).
 3. The origin holding a lock: `cand.reimport.locked`.
 4. The file equal to the origin's own MIDI export (MG-1392 `sameMidiMusic`): `cand.reimport.unchanged`.

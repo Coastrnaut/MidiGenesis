@@ -79,7 +79,8 @@ whose parent is A, and the counts match the planted edits.
 - **FR-001**: Re-importing MUST store the file's music as a new version on a new draft branch whose start is the origin
   version, recorded as a file import by the person, and MUST NOT move the head of any existing branch.
 - **FR-002**: The origin MUST be the version the person names (version id, branch or named version), or, when none is
-  named, the version recorded in the export manifest `<file stem>.manifest.json` beside the file.
+  named, the version recorded in the export manifest `<file stem>.manifest.json` beside the file (member `revision`). A
+  manifest whose member `workspace` names another song, or that cannot be read, gives no origin.
 - **FR-003**: The result MUST report, against the origin: notes added, notes removed, notes changed (same track by position,
   start and pitch with a different length or velocity), controller events added and removed, and tempo changes (tempo events
   added, removed or changed), plus the origin, the new branch and the new version.
@@ -88,6 +89,8 @@ whose parent is A, and the counts match the planted edits.
   nothing.
 - **FR-005**: The draft branch MUST be named `reimport/<file stem>`, or `reimport/<file stem>-N` with the smallest
   N >= 2 that is free in the song.
+- **FR-007**: Only the file name and the SHA-256 of its bytes MUST be recorded with the version (as in MG-1392); the
+  folder and the full path are never stored.
 - **FR-006**: The existing MG-1392 re-import that commits on a branch MUST keep its behaviour and output.
 
 ### Key Entities
