@@ -136,6 +136,13 @@ HookCandidate checkHook(std::vector<Note> notes, const HookRequest& r, const std
                                     "identical to candidate " + std::to_string(e.index), whole,
                                     "same onsets, durations and intervals as candidate " + std::to_string(e.index) + " (transposition included)");
             f.extra["identical_to"] = Json(e.index);
+            // MG-1056 amendment 001 (CX012-0150): identity is notes-only (onsets, durations, intervals); velocity is not
+            // part of it. Say so, and say when the two candidates differ only in velocity (rendered dynamics differ).
+            bool velocityDiffers = false;
+            for (std::size_t i = 0; i < notes.size(); ++i) velocityDiffers = velocityDiffers || notes[i].velocity != e.notes[i].velocity;
+            f.extra["identity"] = Json("notes");
+            f.extra["velocity_differs"] = Json(velocityDiffers);
+            if (velocityDiffers) f.message += "; velocities differ, and velocity is not part of hook identity";
             h.identicalTo = e.index;
             h.findings.push_back(std::move(f));
             break;

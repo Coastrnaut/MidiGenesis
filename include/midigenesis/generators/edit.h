@@ -94,6 +94,9 @@ struct RegenTrackReport {
     std::string name;
     int removed = 0, added = 0;
     int leftOutForLocks = 0;  // new notes that would sound in a locked section or bar
+    // MG-1059 amendment 001 (CX014-0085): ids (ascending) of the notes that start before the scope and sound into it;
+    // they are kept unchanged, so a caller can show them before the person accepts.
+    std::vector<StableId> crossingKept;
     bool changed() const { return removed > 0 || added > 0; }
 };
 
