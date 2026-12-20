@@ -8,6 +8,14 @@
 
 **Input**: User description: "Song brief form check: check a song against the brief form. AC-2: The check confirms key, tempo and metre exactly, section count in range and length within tolerance. Test ai.brief_form_check [fail: A wrong metre passes.]" Source CAP-0411 (part 2), actor system, artifact MGL plan and diagnostics.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: What is the song's length? → A: The time in seconds from the start to the song's end (the later of the last note end and the last section end), through the song's own tempo map.
+- Q: Are mode names compared literally? → A: Case-insensitively, with minor = aeolian and major = ionian treated as the same mode; any other difference fails.
+- Q: Which error codes does a bad brief form get? → A: `brief_form.field` (unknown field), `brief_form.type` (wrong JSON type), `brief_form.value` (bad key, metre, range or number), `brief_form.empty` (no checkable field), `brief_form.schema` (a schema other than mg.brief_form/1).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The song has the form the brief asked for (Priority: P1)
