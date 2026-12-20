@@ -826,6 +826,13 @@
         "mgl_lint_summary_mg1723.cmake"
       ],
       "reason": "MG-1959 GENRE/STYLE and MG-1723 lint summary and decompile tempo drivers (mgl.genre_style_field, backlog.cap_0264.ac01/ac02): every exit code, expected or absent output, MIDI hash and project field check calls message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
+    },
+    {
+      "id": "cli-lab-present-mg1551",
+      "programs": [
+        "mg1551_lab_present.cmake"
+      ],
+      "reason": "MG-1551 lab present driver (weight profile disclosure, rank reversals, zero-change refine and regenerate offer). Every failed check is counted and the script then calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when the count is 0, so the pattern adds nothing to the exit code."
     }
   ]
 }

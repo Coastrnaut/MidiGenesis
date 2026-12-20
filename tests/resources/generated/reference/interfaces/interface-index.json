@@ -1245,11 +1245,11 @@
     {
       "kind": "cli",
       "name": "validate",
-      "owner": "MG-161",
+      "owner": "MG-1718",
       "owner_source": "spec",
       "program": "midigenesis_ws",
       "registry": "audit",
-      "spec_path": "specs/161-mg-161-mgl-cli",
+      "spec_path": "specs/1718-mg-1718-mgl-plan-and-diagnostics-operator-measure",
       "support": "supported"
     },
     {

@@ -310,6 +310,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `generatorParams` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Params | 3 |  |
 | `generatorPinSeed` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > PinSeed | 3 |  |
 | `generatorPreview` | control | Generators dock (Alt+P) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Preview (Alt+P) | 3 | Preview never changes the song |
+| `generatorAudition` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Audition | 3 | Audition plays the preview; never changes the song |
 | `generatorPreviewRole` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > PreviewRole | 3 |  |
 | `generatorResetParams` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > ResetParams | 3 |  |
 | `generatorRole` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Role | 3 |  |

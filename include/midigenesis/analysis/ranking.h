@@ -199,4 +199,12 @@ struct SelectionReport {
 Result<SelectionReport> selectCandidates(const std::vector<RankCandidate>& candidates, const SelectionOptions& o);
 std::string selectionJson(const SelectionReport& r, const SelectionOptions& o);
 
+// MG-1551: a pair whose order reversed between two complete orders of the same candidate ids. Positions are 1-based.
+struct RankReversal {
+    std::string a, b;  // a was before b in the previous order and is after b in the current one
+    int previousA = 0, previousB = 0, currentA = 0, currentB = 0;
+};
+// Strict swaps only (a ranker order is total). Ids missing from either order are skipped. Sorted by previousA, previousB.
+std::vector<RankReversal> rankReversals(const std::vector<std::string>& previousOrder, const std::vector<std::string>& currentOrder);
+
 }  // namespace mg::analysis

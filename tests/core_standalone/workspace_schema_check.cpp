@@ -34,7 +34,8 @@ int checkShippedSchema() {
     // + 6: request journal link to the provider ledger (MG-340/MG-485 integration).
     // + 7: history lookup indexes (MG-546, additive).
     // + 8: prompt history (MG-450, additive table).
-    static_assert(kSchemaVersion == 10);
+    // + 11: provider audit hash chain (MG-1718, additive nullable columns; older rows stay unchained).
+    static_assert(kSchemaVersion == 11);
     CHECK(ms.size() == static_cast<std::size_t>(kSchemaVersion));
     CHECK(ms[0].version == 1 && ms[0].name == "initial");
     CHECK(ms[1].version == 2 && ms[1].name == "provider_budget");
@@ -48,6 +49,7 @@ int checkShippedSchema() {
     CHECK(ms.size() >= 9 && ms[8].version == 9 && ms[8].name == "revision_engine_version");
     // + 10: build provenance per revision (MG-645, additive columns with default unknown).
     CHECK(ms.size() >= 10 && ms[9].version == 10 && ms[9].name == "revision_build_provenance");
+    CHECK(ms.size() >= 11 && ms[10].version == 11 && ms[10].name == "provider_audit_chain");
     CHECK(mg::sha256Hex(std::string(ms[8].sql)) == "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63");  // 0009 unchanged
     CHECK(mg::sha256Hex(std::string(ms[7].sql)) == "dad1545f9d839f65723d0edf1b155763f12f165e512f58c20f90c71b82d528fc");  // 0008 unchanged
     CHECK(mg::sha256Hex(std::string(ms[6].sql)) == "708b3f77a1447332efc87de8b4ddcafcc5cd2b22e678e7f8814144ccf152ab9d");  // 0007 unchanged
@@ -146,15 +148,15 @@ int checkNegativeDdl() {
 
 int checkMigrationPlanning() {
     auto from0 = planMigrations(0);
-    CHECK(from0.ok() && from0->size() == 10 && from0->front().version == 1 && from0->back().version == 10);
-    // Each workspace version upgrades with every later migration, up to 0010 (MG-645 build provenance per revision).
-    for (int v = 1; v <= 9; ++v) {
+    CHECK(from0.ok() && from0->size() == 11 && from0->front().version == 1 && from0->back().version == 11);
+    // Each workspace version upgrades with every later migration, up to 0011 (MG-1718 provider audit hash chain).
+    for (int v = 1; v <= 10; ++v) {
         auto from = planMigrations(v);
-        CHECK(from.ok() && from->size() == static_cast<std::size_t>(10 - v) && from->front().version == v + 1 && from->back().version == 10);
+        CHECK(from.ok() && from->size() == static_cast<std::size_t>(11 - v) && from->front().version == v + 1 && from->back().version == 11);
     }
-    auto from10 = planMigrations(10);
-    CHECK(from10.ok() && from10->empty());
-    CHECK(planMigrations(11).error().code == "ws.schema.newer");
+    auto from11 = planMigrations(11);
+    CHECK(from11.ok() && from11->empty());
+    CHECK(planMigrations(12).error().code == "ws.schema.newer");
     CHECK(planMigrations(-1).error().code == "ws.schema.version");
     CHECK(std::string(kMinSqliteVersion) == "3.37.0");
     return 0;

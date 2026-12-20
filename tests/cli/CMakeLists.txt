@@ -969,6 +969,19 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/r6_studio_lab_rank_pools.cmake")
     set_tests_properties(cli.r6_studio_lab_rank_pools PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_rank_pools: OK"
         TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    # MG-1551 (CAP-0187): lab rank discloses a genre weight profile and marks reversed pairs; an a1 refine reports the
+    # notes it changed and offers to regenerate when none changed.
+    foreach(_mg1551 "profile;ac01_weight_profile_named_and_shown" "reversals;ac04_rank_reversals_marked"
+                    "refine;ac05_zero_change_refine_reported")
+        list(GET _mg1551 0 _mode)
+        list(GET _mg1551 1 _name)
+        add_test(NAME backlog.cap_0187.${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DMODE=${_mode}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg1551_${_mode}"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/mg1551_lab_present.cmake")
+        set_tests_properties(backlog.cap_0187.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg1551_lab_present ${_mode}: OK"
+            TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
 endif()
 # MG-747: `studio critique check` through midigenesis_ws (cmake -P, offline): outcomes, golden, JSON input,
 # song mode, error exits, byte identity and one `studio run --script` line.

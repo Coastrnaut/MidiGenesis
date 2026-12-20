@@ -554,6 +554,7 @@ void MainWindow::build() {
             if (ts[std::size_t(i)].id == id) tracks_->setCurrentCell(i, TrackPanel::Name);
     });
     transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
+    generators_->setTransport(transport_);  // MG-1549: generator auditions play through the one transport
     applyMemoryBudget();  // MG-548
     {
         // MG-521: MIDI input opens a device only when the person chooses one; the remembered name only preselects it.

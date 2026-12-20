@@ -64,6 +64,26 @@ private:
     Clock clock_;
 };
 
+// ---- MG-1718 audit hash chain. Contract: specs/1718-mg-1718-mgl-plan-and-diagnostics-operator-measure/contracts/
+// audit-chain.md. The stores set chainHash at append and linkHash at link; `midigenesis_ws validate` verifies.
+inline constexpr std::string_view kAuditChainGenesis = "0000000000000000000000000000000000000000000000000000000000000000";
+// The exact text hashed for a row's chain value (append-time fields, length-prefixed, nulls as "-").
+std::string auditChainText(std::string_view previous, const ProviderAuditRecord& row);
+std::string auditChainHash(std::string_view previous, const ProviderAuditRecord& row);
+// Present only for a linked row (resultHash set).
+std::string auditLinkText(std::string_view chain, const ProviderAuditRecord& row);
+std::string auditLinkHash(std::string_view chain, const ProviderAuditRecord& row);
+
+struct AuditChainReport {
+    std::string status = "empty";  // empty | intact | broken
+    std::size_t chained = 0, unchained = 0;
+    std::int64_t brokenAt = 0;  // seq of the first broken row (broken only)
+    std::string reason;         // chain_mismatch | chain_missing | chain_malformed | link_mismatch | link_missing | link_unexpected
+};
+// Rows in seq order. Rows before the first chained row are unchained (not a problem); from the first chained row on
+// every row must carry a well-formed chain value equal to the recomputed one and a matching link value when linked.
+AuditChainReport verifyAuditChain(const std::vector<ProviderAuditRecord>& rows);
+
 class ProviderAuditPort {
 public:
     virtual ~ProviderAuditPort() = default;

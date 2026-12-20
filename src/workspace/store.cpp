@@ -1,6 +1,7 @@
 // Workspace storage port helpers and the in-memory reference store (MG-322). See include/midigenesis/workspace/store.h.
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/core/call_guard.h"
+#include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/revision_provenance.h"
 
@@ -814,6 +815,15 @@ public:
         if (e.resultHash || e.linkedAt) return fail("ws.store.constraint", "a new audit row carries no link").error();
         ProviderAuditRecord row = e;
         row.seq = ++s_.lastAuditSeq;
+        // MG-1718: chain to the last chained row (genesis when none); a caller's values are never trusted.
+        std::string prev(kAuditChainGenesis);
+        for (auto it = s_.audit.rbegin(); it != s_.audit.rend(); ++it)
+            if (it->chainHash) {
+                prev = *it->chainHash;
+                break;
+            }
+        row.linkHash.reset();
+        row.chainHash = auditChainHash(prev, row);
         s_.audit.push_back(row);
         return row.seq;
     }
@@ -829,6 +839,7 @@ public:
                 e.candidate = link.candidate;
                 e.revision = link.revision;
                 e.linkedAt = at;
+                if (e.chainHash) e.linkHash = auditLinkHash(*e.chainHash, e);  // MG-1718: unchained rows stay unchained
                 return okStatus();
             }
         return fail("ws.store.constraint", "unknown audit row");
