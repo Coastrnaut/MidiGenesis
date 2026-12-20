@@ -1,5 +1,5 @@
 {
-  "count" : 133,
+  "count" : 152,
   "interpretation" : "diagnostic, not quality",
   "metrics" : 
   [
@@ -1465,8 +1465,217 @@
       "units" : "share of transitions",
       "unknown" : false,
       "value" : 0.0
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "mean relative-register JS divergence 0.1196 over 6 section pairs (bands from the lowest pitched note)",
+      "family" : "relative_register",
+      "id" : "pitch.relative_register_shift_jsd",
+      "kind" : "descriptor",
+      "raw" : 0.11961098417587324,
+      "units" : "JS divergence (bits, 0..1)",
+      "unknown" : false,
+      "value" : 0.11961098417587324
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "time-weighted mean 1.924 octave bands, counted from the lowest pitched note, sounding together",
+      "family" : "relative_register",
+      "id" : "texture.relative_register_occupancy",
+      "kind" : "descriptor",
+      "raw" : 1.924210985249118,
+      "units" : "octave bands",
+      "unknown" : false,
+      "value" : 0.23105274631227951
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "value 0.5435, reference 0.4853, excess 0.05829 over 16 part pairs",
+      "family" : "coordination",
+      "id" : "texture.onset_alignment_excess",
+      "kind" : "descriptor",
+      "raw" : 0.05828811303990733,
+      "units" : "share (-1..1)",
+      "unknown" : false,
+      "value" : 0.52914405651995366
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "mean overlap 0.1494 over 6 pitched pairs",
+      "family" : "coordination",
+      "id" : "texture.pitch_range_overlap",
+      "kind" : "descriptor",
+      "raw" : 0.14935012877170831,
+      "units" : "semitones / semitones (0..1)",
+      "unknown" : false,
+      "value" : 0.14935012877170831
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "late 1.623 bits, early 4.275 bits, late - early -2.652, predictability -1.623 (318 lead notes)",
+      "family" : "coordination",
+      "id" : "melody.late_song_surprise",
+      "kind" : "descriptor",
+      "raw" : 1.6232230962408745,
+      "units" : "bits",
+      "unknown" : false,
+      "value" : 0.23188901374869636
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "levels 0 of 5",
+      "family" : "coordination",
+      "id" : "form.hierarchy_depth",
+      "kind" : "descriptor",
+      "raw" : 0.0,
+      "units" : "block sizes (0..5)",
+      "unknown" : false,
+      "value" : 0.0
+    },
+    {
+      "confidence" : 0.25,
+      "explanation" : "0 parallel perfect intervals in 8 moving part pairs",
+      "family" : "versioned",
+      "id" : "voice.parallel_perfect_rate_v2",
+      "kind" : "descriptor",
+      "raw" : 0.0,
+      "units" : "share of moving part pairs",
+      "unknown" : false,
+      "value" : 0.0
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "5 of 7 sections end on the tonic of their key",
+      "family" : "versioned",
+      "id" : "harmony.cadence_strength_v2",
+      "kind" : "conformance",
+      "raw" : 0.7142857142857143,
+      "units" : "share of sections",
+      "unknown" : false,
+      "value" : 0.7142857142857143
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "ends on the tonic of the key in force",
+      "family" : "versioned",
+      "id" : "longform.final_resolution_v2",
+      "kind" : "conformance",
+      "raw" : 1.0,
+      "units" : "0 or 1",
+      "unknown" : false,
+      "value" : 1.0
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "single lead: 170 steps of 195 moves [melody: lead tracks lead]",
+      "family" : "versioned",
+      "id" : "melody.stepwise_ratio_v2",
+      "kind" : "descriptor",
+      "raw" : 0.87179487179487181,
+      "units" : "ratio 0..1 (normalized; raw = value)",
+      "unknown" : false,
+      "value" : 0.87179487179487181
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "single lead: 15 of 22 leaps recovered by contrary step [melody: lead tracks lead]",
+      "family" : "versioned",
+      "id" : "melody.leap_recovery_v2",
+      "kind" : "conformance",
+      "raw" : 0.68181818181818177,
+      "units" : "ratio 0..1 (normalized; raw = value)",
+      "unknown" : false,
+      "value" : 0.68181818181818177
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "single lead: 197 of 314 interval 4-grams recur [melody: lead tracks lead]",
+      "family" : "versioned",
+      "id" : "melody.motif_recurrence_v2",
+      "kind" : "descriptor",
+      "raw" : 0.62738853503184711,
+      "units" : "ratio 0..1 (normalized; raw = value)",
+      "unknown" : false,
+      "value" : 0.62738853503184711
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "single lead: 70 direction changes [melody: lead tracks lead]",
+      "family" : "versioned",
+      "id" : "melody.contour_variety_v2",
+      "kind" : "descriptor",
+      "raw" : 0.22082018927444794,
+      "units" : "ratio 0..1 (normalized; raw = value)",
+      "unknown" : false,
+      "value" : 0.22082018927444794
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "single lead: range 22 semitones [melody: lead tracks lead]",
+      "family" : "versioned",
+      "id" : "melody.range_usage_v2",
+      "kind" : "descriptor",
+      "raw" : 0.91666666666666663,
+      "units" : "ratio 0..1 (normalized; raw = value)",
+      "unknown" : false,
+      "value" : 0.91666666666666663
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "single lead: pitch-class entropy 2.77 bits [melody: lead tracks lead]",
+      "family" : "versioned",
+      "id" : "melody.pitch_entropy_v2",
+      "kind" : "descriptor",
+      "raw" : 0.7743506522628838,
+      "units" : "ratio 0..1 (normalized; raw = value)",
+      "unknown" : false,
+      "value" : 0.7743506522628838
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "single lead: interval entropy 1.94 bits [melody: lead tracks lead]",
+      "family" : "versioned",
+      "id" : "melody.interval_entropy_v2",
+      "kind" : "descriptor",
+      "raw" : 0.52637630008523828,
+      "units" : "ratio 0..1 (normalized; raw = value)",
+      "unknown" : false,
+      "value" : 0.52637630008523828
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "single lead: 9 of 25 phrase pairs related but varied [melody: lead tracks lead]",
+      "family" : "versioned",
+      "id" : "melody.phrase_development_v2",
+      "kind" : "conformance",
+      "raw" : 0.35999999999999999,
+      "units" : "ratio 0..1 (normalized; raw = value)",
+      "unknown" : false,
+      "value" : 0.35999999999999999
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "weighted 0.3725 (count 2 distinct non-scale pitch classes)",
+      "family" : "versioned",
+      "id" : "harmony.chromaticism_weighted",
+      "kind" : "descriptor",
+      "raw" : 0.37251447959148704,
+      "units" : "weighted pitch classes (0..5)",
+      "unknown" : false,
+      "value" : 0.07450289591829741
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "strong minus weak velocity 22.61 (grouping 1+1+1+1)",
+      "family" : "versioned",
+      "id" : "rhythm.accent_alignment_v2",
+      "kind" : "conformance",
+      "raw" : 0.85333320957901915,
+      "units" : "velocity balance (0.5 = none)",
+      "unknown" : false,
+      "value" : 0.85333320957901915
     }
   ],
-  "registry_size" : 133,
+  "registry_size" : 152,
   "schema" : "mg.registry_report.v1"
 }
