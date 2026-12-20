@@ -87,7 +87,8 @@ A candidate that is better than the others on most metrics is the winner, so the
 - A profile with fewer than two positive-weight metrics: refused (`evidence.composite.profile`), because no ranking can be
   robust to a single metric there.
 - A candidate id repeated, or a metric value that is not a finite number or null: refused (`evidence.composite.input`).
-- An unknown profile name or an ungated range profile: refused with the profile resolver's code.
+- An unknown profile name or an ungated range profile: refused as `evidence.composite.profile`, carrying the profile
+  resolver's own message.
 - Every metric unknown for a pair: the pair is a tie.
 
 ## Requirements *(mandatory)*
