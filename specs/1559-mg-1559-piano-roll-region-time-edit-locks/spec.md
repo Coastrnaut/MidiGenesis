@@ -10,6 +10,17 @@
 is refused while a velocity change is accepted; in an edit-locked region the reverse holds; each refusal names the
 lock. AC-7 (merged into AC-6): a move out of the region is refused. Test `backlog.cap_0192.ac06_time_and_edit_locks`.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Is a pitch change a "move" that a time lock refuses? → A: No. A time lock protects when and how long notes sound; pitch belongs to the edit lock.
+- Q: Does an edit lock judge a note by where it was or where it ends up? → A: Both: a note that sounds in the range before or after the change keeps its pitch, velocity, articulation and motif.
+- Q: Where can the musician choose the kind of lock? → A: In the region lock panel (a "Protects" choice); the CLI and MGL keep adding full locks for now, and every path enforces all three kinds.
+- Q: What does the refusal say? → A: The existing lock refusal, with the item written as "region:rl1 (time lock; reason: ...)" or "(edit lock; reason: ...)"; full locks keep today's wording.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Keep the timing, still shape the dynamics (Priority: P1)
