@@ -17,6 +17,16 @@ note-by-note retrograde of the first.
 
 **Predecessor**: MG-2121 (same group branch, not yet recorded); this feature does not use its content.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04).
+
+- Q: Which notes belong to the first half when a note crosses the middle of the span? → A: A note belongs to the first half when its midpoint is at or before the middle (2s + d <= span); a note whose midpoint is exactly the middle is its own mirror and appears once; first-half notes are kept, their mirrors replace everything else.
+- Q: Is the first half drawn exactly as today before mirroring? → A: Yes, the automaton and its seed draws are unchanged; only the second half is replaced by the mirror.
+- Q: Should the second half's pitches be re-fitted to the chords at their new time? → A: No; an exact retrograde keeps the pitches (the chord fit of the second half is the trade-off of choosing 1).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A palindrome that reads the same backwards (Priority: P1)
@@ -58,7 +68,7 @@ middle of the span, and compare with the second half note for note.
 - **FR-002**: With 0 the output MUST be today's output, unchanged.
 - **FR-003**: With 1 the second half MUST be the exact retrograde of the first half: every first-half note starting at
   offset s with length d appears again starting at offset (span - s - d), with the same pitch, length and velocity;
-  notes that start in the second half are only these mirrors.
+  first-half notes are those with 2s + d <= span; every other note is replaced by these mirrors.
 - **FR-004**: On an odd number of steps, notes on the centre step MUST appear once (they are their own mirror).
 - **FR-005**: The mirror operation MUST keep durations with their notes, so it holds for any note lengths, not only
   equal ones (planted check).
@@ -71,7 +81,7 @@ middle of the span, and compare with the second half note for note.
 ### Key Entities
 
 - **Span**: the rendered bars, from span start to span end.
-- **First half**: notes starting before the middle of the span; **second half**: notes starting at or after it.
+- **First half**: notes whose midpoint is at or before the middle of the span; **second half**: their mirrors.
 - **Mirror of a note**: start (span - s - d), same length, pitch and velocity.
 
 ## Success Criteria *(mandatory)*
