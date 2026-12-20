@@ -12,7 +12,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 Declare `versionedSpecs()` and `computeVersionedMetrics(const Composition&)` in src/analysis/metric_research.h; dispatch family `versioned` after `coordination` in src/analysis/metric_registry.cpp
-- [ ] T003 Add relation rows for the twelve ids, copied from the old ids' rows, in src/analysis/metric_relations_data.cpp
+- [ ] T003 Add relation rows for the twelve ids, copied from the old ids' rows (cells that cite MG-287's tests of the old id, mg287_tempo and mg287_vel, become their untested equivalents tick and vel0), in src/analysis/metric_relations_data.cpp
 
 ## Phase 3: User Story 1 - Voice pairs follow the parts (P1)
 

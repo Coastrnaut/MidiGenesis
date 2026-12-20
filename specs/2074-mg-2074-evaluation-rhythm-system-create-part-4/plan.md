@@ -59,7 +59,7 @@ specs/2074-mg-2074-evaluation-rhythm-system-create-part-4/
 ```text
 src/analysis/metric_research.h          # + barGroupStarts(c, bar) helper
 src/analysis/metric_versioned.cpp       # + rhythm.accent_alignment_v2
-src/analysis/metric_relations_data.cpp  # row copied from rhythm.accent_alignment
+src/analysis/metric_relations_data.cpp  # row copied from rhythm.accent_alignment (mg287_tempo becomes tick; the formula-level velocity direction stays)
 tests/analysis/research_metrics_check.cpp, tests/analysis/CMakeLists.txt
 ```
 

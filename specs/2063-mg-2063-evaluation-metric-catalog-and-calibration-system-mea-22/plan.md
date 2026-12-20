@@ -65,7 +65,7 @@ specs/2063-mg-2063-evaluation-metric-catalog-and-calibration-system-mea-22/
 src/analysis/metric_research.h          # + versionedSpecs / computeVersionedMetrics
 src/analysis/metric_versioned.cpp       # new: 12 ids (+ MG-2074's accent v2)
 src/analysis/metric_registry.cpp        # append + dispatch (family "versioned")
-src/analysis/metric_relations_data.cpp  # rows copied from the old ids' rows
+src/analysis/metric_relations_data.cpp  # rows copied from the old ids' rows (cells that cite MG-287's tests of the old id, mg287_tempo and mg287_vel, become their untested equivalents tick and vel0)
 tests/analysis/research_metrics_check.cpp, tests/analysis/CMakeLists.txt
 ```
 
