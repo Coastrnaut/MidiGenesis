@@ -232,7 +232,7 @@ MetricValue hierarchyDepth(const Composition& c, const MetricSpec& spec, int bar
     for (int s : {1, 2, 4, 8, 16}) {
         const int blocks = bars / s;
         if (blocks < 3) continue;  // a non-adjacent pair needs three blocks
-        std::vector<Content> content(std::size_t(blocks));
+        std::vector<Content> content(static_cast<std::size_t>(blocks));
         for (auto* n : notes) {
             const int b = c.timeMap.tickToBar(n->start).bar;
             const int j = b / s;

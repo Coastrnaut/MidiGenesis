@@ -258,37 +258,10 @@ std::vector<int> defaultGrouping(int num, int den) {
     return g;
 }
 
-MetricValue accentByGrouping(const Composition& c, const MetricSpec& spec) {
-    std::vector<const Note*> all;
-    for (const auto& t : c.tracks) for (const auto& n : t.notes) all.push_back(&n);
-    if (all.size() < 4) return detail::unknownValue(spec, "fewer than four onsets");
-    std::map<int, std::vector<Tick>> starts;  // per bar
-    double vOn = 0, vOff = 0;
-    std::size_t nOn = 0, nOff = 0;
-    for (auto* n : all) {
-        const auto pos = c.timeMap.tickToBar(n->start);
-        auto it = starts.find(pos.bar);
-        if (it == starts.end()) it = starts.emplace(pos.bar, detail::barGroupStarts(c, pos.bar)).first;
-        if (std::find(it->second.begin(), it->second.end(), pos.tickInBar) != it->second.end()) { vOn += n->velocity; ++nOn; }
-        else { vOff += n->velocity; ++nOff; }
-    }
-    if (nOn == 0 || nOff == 0) return detail::unknownValue(spec, "onsets only on or only off group starts");
-    const double d = vOn / double(nOn) - vOff / double(nOff);
-    const double r = detail::clamp01(0.5 + d / 64.0);
-    const auto& meta = c.metadata;
-    const auto g = meta.find("analysis.grouping");
-    return detail::knownValue(spec, r, r, detail::confidenceFor(all.size(), 64),
-                              "strong minus weak velocity " + num(d) + " (grouping " + (g != meta.end() && !parseGrouping(g->second).empty() ? g->second + " declared" : "by metre") + ")");
-}
-
-}  // namespace
-
-namespace detail {
-
-std::vector<Tick> barGroupStarts(const Composition& c, int bar) {
+// The grouping in force in `bar`: the declared analysis.grouping when its sum equals the bar's numerator, else the default.
+std::vector<int> groupingOf(const Composition& c, int bar) {
     const auto m = c.timeMap.meterAtBar(bar);
     const int numr = std::max(1, m.numerator);
-    const Tick unit = c.timeMap.ticksPerBar(bar) / numr;
     std::vector<int> g;
     auto it = c.metadata.find("analysis.grouping");
     if (it != c.metadata.end()) {
@@ -298,6 +271,50 @@ std::vector<Tick> barGroupStarts(const Composition& c, int bar) {
         if (sum != numr) g.clear();
     }
     if (g.empty()) g = defaultGrouping(numr, m.denominator);
+    return g;
+}
+
+std::string groupingText(const std::vector<int>& g) {
+    std::string t;
+    for (int x : g) t += (t.empty() ? "" : "+") + std::to_string(x);
+    return t;
+}
+
+MetricValue accentByGrouping(const Composition& c, const MetricSpec& spec) {
+    std::vector<const Note*> all;
+    for (const auto& t : c.tracks) for (const auto& n : t.notes) all.push_back(&n);
+    if (all.size() < 4) return detail::unknownValue(spec, "fewer than four onsets");
+    std::map<int, std::vector<Tick>> starts;  // per bar
+    std::vector<std::string> used;            // groupings in force, first-use order
+    double vOn = 0, vOff = 0;
+    std::size_t nOn = 0, nOff = 0;
+    for (auto* n : all) {
+        const auto pos = c.timeMap.tickToBar(n->start);
+        auto it = starts.find(pos.bar);
+        if (it == starts.end()) {
+            it = starts.emplace(pos.bar, detail::barGroupStarts(c, pos.bar)).first;
+            const std::string g = groupingText(groupingOf(c, pos.bar));
+            if (std::find(used.begin(), used.end(), g) == used.end()) used.push_back(g);
+        }
+        if (std::find(it->second.begin(), it->second.end(), pos.tickInBar) != it->second.end()) { vOn += n->velocity; ++nOn; }
+        else { vOff += n->velocity; ++nOff; }
+    }
+    if (nOn == 0 || nOff == 0) return detail::unknownValue(spec, "onsets only on or only off group starts");
+    const double d = vOn / double(nOn) - vOff / double(nOff);
+    const double r = detail::clamp01(0.5 + d / 64.0);
+    std::string groupings;
+    for (const auto& g : used) groupings += (groupings.empty() ? "" : "; ") + g;
+    return detail::knownValue(spec, r, r, detail::confidenceFor(all.size(), 64), "strong minus weak velocity " + num(d) + " (grouping " + groupings + ")");
+}
+
+}  // namespace
+
+namespace detail {
+
+std::vector<Tick> barGroupStarts(const Composition& c, int bar) {
+    const int numr = std::max(1, c.timeMap.meterAtBar(bar).numerator);
+    const Tick unit = c.timeMap.ticksPerBar(bar) / numr;
+    const std::vector<int> g = groupingOf(c, bar);
     std::vector<Tick> out;
     Tick at = 0;
     for (int x : g) {
