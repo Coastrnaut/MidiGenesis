@@ -23,6 +23,15 @@ read by the `distribution` check (governance.distribution).
 - Row 11 states the two licences with no source.
 - The claim register records no licence source at all, so nothing can fail when a source is a summary page.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Which claims are in scope for the licence-source rule? → A: Claims whose `dependencies` list contains exactly
+  `FluidSynth` or `SoundFonts` (the names used in dependencies.json), compared exactly; today DC-07 and DC-08.
+- Q: Is an unknown source kind a planted case of its own? → A: Yes; the self-test plants four defects (summary source,
+  no sources, bad hash, unknown kind), matching SC-002.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each FluidSynth and SoundFont claim names its primary licence source (Priority: P1)
@@ -47,6 +56,8 @@ planted cases (a summary source, a missing source list, a malformed hash) fail w
    fails naming the claim and "primary licence source".
 4. **Given** a planted source whose SHA-256 is not 64 lowercase hex characters, or whose origin or file is empty,
    **When** the check runs, **Then** it fails naming the claim and the field.
+5. **Given** a planted source of an unknown kind, **When** the check runs, **Then** it fails naming the claim and
+   "unknown licence source kind".
 
 ---
 
@@ -79,11 +90,11 @@ summary as its licence source.
 
 ### Functional Requirements
 
-- **FR-001**: Every claim whose dependencies include FluidSynth or SoundFonts MUST list `licence_sources`, each with
+- **FR-001**: Every claim whose dependencies list contains exactly `FluidSynth` or `SoundFonts` MUST list `licence_sources`, each with
   `kind`, `origin`, `file` and `sha256` (64 lowercase hex characters).
 - **FR-002**: A licence source kind MUST be one of `project-licence-file`, `project-licence-page`,
   `upstream-author-statement`; a source of kind `third-party-summary` MUST be refused with a problem naming the claim and
-  "third-party summary"; any other kind MUST be refused as unknown.
+  "third-party summary"; any other kind MUST be refused with "unknown licence source kind".
 - **FR-003**: A claim in scope without at least one primary source MUST be refused with a problem naming the claim and
   "primary licence source".
 - **FR-004**: The live register MUST record: DC-07 FluidSynth `project-licence-file`, origin the official FluidSynth
@@ -91,7 +102,7 @@ summary as its licence source.
   DC-08 SoundFonts `upstream-author-statement`, origin the upstream fluid-soundfont files by Frank Wen (as carried in
   the Debian package `fluid-soundfont-gm_3.1-5.3`), file `README`, SHA-256
   `2f92d462684629f207e43815115b79d7f1ce130d30ca8792b7d82b398a8306f9`.
-- **FR-005**: The check's planted self-test MUST include the cases of User Story 1 scenarios 2-4, each failing with its
+- **FR-005**: The check's planted self-test MUST include the cases of User Story 1 scenarios 2-5, each failing with its
   named problem, and the live register MUST pass.
 - **FR-006**: Review register rows 11 and 15 MUST name the same primary sources; the Debian copyright file is named
   only as secondary context.
