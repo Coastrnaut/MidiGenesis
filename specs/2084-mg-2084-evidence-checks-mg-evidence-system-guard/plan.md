@@ -8,7 +8,9 @@
 Add one small guard to `mg_evidence`: it reads the status records (the results registry by default, or
 `--status-records FILE`), classifies entries as sealed (`not_run` + `holdout_sealed`) or paid (`provider_spend_usd` > 0),
 and refuses `run-all` when its closure holds either, and `run --entry` when the entry itself is either, before anything is
-written. No override exists.
+written. No override exists. Research ruling (2026-12-20): a dated sealed list (`--sealed-list FILE`, default
+`docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json` under `--root`) seals E43 and E63 without
+editing registry.json; the guard fails closed when it is missing, unreadable or malformed.
 
 ## Technical Context
 
