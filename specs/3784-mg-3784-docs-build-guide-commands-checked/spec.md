@@ -33,6 +33,8 @@ Autonomous run: each answer is a reversible lead default under CLAUDE.md, report
   Paths under the build folder (`--install DIR`, `--config build/...`) are made by a build and are not checked.
 - Q: Are commands inside comments (`# or: cmake --preset ...`) checked? → A: Yes; a comment that offers another command is
   still a command the operator copies.
+- Q: Which host do the PowerShell blocks name when their CMake scripts are portable? → A: `host=windows`: the block is
+  written in PowerShell syntax (paths, `$revision = ...`) and the Windows presets; the shell block for Linux names linux.
 
 ## User Scenarios & Testing *(mandatory)*
 
