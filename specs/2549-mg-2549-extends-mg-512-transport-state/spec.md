@@ -16,6 +16,20 @@ MG-512 already stops the previous owner when another claims the transport and lo
 position it records is the last position the transport happened to read, not where the audio actually stopped, and
 nothing says whether the cut fell in the release tail (the sound that keeps ringing after the last note ends).
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md, reported in the agent's summary.
+
+- Q: Should the tail be cut at once or faded out over a few milliseconds? → A: Cut at once at the cut point, as MG-512
+  already stops a previous owner ("nothing keeps sounding"); a fade would be a new audible behaviour that needs
+  listening evidence, so it is out of scope.
+- Q: Is a position exactly at the end of the last note in the release tail? → A: No; only a position strictly after the
+  content end is in the tail.
+- Q: Is the cut point shown to the person? → A: No new display; it is recorded in the transport's session event log
+  (which tests and diagnostics read). The visible status already names the new owner.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Audition during the song's release tail (Priority: P1)
@@ -67,7 +81,7 @@ moment of the switch, also inside the release tail; the tail is not played out.
   read from the player at the moment of the claim (the cut point); no later audio of it is played.
 - **FR-002**: The transport log's "stopped" and "preempted" entries for the previous owner MUST carry the cut point.
 - **FR-003**: The transport MUST know where the loaded material's notes end (the content end) and MUST mark a log entry
-  as in the release tail when its position is after the content end.
+  as in the release tail when its position is strictly after the content end.
 - **FR-004**: After the switch the new owner MUST hold the transport at position 0 with only its own audio loaded.
 - **FR-005**: The professional guide MUST state the stop rule (cut at the playhead at the switch, also inside the
   release tail).
