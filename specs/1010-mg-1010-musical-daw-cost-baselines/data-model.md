@@ -13,7 +13,8 @@ in_scale_fraction out_of_scale requested_meter measured_meter meter_changes meas
 measured_sections sections_match roles status`.
 - measured_meter: first time signature at tick 0 (`N/D`) or `default 4/4 (no time signature)`; meter_changes counts
   the other time-signature events. A meter event starts a new bar.
-- measured_bars: ceil of the bar position of the latest note event (note-on or note-off), bars of the meters in effect.
+- measured_bars: the bars up to the latest note event under the meters in effect: a note-off (or velocity-0 note-on)
+  at bar position p needs ceil(p) bars, a sounding note-on needs floor(p) + 1 (its bar counts even if partial).
 - measured_sections: per marker in tick order, `label:bars:pitched` (bars to the next marker or to measured_bars,
   integer when whole, else `%.3f`; pitched = pitched note-ons with tick in the section), joined by `;`; `-` if none.
 - sections_match: `-` when no form; `yes` when the measured `label:bars` list equals the form; else `no`.
