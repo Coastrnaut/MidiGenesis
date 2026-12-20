@@ -2732,8 +2732,16 @@ The brief is either a JSON object (`schema` `midigenesis.brief/1`, all fields op
 as `"D minor"`, `meter` such as `"3/4"`, `duration_seconds`, `genre`, `instruments`, `plan` (a song plan object),
 `sections` (`label`, `bars`, `energy`, `required_roles`, `excluded_roles`, `motif_return`, `key`), `required_roles`,
 `excluded_roles`, `excluded_pitch_classes`, `energy_tolerance`, `role_ranges` (`[{role, low, high}]`), `chromaticism`
-(`none`, `passing`, `free`), and `silent` in a section) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
+(`none`, `passing`, `free`), `silent` in a section, and `asks`: 1 to 64 free-text asks of up to 200 characters, such
+as `"warm low strings"`) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
 track ROLEs). `--prompt TEXT` checks a prompt alone; the prompt is compiled offline and nothing contacts a model.
+
+The `asks` member (MG-1445) lists every ask of the brief once, with the status `met`, `not_met` or `unmeasured` and
+the totals of each. An ask that nothing measures is listed as `unmeasured` with the reason, and never counted as met:
+a mood word of the prompt (such as "dreamy"), a plan's mood and themes, each free-text ask, `role_ranges` and
+`chromaticism` (checked only by `--findings`), and in an MGL brief its `GENRE`, `SCALE` and every `TEMPO` or `METER`
+after the first. A key that cannot be estimated from the notes is also `unmeasured`. The prompt and structure items and
+their scores do not change.
 
 Violations are reported in the JSON with exit 0. Exit 2 means usage, 3 an unreadable file, 4 a malformed brief, 5 an
 invalid brief value (for example an unknown field, `adherence.brief.field`). Over MCP the same check is

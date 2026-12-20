@@ -4,7 +4,9 @@
 #include "midigenesis/analysis/brief_adherence.h"
 
 #include <algorithm>
+#include <cctype>
 #include <set>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -20,6 +22,26 @@ using namespace adherence_detail;
 namespace {
 
 using R = Result<AdherenceBrief>;
+
+// MG-1445: reasons of the unmeasured asks (contracts/adherence-asks.md).
+constexpr const char* kNoMetric = "no metric measures this ask";
+constexpr const char* kFindingsOnly = "checked only by the located findings (--findings), not by the adherence items";
+constexpr const char* kDeclaredNotMeasured = "declared but not measured by the adherence report";
+constexpr const char* kLaterStatement = "declared but not measured: only the first statement is checked";
+constexpr const char* kKeyNotRun = "the key could not be estimated from the notes, so the key ask was not measured";
+
+std::string numberText(double v) {
+    std::ostringstream o;
+    o << v;
+    return o.str();
+}
+
+std::string trimmed(const std::string& t) {
+    std::size_t a = 0, z = t.size();
+    while (a < z && std::isspace(static_cast<unsigned char>(t[a]))) ++a;
+    while (z > a && std::isspace(static_cast<unsigned char>(t[z - 1]))) --z;
+    return t.substr(a, z - a);
+}
 
 
 Result<std::vector<TrackRole>> rolesFrom(const Json& j, const std::string& field) {
@@ -118,7 +140,7 @@ Result<AdherenceBrief> adherenceBriefFromJson(const Json& j) {
     if (!j.isObject()) return bad("type", "the brief must be a JSON object");
     static const std::set<std::string, std::less<>> known = {"schema", "prompt", "tempo", "key", "meter", "duration_seconds", "genre", "instruments", "plan",
                                                              "sections", "required_roles", "excluded_roles", "excluded_pitch_classes", "energy_tolerance",
-                                                             "role_ranges", "chromaticism"};
+                                                             "role_ranges", "chromaticism", "asks"};
     for (const auto& [k, v] : j.asObject())
         if (!known.count(k)) return bad("field", "unknown brief field '" + k + "'");
     if (j.contains("schema") && j["schema"].asString() != kBriefSchema)
@@ -132,6 +154,7 @@ Result<AdherenceBrief> adherenceBriefFromJson(const Json& j) {
         if (!p.ok()) return p.error();
         q = ai::compilePrompt(p.value());  // deterministic and offline
         anyPrompt = true;
+        if (q.mood && !q.mood->empty()) b.unmeasured.push_back({"mood", "prompt", *q.mood, kNoMetric});  // MG-1445
     }
     StructureRequest sr;
     bool anyStructure = false;
@@ -146,6 +169,9 @@ Result<AdherenceBrief> adherenceBriefFromJson(const Json& j) {
         anyPrompt = true;
         sr = structureRequestFromPlan(p);
         anyStructure = true;
+        if (!p.mood.empty()) b.unmeasured.push_back({"mood", "plan", p.mood, kNoMetric});  // MG-1445
+        for (const auto& t : p.themes)
+            if (!t.empty()) b.unmeasured.push_back({"theme", "plan", t, kNoMetric});
     }
     if (j.contains("tempo")) {
         auto t = numberFrom(j["tempo"], "tempo");
@@ -221,16 +247,35 @@ Result<AdherenceBrief> adherenceBriefFromJson(const Json& j) {
         sr.energyTolerance = t.value();
         anyStructure = true;
     }
+    if (j.contains("asks")) {  // MG-1445: free-text asks with no metric
+        const Json& a = j["asks"];
+        if (!a.isArray()) return bad("type", "asks must be an array of strings");
+        if (a.asArray().empty() || a.asArray().size() > kMaxBriefAsks)
+            return bad("value", "asks must hold 1.." + std::to_string(kMaxBriefAsks) + " entries");
+        for (std::size_t i = 0; i < a.asArray().size(); ++i) {
+            const Json& e = a.asArray()[i];
+            if (!e.isString()) return bad("type", "asks must be an array of strings");
+            const std::string t = trimmed(e.asString());
+            if (t.empty() || t.size() > kMaxBriefAskBytes)
+                return bad("value", "asks[" + std::to_string(i) + "] must be 1.." + std::to_string(kMaxBriefAskBytes) + " characters");
+            b.unmeasured.push_back({"ask", "brief", t, kNoMetric});
+        }
+    }
     if (j.contains("role_ranges")) {  // MG-1054
         auto rr = roleRangesFrom(j["role_ranges"]);
         if (!rr.ok()) return rr.error();
         b.roleRanges = rr.value();
+        std::string text;  // MG-1445
+        for (const auto& r : b.roleRanges)
+            text += (text.empty() ? "" : ", ") + roleName(r.role) + " " + std::to_string(r.low) + ".." + std::to_string(r.high);
+        b.unmeasured.push_back({"role_ranges", "brief", text, kFindingsOnly});
     }
     if (j.contains("chromaticism")) {  // MG-1054
         if (!j["chromaticism"].isString()) return bad("type", "chromaticism must be a string");
         const std::string ch = j["chromaticism"].asString();
         if (ch != "none" && ch != "passing" && ch != "free") return bad("value", "chromaticism must be none, passing or free");
         b.chromaticism = ch;
+        b.unmeasured.push_back({"chromaticism", "brief", ch, kFindingsOnly});  // MG-1445
     }
     if (anyPrompt) b.prompt = q;
     if (anyStructure) b.structure = sr;
@@ -287,6 +332,17 @@ Result<AdherenceBrief> adherenceBriefFromMgl(std::string_view text) {
     if (anyPrompt) b.prompt = q;
     if (!sr.sections.empty() || !sr.requiredRoles.empty()) b.structure = sr;
     if (b.empty()) return bad("empty", "the MGL brief states no key, tempo, meter, section or role to check");
+    // MG-1445: labels the report reads past are listed as unmeasured (after the empty check: refusal unchanged).
+    if (doc.genre) b.unmeasured.push_back({"genre", "mgl", *doc.genre, kDeclaredNotMeasured});
+    if (doc.scale) b.unmeasured.push_back({"scale", "mgl", *doc.scale, kDeclaredNotMeasured});
+    for (std::size_t i = 1; i < doc.tempos.size(); ++i)
+        b.unmeasured.push_back({"tempo", "mgl", numberText(doc.tempos[i].bpm) + " bpm (statement " + std::to_string(i + 1) + ")", kLaterStatement});
+    for (std::size_t i = 1; i < doc.meters.size(); ++i) {
+        const auto& m = doc.meters[i];
+        std::string t = std::to_string(m.numerator) + "/" + std::to_string(m.denominator);
+        if (m.bar) t += " at bar " + std::to_string(*m.bar);
+        b.unmeasured.push_back({"meter", "mgl", t + " (statement " + std::to_string(i + 1) + ")", kLaterStatement});
+    }
     return b;
 }
 
@@ -330,6 +386,31 @@ Result<Json> briefAdherenceJson(const AdherenceBrief& brief, const Composition& 
                                           {"requested", Json(i.requested)}, {"actual", Json(i.actual)}, {"region", regionJson(i.region)}});
         out["structure"] = Json(JsonObject{{"score", Json(rep.value().score)}, {"hard_violations", Json(rep.value().hardViolations)},
                                            {"soft_violations", Json(rep.value().softViolations)}, {"items", Json(std::move(items))}});
+    }
+    {  // MG-1445: every ask once, with its status; unmeasured asks are never counted as met
+        JsonArray rows;
+        int met = 0, notMet = 0, unmeasured = 0;
+        auto row = [&](const std::string& ask, const char* source, const std::string& requested, const char* status, const std::string& reason) {
+            JsonObject o{{"ask", Json(ask)}, {"source", Json(source)}, {"requested", Json(requested)}, {"status", Json(status)}};
+            if (!reason.empty()) o["reason"] = Json(reason);
+            rows.emplace_back(std::move(o));
+            const std::string st = status;
+            (st == "met" ? met : st == "not_met" ? notMet : unmeasured) += 1;
+        };
+        if (out.contains("prompt"))
+            for (const auto& i : out["prompt"]["items"].asArray()) {
+                const std::string c = i["constraint"].asString();
+                const bool notRun = c == "key" && i["actual"].asString().rfind("not run", 0) == 0;
+                row(c, "prompt", i["requested"].asString(), notRun ? "unmeasured" : i["satisfied"].asBool() ? "met" : "not_met", notRun ? kKeyNotRun : "");
+            }
+        if (out.contains("structure"))
+            for (const auto& i : out["structure"]["items"].asArray())
+                row(i["constraint"].asString(), "structure", i["requested"].asString(), i["satisfied"].asBool() ? "met" : "not_met", "");
+        for (const auto& u : brief.unmeasured) row(u.ask, u.source.c_str(), u.requested, "unmeasured", u.reason);
+        const int total = met + notMet + unmeasured;
+        out["asks"] = Json(JsonObject{{"items", Json(std::move(rows))}, {"met", Json(met)}, {"not_met", Json(notMet)},
+                                      {"unmeasured", Json(unmeasured)}, {"total", Json(total)},
+                                      {"note", Json("Every ask of the brief, once. Unmeasured asks are never counted as met.")}});
     }
     out["note"] = Json(
         "Adherence compares the brief with the composition item by item (hard items weigh 2, soft items 1); the key item compares "
