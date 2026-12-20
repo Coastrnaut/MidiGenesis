@@ -847,6 +847,20 @@
         "mg1551_lab_present.cmake"
       ],
       "reason": "MG-1551 lab present driver (weight profile disclosure, rank reversals, zero-change refine and regenerate offer). Every failed check is counted and the script then calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when the count is 0, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "cli-adherence-unmeasured-mg1445",
+      "programs": [
+        "adherence_unmeasured.cmake"
+      ],
+      "reason": "MG-1445 adherence unmeasured-asks driver (cli.adherence.unmeasured_listed): a failed generate calls message(FATAL_ERROR); every other check counts a failure, and a non-zero count calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-b)."
+    },
+    {
+      "id": "cli-tension-rank-mg1439",
+      "programs": [
+        "tension_rank.cmake"
+      ],
+      "reason": "MG-1439 tension rank driver (backlog.cap_0126.ac01): a failed core check calls message(FATAL_ERROR); every other check counts a failure, and a non-zero count calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-b)."
     }
   ]
 }
