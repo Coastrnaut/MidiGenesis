@@ -34,6 +34,7 @@ inline constexpr std::int64_t kMaxCheckpointIntervalMs = 60000;
 
 struct CheckpointOptions {
     std::int64_t intervalMs = kDefaultCheckpointIntervalMs;
+    std::optional<SessionId> session;  // MG-2181: origin session recorded on every checkpoint this scheduler writes
 };
 Status validateCheckpointOptions(const CheckpointOptions& options);  // ws.checkpoint.options
 

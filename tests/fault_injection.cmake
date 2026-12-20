@@ -58,4 +58,20 @@ if(COMMAND mg_add_qtest AND TARGET mg_gui AND TARGET mg_workspace_qt)
     target_include_directories(test_crash_during_manual_edit PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
     target_compile_definitions(test_crash_during_manual_edit PRIVATE MG_FAULT_EDIT_CHILD="$<TARGET_FILE:mg_studio_tests>" MG_FAULT_EDIT_CHILD_PROGRAM="fault_edit_child")
     set_tests_properties(test_crash_during_manual_edit PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
+    # MG-1938: fault recovery tally (recovered over injected across the five fixtures above, with the denominator). The
+    # fixtures write one record each into the build's fault-tally folder; a clean step empties it first, and CTest
+    # fixtures order clean -> the five fault fixtures -> the tally (selecting the tally runs the fixtures).
+    set(_mg_fault_tally_dir "${CMAKE_BINARY_DIR}/fault-tally")
+    set(_mg_fault_fixtures test_crash_before_dispatch test_crash_after_dispatch test_crash_after_candidate
+                           test_crash_during_approval test_crash_during_manual_edit)
+    foreach(_t IN LISTS _mg_fault_fixtures)
+        target_compile_definitions(${_t} PRIVATE MG_FAULT_TALLY_DIR="${_mg_fault_tally_dir}")
+        set_tests_properties(${_t} PROPERTIES FIXTURES_SETUP mg_fault_tally FIXTURES_REQUIRED mg_fault_tally_clean)
+    endforeach()
+    add_test(NAME core.fault_tally_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${_mg_fault_tally_dir}")
+    set_tests_properties(core.fault_tally_clean PROPERTIES FIXTURES_SETUP mg_fault_tally_clean)
+    add_test(NAME backlog.cap_0392.ac01_fault_recovery_tally
+             COMMAND ${CMAKE_COMMAND} -DTALLY_DIR=${_mg_fault_tally_dir} -P "${_mg_fault_dir}/fault_tally.cmake")
+    set_tests_properties(backlog.cap_0392.ac01_fault_recovery_tally PROPERTIES FIXTURES_REQUIRED mg_fault_tally
+                         PASS_REGULAR_EXPRESSION "fault_tally: OK" TIMEOUT 120)
 endif()
