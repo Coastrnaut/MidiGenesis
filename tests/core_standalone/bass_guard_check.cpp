@@ -31,12 +31,6 @@ void check(bool ok, const std::string& what) {
     }
 }
 
-bool has(const std::vector<std::string>& v, const std::string& s) {
-    for (const auto& x : v)
-        if (x == s) return true;
-    return false;
-}
-
 // One bass (or lead) track, one note per pitch, a quarter note apart.
 mg::Composition line(mg::TrackRole role, const std::vector<int>& pitches) {
     mg::Composition c;
