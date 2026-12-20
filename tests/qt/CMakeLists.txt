@@ -456,6 +456,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0237.ac02_exclusive_solo_one_undo COMMAND mg_studio_tests test_track_mixer exclusiveSoloOneUndo)
     set_tests_properties(backlog.cap_0237.ac02_exclusive_solo_one_undo PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1672 (CAP-0240 AC-1): File > New on an unsaved song asks Save, Discard or Cancel (offscreen).
+    add_test(NAME backlog.cap_0240.ac01_new_song_asks_to_save COMMAND mg_studio_tests test_new_song_unsaved newSongAsksToSave defaultQuestionEscapeCancels)
+    set_tests_properties(backlog.cap_0240.ac01_new_song_asks_to_save PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1650 (CAP-0234 AC-3/AC-4): music synonyms list their command with its keys; keyboard selection names the target.
     add_test(NAME backlog.cap_0234.ac03_palette_music_term_synonyms COMMAND mg_studio_tests test_command_palette musicSynonymsListKeysAndTarget)
     set_tests_properties(backlog.cap_0234.ac03_palette_music_term_synonyms PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

@@ -710,6 +710,16 @@ void MainWindow::build() {
         auto b = QMessageBox::question(this, tr("Unsaved changes"), tr("Save changes before closing?"), QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
         return b == QMessageBox::Save ? 0 : b == QMessageBox::Discard ? 1 : 2;
     };
+    newSongDecider_ = [this] {  // MG-1672: File > New on an unsaved song outside a song workspace
+        QMessageBox box(QMessageBox::Question, tr("New song"), tr("The song has unsaved changes."),
+                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
+        box.setObjectName(QStringLiteral("newSongUnsavedBox"));
+        box.setInformativeText(tr("Save them before starting a new song, discard them (Undo still brings this song back), or cancel."));
+        box.setDefaultButton(QMessageBox::Save);
+        box.setEscapeButton(QMessageBox::Cancel);
+        const int answer = box.exec();
+        return answer == QMessageBox::Save ? 0 : answer == QMessageBox::Discard ? 1 : 2;
+    };
     recoveryOffer_ = [this] {  // MG-1632: Yes restores; No, Escape and the close button keep the journal; Discard asks again
         const auto b = QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?\n\nNo keeps the journal for later and offers it again at the next start. Discard deletes it after you confirm."),
                                              QMessageBox::Yes | QMessageBox::No | QMessageBox::Discard, QMessageBox::Yes);
@@ -2442,6 +2452,13 @@ void MainWindow::newSongCommand() {
             return;
         }
         if (box.clickedButton() != empty) {
+            statusBar()->showMessage(tr("Nothing changed: the song is as it was."));
+            return;
+        }
+    }
+    if (!doc_->attached() && doc_->dirty()) {  // MG-1672: never replace unsaved changes without an answer
+        const int answer = newSongDecider_ ? newSongDecider_() : 2;
+        if ((answer == 0 && !saveCommand()) || (answer != 0 && answer != 1)) {
             statusBar()->showMessage(tr("Nothing changed: the song is as it was."));
             return;
         }

@@ -94,6 +94,7 @@ private slots:
             QVERIFY2(w.findChild<QAction*>(a), a);
         w.document()->setComposition(gen::composeSong(shortSong()).value(), "test");
         auto before = w.document()->comp().tracks.size();
+        w.setNewSongDecider([] { return 1; });  // MG-1672: the unsaved song is discarded on purpose (Undo below)
         w.findChild<QAction*>("actionNew")->trigger();
         QCOMPARE(w.document()->comp().tracks.size(), std::size_t(0));
         w.findChild<QAction*>("actionUndo")->trigger();

@@ -207,6 +207,9 @@ public:
     // Unattached song: 0 save, 1 discard, 2 cancel. Song workspace whose final save failed (RP-178 F2-01): 0 retry save,
     // 1 close anyway and lose the unsaved changes, 2 cancel, 3 save a recovery copy first (then asked again).
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }
+    // MG-1672: File > New on an unsaved song outside a song workspace asks first: 0 save, 1 discard, 2 cancel (any other
+    // value = cancel). Default: the message box newSongUnsavedBox (Save default, Escape = Cancel).
+    void setNewSongDecider(std::function<int()> f) { newSongDecider_ = std::move(f); }
     // RP-178 F2-01 test seam: replaces the folder dialog of Save Recovery Copy (Edit menu and close prompt); an empty
     // answer is a cancelled dialog.
     void setRecoveryFolderChooser(std::function<QString()> f) { recoveryFolderChooser_ = std::move(f); }
@@ -417,6 +420,7 @@ private:
     KeyboardReferenceDialog* keyRef_ = nullptr;  // MG-538  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
     std::function<JournalOffer()> recoveryOffer_;  // MG-1632
     std::function<int()> closeDecider_;
+    std::function<int()> newSongDecider_;  // MG-1672
     std::function<QString()> recoveryFolderChooser_;  // RP-178 F2-01
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any
