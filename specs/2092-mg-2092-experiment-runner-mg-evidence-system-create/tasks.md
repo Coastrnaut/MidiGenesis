@@ -22,7 +22,7 @@
 
 **Independent test**: the refusal part of the acceptance script.
 
-- [ ] T005 [US2] Write tests/evidence/g005/ledger.cmake: append attempt 1 → run the planted lane-switch announce (protocol, lane log with a stop line, cell spec, attempt-1 log built as in switch.cmake) → ledger has two lines, the first byte-identical to before; switch with no prior ledger writes both; damaged (truncated last line), duplicate and backward-attempt appends each leave the file byte-identical with their codes; a damaged ledger makes announce refuse with no spec, marker or lane-log write; register `backlog.cap_0488.ac01_append_attempt_attempt_ledger` (label evidence, TIMEOUT 300) in tests/evidence/CMakeLists.txt
+- [ ] T005 [US2] Write tests/evidence/g005/ledger.cmake: append attempt 1 → run the planted lane-switch announce (protocol, lane log with a stop line, cell spec, attempt-1 log built as in switch.cmake) → ledger has two lines, the first byte-identical to before; switch with no prior ledger writes both; damaged (truncated last line), duplicate and backward-attempt appends each leave the file byte-identical with their codes; a damaged ledger makes announce refuse with no spec, marker or lane-log write; an existing announce refusal (no stop line) writes no ledger; a third appended event keeps the first two lines byte-identical and `attempt-ledger list` returns three events in order; register `backlog.cap_0488.ac01_append_attempt_attempt_ledger` (label evidence, TIMEOUT 300) in tests/evidence/CMakeLists.txt
 
 ## Phase 5: Polish
 
