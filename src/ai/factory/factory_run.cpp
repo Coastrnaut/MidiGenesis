@@ -267,6 +267,15 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
     if (!caps.isNull()) pin["caps"] = caps;  // MG-3656 amendment 002: part of the plan consent approves
     if (auto s = saveJson(p, pin); !s.ok()) return Result<Json>(s.error());
     if (auto s = saveJson(runDir / "status.json", Json(JsonObject{{"state", Json("planned")}})); !s.ok()) return Result<Json>(s.error());
+    {  // MG-3771: the run id, once, for a new folder only (run.json and its plan hash are unchanged)
+        const std::int64_t t = systemNow();
+        std::string compact = iso(t);
+        compact.erase(std::remove(compact.begin(), compact.end(), '-'), compact.end());
+        compact.erase(std::remove(compact.begin(), compact.end(), ':'), compact.end());
+        const Json id(JsonObject{{"schema", Json(kRunIdSchema)}, {"run_id", Json("run-" + compact + "-" + arm.label.substr(0, 12))},
+                                 {"created_utc", Json(iso(t))}});
+        if (auto s = saveJson(runDir / kRunIdFile, id); !s.ok()) return Result<Json>(s.error());
+    }
     return pin;
 }
 
@@ -573,6 +582,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::string version = thisBuild().engineVersion;  // "midigenesis <version>"
     if (const auto sp = version.rfind(' '); sp != std::string::npos) version = version.substr(sp + 1);
     const std::string actor = "tool:midigenesis-factory@" + version;  // §3: an actor on every record and transformation
+    // MG-3771: the run id (when the folder was planned with one) and the build that sends, for the song record header.
+    std::string runId;
+    if (auto id = loadJson(run / kRunIdFile)) runId = (*id)["run_id"].asString();
+    Json buildBlock(JsonObject{{"version", Json(version)}, {"commit", Json(thisBuild().sourceCommit)},
+                               {"binary_sha256", Json(opt.programSha256)}, {"gated", Json(!opt.gateRef.empty())}});
+    if (!opt.gateRef.empty()) buildBlock["gate_ref"] = Json(opt.gateRef);
     std::string consentReceipt = "none";  // §3: consent.receipt_id = sha256 of the consent.json bytes the run checked
     if (auto c = platform::readLimited(run / "consent.json", std::size_t{1} << 20); c.ok()) consentReceipt = "consent:" + sha256Hex(c.value());
     Json budget(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
@@ -675,6 +690,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                       {"seed", Json(cell->seed)}, {"attempt", Json(attempt)}, {"state", Json("sending")},
                                       {"request_sha256", Json(sha256Hex(texts[cell->number]))}, {"route_identity", routeIdentity},
                                       {"started_at", Json(started)}, {"started_at_utc", Json(iso(started))}});
+                if (!runId.empty()) rec["run_id"] = Json(runId);  // MG-3771
+                rec["build"] = buildBlock;
                 if (auto st = orderStamp.find(cell->number); st != orderStamp.end()) rec["order"] = st->second;  // MG-3690
                 if (!cell->anchor.isNull()) rec["anchor"] = cell->anchor;  // MG-3686
                 rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256,

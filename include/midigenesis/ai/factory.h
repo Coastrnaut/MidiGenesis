@@ -194,7 +194,12 @@ struct RunOptions {
     bool replanCaps = false;
     // MG-3690 amendment 001: the caller named --purpose (an interleaved folder refuses another purpose).
     bool purposeGiven = false;
+    // MG-3771: the gate record of the running build (--gate-ref); "" = not gated. Recorded in every attempt's build block.
+    std::string gateRef;
 };
+// MG-3771: run-id.json, written once when a new run folder is planned; its run_id is copied into every attempt record.
+inline constexpr const char* kRunIdSchema = "mg.factory.run_id/1";
+inline constexpr const char* kRunIdFile = "run-id.json";
 
 struct RunResult {
     std::string state;   // planned | done | paused | stopped | incomplete

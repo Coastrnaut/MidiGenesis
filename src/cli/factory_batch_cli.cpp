@@ -59,7 +59,9 @@ const char* kUsage =
     "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H] [--auto-usage]\n"
     "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n"
     "       (--auto-usage, midigenesis_ws only: read Claude Code's usage report before and after every send instead of a\n"
-    "        typed `factory usage` reading; the 79% weekly stop and the five-hour pause still apply; a failed reading pauses)\n";
+    "        typed `factory usage` reading; the 79% weekly stop and the five-hour pause still apply; a failed reading pauses)\n"
+    "       (run, rerun and interleave take --gate-ref TEXT: the gate record of this build, recorded as gated in every\n"
+    "        attempt's build block; without it the build is recorded as not gated)\n";
 
 std::optional<long long> number(const std::string& s) {
     if (s.empty() || s.size() > 12) return std::nullopt;
@@ -154,6 +156,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
         io.orderFileSha256 = sha256Hex(text.value());
     }
     io.base.programSha256 = mg::envelope::programSha256(factoryProgram());
+    if (opt.count("--gate-ref")) io.base.gateRef = opt["--gate-ref"];  // MG-3771
     io.base.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir);  // MG-3769: one usage log in --out
     const fac::RunLoader loader = [](const fac::InterleaveRun& r) -> Result<fac::LoadedRun> {
@@ -202,7 +205,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
                                                  "--weekly", "--plan-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
-                                                 "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check"};
+                                                 "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended",
                                                "--auto-usage"};
     if (const std::string twice = firstRepeatedOption(args, 1); !twice.empty())  // MG-1646: no option of the batch runner repeats
@@ -218,6 +221,11 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (has("--auto-usage") && !usageReader)  // MG-3769 FR-010: the reader runs Claude Code, which this program never starts
         return refuse(err, "factory.route_unavailable",
                       "--auto-usage runs in midigenesis_ws factory (this program has the mock route only and reads no usage); nothing was sent");
+    if (has("--gate-ref")) {  // MG-3771: the gate record of this build, recorded in every attempt's build block
+        const std::string& g = opt["--gate-ref"];
+        if (g.empty() || g.size() > 200 || g.find_first_of("\r\n") != std::string::npos)
+            return refuse(err, "cli.usage", "--gate-ref is 1..200 characters on one line");
+    }
     if (sub == "interleave") return interleaveCommand(opt, out, err, routes, usageReader);
     if (sub == "cells" && has("--check")) {  // MG-3526: checks an exported cells file; never reads a run
         if (has("--run")) return refuse(err, "cli.usage", "give --run DIR or --check FILE, not both");
@@ -367,6 +375,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     ro.dialect = dialect;
     ro.programSha256 = mg::envelope::programSha256(factoryProgram());  // MG-3675: also compared with consent.json
+    if (has("--gate-ref")) ro.gateRef = opt["--gate-ref"];  // MG-3771
     if (has("--consent-max-age-hours")) {
         auto h = number(opt["--consent-max-age-hours"]);
         if (!h || *h < 1 || *h > 168) return refuse(err, "cli.usage", "--consent-max-age-hours is 1..168");
