@@ -10,7 +10,8 @@
 
 ## Section addressing
 
-- Decision: `--section LABEL` resolves to the first section with that label, as `--kind section` does.
+- Decision: `--section LABEL` resolves through the same section lookup `--kind section` uses (a repeated label is chosen
+  with its `Label, bar N` form, MG-3561).
 - Rationale: one way to name a section on the CLI; the panel's combo also shows labels.
 
 ## Parity map

@@ -13,7 +13,7 @@ One line per stored region lock, in stored order: `id|scope|start|end|tracks(com
 | CLI | RegionLockRequest |
 |---|---|
 | `--scope S` (default range) | scope |
-| `--section LABEL` (scope section) | section = index of the first section with LABEL |
+| `--section LABEL` (scope section) | section = index found by the `--kind section` lookup (repeated labels: `Label, bar N`) |
 | `--start-bar A --end-bar B` (other scopes) | startBar = A, endBar = B (0-based, end exclusive) |
 | `--tracks ID,...` | tracks (required for track and note; optional for range; refused for section and chord) |
 | `--reason TEXT` | reason |
