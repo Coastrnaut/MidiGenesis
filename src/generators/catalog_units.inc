@@ -64,6 +64,7 @@ const std::map<std::string, std::string>& unitOverrides() {
         {"hp_modal_interchange.rate", "probability"},
         {"hp_secondary_dominant_chain.length", "count (chords)"},
         // Music P7 sensitivity run: a fractional variant gave no distinct output (the figure reads round(variant)).
+        {"ra_reversible_palindrome.exact_retrograde", "switch (0 bar-order mirror, 1 exact note retrograde)"},  // MG-3788
         {"rg_hemiola.variant", "variant index (whole number; Music P7: fractions gave no distinct output)"},
         {"zipf_melody.rhythm", "choice (0 steady eighths, 1 Zipf note values, 2 long-short)"},  // MG-3787
     };
@@ -74,6 +75,9 @@ const std::map<std::string, std::string>& unitOverrides() {
 // declaration is given). A profile's existing-part edit fields (performance_edit) are a different surface.
 const std::map<std::string, std::string>& controlEffectsByParam() {
     static const std::map<std::string, std::string> effects{
+        // MG-3788: the exact retrograde replaces the second half by mirrored first-half notes, so its attacks, lengths,
+        // pitches and accents all change.
+        {"ra_reversible_palindrome.exact_retrograde", "duration onset pitch velocity"},
         // Music P9: variant picks which grouping comes first, so the generated figure moves its attacks (onset,
         // duration), its chord tones (pitch) and its accents (velocity). Existing-part edits stay duration velocity.
         {"rg_hemiola.variant", "duration onset pitch velocity"},
