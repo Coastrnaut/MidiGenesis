@@ -12,6 +12,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/durability.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/transcripts.h"
 
@@ -150,6 +151,7 @@ Result<SnapshotSummary> checkCopy(const std::string& file, const StoreOpener& op
     auto summary = summarizeSnapshot(*rd.value());
     if (!summary.ok()) return summary.error();
     if (copy.value().upgradedFrom > 0) summary.value().schemaVersion = copy.value().upgradedFrom;
+    summary.value().events -= std::min(summary.value().events, copy.value().openEvents);
     // MG-390: the listed objects are part of the recomputed history; their bytes are re-hashed by the store's integrity
     // report above, and a restore decodes every version (MG-349), so no separate object pass runs here.
     // Every branch head must be a stored version of the copy (a readable head).
@@ -167,7 +169,7 @@ Result<SnapshotSummary> checkCopy(const std::string& file, const StoreOpener& op
 }  // namespace
 
 BackupCopyStore::BackupCopyStore(BackupCopyStore&& o) noexcept
-    : store(std::move(o.store)), scratch(std::move(o.scratch)), upgradedFrom(o.upgradedFrom) {
+    : store(std::move(o.store)), scratch(std::move(o.scratch)), upgradedFrom(o.upgradedFrom), openEvents(o.openEvents) {
     o.scratch.clear();
 }
 BackupCopyStore& BackupCopyStore::operator=(BackupCopyStore&& o) noexcept {
@@ -180,6 +182,7 @@ BackupCopyStore& BackupCopyStore::operator=(BackupCopyStore&& o) noexcept {
         store = std::move(o.store);
         scratch = std::move(o.scratch);
         upgradedFrom = o.upgradedFrom;
+        openEvents = o.openEvents;
         o.scratch.clear();
     }
     return *this;
@@ -221,9 +224,19 @@ Result<BackupCopyStore> openBackupCopy(const std::string& file, const StoreOpene
     out.upgradedFrom = from;
     if (!fs::copy_file(u8path(file), dir / "older-copy.sqlite", fs::copy_options::none, ec) || ec)
         return R::fail("ws.backup.io", "an older backup copy cannot be copied for checking");
+    const UtcTime opened = utcNow();
     auto upgraded = open(u8string(dir / "older-copy.sqlite"), false);
     if (!upgraded.ok()) return upgraded.error();
     out.store = std::move(upgraded).take();
+    // A writable open appends a durability.verified event when this machine's SQLite modes or version differ from the
+    // copy's latest (MG-337; on linux-ci the engine version differs from the Windows copy's). It describes this check,
+    // not the copy, so it is counted here and left out of the copy's summary.
+    auto rd = out.store->read();
+    if (!rd.ok()) return rd.error();
+    auto newest = rd.value()->events(1);
+    if (!newest.ok()) return newest.error();
+    if (!newest.value().empty() && newest.value().front().kind == kDurabilityEventKind && newest.value().front().createdAt >= opened)
+        out.openEvents = 1;
     return out;
 }
 

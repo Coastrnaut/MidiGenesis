@@ -62,7 +62,7 @@ private slots:
 
         // Known delays on a test clock: 3, 5, 4, 9, 2 ms -> median 4 ms.
         const std::int64_t now = 10000;
-        in->setClock([now] { return now; });
+        in->setClock([t = now] { return t; });  // init-capture: Clang warns that a constant needs no capture
         for (int delay : {3, 5, 4, 9, 2}) {
             mock->inject(midi::live::packShort(0x90, 60, 90), now - delay);
             mock->inject(midi::live::packShort(0x80, 60, 0), now - delay);
