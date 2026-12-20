@@ -66,7 +66,8 @@ lead engine refuses a short section; read the records.
 ### Functional Requirements
 
 - **FR-001**: Every fallback record MUST carry a stage: "validation" when the refusal code is an input-check code of
-  the engine registry (codes beginning `registry.`), else "engine".
+  the engine registry (codes beginning `registry.`: unknown, disabled, unknown parameter, parameter out of range, bad
+  input), else "engine" (any other code, an empty one included).
 - **FR-002**: A fallback record MUST keep the original refusal code and message whether the fallback wrote the section
   or not (a fallback success never replaces or hides them).
 - **FR-003**: The compiler's per-cell fallback row MUST carry the refusal code and the stage, separate from the
