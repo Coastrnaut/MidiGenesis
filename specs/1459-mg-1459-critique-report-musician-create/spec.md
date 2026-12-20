@@ -67,7 +67,7 @@ When LM Studio is not running, the musician gets a clear refusal, not a crash an
 ### Functional Requirements
 
 - **FR-001**: `studio critique run` MUST accept `--provider local:qwen`, which selects the role critic (no `--critic` needed); `--critic role --provider local:qwen` is the same.
-- **FR-002**: The command MUST accept `--endpoint` (default `http://127.0.0.1:1234`) and `--model` (default `qwen/qwen3.8-27b`) for the local critic, with the same endpoint rules as `studio critique s5a` (http only, no user information, a valid port).
+- **FR-002**: The command MUST accept `--endpoint` (default `http://127.0.0.1:1234`) , `--model` (default `qwen/qwen3.8-27b`) and `--timeout-s` (1 to 900 seconds, default 300) for the local critic, with the same endpoint rules as `studio critique s5a` (http only, no user information, a valid port).
 - **FR-003**: Before any connection the command MUST find a consent grant recorded by the studio window for that server and model under the current local consent text; without one it MUST refuse with `studio.consent.required` (exit 8). The command line never asks.
 - **FR-004**: The command MUST refuse an endpoint whose host is not loopback (127.0.0.1, ::1 or localhost) with `studio.provider.not_loopback` (exit 7) before any connection; the host MUST also refuse a redirect or a non-loopback resolution.
 - **FR-005**: The local critic MUST make no probe or extra connection and MUST send at most one request (the critic's commentary request), never retry or resend it, and never send it to any other provider.
