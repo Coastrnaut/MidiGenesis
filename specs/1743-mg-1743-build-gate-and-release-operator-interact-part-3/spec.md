@@ -134,3 +134,5 @@ start a registered run.
   of `--revision` does not apply to this form.
 - The source CAP has no owner HOLD in docs/lab/engineering/backlog.md.
 - Tests use the existing planted repository and stand-in binaries of the run-preflight self-test.
+- Path comparison reuses the existing portable path-equality rule of the evidence tool (case-insensitive only where the
+  file system is), so no platform-specific branch is added and Windows outputs stay byte-identical.
