@@ -191486,9 +191486,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3771",
+      "name": "Factory: build the song record header from a run cell (record from-cell)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3769"
+      ],
+      "slug": "mg-3771-factory-record-from-cell",
+      "spec_path": "specs/3771-mg-3771-factory-record-from-cell",
+      "scope": "midigenesis factory record from-cell --run RUN --cell N --song DIR builds the mg.factory.song/2 header and the send and result events from the run's files (run.json, the latest settled attempt's record.json, the pool brief, the prompt manifest), so a factory run cell becomes a song record without hand assembly. The runner records what the header needs and today lacks: a run id, the build's gated state and gate ref, the brief sha the prompt manifest uses, and the original send and reply times",
+      "acceptance": "AC-1: on a planted replied cell, from-cell writes a song folder that passes record check, post and deliver, with header fields equal to the run's recorded values. AC-2: a cell that is voided, mock, not replied, plugin-loaded or whose prompt re-assembles to a different sha is refused and nothing is written. AC-3: events carry the original send and reply times from the attempt. AC-4: run folders written before this change (no run id or gate ref) are accepted with those fields taken from the documented fallbacks and marked as such in the header. AC-5: nothing is sent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T06:12:43+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-20 under decision 322: F200 song folders needed a hand-built header (MidiGenesis-tmp/f200/song-folders.sh)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T05:40:08+00:00",
+  "updated_utc": "2026-12-20T06:13:49+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -191704,7 +191732,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2484,
+    "count": 2485,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
