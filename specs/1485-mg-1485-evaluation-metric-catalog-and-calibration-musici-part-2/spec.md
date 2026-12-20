@@ -9,6 +9,23 @@ binding ruling `MidiGenesis-tmp/research-r/mg1485-ruling.md` (2026-12-19). Keep 
 pitch, declared invariant under transpose. The old cards stay "doubt" until a cited relations result settles them. No
 relation is marked invariant without a cited result.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Is the reference pitch L the lowest pitched note of the whole song or of each section? → A: Of the whole song (one
+  reference for both ids), so a transposition by k moves L by exactly k and every relative band is unchanged.
+- Q: How does the metamorphic test transpose a note that would leave 0..127? → A: It clamps the pitch to the range edge
+  (the clipping case); such a case is reported "not invariant" and is excluded from the byte-equality requirement.
+- Q: Which registry family and order do the new ids take? → A: A new family `relative_register`, appended after the
+  literature family in the order pitch.relative_register_shift_jsd, texture.relative_register_occupancy; source "original
+  implementation; bands from the lowest sounding pitch (research ruling MG-1485)".
+- Q: What happens to the e43 capture and platform pins on this branch? → A: They are not rewritten; if a test requires a
+  new capture version it is recorded beside the old one under ruling 253, otherwise the lead records one version for the
+  whole metric group after merge (as MG-3586 did for MG-1253).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Register change that does not depend on the key (Priority: P1)
