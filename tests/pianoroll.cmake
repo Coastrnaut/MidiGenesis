@@ -290,3 +290,11 @@ target_link_libraries(record_count_in_check PRIVATE mg_core)
 mg_apply_flags(record_count_in_check)
 add_test(NAME backlog.cap_0204.ac01_record_with_count_in COMMAND mg_core_tests record_count_in_check)
 set_tests_properties(backlog.cap_0204.ac01_record_with_count_in PROPERTIES PASS_REGULAR_EXPRESSION "record_count_in_check: OK" TIMEOUT 300)
+
+# MG-1565 (CAP-0198 AC-1): a located voice-leading finding resolves to exactly its two notes (real checker on a planted
+# parallel-fifth passage; sounding-through and tie rules; refusals). Qt-free.
+mg_test_program(mg_core_tests pianoroll_finding_pair_check core_standalone/pianoroll_finding_pair_check.cpp)
+target_link_libraries(pianoroll_finding_pair_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_finding_pair_check)
+add_test(NAME core.pianoroll_finding_pair COMMAND mg_core_tests pianoroll_finding_pair_check)
+set_tests_properties(core.pianoroll_finding_pair PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_finding_pair_check: OK" TIMEOUT 300)
