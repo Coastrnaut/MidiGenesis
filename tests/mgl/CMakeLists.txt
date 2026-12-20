@@ -126,6 +126,10 @@ add_test(NAME mgl.decompile.plan_level_roundtrip COMMAND ${CMAKE_COMMAND} "-DEXE
 # MG-1396: the genre of a plan is checked, recorded in the project and compared with a brief; MG-3763: it fills open tracks.
 add_test(NAME mgl.genre.kept_and_checked COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/genre"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre.cmake")
+# MG-1959: STYLE is recorded; `mgl validate --brief` refuses a GENRE or STYLE that contradicts the brief genre.
+add_test(NAME mgl.genre_style_field COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg1959"
+         "-DDIR=${MG_MGL_OUT}/genre_style" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre_style.cmake")
+set_tests_properties(mgl.genre_style_field PROPERTIES PASS_REGULAR_EXPRESSION "mgl_genre_style: OK" TIMEOUT 300)
 # MG-3763: GENRE fills the engine and instrument of open tracks, with one note per fill (Qt-free).
 mg_test_program(mg_core_tests mgl_genre_defaults_check core_standalone/mgl_genre_defaults_check.cpp)
 target_link_libraries(mgl_genre_defaults_check PRIVATE mg_core)

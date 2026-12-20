@@ -389,7 +389,7 @@ public:
         Document d;
         const std::string root;
         object(j, root, "document",
-               {"arrange", "channels", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "scale", "sections", "tempos", "themes", "title", "tracks"},
+               {"arrange", "channels", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "scale", "sections", "style", "tempos", "themes", "title", "tracks"},
                {"mgl_version"});
         if (auto t = string(j, "title", root)) {
             if (t->empty() || t->size() > kMaxTitleBytes) {
@@ -401,6 +401,7 @@ public:
             }
         }
         d.genre = enumWord(j, "genre", root);
+        d.style = enumWord(j, "style", root);  // MG-1959
         d.scale = enumWord(j, "scale", root);  // MG-1404
         d.repeatChannels = oneOf(j, "channels", root, {"repeat"}).has_value();  // MG-3546
         d.arrangeEnergy = oneOf(j, "arrange", root, {"energy"}).has_value();  // MG-3756
@@ -770,6 +771,7 @@ Json toJson(const Document& d) {
     o["mgl_version"] = Json(d.version);
     if (d.title) o["title"] = Json(*d.title);
     if (d.genre) o["genre"] = Json(*d.genre);
+    if (d.style) o["style"] = Json(*d.style);  // MG-1959
     if (d.repeatChannels) o["channels"] = Json("repeat");
     if (d.arrangeEnergy) o["arrange"] = Json("energy");
     if (d.ppq) o["ppq"] = Json(*d.ppq);

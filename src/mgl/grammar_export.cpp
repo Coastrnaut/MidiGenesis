@@ -35,16 +35,20 @@ std::vector<GrammarProduction> buildProductions() {
          {"MGL 1\nTEMPO 90; KEY C_MAJOR\nSECTION A 4 BARS", "MGL 1;"},
          "A plan: the header MGL 1 first, then statements separated by line breaks or ';'."});
     add({"statement", "statement",
-         "composition | genre | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch", "",
+         "composition | genre | style | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch", "",
          {"mgl.parse.unexpected_token", "mgl.parse.duplicate_statement"}, {}, {}, kStmt,
          {"PPQ 480", "TEMPO 120"},
-         "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
+         "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
     add({"composition", "statement", R"("COMPOSITION" , String)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.schema.string_length"}, {{"COMPOSITION", kOncePerDocument}}, kStmt, {"COMPOSITION \"Night Bus\""},
          "The title (1..256 bytes)."});
     add({"genre", "statement", R"('GENRE' , word)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected", "mgl.parse.bad_enum"},
          {"mgl.sem.unknown_genre"}, {{"GENRE", kOncePerDocument}}, kStmt, {"GENRE POP"},
          "The stated genre, an id of `midigenesis presets`; at most once. It is recorded and changes no note."});
+    add({"style", "statement", R"('STYLE' , word)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected", "mgl.parse.bad_enum"},
+         {"mgl.sem.bad_style"}, {{"STYLE", kOncePerDocument}}, kStmt, {"STYLE LOFI"},
+         "MG-1959: the stated style, a free word of 1 to 32 letters, digits or underscores; at most once. It is recorded "
+         "and changes no note; `mgl validate --brief` compares it with the brief genre."});
     add({"channels", "statement", R"('CHANNELS' , 'REPEAT')", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {}, {{"CHANNELS", kOncePerDocument}}, kStmt, {"CHANNELS REPEAT"},
          "For a file that a DAW plays: more than 15 melodic tracks share the melodic channels; at most once."});

@@ -16,10 +16,10 @@
 namespace mg::mgl {
 
 inline constexpr const char* kMglSchemaId = "urn:midigenesis:mgl:1";
-inline constexpr int kMglSchemaRevision = 7;  // 2: MG-617 overrides[*].theme; 3: MG-620 follow.mode; 4: genre, patch pressure, themes[*].meter; 5: channels;
+inline constexpr int kMglSchemaRevision = 8;  // 2: MG-617 overrides[*].theme; 3: MG-620 follow.mode; 4: genre, patch pressure, themes[*].meter; 5: channels;
                                               // 6: scale, sections[*].velocity and levels, themes[*].pickup, transform diatonic,
                                               // tracks[*].drum_map and max_leap, overrides[*].controllers;
-                                              // 7: arrange, sections[*].ending, ending_beat, ending_bars, tracks[*].key_change
+                                              // 7: arrange, sections[*].ending, ending_beat, ending_bars, tracks[*].key_change; 8: style (MG-1959)
 inline constexpr const char* kMglSchemaSha256 = "4fed081849df932b22c0eda4194f5c4d1788ff36b1ecb6e6f1d94cc3d9186730";
 
 Json mglJsonSchema();

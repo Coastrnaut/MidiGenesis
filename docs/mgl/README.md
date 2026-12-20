@@ -118,7 +118,7 @@ not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and
 ### Commands
 
 ```text
-midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges]
+midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges] [--brief BRIEF.json]
 midigenesis mgl format PLAN [--json] [--out FILE] [--check]
 midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
 midigenesis mgl inspect PLAN [--base FILE.mgproj]
@@ -263,6 +263,15 @@ is regrouped into the section's meter (above). `midigenesis midi-export` and `st
 id is `mgl.sem.unknown_genre`. The statement changes no note. A project saved by `mgl compile --project` keeps it, and
 `midigenesis analyze song.mgproj --brief brief.json` reports the stated genre, the genre the brief asks for and whether
 they match. `GENRE` is not a reserved word.
+
+`STYLE LOFI` (MG-1959) states a free style word (1 to 32 letters, digits or underscores; a longer word is
+`mgl.sem.bad_style`). It changes no note; a compiled song keeps it as `mgl.style`. `STYLE` is not a reserved word.
+`midigenesis mgl validate PLAN --brief brief.json` reads the brief's genre as `analyze --brief` does and compares
+`GENRE` and `STYLE` with it: a value matches when it equals the whole genre text or one of its words (lower case;
+spaces, hyphens and underscores separate words), and when the brief names a preset, `GENRE` must be that preset id. A
+contradiction is `mgl.sem.brief_genre_mismatch` or `mgl.sem.brief_style_mismatch` (exit 5); a brief without a genre
+gives the note `mgl.sem.brief_no_genre`, a plan with neither field the note `mgl.sem.brief_unstated`, and a brief that
+cannot be read exits 3.
 
 ### More than 15 melodic tracks (MG-3546)
 

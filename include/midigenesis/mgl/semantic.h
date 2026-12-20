@@ -37,6 +37,14 @@ struct SemanticResult {
 
 SemanticResult validateSemantics(const Document& doc, const SemanticOptions& options = {});
 
+// MG-1959: compares the plan's GENRE and STYLE with the genre a brief asks for (`midigenesis mgl validate --brief`).
+// briefGenre is the brief's genre text, or the preset id it names; nullopt = the brief states none (note
+// mgl.sem.brief_no_genre). A plan with neither field gets the note mgl.sem.brief_unstated. A value matches when it equals
+// the whole lower-case text (spaces and hyphens as _) or one of its words (split on spaces, hyphens and _); when the text
+// is a preset id, GENRE must equal it. Mismatches are the errors mgl.sem.brief_genre_mismatch and
+// mgl.sem.brief_style_mismatch.
+std::vector<Diagnostic> checkPlanAgainstBrief(const Document& doc, const std::optional<std::string>& briefGenre);
+
 // Scientific pitch notation to MIDI number (C4 = 60); fails for invalid names or results outside 0..127.
 Result<int> pitchToMidi(std::string_view name);
 // Closest candidate by case-insensitive edit distance when within max(2, len/3); ties: lexicographically first.

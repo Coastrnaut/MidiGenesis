@@ -37,6 +37,7 @@
 #include "midigenesis/mgl/grammar_export.h"
 #include "midigenesis/mgl/schema.h"
 #include "midigenesis/mgl/semantic.h"
+#include "brief_options.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/value_ranges.h"
@@ -62,7 +63,7 @@ int code(CliExit e) { return static_cast<int>(e); }
 int usage(const std::string& why = {}) {
     if (!why.empty()) std::cerr << "error: " << why << "\n";
     std::cerr << "usage:\n"
-                 "  midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges]\n"
+                 "  midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges] [--brief BRIEF.json]\n"
                  "      --value-ranges lists numbers of the plan that can be changed without changing a note\n"
                  "      validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song\n"
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
@@ -276,6 +277,22 @@ int cmdValidate(const Args& a) {
     // MG-831 (RP-178 F4-01): the one validation shared with MCP mgl.validate and the studio check: load (text or JSON)
     // plus the generator-free compile stages, bounded once.
     auto check = mgl::checkPlan(*text);
+    // MG-1959: --brief compares GENRE and STYLE with the brief's genre (the reader of `analyze --brief`); its diagnostics
+    // join the validation diagnostics, so every output form shows and counts them and a contradiction exits 5.
+    if (a.has("brief")) {
+        auto genre = mg::cli::briefGenre(a.get("brief"));
+        if (!genre) {
+            std::cerr << a.positional[0] << ": cannot read brief " << a.get("brief") << ": " << genre.error().message << "\n";
+            return code(CliExit::Io);
+        }
+        if (check.document && check.preview) {
+            for (auto& d : mgl::checkPlanAgainstBrief(*check.document, genre.value())) {
+                if (d.severity == mgl::Severity::Error) check.preview->ok = false;
+                check.preview->diagnostics.push_back(d);
+                check.diagnostics.push_back(std::move(d));
+            }
+        }
+    }
     // MG-1723: `--lint` in text mode prints each problem once and one summary line (printed below, after the lint ran).
     const bool lintText = a.has("lint") && !a.has("json") && check.document.has_value();
     if (!lintText) printDiagnostics(a.positional[0], check.diagnostics);
@@ -917,7 +934,7 @@ int runMglCommand(int argc, char** argv) {
         if (!t.error.empty()) return usage(t.error);
         return cmdScaffold(t);
     }
-    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel"};
+    const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel"};
     const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
