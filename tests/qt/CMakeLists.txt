@@ -499,6 +499,13 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0253.ac01_tooltips_match_glossary COMMAND mg_studio_tests test_glossary_tooltips tooltipsMatchGlossary)
     set_tests_properties(backlog.cap_0253.ac01_tooltips_match_glossary PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3782 (CAP-0247 AC-6/AC-7): a chords-only song is not an empty song; the Inspector shows declared vs estimated key.
+    add_test(NAME backlog.cap_0247.ac06_chord_only_song_not_empty COMMAND mg_studio_tests test_song_content_key chordOnlySongNotEmpty)
+    set_tests_properties(backlog.cap_0247.ac06_chord_only_song_not_empty PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    add_test(NAME backlog.cap_0247.ac07_declared_vs_estimated_key COMMAND mg_studio_tests test_song_content_key declaredVsEstimatedKey)
+    set_tests_properties(backlog.cap_0247.ac07_declared_vs_estimated_key PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3775 (MG-1412 AC-1/AC-4): a reopened song shows its approved plan with section states; the window's per-field plan
     # value choice equals the CLI's accept-plan-value rule (offscreen, scripted mock provider).
     add_test(NAME gui.ai_song_flow.reopen_shows_plan COMMAND mg_studio_tests test_plan_reopen_parity reopenShowsPlan)

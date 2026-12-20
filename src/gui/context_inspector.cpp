@@ -12,6 +12,7 @@
 #include <QVBoxLayout>
 
 #include "document.h"
+#include "midigenesis/shell/song_content.h"
 #include "midigenesis/timeline/selection.h"
 
 namespace mg::gui {
@@ -117,6 +118,13 @@ ContextInspectorPanel::ContextInspectorPanel(StudioDocument* doc, mg::tl::Shared
     status_->setTextFormat(Qt::PlainText);
     status_->setWordWrap(true);
     root->addWidget(status_);
+    // MG-3782: declared key next to the key the notes sound in, per song and section (read-only).
+    keyCheck_ = new QLabel(this);
+    keyCheck_->setObjectName(QStringLiteral("inspectorKeyCheck"));
+    keyCheck_->setAccessibleName(tr("Declared and estimated key"));
+    keyCheck_->setTextFormat(Qt::PlainText);
+    keyCheck_->setWordWrap(true);
+    root->addWidget(keyCheck_);
 
     using K = mg::shell::InspectorEditKind;
     connect(applyVelocity_, &QPushButton::clicked, this, [this] { noteEdit(K::SetVelocity, velocity_->value()); });
@@ -153,6 +161,9 @@ mg::shell::InspectorSelection ContextInspectorPanel::currentSelection() const {
 
 void ContextInspectorPanel::refresh() {
     inspection_ = mg::shell::inspect(doc_->comp(), currentSelection());
+    QStringList keyLines;
+    for (const auto& r : mg::shell::keyRows(doc_->comp())) keyLines << QString::fromStdString(mg::shell::keyRowText(r));
+    keyCheck_->setText(keyLines.join(QLatin1Char('\n')));
     title_->setText(QString::fromStdString(inspection_.title));
     title_->setAccessibleDescription(tr("What the inspector shows"));
     table_->setRowCount(static_cast<int>(inspection_.rows.size()));

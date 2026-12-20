@@ -40,6 +40,7 @@ public:
     QTableWidget* properties() const { return table_; }
     QLabel* lockLabel() const { return locks_; }
     QLabel* statusLabel() const { return status_; }
+    QLabel* keyCheckLabel() const { return keyCheck_; }  // MG-3782
     QSpinBox* velocityBox() const { return velocity_; }
     QPushButton* velocityApply() const { return applyVelocity_; }
     QSpinBox* transposeBox() const { return transpose_; }
@@ -62,6 +63,7 @@ private:
     QTableWidget* table_ = nullptr;
     QLabel* locks_ = nullptr;
     QLabel* status_ = nullptr;
+    QLabel* keyCheck_ = nullptr;
     QSpinBox* velocity_ = nullptr;
     QPushButton* applyVelocity_ = nullptr;
     QSpinBox* transpose_ = nullptr;
