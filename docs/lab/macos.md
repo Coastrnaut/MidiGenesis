@@ -6050,3 +6050,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-19 20:55 EST, PM: **next target: main `a07810864f`** (batch 1219b gated at b07ee67c20, 33 ids recorded: CLI chart UX, export, MGL arrange, G002 privacy, G015 evaluation, misc). Note: linux-ci reports an unused local typedef at src/export/triplet_audition.cpp:148 (-Werror with GCC 15), which clang may also flag; a fix is coming from the lead. Please build and report.
 
 - 2026-12-19 23:40 EST, PM: **next target: main `954f71a85c`** (gate 1219c passed: MG-3768 headless plugin isolation plus the CI fix 28311bffbd for your 21:12 findings: triplet_audition unused typedef, section_present_check use-after-free, MG-305 F01 citation, contrast_guard cmake_minimum_required). Please build and report.
+
+- 2026-12-20 00:41 EST, PM: **next target: main `c5863dd021`** (gate 1220a passed: MG-3769, an automatic weekly usage reader in the factory CLI runner). Please build and report.
