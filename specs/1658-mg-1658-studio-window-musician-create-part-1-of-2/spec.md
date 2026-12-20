@@ -7,6 +7,16 @@
 render, with SoundFont and render settings shown. Research defines no audio tension; that curve is dropped. The audio
 curve is labelled 'audio level of this render, not listener energy' and drawn beside, never replacing, the MIDI proxies."
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Does the render honour mute and solo? → A: No: the audio level describes the whole song, so the render plays every
+  track (mute and solo ignored); the settings line says "all tracks".
+- Q: Does the render run in the background? → A: It runs when the musician presses the button and the view says
+  "Rendering..." until done; the song cannot change during it because the render works on a copy taken at the press.
+- Q: Which bars are listed? → A: Bars 1 to the last bar that holds a note, or the end of the last section if later.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See how loud each bar of this render is (Priority: P1)
@@ -35,7 +45,8 @@ panel is still present and unchanged.
 ### Edge Cases
 
 - A render that fails shows "Audio level not measured: <reason>" and keeps no old values as current.
-- Bars after the last note but inside the render tail are not listed; the list covers the song's bars.
+- Bars after the last note but inside the render tail are not listed; the list covers bar 1 to the last bar holding a
+  note or the end of the last section, whichever is later.
 - Tempo changes: each bar's samples are taken from its start to its end time on the song's tempo map.
 - No audio tension curve exists anywhere in this view.
 
@@ -49,7 +60,7 @@ panel is still present and unchanged.
   rendered and the refusal of scenario 2 is shown.
 - **FR-003**: The view MUST show the caption "audio level of this render, not listener energy", the SoundFont name and
   the first 12 characters of its SHA-256, and the render settings: backend name, sample rate, master gain, limiter on or
-  off, tail seconds.
+  off, tail seconds, and "all tracks" (mute and solo are not applied).
 - **FR-004**: The view MUST be drawn beside the Energy curve panel in the same Energy curve dock; the Energy curve panel
   and its MIDI proxies stay as they are.
 - **FR-005**: Rendering happens only on the explicit "Measure audio level" command; a song change marks the shown
