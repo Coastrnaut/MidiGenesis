@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-2589 (extends passed MG-615, theme recurrence for MGL songs; rule-8 addition, source R8-316). AC-1: separate within-section from cross-section motif recurrence in the motif-recurrence report. Test backlog.r8_316.ac01." Lead brief scope: AC-1 only; ACs 2-6 of the ledger record stay open.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Does a section count toward cross-section returns when its tagged notes hold a statement but fall below the realised share (it has a theme.not_realised finding)? → A: Yes; returns and repeats count statements found in the tagged notes, independent of the realised-share threshold, so the two values stay a count of what is played.
+- Q: Are statements looked for in untagged notes too? → A: No; as today only notes tagged with the theme are read (untagged detection is AC-2, out of scope).
+- Q: Does the text or JSON of any other output (album export, metrics) change besides the added theme-check fields? → A: Only the added fields inside the embedded theme check; nothing else changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Tell a repeated hook from a returning theme (Priority: P1)
@@ -28,7 +36,7 @@ A writer (a person, Claude or Qwen) reads the theme check of a song (the motif-r
 ### Edge Cases
 
 - A theme of fewer than two notes is not checkable: its recurrence values are absent (JSON null), as its realised values are today.
-- A section whose tagged notes hold no statement neither repeats nor returns; a cut-off statement at the section end counts as a statement exactly as today.
+- A section whose tagged notes hold no statement neither repeats nor returns; a section with statements counts even when it is below the realised share; a cut-off statement at the section end counts as a statement exactly as today.
 - A song with one section has no later section: the cross-section return share is null, the count is 0.
 - A song with no tagged notes or no sections: nothing is checked, as today; the new top-level values are null.
 - The metric longform.theme_recurrence and every other metric are unchanged (decision 325: no CHART-read metric changes).
