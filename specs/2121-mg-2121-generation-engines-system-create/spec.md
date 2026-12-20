@@ -20,6 +20,16 @@ equal-cost routes are settled by a random draw. Neither rule is documented.
 **Predecessor divergence**: the anchored melody (MG-1537) is merged on main but not yet recorded in the ledger. This
 feature only adds an opt-in choice to it; its default output is unchanged.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04).
+
+- Q: Which line wins among equal-cost lines: the lowest pitches compared position by position, or the one with the smaller first step? → A: The lowest pitches compared position by position; it equals what every existing caller (ascending candidate lists) already gets, so no output changes.
+- Q: Does the rule also apply when seeded noise is above 0? → A: Yes, it applies to any exactly equal total; with noise above 0 such ties are practically never seen, and the noise then decides, as documented.
+- Q: When the anchored melody retries with scale pitches on strong beats (no chord-tone line exists), does the retry use the same noise choice? → A: Yes, both passes use the caller's noise amount.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Equal routes resolve by a stated rule (Priority: P1)
@@ -82,7 +92,8 @@ compare it with the line the rule names for the same grid, then move one anchor'
 - **FR-003**: Every existing caller MUST produce byte-identical output (existing callers list candidates in ascending
   pitch order, where the previous behaviour already picked the lower pitch).
 - **FR-004**: The anchored melody MUST accept an optional noise amount; the default (0.5) keeps today's output, and 0
-  selects the exact route settled by the FR-001 rule. Values are clamped as the solver already clamps them (0..4).
+  selects the exact route settled by the FR-001 rule; both passes (chord tones on strong beats, then the scale retry) use
+  the same noise amount. Values are clamped as the solver already clamps them (0..4).
 - **FR-005**: With the exact route, moving an anchor's pitch or time MUST change the joining phrase in the planted
   check, and every anchor MUST stay at its time and pitch.
 - **FR-006**: A Qt-free check registered as `backlog.cap_0504.ac01_documented_tie_break_route` MUST cover FR-001,
