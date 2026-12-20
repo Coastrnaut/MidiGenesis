@@ -45,12 +45,13 @@ const Track* scoreTrack(const mgl::Project& p, const std::string& name) {
     return nullptr;
 }
 
-mgl::Transaction programTx(const std::string& track, int program) {
+mgl::Transaction programTx(const mgl::Project& p, const std::string& track, int program) {
     mgl::TxOp op;
     op.kind = mgl::TxOpKind::AdjustTrack;
     op.track = track;
     op.program = program;
     mgl::Transaction tx;
+    tx.baseRevision = mgl::revisionOf(p);
     tx.ops.push_back(op);
     return tx;
 }
@@ -69,7 +70,7 @@ MG_TEST_MAIN(instrument_name_follows_program_check) {
     // US1: program 4 on the acoustic_piano track names electric_piano in the same transaction.
     {
         mgl::Project p = *base;
-        auto receipt = mgl::applyTransaction(p, programTx("KEYS", 4));
+        auto receipt = mgl::applyTransaction(p, programTx(p, "KEYS", 4));
         IN_CHECK(receipt.ok);
         const auto* t = planTrack(p, "KEYS");
         IN_CHECK(t->instrument == std::optional<std::string>("electric_piano") && t->program == std::optional<int>(4));
@@ -84,15 +85,15 @@ MG_TEST_MAIN(instrument_name_follows_program_check) {
     // All-or-nothing: a later failing operation leaves the name and the program as they were.
     {
         mgl::Project p = *base;
-        auto tx = programTx("KEYS", 4);
-        tx.ops.push_back(programTx("NO_SUCH_TRACK", 4).ops.front());
+        auto tx = programTx(p, "KEYS", 4);
+        tx.ops.push_back(programTx(p, "NO_SUCH_TRACK", 4).ops.front());
         IN_CHECK(!mgl::applyTransaction(p, tx).ok);
         IN_CHECK(planTrack(p, "KEYS")->instrument == std::optional<std::string>("acoustic_piano") && !planTrack(p, "KEYS")->program);
     }
     // US2: no piano with program 5 in the catalogue: the old name goes, the role stays piano.
     {
         mgl::Project p = *base;
-        IN_CHECK(mgl::applyTransaction(p, programTx("KEYS", 5)).ok);
+        IN_CHECK(mgl::applyTransaction(p, programTx(p, "KEYS", 5)).ok);
         const auto* t = planTrack(p, "KEYS");
         IN_CHECK(!t->instrument && t->role == std::optional<std::string>("piano") && t->program == std::optional<int>(5));
         auto again = mgl::compile(p.plan);
@@ -105,12 +106,12 @@ MG_TEST_MAIN(instrument_name_follows_program_check) {
     // No-op cases: the named instrument's own program keeps the name; a track without INSTRUMENT gets none.
     {
         mgl::Project p = *base;
-        IN_CHECK(mgl::applyTransaction(p, programTx("BASS", 33)).ok);
+        IN_CHECK(mgl::applyTransaction(p, programTx(p, "BASS", 33)).ok);
         IN_CHECK(planTrack(p, "BASS")->instrument == std::optional<std::string>("electric_bass"));
-        IN_CHECK(mgl::applyTransaction(p, programTx("LEAD", 80)).ok);
+        IN_CHECK(mgl::applyTransaction(p, programTx(p, "LEAD", 80)).ok);
         IN_CHECK(!planTrack(p, "LEAD")->instrument);
         // Another bass program in the catalogue: the name follows (synth_bass is program 38).
-        IN_CHECK(mgl::applyTransaction(p, programTx("BASS", 38)).ok);
+        IN_CHECK(mgl::applyTransaction(p, programTx(p, "BASS", 38)).ok);
         IN_CHECK(planTrack(p, "BASS")->instrument == std::optional<std::string>("synth_bass"));
     }
 
