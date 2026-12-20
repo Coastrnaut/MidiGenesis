@@ -43,6 +43,12 @@ QString firstRecord(const QString& run) {
     return QStringLiteral("(no record)");
 }
 
+// A file's bytes as UTF-8 text ("" when it cannot be read).
+std::string readAll(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll().toStdString() : std::string();
+}
+
 int attemptCount(const QString& run) {
     int n = 0;
     QDir cells(run + "/cells");
@@ -52,7 +58,7 @@ int attemptCount(const QString& run) {
 }
 
 // The fake Claude Code route; `weekly` is the planted weekly usage percent of every reading.
-FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0) {
+FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool fiveHourReported = true) {
     FactoryAskView::Env env;
     env.runsFolder = runs;
     env.arm = []() -> Result<fac::Arm> {
@@ -86,9 +92,10 @@ FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0) {
     // never valid at or before the last send start, and the runner counts whole seconds).
     auto tick = std::make_shared<std::atomic<std::int64_t>>(nowS());
     env.clock = [tick] { return tick->fetch_add(1); };
-    env.usage = [weekly, tick]() -> std::optional<mg::ai::UsageReading> {
+    env.usage = [weekly, tick, fiveHourReported]() -> std::optional<mg::ai::UsageReading> {
         mg::ai::UsageReading r;
-        r.fiveHourPercent = 5;
+        r.fiveHourPercent = fiveHourReported ? 5 : 0;  // MG-3770: a weekly-only reading has no five-hour figure
+        r.fiveHourReported = fiveHourReported;
         r.weeklyPercent = weekly;
         r.readAt = tick->fetch_add(1);
         r.source = "planted";
@@ -142,6 +149,7 @@ private slots:
     void planPilotRelease();
     void threeSongsNoRelease();
     void weeklyStopSendsNothing();
+    void weeklyOnlyReadingNotReported();
     void closeBeforeApproveSendsNothing();
     void shellRoutesBatchAndOpensSong();
 };
@@ -194,6 +202,25 @@ void TestFactoryAsk::threeSongsNoRelease() {
     QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
     QCOMPARE(v.sendsTotal(), 3);
     QVERIFY(!v.releaseButton()->isEnabled());
+    // MG-3770 AC-2: a reading with a session figure is written as before (no five_hour_reported field).
+    const Json u = Json::parse(readAll(v.runDir() + "/usage.json")).value();
+    QCOMPARE(u["five_hour_percent"].asDouble(-1), 5.0);
+    QVERIFY(!u.contains("five_hour_reported"));
+}
+
+// MG-3770 AC-1: a weekly-only reading is kept as five-hour not reported, never as 0%.
+void TestFactoryAsk::weeklyOnlyReadingNotReported() {
+    QTemporaryDir d;
+    FactoryAskView v(fakeEnv(d.filePath("runs"), 10.0, false));
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
+    QCOMPARE(v.sendsTotal(), 3);
+    const Json u = Json::parse(readAll(v.runDir() + "/usage.json")).value();
+    QVERIFY(u["five_hour_percent"].isNull());
+    QVERIFY(u["five_hour_reported"].isBool() && !u["five_hour_reported"].asBool(true));
+    QCOMPARE(u["weekly_percent"].asDouble(), 10.0);
 }
 
 // A planted weekly reading of 79% stops the run before any send (the MG-3662 guard holds in the batch).

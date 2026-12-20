@@ -7,7 +7,8 @@
 // every run uses a fake HOME/USERPROFILE/APPDATA holding Claude Code credentials canaries, which never appear in any
 // output, usage log or record and are left unchanged. AC-6 (owner decision 322): a weekly-only report is a valid reading
 // with no five-hour figure (recorded as not reported), weekly-only at 79% stops, and a report without the weekly figure
-// or with a malformed session line pauses.
+// or with a malformed session line pauses. MG-3773: an unreadable report is kept masked (usage-raw-<at>.txt, named in
+// the pause), a reader failure is tried once more, and two runs reading at once both get readings.
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDateTime>
@@ -19,6 +20,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include <QSet>
 #include <QTemporaryDir>
 #include <cstdio>
 #include <string>
@@ -51,7 +53,8 @@ Out run(const QString& exe, const QStringList& args, const QStringList& addEnv =
                           "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "AWS_BEARER_TOKEN_BEDROCK", "FAKE_CLAUDE_USAGE_FIXTURE",
                           "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_MODE"})
         env.remove(QString::fromLatin1(k));
-    env.remove(QStringLiteral("MG_BUILD_TOKEN_DIR"));  // the machine's quiet folder never holds a test run
+    env.remove(QStringLiteral("MG_BUILD_TOKEN_DIR"));
+    env.insert("MG_FACTORY_USAGE_RETRY_MS", "50");  // MG-3773: the one retry's wait, short in tests  // the machine's quiet folder never holds a test run
     env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
     // AC-5: Claude Code's usual credential places all point at the planted canaries.
     env.insert("HOME", gHome);
@@ -210,9 +213,13 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
             const auto lines = logLines(r);
             check(o.code == 4 && o.out.contains("factory.usage_unknown") && !QDir(r + "/cells/001/attempt-1").exists(),
                   std::string("AC-3 ") + c.name + ": paused factory.usage_unknown, nothing sent");
-            check(lines.size() == 1 && !lines[0].value("ok").toBool(true) && lines[0].value("code").toString() == c.logCode &&
-                      !lines[0].contains("five_hour_percent"),
-                  std::string("AC-3 ") + c.name + ": one failure line, no figure estimated");
+            // MG-3773: a reader failure is tried three more times (four lines, each with its reason); an API-key
+            // refusal is not retried (one line).
+            const int want = QString(c.name) == "apikey" ? 1 : 4;
+            bool linesOk = lines.size() == want;
+            for (const auto& l : lines)
+                linesOk = linesOk && !l.value("ok").toBool(true) && l.value("code").toString() == c.logCode && !l.contains("five_hour_percent");
+            check(linesOk, std::string("AC-3 ") + c.name + ": failure lines (three retries for a reader failure), no figure estimated");
             if (QString(c.name) == "apikey")
                 check(lines[0].value("api_key_variables").toArray().contains(QStringLiteral("ANTHROPIC_API_KEY")) &&
                           !read(r + "/usage-log.jsonl").contains("sk-test-not-a-key"),
@@ -246,9 +253,81 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
             Out o2 = run(ws, prepared(p, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/" + f + ".txt"});
             const auto l2 = logLines(p);
             check(o2.code == 4 && o2.out.contains("factory.usage_unknown") && !QDir(p + "/cells/001/attempt-1").exists() &&
-                      l2.size() == 1 && l2[0].value("code").toString() == "cli.usage.reader_failed",
+                      l2.size() == 4 && l2[0].value("code").toString() == "cli.usage.reader_failed",
                   std::string("AC-6: ") + f + ": paused factory.usage_unknown, nothing sent");
         }
+    }
+
+    // ---- MG-3773: the unreadable report is kept (masked), retried once; concurrent readers take turns ----
+    {
+        write(d + "/secret.txt", "Usage\nsomething went sideways for jane.doe@example.com\nkey sk-ant-oat01-PLANTEDsecret99 seen\n");
+        // AC-1, AC-3: unreadable twice: pause naming the kept file; the file is masked.
+        const QString r = d + "/run7";
+        Out o = run(ws, prepared(r, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/secret.txt"});
+        const auto lines = logLines(r);
+        const QString named = lines.isEmpty() ? QString() : lines.last().value("raw_file").toString();
+        const QByteArray kept = read(r + "/" + named);
+        check(o.code == 4 && o.out.contains("factory.usage_unknown") && o.out.contains("usage-raw-") && o.out.contains(named) &&
+                  !named.isEmpty() && named.startsWith("usage-raw-") && named.endsWith(".txt") && !QDir(r + "/cells/001/attempt-1").exists(),
+              "MG-3773 AC-1: an unreadable report pauses, nothing sent, and the pause names the kept file");
+        QSet<QString> keptFiles;
+        bool everyTry = lines.size() == 4;
+        for (const auto& l : lines) {
+            everyTry = everyTry && l.value("code").toString() == "cli.usage.reader_failed" && !l.value("reason").toString().isEmpty() &&
+                       !l.value("raw_file").toString().isEmpty();
+            keptFiles.insert(l.value("raw_file").toString());
+        }
+        check(everyTry && keptFiles.size() == 4,
+              "MG-3773 AC-1: four tries (3 s, 30 s, 60 s retries, waits replaced by the test hook), each logged with its reason and kept file");
+        check(kept.contains("something went sideways") && kept.contains("[email]") && kept.contains("[token]") &&
+                  !kept.contains("jane.doe") && !kept.contains("example.com") && !kept.contains("PLANTEDsecret99"),
+              "MG-3773 AC-3: the kept text is masked");
+        const QString status = QString::fromUtf8(read(r + "/status.json"));
+        check(status.contains(named), "MG-3773 AC-1: the pause record (status.json) names the kept file");
+
+        // AC-2: unreadable once, then a good report: the reading is recorded and the cell is sent.
+        write(d + "/garbled2.txt", "Usage\nnot yet\n");
+        const QString r3 = d + "/run9";
+        QFile::remove(d + "/garbled2.txt.used");
+        Out o3 = run(ws, prepared(r3, d + "/pool1.json"), {ok, "FAKE_CLAUDE_USAGE_ONCE=" + d + "/garbled2.txt"});
+        const auto l3 = logLines(r3);
+        check(o3.code == 0 && o3.out.contains("run done") && readerBudget(record(r3, 1, 1)) && l3.size() == 3 &&
+                  !l3[0].value("ok").toBool(true) && l3[1].value("ok").toBool(false) && l3[2].value("ok").toBool(false),
+              "MG-3773 AC-2: a report that fails once and reads on the retry gives a reading; no pause");
+
+        // AC-4: two runs reading at once both get readings (the fake garbles a read that overlaps another).
+        const QString a = d + "/run10a", b = d + "/run10b";
+        const QStringList aArgs = prepared(a, d + "/pool1.json"), bArgs = prepared(b, d + "/pool1.json");
+        auto start = [&](const QStringList& args, QProcess& p) {
+            QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+            for (const QString& k : env.keys())  // every credential-looking variable, as run() removes them
+                if (k.startsWith("ANTHROPIC_", Qt::CaseInsensitive) || k.startsWith("CLAUDE_CODE_", Qt::CaseInsensitive) ||
+                    k.startsWith("AWS_", Qt::CaseInsensitive) || k.startsWith("FAKE_CLAUDE_", Qt::CaseInsensitive) ||
+                    k.compare("MG_BUILD_TOKEN_DIR", Qt::CaseInsensitive) == 0)
+                    env.remove(k);
+            env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
+            env.insert("HOME", gHome);
+            env.insert("USERPROFILE", gHome);
+            env.insert("APPDATA", gHome + "/AppData/Roaming");
+            env.insert("LOCALAPPDATA", gHome + "/AppData/Local");
+            env.insert("MG_FACTORY_USAGE_RETRY_MS", "0");
+            env.insert("FAKE_CLAUDE_USAGE_FIXTURE", d + "/ok.txt");
+            env.insert("FAKE_CLAUDE_USAGE_BUSY", d + "/usage-busy.marker");
+            p.setProcessEnvironment(env);
+            p.start(ws, args);
+        };
+        QProcess pa, pb;
+        start(aArgs, pa);
+        start(bArgs, pb);
+        const bool fa = pa.waitForFinished(180000), fb = pb.waitForFinished(180000);
+        const QString outA = QString::fromUtf8(pa.readAllStandardOutput()), outB = QString::fromUtf8(pb.readAllStandardOutput());
+        gAllOutput += outA + outB;
+        check(fa && fb && pa.exitCode() == 0 && pb.exitCode() == 0 && readerBudget(record(a, 1, 1)) && readerBudget(record(b, 1, 1)),
+              "MG-3773 AC-4: two runs reading usage at once both get readings and send");
+        if (!(pa.exitCode() == 0 && pb.exitCode() == 0))
+            std::printf("AC-4 detail: a=%d b=%d\n--a--\n%s\n--b--\n%s\n--aerr--\n%s\n--berr--\n%s\n", pa.exitCode(), pb.exitCode(),
+                        outA.toUtf8().constData(), outB.toUtf8().constData(), pa.readAllStandardError().constData(),
+                        pb.readAllStandardError().constData());
     }
 
     // ---- AC-4: without the flag nothing is read; the Qt-free program refuses the flag ----
