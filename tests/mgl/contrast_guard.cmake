@@ -1,6 +1,7 @@
 # MG-3756 AC-3 (mgl.arrange.contrast_guard): the contrast readout is report only. No CHART or metric source reads it: none of
 # src/analysis (all of it, the CHART and every metric), src/mgl/chart*.cpp, src/mgl/*metric*.cpp or src/cli/studio/studio_chart.cpp names contrast.h or sectionContrast. A planted file that names it
 # must be caught, so the check is not vacuous.
+cmake_minimum_required(VERSION 3.25)
 if(NOT DEFINED SRC OR NOT DEFINED WORK)
     message(FATAL_ERROR "contrast_guard: pass -DSRC=<source dir> -DWORK=<scratch dir>")
 endif()
