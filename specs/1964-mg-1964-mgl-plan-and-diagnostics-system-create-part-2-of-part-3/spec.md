@@ -8,6 +8,14 @@
 
 **Input**: User description: "Plan repair turn payload: full typed diagnostics in repair turns. When the song-session planner refuses a model's first plan reply and sends its one repair turn, the repair request (kit prompt versions 2 and 3) must carry the full diagnostic message of every failed check, its hint, the rejected plan text as the model wrote it (bounded), and the minimal conflict set with hard or soft labels. The historical MG-593 v1 repair wording stays byte for byte. A new prompt catalogue version (plan.repair v3) holds the wording; earlier pins never change." AC-3: A plan repair turn sends the full diagnostic message, the hint, the rejected plan and the minimal conflict set with hard or soft labels. Test `ai.repair_turn_payload` [fail: the repair turn sends only the code]. Source CAP-0409 (part 3), actor system, artifact MGL plan and diagnostics.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: In which order do the parts of the repair turn appear? → A: Failed checks (code, location, message, required), then the conflict set (hard lines, then soft lines), then the rejected plan in a fenced block, then the lint report, then the closing instruction (lead default, autonomous run).
+- Q: Do the stored plan events or the repair report change shape? → A: No; only the request text (and so its recorded digest) changes; event fields, the MG-1982 repair report and the attempt history are unchanged.
+- Q: Does a person's local repair of a refused plan (no provider) use the new payload? → A: No; it sends nothing, so it is out of scope.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The model sees everything it needs to fix its plan (Priority: P1)
