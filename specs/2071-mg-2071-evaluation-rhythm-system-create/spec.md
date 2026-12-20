@@ -58,17 +58,19 @@ As a musician generating lo-fi hip-hop, I want the snare on beat 2 placed slight
 - A section of one beat or less: the roll replaces the hats of its last beat only.
 - Non-4/4 bars: the roll covers the last beat of the section's last bar (8 onsets per beat); the late snare applies only to the second beat of simple-metre bars with four beats.
 - Locked tracks and user requests that name other drum strategies still get the step only when the preset is trap or lo-fi hip-hop and the track is a Drums track.
-- Notes of other drum instruments (kick, snare fill, toms, crash) in the roll beat are kept.
+- Notes of other drum instruments (kick, snare fill, toms, crash, open hat) in the roll beat are kept.
+- A section that repeats an earlier section's material (shared-section copy) gets its roll from the step itself, applied after the copy, so the song's last section never ends in a roll.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: For the trap preset, after the song is assembled, every Drums track replaces the closed hi-hat onsets in the last beat of each section that is followed by another section, and that has at least one hi-hat onset, with 8 closed hi-hat onsets on the 32nd-note grid of that beat, velocities rising from soft to loud.
+- **FR-001**: For the trap preset, after the song is assembled, every Drums track replaces the closed and pedal hi-hat onsets (open hats kept) in the last beat of each section that is followed by another section, and that has at least one closed or pedal hi-hat onset, with 8 closed hi-hat onsets on the 32nd-note grid of that beat, velocities rising from soft to loud.
 - **FR-002**: For the lo-fi hip-hop preset, the existing light sixteenth swing (ratio 13:11, about 1.18) is kept; a test pins the ratio to 1.1..1.3.
 - **FR-003**: For the lo-fi hip-hop preset, every snare onset on beat 2 of a four-beat simple-metre bar in a Drums track moves late by a 32nd of a beat; snares on beat 4 stay on the grid.
 - **FR-004**: The two steps carry an explicit version note: the song's metadata records `drum_idioms` = `mg-2071-v1` for those two presets only, and the generation report gains one note naming the step.
 - **FR-005**: Every other preset produces byte-identical output; the shared drum engines are not changed.
+- **FR-007**: The steps take no random draws; the same request and seed give the same bytes.
 - **FR-006**: The trap and lo-fi hip-hop measured preset bands and the preset hash golden are re-measured with their writers, and the change is recorded as an intended preset version change.
 
 ### Key Entities
@@ -88,4 +90,5 @@ As a musician generating lo-fi hip-hop, I want the snare on beat 2 placed slight
 - "A roll of 32nd notes or triplets" is met with 32nd notes (8 per beat); triplets are not used.
 - "Slightly late" is a 32nd of a beat (15 ticks at 480 per beat, about 25 ms at the preset's 74 BPM), a common lazy-snare offset well under a sixteenth.
 - The change applies to the presets' generated output by default (it is the preset's idiom), not behind a switch; the version note marks it.
+- MG-2073 (drums follow the bass, opt-in) changes kicks only and runs earlier in the pipeline; the two steps touch hi-hats and snares only, so they do not conflict.
 - MCP and studio routes that compose from a preset get the same steps, because they share the pipeline.
