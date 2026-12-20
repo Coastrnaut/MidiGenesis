@@ -442,3 +442,12 @@ add_test(NAME core.workspace_guard_ack_core COMMAND mg_core_tests workspace_guar
 set_tests_properties(backlog.cap_0543.ac01_atomic_under_injected_post_apply_failure backlog.cap_0543.ac02_verify_checkpoint_origin
                      backlog.cap_0543.ac03_exact_restore_and_draft_isolation backlog.cap_0543.ac04_report_cross_role_harmony_clashes
                      core.workspace_guard_ack_core PROPERTIES PASS_REGULAR_EXPRESSION "workspace_guards_check [a-z]+: OK" TIMEOUT 300)
+
+# MG-1938: locality count (notes outside the declared tracks and bars that differ from the base, with the denominator)
+# over fixture edits and a planted change. Secondary by-construction measure. The fault recovery tally is
+# backlog.cap_0392.ac01_fault_recovery_tally (tests/fault_injection.cmake).
+mg_test_program(mg_core_tests workspace_locality_check workspace/locality/locality_check.cpp)
+target_link_libraries(workspace_locality_check PRIVATE mg_core)
+mg_apply_flags(workspace_locality_check)
+add_test(NAME backlog.cap_0392.ac01_locality_count COMMAND mg_core_tests workspace_locality_check)
+set_tests_properties(backlog.cap_0392.ac01_locality_count PROPERTIES PASS_REGULAR_EXPRESSION "workspace_locality_check: OK" TIMEOUT 300)
