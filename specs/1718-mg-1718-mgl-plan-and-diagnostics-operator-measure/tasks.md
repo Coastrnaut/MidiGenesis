@@ -22,7 +22,7 @@ Tests are requested by the spec (SC-004: `backlog.cap_0262.ac01_audit_chain_dete
 **Independent test**: three rows, edit row 2's output tokens, validate reports broken at 2; untouched reports intact.
 
 - [ ] T007 [US1] `src/cli_ws/ws_cli.cpp` cmdValidate: read all audit rows, run verifyAuditChain, add problem `audit_chain_broken: provider audit row S: <reason>` when broken, text line `audit chain: ...` and JSON `auditChain` object per contract
-- [ ] T008 [US1] Test `tests/workspace_qt/test_ws_cli_audit_chain.cpp`: intact three-row chain (exit 0, intact, chained 3); each append-time field of row 2 edited in turn and the last row edited → broken at that row, exit 5; deleted row 2 → broken at 3; swapped rows → broken at 2; planted negative: a validate result ignoring the chain is shown to differ
+- [ ] T008 [US1] Test `tests/workspace_qt/test_ws_cli_audit_chain.cpp`: intact three-row chain (exit 0, intact, chained 3); each append-time field of row 2 edited in turn and the last row edited → broken at that row, exit 5; deleted row 2 → broken at 3; swapped rows → broken at 2; the database file SHA-256 is equal before and after every validate (FR-009); planted negative: a validate result ignoring the chain is shown to differ
 - [ ] T009 [US1] Register in `tests/workspace_cli.cmake`: `mg_add_qtest(mg_qt_tests test_ws_cli_audit_chain ...)` linked to mg_ws_cli and Qt6::Sql, plus `backlog.cap_0262.ac01_audit_chain_detects_edit` on the edited-row case
 
 ## Phase 4: User Story 2 - link edits found (P2)
