@@ -1,6 +1,6 @@
 # Implementation Plan: a v4 gate that cannot measure refuses the edit
 
-**Branch**: `feat/mg-3716-3718-v4-gates` | **Date**: 2026-12-19 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/mg-3724-3725-relock` | **Date**: 2026-12-19 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
@@ -8,6 +8,14 @@ The gate table of the v4 side of `target check` turns every `not_measured` row i
 `<gate>_not_measured`, and the same name in v4's reasons. The hook row without a definition becomes an ordinary
 `not_measured` row so it takes the same path (`hook_not_measured`). `target score`, the v1 side and `editGates` keep
 building their gate tables as today.
+
+Research §25 update (FR-007, FR-008): the parent-relative gate_term row in `parentRows` sorts each gate term by what the
+parent and the edit can measure: unknown in both → not applied and named; known in the parent, unknown in the edit →
+row not_measured (so the v4 switch refuses it as `gate_term_not_measured`), named; unknown in the parent, known in the
+edit → applied to the edit's own band (outside → moved list, kind "outside the band (not measured in the parent)").
+A gate row carries an optional named list that the gate table writes as the row's `not_measured` key only when set.
+`checkTarget` asks `songJson` to name the v1 side's unknown gate terms; `target score` does not, so its bytes stay.
+`creditFamilies` (MG-3724) returns the parent's own GRADED when every credited family value equals the parent's.
 
 ## Technical Context
 
@@ -25,7 +33,7 @@ V targeted tests, VI honest reporting (no silent pass), VII synthetic fixtures. 
 ## Project Structure
 
 ```text
-src/analysis/v4_target.cpp        # gateJson(refuseUnmeasured), songJson flag, hook row
+src/analysis/v4_target.cpp        # gateJson(refuseUnmeasured), songJson flags, hook row, gate_term by parent (§25), credit guard
 src/cli/target_cli.cpp            # help line
 docs/cli/README.md                # one sentence
 tests/analysis/v4_target_check.cpp, tests/analysis/CMakeLists.txt
