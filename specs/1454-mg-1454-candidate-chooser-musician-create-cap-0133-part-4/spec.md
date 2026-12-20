@@ -11,6 +11,23 @@ AC-5: When an approved change makes a disjoint candidate stale, the inbox offers
 base and keeps the original's stale outcome in history; a sibling whose scope overlaps the approval or a lock is refused
 a re-preview with the reason. Test gui.approval_inbox.replacement_preview."
 
+## Clarifications
+
+### Session 2026-12-20
+
+Resolved with reversible defaults under the standing autonomy rule, no owner question.
+
+- Q: Which items count as stale? → A: The inbox's existing rule: a waiting candidate whose version is no longer the head
+  of the session's branch.
+- Q: Who is named as the source of the replacement? → A: The original's role, provider profile, model label and mock
+  flag; the replacement is the same work, carried over, never a new provider result.
+- Q: Which keyboard shortcut opens the action? → A: Alt+P ("Preview replacement"), beside Alt+A, Alt+R and Alt+C.
+- Q: How is a reason written? → A: The conflict kind and its detail, e.g. "write Keys@9" or "lock Keys", one per
+  reason, joined with "; ".
+- Q: How is the link between original and replacement shown? → A: In the row text: the original ends with
+  "replaced by <first 12 characters of the replacement's record>", the replacement with "replaces <first 12 of the
+  original>".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Carry a disjoint candidate onto the new version (Priority: P1)
@@ -71,7 +88,7 @@ other; and once more with the other candidate's track locked after the approval.
 - **FR-004**: The original MUST stay listed in the inbox as stale with the replacement it led to; the replacement is
   listed with the candidate it replaces. Approving the original stays refused as stale.
 - **FR-005**: The panel MUST offer the action for the selected stale candidate (button and keyboard shortcut) and state
-  the outcome (offered, with the replacement, or refused, with the reasons) in its status line.
+  the outcome (offered, with the replacement, or refused, with the reasons) in its status line; the shortcut is Alt+P.
 - **FR-006**: Only the person asks for a replacement preview; nothing is sent to a provider and nothing is approved by it.
 
 ### Key Entities

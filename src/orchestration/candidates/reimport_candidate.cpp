@@ -140,8 +140,8 @@ std::optional<std::string> originFromManifest(const std::string& midiPath, const
     const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     auto j = Json::parse(text);
     if (!j.ok() || !j->isObject()) return std::nullopt;
-    const Json& w = (*j)["workspace"];
-    const Json& r = (*j)["revision"];
+    const Json& w = j.value()["workspace"];
+    const Json& r = j.value()["revision"];
     if (!w.isString() || !r.isString() || w.asString() != workspace || r.asString().empty()) return std::nullopt;
     return r.asString();
 }
