@@ -1575,6 +1575,7 @@
       "menu_action": "action:actionTrackMixer",
       "controls": [
         "control:trackMixerDock/mixerTable",
+        "control:trackMixerDock/mixerExclusiveSolo",
         "control:trackMixerDock/mixerResetPreview",
         "control:trackMixerDock/mixerMeterReset"
       ]
@@ -2328,6 +2329,7 @@
         "function:MainWindow::MainWindow",
         "function:MainWindow::askAboutUnsavedSong",
         "function:MainWindow::askCloseAfterFailedSave",
+        "function:MainWindow::build",
         "function:MainWindow::exportBundleTo",
         "function:MainWindow::importMidiFile",
         "function:MainWindow::newSongCommand",
@@ -4912,6 +4914,21 @@
       "focusable": true
     },
     {
+      "id": "control:trackMixerDock/mixerExclusiveSolo",
+      "owner": "dock:trackMixerDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Solo only this track",
+      "tool_tip": "",
+      "accessible_name": "Solo only this track",
+      "spoken_name": "Solo only this track",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:trackMixerDock/mixerResetPreview",
       "owner": "dock:trackMixerDock",
       "type": "QPushButton",
@@ -6618,7 +6635,7 @@
     "menus": 9,
     "actions": 82,
     "docks": 16,
-    "controls": 232,
+    "controls": 233,
     "dialogs": 66
   }
 }
