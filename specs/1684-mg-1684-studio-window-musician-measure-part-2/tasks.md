@@ -18,7 +18,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Build and run the new test, `gui.simple_mode` tests and the shell_simple core check
+- [X] T006 Build and run the new test, `gui.simple_mode` tests and the shell_simple core check
 
 ## Dependencies
 
