@@ -7,6 +7,7 @@
 #include <QtTest>
 
 #include "../support/mock_http_server.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/qt/llm.h"
 
 using namespace mg;
@@ -211,6 +212,7 @@ void TestProviderLocal::timeoutAndCancel() {
     QTcpServer probe;
     probe.listen(QHostAddress::LocalHost, 0);
     const quint16 port = probe.serverPort();
+    mg::ai::registerPlantedStandInPort(port);  // MG-3774: a planted (refusing) stand-in, not a live model
     probe.close();
     // Windows retries SYNs to a closed loopback port for ~2 s, so allow well beyond that before the deadline.
     OpenAiCompatibleProvider dead(localCfg(QString("http://127.0.0.1:%1/v1").arg(port), 15000));

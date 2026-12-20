@@ -16,6 +16,7 @@
 #include <QElapsedTimer>
 
 #include "../support/mock_http_server.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/credentials.h"
@@ -78,6 +79,7 @@ public:
             if (probe.listen(QHostAddress::LocalHost, p)) {
                 probe.close();
                 port_ = p;
+                mg::ai::registerPlantedStandInPort(p);  // MG-3774: a planted (refusing) stand-in, not a live model
             }
         }
     }
@@ -310,6 +312,7 @@ void TestLocalCompatible::noServerRunningIsTyped() {
 void TestLocalCompatible::refusedGetMakesOneAttempt() {
     QTcpServer dropper;
     QVERIFY(dropper.listen(QHostAddress::LocalHost, 0));
+    mg::ai::registerPlantedStandInPort(dropper.serverPort());  // MG-3774: a planted stand-in
     int connections = 0;
     QObject::connect(&dropper, &QTcpServer::newConnection, &dropper, [&] {
         while (QTcpSocket* s = dropper.nextPendingConnection()) {
