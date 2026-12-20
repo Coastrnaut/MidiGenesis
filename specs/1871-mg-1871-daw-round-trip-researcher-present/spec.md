@@ -71,7 +71,7 @@ that `studio export --format mid` writes for the same song, read with `studio me
 
 - **FR-001**: `studio metrics` MUST accept the option `--smf-roundtrip`.
 - **FR-002**: With the option, the song MUST be written as the same Standard MIDI File bytes `studio export --format mid`
-  writes for the same revision, and read back with the same reader `studio metrics --input FILE.mid` uses.
+  writes for the same revision with no further options, and read back with the same reader `studio metrics --input FILE.mid` uses.
 - **FR-003**: The result MUST carry a round-trip block (schema `mg.studio.smf_roundtrip_metrics/1`) with one row per
   registered metric in registry order: `id`, `original` (number or null), `reread` (number or null), `changed`
   (true when exactly one side is unknown or both are known and differ).
@@ -96,7 +96,8 @@ that `studio export --format mid` writes for the same song, read with `studio me
 
 ### Measurable Outcomes
 
-- **SC-001**: On the example plan, 133 of 133 registered metrics appear in the table, and at least 1 is marked changed.
+- **SC-001**: On the example plan, every registered metric (133 today) appears in the table exactly once, and at least
+  1 is marked changed.
 - **SC-002**: 100% of re-read values equal the metrics of the exported file read on its own; 100% of original values equal
   the song's own metrics.
 - **SC-003**: The planted comparison of the song with itself shows 0 changed metrics and is reported by the test as a
