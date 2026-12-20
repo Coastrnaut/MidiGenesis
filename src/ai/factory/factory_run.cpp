@@ -107,6 +107,14 @@ std::optional<UsageReading> typedInReading(const fs::path& run) {
     return r;
 }
 
+// The before/after part of a budget receipt. MG-3769: a reading without a five-hour figure records it as not reported.
+Json readingJson(const UsageReading& r) {
+    Json j(JsonObject{{"five_hour_percent", r.fiveHourReported ? Json(r.fiveHourPercent) : Json()},
+                      {"weekly_percent", Json(r.weeklyPercent)}, {"read_at", Json(r.readAt)}});
+    if (!r.fiveHourReported) j["five_hour_reported"] = Json(false);
+    return j;
+}
+
 UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std::int64_t now, std::optional<std::int64_t> lastSend,
                       std::int64_t sendsStarted) {
     UsageReading r = j.value_or(UsageReading{});
@@ -120,7 +128,7 @@ UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std:
                 "minutes and not after a send); nothing was sent"};
     if (r.weeklyPercent >= kCliWeeklyStopPercent)
         return {"stopped", "cli.usage.weekly_stop", "weekly usage is at or above the 79% stop; the run stops"};
-    if (r.fiveHourPercent >= arm.pauseLimit)
+    if (r.fiveHourReported && r.fiveHourPercent >= arm.pauseLimit)  // MG-3769: a weekly-only report has no five-hour figure
         return {"paused", "cli.usage.five_hour_pause", "five-hour usage is at or above the pause limit; nothing was sent"};
     UsageCheck ok;
     ok.reading = r;
@@ -628,12 +636,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             }
             auto u = checkUsage(reading, arm, now(), lastSend, seq);
             if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message; return kStop; }
-            Json before(JsonObject{{"five_hour_percent", Json(u.reading.fiveHourPercent)}, {"weekly_percent", Json(u.reading.weeklyPercent)},
-                                   {"read_at", Json(u.reading.readAt)}});
+            Json before = readingJson(u.reading);
             budget = Json(JsonObject{{"receipt_id", Json("usage:" + sha256Hex(before.dump()))}, {"usage_before", before},
                                      {"usage_source", Json(opt.usage ? (u.reading.source.empty() ? std::string("reader") : u.reading.source)
                                                                      : std::string("entered"))}});
-            if (u.reading.source == "cli-usage-text")  // owner decision 218: the /usage text is the audit source, undocumented
+            // owner decision 218: the /usage text is the audit source, undocumented (MG-3769: the CLI runner's reader too)
+            if (u.reading.source == "cli-usage-text" || u.reading.source == "reader")
                 budget["source_documented"] = Json(false);
         }
         return kGo;
@@ -740,9 +748,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 }
                 settled = after && validateUsageReading(*after).ok();
                 Json b = rec["budget"];
-                b["usage_after"] = settled ? Json(JsonObject{{"five_hour_percent", Json(after->fiveHourPercent)},
-                                                             {"weekly_percent", Json(after->weeklyPercent)}, {"read_at", Json(after->readAt)}})
-                                           : Json();
+                b["usage_after"] = settled ? readingJson(*after) : Json();
                 b["settled"] = Json(settled);
                 rec["budget"] = b;
             }

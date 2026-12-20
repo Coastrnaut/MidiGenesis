@@ -541,11 +541,12 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
 Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const UsageReading& reading, const Json& cell,
                          const std::string& replySha256, const std::string& failureCode, const std::string& effort,
                          std::int64_t startedAt) {
-    const Json usage(JsonObject{{"five_hour_percent", reading.fiveHourPercent},
-                                {"weekly_percent", reading.weeklyPercent},
-                                {"read_at", isoTime(reading.readAt)},
-                                {"age_seconds", startedAt - reading.readAt},
-                                {"source", reading.source}});
+    Json usage(JsonObject{{"five_hour_percent", reading.fiveHourReported ? Json(reading.fiveHourPercent) : Json()},
+                          {"weekly_percent", reading.weeklyPercent},
+                          {"read_at", isoTime(reading.readAt)},
+                          {"age_seconds", startedAt - reading.readAt},
+                          {"source", reading.source}});
+    if (!reading.fiveHourReported) usage["five_hour_reported"] = Json(false);  // MG-3769: a weekly-only report
     return Json(JsonObject{
         {"schema", "mg.studio_cli_call/1"},
         {"call_number", callNumber},

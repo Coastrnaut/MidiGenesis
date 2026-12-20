@@ -46,8 +46,8 @@ const char* kUsage =
     "            [--protocol-sha256 H --pin-lock-sha256 H (study only)] [--dialect funk|industrial|mixed]\n"
     "            [--cap-usd-eq X --cell-worst-usd-eq W (pinned in the plan; run and rerun keep it)]\n"
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
-    "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)]\n"
-    "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR]\n"
+    "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)] [--auto-usage]\n"
+    "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR] [--auto-usage]\n"
     "       factory release --run DIR --author NAME\n"
     "       factory usage --run DIR --five-hour P --weekly P\n"
     "       factory consent --run DIR --plan-sha256 SHA\n"
@@ -56,8 +56,10 @@ const char* kUsage =
     "       factory watch --run DIR [--once] [--stall-minutes 1..240]\n"
     "       factory cells --run DIR | --check FILE   (MG-3526: each cell's charge, estimate, settings and state)\n"
     "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
-    "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H]\n"
-    "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n";
+    "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H] [--auto-usage]\n"
+    "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n"
+    "       (--auto-usage, midigenesis_ws only: read Claude Code's usage report before and after every send instead of a\n"
+    "        typed `factory usage` reading; the 79% weekly stop and the five-hour pause still apply; a failed reading pauses)\n";
 
 std::optional<long long> number(const std::string& s) {
     if (s.empty() || s.size() > 12) return std::nullopt;
@@ -118,7 +120,8 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
 }
 
 // MG-3690: `factory interleave`: the cells of 2..16 runs in one seeded order (specs/3690-mg-3690-factory-interleaved-order).
-int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out, std::ostream& err, const HostRoutes& routes) {
+int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out, std::ostream& err, const HostRoutes& routes,
+                      const UsageReaderMaker& usageReader) {
     if (!opt.count("--plan") || !opt.count("--out")) return refuse(err, "cli.usage", "interleave needs --plan INTERLEAVE.json and --out DIR");
     for (const char* k : {"--pilot", "--run", "--arm", "--pool", "--cell", "--jobs", "--detach"})
         if (opt.count(k))
@@ -152,6 +155,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     }
     io.base.programSha256 = mg::envelope::programSha256(factoryProgram());
     io.base.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
+    if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir);  // MG-3769: one usage log in --out
     const fac::RunLoader loader = [](const fac::InterleaveRun& r) -> Result<fac::LoadedRun> {
         fac::LoadedRun l;
         auto arm = fac::readArm(r.arm);
@@ -189,7 +193,7 @@ HostRoutes mockOnlyRoutes() {
 }
 
 int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, const HostRoutes& routes,
-                      const Detacher& detach) {
+                      const Detacher& detach, const UsageReaderMaker& usageReader) {
     if (args.empty() || args[0] == "--help" || args[0] == "-h") {
         (args.empty() ? err : out) << kUsage;
         return args.empty() ? 2 : 0;
@@ -199,7 +203,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                                                  "--weekly", "--plan-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check"};
-    static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
+    static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended",
+                                               "--auto-usage"};
     if (const std::string twice = firstRepeatedOption(args, 1); !twice.empty())  // MG-1646: no option of the batch runner repeats
         return refuse(err, "cli.usage", repeatedOptionMessage(twice, "factory " + sub));
     std::map<std::string, std::string> opt;
@@ -210,7 +215,10 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         ++i;
     }
     auto has = [&](const char* k) { return opt.count(k) > 0; };
-    if (sub == "interleave") return interleaveCommand(opt, out, err, routes);
+    if (has("--auto-usage") && !usageReader)  // MG-3769 FR-010: the reader runs Claude Code, which this program never starts
+        return refuse(err, "factory.route_unavailable",
+                      "--auto-usage runs in midigenesis_ws factory (this program has the mock route only and reads no usage); nothing was sent");
+    if (sub == "interleave") return interleaveCommand(opt, out, err, routes, usageReader);
     if (sub == "cells" && has("--check")) {  // MG-3526: checks an exported cells file; never reads a run
         if (has("--run")) return refuse(err, "cli.usage", "give --run DIR or --check FILE, not both");
         auto text = platform::readLimited(pathFromUtf8(opt["--check"]), std::size_t{256} << 20);
@@ -396,6 +404,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         return 0;
     }
     ro.attended = !has("--unattended");
+    if (has("--auto-usage")) ro.usage = usageReader(opt, run);  // MG-3769: before and after every send; the guard is unchanged
     ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
     auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);
