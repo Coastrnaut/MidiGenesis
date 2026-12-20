@@ -114,7 +114,7 @@ are returned.
 - **FR-001**: The planner's plan check MUST scan the whole extracted MGL plan text (TITLE, names, comments, every line)
   for imitation phrases and, when a deny list is given, for listed entries, before the plan can be accepted.
 - **FR-002**: Every hit MUST give a refusal reason with code `plan.artist_reference`, the location `line N`, and a
-  message naming the matched phrase or list entry; the check result is then not ok and carries no draft, so the plan is
+  message quoting the matched text as written in the plan (at most 80 bytes); the check result is then not ok and carries no draft, so the plan is
   not realised.
 - **FR-003**: Matching MUST be case-insensitive (ASCII) and whole-word: the characters before and after a match are not
   letters or digits; whitespace inside an entry matches any run of spaces or tabs.
