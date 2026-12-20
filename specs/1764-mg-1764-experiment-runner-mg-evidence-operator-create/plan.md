@@ -68,6 +68,7 @@ tools/evidence/kit/records/replay.cpp      # fresh replay workspace; receipt che
 tests/evidence/g005/g005_main.cpp          # mg_evidence_g005: mg_evidence + cell_peek/1 (test only)
 tests/evidence/g005/cells.cmake            # the acceptance script
 tests/evidence/g005/peek-def.json          # planted definition (three cells)
+tests/evidence/g005/mock-two.json          # planted definition (two transport-using cells, replay part)
 tests/evidence/CMakeLists.txt              # registration
 ```
 
