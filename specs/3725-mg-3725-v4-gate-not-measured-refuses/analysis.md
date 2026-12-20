@@ -23,3 +23,19 @@
 
 Constitution: no issues (Qt-free core, deterministic, honest reporting: no unmeasured gate passes unnamed; terms unknown in the parent named, not applied).
 Metrics: 8 FR + 4 SC, 14 tasks, coverage 100%, 0 critical/high/medium, 4 low. Next action: implement.
+
+## Re-analysis after research's ruling of 2026-12-20
+
+| ID | Category | Severity | Location | Summary | Resolution |
+|---|---|---|---|---|---|
+| I1 | Inconsistency | LOW | plan.md:9-10 | "editGates keep building their gate tables as today" predated the ruling | Fixed: notes the case-b exception |
+
+| Requirement | Tasks |
+|---|---|
+| FR-003 (amended) | T016, T019 |
+| FR-009 | T018, T020 |
+| FR-010 | T017, T019, T020 |
+| SC-001b | T020 |
+| SC-003 | research's next §9 rerun |
+
+Metrics: 10 FR + 5 SC, 22 tasks, coverage 100%, 0 critical/high/medium, 1 low (fixed). Next action: implement T016-T022.

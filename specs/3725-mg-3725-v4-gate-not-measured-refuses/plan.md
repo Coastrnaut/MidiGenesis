@@ -7,7 +7,7 @@
 The gate table of the v4 side of `target check` turns every `not_measured` row into a refusal: status `fail`, detail
 `<gate>_not_measured`, and the same name in v4's reasons. The hook row without a definition becomes an ordinary
 `not_measured` row so it takes the same path (`hook_not_measured`). `target score`, the v1 side and `editGates` keep
-building their gate tables as today.
+building their gate tables as today, except that case b fails in both check and editGates (ruling of 2026-12-20, below).
 
 Research §25 update (FR-007, FR-008): the parent-relative gate_term row in `parentRows` sorts each gate term by what the
 parent and the edit can measure: unknown in both → not applied and named; known in the parent, unknown in the edit →
