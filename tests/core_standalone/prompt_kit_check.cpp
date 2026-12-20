@@ -54,6 +54,8 @@ const Pin kPins[] = {
     {"plan.names.user", 1, "9e7bd0b8bd7c72b8fe9785a3775d549c7f75ab4f3cb7c33de47341040b451f5b"},
     {"plan.repair", 1, "31d64cba3b4c771aed5dc704e213185de5c58856656b486c00c1e955f5ef1edf"},
     {"plan.repair", 2, "dec69b6852861a8af1d4af58bad63cc710cca98c041a7f39d7c166013334980c"},
+    // MG-1964: the repair turn with the hard/soft conflict set and the rejected plan (new; no earlier pin changed).
+    {"plan.repair", 3, "0000000000000000000000000000000000000000000000000000000000000000"},
     {"plan.system", 1, "89179adc288f70af44bec5c387f99a6ceed1a7e37768f8c367db680a3e5b82d9"},
     {"plan.system", 2, "675f49586b41180f7045c757a2bd396bf7a7811419ded0674bbf8f9b69c7ae17"},
     // MG-628 songwriter guide entries (new; no earlier pin changed): .autonomy/evidence/MG-628/README.md.
