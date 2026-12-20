@@ -1,7 +1,0 @@
-{
-  "schema": "mg.evidence.sealed_entries/1",
-  "date": "2026-12-20",
-  "reason": "holdout_sealed",
-  "ids": ["E43", "E63"],
-  "source": "CLAUDE.md, freeze transition: \"E43/E63 not_run holdout_sealed\"; research ruling on MG-2084, 2026-12-20 (registry.json stays unchanged)"
-}
