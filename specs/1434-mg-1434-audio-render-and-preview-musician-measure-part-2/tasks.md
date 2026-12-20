@@ -19,7 +19,7 @@
 **Independent test**: `gui.midi_input.reconnect_same_name`.
 
 - [ ] T005 [US1] In src/gui/midi_recorder.cpp/.h turn the reconnect mode on at `arm`, off at `disarm`; on Lost → Connected with reason "reconnected" while armed set status "MIDI input <name> is back: <track> is armed on it again (<latencyText>)" (FR-003, FR-005)
-- [ ] T006 [US1] Write tests/gui/test_midi_input_reconnect.cpp: armed replug of "Keys A" reopens it once with no other open; "Keys B"/"Keys A (2)" only → stays Lost; next take records into the armed track; latency shown equals the median of injected delays; "not measured yet" without messages
+- [ ] T006 [US1] Write tests/gui/test_midi_input_reconnect.cpp: armed replug of "Keys A" reopens it once with no other open; "Keys B"/"Keys A (2)" only → stays Lost; next take records into the armed track; latency shown equals the median of injected delays; "not measured yet" without messages; a reconnect never starts a take (spec Edge Cases)
 - [ ] T007 [US1] Register CTest alias `gui.midi_input.reconnect_same_name` in tests/qt/CMakeLists.txt (offscreen, timeout)
 
 ## Phase 4: User Story 2 - nothing reopens when unarmed (P1)
