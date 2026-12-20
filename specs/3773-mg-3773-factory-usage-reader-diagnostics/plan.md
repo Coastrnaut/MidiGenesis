@@ -9,7 +9,8 @@ in the usage-log line. `UsageReading` gains `failureNote`: a failed reading (nev
 runner why. `checkUsage` adds that note to the `factory.usage_unknown` pause message. The studio route's `readUsage`
 takes a machine-wide turn (a lock file in the temporary folder) around the report run, and, when asked to keep raw
 reports, saves the masked text of an exit-0 report that cannot be read as `usage-raw-<at>.txt`. The factory reader
-(midigenesis_ws) asks to keep raw reports, retries once after 3 seconds on `cli.usage.reader_failed`, and returns the
+(midigenesis_ws) asks to keep raw reports, retries after 3, 30 and 60 seconds on `cli.usage.reader_failed` (`kUsageRetryWaitsMs`, amendment
+2026-12-20; `MG_FACTORY_USAGE_RETRY_MS` replaces every wait in tests; each try is its own usage-log line), and returns the
 failure note naming the saved file. The fake Claude Code gains `FAKE_CLAUDE_USAGE_ONCE` (a report for the first call
 only).
 
@@ -38,12 +39,12 @@ Post-design re-check: pass.
 
 ```text
 include/midigenesis/ai/cli_send_guard.h      # UsageReading::failureNote
-include/midigenesis/ai/cli_usage_reader.h    # maskUsageReport, kUsageRawCapBytes, usageLogEntry(raw_file)
+include/midigenesis/ai/cli_usage_reader.h    # maskUsageReport, kUsageRawCapBytes, kUsageRetryWaitsMs, usageLogEntry(raw_file)
 src/ai/cli_usage_reader.cpp
 src/ai/factory/factory_run.cpp               # checkUsage names the note
 include/midigenesis/qt/cli_studio_route.h    # setKeepRawUsageReport, lastUsageRawFile
 src/qt/cli_studio_route.cpp                  # machine-wide turn; raw file
-src/cli_ws/factory_host.cpp                  # retry once; failure note
+src/cli_ws/factory_host.cpp                  # retries on the schedule; failure note
 tests/tools/fake_claude_cli.cpp              # FAKE_CLAUDE_USAGE_ONCE
 tests/ai/cli_usage_reader_check.cpp, tests/cli/factory/test_factory_auto_usage.cpp, tests/core_standalone/factory_run_check.cpp
 ```

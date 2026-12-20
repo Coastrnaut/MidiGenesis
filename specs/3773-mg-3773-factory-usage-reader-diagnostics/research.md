@@ -17,3 +17,12 @@
 ## R4: Naming the file in the pause
 - Decision: a failed reading carries `failureNote`; `checkUsage` appends it to the `factory.usage_unknown` message,
   which goes to status.json, the run result and the CLI output.
+
+## R5: The retry schedule (amendment 2026-12-20)
+- Decision: three retries after 3, 30 and 60 seconds (`kUsageRetryWaitsMs`, about 93 seconds), every try logged.
+- Rationale: the probe showed the reader's own call reads the same report as a plain call; Music's failures were a window
+  of about 6 minutes with no figures in the report. 3 seconds rides out a clash; 30 and 60 seconds ride out a short
+  window. Past about 93 seconds a pause naming the masked text is the right outcome: the reading is taken under the
+  runner's start lock, and a longer wait would hold every worker.
+- Alternatives: one retry after 3 seconds (too short for the observed window); retrying for 6 minutes or more (holds
+  the start lock too long; a person should look).
