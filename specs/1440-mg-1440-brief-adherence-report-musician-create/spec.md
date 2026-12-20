@@ -24,7 +24,7 @@ Autonomous run: each answer is a documented default.
 
 A musician has a folder of their own MIDI songs. They declare that they own the files or may use them, and ask for a style profile. The system reads every MIDI file in the folder, computes simple statistics (tempo range, the most frequent key, the median note density, the most used instrument programs), and writes a profile file that records each file's name and hash, the declaration, and the statistics as generation defaults. No model is trained; the profile holds only those numbers.
 
-**Independent Test**: A folder of three planted MIDI files (tempos 90, 100, 110; two in A minor, one in C major) gives a profile with tempo range 90-110, key A minor, three file hashes and the declaration; the same folder without the declaration is refused and no profile is written.
+**Independent Test**: A folder of three planted MIDI files (tempos 90, 100, 110; two in E major, one in C major) gives a profile with tempo range 90-110, key E:major, three file hashes and the declaration; the same folder without the declaration is refused and no profile is written.
 
 **Acceptance Scenarios**:
 
@@ -60,7 +60,7 @@ A musician has a folder of their own MIDI songs. They declare that they own the 
 
 ### Measurable Outcomes
 
-- **SC-001**: On the planted folder the profile gives tempo 90-110 (median 100), key A minor and three hashes matching the files (AC-1).
+- **SC-001**: On the planted folder the profile gives tempo 90-110 (median 100), key E:major and three hashes matching the files (AC-1).
 - **SC-002**: Without the declaration the run is refused and no file exists afterwards (AC-1 fail condition).
 - **SC-003**: The profile contains only the listed statistics and the method text stating no model is trained (AC-1 fail condition).
 - **SC-004**: A song generated with the profile and no tempo option has the profile's median tempo.
