@@ -92,6 +92,7 @@ inside or at the edge of the note's rectangle, press Escape and check focus and 
 - **FR-006**: When the note context menu closes for any reason, keyboard focus MUST return to the piano roll and the
   note cursor MUST be on the same note as before (unless the chosen action deleted it).
 - **FR-007**: With no note under the cursor, Shift+F10 MUST open no menu and show "No note under the cursor".
+- **FR-009**: Enter MUST resolve a listed finding against the current song each time (no cached note ids).
 - **FR-008**: Selecting a finding's pair MUST NOT change the song (no edit, no undo step).
 
 ### Key Entities
@@ -124,6 +125,9 @@ Answered with documented, reversible defaults (autonomous run, no owner question
   upper voice).
 - Q: Which actions are in the note menu? → A: Copy, Duplicate, Delete, Louder (+8) and Softer (-8), the same as the
   existing shortcuts Ctrl+C, Ctrl+D, Delete, + and -.
+- Q: What happens to the listed findings after the song changes? → A: The list stays until the musician checks again;
+  each Enter resolves the finding against the song as it is now (FR-001), so a finding whose notes changed is refused
+  (FR-002) rather than selecting other notes. Fixing a finding is out of scope.
 
 ## Assumptions
 
