@@ -121,7 +121,7 @@ non-adjacent block.
   shifts of B by k = 1..n-1 bars; excess = value - reference. The song value is the mean over all ordered pairs with A a
   pitched part and B any other part, both with at least 8 onsets; raw = mean excess (share, -1..1), normalized =
   (raw + 1) / 2. Unknown when the song has fewer than 2 bars or no pair qualifies, or (size bound) more than 16 parts
-  or 4096 bars. The explanation states the mean value,
+  or 512 bars. The explanation states the mean value,
   the mean reference and the pair count.
 - **FR-002**: `texture.pitch_range_overlap`: for two pitched parts, overlap = max(0, min(maxA, maxB) - max(minA, minB)) /
   (max(maxA, maxB) - min(minA, minB)), and 1 when the joint span is 0; raw = mean over unordered pairs of pitched parts

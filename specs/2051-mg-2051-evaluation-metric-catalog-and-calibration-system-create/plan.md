@@ -28,7 +28,7 @@ guards `core.metrics_identity_w1`, `cli.chart_bytes_mg3527`, `core.r6_metric_rel
 
 **Project Type**: library (metric registry)
 
-**Performance Goals**: onset alignment O(pairs x n x onsets log onsets) with n bars (bounded: at most 16 parts and 4096
+**Performance Goals**: onset alignment O(pairs x n x onsets log onsets) with n bars (bounded: at most 16 parts and 512
 bars considered; beyond, unknown with a reason); PPM O(events x 4) with map contexts; hierarchy depth O(5 x blocks^2 x
 block notes)
 
