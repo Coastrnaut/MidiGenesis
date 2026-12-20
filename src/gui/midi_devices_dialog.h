@@ -7,6 +7,7 @@
 #include <functional>
 
 #include "midigenesis/qt/midi_devices.h"
+#include "midigenesis/qt/midi_loopback_check.h"
 
 class QComboBox;
 class QFormLayout;
@@ -24,6 +25,9 @@ public:
     void refresh();  // re-lists devices (the only place that enumerates)
     // MG-523: adds the MIDI output row (combo and status); the remembered output is only preselected.
     void attachOutput(qt::MidiOutputService* output, RememberedFn rememberedOutput);
+    // MG-2554: "Check loopback" (added with the output row; enabled only with both devices connected and no check running).
+    void setRecordingActive(std::function<bool()> fn);
+    qt::MidiLoopbackCheck* loopbackCheck() { return check_; }
 
 private:
     void chooseIndex(int index);
@@ -44,6 +48,10 @@ private:
     QVBoxLayout* root_ = nullptr;
     QComboBox* outputCombo_ = nullptr;
     QLabel* outputStatus_ = nullptr;
+    void updateCheckButton();
+    qt::MidiLoopbackCheck* check_ = nullptr;
+    QPushButton* checkButton_ = nullptr;
+    QLabel* checkReport_ = nullptr;
 };
 
 }  // namespace mg::gui

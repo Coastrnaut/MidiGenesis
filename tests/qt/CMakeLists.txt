@@ -440,6 +440,16 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_277.ac01 COMMAND mg_qt_tests test_plan_accelerando accelerandoRisesPerBar)
     set_tests_properties(backlog.r8_277.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2554: Check MIDI loopback on mock ports (MOCK evidence): all back, none back, refusals.
+    add_test(NAME backlog.r8_281.ac01 COMMAND mg_studio_tests test_midi_loopback_check loopbackAllReceived)
+    set_tests_properties(backlog.r8_281.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    add_test(NAME backlog.r8_281.ac02 COMMAND mg_studio_tests test_midi_loopback_check unwiredInputAllLost)
+    set_tests_properties(backlog.r8_281.ac02 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    add_test(NAME backlog.r8_281.ac03 COMMAND mg_studio_tests test_midi_loopback_check refusesUnsafeStarts)
+    set_tests_properties(backlog.r8_281.ac03 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     add_test(NAME backlog.r8_222.ac01 COMMAND mg_studio_tests test_layered_roll_move clickResizeMatchesSnappedDrag)
     set_tests_properties(backlog.r8_222.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
