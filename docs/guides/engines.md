@@ -1056,6 +1056,11 @@ The prompt compiler also reads a stated tempo (MG-064, widened 2026-12-03 after 
   "tempo: 140", "a tempo of about 140", "bpm 92", "BPM: 128". Case does not matter.
 - A range is read as its midpoint: "90-100 bpm", "90 to 100 BPM", "tempo 150-170" give 95 and 160 ("90-95 bpm" gives
   92.5). The lower bound must come first, be at least 20, and the upper bound at most twice the lower.
+- A range in a prompt that also says "accelerando", "accel", "accelerating", "speeding up" or "speed up" (whole words)
+  is an accelerando on the offline plan path: the plan starts at the lower bound and keeps the upper one as
+  `tempo_end`, the song gets a tempo change at every bar rising evenly to it, and the announcement reads
+  `prompt tempo: accelerando 120 to 128 BPM (stated "120 to 128 bpm")`. Other readers of the prompt keep the
+  midpoint (MG-2550).
 - A number without a unit or tempo word is never a tempo ("808", "1990s", "track 12", "Opus 120"), nor is a number that
   continues a longer one ("1200 bpm") or a metre after "tempo" ("tempo 12/8").
 - Tempo words such as "slow", "fast" or "upbeat" are not read: there is no word-to-BPM mapping. Genre words such as
