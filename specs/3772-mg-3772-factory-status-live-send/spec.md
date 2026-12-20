@@ -7,6 +7,14 @@
 as "uncertain ... interrupted ... factory rerun --cell N" although the runner and its Claude Code child are alive. A
 person who follows that advice sends the same cell twice.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Does a live send that hangs still raise `factory watch`'s stall alarm? → A: Yes; a sending (live) cell counts as in flight for the stall rule, which is unchanged.
+- Q: What does the next action of a sending (live) cell say? → A: "the live runner is sending this cell; wait for its outcome (do not rerun)".
+- Q: Which clock decides that a heartbeat is fresh for `factory status`? → A: The reader's current time, the same as the attention list.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A person checking a running batch sees the send is in progress (Priority: P1)
