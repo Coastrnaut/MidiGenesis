@@ -94,6 +94,26 @@ struct GuardReport {
 
 GuardReport checkRegionGuards(const Composition& after, const Composition& before, const std::vector<GuardRegion>& regions,
                               const std::vector<GuardBand>& bands = defaultGuardBands());
+// MG-2122 bass guard (contract: specs/2122-mg-2122-generation-engines-system-guard/contracts/bass-guard.md). A separate
+// two-band table beside the melody table (which stays unchanged): `bass_collapse` (alarm, evolve.guard_alarm.bass_collapse)
+// and `bass_note_floor` (reject, evolve.guard.bass_note_ratio, floor 0.5). Only regions on Bass-role tracks are checked;
+// the bass line is the lowest note per onset. Heuristic guards on symbolic measures, not judgements of musical quality.
+inline constexpr const char* kBassGuardsVersion = "mg.bass_guards.v1";
+inline constexpr std::size_t kMinBassCollapseNotes = 4;  // a one-pitch line needs at least this many notes to be a collapse
+const std::vector<GuardBand>& defaultBassGuardBands();
+
+struct BassMeasures {
+    std::size_t before = 0, after = 0;                  // bass-line notes in the region before and after the edit
+    std::size_t distinctBefore = 0, distinctAfter = 0;  // distinct pitches of those lines
+    std::optional<double> ratio;                        // after / before; unset when the region had no notes before
+};
+// Notes of `t` starting in [from, to), lowest pitch per onset, sorted by start.
+std::vector<Note> bassRegionLine(const Track& t, Tick from, Tick to);
+BassMeasures measureBassRegion(const Track& after, const Track& before, Tick from, Tick to);
+// For each region on a Bass-role track with at least one note before: ratio < 0.5 gives the reject finding
+// `bass_note_floor` and then the alarm `bass_collapse`; otherwise one distinct pitch over at least kMinBassCollapseNotes
+// notes, where the line had at least two distinct pitches before, gives the alarm `bass_collapse`. Other regions: none.
+GuardReport checkBassRegionGuards(const Composition& after, const Composition& before, const std::vector<GuardRegion>& regions);
 // Song scope from metric values: melody.interval_entropy, melody.stepwise_ratio, melody.range_usage (unknown: no finding).
 GuardReport checkSongGuards(const std::vector<analysis::MetricValue>& metrics, const std::vector<GuardBand>& bands = defaultGuardBands());
 // Merges reports (findings and measures concatenated; passed = both passed).
