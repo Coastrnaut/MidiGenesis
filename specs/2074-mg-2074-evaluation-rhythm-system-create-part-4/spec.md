@@ -62,7 +62,7 @@ green.
   applies to every bar whose numerator equals the sum of the groups; a malformed value is ignored (never an error).
 - Default grouping when none is declared or it does not fit the bar: x/8 with x divisible by 3 groups in threes
   (6/8 = 3+3, 9/8, 12/8); other x/8 groups in twos with a final three when x is odd (5/8 = 2+3, 7/8 = 2+2+3); every
-  other metre has one group per beat (denominator note).
+  other metre has one group per beat (denominator note). x/8 bars with x below 4 (1/8, 2/8, 3/8) are one group.
 - Each bar uses its own metre from the meter map (the old id uses the first bar's beat for every bar).
 - Onsets only on strong or only on weak positions: unknown with the reason, as the old id under mg.metrics.v2.
 
