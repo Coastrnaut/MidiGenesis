@@ -1219,7 +1219,7 @@ class api:
 
     @staticmethod
     def metrics(client, *words, branch: str = None, composite: bool = None, mgl: str = None, revision: str = None,
-                seeds: str = None, weights: str = None, **host) -> Result:
+                seeds: str = None, smf_roundtrip: bool = None, weights: str = None, **host) -> Result:
         return client.call("metrics", *words, **given(locals()))
 
     @staticmethod

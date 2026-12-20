@@ -10,6 +10,20 @@
       "reason": "MG-1938 fault recovery tally. A missing fixture record, a fixture that injected nothing or fewer recovered than injected calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after all five records passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "daw-smf-roundtrip-metrics-mg1871",
+      "programs": [
+        "SmfRoundtripMetrics.cmake"
+      ],
+      "reason": "MG-1871 MIDI round-trip metrics driver. Every check (exit codes, block schema and header, row count, file size and sha256 against the exported song.mid, both columns against independent studio metrics runs, changed flags and count, at least one change, the planted self-comparison caught, the --seeds refusal) calls message(FATAL_ERROR) (non-zero exit, no OK line) when it fails; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mcp-plan-size-parity-mg1709",
+      "programs": [
+        "plan_size_parity.cmake"
+      ],
+      "reason": "MG-1709 plan size parity driver. The driver calls message(FATAL_ERROR) when plan_size_parity_check exits non-zero, and the program exits 1 on any mismatch (CLI versus MCP refusal, message text, exit 5, empty stdout, no --out file, planted one-byte limit changes not caught); the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "cli-chart-export-group-mg3742",
       "programs": [
         "chart_control_warnings.cmake",

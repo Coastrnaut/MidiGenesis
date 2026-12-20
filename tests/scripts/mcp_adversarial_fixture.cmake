@@ -88,8 +88,10 @@ mk_call(_l 12 "${V}" [==[{"source":"x","path":"C:/Windows"}]==])
 add_case("extra property" "${_l}" TE ${INVALID})
 mk_call(_l 13 "${V}" [==[{"source":"x","__proto__":{"admin":true}}]==])
 add_case("prototype-like key" "${_l}" TE ${INVALID})
+# MG-1709: mgl.validate and mgl.format refuse a plan over 262144 bytes with mgl.plan_too_large (backlog.cap_0254.ac02);
+# the schema maxLength case uses mgl.lint, whose source bound stays 262144 characters.
 string(REPEAT "x" 262145 _big)
-mk_call(_l 14 "${V}" "{\"source\": \"${_big}\"}")
+mk_call(_l 14 [==["mgl.lint"]==] "{\"source\": \"${_big}\"}")
 add_case("string above maxLength" "${_l}" TE ${INVALID})
 string(REPEAT "y" 600000 _big)
 mk_call(_l 15 "${V}" "{\"source\": \"${_big}\"}")
