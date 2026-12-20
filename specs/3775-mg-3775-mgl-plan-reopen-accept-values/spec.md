@@ -109,8 +109,8 @@ values with the shared rule's result for the same list.
 - **FR-004**: The section list MUST be hidden at brief, plan and review.
 - **FR-005**: The window's per-field plan value choice MUST give the same decisions and the same adopted tempo and
   metre as the CLI's accept-plan-value list for the same plan and list.
-- **FR-007**: The section list MUST be read again whenever the composer session reports a change.
 - **FR-006**: States are words, readable by a screen reader; no colour carries meaning.
+- **FR-007**: The section list MUST be read again whenever the composer session reports a change.
 
 ## Success Criteria *(mandatory)*
 
