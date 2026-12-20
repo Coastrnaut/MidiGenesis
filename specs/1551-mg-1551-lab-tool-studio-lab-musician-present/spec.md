@@ -111,7 +111,8 @@ shows changed_notes 0 and a regenerate offer; on a song where it changes notes, 
 - `--weight-profile` together with `--objectives`: refused (one source of weights).
 - A previous setting naming metrics the current one lacks: allowed; reversals compare the two orders only.
 - A pool with one candidate: no pair exists; the reversal list is empty.
-- Ties: a pair tied in either order is not a reversal (only a strict swap is).
+- Ties: the ranker's order is total (its own tie-breaks end in the candidate id), so every pair is either in the same
+  order or swapped; only a swap is a reversal.
 
 ## Requirements *(mandatory)*
 
