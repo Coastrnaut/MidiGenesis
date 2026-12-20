@@ -33,7 +33,7 @@
 ## Phase 6: Polish
 
 - [X] T011 Build the CLI test targets and run `ctest -R "claude_cli|real_validation_cli|provider_factory"` through the test token, then `ctest --preset agent-ninja-product` once
-- [ ] T012 Merge main, rerun the targeted tests, and record results in the report
+- [X] T012 Merge main, rerun the targeted tests, and record results in the report (main 3ab6840d59 merged: ledger and plan text only, no code, so the 12/12 targeted results stand; agent-ninja-product skipped on the lead's instruction, the batch gate runs the product guards)
 
 ## Dependencies
 
