@@ -15,6 +15,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <deque>
 #include <optional>
 
 #include "midigenesis/core/result.h"
@@ -97,6 +98,21 @@ public:
     int presenceIntervalMs() const { return presence_.interval(); }
     bool presenceCheckActive() const { return presence_.isActive(); }
     static constexpr int kPresenceIntervalMs = 2000;
+    // MG-1434: same-name reconnect (off by default, so MG-521's explicit-choice rule holds). While on and the chosen
+    // device is Lost, the presence check keeps running and reopens exactly the chosen (disambiguated) name when it is
+    // listed again, never another device; reason() is then "reconnected". MidiRecorder turns it on while a track is armed.
+    void setReconnectSameName(bool on);
+    bool reconnectSameName() const { return reconnect_; }
+    int reconnects() const { return reconnects_; }
+    // MG-1434: measured input latency, the median (whole ms, lower median) of the last kLatencySamples delays between a
+    // message's driver timestamp and the moment the service handles it (negative delays count as 0). Kept across
+    // reconnects of the same name; cleared when another device or none is chosen.
+    std::optional<int> inputLatencyMs() const;
+    int latencySamples() const { return static_cast<int>(latency_.size()); }
+    QString latencyText() const;
+    // Test hook: the handling clock in the driver's time base (default: ms since the device was opened).
+    void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
+    static constexpr int kLatencySamples = 32;
 
 signals:
     void messageReceived(const mg::midi::live::ShortMessage& message);
@@ -107,8 +123,14 @@ private:
     void setState(State s, const QString& reason);
     void onPortMessage(quint64 generation, std::uint32_t packed, std::int64_t timeMs);
     void onPortClosed(quint64 generation, const QString& reason);
+    Status openChosen();  // opens name_ (no state change on failure)
+    void becomeLost(const QString& reason);
     std::unique_ptr<MidiInputPort> port_;
     State state_ = State::Off;
+    bool reconnect_ = false;
+    int reconnects_ = 0;
+    std::deque<int> latency_;
+    std::function<std::int64_t()> clock_;
     QString name_, reason_;
     qint64 count_ = 0;
     std::optional<midi::live::ShortMessage> last_;
@@ -191,6 +213,15 @@ public:
     QString statusText() const;
     // Plays `c` from `fromSeconds` (mute/solo respected). Errors: midi.no_output (not connected), midi.empty.
     Status play(const Composition& c, double fromSeconds = 0.0);
+    // MG-1425: plays the region [loopStart, loopEnd) of `c` (seconds) as passes back to back (midi::output::scheduleLoopPass):
+    // pass k starts k loop lengths after the first on the service clock; nothing at or after the loop end is struck; at
+    // each wrap every still-sounding note gets a note-off before the next pass, and a change queued by queueLoopChange is
+    // used from that pass on. Errors: midi.no_output, midi.bad_loop (shorter than 1 ms), midi.empty (no note starts in it).
+    Status playLoop(const Composition& c, double loopStart, double loopEnd);
+    // Errors: midi.not_looping, midi.empty (the changed version has no note in the region). A newer queue replaces an older one.
+    Status queueLoopChange(const Composition& c);
+    bool looping() const { return playing_ && looping_; }
+    int loopPasses() const { return passes_; }
     // Stops playback and sends the safe reset (also when idle: the panic command).
     void stop();
     void panic() { stop(); }
@@ -219,6 +250,12 @@ private:
     std::int64_t startMs_ = 0;
     bool playing_ = false;
     std::vector<std::pair<int, int>> sounding_;
+    bool looping_ = false;  // MG-1425
+    double loopStart_ = 0.0, loopEnd_ = 0.0;
+    std::int64_t passStartMs_ = 0;
+    int passes_ = 0;
+    std::optional<std::vector<midi::output::TimedMessage>> queuedPass_;
+    void track(std::uint32_t m);
     std::function<std::int64_t()> clock_;
     QElapsedTimer mono_;
     QTimer timer_;

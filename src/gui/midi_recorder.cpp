@@ -21,6 +21,7 @@ MidiRecorder::MidiRecorder(StudioDocument* doc, qt::MidiInputService* input, QOb
         if (armed_ && !findTrack(doc_->comp(), armed_)) {
             if (recording()) stop();
             armed_ = 0;
+            input_->setReconnectSameName(false);  // MG-1434: reconnect only while armed
             status_ = tr("Record arm cleared: the armed track no longer exists.");
             emit stateChanged();
         }
@@ -45,6 +46,7 @@ bool MidiRecorder::arm(StableId track, QString* error) {
     if (!t) return fail("record.no_track", tr("There is no track to arm."), error);
     if (t->locked) return fail("edit.locked", tr("The track is locked: unlock it to record into it."), error);
     armed_ = track;
+    input_->setReconnectSameName(true);  // MG-1434: the armed track finds the same input again after a replug
     status_ = tr("Armed for recording: %1").arg(armedTrackName());
     emit stateChanged();
     return true;
@@ -53,6 +55,7 @@ bool MidiRecorder::arm(StableId track, QString* error) {
 void MidiRecorder::disarm() {
     if (recording()) stop();
     armed_ = 0;
+    input_->setReconnectSameName(false);
     status_ = tr("Record arm off");
     emit stateChanged();
 }
@@ -82,6 +85,12 @@ void MidiRecorder::onMessage(const midi::live::ShortMessage& m) {
 }
 
 void MidiRecorder::onInputState() {
+    if (armed_ && !capture_.active() && input_->state() == qt::MidiInputService::State::Connected && input_->reason() == "reconnected") {
+        // MG-1434: the same-named input came back; the arm still points at the track (no take is started).
+        status_ = tr("MIDI input %1 is back: %2 is armed on it again (%3)").arg(input_->deviceName(), armedTrackName(), input_->latencyText());
+        emit stateChanged();
+        return;
+    }
     if (!capture_.active() || input_->state() == qt::MidiInputService::State::Connected) return;
     // Input lost (or turned off) while recording: stop and keep what was captured for review (FR-010).
     inputLost_ = true;
