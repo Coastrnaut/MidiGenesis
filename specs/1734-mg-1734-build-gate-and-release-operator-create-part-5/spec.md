@@ -35,8 +35,11 @@ fails it.
   outside; the plan must include the studio (the GUI is not skipped). Showing a real window stays with the real-package
   checks (FR-001, FR-006).
 - Q: What counts as a loader error? → A: the start exits with the Windows "DLL not found" status 0xC0000135
-  (3221225781). The planted case makes the studio stand-in exit with that status (on other hosts the same value as the
-  host truncates it); the check must fail and name the studio start and its exit code (FR-004).
+  (3221225781). The planted case makes the studio stand-in exit with that status ; the check must fail and name the studio start and its exit code (FR-004).
+- Q: Does the named test run on Linux and macOS too? → A: no, Windows only, like the existing package install check
+  (`governance.r6_install_without_python`): the launch plan is the Windows zip's `.exe` programs, and Linux and macOS
+  prove their packaged start in their CI jobs. It is listed in the Windows-only test registry with its reason, so off
+  Windows it is reported Not Run (Disabled) (FR-005).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -85,8 +88,7 @@ start log of the stand-in.
 
 - The extracted zip folder and every temporary file are removed by the check; the test writes only under its own work
   folder in the build tree.
-- On non-Windows hosts the program names in the plan keep their `.exe` names (the plan is the Windows package's); the
-  stand-in still runs, and the loader-error exit code is the host's truncation of 0xC0000135.
+- Off Windows the test is not run (Windows-only registry); Linux and macOS prove their packaged start in CI.
 - The stand-in opens no window, file (other than its start log) or socket; no real Qt program starts.
 
 ## Requirements *(mandatory)*
@@ -107,7 +109,8 @@ start log of the stand-in.
   `--version` and prove the check names it.
 - **FR-005**: The test MUST be CTest `backlog.cap_0270.ac05_packaged_start_smoke`, pass on the line
   `packaged start smoke: OK`, run offline with no live model or provider call, and be listed in the gate core step's
-  dropped list (it is registered in the Qt-free build too and runs in test-release).
+  dropped list (it is registered in the Qt-free build too and runs in test-release), and be listed in the Windows-only
+  test registry with its reason.
 - **FR-006**: The feature MUST NOT change what the shipped programs, the package check or the gate do; the real
   package start stays in the gate's zip-check step and the platform CI jobs. The only change outside tests is an
   optional exit code for the existing test stand-in program.
