@@ -7,6 +7,7 @@
 #include <QCheckBox>
 #include <QDoubleSpinBox>
 #include <QHeaderView>
+#include <QAction>
 #include <QLabel>
 #include <QPushButton>
 #include <QSpinBox>
@@ -54,6 +55,20 @@ TrackMixerPanel::TrackMixerPanel(StudioDocument* doc, QWidget* parent) : QWidget
                                        tr("Trim dB (preview only)"), tr("Preview mute (preview only)"), tr("Level (measured)")});
     table_->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     root->addWidget(table_, 1);
+    // MG-1659 exclusive solo: a button acting on the current row and the same command on the row context menu.
+    exclusiveSolo_ = new QPushButton(tr("Solo only this track"), this);
+    exclusiveSolo_->setObjectName("mixerExclusiveSolo");
+    exclusiveSolo_->setAccessibleName(tr("Solo only this track"));
+    exclusiveSolo_->setAccessibleDescription(tr("Solos the current row's track and clears every other solo; one Undo brings the earlier solos back"));
+    exclusiveSolo_->setEnabled(false);
+    root->addWidget(exclusiveSolo_);
+    auto* exclusiveAction = new QAction(tr("Solo only this track"), table_);
+    exclusiveAction->setObjectName("mixerExclusiveSoloAction");
+    table_->setContextMenuPolicy(Qt::ActionsContextMenu);
+    table_->addAction(exclusiveAction);
+    connect(exclusiveSolo_, &QPushButton::clicked, this, [this] { exclusiveSoloCurrentRow(); });
+    connect(exclusiveAction, &QAction::triggered, this, [this] { exclusiveSoloCurrentRow(); });
+    connect(table_, &QTableWidget::currentCellChanged, this, [this](int row) { exclusiveSolo_->setEnabled(row >= 0); });
     reset_ = new QPushButton(tr("Reset preview-only values"), this);
     reset_->setObjectName("mixerResetPreview");
     reset_->setAccessibleName(tr("Reset preview-only trim and preview mute"));
@@ -104,6 +119,15 @@ bool TrackMixerPanel::setMute(StableId id, bool muted, QString* error) {
 }
 bool TrackMixerPanel::setSolo(StableId id, bool solo, QString* error) {
     return applyScore(solo ? tr("Solo track") : tr("Unsolo track"), [id, solo](Composition& c) { return exporter::setTrackSolo(c, id, solo); }, error);
+}
+bool TrackMixerPanel::setExclusiveSolo(StableId id, QString* error) {  // MG-1659
+    return applyScore(tr("Solo only this track"), [id](Composition& c) { return exporter::setExclusiveSolo(c, id); }, error);
+}
+void TrackMixerPanel::exclusiveSoloCurrentRow() {
+    const int row = table_->currentRow();
+    const auto& c = doc_->comp();
+    if (row < 0 || row >= static_cast<int>(c.tracks.size())) return;
+    setExclusiveSolo(c.tracks[static_cast<std::size_t>(row)].id);
 }
 bool TrackMixerPanel::setMidiVolume(StableId id, int value, QString* error) {
     return applyScore(tr("MIDI volume"), [id, value](Composition& c) { return exporter::setMidiVolume(c, id, value); }, error);
@@ -198,6 +222,7 @@ void TrackMixerPanel::refresh() {
         check(PreviewMute, strip.previewMute, tr("Preview-only mute, not exported,"), [this, id](bool on) { setPreviewMute(id, on); });
     }
     reset_->setEnabled(!mix_.neutral());
+    exclusiveSolo_->setEnabled(table_->currentRow() >= 0 && table_->currentRow() < table_->rowCount());  // MG-1659
     updating_ = false;
     refreshMeters();
 }
