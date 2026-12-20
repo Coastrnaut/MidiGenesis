@@ -3,6 +3,7 @@
 // RevisionStore (MG-3632) in the work folder, then tampered with byte edits; nothing outside the work folder is read.
 //
 //   test_history <tamper|prov> <work folder>      exit 0 when every check holds
+#include "canonjson.h"
 #include "cli.h"
 #include "files.h"
 
