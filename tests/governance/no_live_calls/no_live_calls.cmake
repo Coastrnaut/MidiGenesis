@@ -1,9 +1,9 @@
+cmake_minimum_required(VERSION 3.25)
 # MG-3774: CTest governance.no_live_calls_env (judged by its exit code).
 #   cmake -DCTEST=<ctest> -DBUILD_DIR=<dir> -DCONFIG=<cfg> -DREPO_CHECK=<mg_repo_check> -DWORK=<dir> -P no_live_calls.cmake
 # 1. Writes the configured test list (`ctest --show-only=json-v1`) and runs `mg_repo_check no-live-calls` on it: every
 #    test must run with MG_NO_LIVE_CALLS=1 (no exception list).
 # 2. Plant: the same list plus one test without the switch; the check must fail and name it.
-cmake_minimum_required(VERSION 3.25)
 foreach(v CTEST BUILD_DIR REPO_CHECK WORK)
     if(NOT ${v})
         message(FATAL_ERROR "no_live_calls: ${v} is required")

@@ -1,0 +1,281 @@
+// MG-3774: no live model call outside a consented run. With MG_NO_LIVE_CALLS=1 (CTest sets it for every test) every live
+// route refuses before any process start or connection: the Claude Code program (send, usage reader, version probe),
+// the Claude API, compatible HTTPS and local LM Studio HTTP. Planted stand-ins only: the fake claude (the test runner,
+// which carries the planted marker), the loopback mock server, and a planted script without the marker that would only
+// write a file if it were ever started. Nothing real runs; no credential is read.
+#include "mg_test_main.h"
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QProcess>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <atomic>
+#include <memory>
+
+#include "claude_cli_test_util.h"
+#include "midigenesis/ai/live_call_guard.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/qt/cli_studio_route.h"
+#include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/transport_counters.h"
+#include "mock_http_server.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::qt;
+using namespace mg::test::cli;
+
+namespace {
+
+// Sets the switch for one scope and puts back the value CTest gave.
+struct Switch {
+    std::optional<std::string> before = platform::getEnv(kNoLiveCallsVariable);
+    explicit Switch(bool on) {
+        if (on) platform::setEnv(kNoLiveCallsVariable, "1");
+        else platform::unsetEnv(kNoLiveCallsVariable);
+    }
+    ~Switch() {
+        if (before) platform::setEnv(kNoLiveCallsVariable, *before);
+        else platform::unsetEnv(kNoLiveCallsVariable);
+    }
+};
+
+// A planted program without the marker: if it were ever started it would write started.txt and print a version.
+QString plantedProgram(const QTemporaryDir& tmp) {
+#ifdef _WIN32
+    const QString path = tmp.filePath("claude-planted.cmd");
+    QFile f(path);
+    f.open(QIODevice::WriteOnly);
+    f.write("@echo started> \"%~dp0started.txt\"\r\n@echo 9.9.9 (Claude Code)\r\n");
+#else
+    const QString path = tmp.filePath("claude-planted");
+    QFile f(path);
+    f.open(QIODevice::WriteOnly);
+    f.write("#!/bin/sh\necho started > \"$(dirname \"$0\")/started.txt\"\necho \"9.9.9 (Claude Code)\"\n");
+    f.setPermissions(f.permissions() | QFileDevice::ExeOwner | QFileDevice::ExeUser);
+#endif
+    f.close();
+    return path;
+}
+
+bool plantedStarted(const QTemporaryDir& tmp) { return QFileInfo::exists(tmp.filePath("started.txt")); }
+
+ClaudeCliConfig fakeConfig(const QString& record) {
+    ClaudeCliConfig c;
+    c.program = fakeProgram();
+    c.programPrefixArgs = {fakeName()};
+    c.timeoutMs = 20000;
+    c.idleTimeoutMs = 10000;
+    c.environmentSource = cleanEnvironment;
+    c.extraEnv = {{"FAKE_CLAUDE_RECORD", record.toStdString()},
+                  {"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()},
+                  {"FAKE_CLAUDE_MODE", "replay"}};
+    return c;
+}
+
+CliInvocation invocation() {
+    CliInvocation inv;
+    inv.model = "claude-opus-5-5";
+    inv.systemPrompt = "You are a test system prompt.";
+    return inv;
+}
+
+struct RouteRig {
+    QTemporaryDir tmp;
+    std::unique_ptr<CliStudioRoute> route;
+    std::int64_t t = 1'800'000'000;
+    void open(const CliProgram& p) {
+        route = std::make_unique<CliStudioRoute>(tmp.filePath("settings/cli-route.json"), tmp.filePath("data"));
+        route->setClock([this] { return t; });
+        QVERIFY(route->load().ok());
+        QVERIFY(route->choose(true).ok());
+        route->setProgram(p);
+    }
+    CliProgram fake(QStringList extraPrefix = {}) const {
+        CliProgram p;
+        p.program = fakeProgram();
+        p.prefixArgs = QStringList{fakeName()} + extraPrefix;
+        p.cliVersion = "0.0.0-fake (Claude Code fake)";
+        p.fake = true;
+        p.environmentSource = cleanEnvironment;
+        p.extraEnv = {{"FAKE_CLAUDE_RECORD", tmp.filePath("rec.json").toStdString()},
+                      {"FAKE_CLAUDE_FIXTURE", fixture("usage_ok.txt").toStdString()},
+                      {"FAKE_CLAUDE_MODE", "usage"},
+                      {"FAKE_CLAUDE_USAGE_EXIT", "0"}};
+        return p;
+    }
+    QString lastLogLine() const {
+        QFile f(route->usageLogFile());
+        if (!f.open(QIODevice::ReadOnly)) return {};
+        const auto lines = QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        return lines.isEmpty() ? QString() : lines.last();
+    }
+};
+
+GuardedHttpRequest request(const QString& url, NetworkMode mode, const QString& allowHost = QString()) {
+    GuardedHttpRequest r;
+    r.url = url;
+    r.network.mode = mode;
+    if (!allowHost.isEmpty()) r.network.allowlist.push_back(AllowlistEntry{allowHost, 443, QStringLiteral("planted"), false});
+    r.body = "{}";
+    r.timeoutMs = 5000;
+    return r;
+}
+
+}  // namespace
+
+class TestClaudeCliLiveGuard : public QObject {
+    Q_OBJECT
+private slots:
+    // AC-2: CTest gave this test the switch; the runner carries the marker the guard looks for.
+    void ctestSetsTheSwitchAndRunnersCarryTheMarker() {
+        QCOMPARE(QString::fromStdString(platform::getEnv(kNoLiveCallsVariable).value_or("")), QString("1"));
+        QVERIFY(noLiveCalls());
+        QVERIFY(cliProgramIsPlantedStandIn(fakeProgram()));
+        QProcess p;
+        p.start(fakeProgram(), {QStringLiteral("--planted-marker")});
+        QVERIFY(p.waitForFinished(20000));
+        QCOMPARE(QString::fromUtf8(p.readAllStandardOutput()).trimmed(), QString::fromStdString(plantedStandInMarker()));
+        QTemporaryDir tmp;
+        QVERIFY(!cliProgramIsPlantedStandIn(plantedProgram(tmp)));
+    }
+
+    // AC-1: the Claude Code send route.
+    void cliSendRefusedForAProgramWithoutTheMarker() {
+        Switch on(true);
+        QTemporaryDir tmp;
+        ClaudeCliConfig c = fakeConfig(tmp.filePath("rec.json"));
+        c.program = plantedProgram(tmp);
+        c.programPrefixArgs = {};
+        const CliRunResult r = runClaudeCli(c, invocation(), "a prompt that must never be sent");
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("provider.live_refused"));
+        QVERIFY(r.failure.kind == FailureKind::PolicyRefused);  // a refusal, never a switch to another route
+        QCOMPARE(QString::fromStdString(cliRunEndName(r.end)), QString("refused"));
+        QVERIFY(!r.started);
+        QVERIFY(!plantedStarted(tmp));
+    }
+
+    // AC-1 / AC-4: the fake (a planted stand-in) runs the same with the switch on and off.
+    void fakeSendUnchangedInBothSettings() {
+        std::string outOn, outOff;
+        std::vector<std::string> argsOn, argsOff;
+        for (const bool on : {true, false}) {
+            Switch s(on);
+            QTemporaryDir tmp;
+            const CliRunResult r = runClaudeCli(fakeConfig(tmp.filePath("rec.json")), invocation(), "p");
+            QVERIFY2(r.failure.kind == FailureKind::None, r.failure.code.c_str());
+            QVERIFY(r.started && QFileInfo::exists(tmp.filePath("rec.json")));
+            (on ? outOn : outOff) = r.out;
+            (on ? argsOn : argsOff) = r.args;
+        }
+        QVERIFY(outOn == outOff && !outOn.empty());
+        QVERIFY(argsOn == argsOff);
+    }
+
+    // AC-1: the usage reader and the version probe start nothing without the marker.
+    void usageReaderAndVersionProbeRefused() {
+        Switch on(true);
+        RouteRig rig;
+        CliProgram p;
+        p.program = plantedProgram(rig.tmp);
+        p.cliVersion = "9.9.9";
+        p.environmentSource = cleanEnvironment;
+        rig.open(p);
+        const auto u = rig.route->readUsage();
+        QVERIFY(!u.ok());
+        QCOMPARE(QString::fromStdString(u.error().code), QString("provider.live_refused"));
+        QVERIFY(rig.lastLogLine().contains("provider.live_refused"));  // recorded in the usage log
+        QVERIFY(!CliStudioRoute::findProgram(p.program));
+        QVERIFY(!plantedStarted(rig.tmp));
+    }
+
+    // AC-4: with the switch off the version probe of the same planted program runs as before.
+    void versionProbeUnchangedWhenOff() {
+        Switch off(false);
+        QTemporaryDir tmp;
+        const QString path = plantedProgram(tmp);
+        const auto found = CliStudioRoute::findProgram(path);
+        QVERIFY(found);
+        QCOMPARE(QString::fromStdString(found->cliVersion), QString("9.9.9"));
+        QVERIFY(plantedStarted(tmp));
+    }
+
+    // AC-1 / AC-4: the fake's usage report still reads under the switch, and the same reading without it.
+    void fakeUsageReaderWorksInBothSettings() {
+        for (const bool on : {true, false}) {
+            Switch s(on);
+            RouteRig rig;
+            rig.open(rig.fake());
+            const auto u = rig.route->readUsage();
+            QVERIFY2(u.ok(), u.ok() ? "" : u.error().message.c_str());
+            QCOMPARE(u.value().weeklyPercent, 50.0);
+        }
+    }
+
+    // AC-3: a path-shaped prompt argument (what Git Bash made of /usage) is refused; the fake is not started.
+    void usageReaderRefusesAPathShapedArgument() {
+        RouteRig rig;
+        rig.open(rig.fake({QStringLiteral("-p"), QStringLiteral("C:/Program Files/Git/usage")}));
+        const auto u = rig.route->readUsage();
+        QVERIFY(!u.ok());
+        QCOMPARE(QString::fromStdString(u.error().code), QString("cli.usage.bad_argument"));
+        QVERIFY(!QFileInfo::exists(rig.tmp.filePath("rec.json")));
+        QVERIFY(rig.lastLogLine().contains("cli.usage.bad_argument"));
+    }
+
+    // AC-1: Claude API, compatible HTTPS and an unregistered loopback port: refused before any lookup or network object.
+    void httpRoutesRefusedBeforeAnyConnection() {
+        Switch on(true);
+        std::atomic<bool> cancel{false};
+        const TransportCounters before = transportCounters();
+        const auto api = guardedPostJson(request("https://api.anthropic.com/v1/messages", NetworkMode::ApprovedRemote,
+                                                 "api.anthropic.com"), cancel);
+        QCOMPARE(api.decision.code, QString("provider.live_refused"));
+        const auto compat = guardedPostJson(request("https://llm.example.org/v1/chat/completions", NetworkMode::ApprovedRemote,
+                                                    "llm.example.org"), cancel);
+        QCOMPARE(compat.decision.code, QString("provider.live_refused"));
+        QVERIFY(!isPlantedHttpTarget("127.0.0.1", 1234));
+        const auto local = guardedPostJson(request("http://127.0.0.1:1234/v1/chat/completions", NetworkMode::LocalOnly), cancel);
+        QCOMPARE(local.decision.code, QString("provider.live_refused"));
+        auto get = request("http://localhost:1234/v1/models", NetworkMode::LocalOnly);
+        get.method = "GET";
+        QCOMPARE(guardedPostJson(get, cancel).decision.code, QString("provider.live_refused"));
+        const TransportCounters after = transportCounters();
+        QCOMPARE(after.networkObjects, before.networkObjects);
+        QCOMPARE(after.hostLookups, before.hostLookups);
+        const auto f = transportFailure(api);
+        QVERIFY(f && f->kind == FailureKind::PolicyRefused && f->code == "provider.live_refused");
+        // Requests the networking policy refuses keep their own code.
+        QCOMPARE(guardedPostJson(request("https://api.anthropic.com/v1/messages", NetworkMode::Offline), cancel).decision.code,
+                 QString("net.offline"));
+    }
+
+    // AC-4: the planted mock server answers the same sends with the switch on and off.
+    void mockServerSendsUnchangedInBothSettings() {
+        int sentOn = 0, sentOff = 0;
+        QByteArray bodyOn, bodyOff;
+        for (const bool on : {true, false}) {
+            Switch s(on);
+            mgtest::MockHttpServer srv;
+            srv.body = R"({"ok":true})";
+            std::atomic<bool> cancel{false};
+            for (int i = 0; i < 3; ++i) {
+                const auto res = guardedPostJson(
+                    request(QString("http://127.0.0.1:%1/v1/chat/completions").arg(srv.server.serverPort()), NetworkMode::LocalOnly), cancel);
+                QVERIFY2(res.decision.allowed, qPrintable(res.decision.code));
+                (on ? bodyOn : bodyOff) = res.body;
+            }
+            QTRY_COMPARE_WITH_TIMEOUT(srv.requests.size(), 3, 5000);
+            (on ? sentOn : sentOff) = static_cast<int>(srv.requests.size());
+        }
+        QCOMPARE(sentOn, sentOff);
+        QCOMPARE(bodyOn, bodyOff);
+        QCOMPARE(bodyOn, QByteArray(R"({"ok":true})"));
+    }
+};
+
+MG_QTEST_MAIN(test_claude_cli_live_guard, TestClaudeCliLiveGuard)
+#include "test_claude_cli_live_guard.moc"
