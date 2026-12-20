@@ -192887,9 +192887,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3785",
+      "name": "Package check reports the loader status of an abnormal program end",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1734"
+      ],
+      "slug": "mg-3785-package-check-loader-status",
+      "spec_path": "specs/3785-mg-3785-package-check-loader-status",
+      "scope": "cmake/check_package.cmake starts each program through cmake -E env, which turns an abnormal end such as 0xC0000135 (DLL not found) into a plain exit 1. Report the real status in the FAIL line",
+      "acceptance": "AC-1: A planted program that ends with a loader status (for example 0xC0000135) makes the package check's FAIL line name that status, not exit 1; a normal exit code is reported unchanged. Test build.package_check_loader_status [fail: The FAIL line shows exited 1 for a loader error.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T15:52:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead allocation under owner decision 322 (2026-12-20): finding from the MG-1734 agent (research.md R4); MG-1734's spec ruled out changing the package check."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T15:46:31+00:00",
+  "updated_utc": "2026-12-20T15:52:23+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -193117,7 +193145,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2498,
+    "count": 2499,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
