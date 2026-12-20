@@ -28,8 +28,8 @@ arrangement and theme-metre helpers (`midigenesis/mgl/timeline.h`, `arrangement.
 **Testing**: new `tests/gui/test_plan_tempo_metre.cpp` (tests/gui glob into mg_studio_tests), registered in
 `tests/qt/CMakeLists.txt` as `gui.plan.tempo_reset_vs_override` (slot `tempoResetVsOverride`) and
 `gui.plan_preview.metre_conflict_before_generation` (slot `metreConflictBeforeGeneration`), offscreen, timeout 300.
-Both are new Qt tests the gate's core filter drops: one row each in
-`tests/governance/gate_core_step/core-step-dropped-tests.tsv`.
+Both are Qt tests, registered only in the Qt build, so the core filter drops neither and
+`tests/governance/gate_core_step/core-step-dropped-tests.tsv` needs no row.
 **Target Platform**: Windows x64 (Linux, macOS development builds)
 **Constraints**: mg_core stays Qt-free; no MGL or project format change; no provider contact (scripted mock only).
 
@@ -47,7 +47,6 @@ include/midigenesis/composer/plan_card.h   # PlanCardTempoChange, PlanCardMetreC
 src/composer/plan_card.cpp                 # computing them and their lines
 tests/gui/test_plan_tempo_metre.cpp        # the two acceptance slots
 tests/qt/CMakeLists.txt                    # registrations
-tests/governance/gate_core_step/core-step-dropped-tests.tsv  # two rows
 ```
 
 ## Complexity Tracking

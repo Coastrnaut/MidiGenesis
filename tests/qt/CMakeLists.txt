@@ -472,6 +472,14 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0237.ac01_audio_level_per_bar COMMAND mg_studio_tests test_audio_level levelsPerBar viewBesideEnergyCurve refusesWithoutSoundFont)
     set_tests_properties(backlog.cap_0237.ac01_audio_level_per_bar PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3776 (MG-1412 AC-6/AC-8): the plan card labels a tempo reset apart from an override, and names a metre conflict at
+    # plan review before generation (offscreen, scripted mock provider).
+    add_test(NAME gui.plan.tempo_reset_vs_override COMMAND mg_studio_tests test_plan_tempo_metre tempoResetVsOverride)
+    set_tests_properties(gui.plan.tempo_reset_vs_override PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    add_test(NAME gui.plan_preview.metre_conflict_before_generation COMMAND mg_studio_tests test_plan_tempo_metre metreConflictBeforeGeneration)
+    set_tests_properties(gui.plan_preview.metre_conflict_before_generation PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1650 (CAP-0234 AC-3/AC-4): music synonyms list their command with its keys; keyboard selection names the target.
     add_test(NAME backlog.cap_0234.ac03_palette_music_term_synonyms COMMAND mg_studio_tests test_command_palette musicSynonymsListKeysAndTarget)
     set_tests_properties(backlog.cap_0234.ac03_palette_music_term_synonyms PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

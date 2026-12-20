@@ -26,7 +26,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T007 Register `gui.plan.tempo_reset_vs_override` and `gui.plan_preview.metre_conflict_before_generation` (offscreen, RESOURCE_LOCK qt-offscreen, timeout 300) in tests/qt/CMakeLists.txt and add both to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [ ] T007 Register `gui.plan.tempo_reset_vs_override` and `gui.plan_preview.metre_conflict_before_generation` (offscreen, RESOURCE_LOCK qt-offscreen, timeout 300) in tests/qt/CMakeLists.txt (no row in tests/governance/gate_core_step/core-step-dropped-tests.tsv: Qt tests are not registered in the core build, so the core filter drops nothing)
 - [ ] T008 Build mg_studio_tests and run both tests plus the plan card tests (`test_plan_card_panel`, `core.ai_song_flow`) after the final `git merge main`
 
 ## Dependencies
