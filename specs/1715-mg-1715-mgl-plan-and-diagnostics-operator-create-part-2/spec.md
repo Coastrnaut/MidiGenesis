@@ -46,10 +46,10 @@ An operator with no network and no keys runs `studio song create --brief brief.j
 
 ### Edge Cases
 
-- `--out-dir` that does not exist is created; existing `song.mid`/`song.mgl` there are refused like any other output file of the CLI (its overwrite rules apply).
+- `--out-dir` follows the CLI's output rules: the folder must exist and lie outside the project (else `studio.io.output` / `studio.output.inside_project`), and an existing `song.mid` or `song.mgl` there is kept unless `--overwrite` is given (`studio.output.exists`).
 - `--out-dir` together with `--out` or `--plan-out` is refused (`studio.usage.out_dir`), so one run never writes two different MIDI files.
 - Without `--lane` the command behaves exactly as before (no `lane` block).
-- `--resume` with `--lane offline` keeps the lane rules; the stages already done are listed in `stages_run` as before.
+- `--resume` with `--lane offline` keeps the lane rules; `stages_run` lists every flow step done up to the reached step, including those of earlier calls of the same flow.
 
 ## Requirements *(mandatory)*
 
@@ -57,7 +57,7 @@ An operator with no network and no keys runs `studio song create --brief brief.j
 
 - **FR-001**: `studio song create` MUST accept `--lane offline`; another value exits 2 (`studio.usage.lane`).
 - **FR-002**: With `--lane offline` a `--provider` other than `offline` MUST be refused before anything is saved (exit 2, `studio.usage.lane`); `--provider offline` is allowed.
-- **FR-003**: The result MUST carry `lane`: `name`, `stages_run` (the flow steps this call ran, in order), `stages_skipped` (each `{stage, reason}`: `provider_plan_request`, `provider_plan_repair`, `role_proposals`), and `outbound_connections` 0.
+- **FR-003**: The result MUST carry `lane`: `name`, `stages_run` (the flow steps done up to the reached step, in order), `stages_skipped` (each `{stage, reason}`: `provider_plan_request`, `provider_plan_repair`, `role_proposals`), and `outbound_connections` 0.
 - **FR-004**: `--out-dir DIR` MUST write `DIR/song.mid` (the generated song) and `DIR/song.mgl` (its reviewed generation plan, the text the song was compiled from) when the flow reaches generate; it is refused with `--out`/`--plan-out` or with `--until` before generate (`studio.usage.out_dir`).
 - **FR-005**: The command option schema and the CLI reference MUST describe `--lane` and `--out-dir`.
 - **FR-006**: Without `--lane` and `--out-dir` the result and files are byte-identical to before.
