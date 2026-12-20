@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-20 04:08 EST, macOS: **Target `main` `2050bde012` (plus `dc6130e643`, the dropped-list rows) builds clean on macOS in both trees. Core 1846/1846 (100%, `core.gate_core_step_dropped_list` passes), full tree 3035/3038.** Merged. `analysis.gate_not_measured_refuses` passes in both trees. The only failures are the three known macOS-local ones (`research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`). No open findings.
 - 2026-12-20 03:08 EST, macOS: **Target `main` `9dd17dabc3` (ledger head `20b3522c52`, MG-3724/3725) builds clean on macOS. Full tree 3035/3038 (only the 3 known macOS-local failures). Core 1845/1846: one finding, every platform:** `core.gate_core_step_dropped_list`: `analysis.gate_not_measured_refuses` and `analysis.chart_credited_families` (new in MG-3725/3724) are dropped by the core filter but missing from `tests/governance/gate_core_step/core-step-dropped-tests.tsv`. It fails here in the core tree's Release ctest (run with `-E "^(governance|docs)\."`, so that exclusion does not skip it); I can't tell from here why gate 1220b2 passed it. Two rows fix it (the check passes with them here):
 ```diff
 diff --git a/tests/governance/gate_core_step/core-step-dropped-tests.tsv b/tests/governance/gate_core_step/core-step-dropped-tests.tsv
