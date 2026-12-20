@@ -145,7 +145,6 @@ Result<TripletVariants> tripletVariants(const Composition& song, const TripletPa
 }
 
 Result<TripletAudition> tripletAudition(const Composition& song, const TripletPassage& passage, const RenderOptions& opt) {
-    using R = Result<TripletAudition>;
     auto v = tripletVariants(song, passage);
     if (!v) return v.error();
     auto lead = render(v.value().lead, opt);

@@ -2284,14 +2284,14 @@ void installCliMocks(CliBackend& c, const std::string& script);  // defined afte
 // The fixed isolation flags of every CLI cell (research amendment v2 section 3, owner Q8), as group A's command line
 // has them; the tool-loop runner (group B) gets the ones its own argv lacks as extra arguments.
 const std::vector<std::string>& cliIsolationFlagText() {
-    static const std::vector<std::string> k = {"--tools \"\"", "--setting-sources project,local", "--settings {\"disableAllHooks\":true}",
+    static const std::vector<std::string> k = {"--tools \"\"", "--setting-sources project,local", "--settings " + ai::cliSettingsJson(),
                                                "--disable-slash-commands", "--disallowedTools Skill,Agent", "--permission-mode dontAsk",
                                                "--no-session-persistence", "--strict-mcp-config", "--verbose", "--include-hook-events"};
     return k;
 }
 const std::vector<std::string>& cliLoopExtraArgs() {
     static const std::vector<std::string> k = {"--include-hook-events", "--tools", "", "--setting-sources", "project,local", "--settings",
-                                               "{\"disableAllHooks\":true}", "--disable-slash-commands", "--disallowedTools", "Skill,Agent",
+                                               ai::cliSettingsJson(), "--disable-slash-commands", "--disallowedTools", "Skill,Agent",
                                                "--permission-mode", "dontAsk", "--no-session-persistence"};
     return k;
 }
