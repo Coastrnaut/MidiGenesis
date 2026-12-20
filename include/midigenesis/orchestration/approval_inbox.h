@@ -20,6 +20,7 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/collaborative_mode.h"
+#include "midigenesis/orchestration/conflict_resolution.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/service.h"
@@ -56,6 +57,10 @@ struct InboxItem {
     std::optional<DecisionChoice> lastPlanChoice;  // plan only: newest decision on the current plan (reject / revise)
     bool stale = false;      // the candidate's base is no longer the head of the session's branch
     std::string harmony;     // stale only: MG-1623 warning naming the bars whose chords or key changed ("" when none)
+    // MG-1454: the replacement preview this candidate led to (record hash), or the candidate it replaces ("" = none).
+    std::string replacedBy, replaces;
+    // MG-1456: a stored, undecided candidate of an Interrupted or Uncertain task (listed in ApprovalInbox::recovered).
+    bool recovered = false;
     ws::UtcTime createdAt;
     std::string title() const;  // short label, e.g. "Patch - bass_specialist - verse bars 5-12"
     std::string text() const;   // full readable line with every field, no colour or symbol needed
@@ -63,11 +68,39 @@ struct InboxItem {
 
 struct ApprovalInbox {
     std::vector<InboxItem> items;
+    // MG-1456 (CAP-0135): candidates left by an interruption (task Interrupted or Uncertain, no decision); never in
+    // `items`, never approved by themselves; the person promotes one to a branch of its own to review it.
+    std::vector<InboxItem> recovered;
     std::vector<std::string> notes;  // sessions that could not be read, with the reason
     std::string text() const;
 };
 // Reads every active, paused or interrupted session. Errors: ws.store.* (a damaged session is reported in notes).
 Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionService& sessions);
+
+// MG-1454 (CAP-0133 part 4). Contract: specs/1454-mg-1454-candidate-chooser-musician-create-cap-0133-part-4/contracts/
+// replacement-preview.md. The outcome of the person's request to carry a stale candidate onto the newest version.
+enum class ReplacementKind { Offered, Refused };
+struct ReplacementPreview {
+    ReplacementKind kind = ReplacementKind::Refused;
+    std::string original;     // record hash of the stale candidate
+    std::string replacement;  // Offered: record hash of the new candidate on the newest version
+    ws::RevisionId checkedRevision;
+    std::uint64_t checkedSequence = 0;
+    std::vector<ConflictReason> reasons;  // Refused
+    bool recorded = false;                // a durable outcome record exists (new or found)
+    std::string reasonText() const;       // "write Bass@1; recheck ingest.lock /add/0"
+    std::string text() const;             // one readable line
+};
+
+// MG-1456: the person's promotion of a recovered candidate: a new draft branch whose head is the candidate's version.
+inline constexpr const char* kRecoveredBranchStem = "recovered/";
+struct RecoveredPromotion {
+    std::string branch;  // "recovered/<task key>" (or -2, -3, ...)
+    ws::BranchId branchId;
+    ws::RevisionId revision;  // the candidate's version
+    std::string candidate;    // record hash
+    std::string text() const;
+};
 
 // MG-466 follow-up: how a stored result entered the inbox through MG-458 RunPolicyService::stage.
 struct InboxStaging {
@@ -92,6 +125,18 @@ public:
     // wait. Not a person's decision: no decision record is written. Errors: RunPolicyService::stage errors (cand.*,
     // orch.session.*, orch.policy.record, ws.store.*).
     Result<InboxStaging> stageResult(const ws::SessionId& session, std::string_view candidateRecordHash);
+    // MG-1454: the person's request to replay a waiting, stale candidate on the head of its session's branch (MG-365
+    // rebaseCandidate, reads limited to the candidate's own cells, the task's region and the candidate's tracks as the
+    // scope). Offered: a replacement candidate of the same task now waits; refused: the reasons (overlap with what changed,
+    // missing notes, locks, failed checks). Both outcomes are recorded once per candidate and version; the original
+    // keeps its record and stays stale. Errors: orch.inbox.not_permitted (not the person), orch.inbox.not_stale (not a
+    // candidate, or its base is the newest version), orch.inbox.gone, cand.*, ws.*.
+    Result<ReplacementPreview> previewReplacement(const InboxItem& item, const TaskActor& actor);
+    // MG-1456: the person's explicit promotion of a recovered candidate (item from ApprovalInbox::recovered) to a new
+    // draft branch "recovered/<task key>" whose head is the candidate's version. The session, its branch, the task and
+    // the candidate (still undecided) are unchanged. Errors: orch.inbox.not_permitted (not the person),
+    // orch.inbox.not_recovered, orch.inbox.gone (no longer recovered), cand.*, ws.*.
+    Result<RecoveredPromotion> promoteRecovered(const InboxItem& item, const TaskActor& actor);
 
 private:
     ws::UtcTime now() const;

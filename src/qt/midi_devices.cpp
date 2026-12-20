@@ -3,6 +3,7 @@
 
 #include <QHash>
 #include <algorithm>
+#include <cmath>
 #include <QMetaObject>
 
 #ifdef _WIN32
@@ -217,16 +218,22 @@ Status MidiInputService::choose(const QString& name) {
     closePort();
     count_ = 0;
     last_.reset();
+    if (name != name_) latency_.clear();  // MG-1434: the measurement belongs to one device name
     name_ = name;
-    if (!port_) {
-        setState(State::Failed, QStringLiteral("midi.no_port"));
-        return Status::fail("midi.no_port", "no MIDI input interface is available");
+    reconnects_ = 0;
+    auto st = openChosen();
+    if (!st) {
+        setState(State::Failed, QString::fromStdString(st.error().code));
+        return st;
     }
-    const int index = devices().indexOf(name);
-    if (index < 0) {
-        setState(State::Failed, QStringLiteral("midi.device_missing"));
-        return Status::fail("midi.device_missing", "the MIDI input device '" + name.toStdString() + "' is not connected");
-    }
+    setState(State::Connected, QString());
+    return okStatus();
+}
+
+Status MidiInputService::openChosen() {
+    if (!port_) return Status::fail("midi.no_port", "no MIDI input interface is available");
+    const int index = devices().indexOf(name_);
+    if (index < 0) return Status::fail("midi.device_missing", "the MIDI input device '" + name_.toStdString() + "' is not connected");
     const quint64 gen = generation_;
     // Driver threads only post; the service handles everything on its own thread (generation-checked).
     auto st = port_->open(
@@ -237,29 +244,53 @@ Status MidiInputService::choose(const QString& name) {
         [this, gen](const QString& reason) {
             QMetaObject::invokeMethod(this, [this, gen, reason] { onPortClosed(gen, reason); }, Qt::QueuedConnection);
         });
-    if (!st) {
-        setState(State::Failed, QString::fromStdString(st.error().code));
-        return st;
-    }
+    if (!st) return st;
     opened_.start();  // midiInStart has just run: same zero as the driver timestamps
     presence_.start();
-    setState(State::Connected, QString());
     return okStatus();
+}
+
+void MidiInputService::becomeLost(const QString& reason) {
+    closePort();
+    setState(State::Lost, reason);
+    if (reconnect_) presence_.start();  // MG-1434: keep looking for the same name
+}
+
+void MidiInputService::setReconnectSameName(bool on) {
+    reconnect_ = on;
+    if (state_ != State::Lost) return;
+    if (on) presence_.start();
+    else presence_.stop();
 }
 
 void MidiInputService::turnOff() {
     closePort();
     name_.clear();
+    latency_.clear();
+    reconnects_ = 0;
     count_ = 0;
     last_.reset();
     setState(State::Off, QString());
 }
 
 void MidiInputService::checkPresence() {
+    if (state_ == State::Lost && reconnect_ && !name_.isEmpty()) {
+        // MG-1434: only the very name the musician chose ("Keys A (2)" is another device); a failure stays Lost and
+        // the next check tries again.
+        if (!devices().contains(name_)) return;
+        auto st = openChosen();
+        if (!st) {
+            reason_ = QString::fromStdString(st.error().code);
+            presence_.start();
+            return;
+        }
+        ++reconnects_;
+        setState(State::Connected, QStringLiteral("reconnected"));
+        return;
+    }
     if (state_ != State::Connected) return;
     if (devices().contains(name_)) return;
-    closePort();
-    setState(State::Lost, QStringLiteral("disconnected"));
+    becomeLost(QStringLiteral("disconnected"));
 }
 
 void MidiInputService::onPortMessage(quint64 generation, std::uint32_t packed, std::int64_t timeMs) {
@@ -268,13 +299,29 @@ void MidiInputService::onPortMessage(quint64 generation, std::uint32_t packed, s
     if (!m) return;  // system or malformed messages are ignored
     ++count_;
     last_ = *m;
+    // MG-1434: delay from the driver timestamp to handling here, in the driver's time base.
+    const std::int64_t now = clock_ ? clock_() : (opened_.isValid() ? opened_.elapsed() : timeMs);
+    latency_.push_back(static_cast<int>(std::clamp<std::int64_t>(now - timeMs, 0, 60000)));
+    while (latency_.size() > static_cast<size_t>(kLatencySamples)) latency_.pop_front();
     emit messageReceived(*m);
 }
 
 void MidiInputService::onPortClosed(quint64 generation, const QString& reason) {
     if (generation != generation_ || state_ != State::Connected) return;
-    closePort();
-    setState(State::Lost, reason.isEmpty() ? QStringLiteral("disconnected") : reason);
+    becomeLost(reason.isEmpty() ? QStringLiteral("disconnected") : reason);
+}
+
+std::optional<int> MidiInputService::inputLatencyMs() const {
+    if (latency_.empty()) return std::nullopt;
+    std::vector<int> v(latency_.begin(), latency_.end());
+    const size_t mid = (v.size() - 1) / 2;  // lower median
+    std::nth_element(v.begin(), v.begin() + static_cast<std::ptrdiff_t>(mid), v.end());
+    return v[mid];
+}
+
+QString MidiInputService::latencyText() const {
+    const auto ms = inputLatencyMs();
+    return ms ? tr("input latency %1 ms, measured").arg(*ms) : tr("input latency not measured yet");
 }
 
 QString MidiInputService::statusText() const {
@@ -439,6 +486,7 @@ Status MidiOutputService::play(const Composition& c, double fromSeconds) {
     schedule_ = std::move(schedule);
     next_ = 0;
     sounding_.clear();
+    looping_ = false;
     startMs_ = now();
     playing_ = true;
     emit playingChanged(true);
@@ -458,6 +506,8 @@ void MidiOutputService::lose(const QString& reason) {
     timer_.stop();
     const bool was = playing_;
     playing_ = false;
+    looping_ = false;
+    queuedPass_.reset();
     schedule_.clear();
     next_ = 0;
     sounding_.clear();  // the device is gone: nothing can be sent to it any more
@@ -466,28 +516,90 @@ void MidiOutputService::lose(const QString& reason) {
     if (was) emit playingChanged(false);
 }
 
+void MidiOutputService::track(std::uint32_t m) {
+    const int status = static_cast<int>(m & 0xF0u), ch = static_cast<int>(m & 0x0Fu), pitch = static_cast<int>((m >> 8) & 0x7Fu);
+    const int vel = static_cast<int>((m >> 16) & 0x7Fu);
+    if (status == 0x90 && vel > 0) {
+        sounding_.emplace_back(ch, pitch);
+    } else if (status == 0x80 || (status == 0x90 && vel == 0)) {
+        auto it = std::find(sounding_.begin(), sounding_.end(), std::make_pair(ch, pitch));
+        if (it != sounding_.end()) sounding_.erase(it);
+    }
+}
+
+namespace {
+bool passHasNote(const std::vector<midi::output::TimedMessage>& pass) {
+    return std::any_of(pass.begin(), pass.end(), [](const midi::output::TimedMessage& m) { return (m.packed & 0xF0u) == 0x90u; });
+}
+}  // namespace
+
+Status MidiOutputService::playLoop(const Composition& c, double loopStart, double loopEnd) {
+    if (state_ != State::Connected) return Status::fail("midi.no_output", "choose a MIDI output device first (Transport > MIDI devices)");
+    if (!(loopEnd - loopStart >= 0.001)) return Status::fail("midi.bad_loop", "the loop must end at least 1 ms after it starts");
+    auto pass = midi::output::scheduleLoopPass(c, loopStart, loopEnd);
+    if (!passHasNote(pass)) return Status::fail("midi.empty", "nothing to play: no note of an unmuted track starts in the loop");
+    if (playing_) stop();
+    schedule_ = std::move(pass);
+    next_ = 0;
+    sounding_.clear();
+    queuedPass_.reset();
+    looping_ = true;
+    loopStart_ = loopStart;
+    loopEnd_ = loopEnd;
+    passes_ = 1;
+    startMs_ = passStartMs_ = now();
+    playing_ = true;
+    emit playingChanged(true);
+    pump();
+    if (playing_) timer_.start();
+    return okStatus();
+}
+
+Status MidiOutputService::queueLoopChange(const Composition& c) {
+    if (!looping()) return Status::fail("midi.not_looping", "a change can be queued only while a loop plays");
+    auto pass = midi::output::scheduleLoopPass(c, loopStart_, loopEnd_);
+    if (!passHasNote(pass)) return Status::fail("midi.empty", "the changed version has no note in the loop");
+    queuedPass_ = std::move(pass);
+    return okStatus();
+}
+
 void MidiOutputService::pump() {
     if (!playing_) return;
-    const std::int64_t elapsed = now() - startMs_;
-    while (next_ < schedule_.size() && schedule_[next_].seconds * 1000.0 <= static_cast<double>(elapsed)) {
-        const std::uint32_t m = schedule_[next_++].packed;
-        if (!sendOrLose(m)) return;
-        const int status = static_cast<int>(m & 0xF0u), ch = static_cast<int>(m & 0x0Fu), pitch = static_cast<int>((m >> 8) & 0x7Fu);
-        const int vel = static_cast<int>((m >> 16) & 0x7Fu);
-        if (status == 0x90 && vel > 0) {
-            sounding_.emplace_back(ch, pitch);
-        } else if (status == 0x80 || (status == 0x90 && vel == 0)) {
-            auto it = std::find(sounding_.begin(), sounding_.end(), std::make_pair(ch, pitch));
-            if (it != sounding_.end()) sounding_.erase(it);
+    const auto lengthMs = [this] { return (loopEnd_ - loopStart_) * 1000.0; };
+    for (;;) {
+        const std::int64_t elapsed = now() - startMs_;
+        while (next_ < schedule_.size() && schedule_[next_].seconds * 1000.0 <= static_cast<double>(elapsed)) {
+            const std::uint32_t m = schedule_[next_++].packed;
+            if (!sendOrLose(m)) return;
+            track(m);
         }
+        if (next_ < schedule_.size()) return;
+        if (!looping_) { stop(); return; }  // end of song: the safe reset as on every other stop path
+        // MG-1425 wrap: pass k+1 starts exactly one loop length after pass k (no drift); release anything still sounding.
+        const double nextStart = static_cast<double>(passStartMs_) + lengthMs() * passes_;
+        if (static_cast<double>(now()) < nextStart) return;
+        const auto held = sounding_;
+        for (const auto& [ch, pitch] : held) {
+            const std::uint32_t off = midi::live::packShort(0x80 | (ch & 0x0F), pitch & 0x7F, 0);
+            if (!sendOrLose(off)) return;
+            track(off);
+        }
+        if (queuedPass_) {
+            schedule_ = std::move(*queuedPass_);
+            queuedPass_.reset();
+        }
+        next_ = 0;
+        startMs_ = static_cast<std::int64_t>(std::llround(nextStart));
+        ++passes_;
     }
-    if (next_ >= schedule_.size()) stop();  // end of song: the safe reset as on every other stop path
 }
 
 void MidiOutputService::stop() {
     timer_.stop();
     const bool was = playing_;
     playing_ = false;
+    looping_ = false;
+    queuedPass_.reset();
     schedule_.clear();
     next_ = 0;
     if (state_ == State::Connected) {

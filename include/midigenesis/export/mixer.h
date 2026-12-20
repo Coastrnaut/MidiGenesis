@@ -29,6 +29,9 @@ Status setMidiPan(Composition& c, StableId track, int value);
 // Playback flags; allowed on locked tracks (locks protect musical content, not monitoring). Error: mixer.no_track.
 Status setTrackMute(Composition& c, StableId track, bool muted);
 Status setTrackSolo(Composition& c, StableId track, bool solo);
+// MG-1659 exclusive solo: `track` soloed and every other track's solo cleared, as one change (nothing else changes).
+// Errors: mixer.no_track; mixer.no_change when `track` already is the only soloed track (the song is unchanged).
+Status setExclusiveSolo(Composition& c, StableId track);
 
 struct PreviewStrip {
     double trimDb = 0.0;       // -24..+12 dB, applied as a velocity scale in the preview render only

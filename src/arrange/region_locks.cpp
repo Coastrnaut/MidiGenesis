@@ -66,6 +66,11 @@ Result<RegionLock> regionLockFor(const Composition& c, const RegionLockRequest& 
             l.kinds = kRegionAllKinds;
             break;
     }
+    if (r.aspect != "all") {  // MG-1559
+        if (r.scope == RegionScope::Chord) return R::fail("region.bad_aspect", "time and edit locks protect notes, not chords");
+        l.aspect = r.aspect;
+        l.kinds = kRegionNotes;
+    }
     if (auto v = validateRegionLock(l); !v.ok()) return v.error();
     return l;
 }
@@ -111,7 +116,10 @@ std::string regionLockText(const Composition& c, const RegionLock& l) {
             os << (i ? ", " : "") << name;
         }
     }
-    os << ", protects " << regionKindsText(l.kinds) << " - reason: " << l.reason;
+    if (l.aspect == "time") os << ", time lock: protects note start and length";  // MG-1559
+    else if (l.aspect == "edit") os << ", edit lock: protects note pitch, velocity, articulation and motif";
+    else os << ", protects " << regionKindsText(l.kinds);
+    os << " - reason: " << l.reason;
     return os.str();
 }
 

@@ -51,6 +51,7 @@ AuxWindow::AuxWindow(MainWindow* main, StudioShell* shell, shell::AuxKind kind, 
             editor_->setLayers(shell->rollEditor()->layers());
             (void)editor_->setActiveTrack(shell->rollEditor()->layers().active());
         }
+        roll_->setSystemContrast(shell->systemContrast());  // MG-1558
         roll_->setTrackPalette(roll::TrackPalette::builtin(), shell->theme(), &editor_->layers());
     } else {
         summary_ = new QLabel(this);

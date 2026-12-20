@@ -14,6 +14,7 @@
 #include "midigenesis/core/text.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/originality_screen.h"
+#include "midigenesis/analysis/shared_motifs.h"
 #include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/generators/math.h"
@@ -370,6 +371,11 @@ ToolOutcome motifs(const Json& a, ToolContext& ctx) {
     }
     r["themes"] = Json(std::move(themes));
     r["themes_truncated"] = Json(pr.plan.themes.size() > kMaxThemes);
+    // MG-2045: figures shared by two or more parts with the same rhythm and the same intervals (a transposed copy
+    // counts, a rhythm-only match does not); not paged, at most 64 entries.
+    const auto shared = analysis::findSharedMotifs(c);
+    r["shared"] = analysis::sharedMotifsJson(shared);
+    r["shared_truncated"] = Json(shared.truncated);
     return ok(std::move(r));
 }
 
@@ -552,8 +558,9 @@ void registerInspectionTools(ToolRegistry& r) {
               "estimated":{"type":"boolean","description":"true: a guess made at the import; absent otherwise"}}})"),
             scoreCaps(), SideEffect::ReadOnly, harmony);
     addTool(r, "score.motifs", "List motifs and themes",
-            "Lists the motif definitions of the score (id, scale degrees, durations, provenance), paged, and the themes of the MGL "
-            "plan (name, motif pitches, rhythm, development). Read only.",
+            "Lists the motif definitions of the score (id, scale degrees, durations, provenance), paged, the themes of the MGL "
+            "plan (name, motif pitches, rhythm, development), and the 4-note figures that two or more parts share with the same "
+            "rhythm and the same intervals (shared; a transposed copy counts, a rhythm-only match does not). Read only.",
             targetSchema({{"offset", offset}, {"limit", limitSchema(kListMax, kListDefault)}}),
             pageOut(R"({"type":"object","required":["id","degrees","durations","provenance"],"properties":{
               "id":{"type":"string"},"degrees":{"type":"array","items":{"type":"integer"}},"durations":{"type":"array","items":{"type":"integer","minimum":0}},
@@ -561,7 +568,14 @@ void registerInspectionTools(ToolRegistry& r) {
                     {{"themes", parse(R"({"type":"array","items":{"type":"object","required":["name","motif","rhythm","development","from"],"properties":{
                         "name":{"type":"string"},"motif":{"type":"array","items":{"type":"string"}},"rhythm":{"type":"array","items":{"type":"string"}},
                         "development":{"type":"string"},"from":{"type":"string"}}}})")},
-                     {"themes_truncated", parse(R"({"type":"boolean"})")}}),
+                     {"themes_truncated", parse(R"({"type":"boolean"})")},
+                     {"shared", parse(R"({"type":"array","maxItems":64,"items":{"type":"object","required":["offsets","durations","intervals","parts"],"properties":{
+                        "offsets":{"type":"array","items":{"type":"integer","minimum":0}},"durations":{"type":"array","items":{"type":"integer","minimum":0}},
+                        "intervals":{"type":"array","items":{"type":"integer"}},
+                        "parts":{"type":"array","minItems":2,"items":{"type":"object","required":["track","start","first_pitch","transposition"],"properties":{
+                          "track":{"type":"integer","minimum":0},"start":{"type":"integer","minimum":0},"first_pitch":{"type":"integer","minimum":0,"maximum":127},
+                          "transposition":{"type":"integer"}}}}}}})")},
+                     {"shared_truncated", parse(R"({"type":"boolean"})")}}),
             scoreCaps(), SideEffect::ReadOnly, motifs);
     addTool(r, "engines.search", "Search generator engines",
             "Searches the registered generator strategies (engines) by case-insensitive text over id, name, category and "

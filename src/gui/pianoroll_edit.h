@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/pianoroll/authorship.h"
 #include "midigenesis/pianoroll/edit.h"
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/scene.h"
@@ -91,6 +92,7 @@ private:
     // holds pointers into the shown song, so the editor rebinds when the object changes (found by MG-552).
     const Composition* shown_ = nullptr;
     LayeredRollWidget* view_;
+    mg::roll::AuthorshipTracker authorship_;  // MG-1567: who wrote each note, from the stored history
     mg::roll::TrackLayerModel layers_;
     std::shared_ptr<const mg::roll::Scene> scene_;
     mg::roll::EditMode mode_ = mg::roll::EditMode::Focus;

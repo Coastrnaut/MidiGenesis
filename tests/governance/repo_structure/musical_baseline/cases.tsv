@@ -1,8 +1,10 @@
-# schema mg.musical_cases/1
-# MG-1010 R8F06-AC04 development cases (offline, seed 2026); no holdout or registered input.
-case	preset	tempo	key
-lofi_hiphop	lofi_hiphop	82	A:minor
-pop	pop	104	C:major
-rnb	rnb	92	D:dorian
-rock	rock	128	E:minor
-trap	trap	140	F#:minor
+# schema mg.musical_cases/2
+# MG-1010 R8F06-AC04 development cases (offline, seed 2026); no holdout or registered input. meter and form: - = not
+# requested (preset default); odd_meter added 2026-12-20 for the AC04 residual (full review CX012-0159).
+case	preset	tempo	key	meter	form
+lofi_hiphop	lofi_hiphop	82	A:minor	-	-
+pop	pop	104	C:major	-	-
+rnb	rnb	92	D:dorian	-	-
+rock	rock	128	E:minor	-	-
+trap	trap	140	F#:minor	-	-
+odd_meter	pop	104	C:major	7/8	intro:4,verse:8,chorus:8,outro:4

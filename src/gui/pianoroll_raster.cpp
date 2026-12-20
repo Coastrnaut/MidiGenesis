@@ -527,7 +527,15 @@ void LayeredRollWidget::showDrumRow(int pitch) {
 }
 
 void LayeredRollWidget::setTrackPalette(const TrackPalette& palette, Theme theme, const TrackLayerModel* layers) {
-    theme_ = makeRenderTheme(palette, theme, layers);
+    tokenTheme_ = makeRenderTheme(palette, theme, layers);
+    theme_ = systemContrast_ ? withSystemContrast(tokenTheme_, *systemContrast_) : tokenTheme_;
+    update();
+}
+
+void LayeredRollWidget::setSystemContrast(const std::optional<SystemContrastPairs>& pairs) {
+    if (pairs == systemContrast_) return;
+    systemContrast_ = pairs;
+    if (tokenTheme_.trackColor) theme_ = systemContrast_ ? withSystemContrast(tokenTheme_, *systemContrast_) : tokenTheme_;
     update();
 }
 
@@ -545,6 +553,17 @@ DrawList LayeredRollWidget::currentDrawList() const {
             std::string label = base(n, active);
             const TrackItems* t = sc->track(n.trackId);
             if (t && isPercussionChannel(t->channel)) label += " " + laneLabel(n.pitch);
+            return label;
+        };
+    }
+    // MG-1567: a text mark before the label of a note written by a model ("AI") or by an unknown author ("?").
+    if (theme.noteLabel && authorship_.known) {
+        auto base = theme.noteLabel;
+        const auto* who = &authorship_;
+        theme.noteLabel = [who, base](const NoteItem& n, bool active) {
+            std::string label = base(n, active);
+            const std::string_view mark = mg::roll::authorMark(who->of(n.noteId));
+            if (!mark.empty()) label = std::string(mark) + (label.empty() ? "" : " ") + label;
             return label;
         };
     }
@@ -726,7 +745,14 @@ DrawList LayeredRollWidget::currentDrawList() const {
     // MG-427: read-only proposal overlay above the notes (Overlay/Label layers; never hit targets).
     if (proposal_) appendProposalOverlay(dl, *proposal_, order_, vp_, theme_);
     // MG-428: loop band (grid layer) and playhead line (overlay layer); display only.
-    appendPlayheadOverlay(dl, playhead_, vp_, theme_);
+    // MG-1558 FR-004: with the system's high-contrast colours on, the play cursor uses the system highlight.
+    if (systemContrast_) {
+        RenderTheme cursor = theme_;
+        cursor.text = cursor.selection;
+        appendPlayheadOverlay(dl, playhead_, vp_, cursor);
+    } else {
+        appendPlayheadOverlay(dl, playhead_, vp_, theme_);
+    }
     return dl;
 }
 
@@ -806,6 +832,23 @@ void LayeredRollWidget::forgetSong() {
     update();
 }
 
+void LayeredRollWidget::setNoteAuthorship(mg::roll::NoteAuthorship authorship) {
+    if (authorshipSet_ && authorship == authorship_) return;
+    authorship_ = std::move(authorship);
+    authorshipSet_ = true;
+    QString tip = authorshipText();
+    if (authorship_.known) tip += tr("\nNote marks: AI = written by a model, ? = author unknown, no mark = written by a person.");
+    setToolTip(tip);
+    updateAccessibleText();
+    update();
+}
+
+QString LayeredRollWidget::authorshipText() const {
+    if (!authorshipSet_) return {};
+    static const mg::Composition none;
+    return QString::fromStdString(mg::roll::trackAuthorshipText(authorship_, song_ ? *song_ : none, order_.active));
+}
+
 void LayeredRollWidget::updateAccessibleText() {
     QString d = tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText();
     if (!scopeText_.isEmpty()) d += QLatin1Char(' ') + scopeText_;
@@ -815,6 +858,7 @@ void LayeredRollWidget::updateAccessibleText() {
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
     if (!gesture_.timeRange().empty()) d += QLatin1Char(' ') + timeRangeText() + QLatin1Char('.');  // MG-1560
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
+    if (authorshipSet_) d += QLatin1Char(' ') + authorshipText() + QLatin1Char('.');  // MG-1567
     d += QLatin1Char(' ') + guideText();  // MG-425
     d += QLatin1Char(' ') + tr("Rendering: %1.").arg(renderPathText());  // MG-429
     if (glSurface_) glSurface_->update();

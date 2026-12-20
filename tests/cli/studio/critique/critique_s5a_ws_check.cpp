@@ -24,6 +24,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -261,6 +262,7 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
             QTcpServer probe;
             if (probe.listen(QHostAddress::LocalHost, p)) closedPort = p;
         }
+        mg::ai::registerPlantedStandInPort(closedPort);  // MG-3774: a planted (refusing) stand-in, before the child starts
         const std::string authority = "127.0.0.1:" + std::to_string(closedPort);
         EXPECT(grantLocal(store, authority), "grant for the closed port");
         const fs::path out = scratch / "no-server";

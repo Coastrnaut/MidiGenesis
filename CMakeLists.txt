@@ -140,6 +140,32 @@ if(MIDIGENESIS_BUILD_TESTS)
     endif()
 endif()
 
+# MG-3774: no live model call from any test. Every registered test, in every directory, runs with MG_NO_LIVE_CALLS=1, so
+# the Claude Code program, the Claude API, compatible HTTPS and a local LM Studio server are refused unless the target
+# is a planted stand-in (the test runners carry the planted marker; mock servers register their loopback port).
+# Deferred to the end of the top-level configure, so it sees every test (late includes and deferred registrations
+# too), and appended last, so it wins over an earlier value. governance.no_live_calls_env checks the configured list.
+if(MIDIGENESIS_BUILD_TESTS)
+    if(CMAKE_VERSION VERSION_LESS 3.28)
+        message(FATAL_ERROR "MG-3774: the tests need CMake 3.28 or newer (MG_NO_LIVE_CALLS=1 is set on every test with the "
+                            "DIRECTORY form of set_property); this is ${CMAKE_VERSION}")
+    endif()
+    function(_mg_tests_no_live_calls dir)
+        get_property(_tests DIRECTORY "${dir}" PROPERTY TESTS)
+        foreach(_t IN LISTS _tests)
+            set_property(TEST ${_t} DIRECTORY "${dir}" APPEND PROPERTY ENVIRONMENT "MG_NO_LIVE_CALLS=1")
+        endforeach()
+        get_property(_subs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)
+        foreach(_s IN LISTS _subs)
+            _mg_tests_no_live_calls("${_s}")
+        endforeach()
+    endfunction()
+    function(_mg_tests_no_live_calls_all)
+        _mg_tests_no_live_calls("${CMAKE_SOURCE_DIR}")
+    endfunction()
+    cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL _mg_tests_no_live_calls_all)
+endif()
+
 include(MidiGenesisInstall)
 
 # MG-639: no Qt code generation (AUTOGEN helper projects) for targets that link no Qt.

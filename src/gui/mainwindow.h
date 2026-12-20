@@ -19,6 +19,7 @@
 #include "midigenesis/qt/meters.h"
 #include "midigenesis/qt/transport.h"
 #include "midigenesis/orchestration/routing.h"
+#include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/qt/provider_factory.h"
 
 #include "composer_session.h"
@@ -193,6 +194,9 @@ public:
     void refreshSystemTheme();  // re-reads the system setting (applies only while following the system)
     // Tests: replaces the system reading with (dark, high contrast); an empty function restores the real reading.
     static void setSystemThemeProbe(std::function<std::pair<bool, bool>()> probe);
+    // MG-1558 tests: replaces the reading of the system high-contrast colour pairs. Without it the pairs are read from
+    // the system (Windows), except while a system-theme probe is set: a simulated system has no colours of its own.
+    static void setSystemContrastProbe(std::function<std::optional<mg::roll::SystemContrastPairs>()> probe);
     void setReducedMotion(bool on);
     bool reducedMotion() const { return reducedMotion_; }
     // MG-536: View > Follow playhead (shell shared playhead and layered rolls); stored at once.
@@ -208,6 +212,9 @@ public:
     // Unattached song: 0 save, 1 discard, 2 cancel. Song workspace whose final save failed (RP-178 F2-01): 0 retry save,
     // 1 close anyway and lose the unsaved changes, 2 cancel, 3 save a recovery copy first (then asked again).
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }
+    // MG-1672: File > New on an unsaved song outside a song workspace asks first: 0 save, 1 discard, 2 cancel (any other
+    // value = cancel). Default: the message box newSongUnsavedBox (Save default, Escape = Cancel).
+    void setNewSongDecider(std::function<int()> f) { newSongDecider_ = std::move(f); }
     // RP-178 F2-01 test seam: replaces the folder dialog of Save Recovery Copy (Edit menu and close prompt); an empty
     // answer is a cancelled dialog.
     void setRecoveryFolderChooser(std::function<QString()> f) { recoveryFolderChooser_ = std::move(f); }
@@ -421,6 +428,7 @@ private:
     KeyboardReferenceDialog* keyRef_ = nullptr;  // MG-538  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
     std::function<JournalOffer()> recoveryOffer_;  // MG-1632
     std::function<int()> closeDecider_;
+    std::function<int()> newSongDecider_;  // MG-1672
     std::function<QString()> recoveryFolderChooser_;  // RP-178 F2-01
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any

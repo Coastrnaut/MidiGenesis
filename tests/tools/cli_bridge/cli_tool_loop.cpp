@@ -7,12 +7,15 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QProcess>
 #include <QProcessEnvironment>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 
 #include "bridge_host.h"
 #include "cli_tool_census.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::clibridge {
@@ -139,6 +142,20 @@ std::map<std::string, std::string> allowListedEnvironment(const std::map<std::st
 
 CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void()>& pump) {
     CliRun out;
+    // MG-3774: with MG_NO_LIVE_CALLS=1 only a planted stand-in (a program file with the planted marker) may start.
+    // A program file that does not exist cannot start either; it keeps its cli.start_failed below.
+    if (ai::noLiveCalls()) {
+        QString path = QString::fromStdString(inv.program);
+        if (const QString found = QStandardPaths::findExecutable(path); !QFileInfo::exists(path) && !found.isEmpty()) path = found;
+        const std::optional<Error> live =
+            !QFileInfo(path).isFile() ? std::nullopt
+                                      : ai::liveCallRefusal(ai::LiveRoute::ClaudeCli, QFileInfo(path).fileName().toStdString(),
+                                                            ai::fileCarriesPlantedMarker(path.toStdString()));
+        if (live) {
+            out.refusal = live->code;
+            return out;
+        }
+    }
     QProcess p;
     QProcessEnvironment env;
     for (const auto& [k, v] : inv.env) env.insert(QString::fromStdString(k), QString::fromStdString(v));
@@ -276,7 +293,10 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
     r.usage = s.usage;
     r.providerCalls = run.started ? 1 : 0;
 
-    if (!run.started) {
+    if (!run.refusal.empty()) {
+        fail(ai::FailureKind::PolicyRefused, run.refusal,
+             "MG_NO_LIVE_CALLS=1 is set: no live model call outside a consented run; nothing was started");
+    } else if (!run.started) {
         fail(ai::FailureKind::Unsupported, "cli.start_failed", "the CLI process did not start; nothing was retried");
     } else if (run.timedOut) {
         stop = "timeout";

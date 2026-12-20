@@ -2,6 +2,7 @@
 // started (QProcess::kill of its own process; with endProcessTree, MG-3668, also the processes that child started);
 // reads no credential file; never passes --bare.
 #include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/ai/live_call_guard.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -81,6 +82,40 @@ std::string cliBinarySha256(const QString& program) {
 }
 
 namespace {
+QString resolvedProgramPath(const QString& program) {
+    QString path = program;
+    if (!QFileInfo(path).isAbsolute() || !QFileInfo::exists(path)) {
+        const QString found = QStandardPaths::findExecutable(program);
+        if (!found.isEmpty()) path = found;
+    }
+    return path;
+}
+}  // namespace
+
+bool cliProgramIsPlantedStandIn(const QString& program) {
+    const QFileInfo fi(resolvedProgramPath(program));
+    if (!fi.isFile()) return false;
+    using Key = std::tuple<QString, qint64, qint64>;
+    static QMutex mutex;
+    static std::map<Key, bool> cache;
+    const Key key{fi.absoluteFilePath(), fi.size(), fi.lastModified().toMSecsSinceEpoch()};
+    {
+        QMutexLocker lock(&mutex);
+        if (auto it = cache.find(key); it != cache.end()) return it->second;
+    }
+    const bool found = mg::ai::fileCarriesPlantedMarker(fi.absoluteFilePath().toStdString());
+    QMutexLocker lock(&mutex);
+    cache[key] = found;
+    return found;
+}
+
+std::optional<mg::Error> cliLiveCallRefusal(const QString& program) {
+    if (!mg::ai::noLiveCalls()) return std::nullopt;  // off: the file is not even read
+    return mg::ai::liveCallRefusal(mg::ai::LiveRoute::ClaudeCli, QFileInfo(program).fileName().toStdString(),
+                                   cliProgramIsPlantedStandIn(program));
+}
+
+namespace {
 
 std::string sha256Hex(const QByteArray& b) { return QCryptographicHash::hash(b, QCryptographicHash::Sha256).toHex().toStdString(); }
 
@@ -125,6 +160,9 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     if (r.binarySha256.empty())
         return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable",
                        "the Claude Code program file could not be read; nothing was started");
+    // MG-3774: no live model call outside a consented run (MG_NO_LIVE_CALLS=1 refuses unless a planted stand-in).
+    if (const auto live = cliLiveCallRefusal(cfg.program))
+        return refused(std::move(r), FailureKind::PolicyRefused, live->code, live->message);
     const CliPreflight pre = cliAuthPreflight(parent, cfg.extraEnv, cfg.cliVersion, r.binarySha256);
     r.preflightLog = pre.logLine;
     if (!pre.ok) {

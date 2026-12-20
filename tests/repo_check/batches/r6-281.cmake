@@ -14,6 +14,10 @@ mg_add_repo_check(NAME governance.sbom CHECK sbom ARGS --self-test PASS_REGULAR_
 # MG-299 distribution claims: the live register, notices and review plus one planted defect per rule.
 mg_add_repo_check(NAME governance.distribution CHECK distribution ARGS --self-test
     PASS_REGULAR_EXPRESSION "distribution self-test: OK")
+# MG-1738 (CAP-0271 AC-2): the FluidSynth and SoundFont claims cite primary licence sources; the same self-test (live
+# register plus the planted licence-source cases) under its acceptance name.
+mg_add_repo_check(NAME backlog.cap_0271.ac02_licence_register_primary_sources CHECK distribution ARGS --self-test
+    PASS_REGULAR_EXPRESSION "distribution self-test: OK")
 
 # Stand-in for the shipped programs in the clean-PATH launch path (standard C++, static runtime so it starts from a
 # package bin folder whose runtime DLLs are synthetic).

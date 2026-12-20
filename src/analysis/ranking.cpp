@@ -622,4 +622,20 @@ std::string selectionJson(const SelectionReport& r, const SelectionOptions& o) {
     return root.dump(1) + "\n";
 }
 
+std::vector<RankReversal> rankReversals(const std::vector<std::string>& previousOrder, const std::vector<std::string>& currentOrder) {
+    std::map<std::string, int> now;
+    for (std::size_t i = 0; i < currentOrder.size(); ++i) now.emplace(currentOrder[i], static_cast<int>(i) + 1);
+    std::vector<RankReversal> out;
+    for (std::size_t i = 0; i < previousOrder.size(); ++i) {
+        auto ia = now.find(previousOrder[i]);
+        if (ia == now.end()) continue;
+        for (std::size_t j = i + 1; j < previousOrder.size(); ++j) {
+            auto ib = now.find(previousOrder[j]);
+            if (ib == now.end() || ia->second <= ib->second) continue;
+            out.push_back({previousOrder[i], previousOrder[j], static_cast<int>(i) + 1, static_cast<int>(j) + 1, ia->second, ib->second});
+        }
+    }
+    return out;
+}
+
 }  // namespace mg::analysis

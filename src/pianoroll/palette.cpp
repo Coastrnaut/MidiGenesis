@@ -277,4 +277,12 @@ RenderTheme makeRenderTheme(const TrackPalette& p, Theme t, const TrackLayerMode
     return th;
 }
 
+RenderTheme withSystemContrast(RenderTheme th, const SystemContrastPairs& pairs) {
+    auto opaque = [](Rgba c) { c.a = 255; return c; };
+    th.background = th.rowAlt = opaque(pairs.window);
+    th.text = th.gridBar = th.gridBeat = opaque(pairs.windowText);
+    th.selection = opaque(pairs.highlight);
+    return th;
+}
+
 }  // namespace mg::roll

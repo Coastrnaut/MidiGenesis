@@ -48,6 +48,16 @@ if(MIDIGENESIS_BUILD_QT)
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
         endif()
     endforeach()
+    # MG-1425: loop playback that takes a change at the next loop start (preview PCM, logical) and loops a region to an
+    # external MIDI output (mock port, mock clock).
+    foreach(_mg1425 IN ITEMS "gui.transport.swap_at_next_loop_start|swapAtNextLoopStart" "gui.transport.external_midi_loop|externalMidiLoop")
+        string(REPLACE "|" ";" _mg1425 "${_mg1425}")
+        list(GET _mg1425 0 _name)
+        list(GET _mg1425 1 _slot)
+        add_test(NAME ${_name} COMMAND mg_qt_tests test_loop_transport ${_slot})
+        set_tests_properties(${_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2022: extensions run with no network on Linux and macOS. The probe extension tries IPv4/IPv6 sockets through the
     # real ExtensionHost; the case fails when one opens there, and skips (reporting "not isolated") on Windows.
     add_executable(net_probe_extension tools/net_probe_extension.cpp)
@@ -451,6 +461,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.cap_0182.${_mg1544_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1549 (CAP-0185): generator Audition plays through the transport within 1 s with the song unchanged; a held
+    # preparation keeps the window responsive and a repeat click cancels it (offscreen, logical playback).
+    foreach(_mg1549 IN ITEMS ac01_preview_audio_fast_song_unchanged:auditionPlaysFastSongUnchanged
+            ac02_preview_nonblocking_and_cancellable:previewNonBlockingAndCancellable)
+        string(REPLACE ":" ";" _mg1549 "${_mg1549}")
+        list(GET _mg1549 0 _mg1549_name)
+        list(GET _mg1549 1 _mg1549_slot)
+        add_test(NAME backlog.cap_0185.${_mg1549_name} COMMAND mg_studio_tests test_mg1549_preview_audition ${_mg1549_slot})
+        set_tests_properties(backlog.cap_0185.${_mg1549_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-1562 (CAP-0195): wheel residue, trimming, isolation, ghost outlines, one lock refusal (offscreen).
     add_test(NAME backlog.cap_0195.ac01_no_zoom_from_scroll_residue COMMAND mg_studio_tests test_layered_roll_navigation scrollResidueDoesNotZoom)
     add_test(NAME backlog.cap_0195.ac02_no_paging_during_trim COMMAND mg_studio_tests test_layered_roll_isolation noPagingDuringTrim)
@@ -463,6 +484,26 @@ if(MIDIGENESIS_BUILD_QT)
         backlog.cap_0195.ac04_ghost_outline_in_greyscale
         backlog.cap_0195.ac05_lock_refusal_same_from_all_entries
         PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1659 (CAP-0237 AC-2/AC-3): exclusive solo in the track mixer, one undo restores the earlier solos (offscreen).
+    add_test(NAME backlog.cap_0237.ac02_exclusive_solo_one_undo COMMAND mg_studio_tests test_track_mixer exclusiveSoloOneUndo)
+    set_tests_properties(backlog.cap_0237.ac02_exclusive_solo_one_undo PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1672 (CAP-0240 AC-1): File > New on an unsaved song asks Save, Discard or Cancel (offscreen).
+    add_test(NAME backlog.cap_0240.ac01_new_song_asks_to_save COMMAND mg_studio_tests test_new_song_unsaved newSongAsksToSave defaultQuestionEscapeCancels)
+    set_tests_properties(backlog.cap_0240.ac01_new_song_asks_to_save PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1660 (CAP-0237 AC-4): the show-panel command brings an off-screen Inspector back; a reset keeps other layouts.
+    add_test(NAME backlog.cap_0237.ac04_dock_reachable_reset_isolated COMMAND mg_studio_tests test_dock_reach inspectorReachableAfterRestore resetLeavesOtherLayouts)
+    set_tests_properties(backlog.cap_0237.ac04_dock_reachable_reset_isolated PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1679 (CAP-0242 AC-2): a higher energy target gives a candidate with higher measured section energy.
+    add_test(NAME backlog.cap_0242.ac02_energy_target_candidate COMMAND mg_studio_tests test_energy_candidate candidateRaisesSection acceptDiscardStale refusals)
+    set_tests_properties(backlog.cap_0242.ac02_energy_target_candidate PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1658 (CAP-0237 AC-1): audio level per bar of the FluidSynth render, beside the Energy curve's MIDI proxies.
+    add_test(NAME backlog.cap_0237.ac01_audio_level_per_bar COMMAND mg_studio_tests test_audio_level levelsPerBar viewBesideEnergyCurve refusesWithoutSoundFont)
+    set_tests_properties(backlog.cap_0237.ac01_audio_level_per_bar PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1650 (CAP-0234 AC-3/AC-4): music synonyms list their command with its keys; keyboard selection names the target.
     add_test(NAME backlog.cap_0234.ac03_palette_music_term_synonyms COMMAND mg_studio_tests test_command_palette musicSynonymsListKeysAndTarget)
@@ -493,6 +534,10 @@ if(MIDIGENESIS_BUILD_QT)
         backlog.cap_0204.ac03_undo_selection_change
         PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1558 (CAP-0192 AC-3): the layered roll draws in the system high-contrast colour pairs (offscreen, simulated system).
+    add_test(NAME backlog.cap_0192.ac03_roll_uses_system_contrast_palette COMMAND mg_studio_tests test_theme_tokens systemContrastPairs)
+    set_tests_properties(backlog.cap_0192.ac03_roll_uses_system_contrast_palette PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1604: the Studio asks before it opens a damaged MIDI file (offscreen).
     add_test(NAME backlog.mg_1604.studio_asks_before_opening_damaged_file COMMAND mg_studio_tests test_import_damaged asksBeforeOpening refusesWithoutNotes)
     set_tests_properties(backlog.mg_1604.studio_asks_before_opening_damaged_file PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
@@ -513,7 +558,29 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0529.ac01_refusal_in_the_status_bar COMMAND mg_studio_tests test_studio_pages rollRefusalInTheStatusBar)
     set_tests_properties(backlog.cap_0529.ac01_refusal_in_the_status_bar PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1456 (CAP-0135): recovered candidates apart from held drafts, explicit promotion; the browser's archive order
+    # and read-only audition; the empty panel's generation request (offscreen).
+    foreach(_mg1456 IN ITEMS "gui.approval_inbox.recovered_separate|test_approval_inbox_panel|recoveredSeparate"
+                             "gui.candidate_browser.archive_order|test_candidate_browser_panel|archiveOrder"
+                             "gui.candidate_browser.empty_starts_generation|test_candidate_browser_panel|emptyStartsGeneration")
+        string(REPLACE "|" ";" _mg1456 "${_mg1456}")
+        list(GET _mg1456 0 _n)
+        list(GET _mg1456 1 _t)
+        list(GET _mg1456 2 _s)
+        add_test(NAME ${_n} COMMAND mg_studio_tests ${_t} ${_s})
+        set_tests_properties(${_n} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-1454 (CAP-0133 part 4): a stale disjoint candidate gets a replacement preview, an overlapping or locked one is
+    # refused with the reason, the original stays in the inbox as stale (offscreen).
+    add_test(NAME gui.approval_inbox.replacement_preview COMMAND mg_studio_tests test_approval_inbox_panel replacementPreview)
+    set_tests_properties(gui.approval_inbox.replacement_preview PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1819: the Keyboard shortcuts dialog lists the piano roll's K, J and Ctrl+Shift+D (offscreen).
+    # MG-1434: an armed track finds its same-named MIDI input again after a replug, with the measured input latency (MOCK).
+    add_test(NAME gui.midi_input.reconnect_same_name COMMAND mg_studio_tests test_midi_input_reconnect)
+    set_tests_properties(gui.midi_input.reconnect_same_name PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     add_test(NAME gui.keymap_lists_roll_keys COMMAND mg_studio_tests test_keyboard_action_map rollKeysListed)
     set_tests_properties(gui.keymap_lists_roll_keys PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

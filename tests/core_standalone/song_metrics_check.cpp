@@ -372,9 +372,12 @@ int registryChecks() {
     std::size_t first = reg.size();
     for (std::size_t i = 0; i < reg.size(); ++i)
         if (reg[i].family == "song") { first = i; break; }
-    std::size_t later = 0;  // MG-756 seam and MG-1248..MG-1252 literature families are appended after the song family
+    std::size_t later = 0;  // MG-756 seam and MG-1248..MG-1252 literature families are appended after the song family,
+    // then the MG-1485/MG-2051/MG-2063/MG-2074 research families
     for (std::size_t i = first; i < reg.size(); ++i)
-        if (reg[i].family == "seam" || reg[i].family == "literature") ++later;
+        if (reg[i].family == "seam" || reg[i].family == "literature" || reg[i].family == "relative_register" ||
+            reg[i].family == "coordination" || reg[i].family == "versioned")
+            ++later;
     CHECK(first + 8 + later == reg.size());  // appended after every earlier family
     const MetricKind kinds[] = {MetricKind::Descriptor, MetricKind::Descriptor, MetricKind::Guard, MetricKind::Guard,
                                 MetricKind::Guard,      MetricKind::Guard,      MetricKind::Descriptor, MetricKind::Guard};

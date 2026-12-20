@@ -16,6 +16,8 @@
 #include <QElapsedTimer>
 
 #include "../support/mock_http_server.h"
+#include "midigenesis/ai/live_call_guard.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/credentials.h"
@@ -78,6 +80,7 @@ public:
             if (probe.listen(QHostAddress::LocalHost, p)) {
                 probe.close();
                 port_ = p;
+                mg::ai::registerPlantedStandInPort(p);  // MG-3774: a planted (refusing) stand-in, not a live model
             }
         }
     }
@@ -310,6 +313,7 @@ void TestLocalCompatible::noServerRunningIsTyped() {
 void TestLocalCompatible::refusedGetMakesOneAttempt() {
     QTcpServer dropper;
     QVERIFY(dropper.listen(QHostAddress::LocalHost, 0));
+    mg::ai::registerPlantedStandInPort(dropper.serverPort());  // MG-3774: a planted stand-in
     int connections = 0;
     QObject::connect(&dropper, &QTcpServer::newConnection, &dropper, [&] {
         while (QTcpSocket* s = dropper.nextPendingConnection()) {
@@ -494,6 +498,15 @@ void TestLocalCompatible::loopbackPostNeverUsesAProxy() {
     remote.resolver = [](const QString&) { return QList<QHostAddress>{QHostAddress(QStringLiteral("93.184.216.34"))}; };
     remote.timeoutMs = 5000;
     remote.body = "{}";
+    // MG-3774: the remote request only reaches the planted proxy above (it answers 502 to the CONNECT), never a model.
+    // The live-call guard does not look through proxies, so this one request runs with the switch off in this process.
+    struct LiveSwitchOff {
+        std::optional<std::string> before = mg::platform::getEnv(mg::ai::kNoLiveCallsVariable);
+        LiveSwitchOff() { mg::platform::unsetEnv(mg::ai::kNoLiveCallsVariable); }
+        ~LiveSwitchOff() {
+            if (before) mg::platform::setEnv(mg::ai::kNoLiveCallsVariable, *before);
+        }
+    } liveSwitchOff;
     const auto viaProxy = guardedPostJson(remote, cancel);
     QVERIFY(viaProxy.decision.allowed);
     QVERIFY(viaProxy.networkError);
