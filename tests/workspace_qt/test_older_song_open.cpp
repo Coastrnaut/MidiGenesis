@@ -361,6 +361,15 @@ private slots:
                 QVERIFY2(it != expected.end(), branch);
                 QCOMPARE(midiBytes(mine->envelope.score), it->second.midi);
             }
+            // Planted: a note changed in the received branch head is reported by the same comparison (it can fail).
+            SongPrint changed = expected;  // equal to the received song, checked above
+            auto head = svc->snapshot("main");
+            QVERIFY(head.ok());
+            mg::Composition c = head->envelope.score;
+            QVERIFY(!c.tracks.empty() && !c.tracks[0].notes.empty());
+            c.tracks[0].notes[0].pitch += 1;
+            changed[head->revision.id.str()].midi = midiBytes(c);
+            QVERIFY(!mismatches(expected, changed, true).isEmpty());
         }
 
         // One byte of the stored song data changed on the way: refused clearly, nothing created.
