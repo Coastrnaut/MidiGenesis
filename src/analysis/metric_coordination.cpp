@@ -119,7 +119,7 @@ MetricValue onsetAlignment(const Composition& c, const MetricSpec& spec, int bar
                     const Tick len = c.timeMap.ticksPerBar(nb);
                     shifted.push_back(c.timeMap.barToTick(nb) + std::min<Tick>(o, std::max<Tick>(0, len - 1)));
                 }
-                std::sort(shifted.begin(), shifted.end());
+                std::stable_sort(shifted.begin(), shifted.end());
                 ref += share(A.ticks, shifted, w);
             }
             ref /= double(bars - 1);
@@ -240,7 +240,7 @@ MetricValue hierarchyDepth(const Composition& c, const MetricSpec& spec, int bar
             content[std::size_t(j)].push_back({n->start - c.timeMap.barToTick(j * s), n->pitch});
         }
         for (auto& x : content) {
-            std::sort(x.begin(), x.end());
+            std::stable_sort(x.begin(), x.end());
             x.erase(std::unique(x.begin(), x.end()), x.end());
         }
         bool found = false;
@@ -275,12 +275,12 @@ std::vector<MetricSpec> coordinationSpecs() {
                "fewer than two pitched parts with notes", "shared-input: arrangement.role_separation, arrangement.register_collisions"),
         coSpec("melody.late_song_surprise", MetricCategory::Melody,
                "lead line = the melody line of the melody metrics (MG-617: top note per onset of the melody tracks); each pitch event's information content IC = -log2 P from a PPM model over orders 0..3 (interpolated escape method C, P_k(x) = (c(x) + d P_{k-1}(x)) / (t + d), order -1 uniform 1/128, unseen contexts skipped) trained online on the song's earlier events only; n = bars to the last note end, q = ceil(n / 4); early IC = mean over events starting in bars < q, late IC = mean over bars >= n - q; raw = late IC; normalized = min(1, raw / 7); the explanation gives early IC, late - early and predictability = -late IC" + doubt,
-               "bits", "the last quarter of the song is less predictable from what came before", 1.0, 4.0, "lead line", "min(1, lead notes / 128)",
+               "bits", "the last quarter of the song is less predictable from what came before", 0.14, 0.57, "lead line", "min(1, lead notes / 128)",
                "fewer than 32 lead notes, or no lead event in the first or the last quarter of the bars", "shared-input: melody.pitch_entropy, melody.motif_recurrence",
                "original implementation; formula from research ruling MG-2051 (2026-12-19); PPM after Pearce 2005 and Pearce and Wiggins 2012 (concept only)"),
         coSpec("form.hierarchy_depth", MetricCategory::LongForm,
                "n = bars to the last note end; for block sizes s in {1, 2, 4, 8, 16} bars, full blocks of s bars from bar 0; block content = set of (onset tick - block start tick, pitch) of pitched notes of positive duration starting in the block; a size counts when some block j repeats an earlier non-adjacent block i < j - 1 with Jaccard >= 0.9 (both non-empty); raw = counted sizes (0..5); normalized = raw / 5" + doubt,
-               "block sizes (0..5)", "repetition happens at more levels of the bar hierarchy", 1.0, 4.0, "bars", "min(1, bars / 32)", "fewer than 8 bars",
+               "block sizes (0..5)", "repetition happens at more levels of the bar hierarchy", 0.2, 0.8, "bars", "min(1, bars / 32)", "fewer than 8 bars",
                "shared-input: form.repeated_block_coverage, form.structureness_short"),
     };
 }

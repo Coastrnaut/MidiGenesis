@@ -74,7 +74,7 @@ SharedMotifs findSharedMotifs(const Composition& c, SharedMotifOptions options) 
         for (const auto& p : m.parts) s = std::min(s, p.start);
         return s;
     };
-    std::sort(all.begin(), all.end(), [&](const SharedMotif& a, const SharedMotif& b) {
+    std::stable_sort(all.begin(), all.end(), [&](const SharedMotif& a, const SharedMotif& b) {
         return std::make_tuple(earliest(a), std::cref(a.offsets), std::cref(a.durations), std::cref(a.intervals)) <
                std::make_tuple(earliest(b), std::cref(b.offsets), std::cref(b.durations), std::cref(b.intervals));
     });
