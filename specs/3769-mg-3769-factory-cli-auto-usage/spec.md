@@ -127,7 +127,8 @@ reader under a fake home folder holding a planted credentials canary.
 ### Edge Cases
 
 - A `--detach` run with `--auto-usage`: the detached runner gets the same arguments, so it reads usage itself.
-- `--auto-usage` with `factory plan` or `--dry-run`: accepted and has no effect (nothing is sent, nothing is read).
+- `midigenesis_ws factory plan` or `--dry-run` with `--auto-usage`: accepted and has no effect (nothing is sent, nothing
+  is read). The Qt-free `midigenesis` refuses the flag on every factory command (FR-010).
 - `--auto-usage` on the mock route: the mock route has no usage guard, so the reader is never asked.
 - Several workers (`--jobs` above 1): readings are taken one at a time; each send still needs a reading taken after
   every send started before it (the existing per-send sequence rule).
@@ -170,8 +171,8 @@ reader under a fake home folder holding a planted credentials canary.
   (for interleave, the `--out` folder). The report text itself is never kept.
 - **FR-009**: Readings MUST be taken one at a time when several workers run, and each before-send gate and each
   after-send settlement MUST run the usage report anew (no reading is reused for another gate or settlement).
-- **FR-010**: The Qt-free `midigenesis factory` (mock route only) MUST refuse `--auto-usage` on run, rerun and
-  interleave with `factory.route_unavailable` (exit 7) naming midigenesis_ws, and send nothing.
+- **FR-010**: The Qt-free `midigenesis factory` (mock route only) MUST refuse `--auto-usage` on every factory command
+  (run, rerun, interleave, plan) with `factory.route_unavailable` (exit 7) naming midigenesis_ws, and send nothing.
 - **FR-011**: `--detach` MUST pass `--auto-usage` on to the detached runner unchanged.
 - **FR-012**: The factory command's usage text and `docs/cli/README.md` MUST document the flag.
 
