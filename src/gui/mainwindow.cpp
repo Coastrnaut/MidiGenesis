@@ -1022,23 +1022,23 @@ void MainWindow::buildMenus() {
         QMenu* countIn = transport->addMenu(tr("&Count-in"));
         countIn->setObjectName("menuCountIn");
         auto* group = new QActionGroup(countIn);
-        const std::pair<int, QString> choices[] = {{0, tr("Count-in &off")}, {1, tr("Count-in &1 bar")}, {2, tr("Count-in &2 bars")}};
-        for (const auto& [bars, text] : choices) {
-            QAction* a = countIn->addAction(text);
-            a->setObjectName(QStringLiteral("actionCountIn%1").arg(bars));
-            a->setCheckable(true);
-            a->setChecked(bars == recorder_->countIn().bars);
-            group->addAction(a);
-            connect(a, &QAction::triggered, this, [this, bars = bars] {
-                auto c = recorder_->countIn();
-                c.bars = bars;
-                recorder_->setCountIn(c);
-                statusBar()->showMessage(QString::fromStdString(midi::countin::countInText(c)));
-            });
+        auto setBars = [this](int bars) {
+            auto c = recorder_->countIn();
+            c.bars = bars;
+            recorder_->setCountIn(c);
+            statusBar()->showMessage(QString::fromStdString(midi::countin::countInText(c)));
+        };
+        QAction* const choices[] = {
+            act(countIn, tr("Count-in &off"), "actionCountIn0", QKeySequence(), [setBars] { setBars(0); }),
+            act(countIn, tr("Count-in &1 bar"), "actionCountIn1", QKeySequence(), [setBars] { setBars(1); }),
+            act(countIn, tr("Count-in &2 bars"), "actionCountIn2", QKeySequence(), [setBars] { setBars(2); })};
+        for (int bars = 0; bars < 3; ++bars) {
+            choices[bars]->setCheckable(true);
+            choices[bars]->setChecked(bars == recorder_->countIn().bars);
+            group->addAction(choices[bars]);
         }
         countIn->addSeparator();
-        QAction* drums = countIn->addAction(tr("Count-in &drums"));
-        drums->setObjectName("actionCountInDrums");
+        QAction* drums = act(countIn, tr("Count-in &drums"), "actionCountInDrums", QKeySequence(), [] {});
         drums->setCheckable(true);
         connect(drums, &QAction::toggled, this, [this](bool on) {
             auto c = recorder_->countIn();

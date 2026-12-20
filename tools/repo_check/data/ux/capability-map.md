@@ -173,6 +173,11 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `transportStatus` | control | Status bar (permanent, right) | Global | Both | Always visible in the status bar | 0 | MG-525: state, bar and beat of total, track; never focusable; throttled announcements |
 | `actionRecordArm` | action | Transport > Record arm active track | Edit | Both | Transport menu > Record arm active track; command search | 2 | MG-522: explicit arm of the piano roll's active track; locked tracks refused |
 | `actionRecord` | action | Transport > Record (Ctrl+Shift+R) | Edit | Both | Transport menu > Record or Ctrl+Shift+R | 1 | MG-522: start/stop recording into the armed track; stop opens the recording review |
+| `menuCountIn` | control | Transport > Count-in (MG-1573) | Edit | Both | Transport menu > Count-in | 2 | Count-in before recording; session setting, never stored in the song |
+| `actionCountIn0` | control | Transport > Count-in > Count-in off | Edit | Both | Transport menu > Count-in > Count-in off | 2 | MG-1573 default: recording starts at once |
+| `actionCountIn1` | control | Transport > Count-in > Count-in 1 bar | Edit | Both | Transport menu > Count-in > Count-in 1 bar | 2 | MG-1573 one bar of click before the take |
+| `actionCountIn2` | control | Transport > Count-in > Count-in 2 bars | Edit | Both | Transport menu > Count-in > Count-in 2 bars | 2 | MG-1573 two bars of click before the take |
+| `actionCountInDrums` | control | Transport > Count-in > Count-in drums | Edit | Both | Transport menu > Count-in > Count-in drums | 2 | MG-1573 adds kick and hi-hat to the click; external MIDI output only |
 | `takeReviewDialog` | control | Review recording dialog (non-modal, after Stop) | Edit | Both | Shown when recording stops; Transport > Record | 0 | MG-522 raw notes, quantize preview, keep or discard |
 | `takeSummary` | control | Review recording dialog | Edit | Both | Review recording (summary line) | 0 | MG-522 note count and input-lost note |
 | `takeQuantizeGrid` | control | Review recording dialog | Edit | Both | Review recording > Quantize grid | 1 | MG-522: 1/4..1/32, default 1/16; preview only |
