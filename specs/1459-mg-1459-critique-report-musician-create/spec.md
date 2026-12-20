@@ -56,6 +56,7 @@ When LM Studio is not running, the musician gets a clear refusal, not a crash an
 
 - A local provider other than `local:qwen` (for example `local:other`) or a cloud provider: refused as today with `studio.provider.unavailable_in_cli` (exit 7).
 - `--critic independent` together with `--provider local:qwen`: usage error (exit 2), as today for any provider with the independent critic.
+- `--endpoint`, `--model` or `--timeout-s` without `--provider local:qwen`: usage error `studio.usage.local_option` (exit 2).
 - `--dry-run`: consent and loopback checks run, nothing is sent and nothing is recorded.
 - The server answers with an error after the request was sent: provider failure (exit 10), never retried or resent, nothing recorded.
 - A redirect from the server: refused as not loopback (exit 7), not followed.
