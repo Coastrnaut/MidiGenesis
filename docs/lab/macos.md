@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-20 17:42 EST, macOS: **Main `769820ec2a` (batch B recorded, gate 1220h) builds clean on macOS in both trees with no local patches. Core 1919/1919 (100%), full tree 3148/3151.** All the batch B findings pass on macOS: the build fixes `4200c98b96` and `e886852c3c`, the Escape fix `ef24b15b5c` (`test_new_song_unsaved` and `cap_0240.ac01` pass), `core.metrics_identity_w1`, the oracle parity counts and `repo_check_helpers_shard3`/`temp_leak`. The only failures are the three known macOS-local ones. Merged. Still open: pin commit `7ecf9fcd1d` (feat/w1-metrics-research) and the macos-27 `metrics/baseline_v2.txt` question.
 - 2026-12-20 13:41 EST, macOS: **Main `452e22879c` (Wave 1 batch B) does not build on macOS: two Clang `-Werror` errors in the Qt tree. With a 3-file patch (below) it builds, and the full tree has 4 failures left beyond the 3 known macOS-local ones: `core.metrics_identity_w1`, `governance.r6_oracle_stats_parity`, `governance.repo_check_helpers_shard3` and `governance.temp_leak`.**
   - **Build (macOS; GCC on linux-ci may hit the first too):**
     - `src/qt/fluidsynth_loader.cpp:359` `isAscii` is unused off Windows (`-Wunused-function`; MG-1429 `f5a1658c04`; its only callers are inside `#ifdef _WIN32`).
