@@ -132,7 +132,7 @@ bool beats(const Candidate& x, const Candidate& y, const mg::analysis::WeightPro
 mg::analysis::CompositeScore plainComposite(const Candidate& c, const mg::analysis::WeightProfile& p) {
     std::vector<mg::analysis::MetricResult> ms;
     for (const auto& [id, v] : c.metrics) {
-        mg::analysis::MetricResult m;
+        mg::analysis::MetricResult m{};
         m.id = id;
         m.unknown = !v.has_value();
         m.value = v.value_or(0.0);
