@@ -20,6 +20,23 @@ after a simulated power loss or a failed flush the workspace reopens intact with
 backlog.cap_0543.ac05_no_ack_before_flush [fail: A commit is acknowledged before the flush succeeds, or the write cache is
 trusted without a flush.]"
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Which tracks does a job "write"? → A: The tracks whose notes differ between the base song and that job's result (its
+  note footprint); a clash is cross-role only when its two tracks were written by two different merged jobs.
+- Q: Is a clash between a job's new track and an unchanged base track reported? → A: No; this feature reports clashes
+  between roles. Base-to-job clashes are left to the existing line clash report.
+- Q: Do unison and octave doublings count? → A: No; only clashes (minor second or major seventh, as in the existing line
+  clash report).
+- Q: Is the clash list part of the batch digest? → A: No; it is derived from the merged content, which the digest already
+  covers, so existing digests stay equal.
+- Q: May a checkpoint from another session ever be restored? → A: Only after the person confirms in the studio; the core
+  never restores it on its own and the classification does not restore anything.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A failed save changes nothing (Priority: P1)
