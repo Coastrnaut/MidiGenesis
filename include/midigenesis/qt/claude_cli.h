@@ -10,12 +10,14 @@
 #include <QStringList>
 #include <atomic>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
 #include "midigenesis/qt/netpolicy.h"
 
 namespace mg::qt {
@@ -72,6 +74,12 @@ struct CliRunResult {
 // MG-1209: SHA-256 (lowercase hex) of a program file, cached by absolute path, size and modification time; empty when
 // the file cannot be read.
 std::string cliBinarySha256(const QString& program);
+// MG-3774: true when the program file (found as cliBinarySha256 finds it) carries the planted stand-in marker
+// (mg::ai::plantedStandInMarker; only the test runners do). Cached by path, size and time.
+bool cliProgramIsPlantedStandIn(const QString& program);
+// MG-3774: the live-call guard of a Claude Code program start: with MG_NO_LIVE_CALLS=1 and a program that is not a
+// planted stand-in, the refusal (provider.live_refused, one stderr line); otherwise nullopt.
+std::optional<mg::Error> cliLiveCallRefusal(const QString& program);
 
 inline constexpr qint64 kCliMaxOutputBytes = qint64{64} << 20;
 
