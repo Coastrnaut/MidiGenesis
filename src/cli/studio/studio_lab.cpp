@@ -486,7 +486,9 @@ R cmdRank(Invocation& inv) {
         return R::fail("studio.validation.lab.pool_none_compiles",
                        "no candidate of the pool compiles (" + std::to_string(excluded.size()) + " excluded: " + why.substr(0, 2000) + ")");
     }
-    auto r = labcmd::rank(cands, ranker, str(inv, "objectives"));
+    // MG-1551: an optional genre weight profile (disclosed) and an earlier setting whose reversed pairs are marked.
+    const labcmd::RankPresentation presentation{str(inv, "weight_profile"), str(inv, "previous_weights"), str(inv, "previous_profile")};
+    auto r = labcmd::rank(cands, ranker, str(inv, "objectives"), presentation);
     if (!r) return mapError(r.error());
     Json j = r.value();
     Json pj = Json::object();
@@ -542,7 +544,8 @@ R cmdCritiqueLoop(Invocation& inv) {
     auto compiled = mgl::compile(*parsed.document, o);
     if (!compiled.ok()) return R::fail("studio.validation.mgl.compile", "the song does not compile");
     mgl::Project project{*parsed.document, *compiled.composition};
-    auto r = labcmd::critiqueLoop(project, mode, seed.value(), static_cast<int>(rounds.value()), static_cast<int>(budget.value()));
+    auto r = labcmd::critiqueLoop(project, mode, seed.value(), static_cast<int>(rounds.value()), static_cast<int>(budget.value()),
+                                  labcmd::RefineSource{path, cs.value()});  // MG-1551: the regenerate offer names this song
     if (!r) return mapError(r.error());
     Json j = r.value();
     j["song"] = fileName(path);
@@ -632,11 +635,13 @@ CatalogInfo info(const std::string& params, const char* required, const char* ou
 const std::string kSongProps = "\"song\": " + file("song file: .mgl/.json (compiled with --compile-seed), .mid or .mgproj") +
                                ", \"compile_seed\": " + wholeSchema("MGL compile seed (default 20261203, the R6-004 freeze)");
 
-void addRow(Registry& r, const char* name, const std::string& summary, bool writesFiles, Handler h, CatalogInfo c) {
+void addRow(Registry& r, const char* name, const std::string& summary, bool writesFiles, Handler h, CatalogInfo c,
+            std::vector<std::string> valueOptions = {}) {
     CommandRow row{name, kExperimental + summary, nullptr, false, writesFiles ? std::vector<int>{0, 1, 2, 3, 5, 7} : std::vector<int>{0, 1, 2, 3, 5},
                    std::move(h)};
     row.catalog = std::move(c);
     row.songOptional = true;
+    row.valueOptions = std::move(valueOptions);
     r.add(std::move(row));
 }
 
@@ -700,6 +705,9 @@ void addLabCommand(Registry& r) {
                 ", \"seeds\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 8000, \"description\": \"compile seeds: N,N,... or a..b (at most 200)\"}, "
                 "\"ranker\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 32}, "
                 "\"objectives\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 4000, \"description\": \"id[:more|less][:weight],...\"}, "
+                "\"weight_profile\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 64, \"description\": \"MG-1551: rank with a genre weight profile (shown, labelled a developer preference); not with --objectives\"}, "
+                "\"previous_weights\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 4000, \"description\": \"MG-1551: an earlier id[:more|less][:weight],... setting; pairs whose order reversed are marked\"}, "
+                "\"previous_profile\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 64, \"description\": \"MG-1551: an earlier genre weight profile; pairs whose order reversed are marked\"}, "
                 "\"compile_seed\": " + wholeSchema("MGL compile seed (default 20261203); repeated: one per candidate") +
                 ", \"compile_seeds\": {\"type\": \"array\", \"minItems\": 2, \"maxItems\": 200, \"items\": " + wholeSchema("compile seed") +
                 ", \"description\": \"the values of a repeated --compile-seed\"}",
@@ -707,6 +715,9 @@ void addLabCommand(Registry& r) {
                 R"js({"type": "object", "required": ["ranker", "objectives", "candidates", "ranking", "missing_objectives", "pool"], "properties": {
                     "ranker": {"type": "string"}, "objectives": {"type": "array", "items": {"type": "object"}}, "candidates": {"type": "array", "items": {"type": "string"}}, "ranking": {"type": "object"},
                     "missing_objectives": {"type": "array", "items": {"type": "object"}},
+                    "weight_profile": {"type": "object", "required": ["name", "version", "label", "weights"]}, "previous": {"type": "object"},
+                    "current_order": {"type": "array", "items": {"type": "string"}}, "rank_reversals": {"type": "array", "items": {"type": "object"}},
+                    "summary": {"type": "array", "items": {"type": "string"}},
                     "pool": {"type": "object", "required": ["mode", "source", "requested", "compiled", "members", "excluded"], "properties": {
                         "mode": {"type": "string", "enum": ["files", "files_per_seed", "plan_seeds", "listed"]}, "source": {"type": "string", "enum": ["directory", "pool.json", "--plan"]},
                         "requested": {"type": "integer"}, "compiled": {"type": "integer"},
@@ -714,7 +725,8 @@ void addLabCommand(Registry& r) {
                         "excluded": {"type": "array", "items": {"type": "object", "required": ["id", "file", "seed", "code", "message"], "properties": {"id": {"type": "string"}, "file": {"type": "string"}, "seed": {"type": "integer"}, "code": {"type": "string"}, "message": {"type": "string"}}}}}}}})js",
                 {}, "read",
                 {{{"studio", "lab", "rank", "--pool", "{outdir}", "--ranker", "nosuch", "--json"}, 2, "an unknown ranker is a usage error"},
-                 {{"studio", "lab", "rank", "--pool", "{outdir}", "--ranker", "pareto", "--json"}, 5, "a pool without candidate songs is refused"}}));
+                 {{"studio", "lab", "rank", "--pool", "{outdir}", "--ranker", "pareto", "--json"}, 5, "a pool without candidate songs is refused"}}),
+           {"weight-profile", "previous-weights", "previous-profile"});
     addRow(r, "lab critic-ablation", "MG-281 critic ablation: critique-guided versus random search from a song with equal budgets", false, cmdCriticAblation,
            info(kSongProps + ", \"budget\": " + wholeSchema("proposals per run, 1..100000 (default 24)") + ", \"seeds\": " + wholeSchema("ablation seeds from --seed, 1..64 (default 1)"),
                 "[\"song\"]", R"js({"type": "object", "required": ["ablation", "manifest"], "properties": {"ablation": {"type": "object"}, "manifest": {"type": "object"}}})js",
@@ -724,7 +736,9 @@ void addLabCommand(Registry& r) {
            info(kSongProps + ", \"mode\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 16}, \"rounds\": " + wholeSchema("1..8 (default 3)") +
                     ", \"budget\": " + wholeSchema("a1 proposals, 1..100000 (default 24)"),
                 "[\"song\"]", R"js({"type": "object", "required": ["mode", "seed"], "properties": {"mode": {"type": "string"}, "seed": {"type": "integer"},
-                    "catalog_version": {"type": "string", "description": "a1: the set of mutation operators"}, "iteration": {"type": "object"}, "refinement": {"type": "object"}}})js",
+                    "catalog_version": {"type": "string", "description": "a1: the set of mutation operators"}, "iteration": {"type": "object"}, "refinement": {"type": "object"},
+                    "changed_notes": {"type": "object", "description": "MG-1551 a1: added, removed, changed, total notes"}, "regenerate_offer": {"type": "object"},
+                    "summary": {"type": "array", "items": {"type": "string"}}}})js",
                 {}, "read",
                 {{{"studio", "lab", "critique-loop", "--song", "{song}", "--seed", "1", "--mode", "a1", "--budget", "4", "--json"}, 0, "the A1 refinement, 4 proposals"},
                  {{"studio", "lab", "critique-loop", "--song", "{song}", "--seed", "1", "--mode", "nosuch", "--json"}, 2, "an unknown mode is a usage error"}}));
