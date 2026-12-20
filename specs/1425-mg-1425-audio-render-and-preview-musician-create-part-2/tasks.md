@@ -38,3 +38,7 @@ T001 → T005, T007; T002 → T006; T003 → T004 → T005; T006 → T007; T008 
 ## Strategy
 
 MVP: US1 and US2 together (both P1 acceptance criteria). Implement core first, then services, then tests.
+
+## Phase 6: Convergence
+
+- [ ] T010 Cover mute in the loop pass: a muted track in the `scheduleLoopPass` check of tests/qt/test_loop_transport.cpp sends no program change and no note per FR-009 (partial)

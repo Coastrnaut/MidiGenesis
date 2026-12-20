@@ -120,6 +120,19 @@ private slots:
         }
         QVERIFY(open.empty());
         QVERIFY(midi::output::scheduleLoopPass(piece(), 1.0, 1.0005).empty());
+        // FR-009: a muted track sends neither its program change nor its notes.
+        {
+            Composition m = piece();
+            Track muted;
+            muted.id = m.allocateId();
+            muted.name = "Muted pad";
+            muted.channel = 3;
+            muted.program = 88;
+            muted.muted = true;
+            muted.notes.push_back({m.allocateId(), kSecond * 3 / 2, kSecond / 4, 72, 100});
+            m.tracks.push_back(muted);
+            for (const auto& e : midi::output::scheduleLoopPass(m, 1.0, 2.0)) QVERIFY((e.packed & 0x0Fu) != 3u);
+        }
 
         std::int64_t now = 0;
         auto port = std::make_unique<MockMidiOutputPort>();
