@@ -456,6 +456,13 @@ add_test(NAME cli.factory_record
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_record"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_record.cmake")
 set_tests_properties(cli.factory_record PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_record: OK" TIMEOUT 300)
+# MG-3771: a factory run cell becomes a song record (specs/3771-*).
+add_test(NAME cli.factory_from_cell
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_from_cell"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_from_cell.cmake")
+set_tests_properties(cli.factory_from_cell PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_from_cell: OK" TIMEOUT 300)
 # MG-3663: per-song listening notes (specs/3663-*).
 add_test(NAME cli.factory_notes
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
