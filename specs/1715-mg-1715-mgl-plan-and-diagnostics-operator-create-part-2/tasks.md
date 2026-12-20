@@ -27,7 +27,7 @@
 ## Phase 5: Polish
 
 - [x] T008 Document `--lane offline` and `--out-dir` in the `studio song create` entry of docs/cli/README.md
-- [ ] T009 Build `mg_core_tests` and run `backlog.cap_0259.ac03_offline_lane_song` plus the song CLI tests (`core.studio_song_accept_plan_value`, `cli.r6_studio_song`) through the test token
+- [x] T009 Build `mg_core_tests` and run `backlog.cap_0259.ac03_offline_lane_song` plus the song CLI tests (`core.studio_song_accept_plan_value`, `cli.r6_studio_song`) through the test token
 
 ## Dependencies
 

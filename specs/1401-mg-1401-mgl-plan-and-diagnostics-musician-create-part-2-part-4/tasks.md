@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the slot builds `mg_core_tests` and `midigenesis` (agent-ninja-release) and note the starting results of `^mgl\.` and `core.r6_mgl_version_corpus` in tests/ (no file change)
+- [x] T001 Confirm the slot builds `mg_core_tests` and `midigenesis` (agent-ninja-release) and note the starting results of `^mgl\.` and `core.r6_mgl_version_corpus` in tests/ (no file change)
 
 ## Phase 2: Foundational
 
@@ -31,7 +31,7 @@
 
 - [x] T009 [P] Update the FOLLOW/THEME code lists and notes in src/mgl/grammar_export.cpp and src/mgl/coverage.cpp, regenerate docs/mgl/grammar/mgl-1.grammar.json with its writer, and adjust the FOLLOW sentence of docs/mgl/grammar.md (FR-005)
 - [x] T010 [P] Add the row to "Recorded behaviour changes" in docs/mgl/grammar/versioning.md with the corpus note "no corpus document changed" (FR-007)
-- [ ] T011 Update tests that expected `mgl.compile.unrealized` for the moved constructs, then run `^mgl\.`, `core.r6_mgl_version_corpus`, the census and grammar checks (FR-006)
+- [x] T011 Update tests that expected `mgl.compile.unrealized` for the moved constructs, then run `^mgl\.`, `core.r6_mgl_version_corpus`, the census and grammar checks (FR-006)
 
 ## Dependencies
 

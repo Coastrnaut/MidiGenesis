@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm `mg_studio_tests` builds in the slot and `test_mgl_editor` passes before the change (no file change)
+- [x] T001 Confirm `mg_studio_tests` builds in the slot and `test_mgl_editor` passes before the change (no file change)
 
 ## Phase 2: Foundational
 
@@ -28,7 +28,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T008 Run `test_mgl_editor` (all slots) and `gui.mgl_editor.apply_fix_and_undo` through the test token
+- [x] T008 Run `test_mgl_editor` (all slots) and `gui.mgl_editor.apply_fix_and_undo` through the test token
 
 ## Dependencies
 

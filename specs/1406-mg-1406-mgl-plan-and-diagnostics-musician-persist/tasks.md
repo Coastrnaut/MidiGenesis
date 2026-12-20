@@ -28,7 +28,7 @@
 ## Phase 5: Polish
 
 - [x] T009 Document `--attempts N` and the `attempts` block in the `studio song create` entry of docs/cli/README.md
-- [ ] T010 Leave the CLI command catalog and reference to the lead's post-merge regeneration (cmake/regen_generated.cmake; agents do not regenerate them on group branches, lead decision 2026-12-07) and run `cli.studio_song.best_of_n_plan` plus the song CLI tests through the test token
+- [x] T010 Leave the CLI command catalog and reference to the lead's post-merge regeneration (cmake/regen_generated.cmake; agents do not regenerate them on group branches, lead decision 2026-12-07) and run `cli.studio_song.best_of_n_plan` plus the song CLI tests through the test token
 
 ## Dependencies
 
