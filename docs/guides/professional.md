@@ -784,7 +784,11 @@ Tested by `test_responsive_layout`, `test_focus_traversal` and `test_aux_windows
 the tempo, key and meter at the playhead; **Transport > Loop** (<kbd>Ctrl+L</kbd>) loops. When a button has focus,
 <kbd>Space</kbd> presses the button instead.
 
-Tested by `test_global_transport`, `test_transport_state` and `core.shell_transport`.
+When a note audition or a candidate audition takes the transport, the part that was playing stops where its playhead
+is at that moment, also inside the release tail that rings on for a second after the song's last note; the tail is not
+played out, and the audition starts from its beginning (MG-2549).
+
+Tested by `test_global_transport`, `test_transport_state` and `core.shell_transport`. The cut point is tested by `test_transport_release_tail`.
 
 ### Piano roll
 

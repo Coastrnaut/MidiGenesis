@@ -87,5 +87,8 @@ private:
 
 // True when at least one track that the render would include (mute/solo respected) has notes.
 bool hasAudibleNotes(const Composition& c);
+// MG-2549: the end (seconds, through the song's tempo map) of the last note of the tracks the render would include
+// (mute/solo respected); 0 when there is none. Everything after it in the render is the release tail.
+double contentEndSeconds(const Composition& c);
 
 }  // namespace mg::qt
