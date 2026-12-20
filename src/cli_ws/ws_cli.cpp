@@ -369,7 +369,9 @@ int cmdValidate(Ctx& c, const Args& a) {
     else problems = integrity.value();
     // MG-1718: the provider audit hash chain (read-only; never repaired here).
     AuditChainReport chain;
-    auto audits = store.value()->providerAuditEntries(static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()));
+    auto reader = store.value()->read();
+    auto audits = reader.ok() ? reader.value()->providerAuditEntries(static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()))
+                              : Result<std::vector<ProviderAuditRecord>>(reader.error());
     if (!audits.ok()) {
         chain.status = "unreadable";
         problems.push_back(audits.error().code + ": " + audits.error().message);
