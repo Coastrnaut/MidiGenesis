@@ -23,4 +23,4 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006 (one file; no parallel work). MVP =
 
 ## Phase 4: Convergence
 
-- [ ] T007 Print the campaign counts per plan kind (each mutation kind, identity and generated) and per verdict (accepted, refused) in tests/core_standalone/plan_lock_fuzz_check.cpp per FR-005 (partial)
+- [X] T007 Print the campaign counts per plan kind (each mutation kind, identity and generated) and per verdict (accepted, refused) in tests/core_standalone/plan_lock_fuzz_check.cpp per FR-005 (partial)
