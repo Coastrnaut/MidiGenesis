@@ -993,7 +993,7 @@ Result<std::vector<RevisionSummary>> WorkspaceService::history(std::string_view 
 }
 
 Result<CheckpointRecord> WorkspaceService::checkpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft,
-                                                      const Actor& caller) {
+                                                      const Actor& caller, std::optional<SessionId> session) {
     using R = Result<CheckpointRecord>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     if (caller.kind == ActorKind::Agent) return R::fail("ws.service.not_permitted", "agents do not checkpoint the person's drafts");
@@ -1008,7 +1008,7 @@ Result<CheckpointRecord> WorkspaceService::checkpoint(std::string_view branch, C
     if (!b.ok()) return b.error();
     auto h = headOf(w, b.value());
     if (!h.ok()) return h.error();
-    CheckpointRecord rec{id.value(), b->id, h->id, std::nullopt, std::nullopt, reason, now()};
+    CheckpointRecord rec{id.value(), b->id, h->id, std::move(session), std::nullopt, reason, now()};  // MG-2181 origin
     if (draft) {
         auto put = w.writeBlobs().put(BlobKind::Draft, *draft);
         if (!put.ok()) return put.error();
