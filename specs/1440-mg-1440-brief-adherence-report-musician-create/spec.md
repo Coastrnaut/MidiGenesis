@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-1440 brief adherence report, musician: create. AC-1: A musician can derive a style profile from their own MIDI folder after declaring that they own or may use the files; the profile sets generation defaults (tempo range, key, density, instrument programs) from simple statistics only, records the folder's file hashes and the declaration, and trains no model." Source CAP-0127 (R-IDEA-11917, R-IDEA-31221). Fail: a profile is derived without the ownership declaration, or the profile holds learned weights instead of statistics.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a documented default.
+
+- Q: Is the profile path in the output a full path or just the file names? → A: File names only (no folder path), so the profile does not record where the musician keeps files.
+- Q: What exact declaration text is recorded? → A: "The person declared that they own these files or may use them (not verified)."
+- Q: Does an existing output file get overwritten? → A: Yes, like other `--out` options; the profile is written only after every file is read.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Derive a style profile from my own files (Priority: P1)
@@ -36,7 +46,7 @@ A musician has a folder of their own MIDI songs. They declare that they own the 
 ### Functional Requirements
 
 - **FR-001**: Deriving a profile MUST require the ownership declaration; without it nothing is read past the option check and nothing is written.
-- **FR-002**: The profile MUST record the declaration text, and every source file's name and SHA-256 hash, in file-name order.
+- **FR-002**: The profile MUST record the declaration text ("The person declared that they own these files or may use them (not verified)."), and every source file's name (no folder path) and SHA-256 hash, in file-name order.
 - **FR-003**: The defaults MUST be simple statistics only: tempo minimum, maximum and median of the files' first tempos (BPM, rounded to whole numbers); the most frequent notes-only key (ties: the key met first in file-name order); the median of the files' notes per bar (2 decimals); the up to 8 most used non-drum GM programs by note count (ties: lower program first).
 - **FR-004**: The profile MUST say how each default was computed and that no model is trained and no weights are stored; it MUST hold no other numeric data.
 - **FR-005**: `generate --style-profile FILE` MUST use the profile's median tempo and key when `--tempo` / `--key` are not given, print one line naming the defaults taken from the profile, and otherwise generate as before. Density and programs are recorded in the profile but not yet applied by `generate`.
