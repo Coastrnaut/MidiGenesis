@@ -8,13 +8,23 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSysInfo>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <thread>
 
 #include "claude_cli_test_util.h"
+#include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/proof_budget.h"
+#include "midigenesis/ai/record_text.h"
+#include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/cli_studio_route.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/payload.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -69,6 +79,20 @@ struct Rig {
         return p.ok() ? p.value() : CliSendPreview{};
     }
 };
+
+// True when some string inside the JSON value equals `text`.
+bool holdsString(const QJsonValue& v, const QString& text) {
+    if (v.isString()) return v.toString() == text;
+    if (v.isArray()) {
+        for (const auto& e : v.toArray())
+            if (holdsString(e, text)) return true;
+    }
+    if (v.isObject()) {
+        for (const auto& e : v.toObject())
+            if (holdsString(e, text)) return true;
+    }
+    return false;
+}
 
 }  // namespace
 
@@ -352,6 +376,52 @@ private slots:
         const auto failed = f.route->send(f.prepare(), f.reading());
         QVERIFY(failed.started);
         QCOMPARE(f.route->programStarts(), 1);
+    }
+    // MG-1031 FR-015 / SC-007 (review residual RR15-0005, CX012-0163): one text with planted fake values gets the same
+    // free-text redaction on the CLI route preview, the desktop consent preview and the record text, and no planted value
+    // survives there or on the key-masking surfaces. Previews only: no program starts and nothing is sent.
+    void crossSurfaceRedactionParity() {
+        const std::string key = std::string("sk-ant-") + "api03-" + "FAKEfake0123456789abcdefXYZ";
+        const std::string email = std::string("fake.person") + "@example.invalid";
+        const std::string path = std::string("C:\\Users\\") + "fakeperson\\Music\\draft.mid";
+        const std::string host = QSysInfo::machineHostName().trimmed().toStdString();  // a personal term of the default policy
+        QVERIFY2(host.size() >= 3, "the host name is a personal term of the default policy");
+        const std::string text = "make the chorus brighter; key " + key + ", mail " + email + ", file " + path + ", on " + host;
+        const std::vector<std::string> planted = {key, email, "fakeperson", host};
+        const auto policy = defaultPrivacyPolicy();
+        const std::string redacted = redactText(text, policy);
+        auto survivors = [&](const std::string& out) {
+            std::string found;
+            for (const auto& v : planted)
+                if (QString::fromStdString(out).contains(QString::fromStdString(v), Qt::CaseInsensitive)) found += " " + v;
+            return found;
+        };
+        QVERIFY2(survivors(redacted).empty(), ("redactText kept:" + survivors(redacted)).c_str());
+
+        Rig r;  // 1. CLI route preview (prepare only)
+        r.open();
+        const auto cli = r.prepare(text, "");
+        QCOMPARE(QString::fromStdString(cli.user), QString::fromStdString(redacted));
+
+        ClaudeConfig cfg;  // 2. desktop consent preview (loopback, never contacted)
+        cfg.baseUrl = "http://127.0.0.1:9";
+        cfg.model = "claude-test-model";
+        cfg.network.mode = NetworkMode::LocalOnly;
+        StructuredRequest req;
+        req.turns = {ChatTurn{"user", text, {}, {}}};
+        req.maxTokens = 64;
+        const auto preview = previewClaudePayload(cfg, req, policy);
+        QVERIFY(holdsString(QJsonDocument::fromJson(preview.body).object(), QString::fromStdString(redacted)));
+        QVERIFY2(survivors(preview.body.toStdString()).empty(), "the consent preview body keeps a planted value");
+
+        // 3. record text (audit and provider records)
+        QCOMPARE(QString::fromStdString(boundedRedacted(text, kRecordTextBytes, policy)), QString::fromStdString(redacted));
+
+        // 4. key-masking surfaces: connection status (redactKey) and credential error detail (redactSecrets)
+        const std::string masked = redactKey(text, key);
+        QVERIFY(!QString::fromStdString(masked).contains(QString::fromStdString(key)));
+        const QString cred = redactSecrets(QString::fromStdString(text), {QString::fromStdString(key)});
+        QVERIFY(!cred.contains(QString::fromStdString(key)));
     }
 };
 
