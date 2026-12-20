@@ -541,3 +541,17 @@ mg_mgl_cli(fill_dry_run 0 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT
 mg_mgl_cli(fill_first_section 5 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT}/arrange_energy.mgproj|--track|DRUMS|--before|LOW|--seed|1|--dry-run"
            "-DREGEX=mgl.fill.no_bar_before")
 set_tests_properties(cli.mgl_fill_dry_run cli.mgl_fill_first_section PROPERTIES FIXTURES_REQUIRED mgl_arrange_project)
+
+# MG-1723: `mgl validate --lint` lists each problem once with one summary line; decompile writes TEMPO 112; the lint names
+# a written Bb4 as written (specs/1723-*).
+foreach(_mg1723 IN ITEMS summary tempo)
+    if(_mg1723 STREQUAL "summary")
+        set(_mg1723_name backlog.cap_0264.ac01_lint_summary_counts_match)
+    else()
+        set(_mg1723_name backlog.cap_0264.ac02_decompile_whole_tempo)
+    endif()
+    add_test(NAME ${_mg1723_name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg1723"
+             "-DCANON=${CMAKE_SOURCE_DIR}/examples/morning_canon.mgl" "-DDIR=${MG_MGL_OUT}/mg1723_${_mg1723}" "-DMODE=${_mg1723}"
+             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_lint_summary_mg1723.cmake")
+    set_tests_properties(${_mg1723_name} PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_summary_mg1723: OK" TIMEOUT 300)
+endforeach()

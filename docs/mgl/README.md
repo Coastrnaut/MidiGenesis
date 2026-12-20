@@ -143,7 +143,9 @@ Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation
 `validate --lint` (MG-619) also runs the plan lint before any compile: role gate ranges and engine register minimums
 against REGISTERs, one sustained harmony part per band per section, theme length against the harmony loop and the
 section, bar sums and bar-line crossings, theme strong beats against the plan's chords, duplicate names and the MIDI
-channel budget. Each finding prints its rule id, severity, line and a fix hint; `--json` prints the structured report.
+channel budget. Each finding prints its rule id, severity, line and a fix hint; each problem is listed once (MG-1723), and the run
+ends with one line `lint PLAN errors=E warnings=W notes=N` counting the validation and lint lines above it; `--json`
+prints the structured report.
 Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
 `specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
 

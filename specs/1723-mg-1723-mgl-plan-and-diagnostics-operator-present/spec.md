@@ -61,7 +61,7 @@ and compare them with the final line.
 1. **Given** a MIDI file written at 112 BPM, **When** `mgl decompile` runs, **Then** the plan says `TEMPO 112` (AC-2).
 2. **Given** a tempo whose microseconds are not a whole-number BPM (for example 60,000,000 / 437,500 = 137.142857...),
    **When** decompiled, **Then** the plan says the shortest decimal (at most 3 places) that compiles back to the same
-   microseconds, and, when none exists, the value is dropped with `mgl.decompile.unrepresentable` as today.
+   microseconds, and, when none exists, today's behaviour applies (the exact value, else `mgl.decompile.unrepresentable`).
 3. **Given** a plan in KEY F_MAJOR whose THEME motif is written `Bb4` on a strong beat over a chord without B flat,
    **When** `--lint` runs, **Then** the finding names the note `Bb4` (AC-2, merged AC-3).
 
@@ -87,7 +87,8 @@ and compare them with the final line.
   `ok FILE ...` line is no longer printed with `--lint`.
 - **FR-003**: The exit codes of `mgl validate` with and without `--lint` MUST be unchanged.
 - **FR-004**: `mgl decompile` MUST write a tempo as the shortest decimal with at most 3 places whose compiled
-  microseconds per quarter note equal the file's; otherwise it reports `mgl.decompile.unrepresentable` as today.
+  microseconds per quarter note equal the file's; otherwise it keeps today's behaviour (the exact value when it
+  compiles back to the same microseconds, else `mgl.decompile.unrepresentable`).
 - **FR-005**: A lint finding about a theme note that the plan writes as a note name MUST name it as written (`Bb4`
   stays `Bb4`).
 - **FR-006**: The MGL guides (README, ai-composer S2 example) MUST describe the single summary line, and the MGL

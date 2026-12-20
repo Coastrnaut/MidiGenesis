@@ -15,7 +15,7 @@ note by the pitch name written in the MOTIF when there is one.
 **Language/Version**: C++20, CMake presets
 **Primary Dependencies**: mg_core (src/mgl) and the midigenesis CLI (src/cli/mgl_cli.cpp); Qt-free
 **Testing**: new CTest `backlog.cap_0264.ac01_lint_summary_counts_match` and `backlog.cap_0264.ac02_decompile_whole_tempo`
-(one CMake script, tests/mgl/lint_summary_mg1723.cmake, with planted plans under tests/fixtures/mgl/mg1723/); the
+(one CMake script, tests/cli/mgl_lint_summary_mg1723.cmake, with planted plans under tests/fixtures/mgl/mg1723/); the
 existing `mgl.cli.*lint*`, `mgl.cli.directive_no_effect*` and decompile round-trip tests must keep passing; docs
 mg-verify blocks of ai-composer.md updated
 **Target Platform**: Windows x64 of record; Linux, macOS development
@@ -35,7 +35,7 @@ mg-verify blocks of ai-composer.md updated
 src/cli/mgl_cli.cpp            cmdValidate: --lint text path collects, dedupes, prints, one summary
 src/mgl/decompiler.cpp         tempo: shortest decimal (0..3 places) with identical microseconds
 src/mgl/lint.cpp               strong-beat finding: written pitch name when the motif writes one
-tests/mgl/lint_summary_mg1723.cmake, tests/mgl/CMakeLists.txt, tests/fixtures/mgl/mg1723/*.mgl
+tests/cli/mgl_lint_summary_mg1723.cmake, tests/mgl/CMakeLists.txt, tests/fixtures/mgl/mg1723/*.mgl
 docs/mgl/README.md, docs/guides/ai-composer.md, docs/mgl/grammar/versioning.md
 ```
 

@@ -15,7 +15,7 @@
 **Independent test**: `backlog.cap_0264.ac01_lint_summary_counts_match`
 
 - [ ] T002 [US1] In src/cli/mgl_cli.cpp cmdValidate, text `--lint` path: collect validation diagnostics, drop exact duplicates (severity, code, line, column, message) and the ones a paired lint rule (`lint.directive.no_effect` for `mgl.compile.no_effect`, `lint.theme.loop_length` for `mgl.compile.theme_loop`) repeats on the same line; print validation lines to standard error, then lint findings, skipped lines and flag lines; end with one `lint FILE errors=E warnings=W notes=N` line counting the printed problems; no `ok` line; exit codes unchanged; parse failure path unchanged
-- [ ] T003 [US1] Add tests/mgl/lint_summary_mg1723.cmake mode `summary`: runs `mgl validate --lint` on grammar_2.mgl and examples/morning_canon.mgl, counts error/warning/note problem lines on both streams, asserts exactly one summary line, that it is last, and that its counts match; asserts the CADENCE problem appears once; register `backlog.cap_0264.ac01_lint_summary_counts_match` in tests/mgl/CMakeLists.txt
+- [ ] T003 [US1] Add tests/cli/mgl_lint_summary_mg1723.cmake mode `summary`: runs `mgl validate --lint` on grammar_2.mgl and examples/morning_canon.mgl, counts error/warning/note problem lines on both streams, asserts exactly one summary line, that it is last, and that its counts match; asserts the CADENCE problem appears once; register `backlog.cap_0264.ac01_lint_summary_counts_match` in tests/mgl/CMakeLists.txt
 
 ## Phase 4: User Story 2 - Whole tempos and written note names (P2)
 
@@ -23,7 +23,7 @@
 
 - [ ] T004 [P] [US2] In src/mgl/decompiler.cpp tempo loop: pick the first of 0..3 decimal places whose rounded BPM gives the same `TempoChange::microsFromBpm` as the file; else the existing `mgl.decompile.unrepresentable` path
 - [ ] T005 [P] [US2] In src/mgl/lint.cpp strong-beat rule: when the theme is a plain written motif (no interval motif, no transform) use the written MOTIF token of note k as its name; otherwise the existing sharp name
-- [ ] T006 [US2] Extend tests/mgl/lint_summary_mg1723.cmake mode `tempo`: compile tempo_112.mgl, decompile the MIDI, require `TEMPO 112` and refuse `TEMPO 112.`; mode `flat`: lint flat_theme.mgl, require `Bb4` and refuse `A#4`; register `backlog.cap_0264.ac02_decompile_whole_tempo` (tempo and flat modes) in tests/mgl/CMakeLists.txt
+- [ ] T006 [US2] Extend tests/cli/mgl_lint_summary_mg1723.cmake mode `tempo`: compile tempo_112.mgl, decompile the MIDI, require `TEMPO 112` and refuse `TEMPO 112.`; mode `flat`: lint flat_theme.mgl, require `Bb4` and refuse `A#4`; register `backlog.cap_0264.ac02_decompile_whole_tempo` (tempo and flat modes) in tests/mgl/CMakeLists.txt
 
 ## Phase 5: Polish
 
