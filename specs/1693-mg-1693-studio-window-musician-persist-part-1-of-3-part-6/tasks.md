@@ -19,7 +19,7 @@
 ## Phase 3: Polish
 
 - [X] T006 Regenerate the interface index for the schema literal (tests/resources/generated/reference/interfaces/interface-index.json, `-DMODE=write`, then `-DMODE=check` prints "0 defects")
-- [ ] T007 Build and run `ai.call_identity`, `ai.call_identity_context_length` and `^governance\.(interface_index|r6_test_honesty)$`
+- [X] T007 Build and run `ai.call_identity`, `ai.call_identity_context_length` and `^governance\.(interface_index|r6_test_honesty)$`
 
 ## Dependencies
 
