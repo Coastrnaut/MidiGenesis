@@ -104,6 +104,9 @@
 #include "accessible_naming.h"
 #include "editors.h"
 #include "energy_curve_panel.h"
+#include "energy_candidate_box.h"  // MG-1679
+#include "instrument_preview.h"  // MG-1658
+#include "audio_level_view.h"  // MG-1658
 #include "global_transport_bar.h"
 #include "midigenesis/shell/transport_bar.h"
 #include "expression_lane.h"
@@ -949,6 +952,32 @@ void StudioShell::buildShellDocks() {
                            // MG-1414: the album panel (studio album commands on the open song workspace).
                            shellDock(w_, new AlbumPanel(w_->document(), QString(), w_), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
+    // MG-1679: the Energy curve panel's "Request generation" opens the Energy candidate box (offline candidate).
+    if (auto* energy = w_->findChild<EnergyCurvePanel*>()) {
+        QObject::connect(energy, &EnergyCurvePanel::generationRequested, w_, [this](const arrange::EnergyGenerationRequest& r) {
+            auto* box = w_->findChild<EnergyCandidateBox*>(QStringLiteral("energyCandidateBox"));
+            if (!box) box = new EnergyCandidateBox(w_->document(), w_);
+            box->request(r);
+            box->show();
+            box->raise();
+        });
+    }
+    // MG-1658: the audio level of the offline FluidSynth render, drawn beside (never replacing) the Energy curve's MIDI
+    // proxies in the same dock.
+    // The splitter goes inside the dock's scroll area, so the dock keeps its small minimum size (MG-402).
+    auto* energyDock = w_->findChild<QDockWidget*>(QStringLiteral("dockEnergyCurve"));
+    if (auto* scroll = energyDock ? qobject_cast<QScrollArea*>(energyDock->widget()) : nullptr; scroll && scroll->widget()) {
+        QWidget* panel = scroll->takeWidget();
+        auto* split = new QSplitter(Qt::Horizontal);
+        split->setObjectName(QStringLiteral("energyCurveAudioSplit"));
+        split->setChildrenCollapsible(false);
+        split->addWidget(panel);
+        split->addWidget(new AudioLevelView(w_->document(), [w = w_]() -> std::shared_ptr<const exporter::SynthBackend> {
+            auto* preview = w->instrumentPreview();
+            return preview ? preview->backend() : nullptr;
+        }, split));
+        scroll->setWidget(split);
+    }
     // MG-398: the context inspector over the window's single shared selection (edits through the document).
     inspector_ = new ContextInspectorPanel(w_->document(), &selection_, w_);
     d = shellDock(w_, inspector_, tr("Inspector"), "dockInspector", Qt::RightDockWidgetArea);
@@ -1465,7 +1494,8 @@ void StudioShell::resetLayout() {
     auto s = settings();
     s->remove(QString::fromStdString(shell::layoutSettingKey(workspace(), level())));
     s->remove(QString::fromStdString(shell::foldSettingKey(workspace(), level())));      // MG-402
-    s->remove(QString::fromStdString(shell::editSplitterSettingKey(level())));          // MG-402
+    if (workspace() == Workspace::Edit)  // MG-1660: the split sizes belong to the Edit page; other pages' resets keep them
+        s->remove(QString::fromStdString(shell::editSplitterSettingKey(level())));      // MG-402
     s->sync();
     applyLayout(true);
     w_->statusBar()->showMessage(tr("Default layout restored for the %1 page.").arg(pgLabel(currentPage())));

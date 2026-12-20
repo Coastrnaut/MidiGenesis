@@ -55,6 +55,14 @@ Status setTrackSolo(Composition& c, StableId id, bool solo) {
     return okStatus();
 }
 
+Status setExclusiveSolo(Composition& c, StableId id) {  // MG-1659
+    if (!c.findTrack(id)) return Status::fail("mixer.no_track", "the track no longer exists");
+    const bool already = std::all_of(c.tracks.begin(), c.tracks.end(), [id](const Track& t) { return t.solo == (t.id == id); });
+    if (already) return Status::fail("mixer.no_change", "the track is already the only soloed track");
+    for (Track& t : c.tracks) t.solo = (t.id == id);
+    return okStatus();
+}
+
 bool PreviewMix::neutral() const {
     return std::all_of(strips.begin(), strips.end(), [](const auto& kv) { return kv.second.trimDb == 0.0 && !kv.second.previewMute; });
 }
