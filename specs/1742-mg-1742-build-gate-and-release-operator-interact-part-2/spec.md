@@ -26,6 +26,8 @@ start lines or wrapper scripts. This feature adds the test the acceptance names.
   failure that names the preset and the value found (FR-003).
 - Q: Are the gate's and CI's presets in scope? → A: no. The gate passes its own test job count (`-j 24`, owner
   2026-12-07) and CI uses its own presets; only the agent presets carry the 8-job limit (Assumptions).
+- Q: Does the test run on Linux and macOS too? → A: yes. It only reads the presets file (no build, no Windows
+  facility), so it runs on every host and is not in the Windows-only registry (FR-005).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,8 +73,8 @@ at most 8 parallel jobs with no `-j` typed.
 - **FR-004**: The test MUST run the same check on two planted copies of the presets (limit removed from one agent
   build preset; an agent test preset's limit set to 16) and require each to be refused.
 - **FR-005**: The test MUST be CTest `backlog.cap_0272.ac02_job_limit_in_presets`, print `job limits in presets: OK` only
-  when every check passed, end with a non-zero exit on any failure, have a reviewed test-honesty entry, run offline and
-  be listed in the gate core step's dropped list.
+  when every check passed, end with a non-zero exit on any failure, have a reviewed test-honesty entry, run offline on every host
+  (not Windows-only) and be listed in the gate core step's dropped list.
 - **FR-006**: No preset, wrapper or product file changes.
 
 ### Key Entities
