@@ -316,11 +316,11 @@ int caseRegisterRole() {
     CHECK(miss.size() == 1 && miss[0]->requested == "bass" && miss[0]->location.track == -1 && miss[0]->severity == FindingSeverity::Hard);
     auto rr = withCode(fs, "register.out_of_range");
     CHECK(rr.size() == 1 && rr[0]->location.track == 1 && rr[0]->actual == "72 (C5)");
-    // Order inside the check: song-wide (track -1) first, then by track.
+    // Order inside the check: song-wide (track -1) first, then by track; a track's range summary (amendment 001) first.
     std::vector<std::string> codes;
     for (const auto& f : fs)
         if (f.code.rfind("role.", 0) == 0 || f.code.rfind("register.", 0) == 0) codes.push_back(f.code);
-    CHECK(codes == (std::vector<std::string>{"role.missing", "role.channel", "register.out_of_range"}));
+    CHECK(codes == (std::vector<std::string>{"role.missing", "role.channel", "register.range_summary", "register.out_of_range"}));
     // Without a percussion requirement the channel is not checked; on channel 10 never.
     CHECK(withCode(run(R"({"required_roles":["lead"]})", c), "role.channel").empty());
     c.tracks[dr].channel = kPercussionChannel;
