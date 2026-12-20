@@ -103,6 +103,22 @@ const char* kPlanRepairV2 =
     "\n"
     "Fix exactly these problems and change nothing else; keep following the plan rules. Reply with the complete "
     "corrected MGL plan only.";
+// MG-1964: v2 plus the minimal conflict set (hard = must be fixed, soft = advice) and the rejected plan as written.
+const char* kPlanRepairV3 =
+    "Your plan was rejected. Each line gives the check, where, what was found and what is required:\n"
+    "{{FAILED_CHECKS}}\n"
+    "\n"
+    "Conflict set (each problem once; hard = the plan is refused until it is fixed, soft = advice that does not block "
+    "the plan):\n"
+    "{{CONFLICT_SET}}\n"
+    "\n"
+    "Your rejected plan, as you wrote it:\n"
+    "{{REJECTED_PLAN}}\n"
+    "\n"
+    "{{LINT_REPORT}}\n"
+    "\n"
+    "Fix every hard problem and change nothing else; follow the soft advice where it costs nothing; keep following the "
+    "plan rules. Reply with the complete corrected MGL plan only.";
 
 // ---- melody hooks (v1: MG-202 melody specialist; v2: lab K5 docs/lab/prompt-kit/05-s2-hook-themes.md) ----
 const char* kMelodySystemV1 =
@@ -372,6 +388,7 @@ std::vector<PromptEntry> buildCatalogue() {
         {"plan.names.user", 1, "added to the plan request: a harmony name is declared before it is used", "MG-3553", kPlanNamesV1},
         {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
+        {"plan.repair", 3, "plan repair turn: v2 plus the hard/soft conflict set and the rejected plan", "MG-1964", kPlanRepairV3},
         {"plan.system", 1, "song session plan (historical)", "MG-593", kPlanSystemV1},
         {"plan.system", 2, "song session plan with the kit plan rules", kLabPlan, kPlanSystemV2},
         {"plan.tuning", 1, "added to the plan prompt when the person chose a low tuning", "MG-3538", kPlanTuningV1},

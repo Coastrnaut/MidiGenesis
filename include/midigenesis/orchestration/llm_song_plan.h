@@ -182,6 +182,24 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
 // a v2 repair turn; "" = no lint report (the reply did not load).
 ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const std::vector<PlanReason>& repairReasons,
                                      const PlanPromptOptions& options, const std::string& lintText = {});
+// MG-1964 (contract specs/1964-mg-1964-mgl-plan-and-diagnostics-system-create-part-2-of-part-3/contracts/repair-turn.md):
+// the full payload of a repair turn. For prompt versions 2 and 3 the turn renders `plan.repair` v3: the failed checks
+// (code | where | message | required), the minimal conflict set (distinct code and location pairs: the reasons
+// labelled hard, then the advisories not already listed labelled soft, at most kMaxPlanConflictLines per label), the
+// rejected plan as the model wrote it (at most kMaxPlanRejectedQuoteBytes, cut at a UTF-8 boundary) and the lint
+// report. Version 1 (MG-593) ignores everything but the reasons' codes and locations, as before.
+inline constexpr std::size_t kMaxPlanConflictLines = 20;
+inline constexpr std::size_t kMaxPlanRejectedQuoteBytes = 16384;
+struct PlanRepairPayload {
+    std::vector<PlanReason> reasons;     // refusal reasons: hard
+    std::vector<PlanReason> advisories;  // advisories not enforced: soft
+    std::string rejectedMgl;             // the rejected plan text ("" = the reply held none)
+    std::string lintText;                // planLintText ("" = no lint report)
+};
+// The conflict-set lines ("- hard: CODE at WHERE", "- soft: ..."; "- soft: none" when there is no soft line).
+std::string planConflictSetText(const std::vector<PlanReason>& hard, const std::vector<PlanReason>& soft);
+ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
+                                     const PlanPromptOptions& options);
 std::string llmPlanRequestDigest(const ai::StructuredRequest& req);  // SHA-256 hex of the canonical request JSON
 std::optional<std::string> extractMgl(std::string_view reply);
 
