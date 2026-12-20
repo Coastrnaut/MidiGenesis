@@ -104,6 +104,7 @@
 #include "accessible_naming.h"
 #include "editors.h"
 #include "energy_curve_panel.h"
+#include "energy_candidate_box.h"  // MG-1679
 #include "global_transport_bar.h"
 #include "midigenesis/shell/transport_bar.h"
 #include "expression_lane.h"
@@ -949,6 +950,16 @@ void StudioShell::buildShellDocks() {
                            // MG-1414: the album panel (studio album commands on the open song workspace).
                            shellDock(w_, new AlbumPanel(w_->document(), QString(), w_), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
+    // MG-1679: the Energy curve panel's "Request generation" opens the Energy candidate box (offline candidate).
+    if (auto* energy = w_->findChild<EnergyCurvePanel*>()) {
+        QObject::connect(energy, &EnergyCurvePanel::generationRequested, w_, [this](const arrange::EnergyGenerationRequest& r) {
+            auto* box = w_->findChild<EnergyCandidateBox*>(QStringLiteral("energyCandidateBox"));
+            if (!box) box = new EnergyCandidateBox(w_->document(), w_);
+            box->request(r);
+            box->show();
+            box->raise();
+        });
+    }
     // MG-398: the context inspector over the window's single shared selection (edits through the document).
     inspector_ = new ContextInspectorPanel(w_->document(), &selection_, w_);
     d = shellDock(w_, inspector_, tr("Inspector"), "dockInspector", Qt::RightDockWidgetArea);

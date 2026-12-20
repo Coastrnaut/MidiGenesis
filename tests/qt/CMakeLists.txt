@@ -464,6 +464,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0237.ac04_dock_reachable_reset_isolated COMMAND mg_studio_tests test_dock_reach inspectorReachableAfterRestore resetLeavesOtherLayouts)
     set_tests_properties(backlog.cap_0237.ac04_dock_reachable_reset_isolated PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1679 (CAP-0242 AC-2): a higher energy target gives a candidate with higher measured section energy.
+    add_test(NAME backlog.cap_0242.ac02_energy_target_candidate COMMAND mg_studio_tests test_energy_candidate candidateRaisesSection acceptDiscardStale refusals)
+    set_tests_properties(backlog.cap_0242.ac02_energy_target_candidate PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1650 (CAP-0234 AC-3/AC-4): music synonyms list their command with its keys; keyboard selection names the target.
     add_test(NAME backlog.cap_0234.ac03_palette_music_term_synonyms COMMAND mg_studio_tests test_command_palette musicSynonymsListKeysAndTarget)
     set_tests_properties(backlog.cap_0234.ac03_palette_music_term_synonyms PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
