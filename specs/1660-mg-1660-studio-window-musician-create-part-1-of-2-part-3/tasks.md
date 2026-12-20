@@ -28,7 +28,7 @@
 ## Phase 5: Polish
 
 - [X] T007 Register `backlog.cap_0237.ac04_dock_reachable_reset_isolated` = `mg_studio_tests test_dock_reach inspectorReachableAfterRestore resetLeavesOtherLayouts` (RESOURCE_LOCK qt-offscreen, TIMEOUT 300, offscreen ENVIRONMENT) in tests/qt/CMakeLists.txt
-- [ ] T008 Reconfigure, build `mg_studio_tests` through the build token and run `backlog\.cap_0237\.ac04|test_dock_reach|test_responsive_layout|test_panels_tab|test_professional_mode` (offscreen) through the test token; pass
+- [X] T008 Reconfigure, build `mg_studio_tests` through the build token and run `backlog\.cap_0237\.ac04|test_dock_reach|test_responsive_layout|test_panels_tab|test_professional_mode` (offscreen) through the test token; pass
 
 ## Dependencies
 
