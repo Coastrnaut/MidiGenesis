@@ -43,6 +43,7 @@ include/midigenesis/midi/loopback_check.h, src/midi/loopback_check.cpp         c
 include/midigenesis/qt/midi_loopback_check.h, src/qt/midi_loopback_check.cpp    Qt driver
 include/midigenesis/qt/midi_devices.h, src/qt/midi_devices.cpp                  sendNow; mock send observer
 src/gui/midi_devices_dialog.h/.cpp                                              button + report label
+src/gui/mainwindow.cpp (midiDevicesDialog(), one additive line)               recording-active predicate
 tests/unit/test_midi_loopback_report.cpp, tests/qt/test_midi_loopback_check.cpp, tests/qt/CMakeLists.txt
 docs/guides/ (the MIDI devices section)                                         one paragraph
 ```

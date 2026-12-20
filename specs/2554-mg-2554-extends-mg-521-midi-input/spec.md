@@ -65,7 +65,7 @@ The check never changes a song, never records, and refuses to start when it cann
 
 1. **Given** no output (or no input) is connected, **When** the check is asked to start, **Then** it refuses with a
    message naming what is missing and sends nothing (AC #3).
-2. **Given** the output is playing a song, **When** the check is asked to start, **Then** it refuses ("the output is
+2. **Given** the output is playing a song (or a recording take is active), **When** the check is asked to start, **Then** it refuses ("the output is
    playing") and the playback continues untouched.
 3. **Given** a check has run, **Then** no song, track, take or recorder state has changed, and the output ended with its
    safe reset so no test note keeps sounding.
@@ -75,8 +75,9 @@ The check never changes a song, never records, and refuses to start when it cann
 - Messages from the input that are not test notes (a keyboard played during the check, clock, other channels) are not
   counted and do not break the matching; they are reported as "other messages".
 - A test note that arrives twice counts once; the extra copy is reported as a duplicate.
-- The output or input is lost during the check: the check stops at once, reports what it has and says it was stopped
-  by the device loss.
+- The output or input is lost during the check: the check stops at once; notes not yet received count as lost, the
+  report says it was stopped by the device loss and the verdict is FAILED.
+- A recording take is active: the check refuses ("a recording is running; stop it first").
 - A second check while one runs is refused.
 - N outside 1..256 is refused.
 
@@ -93,10 +94,12 @@ The check never changes a song, never records, and refuses to start when it cann
   other messages.
 - **FR-004**: The report MUST name the output and the input and end with exactly one verdict: "loopback OK" (all
   received, none reordered, none late), "loopback SLOW" (all received in order, some late) or "loopback FAILED" (any
-  lost or reordered, or stopped by device loss). With nothing received it MUST say that the input received none of the
+  lost or reordered, or stopped by device loss). Duplicates and other messages are reported but do not change the
+  verdict. With nothing received it MUST say that the input received none of the
   test notes, naming the input.
 - **FR-005**: The check MUST refuse to start (sending nothing) when the output or input is not connected, when the output
-  is playing, when a check is already running, or when N is out of range.
+  is playing, when a recording take is active (the test notes would be recorded), when a check is already running, or
+  when N is out of range.
 - **FR-006**: The check MUST NOT change any song, track, take, recording or remembered device, and MUST end with the
   output's safe reset.
 - **FR-007**: The MIDI devices dialog MUST offer "Check loopback" (enabled only when both devices are connected) and show
