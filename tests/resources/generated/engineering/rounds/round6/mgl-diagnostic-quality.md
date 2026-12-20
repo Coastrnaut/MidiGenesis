@@ -8,7 +8,7 @@ Each seeded instance scores the first diagnostic of its seeded code: Q1 register
 offending text, Q4 non-empty hint. Rates are `rate [Wilson 95% low, high] (hits/scored)`; `-` = not scored. Errors only in the
 primary tables; warnings and notes are listed apart.
 
-Instances: 3850 hand-written seed variants, 30 MG-726 invalid-mode cases.
+Instances: 3875 hand-written seed variants, 30 MG-726 invalid-mode cases.
 
 ## All errors
 
@@ -187,6 +187,7 @@ Instances: 3850 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.compile.engine_fallback` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.genre_default` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) |
 | `mgl.compile.max_leap` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
+| `mgl.compile.no_effect` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.no_sections` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | - | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.pickup_empty` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.theme_loop` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) | - | 1.000 [0.867, 1.000] (25/25) |
@@ -218,7 +219,6 @@ Instances: 3850 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.compile.locked_chord` | compile | needs a base composition (locks or another time map); the census compiles without a base |
 | `mgl.compile.locked_section` | compile | needs a base composition (locks or another time map); the census compiles without a base |
 | `mgl.compile.locked_track` | compile | needs a base composition (locks or another time map); the census compiles without a base |
-| `mgl.compile.no_effect` | compile | dead: named in the MG-724 grammar table only; no code in src/mgl emits it |
 | `mgl.compile.request_lossy` | compile | raised only by the compose-request projection, not by compile |
 | `mgl.compile.timeline_mismatch` | compile | needs a base composition (locks or another time map); the census compiles without a base |
 | `mgl.compile.too_large` | compile | resource limit far above the census inputs; the MG-166 robustness tests exercise it |
@@ -280,6 +280,11 @@ Instances: 3850 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.schema.too_deep` | schema | the JSON reader's depth cap is reached first for deeper groups; the text form reports mgl.parse.too_deep |
 | `mgl.schema.too_large` | schema | resource limit far above the census inputs; the MG-166 robustness tests exercise it |
 | `mgl.schema.too_many_elements` | schema | resource limit far above the census inputs; the MG-166 robustness tests exercise it |
+| `mgl.sem.bad_style` | semantic | mgl.genre_style_field covers it (MG-1959, a word over 32 characters); the parser refuses other bad words first |
+| `mgl.sem.brief_genre_mismatch` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
+| `mgl.sem.brief_no_genre` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
+| `mgl.sem.brief_style_mismatch` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
+| `mgl.sem.brief_unstated` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
 | `mgl.sem.engine_disabled` | semantic | needs a generator registry with a disabled engine; plan input alone cannot disable one |
 | `mgl.sem.unknown_genre` | semantic | mgl.genre.kept_and_checked covers it; the recorded quality census keeps its sample |
 | `mgl.sem.unknown_pitch_class` | semantic | shadowed: the text parser (mgl.parse.bad_key) and the JSON loader (mgl.schema.pitch) refuse an unknown tonic first |

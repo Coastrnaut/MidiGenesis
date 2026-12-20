@@ -124,6 +124,7 @@ Json buildSchema() {
         {"mgl_version", obj({{"type", "integer"}, {"const", kMglVersion}})},
         {"title", obj({{"type", "string"}, {"minLength", 1}, {"maxLength", 256}})},
         {"genre", refObj("enumWord")},
+        {"style", refObj("enumWord")},  // MG-1959
         {"channels", enumOf({"repeat"})},
         {"arrange", enumOf({"energy"})},
         {"ppq", refObj("int32")},

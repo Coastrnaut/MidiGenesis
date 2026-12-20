@@ -36,9 +36,9 @@ statement = composition | ppq | pickup | tempo | key | scale | meter | section |
 ```
 
 The first statement must be the header `MGL 1` (`mgl.parse.missing_header`; other versions are
-`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `CHANNELS`, `ARRANGE`, `PPQ`, `PICKUP`, `KEY` and `SCALE` may
+`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `STYLE`, `CHANNELS`, `ARRANGE`, `PPQ`, `PICKUP`, `KEY` and `SCALE` may
 appear only once (`mgl.parse.duplicate_statement`). The canonical order written by `midigenesis mgl format` is
-COMPOSITION, GENRE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
+COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
 
 Shared operands:
 
@@ -55,6 +55,7 @@ range    = "BAR" Integer | "BARS" Integer ".." Integer ;
 ```text
 composition = "COMPOSITION" String ;
 genre       = "GENRE" word ;                           (a preset id; fills open tracks)
+style       = "STYLE" word ;                           (a free style word, 1-32 characters; recorded only)
 channels    = "CHANNELS" "REPEAT" ;                    (more than 15 melodic tracks share channels; for a DAW)
 arrange     = "ARRANGE" "ENERGY" ;                     (section ENERGY also shapes the arrangement)
 ppq         = "PPQ" Integer ;                          (pulses per quarter note)
@@ -83,6 +84,7 @@ MGL 1
 /* A block comment. */
 COMPOSITION "Header demo" // the title
 GENRE SYNTHWAVE
+STYLE DREAMY
 CHANNELS REPEAT
 PPQ 960
 PICKUP 1/8
@@ -305,8 +307,8 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
   notes that are not in the new key (`lint.theme.key_mismatch`). Engine tracks already follow the key; plans without a modulation are
   unchanged.
 - `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
-  notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t` and FOLLOW on engine
-  tracks are recorded only.
+  notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t`, and FOLLOW HARMONY on an
+  engine track that names another harmony than its sections play or a mode, change no note and warn `mgl.compile.no_effect` (MG-1401).
 - `VARIATION v` moves about v/2 of engine notes to neighbouring chord tones; `DENSITY` (0..1) thins engine notes;
   `PARAM name = value` sets an engine parameter (repeatable, each name once).
 - `SECTIONS a, b` limits the track to those sections. `IN <section> { ... }` overrides the engine, theme, density,
@@ -662,8 +664,8 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
   the pitches. `CHANNEL` is the MIDI channel 1..16, `PROGRAM` the GM program 0..127, `INSTRUMENT` an instrument by
   name (`electric_bass`, `synth_lead`).
 - `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
-  notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t` and FOLLOW on engine
-  tracks are recorded only.
+  notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t`, and FOLLOW HARMONY on an
+  engine track that names another harmony than its sections play or a mode, change no note and warn `mgl.compile.no_effect` (MG-1401).
 - `VARIATION v` moves about v/2 of engine notes to neighbouring chord tones; `DENSITY` (0..1) thins engine notes;
   `PARAM name = value` sets an engine parameter (repeatable, each name once).
 - `SECTIONS a, b` limits the track to those sections. `IN <section> { ... }` overrides the engine, theme, density,

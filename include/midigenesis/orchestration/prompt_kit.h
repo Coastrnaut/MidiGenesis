@@ -180,4 +180,16 @@ struct JudgeRun {
 std::array<JudgeRun, 2> pairwiseJudgeRequests(std::string_view brief, std::string_view factsA, std::string_view factsB, std::uint64_t labelSeed,
                                               const std::string& model, int maxTokens = 512);
 
+// MG-1975: the songs2 register and texture lessons, advisory only (spec
+// specs/1975-mg-1975-mgl-plan-and-diagnostics-system-interact-part-3). They are rendered as plan.lessons v1 and added
+// to the plan system text only when PlanPromptOptions::lessons is on; nothing checks or scores them, and they are not
+// shown to improve songs.
+inline constexpr const char* kPlanLessonsSource = "4dfaf356b:docs/lab/songs2/NOTES.md";
+struct PlanLesson {
+    const char* id;
+    const char* text;
+    const char* source;
+};
+const std::vector<PlanLesson>& planLessons();
+
 }  // namespace mg::orch

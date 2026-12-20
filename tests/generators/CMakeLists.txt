@@ -313,6 +313,16 @@ add_test(NAME backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords COMMAND mg
 add_test(NAME backlog.cap_0477c.ac02_drum_fill_at_section_edges COMMAND mg_core_tests drums_follow_bass_check fill)
 set_tests_properties(backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords backlog.cap_0477c.ac02_drum_fill_at_section_edges
                      PROPERTIES PASS_REGULAR_EXPRESSION "drums_follow_bass_check: OK" TIMEOUT 300)
+# MG-2071: trap hi-hat rolls before section changes, the lo-fi swing ratio pinned, the lo-fi late beat-2 snare (mg-2071-v1).
+mg_test_program(mg_core_tests drum_idioms_check core_standalone/drum_idioms_check.cpp)
+target_link_libraries(drum_idioms_check PRIVATE mg_core)
+mg_apply_flags(drum_idioms_check)
+add_test(NAME backlog.cap_0477a.ac01_trap_hihat_roll_at_transition COMMAND mg_core_tests drum_idioms_check ac1)
+add_test(NAME backlog.cap_0477a.ac02_lofi_swing_ratio COMMAND mg_core_tests drum_idioms_check ac2)
+add_test(NAME backlog.cap_0477a.ac03_lofi_late_beat2_snare COMMAND mg_core_tests drum_idioms_check ac3)
+set_tests_properties(backlog.cap_0477a.ac01_trap_hihat_roll_at_transition PROPERTIES PASS_REGULAR_EXPRESSION "drum_idioms_check ac1: OK" TIMEOUT 300)
+set_tests_properties(backlog.cap_0477a.ac02_lofi_swing_ratio PROPERTIES PASS_REGULAR_EXPRESSION "drum_idioms_check ac2: OK" TIMEOUT 300)
+set_tests_properties(backlog.cap_0477a.ac03_lofi_late_beat2_snare PROPERTIES PASS_REGULAR_EXPRESSION "drum_idioms_check ac3: OK" TIMEOUT 300)
 # MG-1463: final-chorus key lift (opt-in ComposeRequest::finalChorusLift).
 mg_test_program(mg_core_tests final_chorus_lift_check core_standalone/final_chorus_lift_check.cpp)
 target_link_libraries(final_chorus_lift_check PRIVATE mg_core)

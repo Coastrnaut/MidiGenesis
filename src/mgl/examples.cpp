@@ -114,7 +114,7 @@ std::string modelReference() {
     r += "## Rules\n\n";
     r += "- A plan states intent and structure; the compiler makes the notes. Text starts with `MGL 1`; JSON is\n"
          "  `{\"mgl_version\": 1, ...}` and matches the schema.\n";
-    r += "- One statement per line, in this order: COMPOSITION, GENRE, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME,\n"
+    r += "- One statement per line, in this order: COMPOSITION, GENRE, STYLE, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME,\n"
          "  PHRASE, TRACK, PATCH. Block items are separated by `;`. `//` starts a comment.\n";
     r += "- Names are identifiers (`[A-Za-z_][A-Za-z0-9_]*`, at most 64). Keywords and enum words are uppercase in text.\n";
     r += "- Pitches use scientific notation (`C4` = middle C, `F#3`, `Bb2`); `R` is a rest in a MOTIF.\n";
@@ -139,6 +139,7 @@ std::string modelReference() {
          "  theme (SEQUENTIAL: each a scale step further). `THEME T { METER 4/4; ... }` names the theme's own\n"
          "  meter, so a section in 3/4 regroups its bars.\n";
     r += "- `GENRE POP` (an id of `midigenesis presets`) fills missing ENGINE and INSTRUMENT.\n";
+    r += "- `STYLE LOFI` (a free word) is recorded and changes no note.\n";
     r += "- CADENCE (checked against the chords) shapes ENGINE notes at the goal bar's last chord: melody arrival and\n"
          "  approach, bass roots, top voice of chords and pads. VOICING changes no note (warning `mgl.compile.no_effect`, as for\n"
          "  any directive that cannot act). FOLLOW on ENGINE tracks and FOLLOW TRACK are recorded only (with a note). Prefer the\n"

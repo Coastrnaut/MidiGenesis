@@ -10,6 +10,8 @@
 // Exit codes: 0 pass, 2 usage, 3 unreadable input, 7 refused with nothing written.
 #include "cli_backend.h"
 
+#include "attempt_ledger.h"
+
 #include "canonjson.h"
 #include "commands.h"
 #include "files.h"
@@ -218,12 +220,30 @@ Outcome runAnnounce(const Args& a) {
 
     const std::string marker = "lane=" + lane + " utc=" + now + " cell=" + cell.id +
                                " reason=spend_refusal protocol_sha256=" + protocolSha + "\n";
+    // MG-2092: the stage's attempt ledger is checked before any write (a damaged ledger or an attempt 2 already
+    // announced refuses the whole step with nothing written).
+    const ledger::Ledger led = ledger::read(runDir);
+    ledger::Event e1{lane, cell.id, 1, "spend_refusal", "api", "refused on the lane's last key", now};
+    ledger::Event e2{lane, cell.id, 2, "announced", "cli", "announced backend switch (MG-1220)", now};
+    bool hasAttempt1 = false;
+    for (const auto& e : led.events)
+        if (e.cell == cell.id && e.attempt == 1) hasAttempt1 = true;
+    std::string ledgerLines;
+    std::vector<ledger::Event> probe = led.events;
+    if (!hasAttempt1) {
+        ledger::checkAppend(probe, e1);
+        probe.push_back(e1);
+        ledgerLines += ledger::line(e1);
+    }
+    ledger::checkAppend(probe, e2);
+    ledgerLines += ledger::line(e2);
     const std::string announce = "backend_switch lane=" + lane + " from=api to=cli cell=" + cell.id +
                                  " refused_attempt=1 rerun_attempt=2 key_label=" + keyLabel +
                                  " protocol_sha256=" + protocolSha + " utc=" + now;
     writeOut(specPath, specText);
     writeOut(runDir / kMarkerName, marker);
     writeOut(pathFromUtf8(logPath), appendLine(laneLog, announce));
+    ledger::append(runDir, led, ledgerLines);
 
     mg::Json result = mg::Json::object();
     result["lane"] = lane;
