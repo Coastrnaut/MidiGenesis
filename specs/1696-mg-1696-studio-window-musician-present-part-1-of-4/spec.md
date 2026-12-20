@@ -60,8 +60,8 @@ studio's notices after the job ends.
 - **FR-003**: A compose with no fallback MUST show no fallback line.
 - **FR-004**: The offline Write result of the brief panel MUST include the same lines.
 - **FR-005**: The announcement MUST NOT change the composed music (notes, metadata or saved song are unchanged).
-- **FR-007**: After a compose with fallbacks the status line MUST say how many sections fell back, so the person knows to read the notices.
 - **FR-006**: The wording MUST come from one shared, window-independent helper so every studio route uses the same text.
+- **FR-007**: After a compose with fallbacks the status line MUST say how many sections fell back, so the person knows to read the notices.
 
 ## Success Criteria *(mandatory)*
 
