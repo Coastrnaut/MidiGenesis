@@ -19,6 +19,21 @@ command examples are written as plain text that nothing runs. One of them is wro
 `midigenesis_ws`. Other plain-text examples (`midigenesis aliases --resolve`, `score-check`, the `lanes` commands, the
 song-marks exports) show output that no check compares with the program.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md, reported in the agent's summary.
+
+- Q: Which hosts do the existing examples name? → A: All three (`host=windows,linux,macos`): the command-line tools are
+  the same portable programs on every platform and the documentation tests already run these examples on each CI host; a
+  block that only works on one platform names only that platform.
+- Q: Does the host filter also apply to `docs.check`, which runs the examples of every public page? → A: Yes, the same
+  `--host` value is passed to it; a block with no host tag outside the five pages keeps running on every host as today
+  (the tag is required only in the five pages).
+- Q: Is the studio window program (`midigenesis_studio`) a console command to run? → A: No. It opens a window and has no
+  offline exit code to compare; it stays out of scope with the test harness programs and the build commands.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every documented command says where it runs and is run (Priority: P1)
