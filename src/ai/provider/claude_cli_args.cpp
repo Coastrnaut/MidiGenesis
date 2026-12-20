@@ -48,6 +48,33 @@ std::string cliTransmittedText(const std::string& system, const std::string& std
     return system.empty() ? stdinText : system + "\n\n" + stdinText;  // MG-3719 (contracts/transmit.md)
 }
 
+const std::vector<CliBuiltinPlugin>& cliBuiltinPlugins() {
+    // MG-3768: names seen in the init event of no-send probes (CONSENT-NOTE 537ccbae). A new CLI version can add names;
+    // add them here with the version they were first seen on. Recorded as a CLI-arm behaviour change (FR-006).
+    static const std::vector<CliBuiltinPlugin> list = {
+        {"cc-plugin-agents-md", "2.1.332"},
+        {"cc-plugin-plugin-authoring", "2.1.332"},
+        {"cc-plugin-privacy", "2.1.332"},
+        {"cc-plugin-flag", "2.1.353"},
+        {"cc-plugin-flag-gate", "2.1.353"},
+        {"cc-plugin-verbs", "2.1.353"},
+    };
+    return list;
+}
+
+const std::string& cliSettingsJson() {
+    static const std::string text = [] {
+        std::string s = "{\"disableAllHooks\":true,\"enabledPlugins\":{";
+        bool first = true;
+        for (const auto& p : cliBuiltinPlugins()) {
+            s += (first ? "\"" : ",\"") + p.name + "@builtin\":false";
+            first = false;
+        }
+        return s + "}}";
+    }();
+    return text;
+}
+
 CliArgsResult buildCliArgs(const CliInvocation& inv) {
     auto hasBare = [](std::string_view v) { return v.find("--bare") != std::string_view::npos; };
     bool bare = hasBare(inv.model) || hasBare(inv.systemPrompt) || hasBare(inv.effort) || hasBare(inv.mcpConfigPath);
@@ -74,7 +101,7 @@ CliArgsResult buildCliArgs(const CliInvocation& inv) {
          "--model", inv.model,
          "--tools", "",
          "--setting-sources", "project,local",
-         "--settings", "{\"disableAllHooks\":true}",
+         "--settings", cliSettingsJson(),
          "--disable-slash-commands",
          "--disallowedTools", "Skill,Agent",
          "--permission-mode", "dontAsk",
