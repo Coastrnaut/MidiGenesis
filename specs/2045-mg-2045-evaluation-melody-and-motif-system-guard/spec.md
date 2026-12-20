@@ -25,7 +25,7 @@ Answered with documented, reversible defaults (autonomous run, no owner question
 - Q: Can a caller switch off the pitch requirement? → A: No: the interfaces have no such switch; only the planted test
   turns the step off through a test-only option of the analysis function, to prove the step matters.
 - Q: Does the MCP `score.motifs` page parameter page the shared list? → A: No: paging applies to `items` (the stored
-  motif definitions) as before; `shared` is the bounded list (at most 64, `truncated` flag) of the shown score.
+  motif definitions) as before; `shared` is the bounded list (at most 64, `shared_truncated` flag) of the shown score.
 
 ## User Scenarios & Testing *(mandatory)*
 
