@@ -637,3 +637,14 @@ foreach(_mg_mus
              COMMAND mg_evidence_musician_test ${_mg_mus_case} "${CMAKE_BINARY_DIR}/evidence/musician_${_mg_mus_case}")
     set_tests_properties(${_mg_mus_test} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+
+# MG-2084: run-all refuses a closure with a sealed or paid entry and run refuses a sealed or paid entry, reading only the
+# status records, before anything is written (planted roots in the work folder; exit code is the verdict).
+add_executable(mg_evidence_status_guard_test "${CMAKE_CURRENT_LIST_DIR}/status_guard/test_status_guard.cpp")
+target_link_libraries(mg_evidence_status_guard_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_status_guard_test)
+foreach(_mg_sg sealed paid single malformed)
+    add_test(NAME evidence.status_guard_${_mg_sg}
+             COMMAND mg_evidence_status_guard_test ${_mg_sg} "${CMAKE_BINARY_DIR}/evidence/status_guard_${_mg_sg}")
+    set_tests_properties(evidence.status_guard_${_mg_sg} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
