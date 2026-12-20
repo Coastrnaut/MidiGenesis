@@ -1882,6 +1882,12 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "tension-rank",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "validate",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -2677,7 +2683,7 @@
         "studio": 31
       },
       "legacy": {
-        "legacy": 98,
+        "legacy": 99,
         "planned": 13,
         "studio": 12
       },
@@ -2689,7 +2695,7 @@
     },
     "experiments": 18,
     "ia": 146,
-    "legacy": 123,
+    "legacy": 124,
     "mcp": 101,
     "unmapped": 0,
     "violations": 0

@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 123,
+    "cli": 124,
     "ia": 146,
     "matcher": 3,
     "mcp": 107,
     "mcp-route": 3,
-    "schema": 362,
+    "schema": 363,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -960,6 +960,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/3716-mg-3716-v4-gate-matching",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "tension-rank",
+      "owner": "MG-1439",
+      "owner_source": "map",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/1439-mg-1439-auto-refine-loop-musician-present",
       "support": "supported"
     },
     {
@@ -6482,6 +6492,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/697-mg-697-batch-and-script-mode-with-transactional-executi",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio.smf_roundtrip_metrics/1",
+      "owner": "MG-691",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
       "support": "supported"
     },
     {

@@ -1447,6 +1447,7 @@
         "control:dockGenerators/generatorStartBar",
         "control:dockGenerators/generatorBars",
         "control:dockGenerators/generatorPreview",
+        "control:dockGenerators/generatorAudition",
         "control:dockGenerators/generatorStop",
         "control:dockGenerators/generatorKeepA",
         "control:dockGenerators/generatorKeepB",
@@ -1635,6 +1636,7 @@
       "menu_action": "action:actionTrackMixer",
       "controls": [
         "control:trackMixerDock/mixerTable",
+        "control:trackMixerDock/mixerExclusiveSolo",
         "control:trackMixerDock/mixerResetPreview",
         "control:trackMixerDock/mixerMeterReset"
       ]
@@ -2389,6 +2391,7 @@
         "function:MainWindow::MainWindow",
         "function:MainWindow::askAboutUnsavedSong",
         "function:MainWindow::askCloseAfterFailedSave",
+        "function:MainWindow::build",
         "function:MainWindow::exportBundleTo",
         "function:MainWindow::importMidiFile",
         "function:MainWindow::newSongCommand",
@@ -3893,6 +3896,21 @@
       "focusable": true
     },
     {
+      "id": "control:dockGenerators/generatorAudition",
+      "owner": "dock:dockGenerators",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Audition",
+      "tool_tip": "Prepare the preview and play it through the studio transport; the song is unchanged",
+      "accessible_name": "Audition preview",
+      "spoken_name": "Audition preview",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockGenerators/generatorStop",
       "owner": "dock:dockGenerators",
       "type": "QPushButton",
@@ -4984,6 +5002,21 @@
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:trackMixerDock/mixerExclusiveSolo",
+      "owner": "dock:trackMixerDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Solo only this track",
+      "tool_tip": "",
+      "accessible_name": "Solo only this track",
+      "spoken_name": "Solo only this track",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
       "hidden": false,
       "focusable": true
     },
@@ -6713,7 +6746,7 @@
     "menus": 10,
     "actions": 86,
     "docks": 16,
-    "controls": 234,
+    "controls": 236,
     "dialogs": 66
   }
 }

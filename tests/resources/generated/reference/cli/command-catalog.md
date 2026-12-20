@@ -13337,6 +13337,16 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "shared": {
+      "items": {
+        "description": "MG-2045: offsets, durations, intervals, parts [{track, start, first_pitch, transposition}] (two or more parts, same rhythm and same intervals; empty with --track)",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "shared_truncated": {
+      "type": "boolean"
+    },
     "tracks": {
       "items": {
         "type": "integer"
@@ -13352,7 +13362,9 @@ Output schema (`result`):
     "motifs",
     "ostinatos",
     "outcome",
-    "note"
+    "note",
+    "shared",
+    "shared_truncated"
   ],
   "type": "object"
 }
