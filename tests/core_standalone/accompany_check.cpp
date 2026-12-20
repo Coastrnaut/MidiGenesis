@@ -5,6 +5,7 @@
 // refused by the same check), harmony (planted D minor arpeggio: strong-beat chord tones, chord track tones, bass roots;
 // transposed input changes the chords), refusals, late start, undeclared tempo and determinism.
 #include "mg_test_main.h"
+#include <cmath>
 #include <cstdio>
 #include <string>
 #include <tuple>
@@ -110,7 +111,7 @@ void stepTempo() {
         bool any120 = false;
         for (int b = 0; b < kBars; ++b) any120 = any120 || a.timeMap.bpmAt(a.timeMap.barToTick(b)) == 120.0;
         check(!any120, "no bar at 120 BPM " + tag);
-        check(rep.firstBarBpm == bpm, "report gives the first-bar tempo " + tag);
+        check(std::fabs(rep.firstBarBpm - bpm) < 1e-3, "report gives the first-bar tempo " + tag + " (tempo is stored as whole microseconds per quarter)");
         // planted failure: the same accompaniment at a fixed 120 BPM
         mg::Composition planted = a;
         planted.timeMap = mg::TimeMap(480);
