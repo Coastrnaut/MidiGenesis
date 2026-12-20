@@ -18,7 +18,7 @@ energy, orchestration and expression.
 Pick a strategy for a role when composing with `generate --strategy ROLE=ID[,ROLE=ID]`, or preview one with
 `midigenesis preview ID`.
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset techno --form a:8 --seed 4 --strategy lead=contour_wave --out lead.mid
 wrote lead.mid bars=8 ...
 ...
@@ -31,7 +31,7 @@ track lead strategy=contour_wave notes=...
 default, `techno`, `ambient`, `classical` and `jazz`) and newer profiles, each with its family, metre, tempo range,
 form and the strategy for each role. `midigenesis presets` lists them (id, family, metre, default tempo, name).
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis presets
 progressive_trance	electronic	4/4	128	Progressive trance	historical
 ...
@@ -447,7 +447,7 @@ same random stream); the semantic-diversity check compares them across seeds and
 Pick a strategy for a role when composing with `generate --strategy ROLE=ID[,ROLE=ID]`, preview one with
 `midigenesis preview ID`, or chain several with a [generator pipeline](#generator-pipelines-mg-254).
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset techno --form a:8 --seed 4 --strategy lead=contour_wave --out lead.mid
 wrote lead.mid bars=8 ...
 ...
@@ -461,7 +461,7 @@ and the profiles added in MG-250 and MG-635, each with its family, metre, tempo 
 `midigenesis presets` lists them (id, family, metre, default tempo, name); [genre profiles](#genre-profiles-mg-250)
 documents every one. Profiles describe generic stylistic conventions; none names or imitates an artist or a work.
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis presets
 progressive_trance	electronic	4/4	128	Progressive trance	historical
 ...
@@ -618,7 +618,7 @@ their accessible description.
 
 #### Command line
 
-```
+```text mg-usage
 midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
 midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]
 ```
@@ -732,7 +732,7 @@ At most 32 stages, 16 outputs, 64 bars (start bar 0..1023), 4096 notes per layer
 
 #### CLI
 
-```
+```text mg-usage
 midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]
 ```
 
@@ -1008,7 +1008,7 @@ through one deterministic alias table (MG-634). This page is generated from the 
 
 Inspect a prompt without generating:
 
-```text
+```console mg-verify host=windows,linux,macos
 $ midigenesis aliases --resolve "jazz and rock fusion"
 {
  "alsoMatched": [
@@ -1346,7 +1346,7 @@ prompt adherence. They are not judgements of taste or quality. The registry hold
 weight profile and the hard gate (structural validity). Unknown metrics are left out of the composite, never counted
 as zero.
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset cool_jazz --form a1:8,a2:8 --seed 302 --title "Cool jazz sketch" --out cool_jazz_sketch.mid
 wrote cool_jazz_sketch.mid ...
 $ midigenesis analyze cool_jazz_sketch.mid --weights jazz
@@ -1628,7 +1628,7 @@ does not change the song: it creates no revision, candidate or proposal.
 
 #### Flip rate per provider
 
-```text
+```text mg-usage
 midigenesis judge flip --set SET.json (--mock KIND[,KIND...] | --verdicts FILE.jsonl)
                        [--policy tie|escalate] [--escalate-to NAME] [--threshold X] [--seed N] [--text]
 ```

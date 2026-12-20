@@ -163,14 +163,14 @@ $env:PATH = "$PWD\build\windows-msvc\Release;$env:PATH"    # installed copy: use
 Then type `midigenesis` followed by a command, as in the sessions below. There, `...` stands for text that differs
 between runs or machines.
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis --version
 midigenesis 0.1.0
 ```
 
 ### Generate
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
 wrote ref.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
 ```
@@ -184,7 +184,7 @@ wrote ref.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
 
 You can also start from a short text prompt. It is read offline by a rule-based planner; no model is contacted:
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --prompt "calm ambient piece at 70 bpm in C major, 1 minute" --seed 3 --out prompt.mid
 prompt key: C major (stated "in C major")
 prompt tempo: 70 BPM (stated "70 bpm")
@@ -194,7 +194,7 @@ wrote prompt.mid bars=18 tracks=5 notes=145 seconds=61.7143 engine=algorithmic
 
 ### Validate, analyze, render
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
 wrote ref.mid ...
 $ midigenesis validate ref.mid
@@ -212,7 +212,7 @@ the hard gate (with every reason when it fails); the metrics are explained estim
 
 ### Export a production bundle and reproduce it
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
 wrote ref.mid ...
 $ midigenesis export ref.mgproj --dir . --name Composition_cli
@@ -228,7 +228,7 @@ detail a written file drops, changes or fixes, so no difference from the stored 
 
 ### Batch and audiovisual package
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis batch examples/electronic_set.json --dir batch
 bundle ...Trance full length files=19
 bundle ...Techno short files=17
@@ -239,7 +239,7 @@ batch done=3 failed=0
 See [examples/](../../examples/README.md) for the config format. `av` writes an audiovisual package with the visual
 feed for an external visualizer:
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset ambient --form a:4,b:4 --seed 9 --out short.mid --project short.mgproj
 wrote short.mid bars=8 ...
 $ midigenesis av short.mgproj --dir av --name short
@@ -248,7 +248,7 @@ av ...short feed_frames=... section_cues=2 beat_cues=... fps=30
 
 ### Strategies and presets
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis catalog
 ...
 293 strategies
@@ -478,14 +478,14 @@ In the sessions below `midigenesis` is the command-line tool. In PowerShell, poi
 `&`, for example `$mg = ".\build\windows-msvc\Release\midigenesis.exe"` and then `& $mg generate ...`
 (`C:\MidiGenesis\bin\midigenesis.exe` when installed).
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis --version
 midigenesis 0.1.0
 ```
 
 #### 1. Generate
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
 wrote ref.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
 ```
@@ -502,7 +502,7 @@ You can also start from a short text prompt. The command-line tool turns it into
 rule-based planner and never contacts a model. It first prints how it read the prompt (the `prompt key:`,
 `prompt tempo:` and `prompt preset:` lines), then the `wrote` line:
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --prompt "calm ambient piece at 70 bpm in C major, 1 minute" --seed 3 --out prompt.mid
 prompt key: C major (stated "in C major")
 prompt tempo: 70 BPM (stated "70 bpm")
@@ -512,7 +512,7 @@ wrote prompt.mid bars=18 tracks=5 notes=145 seconds=61.7143 engine=algorithmic
 
 #### 2. Validate, analyze, render
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
 wrote ref.mid ...
 $ midigenesis validate ref.mid
@@ -554,7 +554,7 @@ key estimated from the notes. Over MCP the same check is `evaluate.adherence`.
 
 #### 3. Export a production bundle and reproduce it
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
 wrote ref.mid ...
 $ midigenesis export ref.mgproj --dir . --name Composition_cli
@@ -579,7 +579,7 @@ checks this bundle in CTest. An import into REAPER has been observed by an autom
 
 #### 4. Batch, audiovisual package
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis batch examples/electronic_set.json --dir batch
 bundle ...Trance full length files=19
 bundle ...Techno short files=17
@@ -592,7 +592,7 @@ See [examples/](../../examples/README.md) for the config format. Batch bundles s
 `av` writes an audiovisual package (MIDI, preview audio, visual events) plus the frame-accurate visual feed used by
 the projectM bridge ([visual bridge](professional.md#reference-visual-bridge-and-audiovisual-export-mg-130-mg-131-mg-296)):
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset ambient --form a:4,b:4 --seed 9 --out short.mid --project short.mgproj
 wrote short.mid bars=8 ...
 $ midigenesis av short.mgproj --dir av --name short
@@ -601,7 +601,7 @@ av ...short feed_frames=... section_cues=2 beat_cues=... fps=30
 
 #### 5. Engines, strategies and plans
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis catalog
 ...
 293 strategies
