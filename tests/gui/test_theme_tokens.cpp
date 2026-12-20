@@ -10,6 +10,10 @@
 //   background in all three themes; icons stay sharp at the device pixel ratio;
 // - track colours follow the stable track ID: across 200 random reorder/add/remove sequences the roll's colour of every
 //   track equals the MG-410 rule in every theme, whatever the track order.
+// - MG-1558 (backlog.cap_0192.ac03_roll_uses_system_contrast_palette): while the (simulated) system high-contrast theme
+//   is on, Follow system theme and High contrast draw the layered roll in the system pairs: background and row shade in
+//   window, text and grid in window text, the selected-note outline and the playhead in highlight; off again, or an
+//   explicit Dark choice, gives the token colours back; nothing about the pairs is saved in the settings.
 #include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
@@ -86,13 +90,88 @@ void expectTheme(MainWindow& w, roll::Theme t, const QString& where) {
 class TestThemeTokens : public QObject {
     Q_OBJECT
 private slots:
-    void cleanup() { MainWindow::setSystemThemeProbe({}); }
+    void cleanup() {
+        MainWindow::setSystemThemeProbe({});
+        MainWindow::setSystemContrastProbe({});
+    }
     void everyViewFollowsEachChoice();
     void choiceSurvivesRestartAndBadValues();
     void followSystemTracksTheSystem();
     void iconsBesideTextWithContrast();
     void trackColoursFollowStableIds();
+    void systemContrastPairs();
 };
+
+// MG-1558: the roll's drawn colours against simulated system pairs.
+void TestThemeTokens::systemContrastPairs() {
+    std::pair<bool, bool> system{false, true};  // dark, high contrast
+    MainWindow::setSystemThemeProbe([&system] { return system; });
+    const roll::SystemContrastPairs pairs{{16, 0, 48, 255}, {255, 255, 0, 255}, {0, 230, 255, 255}, {0, 0, 0, 255}};
+    MainWindow::setSystemContrastProbe([&pairs] { return std::optional<roll::SystemContrastPairs>(pairs); });
+    QTemporaryDir d;
+    MainWindow w(opts(d.path()));
+    w.resize(1400, 900);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.document()->setComposition(song(2), "contrast");
+    settle();
+    LayeredRollWidget* roll = w.studioShell()->layeredRoll();
+    QVERIFY(roll && roll->scene());
+    const StableId noteId = w.document()->comp().tracks.front().notes.front().id;
+    auto expectSystem = [&](const QString& where) {
+        const roll::RenderTheme& th = roll->theme();
+        QVERIFY2(th.background == pairs.window && th.rowAlt == pairs.window, qPrintable(where + ": background"));
+        QVERIFY2(th.text == pairs.windowText && th.gridBar == pairs.windowText && th.gridBeat == pairs.windowText,
+                 qPrintable(where + ": text and grid"));
+        QVERIFY2(th.selection == pairs.highlight, qPrintable(where + ": highlight"));
+        roll->adoptSelection({noteId});
+        roll->setPlayhead(roll::PlayheadView{true, 960, false, {}, false});
+        const roll::DrawList dl = roll->currentDrawList();
+        bool outline = false, playhead = false, background = false;
+        for (const roll::DrawBatch& b : dl.batches) {
+            const roll::DrawStyle& st = dl.styles[b.style];
+            if (b.layer == roll::DrawLayer::Background && st.fill == pairs.window) background = true;
+            if (st.outline == roll::Outline::Thick && st.stroke == pairs.highlight)
+                for (const roll::RectCmd& r : b.rects) outline = outline || r.noteId == noteId;
+            if (b.kind == roll::CmdKind::Lines && st.stroke == pairs.highlight && !b.lines.empty()) playhead = true;
+        }
+        QVERIFY2(background, qPrintable(where + ": drawn background"));
+        QVERIFY2(outline, qPrintable(where + ": selected note outline"));
+        QVERIFY2(playhead, qPrintable(where + ": playhead"));
+        roll->adoptSelection({});
+    };
+    auto expectTokens = [&](roll::Theme t, const QString& where) {
+        const auto& pal = roll::TrackPalette::builtin();
+        QVERIFY2(roll->theme().background == pal.themeColor(t, "canvas"), qPrintable(where + ": token canvas"));
+        QVERIFY2(roll->theme().selection == pal.themeColor(t, "focus"), qPrintable(where + ": token focus"));
+        QVERIFY2(!roll->systemContrast(), qPrintable(where + ": no system pairs"));
+    };
+    QCOMPARE(w.themeChoice(), ThemeChoice::System);
+    QCOMPARE(w.resolvedTheme(), roll::Theme::HighContrast);
+    expectSystem("follow system");
+    w.findChild<QAction*>("actionThemeHighContrast")->trigger();
+    settle();
+    expectSystem("studio high contrast");
+    w.findChild<QAction*>("actionThemeDark")->trigger();  // an explicit Light or Dark choice keeps the studio colours
+    settle();
+    expectTokens(roll::Theme::Dark, "explicit dark");
+    w.findChild<QAction*>("actionThemeSystem")->trigger();
+    settle();
+    expectSystem("back to follow system");
+    system = {false, false};  // the system switches high contrast off while the studio runs
+    QEvent themeChange(QEvent::ThemeChange);
+    QCoreApplication::sendEvent(&w, &themeChange);
+    settle();
+    expectTokens(roll::Theme::Light, "system high contrast off");
+    system = {false, true};
+    QCoreApplication::sendEvent(&w, &themeChange);
+    settle();
+    expectSystem("system high contrast on again");
+    // Display only: the settings hold the theme choice and no colour.
+    QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+    for (const QString& k : s.allKeys()) QVERIFY2(!k.contains("contrast", Qt::CaseInsensitive) || k == "ui/theme", qPrintable(k));
+    for (const QString& k : s.allKeys()) QVERIFY2(!s.value(k).toString().contains("#00E6FF", Qt::CaseInsensitive), qPrintable(k));
+}
 
 void TestThemeTokens::everyViewFollowsEachChoice() {
     MainWindow::setSystemThemeProbe([] { return std::make_pair(false, false); });

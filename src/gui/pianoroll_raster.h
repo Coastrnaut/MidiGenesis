@@ -92,6 +92,10 @@ public:
     void setLayerModel(const mg::roll::TrackLayerModel& model);
     void setTrackPalette(const mg::roll::TrackPalette& palette, mg::roll::Theme theme,
                          const mg::roll::TrackLayerModel* layers = nullptr);
+    // MG-1558: the system high-contrast pairs, applied after the token theme of every later setTrackPalette call
+    // (std::nullopt: token colours only). Display only.
+    void setSystemContrast(const std::optional<mg::roll::SystemContrastPairs>& pairs);
+    const std::optional<mg::roll::SystemContrastPairs>& systemContrast() const { return systemContrast_; }
     const mg::roll::LayerOrder& layerOrder() const { return order_; }
     const mg::roll::Viewport& viewport() const { return vp_; }
     mg::roll::DrawList currentDrawList() const;  // what the next paint will execute
@@ -312,6 +316,8 @@ private:
     mg::roll::LayerOrder order_;
     mg::roll::Viewport vp_;
     mg::roll::RenderTheme theme_;
+    mg::roll::RenderTheme tokenTheme_;                                 // MG-1558: theme_ before the system pairs
+    std::optional<mg::roll::SystemContrastPairs> systemContrast_;      // MG-1558
     mg::roll::RollGesture gesture_;
     mg::roll::EditSink* sink_ = nullptr;
     QString modeText_, statusText_, scopeText_, scopeModeText_, isolationText_;

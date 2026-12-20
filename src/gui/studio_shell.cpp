@@ -2279,9 +2279,17 @@ bool StudioShell::saveViewSession() {
 void StudioShell::applyTheme(roll::Theme t) {
     theme_ = t;
     if (trackManager_) trackManager_->setTheme(t);
-    if (roll_ && rollEditor_) roll_->setTrackPalette(roll::TrackPalette::builtin(), t, &rollEditor_->layers());
+    if (roll_ && rollEditor_) {
+        roll_->setSystemContrast(systemContrast_);  // MG-1558
+        roll_->setTrackPalette(roll::TrackPalette::builtin(), t, &rollEditor_->layers());
+    }
     for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
         if (tl) tl->setTheme(t);
+}
+
+void StudioShell::setSystemContrast(const std::optional<roll::SystemContrastPairs>& pairs) {
+    systemContrast_ = pairs;
+    if (roll_) roll_->setSystemContrast(pairs);
 }
 
 // ---- MG-402 responsive layout ----

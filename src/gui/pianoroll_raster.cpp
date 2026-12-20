@@ -527,7 +527,15 @@ void LayeredRollWidget::showDrumRow(int pitch) {
 }
 
 void LayeredRollWidget::setTrackPalette(const TrackPalette& palette, Theme theme, const TrackLayerModel* layers) {
-    theme_ = makeRenderTheme(palette, theme, layers);
+    tokenTheme_ = makeRenderTheme(palette, theme, layers);
+    theme_ = systemContrast_ ? withSystemContrast(tokenTheme_, *systemContrast_) : tokenTheme_;
+    update();
+}
+
+void LayeredRollWidget::setSystemContrast(const std::optional<SystemContrastPairs>& pairs) {
+    if (pairs == systemContrast_) return;
+    systemContrast_ = pairs;
+    if (tokenTheme_.trackColor) theme_ = systemContrast_ ? withSystemContrast(tokenTheme_, *systemContrast_) : tokenTheme_;
     update();
 }
 

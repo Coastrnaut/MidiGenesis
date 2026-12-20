@@ -1242,6 +1242,31 @@ std::pair<bool, bool> readSystemTheme() {
 
 void MainWindow::setSystemThemeProbe(std::function<std::pair<bool, bool>()> probe) { systemThemeProbe() = std::move(probe); }
 
+namespace {
+std::function<std::optional<roll::SystemContrastPairs>()>& systemContrastProbe() {
+    static std::function<std::optional<roll::SystemContrastPairs>()> probe;
+    return probe;
+}
+// MG-1558: the window, window-text, highlight and highlighted-text colours of the system high-contrast theme.
+std::optional<roll::SystemContrastPairs> readSystemContrastPairs() {
+    if (systemContrastProbe()) return systemContrastProbe()();
+    if (systemThemeProbe()) return std::nullopt;  // a simulated system theme has no colours of its own
+#ifdef _WIN32
+    auto sys = [](int index) {
+        const DWORD c = GetSysColor(index);
+        return roll::Rgba{GetRValue(c), GetGValue(c), GetBValue(c), 255};
+    };
+    return roll::SystemContrastPairs{sys(COLOR_WINDOW), sys(COLOR_WINDOWTEXT), sys(COLOR_HIGHLIGHT), sys(COLOR_HIGHLIGHTTEXT)};
+#else
+    return std::nullopt;
+#endif
+}
+}  // namespace
+
+void MainWindow::setSystemContrastProbe(std::function<std::optional<roll::SystemContrastPairs>()> probe) {
+    systemContrastProbe() = std::move(probe);
+}
+
 QString MainWindow::loadThemeSetting() const {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     return s->value("ui/theme").toString();
@@ -1294,6 +1319,12 @@ void MainWindow::applyResolvedTheme(roll::Theme t) {
     setPalette(p);
     for (auto* w : findChildren<QWidget*>()) w->setPalette(p);
     tracks_->setColorTheme(t);  // MG-529
+    // MG-1558: while the system high-contrast theme is on and the studio follows the system or uses its own high-contrast
+    // theme, the piano roll draws in the system's colour pairs (display only; nothing is saved).
+    std::optional<roll::SystemContrastPairs> pairs;
+    if ((themeChoice_ == shell::ThemeChoice::System || themeChoice_ == shell::ThemeChoice::HighContrast) && readSystemTheme().second)
+        pairs = readSystemContrastPairs();
+    if (shell_) shell_->setSystemContrast(pairs);
     if (shell_) shell_->applyTheme(t);
     recolourSemanticIcons(this);
 }
