@@ -47,7 +47,7 @@ A musician refining a song looks at the energy curve and sees "chorus: target 0.
 - **FR-001**: The system MUST offer an inspection of one section of the energy curve that lists, for every bar of the section in order, the bar number (1-based) and its measured energy (two decimals) or "no material".
 - **FR-002**: The inspection MUST show the section's target and measured mean together with the mean's denominator: the number of bars with material and the number of bars in the section.
 - **FR-003**: The inspection MUST show the scale denominator: the bar number of the busiest bar of the song and its raw value (onsets per quarter note times mean velocity over 127, two decimals), stating that measured values are this raw value's fraction; when the song has no material the denominator is reported as undefined.
-- **FR-004**: The studio's energy curve panel MUST show the inspection of the selected section and update it when the selection or the song changes.
+- **FR-004**: The studio's energy curve panel MUST show the inspection of the selected section as text a screen reader can read (no colour-only cue) and update it when the selection or the song changes.
 - **FR-005**: The inspection MUST not change the song, the targets or any measured value; existing curve text and section descriptions stay unchanged.
 - **FR-006**: The test `backlog.cap_0125.ac01_inspect_energy_section` MUST check the per-bar values, the mean denominator and the scale denominator on a planted song, and fail when the inspection is missing any of them.
 
