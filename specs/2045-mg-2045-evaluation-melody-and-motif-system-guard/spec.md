@@ -9,6 +9,24 @@ match for a shared motif; a rhythm-only match is not reported as a shared motif.
 (CLI, and MCP `score.motifs`); shared means the rhythm matches and the pitch-interval sequence also matches, so a
 transposed copy counts; engineering lists any catalogue metric that reads that list, and a reader is versioned.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: What is the JSON shape of one shared entry? → A: `{offsets: [ticks], durations: [ticks], intervals: [semitones],
+  parts: [{track, start, first_pitch, transposition}]}`, parts in track order, transposition = first_pitch minus the
+  first part's first_pitch.
+- Q: Does a shared entry need the figure only once per part? → A: Yes: one occurrence per part is enough; each part
+  lists its first place only.
+- Q: In which order are entries listed and how are duplicates of the same figure merged? → A: Entries are keyed by
+  (offsets, durations, intervals); merged into one entry; ordered by the earliest start over their parts, then by key.
+- Q: Can a caller switch off the pitch requirement? → A: No: the interfaces have no such switch; only the planted test
+  turns the step off through a test-only option of the analysis function, to prove the step matters.
+- Q: Does the MCP `score.motifs` page parameter page the shared list? → A: No: paging applies to `items` (the stored
+  motif definitions) as before; `shared` is the bounded list (at most 64, `truncated` flag) of the shown score.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Only real shared motifs are listed (Priority: P1)
