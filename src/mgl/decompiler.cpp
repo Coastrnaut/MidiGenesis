@@ -286,11 +286,26 @@ static DecompileResult decompileImpl(const Composition& c, const DecompileOption
                 const Tick bs = tm.barToTick(b), be = tm.barToTick(b + 1);
                 const Tick len = (be - bs) / static_cast<Tick>(ps.size());
                 HarmonyBar hb;
-                for (std::size_t q = 0; q < ps.size(); ++q) {
-                    if (ps[q].start != bs + static_cast<Tick>(q) * len || ps[q].end - ps[q].start != len) { ok = false; break; }
-                    hb.chords.push_back(c.chords[ps[q].chord].symbol);
+                bool equal = len * static_cast<Tick>(ps.size()) == be - bs;
+                for (std::size_t q = 0; q < ps.size() && equal; ++q)
+                    equal = ps[q].start == bs + static_cast<Tick>(q) * len && ps[q].end - ps[q].start == len;
+                if (equal) {
+                    for (const auto& piece : ps) hb.chords.push_back(c.chords[piece.chord].symbol);
+                } else {
+                    // MG-1963: pieces that cover the bar without gaps but unequally (C for 3 beats, G for 1) are written
+                    // on the finest equal grid of their boundaries, each symbol repeated over its parts (`C C C G`), at
+                    // most 16 parts of whole ticks; anything else drops the harmony as before.
+                    Tick grid = be - bs;
+                    Tick at = bs;
+                    for (const auto& piece : ps) {
+                        if (piece.start != at || piece.end <= piece.start) { ok = false; break; }
+                        grid = std::gcd(grid, piece.start - bs);
+                        at = piece.end;
+                    }
+                    if (!ok || at != be || grid <= 0 || (be - bs) / grid > 16) { ok = false; break; }
+                    for (const auto& piece : ps)
+                        for (Tick part = 0; part < (piece.end - piece.start) / grid; ++part) hb.chords.push_back(c.chords[piece.chord].symbol);
                 }
-                if (!ok || len * static_cast<Tick>(ps.size()) != be - bs) { ok = false; break; }
                 h.bars.push_back(std::move(hb));
             }
             if (!ok) break;
@@ -532,6 +547,23 @@ RoundtripProjection roundtripProjection(const Composition& c, const RoundtripOpt
         }
     }
     std::sort(p.chords.begin(), p.chords.end(), [](const auto& a, const auto& b) { return a.start < b.start; });
+    // MG-1963: adjacent pieces of the same chord within one bar are one piece, so a decompiled `C C C G` bar equals the
+    // original C (3 beats) + G (1 beat). Both sides of every comparison go through this projection.
+    {
+        decltype(p.chords) merged;
+        for (const auto& ch : p.chords) {
+            if (!merged.empty()) {
+                auto& last = merged.back();
+                if (last.start + last.duration == ch.start && tm.tickToBar(last.start).bar == tm.tickToBar(ch.start).bar &&
+                    last.symbol == ch.symbol && last.root == ch.root && last.pcs == ch.pcs && last.bass == ch.bass) {
+                    last.duration += ch.duration;
+                    continue;
+                }
+            }
+            merged.push_back(ch);
+        }
+        p.chords = std::move(merged);
+    }
     for (const auto& t : c.tracks) {
         RoundtripProjection::TrackRow row{static_cast<int>(t.role), t.channel, t.program, {}, {}};
         std::vector<const Note*> notes;

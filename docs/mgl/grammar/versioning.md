@@ -95,6 +95,7 @@ its feature notes; corpus outcomes that change are recorded in a new corpus vers
 |---|---|---|
 | MG-3763 | `GENRE` fills the engine and instrument of tracks that state none (note `mgl.compile.genre_default`) | version 3: `r4-example-genre-theme-meter` |
 | MG-1723 | Output text only, no note changes: `mgl validate --lint` lists each problem once and ends with one `lint FILE errors= warnings= notes=` line (no `ok` line); `mgl decompile` writes the shortest tempo with at most 3 decimals that gives the same microseconds (`TEMPO 112`, was `112.00005973336519`); the lint names a theme note as the plan writes it (`Bb4`) | no corpus document changed (the corpus replays compile outcomes, which are unchanged) |
+| MG-1963 | Decompile only: a bar whose chords cover it unequally (C for 3 beats, G for 1) is written on the finest equal grid of at most 16 parts (`C C C G`) instead of dropping the harmony with `mgl.decompile.chord`; equal splits, gaps and finer splits are unchanged | no corpus document changed (the corpus replays compile outcomes; decompile is not replayed) |
 | MG-2035 | `VOICING DROP3` on three voices puts the second and the third voice from the top an octave down; before, it gave the `DROP2` notes | no corpus document changed |
 
 ## Known breaks

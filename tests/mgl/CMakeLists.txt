@@ -196,6 +196,12 @@ target_link_libraries(mgl_r6_decompile_overlap_check PRIVATE mg_core)
 mg_apply_flags(mgl_r6_decompile_overlap_check)
 add_test(NAME mgl.r6_decompile_overlap_lossless COMMAND mg_core_tests mgl_r6_decompile_overlap_check "${MG_FIXTURE_DIR}")
 set_tests_properties(mgl.r6_decompile_overlap_lossless PROPERTIES PASS_REGULAR_EXPRESSION "mgl_r6_decompile_overlap_check: OK")
+# MG-1963: a bar split unequally by its chords (C 3 beats + G 1 beat) decompiles to `C C C G` and compiles back (Qt-free).
+mg_test_program(mg_core_tests mgl_decompile_two_chords_check core_standalone/mgl_decompile_two_chords_check.cpp)
+target_link_libraries(mgl_decompile_two_chords_check PRIVATE mg_core)
+mg_apply_flags(mgl_decompile_two_chords_check)
+add_test(NAME mgl.decompile_two_chords COMMAND mg_core_tests mgl_decompile_two_chords_check)
+set_tests_properties(mgl.decompile_two_chords PROPERTIES PASS_REGULAR_EXPRESSION "mgl_decompile_two_chords_check: OK")
 # MG-665: the existing MG-158 decompile suite under its R6 name (the test_mgl_decompiler binary; Qt builds only).
 if(MIDIGENESIS_BUILD_QT)
     add_test(NAME mgl.decompile COMMAND mg_qt_tests test_mgl_decompiler)
