@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "dock_reach.h"  // MG-1660
 
 #include <QDebug>
 #include <utility>
@@ -1146,6 +1147,8 @@ void MainWindow::showPanel(const QString& dockName) {  // MG-527
     if (panelRedirect_ && panelRedirect_(dockName)) return;  // MG-399 (studio2 consolidated docks)
     auto* d = findChild<QDockWidget*>(dockName);
     if (!d) { statusBar()->showMessage(tr("That panel is not available in this session.")); return; }
+    if (bringDockIntoReach(this, d))  // MG-1660: a floating panel outside every screen comes back into the window
+        statusBar()->showMessage(tr("%1 was outside every screen; it is docked in the window again.").arg(d->windowTitle()));
     d->show();
     d->raise();
     focusFirstIn(d->widget());

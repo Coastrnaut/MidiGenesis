@@ -1465,7 +1465,8 @@ void StudioShell::resetLayout() {
     auto s = settings();
     s->remove(QString::fromStdString(shell::layoutSettingKey(workspace(), level())));
     s->remove(QString::fromStdString(shell::foldSettingKey(workspace(), level())));      // MG-402
-    s->remove(QString::fromStdString(shell::editSplitterSettingKey(level())));          // MG-402
+    if (workspace() == Workspace::Edit)  // MG-1660: the split sizes belong to the Edit page; other pages' resets keep them
+        s->remove(QString::fromStdString(shell::editSplitterSettingKey(level())));      // MG-402
     s->sync();
     applyLayout(true);
     w_->statusBar()->showMessage(tr("Default layout restored for the %1 page.").arg(pgLabel(currentPage())));
