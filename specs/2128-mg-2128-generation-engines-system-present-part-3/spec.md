@@ -12,6 +12,16 @@ reports the violation count and rate of every rule for each render. Test
 `backlog.cap_0509b.ac01_rule_labels_and_violation_rates` [fail: rules listed without a hard or soft label, guaranteed
 rules never measured, or only a total violation count given].
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04).
+
+- Q: Which key and which strong beats do the soft rules use? → A: The render input's key and the MG-621 strong beat (beat 1, beat 3 in 4/4, beat 4 in 6/x, onset exactly on the beat).
+- Q: What does "checked" count for the overlap rule? → A: Notes; a note is a violation when it overlaps an earlier-starting note of the same pitch.
+- Q: Is the rate rounded? → A: No; the report keeps the exact ratio, and any display rounds to three decimals.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - What rules does this engine keep? (Priority: P1)
@@ -76,10 +86,11 @@ known rules shows the exact counts.
   - `velocity_range` (hard, guaranteed): velocity 1..127.
   - `register` (hard): pitch inside the requested register; guaranteed for pitched engines when the register spans at
     least 11 semitones, otherwise not guaranteed; drum and percussion engines do not list it.
-  - `scale` (soft, pitched engines only): the pitch class belongs to the key's scale.
-  - `strong_beat_chord_tone` (soft, pitched engines only): a note starting on a strong beat under a chord is a tone of
-    that chord.
-  - `no_unison_overlap` (soft): no two notes of the same pitch sound at once.
+  - `scale` (soft, pitched engines only): the pitch class belongs to the scale of the render input's key.
+  - `strong_beat_chord_tone` (soft, pitched engines only): a note starting on a strong beat (MG-621 definition) under a
+    chord is a tone of that chord; only such notes are checked.
+  - `no_unison_overlap` (soft): no two notes of the same pitch sound at once; a note overlapping an earlier-starting
+    note of the same pitch is one violation.
 - **FR-002**: For each render (an engine run on one input), the system MUST report, for every listed rule, the number
   of notes checked, the number of violations and the rate (violations / checked, 0 when nothing was checked).
 - **FR-003**: Guaranteed rules MUST be measured like every other rule, never assumed.
