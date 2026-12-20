@@ -196,6 +196,16 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     add_test(NAME backlog.cap_0543.ac05_no_ack_before_flush COMMAND mg_qt_tests test_no_ack_before_flush)
     set_tests_properties(backlog.cap_0543.ac05_no_ack_before_flush PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    # MG-1834: an older song (format 1, migrated on open) keeps every version's notes and MIDI bytes, a newer format is
+    # refused unchanged, a classic project imports with the same MIDI; a portable archive opens under another root with
+    # every canonical hash and MIDI equal, and an altered archive is refused with nothing created.
+    mg_add_qtest(mg_qt_tests test_older_song_open workspace_qt/test_older_song_open.cpp)
+    target_link_libraries(test_older_song_open PRIVATE mg_workspace_qt)
+    set_tests_properties(test_older_song_open PROPERTIES RUN_SERIAL TRUE)
+    add_test(NAME backlog.cap_0329.ac01_open_older_project_later_build COMMAND mg_qt_tests test_older_song_open olderFormatOpensUnchanged)
+    add_test(NAME backlog.cap_0329.ac02_open_portable_archive_second_machine COMMAND mg_qt_tests test_older_song_open archiveOpensOnSecondRoot)
+    set_tests_properties(backlog.cap_0329.ac01_open_older_project_later_build backlog.cap_0329.ac02_open_portable_archive_second_machine
+                         PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # MG-391: history integration gate on real files - every versions-phase operation with a reopen after each step, a
     # stale approval across a restart, a lock bypass after a restart and an archive roundtrip.
     mg_add_qtest(mg_qt_tests test_history_integration workspace_qt/test_history_integration.cpp)
