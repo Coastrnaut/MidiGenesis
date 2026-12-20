@@ -512,7 +512,7 @@ int reader(const std::string& work) {
         for (std::size_t i = 0; i < t.notes.size(); ++i)
             for (std::size_t j = 0; j < t.notes.size(); ++j)
                 if (i != j && t.notes[i].pitch == t.notes[j].pitch && t.notes[j].start > t.notes[i].start &&
-                    t.notes[j].start < t.notes[i].start + t.notes[i].length) songOverlap = true;
+                    t.notes[j].start < t.notes[i].end()) songOverlap = true;
     }
     // same-pitch overlap: the song has one, the file has none -> must be listed; listed -> the file must show it rewritten.
     CHECK(midiFile.overlappingOns == 0);
