@@ -84,7 +84,8 @@ A model or a person writes a plan for a brief and validates it with the brief be
 - **FR-005**: A brief with no genre MUST give the note `mgl.brief.no_genre`; a plan with neither field the note
   `mgl.brief.unstated`; neither changes the exit code.
 - **FR-006**: The new diagnostic codes MUST be registered in the diagnostic registry and census, and the MGL guide and
-  versioning record MUST describe STYLE and `--brief`, with a version-corpus note.
+  versioning record MUST describe STYLE and `--brief`, with a version-corpus note. STYLE is an addition, so the grammar
+  revision becomes 6 and the schema revision 8, with a frozen revision-6 grammar copy and a revision-8 corpus document.
 
 ### Key Entities
 
