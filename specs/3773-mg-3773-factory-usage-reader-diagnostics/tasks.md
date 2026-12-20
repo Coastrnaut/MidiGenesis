@@ -12,9 +12,9 @@
 
 - [ ] T003 [US1] src/qt/cli_studio_route.cpp and include/midigenesis/qt/cli_studio_route.h: setKeepRawUsageReport, lastUsageRawFile; an exit-0 unreadable report is saved as usage-raw-<at>.txt (numbered if taken) and named in the log line
 
-## Phase 3: User Story 2 - one retry (P1)
+## Phase 3: User Story 2 - retries on a schedule (P1)
 
-- [ ] T004 [US2] src/cli_ws/factory_host.cpp: keep raw reports; on cli.usage.reader_failed wait 3 s (MG_FACTORY_USAGE_RETRY_MS test seam) and try once more; on a final failure return a reading with failureNote naming the saved file
+- [ ] T004 [US2] src/cli_ws/factory_host.cpp: keep raw reports; on cli.usage.reader_failed retry after 3, 30 and 60 s (kUsageRetryWaitsMs in include/midigenesis/ai/cli_usage_reader.h; MG_FACTORY_USAGE_RETRY_MS replaces every wait in tests), each try a usage-log line; on a final failure return a reading with failureNote naming the saved file
 - [ ] T005 [US2] tests/tools/fake_claude_cli.cpp: FAKE_CLAUDE_USAGE_ONCE (a report printed on the first call only, marked by a `.used` file); pass it through factory_host's fake environment list
 
 ## Phase 4: User Story 3 - turns across processes (P1)
@@ -24,7 +24,7 @@
 ## Phase 5: Tests
 
 - [ ] T007 [P] tests/ai/cli_usage_reader_check.cpp: masking of a planted e-mail and token, report lines kept, the 64 KiB cut, raw_file in the log entry (AC-3)
-- [ ] T008 tests/cli/factory/test_factory_auto_usage.cpp: garbled twice → pause naming usage-raw-*.txt, the file masked, two log lines (AC-1, AC-3); garbled once then good → no pause (AC-2); two runs at once both read (AC-4); exit1 now gives two lines; apikey still one; nothing sent to a model (AC-5)
+- [ ] T008 tests/cli/factory/test_factory_auto_usage.cpp: garbled on all four tries → pause naming usage-raw-*.txt, the file masked, four log lines each with its reason and file (AC-1, AC-3); garbled once then good → no pause (AC-2); two runs at once both read (AC-4); exit1 now gives two lines; apikey still one; nothing sent to a model (AC-5)
 - [ ] T009 tests/core_standalone/factory_run_check.cpp: a usage source returning a failure note pauses with factory.usage_unknown and the note in the message
 
 ## Phase 6: Polish

@@ -686,7 +686,7 @@ five-hour figure is recorded as not reported (`five_hour_percent` null, `five_ho
 pause does not apply, while the 79% weekly stop does; a report without the all-models weekly figure, or with a session
 line that cannot be read, still pauses. When a report cannot be read (MG-3773), the runner keeps the text it received
 as `usage-raw-<at>.txt` beside `usage-log.jsonl` (at most 64 KiB, e-mail addresses shown as `[email]` and token-shaped
-strings as `[token]`), names it in that log line (`raw_file`), tries once more after 3 seconds, and only then pauses
+strings as `[token]`), names it in that log line (`raw_file`), tries again after 3, 30 and 60 seconds (each try its own log line with its reason), and only then pauses
 with `factory.usage_unknown`, the pause message naming the kept file. An API-key refusal is not retried. Reads of the
 report on one machine take turns (a lock file in the temporary folder), so two runs reading at once both get readings.
 The studio's own readings keep no text. The studio's factory view writes such a reading to the run's `usage.json` the
