@@ -58,10 +58,10 @@ final fails with a missing parent); restore and edit an artifact byte (the revis
 2. **Given** the step's body edited in place, **When** `history verify` runs, **Then** it exits 5 with outcome `failed`,
    the step reports `digest_mismatch` and the final reports `ancestor_broken` naming the step.
 3. **Given** the step's body edited and the file renamed to the edited body's hash, **When** `history verify` runs,
-   **Then** the final reports `parent_missing` and the run exits 5; the renamed step itself verifies as a record but
-   its own descendant chain is broken.
+   **Then** the final reports `parent_missing` and the run exits 5; the renamed step is intact on its own (its
+   ancestry is unchanged), but no stored revision descends from it.
 4. **Given** a stored artifact whose bytes changed, **When** `history verify` runs, **Then** each verified revision
-   naming it reports `artifact_changed`.
+   naming it reports `artifact_changed` and each of their descendants reports `ancestor_broken`.
 5. **Given** `--title 001`, **When** the store also holds title 002, **Then** only title 001's revisions are listed.
 
 ---
