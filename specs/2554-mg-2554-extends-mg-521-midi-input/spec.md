@@ -15,6 +15,18 @@ song. AC-1..3 @ midi-check-report; tests backlog.r8_281.ac01..ac03."
 Today a person who wires an output to an input (a cable or a virtual loopback port) has no way inside the app to see
 whether notes arrive complete, in order and on time; they only find out while recording.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md, reported in the agent's summary.
+
+- Q: Is a late note also counted as received? → A: Yes; late is a subset of received, so lost + received = sent.
+- Q: How is "reordered" counted when several notes arrive out of order? → A: A received note counts as reordered when a
+  note sent after it was received before it (it arrives below the highest index already seen); each such note counts once.
+- Q: Does the check run on the GUI thread with timers, or block? → A: It runs on timers without blocking the window;
+  the dialog shows "checking..." and the report when it ends (about N x 10 ms + 500 ms, under 3.2 s for 256 notes).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A working loopback reports every note back (Priority: P1)
@@ -77,7 +89,7 @@ The check never changes a song, never records, and refuses to start when it cann
   identifiable on its own, each followed by its note-off, and record the send time of every note-on.
 - **FR-003**: It MUST match received note-ons to sent ones by identity and report: sent, received, lost (sent but not
   received within a settle time of 500 ms after the last send), reordered (received after a note sent later), late
-  (delay over 20 ms), the 95th-percentile delay (nearest rank, whole ms; none when nothing was received), duplicates and
+  (received with a delay over 20 ms; late notes are also received), the 95th-percentile delay (nearest rank, whole ms; none when nothing was received), duplicates and
   other messages.
 - **FR-004**: The report MUST name the output and the input and end with exactly one verdict: "loopback OK" (all
   received, none reordered, none late), "loopback SLOW" (all received in order, some late) or "loopback FAILED" (any
