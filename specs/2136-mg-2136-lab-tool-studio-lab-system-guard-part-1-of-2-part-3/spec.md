@@ -61,6 +61,8 @@ and at least one acceptance), then with a planted validator that skips the lock 
 - Q: Where does the campaign live? → A: In the test program only (a test harness, no product API, CLI or MCP change);
   it reuses the MG-726 generator for the generated plans (valid cases at k = 1, at most 60) and a seeded line mutator for
   the base-plan mutations (240 plans). (Lead decision, reversible.)
+- Q: How long may the campaign run? → A: Under 120 s in a Release build on the record machine, inside a 900 s test
+  timeout; the plan counts above are sized for that.
 
 ## Requirements *(mandatory)*
 
@@ -84,6 +86,7 @@ and at least one acceptance), then with a planted validator that skips the lock 
   acceptance.
 - **SC-002**: With the planted fault: at least one finding, every one on a generated plan.
 - **SC-003**: Two runs with one seed give identical case lists and verdicts.
+- **SC-004**: The campaign finishes in under 120 s in a Release build (test timeout 900 s).
 
 ## Assumptions
 
