@@ -5781,6 +5781,8 @@ metric id -> value (null when unknown) of one revision (--seeds LIST: means); di
 Examples:
 
 - `studio metrics --input {song} --json` -> exit 0: metric id -> value (null when unknown) for the head
+- `studio metrics --input {song} --smf-roundtrip --json` -> exit 0: every metric of the head beside the same metric of its re-read MIDI file, changed ones marked
+- `studio metrics --input {song} --seeds 1 --smf-roundtrip --json` -> exit 2: --smf-roundtrip with --seeds is refused with studio.usage.smf_roundtrip
 
 Parameter schema:
 
@@ -5817,6 +5819,10 @@ Parameter schema:
       "pattern": "^[0-9]+(,[0-9]+)*$",
       "type": "string"
     },
+    "smf_roundtrip": {
+      "description": "also write the song as the MIDI file studio export --format mid writes, read it back as --input FILE.mid does, and list every metric of both side by side (not with --seeds)",
+      "type": "boolean"
+    },
     "weights": {
       "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)",
       "maxLength": 64,
@@ -5852,6 +5858,84 @@ Output schema (`result`):
         "mg.studio.metrics/1"
       ],
       "type": "string"
+    },
+    "smf_roundtrip": {
+      "description": "with --smf-roundtrip (MG-1871): every registered metric of the song and of its re-read MIDI file",
+      "properties": {
+        "changed_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "interpretation": {
+          "enum": [
+            "diagnostic, not quality"
+          ],
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "properties": {
+              "changed": {
+                "description": "exactly one side unknown, or both known and unequal",
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "original": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reread": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "original",
+              "reread",
+              "changed"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "enum": [
+            "mg.studio.smf_roundtrip_metrics/1"
+          ],
+          "type": "string"
+        },
+        "smf_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "smf_sha256": {
+          "type": "string"
+        },
+        "table": {
+          "description": "header, then one line per row: metric | original | re-read | changed",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema",
+        "interpretation",
+        "smf_bytes",
+        "smf_sha256",
+        "changed_count",
+        "rows",
+        "table"
+      ],
+      "type": "object"
     },
     "source": {
       "type": "object"

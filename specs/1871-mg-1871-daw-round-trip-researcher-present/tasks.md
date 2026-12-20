@@ -23,8 +23,8 @@
 
 ## Phase 4: Polish and governance
 
-- [ ] T007 Regenerate tests/resources/generated/reference/cli/command-catalog.md and the CLI reference with their writers and run the studio catalog checks
-- [ ] T008 Add a reviewed tests/r6/end_user_paths/honesty-reasons.json entry for SmfRoundtripMetrics.cmake; regenerate the interface index (new schema literal) and check both governance tests
+- [X] T007 Regenerate tests/resources/generated/reference/cli/command-catalog.md and the CLI reference with their writers and run the studio catalog checks
+- [X] T008 Add a reviewed tests/r6/end_user_paths/honesty-reasons.json entry for SmfRoundtripMetrics.cmake; regenerate the interface index (new schema literal) and check both governance tests
 - [ ] T009 Build the needed targets through the build token and run the targeted tests: the new test, the studio catalog tests, the workspace legacy import tests and `^governance\.(interface_index|r6_test_honesty)$`
 
 ## Dependencies

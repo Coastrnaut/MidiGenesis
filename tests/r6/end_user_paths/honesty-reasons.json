@@ -3,6 +3,13 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "daw-smf-roundtrip-metrics-mg1871",
+      "programs": [
+        "SmfRoundtripMetrics.cmake"
+      ],
+      "reason": "MG-1871 MIDI round-trip metrics driver. Every check (exit codes, block schema and header, row count, file size and sha256 against the exported song.mid, both columns against independent studio metrics runs, changed flags and count, at least one change, the planted self-comparison caught, the --seeds refusal) calls message(FATAL_ERROR) (non-zero exit, no OK line) when it fails; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "mcp-plan-size-parity-mg1709",
       "programs": [
         "plan_size_parity.cmake"

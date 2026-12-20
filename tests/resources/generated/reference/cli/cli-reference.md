@@ -423,7 +423,7 @@ metric id -> value (null when unknown) of one revision (--seeds LIST: means); di
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `interpretation`, `known`, `registry_size`, `schema`, `source`, `statistic`, `unknown`, `values`
+- Answer fields: `interpretation`, `known`, `registry_size`, `schema`, `smf_roundtrip`, `source`, `statistic`, `unknown`, `values`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio album create
