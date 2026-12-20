@@ -42,5 +42,6 @@ std::vector<Command> fragmentsCommands();  // MG-1516 (musician/fragments.cpp)
 Command attemptLedgerAppendCommand();     // MG-2092 (attempt_ledger.cpp)
 Command attemptLedgerListCommand();       // MG-2092 (attempt_ledger.cpp)
 Command compositeRankCommand();           // MG-1900 (composite_rank.cpp)
+Command backupCommand();  // backup.cpp (MG-1807)
 
 }  // namespace mgevidence

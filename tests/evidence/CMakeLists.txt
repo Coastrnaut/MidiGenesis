@@ -670,3 +670,10 @@ add_test(NAME backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study
                  -P "${CMAKE_CURRENT_LIST_DIR}/g005/cells.cmake")
 set_tests_properties(backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "fresh isolated workspace: OK")
+# MG-1807: copy-only backup into a private checkout, with stand-in keys, tokens, a large file and sealed, key and .git
+# folders left out, listed and never entered.
+add_test(NAME backlog.cap_0310.ac01_backup_copy_only_listed_exclusions
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/mg1807_backup"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/backup/backup.cmake")
+set_tests_properties(backlog.cap_0310.ac01_backup_copy_only_listed_exclusions PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "backup check: OK")

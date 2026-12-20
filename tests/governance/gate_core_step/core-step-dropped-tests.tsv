@@ -230,6 +230,7 @@ backlog.cap_0270.ac04_same_midi_hashes_three_platforms	same test, same sources, 
 backlog.cap_0271.ac02_licence_register_primary_sources	same test, same sources, runs in test-release	yes
 backlog.cap_0272.ac03_run_from_freeze_record	same test, same sources, runs in test-release	yes
 backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study	same test, same sources, runs in test-release	yes
+backlog.cap_0310.ac01_backup_copy_only_listed_exclusions	same test, same sources, runs in test-release	yes
 backlog.cap_0392.ac01_locality_count	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac01_show_declared_fallback_segmentation	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac02_show_excluded_section_tied_candidate	same test, same sources, runs in test-release	yes
