@@ -23,6 +23,7 @@
 #include "mgl_editor.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
+#include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/parser.h"
 
@@ -90,6 +91,7 @@ private slots:
     void highlightingAndCompletion();
     void accessibleNamesAndDock();
     void jsonAndCommentOnlyPlans();
+    void applyFixAndUndo();  // MG-1397
 };
 
 void TestMglEditor::jsonAndCommentOnlyPlans() {
@@ -370,6 +372,88 @@ void TestMglEditor::accessibleNamesAndDock() {
     QVERIFY(dock != nullptr);
     QCOMPARE(qobject_cast<QScrollArea*>(dock->widget())->widget(), static_cast<QWidget*>(w.mglEditor()));  // MG-534: panels sit in a scroll area
     QVERIFY(!dock->accessibleName().isEmpty());
+}
+
+// MG-1397 (gui.mgl_editor.apply_fix_and_undo): a diagnostic's MG-750 fix is applied from the editor. Only the fix's ranges
+// change (the result equals the core's applyFix), the plan is re-checked at once with that diagnostic gone and no new
+// error, one Undo restores the bytes and Redo applies it again. No fix, no selection or a stale fix changes nothing.
+void TestMglEditor::applyFixAndUndo() {
+    StudioDocument doc;
+    MglEditorPanel p(&doc);
+    QString plan = QString::fromUtf8(kPlan);
+    plan.replace(QStringLiteral("ENGINE bass_octave"), QStringLiteral("ENGINE bass_octav"));
+    plan.prepend(QString::fromUtf8("// Caf\xC3\xA9 \xE2\x99\xAA \xF0\x9D\x84\x9E sketch\n"));  // non-ASCII (one surrogate pair) before the range
+    p.setPlanText(plan);
+    QVERIFY(!p.check());
+    QVERIFY(!p.fixButton()->isEnabled());  // nothing selected
+    QVERIFY(!p.applyFix(-1));
+    QCOMPARE(p.planText(), plan);
+    int row = -1, errorsBefore = 0;
+    for (int i = 0; i < static_cast<int>(p.diagnostics().size()); ++i) {
+        const auto& d = p.diagnostics()[static_cast<std::size_t>(i)];
+        errorsBefore += d.severity == mgl::Severity::Error;
+        if (d.code == "mgl.sem.unknown_engine" && !d.fixes.empty()) row = i;
+    }
+    QVERIFY2(row >= 0, "the unknown engine offers a fix");
+    const mgl::Fix fix = p.diagnostics()[static_cast<std::size_t>(row)].fixes.front();
+    const std::string beforeBytes = plan.toStdString();
+    auto expected = mgl::applyFix(beforeBytes, fix);
+    QVERIFY(expected.ok());
+    p.diagnosticsList()->setCurrentRow(row);
+    QVERIFY(p.fixButton()->isEnabled());
+    QCOMPARE(p.fixButton()->toolTip(), QString::fromStdString(fix.rationale));
+    QVERIFY(!p.fixButton()->accessibleName().isEmpty() && !p.fixButton()->accessibleDescription().isEmpty());
+    QVERIFY(p.fixButton()->focusPolicy() != Qt::NoFocus);  // keyboard reachable
+
+    // A stale fix (text edited after the check) changes nothing.
+    typeAtEnd(p, QStringLiteral(" "));
+    QVERIFY(!p.fixButton()->isEnabled());
+    const QString edited = p.planText();
+    QVERIFY(!p.applyFix(row));
+    QCOMPARE(p.planText(), edited);
+    p.textEdit()->undo();
+    QCOMPARE(p.planText(), plan);
+    QVERIFY(!p.check());
+    p.diagnosticsList()->setCurrentRow(row);
+
+    // Apply: only the ranges change, as the core applies them.
+    QTest::mouseClick(p.fixButton(), Qt::LeftButton);
+    const std::string afterBytes = p.planText().toStdString();
+    QCOMPARE(afterBytes, expected.value());
+    std::size_t lo = beforeBytes.size(), hiBefore = 0;
+    for (const auto& e : fix.edits) { lo = std::min(lo, e.start); hiBefore = std::max(hiBefore, e.end); }
+    QCOMPARE(afterBytes.substr(0, lo), beforeBytes.substr(0, lo));  // bytes before the first range
+    const std::size_t tail = beforeBytes.size() - hiBefore;
+    QCOMPARE(afterBytes.substr(afterBytes.size() - tail), beforeBytes.substr(hiBefore));  // bytes after the last range
+    QVERIFY(!hasCode(p, "mgl.sem.unknown_engine"));  // re-checked at once
+    int errorsAfter = 0;
+    for (const auto& d : p.diagnostics()) {
+        errorsAfter += d.severity == mgl::Severity::Error;
+        if (d.severity == mgl::Severity::Error) {
+            bool before = false;  // no error code that was not there before
+            for (const auto& b : mgl::checkPlan(beforeBytes).diagnostics) before = before || b.code == d.code;
+            QVERIFY2(before, d.code.c_str());
+        }
+    }
+    QVERIFY(errorsAfter < errorsBefore);
+    QVERIFY(!doc.canUndo());  // the song is not compiled or changed
+
+    // One Undo restores the exact bytes; Redo applies the fix again.
+    p.textEdit()->undo();
+    QCOMPARE(p.planText().toStdString(), beforeBytes);
+    p.textEdit()->redo();
+    QCOMPARE(p.planText().toStdString(), expected.value());
+
+    // A row without a fix: the button stays disabled and nothing changes.
+    p.setPlanText(QString::fromUtf8(kPlan));
+    p.check();
+    for (int i = 0; i < static_cast<int>(p.diagnostics().size()); ++i) {
+        if (!p.diagnostics()[static_cast<std::size_t>(i)].fixes.empty()) continue;
+        p.diagnosticsList()->setCurrentRow(i);
+        QVERIFY(!p.fixButton()->isEnabled());
+        QVERIFY(!p.applyFix(i));
+        QCOMPARE(p.planText(), QString::fromUtf8(kPlan));
+    }
 }
 
 MG_QTEST_MAIN(test_mgl_editor, TestMglEditor)

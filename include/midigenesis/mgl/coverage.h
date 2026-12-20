@@ -6,7 +6,7 @@
 // text, `BPM`, the tuplet shorthand `t`, `LOCK BAR n`, `CLEAR` without target, `FOLLOW HARMONY` without a name, ...) are
 // listed on their entry and never counted. Realization says what a construct does today: compiled (changes the score),
 // validated (semantic rules and diagnostics only) or recorded (kept in the plan, reported as mgl.compile.unrealized, or since MG-637 as the warning
-// mgl.compile.no_effect for VOICING and DEVELOPMENT NONE); only
+// mgl.compile.no_effect for VOICING and DEVELOPMENT NONE, and since MG-1401 for FOLLOW TRACK and a THEME beside an ENGINE); only
 // compiled and validated entries are counted. tests/unit/test_mgl_coverage.cpp holds one conformance case per entry.
 // Part of mg_core: no Qt, no I/O.
 #include <cstddef>

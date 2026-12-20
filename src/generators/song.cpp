@@ -12,6 +12,7 @@
 #include "midigenesis/generators/algorithmic_form.h"
 #include "midigenesis/generators/arrangement_templates.h"
 #include "midigenesis/generators/bass_interaction.h"
+#include "midigenesis/generators/generators.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/lyric_prosody.h"
 #include "midigenesis/generators/rhythm_guide.h"
@@ -379,6 +380,76 @@ std::vector<Note> kicksFollowBass(std::vector<Note> drums, const std::vector<Not
 }
 
 namespace {
+// MG-1530 (CAP-0175 AC-1): the pitch classes of the chord sounding at `t`: the chord with start <= t < start + duration,
+// else the latest chord that starts before t, else the tonic triad of the song's key (minor third for minor-like scales).
+std::vector<int> chordTonesAt(const Composition& c, Tick t) {
+    const ChordEvent* best = nullptr;
+    for (const auto& ch : c.chords) {
+        if (ch.pitchClasses.empty() || ch.start > t) continue;
+        if (t < ch.start + ch.duration) return ch.pitchClasses;
+        if (!best || ch.start >= best->start) best = &ch;
+    }
+    if (best) return best->pitchClasses;
+    const std::string& sc = c.key.scale;
+    const bool minorThird = sc.find("minor") != std::string::npos || sc == "dorian" || sc == "phrygian" || sc == "aeolian" || sc == "locrian";
+    return {c.key.tonic % 12, (c.key.tonic + (minorThird ? 3 : 4)) % 12, (c.key.tonic + 7) % 12};
+}
+
+// The nearest pitch whose class is one of `pcs` (the lower one on a tie), inside 0..127.
+int nearestChordTone(int pitch, const std::vector<int>& pcs) {
+    for (int d = 0; d < 128; ++d)
+        for (int p : {pitch - d, pitch + d})
+            if (p >= 0 && p <= 127 && std::find(pcs.begin(), pcs.end(), ((p % 12) + 12) % 12) != pcs.end()) return p;
+    return pitch;
+}
+
+double medianLength(const std::vector<Note*>& notes) {
+    std::vector<Tick> d;
+    for (const Note* n : notes) d.push_back(n->duration);
+    std::sort(d.begin(), d.end());
+    const std::size_t k = d.size();
+    return k % 2 ? double(d[k / 2]) : (double(d[k / 2 - 1]) + double(d[k / 2])) / 2.0;
+}
+
+// MG-1530 boundary-aware melody endings (ComposeRequest::boundaryMelody): in every section, each lead track's note that
+// starts last (the higher one on a tie) moves to the nearest chord tone and, with two or more notes in the section, is
+// held to the section end; while it is still not longer than the median length of the section's notes it is removed and
+// the previous note is treated the same way. One report note per changed section.
+void applyBoundaryEndings(Composition& c, ComposeReport& rep) {
+    bool anyLead = false;
+    for (auto& t : c.tracks) {
+        if (t.role != TrackRole::Lead) continue;
+        anyLead = true;
+        for (const auto& s : c.sections) {
+            const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+            int removed = 0;
+            bool changed = false;
+            for (;;) {
+                std::vector<Note*> in;
+                for (auto& n : t.notes)
+                    if (n.start >= a && n.start < b) in.push_back(&n);
+                if (in.empty()) break;
+                Note* last = in.front();
+                for (Note* n : in)
+                    if (n->start > last->start || (n->start == last->start && n->pitch > last->pitch)) last = n;
+                const int tone = nearestChordTone(last->pitch, chordTonesAt(c, last->start));
+                if (tone != last->pitch) { last->pitch = tone; changed = true; }
+                if (in.size() < 2) break;
+                if (last->duration < b - last->start) { last->duration = b - last->start; changed = true; }
+                if (double(last->duration) > medianLength(in)) break;
+                t.notes.erase(t.notes.begin() + (last - t.notes.data()));
+                ++removed;
+                changed = true;
+            }
+            if (changed)
+                rep.notes.push_back("section " + s.label + ": " + t.name + " ending held on a chord tone" +
+                                    (removed ? " (" + std::to_string(removed) + " later notes removed)" : std::string()));
+        }
+    }
+    if (!anyLead) rep.notes.push_back("boundary-aware melody: the song has no lead track, nothing changed");
+    c.metadata["melody_endings"] = "boundary";
+}
+
 // MG-1463: lifts the final chorus and everything after it by `lift` semitones (see ComposeRequest::finalChorusLift).
 Status applyFinalChorusLift(Composition& c, std::size_t sectionIndex, int lift, ComposeReport& rep) {
     const Section& s = c.sections[sectionIndex];
@@ -415,6 +486,67 @@ Status applyFinalChorusLift(Composition& c, std::size_t sectionIndex, int lift, 
     rep.notes.push_back("final chorus " + s.label + ": lifted " + std::string(lift > 0 ? "+" : "") + std::to_string(lift) +
                         " semitones (key change at bar " + std::to_string(s.startBar + 1) + ")");
     return okStatus();
+}
+
+// MG-2071 (drum idioms mg-2071-v1, preset-specific, after the groove): see specs/2071-mg-2071-evaluation-rhythm-system-create.
+bool isRollHat(const Note& n) { return n.pitch == gm::ClosedHat || n.pitch == gm::PedalHat; }
+
+// Trap: in the last beat of every section followed by another section, the closed and pedal hats of each Drums track
+// that plays hats in that section become 8 closed hats on the 32nd grid, velocity rising 60..102. Returns the rolls.
+int trapHatRolls(Composition& c) {
+    int rolls = 0;
+    for (auto& t : c.tracks) {
+        if (t.role != TrackRole::Drums) continue;
+        for (std::size_t i = 0; i + 1 < c.sections.size(); ++i) {
+            const Section& s = c.sections[i];
+            if (s.bars <= 0) continue;
+            const Tick s0 = c.timeMap.barToTick(s.startBar), end = c.timeMap.barToTick(s.startBar + s.bars);
+            const Tick beat = c.timeMap.ticksPerBeat(s.startBar + s.bars - 1);
+            const Tick from = std::max(s0, end - beat), step = std::max<Tick>(1, beat / 8);
+            bool hats = false, locked = false;
+            for (const auto& n : t.notes) {
+                if (!isRollHat(n) || n.start < s0 || n.start >= end) continue;
+                hats = true;
+                if (n.locked && n.start >= from) locked = true;
+            }
+            if (!hats || locked) continue;
+            t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return isRollHat(n) && n.start >= from && n.start < end; }),
+                          t.notes.end());
+            for (int k = 0; k < 8; ++k) {
+                Note n;
+                n.start = from + k * step;
+                if (n.start >= end) break;
+                n.duration = std::max<Tick>(1, std::min(step, end - n.start));
+                n.pitch = gm::ClosedHat;
+                n.velocity = 60 + 6 * k;
+                t.notes.push_back(n);
+            }
+            ++rolls;
+        }
+        std::stable_sort(t.notes.begin(), t.notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+    }
+    return rolls;
+}
+
+// Lo-fi hip-hop: every unlocked snare (38, 40) of a Drums track exactly on beat 2 of a 4/4 bar moves late by a 32nd of a
+// beat; beat-4 snares stay on the grid. Returns the moved snares.
+int lofiLateBeat2Snares(Composition& c) {
+    int moved = 0;
+    for (auto& t : c.tracks) {
+        if (t.role != TrackRole::Drums) continue;
+        for (auto& n : t.notes) {
+            if ((n.pitch != gm::Snare && n.pitch != 40) || n.locked) continue;
+            const auto pos = c.timeMap.tickToBar(n.start);
+            const auto m = c.timeMap.meterAtBar(pos.bar);
+            if (m.numerator != 4 || m.denominator != 4) continue;
+            const Tick beat = c.timeMap.ticksPerBeat(pos.bar);
+            if (pos.tickInBar != beat) continue;
+            n.start += beat / 32;
+            ++moved;
+        }
+        std::stable_sort(t.notes.begin(), t.notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+    }
+    return moved;
 }
 }  // namespace
 
@@ -865,11 +997,22 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             std::stable_sort(t.notes.begin(), t.notes.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
         }
     }
+    // MG-2071: preset drum idioms (version mg-2071-v1), after the groove and the shared-section copy, so a copied
+    // section never carries a roll into the song end; only the trap and lofi_hiphop presets change.
+    if (preset.id == "trap") {
+        c.metadata["drum_idioms"] = "mg-2071-v1";
+        rep.notes.push_back("drum idioms mg-2071-v1: trap hi-hat rolls before " + std::to_string(trapHatRolls(c)) + " section changes");
+    } else if (preset.id == "lofi_hiphop") {
+        c.metadata["drum_idioms"] = "mg-2071-v1";
+        const int moved = lofiLateBeat2Snares(c);
+        rep.notes.push_back("drum idioms mg-2071-v1: lo-fi beat-2 snare late by a 32nd of a beat (" + std::to_string(moved) + " snares)");
+    }
     if (!req.lyrics.empty()) {  // MG-1613: last, so every other step is the exact existing route
         auto lines = applyLyric(c, req.lyrics);
         if (!lines) return lines.error();
         for (auto& line : lines.value()) rep.notes.push_back(std::move(line));
     }
+    if (req.boundaryMelody) applyBoundaryEndings(c, rep);  // MG-1530: after every note step, before channels and the lift
     if (auto st = assignChannels(c); !st) return st.error();
     if (finalChorus)
         if (auto st = applyFinalChorusLift(c, *finalChorus, req.finalChorusLift, rep); !st) return st.error();

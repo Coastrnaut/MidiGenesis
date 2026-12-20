@@ -39,5 +39,8 @@ std::vector<Command> issueReportCommands();  // MG-1512 (musician/issue_report.c
 Command songReportCommand();              // MG-1514 (musician/song_report.cpp)
 Command runReportCommand();               // MG-1515 (musician/run_report.cpp)
 std::vector<Command> fragmentsCommands();  // MG-1516 (musician/fragments.cpp)
+Command attemptLedgerAppendCommand();     // MG-2092 (attempt_ledger.cpp)
+Command attemptLedgerListCommand();       // MG-2092 (attempt_ledger.cpp)
+Command compositeRankCommand();           // MG-1900 (composite_rank.cpp)
 
 }  // namespace mgevidence

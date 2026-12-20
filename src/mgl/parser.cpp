@@ -69,13 +69,13 @@ public:
             if (atEnd()) break;
             const Token& tok = cur();
             // MG-1396, MG-3546, MG-1404: GENRE, CHANNELS and SCALE are not reserved words
-            const bool plainWord = tok.kind == TokenKind::Identifier && (tok.text == "GENRE" || tok.text == "CHANNELS" || tok.text == "SCALE" || tok.text == "ARRANGE");
+            const bool plainWord = tok.kind == TokenKind::Identifier && (tok.text == "GENRE" || tok.text == "STYLE" || tok.text == "CHANNELS" || tok.text == "SCALE" || tok.text == "ARRANGE");
             if (plainWord || (tok.kind == TokenKind::Keyword && contains(kStatementKeywords, tok.text))) {
                 const int line = tok.loc.line;
                 if (!statement(doc)) syncStatement(line);
                 continue;
             }
-            std::string hint = "statements start with MGL, COMPOSITION, GENRE, CHANNELS, ARRANGE, PPQ, PICKUP, TEMPO, KEY, SCALE, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
+            std::string hint = "statements start with MGL, COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, TEMPO, KEY, SCALE, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
             if ((tok.kind == TokenKind::Identifier) && contains(kStatementKeywords, upper(tok.text)))
                 hint = "keywords are uppercase: write " + upper(tok.text);
             sink_.error("mgl.parse.unexpected_token", "unexpected " + describe(tok) + " at the start of a statement", {}, tok.loc, hint);
@@ -308,6 +308,14 @@ private:
             auto v = word("a genre id (list them with `midigenesis presets`)");
             if (!v) return false;
             if (!dup) doc.genre = *v;
+            return true;
+        }
+        if (k == "STYLE") {  // MG-1959
+            const bool dup = duplicateStatement(kw);
+            if (!dup) mark("/style", cur().loc);
+            auto v = word("a style word such as LOFI");
+            if (!v) return false;
+            if (!dup) doc.style = *v;
             return true;
         }
         if (k == "SCALE") {  // MG-1404

@@ -654,6 +654,29 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
             x << "</measure>\n";
         }
         x << "</part>\n";
+        // MG-1533 (CAP-0178 AC-7): a chord (two or more notes of this pitched track starting together) whose top note is at
+        // least kTopVoiceAccentSteps louder than every other note, written without an accent or marcato mark, loses that accent: the
+        // score writes one dynamics mark for the chord, not a velocity per note.
+        if (!perc) {
+            std::map<Tick, std::vector<const Note*>> byStart;
+            for (const auto& n : t.notes) byStart[n.start].push_back(&n);
+            for (const auto& [at, group] : byStart) {
+                if (group.size() < 2) continue;
+                const Note* top = group.front();
+                for (const Note* n : group)
+                    if (n->pitch > top->pitch || (n->pitch == top->pitch && n->velocity > top->velocity)) top = n;
+                // The score writes the chord with the mark of its first note (the layer's articulation): an accent or marcato
+                // there keeps the accent audible in the score.
+                if (group.front()->articulation == Articulation::Accent || group.front()->articulation == Articulation::Marcato) continue;
+                int others = 0;
+                for (const Note* n : group)
+                    if (n != top) others = std::max(others, n->velocity);
+                if (top->velocity - others < kTopVoiceAccentSteps) continue;
+                drop("top_voice_accent", "dropped", tIdx, tName, at, top->pitch,
+                     "chord at bar " + std::to_string(c.timeMap.tickToBar(at).bar + 1) + ": top-voice accent (velocity " + std::to_string(top->velocity) +
+                         " over " + std::to_string(others) + ") not written");
+            }
+        }
         drop("velocities", "changed", tIdx, tName, -1, -1,
              "velocities of " + std::to_string(t.notes.size()) + " notes written as " + std::to_string(marks) + " dynamics marks");
     }
@@ -745,6 +768,7 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.shareLabelMaterial) j["shareLabelMaterial"] = true;  // MG-2024: written only when on
     if (r.independentBass) j["independentBass"] = true;
     if (r.guardPadBass) j["guardPadBass"] = true;
+    if (r.boundaryMelody) j["boundaryMelody"] = true;  // MG-1530
     if (r.drumsFollowBass) j["drumsFollowBass"] = true;  // MG-2073: written only when on
     if (r.compoundBeats) j["compoundBeats"] = true;      // MG-1645: written only when on
     if (!r.lyrics.empty()) j["lyrics"] = r.lyrics;        // MG-1613: written only when set
@@ -775,6 +799,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     r.shareLabelMaterial = j["shareLabelMaterial"].asBool(false);  // MG-2024
     r.independentBass = j["independentBass"].asBool(false);  // MG-1543
     r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
+    r.boundaryMelody = j["boundaryMelody"].asBool(false);    // MG-1530
     r.drumsFollowBass = j["drumsFollowBass"].asBool(false);  // MG-2073
     r.compoundBeats = j["compoundBeats"].asBool(false);      // MG-1645
     r.lyrics = j["lyrics"].asString();                       // MG-1613 (absent: no lyric)
@@ -881,6 +906,22 @@ Json ExportDropReport::toJson() const {
     return j;
 }
 
+// MG-1530: three separate counts of the export report (package.h).
+LossSummary summarizeLosses(const ExportDropReport& report) {
+    LossSummary s;
+    for (const auto& d : report.items) {
+        if (d.kind == "key_change") ++s.keyNames;
+        else if (d.target == "score.musicxml") ++s.musicxml;
+        else ++s.midi;
+    }
+    return s;
+}
+
+std::string LossSummary::line() const {
+    return "export_summary: midi_losses=" + std::to_string(midi) + " musicxml_losses=" + std::to_string(musicxml) +
+           " key_name_changes=" + std::to_string(keyNames);
+}
+
 // MG-648 detail of a key the MIDI key signature cannot name. SMF export version 3 (chore RP-178 F3-03) writes the
 // parent scale's signature and keeps the exact key in an mg:key text event.
 namespace {
@@ -894,6 +935,50 @@ std::string keyApproxDetail(const midi::SmfKeyApprox& k) {
     return d + " (" + keyName(written) + ", " + acc + "); the exact key is kept in an mg:key text event";
 }
 }  // namespace
+
+// ---------------- MG-1533 (CAP-0178) ----------------
+std::string dropAudibility(const std::string& kind) {
+    return kind == "key_change" || kind == "chord_symbol" || kind == "muted_track" ? "cosmetic" : "audible";
+}
+
+std::vector<std::string> exportDropClassLines(const ExportDropReport& report) {
+    std::vector<std::string> out;
+    for (const auto& [kind, n] : report.counts()) out.push_back("export_drop_class: " + kind + "=" + dropAudibility(kind));
+    return out;
+}
+
+std::vector<std::string> exportReportRows(const ExportDropReport& report) {
+    std::vector<std::string> rows;
+    for (const auto& d : report.items) rows.push_back(exportReportRow(d));
+    return rows;
+}
+
+std::string exportReportRow(const ExportDrop& d) {
+    return d.target + " | " + d.kind + " | " + d.disposition + " | " + dropAudibility(d.kind) + " | track " +
+           (d.track < 0 ? std::string("-") : d.trackName) + " | tick " + (d.tick < 0 ? std::string("-") : std::to_string(d.tick)) + " | " + d.detail;
+}
+
+RegisterCheck registerCheck(const Composition& c) {
+    RegisterCheck r;
+    std::string first;
+    for (const auto& t : c.tracks) {
+        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion || t.channel == kPercussionChannel) continue;
+        const theory::ResolvedInstrument ri = theory::instrumentInSong(c, t.role, t.program);
+        const theory::InstrumentProfile& inst = *ri.profile;
+        for (const auto& n : t.notes) {
+            if (n.pitch >= inst.low && n.pitch <= inst.high) continue;
+            if (r.outside++ == 0)
+                first = "track " + (t.name.empty() ? roleName(t.role) : t.name) + " note " + theory::midiPitchName(n.pitch) + " at bar " +
+                        std::to_string(c.timeMap.tickToBar(n.start).bar + 1) + " (" + inst.name + " range " + theory::midiPitchName(inst.low) + ".." +
+                        theory::midiPitchName(inst.high) + ")";
+        }
+    }
+    r.passed = r.outside == 0;
+    r.line = r.passed ? "register check: pass - every pitched note is inside its instrument's range"
+                      : "register check: " + std::to_string(r.outside) + (r.outside == 1 ? " note" : " notes") +
+                            " outside their instrument's range - first: " + first;
+    return r;
+}
 
 std::vector<std::string> midiExportReportLines(const midi::SmfExportReport& r) {
     std::vector<std::string> out;

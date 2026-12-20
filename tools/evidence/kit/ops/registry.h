@@ -26,6 +26,7 @@ struct OpContext {
     std::string briefSeed;  // decimal, from mg.kit.order/1
     std::string mode;
     std::filesystem::path workDir;  // the attempt's private output folder (cli_export children write here)
+    std::filesystem::path cacheDir;  // MG-1764: the cell's own cache folder (workDir/cache), fresh for every cell
     std::string studio;             // --studio EXE (cli_export), from the command line only
     Transport* transport = nullptr;
 };

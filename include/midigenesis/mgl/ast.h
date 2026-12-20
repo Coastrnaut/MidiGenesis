@@ -271,6 +271,7 @@ struct Document {
     int version = kMglVersion;
     std::optional<std::string> title;
     std::optional<std::string> genre;  // MG-1396: id of a genre profile (gen::genreProfiles), lower case
+    std::optional<std::string> style;  // MG-1959: a free style word (1-32 of a-z, 0-9, _), lower case; recorded only
     bool repeatChannels = false;       // MG-3546: CHANNELS REPEAT, melodic tracks may share channels (for a DAW)
     bool arrangeEnergy = false;        // MG-3756: ARRANGE ENERGY, section ENERGY also shapes density, roles and register
     std::optional<int> ppq;

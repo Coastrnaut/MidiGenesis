@@ -118,6 +118,10 @@ class TestCrashAfterCandidate : public QObject {
     }
 
 private slots:
+    // MG-1938: book this check's injected faults (recovered when the check passed).
+    void cleanup() { mg::fault::faultTallyCheckEnd(QTest::currentTestFailed()); }
+    // MG-1938: the fault recovery record for backlog.cap_0392.ac01_fault_recovery_tally.
+    void cleanupTestCase() { mg::fault::faultTallyWrite("test_crash_after_candidate"); }
     void receiptCommitted() { receiptPoint(QStringLiteral("receipt-committed")); }
     void receiptReturned() { receiptPoint(QStringLiteral("receipt-returned")); }
 
