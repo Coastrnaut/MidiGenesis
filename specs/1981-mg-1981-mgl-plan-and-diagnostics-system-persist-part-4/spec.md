@@ -19,6 +19,21 @@ transaction writes the new PROGRAM into the plan but leaves the plan's INSTRUMEN
 trust the name and falls back to resolving the instrument by program (the old design note said so on purpose, because
 the transaction could not rewrite the name).
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md (resolve clarify questions with documented
+defaults), reported in the agent's summary.
+
+- Q: Which role picks the new catalogue instrument: the plan's ROLE line or the role the compiled track has? → A: The
+  compiled track's role (what the review also uses), so a plan without ROLE still gets an instrument of the same family.
+- Q: Is a PROGRAM typed by hand in the MGL editor also covered? → A: No. A hand edit of the plan is the person's own text
+  and stays as written; this feature covers program changes made by transactions (`adjust_track`, which every proposal
+  uses).
+- Q: Which catalogue counts when several instruments of a role share the program? → A: The first match in catalogue
+  order (the same lookup the review and the range gate use, MG-3712), so the result is deterministic.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The plan names the new instrument after a program change (Priority: P1)
@@ -64,6 +79,7 @@ track, ROLE piano is written, and the track's role after recompiling is still pi
 - A program change to the program the named instrument already has keeps the name unchanged.
 - A track whose plan names no INSTRUMENT gets none added (nothing stale to fix).
 - Drum tracks: a program change on a drum track follows the same rule (the catalogue lookup is by the track's role).
+- A PROGRAM typed by hand in the plan text is not rewritten (out of scope; the person's own text).
 - Locked tracks are refused before any change (existing rule `mgl.tx.locked_track`).
 
 ## Requirements *(mandatory)*
@@ -72,7 +88,7 @@ track, ROLE piano is written, and the track's role after recompiling is still pi
 
 - **FR-001**: When an `adjust_track` operation sets a program and the plan's track names an INSTRUMENT whose catalogue
   program differs from the new program, the same operation MUST rewrite the INSTRUMENT to the catalogue instrument of the
-  track's role with the new program (the first in catalogue order).
+  compiled track's role with the new program (the first in catalogue order, the lookup the review uses).
 - **FR-002**: When the catalogue has no instrument of the track's role with the new program, the operation MUST remove
   the INSTRUMENT from the plan's track and, when the track has no ROLE, write the track's role as ROLE, so the compiled
   role does not change.
