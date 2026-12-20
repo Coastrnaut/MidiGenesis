@@ -208,7 +208,7 @@ void FactoryAskView::runStep() {
     if (env_.usage) {  // MG-3662: a fresh reading before every send, kept as the run's usage.json
         ro.usage = [usage = env_.usage, run = run_]() -> std::optional<mg::ai::UsageReading> {
             auto r = usage();
-            if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt);
+            if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt, r->fiveHourReported);  // MG-3770
             return r;
         };
     }

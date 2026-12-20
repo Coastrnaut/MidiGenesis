@@ -307,6 +307,111 @@ MG_TEST_MAIN(factory_run_check) {
         (void)writeUsage(r.run, 10, 79, r.clock);
         auto week = r.go(arm, pool(3));
         check(week.ok() && week.value().code == "cli.usage.weekly_stop" && week.value().exitCode == 5 && r.planted.sends == 1, "weekly 79%: stopped");
+        check(!readJson(r.run / "usage.json").contains("five_hour_reported"), "MG-3770: a reading with a five-hour figure is written as before");
+    }
+
+    // --- MG-3770: a weekly-only usage.json (five_hour_percent null, five_hour_reported false)
+    {
+        Runner r;
+        r.run = root / "weekly_only";
+        r.planted.subscription = true;
+        r.planted.answer = [](int) { return ok("x"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(3), plan);
+        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "weekly-only: consent");
+        check(writeUsage(r.run, 0, 20, r.clock, false).ok(), "weekly-only reading written");
+        const Json u = readJson(r.run / "usage.json");
+        check(u["five_hour_percent"].isNull() && u["five_hour_reported"].isBool() && !u["five_hour_reported"].asBool(true) &&
+                  u["weekly_percent"].asDouble() == 20.0,
+              "usage.json: five_hour_percent null, five_hour_reported false");
+        r.clock += 1;
+        auto one = r.go(arm, pool(3));
+        check(one.ok() && r.planted.sends == 1, "a weekly-only typed reading allows a send");
+        const Json b = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json")["budget"]["usage_before"];
+        check(b["five_hour_percent"].isNull() && !b["five_hour_reported"].asBool(true) && b["weekly_percent"].asDouble() == 20.0,
+              "the attempt records the five-hour figure as not reported");
+        r.clock += 5;
+        (void)writeUsage(r.run, 0, 79, r.clock, false);
+        r.clock += 1;
+        auto week = r.go(arm, pool(3));
+        check(week.ok() && week.value().code == "cli.usage.weekly_stop" && r.planted.sends == 1, "weekly-only at 79%: stopped");
+        r.clock += 5;
+        writeFile(r.run / "usage.json", "{\"five_hour_percent\":null,\"weekly_percent\":20,\"read_at\":" + std::to_string(r.clock) +
+                                             ",\"source\":\"entered\",\"sends_seen\":1}");
+        r.clock += 1;
+        auto bad = r.go(arm, pool(3));
+        check(bad.ok() && bad.value().code == "factory.usage_unknown" && r.planted.sends == 1,
+              "a null five-hour figure without five_hour_reported false stays invalid");
+    }
+
+    // --- MG-3772: a cell a live runner is sending reads sending (live); a rerun on a live run is refused, nothing sent
+    {
+        Runner r;
+        r.run = root / "live_send";
+        r.planted.answer = [](int) { return ok("x"); };
+        auto first = r.go(arm, pool(2));
+        check(first.ok() && r.planted.sends == 2, "live: two mock cells sent");
+        const fs::path recPath = r.run / "cells" / "001" / "attempt-1" / "record.json";
+        Json rec = readJson(recPath);
+        rec["state"] = Json("sending");  // planted: the record a runner writes before its send ends
+        writeFile(recPath, rec.dump());
+        writeFile(r.run / "runner.lock", Json(JsonObject{{"pid", Json(424242)}, {"start_time", Json("planted")}, {"host", Json("other-host")},
+                                                         {"started_at", Json(r.clock)}, {"heartbeat_at", Json(r.clock)}, {"owner", Json("planted")},
+                                                         {"epoch", Json(7)}}).dump());
+        Liveness here;
+        here.host = "this-host";  // the planted lock is on another host: live while its heartbeat is fresh
+        auto st = runStatus(r.run, r.clock + 10, here);
+        const Json c1 = st.value()["cells"].asArray().at(0);
+        check(st.ok() && st.value()["runner_live"].asBool(false) && c1["state"].asString() == "sending" &&
+                  c1["class"].asString() == "live" && c1["next_action"].asString().find("rerun --cell") == std::string::npos &&
+                  c1["next_action"].asString().find("do not rerun") != std::string::npos,
+              "AC-1: a live runner's sending cell reads sending (live) with no rerun advice");
+        auto att = attention(r.run, r.clock + 10, kDefaultStallSeconds, here);
+        bool listed = false;
+        for (const auto& i : att.value()["items"].asArray())
+            if (i["cell"].asInt() == 1) listed = true;
+        check(att.ok() && !listed, "the needs-a-person list does not list a live send");
+        check(runStatus(r.run, r.clock + 10 + kTakeoverSeconds + 1, here).value()["cells"].asArray().at(0)["state"].asString() == "uncertain",
+              "an old heartbeat is not live: uncertain");
+        const int before = r.planted.sends;
+        RunOptions rerun;
+        rerun.rerunCell = 1;
+        rerun.liveness = here;
+        r.clock += 10;
+        auto busy = r.go(arm, pool(2), rerun);
+        check(!busy.ok() && busy.error().code == "factory.runner_busy" && r.planted.sends == before,
+              "AC-3: a rerun on a live run is refused and sends nothing");
+        fs::remove(r.run / "runner.lock");
+        auto gone = runStatus(r.run, r.clock, here);
+        const Json g1 = gone.value()["cells"].asArray().at(0);
+        check(gone.ok() && !gone.value()["runner_live"].asBool(true) && g1["state"].asString() == "uncertain" &&
+                  g1["class"].asString() == "uncertain" && g1["next_action"].asString().find("factory rerun --cell 1") != std::string::npos,
+              "AC-2: with no runner the cell is uncertain with the rerun advice, as before");
+        check(cellStates(r.run, false).value()[0].state == "uncertain", "the default reading is unchanged");
+    }
+
+    // --- MG-3773: a reader failure's note (naming the kept report) is in the pause message; nothing is sent
+    {
+        Runner r;
+        r.run = root / "reader_note";
+        r.planted.subscription = true;
+        r.planted.answer = [](int) { return ok("x"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(1), plan);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "reader note: consent");
+        RunOptions o;
+        o.usage = [] {
+            UsageReading failed;
+            failed.failureNote = "the usage report could not be read (cli.usage.reader_failed: x); its text is kept in usage-raw-20261220T030000Z.txt";
+            return std::optional<UsageReading>(failed);
+        };
+        auto res = r.go(arm, pool(1), o);
+        check(res.ok() && res.value().code == "factory.usage_unknown" && res.value().message.find("usage-raw-20261220T030000Z.txt") != std::string::npos &&
+                  r.planted.sends == 0,
+              "MG-3773: the pause names the kept report; nothing sent");
+        check(readFile(r.run / "status.json").find("usage-raw-20261220T030000Z.txt") != std::string::npos, "the pause record names it");
     }
 
     // --- spend refusal stops, 429 pauses, a failure is never resent
@@ -415,6 +520,37 @@ MG_TEST_MAIN(factory_run_check) {
         s3.purpose = "real";
         auto bp = runFactory(a, pool(1), "p", [](const Arm& x, const fs::path&) { return makeMockRoute(x); }, s3);
         check(!bp.ok() && bp.error().code == "factory.purpose", "unknown purpose refused");
+
+        // MG-3771: run-id.json once at planning; run_id and the build block in every attempt; --gate-ref marks it gated.
+        const std::string idText = readFile(o.runDir / kRunIdFile);
+        const Json id = readJson(o.runDir / kRunIdFile);
+        const std::string runId = id["run_id"].asString();
+        check(id["schema"].asString() == kRunIdSchema && runId.rfind("run-", 0) == 0 && runId.size() == 4 + 16 + 1 + 12 &&
+                  runId.substr(runId.size() - 12) == a.label.substr(0, 12) && id["created_utc"].asString().size() == 20,
+              "run-id.json: schema, run-<time>-<label prefix>, created_utc");
+        check(rec["run_id"].asString() == runId, "the attempt carries the run id");
+        const Json& b = rec["build"];
+        check(!b["version"].asString().empty() && !b["commit"].asString().empty() && b["binary_sha256"].asString() == o.programSha256 &&
+                  b["gated"].isBool() && !b["gated"].asBool(true) && !b.contains("gate_ref"),
+              "the attempt's build block: version, commit, binary, not gated without --gate-ref");
+        RunOptions again;
+        again.runDir = o.runDir;
+        again.rerunCell = 1;
+        again.gateRef = "gate MG-1 run X";
+        auto rr = runFactory(a, pool(2), "p", [](const Arm& x, const fs::path&) { return makeMockRoute(x); }, again);
+        check(rr.ok() && readFile(o.runDir / kRunIdFile) == idText, "a later run keeps run-id.json unchanged");
+        const Json r2 = readJson(o.runDir / "cells" / "001" / "attempt-2" / "record.json");
+        check(r2["build"]["gated"].asBool(false) && r2["build"]["gate_ref"].asString() == "gate MG-1 run X" && r2["run_id"].asString() == runId,
+              "with a gate ref the build is recorded gated, with its ref");
+        // An older folder (planned before run-id.json existed) gets none and its attempts carry no run id.
+        fs::remove(s2.runDir / kRunIdFile);
+        RunOptions older;
+        older.runDir = s2.runDir;
+        older.rerunCell = 1;
+        (void)runFactory(a, pool(1), "p", [](const Arm& x, const fs::path&) { return makeMockRoute(x); }, older);
+        check(!fs::exists(s2.runDir / kRunIdFile) && fs::exists(s2.runDir / "cells" / "001" / "attempt-2" / "record.json") &&
+                  !readJson(s2.runDir / "cells" / "001" / "attempt-2" / "record.json").contains("run_id"),
+              "an older folder gets no run-id.json and no run_id");
     }
 
     // --- MG-3668: jobs 12 with a usage source giving a fresh reading per start; a 96% plant after 4 starts
