@@ -166,7 +166,8 @@ if(MIDIGENESIS_BUILD_QT)
     mg_add_qtest(mg_qt_tests test_workspace_lock workspace_qt/test_workspace_lock.cpp)
     target_link_libraries(test_workspace_lock PRIVATE mg_workspace_qt)
     target_compile_definitions(test_workspace_lock PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:mg_qt_tests>" MG_LOCK_HOLDER_PROGRAM="workspace_lock_holder")
-    set_tests_properties(test_workspace_lock PROPERTIES RUN_SERIAL TRUE)
+    # Not serial (2026-12-20): every case locks a workspace in its own QTemporaryDir, and its waits (15 s for the holder
+    # to start, 5 s for Windows to free a killed holder's lock) are generous retries, not timing measurements.
     # MG-332: workspace command line and workspace MCP host (needs workspace_lock_holder above).
     include(${CMAKE_CURRENT_SOURCE_DIR}/workspace_cli.cmake)
     mg_test_program(mg_qt_tests workspace_sqlite_fixture tools/workspace_sqlite_fixture.cpp)
@@ -727,6 +728,8 @@ if(MIDIGENESIS_BUILD_QT)
         if(MIDIGENESIS_PROJECTM_PRESETS)
             list(APPEND _mg_real_args --preset-dir "${MIDIGENESIS_PROJECTM_PRESETS}")
         endif()
+        # Kept RUN_SERIAL: it renders 100,000 frames through the person's own libprojectM and graphics driver within a
+        # 600 s limit, which other tests beside it would slow down. Opt-in only: gates and CI never register it.
         add_test(NAME real_projectm.render COMMAND midigenesis_visualhost ${_mg_real_args})
         set_tests_properties(real_projectm.render PROPERTIES LABELS real-projectm FIXTURES_REQUIRED real_projectm_pkg
             TIMEOUT 600 RUN_SERIAL TRUE ENVIRONMENT "${_mg_qt_env}"
@@ -753,6 +756,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
     # the real studio window offscreen with QTest input; mg_repo_check ux-baseline (MG-845) checks counts against the
     # committed tools/repo_check/data/ux/usability-baseline.json (timings only against ceilings). RESOURCE_LOCK qt-offscreen: it starts studio windows (MG-1197).
+    # Kept RUN_SERIAL as well: the check fails when one plan run takes over 30 s or the whole check over 120 s
+    # (tools/repo_check/checks/ux_baseline.cpp), and other tests running beside it slow its studio windows down.
     mg_test_program(mg_studio_tests ux_baseline tools/ux_baseline.cpp)
     target_link_libraries(ux_baseline PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
     set_target_properties(ux_baseline PROPERTIES AUTOMOC ON)

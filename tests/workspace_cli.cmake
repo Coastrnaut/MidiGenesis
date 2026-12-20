@@ -31,7 +31,9 @@ if(Python3_EXECUTABLE)
         COMMAND mg_core_tests ws_cli_check
                 $<TARGET_FILE:midigenesis_ws> $<TARGET_FILE:mg_qt_tests> --program workspace_lock_holder $<TARGET_FILE:midigenesis>
                 "${CMAKE_CURRENT_BINARY_DIR}/ws_cli_process" $<TARGET_FILE:midigenesis_ws_mcp>)
-    set_tests_properties(workspace.ws_cli_process PROPERTIES PASS_REGULAR_EXPRESSION "ws_cli_check: OK" RUN_SERIAL TRUE
+    # Not serial (2026-12-20): everything it writes is under its own ws_cli_process folder, and the lock it tests is on a
+    # workspace inside that folder; its waits are generous (60 s), not timing limits.
+    set_tests_properties(workspace.ws_cli_process PROPERTIES PASS_REGULAR_EXPRESSION "ws_cli_check: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
@@ -49,7 +51,8 @@ mg_r7_converted_test(
 add_test(NAME workspace.album_cli
     COMMAND mg_core_tests album_cli_check
             $<TARGET_FILE:midigenesis_ws> "${MG_FIXTURE_DIR}/album" "${CMAKE_CURRENT_BINARY_DIR}/album_cli_process")
-set_tests_properties(workspace.album_cli PROPERTIES PASS_REGULAR_EXPRESSION "album_cli_check: OK" RUN_SERIAL TRUE
+# Not serial (2026-12-20): it writes only under its own album_cli_process folder and has no timing limit.
+set_tests_properties(workspace.album_cli PROPERTIES PASS_REGULAR_EXPRESSION "album_cli_check: OK"
     ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
 # Research bug audit RP-178 F6-01/F6-02 (+F2-03): every midigenesis_ws command (library and album verbs included)
