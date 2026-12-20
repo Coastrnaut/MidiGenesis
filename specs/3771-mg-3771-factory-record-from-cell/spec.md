@@ -48,6 +48,16 @@ defaults), reported in the agent's summary.
 - Q: Is route api supported? → A: No. The F200 runs are route cli; an api arm is refused with
   `factory.from_cell_route` and nothing is written. A later id may add it.
 
+### Session 2026-12-20 (clarify)
+
+- Q: What exactly makes an attempt "voided" or "plugin-loaded"? → A: As the reference script tests them: voided when
+  the attempt's send_identity.cell.void is true or send_identity.cell.stream.void_rule is a non-empty value;
+  plugin-loaded when send_identity.cell.stream.plugins is a non-empty list or a non-empty value. A missing
+  send_identity on a route cli attempt is refused too (the cli block cannot be filled).
+- Q: When the attempt records build.gated false and from-cell is given `--gate-ref`, which wins? → A: `--gate-ref`
+  (the person names the gate later); the header says gated true with that ref and from_cell lists `build.gate_ref`
+  with source `--gate-ref`. When the attempt records gated true, `--gate-ref` is ignored and not listed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One command turns a replied cell into a song record (Priority: P1)
