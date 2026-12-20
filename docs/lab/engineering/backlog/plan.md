@@ -10571,3 +10571,15 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3782 — studio window, musician: present - chord-only song not empty and declared vs estimated key (split from MG-1696 AC-6, AC-7)
 
 **Dependency:** MG-1696. **Spec slug:** mg-3782-studio-chord-only-key-mismatch. **Scope:** Studio does not show a chords-only song as empty, and shows the declared and estimated key with a mismatch flag (undefined for an empty section). **Acceptance:** AC-6: A song that holds only chords is not shown as empty. Test backlog.cap_0247.ac06_chord_only_song_not_empty [fail: The view says empty song.] | AC-7: The studio shows both the declared and the estimated key with a mismatch flag; a transposed copy is flagged, a matching song is not, and an empty section shows undefined. Test backlog.cap_0247.ac07_declared_vs_estimated_key [fail: A transposed copy shows no mismatch, or an empty section shows a key.].
+
+#### MG-3783 — user documentation, operator: interact - new headless studio commands for audit rows with no studio equivalent (split from MG-1860)
+
+**Dependency:** MG-1860. **Spec slug:** mg-3783-studio-audit-new-headless-commands. **Scope:** Add headless studio commands for the studio action audit rows that have no studio equivalent today (render and audio preview, ws album show/set/history/metrics, MCP metrics.styles, MCP export.lanes), and mark those rows studio. **Acceptance:** AC-1: Each audit row still marked planned after MG-1860 gets a headless studio command with a test, and the audit lists no planned row. Test backlog.cap_0342.ac02_new_headless_commands [fail: A planned row remains, or a row is marked studio with no command.].
+
+#### MG-3784 — user documentation, operator: guard - build guide commands checked (split from MG-1856)
+
+**Dependency:** MG-1856. **Spec slug:** mg-3784-docs-build-guide-commands-checked. **Scope:** Check the build guide's cmake and ctest commands without building the product: every preset, target and option named in a documented command exists in CMakePresets.json or the CMake files, and each command is tagged with its host. **Acceptance:** AC-1: Every cmake or ctest command in the build guide names only presets, targets and options that exist, and carries a host tag; a planted unknown preset fails the check. Test docs.build_guide_commands_exist [fail: A documented build command names a preset or target that does not exist and the check passes.].
+
+#### MG-3785 — Package check reports the loader status of an abnormal program end
+
+**Dependency:** MG-1734. **Spec slug:** mg-3785-package-check-loader-status. **Scope:** cmake/check_package.cmake starts each program through cmake -E env, which turns an abnormal end such as 0xC0000135 (DLL not found) into a plain exit 1. Report the real status in the FAIL line. **Acceptance:** AC-1: A planted program that ends with a loader status (for example 0xC0000135) makes the package check's FAIL line name that status, not exit 1; a normal exit code is reported unchanged. Test build.package_check_loader_status [fail: The FAIL line shows exited 1 for a loader error.].

@@ -15,7 +15,7 @@
 #
 # Compiler cache: when SCCACHE_DIR is not set, it is set to <main checkout>/.sccache (gitignored), found from the git
 # common directory, so every slot, worktree and gate uses one cache folder (entries are per checkout path; see the
-# SCCACHE_BASEDIRS note below) and SCCACHE_CACHE_SIZE defaults to 60G. sccache itself is only used when it is installed
+# SCCACHE_BASEDIRS note below) and SCCACHE_CACHE_SIZE defaults to 150G. sccache itself is only used when it is installed
 # by hand and the configure preset opts in (MIDIGENESIS_SCCACHE, cmake/MidiGenesisCompilerCache.cmake); nothing here
 # downloads or installs it.
 #
@@ -67,7 +67,7 @@ endif()
 # Cache size: sccache's default 10 GiB filled within two days and evicted most entries (0.35% hits on 19,696 compiles,
 # 2026-12-07). The server reads this once when it starts, so a new value takes effect after `sccache --stop-server`.
 if("$ENV{SCCACHE_CACHE_SIZE}" STREQUAL "")
-    set(ENV{SCCACHE_CACHE_SIZE} "60G")
+    set(ENV{SCCACHE_CACHE_SIZE} "150G")
 endif()
 # No SCCACHE_BASEDIRS on purpose: sccache then ignores the folder inside string literals too, and hands one slot an
 # object that reads another slot's files (measured 2026-12-07 and 2026-12-12). Product code is shared between build
