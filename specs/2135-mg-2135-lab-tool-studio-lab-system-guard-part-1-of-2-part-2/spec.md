@@ -51,6 +51,9 @@ machine, so a song can never silently start with another song's notes.
   the meter's beats per bar, rounded up (at least 1). The title comes from the brief's prompt. Instruments are not
   turned into tracks: a track is made by the first generation step, never by the start state. (Lead decision,
   reversible.)
+- Q: Does the start state claim a key or a tempo the brief did not give? → A: No. The brief has no key field, so the
+  key stays the default and is marked not declared; the tempo is marked declared only when the brief gives one. A later
+  step that chooses them declares them.
 - Q: What is the state hash? → A: SHA-256 hex of the song's canonical JSON (the project's existing deterministic
   serialization), so it changes only when the brief's structure changes.
 - Q: Where is the guard applied in this feature? → A: As a Qt-free core function (`composer` module) plus its test; the
@@ -62,7 +65,7 @@ machine, so a song can never silently start with another song's notes.
 ### Functional Requirements
 
 - **FR-001**: The core MUST build a song start state from a brief alone, with zero notes, chords, motifs and tracks and
-  only the structure defined in Clarifications.
+  only the structure defined in Clarifications; key never declared, tempo declared only when the brief gives one.
 - **FR-002**: The core MUST compute a state hash (SHA-256 hex of the canonical song JSON).
 - **FR-003**: The core MUST check a given start state against its brief and refuse: notes present
   (`composer.start.carried_notes`, naming the count), chords or motifs present (`composer.start.carried_material`), or
