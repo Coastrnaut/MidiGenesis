@@ -84,6 +84,7 @@ MGL 1
 /* A block comment. */
 COMPOSITION "Header demo" // the title
 GENRE SYNTHWAVE
+STYLE DREAMY
 CHANNELS REPEAT
 PPQ 960
 PICKUP 1/8
