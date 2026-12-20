@@ -18,6 +18,17 @@ summaries. The second example of the MGL grammar guide prints its CADENCE proble
 count applies. `midigenesis mgl decompile` of a song written at 112 BPM prints `TEMPO 112.00005973336519` because the
 MIDI file stores whole microseconds per quarter note, and the lint names a theme note written `Bb4` as `A#4`.
 
+## Clarifications
+
+### Session 2026-12-19 (autonomous defaults, recorded as reversible lead decisions)
+
+- Q: Do `flag:` lines (MG-1982) and `skipped RULE` lines count in the summary? → A: no; they are not problems. They are
+  printed before the summary line, which stays last (FR-002).
+- Q: What happens with `--lint` when the plan does not parse at all? → A: unchanged: the parse errors are printed and
+  the run exits 4 with no lint and no summary, as today (FR-003).
+- Q: Which streams carry the lines? → A: unchanged: validation diagnostics on standard error, lint findings and the
+  summary on standard output; the summary counts both (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One line per problem and one summary (Priority: P1)
