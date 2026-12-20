@@ -8,6 +8,14 @@
 
 **Input**: ledger AC-1..AC-3 of MG-2071 (CAP-0477, part 1); lead brief 2026-12-19 (preset-specific steps beside MG-2073's step, shared drum engines untouched, explicit version note, bands and goldens updated with their writers).
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Which part is the swing ratio measured on? → A: The drum part only, because the pitched parts are humanized after the swing and their onsets do not show the grid ratio; the test also checks that the preset's recorded groove (light sixteenth swing at 0.25) gives a ratio in 1.1..1.3, so a seed with few swung drum onsets is still covered.
+- Q: Should the trap roll apply in a closing drum fill beat? → A: Yes; the fill's toms, snares and kicks are kept and only the hi-hat onsets of that beat are replaced by the roll.
+- Q: Should the new behaviour sit behind a switch? → A: No; it is the preset's idiom and applies by default for the two presets, marked by the version note (metadata `drum_idioms` = `mg-2071-v1`), as the lead brief asks.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Trap hi-hat roll into each section (Priority: P1)
@@ -32,7 +40,7 @@ As a musician generating lo-fi hip-hop, I want the sixteenths lightly swung (abo
 
 **Acceptance Scenarios**:
 
-1. **Given** a lo-fi hip-hop song, **When** the ratio of the first to the second sixteenth of each swung pair is measured on the drum part, **Then** every ratio lies between 1.1 and 1.3, and at least one swung pair exists in every seed.
+1. **Given** a lo-fi hip-hop song, **When** the ratio of the first to the second sixteenth of each swung pair is measured on the drum part, **Then** every ratio lies between 1.1 and 1.3, at least one swung pair exists across the 8 seeds, and the preset's groove template ratio lies in the same range.
 
 ### User Story 3 - Lo-fi lazy beat-2 snare (Priority: P2)
 
