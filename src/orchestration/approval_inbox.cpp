@@ -120,6 +120,8 @@ std::string InboxItem::text() const {
              (model.empty() ? "" : ", model " + model) + ".";
         if (stale) t += " The song changed since this was prepared: approving it is refused; ask for a new candidate.";
         if (!harmony.empty()) t += " " + harmony;
+        if (!replacedBy.empty()) t += " Replaced by " + replacedBy.substr(0, 12) + " on a newer version.";
+        if (!replaces.empty()) t += " Replaces " + replaces.substr(0, 12) + ".";
     }
     if (kind == InboxItemKind::Plan && lastPlanChoice) t += " Last decision on this plan: " + std::string(decisionChoiceName(*lastPlanChoice)) + ".";
     return t;
@@ -210,6 +212,10 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
                 inbox.notes.push_back("candidates of task " + t.key + " could not be read (" + cs.error().code + ")");
                 continue;
             }
+            // MG-1454: replacement previews of this task (original -> replacement).
+            std::vector<std::pair<std::string, std::string>> pairs;
+            if (auto rp = rebasedPairs(song.store(), t.record.id); rp.ok()) pairs = std::move(rp).take();
+            else inbox.notes.push_back("replacements of task " + t.key + " could not be read (" + rp.error().code + ")");
             for (const auto& c : cs.value()) {
                 if (decided.count(c.recordHash)) continue;
                 InboxItem it = base;
@@ -231,6 +237,10 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
                 it.modified = c.record.evaluation.modified;
                 it.createdAt = c.record.createdAt;
                 it.stale = !headToken.empty() && c.record.baseToken != headToken;
+                for (const auto& [original, replacement] : pairs) {
+                    if (original == c.recordHash) it.replacedBy = replacement;
+                    if (replacement == c.recordHash) it.replaces = original;
+                }
                 auto loaded = loadCandidate(song, c.recordHash);
                 if (loaded.ok()) {
                     auto baseSnap = song.snapshotAt(c.record.baseRevision.str());
@@ -319,6 +329,58 @@ Result<InboxStaging> ApprovalInboxActions::stageResult(const ws::SessionId& sess
     for (const auto& i : inbox.value().items)
         if (i.kind == InboxItemKind::Patch && i.session == session && i.candidate == candidateRecordHash) out.waiting = true;
     return out;
+}
+
+std::string ReplacementPreview::reasonText() const {
+    std::string t;
+    for (const auto& r : reasons) t += (t.empty() ? "" : "; ") + r.kind + " " + r.detail;
+    return t;
+}
+
+std::string ReplacementPreview::text() const {
+    if (kind == ReplacementKind::Offered)
+        return "replacement " + replacement.substr(0, 12) + " of " + original.substr(0, 12) + " waits on version #" + std::to_string(checkedSequence);
+    return "no replacement for " + original.substr(0, 12) + " on version #" + std::to_string(checkedSequence) + ": " + reasonText();
+}
+
+Result<ReplacementPreview> ApprovalInboxActions::previewReplacement(const InboxItem& item, const TaskActor& actor) {
+    if (actor.kind != TaskActorKind::User)
+        return fail("orch.inbox.not_permitted", "only the person asks for a replacement preview");
+    if (item.kind != InboxItemKind::Patch || !item.task)
+        return fail("orch.inbox.not_stale", "only a waiting candidate can be carried onto a newer version");
+    auto fresh = buildApprovalInbox(*song_, *sessions_);
+    if (!fresh.ok()) return fresh.error();
+    const auto& items = fresh.value().items;
+    const auto waiting = std::find_if(items.begin(), items.end(), [&](const InboxItem& f) {
+        return f.kind == InboxItemKind::Patch && f.session == item.session && f.candidate == item.candidate;
+    });
+    if (waiting == items.end()) return fail("orch.inbox.gone", "this item is no longer waiting for a decision; the inbox was refreshed");
+    if (!waiting->stale) return fail("orch.inbox.not_stale", "this candidate was prepared on the newest version; nothing needs replacing");
+    auto view = sessions_->load(item.session);
+    if (!view.ok()) return view.error();
+    auto head = song_->snapshot(view.value().record.branch.str());
+    if (!head.ok()) return head.error();
+    auto list = listCandidates(*song_, *waiting->task);
+    if (!list.ok()) return list.error();
+    const auto stored = std::find_if(list.value().begin(), list.value().end(), [&](const StoredCandidate& c) { return c.recordHash == item.candidate; });
+    if (stored == list.value().end()) return fail("orch.inbox.gone", "the candidate is no longer stored for its task");
+    IngestScope scope{waiting->role, waiting->wholeSong, waiting->fromBar, waiting->toBar, waiting->tracks};
+    auto out = rebaseCandidate(*song_, *ids_, *waiting->task, ReadSet{}, scope, *stored, head.value(), now());
+    if (!out.ok()) return out.error();
+    ReplacementPreview p;
+    p.original = item.candidate;
+    p.checkedRevision = head.value().revision.id;
+    p.checkedSequence = head.value().revision.sequence;
+    p.recorded = out.value().recorded;
+    if (out.value().kind == RebaseKind::Rebased && out.value().rebased) {
+        p.kind = ReplacementKind::Offered;
+        p.replacement = out.value().rebased->recordHash;
+    } else {
+        p.kind = ReplacementKind::Refused;
+        p.reasons = out.value().reasons;
+        if (p.reasons.empty()) p.reasons.push_back({"recheck", "the candidate could not be replayed"});
+    }
+    return p;
 }
 
 std::string InboxStaging::text() const {

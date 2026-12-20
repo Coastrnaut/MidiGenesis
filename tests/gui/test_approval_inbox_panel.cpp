@@ -14,6 +14,10 @@
 #include "accessible_naming.h"
 #include "approval_inbox_panel.h"
 #include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/orchestration/state.h"
+
+#include <map>
+#include <string>
 
 using namespace mg;
 using namespace mg::gui;
@@ -105,6 +109,135 @@ private slots:
         ApprovalInboxPanel second(reopened, again);
         QCOMPARE(second.itemCount(), 0);
         QVERIFY(second.statusText().contains("Nothing is waiting"));
+    }
+
+    // MG-1454 (CAP-0133 part 4) gui.approval_inbox.replacement_preview: approving one candidate makes its siblings stale.
+    // A disjoint sibling gets a replacement on the new version (Alt+P) and the original stays listed as stale, replaced;
+    // a sibling that writes the same bar is refused with the overlap; the replacement approves into a song with both changes; a
+    // sibling whose track was locked afterwards is refused with the lock. Plans and agents are refused. Scripted fixtures only.
+    void replacementPreview() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "inbox", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        GuidedMode guided(song, sessions, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        ApprovalInboxPanel panel(song, sessions);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        QVERIFY(panel.selectRow(0));
+        QVERIFY(!panel.findChild<QPushButton*>("approvalInboxReplace")->isEnabled());  // a plan has nothing to replace
+        ApprovalInboxActions actions(song, sessions);
+        QCOMPARE(actions.previewReplacement(panel.items().front(), TaskActor::user()).error().code, std::string("orch.inbox.not_stale"));
+        QVERIFY(panel.approveSelected());
+        const mgtest::Mover gated = [&](const ws::TaskId& t, TaskState from, std::uint32_t n, TaskState to, const TaskActor& a) -> Status {
+            auto r = guided.transition(t, from, n, to, a, "check");
+            if (!r.ok()) return r.error();
+            return okStatus();
+        };
+        auto move = [&](const std::string& key, TaskState to, const TaskActor& a) { return mgtest::moveTask(sessions, sid, key, to, a, gated); };
+        for (const char* k : {"form@song", "harmony@song", "motif@song"})
+            for (auto to : {TaskState::Ready, TaskState::Running, TaskState::Succeeded}) QVERIFY(move(k, to, TaskActor::systemActor()).ok());
+        // bass@s01 and rhythm@s01 both write the Bass in bar 1; bass@s02 writes it in bar 5, rhythm@s03 in bar 13.
+        std::map<std::string, std::string> cand;
+        int pitch = 43;
+        for (const char* k : {"bass@s01", "bass@s02", "rhythm@s01", "rhythm@s03"}) {
+            QVERIFY(move(k, TaskState::Ready, TaskActor::systemActor()).ok());
+            QVERIFY(move(k, TaskState::Running, TaskActor::systemActor()).ok());
+            auto c = mgtest::produceCandidate(song, sessions, sid, k, "main", pitch++);
+            QVERIFY2(c.ok(), k);
+            cand[k] = c.value().recordHash;
+            QVERIFY(move(k, TaskState::WaitingApproval, TaskActor::systemActor()).ok());
+        }
+        panel.refresh();
+        QCOMPARE(panel.itemCount(), 4);
+        auto rowOf = [&](const std::string& c) {
+            for (int r = 0; r < panel.itemCount(); ++r)
+                if (panel.items()[static_cast<std::size_t>(r)].candidate == c) return r;
+            return -1;
+        };
+        QVERIFY(panel.selectRow(rowOf(cand["bass@s01"])) && panel.approveSelected());
+        QCOMPARE(panel.itemCount(), 3);
+        for (const auto& i : panel.items()) QVERIFY(i.stale);
+        auto* replace = panel.findChild<QPushButton*>("approvalInboxReplace");
+
+        // Disjoint sibling: Alt+P offers a replacement on the new version.
+        const std::size_t before = events(store);
+        QVERIFY(panel.selectRow(rowOf(cand["bass@s02"])));
+        QVERIFY(replace->isEnabled());
+        QTest::keyClick(panel.findChild<QTreeWidget*>("approvalInboxList"), Qt::Key_P, Qt::AltModifier);
+        QVERIFY2(panel.lastReplacement() && panel.lastReplacement()->kind == ReplacementKind::Offered, qPrintable(panel.statusText()));
+        const std::string repl = panel.lastReplacement()->replacement;
+        QVERIFY(panel.statusText().startsWith("Replacement ready"));
+        QCOMPARE(panel.itemCount(), 4);
+        const int orig = rowOf(cand["bass@s02"]);
+        QVERIFY(orig >= 0);  // the stale original is not dropped
+        QVERIFY(panel.rowTexts()[orig].contains("STALE") && panel.rowTexts()[orig].contains("Replaced by " + QString::fromStdString(repl.substr(0, 12))));
+        const int rrow = rowOf(repl);
+        QVERIFY(rrow >= 0 && !panel.items()[static_cast<std::size_t>(rrow)].stale);
+        QVERIFY(panel.rowTexts()[rrow].contains("Replaces " + QString::fromStdString(cand["bass@s02"].substr(0, 12))));
+        const auto replaced = loadCandidate(song, repl);
+        const auto original = loadCandidate(song, cand["bass@s02"]);
+        QVERIFY(replaced.ok() && original.ok());
+        QCOMPARE(replaced.value().record.resultHash, original.value().record.resultHash);  // the same note change
+        QCOMPARE(replaced.value().record.baseRevision, song.snapshot("main").value().revision.id);
+        // Asking again returns the recorded replacement and stores nothing new.
+        const std::size_t afterFirst = events(store);
+        QVERIFY(afterFirst > before);
+        auto again = actions.previewReplacement(panel.items()[static_cast<std::size_t>(orig)], TaskActor::user());
+        QVERIFY(again.ok() && again.value().kind == ReplacementKind::Offered && again.value().replacement == repl);
+        QCOMPARE(events(store), afterFirst);
+        // Agents may not ask.
+        QCOMPARE(actions.previewReplacement(panel.items()[static_cast<std::size_t>(orig)], TaskActor::agent("bass_specialist")).error().code,
+                 std::string("orch.inbox.not_permitted"));
+
+        // Overlapping sibling (writes the Bass in bar 1, as the approval did): refused with the overlap, nothing replaced.
+        QVERIFY(panel.selectRow(rowOf(cand["rhythm@s01"])));
+        QVERIFY(!panel.previewReplacementSelected());
+        QVERIFY(panel.lastReplacement() && panel.lastReplacement()->kind == ReplacementKind::Refused);
+        QVERIFY2(panel.lastReplacement()->reasonText().find("write Bass@") != std::string::npos, panel.lastReplacement()->reasonText().c_str());
+        QVERIFY2(panel.statusText().startsWith("Not done: no replacement"), qPrintable(panel.statusText()));
+        QCOMPARE(panel.itemCount(), 4);
+        QVERIFY(rowOf(cand["rhythm@s01"]) >= 0 && panel.items()[static_cast<std::size_t>(rowOf(cand["rhythm@s01"]))].replacedBy.empty());
+
+        // The replacement is approvable: the song then holds both changes.
+        QVERIFY(panel.selectRow(rowOf(repl)) && panel.approveSelected());
+        {
+            int bar1 = 0, bar5 = 0;
+            for (const auto& t : song.snapshot("main").value().envelope.score.tracks)
+                if (t.name == "Bass")
+                    for (const auto& n : t.notes) {
+                        if (n.pitch == 43 && n.start == mgtest::kModeBar / 2) ++bar1;
+                        if (n.pitch == 44 && n.start == 4 * mgtest::kModeBar + mgtest::kModeBar / 2) ++bar5;
+                    }
+            QCOMPARE(bar1, 1);
+            QCOMPARE(bar5, 1);
+        }
+
+        // The person locks the Bass track: the remaining disjoint sibling is refused with the lock.
+        {
+            auto head = song.snapshot("main").take();
+            ws::ChangeRequest q;
+            q.branch = "main";
+            q.baseToken = head.token.str();
+            q.proposed = head.envelope;
+            for (auto& t : q.proposed.score.tracks)
+                if (t.name == "Bass") t.locked = true;
+            q.proposed.locks = lockSummaryOf(q.proposed.score);
+            q.kind = ws::ChangeKind::LockChange;
+            q.reason = "keep the bass";
+            QVERIFY(song.commit(q, ws::Actor::user()).ok());
+        }
+        panel.refresh();
+        QVERIFY(panel.selectRow(rowOf(cand["rhythm@s03"])));
+        QVERIFY(!panel.previewReplacementSelected());
+        QVERIFY(panel.lastReplacement() && panel.lastReplacement()->kind == ReplacementKind::Refused);
+        QVERIFY2(panel.lastReplacement()->reasonText().find("lock") != std::string::npos, panel.lastReplacement()->reasonText().c_str());
+        QVERIFY(rowOf(cand["rhythm@s03"]) >= 0);
     }
 
     // Follow-up F4 (MG-555 journey): a refused approval keeps its reason visible after the list is read again (a

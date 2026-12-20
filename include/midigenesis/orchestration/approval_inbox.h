@@ -20,6 +20,7 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/collaborative_mode.h"
+#include "midigenesis/orchestration/conflict_resolution.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/service.h"
@@ -56,6 +57,8 @@ struct InboxItem {
     std::optional<DecisionChoice> lastPlanChoice;  // plan only: newest decision on the current plan (reject / revise)
     bool stale = false;      // the candidate's base is no longer the head of the session's branch
     std::string harmony;     // stale only: MG-1623 warning naming the bars whose chords or key changed ("" when none)
+    // MG-1454: the replacement preview this candidate led to (record hash), or the candidate it replaces ("" = none).
+    std::string replacedBy, replaces;
     ws::UtcTime createdAt;
     std::string title() const;  // short label, e.g. "Patch - bass_specialist - verse bars 5-12"
     std::string text() const;   // full readable line with every field, no colour or symbol needed
@@ -92,6 +95,13 @@ public:
     // wait. Not a person's decision: no decision record is written. Errors: RunPolicyService::stage errors (cand.*,
     // orch.session.*, orch.policy.record, ws.store.*).
     Result<InboxStaging> stageResult(const ws::SessionId& session, std::string_view candidateRecordHash);
+    // MG-1454: the person's request to replay a waiting, stale candidate on the head of its session's branch (MG-365
+    // rebaseCandidate, reads limited to the candidate's own cells, the task's region and the candidate's tracks as the
+    // scope). Offered: a replacement candidate of the same task now waits; refused: the reasons (overlap with what changed,
+    // missing notes, locks, failed checks). Both outcomes are recorded once per candidate and version; the original
+    // keeps its record and stays stale. Errors: orch.inbox.not_permitted (not the person), orch.inbox.not_stale (not a
+    // candidate, or its base is the newest version), orch.inbox.gone, cand.*, ws.*.
+    Result<ReplacementPreview> previewReplacement(const InboxItem& item, const TaskActor& actor);
 
 private:
     ws::UtcTime now() const;
@@ -99,6 +109,21 @@ private:
     SessionService* sessions_;
     ws::IdGenerator* ids_;
     Clock clock_;
+};
+
+// MG-1454 (CAP-0133 part 4). Contract: specs/1454-mg-1454-candidate-chooser-musician-create-cap-0133-part-4/contracts/
+// replacement-preview.md. The outcome of the person's request to carry a stale candidate onto the newest version.
+enum class ReplacementKind { Offered, Refused };
+struct ReplacementPreview {
+    ReplacementKind kind = ReplacementKind::Refused;
+    std::string original;     // record hash of the stale candidate
+    std::string replacement;  // Offered: record hash of the new candidate on the newest version
+    ws::RevisionId checkedRevision;
+    std::uint64_t checkedSequence = 0;
+    std::vector<ConflictReason> reasons;  // Refused
+    bool recorded = false;                // a durable outcome record exists (new or found)
+    std::string reasonText() const;       // "write Bass@1; recheck ingest.lock /add/0"
+    std::string text() const;             // one readable line
 };
 
 struct ComparedSide {

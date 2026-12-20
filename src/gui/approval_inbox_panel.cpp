@@ -69,10 +69,13 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     compare_ = new QPushButton(tr("Compare (Alt+C)"), this);
     compare_->setObjectName("approvalInboxCompare");
     compare_->setAccessibleName(tr("Compare the selected candidate"));
+    replace_ = new QPushButton(tr("Preview replacement (Alt+P)"), this);
+    replace_->setObjectName("approvalInboxReplace");
+    replace_->setAccessibleName(tr("Carry the selected stale candidate onto the newest version"));
     refresh_ = new QPushButton(tr("Refresh (Alt+U)"), this);
     refresh_->setObjectName("approvalInboxRefresh");
     refresh_->setAccessibleName(tr("Read the waiting items again"));
-    for (auto* b : {approve_, reject_, compare_, refresh_}) buttons->addWidget(b);
+    for (auto* b : {approve_, reject_, compare_, replace_, refresh_}) buttons->addWidget(b);
     buttons->addStretch(1);
     root->addLayout(buttons);
     compareText_ = new QPlainTextEdit(this);
@@ -93,6 +96,7 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     const std::pair<QPushButton*, QKeySequence> keys[] = {{approve_, QKeySequence(Qt::ALT | Qt::Key_A)},
                                                           {reject_, QKeySequence(Qt::ALT | Qt::Key_R)},
                                                           {compare_, QKeySequence(Qt::ALT | Qt::Key_C)},
+                                                          {replace_, QKeySequence(Qt::ALT | Qt::Key_P)},
                                                           {refresh_, QKeySequence(Qt::ALT | Qt::Key_U)}};
     for (const auto& [b, k] : keys) {
         auto* sc = new QShortcut(k, this);
@@ -103,6 +107,7 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     connect(approve_, &QPushButton::clicked, this, [this] { approveSelected(); });
     connect(reject_, &QPushButton::clicked, this, [this] { rejectSelected(); });
     connect(compare_, &QPushButton::clicked, this, [this] { compareSelected(); });
+    connect(replace_, &QPushButton::clicked, this, [this] { previewReplacementSelected(); });
     connect(refresh_, &QPushButton::clicked, this, [this] {
         refusal_.clear();  // F4: the person acted
         refresh();
@@ -127,6 +132,8 @@ void ApprovalInboxPanel::refresh() {
                              ? (i.mock ? tr("scripted test result (mock)") : q(i.providerProfile)) + (i.model.empty() ? QString() : ", " + q(i.model))
                              : tr("person");
         QString state = i.stale ? tr("stale: the song changed") : tr("waiting");
+        if (!i.replacedBy.empty()) state += tr(", replaced by %1").arg(q(i.replacedBy.substr(0, 12)));
+        if (!i.replaces.empty()) state += tr(", replaces %1").arg(q(i.replaces.substr(0, 12)));
         if (i.kind == orch::InboxItemKind::Plan && i.lastPlanChoice)
             state += tr(" (last decision: %1)").arg(q(std::string(orch::decisionChoiceName(*i.lastPlanChoice))));
         auto* row = new QTreeWidgetItem(list_, {q(std::string(orch::durableSessionStageName(i.stage))),
@@ -170,6 +177,7 @@ void ApprovalInboxPanel::updateButtons() {
     approve_->setEnabled(i != nullptr);
     reject_->setEnabled(i != nullptr);
     compare_->setEnabled(i && i->kind == orch::InboxItemKind::Patch);
+    replace_->setEnabled(i && i->kind == orch::InboxItemKind::Patch && i->stale);
     compareWith_->clear();
     compareWith_->addItem(tr("its base version"), QString());
     if (i && i->kind == orch::InboxItemKind::Patch)
@@ -231,6 +239,34 @@ bool ApprovalInboxPanel::compareSelected() {
     }
     compareText_->setPlainText(q(c.value().text()));
     status_->setText(tr("Comparison shown. Nothing was changed."));
+    return true;
+}
+
+bool ApprovalInboxPanel::previewReplacementSelected() {
+    const auto* i = selected();
+    if (!i || i->kind != orch::InboxItemKind::Patch || !i->stale) {
+        status_->setText(tr("Select a stale candidate to carry onto the newest version."));
+        return false;
+    }
+    const orch::InboxItem item = *i;
+    refusal_.clear();  // the person acted
+    auto r = actions_->previewReplacement(item, orch::TaskActor::user());
+    if (!r.ok()) {
+        refusal_ = q(r.error().message);
+        refresh();
+        return false;
+    }
+    lastReplacement_ = r.value();
+    if (r.value().kind == orch::ReplacementKind::Refused) {
+        refusal_ = tr("no replacement for %1: %2").arg(q(item.candidate.substr(0, 12)), q(r.value().reasonText()));
+        refresh();
+        return false;
+    }
+    refresh();
+    for (std::size_t k = 0; k < items_.size(); ++k)
+        if (items_[k].candidate == r.value().replacement) selectRow(static_cast<int>(k));
+    status_->setText(tr("Replacement ready: %1. It waits for your decision; the stale original stays in the history. %2")
+                         .arg(q(r.value().text()), status_->text()));
     return true;
 }
 
