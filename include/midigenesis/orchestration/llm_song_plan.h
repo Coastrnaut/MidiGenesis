@@ -111,6 +111,9 @@ struct PlanPromptOptions {
 struct PlanCheckOptions {
     bool lintErrorsRefuse = false;  // MG-619 lint errors become refusal reasons (the planner sets this for model replies)
     bool enforceKit = false;        // plan.kit.* findings become refusal reasons
+    // MG-1977: the owner's private deny list of artist, band and song names (never stored). Imitation phrases are
+    // always scanned; every hit is a refusal reason plan.artist_reference (see plan_artist_scan.h).
+    std::vector<std::string> artistDenyList;
 };
 // Kit rule codes (advisories unless enforced): plan.kit.no_harmony, plan.kit.no_bass, plan.kit.no_lead,
 // plan.kit.no_harmony_part, plan.kit.no_register, plan.kit.section_length, plan.kit.loop_length, plan.kit.avoid_engine,
@@ -355,6 +358,8 @@ public:
     const PlanPromptOptions& promptOptions() const { return options_; }
     // MG-1128: the bounded continuation (default off: the studio and the GUI flow keep their behaviour).
     void setContinuation(PlanContinuationOptions options) { continuation_ = std::move(options); }
+    // MG-1977: the deny list every plan check of this planner uses (first replies and repair replies).
+    void setArtistDenyList(std::vector<std::string> list) { artistDenyList_ = std::move(list); }
 
 private:
     ws::UtcTime now() const;
@@ -364,6 +369,7 @@ private:
     Clock clock_;
     PlanPromptOptions options_;
     PlanContinuationOptions continuation_;
+    std::vector<std::string> artistDenyList_;  // MG-1977
     std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };
 

@@ -26,9 +26,11 @@ and still be accepted and realised. The project's rule is "no artist imitation, 
 Autonomous run: each answer is a reversible lead default under CLAUDE.md (resolve clarify questions with documented
 defaults), reported in the agent's summary.
 
-- Q: Which plans are scanned: only model-written replies, or also the person's own MGL and the offline plan? → A: Only
-  model-written plan replies (first reply and repair replies). The person's brief is already screened by
-  `composer.brief.artist_reference`, and the offline plan is built from that screened brief.
+- Q: Which plans are scanned: only model-written replies, or also the person's own MGL and the offline plan? → A: Every
+  text that goes through the planner's plan check: model replies (first reply and repair replies) and the person's local
+  repair of a refused plan (it is the same plan, edited). The offline plan goes through the same check with no list; it
+  is built from the brief, which `composer.brief.artist_reference` already screened. MGL the person writes in the
+  editor outside the planner is not scanned.
 - Q: What happens after a refusal: does the session stop, or does the existing repair turn ask the model again? → A: The
   reason is an ordinary refusal reason, so the existing repair turn sends it back to the model like any other reason;
   no new stop rule.
@@ -130,8 +132,9 @@ are returned.
   change.
 - **FR-009**: Reasons, records and logs MUST never contain the deny list itself or any entry other than the matched
   text as written in the plan.
-- **FR-010**: Only model-written plan replies are scanned; the existing repair turn handles the refusal like any
-  other reason.
+- **FR-010**: Every plan text that goes through the planner's plan check is scanned: model replies (first and repair
+  replies) and the person's local repair of a refused plan; the built-in offline plan is built from the screened brief
+  and is scanned for phrases only. The existing repair turn handles the refusal like any other reason.
 
 ### Key Entities
 

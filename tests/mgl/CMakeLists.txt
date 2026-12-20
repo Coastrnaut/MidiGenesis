@@ -541,3 +541,11 @@ mg_mgl_cli(fill_dry_run 0 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT
 mg_mgl_cli(fill_first_section 5 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT}/arrange_energy.mgproj|--track|DRUMS|--before|LOW|--seed|1|--dry-run"
            "-DREGEX=mgl.fill.no_bar_before")
 set_tests_properties(cli.mgl_fill_dry_run cli.mgl_fill_first_section PROPERTIES FIXTURES_REQUIRED mgl_arrange_project)
+
+# MG-1977: a model plan naming an entry of the owner's deny list or using an imitation phrase is refused before it is
+# adopted (planted names only). Qt-free.
+mg_test_program(mg_core_tests plan_artist_scan_check "${CMAKE_CURRENT_LIST_DIR}/plan_artist_scan_check.cpp")
+target_link_libraries(plan_artist_scan_check PRIVATE mg_core)
+mg_apply_flags(plan_artist_scan_check)
+add_test(NAME ai.plan_artist_scan COMMAND mg_core_tests plan_artist_scan_check)
+set_tests_properties(ai.plan_artist_scan PROPERTIES PASS_REGULAR_EXPRESSION "plan_artist_scan_check: OK" TIMEOUT 300)
