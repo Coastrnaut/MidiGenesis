@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-1439 auto refine loop, musician: present. AC-1: Rank candidates by the distance between their per-bar tonal tension (MG-262 tonalTensionCurve) and the drawn curve. Report the per-bar correlation between tension and note density across the ranked candidates as a descriptive number, labelled 'not a quality measure'. Claim no musical improvement." Source CAP-0126 (R-IDEA-41679: "a person cannot sketch rise-and-fall over 32 bars"; fail when the curve is drawn but the ranking is unchanged).
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a documented default.
+
+- Q: Does the curve align with bar 1 of each candidate, or with a chosen start bar? → A: Bar 1; the curve's first value is bar 1 of every candidate (a start option is not needed for the AC).
+- Q: How are distance and correlation printed? → A: As JSON numbers rounded to 4 decimals (schema midigenesis.tension_rank/1), so tests compare exact text.
+- Q: Is the ranking also offered over MCP or in the studio? → A: No; the CLI command and the core function only. Other surfaces are later presentation work.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Rank my candidates toward the tension shape I drew (Priority: P1)
