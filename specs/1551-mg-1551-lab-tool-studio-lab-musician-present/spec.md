@@ -56,8 +56,8 @@ are exactly those weights.
 1. **Given** a pool of three songs, **When** the musician runs `studio lab rank --pool DIR --ranker composite
    --weight-profile funk --json`, **Then** the report names the profile, shows each weight (metric and value), and carries
    the label "developer preference, not a quality score" (AC-1).
-2. **Given** the same pool, **When** the text report is shown (no --json), **Then** the profile name, each weight and the
-   label are printed, not only a total.
+2. **Given** the same pool, **When** the report is read, **Then** its summary lines give the profile name, each weight
+   and the label in plain words, not only a total.
 3. **Given** an unknown profile name, **When** the musician runs rank, **Then** the command refuses with a usage error
    naming the unknown profile and ranks nothing.
 
@@ -121,7 +121,8 @@ shows changed_notes 0 and a regenerate offer; on a song where it changes notes, 
   and use its weights as the ranking objectives (each metric "more is better", weight as given; weights of 0 are disclosed but not used).
 - **FR-002**: When a profile is used the report MUST include `weight_profile`: name, version when known, every weight
   (metric and value, sorted by metric), and the label "developer preference, not a quality score".
-- **FR-003**: The text output MUST print the profile name, the label and one line per weight.
+- **FR-003**: The report MUST carry plain-language `summary` lines (one per line of text, readable without JSON
+  tools) naming the profile, the label and one line per weight; the studio prints the report with or without --json.
 - **FR-004**: `--weight-profile` with `--objectives`, or an unknown profile name, MUST be a usage error (exit 2) that ranks
   nothing.
 - **FR-005**: `studio lab rank` MUST accept a previous setting, `--previous-weights SPEC` (the `--objectives` form) or
@@ -132,7 +133,7 @@ shows changed_notes 0 and a regenerate offer; on a song where it changes notes, 
 - **FR-007**: `studio lab critique-loop --mode a1` MUST report `changed_notes` (added, removed, changed, total) between the
   song before and the refined song.
 - **FR-008**: When total changed notes is 0, the report MUST add `regenerate_offer` with a plain message and the regenerate
-  command, and the text output MUST say the refine changed no note.
+  command, and a summary line MUST say the refine changed no note.
 - **FR-009**: Existing outputs keep every current field and meaning (the additions are new fields only).
 
 ### Key Entities
