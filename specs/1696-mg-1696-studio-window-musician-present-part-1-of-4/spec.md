@@ -15,6 +15,13 @@ fallback chain writes the section, or the section is left silent when none can. 
 `midigenesis generate`). What is not met: the studio's compose path (the Compose wizard and the simple compose page)
 and the offline Write of the brief panel keep that report to themselves, so the fallback plays silently.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Where does the person read the fallback lines after a studio compose? → A: In the window's notice list (each line one notice) and the status line, which says how many sections fell back; no dialog interrupts playback (lead default, reversible).
+- Q: Are the lines kept with the song when it is saved? → A: No. They describe one compose run; saving them would change the song file, which FR-005 forbids.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person learns which engine really played (Priority: P1)
@@ -53,6 +60,7 @@ studio's notices after the job ends.
 - **FR-003**: A compose with no fallback MUST show no fallback line.
 - **FR-004**: The offline Write result of the brief panel MUST include the same lines.
 - **FR-005**: The announcement MUST NOT change the composed music (notes, metadata or saved song are unchanged).
+- **FR-007**: After a compose with fallbacks the status line MUST say how many sections fell back, so the person knows to read the notices.
 - **FR-006**: The wording MUST come from one shared, window-independent helper so every studio route uses the same text.
 
 ## Success Criteria *(mandatory)*
