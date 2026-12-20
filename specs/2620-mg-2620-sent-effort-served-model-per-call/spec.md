@@ -12,6 +12,14 @@ sent effort and the returned model per call; the pin audit alone is insufficient
 text naming served and pinned model), AC-3 (projection to every run and audit output) and AC-4 (per-draft provenance
 with two distinct configured ids) are proposed as a split under cycle-time rule 7; they are not delivered by this id.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Should `effort_sent` be part of the request hash, so two calls differing only in effort hash differently? → A: No; the request hash (MG-171/MG-657) stays byte-identical for old audits; `effort_sent` is a separate field read beside it (FR-004).
+- Q: Should the per-call calls table (the audit calls report) also show the effort? → A: Not in this id; that is projection work of the split AC-3. This id writes and reads it in the audit record (FR-004, FR-005).
+- Q: Is a value outside the known set (for example a future effort level) refused? → A: No; it is recorded as given, bounded to 16 printable characters, because the adapters already validate what they send (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One call record says what was sent and what answered (Priority: P1)
@@ -80,8 +88,8 @@ a refused request reports none.
   `requested_model` (when different), `selection`, `pinned_model` and `pin_held`.
 - **FR-005**: The audit reader MUST round-trip `effort_sent` and read an absent field as null.
 - **FR-006**: The documented list of audit record fields MUST include `effort_sent`.
-- **FR-007**: No prompt, key or other request text is added to the record; `effort_sent` is one of a fixed set of
-  short values.
+- **FR-007**: No prompt, key or other request text is added to the record; `effort_sent` is a short setting value,
+  bounded to 16 printable characters.
 
 ### Key Entities
 
