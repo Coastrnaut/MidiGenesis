@@ -790,6 +790,12 @@ played out, and the audition starts from its beginning (MG-2549).
 
 Tested by `test_global_transport`, `test_transport_state` and `core.shell_transport`. The cut point is tested by `test_transport_release_tail`.
 
+**Transport > MIDI devices...** chooses the MIDI input and output. With both connected, **Check loopback** sends 64
+test notes (channel 16) to the output and counts what comes back on the input: received, lost, reordered, late (over
+20 ms) and the 95th-percentile delay, ending in `loopback OK`, `loopback SLOW` or `loopback FAILED`. Wire the output to
+the input first (a cable or a virtual loopback port). The check refuses while the output plays or a recording runs,
+opens no other device and never changes the song (MG-2554; tested on mock ports by `test_midi_loopback_check`).
+
 ### Piano roll
 
 The Edit workspace shows the layered piano roll with a piano keyboard strip on its left. It draws the notes of every

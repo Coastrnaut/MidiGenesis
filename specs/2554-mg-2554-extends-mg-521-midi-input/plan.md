@@ -16,8 +16,8 @@ gets a "Check loopback" button and a report label.
 **Language/Version**: C++20, Qt 6 Widgets (GUI and Qt service only)
 **Primary Dependencies**: mg_core midi (new loopback_check), mg_qt midi_devices (input/output services), mg_gui dialog
 **Storage**: none
-**Testing**: `tests/unit/test_midi_loopback_report.cpp` (core logic), `tests/qt/test_midi_loopback_check.cpp` (mock ports,
-offscreen), aliases `backlog.r8_281.ac01..ac03`; both run in mg_qt_tests (no core-preset rows needed)
+**Testing**: `tests/gui/test_midi_loopback_check.cpp` (slot reportCore for the core logic, mock ports, offscreen), aliases
+`backlog.r8_281.ac01..ac03`; it runs in mg_studio_tests (no core-preset rows needed)
 **Target Platform**: Windows x64 of record; Linux/macOS dev (mock ports only in tests)
 **Project Type**: desktop app over a Qt-free core
 **Performance Goals**: a 256-note check ends within N x spacing + settle (< 3.2 s)
@@ -44,8 +44,8 @@ include/midigenesis/qt/midi_loopback_check.h, src/qt/midi_loopback_check.cpp    
 include/midigenesis/qt/midi_devices.h, src/qt/midi_devices.cpp                  sendNow; mock send observer
 src/gui/midi_devices_dialog.h/.cpp                                              button + report label
 src/gui/mainwindow.cpp (midiDevicesDialog(), one additive line)               recording-active predicate
-tests/unit/test_midi_loopback_report.cpp, tests/qt/test_midi_loopback_check.cpp, tests/qt/CMakeLists.txt
-docs/guides/ (the MIDI devices section)                                         one paragraph
+tests/gui/test_midi_loopback_check.cpp, tests/qt/CMakeLists.txt
+docs/guides/professional.md                                                     one paragraph
 ```
 
 **Structure Decision**: the logic lives in the core so it is testable without devices; the Qt object only schedules.
