@@ -47,3 +47,10 @@ T005, T006 and T009 edit one driver file in separate functions; write them toget
 ## Implementation Strategy
 
 MVP is US1 (sealed closure refusal); US2 adds the paid rule with no new code path; US3 adds the entry guard.
+
+## Phase 6: Convergence
+
+- [ ] T013 Load the dated sealed list (default under --root, `--sealed-list FILE`) and seal its ids, failing closed with exit 7 `evidence.refused.sealed_list`, in tools/evidence/status_guard.{h,cpp}, tools/evidence/runall.cpp and tools/evidence/run.cpp per FR-001, FR-009 (missing)
+- [ ] T014 Add evidence.status_guard_list (planted copy of the committed list: E43/E63 refused, E01 allowed; missing, folder, non-JSON, wrong schema or reason, bad ids and no default list all refuse) in tests/evidence/status_guard/test_status_guard.cpp and tests/evidence/CMakeLists.txt, and plant an empty list in the existing guard tests' roots per FR-009, SC-001, SC-002 (missing)
+- [ ] T015 Pass the driving tree's sealed list to the run-all started by `mg_evidence cleanroom` in tools/evidence/cleanroom.cpp per FR-009 (missing)
+- [ ] T016 Give every existing planted root that runs a guarded run-all or run a sealed list (tests/harness, tests/r6, tests/evidence planters) so they keep passing per FR-008 (partial)
