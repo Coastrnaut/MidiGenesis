@@ -26,9 +26,11 @@ set(MG_RELIABILITY_CASES crash_loop crash_paused race_service race_queue write_f
 mg_param_tests(FAMILY reliability NAME core.r8_reliability_@CASE@ CASES ${MG_RELIABILITY_CASES}
     COMMAND mg_core_tests reliability_check @CASE@
     PASS_REGULAR_EXPRESSION "reliability_check @CASE@: OK" TIMEOUT 600)
-# Kill-timing cases run alone so machine load cannot stretch a child's start past its bounds.
-set_tests_properties(core.r8_reliability_crash_loop core.r8_reliability_crash_paused core.r8_reliability_process_tree
-    PROPERTIES RUN_SERIAL TRUE)
+# Kill-timing cases run alone so machine load cannot stretch a child's start past its bounds: crash_loop kills its
+# writer after a random 20-400 ms and needs at least 15 of 20 rounds to have reached a file; process_tree needs the
+# grandchild's lock freed within 10 s of the kill and times that release. crash_paused is not RUN_SERIAL: its
+# child is held forever before the replace (60 s wait to see it), and it works in its own TEMP folder.
+set_tests_properties(core.r8_reliability_crash_loop core.r8_reliability_process_tree PROPERTIES RUN_SERIAL TRUE)
 # A case that cannot run (no link privilege, no lock) exits 3 after "SKIPPED: <reason>": CTest shows it Not Run.
 foreach(_case IN LISTS MG_RELIABILITY_CASES)
     set_tests_properties(core.r8_reliability_${_case} PROPERTIES SKIP_RETURN_CODE 3)

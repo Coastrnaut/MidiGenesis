@@ -75,7 +75,12 @@ mg_test_program(mg_core_tests production_midi_check core_standalone/production_m
 target_link_libraries(production_midi_check PRIVATE mg_core)
 mg_apply_flags(production_midi_check)
 add_test(NAME core.production_midi COMMAND mg_core_tests production_midi_check)
-set_tests_properties(core.production_midi PROPERTIES PASS_REGULAR_EXPRESSION "production_midi_check: OK" RUN_SERIAL TRUE)
+# Not RUN_SERIAL: its only shared thing was the fixed folder %TEMP%/mg_production_midi_check; TEMP, TMP and TMPDIR now
+# point at its own folder in the build tree. The export time is printed, never asserted.
+set(MG_PROD_TEMP "${CMAKE_CURRENT_BINARY_DIR}/production_midi_temp")
+file(MAKE_DIRECTORY "${MG_PROD_TEMP}")
+set_tests_properties(core.production_midi PROPERTIES PASS_REGULAR_EXPRESSION "production_midi_check: OK"
+                     ENVIRONMENT "TEMP=${MG_PROD_TEMP};TMP=${MG_PROD_TEMP};TMPDIR=${MG_PROD_TEMP}")
 # Research mismatch item 10 (C08): SMF v2 same-key overlap rewrites are reported to the caller (every preset).
 mg_test_program(mg_core_tests smf_overlap_report_check core_standalone/smf_overlap_report_check.cpp)
 target_link_libraries(smf_overlap_report_check PRIVATE mg_core)
