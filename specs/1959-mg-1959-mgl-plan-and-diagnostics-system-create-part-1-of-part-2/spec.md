@@ -73,7 +73,8 @@ A model or a person writes a plan for a brief and validates it with the brief be
 ### Functional Requirements
 
 - **FR-001**: MGL MUST accept one optional `STYLE <word>` statement (1-32 letters, digits or underscores, stored lower
-  case); a second STYLE is a duplicate-statement parse error.
+  case); a second STYLE is a duplicate-statement parse error, and any other word is the error `mgl.sem.bad_style`
+  (exit 5).
 - **FR-002**: STYLE MUST appear in the text and JSON forms, the canonical format order (after GENRE), the schema, the
   grammar export, the coverage matrix and the model reference, and be kept by compile as metadata `mgl.style`
   with a note that it changes no note.
