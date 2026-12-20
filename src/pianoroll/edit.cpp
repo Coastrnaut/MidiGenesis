@@ -64,6 +64,16 @@ std::string NoteEdit::label() const {
         const std::size_t n = targets.size(), k = trackCount();
         return "Set velocity of " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
     }
+    if (kind == EditKind::PasteReplace || kind == EditKind::PasteInsert) {  // MG-3777
+        std::set<StableId> tr;
+        for (const auto& c : creations) tr.insert(c.trackId);
+        const std::size_t n = creations.size(), k = tr.size();
+        std::string s = std::string(kind == EditKind::PasteReplace ? "Paste (replace) " : "Paste (insert) ") + id(n) +
+                        (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
+        if (kind == EditKind::PasteReplace) s += ", " + id(targets.size()) + " removed";
+        else s += ", " + id(targets.size()) + " moved later";
+        return s;
+    }
     if (kind == EditKind::Create) {
         const std::size_t n = creations.size(), k = trackCount();
         return "Create " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
@@ -77,7 +87,8 @@ std::string NoteEdit::label() const {
 namespace {
 // MG-420: validation of a Create edit (new notes; no existing targets).
 Status validateCreate(const Composition& song, const NoteEdit& e, const EditScope& scope) {
-    if (e.creations.empty() || !e.targets.empty()) return fail("pianoroll.edit_empty", "the creation names no new notes");
+    if (e.creations.empty() || (e.kind == EditKind::Create && !e.targets.empty()))
+        return fail("pianoroll.edit_empty", "the creation names no new notes");
     if (e.creations.size() > kMaxEditTargets) return fail("pianoroll.edit_too_large", "too many new notes");
     if (e.scopeToken != scope.token())
         return fail("pianoroll.scope_changed", "the edit was made in scope '" + e.scopeToken + "' but the scope is now '" + scope.token() + "'");
@@ -98,6 +109,13 @@ Status validateCreate(const Composition& song, const NoteEdit& e, const EditScop
 
 Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope& scope) {
     if (e.kind == EditKind::Create) return validateCreate(song, e, scope);
+    const bool paste = e.kind == EditKind::PasteReplace || e.kind == EditKind::PasteInsert;  // MG-3777
+    if (paste) {
+        if (Status c = validateCreate(song, e, scope); !c.ok()) return c;
+        if (e.kind == EditKind::PasteInsert && e.deltaTick <= 0)
+            return fail("pianoroll.edit_out_of_range", "an insert paste must move later notes forward");
+        if (e.targets.empty()) return okStatus();
+    }
     if (e.targets.empty()) return fail("pianoroll.edit_empty", "the edit names no notes");
     if (e.targets.size() > kMaxEditTargets) return fail("pianoroll.edit_too_large", "too many target notes");
     if (e.scopeToken != scope.token())
@@ -169,6 +187,8 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
                 ok = n.start + e.deltaTick >= 0;
                 break;
             case EditKind::Velocity: ok = n.velocity + e.deltaVelocity >= 1 && n.velocity + e.deltaVelocity <= 127; break;
+            case EditKind::PasteInsert: ok = n.start + e.deltaTick + n.duration <= kMaxTick; break;
+            case EditKind::PasteReplace:
             case EditKind::Delete:
             case EditKind::Create: break;
             case EditKind::VelocityValues:
@@ -191,27 +211,26 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
     return okStatus();
 }
 
+namespace {
+void addCreations(Composition& song, const NoteEdit& e);
+}  // namespace
+
 Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
     if (Status v = validateEdit(song, e, scope); !v.ok()) return v;
-    if (e.kind == EditKind::Create) {
-        for (const NewNote& nn : e.creations) {
-            Note n;
-            n.id = song.allocateId();
-            n.start = nn.start;
-            n.duration = nn.duration;
-            n.pitch = nn.pitch;
-            n.velocity = nn.velocity;
-            n.articulation = nn.articulation;
-            for (auto& tr : song.tracks)
-                if (tr.id == nn.trackId) {
-                    tr.notes.push_back(n);
-                    std::stable_sort(tr.notes.begin(), tr.notes.end(), [](const Note& a, const Note& b) {
-                        if (a.start != b.start) return a.start < b.start;
-                        if (a.pitch != b.pitch) return a.pitch < b.pitch;
-                        return a.id < b.id;
-                    });
-                }
+    if (e.kind == EditKind::PasteReplace || e.kind == EditKind::PasteInsert) {  // MG-3777: targets first, then the new notes
+        std::set<StableId> ids;
+        for (const auto& tg : e.targets) ids.insert(tg.noteId);
+        for (auto& t : song.tracks) {
+            if (e.kind == EditKind::PasteReplace) std::erase_if(t.notes, [&](const Note& n) { return ids.count(n.id) != 0; });
+            else
+                for (auto& n : t.notes)
+                    if (ids.count(n.id)) n.start += e.deltaTick;
         }
+        addCreations(song, e);
+        return okStatus();
+    }
+    if (e.kind == EditKind::Create) {
+        addCreations(song, e);
         return okStatus();
     }
     std::set<StableId> ids;
@@ -239,7 +258,9 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
                 case EditKind::Velocity: n.velocity += e.deltaVelocity; break;
                 case EditKind::Timing: n.start = timing.at(n.id)->start; n.duration = timing.at(n.id)->duration; break;
                 case EditKind::Delete:
-                case EditKind::Create: break;
+                case EditKind::Create:
+                case EditKind::PasteReplace:
+                case EditKind::PasteInsert: break;
             }
         }
         // Keep the canonical note order (start, pitch, id); controls are not touched.
@@ -251,6 +272,29 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
     }
     return okStatus();
 }
+
+namespace {
+void addCreations(Composition& song, const NoteEdit& e) {
+    for (const NewNote& nn : e.creations) {
+        Note n;
+        n.id = song.allocateId();
+        n.start = nn.start;
+        n.duration = nn.duration;
+        n.pitch = nn.pitch;
+        n.velocity = nn.velocity;
+        n.articulation = nn.articulation;
+        for (auto& tr : song.tracks)
+            if (tr.id == nn.trackId) {
+                tr.notes.push_back(n);
+                std::stable_sort(tr.notes.begin(), tr.notes.end(), [](const Note& a, const Note& b) {
+                    if (a.start != b.start) return a.start < b.start;
+                    if (a.pitch != b.pitch) return a.pitch < b.pitch;
+                    return a.id < b.id;
+                });
+            }
+    }
+}
+}  // namespace
 
 EditScope multiTrackScope(const Composition& song, const LayerOrder& order, const std::vector<StableId>& chosen) {
     EditScope s;

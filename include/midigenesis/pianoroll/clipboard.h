@@ -9,6 +9,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -57,6 +58,15 @@ struct TrackMapping {
 // Locks and the scope are checked again when the edit is applied (validateEdit).
 Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, int bar, const TrackMapping& mapping,
                            const EditScope& scope);
+// MG-3777 paste modes. Merge = the paste above (EditKind::Create). The span is the target tracks (those receiving notes)
+// x [barToTick(bar), barToTick(bar + lastBar - firstBar + 1)). Replace = EditKind::PasteReplace removing the target-track
+// notes that start in the span; Insert = EditKind::PasteInsert moving the target-track notes that start at or after the
+// span's first tick later by the span length. Same errors as pasteEdit; locks and range are checked by validateEdit.
+enum class PasteMode : std::uint8_t { Merge, Replace, Insert };
+std::string_view pasteModeName(PasteMode mode);  // "merge", "replace", "insert"
+PasteMode nextPasteMode(PasteMode mode);         // merge -> replace -> insert -> merge
+Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, int bar, const TrackMapping& mapping,
+                           const EditScope& scope, PasteMode mode);
 // copyNotes + pasteEdit at lastBar + 1 into the same tracks.
 Result<NoteEdit> duplicateEdit(const Composition& song, const std::vector<NoteTarget>& selection, const EditScope& scope);
 // Note IDs present in `after` but not in `before` (ascending): the notes a paste created.
