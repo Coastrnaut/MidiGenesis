@@ -19,6 +19,23 @@ deny list and 'in the style of' phrases"). Nearest: MG-735. Ledger acceptance AC
 plan written by the model is not: a model reply may name an artist or ask for a style imitation in its TITLE or comments
 and still be accepted and realised. The project's rule is "no artist imitation, no copied songs".
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md (resolve clarify questions with documented
+defaults), reported in the agent's summary.
+
+- Q: Which plans are scanned: only model-written replies, or also the person's own MGL and the offline plan? → A: Only
+  model-written plan replies (first reply and repair replies). The person's brief is already screened by
+  `composer.brief.artist_reference`, and the offline plan is built from that screened brief.
+- Q: What happens after a refusal: does the session stop, or does the existing repair turn ask the model again? → A: The
+  reason is an ordinary refusal reason, so the existing repair turn sends it back to the model like any other reason;
+  no new stop rule.
+- Q: May the reason text repeat the matched private list entry? → A: It repeats only the text as written in the plan
+  (the model's own words at that place), clipped to 80 bytes; no other list entry and not the list itself is ever
+  written to a reason, record or log.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A plan that names a listed artist is refused before realisation (Priority: P1)
@@ -109,6 +126,10 @@ are returned.
   repair replies); without a list only the phrases are scanned.
 - **FR-007**: No deny list, real artist name or real song name is committed to the repository; tests use synthetic
   planted names only.
+- **FR-009**: Reasons, records and logs MUST never contain the deny list itself or any entry other than the matched
+  text as written in the plan.
+- **FR-010**: Only model-written plan replies are scanned; the existing repair turn handles the refusal like any
+  other reason.
 - **FR-008**: The scan MUST be offline, deterministic and part of the Qt-free core; it adds no MGL grammar or schema
   change.
 
