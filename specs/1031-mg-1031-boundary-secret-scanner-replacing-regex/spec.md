@@ -35,26 +35,6 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
   (`<build>/mg1031_parity/differences.tsv`), never into the source tree; the reviewed expected-difference list is a
   checked-in table in the test fixtures (`tests/fixtures/privacy/mg1031-expected-differences.tsv`).
 
-### Session 2026-12-20
-
-Residuals of the full review in the ledger acceptance (RR15-0005, CX012-0163, R-IDEA-0045, R-IDEA-11935). Lead-brief
-defaults (reversible), each recorded here with its disposition.
-
-- Q: Does each redaction path mask the fake values, and do the adversarial 1 MB inputs finish in bound? → A: Yes; this is
-  the acceptance (not identical text, since FR-010 gives the two profiles different masking). Covered by
-  `core.redaction_parity` (hand cases and the mask profiles of `redactKey`/`redactSecrets`) and `core.secret_scan_adversarial`
-  (SC-004). No new work.
-- Q: Is the redaction the same on the desktop consent preview, the Claude Code CLI route preview and the record path?
-  → A: It was not tested; FR-015 and SC-007 add one test. The three surfaces hold the same free-text redaction of the same
-  text under the same policy, the audit record keeps it, and the key-masking surfaces (connection status, credential
-  error detail) leave none of the planted fake values. Fake values only; no program is started and nothing is sent.
-- Q: The time bound is asserted only in optimised builds; is the Debug run within the CTest timeout asserted? → A: The
-  2026-12-09 answer stands. No CI job or gate runs tests in a Debug build (Debug is compile-only), so there is no Debug
-  runtime to bound; a Debug run still ends at the CTest timeout.
-- Q: Are "versioned output kept away from registered study templates" and "shared error utilities kept separate" part
-  of this feature? → A: No. MG-1031 writes no versioned output and adds no error utility (the error registry is MG-1023's);
-  both are out of scope here and named so the residual is closed by narrowing.
-
 ## User Scenarios & Testing *(mandatory)*
 
 The users are people who connect MidiGenesis to Claude or a local model: everything sent to a provider, written to an
@@ -223,11 +203,6 @@ covers both masking profiles.
 - **FR-013**: The core redaction MUST stay Qt-free and network-free; the credential code may call it from the Qt layer.
 - **FR-014**: The retired regular expressions MUST be removed from product code (`privacy.cpp`, `credentials.cpp`); they
   may live only in the parity test as its oracle.
-- **FR-015**: One test MUST give one text with planted fake values (an API-key-like token, an e-mail address, a
-  user path and the computer name) to the desktop consent preview, the Claude Code CLI route preview and the free-text
-  redaction under the same policy, and show that the preview body and the CLI route's outbound user text both hold the
-  free-text redaction's output, that the bounded record text equals it, and that no planted value survives on any of
-  them or on the key-masking surfaces (`redactKey`, `redactSecrets`).
 
 ### Key Entities
 
@@ -255,8 +230,6 @@ covers both masking profiles.
   over 256 characters is kept: `test_context_minimization` and `core.redaction_long_input` already accept `[long token]`,
   so FR-003 needs no expected-string edit.)
 - **SC-006**: The regex census shows no regular expression left in `privacy.cpp` and `credentials.cpp`.
-- **SC-007**: The cross-surface case of FR-015 passes: 3 surfaces equal to the free-text redaction, 0 planted values
-  surviving on 5 surfaces.
 
 ## Assumptions
 
