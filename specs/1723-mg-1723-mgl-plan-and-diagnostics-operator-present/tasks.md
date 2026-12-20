@@ -29,7 +29,7 @@
 
 - [X] T007 Update docs/mgl/README.md (validate --lint: one summary line) and the S2 mg-verify block in docs/guides/ai-composer.md
 - [X] T008 Add rows to the "Recorded behaviour changes" table of docs/mgl/grammar/versioning.md (lint summary, decompile tempo, lint flat names) with a version-corpus note
-- [ ] T009 Build midigenesis and run `backlog.cap_0264`, `mgl.cli`, decompile round-trip and docs mg-verify tests through the token
+- [X] T009 Build midigenesis and run `backlog.cap_0264`, `mgl.cli`, decompile round-trip and docs mg-verify tests through the token
 
 ## Dependencies
 
@@ -38,4 +38,4 @@ Parallel: T004 and T005 (different files). MVP: User Story 1.
 
 ## Phase 5: Convergence
 
-- [ ] T010 Extend the `tempo` mode of tests/cli/mgl_lint_summary_mg1723.cmake with a 72 BPM plan written at run time that must decompile to `TEMPO 72` per SC-002 (partial)
+- [X] T010 Extend the `tempo` mode of tests/cli/mgl_lint_summary_mg1723.cmake with a 72 BPM plan written at run time that must decompile to `TEMPO 72` per SC-002 (partial)

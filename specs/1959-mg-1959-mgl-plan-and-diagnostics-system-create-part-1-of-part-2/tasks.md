@@ -34,7 +34,7 @@
 - [X] T014 Regenerate with their writers: docs/mgl/grammar/mgl-1.grammar.json, mgl-1.ebnf, mgl-1.grammar.schema.json, docs/mgl/mgl-1.schema.json, resources/mgl/diagnostics.json and its manifest digest, coverage matrix, model reference, MCP interop expectations and host pins that carry the revisions
 - [X] T015 Frozen grammar copy tests/r6/mgl/versions/grammar/mgl-1.r6.grammar.json with its record (additive) in tests/r6/mgl/versions-v3/manifest.json; corpus document tests/r6/mgl/versions/docs/r8-example-style.mgl (revision 8) recorded with `r6_mgl_versions record`
 - [X] T016 Docs: STYLE and `--brief` in docs/mgl/grammar.md and docs/mgl/README.md; versioning.md current revisions (grammar 6, schema 8), revision 8 corpus line and a "Recorded behaviour changes" row
-- [ ] T017 Build and run `mgl.genre_style_field`, `mgl.genre.kept_and_checked`, MGL unit/schema/grammar/coverage/census tests and `core.r6_mgl_version_corpus` through the token
+- [X] T017 Build and run `mgl.genre_style_field`, `mgl.genre.kept_and_checked`, MGL unit/schema/grammar/coverage/census tests and `core.r6_mgl_version_corpus` through the token
 
 ## Dependencies
 

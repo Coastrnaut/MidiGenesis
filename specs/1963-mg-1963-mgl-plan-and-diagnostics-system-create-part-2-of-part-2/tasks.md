@@ -21,7 +21,7 @@
 ## Phase 4: Polish
 
 - [X] T005 Add a row to the "Recorded behaviour changes" table of docs/mgl/grammar/versioning.md (decompile writes unequal splits as repeated symbols) with a version-corpus note
-- [ ] T006 Build and run `mgl.decompile_two_chords`, `mgl.r6_decompile_overlap_lossless`, `mgl.decompile.plan_level_roundtrip`, `cli.mgl_decompile` tests through the token
+- [X] T006 Build and run `mgl.decompile_two_chords`, `mgl.r6_decompile_overlap_lossless`, `mgl.decompile.plan_level_roundtrip`, `cli.mgl_decompile` tests through the token
 
 ## Dependencies
 
