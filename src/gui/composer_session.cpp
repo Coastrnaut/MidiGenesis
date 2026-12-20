@@ -440,6 +440,10 @@ void ComposerSessionService::runAsync() {
     if (!coordinator_ || isRunning()) return;
     setStatus(tr("Running (%1)...").arg(providerMode_));
     orch::Coordinator* c = coordinator_.get();
+    // While the run is in flight its thread owns the coordinator (log, findings, proposals grow there): the views show
+    // the rows taken here, while idle, and nothing in them is approvable until the run ends.
+    runRows_ = proposalRows();
+    for (auto& r : runRows_) r.approvable = false;
     watcher_->setFuture(QtConcurrent::run([c] { c->run(); }));
     emit updated();
 }
@@ -648,6 +652,7 @@ void ComposerSessionService::finishRefresh() {
 }
 
 std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposalRows() const {
+    if (isRunning()) return runRows_;  // never read the coordinator while the run's thread changes it
     std::vector<ProposalRow> rows;
     if (coordinator_) {
         for (const auto& p : coordinator_->proposals()) {
@@ -1174,6 +1179,9 @@ void ComposerSessionPanel::refreshViews() {
         const QStringList cells = {r.id, r.role, r.stage, r.decision, r.status, r.pending, r.footprint, r.summary};
         for (int k = 0; k < cells.size(); ++k) proposals_->setItem(i, k, new QTableWidgetItem(cells[k]));
     }
+    // The run's thread owns the coordinator until it ends: its plan status, findings, log and budgets are shown then
+    // (reading them now would race with that thread).
+    if (running) return;
     if (!c) {
         findings_->setRowCount(0);
         if (const auto& rec = svc_->restoredRecord()) {  // MG-330: a session restored from the song workspace

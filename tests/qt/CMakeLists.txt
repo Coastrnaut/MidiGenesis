@@ -547,7 +547,7 @@ if(MIDIGENESIS_BUILD_QT)
     set_target_properties(test_r6_spend_safety PROPERTIES AUTOMOC ON)
     mg_apply_flags(test_r6_spend_safety)
     add_test(NAME gui.r6_composer_respects_session_limits COMMAND mg_studio_tests test_r6_spend_safety limitCostRefusedBeforeSending
-             limitRequestsHoldsExactly limitUnlimitedControl flowChainUsesStricterLimits saveFailurePausesComposer)
+             limitRequestsHoldsExactly limitUnlimitedControl flowChainUsesStricterLimits saveFailurePausesComposer limitViewsReadNoLiveRun)
     add_test(NAME gui.r6_cost_panel_shows_spend COMMAND mg_studio_tests test_r6_spend_safety costPanelShowsSummedSpend
              costPanelUncertainAfterReopen costPanelKeyboardAndNames)
     set_tests_properties(gui.r6_composer_respects_session_limits gui.r6_cost_panel_shows_spend PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300
