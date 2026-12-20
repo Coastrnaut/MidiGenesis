@@ -47,6 +47,8 @@ check that only those notes return; then plant a later change to the same notes 
 - The scope names a track that no longer exists: refused (`pianoroll.undo_track_missing`).
 - A locked track or note in the scope would change: refused (`pianoroll.note_locked` / `pianoroll.track_locked`).
 - No earlier change exists for the scope in the history: refused (`pianoroll.undo_nothing_in_scope`).
+- A song attached to a shared workspace keeps its own revision history; there the command is refused
+  (`doc.ws.scoped_undo_unsupported`) and nothing changes.
 - Notes moved out of or into the bar range by the change count when either their old or new start is in the range.
 
 ## Requirements *(mandatory)*
@@ -64,8 +66,8 @@ check that only those notes return; then plant a later change to the same notes 
   refused as a conflict naming that note.
 - **FR-006**: A successful scoped undo MUST be one new undo step (so it can itself be undone), labelled
   "Undo <change label> in <scope>".
-- **FR-007**: The piano roll MUST offer the scoped undo from the keyboard (Ctrl+Alt+Z): for the selected bars of the
-  active track when bars are selected, else for the whole active track, applied to the latest change that touched that
+- **FR-007**: The piano roll MUST offer the scoped undo from the keyboard (Ctrl+Alt+Z): for the bars spanned by the
+  selected notes of the active track when some are selected, else for the whole active track, applied to the latest change that touched that
   scope; the result or the refusal is announced in the status text.
 - **FR-008**: A note belongs to the bar range when its start before or after the change lies in it.
 
@@ -92,8 +94,8 @@ Answered with documented, reversible defaults (autonomous run, no owner question
 - Q: Which change does the piano roll undo? → A: The latest change before the current point in the history that touched
   the scope. A scoped undo is itself such a change, so repeating the command puts the notes back (a toggle); older
   changes are reached with ordinary undo.
-- Q: Does the bar range follow the musician's bar selection exactly? → A: Yes, the selected bars (1-based, inclusive) of
-  the active track; with no bar selection the whole active track.
+- Q: Where does the bar range come from in the roll? → A: From the bars spanned by the selected notes of the active
+  track (1-based, inclusive); with no notes of it selected, the whole active track.
 - Q: What happens on a conflict? → A: Refuse whole, list the conflicting notes; no partial undo.
 
 ## Assumptions
