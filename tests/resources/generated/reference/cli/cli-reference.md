@@ -275,12 +275,12 @@ record the decision to reject a staged proposal (--reason TEXT); the song is unc
 
 ### studio critique run
 
-the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider (a staged critique); diagnostic, not quality; never commits
+the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider or, with --provider local:qwen, on a loopback LM Studio model (consent recorded first; unreachable is refused with exit 7 and never sent elsewhere) (a staged critique); diagnostic, not quality; never commits
 
 - Side effect: write
 - Needs: base revision none
 - Answer fields: `at`, `basis`, `commentary_check`, `content_hash`, `critic`, `findings`, `id`, `main_head`, `main_unchanged`, `provenance`, `recorded`, `report`, `report_hash`, `revision`, `role`, `schema`, `state`, `thresholds`
-- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 10 provider_failure
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent_required, 10 provider_failure
 
 ### studio critique list
 

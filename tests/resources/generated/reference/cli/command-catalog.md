@@ -3160,17 +3160,18 @@ Output schema (`result`):
 
 ## studio critique run
 
-the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider (a staged critique); diagnostic, not quality; never commits
+the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider or, with --provider local:qwen, on a loopback LM Studio model (consent recorded first; unreachable is refused with exit 7 and never sent elsewhere) (a staged critique); diagnostic, not quality; never commits
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 10 (provider_failure)
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 8 (consent_required) 10 (provider_failure)
 - Outcomes (`result.outcome`): none (no verdict field)
 
 Examples:
 
 - `studio critique run --input {song} --json` -> exit 0: the independent critic's report of the head of main
 - `studio critique run --critic role --input {song} --json` -> exit 7: a role critic without --provider is refused (offline default, studio.critique.provider_required)
+- `studio critique run --provider local:qwen --endpoint http://192.0.2.1:1234 --input {song} --json` -> exit 8: the local critic needs the consent recorded in the studio window for that server and model first; nothing is sent (studio.consent.required)
 
 Parameter schema:
 
@@ -3191,8 +3192,20 @@ Parameter schema:
       ],
       "type": "string"
     },
+    "endpoint": {
+      "description": "local:qwen only: the loopback server (default http://127.0.0.1:1234)",
+      "maxLength": 2048,
+      "minLength": 1,
+      "type": "string"
+    },
+    "model": {
+      "description": "local:qwen only: the local model (default qwen/qwen3.8-27b)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
     "provider": {
-      "description": "role critic: mock:<mock script> or replay:<session audit>",
+      "description": "role critic: mock:<mock script>, replay:<session audit> or local:qwen",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -3207,6 +3220,12 @@ Parameter schema:
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
+    },
+    "timeout_s": {
+      "description": "local:qwen only: default 300",
+      "maximum": 900,
+      "minimum": 1,
+      "type": "integer"
     }
   },
   "type": "object"
