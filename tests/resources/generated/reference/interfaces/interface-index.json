@@ -5758,6 +5758,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.provider_call_identity/2",
+      "owner": "MG-1228",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1228-mg-1228-persist-resolved-sampler-values-and-runtime-identity-per-pro",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.queue.move/1",
       "owner": "MG-478",
       "owner_source": "source-header",
