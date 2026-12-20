@@ -113,6 +113,13 @@ target_link_libraries(workspace_backup_schedule_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_backup_schedule_core_check)
 add_test(NAME core.workspace_backup_schedule_standalone COMMAND mg_core_tests workspace_backup_schedule_core_check)
 set_tests_properties(core.workspace_backup_schedule_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_backup_schedule_check: OK")
+# MG-2180: tiered backup thinning - retention tiers against an independent oracle, unique version holders never removed.
+mg_test_program(mg_core_tests workspace_backup_thinning_check core_standalone/workspace_backup_thinning_check.cpp)
+target_link_libraries(workspace_backup_thinning_check PRIVATE mg_core)
+mg_apply_flags(workspace_backup_thinning_check)
+add_test(NAME backlog.cap_0542c.ac01_thin_backup_retention_tiers COMMAND mg_core_tests workspace_backup_thinning_check)
+set_tests_properties(backlog.cap_0542c.ac01_thin_backup_retention_tiers PROPERTIES
+                     PASS_REGULAR_EXPRESSION "workspace_backup_thinning_check: OK" TIMEOUT 300)
 if(TARGET test_studio_backup)
     set_tests_properties(test_studio_backup PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
