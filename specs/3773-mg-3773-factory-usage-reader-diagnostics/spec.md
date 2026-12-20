@@ -7,6 +7,14 @@
 runners were both asking Claude Code for its usage report. The report read fine moments later, and nothing was kept to
 show what went wrong.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Is a failed exit or a timeout also retried? → A: Yes, every `cli.usage.reader_failed` gets one more try; only the report text of an exit-0 answer that cannot be read is saved.
+- Q: How long may a reader wait for its machine-wide turn? → A: Up to the report time limit plus 30 seconds (120 seconds); past that it reads anyway, and the retry covers a clash.
+- Q: Does the saved text count as a transcript that needs the opt-in encryption? → A: No; it is the usage report only (no prompt or reply), masked and capped, kept in the run folder like usage-log.jsonl.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A failed reading leaves the text to diagnose (Priority: P1)
