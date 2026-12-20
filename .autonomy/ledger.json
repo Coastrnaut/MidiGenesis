@@ -191412,7 +191412,7 @@
       "attempts": 1,
       "source_revision": "8ccba4fa88688b75ecb52402470336c346d9b658",
       "started_utc": "2026-12-20T05:39:20+00:00",
-      "updated_utc": "2026-12-20T05:39:21+00:00",
+      "updated_utc": "2026-12-20T05:39:55+00:00",
       "checks": [
         {
           "name": "configure",
@@ -191451,7 +191451,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Lead 2026-12-19 under decision 311: Music's Factory-200 (decisions 316-320) would otherwise need ~200 manual usage cycles overnight."
+        "Lead 2026-12-19 under decision 311: Music's Factory-200 (decisions 316-320) would otherwise need ~200 manual usage cycles overnight.",
+        "Acceptance extended by lead decision under owner decision 322 (2026-12-20): AC-6 / FR-013 / SC-006 in the spec, weekly-only usage reports (no five-hour window) are valid, recorded five_hour_reported false, only the 79% weekly stop gates; missing weekly or malformed session line pauses. Gated with that scope."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -191487,7 +191488,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T05:39:36+00:00",
+  "updated_utc": "2026-12-20T05:40:08+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
