@@ -72,7 +72,8 @@ int contrast() {
         CHECK(r.source == (declared ? "declared" : "fallback_8_bar_blocks"));
         CHECK(r.segments.size() == 3 && r.pairs.size() == 2 && r.value);
         CHECK(r.pairs[0].registerShift && r.pairs[0].density > 0 && r.pairs[0].parts > 0);  // B adds the bass
-        const auto* m = metric(computeSongDescriptors(c), "song.section_contrast");
+        const auto descriptors = computeSongDescriptors(c);  // keep the vector alive: m points into it
+        const auto* m = metric(descriptors, "song.section_contrast");
         CHECK(m && !m->unknown && std::fabs(m->raw - *r.value) < 1e-12);
         const Json j = sectionContrastReportJson(r);
         CHECK(j["source"].asString() == r.source && j["pairs"].asArray().size() == 2);
@@ -111,7 +112,8 @@ int fit() {
     CHECK(r.sections.size() == 4 && r.minimum && std::fabs(*r.minimum - 0.5) < 1e-12);
     CHECK(r.sections[2].excluded && r.sections[2].strong == 2 && !r.sections[2].share);
     CHECK(r.tied == (std::vector<std::string>{"A", "B"}));
-    const auto* m = metric(computeSongDescriptors(c), "song.melody_fit_section_min");
+    const auto descriptors = computeSongDescriptors(c);  // keep the vector alive: m points into it
+    const auto* m = metric(descriptors, "song.melody_fit_section_min");
     CHECK(m && !m->unknown && std::fabs(m->raw - *r.minimum) < 1e-12);
     const Json j = sectionFitReportJson(r);
     CHECK(j["tied"].asArray().size() == 2 && j["sections"].asArray()[2]["excluded"].asBool());
