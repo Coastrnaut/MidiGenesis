@@ -32,14 +32,15 @@ Autonomous defaults (reversible decisions; nobody was asked).
 - Q: What if the existing ledger is damaged (a line that is not a JSON object, or no final newline)? → A: Refused with
   nothing written; the ledger is never repaired or rewritten by the runner.
 - Q: Can the same (cell, attempt, status) be written twice? → A: No: a repeat of the same cell, attempt and status is
-  refused (`attempt_ledger.duplicate`); a new status for the same attempt (started, then finished) is a new line.
+  refused (`evidence.attempt_ledger.duplicate`); a new status for the same attempt (started, then finished) is a new line.
 - Q: Why not the existing name `attempts.jsonl`? → A: That name belongs to the run journal of `mg_evidence run` and `kit
   run`, whose format is fixed; the stage ledger is a separate file so neither changes.
 - Q: What may the free-text note hold? → A: At most 500 characters of one line; a note that looks like a secret (the
-  runner's existing secret scan) is refused (`attempt_ledger.secret`), so no key ever lands in the ledger.
+  runner's general secret-like argument check) is refused by that check (`evidence.validation.secret_like`, exit 5) before
+  anything is read or written, so no key ever lands in the ledger.
 - Q: Which backend values are allowed? → A: api, cli or none (default none).
-- Q: Which exit codes? → A: 0 written or listed, 2 usage, 3 unreadable or unwritable file, 7 refused (damaged,
-  duplicate, order, secret) with nothing written.
+- Q: Which exit codes? → A: 0 written or listed, 2 usage, 3 unreadable or unwritable file, 5 secret-like argument,
+  7 refused (damaged, duplicate, order) with nothing written.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -70,9 +71,9 @@ byte for byte, and attempt 2's line follows it.
 **Acceptance Scenarios**:
 
 1. **Given** a ledger whose last line has no newline (a torn write), **When** anything is appended, **Then** it is refused
-   (`attempt_ledger.damaged`) and the file is unchanged.
+   (`evidence.attempt_ledger.damaged`) and the file is unchanged.
 2. **Given** a ledger holding attempt 1 `started` of a cell, **When** the same cell, attempt and status is appended again,
-   **Then** it is refused (`attempt_ledger.duplicate`) and the file is unchanged.
+   **Then** it is refused (`evidence.attempt_ledger.duplicate`) and the file is unchanged.
 3. **Given** a refused `lane-switch announce` (any of its existing refusals), **Then** no ledger is written (a refusal
    writes nothing, unchanged).
 
@@ -80,7 +81,7 @@ byte for byte, and attempt 2's line follows it.
 
 - An attempt number below 1, an empty stage or cell, or a status outside the allowed list: usage error, nothing written.
 - Attempt numbers of a cell never go backwards: appending attempt 1 after an attempt-2 line of that cell exists is refused
-  as `attempt_ledger.order`.
+  as `evidence.attempt_ledger.order`.
 - The ledger lives in the run folder named on the command line; no other file is read or written.
 
 ## Requirements *(mandatory)*
@@ -92,9 +93,9 @@ byte for byte, and attempt 2's line follows it.
   fields schema, stage, cell, attempt, status, backend, note, utc) and never change an earlier byte.
 - **FR-002**: Allowed statuses: started, ok, failed, spend_refusal, rate_limit, announced, not_run.
 - **FR-003**: Before writing, the existing file MUST read back as LF-terminated lines that are each a JSON object of that
-  schema; otherwise `attempt_ledger.damaged`, nothing written.
-- **FR-004**: A repeated (cell, attempt, status) MUST be refused as `attempt_ledger.duplicate`; an attempt number lower
-  than one already written for the same cell MUST be refused as `attempt_ledger.order`.
+  schema; otherwise `evidence.attempt_ledger.damaged`, nothing written.
+- **FR-004**: A repeated (cell, attempt, status) MUST be refused as `evidence.attempt_ledger.duplicate`; an attempt number lower
+  than one already written for the same cell MUST be refused as `evidence.attempt_ledger.order`.
 - **FR-005**: `lane-switch announce`, when it succeeds, MUST append to `<run dir>/attempts-ledger.jsonl` (stage = lane)
   the refused attempt 1 (status spend_refusal, backend api) unless the ledger already has an attempt-1 line for the cell,
   then attempt 2 (status announced, backend cli); its ledger check runs before any of its writes, so a damaged ledger
