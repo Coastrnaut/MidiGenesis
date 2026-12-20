@@ -42,8 +42,8 @@ additions to the runner's core check.
 
 - [ ] T013 [P] [US5] Add `RunOptions::gateRef` and `kRunIdSchema = "mg.factory.run_id/1"` in include/midigenesis/ai/factory.h
 - [ ] T014 [US5] Write run-id.json once (run_id `run-YYYYMMDDTHHMMSSZ-<label first 12 hex>`, created_utc) when planRun creates a new folder, and add `run_id` (when run-id.json exists) and `build {version, commit, binary_sha256, gated, gate_ref when gated}` to every attempt record, in src/ai/factory/factory_run.cpp
-- [ ] T015 [US5] Parse `--gate-ref TEXT` (1..200 characters, no line break, else cli.usage) for run, rerun and interleave into RunOptions::gateRef / InterleaveOptions base, and document it in the usage text, in src/cli/factory_batch_cli.cpp
-- [ ] T016 [US5] Check run-id.json after plan (kept by a second plan), run_id and build block with gated false, and gated true with gate_ref when gateRef is set, in tests/core_standalone/factory_run_check.cpp
+- [ ] T015 [US5] Parse `--gate-ref TEXT` (1..200 characters, no line break, else cli.usage) for run, rerun and interleave into RunOptions::gateRef / InterleaveOptions base, and document it in the usage text (`--detach` already passes every option on), in src/cli/factory_batch_cli.cpp
+- [ ] T016 [US5] Check run-id.json after plan (kept by a second plan), run_id and build block with gated false, and gated true with gate_ref when gateRef is set, and that an older folder (run.json without run-id.json) run again gets no run-id.json and no run_id, in tests/core_standalone/factory_run_check.cpp
 
 ## Phase 8: Polish
 
