@@ -3,6 +3,7 @@
 
 #include <QHash>
 #include <algorithm>
+#include <cmath>
 #include <QMetaObject>
 
 #ifdef _WIN32
@@ -439,6 +440,7 @@ Status MidiOutputService::play(const Composition& c, double fromSeconds) {
     schedule_ = std::move(schedule);
     next_ = 0;
     sounding_.clear();
+    looping_ = false;
     startMs_ = now();
     playing_ = true;
     emit playingChanged(true);
@@ -458,6 +460,8 @@ void MidiOutputService::lose(const QString& reason) {
     timer_.stop();
     const bool was = playing_;
     playing_ = false;
+    looping_ = false;
+    queuedPass_.reset();
     schedule_.clear();
     next_ = 0;
     sounding_.clear();  // the device is gone: nothing can be sent to it any more
@@ -466,28 +470,90 @@ void MidiOutputService::lose(const QString& reason) {
     if (was) emit playingChanged(false);
 }
 
+void MidiOutputService::track(std::uint32_t m) {
+    const int status = static_cast<int>(m & 0xF0u), ch = static_cast<int>(m & 0x0Fu), pitch = static_cast<int>((m >> 8) & 0x7Fu);
+    const int vel = static_cast<int>((m >> 16) & 0x7Fu);
+    if (status == 0x90 && vel > 0) {
+        sounding_.emplace_back(ch, pitch);
+    } else if (status == 0x80 || (status == 0x90 && vel == 0)) {
+        auto it = std::find(sounding_.begin(), sounding_.end(), std::make_pair(ch, pitch));
+        if (it != sounding_.end()) sounding_.erase(it);
+    }
+}
+
+namespace {
+bool passHasNote(const std::vector<midi::output::TimedMessage>& pass) {
+    return std::any_of(pass.begin(), pass.end(), [](const midi::output::TimedMessage& m) { return (m.packed & 0xF0u) == 0x90u; });
+}
+}  // namespace
+
+Status MidiOutputService::playLoop(const Composition& c, double loopStart, double loopEnd) {
+    if (state_ != State::Connected) return Status::fail("midi.no_output", "choose a MIDI output device first (Transport > MIDI devices)");
+    if (!(loopEnd - loopStart >= 0.001)) return Status::fail("midi.bad_loop", "the loop must end at least 1 ms after it starts");
+    auto pass = midi::output::scheduleLoopPass(c, loopStart, loopEnd);
+    if (!passHasNote(pass)) return Status::fail("midi.empty", "nothing to play: no note of an unmuted track starts in the loop");
+    if (playing_) stop();
+    schedule_ = std::move(pass);
+    next_ = 0;
+    sounding_.clear();
+    queuedPass_.reset();
+    looping_ = true;
+    loopStart_ = loopStart;
+    loopEnd_ = loopEnd;
+    passes_ = 1;
+    startMs_ = passStartMs_ = now();
+    playing_ = true;
+    emit playingChanged(true);
+    pump();
+    if (playing_) timer_.start();
+    return okStatus();
+}
+
+Status MidiOutputService::queueLoopChange(const Composition& c) {
+    if (!looping()) return Status::fail("midi.not_looping", "a change can be queued only while a loop plays");
+    auto pass = midi::output::scheduleLoopPass(c, loopStart_, loopEnd_);
+    if (!passHasNote(pass)) return Status::fail("midi.empty", "the changed version has no note in the loop");
+    queuedPass_ = std::move(pass);
+    return okStatus();
+}
+
 void MidiOutputService::pump() {
     if (!playing_) return;
-    const std::int64_t elapsed = now() - startMs_;
-    while (next_ < schedule_.size() && schedule_[next_].seconds * 1000.0 <= static_cast<double>(elapsed)) {
-        const std::uint32_t m = schedule_[next_++].packed;
-        if (!sendOrLose(m)) return;
-        const int status = static_cast<int>(m & 0xF0u), ch = static_cast<int>(m & 0x0Fu), pitch = static_cast<int>((m >> 8) & 0x7Fu);
-        const int vel = static_cast<int>((m >> 16) & 0x7Fu);
-        if (status == 0x90 && vel > 0) {
-            sounding_.emplace_back(ch, pitch);
-        } else if (status == 0x80 || (status == 0x90 && vel == 0)) {
-            auto it = std::find(sounding_.begin(), sounding_.end(), std::make_pair(ch, pitch));
-            if (it != sounding_.end()) sounding_.erase(it);
+    const auto lengthMs = [this] { return (loopEnd_ - loopStart_) * 1000.0; };
+    for (;;) {
+        const std::int64_t elapsed = now() - startMs_;
+        while (next_ < schedule_.size() && schedule_[next_].seconds * 1000.0 <= static_cast<double>(elapsed)) {
+            const std::uint32_t m = schedule_[next_++].packed;
+            if (!sendOrLose(m)) return;
+            track(m);
         }
+        if (next_ < schedule_.size()) return;
+        if (!looping_) { stop(); return; }  // end of song: the safe reset as on every other stop path
+        // MG-1425 wrap: pass k+1 starts exactly one loop length after pass k (no drift); release anything still sounding.
+        const double nextStart = static_cast<double>(passStartMs_) + lengthMs() * passes_;
+        if (static_cast<double>(now()) < nextStart) return;
+        const auto held = sounding_;
+        for (const auto& [ch, pitch] : held) {
+            const std::uint32_t off = midi::live::packShort(0x80 | (ch & 0x0F), pitch & 0x7F, 0);
+            if (!sendOrLose(off)) return;
+            track(off);
+        }
+        if (queuedPass_) {
+            schedule_ = std::move(*queuedPass_);
+            queuedPass_.reset();
+        }
+        next_ = 0;
+        startMs_ = static_cast<std::int64_t>(std::llround(nextStart));
+        ++passes_;
     }
-    if (next_ >= schedule_.size()) stop();  // end of song: the safe reset as on every other stop path
 }
 
 void MidiOutputService::stop() {
     timer_.stop();
     const bool was = playing_;
     playing_ = false;
+    looping_ = false;
+    queuedPass_.reset();
     schedule_.clear();
     next_ = 0;
     if (state_ == State::Connected) {

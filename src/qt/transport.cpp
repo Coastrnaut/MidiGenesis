@@ -43,6 +43,11 @@ Status TransportService::claimAndLoad(TransportOwner owner, const QString& label
                                       const audio::RenderOptions& opt, const exporter::SynthBackend* backend) {
     if (owner == TransportOwner::None) return Status::fail("transport.bad_owner", "a transport claim needs an owner");
     if (state_.isCurrent(owner, key.toStdString())) return okStatus();
+    noteSwap();  // MG-1425: material swapped in at a loop start is current; claiming it again changes nothing
+    if (isOwner(owner) && owner == swappedOwner_ && !swappedKey_.isEmpty() && key == swappedKey_) return okStatus();
+    swappedKey_.clear();
+    queuedKey_.clear();
+    swappedOwner_ = TransportOwner::None;
     if (!hasAudibleNotes(c)) return Status::fail("transport.empty", "nothing to play: no unmuted track has notes");
     const TransportOwner previous = state_.snapshot().owner;
     player_->stop();  // nothing of the previous owner keeps sounding
@@ -146,7 +151,48 @@ void TransportService::release(TransportOwner owner) {
     emit ownerChanged(int(TransportOwner::None));
 }
 
+void TransportService::noteSwap() {
+    const int applied = player_->source()->swapsApplied();
+    if (applied == swapsSeen_) return;
+    swapsSeen_ = applied;
+    swappedKey_ = queuedKey_;
+    swappedOwner_ = state_.snapshot().owner;
+    queuedKey_.clear();
+    map_ = queuedMap_;
+}
+
+Status TransportService::queueAtNextLoopStart(TransportOwner owner, const QString& key, const Composition& c, const audio::RenderOptions& opt,
+                                              const exporter::SynthBackend* backend) {
+    if (owner == TransportOwner::None || !isOwner(owner))
+        return Status::fail("transport.not_owner", "only the part that holds the transport can queue a change");
+    noteSwap();
+    const auto snap = state_.snapshot();
+    if (!(snap.loopEnd > snap.loopStart)) return Status::fail("transport.no_loop", "set a loop first: a change is queued for the next loop start");
+    if (isStreaming()) return Status::fail("transport.swap_unsupported", "a streamed song cannot take a change at the loop start");
+    if (!hasAudibleNotes(c)) return Status::fail("transport.empty", "nothing to play: no unmuted track has notes");
+    const exporter::RenderKey rk = exporter::makeRenderKey(cacheScope(owner, QString::fromStdString(snap.label)), c, backend, opt);
+    std::shared_ptr<const audio::Buffer> shared = rk.valid() ? cache_->find(rk) : nullptr;
+    if (shared) {
+        ++cacheHits_;
+    } else {
+        ++renders_;
+        auto buf = backend ? backend->render(c, opt) : audio::render(c, opt);
+        if (!buf) return buf.error();
+        shared = std::make_shared<const audio::Buffer>(std::move(buf.value()));
+        if (rk.valid()) cache_->insert(rk, shared);
+    }
+    auto* src = player_->source();
+    if (shared->channels != src->channels() || shared->sampleRate != src->sampleRate())
+        return Status::fail("transport.swap_unsupported", "the changed version has a different sample format");
+    if (!src->queuePcmAtLoopStart(PreviewPlayer::toPcm16(*shared)))
+        return Status::fail("transport.no_loop", "set a loop first: a change is queued for the next loop start");
+    queuedKey_ = key;
+    queuedMap_ = c.timeMap;
+    return okStatus();
+}
+
 transport::TransportSnapshot TransportService::snapshot() {
+    noteSwap();
     state_.sync(player_->position(), player_->isPlaying());
     return state_.snapshot();
 }

@@ -191,6 +191,15 @@ public:
     QString statusText() const;
     // Plays `c` from `fromSeconds` (mute/solo respected). Errors: midi.no_output (not connected), midi.empty.
     Status play(const Composition& c, double fromSeconds = 0.0);
+    // MG-1425: plays the region [loopStart, loopEnd) of `c` (seconds) as passes back to back (midi::output::scheduleLoopPass):
+    // pass k starts k loop lengths after the first on the service clock; nothing at or after the loop end is struck; at
+    // each wrap every still-sounding note gets a note-off before the next pass, and a change queued by queueLoopChange is
+    // used from that pass on. Errors: midi.no_output, midi.bad_loop (shorter than 1 ms), midi.empty (no note starts in it).
+    Status playLoop(const Composition& c, double loopStart, double loopEnd);
+    // Errors: midi.not_looping, midi.empty (the changed version has no note in the region). A newer queue replaces an older one.
+    Status queueLoopChange(const Composition& c);
+    bool looping() const { return playing_ && looping_; }
+    int loopPasses() const { return passes_; }
     // Stops playback and sends the safe reset (also when idle: the panic command).
     void stop();
     void panic() { stop(); }
@@ -219,6 +228,12 @@ private:
     std::int64_t startMs_ = 0;
     bool playing_ = false;
     std::vector<std::pair<int, int>> sounding_;
+    bool looping_ = false;  // MG-1425
+    double loopStart_ = 0.0, loopEnd_ = 0.0;
+    std::int64_t passStartMs_ = 0;
+    int passes_ = 0;
+    std::optional<std::vector<midi::output::TimedMessage>> queuedPass_;
+    void track(std::uint32_t m);
     std::function<std::int64_t()> clock_;
     QElapsedTimer mono_;
     QTimer timer_;
