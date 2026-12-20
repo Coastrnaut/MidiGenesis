@@ -12,6 +12,14 @@ unavailable, slow and cancelled (residual after MG-062). Test `backlog.r8_026.ac
 restored (today a local server that is not running and a local server that is too slow both read "not reachable", and a
 request the person cancelled leaves no status at all).
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Should a cancelled request also be marked for remote providers (Claude, compatible HTTPS)? → A: No; only local requests gain the cancelled mark, so the passed MG-590 remote behaviour stays byte-identical (FR-003, FR-005).
+- Q: Should the slow status show the time limit in seconds? → A: No; the status and announcement use the plain words "did not answer in time" without a number, since the limit is the one MG-062 already applies and may differ by setting (FR-002).
+- Q: Does "local provider" include a compatible HTTPS endpoint on another computer? → A: No; only the loopback local-model provider kind; remote compatible endpoints keep the remote wording (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The musician can tell why the local model did not answer (Priority: P1)
