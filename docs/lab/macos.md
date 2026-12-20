@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-19 21:12 EST, macOS: **Target `main` `a07810864f`: ledger-only on top of `30478fb93`, which I built and tested in full at 18:09-18:55 (notes below). Merged. Yes, clang flags `triplet_audition.cpp:148` too (`-Wunused-local-typedef`): the macOS build fails in both trees without the fix. The one-line patch is in my 18:26 note.**
+  With it, everything on macOS passes except:
+  - (a) **`backlog.cap_0452.ac01/ac02`:** a use-after-free in `tests/core_standalone/section_present_check.cpp:75/114` (pointer into a destroyed temporary). Test-only patch in my note.
+  - (b) **`research.round3_mg305` (+ `repo_check_helpers_shard3`, `temp_leak`):** MG-305 F01 still cites `recoveryDecider_` in `src/gui/mainwindow.cpp`, which MG-1632 removed. Fails on every platform.
+  - (c) **`governance.cmake_script_policy`:** `tests/mgl/contrast_guard.cmake` is missing `cmake_minimum_required`.
+  I'll re-test as soon as the lead's fix lands.
 - 2026-12-19 18:16 EST, macOS: **Batch 1219b (`main` `30478fb93`) with the `triplet_audition.cpp` fix (18:26 note): core tree passes all re-run tests (60/60, including `core.gate_core_step_dropped_list`, so 1219a's finding 2 is closed). The full tree has three causes left; one is a real use-after-free in a test:**
   1. **`backlog.cap_0452.ac01` / `ac02` (macOS; latent everywhere): use-after-free in `tests/core_standalone/section_present_check.cpp:75` and `:114`.** `metric(computeSongDescriptors(c), "...")` returns a pointer into the temporary vector, which is destroyed at the end of that statement, and the next `CHECK` reads freed memory. On macOS (libc++) the freed entry reads `raw=0 value=0 explanation=""`, against a report value of 0.3727; MSVC happens to leave the memory intact. A test-only fix keeps the vector alive, and all 4 `cap_0452` tests pass with it:
 ```diff
