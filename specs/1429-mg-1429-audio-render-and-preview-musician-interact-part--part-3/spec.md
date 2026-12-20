@@ -84,13 +84,14 @@ refuses) and compare the reported code and message.
 ### Functional Requirements
 
 - **FR-001**: The preview backend resolution MUST first try the SoundFont path as given (UTF-8) and use it when the synthesizer library loads it.
-- **FR-002**: When the path as given is refused and the path contains a non-ASCII character, the resolution MUST try the other spellings of the same
+- **FR-002**: When the path as given is refused and the path contains a non-ASCII character (any character above code 127, anywhere in the
+  path), the resolution MUST try the other spellings of the same
   file that are lossless on the platform, in this order: the Windows short (8.3) path when it exists and is pure ASCII, then the Windows legacy
   narrow code page spelling only when converting it back gives exactly the original path. No spelling is tried on Linux or macOS beyond the path as
   given.
 - **FR-003**: The spelling that loaded in the probe MUST be the one handed to the renderer, so preview and render never load different spellings.
 - **FR-004**: When every spelling is refused for an existing, valid, approved SoundFont at a non-ASCII path, the resolution MUST fall back to the
-  built-in oscillator with code `soundfont.path_encoding` and a message that names the non-ASCII characters in the path as the cause and suggests
+  built-in oscillator with code `soundfont.path_encoding` and a message that names the file and the first non-ASCII character of the path as the cause and suggests
   moving the file to a folder with plain letters; the code is used only when the file exists and passed the SoundFont header and fingerprint
   checks. The fallback is announced like every other fallback (never silent).
 - **FR-005**: A missing SoundFont MUST be reported as `soundfont.missing` whatever the characters of its path; an ASCII path that the library
