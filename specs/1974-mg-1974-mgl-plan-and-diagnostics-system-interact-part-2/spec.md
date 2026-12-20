@@ -8,6 +8,14 @@
 
 **Input**: User description: "AC-2: A long brief yields a complete plan by writing an outline first and the detail per section. Test ai.long_plan_outline [fail: A long brief yields a truncated plan.]" Source CAP-0412 (part 2), actor system, artifact MGL plan and diagnostics.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: What token allowance does each request get? → A: Caller-set: outline 4096 and detail 1024 tokens by default; the brief's own token rule is not applied, since the point is that each piece fits.
+- Q: How is a detail reply read? → A: The first line (inside or outside a code fence) that starts with `HARMONY <asked name>` and contains `{` ... `}`; anything else in the reply is ignored, and a reply without it stops with `detail_missing`.
+- Q: What is a "long brief" in the test? → A: A planted brief of 12 sections, each with its own harmony, whose whole plan is longer than the planted model's one-shot allowance.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A long song is planned in pieces that each fit (Priority: P1)
