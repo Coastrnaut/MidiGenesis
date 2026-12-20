@@ -18,7 +18,7 @@
 
 - [ ] T004 [US1] Implement `chooseSoundFontSpelling` (probe each spelling with `exporter::probeSoundFont`, return the first accepted) in src/qt/fluidsynth_loader.cpp
 - [ ] T005 [US1] In `resolveFluid` replace the single probe by `chooseSoundFontSpelling(*api, s.soundFont, soundFontPathSpellings(s.soundFont))`; set `cfg.soundFontPath` to the chosen spelling's bytes; when the label is not "as given" append "loaded through the <label>" to `r.reason` (FR-008), in src/qt/fluidsynth_loader.cpp
-- [ ] T006 [US1] Add slot `nonAsciiSoundFontPath` part 1: approved SoundFont in a `Klänge` subfolder with `MG_FAKE_FLUIDSYNTH` resolves to `fluidsynth.ok` and renders peak > 0.001; spellings list starts with the UTF-8 path and has no duplicates, in tests/qt/test_fluidsynth_loader.cpp
+- [ ] T006 [US1] Add slot `nonAsciiSoundFontPath` part 1: approved SoundFont in a `Klänge` subfolder with `MG_FAKE_FLUIDSYNTH` resolves to `fluidsynth.ok` and renders peak > 0.001; spellings list starts with the UTF-8 path and has no duplicates; when the backend name/reason shows a non-default spelling was used, the reason says "loaded through the" (FR-008) and the renderer loaded that same spelling (FR-003), in tests/qt/test_fluidsynth_loader.cpp
 - [ ] T007 [US1] Register CTest `qt.fluidsynth.non_ascii_soundfont_path` running `mg_qt_tests test_fluidsynth_loader nonAsciiSoundFontPath` (RUN_SERIAL, TIMEOUT 600, offscreen environment) in tests/fluidsynth/CMakeLists.txt
 
 ## Phase 4: User Story 2 - Told why it failed (P2)
