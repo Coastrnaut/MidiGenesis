@@ -10,7 +10,7 @@
 
 ## Phase 2: Foundational (Qt-free)
 
-- [ ] T002 Add include/midigenesis/midi/count_in.h and src/midi/count_in.cpp: CountInSettings ("bars 0..2 (default 1), drums (default false)"), CountInPlan, countInPlan (refusal record.count_in for bars outside 0..2)
+- [ ] T002 Add include/midigenesis/midi/count_in.h and src/midi/count_in.cpp: CountInSettings ("bars 0..2 (default 0), drums (default false)"), CountInPlan, countInPlan (refusal record.count_in for bars outside 0..2)
 - [ ] T003 Add `TakeCapture::start(originMs, BeforeOrigin)` with AtOrigin (default, unchanged) and Drop in include/midigenesis/midi/recording.h and src/midi/recording.cpp
 
 ## Phase 3: User Story 1 - count in, then record (P1)

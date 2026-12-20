@@ -585,6 +585,16 @@ void MainWindow::build() {
             if (!transport_->isOwner(transport::TransportOwner::Song)) return 0;
             return doc_->comp().timeMap.secondsToTick(transport_->snapshot().position);
         });
+        // MG-1573: the count-in click plays on the chosen external MIDI output (playback only, never in the song).
+        recorder_->setClickSink(
+            [this](const Composition& click) {
+                if (midiOutput_->state() != qt::MidiOutputService::State::Connected) return false;
+                if (midiOutput_->playing()) midiOutput_->stop();
+                return static_cast<bool>(midiOutput_->play(click));
+            },
+            [this] {
+                if (midiOutput_->playing()) midiOutput_->stop();
+            });
         connect(recorder_, &MidiRecorder::stateChanged, this, [this] {
             if (!recorder_->statusText().isEmpty()) statusBar()->showMessage(recorder_->statusText());
             if (auto* a = findChild<QAction*>("actionRecordArm")) {
@@ -1006,6 +1016,37 @@ void MainWindow::buildMenus() {
     });
     arm->setCheckable(true);
     act(transport, tr("&Record"), "actionRecord", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R), [this] { toggleRecording(); });
+    // MG-1573: count-in before recording (session setting, never stored in the song): off (default), 1 bar or 2 bars,
+    // with drums optional. The click plays on the external MIDI output only.
+    {
+        QMenu* countIn = transport->addMenu(tr("&Count-in"));
+        countIn->setObjectName("menuCountIn");
+        auto* group = new QActionGroup(countIn);
+        const std::pair<int, QString> choices[] = {{0, tr("Count-in &off")}, {1, tr("Count-in &1 bar")}, {2, tr("Count-in &2 bars")}};
+        for (const auto& [bars, text] : choices) {
+            QAction* a = countIn->addAction(text);
+            a->setObjectName(QStringLiteral("actionCountIn%1").arg(bars));
+            a->setCheckable(true);
+            a->setChecked(bars == recorder_->countIn().bars);
+            group->addAction(a);
+            connect(a, &QAction::triggered, this, [this, bars = bars] {
+                auto c = recorder_->countIn();
+                c.bars = bars;
+                recorder_->setCountIn(c);
+                statusBar()->showMessage(QString::fromStdString(midi::countin::countInText(c)));
+            });
+        }
+        countIn->addSeparator();
+        QAction* drums = countIn->addAction(tr("Count-in &drums"));
+        drums->setObjectName("actionCountInDrums");
+        drums->setCheckable(true);
+        connect(drums, &QAction::toggled, this, [this](bool on) {
+            auto c = recorder_->countIn();
+            c.drums = on;
+            recorder_->setCountIn(c);
+            statusBar()->showMessage(QString::fromStdString(midi::countin::countInText(c)));
+        });
+    }
     // MG-523: external MIDI output and the panic (safe reset: all notes off on every channel).
     act(transport, tr("Play on e&xternal MIDI device"), "actionPlayExternal", QKeySequence(), [this] { playExternal(); });
     act(transport, tr("MIDI pa&nic (all notes off)"), "actionMidiPanic", QKeySequence(), [this] {

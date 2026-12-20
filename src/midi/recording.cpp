@@ -7,15 +7,28 @@
 
 namespace mg::midi::recording {
 
-void TakeCapture::start(std::int64_t originMs) {
+void TakeCapture::start(std::int64_t originMs, BeforeOrigin rule) {
     active_ = true;
     origin_ = originMs;
+    rule_ = rule;
+    dropped_.clear();
     open_.clear();
     done_.clear();
 }
 
 void TakeCapture::feed(const live::ShortMessage& m) {
     if (!active_) return;
+    if (m.kind == live::MessageKind::NoteOn && rule_ == BeforeOrigin::Drop && m.timeMs < origin_) {
+        dropped_.emplace_back(m.data1, m.channel);  // MG-1573: played during the count-in
+        return;
+    }
+    if (m.kind == live::MessageKind::NoteOff && !dropped_.empty()) {
+        const auto d = std::find(dropped_.begin(), dropped_.end(), std::pair<int, int>{m.data1, m.channel});
+        if (d != dropped_.end()) {
+            dropped_.erase(d);
+            return;
+        }
+    }
     if (m.kind == live::MessageKind::NoteOn) {
         CapturedNote n;
         n.pitch = m.data1;

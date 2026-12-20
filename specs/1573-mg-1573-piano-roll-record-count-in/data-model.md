@@ -2,7 +2,7 @@
 
 | Entity | Fields |
 |--------|--------|
-| CountInSettings | bars 0..2 (default 1), drums (default false) |
+| CountInSettings | bars 0..2 (default 0), drums (default false) |
 | CountInPlan | click: Composition (one track "Count-in", channel 9 zero-based, playback only); lengthMs; beats; bars |
 
 Rules: lengthMs = tickToSeconds(record tick + bars x ticksPerBar) - tickToSeconds(record tick), computed on a copy of

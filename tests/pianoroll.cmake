@@ -282,3 +282,11 @@ target_link_libraries(pianoroll_authorship_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_authorship_check)
 add_test(NAME backlog.cap_0200.ac01_note_authorship_shown COMMAND mg_core_tests pianoroll_authorship_check)
 set_tests_properties(backlog.cap_0200.ac01_note_authorship_shown PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_authorship_check: OK" TIMEOUT 300)
+
+# MG-1573 (CAP-0204 AC-1): recording with a count-in: clicks and drums only during the count-in, the take starts after
+# it, notes within one sixteenth of their beats, and no click note in the take, the song or the exported file. Qt-free.
+mg_test_program(mg_core_tests record_count_in_check core_standalone/record_count_in_check.cpp)
+target_link_libraries(record_count_in_check PRIVATE mg_core)
+mg_apply_flags(record_count_in_check)
+add_test(NAME backlog.cap_0204.ac01_record_with_count_in COMMAND mg_core_tests record_count_in_check)
+set_tests_properties(backlog.cap_0204.ac01_record_with_count_in PROPERTIES PASS_REGULAR_EXPRESSION "record_count_in_check: OK" TIMEOUT 300)

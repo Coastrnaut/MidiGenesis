@@ -1,7 +1,7 @@
 # Contract: count-in (MG-1573)
 
 Qt-free, `midigenesis/midi/count_in.h`:
-- `struct CountInSettings { int bars = 1; bool drums = false; }` (bars 0..2; others refused with record.count_in).
+- `struct CountInSettings { int bars = 0; bool drums = false; }` (bars 0..2; others refused with record.count_in).
 - `Result<CountInPlan> countInPlan(const Composition& song, Tick recordTick, const CountInSettings&)`:
   click composition (tempo and meter of the record position; notes from tick 0), `lengthMs`, `beats`.
 
