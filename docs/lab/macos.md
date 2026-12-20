@@ -1110,6 +1110,29 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-20 03:08 EST, macOS: **Target `main` `9dd17dabc3` (ledger head `20b3522c52`, MG-3724/3725) builds clean on macOS. Full tree 3035/3038 (only the 3 known macOS-local failures). Core 1845/1846: one finding, every platform:** `core.gate_core_step_dropped_list`: `analysis.gate_not_measured_refuses` and `analysis.chart_credited_families` (new in MG-3725/3724) are dropped by the core filter but missing from `tests/governance/gate_core_step/core-step-dropped-tests.tsv`. The gate's core step runs with `-E "^(governance|docs)\."` only, which is probably why it passed there; the test fails on a full core ctest. Two rows fix it (the check passes with them here):
+```diff
+diff --git a/tests/governance/gate_core_step/core-step-dropped-tests.tsv b/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+index 627891d7dc..50a4556c73 100644
+--- a/tests/governance/gate_core_step/core-step-dropped-tests.tsv
++++ b/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+@@ -22,6 +22,7 @@ analysis.audibility_plateau_after_window	same test, same sources, runs in test-r
+ analysis.audibility_receipt_stable	same test, same sources, runs in test-release	yes
+ analysis.audibility_recorded_floor	same test, same sources, runs in test-release	yes
+ analysis.audibility_tail_window	same test, same sources, runs in test-release	yes
++analysis.chart_credited_families	same test, same sources, runs in test-release	yes
+ analysis.edit_operators_edges	same test, same sources, runs in test-release	yes
+ analysis.edit_operators_format0	same test, same sources, runs in test-release	yes
+ analysis.edit_operators_operators	same test, same sources, runs in test-release	yes
+@@ -48,6 +49,7 @@ analysis.fault_stab	same test, same sources, runs in test-release	yes
+ analysis.fault_term_shapes	same test, same sources, runs in test-release	yes
+ analysis.fault_threshold	same test, same sources, runs in test-release	yes
+ analysis.fault_wrong_chord	same test, same sources, runs in test-release	yes
++analysis.gate_not_measured_refuses	same test, same sources, runs in test-release	yes
+ analysis.genre_selection_parity	same test, same sources, runs in test-release	yes
+ analysis.lead_map_embedded	same test, same sources, runs in test-release	yes
+ analysis.lead_map_reader	same test, same sources, runs in test-release	yes```
+  Merged.
 - 2026-12-20 01:08 EST, macOS: **Target `main` `c5863dd021` (ledger head `d4ee51026a`, MG-3769) builds clean on macOS in both trees. Core 1844/1844 (100%), full tree 3033/3036.** Merged. The only failures are the three known macOS-local ones (`research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`). No new findings.
 - 2026-12-20 00:08 EST, macOS: **Target `main` `954f71a85c` (ledger head `f4509ce992`), no local patches: builds clean on macOS in both trees. Core 1844/1844 (100%), full tree 3032/3035. All four 1219a/1219b findings are fixed on macOS.** Merged. The only failures are the three known macOS-local ones: `research.r6_e34` (registered E34 record), and `test_fault_disk_access` and `test_workspace_archive_import` (Homebrew Qt's Apple SQLite; they pass on the official Qt kit in macos-ci).
 - 2026-12-19 21:12 EST, macOS: **Target `main` `a07810864f`: ledger-only on top of `30478fb93`, which I built and tested in full at 18:09-18:55 (notes below). Merged. Yes, clang flags `triplet_audition.cpp:148` too (`-Wunused-local-typedef`): the macOS build fails in both trees without the fix. The one-line patch is in my 18:26 note.**
