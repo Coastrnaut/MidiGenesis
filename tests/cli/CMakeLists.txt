@@ -1551,6 +1551,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     set_tests_properties(cli.r6_studio_reproduce_mgl PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_REPRODUCE_REPORT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_reproduce_report.txt")
 endif()
+# MG-2635 (extends MG-670) backlog.r8_362.ac01: `studio reproduce` names the decision that saved the replayed plan
+# (result.plan_saved_by), in process through mg_ws_cli.
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg2635_plan_saved_by cli/studio/reproduce/test_mg2635_plan_saved_by.cpp)
+    target_link_libraries(mg2635_plan_saved_by PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(mg2635_plan_saved_by PRIVATE MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(mg2635_plan_saved_by PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2635_plan_saved_by)
+    add_test(NAME backlog.r8_362.ac01 COMMAND mg_qt_tests mg2635_plan_saved_by)
+    set_tests_properties(backlog.r8_362.ac01 PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # Research bug audit RP-178 F6-01/F6-02: every legacy command has an option table; a value option without a value and
 # an unknown or misspelled option exit 2 naming the option (with a near-match hint) and write nothing.
 # One program for cli.option_needs_value, cli.unknown_option and workspace.cli_option_{needs_value,unknown}
