@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 107,
     "mcp-route": 3,
-    "schema": 358,
+    "schema": 359,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -4919,6 +4919,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.factory.from_cell/1",
+      "owner": "MG-3771",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3771-mg-3771-factory-record-from-cell",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.factory.interleave/1",
       "owner": "MG-3656",
       "owner_source": "source-header",
@@ -5046,6 +5055,15 @@
     {
       "kind": "schema",
       "name": "mg.factory.run/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.factory.run_id/1",
       "owner": "MG-3656",
       "owner_source": "source-header",
       "registry": "source",
@@ -6437,15 +6455,6 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/697-mg-697-batch-and-script-mode-with-transactional-executi",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.studio.smf_roundtrip_metrics/1",
-      "owner": "MG-691",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
       "support": "supported"
     },
     {

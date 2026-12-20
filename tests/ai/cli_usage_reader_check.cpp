@@ -81,6 +81,29 @@ void logCase() {
     const std::string b = bad.dump();
     EXPECT(b.find("cli.usage.api_key_set") != std::string::npos && b.find("ANTHROPIC_API_KEY") != std::string::npos);
     EXPECT(b.find("delivered") == std::string::npos);
+    EXPECT(!bad.contains("raw_file"));
+    // MG-3773: a failure whose report text was kept names the file.
+    const Json kept = usageLogEntry(Result<UsageReading>(Error{"cli.usage.reader_failed", "x"}), 9, std::nullopt, {},
+                                    "usage-raw-20261220T030000Z.txt");
+    EXPECT(kept["raw_file"].asString() == "usage-raw-20261220T030000Z.txt");
+}
+
+// MG-3773 AC-3: the kept report text is masked and capped.
+void maskCase() {
+    const std::string planted =
+        "Current session: 12%\nCurrent week (all models): 30%\nSigned in as jane.doe+f200@example.co.uk (Max plan)\n"
+        "token sk-ant-oat01-AbCdEf123 and abcdEFGH1234ijklMNOP5678qrst end\nshort-id abc123 and model claude-opus-4-1\n";
+    const std::string m = maskUsageReport(planted);
+    EXPECT(m.find("jane.doe") == std::string::npos && m.find("example.co.uk") == std::string::npos);
+    EXPECT(m.find("sk-ant") == std::string::npos && m.find("abcdEFGH1234") == std::string::npos);
+    EXPECT(m.find("[email]") != std::string::npos && m.find("[token]") != std::string::npos);
+    EXPECT(m.find("Current session: 12%") != std::string::npos && m.find("Current week (all models): 30%") != std::string::npos);
+    EXPECT(m.find("abc123") != std::string::npos && m.find("claude-opus-4-1") != std::string::npos);  // short runs stay
+    const std::string big(kUsageRawCapBytes + 100, 'x');
+    const std::string cut = maskUsageReport(big);
+    EXPECT(cut.size() == kUsageRawCapBytes + std::string("\n[cut at 64 KiB]\n").size() && cut.find("[cut at 64 KiB]") != std::string::npos);
+    EXPECT(maskUsageReport("").empty());
+    EXPECT(usageRawFileName(1797735600) == "usage-raw-20261220T030000Z.txt");
 }
 }  // namespace
 
@@ -94,6 +117,7 @@ MG_TEST_MAIN_ARGS(cli_usage_reader_check, int argc, char** argv) {
     argsCase();
     dueCase();
     logCase();
+    maskCase();
     if (g_fail) return 1;
     std::printf("cli_usage_reader_check: OK (all)\n");
     return 0;
