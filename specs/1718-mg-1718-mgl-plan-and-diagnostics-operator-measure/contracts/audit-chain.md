@@ -22,6 +22,7 @@ Text output adds one line after the branch/version line:
 - `audit chain: empty`
 - `audit chain: intact, N chained rows, M unchained rows`
 - `audit chain: broken at row S (<reason>)`
+- `audit chain: unreadable` (the audit rows could not be read; the read error is listed as a problem)
 
 A broken chain adds the problem `audit_chain_broken: provider audit row S: <reason>` and validate exits with the
 validation code (as for any problem). `--json` adds:

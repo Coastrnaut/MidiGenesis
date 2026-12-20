@@ -11,7 +11,7 @@
 - `std::optional<std::string> linkHash` — set by the store at link (only when chainHash is set).
 
 ## AuditChainReport
-- `status`: `empty` | `intact` | `broken`
+- `status`: `empty` | `intact` | `broken` (validate also reports `unreadable` when the rows cannot be read)
 - `chained`, `unchained`: row counts
 - `brokenAt`: seq of the first broken row (broken only)
 - `reason`: `chain_mismatch` | `chain_missing` | `chain_malformed` | `link_mismatch` | `link_missing` | `link_unexpected`
