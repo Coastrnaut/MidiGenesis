@@ -439,6 +439,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.cap_0182.${_mg1544_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1549 (CAP-0185): generator Audition plays through the transport within 1 s with the song unchanged; a held
+    # preparation keeps the window responsive and a repeat click cancels it (offscreen, logical playback).
+    foreach(_mg1549 IN ITEMS ac01_preview_audio_fast_song_unchanged:auditionPlaysFastSongUnchanged
+            ac02_preview_nonblocking_and_cancellable:previewNonBlockingAndCancellable)
+        string(REPLACE ":" ";" _mg1549 "${_mg1549}")
+        list(GET _mg1549 0 _mg1549_name)
+        list(GET _mg1549 1 _mg1549_slot)
+        add_test(NAME backlog.cap_0185.${_mg1549_name} COMMAND mg_studio_tests test_mg1549_preview_audition ${_mg1549_slot})
+        set_tests_properties(backlog.cap_0185.${_mg1549_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-1562 (CAP-0195): wheel residue, trimming, isolation, ghost outlines, one lock refusal (offscreen).
     add_test(NAME backlog.cap_0195.ac01_no_zoom_from_scroll_residue COMMAND mg_studio_tests test_layered_roll_navigation scrollResidueDoesNotZoom)
     add_test(NAME backlog.cap_0195.ac02_no_paging_during_trim COMMAND mg_studio_tests test_layered_roll_isolation noPagingDuringTrim)
