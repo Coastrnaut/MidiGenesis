@@ -47,6 +47,7 @@
 #include "midigenesis/analysis/range_profile.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
+#include "midigenesis/analysis/style_profile.h"
 #include "midigenesis/arrange/song_from_source.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/composer/song_text.h"
@@ -118,6 +119,7 @@ int runTargetCommand(int argc, char** argv);  // src/cli/target_cli.cpp (MG-3715
 Json reviewReader(const chart::ChartDocument& doc);
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
 int runTensionRankCommand(int argc, char** argv);  // src/cli/tension_rank_cli.cpp (MG-1439)
+int runStyleProfileCommand(int argc, char** argv);  // src/cli/style_profile_cli.cpp (MG-1440)
 int runVersionCommand(int argc, char** argv);  // src/cli/version_cli.cpp (MG-645: --version [--json])
 int runRecipesCommand(int argc, char** argv);  // src/cli/recipes_cli.cpp (MG-1068)
 int runLanesCommand(int argc, char** argv);  // src/cli/lanes_cli.cpp (MG-3539, MG-3540)
@@ -139,7 +141,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
                        "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "lyrics", "beats",
-                       "chords", "fit-parent", "dialect", "section", "lane", "fit-report"},
+                       "chords", "fit-parent", "dialect", "section", "lane", "fit-report", "style-profile"},
                       {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
@@ -223,7 +225,7 @@ const char* usageText() {
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "exit codes: 0 ok, 2 bad argument (unknown option, value or name), 3 file not readable or writable, 4 input not understood, 5 refused by a rule, 6 export or write failed, 7 unknown (chart check)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json] [--style-profile PROFILE.json]\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -298,7 +300,8 @@ const char* usageText() {
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n"
-                 "  midigenesis tension-rank --curve V1,V2,... FILE.mid|FILE.mgproj [FILE...]   (rank candidates toward a drawn tension curve, JSON)\n";
+                 "  midigenesis tension-rank --curve V1,V2,... FILE.mid|FILE.mgproj [FILE...]   (rank candidates toward a drawn tension curve, JSON)\n"
+                 "  midigenesis style-profile --from DIR --declare-own-files --out PROFILE.json   (style profile from your own MIDI files)\n";
 }
 
 // MG-3750: "usage:", every line of CMD (with the six-space continuation lines after it), then the exit-code line.
@@ -636,7 +639,7 @@ int writeFitReport(const Args& a, const FitSetup& f, const std::vector<ChordEven
     return 0;
 }
 
-int cmdGenerate(const Args& a) {
+int cmdGenerateResolved(const Args& a) {
     if (!a.has("out")) return fail(2, "--out is required");
     // MG-653: whole-number and numeric options are parsed completely; a fractional --seed warns or (--strict) fails.
     const bool strict = a.has("strict");
@@ -773,6 +776,31 @@ int cmdGenerate(const Args& a) {
         if (int rc = writeFitReport(a, f, c.value().chords, c.value().timeMap, fitTracks, fitMoves)) return rc;
     }
     return 0;
+}
+
+// MG-1440: --style-profile PROFILE.json fills --tempo and --key from a style profile when they are not given (an explicit
+// option wins) and says which defaults it took; density and programs in the profile are recorded only.
+int cmdGenerate(const Args& a) {
+    if (!a.has("style-profile")) return cmdGenerateResolved(a);
+    const std::string path = a.get("style-profile");
+    auto text = readText(path, 1024u * 1024u);
+    if (!text) return fail(3, "cannot read the style profile " + path + ": " + text.error().message);
+    auto json = Json::parse(text.value());
+    if (!json) return fail(5, "[style.profile.schema] " + path + " is not JSON: " + json.error().message);
+    auto d = analysis::styleProfileDefaults(json.value());
+    if (!d) return fail(5, "[" + d.error().code + "] " + path + ": " + d.error().message);
+    Args b = a;
+    std::string taken;
+    if (!a.has("tempo")) {
+        b.opts["tempo"] = std::to_string(d.value().tempo);
+        taken = "tempo " + b.opts["tempo"];
+    }
+    if (!a.has("key") && d.value().key) {
+        b.opts["key"] = *d.value().key;
+        taken += (taken.empty() ? "" : ", ") + std::string("key ") + *d.value().key;
+    }
+    std::cout << "style profile: " << (taken.empty() ? "no defaults taken (--tempo and --key given)" : taken) << " (from " << path << ")\n";
+    return cmdGenerateResolved(b);
 }
 
 int cmdValidate(const Args& a) {
@@ -3372,6 +3400,13 @@ int main(int argc, char** argv) {
     if (cmd == "judge") {
         try {
             return runJudgeCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "style-profile") {
+        try {
+            return runStyleProfileCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }
