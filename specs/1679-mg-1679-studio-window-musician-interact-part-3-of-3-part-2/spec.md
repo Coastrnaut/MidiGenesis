@@ -14,6 +14,18 @@ request is only announced ("Nothing has been generated yet."); nothing answers i
 number of note onsets per quarter note times their mean velocity (out of 127), shown relative to the song's busiest
 bar; a section's measured energy is the mean over its bars.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Where is the candidate shown: a new dialog or inside the Energy curve panel? → A: A small non-modal "Energy candidate" box
+  opened beside the panel (one at a time; a new request replaces it), so the panel file stays unchanged.
+- Q: Does the candidate aim exactly at the target or as high as possible? → A: It aims at the target, never passes the
+  busiest-bar cap, and is accepted whenever it is strictly above the current measured energy (it may fall short of the
+  target; the box then says "reached X of target Y").
+- Q: Which section value is compared: the mean of its bars' relative values or of raw values? → A: The mean of the
+  bars' relative values on the song's scale before the change (the values the Energy curve shows).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask for more energy and get a louder, busier section to choose (Priority: P1)
@@ -74,8 +86,8 @@ section energy is higher than the current one; accept changes the song in one un
   relative scale stays the same; the candidate aims at the target and stops at that cap.
 - **FR-004**: The candidate's measured section energy MUST be strictly higher than the current one; otherwise no
   candidate is offered and the refusal of User Story 2 scenario 4 is shown.
-- **FR-005**: The panel MUST show the section label, the measured energy now and in the candidate (two decimals, on the
-  0-1 relative scale), the target, and Accept and Discard buttons, each reachable by keyboard and named for screen
+- **FR-005**: The Energy candidate box MUST show the section label, the measured energy now and in the candidate (two decimals, on the
+  0-1 relative scale), the target (with "reached X of target Y" when short of it), and Accept and Discard buttons, each reachable by keyboard and named for screen
   readers.
 - **FR-006**: Accept MUST apply the candidate as one undo step labelled "Energy candidate: <section>", and MUST be
   refused, leaving the song unchanged, when the song changed since the candidate was made.
