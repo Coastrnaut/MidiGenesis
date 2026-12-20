@@ -6,6 +6,17 @@
 **Input**: MG-2635 extends passed MG-670 (rule-8, source R8-362). Lead brief scope: AC-1 "show which decision regenerate
 saved plan @ take-history", test backlog.r8_362.ac01. ACs 2-8 stay open (residual after MG-670).
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: What makes two versions hold the "same plan"? → A: Both have an attached plan with the same plan hash; a version
+  with no plan, a stale plan or a different hash ends the run. (FR-001.)
+- Q: Does the MCP tool plan.replay also report the saving decision? → A: No, it replays plan text only (no workspace);
+  this part changes `studio reproduce` only. (Assumptions.)
+- Q: Does the reason text appear verbatim? → A: Yes, the reason recorded with the version (at most 2000 bytes, already
+  stored without transcripts or credentials). (FR-001.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which decision saved the plan being replayed (Priority: P1)
@@ -49,7 +60,7 @@ head and the first version.
 
 - **FR-001**: For workspace sources, the reproduce report MUST include `plan_saved_by`: `{revision, sequence, author,
   reason, operation, plan_hash, carried_forward, complete}` for the earliest version of the unbroken first-parent run,
-  ending at the replayed version, whose attached plan has the replayed version's plan hash.
+  ending at the replayed version, whose attached plan has the replayed version's plan hash (a version with no plan, a stale plan or another hash ends the run). The reason is the text recorded with the version.
 - **FR-002**: `operation` MUST be the recorded operation of that version ("create" or the change kind) when its
   attribution can be read, else "unknown".
 - **FR-003**: File-source reports MUST NOT change.
@@ -70,4 +81,5 @@ head and the first version.
 
 - "Regenerate" is the replay of the stored plan (`studio reproduce`); "take history" is the song's version history.
 - The author and reason are the ones already recorded with the version (no transcripts, prompts or credentials).
+- The MCP tool plan.replay is unchanged (it has no workspace source).
 - ACs 2-8 of the ledger entry are not in this part and stay open.
