@@ -10,6 +10,19 @@
 only backup holding a version id. Test backlog.cap_0542c.ac01_thin_backup_retention_tiers [fail: Thinning removes a backup
 that is the only holder of a version id.]"
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: May the space-limit rule still remove a backup that its tier keeps? → A: Yes, as today: after thinning, the space
+  rule removes the oldest staying scheduled backups first, never the newest and never a unique holder.
+- Q: Is the age of a backup measured from the planning time or from the newest backup? → A: From the planning time (the
+  scheduler's tick time), so a song left closed for a month thins by calendar age when it reopens.
+- Q: Are tiers saved with the song or offered in the studio or command line? → A: No. They are a scheduler policy value
+  set by the host; the studio and command line keep the keep-count setting (no stored format change).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Recent backups dense, older ones sparse (Priority: P1)
