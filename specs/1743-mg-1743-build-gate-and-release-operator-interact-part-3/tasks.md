@@ -30,7 +30,7 @@
 
 - [X] T009 Register `backlog.cap_0272.ac03_run_from_freeze_record` (same script, `-DCASES=freeze_record`, own WORK folder, LABELS evidence, TIMEOUT 900) in tests/evidence/CMakeLists.txt and add its sorted row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [X] T010 Reconfigure, build mg_evidence, mg_evidence_poll, mg_evidence_standin_cli, mg_core_tests and mg_repo_check; regenerate the interface index (tests/governance/interface_index) and check it prints 0 defects
-- [ ] T011 Run the targeted tests: `backlog.cap_0272.ac03_run_from_freeze_record`, `evidence.run_preflight_selftest`, `governance.(interface_index|r6_test_honesty|gate_core_step_dropped_list)`; run `mg_repo_check cmake-script-policy`
+- [X] T011 Run the targeted tests: `backlog.cap_0272.ac03_run_from_freeze_record`, `evidence.run_preflight_selftest`, `governance.(interface_index|r6_test_honesty|gate_core_step_dropped_list)`; run `mg_repo_check cmake-script-policy`
 
 ## Dependencies
 
