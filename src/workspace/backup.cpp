@@ -219,9 +219,9 @@ Result<BackupCopyStore> openBackupCopy(const std::string& file, const StoreOpene
         return R::fail("ws.backup.io", "a temporary folder for checking an older copy cannot be made");
     out.scratch = u8string(dir);
     out.upgradedFrom = from;
-    if (!fs::copy_file(u8path(file), dir / "workspace.sqlite", fs::copy_options::none, ec) || ec)
+    if (!fs::copy_file(u8path(file), dir / "older-copy.sqlite", fs::copy_options::none, ec) || ec)
         return R::fail("ws.backup.io", "an older backup copy cannot be copied for checking");
-    auto upgraded = open(u8string(dir / "workspace.sqlite"), false);
+    auto upgraded = open(u8string(dir / "older-copy.sqlite"), false);
     if (!upgraded.ok()) return upgraded.error();
     out.store = std::move(upgraded).take();
     return out;
