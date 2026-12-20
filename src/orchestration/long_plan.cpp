@@ -146,7 +146,10 @@ OutlinePlanResult planByOutline(const PlanDraft& base, ai::ModelProvider& provid
         req.system = outlineReq.system;
         req.reasoning = outlineReq.reasoning;
         req.maxTokens = options.detailMaxTokens;
-        req.turns.push_back(ai::ChatTurn{"user", detail.value(), {}, {}, {}});
+        ai::ChatTurn turn;
+        turn.role = "user";
+        turn.text = detail.value();
+        req.turns.push_back(turn);
         std::string text;
         if (!send(req, OutlinePlanStep{"detail", w.name, w.sections, {}, {}}, kOutlineStopDetailTruncated, text)) return out;
         std::string found;

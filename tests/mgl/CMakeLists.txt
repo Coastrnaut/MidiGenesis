@@ -298,6 +298,12 @@ target_link_libraries(prompt_kit_lessons_check PRIVATE mg_core)
 mg_apply_flags(prompt_kit_lessons_check)
 add_test(NAME ai.prompt_kit_lessons COMMAND mg_core_tests prompt_kit_lessons_check)
 set_tests_properties(ai.prompt_kit_lessons PROPERTIES PASS_REGULAR_EXPRESSION "prompt_kit_lessons_check: OK" TIMEOUT 300)
+# MG-1974: a long plan by outline first, then one request per harmony (planted provider with a reply allowance).
+mg_test_program(mg_core_tests long_plan_outline_check "${CMAKE_CURRENT_LIST_DIR}/long_plan_outline_check.cpp")
+target_link_libraries(long_plan_outline_check PRIVATE mg_core)
+mg_apply_flags(long_plan_outline_check)
+add_test(NAME ai.long_plan_outline COMMAND mg_core_tests long_plan_outline_check)
+set_tests_properties(ai.long_plan_outline PROPERTIES PASS_REGULAR_EXPRESSION "long_plan_outline_check: OK" TIMEOUT 300)
 
 # MG-3546: CHANNELS REPEAT, more than 15 melodic tracks in a plan and in a song made from eight bars. Written and compiled, not run.
 mg_test_program(mg_core_tests mgl_repeat_channels_check core_standalone/mgl_repeat_channels_check.cpp)
