@@ -72,6 +72,8 @@ over the loop end is released at the loop end, so no note hangs across the wrap.
 - A note that started before the loop start is not struck in the loop (only notes that start in the region belong to it).
 - Losing the device during looped playback stops it and reports the loss as today; nothing is reopened.
 - Queuing a second change before the wrap replaces the first; only the latest is applied.
+- Queuing a change on the external output when it is not looping is refused (`midi.not_looping`); queuing in the preview by a
+  transport user that does not hold the transport is refused (`transport.not_owner`).
 - A swap in the preview needs the new version to have the same sample format; a streamed (very long) song refuses a queued swap
   (`transport.swap_unsupported`) and keeps playing.
 
@@ -83,7 +85,8 @@ over the loop end is released at the loop end, so no note hangs across the wrap.
   exactly at the next loop start; samples before that point stay the old version.
 - **FR-002**: Applying a queued change MUST NOT stop, pause or restart playback, and MUST NOT re-render on the next claim of the same content.
 - **FR-003**: Queuing without a loop MUST be refused with `transport.no_loop`; for streamed material with `transport.swap_unsupported`.
-- **FR-004**: The external MIDI output MUST offer looped playback of a region: each pass sends the region's messages from the loop start; notes
+- **FR-004**: The external MIDI output MUST offer looped playback of a region on the output the musician chose (nothing is opened
+  automatically): each pass sends the region's messages from the loop start; notes
   that start at or after the loop end and controller changes at or after the loop end are never sent.
 - **FR-005**: A note that starts in the region and ends after the loop end MUST get its note-off at the loop end; at every wrap the output MUST
   have no sounding note before the next pass starts.
