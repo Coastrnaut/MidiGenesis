@@ -49,3 +49,12 @@ fixed: FR numbering order).
 - [x] CHK022 - Does SC-001a name the planted test and each of cases a, b and c with its expected result? [Measurability, Spec §SC-001a]
 - [x] CHK023 - Is the observed bug (114/139, development.transformation_diversity, empty detail) recorded as the motivating evidence with its source? [Traceability, Spec §Clarifications b]
 - [x] CHK024 - Is the superseded strict clarification marked as superseded rather than left contradicting FR-007? [Conflict, Spec §Clarifications]
+
+## Research ruling on 9b87a68b48 (2026-12-20)
+
+- [x] CHK025 - Does FR-003 state one case-b behaviour, with the edit-gate function failing the row and never reporting it as pass? [Consistency, Spec §FR-003]
+- [x] CHK026 - Do User Story 3 scenario 3, the Edge Cases and the superseded editGates clarification agree with the amended FR-003? [Conflict, Spec §User Story 3, §Edge Cases, §Clarifications]
+- [x] CHK027 - Is the text line for unmeasured gate terms specified (side, code, metric, parent measured or not)? [Clarity, Spec §FR-009]
+- [x] CHK028 - Is the gate_terms_all_unmeasured flag defined for each side, with when it is written and that it does not refuse? [Completeness, Spec §FR-010]
+- [x] CHK029 - Does SC-001b name the CLI test, the parent/edit pair and the expected exit code and reason for case b? [Measurability, Spec §SC-001b]
+- [x] CHK030 - Is SC-003's source (research's next §9 rerun) stated, so it is not expected from this branch? [Traceability, Spec §SC-003]
