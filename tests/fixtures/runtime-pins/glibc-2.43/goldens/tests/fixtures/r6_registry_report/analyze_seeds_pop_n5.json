@@ -855,7 +855,7 @@
     "kind": "descriptor",
     "known": 5,
     "mean": 0.23075005466899584,
-    "sd": 0.0025633253040239223,
+    "sd": 0.0025633253040239037,
     "unknown": 0,
     "unknown_all": false
    },
@@ -1432,7 +1432,7 @@
     "unknown_all": false
    },
    {
-    "ci_high": 0.21897309339548493,
+    "ci_high": 0.21897309339548499,
     "ci_low": 0.2176303090495178,
     "evidence_status": "unchecked",
     "family": "audio",
@@ -1440,7 +1440,7 @@
     "kind": "descriptor",
     "known": 5,
     "mean": 0.21834597102982048,
-    "sd": 0.0008969592822027871,
+    "sd": 0.000896959282202798,
     "unknown": 0,
     "unknown_all": false
    },

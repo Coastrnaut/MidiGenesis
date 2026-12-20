@@ -898,7 +898,7 @@ std::vector<Mutation> mutations(const std::string& feature, const std::string& c
         miss = false;
         add("SCHEMA", "wrong file name", replace("`0003_provider_audit.sql`", "`0003_audit.sql`", &miss), miss);
         miss = false;
-        add("SCHEMA", "wrong current version", replace("current schema version is **10**", "current schema version is **9**", &miss), miss);
+        add("SCHEMA", "wrong current version", replace("current schema version is **11**", "current schema version is **10**", &miss), miss);
         out.push_back({"SCHEMA", "new migration not documented", Mutation::NewMigration, clean});
     } else if (feature == "MG-573") {
         out.push_back({"OBSOLETE", "unknown menu path", Mutation::Text, common[0].text});
