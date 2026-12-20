@@ -148,6 +148,19 @@ const char* kPlanLessonsV1 =
     "- steps_and_skips: " MG_LESSON_STEPS MG_LESSON_SOURCE "\n"
     "- chant_contour: " MG_LESSON_CONTOUR MG_LESSON_SOURCE;
 
+// MG-1974: a long plan in pieces: the outline first (every section names its harmony), then each harmony alone.
+const char* kPlanOutlineV1 =
+    "This song is long, so write the plan in two steps. Now write only the outline: the complete MGL plan without any "
+    "HARMONY statement. Every SECTION names the harmony it uses with HARMONY <name> inside its braces; give sections "
+    "that should share chords the same name. Each HARMONY <name> { ... } statement will be asked for separately. Reply "
+    "with the outline MGL only.";
+const char* kPlanDetailV1 =
+    "Here is the outline of your plan:\n"
+    "{{OUTLINE}}\n"
+    "\n"
+    "Write only the statement HARMONY {{HARMONY_NAME}} { ... } used by: {{SECTIONS}}. Bars are separated by |. Reply "
+    "with that one MGL line only.";
+
 // ---- melody hooks (v1: MG-202 melody specialist; v2: lab K5 docs/lab/prompt-kit/05-s2-hook-themes.md) ----
 const char* kMelodySystemV1 =
     "You are the melody specialist role of an offline-first MIDI composition tool. Propose original short hooks as scale degrees "
@@ -412,9 +425,11 @@ std::vector<PromptEntry> buildCatalogue() {
         {"melody.hooks.system", 2, "melody hooks with chords per beat and the K5 melody rules", kLabHooks, kMelodySystemV2},
         {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", kLabHooks, kMelodyUserV2},
         {"plan.channels", 1, "added to the plan prompt when the person chose more than 15 layers", "MG-3546", kPlanChannelsV1},
+        {"plan.detail", 1, "long plan: one harmony statement asked on its own after the outline", "MG-1974", kPlanDetailV1},
         {"plan.layers", 1, "added to the plan prompt when the person chose a number of layers", "MG-3538", kPlanLayersV1},
         {"plan.lessons", 1, "advisory songs2 register and texture lessons, added only when opted in", "MG-1975", kPlanLessonsV1},
         {"plan.names.user", 1, "added to the plan request: a harmony name is declared before it is used", "MG-3553", kPlanNamesV1},
+        {"plan.outline", 1, "long plan: the outline without harmony statements, asked first", "MG-1974", kPlanOutlineV1},
         {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
         {"plan.repair", 3, "plan repair turn: v2 plus the hard/soft conflict set and the rejected plan", "MG-1964", kPlanRepairV3},

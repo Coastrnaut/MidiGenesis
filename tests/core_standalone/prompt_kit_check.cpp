@@ -50,9 +50,11 @@ const Pin kPins[] = {
     {"melody.hooks.system", 2, "7963bc861dfca0427617ca0072f4e73d9a1178a161713e8ac587b9cfad31a718"},
     {"melody.hooks.user", 2, "0bfcf911aad532655620961baeb24d49fe344ec50f568d1f35a8f49ad76bf003"},
     {"plan.channels", 1, "0b66899d0c3396227f5847baf362a3198093e0998ef255241dd44c96bdd13e98"},
+    {"plan.detail", 1, "0000000000000000000000000000000000000000000000000000000000000000"},
     {"plan.layers", 1, "f0721d871bedec8a371fc389d0b33fb03bba6f5bb6dbffb0396b456441a01bda"},
     {"plan.lessons", 1, "0000000000000000000000000000000000000000000000000000000000000000"},
     {"plan.names.user", 1, "9e7bd0b8bd7c72b8fe9785a3775d549c7f75ab4f3cb7c33de47341040b451f5b"},
+    {"plan.outline", 1, "0000000000000000000000000000000000000000000000000000000000000000"},
     {"plan.repair", 1, "31d64cba3b4c771aed5dc704e213185de5c58856656b486c00c1e955f5ef1edf"},
     {"plan.repair", 2, "dec69b6852861a8af1d4af58bad63cc710cca98c041a7f39d7c166013334980c"},
     // MG-1964: the repair turn with the hard/soft conflict set and the rejected plan (new; no earlier pin changed).
