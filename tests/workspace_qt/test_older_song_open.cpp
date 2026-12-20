@@ -18,6 +18,7 @@
 #include <functional>
 #include <iterator>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -118,15 +119,23 @@ using SongPrint = std::map<std::string, VersionPrint>;  // by revision id
 
 SongPrint printOf(WorkspaceStore& store) {
     SongPrint out;
-    auto rd = store.read();
-    if (!rd.ok()) return out;
-    auto history = buildHistoryManifest(*rd.value());
-    if (!history.ok()) return out;
+    const auto fail = [&](const char* step, const mg::Error& e) {
+        qWarning("printOf %s: %s: %s", step, e.code.c_str(), e.message.c_str());
+        return SongPrint{};
+    };
+    std::optional<HistoryManifest> history;
+    {
+        auto rd = store.read();
+        if (!rd.ok()) return fail("read", rd.error());
+        auto h = buildHistoryManifest(*rd.value());
+        if (!h.ok()) return fail("history", h.error());
+        history = h.value();
+    }
     auto svc = WorkspaceService::open(store);
-    if (!svc.ok()) return out;
+    if (!svc.ok()) return fail("open", svc.error());
     for (const auto& r : history->revisions) {
         auto snap = svc->snapshotAt(r.id);
-        if (!snap.ok()) continue;
+        if (!snap.ok()) return fail("snapshotAt", snap.error());
         out[r.id] = VersionPrint{r.envelope, r.score, midiBytes(snap->envelope.score)};
     }
     return out;
