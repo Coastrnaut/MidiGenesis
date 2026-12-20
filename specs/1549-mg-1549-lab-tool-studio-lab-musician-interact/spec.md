@@ -6,6 +6,22 @@
 **Input**: CAP-0185 (lab tool, musician interact): AC-1 preview audio fast and song unchanged, AC-2 preview non-blocking
 and cancellable, AC-3 transition window setting used.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md, reported in the agent's summary.
+
+- Q: With an N-bar window, what does thinning compare? → A: the N bars before the boundary against the N bars before
+  them (cut at bar 1); with nothing before the window it is not evaluated (reason no_window_before), as today.
+- Q: Where is the window length set? → A: as an option of the transition detectors (the analysis that every album and
+  lab check calls), reported in each boundary of the report as `window_bars`; the default report keeps its schema and
+  bytes, so the field appears only when the window is not 1.
+- Q: Which transport role does the audition use? → A: the instrument-preview role the transport already has for short
+  auditions, so song playback and candidate auditions take it back as they do today.
+- Q: How is "within 1 s" measured? → A: from the click to the transport reporting playback started, for the default
+  preview length, with the real preview generator (not a slow test stand-in).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear a generator before using it (Priority: P1)
@@ -52,12 +68,13 @@ not found in the last bar only, with a 2-bar window they are.
 
 1. **Given** the default settings, **When** the detectors run, **Then** their results are identical to today's.
 2. **Given** a 2-bar window and a planted thinning, sweep and ramp across the last two bars before a boundary,
-   **When** the detectors run, **Then** each is detected and reports the window length it used.
+   **When** the detectors run, **Then** each is detected and the boundary reports `window_bars` 2.
 3. **Given** a window length outside 1..8 bars, **When** it is set, **Then** it is refused with a clear message.
 
 ### Edge Cases
 
-- A window that reaches before bar 1 is cut at bar 1.
+- A window that reaches before bar 1 is cut at bar 1; thinning then has nothing to compare with and is not evaluated
+  when the window starts at bar 1.
 - Auditioning with no transport (headless tool use) previews notes only and says that audio is unavailable.
 - Auditioning while a candidate audition plays: the preview takes over the transport like any other audition.
 - A cancelled preview that finishes later is discarded.
@@ -76,7 +93,8 @@ not found in the last bar only, with a 2-bar window they are.
 - **FR-006**: The transition detectors MUST accept a window length in whole bars, 1..8, default 1, and look for
   thinning, sweep and ramp over that window before the boundary.
 - **FR-007**: With the default window the detectors' results MUST be identical to the current behaviour.
-- **FR-008**: Each detection MUST report the window length used.
+- **FR-008**: A report made with a window other than 1 MUST give `window_bars` on each boundary; the default report is
+  byte-identical to the current one.
 
 ### Key Entities
 
