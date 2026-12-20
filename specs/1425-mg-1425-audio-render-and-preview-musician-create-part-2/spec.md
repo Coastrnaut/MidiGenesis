@@ -67,7 +67,8 @@ over the loop end is released at the loop end, so no note hangs across the wrap.
 
 ### Edge Cases
 
-- A loop shorter than one millisecond, or with the end at or before the start, is refused (`transport.bad_loop` / `midi.bad_loop`).
+- A loop shorter than one millisecond, or with the end at or before the start, is refused on the external output (`midi.bad_loop`); in the preview such a loop is cleared, so a queued change is refused with
+  `transport.no_loop`.
 - A loop region with no note starting in it is refused as empty (`midi.empty`), as today for a song with no notes.
 - A note that started before the loop start is not struck in the loop (only notes that start in the region belong to it).
 - Losing the device during looped playback stops it and reports the loss as today; nothing is reopened.
