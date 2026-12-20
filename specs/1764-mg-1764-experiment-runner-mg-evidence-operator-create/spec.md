@@ -110,7 +110,8 @@ than feeding it to the cell.
   not run.
 - **FR-003**: Before the operation starts, the cell's `started` journal line MUST carry `workspace` (relative path),
   `cache` (relative path) and `workspace_listing_sha256`: the sha256 of the folder's listing, one line per entry
-  `<relative path>\t<dir|bytes>\t<sha256 or ->` in byte order, LF-terminated.
+  `<relative path>\t<dir|bytes>\t<sha256 or ->` (paths relative to the cell folder, `/` separators) in byte order,
+  LF-terminated; `workspace` and `cache` are relative to the run folder with `/` separators.
 - **FR-004**: After the cell ends, its whole folder (workspace and cache) MUST be removed before the next cell starts, so no
   later cell can find an earlier cell's candidate through its workspace or cache.
 - **FR-005**: `kit replay` MUST check every receipt it feeds to a cell: the receipt's recorded attempt id MUST equal the
