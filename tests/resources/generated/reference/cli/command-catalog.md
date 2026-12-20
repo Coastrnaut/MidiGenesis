@@ -5883,16 +5883,10 @@ Output schema (`result`):
                 "type": "string"
               },
               "original": {
-                "type": [
-                  "number",
-                  "null"
-                ]
+                "description": "number, or null when unknown (never 0)"
               },
               "reread": {
-                "type": [
-                  "number",
-                  "null"
-                ]
+                "description": "number, or null when unknown (never 0)"
               }
             },
             "required": [
