@@ -38,6 +38,7 @@ std::string_view fallbackReasonId(FallbackReason r) {
         case FallbackReason::ConsentRevoked: return "consent_revoked";
         case FallbackReason::SwitchRefused: return "switch_refused";
         case FallbackReason::NotConfigured: return "not_configured";
+        case FallbackReason::ConsentDeclined: return "consent_declined";
     }
     return "connection_failed";
 }
@@ -75,6 +76,9 @@ Words wordsFor(FallbackReason r) {
         case FallbackReason::NotConfigured:
             return {"No AI provider is set up yet, so the studio continues offline with its own algorithms.",
                     "Connect Claude with an API key or start a local model server, then connect."};
+        case FallbackReason::ConsentDeclined:
+            return {"Network use was not allowed, so nothing was sent. The studio composes offline with its own algorithms.",
+                    "Choose Continue offline to make the song now, or allow network use the next time you ask for AI."};
     }
     return {"The studio continues offline.", "Connect again to use AI generation."};
 }

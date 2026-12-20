@@ -7,3 +7,10 @@ target_link_libraries(local_request_status_check PRIVATE mg_core)
 mg_apply_flags(local_request_status_check)
 add_test(NAME backlog.r8_026.ac01 COMMAND mg_core_tests local_request_status_check)
 set_tests_properties(backlog.r8_026.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "local_request_status_check: OK" TIMEOUT 300)
+
+# MG-2574 (R8-301, extends MG-585): a declined consent prompt is an announced consent_declined fallback.
+mg_test_program(mg_core_tests online_offer_consent_declined_check core_standalone/online_offer_consent_declined_check.cpp)
+target_link_libraries(online_offer_consent_declined_check PRIVATE mg_core)
+mg_apply_flags(online_offer_consent_declined_check)
+add_test(NAME core.online_offer_consent_declined COMMAND mg_core_tests online_offer_consent_declined_check)
+set_tests_properties(core.online_offer_consent_declined PROPERTIES PASS_REGULAR_EXPRESSION "online_offer_consent_declined_check: OK" TIMEOUT 300)
