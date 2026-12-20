@@ -1,0 +1,16 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "g005-mock-two",
+  "question": "Does a replay refuse a recorded response that belongs to another cell?",
+  "brief_set": {"id": "dev-one", "version": 1},
+  "seeds": [3, 4],
+  "design": {"unit": "brief_seed", "pairing": "brief_seed"},
+  "arms": [
+    {"id": "reply", "operation": "mock_reply", "version": 1, "params": {}}
+  ],
+  "checks": ["reply-present"],
+  "analysis": {"primary": "reply-present", "method": "count"},
+  "outputs": {"midi": false, "blind_packet": false},
+  "requested_mode": "mock",
+  "requested_budget_usd": "0"
+}

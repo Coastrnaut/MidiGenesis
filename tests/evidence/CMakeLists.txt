@@ -650,3 +650,14 @@ add_test(NAME backlog.cap_0488.ac01_append_attempt_attempt_ledger
                  "-DWORK=${CMAKE_BINARY_DIR}/evidence/g005_attempt_ledger" -P "${CMAKE_CURRENT_LIST_DIR}/g005/ledger.cmake")
 set_tests_properties(backlog.cap_0488.ac01_append_attempt_attempt_ledger PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "attempt ledger: OK")
+# MG-1764: fresh private folder and cache per kit cell, and replay refusing another cell's receipt; the test executable
+# mg_evidence_g005 adds the test-only operation cell_peek/1 (never in the shipped catalog).
+add_executable(mg_evidence_g005 "${CMAKE_CURRENT_LIST_DIR}/g005/g005_main.cpp")
+target_link_libraries(mg_evidence_g005 PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_g005)
+add_test(NAME backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence_g005>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/g005"
+                 "-DKIT=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/g005_cells"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/g005/cells.cmake")
+set_tests_properties(backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "fresh isolated workspace: OK")

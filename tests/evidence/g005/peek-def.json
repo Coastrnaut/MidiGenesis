@@ -1,0 +1,16 @@
+{
+  "schema": "mg.kit.definition/1",
+  "id": "g005-peek",
+  "question": "Does every cell start in a fresh private folder with its own cache?",
+  "brief_set": {"id": "dev-three", "version": 1},
+  "seeds": [3],
+  "design": {"unit": "brief_seed", "pairing": "brief_seed"},
+  "arms": [
+    {"id": "peek", "operation": "cell_peek", "version": 1, "params": {}}
+  ],
+  "checks": ["reply-present"],
+  "analysis": {"primary": "reply-present", "method": "count"},
+  "outputs": {"midi": false, "blind_packet": false},
+  "requested_mode": "mock",
+  "requested_budget_usd": "0"
+}
