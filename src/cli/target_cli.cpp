@@ -25,7 +25,8 @@ int targetUsage() {
                  "The hook gate of a check is measured: a --hook-check record, else v1's hook notes (--hook-lock, or the plan's\n"
                  "\"hook\": {\"lead\", \"ids\"}) matched against V4 by lane, onset and duration; else it fails (hook_not_measured).\n"
                  "  A V4 gate the rules configure but the check cannot measure refuses with <gate>_not_measured; one the rules leave\n"
-                 "  out reports not_configured.\n"
+                 "  out reports not_configured. A gate term V1 cannot measure is not applied: it is listed under the gate_term row's\n"
+                 "  not_measured on both sides; one V1 measures and V4 cannot refuses with gate_term_not_measured.\n"
                  "--note-count-floor N: notes a lane-section may always change by (default: the rules file's, else 1; 0 = literal 15%).\n";
     return 2;
 }

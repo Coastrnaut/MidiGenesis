@@ -48,3 +48,7 @@ T002 → T003 → T004, T005, T006; T008 any time; T010 → T011 → T013 (T012 
 ## Implementation strategy
 
 US1 first (the field case), then the general switch tests, then the unchanged readers.
+
+## Phase 8: Convergence
+
+- [ ] T015 State the research §25 gate-term rule (a term the parent cannot measure is named under not_measured and not applied; one lost in the edit refuses as gate_term_not_measured) in the help of src/cli/target_cli.cpp and in docs/cli/README.md per FR-005, FR-007 (partial)

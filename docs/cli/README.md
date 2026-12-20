@@ -450,7 +450,7 @@ gate. The gate lists every zero by reason
 else matches v1's hook notes (from `--hook-lock`, an MG-3687 lock over v1's own sidecar, or the plan's
 `"hook": {"lead": LANE, "ids": [logical ids]}`) against v4 by lane, onset and duration, a missing or re-pitched hook note
 failing it; with neither it fails with `hook_not_measured`. Every v4 gate the rules configure but the check cannot
-measure refuses the same way, with `<gate>_not_measured` (MG-3725); a gate the rules leave out reports `not_configured`. The genre is `--genre`, else the chart's dialect, else the file's own, resolved through
+measure refuses the same way, with `<gate>_not_measured` (MG-3725); a gate the rules leave out reports `not_configured`. A gate term the parent cannot measure is not applied to the edit; it is listed under the `gate_term` row's `not_measured` key on both sides. A term the parent measures and the edit cannot refuses with `gate_term_not_measured`. The genre is `--genre`, else the chart's dialect, else the file's own, resolved through
 the file's alias table. Exit 0 on a pass (v4 CHART at or above the file's threshold), 5 on a fail, 2 usage, 3 input or rules
 error. `midigenesis target score FILE --rules RULES.json` scores one song with the song-level reasons only. Both
 commands also score each section (the parent's map in a check, the song's own in a score) and, for every family below
