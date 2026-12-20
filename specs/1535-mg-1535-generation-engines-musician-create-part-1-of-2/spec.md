@@ -11,6 +11,16 @@ MG-283). AC-1: accompaniment generated against a played part follows the played 
 notes. Test `backlog.cap_0180.ac01_accompaniment_follows_played_tempo` [fail: the accompaniment plays at a fixed
 120 BPM whatever the input tempo].
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04).
+
+- Q: Does the accompaniment get its own key, or the played song's? → A: The played song's key (and key changes); the harmonizer reads the key at the first played bar.
+- Q: Should existing tracks other than the played part be kept? → A: No. The accompaniment song holds the played part, the chord track and the bass track only; other tracks of the played song are left out (the caller can merge).
+- Q: Which harmonic grammar and split rule apply by default? → A: The MG-1469 defaults (grammar pop, two chords per bar allowed), selectable by option.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Accompaniment at the tempo I played (Priority: P1)
@@ -82,6 +92,8 @@ chords whose tones hold every strong-beat played note, and a bass whose notes ar
   (default 36..52).
 - **FR-005**: Refusals MUST be explicit: `accompany.unknown_track`, `accompany.empty_part`, `accompany.unpitched_part`,
   and the harmonizer's own codes.
+- **FR-008**: The accompaniment song MUST use the played song's key and key changes, and hold only the played part, the
+  chord track and the bass track (other tracks of the played song are left out).
 - **FR-006**: The result MUST report the number of chord spans, the share of strong-beat played notes that are chord
   tones, and the tempo of the first bar.
 - **FR-007**: Deterministic (no random draws); part of the Qt-free core.
