@@ -11,6 +11,22 @@ edited MIDI file creates a candidate against the revision it was exported from, 
 added, removed, changed; controllers; tempo), and never overwrites the current revision. Test
 core.candidate.reimport_against_origin."
 
+## Clarifications
+
+### Session 2026-12-20
+
+Resolved with reversible defaults under the standing autonomy rule, no owner question.
+
+- Q: How are tracks of the file matched to tracks of the origin when counting? → A: By position, as both are read by the
+  same MIDI reader (the origin through its own MIDI export), so names and roles the file cannot hold do not count.
+- Q: When is a note "changed" rather than removed and added? → A: Same track, start tick and pitch with a different
+  length or velocity; notes are paired one to one in start, pitch order, and leftovers count as added or removed.
+- Q: What counts as a controller event? → A: Every control event of a track (controllers, program changes, pitch bend,
+  aftertouch), compared by track, tick, type and values; a moved or changed event counts as one removed plus one added.
+- Q: How are tempo changes counted? → A: Over the tempo map: an event at a tick with a new value, a new tick or a tick
+  that disappeared each count as one tempo change.
+- Q: What is the draft branch called? → A: `reimport/<file stem>`, then `reimport/<file stem>-2`, `-3`, ... when taken.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Bring an edited MIDI file back as a candidate (Priority: P1)
@@ -64,14 +80,14 @@ whose parent is A, and the counts match the planted edits.
   version, recorded as a file import by the person, and MUST NOT move the head of any existing branch.
 - **FR-002**: The origin MUST be the version the person names (version id, branch or named version), or, when none is
   named, the version recorded in the export manifest `<file stem>.manifest.json` beside the file.
-- **FR-003**: The result MUST report, against the origin: notes added, notes removed, notes changed (same track, start
-  and pitch with a different length or velocity), controller events added and removed, and tempo changes (tempo events
+- **FR-003**: The result MUST report, against the origin: notes added, notes removed, notes changed (same track by position,
+  start and pitch with a different length or velocity), controller events added and removed, and tempo changes (tempo events
   added, removed or changed), plus the origin, the new branch and the new version.
 - **FR-004**: A file with the same music as the origin's own MIDI export MUST be refused as unchanged; a missing or
   unknown origin, an unreadable file and an origin with locks MUST be refused with their own codes; a refusal stores
   nothing.
-- **FR-005**: The draft branch name MUST be derived from the file name and be unique in the song; a second import of the
-  same file gets a numbered name.
+- **FR-005**: The draft branch MUST be named `reimport/<file stem>`, or `reimport/<file stem>-N` with the smallest
+  N >= 2 that is free in the song.
 - **FR-006**: The existing MG-1392 re-import that commits on a branch MUST keep its behaviour and output.
 
 ### Key Entities
