@@ -64,7 +64,7 @@ refusal of contact.
 
 **Acceptance Scenarios**:
 
-1. **Given** the policy in Accepted mode for a provider, **When** consent is declined, **Then** mode becomes Fallback with
+1. **Given** the policy in Offered, Accepted or Connected mode for a provider, **When** consent is declined, **Then** mode becomes Fallback with
    one `consent_declined` announcement naming the provider and the offline suggestion; contact stays refused.
 2. **Given** the policy already in Fallback for `consent_declined`, **When** consent is declined again, **Then** no second
    announcement is added.
