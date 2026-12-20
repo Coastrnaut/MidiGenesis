@@ -80,8 +80,9 @@ below a groove on one scale, and the shortlist holds the best of each class.
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: Drum-role candidates MUST be ranked within their class (`drum_fill` or `drum_groove`); other candidates
-  keep one class; a candidate's report entry states its class when it has one.
+- **FR-001**: When a cycle holds drum-role candidates of both classes, they MUST be ranked within their class
+  (`drum_fill` or `drum_groove`) and other candidates form a third class; otherwise the cycle keeps one ranking. A
+  candidate's report entry states its class when it has one.
 - **FR-002**: The shortlist MUST interleave the class rankings by rank (grooves first on a tie) and keep the cap of 5.
 - **FR-003**: The shortlist MUST NOT admit a candidate whose strategy already holds a slot with equal measured values.
 - **FR-004**: The report MUST list dead zones (JSON `deadZones`, Markdown section) as defined in User Story 3.
