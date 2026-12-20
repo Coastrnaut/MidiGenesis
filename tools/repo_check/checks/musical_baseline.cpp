@@ -252,7 +252,7 @@ Measure measure(const fs::path& dump, const Case& c) {
         return m;
     }
     long tempoEvents = 0;
-    long division = (*j)["division"].asInt(480);
+    long division = static_cast<long>((*j)["division"].asInt(480));
     if (division <= 0) division = 480;
     std::vector<Meter> meters;
     std::vector<std::pair<long, std::string>> markers;
