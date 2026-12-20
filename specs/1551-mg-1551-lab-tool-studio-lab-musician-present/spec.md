@@ -21,6 +21,22 @@ Nearest: MG-440, MG-500, MG-114, MG-1073, MG-093; builds on `studio lab rank` (M
 **Out of scope**: AC-2 (brief key, tempo and metre adherence) is merged into CAP-0130 and has no acceptance here. The
 studio window (Qt) is not changed; "the studio" here is the `studio` command family that the studio and agents call.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md, reported in the agent's summary.
+
+- Q: In which direction does a profile weight rank a metric? → A: "more is better" for every weight, the same default as
+  `--objectives id:weight`; a profile's target values are not turned into target objectives here (scoring with targets
+  stays the composite score's job, unchanged).
+- Q: What exactly does the regenerate offer name? → A: the same song compiled again at the next compile seed
+  (`studio lab critique-loop --song FILE --mode a1 --compile-seed N+1 --seed S`), because the A1 refine starts from the
+  compiled notes and a new compile seed regenerates them from the same plan; the message says no note changed.
+- Q: How are positions written in a reversal? → A: 1-based positions in the ranker's order, previous and current, plus
+  the two candidate ids, sorted by the previous position of the first candidate, then the second.
+- Q: Do zero-weight profile entries appear? → A: yes in the disclosed list (with value 0) and not as objectives.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The ranking says whose preferences it uses (Priority: P1)
@@ -102,7 +118,7 @@ shows changed_notes 0 and a regenerate offer; on a song where it changes notes, 
 ### Functional Requirements
 
 - **FR-001**: `studio lab rank` MUST accept `--weight-profile NAME` (a genre weight profile known to the scoring module)
-  and use its weights as the ranking objectives (each metric "more is better", weight as given).
+  and use its weights as the ranking objectives (each metric "more is better", weight as given; weights of 0 are disclosed but not used).
 - **FR-002**: When a profile is used the report MUST include `weight_profile`: name, version when known, every weight
   (metric and value, sorted by metric), and the label "developer preference, not a quality score".
 - **FR-003**: The text output MUST print the profile name, the label and one line per weight.
