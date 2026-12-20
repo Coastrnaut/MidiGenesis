@@ -47,8 +47,10 @@ middle of the span, and compare with the second half note for note.
    after the span start, with the same pitch, length and velocity, and the second half has no other notes.
 2. **Given** the exact retrograde on and different note lengths in the first half (planted), **When** the retrograde is
    formed, **Then** lengths are mirrored with their notes (a long-short opening becomes a short-long ending).
-3. **Given** the exact retrograde on and an odd number of half-beat steps, **When** the engine renders, **Then** the
-   centre step's notes appear once and every other note has its mirror.
+3. **Given** the exact retrograde on and an odd number of bars (three), **When** the engine renders, **Then** the
+   middle falls inside the centre bar and every first-half note still has its exact mirror. (The engine's half-beat grid
+   always has an even number of steps, so a note centred exactly on the middle is exercised by a planted line: **Given**
+   a planted note whose midpoint is the middle, **When** the retrograde is formed, **Then** it appears once.)
 4. **Given** the exact retrograde off or not set, **When** the engine renders, **Then** the output equals today's.
 5. **Given** a value outside 0..1 or a fraction, **When** it is used, **Then** it is refused (registry range check;
    whole-number check of the shared parameter check).
@@ -69,7 +71,7 @@ middle of the span, and compare with the second half note for note.
 - **FR-003**: With 1 the second half MUST be the exact retrograde of the first half: every first-half note starting at
   offset s with length d appears again starting at offset (span - s - d), with the same pitch, length and velocity;
   first-half notes are those with 2s + d <= span; every other note is replaced by these mirrors.
-- **FR-004**: On an odd number of steps, notes on the centre step MUST appear once (they are their own mirror).
+- **FR-004**: A note whose midpoint is exactly the middle of the span MUST appear once (it is its own mirror).
 - **FR-005**: The mirror operation MUST keep durations with their notes, so it holds for any note lengths, not only
   equal ones (planted check).
 - **FR-006**: The engine catalogue (parameter list, contracts, verification matrix, strategies page) MUST list the
@@ -89,7 +91,7 @@ middle of the span, and compare with the second half note for note.
 ### Measurable Outcomes
 
 - **SC-001**: 100% of first-half notes have their exact mirror in the second half, and the second half holds nothing
-  else, on the catalogue fixture and on a three-bar (odd) input.
+  else, on the catalogue fixture (8 bars) and on a three-bar input.
 - **SC-002**: The planted mixed-length line is mirrored with its lengths (100% of notes).
 - **SC-003**: The default output fingerprint is unchanged.
 - **SC-004**: Invalid values are refused in 100% of planted cases.
