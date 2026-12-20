@@ -5,34 +5,34 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the branch is current with main and the only `--settings` producers are the files listed in plan.md (`git grep disableAllHooks -- src tests`)
+- [X] T001 Confirm the branch is current with main and the only `--settings` producers are the files listed in plan.md (`git grep disableAllHooks -- src tests`)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare `cliBuiltinPlugins()` (name plus first-seen CLI version, ordered by version then name) and `cliSettingsJson()` in include/midigenesis/ai/claude_cli.h with a comment that a new CLI version can add names
-- [ ] T003 Define the versioned list (names match `[a-z0-9-]+`, no duplicates; 2.1.332: cc-plugin-agents-md, cc-plugin-plugin-authoring, cc-plugin-privacy; 2.1.353: cc-plugin-flag, cc-plugin-flag-gate, cc-plugin-verbs) and build the compact settings text from it in src/ai/provider/claude_cli_args.cpp
+- [X] T002 Declare `cliBuiltinPlugins()` (name plus first-seen CLI version, ordered by version then name) and `cliSettingsJson()` in include/midigenesis/ai/claude_cli.h with a comment that a new CLI version can add names
+- [X] T003 Define the versioned list (names match `[a-z0-9-]+`, no duplicates; 2.1.332: cc-plugin-agents-md, cc-plugin-plugin-authoring, cc-plugin-privacy; 2.1.353: cc-plugin-flag, cc-plugin-flag-gate, cc-plugin-verbs) and build the compact settings text from it in src/ai/provider/claude_cli_args.cpp
 
 ## Phase 3: User Story 1 - A CLI cell starts with no built-in plugin loaded (P1)
 
 **Independent test**: the built command line's `--settings` value equals contracts/settings-text.md.
 
-- [ ] T004 [US1] Pass `cliSettingsJson()` after `--settings` in buildCliArgs in src/ai/provider/claude_cli_args.cpp (no other argument changes)
-- [ ] T005 [P] [US1] Update the `--settings` purpose text to name enabledPlugins in src/ai/provider/claude_cli_flags.cpp
-- [ ] T006 [US1] Update the pinned argument head to use `cliSettingsJson()` and add a settings-text test (exact contract text, six names false, disableAllHooks true, prompt still 15 stdin bytes and absent from argv) in tests/qt/test_claude_cli_invoker.cpp
+- [X] T004 [US1] Pass `cliSettingsJson()` after `--settings` in buildCliArgs in src/ai/provider/claude_cli_args.cpp (no other argument changes)
+- [X] T005 [P] [US1] Update the `--settings` purpose text to name enabledPlugins in src/ai/provider/claude_cli_flags.cpp
+- [X] T006 [US1] Update the pinned argument head to use `cliSettingsJson()` and add a settings-text test (exact contract text, six names false, disableAllHooks true, prompt still 15 stdin bytes and absent from argv) in tests/qt/test_claude_cli_invoker.cpp
 
 ## Phase 4: User Story 2 - The void rule keeps protecting the arm (P1)
 
-- [ ] T007 [US2] Keep the stream void rule "plugins" unchanged in src/ai/provider/claude_cli_stream.cpp and confirm the planted case `void_plugins.jsonl` in tests/qt/test_claude_cli_stream.cpp still voids with rule plugins (AC-1)
+- [X] T007 [US2] Keep the stream void rule "plugins" unchanged in src/ai/provider/claude_cli_stream.cpp and confirm the planted case `void_plugins.jsonl` in tests/qt/test_claude_cli_stream.cpp still voids with rule plugins (AC-1)
 
 ## Phase 5: User Story 3 - The flag change is recorded, nothing else is touched (P2)
 
-- [ ] T008 [P] [US3] Record `--settings <cliSettingsJson()>` in the studio provider's isolation flags in src/qt/claude_cli_provider.cpp
-- [ ] T009 [P] [US3] Use `cliSettingsJson()` in cliIsolationFlagText and cliLoopExtraArgs in tests/tools/real_validation.cpp
-- [ ] T010 [US3] Confirm no code writes a Claude Code settings file or runs `claude plugin` (`git grep -n "plugin disable\|settings.json" -- src`) (AC-3)
+- [X] T008 [P] [US3] Record `--settings <cliSettingsJson()>` in the studio provider's isolation flags in src/qt/claude_cli_provider.cpp
+- [X] T009 [P] [US3] Use `cliSettingsJson()` in cliIsolationFlagText and cliLoopExtraArgs in tests/tools/real_validation.cpp
+- [X] T010 [US3] Confirm no code writes a Claude Code settings file or runs `claude plugin` (`git grep -n "plugin disable\|settings.json" -- src`) (AC-3)
 
 ## Phase 6: Polish
 
-- [ ] T011 Build the CLI test targets and run `ctest -R "claude_cli|real_validation_cli|provider_factory"` through the test token, then `ctest --preset agent-ninja-product` once
+- [X] T011 Build the CLI test targets and run `ctest -R "claude_cli|real_validation_cli|provider_factory"` through the test token, then `ctest --preset agent-ninja-product` once
 - [ ] T012 Merge main, rerun the targeted tests, and record results in the report
 
 ## Dependencies
