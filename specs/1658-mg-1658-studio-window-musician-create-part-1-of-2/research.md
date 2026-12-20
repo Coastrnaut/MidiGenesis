@@ -1,7 +1,7 @@
 # Research: Audio level per bar
 
 - Decision: RMS over all channels' samples of the bar, 20*log10, floor -96 dBFS. Rationale: the acceptance text says
-  "RMS level per bar in dB"; the floor matches the studio meters (`kMeterFloorDbfs`). Alternative: LUFS (needs
+  "RMS level per bar in dB"; -96 dBFS is the 16-bit noise floor, below which a WAV export holds nothing. Alternative: LUFS (needs
   K-weighting and gating; not what was defined).
 - Decision: bar boundaries from the song's tempo map (tickToSeconds of the bar start ticks). Rationale: exact with
   tempo changes.

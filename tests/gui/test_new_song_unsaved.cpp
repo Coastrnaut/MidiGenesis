@@ -133,7 +133,7 @@ private slots:
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
             if (!box || box->objectName() != QLatin1String("newSongUnsavedBox")) return;
             seen = true;
-            saveDefault = box->defaultButton() == box->button(QMessageBox::Save);
+            saveDefault = static_cast<QAbstractButton*>(box->defaultButton()) == box->button(QMessageBox::Save);
             QTest::keyClick(box, Qt::Key_Escape);
         });
         poll.start();

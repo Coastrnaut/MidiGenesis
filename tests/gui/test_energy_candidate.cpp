@@ -50,7 +50,7 @@ std::optional<double> sectionMeasured(const Composition& c, std::size_t i) {
     return curve->sections.at(i).measuredMean;
 }
 
-std::string text(const Composition& c) { return toJson(c).dump(); }
+std::string songText(const Composition& c) { return toJson(c).dump(); }
 
 int undoDepth(StudioDocument* doc) {
     int n = 0;
@@ -118,21 +118,21 @@ private slots:
         QVERIFY(box);
         QVERIFY(box->candidate().has_value());
         QVERIFY(box->candidate()->after > box->candidate()->before);
-        QCOMPARE(text(w.document()->comp()), text(original));  // nothing changes before Accept
+        QCOMPARE(songText(w.document()->comp()), songText(original));  // nothing changes before Accept
         // Discard: the song and the undo history are unchanged.
         box->findChild<QPushButton*>(QStringLiteral("energyCandidateDiscard"))->click();
         QVERIFY(!box->candidate());
-        QCOMPARE(text(w.document()->comp()), text(original));
+        QCOMPARE(songText(w.document()->comp()), songText(original));
         QCOMPARE(undoDepth(w.document()), base);
         // Accept: one undo step, the song is the candidate.
         emit panel->generationRequested(req.value());
-        const std::string expected = text(box->candidate()->song);
+        const std::string expected = songText(box->candidate()->song);
         box->findChild<QPushButton*>(QStringLiteral("energyCandidateAccept"))->click();
-        QCOMPARE(text(w.document()->comp()), expected);
+        QCOMPARE(songText(w.document()->comp()), expected);
         QCOMPARE(undoDepth(w.document()), base + 1);
         QVERIFY(*sectionMeasured(w.document()->comp(), 0) > *sectionMeasured(original, 0));
         w.document()->undo();
-        QCOMPARE(text(w.document()->comp()), text(original));
+        QCOMPARE(songText(w.document()->comp()), songText(original));
         // Stale: the song changes after the candidate was made.
         emit panel->generationRequested(req.value());
         QVERIFY(box->candidate().has_value());
@@ -144,7 +144,7 @@ private slots:
         QString err;
         QVERIFY(!box->accept(&err));
         QCOMPARE(err, QStringLiteral("The song changed since this candidate was made; request it again."));
-        QCOMPARE(text(w.document()->comp()), text(edited));
+        QCOMPARE(songText(w.document()->comp()), songText(edited));
     }
 
     void refusals() {

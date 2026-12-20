@@ -15,7 +15,7 @@ curve panel files are not edited.
 ## Technical Context
 
 **Language/Version**: C++20; Qt 6 Widgets for the view only
-**Primary Dependencies**: export (SynthBackend, RenderOptions, meters `toDbfs`, `kMeterFloorDbfs`), core TimeMap
+**Primary Dependencies**: export (SynthBackend, RenderOptions), core TimeMap
 **Testing**: new tests/gui/test_audio_level.cpp with a stand-in SoundFont backend (fixed amplitude per bar);
 `backlog.cap_0237.ac01_audio_level_per_bar` = `mg_studio_tests test_audio_level levelsPerBar viewBesideEnergyCurve refusesWithoutSoundFont`
 **Constraints**: mg_core Qt-free; offline; render only on the explicit command; no download of FluidSynth or SoundFonts.
