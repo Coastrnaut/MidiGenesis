@@ -5874,6 +5874,7 @@ Output schema (`result`):
         },
         "rows": {
           "items": {
+            "description": "also original and reread, always present: numbers, or null when unknown (never 0)",
             "properties": {
               "changed": {
                 "description": "exactly one side unknown, or both known and unequal",
@@ -5881,18 +5882,10 @@ Output schema (`result`):
               },
               "id": {
                 "type": "string"
-              },
-              "original": {
-                "description": "number, or null when unknown (never 0)"
-              },
-              "reread": {
-                "description": "number, or null when unknown (never 0)"
               }
             },
             "required": [
               "id",
-              "original",
-              "reread",
               "changed"
             ],
             "type": "object"

@@ -1352,9 +1352,9 @@ CatalogInfo metricsCatalog() {
             "interpretation": {"type": "string", "enum": ["diagnostic, not quality"]},
             "smf_bytes": {"type": "integer", "minimum": 0}, "smf_sha256": {"type": "string"},
             "changed_count": {"type": "integer", "minimum": 0},
-            "rows": {"type": "array", "items": {"type": "object", "required": ["id", "original", "reread", "changed"], "properties": {
-                "id": {"type": "string"}, "original": {"description": "number, or null when unknown (never 0)"},
-                "reread": {"description": "number, or null when unknown (never 0)"},
+            "rows": {"type": "array", "items": {"type": "object", "required": ["id", "changed"],
+                "description": "also original and reread, always present: numbers, or null when unknown (never 0)", "properties": {
+                "id": {"type": "string"},
                 "changed": {"type": "boolean", "description": "exactly one side unknown, or both known and unequal"}}}},
             "table": {"type": "array", "items": {"type": "string"}, "description": "header, then one line per row: metric | original | re-read | changed"}}}}})js");
     c.sideEffect = "read";
