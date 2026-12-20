@@ -37,6 +37,13 @@ Autonomous defaults (reversible decisions; nobody was asked).
   composite would have put it first but the robust ranking does not.
 - Q: Unknown metric values? → A: A metric unknown on either side of a pair is left out of that pair's comparison (never
   counted as 0).
+- Q: What does a weights file look like? → A: `{"schema": "mg.evidence.composite_weights/1", "weights": {metric id:
+  weight >= 0}, "targets": {metric id: target} (optional)}`; a metric with a target fits as 1 - |value - target|, others
+  use the raw value, as in the composite.
+- Q: How large may a pool be? → A: 2 to 500 candidates (the comparison is pairwise); more is refused as
+  `evidence.composite.pool`.
+- Q: What if the named profile is a range profile (one-sided terms, no weights)? → A: Its terms are the metrics, weight 1
+  each, and the per-term fit is the profile's own term fit.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -76,7 +83,7 @@ A candidate that is better than the others on most metrics is the winner, so the
 
 ### Edge Cases
 
-- Fewer than two candidates: refused (`evidence.composite.pool`).
+- Fewer than two or more than 500 candidates: refused (`evidence.composite.pool`).
 - A profile with fewer than two positive-weight metrics: refused (`evidence.composite.profile`), because no ranking can be
   robust to a single metric there.
 - A candidate id repeated, or a metric value that is not a finite number or null: refused (`evidence.composite.input`).
