@@ -10,6 +10,19 @@
 start without stopping playback, and the changed note is heard in context with no stuck notes (AC-2). Looping selected bars to an external MIDI
 output starts each pass at the loop start, sends nothing past the loop end and releases every note at each wrap (AC-3).
 
+## Clarifications
+
+### Session 2026-12-20
+
+Answered with documented, reversible defaults (autonomous run, no owner question needed).
+
+- Q: Are program changes sent again at every pass on the external output? → A: Yes. Each pass begins with every audible track's program
+  change, so a queued change that switches an instrument is heard from its first note and the device state is the same on every pass.
+- Q: Which notes belong to a pass? → A: Notes that start at or after the loop start and before the loop end. A note held over from before the
+  loop start is not struck (as in the MG-1427 loop audition).
+- Q: Where do the loop bounds for the external output come from? → A: From the same loop region the preview transport uses (start and end in
+  seconds of the song); the external loop is started explicitly, never on its own.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear a change on the next pass (Priority: P1)
@@ -77,6 +90,7 @@ over the loop end is released at the loop end, so no note hangs across the wrap.
 - **FR-006**: The external output MUST accept a queued changed version during looped playback and use it from the next pass on.
 - **FR-007**: Stopping looped playback (preview or external) MUST leave nothing sounding: the external output sends the existing safe reset.
 - **FR-008**: The pass timing MUST NOT drift: pass k starts at k times the loop length after the first pass start, by the output clock.
+- **FR-009**: Each external pass MUST begin with the program change of every audible track (mute and solo respected).
 
 ### Key Entities
 
