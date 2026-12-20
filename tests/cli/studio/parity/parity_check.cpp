@@ -10,6 +10,7 @@
 // repeat print "skip: ..." first when midigenesis_ws is absent (Qt-free core build).
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -26,6 +27,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/branch_switch.h"
@@ -495,6 +497,49 @@ std::map<std::string, std::string> fileHashes(const fs::path& dir) {
 // One case per golden seam command: the CLI route (studio::run, the command core of midigenesis_ws) on fixture A and
 // the GUI's seam calls (as src/gui/document.cpp, history_search_dialog.cpp and mainwindow.cpp make them) on an equal
 // fixture B; the compared values must be equal.
+// MG-2107: the region locks of a song as `id|scope|start|end|tracks|kinds|reason` lines (the compared lock state).
+std::string regionLockLines(const mg::Composition& c) {
+    std::string out;
+    auto locks = mg::regionLocksOf(c);
+    if (!locks.ok()) return "malformed";
+    for (const auto& l : locks.value()) {
+        std::string tracks;
+        for (auto id : l.tracks) tracks += (tracks.empty() ? "" : ",") + std::to_string(id);
+        out += l.id + "|" + l.scope + "|" + std::to_string(l.start) + "|" + std::to_string(l.end) + "|" + tracks + "|" +
+               std::to_string(int(l.kinds)) + "|" + l.reason + "\n";
+    }
+    return out;
+}
+
+// MG-2107: the five region locks of the Region Lock panel (section, track, chord, note, range) as `studio lock add`
+// arguments and as the request the panel builds (bars 0-based, end exclusive; the fixture's track id is 1).
+struct RegionCase {
+    std::vector<std::string> args;
+    mg::arrange::RegionLockRequest request;
+};
+std::vector<RegionCase> regionCases() {
+    using mg::arrange::RegionScope;
+    std::vector<RegionCase> v;
+    auto req = [](RegionScope s, std::size_t section, int a, int b, std::vector<mg::StableId> tracks, const char* reason) {
+        mg::arrange::RegionLockRequest r;
+        r.scope = s;
+        r.section = section;
+        r.startBar = a;
+        r.endBar = b;
+        r.tracks = std::move(tracks);
+        r.reason = reason;
+        return r;
+    };
+    v.push_back({{"--scope", "section", "--section", "chorus", "--reason", "approved chorus"}, req(RegionScope::Section, 1, 0, 0, {}, "approved chorus")});
+    v.push_back({{"--scope", "track", "--start-bar", "0", "--end-bar", "2", "--tracks", "1", "--reason", "lead intro"},
+                 req(RegionScope::Track, 0, 0, 2, {1}, "lead intro")});
+    v.push_back({{"--scope", "chord", "--start-bar", "2", "--end-bar", "4", "--reason", "chords fixed"}, req(RegionScope::Chord, 0, 2, 4, {}, "chords fixed")});
+    v.push_back({{"--scope", "note", "--start-bar", "4", "--end-bar", "6", "--tracks", "1", "--reason", "hook notes"},
+                 req(RegionScope::Note, 0, 4, 6, {1}, "hook notes")});
+    v.push_back({{"--scope", "range", "--start-bar", "6", "--end-bar", "8", "--reason", "outro"}, req(RegionScope::Range, 0, 6, 8, {}, "outro")});
+    return v;
+}
+
 struct GoldenCase {
     std::string command;
     std::function<std::pair<std::string, std::string>()> run;  // {cli value, direct value}
@@ -603,6 +648,45 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                          }
                          return std::make_pair(r.result()["score_hash"].asString(), direct);
                      }});
+    // MG-2107: the Region Lock panel adds each lock with arrange::addRegionLock (StudioDocument::apply, then the
+    // autosave's DocumentBridge::edit) and removes it with arrange::removeRegionLock; `studio lock add|remove --kind region`
+    // commits the same change. The compared value is the song's region locks after five adds, and after five removes.
+    auto lockState = [](bool remove) {
+        Fixture a, b;
+        std::string cli, direct;
+        for (const auto& rc : regionCases()) {
+            std::vector<std::string> args = {"studio", "lock", "add", "--kind", "region"};
+            args.insert(args.end(), rc.args.begin(), rc.args.end());
+            args.insert(args.end(), {"--base-revision", a.head().revision.id.str()});
+            RunOut r = studio(args, a.store);
+            EXPECT(r.code == 0, "lock add --scope " + rc.args[1] + " through the CLI " + describe(r));
+            auto svc = b.service();
+            auto bridge = ws::DocumentBridge::attach(svc, "main");
+            if (bridge.ok()) {
+                mg::Composition next = bridge->head().envelope.score;
+                if (mg::arrange::addRegionLock(next, rc.request).ok()) (void)bridge->edit(std::move(next), "Lock region");
+            }
+        }
+        if (remove)
+            for (const char* id : {"rl2", "rl4", "rl1", "rl5", "rl3"}) {
+                RunOut r = studio({"studio", "lock", "remove", "--kind", "region", "--lock", id, "--allow-lock-override", "--base-revision",
+                                   a.head().revision.id.str()},
+                                  a.store);
+                EXPECT(r.code == 0, std::string("lock remove ") + id + " through the CLI " + describe(r));
+                auto svc = b.service();
+                auto bridge = ws::DocumentBridge::attach(svc, "main");
+                if (bridge.ok()) {
+                    mg::Composition next = bridge->head().envelope.score;
+                    if (mg::arrange::removeRegionLock(next, id).ok()) (void)bridge->edit(std::move(next), "Remove region lock");
+                }
+            }
+        cli = regionLockLines(a.head().envelope.score);
+        direct = regionLockLines(b.head().envelope.score);
+        EXPECT(remove ? cli.empty() : std::count(cli.begin(), cli.end(), '\n') == 5, "lock state after the CLI steps: " + cli);
+        return std::make_pair(cli, direct);
+    };
+    cases.push_back({"lock add", [lockState] { return lockState(false); }});
+    cases.push_back({"lock remove", [lockState] { return lockState(true); }});
     cases.push_back({"history search", [] {
                          Fixture a, b;
                          RunOut r = studio({"studio", "history", "search", "--author", "user"}, a.store);
