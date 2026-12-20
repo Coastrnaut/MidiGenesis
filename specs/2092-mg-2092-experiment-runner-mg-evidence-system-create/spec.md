@@ -79,7 +79,9 @@ byte for byte, and attempt 2's line follows it.
 
 ### Edge Cases
 
-- An attempt number below 1, an empty stage or cell, or a status outside the allowed list: usage error, nothing written.
+- An attempt number below 1 or above 99, an empty stage or cell (or a stage over 120 or a cell over 200 characters),
+  or a status outside the allowed list: usage error, nothing written.
+- A run folder that does not exist: exit 3, nothing created (the ledger never creates folders).
 - Attempt numbers of a cell never go backwards: appending attempt 1 after an attempt-2 line of that cell exists is refused
   as `evidence.attempt_ledger.order`.
 - The ledger lives in the run folder named on the command line; no other file is read or written.
