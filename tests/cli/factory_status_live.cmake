@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.25)
 # MG-3772: factory status on a planted run folder whose cell is being sent by a live runner (a lock on another host
 # with a fresh heartbeat) shows "sending (live)" with no rerun advice; with the lock removed the cell is uncertain with
 # the rerun advice, as before. Nothing is sent: no route is started.
