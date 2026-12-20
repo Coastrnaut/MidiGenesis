@@ -51,6 +51,7 @@ private:
         Tick t0 = 0, t1 = 0;
         int v0 = 0, v1 = 0;
         bool erase = false;
+        bool ramp = false;  // MG-1533: Shift-drag, every grid step kept
     };
     LayeredRollWidget* roll_ = nullptr;
     std::vector<QMetaObject::Connection> conns_;

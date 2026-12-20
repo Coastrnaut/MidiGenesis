@@ -96,7 +96,7 @@ void ExpressionLaneWidget::setStatus(const QString& s) {
 void ExpressionLaneWidget::updateAccessibleText() {
     QString d = tr("%1 lane of track %2").arg(QString::fromStdString(lane_.name())).arg(track());
     if (lane_.kind == LaneKind::Articulation) d += tr(". Keys 1 to 6 set the selected notes' articulation.");
-    else d += tr(", range %1 to %2, %3 point(s). Drag to draw, Alt-drag to erase.").arg(lane_.minValue()).arg(lane_.maxValue()).arg(values().size());
+    else d += tr(", range %1 to %2, %3 point(s). Drag to draw, Shift-drag to draw a ramp, Alt-drag to erase.").arg(lane_.minValue()).arg(lane_.maxValue()).arg(values().size());
     d += tr(" [ and ] switch lanes.");
     if (!status_.isEmpty()) d += QLatin1Char(' ') + status_;
     setAccessibleDescription(d);
@@ -121,7 +121,9 @@ std::function<Tick(Tick)> ExpressionLaneWidget::gridNext() const {
 void ExpressionLaneWidget::updatePreview() {
     preview_.clear();
     if (!drag_ || drag_->erase) return;
-    preview_ = drawLine(lane_, drag_->t0, drag_->v0, drag_->t1, drag_->v1, gridNext());
+    // MG-1533: Shift-drag draws a ramp (an event at every grid step); a plain drag draws the line without repeats.
+    preview_ = drag_->ramp ? rampLine(lane_, drag_->t0, drag_->v0, drag_->t1, drag_->v1, gridNext())
+                           : drawLine(lane_, drag_->t0, drag_->v0, drag_->t1, drag_->v1, gridNext());
 }
 
 void ExpressionLaneWidget::paintEvent(QPaintEvent*) {
@@ -173,6 +175,7 @@ void ExpressionLaneWidget::mousePressEvent(QMouseEvent* e) {
     d.t0 = d.t1 = tickAt(x);
     d.v0 = d.v1 = expressionValueAt(lane_, y, height());
     d.erase = e->modifiers().testFlag(Qt::AltModifier);
+    d.ramp = !d.erase && e->modifiers().testFlag(Qt::ShiftModifier);  // MG-1533
     drag_ = d;
     updatePreview();
     setStatus(d.erase ? tr("Erasing %1.").arg(QString::fromStdString(lane_.name())) : tr("Drawing %1.").arg(QString::fromStdString(lane_.name())));
