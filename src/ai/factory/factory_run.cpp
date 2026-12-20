@@ -395,7 +395,7 @@ Status setFlag(const fs::path& runDir, const std::string& name, bool on) {
     return saveText(runDir / name, "set by factory " + std::string(name == "STOP" ? "stop" : "pause") + "\n");
 }
 
-Result<std::vector<CellState>> cellStates(const fs::path& runDir) {
+Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Result<std::vector<CellState>>::fail("factory.run", "not a factory run folder");
     std::vector<CellState> out;
@@ -411,6 +411,14 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir) {
             s.code = r ? (*r)["code"].asString() : "";
             s.cls = r ? (*r)["class"].asString() : "";
             s.nextAction = r ? (*r)["next_action"].asString() : "";
+            const bool recovered = fs::exists(attemptDir(runDir, s.number, s.attempt) / "recovery.json");
+            if (s.state == "sending" && runnerLive && !recovered) {  // MG-3772: a live runner is sending it now
+                s.cls = "live";
+                s.code.clear();
+                s.nextAction = "the live runner is sending this cell; wait for its outcome (do not rerun)";
+                out.push_back(s);
+                continue;
+            }
             if (s.state == "sending") {
                 s.cls = "uncertain";
                 s.nextAction = "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number);
@@ -429,8 +437,10 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir) {
     return out;
 }
 
-Result<Json> runStatus(const fs::path& runDir) {
-    auto states = cellStates(runDir);
+Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness& live) {
+    if (now == 0) now = systemNow();
+    const bool runnerLive = runnerAlive(runDir, now, live).value_or(false);
+    auto states = cellStates(runDir, runnerLive);
     if (!states.ok()) return Result<Json>(states.error());
     Json st = loadJson(runDir / "status.json").value_or(Json::object());
     JsonArray cells;
@@ -445,6 +455,7 @@ Result<Json> runStatus(const fs::path& runDir) {
     for (const auto& [k, v] : counts) c[k] = Json(v);
     st["cells"] = Json(cells);
     st["counts"] = Json(c);
+    st["runner_live"] = Json(runnerLive);
     st["pause_file"] = Json(fs::exists(runDir / "PAUSE"));
     st["stop_file"] = Json(fs::exists(runDir / "STOP"));
     if (auto done = completion(runDir); done.ok())
@@ -533,7 +544,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         std::to_string(taken.value()["old_epoch"].asInt()) + " new epoch " + epoch);
     (void)recoverSending(run, now());
     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())}, {"attended", Json(opt.attended)}}));
-    (void)writeStatusTsv(run);
+    (void)writeStatusTsv(run, true);
     std::mutex beatMutex;
     std::condition_variable beatCv;
     bool beatStop = false;
@@ -542,7 +553,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         while (!beatCv.wait_for(lk, std::chrono::seconds(std::max(1, opt.heartbeatSeconds)), [&] { return beatStop; })) {
             if (superseded) break;
             if (!heartbeatRunnerLock(run, now(), owner).ok()) { superseded = true; break; }  // FR-002: never rewrite another's lock
-            (void)writeStatusTsv(run);
+            (void)writeStatusTsv(run, true);
         }
     });
     struct StopBeat {
@@ -781,7 +792,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
             appendEvent(run, ended, "end", cell->number, attempt, state, code);
-            (void)writeStatusTsv(run);
+            (void)writeStatusTsv(run, true);
             if (opt.print)
                 opt.print(Json(JsonObject{{"cell", Json(cell->number)}, {"attempt", Json(attempt)}, {"state", Json(state)},
                                           {"code", Json(code)}}).dump());
@@ -859,7 +870,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json(res.state)}, {"code", Json(res.code)},
                                                         {"message", Json(res.message)}, {"updated_at", Json(now())},
                                                         {"attended", Json(opt.attended)}}));
-    (void)writeStatusTsv(run);
+    (void)writeStatusTsv(run, true);
     (void)writeRunEnvelope(arm, opt, rt.identity(), now());  // MG-3679: facts only; changes no record and sends nothing
     return res;
 }

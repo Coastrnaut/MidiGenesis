@@ -319,10 +319,13 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             out << st.value().dump() << "\n";
         } else {
             for (const auto& c : st.value()["cells"].asArray())
-                out << c["number"].asInt() << " " << c["state"].asString() << " attempt " << c["attempt"].asInt()
-                    << (c["code"].asString().empty() ? "" : " " + c["code"].asString())
-                    << (c["class"].asString().empty() ? "" : " class " + c["class"].asString()) << "  " << c["title"].asString()
+            {
+                const bool live = c["class"].asString() == "live";  // MG-3772: a send the live runner is making now
+                out << c["number"].asInt() << " " << (live ? std::string("sending (live)") : c["state"].asString()) << " attempt "
+                    << c["attempt"].asInt() << (c["code"].asString().empty() ? "" : " " + c["code"].asString())
+                    << (c["class"].asString().empty() || live ? "" : " class " + c["class"].asString()) << "  " << c["title"].asString()
                     << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString()) << "\n";
+            }
             out << "run " << st.value()["state"].asString("planned") << " " << st.value()["code"].asString() << "\n";
         }
         return 0;

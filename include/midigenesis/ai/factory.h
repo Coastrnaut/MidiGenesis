@@ -278,7 +278,9 @@ struct CellState {
     std::string cls;         // MG-3668
     std::string nextAction;
 };
-Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir);
+// MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
+// record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.
+Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir, bool runnerLive = false);
 
 // MG-3526: the bench part of an attempt record (`bench`, mg.bench_cell/1): the cell's state (done | stopped | refused |
 // not_run), its billed charge {billed_usd number|null, source}, the one call's cost estimate, its settings and whether a
@@ -297,7 +299,8 @@ Result<std::vector<Json>> readRunCells(const std::filesystem::path& runDir);
 // that does not parse), factory.cell_incomplete (a bench line missing a field or with a wrong type). Returns
 // {lines, old, states:{done, stopped, refused, not_run}}.
 Result<Json> checkBenchCellsJsonl(std::string_view text);
-Result<Json> runStatus(const std::filesystem::path& runDir);
+// MG-3772: liveness by runnerAlive at `now` (0: the current time); adds runner_live.
+Result<Json> runStatus(const std::filesystem::path& runDir, std::int64_t now = 0, const Liveness& live = {});
 
 // Owner decision 207: a batch counts as working when at least 80% (unattended) or 95% (attended) of its cells finish
 // with a delivered song (state replied). Reported per batch; read by the watch and the needs-a-person list.
@@ -333,7 +336,7 @@ std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_
 // FR-004: one line UTC<TAB>kind<TAB>cell<TAB>attempt<TAB>state<TAB>code; thread safe.
 void appendEvent(const std::filesystem::path& runDir, std::int64_t now, const std::string& kind, int cell = 0,
                  int attempt = 0, const std::string& state = "", const std::string& code = "");
-Status writeStatusTsv(const std::filesystem::path& runDir);
+Status writeStatusTsv(const std::filesystem::path& runDir, bool runnerLive = false);  // MG-3772: true from the runner
 
 struct WatchResult {
     std::string text;        // counts line, new event lines, STALL line
