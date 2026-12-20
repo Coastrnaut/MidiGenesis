@@ -2,6 +2,8 @@
 // MG-441 energy curve panel: intended (section targets, dashed) against measured (MG-276 per-bar energy, solid) energy,
 // a readable per-section list, a target editor that changes only the target (one undo step via StudioDocument::apply,
 // MG-327 seam) and an explicit "request generation" action that only emits a request. Not docked yet.
+// MG-1438: the selected section's inspection (per-bar values, the mean's denominator and the busiest-bar scale) is
+// shown as plain text under the selector (energySectionInspection).
 #include <QMetaType>
 #include <QWidget>
 
@@ -37,6 +39,7 @@ public:
     explicit EnergyCurvePanel(StudioDocument* doc, QWidget* parent = nullptr);
     QString curveText() const;
     QString statusText() const;
+    QString inspectionText() const;  // MG-1438: inspection of the selected section ("" when none)
     bool setTarget();         // applies the editor value to the selected section
     bool requestGeneration();  // emits generationRequested for the selected section
 
@@ -45,6 +48,7 @@ signals:
 
 private:
     void rebuild();
+    void showInspection();
     int selectedSection() const;
 
     StudioDocument* doc_;
@@ -56,6 +60,7 @@ private:
     QPushButton* set_ = nullptr;
     QPushButton* request_ = nullptr;
     QLabel* status_ = nullptr;
+    QLabel* inspection_ = nullptr;
 };
 
 }  // namespace mg::gui

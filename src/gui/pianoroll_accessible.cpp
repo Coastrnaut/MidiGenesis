@@ -177,10 +177,16 @@ void refreshRollAccessibility(LayeredRollWidget& roll, RollAccessState& st, bool
             it = wording.emplace(track, mg::roll::noteWording(*scene, roll.song(), track, roll.timeMap(), roll.pitchView())).first;
         return it->second;
     };
+    // MG-1567: who wrote the note, in words, when the song has a version history.
+    const auto writtenBy = [&roll](StableId note) {
+        const auto& who = roll.noteAuthorship();
+        return who.known ? QStringLiteral(", ") + QString::fromUtf8(mg::roll::authorWords(who.of(note)).data(), static_cast<qsizetype>(mg::roll::authorWords(who.of(note)).size())) : QString();
+    };
     QString cursorWords;
     for (const auto& a : st.list.notes) {
         const NoteItem* n = scene->findNote(a.noteId);
-        st.names.push_back(n ? QString::fromStdString(mg::roll::describeNote(*n, wordingFor(a.trackId), a.states)) : QString());
+        st.names.push_back(n ? QString::fromStdString(mg::roll::describeNote(*n, wordingFor(a.trackId), a.states)) + writtenBy(a.noteId)
+                             : QString());
         if (a.states.cursor) cursorWords = st.names.back();
     }
     if (scene && st.cursor && cursorWords.isEmpty())
@@ -188,7 +194,7 @@ void refreshRollAccessibility(LayeredRollWidget& roll, RollAccessState& st, bool
             mg::roll::NoteStates s;
             s.cursor = true;
             s.outsideView = true;
-            cursorWords = QString::fromStdString(mg::roll::describeNote(*n, wordingFor(n->trackId), s));
+            cursorWords = QString::fromStdString(mg::roll::describeNote(*n, wordingFor(n->trackId), s)) + writtenBy(n->noteId);
         }
     QString active_;
     const StableId activeTrack = roll.layerOrder().active;

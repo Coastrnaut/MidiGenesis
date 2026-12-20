@@ -33,6 +33,13 @@ public:
     void stop();
     void seek(double seconds);
     void setLoop(double startSeconds, double endSeconds);
+    // MG-1425: while `owner` holds the transport with a loop set, renders (or takes from the render cache) the changed
+    // version `c` and queues it to start at the next loop start without stopping playback; the previous pass finishes as
+    // it was. After the swap a claimAndLoad of `contentKey` by the same owner is a no-op (no re-render). A newer queue
+    // replaces an older one. Errors: transport.not_owner, transport.no_loop, transport.swap_unsupported (streamed
+    // material or a different sample format), transport.empty, render errors.
+    Status queueAtNextLoopStart(transport::TransportOwner owner, const QString& contentKey, const Composition& c,
+                                const audio::RenderOptions& opt = {}, const exporter::SynthBackend* backend = nullptr);
     void invalidate(transport::TransportOwner owner);
     void invalidateAll();
     void release(transport::TransportOwner owner);
@@ -69,6 +76,11 @@ private:
     TimeMap map_{480};  // tempo/meter map of the loaded material (MG-513)
     bool useDevice_;
     int renders_ = 0, loads_ = 0, cacheHits_ = 0;
+    QString queuedKey_, swappedKey_;  // MG-1425
+    int swapsSeen_ = 0;
+    TimeMap queuedMap_{480};
+    transport::TransportOwner swappedOwner_ = transport::TransportOwner::None;
+    void noteSwap();
     double streamThreshold_ = 60.0;
     std::shared_ptr<exporter::RenderCache> cache_ = std::make_shared<exporter::RenderCache>();
 };

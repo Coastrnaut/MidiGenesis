@@ -56,7 +56,24 @@ autonomously by the feature agent per the lead brief; spec fixes recorded below.
 - [x] CHK027 Are the CLI options the cases rely on (`--tempo`, `--key NOTE:mode`) stated as an assumption and probed? [Assumption, checklists/requirements.md Notes]
 - [x] CHK028 Is the predecessor MG-1009 (build identity form) and the parity role for F13..F20 stated? [Dependency, Spec §Input]
 
+## AC04 residual update (2026-12-20)
+
+- [x] CHK029 Are the meter and form request columns, their `-` meaning and the accepted formats specified? [Completeness, Spec §FR-002, Clarifications 2026-12-20]
+- [x] CHK030 Is the odd-meter case fully named (preset, tempo, key, meter, form, seed) so it is distinguishable from the five 4/4 cases? [Clarity, Spec §FR-002, §SC-001]
+- [x] CHK031 Is the measured bar count defined from ticks and time-signature events, including a partial last bar and a missing time signature? [Clarity, Spec Clarifications, §Edge Cases]
+- [x] CHK032 Are measured sections defined so labels alone never count as content (lengths from ticks, notes from note events)? [Clarity, Spec §FR-004, §FR-013]
+- [x] CHK033 Is `sections_match` defined for every state (no form, equal, unequal, fractional, no markers)? [Coverage, Spec §FR-004, §Edge Cases]
+- [x] CHK034 Is "roles" defined (which tracks count, order, separator, empty value)? [Clarity, Spec Clarifications, §FR-004]
+- [x] CHK035 Is the modulation case's status, reason and review marking stated, with no simulated modulation? [Completeness, Spec §FR-008, §SC-004]
+- [x] CHK036 Is v1 case-table compatibility stated, and are bad meter and bad form input errors? [Edge Case, Spec Clarifications, Contract]
+- [x] CHK037 Do FR-003/FR-013 (no generator metadata, no key-signature or text events) stay consistent with reading markers and track names only as labels? [Consistency, Spec §FR-003, §FR-013]
+- [x] CHK038 Do the planted self-test cases cover the new columns with hand-computable values? [Measurability, Spec §FR-011, §US1/AC6, §SC-002]
+- [x] CHK039 Do determinism and path-privacy requirements still cover the new columns (byte-identical rerun)? [Consistency, Spec §FR-012, §SC-005]
+- [x] CHK040 Are the DAW and controller-survival residuals explicitly out of this feature with their later home named? [Scope, Spec Clarifications, amendments/001.md]
+
 ## Notes
 
 - Fixes made during evaluation: FR-004 gained the out-of-scale format (CHK011); FR-014 added for `needs_review`
   sign-off marking and the status entity gained the column (CHK006).
+- Fixes made during the 2026-12-20 evaluation: the roles clarification gained `(unnamed)` and the character
+  replacement (CHK034); FR-003 now points to FR-013's label exception so the two do not conflict (CHK037).

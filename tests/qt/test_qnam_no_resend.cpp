@@ -20,6 +20,7 @@
 #include <atomic>
 #include <memory>
 
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/claude.h"
@@ -37,6 +38,7 @@ public:
     enum class Drop { Close, Abort, LateClose, LateAbort, MidBody };
     explicit DropAfterBodyServer(Drop drop) : drop_(drop) {
         server.listen(QHostAddress::LocalHost, 0);
+        mg::ai::registerPlantedStandInPort(server.serverPort());  // MG-3774: a planted stand-in, not a live model
         QObject::connect(&server, &QTcpServer::newConnection, &server, [this] {
             while (QTcpSocket* s = server.nextPendingConnection()) {
                 ++connections;
@@ -221,6 +223,7 @@ void TestQnamNoResend::refusedConnectionIsNotUncertain() {
     {
         QTcpServer probe;
         QVERIFY(probe.listen(QHostAddress::LocalHost, 0));
+        mg::ai::registerPlantedStandInPort(probe.serverPort());  // MG-3774: a planted stand-in, not a live model
         port = probe.serverPort();
     }  // closed: nothing listens on the port any more
     std::atomic<bool> cancel{false};
@@ -236,6 +239,7 @@ void TestQnamNoResend::completedExchangeStillWorks() {
     // A server that answers normally: the one-shot body changes nothing for a completed exchange.
     QTcpServer server;
     QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+    mg::ai::registerPlantedStandInPort(server.serverPort());  // MG-3774: a planted stand-in, not a live model
     int posts = 0;
     QObject::connect(&server, &QTcpServer::newConnection, &server, [&] {
         while (QTcpSocket* s = server.nextPendingConnection()) {
@@ -298,6 +302,7 @@ void TestQnamNoResend::qtResendIsRefusedByOneShotBody() {
     QFETCH(bool, oneShot);
     QTcpServer server;
     QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+    mg::ai::registerPlantedStandInPort(server.serverPort());  // MG-3774: a planted stand-in, not a live model
     QByteArray raw;
     QObject::connect(&server, &QTcpServer::newConnection, &server, [&] {
         while (QTcpSocket* s = server.nextPendingConnection()) {

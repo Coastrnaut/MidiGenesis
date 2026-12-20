@@ -9,10 +9,10 @@ function(mg_embed_workspace_schema out_var)
     # Ordered by version: 0001 initial, 0002-0004 provider budget/audit/transcripts, 0005 request journal (MG-340),
     # 0006 request journal provider link (MG-340/MG-485 integration), 0007 history lookup indexes (MG-546),
     # 0008 prompt history (MG-450), 0009 engine version per revision (research mismatch item 8),
-    # 0010 build provenance per revision (MG-645).
+    # 0010 build provenance per revision (MG-645), 0011 provider audit hash chain (MG-1718).
     foreach(_mig IN ITEMS 0001_initial 0002_provider_budget 0003_provider_audit 0004_provider_transcripts 0005_request_journal
                     0006_request_journal_provider_link 0007_history_indexes 0008_prompt_history
-                    0009_revision_engine_version 0010_revision_build_provenance)
+                    0009_revision_engine_version 0010_revision_build_provenance 0011_provider_audit_chain)
         set(_file "${_dir}/${_mig}.sql")
         set_property(DIRECTORY "${PROJECT_SOURCE_DIR}" APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_file}")
         file(READ "${_file}" _hex HEX)

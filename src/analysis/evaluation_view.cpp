@@ -64,8 +64,12 @@ Result<EvaluationView> buildEvaluationView(const Composition& c, const std::vect
         const auto i = static_cast<std::size_t>(b);
         const double quarters = static_cast<double>(c.timeMap.ticksPerBar(b)) / c.timeMap.ppq();
         if (onsets[i] > 0 && quarters > 0) raw[i] = (onsets[i] / quarters) * (velSum[i] / onsets[i] / 127.0);
-        mx = std::max(mx, raw[i]);
+        if (raw[i] > mx) {
+            mx = raw[i];
+            v.energyScaleBar = b;  // MG-1438: the first busiest bar
+        }
     }
+    v.energyScaleRaw = mx;
     for (int b = 0; b < v.bars; ++b) {
         auto it = tension.find(b);
         v.tension.push_back({b, it == tension.end() ? std::nullopt : std::optional<double>(it->second)});

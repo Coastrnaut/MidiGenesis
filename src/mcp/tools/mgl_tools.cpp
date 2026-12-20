@@ -13,6 +13,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "tool_support.h"
 #include "performance_policy_schema.h"
+#include "midigenesis/core/plan_size.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -45,17 +46,26 @@ namespace mg::mcp {
 
 namespace {
 
-constexpr int kMaxSourceChars = 262144;
+constexpr int kMaxSourceChars = 262144;  // mgl.lint: the schema bound (characters)
+// MG-1709: mgl.validate and mgl.format refuse a plan over core::kMaxPlanBytes themselves, with the message the CLI prints;
+// their schema bound is the bounded-string ceiling (the MCP message limit), so the generic schema check never answers first.
+constexpr int kMaxPlanSchemaChars = 1048576;
 constexpr int kMaxDiagnostics = 100;
 
-Json sourceInputSchema(bool withForm) {
-    auto j = Json::parse(withForm ?
-        R"({"type":"object","additionalProperties":false,"required":["source"],"properties":{
-            "source":{"type":"string","minLength":1,"maxLength":262144,"description":"MGL plan as text or canonical JSON"},
-            "form":{"type":"string","enum":["text","json"],"maxLength":4,"description":"output form, default text"}}})" :
-        R"({"type":"object","additionalProperties":false,"required":["source"],"properties":{
-            "source":{"type":"string","minLength":1,"maxLength":262144,"description":"MGL plan as text or canonical JSON"}}})");
-    return j.value();
+Json sourceInputSchema(bool withForm, int maxLength) {
+    const std::string bound = std::to_string(maxLength);
+    const std::string source = R"("source":{"type":"string","minLength":1,"maxLength":)" + bound +
+                               R"(,"description":"MGL plan as text or canonical JSON"})";
+    const std::string form = R"(,"form":{"type":"string","enum":["text","json"],"maxLength":4,"description":"output form, default text"})";
+    return Json::parse(R"({"type":"object","additionalProperties":false,"required":["source"],"properties":{)" + source +
+                       (withForm ? form : std::string()) + "}}")
+        .value();
+}
+
+// MG-1709: the shared plan size refusal (code and message as on the command line), or nullopt.
+std::optional<ToolOutcome> planSizeRefused(const std::string& source) {
+    if (const auto refusal = core::planSizeRefusal(source.size())) return support::fail(core::kPlanTooLargeCode, *refusal);
+    return std::nullopt;
 }
 
 const char* kDiagnosticsSchema = R"({"type":"array","maxItems":101,"items":{"type":"object","additionalProperties":false,
@@ -104,6 +114,7 @@ Json diagnosticsJson(std::vector<mgl::Diagnostic> ds) {
 }
 
 ToolOutcome runValidate(const Json& args, ToolContext&) {
+    if (auto refused = planSizeRefused(args["source"].asString())) return *refused;
     // MG-831 (RP-178 F4-01): the one validation of `midigenesis mgl validate` and the studio check (load text or JSON, then
     // the generator-free compile stages); ok is false exactly when the CLI exits non-zero.
     auto check = mgl::checkPlan(args["source"].asString());
@@ -275,6 +286,7 @@ ToolOutcome runRegisters(const Json& args, ToolContext&) {
 
 ToolOutcome runFormat(const Json& args, ToolContext&) {
     const std::string source = args["source"].asString();
+    if (auto refused = planSizeRefused(source)) return *refused;
     const bool json = args["form"].asString("text") == "json";
     auto r = mgl::formatSource(source, json ? mgl::OutputForm::Json : mgl::OutputForm::Text);
     ToolOutcome o;
@@ -676,15 +688,16 @@ Json chartPatchOutputSchema() {
 }  // namespace
 
 void registerMglTools(ToolRegistry& r) {
-    static_assert(kMaxSourceChars == 262144, "keep in sync with the input schema");
+    static_assert(core::kMaxPlanBytes == 262144 && kMaxSourceChars == 262144, "keep in sync with the descriptions and the lint schema");
     ToolSpec v;
     v.name = "mgl.validate";
     v.title = "Validate an MGL plan";
     v.description = "Loads MGL text or canonical JSON and runs the same checks as `midigenesis mgl validate`: semantic validation "
                     "(names, references, engines, keys, chords, ranges) and the generator-free compile stages (timeline, "
                     "arrangement and channel budget, harmony, themes, compile warnings). ok is false exactly when the CLI "
-                    "would exit non-zero. Returns typed diagnostics with fix hints, and flags for a valid plan whose song would be empty or nearly so; reads no files and changes nothing.";
-    v.inputSchema = sourceInputSchema(false);
+                    "would exit non-zero. Returns typed diagnostics with fix hints, and flags for a valid plan whose song would be empty or nearly so; reads no files and changes nothing. "
+                    "Plans over 262144 bytes (256 KiB) are refused with mgl.plan_too_large, as on the command line.";
+    v.inputSchema = sourceInputSchema(false, kMaxPlanSchemaChars);
     v.outputSchema = validateOutputSchema();
     v.capabilities = {"mgl.read"};
     v.sideEffect = SideEffect::ReadOnly;
@@ -699,7 +712,7 @@ void registerMglTools(ToolRegistry& r) {
                     "section, bar sums and bar-line crossings, theme strong beats against the plan's chords, duplicate names and "
                     "the MIDI channel budget. Every finding has a rule id, severity, line and fix hint; reads no files and "
                     "changes nothing.";
-    l.inputSchema = sourceInputSchema(false);
+    l.inputSchema = sourceInputSchema(false, kMaxSourceChars);
     l.outputSchema = lintOutputSchema();
     l.capabilities = {"mgl.read"};
     l.sideEffect = SideEffect::ReadOnly;
@@ -725,8 +738,9 @@ void registerMglTools(ToolRegistry& r) {
     f.name = "mgl.format";
     f.title = "Format an MGL plan canonically";
     f.description = "Prints an MGL plan (text or JSON) in its canonical text or canonical JSON form. Comments are dropped and "
-                    "reported; reads no files and changes nothing.";
-    f.inputSchema = sourceInputSchema(true);
+                    "reported; reads no files and changes nothing. Plans over 262144 bytes (256 KiB) are refused with "
+                    "mgl.plan_too_large, as on the command line.";
+    f.inputSchema = sourceInputSchema(true, kMaxPlanSchemaChars);
     f.outputSchema = formatOutputSchema();
     f.capabilities = {"mgl.read"};
     f.sideEffect = SideEffect::ReadOnly;

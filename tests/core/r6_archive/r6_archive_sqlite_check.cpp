@@ -83,9 +83,11 @@ int crossVersionSqlite(const fs::path& fixtureDir, const fs::path& work) {
     auto renders = readArchiveRenders(archive);
     R6A_CHECK(renders.ok());
     // Re-render every head of the archived snapshot with the current build.
-    auto snap = sqliteStoreOpener()(mg::pathToUtf8(mg::pathFromUtf8(inspected->backupDirectory) / kBackupDatabaseFile), true);
+    // MG-1718: the archived copy is at an older schema, so it is read through a private upgraded copy (a read-only open
+    // cannot upgrade it); the archived file itself is not written.
+    auto snap = openBackupCopy(mg::pathToUtf8(mg::pathFromUtf8(inspected->backupDirectory) / kBackupDatabaseFile), sqliteStoreOpener());
     R6A_CHECK(snap.ok());
-    auto reader = snap.value()->read();
+    auto reader = snap.value().store->read();
     R6A_CHECK(reader.ok());
     auto set = renderHeads(*reader.value());
     R6A_CHECK(set.ok());

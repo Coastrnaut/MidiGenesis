@@ -64,3 +64,10 @@ foreach(_case needs-value unknown)
     set_tests_properties(workspace.cli_option_${_case_id} PROPERTIES PASS_REGULAR_EXPRESSION "cli_option_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endforeach()
+
+# MG-1718: provider audit hash chain checked by `midigenesis_ws validate` (edited, deleted, swapped, relinked and older rows).
+mg_add_qtest(mg_qt_tests test_ws_cli_audit_chain workspace_qt/test_ws_cli_audit_chain.cpp)
+target_link_libraries(test_ws_cli_audit_chain PRIVATE mg_ws_cli Qt6::Sql)
+add_test(NAME backlog.cap_0262.ac01_audit_chain_detects_edit COMMAND mg_qt_tests test_ws_cli_audit_chain untouchedChainIsIntact editedRowIsBroken)
+set_tests_properties(backlog.cap_0262.ac01_audit_chain_detects_edit PROPERTIES TIMEOUT 300 ENVIRONMENT
+    "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

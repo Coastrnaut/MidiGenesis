@@ -50,6 +50,13 @@ mg_apply_flags(energy_curve_check)
 add_test(NAME core.energy_curve COMMAND mg_core_tests energy_curve_check)
 set_tests_properties(core.energy_curve PROPERTIES PASS_REGULAR_EXPRESSION "energy_curve_check: OK" TIMEOUT 300)
 
+# MG-1438: inspecting one energy section shows its per-bar values, the mean's denominator and the busiest-bar scale.
+mg_test_program(mg_core_tests energy_section_inspect_check core_standalone/energy_section_inspect_check.cpp)
+target_link_libraries(energy_section_inspect_check PRIVATE mg_core)
+mg_apply_flags(energy_section_inspect_check)
+add_test(NAME backlog.cap_0125.ac01_inspect_energy_section COMMAND mg_core_tests energy_section_inspect_check)
+set_tests_properties(backlog.cap_0125.ac01_inspect_energy_section PROPERTIES PASS_REGULAR_EXPRESSION "energy_section_inspect_check: OK" TIMEOUT 300)
+
 # MG-442: arrangement templates - catalog browse/filter, adaptation per-bar oracle, every catalog template validates,
 # refusals store nothing, workspace alternative branch with main unchanged, legacy file never overwrites, 100k timing.
 mg_test_program(mg_core_tests arrangement_templates_check core_standalone/arrangement_templates_check.cpp)
@@ -66,6 +73,13 @@ target_link_libraries(region_locks_check PRIVATE mg_core)
 mg_apply_flags(region_locks_check)
 add_test(NAME core.region_locks COMMAND mg_core_tests region_locks_check)
 set_tests_properties(core.region_locks PROPERTIES PASS_REGULAR_EXPRESSION "region_locks_check: OK" TIMEOUT 300)
+# MG-1559 (CAP-0192 AC-6/AC-7): time locks and edit locks on regions, judged through the piano roll edit path and the
+# shared lock check; refusals name the lock, its kind and its reason; full locks keep their stored form.
+mg_test_program(mg_core_tests region_lock_aspects_check core_standalone/region_lock_aspects_check.cpp)
+target_link_libraries(region_lock_aspects_check PRIVATE mg_core)
+mg_apply_flags(region_lock_aspects_check)
+add_test(NAME backlog.cap_0192.ac06_time_and_edit_locks COMMAND mg_core_tests region_lock_aspects_check)
+set_tests_properties(backlog.cap_0192.ac06_time_and_edit_locks PROPERTIES PASS_REGULAR_EXPRESSION "region_lock_aspects_check: OK" TIMEOUT 300)
 
 # MG-3580..3584: lanes - references by name and by "id:<n>", ambiguity refused, the ID in lock refusals; empty lanes and
 # 32-lane layouts; channel allocation at export; independent per-lane locks; the 32-lane round trip.
