@@ -77,6 +77,7 @@ option and a block without a host tag in a small tree, and sees each reported.
 - A build-folder path (made by a build) is not checked.
 - A preset of the wrong kind (a build preset given to `cmake --preset`) is a `PRESET` defect.
 - Lines with other programs (git, PowerShell assignments) in a build block are ignored.
+- When the guide or `CMakePresets.json` cannot be read or parsed, the check stops with exit 2 (an error, not a pass).
 
 ## Requirements *(mandatory)*
 
@@ -85,9 +86,12 @@ option and a block without a host tag in a small tree, and sees each reported.
 - **FR-001**: Every fenced block of `docs/guides/build.md` containing a `cmake`, `ctest` or `cpack` command (also in a
   comment, also after environment assignments) MUST carry `host=` naming one or more of windows, linux, macos (`HOST`).
 - **FR-002**: Every `--preset NAME` MUST name a preset of the kind its command uses in `CMakePresets.json` (`PRESET`).
-- **FR-003**: Every `--target NAME` MUST name a target the project's CMake files define (`TARGET`).
+- **FR-003**: Every `--target NAME` MUST name a target that some `CMakeLists.txt` or `*.cmake` file of the repository
+  defines with `add_executable`, `add_library` or `add_custom_target`, or one of CMake's own targets (`all`, `install`,
+  `clean`, `test`, `package`) (`TARGET`).
 - **FR-004**: Every `-P FILE` MUST name a file of the repository (`SCRIPT`), and each `-DNAME=` given with it MUST be a
-  variable the script reads; without `-P`, each `-DNAME=` MUST be read by some CMake file of the project (`OPTION`).
+  variable the script (or a file it includes) reads; without `-P`, each `-DNAME=` MUST be read by some CMake file of the
+  project or named in `CMakePresets.json` (`OPTION`).
 - **FR-005**: The check MUST read files only, start no process and never build.
 - **FR-006**: The test `docs.build_guide_commands_exist` MUST pass only with 0 defects; its summary names the blocks,
   commands and names checked.
