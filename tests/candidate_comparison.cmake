@@ -40,10 +40,6 @@ target_link_libraries(audition_align_check PRIVATE mg_core)
 mg_apply_flags(audition_align_check)
 add_test(NAME core.audition_align COMMAND mg_core_tests audition_align_check)
 set_tests_properties(core.audition_align PROPERTIES PASS_REGULAR_EXPRESSION "audition_align_check: OK" TIMEOUT 300)
-# The A/B Qt test drives a transport (tests/gui glob adds the target): lock qt-offscreen like the other studio-window suites (MG-1197).
-if(TEST test_ab_audition)
-  set_tests_properties(test_ab_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
-endif()
 
 # MG-501: loop region audition - hand-written tick and second boundaries across a tempo change (bar 9) and a meter
 # change (bar 11) for every bar and context windows, clamping at both ends, refusals, song unchanged.
@@ -59,9 +55,6 @@ mg_apply_flags(loop_region_passes_check)
 add_test(NAME core.loop_region.lead_in_first_pass_and_transpose COMMAND mg_core_tests loop_region_passes_check)
 set_tests_properties(core.loop_region.lead_in_first_pass_and_transpose PROPERTIES
     PASS_REGULAR_EXPRESSION "loop_region_passes_check: OK" TIMEOUT 300)
-if(TEST test_loop_region_audition)
-  set_tests_properties(test_loop_region_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
-endif()
 include("${CMAKE_CURRENT_LIST_DIR}/ab_player.cmake")
 
 # MG-1287 (backlog.cap_0001.ac01): the A/B player's passage audition within the rendered-audio memory limit, with peak
