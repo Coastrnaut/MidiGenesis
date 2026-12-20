@@ -31,7 +31,7 @@
 
 - [X] T008 Re-measure trap and lofi_hiphop bands with `genre_presets_check calibrate` and update src/generators/genre_profiles.cpp only where a band no longer holds; run core.genre_presets  (done: core.genre_presets passes with the new output; every trap and lofi band still holds, so no band edit)
 - [X] T009 Re-record the two lines of tests/cli/expected/presets_unchanged_mg3743/hashes.txt from the new build and note the MG-2071 version change in tests/cli/presets_unchanged.cmake; the other 55 hashes unchanged
-- [ ] T010 Run the targeted tests (backlog.cap_0477a.*, core.genre_presets, cli.presets_unchanged_mg3743, the cli suite for any other trap/lofi goldens) and fix any golden that records trap or lo-fi output, with its writer
+- [X] T010 Run the targeted tests (backlog.cap_0477a.*, core.genre_presets, cli.presets_unchanged_mg3743, the cli suite for any other trap/lofi goldens) and fix any golden that records trap or lo-fi output, with its writer
 
 ## Dependencies
 

@@ -10559,3 +10559,15 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3779 — critique report, musician: create - audition a finding before and after its repair (split from MG-1459 AC-1)
 
 **Dependency:** MG-1459. **Spec slug:** mg-3779-critique-finding-audition. **Scope:** Studio: a located critique finding can be auditioned before and after its repair at its location (uses the existing A/B audition). **Acceptance:** AC-1: A located finding can be auditioned before and after its repair at its location. Test gui.critique.finding_audition_before_after [fail: The finding cannot be auditioned at its location.].
+
+#### MG-3780 — studio window, musician: present - failure class with advice and adherence card equal to CLI (split from MG-1696 AC-2, AC-4)
+
+**Dependency:** MG-1696. **Spec slug:** mg-3780-studio-failure-class-adherence-card. **Scope:** Studio shows one closed-list failure class with advice per failed generation, and an adherence card whose values equal the CLI adherence output. **Acceptance:** AC-2: Every failed generation shows exactly one failure class from a closed list and advice for that class (retry, shorten or fix). Test backlog.cap_0247.ac02_failure_class_and_advice [fail: Unknown failures show no class, or every failure gets the same text.] | AC-4: The adherence card shows the failed brief fields, and its values equal the CLI adherence output for the same song. Test backlog.cap_0247.ac04_adherence_card_equals_cli [fail: The card computes its own values.].
+
+#### MG-3781 — studio window, musician: present - unverified edit difference and changes outside the part (split from MG-1696 AC-3, AC-5)
+
+**Dependency:** MG-1696. **Spec slug:** mg-3781-studio-unverified-edit-diff. **Scope:** Studio shows the difference of an accepted but unverified edit for its section, and the change summary lists changes outside the requested part. **Acceptance:** AC-3: An accepted but unverified edit shows its difference for the section. Test backlog.cap_0247.ac03_unverified_edit_difference [fail: No difference is shown.] | AC-5: The change summary lists changes outside the part the person asked to edit. Test backlog.cap_0247.ac05_changes_outside_part_listed [fail: The summary shows only the requested part.].
+
+#### MG-3782 — studio window, musician: present - chord-only song not empty and declared vs estimated key (split from MG-1696 AC-6, AC-7)
+
+**Dependency:** MG-1696. **Spec slug:** mg-3782-studio-chord-only-key-mismatch. **Scope:** Studio does not show a chords-only song as empty, and shows the declared and estimated key with a mismatch flag (undefined for an empty section). **Acceptance:** AC-6: A song that holds only chords is not shown as empty. Test backlog.cap_0247.ac06_chord_only_song_not_empty [fail: The view says empty song.] | AC-7: The studio shows both the declared and the estimated key with a mismatch flag; a transposed copy is flagged, a matching song is not, and an empty section shows undefined. Test backlog.cap_0247.ac07_declared_vs_estimated_key [fail: A transposed copy shows no mismatch, or an empty section shows a key.].
