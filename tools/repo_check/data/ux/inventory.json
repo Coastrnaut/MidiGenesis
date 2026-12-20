@@ -1387,6 +1387,7 @@
         "control:dockGenerators/generatorStartBar",
         "control:dockGenerators/generatorBars",
         "control:dockGenerators/generatorPreview",
+        "control:dockGenerators/generatorAudition",
         "control:dockGenerators/generatorStop",
         "control:dockGenerators/generatorKeepA",
         "control:dockGenerators/generatorKeepB",
@@ -3810,6 +3811,21 @@
       "tool_tip": "",
       "accessible_name": "Preview strategy without changing the document",
       "spoken_name": "Preview strategy without changing the document",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockGenerators/generatorAudition",
+      "owner": "dock:dockGenerators",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Audition",
+      "tool_tip": "Prepare the preview and play it through the studio transport; the song is unchanged",
+      "accessible_name": "Audition preview",
+      "spoken_name": "Audition preview",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": false,
@@ -6618,7 +6634,7 @@
     "menus": 9,
     "actions": 82,
     "docks": 16,
-    "controls": 232,
+    "controls": 233,
     "dialogs": 66
   }
 }
