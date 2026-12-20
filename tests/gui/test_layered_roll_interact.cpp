@@ -3,6 +3,7 @@
 // selects exactly its two notes, one per voice, the note cursor on the upper voice's note; a stale finding and an
 // out-of-scope pair are refused with the selection kept. Shift+F10 opens the note menu at the cursor note; Escape returns
 // focus to the roll with the same cursor note and no song change; a chosen action is one undo step; no cursor note, no menu.
+// MG-3777: paste modes from the keyboard (slot pasteModes).
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QListWidget>
@@ -69,6 +70,7 @@ class TestLayeredRollInteract : public QObject {
 private slots:
     void enterSelectsFindingPair();
     void shiftF10NoteMenu();
+    void pasteModes();
 };
 
 void TestLayeredRollInteract::enterSelectsFindingPair() {
@@ -168,6 +170,41 @@ void TestLayeredRollInteract::shiftF10NoteMenu() {
     QCOMPARE(r.view.gesture().cursor(), cursor);
     r.doc.undo();
     QCOMPARE(toJson(r.doc.comp()).dump(), before);
+}
+
+// MG-3777: Ctrl+Alt+V cycles the paste mode; Ctrl+V in replace mode leaves only the pasted notes in the bar, as one
+// document change; one undo restores the song.
+void TestLayeredRollInteract::pasteModes() {
+    Rig r;
+    QCOMPARE(r.view.pasteMode(), PasteMode::Merge);
+    QTest::keyClick(&r.view, Qt::Key_A, Qt::ControlModifier);  // the Soprano notes (focus mode)
+    QTest::keyClick(&r.view, Qt::Key_C, Qt::ControlModifier);
+    QTest::keyClick(&r.view, Qt::Key_V, Qt::ControlModifier | Qt::AltModifier);
+    QCOMPARE(r.view.pasteMode(), PasteMode::Replace);
+    QCOMPARE(r.view.statusText(), QStringLiteral("Paste mode: replace."));
+    QVERIFY(r.view.accessibleDescription().contains(QStringLiteral("Paste mode: replace.")));
+    // Add a different note in bar 2 of Soprano, then paste the bar-1 phrase over bar 2 in replace mode.
+    QVERIFY(r.doc.apply(QStringLiteral("plant"), [&](Composition& c) {
+        c.tracks[0].notes.push_back({c.allocateId(), 1920 + 240, 240, 71, 90});
+        return okStatus();
+    }));
+    const std::string before = toJson(r.doc.comp()).dump();
+    QSignalSpy changed(&r.doc, &gui::StudioDocument::changed);
+    QVERIFY(r.view.pasteAtBar(1));
+    QCOMPARE(changed.count(), 1);
+    int inBar2 = 0;
+    for (const auto& n : r.doc.comp().tracks[0].notes)
+        if (n.start >= 1920 && n.start < 3840) {
+            ++inBar2;
+            QVERIFY(n.pitch != 71);
+        }
+    QCOMPARE(inBar2, 4);  // only the 4 pasted notes
+    r.doc.undo();
+    QCOMPARE(toJson(r.doc.comp()).dump(), before);  // one undo
+    QTest::keyClick(&r.view, Qt::Key_V, Qt::ControlModifier | Qt::AltModifier);
+    QCOMPARE(r.view.pasteMode(), PasteMode::Insert);
+    QTest::keyClick(&r.view, Qt::Key_V, Qt::ControlModifier | Qt::AltModifier);
+    QCOMPARE(r.view.pasteMode(), PasteMode::Merge);
 }
 
 MG_QTEST_MAIN(test_layered_roll_interact, TestLayeredRollInteract)

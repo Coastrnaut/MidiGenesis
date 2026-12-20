@@ -173,6 +173,9 @@ public:
     bool pasteAtBar(int bar, const mg::roll::TrackMapping& mapping);
     bool duplicateSelection();
     int nextPasteBar() const;
+    // MG-3777: how a paste lands (merge, replace, insert); view state, merge by default and after another song is opened.
+    void setPasteMode(mg::roll::PasteMode mode);
+    mg::roll::PasteMode pasteMode() const { return pasteMode_; }
     // MG-1565: voice-leading findings listed below the roll (hidden while empty). Enter on a row (or selectFinding)
     // resolves the finding against the current song and selects its two notes, the note cursor on the first voice's.
     void setVoiceFindings(const std::vector<mg::theory::Finding>& findings);
@@ -367,6 +370,7 @@ private:
     StableId menuCursor_ = 0;                      // MG-1565: the cursor note when the menu opened
     void placeFindings();
     mg::roll::TrackMapping mapping_;
+    mg::roll::PasteMode pasteMode_ = mg::roll::PasteMode::Merge;  // MG-3777
     int nextPasteBar_ = -1;
     bool submitPaste(const mg::roll::NoteEdit& edit, int bar, std::size_t barSpan);
     void cancelGesture();

@@ -67,7 +67,7 @@ track with the expected result, and undo once.
 - **FR-007**: A paste MUST be refused as a whole, with nothing changed, when it would remove or move a locked note or
   touch a locked track, or move a note past the end of the song range; the refusal names the first such note.
 - **FR-008**: The roll MUST let the musician choose the mode (Ctrl+Alt+V cycles merge, replace, insert) and MUST show
-  the current mode in its status and accessible description ("paste same tracks, replace"); Ctrl+V and Ctrl+Shift+V
+  the current mode in its status and accessible description ("Paste mode: replace."); Ctrl+V and Ctrl+Shift+V
   paste in the current mode. Ctrl+Alt+V is not used by any other roll shortcut.
 - **FR-010**: After a paste in any mode the pasted notes MUST be the selection and the next keyboard paste bar MUST be
   the bar after the pasted span.

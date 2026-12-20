@@ -307,6 +307,10 @@ Status LayeredRollEditor::checkStaysVisible(const NoteEdit& edit, const EditScop
     std::vector<StableId> touched;
     for (const NoteTarget& t : edit.targets) touched.push_back(t.noteId);
     if (edit.kind == EditKind::Create) touched = newNotesAfter(doc_->comp(), after);
+    if (edit.kind == EditKind::PasteReplace || edit.kind == EditKind::PasteInsert) {  // MG-3777: the moved and the new notes
+        if (edit.kind == EditKind::PasteReplace) touched.clear();
+        for (StableId id : newNotesAfter(doc_->comp(), after)) touched.push_back(id);
+    }
     std::sort(touched.begin(), touched.end());
     for (const Track& t : after.tracks)
         for (const Note& n : t.notes)

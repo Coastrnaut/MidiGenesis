@@ -833,6 +833,7 @@ void LayeredRollWidget::setWideScope(bool on) {
 
 void LayeredRollWidget::forgetSong() {
     stopHearing();
+    pasteMode_ = PasteMode::Merge;  // MG-3777 FR-011
     const bool dropped = gesture_.forgetSong();
     zoomHistory_.clear();
     selectionHistory_.clear();
@@ -888,6 +889,7 @@ void LayeredRollWidget::updateAccessibleText() {
     if (!clipboard_.empty())
         d += QLatin1Char(' ') + tr("Clipboard: %1; paste %2.").arg(QString::fromStdString(clipboard_.describe()),
                                                                      QString::fromStdString(mapping_.describe()));
+    d += QLatin1Char(' ') + tr("Paste mode: %1.").arg(QString::fromLatin1(pasteModeName(pasteMode_).data(), int(pasteModeName(pasteMode_).size())));  // MG-3777
     // MG-421: the drag in progress (operation, note count, signed amounts, constrained axis).
     if (gesture_.dragging()) d += QLatin1Char(' ') + QString::fromStdString(describePreview(gesture_.preview())) + QLatin1Char('.');
     setAccessibleDescription(d);
@@ -1197,6 +1199,12 @@ bool LayeredRollWidget::copySelection() {
     return true;
 }
 
+void LayeredRollWidget::setPasteMode(PasteMode mode) {
+    pasteMode_ = mode;
+    statusText_ = tr("Paste mode: %1.").arg(QString::fromLatin1(pasteModeName(mode).data(), int(pasteModeName(mode).size())));
+    updateAccessibleText();
+}
+
 int LayeredRollWidget::nextPasteBar() const { return nextPasteBar_ >= 0 ? nextPasteBar_ : clipboard_.lastBar + 1; }
 
 bool LayeredRollWidget::pasteAtBar(int bar) { return pasteAtBar(bar, mapping_); }
@@ -1206,7 +1214,7 @@ bool LayeredRollWidget::pasteAtBar(int bar, const TrackMapping& mapping) {
         showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
-    auto edit = pasteEdit(*song_, clipboard_, bar, mapping, gesture_.scope());
+    auto edit = pasteEdit(*song_, clipboard_, bar, mapping, gesture_.scope(), pasteMode_);  // MG-3777: in the current mode
     if (!edit.ok()) {
         showRefusal(edit.error());
         return false;
@@ -1527,6 +1535,11 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     }
     if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter) && e->modifiers().testFlag(Qt::ControlModifier)) {
         handle(gesture_.createAtCursor(*scene_, vp_));
+        return;
+    }
+    // MG-3777: Ctrl+Alt+V cycles the paste mode (merge -> replace -> insert).
+    if (e->key() == Qt::Key_V && e->modifiers() == (Qt::ControlModifier | Qt::AltModifier)) {
+        setPasteMode(nextPasteMode(pasteMode_));
         return;
     }
     // MG-422 copy / paste / duplicate (Ctrl+C, Ctrl+V, Ctrl+Shift+V, Ctrl+D; no Alt).

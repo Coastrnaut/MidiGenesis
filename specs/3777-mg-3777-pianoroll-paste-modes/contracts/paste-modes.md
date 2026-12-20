@@ -14,4 +14,4 @@ creations; all or nothing.
 Label: "Paste (replace) N notes in K tracks, R removed" / "Paste (insert) N notes in K tracks, M moved later".
 
 GUI: Ctrl+Alt+V cycles merge -> replace -> insert -> merge; status "Paste mode: replace."; accessible description
-"paste <mapping>, <mode>"; Ctrl+V / Ctrl+Shift+V paste in the current mode.
+"Paste mode: <mode>."; Ctrl+V / Ctrl+Shift+V paste in the current mode.

@@ -298,3 +298,11 @@ target_link_libraries(pianoroll_finding_pair_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_finding_pair_check)
 add_test(NAME core.pianoroll_finding_pair COMMAND mg_core_tests pianoroll_finding_pair_check)
 set_tests_properties(core.pianoroll_finding_pair PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_finding_pair_check: OK" TIMEOUT 300)
+
+# MG-3777 (CAP-0198 AC-3): paste modes merge, replace and insert, each one edit and one undo step (byte-identical restore);
+# locks and range refuse the whole paste. Qt-free.
+mg_test_program(mg_core_tests pianoroll_paste_modes_check core_standalone/pianoroll_paste_modes_check.cpp)
+target_link_libraries(pianoroll_paste_modes_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_paste_modes_check)
+add_test(NAME backlog.cap_0198.ac03_paste_modes_and_undo COMMAND mg_core_tests pianoroll_paste_modes_check)
+set_tests_properties(backlog.cap_0198.ac03_paste_modes_and_undo PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_paste_modes_check: OK" TIMEOUT 300)

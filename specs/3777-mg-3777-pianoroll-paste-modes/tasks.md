@@ -16,7 +16,7 @@
 ## Phase 3: User Story 1 - choose how a paste lands (P1)
 
 - [ ] T004 [US1] Write tests/core_standalone/pianoroll_paste_modes_check.cpp (three modes on a planted song, untouched tracks, ring-in note kept, empty span, locked note/track refused, insert past range refused, one UndoHistory undo byte-identical, redo) and register `backlog.cap_0198.ac03_paste_modes_and_undo` in tests/pianoroll.cmake
-- [ ] T005 [US1] LayeredRollWidget in src/gui/pianoroll_raster.h/.cpp: setPasteMode/pasteMode/cycle (Ctrl+Alt+V), status "Paste mode: replace.", accessible "paste <mapping>, <mode>", pasteAtBar and duplicate use the mode only for paste (duplicate stays merge), reset to merge on forgetSong
+- [ ] T005 [US1] LayeredRollWidget in src/gui/pianoroll_raster.h/.cpp: setPasteMode/pasteMode/cycle (Ctrl+Alt+V), status "Paste mode: replace.", accessible "Paste mode: <mode>.", pasteAtBar and duplicate use the mode only for paste (duplicate stays merge), reset to merge on forgetSong
 - [ ] T006 [US1] LayeredRollEditor::checkStaysVisible in src/gui/pianoroll_edit.cpp counts the creations of the new kinds as new notes
 - [ ] T007 [US1] Slot pasteModes in tests/gui/test_layered_roll_interact.cpp: Ctrl+Alt+V to replace, Ctrl+V, one document change, one undo restores
 
