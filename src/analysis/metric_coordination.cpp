@@ -100,6 +100,11 @@ MetricValue onsetAlignment(const Composition& c, const MetricSpec& spec, int bar
     }
     if (int(parts.size()) > kMaxParts || bars > kMaxBars) return detail::unknownValue(spec, "too large for the shift reference (more than 16 parts or 512 bars)");
     const Tick w = std::max<Tick>(1, c.timeMap.ppq() / 8);
+    std::vector<Tick> barStart(static_cast<std::size_t>(bars)), barLen(static_cast<std::size_t>(bars));
+    for (int b = 0; b < bars; ++b) {
+        barStart[std::size_t(b)] = c.timeMap.barToTick(b);
+        barLen[std::size_t(b)] = c.timeMap.ticksPerBar(b);
+    }
     double sumV = 0, sumR = 0;
     std::size_t pairs = 0;
     for (std::size_t ai = 0; ai < parts.size(); ++ai) {
@@ -113,13 +118,18 @@ MetricValue onsetAlignment(const Composition& c, const MetricSpec& spec, int bar
             std::vector<Tick> shifted;
             shifted.reserve(B.barOffsets.size());
             for (int k = 1; k < bars; ++k) {
+                // B's onsets are in bar order, and the shift keeps that order inside each of the two runs (bars that
+                // wrap past the end first, then the others), so the shifted list is built already sorted.
                 shifted.clear();
-                for (auto [b, o] : B.barOffsets) {
-                    const int nb = (b + k) % bars;
-                    const Tick len = c.timeMap.ticksPerBar(nb);
-                    shifted.push_back(c.timeMap.barToTick(nb) + std::min<Tick>(o, std::max<Tick>(0, len - 1)));
-                }
-                std::stable_sort(shifted.begin(), shifted.end());
+                const auto split = std::find_if(B.barOffsets.begin(), B.barOffsets.end(),
+                                                [&](const std::pair<int, Tick>& bo) { return bo.first >= bars - k; });
+                auto put = [&](const std::pair<int, Tick>& bo) {
+                    const int nb = (bo.first + k) % bars;
+                    const Tick len = barLen[std::size_t(nb)];
+                    shifted.push_back(barStart[std::size_t(nb)] + std::min<Tick>(bo.second, std::max<Tick>(0, len - 1)));
+                };
+                std::for_each(split, B.barOffsets.end(), put);
+                std::for_each(B.barOffsets.begin(), split, put);
                 ref += share(A.ticks, shifted, w);
             }
             ref /= double(bars - 1);
@@ -224,18 +234,23 @@ double jaccard(const Content& a, const Content& b) {
 MetricValue hierarchyDepth(const Composition& c, const MetricSpec& spec, int bars) {
     if (bars < 8) return detail::unknownValue(spec, "fewer than 8 bars");
     std::vector<const Note*> notes;
+    std::vector<int> noteBar;  // bar of each note's start, looked up once
     for (const auto& t : c.tracks)
         if (detail::isPitched(t))
-            for (const auto& n : t.notes) if (n.duration > 0) notes.push_back(&n);
+            for (const auto& n : t.notes)
+                if (n.duration > 0) {
+                    notes.push_back(&n);
+                    noteBar.push_back(c.timeMap.tickToBar(n.start).bar);
+                }
     int levels = 0;
     std::string sizes;
     for (int s : {1, 2, 4, 8, 16}) {
         const int blocks = bars / s;
         if (blocks < 3) continue;  // a non-adjacent pair needs three blocks
         std::vector<Content> content(static_cast<std::size_t>(blocks));
-        for (auto* n : notes) {
-            const int b = c.timeMap.tickToBar(n->start).bar;
-            const int j = b / s;
+        for (std::size_t k = 0; k < notes.size(); ++k) {
+            const Note* n = notes[k];
+            const int j = noteBar[k] / s;
             if (j >= blocks) continue;
             content[std::size_t(j)].push_back({n->start - c.timeMap.barToTick(j * s), n->pitch});
         }
@@ -246,8 +261,11 @@ MetricValue hierarchyDepth(const Composition& c, const MetricSpec& spec, int bar
         bool found = false;
         for (int j = 2; j < blocks && !found; ++j)
             for (int i = 0; i < j - 1 && !found; ++i)
-                if (!content[std::size_t(i)].empty() && !content[std::size_t(j)].empty() && jaccard(content[std::size_t(i)], content[std::size_t(j)]) >= 0.9)
-                    found = true;
+                if (const auto& ci = content[std::size_t(i)], &cj = content[std::size_t(j)]; !ci.empty() && !cj.empty()) {
+                    // Jaccard <= min size / max size, so a pair below 0.9 by size alone cannot match (exact integer test)
+                    const std::size_t lo = std::min(ci.size(), cj.size()), hi = std::max(ci.size(), cj.size());
+                    if (10 * lo >= 9 * hi && jaccard(ci, cj) >= 0.9) found = true;
+                }
         if (found) {
             ++levels;
             sizes += (sizes.empty() ? "" : ", ") + std::to_string(s);
