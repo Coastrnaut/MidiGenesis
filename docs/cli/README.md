@@ -2271,6 +2271,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `listen package\|rank ...` | Blind A/B listening loop; run `midigenesis listen` for its usage |
 | `adherence ...` | Checks a piece against a brief ([below](#adherence)) |
 | `tension-rank ...` | Ranks candidates toward a drawn per-bar tension curve ([below](#tension-rank)) |
+| `style-profile ...` | Style profile from your own MIDI folder ([below](#style-profile)) |
 
 Every command accepts only the options in its usage line. An unknown or misspelled option, or an option that needs a
 value but has none, stops with exit 2 before anything is opened or written; the message names the option and, for a
@@ -2769,6 +2770,25 @@ correlation between tension and note onsets, labelled `not a quality measure` (`
 without variation). The ranking is a distance to your curve and claims no musical improvement. Output:
 `midigenesis.tension_rank/1` JSON, numbers rounded to 4 decimals. Offline and read-only. Exit 2 usage (bad curve value,
 no or more than 32 candidates), 3 unreadable file, 4 invalid file.
+
+## Style profile
+
+```text
+midigenesis style-profile --from DIR --declare-own-files --out PROFILE.json
+midigenesis generate --style-profile PROFILE.json [other generate options] --out FILE.mid
+```
+
+MG-1440. `--declare-own-files` states that you own the MIDI files in DIR or may use them; it is required and checked
+before any file is read (it is recorded, not verified). Every `.mid`/`.midi` file directly in DIR (at most 500) is read
+and the profile (`midigenesis.style_profile/1`) records each file's name and SHA-256, the declaration, and simple
+statistics as defaults: tempo minimum, maximum and median (lower middle) of the files' first tempos; the most frequent
+key estimated from the notes; the median notes per bar; up to 8 non-drum instrument programs by note count. No model is
+trained and no weights are stored. The profile is written only after every file was read. Exit 2 usage (also without
+the declaration), 3 unreadable folder or file, 4 invalid MIDI file, 5 no MIDI file or more than 500.
+
+`generate --style-profile` takes the profile's tempo and key when `--tempo` / `--key` are not given (an explicit option
+wins) and prints `style profile: tempo N, key K (from FILE)`. Density and programs are recorded in the profile but not
+applied yet. A file that is not a style profile or carries no declaration is refused (exit 5).
 
 ## `midigenesis_ws` commands
 
