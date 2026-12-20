@@ -185,6 +185,12 @@ void TestFsdSameCall::sameCall() {
                 const auto check = orch::checkWindowDraft(orch::studySkeleton(w_.reference), orch::windowScope(w_.reference, w_.first), feedbackDraft(q));
                 QVERIFY(!check.accepted);
                 QVERIFY(feedbackLines(q) == check.lines);
+                // ... and to the window_check_draft tool's issues for the same draft (the T arm's check tool)
+                const auto probe = mgrv::testing::windowCheckDraftProbe(orch::studySkeleton(w_.reference), w_.first,
+                                                                        orch::windowScope(w_.reference, w_.first), true, feedbackDraft(q));
+                std::vector<std::string> toolLines;
+                for (const auto& l : Json::parse(probe.output).value()["issues"].asArray()) toolLines.push_back(l.asString());
+                QVERIFY(toolLines == check.lines);
                 QCOMPARE(check.lines.size(), std::size_t(2));
                 QVERIFY(check.lines[0] < check.lines[1]);                                 // sorted
                 QVERIFY(check.codes.front() > check.codes.back() || check.codes.size() == 1);  // validator order differs
@@ -295,6 +301,27 @@ void TestFsdSameCall::strictOptions() {
     QCOMPARE(QString::fromStdString(fsd["constants"]["plan_feedback_sentence"].asString()), QString(kFrozenFeedbackSentence));
     QVERIFY(!fsd["constants"]["shared_check_sentence"].asString().empty());
     QVERIFY(!fsd["constants"]["t_only_sentence"].asString().empty());
+    // FR-008: --check-draft-metric no: schema with only `draft`, no metric clause, output with accepted, outcome, issues only;
+    // yes (the default) keeps today's schema, description and fields
+    {
+        const Composition skeleton = orch::studySkeleton(w_.reference);
+        const auto scope = orch::windowScope(w_.reference, w_.first);
+        const std::string draft = orch::roleResultDocument("probe", {}, orch::windowPatch(w_.reference, w_.first)).dump();
+        const auto no = mgrv::testing::windowCheckDraftProbe(skeleton, w_.first, scope, false, draft);
+        const auto yes = mgrv::testing::windowCheckDraftProbe(skeleton, w_.first, scope, true, draft);
+        const Json noSchema = Json::parse(no.schema).value(), yesSchema = Json::parse(yes.schema).value();
+        QCOMPARE(noSchema["properties"].asObject().size(), std::size_t(1));
+        QVERIFY(noSchema["properties"].contains("draft"));
+        QVERIFY(yesSchema["properties"].contains("family"));
+        QVERIFY(no.description.find("metric") == std::string::npos);
+        QVERIFY(yes.description.find("measures one metric family") != std::string::npos);
+        const Json noOut = Json::parse(no.output).value(), yesOut = Json::parse(yes.output).value();
+        QCOMPARE(noOut.asObject().size(), std::size_t(3));
+        QVERIFY(noOut.contains("accepted") && noOut.contains("outcome") && noOut.contains("issues"));
+        QVERIFY(noOut["accepted"].asBool());
+        QVERIFY(yesOut.contains("notes_added") && yesOut.contains("metrics"));
+        QVERIFY(noOut["issues"].dump() == yesOut["issues"].dump());
+    }
     // --check-draft-metric no is recorded; with --rich-tools the check tool is still offered
     const QString o2 = fresh("metric-no");
     QCOMPARE(run(mock(o2, "tool_use", "window_ok", key) + QStringList{"--rich-tools", "yes", "--check-draft-metric", "no"}), 0);

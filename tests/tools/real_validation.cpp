@@ -9705,6 +9705,21 @@ std::vector<std::string> recordedToolNames() {
     std::lock_guard<std::mutex> lk(g_recorder.m);
     return g_recorder.toolNames;
 }
+CheckDraftProbe windowCheckDraftProbe(const mg::Composition& base, const mg::orch::StudyWindow& w, const mg::orch::IngestScope& scope, bool metric,
+                                      const std::string& draft) {
+    static const mcp::ToolRegistry registry = mcp::inAppRegistry();
+    CheckDraftProbe p;
+    for (auto& t : windowTools(registry, std::make_shared<const Composition>(base), w, scope, metric))
+        if (t.definition.name == "window_check_draft") {
+            p.description = t.definition.description;
+            p.schema = t.definition.inputSchema.dump();
+            Json in = Json::object();
+            in["draft"] = draft;
+            if (metric) in["family"] = std::string("pitch");
+            p.output = t.handler(in).content;
+        }
+    return p;
+}
 std::string wireSendEcho(const QStringList& options, const std::string& system, const std::string& user, const std::string& toolResult,
                          const WireEcho& echo) {
     Args a;
