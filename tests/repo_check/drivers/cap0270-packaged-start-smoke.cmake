@@ -162,7 +162,7 @@ set(ENV{MG_STANDIN_FAIL} "midigenesis_studio")
 set(ENV{MG_STANDIN_FAIL_CODE} "3221225781")
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DMG_PKG_TOOL=${MG_TOOL}" "-DMG_PKG_ZIP=${MG_WORK}/package.zip"
                         "-DMG_PKG_WORK=${MG_WORK}/zipx" -DMG_PKG_LAUNCH=ON -P "${MG_ROOT}/cmake/check_package.cmake"
-                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _out)
+                WORKING_DIRECTORY "${MG_WORK}" RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _out)
 message("planted loader error: exit ${_rc}\n${_out}")
 if(NOT _rc EQUAL 1 OR NOT _out MATCHES "FAIL: midigenesis_studio\\.exe --smoke-test exited ([0-9]+|[^\n]*0xc0000135)")
     problem("a loader error on the studio start was not reported (exit ${_rc})")
@@ -171,7 +171,7 @@ set(ENV{MG_STANDIN_FAIL} "midigenesis")
 unset(ENV{MG_STANDIN_FAIL_CODE})
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DMG_PKG_TOOL=${MG_TOOL}" "-DMG_PKG_ZIP=${MG_WORK}/package.zip"
                         "-DMG_PKG_WORK=${MG_WORK}/zipx" -DMG_PKG_LAUNCH=ON -P "${MG_ROOT}/cmake/check_package.cmake"
-                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _out)
+                WORKING_DIRECTORY "${MG_WORK}" RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _out)
 message("planted CLI failure: exit ${_rc}\n${_out}")
 if(NOT _rc EQUAL 1 OR NOT _out MATCHES "FAIL: midigenesis\\.exe --version exited 3: standin failure")
     problem("a failing CLI --version was not reported (exit ${_rc})")

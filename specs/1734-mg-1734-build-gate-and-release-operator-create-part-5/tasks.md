@@ -40,4 +40,4 @@ MVP is US1 (plan coverage); US2 and US3 complete AC-5 and the ledger's fail clau
 
 ## Phase 7: Convergence
 
-- [ ] T010 Run the planted-failure package checks in tests/repo_check/drivers/cap0270-packaged-start-smoke.cmake with WORKING_DIRECTORY set to MG_WORK, so their temporary launch-results file stays in the work folder, per spec Edge Cases (partial)
+- [X] T010 Run the planted-failure package checks in tests/repo_check/drivers/cap0270-packaged-start-smoke.cmake with WORKING_DIRECTORY set to MG_WORK, so their temporary launch-results file stays in the work folder, per spec Edge Cases (partial)
