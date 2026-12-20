@@ -83,3 +83,7 @@ MVP = US2 + US1 (parity proof and the long-input fix). US3 then US4 add the Unic
 ## Phase 8: Convergence
 
 - [X] T029 Add a removed-word check to `tests/core_standalone/redaction_parity_check.cpp`: for every case (hand, mask and generated), every input word of at least 4 bytes (split at the run separators) that does not occur in the old output MUST NOT occur in the new output; report and fail otherwise per FR-004 (partial)
+
+## Phase 9: Convergence
+
+- [ ] T030 Add the Qt test slot `crossSurfaceRedactionParity` to `tests/qt/test_claude_cli_studio_route.cpp` (CTest `test_claude_cli_studio_route`): one text with fake values built by concatenation (key-like token, e-mail, user path, the computer name as personal term); under `defaultPrivacyPolicy()` the CLI route preview's user text (`CliStudioRoute::prepare`, no program started) and the desktop consent preview body (`previewClaudePayload`, never sent) both hold `redactText` of the text, `boundedRedacted(text, kRecordTextBytes)` equals it, and no planted value survives there or in `redactKey`/`redactSecrets` per FR-015, SC-007 (missing)
