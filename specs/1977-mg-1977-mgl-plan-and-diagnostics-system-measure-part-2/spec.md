@@ -126,12 +126,12 @@ are returned.
   repair replies); without a list only the phrases are scanned.
 - **FR-007**: No deny list, real artist name or real song name is committed to the repository; tests use synthetic
   planted names only.
+- **FR-008**: The scan MUST be offline, deterministic and part of the Qt-free core; it adds no MGL grammar or schema
+  change.
 - **FR-009**: Reasons, records and logs MUST never contain the deny list itself or any entry other than the matched
   text as written in the plan.
 - **FR-010**: Only model-written plan replies are scanned; the existing repair turn handles the refusal like any
   other reason.
-- **FR-008**: The scan MUST be offline, deterministic and part of the Qt-free core; it adds no MGL grammar or schema
-  change.
 
 ### Key Entities
 
