@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <istream>
 #include <iterator>
+#include <limits>
 #include <map>
 #include <memory>
 #include <optional>
@@ -40,6 +41,7 @@
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/library_index.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/midi_reimport.h"
@@ -365,6 +367,17 @@ int cmdValidate(Ctx& c, const Args& a) {
     auto integrity = store.value()->integrityProblems();
     if (!integrity.ok()) problems.push_back(integrity.error().code + ": " + integrity.error().message);
     else problems = integrity.value();
+    // MG-1718: the provider audit hash chain (read-only; never repaired here).
+    AuditChainReport chain;
+    auto audits = store.value()->providerAuditEntries(static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()));
+    if (!audits.ok()) {
+        chain.status = "unreadable";
+        problems.push_back(audits.error().code + ": " + audits.error().message);
+    } else {
+        chain = verifyAuditChain(audits.value());
+        if (chain.status == "broken")
+            problems.push_back("audit_chain_broken: provider audit row " + std::to_string(chain.brokenAt) + ": " + chain.reason);
+    }
     std::size_t branchCount = 0, versions = 0;
     auto svc = WorkspaceService::open(*store.value());
     if (!svc.ok()) {
@@ -397,12 +410,27 @@ int cmdValidate(Ctx& c, const Args& a) {
         j["ok"] = clean;
         j["branches"] = Json(static_cast<std::uint64_t>(branchCount));
         j["versionsChecked"] = Json(static_cast<std::uint64_t>(versions));
+        Json ac = Json::object();
+        ac["status"] = chain.status;
+        ac["chained"] = Json(static_cast<std::uint64_t>(chain.chained));
+        ac["unchained"] = Json(static_cast<std::uint64_t>(chain.unchained));
+        if (chain.status == "broken") {
+            ac["brokenAt"] = Json(static_cast<std::int64_t>(chain.brokenAt));
+            ac["reason"] = chain.reason;
+        }
+        j["auditChain"] = ac;
         Json ps = Json::array();
         for (const auto& p : problems) ps.push(p);
         j["problems"] = ps;
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "checked " << branchCount << " branches and " << versions << " versions\n";
+        if (chain.status == "broken")
+            c.out << "audit chain: broken at row " << chain.brokenAt << " (" << chain.reason << ")\n";
+        else if (chain.status == "intact")
+            c.out << "audit chain: intact, " << chain.chained << " chained rows, " << chain.unchained << " unchained rows\n";
+        else
+            c.out << "audit chain: " << chain.status << "\n";
         if (clean) c.out << "no problems found\n";
         for (const auto& p : problems) c.out << "problem: " << p << "\n";
         if (!clean)
