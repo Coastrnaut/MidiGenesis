@@ -126,7 +126,7 @@ A gate row of the v4 side is "not measured" when the check lacks what that gate 
 - **FR-001**: On the v4 side of `target check`, every gate row whose status would be `not_measured` MUST instead have
   status `fail` and detail `<gate>_not_measured`, and `<gate>_not_measured` MUST be in v4's reasons, in the fixed gate
   order, unless the rules file does not configure that gate (range, parse, gate_term, fault_rise), in which case the
-  row's status MUST be `not_configured` and it MUST NOT refuse. The hook and the always-measured gates are never
+  row's status MUST be `not_configured` and it MUST NOT refuse. Whether the gate_term row is unmeasured follows FR-007. The hook and the always-measured gates are never
   `not_configured`.
 - **FR-002**: The hook gate without any hook definition MUST give `hook_not_measured` (replacing MG-3718's text "hook
   not measured" and reason `hook`).
@@ -136,7 +136,8 @@ A gate row of the v4 side is "not measured" when the check lacks what that gate 
 - **FR-006**: A check refused only by unmeasured gates MUST exit 5, as any failed check does.
 - **FR-007** (research §25): gate terms MUST follow the parent: unknown in the parent → not applied, named, no refusal;
   known in the parent and unknown in the edit → `gate_term_not_measured`; unknown in the parent and known in the edit →
-  applied to the edit's own band. Each unknown term MUST be named (metric and parent value) in the gate_term row of a
+  applied to the edit's own band; known in both → judged as before (inside stays inside, outside may not move further
+  out). Each unknown term MUST be named (metric and parent value) in the gate_term row of a
   check, on the v1 and v4 sides; target score rows stay unchanged.
 - **FR-008** (research §25.5): when every credited family value of the edit equals the parent's, the v4 GRADED and CHART
   MUST equal the parent's single-song values bit for bit.
