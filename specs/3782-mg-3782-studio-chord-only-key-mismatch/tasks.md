@@ -14,7 +14,7 @@
 
 ## Phase 3: User Story 2 - Declared and estimated key side by side (P1)
 
-- [ ] T005 [US2] Read-only QLabel `inspectorKeyCheck` (accessible name "Declared and estimated key") filled from `keyRows` in `ContextInspectorPanel::refresh()` in src/gui/context_inspector.h and src/gui/context_inspector.cpp
+- [ ] T005 [US2] Read-only QLabel `inspectorKeyCheck` (accessible description "Declared and estimated key"; a label keeps its own text as its spoken name) filled from `keyRows` in `ContextInspectorPanel::refresh()` in src/gui/context_inspector.h and src/gui/context_inspector.cpp
 - [ ] T006 [US2] Offscreen slot `declaredVsEstimatedKey` (matching song: no MISMATCH; transposed copy: MISMATCH on song and sounding sections; empty section: "estimated undefined") in tests/gui/test_song_content_key.cpp, registered as `backlog.cap_0247.ac07_declared_vs_estimated_key`
 
 ## Phase 4: Polish

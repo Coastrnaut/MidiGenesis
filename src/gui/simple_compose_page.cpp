@@ -184,7 +184,7 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     // MG-3780 (MG-1696 AC-4): what the song in the window misses from the description, as `adherence --prompt` prints it.
     card_ = new QLabel(this);
     card_->setObjectName(QStringLiteral("simpleAdherenceCard"));
-    card_->setAccessibleName(tr("Adherence card"));
+    card_->setAccessibleDescription(tr("Adherence card"));
     card_->setTextFormat(Qt::PlainText);
     card_->setWordWrap(true);
     card_->hide();

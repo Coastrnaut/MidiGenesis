@@ -12,7 +12,7 @@
 ## Phase 2: User Story 2 - Adherence card (P1)
 
 - [ ] T005 [US2] Add `shell::AdherenceCard`, `adherenceCard(description, song)` (items read from `analysis::briefAdherenceJson` of a `{"prompt": description}` brief) and `adherenceCardLines(card)` in include/midigenesis/shell/adherence_card.h and src/shell/adherence_card.cpp
-- [ ] T006 [US2] QLabel `simpleAdherenceCard` (accessible name "Adherence card") on the Simple page, hidden when the description is empty or `!songHasContent(song)`, refreshed on description and song changes, in src/gui/simple_compose_page.h and src/gui/simple_compose_page.cpp
+- [ ] T006 [US2] QLabel `simpleAdherenceCard` (accessible description "Adherence card"; a label keeps its own text as its spoken name) on the Simple page, hidden when the description is empty or `!songHasContent(song)`, refreshed on description and song changes, in src/gui/simple_compose_page.h and src/gui/simple_compose_page.cpp
 - [ ] T007 [US2] Offscreen slot `adherenceCardEqualsCli` (120 BPM C major song, description "fast song in F# minor at 170 BPM"; save the song; run `MG_CLI_EXE adherence <song> --prompt <description>`; every unmet CLI item and its values appear in the card, no met item does) in tests/gui/test_failure_class_card.cpp, registered as `backlog.cap_0247.ac04_adherence_card_equals_cli`, with `MG_CLI_EXE` and a `midigenesis` dependency in tests/qt/CMakeLists.txt
 
 ## Phase 3: Polish

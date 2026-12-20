@@ -14,5 +14,5 @@
 - `shell::adherenceCard(description, song)`: items from `briefAdherenceJson`; `shell::adherenceCardLines(card)`:
   title `Not met in this song (N of M checked items)` (or `Every checked item is met (M items).`), then one line per
   unmet item `<constraint>: asked <requested>, got <actual>` + ` (hard)` when hard. Not runnable -> the single note line.
-- Simple page: QLabel `simpleAdherenceCard` (accessible name "Adherence card"), hidden when the description is empty or
+- Simple page: QLabel `simpleAdherenceCard` (accessible description "Adherence card"; a label keeps its own text as its spoken name), hidden when the description is empty or
   the song has no content (MG-3782 rule), else the lines joined by newlines.

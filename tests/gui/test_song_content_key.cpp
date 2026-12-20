@@ -117,7 +117,7 @@ void TestSongContentKey::declaredVsEstimatedKey() {
     QVERIFY(QTest::qWaitForWindowExposed(&w));
     QLabel* label = keyLabel(w);
     QVERIFY(label);
-    QCOMPARE(label->accessibleName(), QStringLiteral("Declared and estimated key"));
+    QCOMPARE(label->accessibleDescription(), QStringLiteral("Declared and estimated key"));
 
     w.document()->setComposition(keySong(0), "matching");
     QTRY_VERIFY(label->text().startsWith(QStringLiteral("Song: declared C major, estimated C major")));

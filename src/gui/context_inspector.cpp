@@ -121,7 +121,7 @@ ContextInspectorPanel::ContextInspectorPanel(StudioDocument* doc, mg::tl::Shared
     // MG-3782: declared key next to the key the notes sound in, per song and section (read-only).
     keyCheck_ = new QLabel(this);
     keyCheck_->setObjectName(QStringLiteral("inspectorKeyCheck"));
-    keyCheck_->setAccessibleName(tr("Declared and estimated key"));
+    keyCheck_->setAccessibleDescription(tr("Declared and estimated key"));
     keyCheck_->setTextFormat(Qt::PlainText);
     keyCheck_->setWordWrap(true);
     root->addWidget(keyCheck_);

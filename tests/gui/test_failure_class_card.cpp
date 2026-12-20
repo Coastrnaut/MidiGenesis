@@ -126,7 +126,7 @@ void TestFailureClassCard::adherenceCardEqualsCli() {
     auto* prompt = w.findChild<QPlainTextEdit*>(QStringLiteral("simplePrompt"));
     auto* card = w.findChild<QLabel*>(QStringLiteral("simpleAdherenceCard"));
     QVERIFY(prompt && card);
-    QCOMPARE(card->accessibleName(), QStringLiteral("Adherence card"));
+    QCOMPARE(card->accessibleDescription(), QStringLiteral("Adherence card"));
     const QString description = QStringLiteral("fast song in F# minor at 170 BPM");
     prompt->setPlainText(description);
     QVERIFY(card->isHidden());  // the song is empty
