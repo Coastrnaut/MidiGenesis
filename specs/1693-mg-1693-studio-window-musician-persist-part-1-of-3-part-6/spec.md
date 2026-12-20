@@ -75,7 +75,7 @@ cloud route; read the records back.
 
 - **SC-001**: 3 of 3 route cases (local known, local unknown, cloud) record the context length as the rule says.
 - **SC-002**: 100% of schema 1 records in a planted old log still read.
-- **SC-003**: The MG-1228 test and the new test pass with 0 real sends.
+- **SC-003**: `ai.call_identity` (MG-1228) and the new test `ai.call_identity_context_length` pass with 0 real sends; the new test prints its route cases and the schema 1 read.
 
 ## Assumptions
 
