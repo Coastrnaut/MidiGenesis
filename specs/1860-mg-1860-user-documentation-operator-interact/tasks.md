@@ -11,7 +11,7 @@
 Independent test: `governance.r6_studio_action_audit` and `docs.r6_studio_action_audit` pass; no planned row names MG-685 or MG-691.
 
 - [X] T002 [US1] Relabel the 27 rows of the research.md table to `studio:<command>`, point the 8 rows without a command at `planned:MG-3783` (exact MCP keys `export.audio_preview`, `export.lanes`, `metrics.styles`, `metrics.catalog`; `export.*` to `studio:export`), and remove the planned_commands entries `analyze`, `bench`, `lab`, `theory` in tests/cli/studio/audit/coverage-map.json
-- [ ] T003 [US1] Regenerate tests/resources/generated/reference/cli/studio-action-audit.json and .md with tests/cli/studio/audit/studio_action_audit.cmake MODE=write
+- [X] T003 [US1] Regenerate tests/resources/generated/reference/cli/studio-action-audit.json and .md with tests/cli/studio/audit/studio_action_audit.cmake MODE=write
 
 ## Phase 3: User Story 2 - The audit refuses a stale or false label (P1)
 
