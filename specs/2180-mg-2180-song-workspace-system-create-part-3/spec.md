@@ -98,8 +98,8 @@ before.
   (how far back it reaches, in hours, measured from the planning time) and a spacing (in hours): within the tier at most
   one scheduled backup is kept per spacing interval. A spacing equal to 1 hour or smaller than the backup interval keeps
   every backup in practice.
-- **FR-002**: Tier windows MUST strictly increase from tier to tier; each spacing MUST be at least 1 hour and at most its
-  window; the largest window MUST be at most 10 years. Other values MUST be refused with `ws.backup.policy`.
+- **FR-002**: Tier windows MUST strictly increase from tier to tier; each window MUST be 1..87600 hours (10 years); each spacing
+  MUST be at least 1 hour and at most its window; at most 8 tiers. Other values MUST be refused with `ws.backup.policy`.
 - **FR-003**: A scheduled backup belongs to the first tier whose window covers its age. Within that tier, backups are
   grouped by the spacing interval of their creation time (whole intervals counted from the Unix epoch, UTC); the newest
   backup of each group is kept and the others become thinning candidates. Scheduled backups older than the last window
@@ -124,7 +124,10 @@ before.
 
 ### Measurable Outcomes
 
-- **SC-001**: In the fixed multi-week fixture, the kept set equals the expected set exactly (every tier, every backup).
+- **SC-001**: In the fixed fixture (hourly backups for the last 24 hours, three a day for days 2-7, one a day for days
+  8-35, one a day for days 36-40; tiers 24 h/1 h, 168 h/24 h, 840 h/168 h), the kept set equals the set computed by the
+  test's independent oracle from FR-003 exactly, every backup compared, and nothing older than 840 hours stays unless it
+  holds a unique version.
 - **SC-002**: In every fixture case, 0 backups that are the only holder of a version id are removed.
 - **SC-003**: With no tiers, 100% of the existing rotation checks pass unchanged.
 - **SC-004**: Test `backlog.cap_0542c.ac01_thin_backup_retention_tiers` passes and fails when the uniqueness guard is
