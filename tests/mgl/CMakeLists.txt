@@ -286,6 +286,12 @@ target_link_libraries(section_overrides_check PRIVATE mg_core)
 mg_apply_flags(section_overrides_check)
 add_test(NAME mgl.section_overrides COMMAND mg_core_tests section_overrides_check)
 set_tests_properties(mgl.section_overrides PROPERTIES PASS_REGULAR_EXPRESSION "section_overrides_check: OK" TIMEOUT 300)
+# MG-1968: a song against the brief form (key, tempo, metre exactly; sections in range; length within tolerance). Planted songs.
+mg_test_program(mg_core_tests brief_form_check "${CMAKE_CURRENT_LIST_DIR}/brief_form_check.cpp")
+target_link_libraries(brief_form_check PRIVATE mg_core)
+mg_apply_flags(brief_form_check)
+add_test(NAME ai.brief_form_check COMMAND mg_core_tests brief_form_check)
+set_tests_properties(ai.brief_form_check PROPERTIES PASS_REGULAR_EXPRESSION "brief_form_check: OK" TIMEOUT 300)
 
 # MG-3546: CHANNELS REPEAT, more than 15 melodic tracks in a plan and in a song made from eight bars. Written and compiled, not run.
 mg_test_program(mg_core_tests mgl_repeat_channels_check core_standalone/mgl_repeat_channels_check.cpp)
