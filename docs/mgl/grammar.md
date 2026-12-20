@@ -38,7 +38,7 @@ statement = composition | ppq | pickup | tempo | key | scale | meter | section |
 The first statement must be the header `MGL 1` (`mgl.parse.missing_header`; other versions are
 `mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `STYLE`, `CHANNELS`, `ARRANGE`, `PPQ`, `PICKUP`, `KEY` and `SCALE` may
 appear only once (`mgl.parse.duplicate_statement`). The canonical order written by `midigenesis mgl format` is
-COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
+COMPOSITION, GENRE, STYLE (a style word kept with the song; it changes no note), CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
 
 Shared operands:
 
