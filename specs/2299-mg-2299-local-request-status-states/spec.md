@@ -77,6 +77,7 @@ timeout; cancel leaves the connection as it is with no announcement).
 - A cancel while the local status is already error or offline: the status is unchanged (nothing was connected to cancel
   on), and no announcement is added.
 - Two cancels in a row: one announcement for the first, none for the second identical one (no repeated noise).
+- The same local failure twice in a row: the status does not change and no second announcement is made.
 - A later different failure (for example slow after unavailable) replaces the cause and is announced.
 - The musician chose offline: local failures and cancels do not change the offline status.
 
@@ -89,9 +90,10 @@ timeout; cancel leaves the connection as it is with no announcement).
 - **FR-002**: For a local provider, a timeout failure MUST give the error state with cause `local_slow`, status text
   "AI: error (local model slow), working offline".
 - **FR-003**: For a local provider, a cancelled request MUST keep the connection state and mark the last request
-  `cancelled`; the status text gains " (last request cancelled)" and one polite announcement is made. A later success,
-  connect or failure clears the mark.
-- **FR-004**: The announcements of FR-001..003 MUST each name their state word (unavailable, slow, cancelled), say that
+  `cancelled`; the status text gains " (last request cancelled)" (after the model id, or after the label when no model
+  id is known) and one polite announcement is made. Retry is not offered for the mark (the connection is fine). A later
+  success, connect, failure, budget stop, offline choice or retry clears the mark.
+- **FR-004**: The announcements of FR-001 and FR-002 MUST be assertive and the one of FR-003 polite. They MUST each name their state word (unavailable, slow, cancelled), say that
   nothing was resent and no other provider was used, and contain no prompt, key or message text from the failure.
 - **FR-005**: Remote providers (Claude, compatible HTTPS) MUST keep their current mapping and texts.
 - **FR-006**: Retry, offline fallback and consent rules MUST stay as they are: Retry checks the same provider only,
