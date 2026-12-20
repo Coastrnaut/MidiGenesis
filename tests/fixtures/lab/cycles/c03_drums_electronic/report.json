@@ -6,7 +6,7 @@
  "candidates": [
   {
    "fingerprint": "f9413db5204985444d761f5344272e6a6af42f505b100f3ca7ab4e23295dd9de",
-   "front": 13,
+   "front": 12,
    "id": "c03_drums_electronic-000",
    "insideAll": false,
    "notes": 47,
@@ -17,7 +17,8 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 37,
+   "rank": 33,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -30,7 +31,7 @@
   },
   {
    "fingerprint": "bbcb78bb3d85c7d4de3a2a4e2b11862b550af6bfd68bf89195e1f620b506a8d9",
-   "front": 13,
+   "front": 12,
    "id": "c03_drums_electronic-001",
    "insideAll": false,
    "notes": 47,
@@ -41,7 +42,8 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 39,
+   "rank": 35,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -55,7 +57,7 @@
   {
    "fingerprint": "f9413db5204985444d761f5344272e6a6af42f505b100f3ca7ab4e23295dd9de",
    "flag": "no_effect",
-   "front": 13,
+   "front": 12,
    "id": "c03_drums_electronic-002",
    "insideAll": false,
    "notes": 47,
@@ -66,7 +68,8 @@
    "params": {
     "energy": 0.6998398051632571
    },
-   "rank": 40,
+   "rank": 36,
+   "rankClass": "drum_groove",
    "role": "drums",
    "sameAs": "c03_drums_electronic-000",
    "seed": 1,
@@ -81,7 +84,7 @@
   {
    "fingerprint": "bbcb78bb3d85c7d4de3a2a4e2b11862b550af6bfd68bf89195e1f620b506a8d9",
    "flag": "no_effect",
-   "front": 13,
+   "front": 12,
    "id": "c03_drums_electronic-003",
    "insideAll": false,
    "notes": 47,
@@ -92,7 +95,8 @@
    "params": {
     "energy": 0.6998398051632571
    },
-   "rank": 38,
+   "rank": 34,
+   "rankClass": "drum_groove",
    "role": "drums",
    "sameAs": "c03_drums_electronic-001",
    "seed": 2,
@@ -117,7 +121,8 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 20,
+   "rank": 18,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -142,6 +147,7 @@
     "energy": 0.7
    },
    "rank": 9,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -165,7 +171,8 @@
    "params": {
     "energy": 0.5864765166265069
    },
-   "rank": 30,
+   "rank": 28,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -190,6 +197,7 @@
     "energy": 0.5864765166265069
    },
    "rank": 10,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -214,6 +222,7 @@
     "energy": 0.7
    },
    "rank": 21,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -238,6 +247,7 @@
     "energy": 0.7
    },
    "rank": 13,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -261,7 +271,8 @@
    "params": {
     "energy": 0.45052052807074616
    },
-   "rank": 25,
+   "rank": 23,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -286,6 +297,7 @@
     "energy": 0.45052052807074616
    },
    "rank": 22,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -310,6 +322,7 @@
     "energy": 0.7
    },
    "rank": 3,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -334,6 +347,7 @@
     "energy": 0.7
    },
    "rank": 11,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -358,6 +372,7 @@
     "energy": 0.17862649739975045
    },
    "rank": 6,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -382,6 +397,7 @@
     "energy": 0.17862649739975045
    },
    "rank": 12,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -406,6 +422,7 @@
     "energy": 0.7
    },
    "rank": 17,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -430,6 +447,7 @@
     "energy": 0.7
    },
    "rank": 4,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -454,6 +472,7 @@
     "energy": 0.5751582004421911
    },
    "rank": 16,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -478,6 +497,7 @@
     "energy": 0.5751582004421911
    },
    "rank": 5,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -501,7 +521,8 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 26,
+   "rank": 24,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -526,6 +547,7 @@
     "energy": 0.7
    },
    "rank": 14,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -549,7 +571,8 @@
    "params": {
     "energy": 0.6428555947502075
    },
-   "rank": 27,
+   "rank": 25,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -574,6 +597,7 @@
     "energy": 0.6428555947502075
    },
    "rank": 15,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -586,7 +610,7 @@
   },
   {
    "fingerprint": "26c63c05806d937cbf44f4417650d84366bea4f2c6dc238caeb6c79dfa9f618b",
-   "front": 4,
+   "front": 3,
    "id": "c03_drums_electronic-024",
    "insideAll": false,
    "notes": 120,
@@ -598,7 +622,8 @@
     "hat": 9.0,
     "kick": 4.0
    },
-   "rank": 23,
+   "rank": 19,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -611,7 +636,7 @@
   },
   {
    "fingerprint": "26c63c05806d937cbf44f4417650d84366bea4f2c6dc238caeb6c79dfa9f618b",
-   "front": 4,
+   "front": 3,
    "id": "c03_drums_electronic-025",
    "insideAll": false,
    "notes": 120,
@@ -623,7 +648,8 @@
     "hat": 9.0,
     "kick": 4.0
    },
-   "rank": 24,
+   "rank": 20,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -649,6 +675,7 @@
     "kick": 5.0
    },
    "rank": 7,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -674,6 +701,7 @@
     "kick": 5.0
    },
    "rank": 8,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -695,7 +723,8 @@
     0.0
    ],
    "params": {},
-   "rank": 32,
+   "rank": 30,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -717,7 +746,8 @@
     0.0
    ],
    "params": {},
-   "rank": 31,
+   "rank": 29,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -740,6 +770,7 @@
    ],
    "params": {},
    "rank": 1,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -762,6 +793,7 @@
    ],
    "params": {},
    "rank": 2,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -774,7 +806,7 @@
   },
   {
    "fingerprint": "6c6c6b1806e21ecc75f18d91d531ef7bd1d53d9acc6dc22188df03302af2a081",
-   "front": 12,
+   "front": 11,
    "id": "c03_drums_electronic-032",
    "insideAll": false,
    "notes": 68,
@@ -783,7 +815,8 @@
     0.0
    ],
    "params": {},
-   "rank": 36,
+   "rank": 32,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -805,7 +838,8 @@
     0.17082281560233414
    ],
    "params": {},
-   "rank": 28,
+   "rank": 26,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -827,7 +861,8 @@
     0.0
    ],
    "params": {},
-   "rank": 29,
+   "rank": 27,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -840,7 +875,7 @@
   },
   {
    "fingerprint": "3fb15017f64cad0f844f61cfeba6ca0feb987f3f5c9443ee04c35052e42ae23e",
-   "front": 11,
+   "front": 10,
    "id": "c03_drums_electronic-035",
    "insideAll": false,
    "notes": 68,
@@ -849,7 +884,8 @@
     0.0
    ],
    "params": {},
-   "rank": 35,
+   "rank": 31,
+   "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -862,7 +898,7 @@
   },
   {
    "fingerprint": "0b873ea6fc5d5923bbfeef0e7c2afb30e4fac4cff5bfe37a60b216993a21f426",
-   "front": 10,
+   "front": 1,
    "id": "c03_drums_electronic-036",
    "insideAll": false,
    "notes": 101,
@@ -871,7 +907,8 @@
     0.0
    ],
    "params": {},
-   "rank": 33,
+   "rank": 3,
+   "rankClass": "drum_fill",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -884,7 +921,7 @@
   },
   {
    "fingerprint": "8ab80aa4f989419e5897336313887486852bccbab10dd3701bbe6336bf5d2190",
-   "front": 10,
+   "front": 1,
    "id": "c03_drums_electronic-037",
    "insideAll": false,
    "notes": 101,
@@ -893,7 +930,8 @@
     0.0
    ],
    "params": {},
-   "rank": 34,
+   "rank": 4,
+   "rankClass": "drum_fill",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -906,7 +944,7 @@
   },
   {
    "fingerprint": "fda6462819ea1992b35ef6f134454d5304213dc73ee6730acdaa9c990e1c1094",
-   "front": 3,
+   "front": 0,
    "id": "c03_drums_electronic-038",
    "insideAll": false,
    "notes": 119,
@@ -915,7 +953,8 @@
     0.19933591171726128
    ],
    "params": {},
-   "rank": 18,
+   "rank": 1,
+   "rankClass": "drum_fill",
    "role": "drums",
    "seed": 1,
    "status": "valid",
@@ -928,7 +967,7 @@
   },
   {
    "fingerprint": "8c576a6d99d94a0dc06eaec604f9a5192fc2089baf46db105dd6e3ebb4bac884",
-   "front": 3,
+   "front": 0,
    "id": "c03_drums_electronic-039",
    "insideAll": false,
    "notes": 119,
@@ -937,7 +976,8 @@
     0.19933591171726128
    ],
    "params": {},
-   "rank": 19,
+   "rank": 2,
+   "rankClass": "drum_fill",
    "role": "drums",
    "seed": 2,
    "status": "valid",
@@ -961,6 +1001,38 @@
   "unstable": 0,
   "valid": 40
  },
+ "deadZones": [
+  {
+   "candidates": [
+    "c03_drums_electronic-000",
+    "c03_drums_electronic-002"
+   ],
+   "params": {
+    "energy": {
+     "high": 0.7,
+     "low": 0.6998398051632571
+    }
+   },
+   "role": "drums",
+   "seed": 1,
+   "strategy": "drums_ambient_pulse"
+  },
+  {
+   "candidates": [
+    "c03_drums_electronic-001",
+    "c03_drums_electronic-003"
+   ],
+   "params": {
+    "energy": {
+     "high": 0.7,
+     "low": 0.6998398051632571
+    }
+   },
+   "role": "drums",
+   "seed": 2,
+   "strategy": "drums_ambient_pulse"
+  }
+ ],
  "disclaimer": "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.",
  "hypothesis": "Grid-based patterns (four on the floor, Euclidean layers) land inside the electronic bands more often than fill-heavy or broken patterns.",
  "question": "Which drum strategies produce syncopation and onset entropy inside the electronic calibrated bands?",
@@ -997,10 +1069,10 @@
  },
  "shortlist": [
   "c03_drums_electronic-030",
+  "c03_drums_electronic-038",
   "c03_drums_electronic-012",
-  "c03_drums_electronic-017",
-  "c03_drums_electronic-014",
-  "c03_drums_electronic-026"
+  "c03_drums_electronic-036",
+  "c03_drums_electronic-017"
  ],
  "successful": false,
  "targets": [

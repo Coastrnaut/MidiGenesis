@@ -24,30 +24,30 @@ Warning: `rhythm.syncopation` uses a whole-piece band (calibrated:electronic, sc
 
 Seed-insensitive strategies (seeds 1 and 2 give the same notes with default parameters): `euclid_drum_layers`
 
-## Shortlist (rank order, semantic near-duplicates skipped)
+## Shortlist (rank order, semantic near-duplicates skipped; drum fills and grooves ranked separately, interleaved by rank)
 
 | Candidate | Strategy (version) | Params | Seed | Rank | Front | In all bands | `rhythm.syncopation` |
 |---|---|---|---|---|---|---|---|
-| c08_drums_syncopation_band-012 | `drums_four_on_floor` (v2) | energy=0.7 | 1 | 1 | 0 | yes | 0.4137 |
-| c08_drums_syncopation_band-039 | `pc_tom_fill` (v1) | - | 2 | 2 | 0 | yes | 0.4034 |
-| c08_drums_syncopation_band-013 | `drums_four_on_floor` (v2) | energy=0.7 | 2 | 3 | 0 | yes | 0.4014 |
-| c08_drums_syncopation_band-024 | `euclid_drum_layers` (v1) | hat=9, kick=4 | 1 | 6 | 0 | yes | 0.4167 |
-| c08_drums_syncopation_band-026 | `euclid_drum_layers` (v1) | hat=10, kick=4 | 1 | 8 | 0 | yes | 0.4375 |
+| c08_drums_syncopation_band-012 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 1 | 1 | 0 | yes | 0.4137 |
+| c08_drums_syncopation_band-038 | `pc_tom_fill` (v1, drum_fill) | - | 1 | 1 | 0 | yes | 0.4034 |
+| c08_drums_syncopation_band-027 | `euclid_drum_layers` (v1, drum_groove) | hat=10, kick=4 | 2 | 2 | 0 | yes | 0.4375 |
+| c08_drums_syncopation_band-013 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 2 | 3 | 0 | yes | 0.4014 |
+| c08_drums_syncopation_band-036 | `pc_phrase_boundary_fills` (v1, drum_fill) | - | 1 | 3 | 1 | no | 0.3267 |
 
 ## Top ranked candidates (up to 10)
 
 | Candidate | Strategy (version) | Params | Seed | Rank | Front | In all bands | `rhythm.syncopation` |
 |---|---|---|---|---|---|---|---|
-| c08_drums_syncopation_band-012 | `drums_four_on_floor` (v2) | energy=0.7 | 1 | 1 | 0 | yes | 0.4137 |
-| c08_drums_syncopation_band-039 | `pc_tom_fill` (v1) | - | 2 | 2 | 0 | yes | 0.4034 |
-| c08_drums_syncopation_band-013 | `drums_four_on_floor` (v2) | energy=0.7 | 2 | 3 | 0 | yes | 0.4014 |
-| c08_drums_syncopation_band-014 | `drums_four_on_floor` (v2) | energy=0.777333 | 1 | 4 | 0 | yes | 0.4137 |
-| c08_drums_syncopation_band-015 | `drums_four_on_floor` (v2) | energy=0.777333 | 2 | 5 | 0 | yes | 0.4014 |
-| c08_drums_syncopation_band-024 | `euclid_drum_layers` (v1) | hat=9, kick=4 | 1 | 6 | 0 | yes | 0.4167 |
-| c08_drums_syncopation_band-025 | `euclid_drum_layers` (v1) | hat=9, kick=4 | 2 | 7 | 0 | yes | 0.4167 |
-| c08_drums_syncopation_band-026 | `euclid_drum_layers` (v1) | hat=10, kick=4 | 1 | 8 | 0 | yes | 0.4375 |
-| c08_drums_syncopation_band-027 | `euclid_drum_layers` (v1) | hat=10, kick=4 | 2 | 9 | 0 | yes | 0.4375 |
-| c08_drums_syncopation_band-038 | `pc_tom_fill` (v1) | - | 1 | 10 | 0 | yes | 0.4034 |
+| c08_drums_syncopation_band-012 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 1 | 1 | 0 | yes | 0.4137 |
+| c08_drums_syncopation_band-038 | `pc_tom_fill` (v1, drum_fill) | - | 1 | 1 | 0 | yes | 0.4034 |
+| c08_drums_syncopation_band-039 | `pc_tom_fill` (v1, drum_fill) | - | 2 | 2 | 0 | yes | 0.4034 |
+| c08_drums_syncopation_band-027 | `euclid_drum_layers` (v1, drum_groove) | hat=10, kick=4 | 2 | 2 | 0 | yes | 0.4375 |
+| c08_drums_syncopation_band-013 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 2 | 3 | 0 | yes | 0.4014 |
+| c08_drums_syncopation_band-036 | `pc_phrase_boundary_fills` (v1, drum_fill) | - | 1 | 3 | 1 | no | 0.3267 |
+| c08_drums_syncopation_band-014 | `drums_four_on_floor` (v2, drum_groove) | energy=0.777333 | 1 | 4 | 0 | yes | 0.4137 |
+| c08_drums_syncopation_band-037 | `pc_phrase_boundary_fills` (v1, drum_fill) | - | 2 | 4 | 1 | no | 0.3267 |
+| c08_drums_syncopation_band-015 | `drums_four_on_floor` (v2, drum_groove) | energy=0.777333 | 2 | 5 | 0 | yes | 0.4014 |
+| c08_drums_syncopation_band-024 | `euclid_drum_layers` (v1, drum_groove) | hat=9, kick=4 | 1 | 6 | 0 | yes | 0.4167 |
 
 ## Candidates that failed a check
 
