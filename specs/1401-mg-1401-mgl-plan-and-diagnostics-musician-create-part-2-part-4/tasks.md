@@ -25,7 +25,7 @@
 
 ## Phase 5: Test
 
-- [ ] T008 Add tests/mgl/no_silent_recorded_only_check.cpp (mg_core_tests command `no_silent_recorded_only_check`) with the nine planted cases and note comparisons, and register `mgl.compile.no_silent_recorded_only` in tests/generators/CMakeLists.txt (FR-008)
+- [ ] T008 Add tests/core_standalone/no_silent_recorded_only_check.cpp (mg_core_tests command `no_silent_recorded_only_check`) with the nine planted cases and note comparisons, and register `mgl.compile.no_silent_recorded_only` in tests/generators/CMakeLists.txt (FR-008)
 
 ## Phase 6: Polish
 
