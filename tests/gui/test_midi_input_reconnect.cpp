@@ -125,7 +125,14 @@ private slots:
         QVERIFY(rec->arm(w.document()->comp().tracks[1].id));
         mock->unplug();
         QTRY_COMPARE(in->state(), MidiInputService::State::Lost);
+        // Busy in another program when it returns: stays Lost with the reason, the next check tries again.
+        mock->setBusy("Keys A");
         mock->setDevices({"Keys A"});
+        in->checkPresence();
+        QCOMPARE(in->state(), MidiInputService::State::Lost);
+        QCOMPARE(in->reason(), QString("midi.device_busy"));
+        QVERIFY(in->presenceCheckActive());
+        mock->setBusy(QString());
         in->checkPresence();
         QCOMPARE(in->state(), MidiInputService::State::Connected);
         QCOMPARE(rec->statusText(), QString("MIDI input Keys A is back: Bass is armed on it again (input latency not measured yet)"));
