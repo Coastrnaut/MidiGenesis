@@ -16,6 +16,7 @@
 # MG-1123: removed-pages added.
 # Gate prep 2026-12-14: portable-math-calls (MG-1246) and python-policy (MG-1084) added (registered by build-1000 features).
 # MG-3694: interface-index added.
+# MG-3784: build-guide-commands added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -24,6 +25,7 @@ artwork
 audit-fields
 authority-matrix
 batch-parity
+build-guide-commands
 candidate-checks
 capability-catalog
 check-package
