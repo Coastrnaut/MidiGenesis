@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 107,
     "mcp-route": 3,
-    "schema": 359,
+    "schema": 362,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -4100,6 +4100,24 @@
     },
     {
       "kind": "schema",
+      "name": "mg.brief_form/1",
+      "owner": "MG-084",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/084-mg-084-prompt-adherence",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.brief_form_verdict/1",
+      "owner": "MG-084",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/084-mg-084-prompt-adherence",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.budget_journal/1",
       "owner": "MG-1079",
       "owner_source": "source-header",
@@ -5474,6 +5492,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/917-mg-917-studio-smf-dump-and-diff",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.mgl.section_activity/1",
+      "owner": "MG-1967",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1967-mg-1967-mgl-plan-and-diagnostics-system-guard-part-2-of-2",
       "support": "supported"
     },
     {

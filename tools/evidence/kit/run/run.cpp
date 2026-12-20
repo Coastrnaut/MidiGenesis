@@ -15,6 +15,7 @@
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/platform.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -102,6 +103,34 @@ std::set<std::string> filesOutside(const fs::path& root) {
 }
 
 }  // namespace
+
+fs::path freshCellWorkspace(const fs::path& root, const std::string& cellId) {
+    const fs::path work = root / "work" / pathFromUtf8(cellId);
+    std::error_code ec;
+    fs::remove_all(work, ec);
+    if (!ec) fs::create_directories(work / "cache", ec);
+    if (ec || !fs::is_directory(work / "cache", ec) || !fs::is_empty(work / "cache", ec))
+        throw EvidenceError(kExitValidation, "evidence.kit.cell_workspace",
+                            "cannot make a fresh private folder for cell " + cellId + ": " + pathToUtf8(work));
+    return work;
+}
+
+std::string workspaceListingSha256(const fs::path& dir) {
+    std::vector<std::string> rows;
+    std::error_code ec;
+    for (auto it = fs::recursive_directory_iterator(dir, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+        const std::string rel = relativeUtf8(it->path(), dir);
+        if (it->is_directory(ec)) rows.push_back(rel + "\tdir\t-");
+        else {
+            const auto b = readBytes(it->path());
+            rows.push_back(rel + "\t" + std::to_string(b ? b->size() : 0) + "\t" + (b ? sha256(*b) : std::string("-")));
+        }
+    }
+    std::sort(rows.begin(), rows.end());
+    std::string text;
+    for (const auto& r : rows) text += r + "\n";
+    return sha256(text);
+}
 
 Command runCommand() {
     Command c;
@@ -239,9 +268,23 @@ Command runCommand() {
                 }
                 mg::Json started = line(id, "started", mode);
                 started["layers"] = op.timeoutS ? "child" : "in_process";
+                // MG-1764: a fresh private folder (with cache/) per cell, named on the started line with its listing hash
+                fs::path work;
+                try {
+                    work = freshCellWorkspace(root, id);
+                } catch (const EvidenceError& e) {
+                    record(started);
+                    mg::Json l = line(id, "failed", mode);
+                    l["code"] = e.code;
+                    l["message"] = e.what();
+                    l["reason"] = e.what();
+                    record(l);
+                    continue;
+                }
+                started["workspace"] = "work/" + id;
+                started["cache"] = "work/" + id + "/cache";
+                started["workspace_listing_sha256"] = workspaceListingSha256(work);
                 record(started);
-                const fs::path work = root / "work" / id;
-                fs::create_directories(work, ec);
                 const auto before = filesOutside(root);
                 OpContext ctx;
                 ctx.attemptId = id;
@@ -254,6 +297,7 @@ Command runCommand() {
                 ctx.briefSeed = at["brief_seed"].asString();
                 ctx.mode = mode;
                 ctx.workDir = work;
+                ctx.cacheDir = work / "cache";
                 ctx.studio = a.value("studio").value_or("");
                 ctx.transport = &transport;
                 transport.beginAttempt(id);

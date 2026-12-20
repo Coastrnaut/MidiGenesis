@@ -135,6 +135,8 @@ class TestCrashBeforeDispatch : public QObject {
     }
 
 private slots:
+    // MG-1938: book this check's injected faults (recovered when the check passed).
+    void cleanup() { mg::fault::faultTallyCheckEnd(QTest::currentTestFailed()); }
     void afterIntent() {
         QTemporaryDir dir;
         std::string folder;
@@ -341,6 +343,7 @@ private slots:
 
     // FR-011: helper output carries ids, hashes and counts only - no prompt text and no personal paths.
     void cleanupTestCase() {
+        mg::fault::faultTallyWrite("test_crash_before_dispatch");  // MG-1938 fault recovery record
         const QByteArray out = allChildOutput();
         QVERIFY(!out.isEmpty());
         QVERIFY(!out.contains("Tighten the bass"));

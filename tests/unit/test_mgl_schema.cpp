@@ -64,7 +64,7 @@ void collectSchemaProps(const Json& j, std::set<std::string>& out) {
 // Hand-written maximal plan: every optional field of contract §3 and §9.1-§9.5 (and the later schema revisions) is present once (loader-valid, not
 // necessarily semantically valid).
 const char* kMaximal = R"({
- "mgl_version": 1, "title": "Maximal", "genre": "pop", "channels": "repeat", "arrange": "energy", "ppq": 480, "pickup": "1/4", "scale": "blues",
+ "mgl_version": 1, "title": "Maximal", "genre": "pop", "style": "dreamy", "channels": "repeat", "arrange": "energy", "ppq": 480, "pickup": "1/4", "scale": "blues",
  "key": {"tonic": "D", "mode": "minor"},
  "tempos": [{"bpm": 120, "at": {"bar": 1, "beat": "3/2"}}],
  "meters": [{"numerator": 3, "denominator": 4, "bar": 1}],

@@ -4,10 +4,12 @@
 // --duration, --instruments and --lyrics (MG-1613); --mood, --constraints, --layers and --tuning change no note and are said to.
 // An item of --instruments is exactly one of the known words (a plural s is fine); a prompt keeps its looser rule.
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 
 namespace mg::cli {
@@ -23,5 +25,10 @@ struct BriefOptions {
 
 // `options` are the options of the command without "--". Nothing is read or checked unless `given` becomes true.
 BriefOptions readBriefOptions(const std::map<std::string, std::string>& options);
+
+// MG-1396, MG-1959: the genre a brief asks for, as a preset id when it names one (by id or name, any letter case). The
+// file is a composer brief or a brief file with hints. nullopt: the brief states no genre. Used by `analyze --brief`
+// and `mgl validate --brief`.
+Result<std::optional<std::string>> briefGenre(const std::string& path);
 
 }  // namespace mg::cli

@@ -3,6 +3,8 @@
 // when it reports READY (QProcess::kill = TerminateProcess) or waits for its self-termination (exit code 9), and reopens
 // the killed song the way the studio does (StudioDocument::attachWorkspace: read-only scan, then the default Recover,
 // checkpoints, journal maintenance, backups). Process-kill simulation only: no power cut is performed or claimed.
+#include <QDir>
+#include <QFile>
 #include <QProcess>
 #include <QString>
 #include <QStringList>
@@ -48,6 +50,36 @@ inline void parseLines(ChildRun& r) {
     }
 }
 
+// MG-1938 fault recovery tally (secondary by-construction measure, not a quality or user-outcome claim): every helper
+// run that reached its fault point (READY seen and killed, or self-terminated with code 9) is one injected fault. A test
+// books the faults of each check in its cleanup() slot: recovered when the check passed (the fixture's own oracle),
+// not recovered when it failed. cleanupTestCase() writes "<fixture> injected=I recovered=R" to MG_FAULT_TALLY_DIR (the
+// build's fault-tally folder), read by backlog.cap_0392.ac01_fault_recovery_tally.
+struct FaultTally {
+    int injected = 0, recovered = 0, inCheck = 0;
+};
+inline FaultTally& faultTally() {
+    static FaultTally t;
+    return t;
+}
+inline void faultTallyCheckEnd(bool failed) {
+    FaultTally& t = faultTally();
+    t.injected += t.inCheck;
+    if (!failed) t.recovered += t.inCheck;
+    t.inCheck = 0;
+}
+inline void faultTallyWrite(const char* fixture) {
+#ifdef MG_FAULT_TALLY_DIR
+    const FaultTally& t = faultTally();
+    QDir().mkpath(QStringLiteral(MG_FAULT_TALLY_DIR));
+    QFile f(QStringLiteral(MG_FAULT_TALLY_DIR) + QLatin1Char('/') + QString::fromLatin1(fixture) + QStringLiteral(".txt"));
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        f.write(QStringLiteral("%1 injected=%2 recovered=%3\n").arg(QString::fromLatin1(fixture)).arg(t.injected).arg(t.recovered).toUtf8());
+#else
+    (void)fixture;
+#endif
+}
+
 // Runs until READY, then kills. A child that exits on its own instead is a failure (its stderr is kept).
 inline ChildRun runToReady(const QString& program, const QStringList& args, int timeoutMs = 120000) {
     ChildRun r;
@@ -75,6 +107,7 @@ inline ChildRun runToReady(const QString& program, const QStringList& args, int 
     r.exitCode = child.exitCode();
     parseLines(r);
     r.ok = sawReady && !r.point.isEmpty();
+    if (r.ok) ++faultTally().inCheck;
     if (!r.ok) r.why = QStringLiteral("no READY line; stderr: ") + QString::fromUtf8(r.errors);
     return r;
 }
@@ -100,6 +133,7 @@ inline ChildRun runToSelfKill(const QString& program, const QStringList& args, i
     r.exitCode = child.exitCode();
     parseLines(r);
     r.ok = r.why.isEmpty() && r.exitCode == 9;
+    if (r.ok) ++faultTally().inCheck;
     if (!r.ok && r.why.isEmpty()) r.why = QStringLiteral("exit code %1; stderr: %2").arg(r.exitCode).arg(QString::fromUtf8(r.errors));
     return r;
 }

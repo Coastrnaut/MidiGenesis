@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 #include <charconv>
+#include <cmath>
 #include <map>
 #include <numeric>
 #include <set>
@@ -220,8 +221,16 @@ static DecompileResult decompileImpl(const Composition& c, const DecompileOption
     for (std::size_t i = 0; i < tm.tempos().size(); ++i) {
         const auto& t = tm.tempos()[i];
         TempoStmt ts;
-        ts.bpm = 60'000'000.0 / static_cast<double>(t.microsPerQuarter);
-        if (TempoChange::microsFromBpm(ts.bpm) != t.microsPerQuarter) { count("mgl.decompile.unrepresentable", idx("tempos", i)); continue; }
+        // MG-1723: the shortest decimal (0 to 3 places) that compiles back to the same microseconds, so a 112 BPM file
+        // reads TEMPO 112, not 112.00005973336519.
+        const double exact = 60'000'000.0 / static_cast<double>(t.microsPerQuarter);
+        bool found = false;
+        for (double scale : {1.0, 10.0, 100.0, 1000.0}) {
+            const double rounded = std::round(exact * scale) / scale;
+            if (TempoChange::microsFromBpm(rounded) == t.microsPerQuarter) { ts.bpm = rounded; found = true; break; }
+        }
+        if (!found && TempoChange::microsFromBpm(exact) == t.microsPerQuarter) { ts.bpm = exact; found = true; }  // as before
+        if (!found) { count("mgl.decompile.unrepresentable", idx("tempos", i)); continue; }
         if (t.tick > 0) {
             auto p = tl.tickToPosition(t.tick);
             if (!p.ok()) { count("mgl.decompile.unrepresentable", idx("tempos", i)); continue; }
@@ -277,11 +286,26 @@ static DecompileResult decompileImpl(const Composition& c, const DecompileOption
                 const Tick bs = tm.barToTick(b), be = tm.barToTick(b + 1);
                 const Tick len = (be - bs) / static_cast<Tick>(ps.size());
                 HarmonyBar hb;
-                for (std::size_t q = 0; q < ps.size(); ++q) {
-                    if (ps[q].start != bs + static_cast<Tick>(q) * len || ps[q].end - ps[q].start != len) { ok = false; break; }
-                    hb.chords.push_back(c.chords[ps[q].chord].symbol);
+                bool equal = len * static_cast<Tick>(ps.size()) == be - bs;
+                for (std::size_t q = 0; q < ps.size() && equal; ++q)
+                    equal = ps[q].start == bs + static_cast<Tick>(q) * len && ps[q].end - ps[q].start == len;
+                if (equal) {
+                    for (const auto& piece : ps) hb.chords.push_back(c.chords[piece.chord].symbol);
+                } else {
+                    // MG-1963: pieces that cover the bar without gaps but unequally (C for 3 beats, G for 1) are written
+                    // on the finest equal grid of their boundaries, each symbol repeated over its parts (`C C C G`), at
+                    // most 16 parts of whole ticks; anything else drops the harmony as before.
+                    Tick grid = be - bs;
+                    Tick at = bs;
+                    for (const auto& piece : ps) {
+                        if (piece.start != at || piece.end <= piece.start) { ok = false; break; }
+                        grid = std::gcd(grid, piece.start - bs);
+                        at = piece.end;
+                    }
+                    if (!ok || at != be || grid <= 0 || (be - bs) / grid > 16) { ok = false; break; }
+                    for (const auto& piece : ps)
+                        for (Tick part = 0; part < (piece.end - piece.start) / grid; ++part) hb.chords.push_back(c.chords[piece.chord].symbol);
                 }
-                if (!ok || len * static_cast<Tick>(ps.size()) != be - bs) { ok = false; break; }
                 h.bars.push_back(std::move(hb));
             }
             if (!ok) break;
@@ -523,6 +547,23 @@ RoundtripProjection roundtripProjection(const Composition& c, const RoundtripOpt
         }
     }
     std::sort(p.chords.begin(), p.chords.end(), [](const auto& a, const auto& b) { return a.start < b.start; });
+    // MG-1963: adjacent pieces of the same chord within one bar are one piece, so a decompiled `C C C G` bar equals the
+    // original C (3 beats) + G (1 beat). Both sides of every comparison go through this projection.
+    {
+        decltype(p.chords) merged;
+        for (const auto& ch : p.chords) {
+            if (!merged.empty()) {
+                auto& last = merged.back();
+                if (last.start + last.duration == ch.start && tm.tickToBar(last.start).bar == tm.tickToBar(ch.start).bar &&
+                    last.symbol == ch.symbol && last.root == ch.root && last.pcs == ch.pcs && last.bass == ch.bass) {
+                    last.duration += ch.duration;
+                    continue;
+                }
+            }
+            merged.push_back(ch);
+        }
+        p.chords = std::move(merged);
+    }
     for (const auto& t : c.tracks) {
         RoundtripProjection::TrackRow row{static_cast<int>(t.role), t.channel, t.program, {}, {}};
         std::vector<const Note*> notes;

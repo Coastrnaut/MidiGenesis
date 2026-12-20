@@ -1,5 +1,7 @@
 # MG-3743 US4 / SC-003: the 57 presets that existed before MG-3743 generate byte-identical MIDI for seed 1. The hashes
 # were recorded with the build of main 8fcaf315bb (before the change); a mismatch names the preset.
+# MG-2071 (drum idioms mg-2071-v1) is an intended version change of two presets: the trap and lofi_hiphop lines were
+# re-recorded from the MG-2071 build (trap hi-hat rolls before section changes, lo-fi late beat-2 snare); the other 55 are unchanged.
 # cmake -DEXE=<midigenesis> -DHASHES=<hashes.txt> -DWORK=<dir> -P presets_unchanged.cmake
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")

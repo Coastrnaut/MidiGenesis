@@ -852,6 +852,9 @@
       },
       "type": "array"
     },
+    "style": {
+      "$ref": "#/$defs/enumWord"
+    },
     "tempos": {
       "items": {
         "$ref": "#/$defs/tempo"
@@ -881,5 +884,5 @@
   ],
   "title": "MGL plan, version 1",
   "type": "object",
-  "x-mgl-schema-revision": 7
+  "x-mgl-schema-revision": 8
 }
