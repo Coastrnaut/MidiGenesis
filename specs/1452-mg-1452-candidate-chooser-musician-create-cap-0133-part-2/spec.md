@@ -89,9 +89,9 @@ whose parent is A, and the counts match the planted edits.
   nothing.
 - **FR-005**: The draft branch MUST be named `reimport/<file stem>`, or `reimport/<file stem>-N` with the smallest
   N >= 2 that is free in the song.
+- **FR-006**: The existing MG-1392 re-import that commits on a branch MUST keep its behaviour and output.
 - **FR-007**: Only the file name and the SHA-256 of its bytes MUST be recorded with the version (as in MG-1392); the
   folder and the full path are never stored.
-- **FR-006**: The existing MG-1392 re-import that commits on a branch MUST keep its behaviour and output.
 
 ### Key Entities
 
