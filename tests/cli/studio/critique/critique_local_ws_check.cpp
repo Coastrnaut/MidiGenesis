@@ -214,6 +214,8 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
             if (probe.listen(QHostAddress::LocalHost, p)) closedPort = p;
         }
         const std::string closed = "127.0.0.1:" + std::to_string(closedPort);
+        // MG-3774: the closed port is a planted stand-in too, so the guard lets the host try it and the connection fails.
+        EXPECT(mg::ai::registerPlantedStandInPort(closedPort), "register the closed port as planted");
         EXPECT(grantLocal(store, closed), "grant the closed port");
         const int before = static_cast<int>(server.requests.size());
         const auto r = runWs(exe, args("http://" + closed), store, true);
