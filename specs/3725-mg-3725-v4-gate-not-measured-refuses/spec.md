@@ -35,6 +35,17 @@ v4 target-check gate that cannot measure refuses with reason `<gate>_not_measure
   parent's, the credited GRADED is the parent's own value, bit for bit (on 139 it differed by about 2e-16 before).
 - Q: Does target score change? → A: No; the not_measured list is added only to a check's rows, so score output stays
   byte-identical.
+- Q: Where is an unknown term named, and what if every gate term is unknown in the parent? → A: In a `not_measured`
+  key of the gate_term row (a list of {metric, v1}; v1 is null when the parent cannot measure it), present only when
+  a term is unknown, so other rows keep their bytes. The `detail` keeps its meaning (moved terms, or the string
+  `gate_term_not_measured` on a refusal). When every gate term is unknown in the parent and the edit, the v4 row passes
+  as the single-song row does, with every term named (reversible lead decision: §25 says the term is not applied and
+  does not fail the edit).
+- Q: What does "the same status on both sides" mean when the v1 row is "reported" (gate terms outside their band in
+  the parent, as on 114)? → A: The unknown term itself is reported identically on both sides (named, not applied). The
+  row status follows the other terms: the v1 side keeps its single-song status, the v4 side its parent-relative status;
+  neither is changed by the unknown term (reversible lead decision, consistent with §25.2: 139 passes, 114 is reported
+  on v1 and passes on v4).
 
 ## User Scenarios & Testing *(mandatory)*
 
