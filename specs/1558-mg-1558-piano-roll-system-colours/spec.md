@@ -11,6 +11,17 @@ theme the piano roll takes its background, text, highlight and cursor colours fr
 selected note outline uses the system highlight colour. Test `backlog.cap_0192.ac03_roll_uses_system_contrast_palette`
 (AC-4 and AC-5 are merged into AC-3).
 
+## Clarifications
+
+### Session 2026-12-20
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Which studio theme choices take the system pairs while the system high-contrast theme is on? → A: "Follow system theme" and the studio's own "High contrast" choice; an explicit Light or Dark choice keeps the studio colours.
+- Q: Which system colour draws the beat lines, which are fainter than bar lines today? → A: The system window-text colour, drawn dashed as today, so they stay told apart from bar lines without a fifth colour.
+- Q: What is "the cursor"? → A: The play cursor (playhead line and loop band); the roll has no text caret.
+- Q: Do the selection count and banners on the roll change? → A: Yes: they are roll text on the roll background, so they take window text on window.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read the roll in my own high-contrast colours (Priority: P1)
@@ -56,7 +67,7 @@ open the roll, select a note, and read the colours the roll draws with.
 
 - **FR-001**: While the system high-contrast theme is on and the studio follows the system theme or uses its own
   high-contrast theme, the roll MUST draw its background (both row shades) with the system window colour.
-- **FR-002**: In that state the roll's text, bar lines and beat lines MUST use the system window-text colour.
+- **FR-002**: In that state the roll's text (selection count and banners included), bar lines and beat lines MUST use the system window-text colour (beat lines keep their dashed line).
 - **FR-003**: In that state the selected note outline, selection marks and lasso MUST use the system highlight
   colour.
 - **FR-004**: In that state the play cursor (playhead line and loop band) MUST use the system highlight colour.
