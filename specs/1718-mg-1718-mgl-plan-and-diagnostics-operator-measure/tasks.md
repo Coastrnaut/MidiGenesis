@@ -47,3 +47,8 @@ Parallel: T005 and T006 (different files) after T004; T010 and T011 touch the sa
 ## Implementation strategy
 
 MVP is US1 (T001-T009); US2/US3 extend the same test file.
+
+## Phase 7: Convergence
+
+- [x] T015 Check older backups and archives through a private upgraded copy (`openBackupCopy` in `src/workspace/backup.cpp`, used by `checkCopy` and `verifyBackupForRestore`), since a read-only open cannot apply migration 0011; covered by `core.r6_archive_cross_version` (schema-10 fixture archive) per FR-004 (partial)
+- [x] T016 Drop the 0011 columns in the test-only schema downgrades of `tests/workspace_qt/test_workspace_sqlite.cpp` and `test_prompt_history_sqlite.cpp`, and name schema 11 and migration 0011 in `docs/architecture/README.md` per FR-004 (partial)
