@@ -15,6 +15,19 @@ outside applied region @ pipeline-report; test backlog.r8_270.ac01."
 two versions of a song; a note that a pipeline made but never wrote is in neither version, so the diff cannot show it.
 The MG-254 pipeline apply step already counts such notes (`dropped=N`) but never names them.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md, reported in the agent's summary.
+
+- Q: In what order are dropped additions listed? → A: In the layer's note order (onset, then pitch), the order the
+  apply step visits them, so the report is deterministic.
+- Q: How is a position written in the report? → A: As the song's bar.beat.tick (1-based bar and beat, tick within the
+  beat), the same form the studio's playhead uses, e.g. `5.1.0`.
+- Q: How is a pitch written? → A: Sharp spelling with octave, middle C = C4 (MIDI 60), followed by the MIDI number in
+  brackets, e.g. `E4 (64)`, so the line is exact for scripts and readable for people.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which additions were dropped (Priority: P1)
@@ -67,8 +80,8 @@ written song are byte-identical; the new lines follow each output line.
   outside the applied region: its onset, pitch, and side (before or after the region).
 - **FR-002**: The apply report MUST state, per output, the layer length (end of its last note), the written length (end
   of the last written note after clipping) and the region (first and last bar), as bars and beats of the song.
-- **FR-003**: A readable report MUST give, per output, one length line, one line per dropped addition (layer, 1-based
-  bar and beat, pitch name, side), at most 32 such lines plus a remainder line, and one warning line when the layer had
+- **FR-003**: A readable report MUST give, per output, one length line, one line per dropped addition in layer note
+  order (layer, position as bar.beat.tick, pitch as name with octave and MIDI number, side), at most 32 such lines plus a remainder line, and one warning line when the layer had
   notes and none of them was written.
 - **FR-004**: The `midigenesis pipeline` command MUST print that report after each existing `output ...` line; the
   existing `stage`, `pipeline`, `output` and `wrote` lines MUST stay byte-identical.
