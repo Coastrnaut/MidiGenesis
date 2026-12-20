@@ -1039,7 +1039,17 @@ int notMeasuredCase() {
         TG_CHECK(named.size() == 1 && named.asArray()[0]["metric"].asString() == unknownMetric);
     }
     TG_CHECK(gt["chart"].asDouble() == both["v1"]["chart"].asDouble() && gt["graded"].asDouble() == gt["graded_own"].asDouble());
-    TG_CHECK(row(tg::scoreTarget(v1, unknownRules, {})["song"], "gate_term")["not_measured"].isNull());  // score unchanged
+    TG_CHECK(!row(tg::scoreTarget(v1, unknownRules, {})["song"], "gate_term").contains("not_measured"));  // score unchanged
+    // Research ruling: every gate term unknown in the parent shows gate_terms_all_unmeasured on both sides.
+    Json onlyUnknown = passingTerms(v1);
+    onlyUnknown.push(term(unknownMetric, "form_contrast", "lower", 0, 0, 0, 1, "gate"));
+    const Json all = tg::checkTarget(v1, v1, rules(onlyUnknown, faults6), hooked(v1));
+    for (const char* side : {"v1", "v4"}) {
+        const Json g = row(all[side], "gate_term");
+        TG_CHECK(g["gate_terms_all_unmeasured"].asBool() && g["status"].asString() == "pass");
+    }
+    TG_CHECK(reasons(all["v4"]).empty());
+    TG_CHECK(!row(gt, "gate_term").contains("gate_terms_all_unmeasured"));  // one gate term measured: no flag
     // A metric known in the parent and unknown in an edit that empties the guitar and the drums.
     auto emptied = v1;
     lane(emptied, "gtr").notes.clear();
@@ -1074,6 +1084,12 @@ int notMeasuredCase() {
     TG_CHECK(has(lostJ, "gate_term_not_measured") && lostJ["chart"].asDouble() == 0.0);
     TG_CHECK(row(lostJ, "gate_term")["status"].asString() == "fail" && row(lostJ, "gate_term")["detail"].asString() == "gate_term_not_measured");
     TG_CHECK(row(lostJ, "gate_term")["not_measured"].asArray()[0]["metric"].asString() == gone);
+    // The edit gates (factory and morph previews) never pass case b: the row fails the same way and zeroes the edit.
+    const Json eg = tg::editGates(v1, emptied, withGate(goneV - 1, goneV + 1));
+    TG_CHECK(gateStatus(eg["gate"], "gate_term") == "fail" && eg["zero"].asBool());
+    bool egReason = false;
+    for (const auto& x : eg["reasons"].asArray()) egReason = egReason || x.asString() == "gate_term_not_measured";
+    TG_CHECK(egReason);
     // (c) unknown in the parent, known in the edit: applied. Out of the band fails as gate_term; inside passes.
     const Json outJ = tg::checkTarget(emptied, v1, withGate(goneV + 1, goneV + 3), hooked(emptied))["v4"];
     TG_CHECK(has(outJ, "gate_term") && row(outJ, "gate_term")["status"].asString() == "fail");

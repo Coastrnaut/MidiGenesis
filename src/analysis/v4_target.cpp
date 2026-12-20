@@ -449,6 +449,8 @@ struct GateRow {
     // MG-3725 (research §25): gate terms that could not be measured, named ({"metric", "v1"}); emitted as the row's
     // "not_measured" key only when set.
     Json unmeasured = Json();
+    std::string failAs;         // the reason a failing row adds (default: its own reason)
+    bool allUnmeasured = false; // every gate term unknown in the parent: written as gate_terms_all_unmeasured: true
 };
 
 bool drumTrack(const Track& t) { return t.channel == kPercussionChannel || t.role == TrackRole::Drums || t.role == TrackRole::Percussion; }
@@ -736,10 +738,11 @@ std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& 
             for (const auto& x : list->asArray()) named.push(x);
         GateRow row;
         if (moved.size() > 0) row = {"gate_term", "fail", moved};
-        else if (lost.size() > 0) row = {"gate_term", "not_measured", Json()};
+        else if (lost.size() > 0) row = {"gate_term", "fail", Json("gate_term_not_measured"), Json(), "gate_term_not_measured"};  // check and editGates alike
         else if (applied || skipped.size() > 0) row = {"gate_term", "pass", moved};  // skipped terms are named, as on v1
         else row = {"gate_term", "not_measured", Json()};
         if (named.size() > 0) row.unmeasured = named;
+        row.allUnmeasured = skipped.size() > 0 && !applied && lost.size() == 0 && moved.size() == 0;
         rows["gate_term"] = row;
     }
     {  // lanes
@@ -856,11 +859,12 @@ Json gateJson(const std::map<std::string, GateRow>& rows, std::vector<std::strin
             else row.status = "fail", row.detail = Json(reason + "_not_measured");
             if (row.status == "fail") failed.push_back(reason + "_not_measured");
         } else if (row.status == "fail") {
-            failed.push_back(reason);
+            failed.push_back(row.failAs.empty() ? reason : row.failAs);
         }
         Json o = Json(JsonObject{{"reason", Json(reason)}, {"code", Json("chart.gate." + reason)}, {"status", Json(row.status)},
                                  {"detail", row.detail}});
         if (!row.unmeasured.isNull()) o["not_measured"] = row.unmeasured;
+        if (row.allUnmeasured) o["gate_terms_all_unmeasured"] = Json(true);
         out.push(o);
     }
     return out;
@@ -876,10 +880,14 @@ Json songJson(const SongInput& s, const Rules& r, const Faults& f, const std::ma
     songRows(f, outside, gateTerms, all);
     if (nameUnmeasured && !rows.count("gate_term")) {  // MG-3725 (research §25): a check's v1 side names its unknown gate terms
         Json named = Json::array();
+        bool anyKnown = false;
         for (const auto& t : out["terms"].asArray())
-            if (t["role"].asString() == "gate" && t["unknown"].asBool())
-                named.push(Json(JsonObject{{"metric", t["metric"]}, {"v1", Json()}}));
+            if (t["role"].asString() == "gate") {
+                if (t["unknown"].asBool()) named.push(Json(JsonObject{{"metric", t["metric"]}, {"v1", Json()}}));
+                else anyKnown = true;
+            }
         if (named.size() > 0) all["gate_term"].unmeasured = named;
+        all["gate_term"].allUnmeasured = named.size() > 0 && !anyKnown;
     }
     std::vector<std::string> failed;
     const std::set<std::string> loose = unconfigured(r);
