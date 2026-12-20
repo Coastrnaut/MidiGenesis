@@ -10,7 +10,7 @@
 | Requirement | Has Task? | Task IDs |
 |-------------|-----------|----------|
 | FR-001, FR-002 | yes | T002, T003 |
-| FR-003, FR-009, FR-010 | yes | T004, T005 |
+| FR-003, FR-009, FR-010, FR-011 | yes | T004, T005 |
 | FR-004..FR-007 | yes | T006, T007 |
 | FR-008 | yes | T004, T005 (0 song changes asserted) |
 | SC-001 | yes | T005 |
@@ -19,6 +19,6 @@
 
 **Constitution alignment**: no issue (resolver Qt-free; menu edits through the single edit sink).
 
-**Metrics**: 10 requirements, 3 success criteria, 10 tasks, coverage 100%, ambiguities 0, duplications 0, critical 0.
+**Metrics**: 11 requirements (FR-011 added in implement: the roll's selection is scope-bound, see contract), 3 success criteria, 10 tasks, coverage 100%, ambiguities 0, duplications 0, critical 0.
 
 **Next action**: proceed to implement.

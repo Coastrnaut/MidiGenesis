@@ -34,7 +34,7 @@ Enter on the finding and check that the selection is exactly the two named notes
 2. **Given** a voice note that started before the finding's tick and still sounds at it, **When** Enter is pressed,
    **Then** that sounding note is the one selected for its voice.
 3. **Given** a finding whose notes no longer exist (the song changed), **When** Enter is pressed, **Then** the
-   selection is unchanged and the status says why ("The notes of this finding are no longer in the song").
+   selection is unchanged and the status says why (`pianoroll.finding_note_missing`, naming bar and beat).
 
 ---
 
@@ -67,8 +67,9 @@ inside or at the edge of the note's rectangle, press Escape and check focus and 
   with "This finding names one voice" and keeps the selection; the list says which voices it names.
 - Two notes of one voice track start at the finding's tick (a chord in that track): the lowest pitch is taken, then
   the lowest note id (FR-001), so the result is always the same.
-- A voice track that is hidden or out of the edit scope: the pair is still selected (selection is not an edit); edits
-  are refused later by the normal scope checks.
+- A voice track outside the edit scope (focus mode on another track, hidden, locked): the roll selects only notes it
+  can edit, so Enter refuses with `pianoroll.finding_out_of_scope`, names the tracks to include (multi-track edit) and
+  keeps the selection; it never selects one note of the pair.
 - The note cursor's note scrolled out of view: the menu opens at the nearest visible edge of the roll.
 - The Menu key behaves like Shift+F10.
 
@@ -96,6 +97,8 @@ inside or at the edge of the note's rectangle, press Escape and check focus and 
 - **FR-009**: Enter MUST resolve a listed finding against the current song each time (no cached note ids).
 - **FR-010**: After Enter selects a pair, the roll's selection text and accessible description MUST name the two
   selected notes ("2 notes selected" with the cursor note's description), as for any other selection.
+- **FR-011**: When a note of the pair is not selectable in the current edit scope, Enter MUST refuse with
+  `pianoroll.finding_out_of_scope` naming the tracks to include, and keep the selection unchanged.
 - **FR-008**: Selecting a finding's pair MUST NOT change the song (no edit, no undo step).
 
 ### Key Entities

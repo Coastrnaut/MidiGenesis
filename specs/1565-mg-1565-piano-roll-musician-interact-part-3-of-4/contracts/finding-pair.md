@@ -11,3 +11,6 @@
 
 GUI: Enter on a findings row -> selection = pair, cursor = first; Shift+F10 / Menu -> note menu at the cursor note;
 menu top-left = cursor note rect top-left clamped into the roll; menu close -> roll focus, same cursor. No note under the cursor -> status "No note under the cursor", no menu.
+
+GUI refusal `pianoroll.finding_out_of_scope` when either note is not selectable in the edit scope (the roll selects
+only editable notes); the message names the tracks to include in a multi-track edit. Selection unchanged.
