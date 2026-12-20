@@ -139,6 +139,16 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
 // The same rules as an MG-173 semantic validator ("<code> <path>", never model text); for requestStructured repairs.
 ai::SemanticValidator roleResultValidator(Composition base, IngestScope scope);
 
+// MG-1144 (FS-D, D1): the one shared issue-text formatter of the fullsong window check, its P+ feedback turn and the
+// window_check_draft tool. Each line is `<code> <path>: <message>`; the lines are stably sorted by code, then path,
+// then message (byte order) and cut to the first kIssueLineLimit. A draft that is not JSON has the single line
+// formatUnparsableDraftLine(). issueTextFormatSha256() is the lower-case SHA-256 of the formatter's lines for a fixed
+// built-in canonical issue set joined with '\n' (its expected value is frozen in fullsong.fsd_same_call_both_arms).
+inline constexpr std::size_t kIssueLineLimit = 20;
+std::vector<std::string> formatIngestIssueLines(const std::vector<IngestIssue>& issues);
+std::string formatUnparsableDraftLine();
+std::string issueTextFormatSha256();
+
 // Exact note patch from `base` to `candidate` by stable id (additions in candidate track then note order).
 NotePatch patchBetween(const Composition& base, const Composition& candidate);
 

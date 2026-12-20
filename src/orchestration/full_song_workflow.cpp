@@ -26,8 +26,39 @@ std::string_view workflowVariantName(WorkflowVariant v) {
         case WorkflowVariant::Offline: return "offline";
         case WorkflowVariant::PlanOnly: return "plan_only";
         case WorkflowVariant::ToolUse: return "tool_use";
+        case WorkflowVariant::PlanFeedback: return "plan_feedback";
     }
     return "offline";
+}
+
+std::string planFeedbackTurn(const std::vector<std::string>& issueLines) {
+    std::string joined;
+    for (std::size_t i = 0; i < issueLines.size(); ++i) joined += (i ? "\n" : "") + issueLines[i];
+    std::string t = kPlanFeedbackSentence;
+    const std::string slot = "<issue lines>";
+    t.replace(t.find(slot), slot.size(), joined);
+    return t;
+}
+
+DraftCheck checkWindowDraft(const Composition& base, const IngestScope& scope, const std::string& text) {
+    DraftCheck c;
+    auto doc = Json::parse(text);
+    if (!doc.ok()) {
+        c.lines = {formatUnparsableDraftLine()};
+        c.codes = {"ingest.json"};
+        c.issuesTotal = 1;
+        return c;
+    }
+    c.parsed = true;
+    c.value = doc.value();
+    const IngestResult r = ingestRoleResultJson(base, scope, c.value);
+    c.accepted = r.ok();
+    c.outcome = r.outcome;
+    c.lines = formatIngestIssueLines(r.issues);
+    c.issuesTotal = r.issues.size();
+    for (const auto& i : r.issues) c.codes.push_back(i.code);
+    if (c.accepted) c.patch = r.patch;
+    return c;
 }
 
 gen::ComposeRequest referenceStudyRequest() {
@@ -494,12 +525,24 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                             SharedBudgetProvider guarded(scopedProvider, shared, options.inputTokenEstimate);
                             std::vector<std::string> issues;
                             Json last;
+                            // MG-1144 (FR-001, FR-002): exactly one validation call per received draft, the same in every arm;
+                            // drafts and calls are counted together in this window's own record.
+                            const auto checkDraft = [&options, &b, &w, &scope, record](const std::string& draft) {
+                                DraftCheck c = options.draftValidator ? options.draftValidator(b.envelope.score, scope, draft)
+                                                                      : checkWindowDraft(b.envelope.score, scope, draft);
+                                ++record->drafts;
+                                ++record->validationCalls;
+                                record->issuesTotal += c.issuesTotal;
+                                if (options.onDraftChecked) options.onDraftChecked(w, c);
+                                return c;
+                            };
                             for (int attempt = 0; attempt <= options.maxRepairs; ++attempt) {
                                 if (attempt > 0) ++repairs;
                                 ai::StructuredRequest req;
                                 req.maxTokens = options.maxOutputTokens;
                                 req.turns = {{"user", windowRequestText(w, attempt, issues), {}, {}}};
                                 std::string text;
+                                std::optional<DraftCheck> checked;  // P+ checks its drafts inside the attempt
                                 WindowAttempt& att = record->attempts.emplace_back();
                                 const auto failed = [&att](const ai::ProviderFailure& f) {
                                     att.failureCode = f.code;
@@ -512,6 +555,21 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                     if (!r.ok) failed(r.failure);
                                     if (!r.ok) return Error{r.failure.code, "the provider request failed"};
                                     text = r.text;
+                                } else if (options.variant == WorkflowVariant::PlanFeedback) {
+                                    // MG-1144 (FR-006): no tools; up to N requests per attempt (the MG-1133 bound, the same as the
+                                    // T arm's toolLoop.maxIterations); after a rejected draft the draft and one feedback turn
+                                    // with the shared issue lines are appended and the request is sent again.
+                                    const int bound = std::clamp(options.toolLoop.maxIterations, 1, 32);
+                                    for (int sent = 1;; ++sent) {
+                                        auto r = guarded.send(req);
+                                        att.text = r.text;
+                                        if (!r.ok) failed(r.failure);
+                                        if (!r.ok) return Error{r.failure.code, "the provider request failed"};
+                                        checked = checkDraft(r.text);
+                                        if (checked->accepted || sent >= bound) break;
+                                        req.turns.push_back({"assistant", r.text, {}, {}});
+                                        req.turns.push_back({"user", planFeedbackTurn(checked->lines), {}, {}});
+                                    }
                                 } else {
                                     auto tools = options.windowToolSet ? options.windowToolSet(b, w, scope)
                                                                        : critiqueClientTools(CritiqueToolContext{&b.envelope.score, nullptr});
@@ -529,21 +587,19 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                     if (!lr.ok) return Error{lr.failure.code, "the tool loop failed"};
                                     text = lr.text;
                                 }
-                                auto doc = Json::parse(text);
-                                if (!doc.ok()) {
-                                    issues = {"ingest.json"};
+                                const DraftCheck check = checked ? std::move(*checked) : checkDraft(text);
+                                if (!check.parsed) {
+                                    issues = check.codes;  // {"ingest.json"}, as before
                                     att.issues = issues;
                                     continue;
                                 }
-                                last = doc.value();
-                                const IngestResult check = ingestRoleResultJson(b.envelope.score, scope, last);
-                                if (check.ok()) {
+                                last = check.value;
+                                if (check.accepted) {
                                     att.passed = true;
                                     record->patch = check.patch;
                                     return last;
                                 }
-                                issues.clear();
-                                for (const auto& i : check.issues) issues.push_back(i.code);
+                                issues = check.codes;  // validator order: the repair turn's text is unchanged
                                 att.issues = issues;
                             }
                             if (last.isObject()) return last;  // still invalid: the batch quarantines it and reports it
@@ -670,7 +726,11 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     report.costEstimateMicros = report.tokens;  // illustrative: 1 micro-unit per token
     report.toolCalls = toolCalls.load();
     report.repairTurns = repairs.load();
-    for (const auto& w : windows) report.windows.push_back(std::move(records[w.key]));
+    for (const auto& w : windows) {
+        const WindowReport& r = records[w.key];
+        report.fsdWindows.push_back({w.key, !r.provider, r.drafts, r.validationCalls, r.issuesTotal});  // MG-1144
+        report.windows.push_back(std::move(records[w.key]));
+    }
     return report;
 }
 

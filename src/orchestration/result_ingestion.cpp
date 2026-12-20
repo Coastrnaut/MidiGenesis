@@ -229,6 +229,35 @@ std::string_view ingestOutcomeName(IngestOutcome o) {
     return "quarantined";
 }
 
+// MG-1144 (D1): the shared issue text. Stable byte-order sort by code, path, message, then the cut.
+std::vector<std::string> formatIngestIssueLines(const std::vector<IngestIssue>& issues) {
+    std::vector<IngestIssue> sorted = issues;
+    std::stable_sort(sorted.begin(), sorted.end(), [](const IngestIssue& a, const IngestIssue& b) {
+        if (a.code != b.code) return a.code < b.code;
+        if (a.path != b.path) return a.path < b.path;
+        return a.message < b.message;
+    });
+    std::vector<std::string> lines;
+    for (std::size_t i = 0; i < sorted.size() && i < kIssueLineLimit; ++i)
+        lines.push_back(sorted[i].code + " " + sorted[i].path + ": " + sorted[i].message);
+    return lines;
+}
+
+std::string formatUnparsableDraftLine() { return "ingest.json: the draft is not valid JSON"; }
+
+std::string issueTextFormatSha256() {
+    // The canonical issue set, given out of order so that the sort is part of the hash.
+    static const std::vector<IngestIssue> kCanonicalIssueSet = {
+        {"ingest.track", "/patch/add/1/track", "unknown track"},
+        {"ingest.pitch", "/patch/add/0/pitch", "pitch outside 0..127"},
+        {"ingest.pitch", "/patch/add/0/pitch", "a pitch outside the track range"},
+    };
+    const std::vector<std::string> lines = formatIngestIssueLines(kCanonicalIssueSet);
+    std::string joined;
+    for (std::size_t i = 0; i < lines.size(); ++i) joined += (i ? "\n" : "") + lines[i];
+    return sha256Hex(joined);
+}
+
 Json roleResultSchema() {
     Json finding = Json::object();
     finding["track"] = schemaString();
