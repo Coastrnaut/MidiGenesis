@@ -12,6 +12,14 @@
 
 The plan check already attaches machine-applicable fixes to the most frequent diagnostics (MG-750: unknown engine, role, reference, instrument or scale, duplicate name, unclosed block, out-of-range value and others). The CLI prints them and `mgl fix` applies them; the studio MGL editor lists the diagnostics but offers no way to apply a fix.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: When is a selected fix "stale"? → A: When the editor text differs from the text the shown diagnostics were computed from (any edit after the last check); Apply fix is then refused with the status "check the plan again" and nothing changes.
+- Q: Does activating a diagnostic row (Enter or double-click) apply its fix? → A: No; it keeps moving the caret (MG-162). Applying is only the separate Apply fix button, so a fix is never applied by accident.
+- Q: Does Apply fix mark the song changed or trigger a compile? → A: No; only the editor text (a draft) changes, exactly like typing; the debounced check, the draft autosave and the stale-preview rule apply as for any edit.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Apply the offered fix from the diagnostics list (Priority: P1)
