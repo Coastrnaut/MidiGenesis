@@ -701,4 +701,34 @@ int runCheck(const std::string& workDir, const std::vector<std::string>& options
     return t.bad ? 1 : 0;
 }
 
+// ---------------------------------------------------------------- MG-1926 hand-checked planted value
+int runHand(const std::string& songFile) {
+    const JValue file = readJsonFile(songFile);
+    if (!file.has("song")) throw std::runtime_error(songFile + ": no \"song\" object");
+    const Doc doc = docFromJson(file["song"]);
+    Values all;
+    for (auto fam : {pitchFamily, intervalFamily, harmonicFamily, voiceFamily, tensionFamily, rhythmFamily, grooveFamily,
+                     textureFamily, formFamily, developmentFamily, expressiveFamily}) {
+        Values v = fam(doc);
+        all.insert(all.end(), v.begin(), v.end());
+    }
+    for (const auto& [id, v] : all) std::cout << id << "\t" << (v ? pyFloat(*v) : std::string("unknown")) << "\n";
+    // The file's `expect` entries hold values worked out by hand: {id, value, tol ("exact" or an absolute number)}.
+    int ok = 0, total = 0;
+    if (file.has("expect"))
+        for (const auto& e : file["expect"].arr) {
+            ++total;
+            const std::string id = e["id"].s();
+            const double want = e["value"].d();
+            const double tol = e["tol"].kind == JValue::Kind::Number ? e["tol"].d() : 0.0;
+            const auto got = lookup(all, id);
+            const bool good = got.has_value() && std::fabs(*got - want) <= tol;
+            std::cout << "hand " << id << ": oracle " << pyOpt(got) << ", hand " << pyFloat(want) << ": "
+                      << (good ? "ok" : "MISMATCH") << "\n";
+            ok += good ? 1 : 0;
+        }
+    std::cout << "hand-checked planted value: " << ok << "/" << total << "\n";
+    return ok == total ? 0 : 1;
+}
+
 }  // namespace oracle

@@ -8,8 +8,11 @@
 #   and including a product header (NE5' endpoint variant).
 #   MG-1047: the real list must contain mg_oracle_stats_methods; the planted list must also report the forbidden header
 #   name (strict_header), the shared constant (strict_constant) and the missing PROTOCOL.md (strict_noprotocol).
+#   MG-1926: 4. a hand-checked planted value: mg_oracle_metric_family `hand` on tests/oracles/metric_family/hand/
+#      planted_song.json must match every value worked out by hand in that file, and a copy with one wrong hand value
+#      (range 8 instead of 7) must be reported as a mismatch.
 # Inputs: -DCHECK=<OracleIndependence.cmake> -DREAL=<oracles.targets> -DPLANTED=<planted.targets> -DROOT=<source dir>
-#         -DWORK=<scratch dir>
+#         -DWORK=<scratch dir> -DMETRIC_ORACLE=<mg_oracle_metric_family> -DHAND=<planted_song.json>
 cmake_minimum_required(VERSION 3.25)
 
 function(run_check list out_rc out_text)
@@ -113,8 +116,32 @@ else()
     list(APPEND failures "empty target list not rejected")
 endif()
 
+# 4. hand-checked planted value (MG-1926)
+set(hand_summary "not run")
+if(NOT METRIC_ORACLE OR NOT HAND)
+    list(APPEND failures "pass -DMETRIC_ORACLE and -DHAND for the hand-checked planted value")
+else()
+    execute_process(COMMAND "${METRIC_ORACLE}" hand "${HAND}" RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 60)
+    string(REGEX MATCHALL "hand [^\n]*" hand_lines "${o}")
+    string(REPLACE ";" "\n" hand_text "${hand_lines}")
+    message("--- hand-checked planted value ---\n${hand_text}${e}")
+    string(REGEX MATCH "hand-checked planted value: ([0-9]+)/([0-9]+)" hand_summary "${o}")
+    if(NOT rc STREQUAL "0" OR NOT hand_summary OR NOT CMAKE_MATCH_1 STREQUAL CMAKE_MATCH_2 OR CMAKE_MATCH_2 LESS 1)
+        list(APPEND failures "hand-checked planted value does not match (exit ${rc})")
+    endif()
+    # negative case: the same song with one wrong hand value must be reported
+    file(READ "${HAND}" hand_doc)
+    string(JSON hand_doc SET "${hand_doc}" expect 0 value 8)
+    file(MAKE_DIRECTORY "${WORK}")
+    file(WRITE "${WORK}/hand_wrong.json" "${hand_doc}")
+    execute_process(COMMAND "${METRIC_ORACLE}" hand "${WORK}/hand_wrong.json" RESULT_VARIABLE rc OUTPUT_VARIABLE o TIMEOUT 60)
+    if(NOT rc STREQUAL "1" OR NOT o MATCHES "hand pitch.range_semitones: oracle 7.0, hand 8.0: MISMATCH")
+        list(APPEND failures "a wrong hand value was not reported as a mismatch (exit ${rc})")
+    endif()
+endif()
+
 if(failures)
     string(REPLACE ";" "\n  " f "${failures}")
     message(FATAL_ERROR "oracle independence test failed:\n  ${f}")
 endif()
-message("oracle independence test: real list clean, ${detected}/8 planted cases detected")
+message("oracle independence test: real list clean, ${detected}/8 planted cases detected, ${hand_summary}")
