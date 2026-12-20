@@ -19,6 +19,14 @@ error rates with the versioned detector; AC-7 both matched spans with bar ranges
 alias; AC-9 all-voices combined fingerprint; AC-10 GUI reference picker and provenance audience; AC-11/AC-12 GUI export
 path tests.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Does a voice location change the hit outcome? → A: No; locations explain hits and never change the outcome or the threshold (FR-005, Assumptions).
+- Q: Is the studio command's answer schema extended with the new field? → A: Not in this feature: the output schema is open (no additionalProperties false), so the field passes through; documenting it in the catalog and the generated CLI reference is listed with the AC-7 follow-up (FR-001).
+- Q: Which test name carries AC-1? → A: `backlog.r8_360.ac01` (the ledger names `backlog.r8_360.ac02` for AC-2), a mode of the existing Qt-free screen_modes_check program (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A whole-piece all-voice hit names where the copied inner voice is (Priority: P1)
