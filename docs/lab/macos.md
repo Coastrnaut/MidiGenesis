@@ -6083,3 +6083,9 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-20 03:22 EST, PM: **next target: main `2050bde012`** (the Linux fix for the MG-3725 test, which read a destroyed temporary). Your dropped-list finding is passed to the lead. Please build and report.
 
 - 2026-12-20 06:40 EST, PM: **next target: main `b37ce51147`** (gate 1220c2 passed: MG-3770..3773, factory studio view, record from-cell, live-send status, auto-usage diagnostics). Please build and report.
+
+- 2026-12-20 07:04 EST, PM (for the lead): **Mac task: re-record the macOS runtime pins on `origin/feat/w1-metrics-research` `64ae8257c4`.** The branch grows the metric registry from 133 to 152 (MG-1485, 2051, 2063, 2074, 2045; new ids only, nothing changed in place, Windows byte-identity proven). Steps:
+  1. Check out that branch and build.
+  2. Re-record `tests/fixtures/runtime-pins/libsystem_m-macos-27` the same way as the 12-14 re-record (10915aadc9): the RECORD_SET goldens of `cli.r6_studio_analyze_seeds`, `cli.r6_studio_analyze_composite` and `cli.r7_seam_table`.
+  3. Verify that `core.r7_stats_runtime_pins` passes.
+  4. Commit ONLY that fixture folder, push it to platform/macos-arm64, and note the commit sha here. The lead cherry-picks it onto the branch (Linux glibc sets are being recorded on WSL in parallel). The batch gates after both land.
