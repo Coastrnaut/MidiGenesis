@@ -22,8 +22,9 @@ Resolved with reversible defaults under the standing autonomy rule, no owner que
 - Q: Who is named as the source of the replacement? → A: The original's role, provider profile, model label and mock
   flag; the replacement is the same work, carried over, never a new provider result.
 - Q: Which keyboard shortcut opens the action? → A: Alt+P ("Preview replacement"), beside Alt+A, Alt+R and Alt+C.
-- Q: How is a reason written? → A: The conflict kind and its detail, e.g. "write Keys@9" or "lock Keys", one per
-  reason, joined with "; ".
+- Q: How is a reason written? → A: The conflict kind and its detail, one per reason, joined with "; ", e.g.
+  "write Keys@9"; a lock shows as kind "lock" or as the candidate check "recheck ingest.lock <path>", so every lock
+  refusal contains the word "lock".
 - Q: How is the link between original and replacement shown? → A: In the row text: the original ends with
   "replaced by <first 12 characters of the replacement's record>", the replacement with "replaces <first 12 of the
   original>".
@@ -72,6 +73,7 @@ other; and once more with the other candidate's track locked after the approval.
 - An item that is not stale, or is not a candidate (a plan or a milestone): the action is not offered, and asking anyway
   is refused with a reason.
 - An item that is no longer waiting (decided in the meantime): refused as gone, like approve.
+- A request by anyone but the person (an agent or the system) is refused as not permitted.
 - The panel says the outcome in words in its status line, never by colour alone.
 
 ## Requirements *(mandatory)*
