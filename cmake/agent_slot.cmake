@@ -323,14 +323,7 @@ else()
 endif()
 
 if(NOT _no_configure)
-    # Slots on the Ninja preset share compiled product code with each other through the second compiler cache
-    # (cmake/MidiGenesisSharedCache.cmake; the slot names are listed in cmake/shared_cache_settings.cmake). Gates keep it
-    # off. Owner 2026-12-20 (speed-ups top priority, via the lead).
-    set(_shared_cache_flag "")
-    if(CONFIGURE_PRESET STREQUAL "windows-msvc-ninja")
-        set(_shared_cache_flag "-DMIDIGENESIS_SCCACHE_SHARED=ON")
-    endif()
-    execute_process(COMMAND "${CMAKE_COMMAND}" --preset "${CONFIGURE_PRESET}" ${_shared_cache_flag} WORKING_DIRECTORY "${_path}"
+    execute_process(COMMAND "${CMAKE_COMMAND}" --preset "${CONFIGURE_PRESET}" WORKING_DIRECTORY "${_path}"
                     RESULT_VARIABLE _rc OUTPUT_VARIABLE _cfg_out)
     if(NOT _rc EQUAL 0)
         _slot_fail("agent_slot: configure failed in slot-${SLOT}")

@@ -158,11 +158,8 @@ Engineering plans, round folders, release, security, research register and repor
   runs the governance and docs checks (phase 1 only). The core-only test presets exclude the build-independent
   `governance.*`/`docs.*` Python checks (they run in the Release suite in CI).
   Agent cap: 6 build-heavy agents plus up to 2 doc/research-only agents. Owner 2026-12-03: agents build and test with at most 8
-  jobs (`-j 8`, ctest `-j 8`); scripts start at most 4 helper processes at once (process-start failures 0xc0000142 seen under load).
-  Owner 2026-12-20 (lead session, "Normal priority (Recommended)", confirming the 12-12 "yes normal priority"): agent
-  builds and tests run at normal priority, not below-normal (measured: a small build 13 s at normal against 45-131 s at
-  below-normal, a process start 211 ms against 6,645 ms). The build and test token pools and the gate share still keep
-  the gate's CPU.
+  jobs (`-j 8`, ctest `-j 8`) at below-normal priority (`cmd //c "start /belownormal /wait /b cmake --build ... -j 8"`,
+  children inherit it) so a running gate keeps the CPU; scripts start at most 4 helper processes at once (process-start failures 0xc0000142 seen under load).
   B6 (owner, 2026-12-03): agents never build or test the `windows-msvc-core*` presets; gates build and test the
   Release core and CI keeps the Debug core. The Qt-free rule stays guarded by the configure-time mg_core link check
   and CTest `governance.qt_free_core`.
@@ -213,16 +210,16 @@ Engineering plans, round folders, release, security, research register and repor
   agent starts by about 20-30 min so build phases do not collide. (C) Run 6-7 agents, but at most 5 concurrent
   `cmake --build` or full `ctest` runs: agents run them through the machine-wide build token
   (`cmake -P cmake/build_token.cmake -- <command>`, tokens under `.claude/worktrees/build-tokens/`, released when the
-  process ends; `-DMODE=try` returns 2 when all are taken so the agent keeps doing Spec Kit work). `-j 8` stays
-  (normal priority since 2026-12-20); gates take no token and keep priority. Owner 2026-12-06 ("do number 2"): while a gate runs, agents get only
+  process ends; `-DMODE=try` returns 2 when all are taken so the agent keeps doing Spec Kit work). `-j 8` below-normal
+  stays; gates take no token and keep priority. Owner 2026-12-06 ("do number 2"): while a gate runs, agents get only
   3 of the 5 tokens (the gate holds `gate.lock` in the token folder and never waits; agents already holding token 4
   or 5 are not preempted; `MG_BUILD_TOKEN_GATE_SLOTS` overrides the 3; enforced by chore C12). Owner 2026-12-07
   ("approved", build engineer's test-token proposal): once `build/test-token-pool` is merged and gated, the token
   folder has two pools: 4 build tokens for `cmake --build` (including scripts that build before testing) and 3 test
   tokens for `ctest` runs (`-DPOOL=test`); while a gate holds `gate.lock`, builds get 3 and tests 2; holders are not
   preempted. Until then the 5-token rule above applies. Reserved critical-path slot (owner 2026-12-18, lead session: "yes, add the reserved critical path slot"; lesson: the MG-3709 selection run waited about 20 minutes behind four full rebuilds started after a gate merge): one of the 4 build tokens is reserved for the critical-path agent the lead names; other agents use at most 3. A critical-path agent builds only the targets it needs (`--target ...`), not the whole preset. Agents off the critical path do not merge main mid-chain; they merge just before their gate. Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
-  slot root: `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmake --build --preset
-  agent-ninja-release` and the same wrapper for `ctest --preset
+  slot root: `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmd //c "start /belownormal /wait
+  /b cmake --build --preset agent-ninja-release & call exit %^errorlevel%"` and the same wrapper for `ctest --preset
   agent-ninja-release` (outputs in build/windows-msvc-ninja/Release; msvc_env loads the developer environment).
   Gates move to the Ninja presets only after one batch gate has passed on VS with the Ninja merge in place.
   Priority lane after MG-869 (owner 2026-12-05): repo cleanups and
