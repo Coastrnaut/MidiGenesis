@@ -15,7 +15,7 @@
 Autonomous run: each answer is a documented default (reversible lead-style decision).
 
 - Q: In what order are the asks listed? → A: The prompt items in report order, then the structure items in report order, then the unmeasured asks in a fixed order (prompt mood, plan mood, plan themes, brief `asks` entries in the order written, role_ranges, chromaticism, MGL GENRE, SCALE, later TEMPO, later METER), so the list is deterministic.
-- Q: Does the MCP tool evaluate.adherence declare the new part in its output schema? → A: Yes; `asks` is added as an optional object property of `adherence`, so the declared schema matches the output.
+- Q: Does the MCP tool evaluate.adherence change its declared output schema? → A: No; the declared `adherence` object does not forbid extra properties, so the added `asks` part is valid output and the pinned tool catalog hash stays unchanged.
 - Q: Is the brief field `asks` also accepted inside a plan object or an MGL brief? → A: No; only as a top-level field of a JSON brief (midigenesis.brief/1). MGL briefs report their unmeasured declared labels (FR-004) instead.
 
 ## User Scenarios & Testing *(mandatory)*
