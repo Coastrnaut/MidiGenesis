@@ -10,6 +10,19 @@
 audible track, the state column says why others are silent, and one undo restores the earlier solo set. Test
 `backlog.cap_0237.ac02_exclusive_solo_one_undo` [fail: Other solos stay on, or undo needs several steps.]
 
+## Clarifications
+
+### Session 2026-12-20
+
+Resolved by the agent with documented defaults (autonomous run, never asked; reversible).
+
+- Q: Does exclusive solo also clear a preview mute on the chosen track, so it is really heard? → A: No. Preview mute is
+  a preview-only value the musician set on purpose; the State column keeps saying "Silent: preview mute" (FR-004).
+- Q: Does the action get its own keyboard shortcut? → A: No new global shortcut; the "Solo only this track" button is
+  in the mixer's Tab order and the row context menu opens with the Menu key or Shift+F10 (FR-001).
+- Q: Which row does the button act on when several rows are selected? → A: The current row (the row with keyboard
+  focus); the button is disabled when there is no current row.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear only this track, then go back (Priority: P1)
@@ -40,7 +53,7 @@ check the solo flags and the State column, then undo once and check the solo fla
 - The track no longer exists (removed meanwhile): the action is refused with the existing "the track no longer exists"
   reason and the song is unchanged.
 - A muted track chosen for exclusive solo stays muted (mute is not touched); its State keeps saying it is muted.
-- No row is selected: the button is disabled.
+- No row is current: the button is disabled. With several rows selected, the current row (keyboard focus) is used.
 
 ## Requirements *(mandatory)*
 
