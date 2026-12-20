@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.25)
 # MG-1709 (CAP-0254 AC-2): CLI half of backlog.cap_0254.ac02_plan_size_limit_parity. Writes three plans into WORK
 # (at-limit: exactly 262144 bytes; over-limit: 262145 bytes; multibyte: over the limit in bytes but under it in
 # characters), runs `midigenesis mgl validate` and `midigenesis mgl format` on each (stdout NAME.out, stderr NAME.err,
@@ -5,7 +6,6 @@
 # mgl.format in process and compares. Offline; no provider, no network.
 #   cmake -DEXE=<midigenesis> -DRUNNER=<mg_core_tests> -DPLAN=<examples/morning_canon.mgl> -DWORK=<dir>
 #         -P tests/mcp/plan_size_parity.cmake
-cmake_minimum_required(VERSION 3.25)
 foreach(v EXE RUNNER PLAN WORK)
     if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
         message(FATAL_ERROR "plan_size_parity.cmake: -D${v}=... is required")

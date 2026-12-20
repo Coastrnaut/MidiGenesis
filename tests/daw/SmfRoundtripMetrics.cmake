@@ -1,10 +1,10 @@
+cmake_minimum_required(VERSION 3.25)
 # MG-1871 daw.smf_roundtrip_metrics_table: `studio metrics --smf-roundtrip` lists every registered metric of the song
 # beside the same metric of its re-read Standard MIDI File and marks the changed ones. The two columns are checked
 # against independent product runs: `studio metrics` on the plan (original) and `studio metrics` on the song.mid that
 # `studio export --format mid` writes (re-read). A planted self-comparison (the plan's own values used as the re-read
 # column) must be caught. Also: --seeds with --smf-roundtrip is refused (exit 2), and without the option the result has
 # no round-trip block. Offline, no DAW needed. Inputs: -DSTUDIO= (midigenesis_studio_core) -DPLAN= -DWORK=
-cmake_minimum_required(VERSION 3.25)
 
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")

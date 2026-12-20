@@ -196,6 +196,7 @@ backlog.cap_0233.ac01_expectation_explanation_only_model_inputs	same test, same 
 backlog.cap_0234.ac01_untagged_motif_found_ostinato_not	same test, same sources, runs in test-release	yes
 backlog.cap_0234.ac02_lead_gap_not_dead_section	same test, same sources, runs in test-release	yes
 backlog.cap_0236.ac05_import_title_from_track_or_stem	same test, same sources, runs in test-release	yes
+backlog.cap_0254.ac02_plan_size_limit_parity	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac01_show_declared_fallback_segmentation	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac02_show_excluded_section_tied_candidate	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac03_show_repeatability_contract_artifact	same test, same sources, runs in test-release	yes
@@ -645,6 +646,7 @@ daw.reaper_template_config	same test, same sources, runs in test-release	yes
 daw.rp218_fixtures	same test, same sources, runs in test-release	yes
 daw.sandbox_receipt	same test, same sources, runs in test-release	yes
 daw.sandbox_receipt_planted	same test, same sources, runs in test-release	yes
+daw.smf_roundtrip_metrics_table	same test, same sources, runs in test-release	yes
 daw.support	same test, same sources, runs in test-release	yes
 daw.support_selftest	same test, same sources, runs in test-release	yes
 design.tokens	same test, same sources, runs in test-release	yes
