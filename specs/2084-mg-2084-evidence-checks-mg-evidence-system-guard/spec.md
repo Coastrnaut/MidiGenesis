@@ -14,6 +14,22 @@ of its dependencies. Unsealing stays an owner decision."
 Source: ledger MG-2084 (CAP-0485; source units R-IDEA-43319, R-IDEA-44238:res1; nearest MG-1079). Backlog plan entry
 in docs/lab/engineering/backlog/plan.md (MG-2084).
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run (lead brief): each question was answered with the recommended default and recorded as a reversible
+agent decision.
+
+- Q: Should a registered run (`--bin-root`) refuse when the default status records file is missing? → A: No. A missing
+  default file means no entry is sealed or paid by record, in every mode; the repository root of a run of record always
+  carries the results registry (CTest governance.r6_results_registry checks it), and planted development roots keep
+  working. A file named with `--status-records` that is missing is an error (exit 3).
+- Q: Does a run that passes the guard record anything new in its outputs? → A: No. The guard writes nothing and adds
+  no field to plan, summary or journal, so outputs stay byte-identical (FR-008).
+- Q: Where does the guard sit relative to the registry and preflight checks? → A: After the registry and `--only` are
+  read and before the preflight, the output folder or any entry starts; dry runs skip it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - run-all never re-runs a sealed entry (Priority: P1)
