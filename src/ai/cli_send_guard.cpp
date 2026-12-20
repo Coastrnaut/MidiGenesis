@@ -157,7 +157,7 @@ GuardDecision decideSend(const SendFacts& f) {
     }
     // A valid reading below the weekly stop clears an earlier session stop.
     const bool clears = f.sessionStopped;
-    if (r.fiveHourPercent >= f.settings.pauseLimitPercent) {
+    if (r.fiveHourReported && r.fiveHourPercent >= f.settings.pauseLimitPercent) {  // MG-3769: none reported, none to pause on
         auto d = refuse("cli.usage.five_hour_pause", "five-hour usage is " + pct(r.fiveHourPercent) + " (" + r.source +
                                                          "), at or above the pause limit of " + pct(f.settings.pauseLimitPercent) +
                                                          "; send again after a new reading below it");

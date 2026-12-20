@@ -5,7 +5,9 @@
 // AC-3 a failing report, an unparsable report and an API-key variable pause with factory.usage_unknown and send nothing;
 // AC-4 without the flag nothing is read (typed readings only) and the Qt-free program refuses the flag (exit 7); AC-5
 // every run uses a fake HOME/USERPROFILE/APPDATA holding Claude Code credentials canaries, which never appear in any
-// output, usage log or record and are left unchanged.
+// output, usage log or record and are left unchanged. AC-6 (owner decision 322): a weekly-only report is a valid reading
+// with no five-hour figure (recorded as not reported), weekly-only at 79% stops, and a report without the weekly figure
+// or with a malformed session line pauses.
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDateTime>
@@ -131,6 +133,11 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
     write(d + "/weekly79.txt", "Current session: 10%\nCurrent week (all models): 79%\n");
     write(d + "/fivehour90.txt", "Current session: 90%\nCurrent week (all models): 20%\n");
     write(d + "/garbled.txt", "Usage\nsomething went sideways\n");
+    // MG-3769 (owner decision 322): plans whose report shows only weekly figures.
+    write(d + "/weeklyonly.txt", "Usage\nCurrent week (all models): 30% used\nCurrent week (Opus): 12% used\n");
+    write(d + "/weeklyonly79.txt", "Usage\nCurrent week (all models): 79% used\n");
+    write(d + "/noweekly.txt", "Usage\nCurrent session: 10% used\nCurrent week (Opus): 12% used\n");
+    write(d + "/badsession.txt", "Usage\nCurrent session: soon\nCurrent week (all models): 20% used\n");
     const QString ok = "FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/ok.txt";
 
     // Plans and consents a run folder; returns the run arguments with --auto-usage.
@@ -210,6 +217,37 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
                 check(lines[0].value("api_key_variables").toArray().contains(QStringLiteral("ANTHROPIC_API_KEY")) &&
                           !read(r + "/usage-log.jsonl").contains("sk-test-not-a-key"),
                       "AC-3 apikey: the variable's name is logged, never its value");
+        }
+    }
+
+    // ---- AC-6 (owner decision 322): weekly-only reports ----
+    {
+        const QString r = d + "/run6";
+        Out o = run(ws, prepared(r, d + "/pool.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly.txt"});
+        bool all = o.code == 0 && o.out.contains("run done");
+        for (int c = 1; c <= 3; ++c) {
+            const QJsonObject rec = record(r, c, 1);
+            const QJsonObject b = rec.value("budget").toObject(), before = b.value("usage_before").toObject(),
+                              after = b.value("usage_after").toObject();
+            all = all && readerBudget(rec) && before.value("five_hour_percent").isNull() && !before.value("five_hour_reported").toBool(true) &&
+                  before.value("weekly_percent").toDouble() == 30 && after.value("five_hour_percent").isNull() &&
+                  !after.value("five_hour_reported").toBool(true);
+        }
+        const auto lines = logLines(r);
+        check(all && lines.size() == 6 && lines[0].value("five_hour_percent").isNull() && !lines[0].value("five_hour_reported").toBool(true),
+              "AC-6: a weekly-only report is valid; the run continues and records the five-hour figure as not reported");
+
+        const QString s79 = d + "/run6-79";
+        Out stop = run(ws, prepared(s79, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly79.txt"});
+        check(stop.code == 5 && stop.out.contains("cli.usage.weekly_stop") && !QDir(s79 + "/cells/001/attempt-1").exists(),
+              "AC-6: weekly-only at 79% stops the run, nothing sent");
+        for (const char* f : {"noweekly", "badsession"}) {
+            const QString p = d + "/run6-" + f;
+            Out o2 = run(ws, prepared(p, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/" + f + ".txt"});
+            const auto l2 = logLines(p);
+            check(o2.code == 4 && o2.out.contains("factory.usage_unknown") && !QDir(p + "/cells/001/attempt-1").exists() &&
+                      l2.size() == 1 && l2[0].value("code").toString() == "cli.usage.reader_failed",
+                  std::string("AC-6: ") + f + ": paused factory.usage_unknown, nothing sent");
         }
     }
 

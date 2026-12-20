@@ -44,6 +44,10 @@ struct UsageReading {
     std::int64_t readAt = 0;
     std::string source;          // "entered" or the reader's name
     std::int64_t sendsSeen = -1; // MG-3675: sends started when the reading was taken (-1 unknown)
+    // MG-3769 (owner decision 322): false when the usage report has no five-hour (session) figure at all, as on plans
+    // whose report shows only weekly figures; fiveHourPercent is then 0 and means nothing, and the five-hour pause does
+    // not apply (the 79% weekly stop still does).
+    bool fiveHourReported = true;
 };
 // cli.usage.invalid when a percentage is outside 0..100, the source is empty or the time is not set.
 Status validateUsageReading(const UsageReading& r);
