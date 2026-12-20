@@ -121,15 +121,15 @@ set(MG_GATE_GOVERNANCE
     r6_theory_reference_frozen r6_theory_reference_selftest r8_release_candidate
     r8_release_checklist_data r8_release_checklist_selftest)
 set(MG_GATE_DOCS
-    artwork audit_fields audit_fields_selftest bench_field_name check check_negative cli_runbook
-    cli_runbook_selftest guide_ai_composer guide_audit_facts guide_audit_facts_negative
-    guide_developer_architecture guide_facts_negative guide_privacy_security ia_catalogue_view
-    jargon_check jargon_check_negative jargon_check_selftest mgl_grammar_complete
-    mgl_grammar_complete_negative online_offer_policy panel_reference panel_reference_negative
-    r6_cli_cookbook_runs r6_engines_determinism_scope r6_model_reference_pickup
-    r6_operator_desktop_walkthrough r6_operator_guide_commands r6_operator_walkthrough_no_settings
-    r6_readme_loopback_wording r6_spec215_soft_tempo r6_studio_action_audit song_album_guide_mg640
-    song_album_guide_negative soundfont_limits failure_paths user_flows)
+    artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
+    cli_runbook cli_runbook_selftest documented_commands_run guide_ai_composer guide_audit_facts
+    guide_audit_facts_negative guide_developer_architecture guide_facts_negative guide_privacy_security
+    ia_catalogue_view jargon_check jargon_check_negative jargon_check_selftest mgl_grammar_complete
+    mgl_grammar_complete_negative online_offer_policy panel_reference panel_reference_negative r6_cli_cookbook_runs
+    r6_engines_determinism_scope r6_model_reference_pickup r6_operator_desktop_walkthrough
+    r6_operator_guide_commands r6_operator_walkthrough_no_settings r6_readme_loopback_wording r6_spec215_soft_tempo
+    r6_studio_action_audit song_album_guide_mg640 song_album_guide_negative soundfont_limits failure_paths
+    user_flows)
 endmacro()
 
 function(_mg_gate_scope_starts out name)

@@ -57,7 +57,7 @@ set_tests_properties(docs.documented_commands_run PROPERTIES ENVIRONMENT "PATH=$
 # MG-3784: the build guide's cmake, ctest and cpack commands name existing presets (of the right kind), targets, scripts
 # and options, and every such block carries a host tag. Read only; the commands are never run.
 mg_add_repo_check(NAME docs.build_guide_commands_exist CHECK build-guide-commands
-    PASS_REGULAR_EXPRESSION "build guide commands: [1-9][0-9]* blocks, [0-9]+ commands, [0-9]+ names checked; 0 defects")
+    PASS_REGULAR_EXPRESSION "build guide commands: [1-9][0-9]* blocks, [0-9]+ commands, [0-9]+ names checked. 0 defects")
 _mg_r6_277_jobs_test(NAME docs.check_negative CHECK docs-check TIMEOUT 900
     ARGS --midigenesis $<TARGET_FILE:midigenesis> --self-test
     PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")
