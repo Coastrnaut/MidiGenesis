@@ -46,7 +46,7 @@
 ## Phase 7: Polish
 
 - [X] T019 Regenerate the interface index if a new interface literal appears; run governance.interface_index and governance.r6_test_honesty (add honesty reasons for new pass-pattern tests)
-- [ ] T020 `git merge main`, targeted tests (feature, factory, cli_usage_reader, provider, keys, spend-safety, governance), `ctest --preset agent-ninja-product`
+- [X] T020 `git merge main`, targeted tests (feature, factory, cli_usage_reader, provider, keys, spend-safety, governance), `ctest --preset agent-ninja-product`
 
 ## Dependencies
 
