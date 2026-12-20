@@ -13,7 +13,8 @@
 # MODE=try returns 2 at once when every token is taken, so the agent can do Spec Kit work and try again later.
 # Gates do not take a token: they keep priority (owner 2026-12-03/05).
 # Gate share (chore C12): a running gate holds <TOKEN_DIR>/gate.lock (cmake/gate.cmake). While it does, agents may take
-# only tokens 1..GATE_SLOTS (-DGATE_SLOTS, else MG_BUILD_TOKEN_GATE_SLOTS, default 3 in the build pool); the wait and try messages say
+# only tokens 1..GATE_SLOTS (-DGATE_SLOTS, else MG_BUILD_TOKEN_GATE_SLOTS, default 4 in the build pool,
+# the total number of builds a gate allows; one fewer for the others when a critical-path folder is named, below); the wait and try messages say
 # "gate running: agents limited to N tokens". The gate never waits, and a holder of a higher token keeps it until its
 # command ends (no preemption); once the gate ends all SLOTS tokens are open again.
 #
@@ -38,7 +39,7 @@
 #
 # Pools (owner approval 2026-12-07, CLAUDE.md slot rule C: 4 build tokens plus 3 test tokens in place of 5 combined):
 # -DPOOL=build (the default) is the pool described above with SLOTS default 6 (owner 2026-12-20, "6 tokens at -j 5
-# (Recommended)"; agent builds use -j 5): token-N.lock, gate share GATE_SLOTS default 3 from MG_BUILD_TOKEN_GATE_SLOTS.
+# (Recommended)"; agent builds use -j 5): token-N.lock, gate share GATE_SLOTS default 4 from MG_BUILD_TOKEN_GATE_SLOTS.
 # -DPOOL=test is a separate pool for `ctest` runs: test-N.lock, SLOTS default 3, gate share default 2
 # from MG_TEST_TOKEN_GATE_SLOTS, job runner copy job-run-test-N.exe. The pools never block each other, so a long test tail
 # no longer keeps builds waiting (measured 2026-12-07: four test runs held the tokens at 28% CPU while
@@ -62,11 +63,14 @@
 # is kept for commands started in that folder or below it. Every other caller uses tokens 1..SLOTS-1. The lead writes the
 # file when naming the critical-path agent and deletes it afterwards. No file, an empty first line or a folder that does
 # not exist: nothing is reserved. Paths are compared whole folder by folder (C:/x/perf-gs2 is not inside C:/x/perf-gs),
-# ignoring case on Windows. A running gate still limits the other callers to GATE_SLOTS tokens, but the critical caller
-# may take the reserved token while a gate runs. With the defaults (6 tokens, gate share 3): no gate, others share
-# tokens 1-5 and the critical caller also has token 6 (6 builds at most); under a gate, others share tokens 1-3 and the
-# critical caller may still take token 6, so 4 builds in total under a gate (3 + 1; owner 2026-12-20: "builds get 4 of
-# the 6"), plus any holder of tokens 4-5 from before the gate (no preemption). The test and quick pools have no reserved token.
+# ignoring case on Windows. A gate always allows GATE_SLOTS builds in total (4 by default; owner 2026-12-20: "builds get
+# 4 of the 6"). With the defaults (6 tokens, gate share 4):
+#   no gate, no critical folder: everyone shares tokens 1-6;
+#   no gate, critical folder named: others share tokens 1-5, the critical caller also has token 6;
+#   gate, no critical folder: everyone shares tokens 1-4 (4 builds);
+#   gate, critical folder named: others share tokens 1-3 and the critical caller may still take token 6 (3 + 1 = 4).
+# Holders of higher tokens from before the gate keep them until their command ends (no preemption). The test and quick
+# pools have no reserved token.
 # A token number never used before works on first use: file(LOCK) creates token-N.lock, and the job runner copy
 # job-run-N.exe is made from the locally built mg_job_run the same way as for every other token (nothing is downloaded).
 #
@@ -148,7 +152,7 @@ if(POOL STREQUAL "build")
     set(_noun "token")
     set(_default_slots 6)
     set(_gate_env MG_BUILD_TOKEN_GATE_SLOTS)
-    set(_default_gate_slots 3)
+    set(_default_gate_slots 4)
 elseif(POOL STREQUAL "test")
     set(_file_prefix "test")
     set(_runner_prefix "job-run-test")
@@ -353,8 +357,8 @@ while(TRUE)
         endforeach()
     endif()
     # Reserved critical-path token (header): other callers stop at SLOTS-1; the critical caller tries the reserved
-    # token first and then the shared ones. The gate limit above still applies to the shared ones only, so the
-    # critical caller can take the reserved token while a gate runs. Read again each round, so a change by the lead
+    # token first and then the shared ones. During a gate the shared tokens shrink by one (4 -> 1-3 by default), so
+    # with the reserved token the gate still allows GATE_SLOTS builds in total. Read again each round, so a change by the lead
     # takes effect while a caller waits.
     set(_open ${_limit})
     set(_scan "")
@@ -365,6 +369,9 @@ while(TRUE)
     endif()
     if(NOT _critical STREQUAL "")
         _mg_inside("${_cwd}" "${_critical}" _mine)
+        if(_limit LESS SLOTS AND _open GREATER 1)
+            math(EXPR _open "${_open} - 1")  # gate running: one of its builds is the reserved token
+        endif()
         if(_open GREATER_EQUAL SLOTS)
             math(EXPR _open "${SLOTS} - 1")
         endif()
@@ -396,7 +403,7 @@ while(TRUE)
     if(NOT _quiet STREQUAL "")
         set(_busy "${_quiet}")
     elseif(_limit LESS SLOTS)
-        set(_busy "gate running: agents limited to ${_limit} ${_noun}s; all ${_limit} are taken")
+        set(_busy "gate running: agents limited to ${_open} ${_noun}s; all ${_open} are taken")
         # gate.owner (cmake/gate.cmake) names the holder of gate.lock, so a refusal says which gate it is.
         if(EXISTS "${TOKEN_DIR}/gate.owner")
             file(STRINGS "${TOKEN_DIR}/gate.owner" _owner LIMIT_COUNT 1)

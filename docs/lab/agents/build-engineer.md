@@ -40,8 +40,9 @@ The lead merges them between gates.
   literals, so one slot would get objects pointing at another slot's files (measured 2026-12-07 and 2026-12-12).
   Product code can be shared safely another way, see "Shared compiler cache".
 - Never pin the MSVC toolset or version (owner, 2026-12-05). C4127 stays a CI-only warning.
-- Gates take no build token and hold `gate.lock`. While a gate runs, agents get tokens 1-3 of the 6 build tokens, plus
-  token 6 for the critical-path agent (owner, 2026-12-06, "do number 2", chore C12; 6 tokens since 2026-12-20).
+- Gates take no build token and hold `gate.lock`. While a gate runs, it allows 4 builds in total: tokens 1-4
+  when no critical-path agent is named, otherwise tokens 1-3 for the others plus token 6 for the critical-path agent
+  (owner, 2026-12-06, "do number 2", chore C12; 6 tokens since 2026-12-20).
 - Git Bash rewrites `cmd /c` as a path: use `cmd //c`, or set `MSYS_NO_PATHCONV=1`.
 - Never run binaries from the gate worktree or an active slot's build tree. Copy them out first.
 
@@ -103,7 +104,7 @@ and report to the owner what changed since the last speed-up round before propos
 `cmake/build_token.cmake` takes `-DPOOL=build|test`. The owner approved 4 build tokens plus 3 test tokens in place of 5
 combined (CLAUDE.md slot rule C). Since 2026-12-20 (owner, "6 tokens at -j 5 (Recommended)") the build pool has 6
 tokens and agent builds use `-j 5` (30 compilers, the same CPU as 4 x `-j 8`). Without `-DPOOL` a command takes a build
-token (`token-1..6.lock`; while a gate runs, everyone but the critical-path agent shares tokens 1-3). A token number used
+token (`token-1..6.lock`; while a gate runs, 4 builds in total, see below). A token number used
 for the first time just works: the wrapper creates its lock file and its job runner copy (`job-run-6.exe`) from the
 local build. `-DPOOL=test` is the separate pool for `ctest` runs (`test-1..3.lock`, 2 while a gate runs,
 `MG_TEST_TOKEN_GATE_SLOTS` overrides), so test tails no longer hold builds back.
@@ -117,9 +118,10 @@ Reserved critical-path token (CLAUDE.md slot rules, owner 2026-12-18): to name t
 that agent's folder (an absolute path, for example `C:/GIT/MidiGenesis/.claude/worktrees/perf-gs`) as the first line of
 `build-tokens/critical.owner`, and deletes the file when the critical path is done. While it names a folder that exists,
 build token 6 goes only to commands started in that folder or below it; everyone else shares tokens 1-5. A folder whose
-name merely starts the same way (`perf-gs2`) does not count. A running gate holds the others to tokens 1-3, and the
-critical agent can still take token 6 then: 4 builds in total during a gate. No file, an empty file or a missing folder reserves nothing. The test and
-quick pools have no reserved token.
+name merely starts the same way (`perf-gs2`) does not count. A gate always allows 4 builds in total
+(`MG_BUILD_TOKEN_GATE_SLOTS` sets that total): with a critical agent named, the others get tokens 1-3 and the critical
+agent can still take token 6; with none named (no file, an empty file or a missing folder, which reserve nothing),
+everyone shares tokens 1-4. The test and quick pools have no reserved token.
 
 Full builds refused: in the build pool, `cmake --build ...` without `--target` (or `-t`) stops at once with exit 5 and
 a message, before any token is taken. Build only the targets you need. Full builds are allowed only when started in an
