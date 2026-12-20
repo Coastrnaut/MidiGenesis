@@ -23,7 +23,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T007 Reconfigure, build `mg_studio_tests` through the build token and run `backlog\.cap_0240\.ac01|test_new_song_unsaved` (offscreen) through the test token; pass
+- [X] T007 Reconfigure, build `mg_studio_tests` through the build token and run `backlog\.cap_0240\.ac01|test_new_song_unsaved` (offscreen) through the test token; pass
 
 ## Dependencies
 
