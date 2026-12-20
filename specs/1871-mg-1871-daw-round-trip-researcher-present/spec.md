@@ -18,6 +18,19 @@ hand. Measured on the example plan `examples/morning_canon.mgl`: 18 of the 133 r
 theme recurrence) become unknown after the round trip, because a plain MIDI file carries no chords. Nothing in the product
 shows this today.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md, reported in the agent's summary.
+
+- Q: Should changed metrics make the command fail (a non-zero exit)? → A: No. The round trip is a diagnostic report;
+  the command exits 0 whenever the table was built, whatever `changed_count` is.
+- Q: Which song inputs does the option accept? → A: Every input `studio metrics` accepts (MGL plan, project file, MIDI
+  file, workspace revision); a MIDI file input makes a second round trip of an already re-read song.
+- Q: How are values written in the text table? → A: Numbers with 6 significant digits, `unknown` for a null value, and
+  `changed` in the last column of a changed row (empty otherwise); the JSON rows keep full precision.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which metrics a MIDI round trip changes (Priority: P1)
@@ -67,6 +80,10 @@ that `studio export --format mid` writes for the same song, read with `studio me
 - **FR-005**: The block MUST state it is diagnostic, not a judgement of quality, like the other metric outputs.
 - **FR-006**: Without the option, `studio metrics` output MUST be unchanged.
 - **FR-007**: `--smf-roundtrip` with `--seeds` MUST be refused with exit 2 before anything is computed.
+- **FR-009**: The command MUST exit 0 when the table is built, whatever the number of changed metrics; the option works
+  with every input `studio metrics` accepts.
+- **FR-010**: The text table MUST print numbers with 6 significant digits, `unknown` for a null value and `changed` in
+  the last column of a changed row.
 - **FR-008**: The test `daw.smf_roundtrip_metrics_table` MUST fail when the re-read column equals the original song's
   metrics instead of the re-read file's metrics (the planted failure of AC-1).
 
