@@ -16,6 +16,16 @@ rhythm].
 
 **Predecessor**: MG-2121 (same group branch, not yet recorded); this feature does not use its content.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04).
+
+- Q: Are the rhythm 1 and 2 note values measured from the beat of the start bar or fixed tick counts? → A: From the beat of the start bar (eighth = half a beat), so they follow the meter; rhythm 0 keeps today's fixed 240-tick eighths for byte identity.
+- Q: How many Zipf note values are drawn, and are they reused? → A: 64 values, drawn after the 64 degrees and reused in turn, the same way the degrees are reused.
+- Q: Which onset intervals count in the histogram? → A: The distance between each pair of consecutive note starts in one render, in ticks; the cut last note adds nothing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Choose the rhythm of a Zipf melody (Priority: P1)
@@ -58,9 +68,9 @@ the histograms of onset intervals (time from one note's start to the next).
 - **FR-001**: The `zipf_melody` engine MUST offer a whole-number opt-in parameter `rhythm` with values 0, 1, 2 and
   default 0.
 - **FR-002**: Rhythm 0 MUST give exactly today's output (steady eighths).
-- **FR-003**: Rhythm 1 MUST draw each note value by Zipf's law (exponent 1) over the ranked values eighth, quarter,
-  sixteenth, dotted quarter, half.
-- **FR-004**: Rhythm 2 MUST alternate a quarter and an eighth.
+- **FR-003**: Rhythm 1 MUST draw 64 note values by Zipf's law (exponent 1) over the ranked values eighth, quarter,
+  sixteenth, dotted quarter, half (measured from the beat of the start bar), after the degrees, used in turn.
+- **FR-004**: Rhythm 2 MUST alternate a quarter and an eighth (one beat, then half a beat of the start bar).
 - **FR-005**: For one seed the scale-degree sequence MUST be the same for every rhythm choice.
 - **FR-006**: Two different rhythm choices MUST give different onset-interval histograms on the catalogue fixture.
 - **FR-007**: The engine catalogue (parameter list, parameter contracts, verification matrix, strategies page) MUST
@@ -85,7 +95,6 @@ the histograms of onset intervals (time from one note's start to the next).
 
 ## Assumptions
 
-- The note values are counted in the meter's ticks per beat (eighth = half a beat in 4/4).
 - Exposing the choice in MGL and on MCP or the CLI comes for free through the engine parameter list; no new command.
 
 ## Dependencies
