@@ -164,8 +164,11 @@ private slots:
         auto lockedSection = arrange::makeEnergyCandidate(locked, 0, 0.9);
         QVERIFY(!lockedSection.ok());
         QCOMPARE(lockedSection.error().code, std::string("energy.locked"));
-        // The Chorus holds the busiest bars: it cannot rise without changing the scale.
-        auto noHeadroom = arrange::makeEnergyCandidate(song, 1, 1.0);
+        // Verse lead notes already at velocity 127 and too short to split: nothing can rise.
+        Composition stuck = song;
+        for (auto& n : stuck.tracks[0].notes)
+            if (n.start < 4 * kBar) { n.velocity = 127; n.duration = 200; }
+        auto noHeadroom = arrange::makeEnergyCandidate(stuck, 0, 0.9);
         QVERIFY(!noHeadroom.ok());
         QCOMPARE(noHeadroom.error().code, std::string("energy.no_headroom"));
         QCOMPARE(noHeadroom.error().message, std::string("This section cannot get louder or busier without changing the energy scale."));
