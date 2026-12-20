@@ -123,8 +123,9 @@ green.
   contour_variety, range_usage, pitch_entropy, interval_entropy, phrase_development): each lead track (pitched, role
   Lead, at least five notes) is scored alone with the old formula; the v2 value is the mean weighted by each lead's
   interval count, over leads where the metric is known. With fewer than two such leads the v2 value equals the old id.
-- **FR-005**: `harmony.chromaticism_weighted`: raw = sum over non-scale pitch classes of min(1, 12 x time on that class /
-  total pitched note time); normalized = raw / 5 clamped to 0..1; the explanation shows the distinct count beside it.
+- **FR-005**: `harmony.chromaticism_weighted`: non-scale = outside the scale of the song key, exactly as
+  `harmony.chromaticism` decides it; time = summed duration of pitched (non-drum) notes; raw = sum over non-scale pitch
+  classes of min(1, 12 x time on that class / total pitched note time); normalized = raw / 5 clamped to 0..1; the explanation shows the distinct count beside it.
   Unknown with no pitched notes.
 - **FR-006**: The old ids (`voice.parallel_perfect_rate`, `harmony.cadence_strength`, `longform.final_resolution`,
   the eight `melody.*`, `harmony.chromaticism`) keep their formulas and values byte-identical; the CHART, lock
