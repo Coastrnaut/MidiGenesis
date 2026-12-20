@@ -248,54 +248,59 @@ if(MIDIGENESIS_BUILD_QT)
         mg_apply_flags(mg_real_run)
     endif()
     target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
-    # Uses the real Windows Credential Manager (unique test target) and the shared tool code: serial.
-    set_tests_properties(test_real_validation_connect PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
-    # MG-642: the real song production mode of the same tool, mock adapters only (shares the tool code: serial).
+    # Writes to the real Windows Credential Manager (targets named by process id and time, removed afterwards), so it holds
+    # the same lock as the other credential tests. Every file it writes is in its own temporary folder.
+    set_tests_properties(test_real_validation_connect PROPERTIES RESOURCE_LOCK windows-credential-store TIMEOUT 300)
+    # MG-642: the real song production mode of the same tool, mock adapters only. The tests in this family write only to
+    # their own temporary folders (QTemporaryDir), so they run beside other tests unless a comment names another reason.
     target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
-    set_tests_properties(test_real_song_production PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
-    # MG-1078: authorization record, dry runs and option refusal of the same tool, mocks and dry runs only (serial).
+    set_tests_properties(test_real_song_production PROPERTIES TIMEOUT 300)
+    # MG-1078: authorization record, dry runs and option refusal of the same tool, mocks and dry runs only.
     target_link_libraries(test_real_validation_authz PRIVATE mg_real_validation)
-    set_tests_properties(test_real_validation_authz PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    set_tests_properties(test_real_validation_authz PROPERTIES TIMEOUT 300)
     target_compile_definitions(test_real_validation_authz PRIVATE MG_RV_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/tools/real_validation.cpp")
     # MG-1079: money limits (reservation, cumulative cap vs allowance, deadlines, truncation) of the same tool, mocks only.
+    # Serial because it times the reservation check (under 5 ms each) and races two of its own processes over the spend lock.
     target_link_libraries(test_real_validation_budget PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_budget PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
-    # MG-1128: the aisong plan limit, continuation and stop codes (mock adapter only; shares the tool code: serial).
+    # MG-1128: the aisong plan limit, continuation and stop codes (mock adapter only).
     target_link_libraries(test_real_validation_plan_limit PRIVATE mg_real_validation)
-    set_tests_properties(test_real_validation_plan_limit PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
-    # MG-1141: truncated role answers counted, coded and announced in the aisong record (mock adapter only; serial).
+    set_tests_properties(test_real_validation_plan_limit PROPERTIES TIMEOUT 600)
+    # MG-1141: truncated role answers counted, coded and announced in the aisong record (mock adapter only).
     target_link_libraries(test_real_validation_role_outcomes PRIVATE mg_real_validation)
-    set_tests_properties(test_real_validation_role_outcomes PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
-    # MG-1081 SC-004: usage and spend-total of the command library equal the base outputs (tests/fixtures/mg1081), on a
-    # temporary absent mock ledger, in process; never starts mg_real_run (serial: shares the tool code).
+    set_tests_properties(test_real_validation_role_outcomes PROPERTIES TIMEOUT 600)
+    # MG-1081 SC-004: usage and spend-total of the command library equal the base outputs (tests/fixtures/mg1081, read
+    # only), on a temporary absent mock ledger, in process; never starts mg_real_run.
     target_link_libraries(test_real_run_parity PRIVATE mg_real_validation)
     target_compile_definitions(test_real_run_parity PRIVATE MG1081_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/mg1081")
-    set_tests_properties(test_real_run_parity PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
-    # MG-1080: payload minimisation and leak checks of the same tool (planted fake values, mocks only, serial).
+    set_tests_properties(test_real_run_parity PROPERTIES TIMEOUT 120)
+    # MG-1080: payload minimisation and leak checks of the same tool (planted fake values, mocks only). Serial because it
+    # times the bounding of a 1 MB message (under 2 s).
     target_link_libraries(test_real_validation_leaks PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_leaks PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
     # MG-1215..1219: the CLI backend of the same tool over the fake claude programs (group A single-turn fake, group B
-    # tool-loop fake and bridge); mocks only, never the real Claude Code (serial: shares the tool code).
+    # tool-loop fake and bridge); mocks only, never the real Claude Code. The bridge pipe name carries a fresh id and the CLI
+    # cells are temporary folders.
     target_link_libraries(test_real_validation_cli PRIVATE mg_real_validation)
     target_compile_definitions(test_real_validation_cli PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
         MG_QT_TESTS_EXE="$<TARGET_FILE:mg_qt_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
-    set_tests_properties(test_real_validation_cli PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
+    set_tests_properties(test_real_validation_cli PROPERTIES TIMEOUT 900)
     # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
-    # Same tool code with mock adapters only (serial, like test_real_song_production).
+    # Same tool code with mock adapters only, in its own temporary folder.
     mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)
     target_link_libraries(real_song_resume_commits_once PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
     target_compile_definitions(real_song_resume_commits_once PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/artifacts")
     set_target_properties(real_song_resume_commits_once PROPERTIES AUTOMOC ON)
     mg_apply_flags(real_song_resume_commits_once)
     add_test(NAME qt.real_song_resume_commits_once COMMAND mg_qt_tests real_song_resume_commits_once)
-    set_tests_properties(qt.real_song_resume_commits_once PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(qt.real_song_resume_commits_once PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1145 (GEN adapter a): the G1 census digests and the G2 caps on the serialized request; MG-1146 (GEN adapter b):
     # the read-only context and refusals (gen.readonly_context; gen.no_hidden_constraint is one slot of the same program);
     # MG-1147 (GEN adapter c): replay with no output cache (gen.replay_no_cache) and the mock F16 verdict with receipts
     # (gen.mock_f16_complete).
     # Same tool code, planted tool sets and fixtures, scripted mock adapters and the transport spy only (no key, no
-    # transport; serial like the tests above).
+    # transport). Each run uses its own temporary folder, build-tokens folder included.
     foreach(_gen IN ITEMS census_digests serialized_caps readonly_context replay_no_cache mock_f16_complete)
         mg_test_program(mg_qt_tests gen_${_gen} qt/gen/gen_${_gen}.cpp)
         target_link_libraries(gen_${_gen} PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
@@ -303,14 +308,14 @@ if(MIDIGENESIS_BUILD_QT)
         set_target_properties(gen_${_gen} PROPERTIES AUTOMOC ON)
         mg_apply_flags(gen_${_gen})
         add_test(NAME gen.${_gen} COMMAND mg_qt_tests gen_${_gen})
-        set_tests_properties(gen.${_gen} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        set_tests_properties(gen.${_gen} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     add_test(NAME gen.no_hidden_constraint COMMAND mg_qt_tests gen_readonly_context hiddenConstraintCheck)
-    set_tests_properties(gen.no_hidden_constraint PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(gen.no_hidden_constraint PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1127 FS-A: the fullsong safe spend path (scripted mock adapters, planted key-ring ledgers, transport spy; no key,
-    # no transport). One program, one ctest per slot.
+    # no transport). One program, one ctest per slot; each run writes only to its own temporary folder.
     mg_test_program(mg_qt_tests fsa_route qt/fs/fsa_route.cpp)
     target_link_libraries(fsa_route PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
     target_compile_definitions(fsa_route PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
@@ -321,7 +326,7 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _fsa_pair 0 _fsa_name)
         list(GET _fsa_pair 1 _fsa_slot)
         add_test(NAME fullsong.fsa_${_fsa_name} COMMAND mg_qt_tests fsa_route ${_fsa_slot})
-        set_tests_properties(fullsong.fsa_${_fsa_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        set_tests_properties(fullsong.fsa_${_fsa_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-1133 FS-B: fullsong study inputs (planted briefs, scripted mock adapters, transport spy; no key, no transport).
@@ -335,7 +340,7 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _fsb_pair 0 _fsb_name)
         list(GET _fsb_pair 1 _fsb_slot)
         add_test(NAME fullsong.fsb_${_fsb_name} COMMAND mg_qt_tests fsb_inputs ${_fsb_slot})
-        set_tests_properties(fullsong.fsb_${_fsb_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        set_tests_properties(fullsong.fsb_${_fsb_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-1134 FS-C: fullsong records and resume (scripted mock adapters, planted stops in a child process). The local-model
@@ -356,10 +361,11 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _fsc_pair 0 _fsc_name)
         list(GET _fsc_pair 1 _fsc_slot)
         add_test(NAME fullsong.fsc_${_fsc_name} COMMAND mg_qt_tests fsc_records ${_fsc_slot})
-        set_tests_properties(fullsong.fsc_${_fsc_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        set_tests_properties(fullsong.fsc_${_fsc_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
-    set_tests_properties(fullsong.fsc_qualify_local PROPERTIES TIMEOUT 900 SKIP_RETURN_CODE 77)
+    # The local-model slot drives the real model server on 127.0.0.1:1234 when the operator turns it on, so it runs alone.
+    set_tests_properties(fullsong.fsc_qualify_local PROPERTIES RUN_SERIAL TRUE TIMEOUT 900 SKIP_RETURN_CODE 77)
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
