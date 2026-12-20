@@ -801,7 +801,7 @@ experimental research command: rank a pool of candidate songs with an R6-010 ran
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `candidates`, `missing_objectives`, `objectives`, `pool`, `ranker`, `ranking`
+- Answer fields: `candidates`, `current_order`, `missing_objectives`, `objectives`, `pool`, `previous`, `rank_reversals`, `ranker`, `ranking`, `summary`, `weight_profile`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation
 
 ### studio lab critic-ablation
@@ -819,7 +819,7 @@ experimental research command: the offline critique iteration (--mode loop) or t
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `catalog_version`, `iteration`, `mode`, `refinement`, `seed`
+- Answer fields: `catalog_version`, `changed_notes`, `iteration`, `mode`, `refinement`, `regenerate_offer`, `seed`, `summary`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation
 
 ### studio lab qd

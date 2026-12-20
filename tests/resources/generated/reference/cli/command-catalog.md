@@ -12024,6 +12024,18 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "previous_profile": {
+      "description": "MG-1551: an earlier genre weight profile; pairs whose order reversed are marked",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "previous_weights": {
+      "description": "MG-1551: an earlier id[:more|less][:weight],... setting; pairs whose order reversed are marked",
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    },
     "ranker": {
       "maxLength": 32,
       "minLength": 1,
@@ -12032,6 +12044,12 @@ Parameter schema:
     "seeds": {
       "description": "compile seeds: N,N,... or a..b (at most 200)",
       "maxLength": 8000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "weight_profile": {
+      "description": "MG-1551: rank with a genre weight profile (shown, labelled a developer preference); not with --objectives",
+      "maxLength": 64,
       "minLength": 1,
       "type": "string"
     }
@@ -12049,6 +12067,12 @@ Output schema (`result`):
 {
   "properties": {
     "candidates": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "current_order": {
       "items": {
         "type": "string"
       },
@@ -12158,10 +12182,51 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "previous": {
+      "type": "object"
+    },
+    "rank_reversals": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "ranker": {
       "type": "string"
     },
     "ranking": {
+      "type": "object"
+    },
+    "summary": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "weight_profile": {
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "weights": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "label",
+        "weights"
+      ],
       "type": "object"
     }
   },
@@ -12332,6 +12397,10 @@ Output schema (`result`):
       "description": "a1: the set of mutation operators",
       "type": "string"
     },
+    "changed_notes": {
+      "description": "MG-1551 a1: added, removed, changed, total notes",
+      "type": "object"
+    },
     "iteration": {
       "type": "object"
     },
@@ -12341,8 +12410,17 @@ Output schema (`result`):
     "refinement": {
       "type": "object"
     },
+    "regenerate_offer": {
+      "type": "object"
+    },
     "seed": {
       "type": "integer"
+    },
+    "summary": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     }
   },
   "required": [

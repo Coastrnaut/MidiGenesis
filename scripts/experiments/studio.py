@@ -1168,7 +1168,8 @@ class api:
 
     @staticmethod
     def lab_rank(client, *words, branch: str = None, compile_seed: str = None, compile_seeds: list = None,
-                 objectives: str = None, plan: str = None, pool: str = None, ranker: str = None, seeds: str = None,
+                 objectives: str = None, plan: str = None, pool: str = None, previous_profile: str = None,
+                 previous_weights: str = None, ranker: str = None, seeds: str = None, weight_profile: str = None,
                  **host) -> Result:
         return client.call("lab rank", *words, **given(locals()))
 
