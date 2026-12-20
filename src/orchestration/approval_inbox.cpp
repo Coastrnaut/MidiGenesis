@@ -416,6 +416,10 @@ Result<ReplacementPreview> ApprovalInboxActions::previewReplacement(const InboxI
     } else {
         p.kind = ReplacementKind::Refused;
         p.reasons = out.value().reasons;
+        // A lock gesture also changes the locked track, so the overlap check may name it first: say the lock itself.
+        for (const auto& t : head.value().envelope.score.tracks)
+            if (t.locked && std::find(waiting->tracks.begin(), waiting->tracks.end(), t.name) != waiting->tracks.end())
+                p.reasons.insert(p.reasons.begin(), {"lock", "track " + t.name + " is locked on the newest version"});
         if (p.reasons.empty()) p.reasons.push_back({"recheck", "the candidate could not be replayed"});
     }
     return p;
