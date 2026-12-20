@@ -122,7 +122,7 @@ feature; both are reported. The acceptance test also plants both in a copy of th
 ### Measurable Outcomes
 
 - **SC-001**: 0 audit rows are planned with a passed feature (from 35 today).
-- **SC-002**: At least 23 rows move from planned to `studio`; exactly the 8 rows listed in FR-002 stay planned under
+- **SC-002**: 27 rows move from planned to `studio` (mapping in research.md); exactly the 8 rows listed in FR-002 stay planned under
   MG-3783.
 - **SC-003**: Both planted defects (studio without a command, planned naming a passed feature) are detected in 100% of the
   self-test and acceptance-test runs, and the real audit reports 0 defects.
