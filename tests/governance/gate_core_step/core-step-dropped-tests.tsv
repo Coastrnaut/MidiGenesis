@@ -227,7 +227,9 @@ backlog.cap_0259.ac03_offline_lane_song	same test, same sources, runs in test-re
 backlog.cap_0264.ac01_lint_summary_counts_match	same test, same sources, runs in test-release	yes
 backlog.cap_0264.ac02_decompile_whole_tempo	same test, same sources, runs in test-release	yes
 backlog.cap_0270.ac04_same_midi_hashes_three_platforms	same test, same sources, runs in test-release	yes
+backlog.cap_0270.ac05_packaged_start_smoke	same test, same sources, runs in test-release	yes
 backlog.cap_0271.ac02_licence_register_primary_sources	same test, same sources, runs in test-release	yes
+backlog.cap_0272.ac02_job_limit_in_presets	same test, same sources, runs in test-release	yes
 backlog.cap_0272.ac03_run_from_freeze_record	same test, same sources, runs in test-release	yes
 backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study	same test, same sources, runs in test-release	yes
 backlog.cap_0392.ac01_locality_count	same test, same sources, runs in test-release	yes
