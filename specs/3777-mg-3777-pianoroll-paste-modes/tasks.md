@@ -23,7 +23,7 @@
 ## Phase 4: Polish
 
 - [X] T008 Dropped-list row for the new core test (tests/governance/gate_core_step/core-step-dropped-tests.tsv) and keyboard inventory row for Ctrl+Alt+V (tools/repo_check/data/ux/keyboard.md); build and run `backlog.cap_0198.ac03|core.pianoroll_(clipboard|create|edit)|gui.test_layered_roll_(interact|clipboard)` through the tokens
-- [ ] T009 Re-run the targeted tests after the final `git merge main`
+- [X] T009 Re-run the targeted tests after the final `git merge main`
 
 ## Dependencies
 

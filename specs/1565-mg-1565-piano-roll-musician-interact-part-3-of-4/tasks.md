@@ -28,7 +28,7 @@
 
 - [X] T008 Add the dropped-list row for `core.pianoroll_finding_pair` if the gate core filter drops it (tests/governance/gate_core_step/core-step-dropped-tests.tsv), and the UX keyboard inventory rows (tools/repo_check/data/ux/keyboard.md) for Shift+F10 / Menu on a note and Enter on a finding
 - [X] T009 Build mg_core_tests and mg_studio_tests through the build token; run `core.pianoroll_finding_pair|backlog.cap_0198.ac0[12]` and the studio roll tests
-- [ ] T010 Re-run the targeted tests after the final `git merge main`
+- [X] T010 Re-run the targeted tests after the final `git merge main`
 
 ## Dependencies
 

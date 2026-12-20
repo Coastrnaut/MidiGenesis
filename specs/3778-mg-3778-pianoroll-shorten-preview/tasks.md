@@ -22,7 +22,7 @@
 
 - [X] T006 Dropped-list row for the new core test (tests/governance/gate_core_step/core-step-dropped-tests.tsv)
 - [X] T007 Build mg_core_tests and mg_studio_tests through the build token; run `backlog.cap_0198.ac05|core.section_edit|gui.test_(shorten_preview|section_edit)_panel`
-- [ ] T008 Re-run the targeted tests after the final `git merge main`
+- [X] T008 Re-run the targeted tests after the final `git merge main`
 
 ## Dependencies
 
