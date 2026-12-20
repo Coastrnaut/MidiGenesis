@@ -2,6 +2,7 @@
 // specs/3588-mg-3588-studio-cli-backend). One send at a time; the guard runs at Send and again immediately before the
 // program starts; nothing is resent and nothing else runs in its place.
 #include "midigenesis/qt/cli_studio_route.h"
+#include "midigenesis/ai/live_call_guard.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -192,6 +193,9 @@ std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) 
     QString path = givenPath.trimmed();
     if (path.isEmpty()) path = QStandardPaths::findExecutable(QStringLiteral("claude"));
     if (path.isEmpty() || !QFileInfo(path).isFile()) return std::nullopt;
+    // MG-3774: the version probe starts the program too; with MG_NO_LIVE_CALLS=1 only a planted stand-in may start
+    // (the refusal line is written to standard error).
+    if (cliLiveCallRefusal(path)) return std::nullopt;
     QProcess p;
     p.setProgram(path);
     p.setArguments({QStringLiteral("--version")});
@@ -592,19 +596,34 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             QLockFile turn(QDir(QDir::tempPath()).filePath(QStringLiteral("midigenesis-claude-usage.lock")));
             turn.setStaleLockTime(0);
             (void)turn.tryLock(120 * 1000);
+            // MG-3774 AC-3: the full argument list (prefix arguments included) holds -p once, followed by exactly
+            // /usage; it is given to the program as a list (QProcess: no shell, no command string built here).
+            std::vector<std::string> argv;
+            for (const auto& a : program_->prefixArgs) argv.push_back(a.toStdString());
+            for (const auto& a : usageReportArgs()) argv.push_back(a);
+            const std::optional<Error> badArg = checkUsageReportArgs(argv);
+            // MG-3774 AC-1: with MG_NO_LIVE_CALLS=1 only a planted stand-in may start.
+            const std::optional<Error> live = badArg ? std::nullopt : cliLiveCallRefusal(program_->program);
             QProcess p;
-            QProcessEnvironment env;
-            for (const auto& [k, v] : buildCliEnvironment(parent, program_->extraEnv, 0))
-                env.insert(QString::fromStdString(k), QString::fromStdString(v));
-            p.setProcessEnvironment(env);
-            QStringList args = program_->prefixArgs;
-            for (const auto& a : usageReportArgs()) args << QString::fromStdString(a);
-            p.setProgram(program_->program);
-            p.setArguments(args);
-            p.start();
-            const bool started = p.waitForStarted(10000);
-            if (started) p.closeWriteChannel();
-            if (!started) {
+            bool started = false;
+            if (!badArg && !live) {
+                QProcessEnvironment env;
+                for (const auto& [k, v] : buildCliEnvironment(parent, program_->extraEnv, 0))
+                    env.insert(QString::fromStdString(k), QString::fromStdString(v));
+                p.setProcessEnvironment(env);
+                QStringList args;
+                for (const auto& a : argv) args << QString::fromStdString(a);
+                p.setProgram(program_->program);
+                p.setArguments(args);
+                p.start();
+                started = p.waitForStarted(10000);
+                if (started) p.closeWriteChannel();
+            }
+            if (badArg) {
+                r = *badArg;
+            } else if (live) {
+                r = *live;
+            } else if (!started) {
                 r = Error{"cli.usage.reader_failed", "Claude Code could not be started"};
             } else if (!p.waitForFinished(usageTimeoutMs_)) {
                 p.kill();  // never left running (FR-011)

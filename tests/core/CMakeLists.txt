@@ -1658,6 +1658,12 @@ target_link_libraries(cli_usage_reader_check PRIVATE mg_core)
 mg_apply_flags(cli_usage_reader_check)
 add_test(NAME core.cli_usage_reader COMMAND mg_core_tests cli_usage_reader_check all)
 set_tests_properties(core.cli_usage_reader PROPERTIES PASS_REGULAR_EXPRESSION "cli_usage_reader_check: OK" TIMEOUT 120)
+# MG-3774: the live-call guard rule (switch, planted stand-ins, refusal, usage-argument rule).
+mg_test_program(mg_core_tests live_call_guard_check ai/live_call_guard_check.cpp)
+target_link_libraries(live_call_guard_check PRIVATE mg_core)
+mg_apply_flags(live_call_guard_check)
+add_test(NAME core.live_call_guard COMMAND mg_core_tests live_call_guard_check all)
+set_tests_properties(core.live_call_guard PROPERTIES PASS_REGULAR_EXPRESSION "live_call_guard_check: OK" TIMEOUT 120)
 # MG-3665: the "ask for N songs" batch request parser (Qt-free).
 mg_test_program(mg_core_tests factory_ask_check ai/factory_ask_check.cpp)
 target_link_libraries(factory_ask_check PRIVATE mg_core)

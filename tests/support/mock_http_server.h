@@ -14,6 +14,8 @@
 #include <functional>
 #include <memory>
 
+#include "midigenesis/ai/live_call_guard.h"
+
 namespace mgtest {
 
 class MockHttpServer : public QObject {
@@ -47,6 +49,9 @@ public:
 
     MockHttpServer() {
         server.listen(QHostAddress::LocalHost, 0);
+        // MG-3774: this loopback server is a planted stand-in, not a live model; with MG_NO_LIVE_CALLS=1 the transport
+        // reaches it (and child processes started afterwards inherit the registration).
+        mg::ai::registerPlantedStandInPort(server.serverPort());
         connect(&server, &QTcpServer::newConnection, this, [this] {
             while (auto* s = server.nextPendingConnection()) {
                 ++connections;
