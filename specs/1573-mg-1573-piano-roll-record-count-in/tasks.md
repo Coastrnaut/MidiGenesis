@@ -22,8 +22,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T008 Build `mg_core_tests` and `mg_studio_tests` (build token) and run `backlog.cap_0204.ac01`, `core.midi_record|recording`, and the studio recorder tests
-- [ ] T009 Re-run the targeted tests after the final `git merge main`
+- [X] T008 Build `mg_core_tests` and `mg_studio_tests` (build token) and run `backlog.cap_0204.ac01`, `core.midi_record|recording`, and the studio recorder tests
+- [X] T009 Re-run the targeted tests after the final `git merge main`
 
 ## Dependencies
 

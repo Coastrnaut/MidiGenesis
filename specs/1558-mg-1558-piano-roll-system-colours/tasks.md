@@ -27,8 +27,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T010 Build `mg_core_tests` and `mg_studio_tests` through the build token and run `core.pianoroll_palette` and `backlog.cap_0192.ac03` (+ `test_theme_tokens`) offscreen
-- [ ] T011 Re-run the targeted tests after the final `git merge main`
+- [X] T010 Build `mg_core_tests` and `mg_studio_tests` through the build token and run `core.pianoroll_palette` and `backlog.cap_0192.ac03` (+ `test_theme_tokens`) offscreen
+- [X] T011 Re-run the targeted tests after the final `git merge main`
 
 ## Dependencies
 

@@ -30,8 +30,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T011 Build `mg_core_tests` and `mg_studio_tests` (build token) and run `backlog.cap_0192.ac06`, `core.region_locks`, `test_region_lock_panel`, plus the region-lock readers' tests (`-R "region|lock"`)
-- [ ] T012 Re-run the targeted tests after the final `git merge main`
+- [X] T011 Build `mg_core_tests` and `mg_studio_tests` (build token) and run `backlog.cap_0192.ac06`, `core.region_locks`, `test_region_lock_panel`, plus the region-lock readers' tests (`-R "region|lock"`)
+- [X] T012 Re-run the targeted tests after the final `git merge main`
 
 ## Dependencies
 

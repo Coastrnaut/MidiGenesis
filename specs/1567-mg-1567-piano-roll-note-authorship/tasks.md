@@ -27,8 +27,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 Build `mg_core_tests` and `mg_studio_tests` (build token) and run `backlog.cap_0200.ac01`, `core.pianoroll_`, and the layered roll studio suites touched (`test_layered_roll`)
-- [ ] T011 Re-run the targeted tests after the final `git merge main`
+- [X] T010 Build `mg_core_tests` and `mg_studio_tests` (build token) and run `backlog.cap_0200.ac01`, `core.pianoroll_`, and the layered roll studio suites touched (`test_layered_roll`)
+- [X] T011 Re-run the targeted tests after the final `git merge main`
 
 ## Dependencies
 
