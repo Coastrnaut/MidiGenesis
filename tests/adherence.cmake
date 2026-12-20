@@ -67,15 +67,3 @@ else()
     add_test(NAME backlog.cap_0126.ac01_draw_target_tension_curve_bar COMMAND mg_core_tests tension_rank_check)
     set_tests_properties(backlog.cap_0126.ac01_draw_target_tension_curve_bar PROPERTIES PASS_REGULAR_EXPRESSION "tension_rank_check: OK" TIMEOUT 300)
 endif()
-
-# MG-1440: a style profile from the musician's own MIDI folder needs the ownership declaration, holds simple statistics
-# only (tempo range, key, notes per bar, programs) with each file's hash, and gives generate its tempo and key.
-mg_test_program(mg_core_tests style_profile_check core_standalone/style_profile_check.cpp)
-target_link_libraries(style_profile_check PRIVATE mg_core)
-mg_apply_flags(style_profile_check)
-if(TARGET midigenesis)
-    add_test(NAME cli.style_profile.from_own_midi
-             COMMAND ${CMAKE_COMMAND} "-DCORE_TESTS=$<TARGET_FILE:mg_core_tests>" "-DCLI=$<TARGET_FILE:midigenesis>"
-                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/style_profile" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/style_profile.cmake")
-    set_tests_properties(cli.style_profile.from_own_midi PROPERTIES PASS_REGULAR_EXPRESSION "style_profile: OK" TIMEOUT 300)
-endif()

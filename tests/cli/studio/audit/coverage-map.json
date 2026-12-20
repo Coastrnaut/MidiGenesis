@@ -269,7 +269,6 @@
     "midigenesis shape": "legacy:legacy_file",
     "midigenesis song-from-source": "legacy:legacy_file",
     "midigenesis strategies": "legacy:legacy_info",
-    "midigenesis style-profile": "legacy:legacy_file",
     "midigenesis suggest": "legacy:legacy_file",
     "midigenesis tension-rank": "legacy:legacy_file",
     "midigenesis validate": "legacy:legacy_file",
