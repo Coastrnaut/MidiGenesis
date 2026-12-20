@@ -18,12 +18,13 @@ add_test(NAME backlog.cap_0175.ac04_loss_summary_by_target
 set_tests_properties(backlog.cap_0175.ac04_loss_summary_by_target PROPERTIES PASS_REGULAR_EXPRESSION "export_owner_summary: OK" TIMEOUT 300)
 # MG-1533 (CAP-0178)
 add_test(NAME backlog.cap_0178.ac01_controller_ramp_monotonic COMMAND mg_core_tests export_owner_check ramp)
-add_test(NAME backlog.cap_0178.ac02_ai_marks_round_trip COMMAND mg_core_tests export_owner_check marks "${_mg_owner_work}/c178_ac02")
+# The MIDI half of AC-2 is also backlog.cap_0178.ac02_ai_marks_round_trip (tests/core, midi_round_trip_check ai_mark).
+add_test(NAME backlog.cap_0178.ac02_ai_marks_round_trip.both_formats COMMAND mg_core_tests export_owner_check marks "${_mg_owner_work}/c178_ac02")
 add_test(NAME backlog.cap_0178.ac03_tempo_drop_classed_audible COMMAND mg_core_tests export_owner_check tempo "${_mg_owner_work}/c178_ac03")
 add_test(NAME backlog.cap_0178.ac04_losses_confirmed_by_independent_reader COMMAND mg_core_tests export_owner_check reader "${_mg_owner_work}/c178_ac04")
 add_test(NAME backlog.cap_0178.ac05_report_view_matches_json COMMAND mg_core_tests export_owner_check rows "${_mg_owner_work}/c178_ac05")
 add_test(NAME backlog.cap_0178.ac07_lost_top_voice_accent_listed COMMAND mg_core_tests export_owner_check accent "${_mg_owner_work}/c178_ac07")
-set_tests_properties(backlog.cap_0178.ac01_controller_ramp_monotonic backlog.cap_0178.ac02_ai_marks_round_trip
+set_tests_properties(backlog.cap_0178.ac01_controller_ramp_monotonic backlog.cap_0178.ac02_ai_marks_round_trip.both_formats
                      backlog.cap_0178.ac03_tempo_drop_classed_audible backlog.cap_0178.ac04_losses_confirmed_by_independent_reader
                      backlog.cap_0178.ac05_report_view_matches_json backlog.cap_0178.ac07_lost_top_voice_accent_listed
                      PROPERTIES PASS_REGULAR_EXPRESSION "export_owner_check: OK" TIMEOUT 300)

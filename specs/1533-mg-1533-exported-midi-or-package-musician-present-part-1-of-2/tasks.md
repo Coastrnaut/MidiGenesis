@@ -16,7 +16,7 @@
 ## Phase 3: User Story 2 - marks round trip (P1, AC-2)
 
 - [ ] T005 [US2] Read `<rights>` into metadata licence in src/export/musicxml_import.cpp
-- [ ] T006 [US2] Test `backlog.cap_0178.ac02_ai_marks_round_trip` (mode marks): bundle with mark and licence; both files read back both values
+- [ ] T006 [US2] Test `backlog.cap_0178.ac02_ai_marks_round_trip.both_formats` (mode marks; the existing `backlog.cap_0178.ac02_ai_marks_round_trip` covers the MIDI AI mark): bundle with mark and licence; both files read back both values
 
 ## Phase 4: User Story 3 - classes, reader, accent (P1, AC-3, AC-4, AC-7)
 
