@@ -655,7 +655,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
         }
         x << "</part>\n";
         // MG-1533 (CAP-0178 AC-7): a chord (two or more notes of this pitched track starting together) whose top note is at
-        // least kTopVoiceAccentSteps louder than every other note and has no accent or marcato mark loses that accent: the
+        // least kTopVoiceAccentSteps louder than every other note, written without an accent or marcato mark, loses that accent: the
         // score writes one dynamics mark for the chord, not a velocity per note.
         if (!perc) {
             std::map<Tick, std::vector<const Note*>> byStart;
@@ -665,7 +665,9 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                 const Note* top = group.front();
                 for (const Note* n : group)
                     if (n->pitch > top->pitch || (n->pitch == top->pitch && n->velocity > top->velocity)) top = n;
-                if (top->articulation == Articulation::Accent || top->articulation == Articulation::Marcato) continue;
+                // The score writes the chord with the mark of its first note (the layer's articulation): an accent or marcato
+                // there keeps the accent audible in the score.
+                if (group.front()->articulation == Articulation::Accent || group.front()->articulation == Articulation::Marcato) continue;
                 int others = 0;
                 for (const Note* n : group)
                     if (n != top) others = std::max(others, n->velocity);

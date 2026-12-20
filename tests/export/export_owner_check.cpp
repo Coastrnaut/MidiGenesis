@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/export/export_assistant.h"
 #include "midigenesis/export/package.h"
@@ -292,7 +293,7 @@ int summary(const std::string& work) {
                           " key_name_changes=" + std::to_string(keys));
     CHECK(exporter::summarizeLosses(exporter::ExportDropReport{}).total() == 0);
     // The song for the CLI half of the test, and the line it must print.
-    std::ofstream(fs::path(work) / "summary_song.json", std::ios::binary) << toJson(song).dump(1) << "\n";
+    CHECK(saveProject((fs::path(work) / "summary_song.mgproj").string(), song).ok());
     std::printf("expected: %s\n", s.line().c_str());
     return 0;
 }
@@ -410,7 +411,7 @@ int marks(const std::string& work) {
 Composition tempoSong() {
     Composition c = smallSong();  // 2 bars
     c.timeMap.setTempo(0, 120.0);
-    c.timeMap.setTempo(960, 100.5);   // written to the score as 101 BPM (changed)
+    c.timeMap.setTempo(960, 100.75);  // written to the score as 101 BPM (changed)
     c.timeMap.setTempo(7680, 90.0);   // after the last measure: not in the score (dropped)
     return c;
 }
@@ -450,8 +451,8 @@ Composition accentSong() {
     keys.notes = {{0, 0, 480, 60, 70}, {0, 0, 480, 64, 70}, {0, 0, 480, 67, 70},                  // bar 1: even, no accent
                   {0, 1920, 480, 60, 70}, {0, 1920, 480, 64, 72}, {0, 1920, 480, 67, 95},         // bar 2: top +23 -> lost
                   {0, 3840, 480, 60, 70}, {0, 3840, 480, 64, 70}, {0, 3840, 480, 67, 79},         // bar 3: +9 -> not an accent
-                  {0, 5760, 480, 60, 70}, {0, 5760, 480, 64, 70}, {0, 5760, 480, 67, 100}};       // bar 4: written as <accent/>
-    keys.notes.back().articulation = Articulation::Accent;
+                  {0, 5760, 480, 60, 70}, {0, 5760, 480, 64, 70}, {0, 5760, 480, 67, 100}};       // bar 4: accented chord
+    for (std::size_t i = 9; i < 12; ++i) keys.notes[i].articulation = Articulation::Accent;  // the chord is written with <accent/>
     Track drums;
     drums.name = "Drums";
     drums.role = TrackRole::Drums;
@@ -486,7 +487,7 @@ int accent(const std::string& work) {
 int reader(const std::string& work) {
     Composition song = lossySong();  // dorian key, same-pitch overlap, CC 11
     song.timeMap.setTempo(0, 120.0);
-    song.timeMap.setTempo(960, 100.5);
+    song.timeMap.setTempo(960, 100.75);
     Track keys = accentSong().tracks[0];
     keys.channel = 2;
     keys.notes.resize(6);  // bars 1-2 chords: one lost top-voice accent
@@ -503,6 +504,7 @@ int reader(const std::string& work) {
     std::set<std::string> confirmed;
     // ---- the MIDI file ----
     const auto midiFile = mgtest::readSmfIndependently(fileBytes(dir / "full_composition.mid"));
+    if (!midiFile.ok) std::fprintf(stderr, "independent reader: %s\n", midiFile.error.c_str());
     CHECK(midiFile.ok);
     std::size_t songNotes = 0, songCc = 0;
     bool songOverlap = false;
@@ -593,8 +595,8 @@ int registerMode(const std::string& work) {
     CHECK(d.passed);  // drums are never checked
     // The export still succeeds with notes outside (report only).
     CHECK(bundleOf(outside, work, "register_outside").ok());
-    std::ofstream(fs::path(work) / "register_inside.json", std::ios::binary) << toJson(inside).dump(1) << "\n";
-    std::ofstream(fs::path(work) / "register_outside.json", std::ios::binary) << toJson(outside).dump(1) << "\n";
+    CHECK(saveProject((fs::path(work) / "register_inside.mgproj").string(), inside).ok());
+    CHECK(saveProject((fs::path(work) / "register_outside.mgproj").string(), outside).ok());
     std::printf("expected_inside: %s\nexpected_outside: %s\n", a.line.c_str(), o.line.c_str());
     return 0;
 }

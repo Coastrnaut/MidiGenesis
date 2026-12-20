@@ -138,8 +138,9 @@ for both songs.
 - A ramp on the sustain lane keeps the existing on/off behaviour (sustain is not ramped).
 - An export with no AI mark and no licence imports with neither value (no empty entries).
 - Drum tracks (channel 10 or role drums or percussion) are not range checked; a song without pitched notes passes.
-- Chords on drum tracks are never accent items; a top note with an accent or marcato articulation keeps its accent in the
-  score and is not listed.
+- Chords on drum tracks are never accent items; a chord the score writes with an accent or marcato mark (the mark of its
+  first note) keeps its accent in the score and is not listed. An accent on the top note alone is not written, so that
+  chord is listed.
 - A kind the classification does not know is classed audible (the safe side).
 
 ## Requirements *(mandatory)*
@@ -161,7 +162,8 @@ for both songs.
 - **FR-005**: The MusicXML export MUST list a top_voice_accent item (target score.musicxml, disposition dropped, track,
   tick and pitch of the top note, detail naming the bar and the two velocities) for every chord (two or more notes of one
   non-drum track starting at the same tick) whose top note is at least 10 velocity steps above every other note of the
-  chord and has neither accent nor marcato articulation.
+  chord, when the score writes the chord without an accent or marcato mark (the score writes a chord with the mark of its
+  first note).
 - **FR-006**: For a planted song covering same-key overlaps, key names, controllers, tempo, velocities and accents, the
   report MUST list every loss an independent reader finds in full_composition.mid and score.musicxml, and nothing it does
   not find.

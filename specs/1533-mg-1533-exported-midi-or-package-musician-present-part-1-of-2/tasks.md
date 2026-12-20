@@ -21,7 +21,7 @@
 ## Phase 4: User Story 3 - classes, reader, accent (P1, AC-3, AC-4, AC-7)
 
 - [ ] T007 [US3] Add dropAudibility and exportDropClassLines to include/midigenesis/export/package.h and src/export/package.cpp; print `export_drop_class:` lines in exportOne (src/cli/main.cpp)
-- [ ] T008 [US3] Add top_voice_accent drops to toMusicXml in src/export/package.cpp (chord = 2+ notes, one non-drum track, same start; top >= 10 above the loudest other; no accent/marcato)
+- [ ] T008 [US3] Add top_voice_accent drops to toMusicXml in src/export/package.cpp (chord = 2+ notes, one non-drum track, same start; top >= 10 above the loudest other; not when the chord is written with accent/marcato, the mark of its first note)
 - [ ] T009 [US3] Test `backlog.cap_0178.ac03_tempo_drop_classed_audible` (mode tempo)
 - [ ] T010 [US3] Test `backlog.cap_0178.ac04_losses_confirmed_by_independent_reader` (mode reader) with tests/export/independent_reader.cpp reading full_composition.mid and score.musicxml
 - [ ] T011 [US3] Test `backlog.cap_0178.ac07_lost_top_voice_accent_listed` (mode accent)

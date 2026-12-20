@@ -13,7 +13,7 @@ if(NOT rc EQUAL 0 OR NOT out MATCHES "export_owner_check: OK")
 endif()
 string(REGEX MATCH "expected: (export_summary: [^\n]*)" _ "${out}")
 set(want "${CMAKE_MATCH_1}")
-execute_process(COMMAND "${CLI}" export "${WORK}/summary_song.json" --dir "${WORK}/cli" --no-audio
+execute_process(COMMAND "${CLI}" export "${WORK}/summary_song.mgproj" --dir "${WORK}/cli" --no-audio
                 RESULT_VARIABLE rc OUTPUT_VARIABLE cli ERROR_VARIABLE cerr)
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "export_owner_summary: midigenesis export failed (${rc}): ${cli}${cerr}")

@@ -43,7 +43,8 @@ SmfReadResult readSmfIndependently(const std::vector<std::uint8_t>& bytes) {
     for (int ti = 0; ti < tracks; ++ti) {
         if (!c.more(8) || std::string(bytes.begin() + c.at, bytes.begin() + c.at + 4) != "MTrk") { r.error = "no MTrk"; return r; }
         c.at += 4;
-        const std::size_t end = c.at + 4 + c.be(4);
+        const std::size_t len = c.be(4);  // read first: the length moves the cursor
+        const std::size_t end = c.at + len;
         std::int64_t tick = 0;
         std::uint8_t status = 0;
         std::map<int, std::vector<std::size_t>> sounding;  // channel*128+key -> open note indexes

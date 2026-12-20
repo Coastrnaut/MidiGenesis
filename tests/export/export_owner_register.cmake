@@ -15,7 +15,7 @@ endif()
 foreach(which inside outside)
     string(REGEX MATCH "expected_${which}: register check: ([^\n]*)" _ "${out}")
     set(want "register_check: ${CMAKE_MATCH_1}")
-    execute_process(COMMAND "${CLI}" export "${WORK}/register_${which}.json" --dir "${WORK}/cli_${which}" --no-audio
+    execute_process(COMMAND "${CLI}" export "${WORK}/register_${which}.mgproj" --dir "${WORK}/cli_${which}" --no-audio
                     RESULT_VARIABLE rc OUTPUT_VARIABLE cli ERROR_VARIABLE cerr)
     if(NOT rc EQUAL 0)
         message(FATAL_ERROR "export_owner_register: midigenesis export (${which}) failed (${rc}): ${cli}${cerr}")

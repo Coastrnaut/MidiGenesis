@@ -11,5 +11,6 @@
   third-party library; independent of src/midi and src/export readers.
 - Decision: the register check counts pitched notes outside `theory::instrumentInSong` ranges, as MG-618's hard gate does,
   but never blocks (report only).
-- Decision: top-voice accent threshold 10 velocity steps; accent and marcato articulations are written by the score
-  (`<accent/>`, `<strong-accent/>`), so those notes are not lost.
+- Decision: top-voice accent threshold 10 velocity steps; the score writes a chord with the
+  articulation of its first note (`<accent/>`, `<strong-accent/>`), so a chord whose first note is accented or marcato
+  keeps its accent; an accent on the top note alone is not written and the chord is listed.
