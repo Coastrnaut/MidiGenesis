@@ -3,6 +3,8 @@
 #include "midigenesis/workspace/provider_audit.h"
 
 #include "midigenesis/ai/record_text.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/workspace/utc_time.h"
 
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
@@ -198,5 +200,93 @@ mg::ai::StructuredResponse PersistentAuditProvider::send(const mg::ai::Structure
 }
 
 std::optional<Error> PersistentAuditProvider::lastAuditError() const { return lastError_; }
+
+// ---- MG-1718 audit hash chain ----
+namespace {
+void field(std::string& out, std::string_view name, const std::optional<std::string>& v) {
+    out += name;
+    if (!v) {
+        out += "=-\n";
+        return;
+    }
+    out += "=" + std::to_string(v->size()) + ":" + *v + "\n";
+}
+std::optional<std::string> num(const std::optional<std::int64_t>& v) {
+    return v ? std::optional<std::string>(std::to_string(*v)) : std::nullopt;
+}
+}  // namespace
+
+std::string auditChainText(std::string_view previous, const ProviderAuditRecord& e) {
+    std::string tools;
+    for (std::size_t i = 0; i < e.tools.size(); ++i) tools += (i ? "," : "") + e.tools[i];
+    std::string t = "mg.audit.chain/1\nprev:" + std::string(previous) + "\n";
+    field(t, "attempt_id", e.attempt ? std::optional<std::string>(e.attempt->str()) : std::nullopt);
+    field(t, "session_label", e.sessionLabel);
+    field(t, "role", e.role);
+    field(t, "provider_profile", e.providerProfile);
+    field(t, "provider_name", e.providerName);
+    field(t, "provider_kind", e.providerKind);
+    field(t, "mock", std::string(e.mock ? "1" : "0"));
+    field(t, "model", e.model);
+    field(t, "request_id", e.requestId);
+    field(t, "schema_hash", e.schemaHash);
+    field(t, "request_hash", e.requestHash);
+    field(t, "response_hash", e.responseHash);
+    field(t, "tools", tools);
+    field(t, "stop_reason", e.stopReason);
+    field(t, "outcome", std::string(auditOutcomeName(e.outcome)));
+    field(t, "failure_kind", e.failureKind);
+    field(t, "failure_code", e.failureCode);
+    field(t, "http_status", std::to_string(e.httpStatus));
+    field(t, "usage_known", std::string(e.usageKnown ? "1" : "0"));
+    field(t, "input_tokens", num(e.inputTokens));
+    field(t, "output_tokens", num(e.outputTokens));
+    field(t, "created_at", formatUtc(e.createdAt));
+    return t;
+}
+
+std::string auditChainHash(std::string_view previous, const ProviderAuditRecord& row) { return sha256Hex(auditChainText(previous, row)); }
+
+std::string auditLinkText(std::string_view chain, const ProviderAuditRecord& e) {
+    std::string t = "mg.audit.link/1\nchain:" + std::string(chain) + "\n";
+    field(t, "result_hash", e.resultHash);
+    field(t, "candidate_id", e.candidate ? std::optional<std::string>(e.candidate->str()) : std::nullopt);
+    field(t, "revision_id", e.revision ? std::optional<std::string>(e.revision->str()) : std::nullopt);
+    field(t, "linked_at", e.linkedAt ? std::optional<std::string>(formatUtc(*e.linkedAt)) : std::nullopt);
+    return t;
+}
+
+std::string auditLinkHash(std::string_view chain, const ProviderAuditRecord& row) { return sha256Hex(auditLinkText(chain, row)); }
+
+AuditChainReport verifyAuditChain(const std::vector<ProviderAuditRecord>& rows) {
+    AuditChainReport r;
+    std::optional<std::string> prev;  // set from the first chained row on
+    auto broken = [&r](std::int64_t seq, const char* why) {
+        r.status = "broken";
+        r.brokenAt = seq;
+        r.reason = why;
+        return r;
+    };
+    for (const auto& e : rows) {
+        if (!e.chainHash) {
+            if (prev) return broken(e.seq, "chain_missing");
+            if (e.linkHash) return broken(e.seq, "link_unexpected");
+            ++r.unchained;
+            continue;
+        }
+        if (!hex64(*e.chainHash)) return broken(e.seq, "chain_malformed");
+        if (*e.chainHash != auditChainHash(prev ? *prev : kAuditChainGenesis, e)) return broken(e.seq, "chain_mismatch");
+        if (e.resultHash) {
+            if (!e.linkHash) return broken(e.seq, "link_missing");
+            if (!hex64(*e.linkHash) || *e.linkHash != auditLinkHash(*e.chainHash, e)) return broken(e.seq, "link_mismatch");
+        } else if (e.linkHash || e.linkedAt || e.candidate || e.revision) {
+            return broken(e.seq, "link_unexpected");
+        }
+        prev = *e.chainHash;
+        ++r.chained;
+    }
+    r.status = rows.empty() ? "empty" : "intact";
+    return r;
+}
 
 }  // namespace mg::ws

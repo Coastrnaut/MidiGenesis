@@ -73,6 +73,10 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionPlayExternal` | Transport > Play on external MIDI device | window | none | Alt+N, X |
 | `actionMidiPanic` | Transport > MIDI panic (all notes off) | window | none | Alt+N, N |
 | `actionMidiDevices` | Transport > MIDI devices... | window | none | Alt+N, D |
+| `actionCountIn0` | Transport > Count-in > Count-in off | window | none | Alt+N, C, O |
+| `actionCountIn1` | Transport > Count-in > Count-in 1 bar | window | none | Alt+N, C, 1 |
+| `actionCountIn2` | Transport > Count-in > Count-in 2 bars | window | none | Alt+N, C, 2 |
+| `actionCountInDrums` | Transport > Count-in > Count-in drums | window | none | Alt+N, C, D |
 | `actionThemeSystem` | View > Follow system theme | window | none | Alt+V, S |
 | `actionThemeLight` | View > Light theme | window | none | Alt+V, L |
 | `actionThemeDark` | View > Dark theme | window | none | Alt+V, D |

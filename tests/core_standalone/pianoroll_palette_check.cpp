@@ -279,11 +279,37 @@ int dump() {
     return 0;
 }
 
+// MG-1558: the system high-contrast pairs replace canvas, text, grid and selection; notes keep their palette styling.
+int checkSystemContrast() {
+    const TrackPalette& p = TrackPalette::builtin();
+    const RenderTheme base = makeRenderTheme(p, Theme::HighContrast);
+    const SystemContrastPairs pairs{{0, 0, 32, 0}, {255, 255, 0, 10}, {0, 255, 255, 128}, {0, 0, 0, 255}};
+    const RenderTheme th = withSystemContrast(base, pairs);
+    const Rgba win{0, 0, 32, 255}, txt{255, 255, 0, 255}, hil{0, 255, 255, 255};
+    CHECK(th.background == win && th.rowAlt == win);
+    CHECK(th.text == txt && th.gridBar == txt && th.gridBeat == txt);
+    CHECK(th.selection == hil);
+    CHECK(th.ghostAlpha == base.ghostAlpha && th.dimGhosts == base.dimGhosts);
+    for (StableId id : {StableId(1), StableId(7), StableId(30)}) CHECK(th.trackColor(id) == base.trackColor(id));
+    NoteItem n;
+    n.trackId = 3;
+    n.locked = true;
+    const DrawStyle s0{{1, 2, 3, 255}, {4, 5, 6, 255}, FillPattern::Solid, Outline::None};
+    const DrawStyle a = th.noteStyle(n, true, s0), b = base.noteStyle(n, true, s0);
+    CHECK(a.pattern == b.pattern && a.outline == b.outline);
+    CHECK(th.noteLabel(n, false) == base.noteLabel(n, false));
+    CHECK(th.labelInk(Rgba{250, 250, 250, 255}) == base.labelInk(Rgba{250, 250, 250, 255}));
+    // The same pairs give the same theme (deterministic); token themes are untouched by the function.
+    CHECK(withSystemContrast(base, pairs).background == th.background);
+    CHECK(makeRenderTheme(p, Theme::HighContrast).background == base.background);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(pianoroll_palette_check, int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "--dump") return dump();
-    if (checkTokens() || checkMaths() || checkStyles() || checkCues() || checkCustom() || checkDrawList()) return 1;
+    if (checkTokens() || checkMaths() || checkStyles() || checkCues() || checkCustom() || checkDrawList() || checkSystemContrast()) return 1;
     std::puts("pianoroll_palette_check: OK");
     return 0;
 }

@@ -33,3 +33,21 @@ spend or holdout access).
 medium 0; low 3.
 
 **Next actions**: proceed to `/speckit-implement`; fold A1 and A2 into T003/T005 (no spec change needed).
+
+## Analysis 2026-12-20 (AC04 residual update: Clarifications 2026-12-20, plan update, data-model, contract, tasks Phase 7)
+
+| ID | Category | Severity | Location(s) | Summary | Recommendation |
+|----|----------|----------|-------------|---------|----------------|
+| B1 | Ambiguity | LOW | spec.md US1/AC6 | The planted 3/4 scenario writes the note counts as `<n>`/`<m>`. | Hand-computed values go in the self-test (T013); no spec change. |
+| C1 | Underspecification | LOW | tasks.md T016 | New schema literals (`mg.musical_cases/2`, `mg.musical_baseline/2`) could need an interface-index update. | Today's index lists none of the `mg.musical_*` literals (tools/ literals are not indexed); T016 runs `governance.interface_index` in check mode, which catches a need. |
+| F1 | Inconsistency | LOW | plan.md Technical Context | `Storage` still names `tests/governance/r8/musical_baseline/` while the structure tree names the moved path. | Wording only; the structure note explains the move. |
+
+**Coverage**: FR-002 (T014), FR-004 (T012), FR-008 (T014, T015), FR-011 (T013), FR-013 (T012), SC-001 (T014, T015),
+SC-002 (T013), SC-004 (T014, T015), SC-005 (T015). Every Phase 7 task maps to a requirement; no unmapped task.
+
+**Constitution**: Qt-free (mg_repo_check), offline (no provider, `generate` only), C++/CMake tooling, no fabricated
+listening (modulation not simulated, `not evaluated`): no conflict.
+
+**Metrics**: 14 FR + 5 SC; 16 tasks; coverage 100%; ambiguity 1; duplication 0; critical 0; high 0; medium 0; low 3.
+
+**Next actions**: proceed to `/speckit-implement`.

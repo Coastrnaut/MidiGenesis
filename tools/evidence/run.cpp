@@ -296,9 +296,25 @@ Outcome runEntryCommand(const Args& a) {
     const std::string eid = upper(entry);
     if (!entryIdOk(eid))
         throw EvidenceError(kExitUsage, "evidence.usage.entry", "entry id " + py::repr(mg::Json(entry)) + " is not of the form Exx");
-    const auto binRootArg = a.value("bin-root"), devBinArg = a.value("dev-bin");
+    auto binRootArg = a.value("bin-root");
+    const auto devBinArg = a.value("dev-bin");
     if (binRootArg && devBinArg)
         throw EvidenceError(kExitUsage, "evidence.usage.argument", "--bin-root and --dev-bin exclude each other");
+    // MG-1743 (CAP-0272 AC-3): a future freeze's evidence-build record kept outside the root; checked before anything is
+    // written, and --bin-root comes from it when not given
+    std::optional<fs::path> evidenceRecordArg;
+    if (auto er = a.value("evidence-record"); er && !er->empty()) {
+        if (a.value("cleanroom-record"))
+            throw EvidenceError(kExitUsage, "evidence.usage.evidence_record",
+                                "--evidence-record and --cleanroom-record exclude each other");
+        std::optional<fs::path> given;
+        if (binRootArg && !binRootArg->empty()) given = resolvePath(pathFromUtf8(*binRootArg));
+        const EvidenceRecordCheck chk = checkEvidenceRecord(root, resolvePath(pathFromUtf8(*er)), given);
+        if (!chk.code.empty())
+            throw EvidenceError(kExitRefused, "evidence.refused." + chk.code, chk.code + ": " + chk.reason);
+        evidenceRecordArg = resolvePath(pathFromUtf8(*er));
+        binRootArg = pathToUtf8(chk.binRoot);
+    }
     std::optional<std::vector<long long>> seedsArg;
     if (auto s = a.value("seeds"); s && !s->empty()) {
         std::vector<long long> v;
@@ -413,6 +429,7 @@ Outcome runEntryCommand(const Args& a) {
     po.useFallback = useFallback;
     const auto cleanroomArg = a.value("cleanroom-record");
     if (cleanroomArg && !cleanroomArg->empty()) po.cleanroomRecord = resolvePath(pathFromUtf8(*cleanroomArg));
+    po.evidenceRecord = evidenceRecordArg;
     // the evidence-build record this run is checked against: the parent's, inside the clean-room record (E26 arm B,
     // MG-769 amendment 001 ruling (b)), else the root's
     auto evidenceRecord = [&]() -> std::optional<mg::Json> {
@@ -421,6 +438,7 @@ Outcome runEntryCommand(const Args& a) {
             if (cr && cr->isObject()) return (*cr)["evidence_build"];
             return std::nullopt;
         }
+        if (po.evidenceRecord) return readJson(*po.evidenceRecord);
         return readJson(root / pathFromUtf8(kEvidenceBuildFile));
     };
     // the tree state read above, before the output folder and attempts.jsonl were written (run_experiment.py order)
@@ -769,13 +787,13 @@ std::vector<Command> runCommands() {
     run.name = "run";
     run.summary = "run one registered entry as run_experiment.py does (checks, the Python analysis step, result, manifest)";
     run.schema = kRunSchema;
-    run.usage = "--entry Exx [--bin-root DIR [--cleanroom-record FILE] | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST] "
+    run.usage = "--entry Exx [--bin-root DIR [--cleanroom-record FILE] | --evidence-record FILE [--bin-root DIR] | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST] "
                 "[--out DIR] [--evidence-dir DIR] [--root DIR] [--clock T] [--python EXE] [--runner FILE] "
                 "[--revision REV] [--profile FILE] [--spend-journal FILE] | "
                 "--entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR] [--python EXE]";
     run.valueOptions = {"entry", "bin-root", "dev-bin", "seeds", "out", "evidence-dir", "root", "clock", "python", "runner", "bin",
                         "revision", "profile", "spend-journal",
-                        "cleanroom-record"};
+                        "cleanroom-record", "evidence-record"};
     run.flagOptions = {"dry-run", "mock", "use-fallback"};
     run.run = runEntryCommand;
     Command step;

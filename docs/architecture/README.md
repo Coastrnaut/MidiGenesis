@@ -778,6 +778,7 @@ program; a file is never edited, a change is always a new file. The current sche
 | 0008 | `0008_prompt_history.sql` | `prompt_history` | Your musical instructions, recorded when work starts |
 | 0009 | `0009_revision_engine_version.sql` | `revisions.engine_version` | The engine version (`midigenesis <version>`) that produced each version; versions saved before it read as unknown |
 | 0010 | `0010_revision_build_provenance.sql` | `revisions.build_compiler`, `revisions.build_fp_mode`, `revisions.build_type` | The build that produced each version: compiler and its full version, floating-point mode and build type; versions saved before it read as `unknown` |
+| 0011 | `0011_provider_audit_chain.sql` | `provider_audit.chain_hash`, `provider_audit.link_hash` | A hash chain over the provider audit rows, so an edited, removed or reordered row shows in `midigenesis_ws validate`; rows saved before it stay unchained |
 
 What the main tables hold:
 
@@ -889,7 +890,7 @@ adds a new version and removes nothing.
 
 ### Examples
 
-Create a song, read it and check it. `info` names the schema version the workspace uses (10, the current one) and
+Create a song, read it and check it. `info` names the schema version the workspace uses (11, the current one) and
 whether another program is editing it:
 
 ```mg-verify
@@ -898,7 +899,7 @@ created workspace wsp_...
 $ midigenesis_ws info song.mgworkspace
 workspace wsp_...
 title     Format demo
-schema    10 (written by ...)
+schema    11 (written by ...)
 branches  1
 main [main] head rev_...
 latest    #1 rev_... by system at ... on main

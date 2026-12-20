@@ -557,6 +557,7 @@ void MainWindow::build() {
             if (ts[std::size_t(i)].id == id) tracks_->setCurrentCell(i, TrackPanel::Name);
     });
     transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
+    generators_->setTransport(transport_);  // MG-1549: generator auditions play through the one transport
     applyMemoryBudget();  // MG-548
     {
         // MG-521: MIDI input opens a device only when the person chooses one; the remembered name only preselects it.
@@ -589,6 +590,16 @@ void MainWindow::build() {
             if (!transport_->isOwner(transport::TransportOwner::Song)) return 0;
             return doc_->comp().timeMap.secondsToTick(transport_->snapshot().position);
         });
+        // MG-1573: the count-in click plays on the chosen external MIDI output (playback only, never in the song).
+        recorder_->setClickSink(
+            [this](const Composition& click) {
+                if (midiOutput_->state() != qt::MidiOutputService::State::Connected) return false;
+                if (midiOutput_->playing()) midiOutput_->stop();
+                return static_cast<bool>(midiOutput_->play(click));
+            },
+            [this] {
+                if (midiOutput_->playing()) midiOutput_->stop();
+            });
         connect(recorder_, &MidiRecorder::stateChanged, this, [this] {
             if (!recorder_->statusText().isEmpty()) statusBar()->showMessage(recorder_->statusText());
             if (auto* a = findChild<QAction*>("actionRecordArm")) {
@@ -1020,6 +1031,37 @@ void MainWindow::buildMenus() {
     });
     arm->setCheckable(true);
     act(transport, tr("&Record"), "actionRecord", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R), [this] { toggleRecording(); });
+    // MG-1573: count-in before recording (session setting, never stored in the song): off (default), 1 bar or 2 bars,
+    // with drums optional. The click plays on the external MIDI output only.
+    {
+        QMenu* countIn = transport->addMenu(tr("&Count-in"));
+        countIn->setObjectName("menuCountIn");
+        auto* group = new QActionGroup(countIn);
+        auto setBars = [this](int bars) {
+            auto c = recorder_->countIn();
+            c.bars = bars;
+            recorder_->setCountIn(c);
+            statusBar()->showMessage(QString::fromStdString(midi::countin::countInText(c)));
+        };
+        QAction* const choices[] = {
+            act(countIn, tr("Count-in &off"), "actionCountIn0", QKeySequence(), [setBars] { setBars(0); }),
+            act(countIn, tr("Count-in &1 bar"), "actionCountIn1", QKeySequence(), [setBars] { setBars(1); }),
+            act(countIn, tr("Count-in &2 bars"), "actionCountIn2", QKeySequence(), [setBars] { setBars(2); })};
+        for (int bars = 0; bars < 3; ++bars) {
+            choices[bars]->setCheckable(true);
+            choices[bars]->setChecked(bars == recorder_->countIn().bars);
+            group->addAction(choices[bars]);
+        }
+        countIn->addSeparator();
+        QAction* drums = act(countIn, tr("Count-in &drums"), "actionCountInDrums", QKeySequence(), [] {});
+        drums->setCheckable(true);
+        connect(drums, &QAction::toggled, this, [this](bool on) {
+            auto c = recorder_->countIn();
+            c.drums = on;
+            recorder_->setCountIn(c);
+            statusBar()->showMessage(QString::fromStdString(midi::countin::countInText(c)));
+        });
+    }
     // MG-523: external MIDI output and the panic (safe reset: all notes off on every channel).
     act(transport, tr("Play on e&xternal MIDI device"), "actionPlayExternal", QKeySequence(), [this] { playExternal(); });
     act(transport, tr("MIDI pa&nic (all notes off)"), "actionMidiPanic", QKeySequence(), [this] {
@@ -1258,6 +1300,31 @@ std::pair<bool, bool> readSystemTheme() {
 
 void MainWindow::setSystemThemeProbe(std::function<std::pair<bool, bool>()> probe) { systemThemeProbe() = std::move(probe); }
 
+namespace {
+std::function<std::optional<roll::SystemContrastPairs>()>& systemContrastProbe() {
+    static std::function<std::optional<roll::SystemContrastPairs>()> probe;
+    return probe;
+}
+// MG-1558: the window, window-text, highlight and highlighted-text colours of the system high-contrast theme.
+std::optional<roll::SystemContrastPairs> readSystemContrastPairs() {
+    if (systemContrastProbe()) return systemContrastProbe()();
+    if (systemThemeProbe()) return std::nullopt;  // a simulated system theme has no colours of its own
+#ifdef _WIN32
+    auto sys = [](int index) {
+        const DWORD c = GetSysColor(index);
+        return roll::Rgba{GetRValue(c), GetGValue(c), GetBValue(c), 255};
+    };
+    return roll::SystemContrastPairs{sys(COLOR_WINDOW), sys(COLOR_WINDOWTEXT), sys(COLOR_HIGHLIGHT), sys(COLOR_HIGHLIGHTTEXT)};
+#else
+    return std::nullopt;
+#endif
+}
+}  // namespace
+
+void MainWindow::setSystemContrastProbe(std::function<std::optional<roll::SystemContrastPairs>()> probe) {
+    systemContrastProbe() = std::move(probe);
+}
+
 QString MainWindow::loadThemeSetting() const {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     return s->value("ui/theme").toString();
@@ -1310,6 +1377,12 @@ void MainWindow::applyResolvedTheme(roll::Theme t) {
     setPalette(p);
     for (auto* w : findChildren<QWidget*>()) w->setPalette(p);
     tracks_->setColorTheme(t);  // MG-529
+    // MG-1558: while the system high-contrast theme is on and the studio follows the system or uses its own high-contrast
+    // theme, the piano roll draws in the system's colour pairs (display only; nothing is saved).
+    std::optional<roll::SystemContrastPairs> pairs;
+    if ((themeChoice_ == shell::ThemeChoice::System || themeChoice_ == shell::ThemeChoice::HighContrast) && readSystemTheme().second)
+        pairs = readSystemContrastPairs();
+    if (shell_) shell_->setSystemContrast(pairs);
     if (shell_) shell_->applyTheme(t);
     recolourSemanticIcons(this);
 }

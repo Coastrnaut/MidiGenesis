@@ -25,6 +25,7 @@
 
 #include "accessible_naming.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -53,6 +54,7 @@ class FakeLlmServer : public QObject {
 public:
     explicit FakeLlmServer(QByteArray body) : body_(std::move(body)) {
         server_.listen(QHostAddress::LocalHost, 0);
+        mg::ai::registerPlantedStandInPort(server_.serverPort());  // MG-3774: a planted stand-in, not a live model
         connect(&server_, &QTcpServer::newConnection, this, [this] {
             while (auto* s = server_.nextPendingConnection()) {
                 auto buf = std::make_shared<QByteArray>();

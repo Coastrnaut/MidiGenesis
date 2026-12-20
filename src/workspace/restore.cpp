@@ -74,9 +74,9 @@ Result<BackupCheck> verifyBackupForRestore(const std::string& backupDirectory, c
                                                 "; this version of MidiGenesis reads 1.." + std::to_string(kSchemaVersion));
     auto verified = verifyBackupFolder(backupDirectory, open);
     if (!verified.ok()) return verified.error();
-    auto copy = open(pathToUtf8(dir / kBackupDatabaseFile), true);
+    auto copy = openBackupCopy(pathToUtf8(dir / kBackupDatabaseFile), open);  // MG-1718: an older copy is checked upgraded
     if (!copy.ok()) return R::fail("ws.backup.integrity", "the backup copy cannot be opened (" + copy.error().code + ")");
-    auto n = decodeAllVersions(*copy.value());
+    auto n = decodeAllVersions(*copy.value().store);
     if (!n.ok()) return n.error();
     return BackupCheck{std::move(verified).take(), n.value()};
 }

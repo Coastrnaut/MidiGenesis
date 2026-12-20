@@ -34,6 +34,7 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/qt/fluidsynth_loader.h"
 #include "midigenesis/qt/playback.h"
+#include "../core_standalone/fluid_mock.h"
 
 using namespace mg;
 using namespace mg::qt;
@@ -417,6 +418,85 @@ private slots:
         QCOMPARE(list.size(), std::size_t(1));  // listed once even when two manifests repeat it
         QCOMPARE(QString::fromStdString(list[0].license), QString("CC-BY-4.0"));
         QCOMPARE(QString::fromStdString(list[0].sha256), sha(good));
+    }
+
+    // MG-1429 (qt.fluidsynth.non_ascii_soundfont_path): an approved SoundFont in a folder named "Klänge" loads and plays
+    // through the substitute library, whose sfload opens the path with fopen (the ANSI code page on Windows, like an
+    // older FluidSynth build). When no spelling loads, the diagnostic names the encoding cause; a missing file and an ASCII
+    // refusal keep their own codes and never mention encoding.
+    void nonAsciiSoundFontPath() {
+        QTemporaryDir d;
+        const QString folder = QString::fromUtf16(u"Kl\u00e4nge");
+        QVERIFY(QDir(d.path()).mkpath(folder));
+        const QString manifest = d.filePath("soundfonts.json");
+        const QString sf = writeSf(d, folder + "/piano.sf2");
+        QVERIFY(!sf.isEmpty());
+        QVERIFY(recordSoundFontApproval(manifest, exporter::inspectSoundFont(sf.toStdString()).value(), "MIT", "owner").ok());
+
+        // Spellings: the path as given first, no duplicates, every extra spelling is lossless (ASCII or code page).
+        const auto spellings = soundFontPathSpellings(sf);
+        QVERIFY(!spellings.empty());
+        QCOMPARE(spellings[0].label, QString("as given"));
+        QCOMPARE(spellings[0].bytes, QDir::toNativeSeparators(sf).toStdString());
+        for (std::size_t i = 0; i < spellings.size(); ++i)
+            for (std::size_t j = i + 1; j < spellings.size(); ++j) QVERIFY(spellings[i].bytes != spellings[j].bytes);
+#if !defined(_WIN32)
+        QCOMPARE(spellings.size(), std::size_t(1));  // Linux and macOS: the path as given only
+#endif
+
+        // US1: the preview backend is the SoundFont backend and the renderer loads a working spelling (FR-001..003).
+        AudioBackendSettings s;
+        s.library = MG_FAKE_FLUIDSYNTH;
+        s.soundFont = sf;
+        auto r = resolveBackend(s, {manifest});
+        QVERIFY2(r.usingFluidSynth, qPrintable(r.code + ": " + r.reason));
+        QCOMPARE(r.code, QString("fluidsynth.ok"));
+        auto buf = r.backend->render(piece(), {});
+        QVERIFY2(buf.ok(), buf.ok() ? "" : buf.error().message.c_str());
+        double peak = 0;
+        for (float v : buf.value().samples) peak = std::max(peak, std::abs(double(v)));
+        QVERIFY(peak > 0.001);
+        // FR-008: a non-default spelling is named in the reason.
+        bool viaOther = r.reason.contains("loaded through the");
+        if (viaOther) QVERIFY(r.reason.contains("short path") || r.reason.contains("system code page"));
+
+        // The in-process mock records exactly which spelling the library received.
+        mgtest::resetMock();
+        auto api = mgtest::mockApi();
+        mgtest::mockState().refuseNonAscii = true;
+        auto chosen = chooseSoundFontSpelling(*api, sf, spellings);
+        if (chosen) {  // only a lossless ASCII spelling can pass this mock
+            QVERIFY(chosen.value().label != QString("as given"));
+            QCOMPARE(mgtest::mockState().sfloaded.back(), chosen.value().bytes);
+        }
+
+        // US2 encoding fixture: no spelling loads -> soundfont.path_encoding naming the file and the character.
+        auto enc = chooseSoundFontSpelling(*api, sf, {spellings[0]});
+        QVERIFY(!enc);
+        QCOMPARE(enc.error().code, std::string("soundfont.path_encoding"));
+        const QString encMsg = QString::fromStdString(enc.error().message);
+        QVERIFY2(encMsg.contains("piano.sf2") && encMsg.contains(QString::fromUtf16(u"'\u00e4'")) && encMsg.contains("plain letters"),
+                 qPrintable(encMsg));
+        QVERIFY(!encMsg.contains("could not load the SoundFont"));  // not the generic message
+        mgtest::resetMock();
+
+        // Missing file under a non-ASCII folder: soundfont.missing, no encoding wording.
+        AudioBackendSettings missing = s;
+        missing.soundFont = d.filePath(folder + "/absent.sf2");
+        auto m = resolveBackend(missing, {manifest});
+        QVERIFY(!m.usingFluidSynth);
+        QCOMPARE(m.code, QString("soundfont.missing"));
+        QVERIFY(!m.reason.contains("non-ASCII"));
+
+        // ASCII path that the library refuses: soundfont.load_failed, no encoding wording (not an unconditional message).
+        const QString bad = writeSf(d, "plain.sf2", "FAILLOAD");
+        QVERIFY(recordSoundFontApproval(manifest, exporter::inspectSoundFont(bad.toStdString()).value(), "MIT", "owner").ok());
+        AudioBackendSettings ascii = s;
+        ascii.soundFont = bad;
+        auto a = resolveBackend(ascii, {manifest});
+        QVERIFY(!a.usingFluidSynth);
+        QCOMPARE(a.code, QString("soundfont.load_failed"));
+        QVERIFY(!a.reason.contains("non-ASCII"));
     }
 };
 

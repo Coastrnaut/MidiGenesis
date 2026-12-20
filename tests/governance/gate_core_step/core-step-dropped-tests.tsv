@@ -8,6 +8,7 @@ ai.capability_fingerprint	same test, same sources, runs in test-release	yes
 ai.content_scope	same test, same sources, runs in test-release	yes
 ai.grammar_decoding	same test, same sources, runs in test-release	yes
 ai.long_plan_outline	same test, same sources, runs in test-release	yes
+ai.plan_artist_scan	same test, same sources, runs in test-release	yes
 ai.plan_value_nobody_chose	same test, same sources, runs in test-release	yes
 ai.prompt_kit_lessons	same test, same sources, runs in test-release	yes
 ai.repair_dropped_material	same test, same sources, runs in test-release	yes
@@ -19,6 +20,7 @@ ai.untrusted_text_boundary	same test, same sources, runs in test-release	yes
 album.cadence_across_key_change	same test, same sources, runs in test-release	yes
 album.hook_links	same test, same sources, runs in test-release	yes
 album.transition_detectors	same test, same sources, runs in test-release	yes
+analysis.all_lead_tracks	same test, same sources, runs in test-release	yes
 analysis.audibility_key_cells	same test, same sources, runs in test-release	yes
 analysis.audibility_legacy_rows	same test, same sources, runs in test-release	yes
 analysis.audibility_new_lows	same test, same sources, runs in test-release	yes
@@ -28,6 +30,8 @@ analysis.audibility_receipt_stable	same test, same sources, runs in test-release
 analysis.audibility_recorded_floor	same test, same sources, runs in test-release	yes
 analysis.audibility_tail_window	same test, same sources, runs in test-release	yes
 analysis.chart_credited_families	same test, same sources, runs in test-release	yes
+analysis.chromaticism_weighted	same test, same sources, runs in test-release	yes
+analysis.closing_tonic_section	same test, same sources, runs in test-release	yes
 analysis.edit_operators_edges	same test, same sources, runs in test-release	yes
 analysis.edit_operators_format0	same test, same sources, runs in test-release	yes
 analysis.edit_operators_operators	same test, same sources, runs in test-release	yes
@@ -98,6 +102,7 @@ analysis.range_profile_screen	same test, same sources, runs in test-release	yes
 analysis.range_profile_sources	same test, same sources, runs in test-release	yes
 analysis.range_profile_stats	same test, same sources, runs in test-release	yes
 analysis.theme_recurrence_mgl	same test, same sources, runs in test-release	yes
+analysis.voice_pairs_tracks	same test, same sources, runs in test-release	yes
 backlog.cap_0001.ac01_audition_section_local_render_within	same test, same sources, runs in test-release	yes
 backlog.cap_0002.ac01_leave_tempo_metre_unset_unless_state	same test, same sources, runs in test-release	yes
 backlog.cap_0003.ac01_fail_middle_role_handoff_offline	same test, same sources, runs in test-release	yes
@@ -113,6 +118,8 @@ backlog.cap_0103.ac01_express_pressure_mpe_mgl	same test, same sources, runs in 
 backlog.cap_0108.ac01_control_attribute_bar_level	same test, same sources, runs in test-release	yes
 backlog.cap_0108.ac02_declare_intended_range_drum_map_lock	same test, same sources, runs in test-release	yes
 backlog.cap_0108.ac03_separate_scale_vocabulary_key_mode	same test, same sources, runs in test-release	yes
+backlog.cap_0125.ac01_inspect_energy_section	same test, same sources, runs in test-release	yes
+backlog.cap_0126.ac01_draw_target_tension_curve_bar	same test, same sources, runs in test-release	yes
 backlog.cap_0144.ac01_trace_role_entrie_exit_section	same test, same sources, runs in test-release	yes
 backlog.cap_0147.ac01_separate_no_chord_data_unanalysed_pa	same test, same sources, runs in test-release	yes
 backlog.cap_0148.ac01_locate_line_clashe_across_section_bo	same test, same sources, runs in test-release	yes
@@ -174,12 +181,16 @@ backlog.cap_0183.ac03_show_declared_effect_control	same test, same sources, runs
 backlog.cap_0183.ac04_show_hard_soft_rule_engine	same test, same sources, runs in test-release	yes
 backlog.cap_0183.ac05_show_lead_engine_chord_responsivenes	same test, same sources, runs in test-release	yes
 backlog.cap_0183.ac06_show_named_bars_changed_engine_param	same test, same sources, runs in test-release	yes
+backlog.cap_0185.ac03_transition_window_setting_used	same test, same sources, runs in test-release	yes
 backlog.cap_0186.ac01_techno_hihat_no_collision	same test, same sources, runs in test-release	yes
+backlog.cap_0192.ac06_time_and_edit_locks	same test, same sources, runs in test-release	yes
 backlog.cap_0193.ac04_velocity_ramp_time_vs_note_order	same test, same sources, runs in test-release	yes
 backlog.cap_0193.ac06_new_note_reuses_last_length	same test, same sources, runs in test-release	yes
 backlog.cap_0199.ac04_zoom_history_back_to_fit	same test, same sources, runs in test-release	yes
 backlog.cap_0199.ac06_trackpad_zoom_anchor	same test, same sources, runs in test-release	yes
 backlog.cap_0199.ac07_transform_preview_reasons	same test, same sources, runs in test-release	yes
+backlog.cap_0200.ac01_note_authorship_shown	same test, same sources, runs in test-release	yes
+backlog.cap_0204.ac01_record_with_count_in	same test, same sources, runs in test-release	yes
 backlog.cap_0208.ac01_partial_accept_of_clashing_proposal	same test, same sources, runs in test-release	yes
 backlog.cap_0208.ac03_regenerate_scope_same_from_menu_and_toolbar	same test, same sources, runs in test-release	yes
 backlog.cap_0208.ac04_brief_plan_conflict_choice_recorded	same test, same sources, runs in test-release	yes
@@ -212,9 +223,13 @@ backlog.cap_0233.ac01_expectation_explanation_only_model_inputs	same test, same 
 backlog.cap_0234.ac01_untagged_motif_found_ostinato_not	same test, same sources, runs in test-release	yes
 backlog.cap_0234.ac02_lead_gap_not_dead_section	same test, same sources, runs in test-release	yes
 backlog.cap_0236.ac05_import_title_from_track_or_stem	same test, same sources, runs in test-release	yes
+backlog.cap_0254.ac02_plan_size_limit_parity	same test, same sources, runs in test-release	yes
 backlog.cap_0259.ac03_offline_lane_song	same test, same sources, runs in test-release	yes
 backlog.cap_0264.ac01_lint_summary_counts_match	same test, same sources, runs in test-release	yes
 backlog.cap_0264.ac02_decompile_whole_tempo	same test, same sources, runs in test-release	yes
+backlog.cap_0270.ac04_same_midi_hashes_three_platforms	same test, same sources, runs in test-release	yes
+backlog.cap_0271.ac02_licence_register_primary_sources	same test, same sources, runs in test-release	yes
+backlog.cap_0272.ac03_run_from_freeze_record	same test, same sources, runs in test-release	yes
 backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study	same test, same sources, runs in test-release	yes
 backlog.cap_0392.ac01_locality_count	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac01_show_declared_fallback_segmentation	same test, same sources, runs in test-release	yes
@@ -225,11 +240,13 @@ backlog.cap_0453.ac01_apply_local_key_cadence_check	same test, same sources, run
 backlog.cap_0453.ac02_extend_counterpoint_review_three_voi	same test, same sources, runs in test-release	yes
 backlog.cap_0453.ac03_realize_chord_voicing_mode_note	same test, same sources, runs in test-release	yes
 backlog.cap_0455.ac01_choose_half_cadence_note_bar_chord	same test, same sources, runs in test-release	yes
+backlog.cap_0461.ac01_require_pitch_match_shared_motif	same test, same sources, runs in test-release	yes
 backlog.cap_0477a.ac01_trap_hihat_roll_at_transition	same test, same sources, runs in test-release	yes
 backlog.cap_0477a.ac02_lofi_swing_ratio	same test, same sources, runs in test-release	yes
 backlog.cap_0477a.ac03_lofi_late_beat2_snare	same test, same sources, runs in test-release	yes
 backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords	same test, same sources, runs in test-release	yes
 backlog.cap_0477c.ac02_drum_fill_at_section_edges	same test, same sources, runs in test-release	yes
+backlog.cap_0477d.ac01_accent_metric_real_bar_grouping	same test, same sources, runs in test-release	yes
 backlog.cap_0488.ac01_append_attempt_attempt_ledger	same test, same sources, runs in test-release	yes
 backlog.cap_0490b.ac01_refuse_test_dll_in_package	same test, same sources, runs in test-release	yes
 backlog.cap_0497.ac01_export_locked_track_unchanged_refuse	same test, same sources, runs in test-release	yes
@@ -320,6 +337,7 @@ catalog.semantic_diversity	same test, same sources, runs in test-release	yes
 catalog.semantic_diversity_negative	same test, same sources, runs in test-release	yes
 cli.additive_compare	same test, same sources, runs in test-release	yes
 cli.adherence	same test, same sources, runs in test-release	yes
+cli.adherence.unmeasured_listed	same test, same sources, runs in test-release	yes
 cli.aliases	same test, same sources, runs in test-release	yes
 cli.aliases_rejects_arguments	same test, same sources, runs in test-release	yes
 cli.aliases_resolve_boom_bap	same test, same sources, runs in test-release	yes
@@ -655,6 +673,7 @@ cli.studio_client_cli_parity.shard4	same test, same sources, runs in test-releas
 cli.studio_critique_facts	same test, same sources, runs in test-release	yes
 cli.studio_export_ai_provenance	same test, same sources, runs in test-release	yes
 cli.studio_export_production	same test, same sources, runs in test-release	yes
+cli.studio_melody_motifs_shared	same test, same sources, runs in test-release	yes
 cli.studio_song.best_of_n_plan	same test, same sources, runs in test-release	yes
 cli.suggest_batch	same test, same sources, runs in test-release	yes
 cli.suggest_bound	same test, same sources, runs in test-release	yes
@@ -679,6 +698,7 @@ daw.reaper_template_config	same test, same sources, runs in test-release	yes
 daw.rp218_fixtures	same test, same sources, runs in test-release	yes
 daw.sandbox_receipt	same test, same sources, runs in test-release	yes
 daw.sandbox_receipt_planted	same test, same sources, runs in test-release	yes
+daw.smf_roundtrip_metrics_table	same test, same sources, runs in test-release	yes
 daw.support	same test, same sources, runs in test-release	yes
 daw.support_selftest	same test, same sources, runs in test-release	yes
 design.tokens	same test, same sources, runs in test-release	yes
@@ -888,6 +908,7 @@ mcp.r6_plan_replay	same test, same sources, runs in test-release	yes
 mcp.r6_promote_merge	same test, same sources, runs in test-release	yes
 mcp.r6_screen	same test, same sources, runs in test-release	yes
 mcp.recipe_tools	same test, same sources, runs in test-release	yes
+mcp.score_motifs_shared	same test, same sources, runs in test-release	yes
 mcp.score_reader_draft	same test, same sources, runs in test-release	yes
 mcp.stdio_bad_grant	same test, same sources, runs in test-release	yes
 mcp.stdio_bad_root	same test, same sources, runs in test-release	yes
@@ -932,6 +953,7 @@ mgl.flagged_without_notes	same test, same sources, runs in test-release	yes
 mgl.genre.kept_and_checked	same test, same sources, runs in test-release	yes
 mgl.genre_style_field	same test, same sources, runs in test-release	yes
 mgl.identical_output_ranges	same test, same sources, runs in test-release	yes
+mgl.instrument_name_follows_program	same test, same sources, runs in test-release	yes
 mgl.motif.diatonic_transpose	same test, same sources, runs in test-release	yes
 mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes
 mgl.pitched_drum_bass_clash	same test, same sources, runs in test-release	yes

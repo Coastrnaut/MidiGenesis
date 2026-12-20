@@ -42,6 +42,7 @@ private:
     QSpinBox* startBar_ = nullptr;
     QSpinBox* endBar_ = nullptr;
     QComboBox* track_ = nullptr;
+    QComboBox* aspect_ = nullptr;  // MG-1559
     QLineEdit* reason_ = nullptr;
     QPushButton* add_ = nullptr;
     QPushButton* remove_ = nullptr;

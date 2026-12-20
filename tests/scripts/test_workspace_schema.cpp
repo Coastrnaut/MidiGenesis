@@ -1,5 +1,5 @@
 // MG-319 governance.workspace_schema_oracle, converted to C++ by MG-967 (Round 7 HA, decision D1; was
-// test_workspace_schema.py). Executes the workspace schema DDL (src/workspace/schema/0001..0010*.sql, the subject, read
+// test_workspace_schema.py). Executes the workspace schema DDL (src/workspace/schema/0001..0011*.sql, the subject, read
 // as text) in Qt's SQLite engine through QSqlDatabase only: no workspace service, schema or migration code is linked or
 // included. Every expectation is a hand-written constant or SQL statement of this file (table names, user_version,
 // application_id, pinned hashes, negative rows); the negative and seed fixtures come from
@@ -69,7 +69,8 @@ std::string ddl(int n) {
         {3, "0003_provider_audit.sql"},    {4, "0004_provider_transcripts.sql"},
         {5, "0005_request_journal.sql"},   {6, "0006_request_journal_provider_link.sql"},
         {7, "0007_history_indexes.sql"},   {8, "0008_prompt_history.sql"},
-        {9, "0009_revision_engine_version.sql"}, {10, "0010_revision_build_provenance.sql"}};
+        {9, "0009_revision_engine_version.sql"}, {10, "0010_revision_build_provenance.sql"},
+        {11, "0011_provider_audit_chain.sql"}};
     return lfText(gRoot / "src" / "workspace" / "schema" / names.at(n));
 }
 
@@ -626,6 +627,26 @@ void testMigration0010() {
     R->check(con->fkClean(), "SCH-307", "foreign_key_check not empty after 0010");
 }
 
+// MG-1718: 0011 adds the provider audit chain columns; additive, existing audit rows keep NULL (unchained).
+void testMigration0011() {
+    const std::string d11 = ddl(11);
+    R->check(pinned(d11), "SCH-400",
+             "0011_provider_audit_chain.sql changed: add a new migration instead of editing a released one");
+    const std::string body = upper(withoutCommentLines(d11));
+    for (const char* word : {"DROP ", "DELETE ", "UPDATE ", "CREATE ", "VACUUM"}) {
+        R->check(!contains(body, word), "SCH-401", std::string("0011 must be additive (") + word + ")");
+    }
+    auto con = seeded();
+    must(con->script(ddl(5) + ddl(6) + ddl(7) + ddl(8) + ddl(9) + ddl(10)), "0005..0010");
+    const auto tables = con->userTables();
+    const auto before = con->counts(tables);
+    must(con->script(d11), "0011");
+    R->equal(con->num("PRAGMA user_version"), 11LL, "SCH-402");
+    R->check(con->counts(tables) == before, "SCH-403", "row counts changed by 0011");
+    R->equal(con->num("select count(*) from provider_audit where chain_hash is not null or link_hash is not null"), 0LL, "SCH-404");
+    R->check(con->fkClean(), "SCH-405", "foreign_key_check not empty after 0011");
+}
+
 void testMigration0009() {
     const std::string d9 = ddl(9);
     R->check(pinned(d9), "SCH-314",
@@ -869,6 +890,7 @@ MG_TEST_MAIN_ARGS(workspace_schema_oracle, int argc, char** argv) {
         testMigration0007();
         testMigration0008();
         testMigration0010();
+        testMigration0011();
         testMigration0009();
         testPinnedHashMatches();
         testV1UpgradesToV2();

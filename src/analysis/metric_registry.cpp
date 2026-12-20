@@ -14,6 +14,7 @@
 
 #include "metric_families.h"
 #include "metric_literature.h"
+#include "metric_research.h"
 
 namespace mg::analysis {
 
@@ -218,6 +219,9 @@ std::string familySource(const std::string& family) {
         {"song", "Hooked S1114, Van Balen et al. S1115, Margulis S1116, Temperley S1120, Temperley and de Clercq S1121, lab prototype 598407af0:docs/lab/songs/fit.py (MG-623); original implementation; descriptors and guards, not quality scores"},
         {"seam", "boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores"},
         {"literature", "published symbolic-music measures, one source per metric (MG-1248..MG-1252); original implementations"},
+        {"relative_register", "original implementation; octave bands counted from the song's lowest pitched note (research ruling MG-1485, 2026-12-19)"},
+        {"coordination", "original implementation; formulas from research ruling MG-2051 (2026-12-19)"},
+        {"versioned", "original implementation; versioned fixes beside unchanged old ids (MG-2063, MG-2074, research ruling g019, 2026-12-19)"},
         {"audio", "Foote 2000 S028 and Muller 2021 S029 (register map for MG-269); Timbre Toolbox (Peeters et al. 2011) and onset-detection tutorial (Bello et al. 2005) cited in the MG-269 research, not in the shared register; original implementation"},
     };
     auto it = table.find(family);
@@ -293,8 +297,12 @@ std::vector<MetricSpec> buildRegistry() {
     for (auto& s : detail::songSpecs()) r.push_back(std::move(s));         // MG-623
     for (auto& s : detail::seamSpecs()) r.push_back(std::move(s));         // MG-756
     for (auto& s : detail::literatureSpecs()) r.push_back(std::move(s));   // MG-1248..MG-1252
+    for (auto& s : detail::relativeRegisterSpecs()) r.push_back(std::move(s));  // MG-1485
+    for (auto& s : detail::coordinationSpecs()) r.push_back(std::move(s));      // MG-2051
+    for (auto& s : detail::versionedSpecs()) r.push_back(std::move(s));         // MG-2063, MG-2074
     for (auto& s : r) if (s.source.empty()) s.source = familySource(s.family);  // MG-275
     for (auto& s : r) fillMetricCard(s);  // MG-646
+    for (auto& s : r) detail::applyResearchCard(s);  // MG-1485, MG-2051, MG-2063, MG-2074 (research families only)
     for (auto& s : r) s.card.relations = detail::metricRelationsFor(s.id);  // MG-712
     return r;
 }
@@ -356,6 +364,9 @@ std::vector<MetricValue> computeFamilyMetrics(const Composition& c, const std::s
     if (family == "song") return computeSongMetrics(c);  // MG-623
     if (family == "seam") return computeSeamMetrics(c);  // MG-756
     if (family == "literature") return computeLiteratureMetrics(c);  // MG-1248..MG-1252
+    if (family == "relative_register") return computeRelativeRegisterMetrics(c);  // MG-1485
+    if (family == "coordination") return computeCoordinationMetrics(c);  // MG-2051
+    if (family == "versioned") return computeVersionedMetrics(c);  // MG-2063, MG-2074
     return {};
 }
 }  // namespace detail
@@ -384,6 +395,9 @@ std::vector<MetricValue> computeExtendedMetrics(const Composition& c) {
     if (!deniedInGenCall("seam"))
         for (auto& v : detail::computeSeamMetrics(c)) out.push_back(std::move(v));   // MG-756
     for (auto& v : detail::computeLiteratureMetrics(c)) out.push_back(std::move(v));  // MG-1248..MG-1252
+    for (auto& v : detail::computeRelativeRegisterMetrics(c)) out.push_back(std::move(v));  // MG-1485
+    for (auto& v : detail::computeCoordinationMetrics(c)) out.push_back(std::move(v));  // MG-2051
+    for (auto& v : detail::computeVersionedMetrics(c)) out.push_back(std::move(v));  // MG-2063, MG-2074
     return out;
 }
 

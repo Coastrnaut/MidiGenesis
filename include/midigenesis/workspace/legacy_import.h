@@ -59,6 +59,11 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
                               gen::EngineMode engineMode = gen::EngineMode::Default,
                               gen::EngineFamily family = gen::EngineFamily::Declared, const midi::OpenOptions& open = {});
 
+// MG-1871: the MIDI branch of readLegacy over bytes already in memory; `path` names the source (file name and title).
+// readLegacy(path, Midi) reads the file and returns exactly this.
+Result<LegacyRead> readLegacyMidiBytes(const std::vector<std::uint8_t>& bytes, const std::string& path,
+                                       const midi::OpenOptions& open = {});
+
 // JSON Pointer paths of object keys present in `original` but absent from `kept` (arrays compared index-wise).
 std::vector<std::string> droppedJsonPaths(const Json& original, const Json& kept);
 

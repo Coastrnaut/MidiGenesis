@@ -200,6 +200,18 @@ add_test(NAME mcp.chart_cli_parity
             -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/chart_cli_parity.cmake")
 set_tests_properties(mcp.chart_cli_parity PROPERTIES PASS_REGULAR_EXPRESSION "chart_cli_parity_check: OK" TIMEOUT 600)
 
+# MG-1709 (CAP-0254 AC-2): one plan size limit and message for `midigenesis mgl validate|format` and MCP
+# mgl.validate|format. tests/mcp/plan_size_parity.cmake runs the CLI, plan_size_parity_check the tools and the comparison.
+mg_test_program(mg_core_tests plan_size_parity_check mcp/plan_size_parity_check.cpp)
+target_link_libraries(plan_size_parity_check PRIVATE mg_mcp)
+mg_apply_flags(plan_size_parity_check)
+add_test(NAME backlog.cap_0254.ac02_plan_size_limit_parity
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DRUNNER=$<TARGET_FILE:mg_core_tests>"
+            "-DPLAN=${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/plan_size_parity"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/plan_size_parity.cmake")
+set_tests_properties(backlog.cap_0254.ac02_plan_size_limit_parity PROPERTIES
+    PASS_REGULAR_EXPRESSION "plan_size_parity_check: OK \\(3 cases, 12 calls, planted mismatches caught 2/2\\)" TIMEOUT 300)
+
 # MG-3694: the interface index (tests/resources/generated/reference/interfaces/interface-index.json). The driver captures
 # the chart parity map above (chart_cli_parity_check --print-json) and runs `mg_repo_check interface-index`, which joins
 # it with the studio action audit, the CLI-GUI parity map, the matcher registry, the schema literals and the ledger.

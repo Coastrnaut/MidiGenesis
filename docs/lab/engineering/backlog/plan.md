@@ -10579,3 +10579,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3784 — user documentation, operator: guard - build guide commands checked (split from MG-1856)
 
 **Dependency:** MG-1856. **Spec slug:** mg-3784-docs-build-guide-commands-checked. **Scope:** Check the build guide's cmake and ctest commands without building the product: every preset, target and option named in a documented command exists in CMakePresets.json or the CMake files, and each command is tagged with its host. **Acceptance:** AC-1: Every cmake or ctest command in the build guide names only presets, targets and options that exist, and carries a host tag; a planted unknown preset fails the check. Test docs.build_guide_commands_exist [fail: A documented build command names a preset or target that does not exist and the check passes.].
+
+#### MG-3785 — Package check reports the loader status of an abnormal program end
+
+**Dependency:** MG-1734. **Spec slug:** mg-3785-package-check-loader-status. **Scope:** cmake/check_package.cmake starts each program through cmake -E env, which turns an abnormal end such as 0xC0000135 (DLL not found) into a plain exit 1. Report the real status in the FAIL line. **Acceptance:** AC-1: A planted program that ends with a loader status (for example 0xC0000135) makes the package check's FAIL line name that status, not exit 1; a normal exit code is reported unchanged. Test build.package_check_loader_status [fail: The FAIL line shows exited 1 for a loader error.].

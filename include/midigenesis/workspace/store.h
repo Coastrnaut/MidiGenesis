@@ -301,6 +301,9 @@ struct ProviderAuditRecord {
     std::optional<RevisionId> revision;
     UtcTime createdAt;
     std::optional<UtcTime> linkedAt;
+    // MG-1718 (migration 0011): set by the store. chainHash covers the append-time fields and the previous chained
+    // row's chainHash; linkHash covers chainHash and the link. Absent on rows written before 0011 (unchained).
+    std::optional<std::string> chainHash, linkHash;
 };
 
 struct ResultLink {
