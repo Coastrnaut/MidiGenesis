@@ -14,6 +14,24 @@ fail, and the history can be exported as a W3C PROV document. Test backlog.cap_0
 Source: ledger MG-2082 (CAP-0484; source units R-IDEA-7850:res1, R-IDEA-30360, R-IDEA-0044). The ledger's AC-2 (C++
 runner timing for E06 and E29) was split by the full review into MG-2083 and is out of scope here.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run (lead brief): each question was answered with the recommended default and recorded as a reversible
+agent decision.
+
+- Q: Which stored revisions does AC-1 mean, given that mg_evidence itself keeps no revision store? → A: The immutable
+  revision store of MG-3632 (`mg.revision/1`), whose id is already the hash of the record including the parent's id
+  (the parent's own content hash); this feature adds the chain verification and the PROV export as mg_evidence checks,
+  and changes no stored format (so no fixture hash changes).
+- Q: What is the test called? → A: The ledger's name `backlog.cap_0484a.ac01_revision_history_tamper_evident` (the
+  tamper cases, US1) plus `evidence.history_prov` (US2), following the existing `backlog.cap_*` precedent in
+  tests/adherence.cmake.
+- Q: Must the exported document be validated against the PROV XML schema? → A: No; the export is PROV-JSON and the test
+  checks its member names, relation keys and counts. Full schema validation is MG-1617's concern for the workspace
+  export.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Verify a whole revision history (Priority: P1)
