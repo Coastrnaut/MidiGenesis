@@ -37,3 +37,7 @@ T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 (on
 ## Implementation Strategy
 
 MVP is US1 (plan coverage); US2 and US3 complete AC-5 and the ledger's fail clause. All in one driver, one commit per logical unit.
+
+## Phase 7: Convergence
+
+- [ ] T010 Run the planted-failure package checks in tests/repo_check/drivers/cap0270-packaged-start-smoke.cmake with WORKING_DIRECTORY set to MG_WORK, so their temporary launch-results file stays in the work folder, per spec Edge Cases (partial)
