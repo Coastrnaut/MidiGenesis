@@ -9,6 +9,22 @@ binding ruling `MidiGenesis-tmp/research-r/g019-rulings.md` (MG-2074 section): a
 the old id is unchanged because v1 and the range CHART read it; an in-place change would need a zero-change identity
 run on the v1 400, the fold-0 section 9 sample and the lock corpus, and the versioned id is the expected route.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: What is the confidence of `rhythm.accent_alignment_v2`? → A: The same rule as the old id (onset count based), so
+  the two are comparable.
+- Q: Is "on the group start" exact or within a tolerance? → A: Exact tick equality with the group start inside the bar,
+  as the old id's exact `tickInBar % beat == 0` test.
+- Q: How are group starts computed in ticks? → A: unit = ticksPerBar / numerator (the denominator note); group starts are
+  the running sums of the group lengths times unit, starting at 0.
+- Q: Is the grouping declaration a CHART input or a new MGL construct? → A: Neither: it is song metadata read only by
+  this id; MGL and the CHART are unchanged.
+- Q: Where is the id registered? → A: In the `versioned` family after the MG-2063 ids, version 2.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Strong positions follow the grouping (Priority: P1)
