@@ -98072,7 +98072,7 @@
       "slug": "mg-1009-repeatable-baseline-timing-hygiene-coverage",
       "spec_path": "specs/1009-mg-1009-repeatable-baseline-timing-hygiene-coverage",
       "scope": "repeatable baseline, timing hygiene, coverage denominator; timing summary. Handle F06-a; group G2 (Wave 1). Start: PRE (tooling); WIN (samples). Files: tools/repo_check/checks/timing_summary.cpp (new), tests/governance/r8/baseline_*. Shared files: S1. Draft predecessors: MG-1005, MG-1008",
-      "acceptance": "R8F06-AC01, AC02, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each | edit and export latency recorded per fixture",
+      "acceptance": "R8F06-AC01, AC02, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -98088,7 +98088,8 @@
         "Clause CX012-0170 moved to MG-1814 as an amendment (2026-12-12), not covered by this feature.",
         "decision 210 park 2026-12-17",
         "owner decision 283 (2026-12-18, via PM: \"unpark the 20 features the paper chain needs\"; research recomputed the exact list as 18): unparked, the paper chain needs it",
-        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)"
+        "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)",
+        "Lead correction (2026-12-20, under owner decision 322): the CX012-0170 clause 'edit and export latency recorded per fixture' was moved to MG-1814 on 2026-12-12 (see notes) but stayed in this acceptance; removed here."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192830,7 +192831,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T15:15:35+00:00",
+  "updated_utc": "2026-12-20T15:32:05+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
