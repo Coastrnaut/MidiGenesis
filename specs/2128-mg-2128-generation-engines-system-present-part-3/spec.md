@@ -94,8 +94,9 @@ known rules shows the exact counts.
 - **FR-002**: For each render (an engine run on one input), the system MUST report, for every listed rule, the number
   of notes checked, the number of violations and the rate (violations / checked, 0 when nothing was checked).
 - **FR-003**: Guaranteed rules MUST be measured like every other rule, never assumed.
-- **FR-004**: A report validator MUST refuse a report in which a rule lacks a level, a guaranteed rule lacks its
-  measurement, or rules are not reported one by one.
+- **FR-004**: A report validator MUST refuse a report with no rules (`rules.no_rules`), a rule without an id or level
+  (`rules.unlabelled`), any rule (guaranteed ones included) without its own measurement (`rules.unmeasured`, which also
+  catches a report that gives only a total), or a rate that differs from violations / checked (`rules.bad_rate`).
 - **FR-005**: Engine outputs and catalogue fingerprints MUST stay unchanged (the report only reads notes).
 - **FR-006**: Deterministic; part of the Qt-free core.
 
