@@ -59,7 +59,8 @@ length; check the list, check the song is unchanged after the preview, then acce
   until the song is at most the target length.
 - **FR-003**: The preview MUST list the removed bars as 1-based inclusive ranges of the original song, the removed
   sections (label and bars), and each track that loses notes with its name, its role and the count of notes removed.
-- **FR-004**: The preview MUST state the length before and after, in bars.
+- **FR-004**: The preview MUST state the length before and after, in bars, where a song's length is the larger of the
+  end of its last section and the bar holding the end of its last note.
 - **FR-005**: Accepting MUST apply exactly the previewed result, only when the song is unchanged since the preview
   (`shorten.stale_preview` otherwise), as one undo step.
 - **FR-006**: The peak section MUST be present after accepting, with the same bars count and the same notes (moved in
@@ -97,6 +98,8 @@ Answered with documented, reversible defaults (autonomous run, no owner question
   the peak and locked sections never. The musician can change the peak or the target and preview again.
 - Q: Where does the musician do this? → A: In the section inspector beside the section editing controls; the song
   length and the list are text, readable by screen readers.
+- Q: How is the song's length in bars measured? → A: The larger of the end of the last section and the bar holding the
+  end of the last note (1 bar minimum), so trailing notes after the last section count.
 
 ## Assumptions
 
