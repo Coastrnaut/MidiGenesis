@@ -27,3 +27,8 @@
 ## Dependencies
 
 T001, T002 -> T003 -> T004 -> T005, T006 -> T007 -> T008 -> T009 -> T010. MVP: T001-T008.
+
+## Phase 5: Convergence
+
+- [ ] T011 Regenerate tests/resources/generated/reference/cli/command-catalog.md and cli-reference.md from the catalog (mg_core_tests r6_studio_catalog_check docs/cli_reference ... --write) so they list --endpoint, --model, --timeout-s and the local example per FR-011 (missing)
+- [ ] T012 Keep the tests as built: the in-process cases are mode `local` of tests/cli/studio/critique/critique_check.cpp and the loopback cases are tests/cli/studio/critique/critique_local_ws_check.cpp (in place of the single critique_local_check.cpp named in T007); the registered names are unchanged, per T007 (contradicts)
