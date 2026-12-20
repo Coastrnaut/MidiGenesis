@@ -165,6 +165,15 @@ Command runCommand() {
         const fs::path root = pathFromUtf8(*runDir);
         std::error_code ec;
         if (!resume && fs::exists(root, ec) && !fs::is_empty(root, ec)) refuse7("run_dir_not_empty", *runDir + " is not empty (use --resume)");
+        // MG-1043 T030: a resume continues only the run of this plan; checked before any operation and any write
+        if (resume && fs::exists(root, ec) && !fs::is_empty(root, ec)) {
+            if (!fs::exists(root / "plan.json", ec))
+                refuse7("run_dir_not_empty", *runDir + " is not empty and holds no plan.json, so it is not a run to resume");
+            const Input recorded = readInput(pathToUtf8(root / "plan.json"), 64 * kMaxInputBytes);
+            if (recorded.doc["plan_sha256"].asString() != plan["plan_sha256"].asString())
+                refuse7("plan_tampered", "the run folder was started with plan " + recorded.doc["plan_sha256"].asString() +
+                                             ", not " + plan["plan_sha256"].asString() + "; resume it with its own plan");
+        }
         fs::create_directories(root / "artifacts", ec);
         fs::create_directories(root / "work", ec);
         Journal j{root / "attempts.jsonl"};
