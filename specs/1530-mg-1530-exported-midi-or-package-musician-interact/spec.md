@@ -154,7 +154,8 @@ losses and a key the MIDI key signature cannot name, and checks the three counts
   outside -8192..8191 written at the nearest end, counted) and controllers missing (per controller: CC number, or program
   change, the event count and where it is left out), for the export's choices (program changes on or off, muted tracks
   kept or left out, score written or not).
-- **FR-006**: The guided export dialog MUST show the preview as two separately labelled lists per track before export.
+- **FR-006**: The guided export dialog MUST show the preview as two separately labelled lists per track before export,
+  in a list with the accessible name "Export loss preview", refreshed whenever the file list is.
 - **FR-007**: A loss summary MUST count the export report's items in three separate counts (MIDI losses, MusicXML losses,
   key-name changes) whose sum is the item count.
 - **FR-008**: `midigenesis export` MUST print the summary line and the studio's bundle export message MUST name the three

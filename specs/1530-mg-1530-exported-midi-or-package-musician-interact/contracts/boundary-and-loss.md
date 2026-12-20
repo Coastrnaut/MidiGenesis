@@ -14,7 +14,7 @@
   "<role>"`, `<n> velocities written as 1` / `as 127`, `<n> pitch bend values clamped`. `missingControllers` lines:
   `CC <n>: <k> events not in <where>` / `program change: <k> events not in <where>`; where = `the MIDI files`
   or `score.musicxml`. Empty lists print as "none".
-- Dialog: list `exportLossPreview`, per track two rows "<track>: filled with defaults: ..." and "<track>: controllers
+- Dialog: list `exportLossPreview` (accessible name "Export loss preview"), per track two rows "<track>: filled with defaults: ..." and "<track>: controllers
   missing: ...".
 
 ## Loss summary (AC-4)
