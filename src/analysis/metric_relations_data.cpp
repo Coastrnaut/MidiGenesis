@@ -52,6 +52,9 @@ const std::vector<Reason>& reasons() {
         {"chordq", I, "", 1e-9, "chord tension from chord quality and intervals above the root; transposition keeps every chord quality"},
         {"notpitch", I, "", 1e-9, "reads no pitch of a pitched note (timing, velocity, counts, sections, or drum pitches on channel 10, which transposition leaves unchanged)"},
         {"fifths", I, "", 1e-9, "circle-of-fifths positions rotate together with the key under transposition; dispersion and centroid distances are rotation-invariant"},
+        {"relband_t", I, "", 1e-9, "octave bands are counted from the song's lowest pitched note, which moves with every note; invariant for transpositions that keep every pitched note in 0..127 (pitched lanes only; core.relative_register_metamorphic: +1, +7, +12, -12, -5)"},
+        {"ppm_doubt_t", U, "", 0.0, "doubt (research ruling MG-2051): a PPM model over absolute pitches; a transposition renames every symbol, and whether the information content stays equal is not yet settled by a relations result"},
+        {"hier_doubt_t", U, "", 0.0, "doubt (research ruling MG-2051): block contents compare (offset, pitch) pairs; whether every level survives a transposition is not yet settled by a relations result"},
         {"octband_t", U, "", 0.0, "doubt: octave bands (pitch div 12) keep their edges while the notes move by k, so band counts may or may not change"},
         {"aud_t_cent", K, "rises for k > 0, falls for k < 0", 0.0, "spectral centroid of the preview render follows the oscillator pitch of the transposed notes"},
         {"aud_t", U, "", 0.0, "doubt: preview level and timing descriptors depend on oscillator pitch in ways the formula does not state"},
@@ -77,6 +80,8 @@ const std::vector<Reason>& reasons() {
         {"b_span", U, "", 0.0, "doubt: the chord-map span in bars may count from bar 0 or from the first chord; the formula does not say"},
         {"b_repbal", U, "", 0.0, "doubt: whether empty track-bars count as patterns is not stated by the formula"},
         {"b_block", U, "", 0.0, "doubt: without two declared sections the 8-bar blocks start at bar 0, so a shift that is not a multiple of 8 bars regroups the bars"},
+        {"b_shiftref", U, "", 0.0, "doubt: the whole-bar circular shift reference wraps over bars 0..n-1, so added or removed leading bars change which bars a shift pairs"},
+        {"b_quarter", U, "", 0.0, "doubt: the first and last quarters are counted in bars from bar 0, so added leading bars move notes between quarters"},
         {"b_tempodev", U, "", 0.0, "doubt: added leading bars at the initial tempo change the tick weights of the tempo segments"},
         {"b_aud_rms", K, "falls for a positive shift", 0.0, "RMS over a render with added leading silence"},
         {"b_aud_sil", K, "rises for a positive shift", 0.0, "silent 10 ms windows: added leading silence"},
@@ -294,6 +299,29 @@ const std::vector<Row>& table() {
         MG_R("rhythm.cross_track_beat_dispersion", "notpitch", "tick", "bar", "t_grid", "ord", "chan", "resp", "x_sim", "vel0"),
         MG_R("rhythm.measured_swing_ratio", "notpitch", "tick", "bar", "t_grid", "ord", "chan", "resp", "x_seq", "vel0"),
         MG_R("form.section_exact_repeat_share", "relpitch", "tick", "bar", "t_secnote", "ord", "chan", "resp", "x_seqsec", "vel0"),
+        // MG-1485 relative_register family (the old rows with the key-relative band reason)
+        MG_R("pitch.relative_register_shift_jsd", "relband_t", "tick", "bar", "t_secnote", "ord", "chan", "resp", "x_seqsec", "vel0"),
+        MG_R("texture.relative_register_occupancy", "relband_t", "tick", "bar", "pitchdur_t", "ord", "chan", "resp", "x_sim", "vel0"),
+        // MG-2051 coordination family (surprise and hierarchy depth: doubt descriptors)
+        MG_R("texture.onset_alignment_excess", "notpitch", "tick", "b_shiftref", "t_barwin", "ord", "chan", "resp", "x_sim", "vel0"),
+        MG_R("texture.pitch_range_overlap", "relpitch", "tick", "bar", "pitchdur_t", "ord", "chan", "resp", "x_pool", "vel0"),
+        MG_R("melody.late_song_surprise", "ppm_doubt_t", "tick", "b_quarter", "t_barwin", "ordmel", "chan", "resp", "x_seq", "vel0"),
+        MG_R("form.hierarchy_depth", "hier_doubt_t", "tick", "b_block", "t_barwin", "ord", "chan", "resp", "x_form", "vel0"),
+        // MG-2063, MG-2074 versioned family: the old ids' rows; reasons that cite MG-287's tests of the old id use their
+        // untested equivalents (tick, vel0), and the accent velocity row keeps its formula-level direction
+        MG_R("voice.parallel_perfect_rate_v2", "relpitch", "tick", "bar", "pitchdur_t", "ord", "chan", "resp", "x_seq", "vel0"),
+        MG_R("harmony.cadence_strength_v2", "keyrel", "tick", "bar", "t_secnote", "ord", "chan", "resp", "x_persec", "vel0"),
+        MG_R("longform.final_resolution_v2", "keyrel", "tick", "bar", "pitchdur_t", "ord", "chan", "resp", "x_last", "vel0"),
+        MG_R("melody.stepwise_ratio_v2", "relpitch", "tick", "bar", "pitchdur_t", "ordmel", "chan", "resp", "x_seq", "vel0"),
+        MG_R("melody.leap_recovery_v2", "relpitch", "tick", "bar", "pitchdur_t", "ordmel", "chan", "resp", "x_seq", "vel0"),
+        MG_R("melody.motif_recurrence_v2", "relpitch", "tick", "bar", "pitchdur_t", "ordmel", "chan", "resp", "x_seq", "vel0"),
+        MG_R("melody.contour_variety_v2", "relpitch", "tick", "bar", "pitchdur_t", "ordmel", "chan", "resp", "x_seq", "vel0"),
+        MG_R("melody.range_usage_v2", "relpitch", "tick", "bar", "pitchdur_t", "ordmel", "chan", "resp", "x_pool", "vel0"),
+        MG_R("melody.pitch_entropy_v2", "pchist", "tick", "bar", "pitchdur_t", "ordmel", "chan", "resp", "x_pool", "vel0"),
+        MG_R("melody.interval_entropy_v2", "relpitch", "tick", "bar", "pitchdur_t", "ordmel", "chan", "resp", "x_seq", "vel0"),
+        MG_R("melody.phrase_development_v2", "relpitch", "tick", "bar", "t_barseg", "ordmel", "chan", "resp", "x_seq", "vel0"),
+        MG_R("harmony.chromaticism_weighted", "keyrel", "tick", "bar", "pitchdur_t", "ord", "chan", "resp", "x_pool", "vel0"),
+        MG_R("rhythm.accent_alignment_v2", "notpitch", "tick", "bar", "t_grid", "ord", "chan", "resp", "x_pos", "mg287_vel_acc_toward_half"),
     };
     return t;
 }
