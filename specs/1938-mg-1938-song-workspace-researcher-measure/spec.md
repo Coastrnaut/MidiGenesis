@@ -11,6 +11,22 @@ bars that differ from the base, expected 0 and reported as a count. Fault recove
 the named tests/fault fixtures, with the denominator. Both are by-construction secondary measures, never quality or
 user-outcome claims"
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: What is a note's bar? → A: The 1-based bar of its start, in the song's own time map (the same numbering the
+  workspace uses for edit footprints).
+- Q: How is a note matched between base and result? → A: By its stable note id; a note whose id is only in one of the
+  two is added or removed.
+- Q: When does a fault count as recovered if a fixture runs several faults in one check? → A: Every fault injected in a
+  check that passed counts as recovered; in a failed check every fault it injected counts as not recovered
+  (conservative).
+- Q: Where do the fault fixtures leave their counts for the tally? → A: One small record per fixture in the build's own
+  test folder, cleared before the fixtures run; nothing is committed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Count changes outside an edit's declared scope (Priority: P1)
