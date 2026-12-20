@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-2394 (extends passed MG-244 algorithmic form; rule-8 addition, source R8-121). AC-1: preview template feature kept preset @ template-preview. Test backlog.r8_121.ac01 [fails when MG-244 behaviour is reverted]."
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: How is the key written in the kept line? → A: The tonic as a note name with sharps (C, C#, D, ... B) and the song's scale name as stored (for example "D minor", "F# dorian").
+- Q: Where does the kept line go in the preview? → A: Directly after the first line (the template, bar count and minutes), before the section list, so it is read first.
+- Q: How is the tempo rounded? → A: To the nearest whole BPM, as the template summary already rounds its nominal tempo.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See that a form template keeps my song's preset (Priority: P1)
