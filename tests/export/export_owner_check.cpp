@@ -10,7 +10,10 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdint>
 #include <filesystem>
+#include <functional>
+#include <iterator>
 #include <fstream>
 #include <set>
 #include <string>
@@ -21,7 +24,12 @@
 #include "midigenesis/export/export_assistant.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/export/ai_provenance.h"
+#include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/pianoroll/edit.h"
+#include "midigenesis/pianoroll/expression.h"
+#include "independent_reader.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -289,6 +297,308 @@ int summary(const std::string& work) {
     return 0;
 }
 
+// ======================= MG-1533 (CAP-0178) =======================
+std::vector<std::uint8_t> fileBytes(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    return std::vector<std::uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+}
+std::string fileText(const fs::path& p) {
+    const auto b = fileBytes(p);
+    return std::string(b.begin(), b.end());
+}
+Result<exporter::BundleResult> bundleOf(const Composition& song, const std::string& work, const std::string& name, exporter::BundleOptions bo = {}) {
+    const fs::path parent = fs::path(work) / "cap0178";
+    std::error_code ec;
+    fs::remove_all(parent / name, ec);
+    fs::create_directories(parent);
+    bo.renderAudio = false;
+    bo.includeVariations = false;  // the report's targets: full_composition.mid and score.musicxml
+    return exporter::exportBundle(song, nullptr, parent.string(), name, bo);
+}
+void giveIds(Composition& c) {
+    for (auto& t : c.tracks) {
+        t.id = c.allocateId();
+        for (auto& n : t.notes) n.id = c.allocateId();
+    }
+}
+
+// ---------------- AC-1: controller ramp ----------------
+bool monotonic(const std::vector<roll::LaneValue>& v, bool up) {
+    for (std::size_t i = 1; i < v.size(); ++i)
+        if (up ? v[i].value < v[i - 1].value : v[i].value > v[i - 1].value) return false;
+    return true;
+}
+bool evenlySpaced(const std::vector<roll::LaneValue>& v, Tick step) {
+    for (std::size_t i = 1; i + 1 < v.size(); ++i)
+        if (v[i].tick - v[i - 1].tick != step) return false;
+    return v.size() < 2 || (v.back().tick - v[v.size() - 2].tick > 0 && v.back().tick - v[v.size() - 2].tick <= step);
+}
+
+int ramp() {
+    const roll::ExpressionLane cc11 = roll::controllerLane(11);
+    const auto grid = [](Tick step) { return std::function<Tick(Tick)>([step](Tick t) { return t + step; }); };
+    // A shallow rise: the free line drops repeated values, the ramp keeps one event per grid step.
+    const auto up = roll::rampLine(cc11, 0, 64, 960, 70, grid(120));
+    CHECK(up.size() == 9 && up.front().tick == 0 && up.back().tick == 960 && up.front().value == 64 && up.back().value == 70);
+    CHECK(monotonic(up, true) && evenlySpaced(up, 120));
+    CHECK(roll::drawLine(cc11, 0, 64, 960, 70, grid(120)).size() < up.size());
+    const auto down = roll::rampLine(cc11, 1920, 20, 0, 100, grid(480));  // drawn right to left: falls from 100 to 20
+    CHECK(down.size() == 5 && monotonic(down, false) && evenlySpaced(down, 480) && down.front().value == 100 && down.back().value == 20);
+    const auto ragged = roll::rampLine(cc11, 0, 0, 1000, 127, grid(480));  // the end off the grid: last step shorter
+    CHECK(ragged.size() == 4 && ragged.back().tick == 1000 && monotonic(ragged, true) && evenlySpaced(ragged, 480));
+    CHECK(roll::rampLine(cc11, 240, 50, 240, 90, grid(120)).size() == 1);  // zero length: one point
+    CHECK(roll::rampLine(cc11, 0, 10, 60, 90, grid(120)).size() == 2);     // shorter than one step: start and end
+    const roll::ExpressionLane sus = roll::sustainLane();
+    CHECK(roll::rampLine(sus, 0, 0, 960, 127, grid(120)) == roll::drawLine(sus, 0, 0, 960, 127, grid(120)));
+    // Drawn into a song as one edit; saving and reopening reads the same events back.
+    Composition c = smallSong();
+    const roll::Scene sc = roll::Scene::build(c).value();
+    const roll::EditScope scope = roll::focusScope(c, roll::LayerOrder::fromScene(sc));
+    const StableId track = c.tracks[0].id;
+    const auto edit = roll::drawEdit(track, cc11, up, scope.token());
+    CHECK(roll::applyExpressionEdit(c, edit, scope).ok());
+    const auto written = roll::laneValues(c.tracks[0], cc11);
+    CHECK(written == up);
+    auto reopened = compositionFromJson(Json::parse(toJson(c).dump(1)).value());
+    CHECK(reopened.ok());
+    CHECK(roll::laneValues(reopened.value().tracks[0], cc11) == up);
+    std::printf("ramp: %zu events at 120 ticks, %d..%d\n", up.size(), up.front().value, up.back().value);
+    return 0;
+}
+
+// ---------------- AC-2: marks round trip ----------------
+int marks(const std::string& work) {
+    const std::string licence = "CC BY 4.0 <test & licence>";
+    exporter::AiProvenanceMark mark;
+    mark.models = {"model-a"};
+    mark.roles = {"composer"};
+    mark.appVersion = "test";
+    mark.revisionToken = "rev-1";
+    mark.licence = licence;
+    exporter::BundleOptions bo;
+    bo.aiProvenance = mark;
+    bo.licence = licence;
+    auto b = bundleOf(smallSong(), work, "marked", bo);
+    CHECK(b.ok());
+    const fs::path dir = b.value().directory;
+    auto smf = midi::readSmf(fileBytes(dir / "full_composition.mid"));
+    CHECK(smf.ok());
+    midi::ImportReport rep;
+    auto fromMidi = midi::smfToComposition(smf.value(), rep);
+    CHECK(fromMidi.ok());
+    CHECK(fromMidi.value().metadata.count("ai_provenance") && fromMidi.value().metadata.at("ai_provenance") == mark.text());
+    CHECK(fromMidi.value().metadata.count("licence") && fromMidi.value().metadata.at("licence") == licence);
+    auto fromScore = exporter::readMusicXml(fileText(dir / "score.musicxml"));
+    CHECK(fromScore.ok());
+    CHECK(fromScore.value().song.metadata.count("ai_provenance") && fromScore.value().song.metadata.at("ai_provenance") == mark.text());
+    CHECK(fromScore.value().song.metadata.count("licence") && fromScore.value().song.metadata.at("licence") == licence);
+    // Without marks nothing comes back (no empty values).
+    auto plain = bundleOf(smallSong(), work, "plain");
+    CHECK(plain.ok());
+    auto smf2 = midi::readSmf(fileBytes(fs::path(plain.value().directory) / "full_composition.mid"));
+    CHECK(smf2.ok());
+    auto m2 = midi::smfToComposition(smf2.value(), rep);
+    auto s2 = exporter::readMusicXml(fileText(fs::path(plain.value().directory) / "score.musicxml"));
+    CHECK(m2.ok() && s2.ok());
+    CHECK(!m2.value().metadata.count("ai_provenance") && !m2.value().metadata.count("licence"));
+    CHECK(!s2.value().song.metadata.count("ai_provenance") && !s2.value().song.metadata.count("licence"));
+    std::printf("marks: both files read back the mark and the licence\n");
+    return 0;
+}
+
+// ---------------- AC-3: tempo drop classed audible ----------------
+Composition tempoSong() {
+    Composition c = smallSong();  // 2 bars
+    c.timeMap.setTempo(0, 120.0);
+    c.timeMap.setTempo(960, 100.5);   // written to the score as 101 BPM (changed)
+    c.timeMap.setTempo(7680, 90.0);   // after the last measure: not in the score (dropped)
+    return c;
+}
+
+int tempo(const std::string& work) {
+    auto b = bundleOf(tempoSong(), work, "tempo");
+    CHECK(b.ok());
+    const auto& report = b.value().dropReport;
+    int listed = 0;
+    for (const auto& d : report.items)
+        if (d.kind == "tempo_change") {
+            ++listed;
+            CHECK(d.target == "score.musicxml" && exporter::dropAudibility(d.kind) == "audible");
+        }
+    CHECK(listed == 2);
+    const auto lines = exporter::exportDropClassLines(report);
+    CHECK(std::find(lines.begin(), lines.end(), std::string("export_drop_class: tempo_change=audible")) != lines.end());
+    CHECK(exporter::dropAudibility("key_change") == "cosmetic" && exporter::dropAudibility("chord_symbol") == "cosmetic" &&
+          exporter::dropAudibility("muted_track") == "cosmetic" && exporter::dropAudibility("controllers") == "audible" &&
+          exporter::dropAudibility("no_such_kind") == "audible");
+    const auto score = mgtest::readScoreIndependently(fileText(fs::path(b.value().directory) / "score.musicxml"));
+    CHECK(std::find(score.tempoValues.begin(), score.tempoValues.end(), 90) == score.tempoValues.end());
+    CHECK(std::find(score.tempoValues.begin(), score.tempoValues.end(), 101) != score.tempoValues.end());
+    std::printf("tempo: %d tempo items, audible\n", listed);
+    return 0;
+}
+
+// ---------------- AC-7 song: chords with and without a top-voice accent ----------------
+Composition accentSong() {
+    Composition c;
+    c.title = "Accents";
+    c.sections = {{"a", "verse", 0, 4}};
+    Track keys;
+    keys.name = "Keys";
+    keys.role = TrackRole::Piano;
+    keys.channel = 0;
+    keys.notes = {{0, 0, 480, 60, 70}, {0, 0, 480, 64, 70}, {0, 0, 480, 67, 70},                  // bar 1: even, no accent
+                  {0, 1920, 480, 60, 70}, {0, 1920, 480, 64, 72}, {0, 1920, 480, 67, 95},         // bar 2: top +23 -> lost
+                  {0, 3840, 480, 60, 70}, {0, 3840, 480, 64, 70}, {0, 3840, 480, 67, 79},         // bar 3: +9 -> not an accent
+                  {0, 5760, 480, 60, 70}, {0, 5760, 480, 64, 70}, {0, 5760, 480, 67, 100}};       // bar 4: written as <accent/>
+    keys.notes.back().articulation = Articulation::Accent;
+    Track drums;
+    drums.name = "Drums";
+    drums.role = TrackRole::Drums;
+    drums.channel = 9;
+    drums.notes = {{0, 1920, 120, 36, 60}, {0, 1920, 120, 42, 120}};  // drums: never a chord
+    c.tracks = {keys, drums};
+    giveIds(c);
+    return c;
+}
+
+int accent(const std::string& work) {
+    auto b = bundleOf(accentSong(), work, "accents");
+    CHECK(b.ok());
+    std::vector<const exporter::ExportDrop*> lost;
+    for (const auto& d : b.value().dropReport.items)
+        if (d.kind == "top_voice_accent") lost.push_back(&d);
+    CHECK(lost.size() == 1);
+    CHECK(lost[0]->target == "score.musicxml" && lost[0]->tick == 1920 && lost[0]->pitch == 67 && lost[0]->trackName == "Keys");
+    CHECK(lost[0]->detail.find("bar 2") != std::string::npos);
+    CHECK(exporter::dropAudibility("top_voice_accent") == "audible");
+    const auto score = mgtest::readScoreIndependently(fileText(fs::path(b.value().directory) / "score.musicxml"));
+    CHECK(score.accents == 1 && score.perNoteDynamics == 0);  // only bar 4's written accent is in the score
+    // A song with no accented chord top gets no such item.
+    auto plain = bundleOf(smallSong(), work, "no_accents");
+    CHECK(plain.ok());
+    for (const auto& d : plain.value().dropReport.items) CHECK(d.kind != "top_voice_accent");
+    std::printf("accent: %s\n", lost[0]->detail.c_str());
+    return 0;
+}
+
+// ---------------- AC-4: an independent reader confirms the report ----------------
+int reader(const std::string& work) {
+    Composition song = lossySong();  // dorian key, same-pitch overlap, CC 11
+    song.timeMap.setTempo(0, 120.0);
+    song.timeMap.setTempo(960, 100.5);
+    Track keys = accentSong().tracks[0];
+    keys.channel = 2;
+    keys.notes.resize(6);  // bars 1-2 chords: one lost top-voice accent
+    song.tracks.push_back(keys);
+    giveIds(song);
+    song.sections = {{"a", "verse", 0, 2}};
+    auto b = bundleOf(song, work, "reader");
+    CHECK(b.ok());
+    const fs::path dir = b.value().directory;
+    const auto& items = b.value().dropReport.items;
+    auto listed = [&](const std::string& target, const std::string& kind) {
+        return std::any_of(items.begin(), items.end(), [&](const exporter::ExportDrop& d) { return d.target == target && d.kind == kind; });
+    };
+    std::set<std::string> confirmed;
+    // ---- the MIDI file ----
+    const auto midiFile = mgtest::readSmfIndependently(fileBytes(dir / "full_composition.mid"));
+    CHECK(midiFile.ok);
+    std::size_t songNotes = 0, songCc = 0;
+    bool songOverlap = false;
+    for (const auto& t : song.tracks) {
+        songNotes += t.notes.size();
+        for (const auto& e : t.controls) songCc += e.type == ControlType::ControlChange ? 1 : 0;
+        for (std::size_t i = 0; i < t.notes.size(); ++i)
+            for (std::size_t j = 0; j < t.notes.size(); ++j)
+                if (i != j && t.notes[i].pitch == t.notes[j].pitch && t.notes[j].start > t.notes[i].start &&
+                    t.notes[j].start < t.notes[i].start + t.notes[i].length) songOverlap = true;
+    }
+    // same-pitch overlap: the song has one, the file has none -> must be listed; listed -> the file must show it rewritten.
+    CHECK(midiFile.overlappingOns == 0);
+    CHECK(songOverlap == listed("full_composition.mid", "same_pitch_overlap"));
+    if (songOverlap) confirmed.insert("full_composition.mid/same_pitch_overlap");
+    // key: a dorian key has no MIDI key signature of its own -> listed; the file holds a major/minor signature.
+    CHECK(!midiFile.keySignatures.empty());
+    CHECK(listed("full_composition.mid", "key_change"));
+    confirmed.insert("full_composition.mid/key_change");
+    // notes, controllers and tempos are all in the MIDI file -> nothing of them may be listed for it.
+    CHECK(midiFile.notes.size() == songNotes);
+    std::size_t fileCc = 0;
+    for (const auto& [cc, n] : midiFile.controllerCounts) fileCc += cc == 11 ? n : 0;
+    CHECK(fileCc >= 1 && !listed("full_composition.mid", "controllers"));
+    CHECK(midiFile.tempoTicks.size() == song.timeMap.tempos().size() && !listed("full_composition.mid", "tempo_change"));
+    // ---- the score ----
+    const auto score = mgtest::readScoreIndependently(fileText(dir / "score.musicxml"));
+    CHECK(score.notes > 0);
+    CHECK(songCc > 0 && score.controllerElements == 0 && listed("score.musicxml", "controllers"));
+    confirmed.insert("score.musicxml/controllers");
+    CHECK(score.perNoteDynamics == 0 && listed("score.musicxml", "velocities"));  // velocities become dynamics marks
+    confirmed.insert("score.musicxml/velocities");
+    CHECK(std::find(score.tempoValues.begin(), score.tempoValues.end(), 101) != score.tempoValues.end() && listed("score.musicxml", "tempo_change"));
+    confirmed.insert("score.musicxml/tempo_change");
+    CHECK(score.accents == 0 && listed("score.musicxml", "top_voice_accent"));
+    confirmed.insert("score.musicxml/top_voice_accent");
+    // No unlisted drop and no unconfirmed item: every item's (target, kind) is one the reader confirmed, or a kind this
+    // reader cannot see in a file (listed in the contract) and then only with a detail.
+    const std::set<std::string> unseen = {"overlap_truncated", "microtiming", "legato"};
+    for (const auto& d : items) {
+        const std::string key = d.target + "/" + d.kind;
+        if (!confirmed.count(key) && !unseen.count(d.kind)) {
+            std::fprintf(stderr, "unconfirmed item %s: %s\n", key.c_str(), d.detail.c_str());
+            return 1;
+        }
+    }
+    std::printf("reader: %zu items, %zu confirmed (target, kind) pairs\n", items.size(), confirmed.size());
+    return 0;
+}
+
+// ---------------- AC-5: the studio's report rows match export_report.json ----------------
+int rows(const std::string& work) {
+    auto b = bundleOf(lossySong(), work, "rows");
+    CHECK(b.ok());
+    const auto view = exporter::exportReportRows(b.value().dropReport);
+    auto j = Json::parse(fileText(fs::path(b.value().directory) / "export_report.json"));
+    CHECK(j.ok());
+    const auto& items = j.value()["items"].asArray();
+    CHECK(!items.empty() && view.size() == items.size());
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        const Json& it = items[i];
+        const std::string kind = it["kind"].asString();
+        const std::string cls = kind == "key_change" || kind == "chord_symbol" || kind == "muted_track" ? "cosmetic" : "audible";
+        const std::string row = it["target"].asString() + " | " + kind + " | " + it["disposition"].asString() + " | " + cls + " | track " +
+                                (it["track"].isNull() ? std::string("-") : it["trackName"].asString()) + " | tick " +
+                                (it["tick"].isNull() ? std::string("-") : std::to_string(it["tick"].asInt())) + " | " + it["detail"].asString();
+        if (view[i] != row) {
+            std::fprintf(stderr, "row %zu: view '%s' json '%s'\n", i, view[i].c_str(), row.c_str());
+            return 1;
+        }
+    }
+    std::printf("rows: %zu rows equal export_report.json\n", view.size());
+    return 0;
+}
+
+// ---------------- AC-6: the register check beside the success message ----------------
+int registerMode(const std::string& work) {
+    const Composition inside = smallSong();
+    Composition outside = smallSong();
+    outside.tracks[1].notes.push_back({0, 1920, 480, 100, 90});  // a bass note far above any bass
+    giveIds(outside);
+    Composition drumsOnly = accentSong();
+    drumsOnly.tracks.erase(drumsOnly.tracks.begin());
+    const auto a = exporter::registerCheck(inside), o = exporter::registerCheck(outside), d = exporter::registerCheck(drumsOnly);
+    CHECK(a.passed && a.outside == 0 && a.line == "register check: pass - every pitched note is inside its instrument's range");
+    CHECK(!o.passed && o.outside == 1 && o.line.rfind("register check: 1 note outside their instrument's range - first: track Bass note ", 0) == 0);
+    CHECK(o.line.find("at bar 2") != std::string::npos);
+    CHECK(d.passed);  // drums are never checked
+    // The export still succeeds with notes outside (report only).
+    CHECK(bundleOf(outside, work, "register_outside").ok());
+    std::ofstream(fs::path(work) / "register_inside.json", std::ios::binary) << toJson(inside).dump(1) << "\n";
+    std::ofstream(fs::path(work) / "register_outside.json", std::ios::binary) << toJson(outside).dump(1) << "\n";
+    std::printf("expected_inside: %s\nexpected_outside: %s\n", a.line.c_str(), o.line.c_str());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(export_owner_check, int argc, char** argv) {
@@ -299,7 +609,14 @@ MG_TEST_MAIN_ARGS(export_owner_check, int argc, char** argv) {
     else if (which == "plan") rc = plan(work);
     else if (which == "preview") rc = preview();
     else if (which == "summary") rc = summary(work);
-    else std::fprintf(stderr, "usage: export_owner_check melody|plan WORK|preview|summary WORK\n");
+    else if (which == "ramp") rc = ramp();
+    else if (which == "marks") rc = marks(work);
+    else if (which == "tempo") rc = tempo(work);
+    else if (which == "reader") rc = reader(work);
+    else if (which == "rows") rc = rows(work);
+    else if (which == "register") rc = registerMode(work);
+    else if (which == "accent") rc = accent(work);
+    else std::fprintf(stderr, "usage: export_owner_check melody|plan WORK|preview|summary WORK|ramp|marks WORK|tempo WORK|reader WORK|rows WORK|register WORK|accent WORK\n");
     if (rc == 0) std::printf("export_owner_check: OK\n");
     return rc;
 }
