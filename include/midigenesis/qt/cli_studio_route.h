@@ -145,6 +145,12 @@ public:
     Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt);
     QString usageLogFile() const;  // <dataDir>/usage-log.jsonl
     void setUsageReadTimeoutMs(int ms) { usageTimeoutMs_ = ms; }  // test seam
+    // MG-3773: the factory reader keeps the masked text of a report that cannot be read (exit 0) as
+    // <dataDir>/usage-raw-<at>.txt, named in its usage-log line (`raw_file`); off by default (the studio keeps none).
+    // lastUsageRawFile() is that file's name after a readUsage() that kept one, else empty. Reads of the report on one
+    // machine take turns (a lock file in the temporary folder, waited for up to 120 s).
+    void setKeepRawUsageReport(bool keep) { keepRawUsage_ = keep; }
+    std::string lastUsageRawFile() const { return lastUsageRawFile_; }
 
     bool sessionStopped() const { return sessionStopped_; }
     std::optional<std::int64_t> lastSendStartedAt() const { return lastSendStartedAt_; }
@@ -175,6 +181,8 @@ private:
     std::function<std::int64_t()> clock_;
     int programStarts_ = 0;
     int usageTimeoutMs_ = 90 * 1000;
+    bool keepRawUsage_ = false;          // MG-3773
+    std::string lastUsageRawFile_;       // MG-3773
     std::atomic<bool> sending_{false};
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;

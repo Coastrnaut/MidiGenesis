@@ -1,0 +1,347 @@
+// MG-3771: factory record from-cell. See include/midigenesis/orchestration/factory_from_cell.h.
+#include "midigenesis/orchestration/factory_from_cell.h"
+
+#include <cstdio>
+#include <ctime>
+#include <filesystem>
+#include <set>
+
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/factory_brief.h"
+#include "midigenesis/orchestration/factory_prompt.h"
+#include "midigenesis/orchestration/factory_record.h"
+
+namespace mg::factory {
+
+namespace fs = std::filesystem;
+
+namespace {
+
+using R = Result<FromCellResult>;
+
+constexpr std::size_t kMaxFile = std::size_t{16} << 20;
+
+R refused(const std::string& why) { return R::fail("factory.from_cell_refused", why + "; nothing was written"); }
+
+bool isHex64(const std::string& s) {
+    if (s.size() != 64) return false;
+    for (char c : s)
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
+    return true;
+}
+
+Result<std::string> readText(const fs::path& p) {
+    auto t = platform::readLimited(p, kMaxFile);
+    if (!t.ok()) return Result<std::string>::fail("cli.io", "cannot read " + pathToUtf8(p) + ": " + t.error().message);
+    return t;
+}
+
+Result<Json> readJsonFile(const fs::path& p) {
+    auto t = readText(p);
+    if (!t.ok()) return Result<Json>(t.error());
+    auto j = Json::parse(t.value());
+    if (!j) return Result<Json>::fail("cli.parse", pathToUtf8(p) + ": " + j.error().message);
+    return j.value();
+}
+
+std::string isoOfEpoch(std::int64_t secs) {
+    const std::tm tm = platform::utcCalendar(static_cast<std::time_t>(secs));
+    char buf[32];
+    std::strftime(buf, sizeof buf, "%Y-%m-%dT%H:%M:%SZ", &tm);
+    return buf;
+}
+
+bool nonEmpty(const Json& v) {
+    if (v.isNull()) return false;
+    if (v.isBool()) return v.asBool();
+    if (v.isString()) return !v.asString().empty();
+    if (v.isArray()) return v.size() > 0;
+    if (v.isObject()) return v.size() > 0;
+    return true;  // a number
+}
+
+int latestAttempt(const fs::path& run, int cell) {
+    int k = 0;
+    std::error_code ec;
+    while (fs::exists(ai::factory::attemptFolder(run, cell, k + 1) / "record.json", ec)) ++k;
+    return k;
+}
+
+}  // namespace
+
+Result<FromCellResult> recordFromCell(const FromCellInput& in) {
+    const fs::path run = pathFromUtf8(in.runDir);
+    const fs::path song = pathFromUtf8(in.songDir);
+    FromCellResult res;
+    auto fallback = [&](const std::string& field, const std::string& source) { res.fallbacks.emplace_back(field, source); };
+    const std::string now = in.nowUtc ? *in.nowUtc : utcNow();
+
+    // ---- the plan ----
+    auto pinR = readJsonFile(run / "run.json");
+    if (!pinR.ok()) return R(pinR.error());
+    const Json& pin = pinR.value();
+    const Json* row = nullptr;
+    for (const auto& c : pin["cells"].asArray())
+        if (c["number"].asInt() == in.cell) row = &c;
+    if (!row) return refused("cell " + std::to_string(in.cell) + " is not in this run's plan");
+    const Json& arm = pin["arm"];
+    if (arm["route"].asString() != "cli")
+        return R::fail("factory.from_cell_route", "the arm route is " + arm["route"].asString() + "; from-cell builds route cli records only; nothing was written");
+
+    // ---- the latest attempt (FR-004) ----
+    const int k = latestAttempt(run, in.cell);
+    if (k == 0) return refused("cell " + std::to_string(in.cell) + " has no attempt");
+    res.attempt = k;
+    const fs::path attDir = ai::factory::attemptFolder(run, in.cell, k);
+    const fs::path cellDir = attDir.parent_path();
+    auto attBytes = readText(attDir / "record.json");
+    if (!attBytes.ok()) return R(attBytes.error());
+    auto attParsed = Json::parse(attBytes.value());
+    if (!attParsed) return R::fail("cli.parse", pathToUtf8(attDir / "record.json") + ": " + attParsed.error().message);
+    const Json& a = attParsed.value();
+    const Json& sid = a["send_identity"]["cell"];
+    const Json& stream = sid["stream"];
+    std::vector<std::string> why;
+    if (a["state"].asString() != "replied") why.push_back("state " + a["state"].asString());
+    if (a["class"].asString() != "ok") why.push_back("class " + a["class"].asString());
+    if (a["bench"]["state"].asString() != "done") why.push_back("bench.state " + a["bench"]["state"].asString());
+    if (!a["bench"]["reached_model"].asBool(false)) why.push_back("the model was not reached");
+    if (!a["mock"].isBool() || a["mock"].asBool(true)) why.push_back("a mock attempt");
+    if (sid["void"].asBool(false) || nonEmpty(stream["void_rule"])) why.push_back("void (" + stream["void_rule"].dump() + ")");
+    if (nonEmpty(stream["plugins"])) why.push_back("plugins loaded " + stream["plugins"].dump());
+    if (a["cell"].asInt() != in.cell) why.push_back("the attempt is cell " + std::to_string(a["cell"].asInt()));
+    if (!sid.isObject() || !sid["isolation"]["flags"].isArray() || sid["cli_version"].asString().empty() ||
+        !isHex64(sid["argv_sha256"].asString()) || sid["auth_mode"].asString().empty())
+        why.push_back("the attempt records no complete send identity (cli version, flags, argv sha256, auth mode)");
+    if (!why.empty()) {
+        std::string w = "cell " + std::to_string(in.cell) + " attempt " + std::to_string(k) + " is refused: ";
+        for (std::size_t i = 0; i < why.size(); ++i) w += (i ? "; " : "") + why[i];
+        return refused(w);
+    }
+
+    // ---- the texts (FR-005) ----
+    auto request = readText(cellDir / "request.txt");
+    if (!request.ok()) return R(request.error());
+    if (sha256Hex(request.value()) != (*row)["request_sha256"].asString())
+        return refused("request.txt does not hash to the plan's request_sha256");
+    std::error_code ec;
+    const bool hasSystem = fs::exists(cellDir / "system.txt", ec);
+    std::string systemSha = kAbsent;
+    if (hasSystem) {
+        auto sys = readText(cellDir / "system.txt");
+        if (!sys.ok()) return R(sys.error());
+        systemSha = sha256Hex(sys.value());
+    }
+    const std::string planSystem = row->contains("system_sha256") ? (*row)["system_sha256"].asString() : std::string(kAbsent);
+    if (systemSha != planSystem) return refused("system.txt does not match the plan's system_sha256");
+    auto reply = readText(attDir / "reply.txt");
+    if (!reply.ok()) return R(reply.error());
+    if (sha256Hex(reply.value()) != a["reply_sha256"].asString()) return refused("reply.txt does not hash to the attempt's reply_sha256");
+
+    // ---- the pool brief and the re-assembled prompt (FR-005) ----
+    const fs::path poolPath = in.poolPath.empty() ? run.parent_path() / "pool.json" : pathFromUtf8(in.poolPath);
+    auto pool = readJsonFile(poolPath);
+    if (!pool.ok()) return R::fail("factory.from_cell_pool", "the pool cannot be read: " + pool.error().message + "; nothing was written");
+    if (pool.value()["schema"].asString() != kPoolSchema)
+        return R::fail("factory.from_cell_pool", pathToUtf8(poolPath) + " is not a mg.factory.pool/1 pool; nothing was written");
+    const Json* bj = nullptr;
+    for (const auto& b : pool.value()["briefs"].asArray())
+        if (b["number"].asInt() == in.cell) bj = &b;
+    if (!bj) return R::fail("factory.from_cell_pool", "the pool has no brief " + std::to_string(in.cell) + "; nothing was written");
+    auto brief = briefFromJson(*bj);
+    if (!brief.ok() || brief.value().sha256 != briefHash(brief.value()))
+        return R::fail("factory.from_cell_pool", "brief " + std::to_string(in.cell) + " is malformed or its sha256 does not match; nothing was written");
+    const std::string sheetName = arm["sheet"].asString();
+    Result<PromptSheet> sheet = findSheet(sheetName);
+    if (!sheet.ok()) {
+        auto sj = readJsonFile(run.parent_path() / pathFromUtf8(sheetName));
+        if (!sj.ok()) return R::fail("factory.from_cell_prompt", "sheet " + sheetName + " is neither a built-in sheet nor a readable sheet file; nothing was written");
+        sheet = sheetFromJson(sj.value());
+        if (!sheet.ok()) return R::fail("factory.from_cell_prompt", "sheet " + sheetName + ": " + sheet.error().message + "; nothing was written");
+    }
+    if (arm.contains("sheet_sha256") && sheetHash(sheet.value()) != arm["sheet_sha256"].asString())
+        return R::fail("factory.from_cell_prompt", "sheet " + sheetName + " does not hash to the arm's sheet_sha256; nothing was written");
+    auto prompt = assemblePrompt(sheet.value(), brief.value());
+    if (!prompt.ok()) return R::fail("factory.from_cell_prompt", prompt.error().message + "; nothing was written");
+    const Json& m = prompt.value().manifest;
+    const std::string mSystem = prompt.value().system.empty() ? std::string(kAbsent) : m["system"]["sha256"].asString();
+    std::vector<std::string> bad;
+    if (m["user"]["sha256"].asString() != (*row)["request_sha256"].asString()) bad.push_back("user");
+    if (mSystem != planSystem) bad.push_back("system");
+    if (m["brief_sha256"].asString() != brief.value().sha256) bad.push_back("brief");
+    if (!bad.empty()) {
+        std::string w;
+        for (const auto& b : bad) w += (w.empty() ? "" : ",") + b;
+        return R::fail("factory.from_cell_prompt", "the re-assembled prompt differs from the plan (" + w + "); nothing was written");
+    }
+
+    // ---- run id and build (FR-002, FR-007) ----
+    std::string runId = a["run_id"].asString();
+    if (runId.empty()) {
+        runId = pin["label"].asString();
+        fallback("run_id", "run.json label");
+    }
+    Json build = Json::object();
+    const Json& ab = a["build"];
+    if (ab.isObject() && !ab["version"].asString().empty() && !ab["commit"].asString().empty() && isHex64(ab["binary_sha256"].asString())) {
+        build["version"] = ab["version"].asString();
+        build["commit"] = ab["commit"].asString();
+        build["binary_sha256"] = ab["binary_sha256"].asString();
+    } else {
+        auto env = readJsonFile(run / "envelope.json");
+        const std::string id = env.ok() ? env.value()["builds"]["made"]["id"].asString() : std::string();
+        const auto at = id.find('@');
+        const auto sp = id.rfind(' ', at);
+        const std::string binSha = a["bench"]["settings"]["binary_sha256"].asString();
+        if (at == std::string::npos || at + 1 >= id.size() || !isHex64(binSha))
+            return R::fail("factory.from_cell_build", "the attempt records no build and the run envelope names none (or the bench names no binary "
+                                                      "sha256); the build that made the song cannot be named; nothing was written");
+        build["version"] = id.substr(sp == std::string::npos ? 0 : sp + 1, at - (sp == std::string::npos ? 0 : sp + 1));
+        build["commit"] = id.substr(at + 1);
+        build["binary_sha256"] = binSha;
+        fallback("build.version", "envelope.json builds.made.id");
+        fallback("build.commit", "envelope.json builds.made.id");
+        fallback("build.binary_sha256", "bench.settings.binary_sha256");
+    }
+    if (ab.isObject() && ab["gated"].asBool(false) && !ab["gate_ref"].asString().empty()) {
+        build["gated"] = true;
+        build["gate_ref"] = ab["gate_ref"].asString();
+    } else if (!in.gateRef.empty()) {
+        build["gated"] = true;
+        build["gate_ref"] = in.gateRef;
+        fallback("build.gate_ref", "--gate-ref");
+    } else {
+        build["gated"] = false;
+        if (!(ab.isObject() && ab["gated"].isBool())) fallback("build.gated", "not recorded");
+    }
+
+    // ---- times (FR-006, FR-007) ----
+    auto timeOf = [&](const char* utcKey, const char* epochKey, const std::string& field) {
+        const std::string u = a[utcKey].asString();
+        if (!estOf(u).empty()) return u;
+        if (a[epochKey].isInt()) {
+            fallback(field, epochKey);
+            return isoOfEpoch(a[epochKey].asInt());
+        }
+        fallback(field, "now");
+        return now;
+    };
+    const std::string sendUtc = timeOf("started_at_utc", "started_at", "time.send");
+    const std::string replyUtc = timeOf("ended_at_utc", "ended_at", "time.result");
+
+    // ---- the header (FR-002, FR-003) ----
+    Json h = Json::object();
+    h["schema"] = kSongSchemaV2;
+    h["run_id"] = runId;
+    h["cell"] = static_cast<std::int64_t>(in.cell);
+    h["purpose"] = a["purpose"].asString(pin["purpose"].asString());
+    h["mock"] = false;
+    h["build"] = build;
+    Json b = Json::object();
+    b["sha256"] = brief.value().sha256;
+    b["seed"] = std::to_string(brief.value().seed);
+    h["brief"] = b;
+    Json p = Json::object();
+    p["schema"] = "mg.factory.prompt/1";
+    p["sha256"] = m["sha256"].asString();
+    h["prompt"] = p;
+    Json armH = Json::object();
+    armH["label"] = pin["label"].asString();
+    armH["route"] = "cli";
+    armH["model"] = arm["model"].asString();
+    armH["effort"] = arm["effort"].asString();
+    armH["tools"] = "none";
+    h["arm"] = armH;
+    Json cli = Json::object();
+    cli["version"] = sid["cli_version"].asString();
+    cli["flags"] = sid["isolation"]["flags"];
+    cli["argv_sha256"] = sid["argv_sha256"].asString();
+    cli["auth_mode"] = sid["auth_mode"].asString();
+    h["cli"] = cli;
+    h["consent"] = a["consent_receipt_id"].asString();
+    h["protocol_sha256"] = isHex64(pin["study"]["protocol_sha256"].asString()) ? Json(pin["study"]["protocol_sha256"].asString()) : Json();
+    if (a.contains("order")) h["order"] = a["order"];
+    Json created = Json::object();
+    created["utc"] = sendUtc;
+    created["est"] = estOf(sendUtc);
+    h["created"] = created;
+    Json fc = Json::object();
+    fc["schema"] = kFromCellSchema;
+    fc["attempt"] = static_cast<std::int64_t>(k);
+    Json fl = Json::array();
+    for (const auto& [field, source] : res.fallbacks) {
+        Json f = Json::object();
+        f["field"] = field;
+        f["source"] = source;
+        fl.push(f);
+    }
+    fc["fallbacks"] = fl;
+    h["from_cell"] = fc;
+    if (auto st = validateHeader(h); !st) return R(st.error());
+
+    // ---- the song folder must be absent or empty ----
+    const bool existed = fs::exists(song, ec);
+    if (existed && !fs::is_empty(song, ec))
+        return R::fail("factory.record_exists", pathToUtf8(song) + " holds files; a record is written once; nothing was written");
+
+    // ---- write (FR-001, FR-011) ----
+    auto undo = [&](const Error& e) -> R {
+        std::error_code ec2;
+        if (existed) {
+            for (const auto& entry : fs::directory_iterator(song, ec2)) fs::remove_all(entry.path(), ec2);
+        } else {
+            fs::remove_all(song, ec2);
+        }
+        return R(e);
+    };
+    auto copy = [&](const fs::path& from, const char* name) -> Status {
+        auto t = readText(from);
+        if (!t.ok()) return Status(t.error());
+        return platform::saveAtomic(song / name, t.value());
+    };
+    auto hs = writeHeader(pathToUtf8(song), h);
+    if (!hs.ok()) return undo(hs.error());
+    if (auto st = copy(cellDir / "request.txt", "request.txt"); !st.ok()) return undo(st.error());
+    std::vector<std::string> sendFiles{"request.txt"};
+    if (hasSystem) {
+        if (auto st = copy(cellDir / "system.txt", "system.txt"); !st.ok()) return undo(st.error());
+        sendFiles.push_back("system.txt");
+    }
+    EventInput send;
+    send.kind = "send";
+    send.authorKind = "tool";
+    send.author = "midigenesis-factory";
+    send.authorVersion = build["version"].asString();
+    send.reason = "runner_send_attempt_" + std::to_string(k);
+    send.files = sendFiles;
+    send.data = Json::object();
+    send.data["attempt"] = "first";
+    send.data["user_sha256"] = (*row)["request_sha256"].asString();
+    send.data["system_sha256"] = planSystem;
+    send.utc = sendUtc;
+    if (auto e = appendEvent(pathToUtf8(song), send); !e.ok()) return undo(e.error());
+    if (auto st = copy(attDir / "reply.txt", "reply.txt"); !st.ok()) return undo(st.error());
+    Json headerOnDisk = h;
+    {
+        auto hd = readJsonFile(song / kRecordFile);
+        if (!hd.ok()) return undo(hd.error());
+        headerOnDisk = hd.value();
+    }
+    auto d = resultFromAttempt(headerOnDisk, a, {{"reply.txt", a["reply_sha256"].asString()}}, sha256Hex(attBytes.value()));
+    if (!d.ok()) return undo(d.error());
+    EventInput result = send;
+    result.kind = "result";
+    result.reason = "runner_attempt_" + std::to_string(k);
+    result.files = {"reply.txt"};
+    result.data = d.value();
+    result.utc = replyUtc;
+    if (auto e = appendEvent(pathToUtf8(song), result); !e.ok()) return undo(e.error());
+    res.header = headerOnDisk;
+    res.headerSha256 = hs.value();
+    return res;
+}
+
+}  // namespace mg::factory

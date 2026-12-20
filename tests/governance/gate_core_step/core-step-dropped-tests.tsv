@@ -363,6 +363,7 @@ cli.factory_ask	same test, same sources, runs in test-release	yes
 cli.factory_binding	same test, same sources, runs in test-release	yes
 cli.factory_cells	same test, same sources, runs in test-release	yes
 cli.factory_deliver	same test, same sources, runs in test-release	yes
+cli.factory_from_cell	same test, same sources, runs in test-release	yes
 cli.factory_notes	same test, same sources, runs in test-release	yes
 cli.factory_parity	same test, same sources, runs in test-release	yes
 cli.factory_pick	same test, same sources, runs in test-release	yes
@@ -372,6 +373,7 @@ cli.factory_prompt	same test, same sources, runs in test-release	yes
 cli.factory_rebuild	same test, same sources, runs in test-release	yes
 cli.factory_record	same test, same sources, runs in test-release	yes
 cli.factory_reprove	same test, same sources, runs in test-release	yes
+cli.factory_status_live	same test, same sources, runs in test-release	yes
 cli.factory_twists	same test, same sources, runs in test-release	yes
 cli.fault_check	same test, same sources, runs in test-release	yes
 cli.generate	same test, same sources, runs in test-release	yes
