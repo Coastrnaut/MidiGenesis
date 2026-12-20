@@ -42,6 +42,10 @@ Resolved by the agent with documented defaults (autonomous run, never asked; rev
   preview from the brief and the AI plan at plan review) and as a structured list on the card for other readers.
 - Q: Does the MGL text change? → A: No. Only the description changes; the "Advanced" MGL text is the same plan as
   before.
+- Q: When two tracks play the same conflicting theme in one section, how many conflicts are listed? → A: One per track
+  and section, in track order then section order, so each place generation regroups is named once.
+- Q: Are the labels carried by colour or a symbol? → A: No, by words only (the card is text a screen reader reads);
+  "tempo reset" and "tempo override" are the labels.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -106,7 +110,8 @@ show the same plan as an AI proposal at plan review in the studio window and rea
   override)").
 - **FR-003**: The plan card MUST list each metre conflict (section, track, theme, theme metre, section metre) using the
   same rule generation uses to regroup a theme.
-- **FR-004**: The plan card's lines MUST describe each metre conflict in words and say what generation will do.
+- **FR-004**: The plan card's lines MUST describe each metre conflict in words and say what generation will do. The
+  conflicts are listed once per track and section, in track order then section order.
 - **FR-005**: Both MUST be available wherever the plan card is shown (accepted plan, preview from the brief, AI plan at
   plan review) without generating anything and without any provider contact.
 - **FR-006**: The plan's MGL text, the estimate and the other lines MUST stay as they are.
