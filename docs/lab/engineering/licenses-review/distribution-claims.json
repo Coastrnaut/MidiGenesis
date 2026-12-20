@@ -89,7 +89,10 @@
       "status": "not-shipped",
       "dependencies": ["FluidSynth"],
       "notice_terms": ["FluidSynth"],
-      "forbidden_patterns": ["*fluidsynth*", "sdl3*.dll", "*sndfile*"]
+      "forbidden_patterns": ["*fluidsynth*", "sdl3*.dll", "*sndfile*"],
+      "licence_sources": [
+        {"kind": "project-licence-file", "origin": "FluidSynth/fluidsynth repository at tag v2.6.3 (the project's own licence file)", "file": "LICENSE", "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"}
+      ]
     },
     {
       "id": "DC-08",
@@ -98,7 +101,10 @@
       "status": "not-shipped",
       "dependencies": ["SoundFonts"],
       "notice_terms": ["SoundFont"],
-      "forbidden_patterns": ["*.sf2", "*.sf3", "*.sfz", "*.dls"]
+      "forbidden_patterns": ["*.sf2", "*.sf3", "*.sfz", "*.dls"],
+      "licence_sources": [
+        {"kind": "upstream-author-statement", "origin": "fluid-soundfont by Frank Wen, the author's own README as carried unchanged in Debian fluid-soundfont-gm 3.1-5.3 (the Debian copyright file is secondary context only)", "file": "README", "sha256": "2f92d462684629f207e43815115b79d7f1ce130d30ca8792b7d82b398a8306f9"}
+      ]
     },
     {
       "id": "DC-09",

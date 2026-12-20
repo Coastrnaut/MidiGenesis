@@ -456,8 +456,10 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
                     return refusal("wrong_build", "--cleanroom-record " + pathToUtf8(*o.cleanroomRecord) + " unreadable");
                 }
             }
+            // MG-1743: a future freeze's record kept outside the root (--evidence-record, checked by checkEvidenceRecord)
             const auto rec = cleanroom ? std::optional<mg::Json>((*cleanroom)["evidence_build"])
-                                       : readJson(root / pathFromUtf8(kEvidenceBuildFile));
+                             : o.evidenceRecord ? readJson(*o.evidenceRecord)
+                                                : readJson(root / pathFromUtf8(kEvidenceBuildFile));
             if (!rec || (cleanroom && !rec->isObject())) {
                 steps.add("evidence_build", "fail", "record missing");
                 return refusal("wrong_build", std::string(kEvidenceBuildFile) + " missing");
@@ -465,13 +467,19 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
             record = *rec;
             std::string reason = checkEvidenceBuild(record, resolved(*o.binRoot), e->configurations, provenance);
             if (reason == "ok")
-                reason = frozenLocationReason(record, root, resolved(*o.binRoot), cleanroom ? &*cleanroom : nullptr);
+                // a relative bin_root is read against the root, or against the outside record's folder (MG-1743)
+                reason = frozenLocationReason(record, o.evidenceRecord ? resolved(*o.evidenceRecord).parent_path() : root,
+                                              resolved(*o.binRoot), cleanroom ? &*cleanroom : nullptr);
             if (reason != "ok") {
                 steps.add("evidence_build", "fail", reason);
                 const auto c = reason.find(": ");
                 return refusal(reason.substr(0, c), c == std::string::npos ? "" : reason.substr(c + 2));
             }
-            steps.add("evidence_build", "pass", "source commit " + py::str(get(record, "source_commit")));
+            steps.add("evidence_build", "pass",
+                      (o.evidenceRecord ? "record " + pathToUtf8(resolved(*o.evidenceRecord)) + ", bin_root " +
+                                              pathToUtf8(resolved(*o.binRoot)) + ", "
+                                        : std::string()) +
+                          "source commit " + py::str(get(record, "source_commit")));
         }
         // check_fixture
         if (!registered) {
@@ -669,6 +677,43 @@ std::vector<WordingRow> wordingProblems(const std::string& textIn) {
     }
     std::stable_sort(out.begin(), out.end(), [](const WordingRow& a, const WordingRow& b) { return a.line < b.line; });
     return out;
+}
+
+EvidenceRecordCheck checkEvidenceRecord(const fs::path& root, const fs::path& file, const std::optional<fs::path>& binRoot) {
+    EvidenceRecordCheck c;
+    const auto refuse = [&c](const std::string& code, const std::string& reason) {
+        c.code = code;
+        c.reason = reason;
+        return c;
+    };
+    const fs::path rec = resolved(file), top = resolved(root);
+    for (fs::path p = rec; !p.empty(); p = p.parent_path()) {
+        if (samePath(p, top))
+            return refuse("evidence_record_inside_root", "--evidence-record " + pathToUtf8(rec) + " lies inside the root " +
+                                                             pathToUtf8(top) + "; a future freeze keeps its record outside");
+        if (p == p.parent_path()) break;
+    }
+    const auto record = readJson(rec);
+    if (!record || !record->isObject())
+        return refuse("wrong_build", "--evidence-record " + pathToUtf8(rec) + " is missing or not a JSON object");
+    const mg::Json& rb = get(*record, "bin_root");
+    const mg::Json& sc = get(*record, "source_commit");
+    if (!rb.isString() || rb.asString().empty()) return refuse("wrong_build", "the evidence-build record names no bin_root");
+    if (!sc.isString() || sc.asString().empty())
+        return refuse("wrong_build", "the evidence-build record names no source_commit");
+    fs::path recorded = pathFromUtf8(rb.asString());
+    if (recorded.is_relative()) recorded = rec.parent_path() / recorded;
+    c.binRoot = resolved(recorded);
+    if (binRoot && !samePath(resolved(*binRoot), c.binRoot))
+        return refuse("wrong_build", "--bin-root " + pathToUtf8(resolved(*binRoot)) +
+                                         " is not the evidence-build record's bin_root " + pathToUtf8(c.binRoot));
+    const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
+    const std::string h = head.rc == 0 ? strip(head.out) : std::string();
+    if (h != sc.asString())
+        return refuse("not_freeze_head", "HEAD " + (h.empty() ? std::string("unknown") : h) +
+                                             " is not the evidence-build record's source_commit " + sc.asString() +
+                                             "; a registered run starts at the freeze head");
+    return c;
 }
 
 }  // namespace mgevidence

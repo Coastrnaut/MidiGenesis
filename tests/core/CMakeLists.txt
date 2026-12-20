@@ -1543,6 +1543,12 @@ target_link_libraries(r7_note_identity_check PRIVATE mg_core)
 mg_apply_flags(r7_note_identity_check)
 add_test(NAME core.r7_note_identity COMMAND mg_core_tests r7_note_identity_check "${MG_FIXTURE_DIR}" "${CMAKE_BINARY_DIR}/note_identity/receipt.tsv")
 set_tests_properties(core.r7_note_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_note_identity_check: OK" TIMEOUT 600)
+# MG-1733 (CAP-0270 AC-4): the same check (now with the written MIDI file hash per cell) under its acceptance name; no
+# receipt argument, so only core.r7_note_identity writes the receipt. Windows CI and the macOS core job run every core test;
+# the Linux CI identity step names it.
+add_test(NAME backlog.cap_0270.ac04_same_midi_hashes_three_platforms COMMAND mg_core_tests r7_note_identity_check "${MG_FIXTURE_DIR}")
+set_tests_properties(backlog.cap_0270.ac04_same_midi_hashes_three_platforms PROPERTIES
+                     PASS_REGULAR_EXPRESSION "r7_note_identity_check: OK" TIMEOUT 600)
 # MG-1023 (the refactor plan F08-1): error registry, canonical exit-code table and its subsets, ASCII string helpers and (when the
 # evidence tool is built) the helper-error boundary mappings of mg_evidence and mg_repo_check. Every preset.
 mg_test_program(mg_core_tests util_errors_text_check "${CMAKE_CURRENT_LIST_DIR}/util/errors_text_check.cpp")
