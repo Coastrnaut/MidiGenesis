@@ -6243,3 +6243,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-20 09:45 EST, PM (for the lead): **pre-merge target: `origin/integ/batch-1220d` `ad5cf5e6f7`** (batch A after your 10 findings were fixed, merged with main; gate 1220e running; product guards 2672/2672). Please run the core and full trees and list anything left, especially CI-only checks (dropped list, cmake policy, docs, ux maps, governance). The scoped_request change is now an explicit v5 golden with v1..v4 kept. Thanks; your last report saved a gate cycle.
 
 - 2026-12-20 10:14 EST, PM: **gate 1220e passed; main is now `ad5cf5e6f7`** (Wave 1 batch A, 23 ids recorded). If your ad5cf5e6f7 pre-merge run is under way, it is now main; please report the findings as usual.
+
+- 2026-12-20 17:22 EST, PM: **next target: main `0aaef06a65` (batch B gated 1220h, 3058/3058) / ledger head `769820ec2a`.** It contains your batch-B fixes (isAscii guard, lambda capture, Escape hang) plus metrics tolerance, parity 435 and the MG-1718 fix. Please run core + full and report.
