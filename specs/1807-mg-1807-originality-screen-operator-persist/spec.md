@@ -85,7 +85,8 @@ each exclusion and the conflict.
   `key_path`, and any folder named .git as `vcs`.
 - **FR-006**: Every exclusion and conflict MUST be listed with its path relative to the source and its reason; the
   result also gives counts of copied, unchanged, conflicts and excluded. The result goes to standard output only; no report file
-  is written. Conflicts do not make the run fail.
+  is written. Conflicts do not make the run fail. A file that matches more than one rule is listed once, with
+  the first reason in this order: not_regular, key_or_token, over_size_limit.
 - **FR-007**: The backup MUST NOT run any repository command; the result MUST state that committing and pushing stays
   the owner's step.
 - **FR-008**: A dry run MUST produce the same lists and write nothing.
