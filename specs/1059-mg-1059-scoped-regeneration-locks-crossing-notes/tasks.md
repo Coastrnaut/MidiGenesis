@@ -85,6 +85,6 @@ MVP = US1 (locks and outside exactness); then US2, US3, US4 in order; each ends 
 
 ## Phase 9: Convergence
 
-- [ ] T032 Verify `RegenTrackReport.crossingKept` lists the kept notes that start before the scope and sound into it (Lead note at 7440; none on Bass or Drums; the in-scope 7680 note not listed) in case ac01 of `tests/core_standalone/regen_scope_check.cpp` per amendment 001 / CX014-0085 (partial)
-- [ ] T033 Verify `regen.unknown_strategy` and `regen.unknown_stored_strategy` keep their codes and offer "choices for <role>: <role default> (role default)" plus at most five strategies, in case ac05, per amendment 001 / RR22-0002 (partial)
-- [ ] T034 Run `core.regen_*`, `core.motif_continuity`, `core.region_context_standalone`, `evidence.kit_regen_arms` and `evolution.scoped_request` (the request bytes are unchanged) through the test token per amendment 001 (partial)
+- [X] T032 Verify `RegenTrackReport.crossingKept` lists the kept notes that start before the scope and sound into it (Lead note at 7440; none on Bass or Drums; the in-scope 7680 note not listed) in case ac01 of `tests/core_standalone/regen_scope_check.cpp` per amendment 001 / CX014-0085 (partial)
+- [X] T033 Verify `regen.unknown_strategy` and `regen.unknown_stored_strategy` keep their codes and offer "choices for <role>: <role default> (role default)" plus at most five strategies, in case ac05, per amendment 001 / RR22-0002 (partial)
+- [X] T034 Run `core.regen_*`, `core.motif_continuity`, `core.region_context_standalone`, `evidence.kit_regen_arms` and `evolution.scoped_request` (the request bytes are unchanged) through the test token per amendment 001 (partial)

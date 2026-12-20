@@ -57,6 +57,6 @@ MVP = US1 + US2; US3 completes the rejection rules.
 
 ## Phase 9: Convergence
 
-- [ ] T016 Verify the `hook.identical` finding states `identity: "notes"` and `velocity_differs`, and that an accent-only variant is still rejected with the velocity note in its message, in case reject of `tests/core_standalone/hook_checks_check.cpp` per amendment 001 / CX012-0150 (partial)
-- [ ] T017 Verify case pop: three different valid 2-bar candidates in C major with findings; a strong-beat F over C located (1.1.0) and unchanged; the weak-beat planted control not reported; keeping #2 records index 1 with its notes unchanged, per amendment 001 / RR15-0025 (partial)
-- [ ] T018 Run `core.hook_checks` through the test token per amendment 001 (partial)
+- [X] T016 Verify the `hook.identical` finding states `identity: "notes"` and `velocity_differs`, and that an accent-only variant is still rejected with the velocity note in its message, in case reject of `tests/core_standalone/hook_checks_check.cpp` per amendment 001 / CX012-0150 (partial)
+- [X] T017 Verify case pop: three different valid 2-bar candidates in C major with findings; a strong-beat F over C located (1.1.0) and unchanged; the weak-beat planted control not reported; keeping #2 records index 1 with its notes unchanged, per amendment 001 / RR15-0025 (partial)
+- [X] T018 Run `core.hook_checks` through the test token per amendment 001 (partial)
