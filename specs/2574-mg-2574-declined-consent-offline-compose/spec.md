@@ -14,6 +14,14 @@ sent (residual after MG-585; drafted "suggest offline compose after declined con
 and project import) are proposed as a split under cycle-time rule 7 (see Assumptions); they are not part of this id's
 delivered scope.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Should a declined consent also move the studio's AI status indicator to offline? → A: No separate status change; the indicator never left offline because nothing connected (no request was made), so "offline status" is checked as the indicator still reading offline plus the policy in Fallback (FR-002, SC-001).
+- Q: Should the decline open the start screen again with its Compose offline button? → A: No; the AI song flow's existing Continue offline button is the suggestion shown at the moment of the decline, so the musician is not moved to another window (FR-003).
+- Q: Is the new reason announced as well when the consent dialog is shown for a contextual AI action (not the song flow)? → A: Yes; the policy fallback is recorded in the shared route for every entry point, while the offline plan step applies to the song flow only (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Declining consent leads straight to offline composing (Priority: P1)
@@ -41,7 +49,8 @@ declines, ask for the plan; read the announcement, continue offline, and count r
 3. **Given** the decline, **When** the musician chooses Continue offline, **Then** a plan made offline is shown (plan
    source offline, its fallback reason naming the decline).
 4. **Given** the whole flow, **When** it ends, **Then** 0 provider requests were recorded, 0 provider chains were built,
-   the consent store holds no grant, and the policy refuses contact until the musician asks for AI again.
+   the consent store holds no grant, the AI status indicator still reads offline, and the policy refuses contact until
+   the musician asks for AI again.
 
 ---
 
