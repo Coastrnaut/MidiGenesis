@@ -126,6 +126,37 @@ private slots:
         QCOMPARE(musicDump(doc.comp()), music);
     }
 
+    // MG-1559: the "Protects" choice adds a time or edit lock; the list says which; a time lock on chords is refused.
+    void timeAndEditLocks() {
+        StudioDocument doc;
+        doc.setComposition(song(), "load");
+        RegionLockPanel panel(&doc);
+        auto* scope = panel.findChild<QComboBox*>("regionLockScope");
+        auto* aspect = panel.findChild<QComboBox*>("regionLockAspect");
+        QVERIFY(aspect && aspect->count() == 3);
+        QCOMPARE(aspect->currentData().toString(), QStringLiteral("all"));  // default: everything, as before
+        auto* reason = panel.findChild<QLineEdit*>("regionLockReason");
+        scope->setCurrentIndex(4);  // bars, all tracks
+        panel.findChild<QSpinBox*>("regionLockStartBar")->setValue(1);
+        panel.findChild<QSpinBox*>("regionLockEndBar")->setValue(2);
+        aspect->setCurrentIndex(1);  // time only
+        reason->setText("groove approved");
+        QVERIFY(panel.addLock());
+        auto locks = regionLocksOf(doc.comp()).value();
+        QCOMPARE(int(locks.size()), 1);
+        QCOMPARE(QString::fromStdString(locks[0].aspect), QStringLiteral("time"));
+        QCOMPARE(locks[0].kinds, std::uint8_t(kRegionNotes));
+        QVERIFY(panel.lockLines().front().contains("time lock: protects note start and length"));
+        aspect->setCurrentIndex(2);  // edits only
+        reason->setText("pitches approved");
+        QVERIFY(panel.addLock());
+        QVERIFY(panel.lockLines().at(1).contains("edit lock"));
+        scope->setCurrentIndex(2);  // chords: a time lock there is refused, nothing added
+        aspect->setCurrentIndex(1);
+        reason->setText("no");
+        QVERIFY(!panel.addLock());
+        QCOMPARE(int(regionLocksOf(doc.comp()).value().size()), 2);
+    }
     void workspaceLockIsPersonsAndEnforced() {
         QTemporaryDir dir;
         StudioDocument doc;

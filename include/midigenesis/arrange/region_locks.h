@@ -23,6 +23,9 @@ struct RegionLockRequest {
     int startBar = 0, endBar = 0;  // other scopes: 0-based bars, endBar exclusive
     std::vector<StableId> tracks;  // Track and Note: required (at least one); Range: optional (empty = all)
     std::string reason;
+    // MG-1559: "all" (default), "time" or "edit". Time and edit locks protect notes only (kinds = notes); a chord-scope
+    // request for one is refused (region.bad_aspect).
+    std::string aspect = "all";
 };
 
 // The lock the request describes, with the next free id. Section: all tracks, all kinds over the section's ticks.
@@ -33,6 +36,8 @@ Status addRegionLock(Composition& c, const RegionLockRequest& r);  // region.mal
 Status removeRegionLock(Composition& c, std::string_view id);       // region.unknown; repairs malformed data when id == "malformed"
 std::string nextRegionLockId(const std::vector<RegionLock>& locks);
 // "rl1: bars 9.1-16.4 (ticks 15360-30720), all tracks, protects notes, controller events, chords - reason: ..."
+// MG-1559: a time lock says "time lock: protects note start and length" and an edit lock "edit lock: protects note
+// pitch, velocity, articulation and motif" in place of "protects <kinds>".
 std::string regionLockText(const Composition& c, const RegionLock& l);
 // The reasons behind "region:<id>" violations (from the locks of `before`), one line each; other items passed through.
 std::string explainViolations(const Composition& before, const std::vector<std::string>& violations);
