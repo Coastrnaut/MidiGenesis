@@ -13,6 +13,27 @@ promotion. AC-3: For a register band overlap finding, Stage fix adds a register 
 clean and the original stays until approval. AC-4: An empty candidate panel offers an action that starts candidate
 generation for the current selection."
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Where does the candidate browser get the diverse archive from? → A: The host hands the browser the archive report
+  of an autonomous run (MG-764 buildArchive output); the browser shows it in a separate "Diverse archive" view and never
+  rebuilds or reorders it. Without a report the view is empty and says so.
+- Q: What does "audition" do in this feature? → A: It reads the entry's version and hands its song to the host's player
+  (a signal carrying the version id); it writes nothing, so the check is that every branch head and the event count stay
+  the same.
+- Q: Which candidates count as recovered? → A: Stored candidates with no decision whose task is Interrupted or Uncertain
+  (the MG-357 restart rule) in a session that is not cancelled or completed. Held drafts stay the WaitingApproval items.
+- Q: What does promoting a recovered candidate do? → A: Only on the person's explicit action, it creates a new draft
+  branch "recovered/<task key>" (then -2, -3 when taken) at the candidate's base version and commits the candidate's
+  change there as the person; the session's branch and the task's state are unchanged. Agents and the system are refused.
+- Q: How is the register for the staged fix chosen? → A: For the first band overlap finding, the planner's suggested
+  REGISTER for either part is tried first, then the second part moved by one octave up, one down, two up, two down, then
+  the same for the first part; the first plan whose lint has no band overlap for that pair is staged. The proposal is
+  the compiled plan on a new draft branch "fix/register-<track>" (an MGL compile version); approval is the existing
+  branch promotion. Refused: no attached plan, finding absent, no band clears it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Browse the diverse archive in its own order (Priority: P1)
@@ -88,16 +109,19 @@ band finding, the current version is unchanged, and the proposal is a separate p
 ### Functional Requirements
 
 - **FR-001**: The candidate browser MUST list a given diverse archive in archive order with each entry's place, how it
-  was kept, its version and its distance to the songs before it.
+  was kept (best or for difference), its version and its highest similarity to the songs kept before it, in a view
+  separate from the stored-candidate table.
 - **FR-002**: Auditioning an archive entry MUST only read its version; no branch, version or event is written.
-- **FR-003**: The approval inbox MUST list stored, undecided candidates of interrupted or uncertain tasks of open
-  sessions in a separate recovered list, never among the held drafts, each with its task, role, provider profile, model
-  label and mock flag.
+- **FR-003**: The approval inbox MUST list stored, undecided candidates of Interrupted or Uncertain tasks of sessions
+  that are not cancelled or completed in a separate recovered list, never among the held drafts, each with its task,
+  role, provider profile, model label and mock flag.
 - **FR-004**: A recovered candidate MUST never be approved, merged or promoted without the person's explicit promotion;
-  promotion creates a new branch holding its version and leaves every other branch unchanged.
+  promotion creates a new draft branch "recovered/<task key>" at the candidate's base version holding its change,
+  leaves every other branch and the task's state unchanged, and is refused for agents and the system.
 - **FR-005**: Staging a register fix MUST take a band overlap finding of the song's plan, move one of the two parts'
-  REGISTER to a band where the finding is gone, and store the changed plan as a pending proposal on its own draft
-  branch, leaving the current version unchanged; the proposal MUST lint without that finding.
+  REGISTER to a band where the finding is gone (order of tries in Clarifications), and store the compiled changed plan
+  as a pending proposal on a new draft branch "fix/register-<track>", leaving the current version unchanged; the
+  proposal MUST lint without a band overlap finding for that pair.
 - **FR-006**: The fix MUST be refused, storing nothing, when the song has no plan, the finding is not present, or no
   band removes it.
 - **FR-007**: An empty candidate panel MUST offer an action that requests candidate generation for the current
