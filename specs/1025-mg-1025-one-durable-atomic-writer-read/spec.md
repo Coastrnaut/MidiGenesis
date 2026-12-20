@@ -38,6 +38,18 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
 - Q: When two saves to one target race, which content wins? → A: The one whose replace happens last; each replace is
   whole, so the target is always one complete content.
 
+### Session 2026-12-20
+
+Residual from the full review (RR15-0004, CX012-0161, ledger acceptance): the legacy MIDI export and replay digest
+comparison, event order, bounds and path checks were not covered by a named test. Lead-brief default (reversible): one
+added case, no product change.
+
+- Q: What is the "legacy" MIDI export the new writer is compared with? → A: the pre-MG-1025 save, which wrote the
+  serialized bytes with a plain binary stream; the test keeps a frozen copy of that write and a hand-typed byte list
+  of a small fixed song, and compares the SHA-256 of both files with a hand-recorded value.
+- Q: What does "replay" mean here? → A: reading the saved file back through the MIDI byte reader and the SMF parser,
+  then serializing it again: the events keep their order and the digest is unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are people saving songs and projects (a save must never leave a half-written or empty file), the tools that
@@ -191,6 +203,11 @@ folder, and must say clearly when no root is found.
 - **FR-011**: The only intended behaviour differences are the temporary file name and the added device flush; no
   content written, project or MIDI bytes, fixture hash, error code or message may change.
 - **FR-012**: Nothing in `tools/evidence`, `tools/ledger`, tests' local helpers or RC1 paths is edited by this feature.
+- **FR-013**: A named test (`core.util_midi_export_digest`) MUST show that a small fixed song saved through the MIDI
+  byte save gives the same bytes and SHA-256 as the legacy plain-stream write and as a hand-typed byte list; that
+  reading it back (byte reader, SMF parser) keeps every event in order and serializes to the same digest; that the
+  reader's size limit and the parser's event limit refuse it with their typed codes (`io.too_large`,
+  `midi.too_many_events`) and no content; and that the export path is inside its folder while a `..` path is not.
 
 ### Key Entities
 
@@ -210,6 +227,8 @@ folder, and must say clearly when no root is found.
 - **SC-003**: All 5 reader cases and all containment-table cases (at least 10 rows) give the expected result.
 - **SC-004**: 0 changes to saved project and MIDI bytes and fixture hashes: the existing project, MIDI export and
   golden tests pass with no expectation edit.
+- **SC-006**: `core.util_midi_export_digest` passes: 1 hand-recorded digest equal for the new save, the legacy write
+  and the replay; 100% of events in their original order; both limit rows refused; both path rows as expected.
 - **SC-005**: Every moved caller is listed in the plan with its old location, and every kept variant has a written
   reason.
 
