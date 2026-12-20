@@ -782,6 +782,13 @@ foreach(_mg726 IN ITEMS mgl_grammar_fuzz mgl_grammar_fuzz_coverage mgl_grammar_f
     add_test(NAME core.r6_${_mg726} COMMAND mg_core_tests r6_${_mg726}_check)
     set_tests_properties(core.r6_${_mg726} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg726}_check: OK" TIMEOUT 900)
 endforeach()
+# MG-2136 (CAP-0511 AC-4): seeded mutated and grammar-generated MGL plans through the validator over a locked base
+# song; no accepted plan breaks a rule or a lock; a planted validator that skips the lock check for generated plans is caught.
+mg_test_program(mg_core_tests mgl_plan_lock_fuzz_core_check ${PROJECT_SOURCE_DIR}/tests/core_standalone/plan_lock_fuzz_check.cpp)
+target_link_libraries(mgl_plan_lock_fuzz_core_check PRIVATE mg_core)
+mg_apply_flags(mgl_plan_lock_fuzz_core_check)
+add_test(NAME backlog.cap_0511c.ac01_fuzz_plans_against_validator_locks COMMAND mg_core_tests mgl_plan_lock_fuzz_core_check)
+set_tests_properties(backlog.cap_0511c.ac01_fuzz_plans_against_validator_locks PROPERTIES PASS_REGULAR_EXPRESSION "plan_lock_fuzz_check: OK" TIMEOUT 900)
 # MG-735: MGL diagnostic code registry (source scan), diagnostic-quality census (Q1..Q4 with Wilson intervals) and
 # the freshness of resources/mgl/diagnostics.json (MG-1019; was docs/mgl/grammar) and its manifest digest. Generated and hand-written seeds only; every preset incl. core-only.
 foreach(_mg735 IN ITEMS registry:r6_mgl_diag_registry quality:r6_mgl_diag_quality fresh:r6_mgl_diag_registry_fresh)
