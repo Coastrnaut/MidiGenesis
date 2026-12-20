@@ -21,6 +21,18 @@ record written after the freeze commit cannot sit in the frozen checkout without
 commit, which is why the MG-769 freeze used a separate worktree. For future freezes the operator wants to start a
 registered run from the frozen checkout itself, naming a record kept outside it.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Which commands does the acceptance test exercise? → A: The preflight (`run-preflight`) for every case, plus one
+  `mg_evidence run` case (record inside the root, refused before anything is written) to prove the option is wired into
+  the run command; a full `run` of an entry is not part of the test.
+- Q: In what order are the record checks applied? → A: Usage (both record options) first, then inside-root, then
+  readability and fields, then `--bin-root` agreement, then the freeze head, then the existing registered checks.
+- Q: How does the report show where the binaries folder came from? → A: The `evidence_build` step's detail names the
+  record path and the resolved binaries folder ("record <path>, bin_root <folder>").
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Start a registered run from a record kept outside the checkout (Priority: P1)
@@ -92,6 +104,9 @@ start a registered run.
   (no tracked, untracked or ignored change).
 - **FR-008**: Without `--evidence-record`, behaviour is unchanged (the in-root record form and the 3190b5597 runs of
   record and their records are untouched).
+- **FR-010**: Checks MUST run in the order: usage, inside-root, readability and fields, `--bin-root` agreement, freeze
+  head, then the existing registered checks; the passing `evidence_build` step detail MUST name the record path and the
+  resolved binaries folder.
 - **FR-009**: The acceptance test `backlog.cap_0272.ac03_run_from_freeze_record` runs the planted cases using the
   stand-in CLI only; no provider, paid or live run is started.
 
