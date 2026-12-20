@@ -12,6 +12,16 @@
 
 `studio song create` (MG-696) runs the studio's AI song flow headless (brief, plan, review, generate, approve). Without `--provider` it uses the built-in offline planner and says so in `fallback.reason`; `--out` writes the MIDI file and `--plan-out` the generation plan; `specialists` (MG-3517) says no role ran. Nothing names the provider stages that were skipped, there is no way to ask for an offline-only run that refuses a provider, and the two files need two flags with names the operator chooses.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run: each question was answered with the recommended option and recorded as a reversible lead decision.
+
+- Q: Should an ordinary run without `--lane` also gain the lane block? → A: No. The block appears only with `--lane offline`, so existing results stay byte-identical (FR-006).
+- Q: Which plan text is `song.mgl`: the planner's raw plan or the reviewed generation plan? → A: The reviewed generation plan, the same text `--plan-out` writes and the text the song was compiled from, so it reproduces `song.mid` at the run's seed (SC-002).
+- Q: Does `--provider offline` count as a provider under `--lane offline`? → A: No. `offline` names the built-in planner, so it is allowed; every other provider value is refused (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Make a song with the offline lane only (Priority: P1)
@@ -46,9 +56,9 @@ An operator with no network and no keys runs `studio song create --brief brief.j
 ### Functional Requirements
 
 - **FR-001**: `studio song create` MUST accept `--lane offline`; another value exits 2 (`studio.usage.lane`).
-- **FR-002**: With `--lane offline` a `--provider` other than `offline` MUST be refused before anything is saved (exit 2, `studio.usage.lane`).
+- **FR-002**: With `--lane offline` a `--provider` other than `offline` MUST be refused before anything is saved (exit 2, `studio.usage.lane`); `--provider offline` is allowed.
 - **FR-003**: The result MUST carry `lane`: `name`, `stages_run` (the flow steps this call ran, in order), `stages_skipped` (each `{stage, reason}`: `provider_plan_request`, `provider_plan_repair`, `role_proposals`), and `outbound_connections` 0.
-- **FR-004**: `--out-dir DIR` MUST write `DIR/song.mid` (the generated song) and `DIR/song.mgl` (its generation plan) when the flow reaches generate; it is refused with `--out`/`--plan-out` or with `--until` before generate (`studio.usage.out_dir`).
+- **FR-004**: `--out-dir DIR` MUST write `DIR/song.mid` (the generated song) and `DIR/song.mgl` (its reviewed generation plan, the text the song was compiled from) when the flow reaches generate; it is refused with `--out`/`--plan-out` or with `--until` before generate (`studio.usage.out_dir`).
 - **FR-005**: The command option schema and the CLI reference MUST describe `--lane` and `--out-dir`.
 - **FR-006**: Without `--lane` and `--out-dir` the result and files are byte-identical to before.
 
