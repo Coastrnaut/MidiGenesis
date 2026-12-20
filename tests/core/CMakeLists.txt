@@ -1040,6 +1040,14 @@ target_link_libraries(studio_song_accept_plan_value_check PRIVATE mg_studio_cli 
 mg_apply_flags(studio_song_accept_plan_value_check)
 add_test(NAME core.studio_song_accept_plan_value COMMAND mg_core_tests studio_song_accept_plan_value_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_accept_plan_value")
 set_tests_properties(core.studio_song_accept_plan_value PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_accept_plan_value_check: OK" TIMEOUT 600)
+# MG-1406: cli.studio_song.best_of_n_plan. `studio song create --attempts N` keeps the attempt with the best composite
+# (exact ties: lowest seed), lists every attempt (failed ones with a reason) and stores the list with the flow. Planted
+# selection cases plus an in-memory run; Qt-free, every preset.
+mg_test_program(mg_core_tests studio_song_best_of_n_check cli/studio/song/best_of_n_check.cpp)
+target_link_libraries(studio_song_best_of_n_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_song_best_of_n_check)
+add_test(NAME cli.studio_song.best_of_n_plan COMMAND mg_core_tests studio_song_best_of_n_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_best_of_n")
+set_tests_properties(cli.studio_song.best_of_n_plan PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_best_of_n_check: OK" TIMEOUT 600)
 # MG-1715: backlog.cap_0259.ac03_offline_lane_song. `studio song create --lane offline --out-dir DIR` runs the offline
 # stages only, lists the skipped provider stages with reasons, writes song.mid and song.mgl (same notes at the seed) and
 # refuses a provider or a bad option before anything is saved. In-memory songs; Qt-free, every preset.
