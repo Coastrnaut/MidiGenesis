@@ -15,6 +15,9 @@
 // 'lost_evidence' with the date 'lost_on', and says under 'prove_again' what would prove it. No claim may cite a lost file
 // as evidence; new evidence gets a new path. Without a package such claims are only reported. DC-01 to DC-04 also cite
 // LICENSE and the licence review register; those two do not show what is in a package, so they prove nothing alone.
+// MG-1738 (CAP-0271 AC-2): a claim whose dependencies name FluidSynth or SoundFonts lists 'licence_sources' (kind, origin,
+// file, sha256 of the file as reviewed); at least one is primary (the project's own licence file or page, or the author's own
+// statement) and none is a third-party summary (a packager's or website's digest of the licence).
 // Exit 0: no problems (open decisions, holds and pending human validation are reported). Exit 1: problems. Exit 2:
 // unreadable input or usage error. Offline; license facts only, not legal advice.
 #include <cctype>
@@ -268,6 +271,46 @@ void checkReleaseEvidence(const fs::path& root, const std::vector<py::Value>& cl
     }
 }
 
+// MG-1738: primary licence sources of the FluidSynth and SoundFont claims.
+const std::set<std::string> kLicenceSourceScope = {"FluidSynth", "SoundFonts"};
+const std::set<std::string> kPrimaryLicenceKinds = {"project-licence-file", "project-licence-page", "upstream-author-statement"};
+
+bool lowerHex64(const std::string& s) {
+    if (s.size() != 64) return false;
+    for (char ch : s)
+        if (!((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))) return false;
+    return true;
+}
+
+void checkLicenceSources(const py::Value& c, const std::string& cid, std::vector<std::string>& problems) {
+    bool inScope = false;
+    for (const auto& d : list(field(c, "dependencies", py::Value::array())))
+        if (d.isStr() && kLicenceSourceScope.count(d.str())) inScope = true;
+    if (!inScope) return;
+    bool primary = false;
+    const std::vector<py::Value> sources = list(field(c, "licence_sources"));
+    for (std::size_t i = 0; i < sources.size(); ++i) {
+        const py::Value& src = sources[i];
+        const std::string n = std::to_string(i + 1);
+        const std::string kind = field(src, "kind").isStr() ? field(src, "kind").str() : std::string();
+        if (kind == "third-party-summary")
+            problems.push_back("claim " + cid + ": licence source " + n + " is a third-party summary, not a primary licence source");
+        else if (!kPrimaryLicenceKinds.count(kind))
+            problems.push_back("claim " + cid + ": licence source " + n + " has an unknown licence source kind '" + kind + "'");
+        else
+            primary = true;
+        for (const char* f : {"origin", "file"})
+            if (!hasText(field(src, f))) problems.push_back("claim " + cid + ": licence source " + n + " needs a non-empty '" + f + "'");
+        const py::Value sha = field(src, "sha256");
+        if (!(sha.isStr() && lowerHex64(sha.str())))
+            problems.push_back("claim " + cid + ": licence source " + n + " sha256 must be 64 lowercase hex characters");
+    }
+    if (!primary)
+        problems.push_back("claim " + cid +
+                           ": no primary licence source (licence_sources needs a project-licence-file, project-licence-page or "
+                           "upstream-author-statement)");
+}
+
 std::vector<py::Value> checkRegister(const fs::path& root, const py::Value& data, const py::Value& deps, const std::string& notices,
                                      const std::string& review, std::vector<std::string>& problems) {
     const py::Value version = field(data, "version");
@@ -321,6 +364,7 @@ std::vector<py::Value> checkRegister(const fs::path& root, const py::Value& data
             if (!mentions(notices, py::str(term)))
                 problems.push_back("claim " + cid + ": notice term '" + py::str(term) + "' not found in THIRD_PARTY_NOTICES.md");
         for (const auto& d : list(field(c, "dependencies", py::Value::array()))) covered.insert(key(d));
+        checkLicenceSources(c, cid, problems);
     }
     checkLostEvidence(root, claims, problems);
     checkPackageClaims(root, claims, problems);
@@ -1004,6 +1048,26 @@ std::vector<ReleaseCase> cases() {
                              },
                              "OD-77"));
     const auto onHold = [](py::Value& d) { return claimWhere(d, [](const py::Value& c) { return isStr(field(c, "status"), "on-hold"); }); };
+    // MG-1738: the SoundFont claim's licence sources (a third-party summary, none, a bad hash, an unknown kind).
+    const auto soundFonts = [](py::Value& d) {
+        return claimWhere(d, [](const py::Value& c) {
+            for (const auto& dep : list(field(c, "dependencies", py::Value::array())))
+                if (isStr(dep, "SoundFonts")) return true;
+            return false;
+        });
+    };
+    const auto firstSource = [soundFonts](py::Value& d) -> py::Value& { return (*soundFonts(d))["licence_sources"].at(0); };
+    v.push_back(registerCase("licence_source_third_party_summary",
+                             [firstSource](py::Value& d, const fs::path&) { firstSource(d).set("kind", rel::str("third-party-summary")); },
+                             "is a third-party summary, not a primary licence source"));
+    v.push_back(registerCase("licence_sources_missing", [soundFonts](py::Value& d, const fs::path&) { soundFonts(d)->erase("licence_sources"); },
+                             "no primary licence source"));
+    v.push_back(registerCase("licence_source_bad_sha256",
+                             [firstSource](py::Value& d, const fs::path&) { firstSource(d).set("sha256", rel::str("2F92D4")); },
+                             "sha256 must be 64 lowercase hex characters"));
+    v.push_back(registerCase("licence_source_unknown_kind",
+                             [firstSource](py::Value& d, const fs::path&) { firstSource(d).set("kind", rel::str("blog-post")); },
+                             "unknown licence source kind 'blog-post'"));
     v.push_back(registerCase("on_hold_without_revisit", [onHold](py::Value& d, const fs::path&) { onHold(d)->erase("revisit"); }, "revisit"));
     v.push_back(registerCase("on_hold_without_owner_decision", [onHold](py::Value& d, const fs::path&) { onHold(d)->erase("owner_decision"); },
                              "owner_decision"));
