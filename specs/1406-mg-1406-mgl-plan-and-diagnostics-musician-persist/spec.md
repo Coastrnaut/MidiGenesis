@@ -12,6 +12,16 @@
 
 `studio song create` (MG-696) makes one song from the reviewed plan at one seed. `studio auto --arm best-of-n` (another command) ranks seeds by its loop order, not by the composite score, and does not list failures by reason. A musician who asks the one-shot song flow for several attempts has no way to get the best one kept and the rest reported.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run: each question was answered with the recommended option and recorded as a reversible lead decision.
+
+- Q: Which composite profile scores the attempts when the song names no preset? → A: The profile `studio analyze --composite` would choose (the song's preset, else the announced default); the result's `attempts.profile` names it and `attempts.profile_note` carries the announcement when the default was used.
+- Q: When are two scores "equal" for the tie rule? → A: When the reported scores are exactly equal (the scoring is deterministic); no tolerance band, so a strictly higher score always wins and only exact ties go to the lowest seed.
+- Q: Does coverage (the share of the profile that could be scored) take part in the choice? → A: No; the choice uses the score only, and an attempt with coverage 0 counts as failed ("no scorable metric").
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Keep the best of several attempts (Priority: P1)
@@ -47,9 +57,9 @@ A musician runs `studio song create --brief brief.json --attempts 4 --until gene
 
 - **FR-001**: `studio song create` MUST accept `--attempts N` with N from 1 to 8; another value, or N above 1 with `--until` before generate, exits 2 with `studio.usage.attempts` before anything is saved.
 - **FR-002**: With N above 1, the studio MUST make the song from the reviewed plan at the seeds seed..seed+N-1 and score each with the composite score of the song's profile.
-- **FR-003**: The kept attempt MUST be the one with the highest composite score; on equal scores the lowest seed wins. Only the kept attempt is saved on the draft.
+- **FR-003**: The kept attempt MUST be the one with the highest composite score; on exactly equal scores the lowest seed wins. Only the kept attempt is saved on the draft.
 - **FR-004**: An attempt that cannot be made (the plan does not compile at that seed), has no notes, or cannot be scored (no scorable metric) MUST be listed as `failed` with its reason and MUST NOT be kept.
-- **FR-005**: The result MUST carry `attempts`: `requested`, `kept_seed`, `profile`, and `list` (one entry per attempt in seed order: `seed`, `outcome` kept | scored | failed, `score` and `coverage` when scored, `reason` when failed).
+- **FR-005**: The result MUST carry `attempts`: `requested`, `kept_seed`, `profile` (and `profile_note` when the default profile was announced), and `list` (one entry per attempt in seed order: `seed`, `outcome` kept | scored | failed, `score` and `coverage` when scored, `reason` when failed).
 - **FR-006**: When every attempt fails, the command MUST exit with `studio.song.attempts_failed`, save nothing on the draft, and list every attempt in the error result.
 - **FR-007**: The attempt list MUST be stored in the flow record and reported again by later calls of the same flow (resume, status) without making the attempts again.
 - **FR-008**: The option schema and the CLI reference MUST describe `--attempts` and the `attempts` block.
