@@ -92,8 +92,9 @@ def main():
         # The cases run beside other tests: the machine's real QUIET, disk and memory state must not decide them (a
         # loaded machine stopped register_queue with "memory pressure" before its missing-binary check). The copy's
         # capacity check is replaced by a no-op; the public names compared below stay the same.
-        with open(pkg / "queue_render.py", "a", encoding="utf-8", newline="\n") as stream:
-            stream.write("\n\ndef capacity(path):  # entry_points_test stub\n    return None\n")
+        queue = pkg / "queue_render.py"
+        queue.write_text(queue.read_text(encoding="utf-8") + "\n\ndef capacity(path):  # entry_points_test stub\n    return None\n",
+                         encoding="utf-8")
         (t / "bin").mkdir()
         (t / "empty").mkdir()
         (t / "dup.json").write_text('{"schema":"x","schema":"y"}', encoding="utf-8")
