@@ -1,11 +1,21 @@
 # Quickstart: validating FS-D (MG-1144)
 
+Predecessor names (T001, 2026-12-20, main 0a833f87ce): MG-1133's per-attempt bound N is `--tool-turns` (FullsongOptions
+`toolTurns` in tests/tools/real_validation.cpp), handed to the workflow as `FullSongOptions::toolLoop.maxIterations`
+(T arm, and now P+); the shared and T-only sentences are `kFullsongCheckShared` and `kFullsongCheckToolsOnly` in the
+same file. MG-1127, MG-1133 and MG-1101 are on main, built but not yet recorded pass (divergence note for the lead).
+
 Prerequisites: MG-1127 (mock adapter, transport spy), MG-1133 (bound N, matched prompts) and MG-1101 (final turn) are
 merged; agent Release build in the slot (`agent-ninja-release`) through the build token. Mock only: no key file, no
 provider, 0 sends. Pauses during quiet windows; never touches the frozen bin-root.
 
 Run (from the slot root, through the test token):
-`ctest --preset agent-ninja-release -R "^fullsong\.fsd_same_call_both_arms$" --timeout 900`
+`ctest --preset agent-ninja-release -R "^fullsong\.fsd_" --timeout 900`
+
+Test per case (one program tests/qt/fs/fsd_same_call.cpp, one ctest per slot): cases 1-2
+`fullsong.fsd_same_call_both_arms`; 3-5 `fullsong.fsd_plan_feedback`; 6 `fullsong.fsd_formatter` and
+`fullsong.fsd_strict_options`; 7 `fullsong.fsd_matched_requests`; 8 `fullsong.fsd_planted_negatives`; 9
+`fullsong.fsd_strict_options`; 10 `fullsong.fsd_defaults` (plus the unchanged fullsong.fsa_*, fsb_*, fsc_* tests).
 
 Cases the test checks (each must hold; each planted negative must fail):
 1. 2-window mock form, script `fsd_invalid_then_valid`, arms P, P+, T: `validation_calls == drafts` per window in all
