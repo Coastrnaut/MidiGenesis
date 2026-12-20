@@ -1940,6 +1940,13 @@ if(TARGET midigenesis_studio_core AND TARGET midigenesis)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_bytes_mg3527" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_bytes_mg3527.cmake")
     set_tests_properties(cli.chart_bytes_mg3527 PROPERTIES TIMEOUT 600)
 endif()
+# MG-2045: `studio melody motifs --json` lists the figures two parts share (same rhythm, same intervals) under `shared`.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_melody_motifs_shared
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_melody_motifs_shared"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_melody_motifs_shared.cmake")
+    set_tests_properties(cli.studio_melody_motifs_shared PROPERTIES TIMEOUT 300)  # judged by its exit code (FATAL_ERROR on any failure)
+endif()
 # MG-3743: the 57 presets that existed before industrial_metal and metal generate byte-identical seed-1 MIDI.
 add_test(NAME cli.presets_unchanged_mg3743
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DHASHES=${CMAKE_CURRENT_SOURCE_DIR}/cli/expected/presets_unchanged_mg3743/hashes.txt"
