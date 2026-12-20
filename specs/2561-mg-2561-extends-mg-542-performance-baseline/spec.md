@@ -11,6 +11,15 @@ over many edit @ performance-report [extension]. Test backlog.r8_288.ac01 [fail:
 its passed state, so this ask fails]". AC-2: "Mark host load in result and withhold performance claim; generic host
 metadata insufficient.; refusal/flag of optimisation claims from a loaded-host run".
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Can the number of edits and the sampling step be chosen per run? → A: Yes, by two optional baseline options (growth edits and growth step, defaults 120 and 20); the step must divide the edits and both are at least 1, otherwise the run is refused as a usage error (FR-002a). Tests use small counts to stay bounded.
+- Q: Which edit does each step apply, so the final song is predictable? → A: Edit i (1-based) sets the velocity of note (i - 1) mod 64 of the third track to 20 + (i mod 100); each edit is applied and saved durably before the next (FR-002).
+- Q: How does the report check tell the two formats apart? → A: By the schema value: v1 (`mg.studio.baseline.v1`) keeps the MG-542 rules; v2 (`mg.studio.baseline.v2`) adds the growth and claim rules (FR-001, FR-006).
+- Q: Is the edit-growth journey also timed like the others? → A: No; it records memory samples and its output hash only, not latency percentiles; the six MG-542 journeys keep their timing (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The report shows how memory grows across many edits (Priority: P1)
@@ -78,11 +87,14 @@ host + measured fails; claim missing fails; withheld used as a recorded baseline
 - **FR-001**: The baseline tool MUST write a new report format version that adds the edit-growth journey and the claim;
   the previous version's reports MUST remain accepted by the report check unchanged.
 - **FR-002**: The edit-growth journey MUST apply a fixed number of durable note edits (default 120) in one studio
-  session on the baseline song, taking a memory sample (resident and private bytes now, not peak) before the first edit
-  and after every fixed step (default 20) edits.
+  session on the baseline song (edit i sets the velocity of note (i - 1) mod 64 of the third track to 20 + (i mod 100),
+  applied and saved durably before the next), taking a memory sample (resident and private bytes now, not peak) before
+  the first edit and after every fixed step (default 20) edits.
+- **FR-002a**: The run MAY set the number of edits and the step; both MUST be at least 1 and the step MUST divide the
+  edits, otherwise the run is refused as a usage error before anything is measured.
 - **FR-003**: The growth record MUST state: edits, step, samples (each with its edit count, resident bytes, private
   bytes), total resident growth and total private growth (last minus first sample), and private growth per edit (total
-  divided by edits).
+  divided by edits). The journey has no latency percentiles; the six MG-542 journeys keep theirs.
 - **FR-004**: The edit-growth journey MUST check that the song after all edits equals the expected song (a content hash
   recorded as the output hash), so the measured session really applied the edits.
 - **FR-005**: Every current-format report MUST carry a claim with status "measured" or "withheld" and a reason;
