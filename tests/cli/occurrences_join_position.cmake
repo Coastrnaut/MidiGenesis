@@ -2,7 +2,7 @@
 # `target check` (research 16a). On the MG-3716 humanized fixtures: an edit elsewhere (one bass note per bar added, every
 # later attack nudged by the humanizer) keeps the talk-call hook, so lock-check passes; re-pitching the hook in place
 # changes it (exit 5, chart.lock.occurrence_changed). The same lock measures the hook in `target check`; a check with no
-# hook definition fails "hook not measured". Mismatched MIDI and usage errors are refused. Reads only; writes into DIR.
+# hook definition fails hook_not_measured (MG-3725). Mismatched MIDI and usage errors are refused. Reads only; writes into DIR.
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${DIR}")
 file(MAKE_DIRECTORY "${DIR}")
@@ -121,7 +121,7 @@ hook_gate("${report_repitch}" "fail")
 execute_process(COMMAND "${EXE}" target check "${F}/v1.mgchart" "${F}/v1.mgchart" --dialect funk --genre rnb --rules "${R}" --json
                 RESULT_VARIABLE rc OUTPUT_VARIABLE none)
 hook_gate("${none}" "fail")
-if(NOT none MATCHES "hook not measured" OR NOT rc EQUAL 5)
+if(NOT none MATCHES "hook_not_measured" OR NOT rc EQUAL 5)
     message(FATAL_ERROR "no hook definition: exit ${rc}")
 endif()
 # A lock over another file's sidecar is refused (exit 3).
