@@ -100,6 +100,10 @@ std::optional<UsageReading> typedInReading(const fs::path& run) {
     if (!j) return std::nullopt;
     UsageReading r;
     r.fiveHourPercent = (*j)["five_hour_percent"].asDouble(-1);
+    if ((*j)["five_hour_reported"].isBool() && !(*j)["five_hour_reported"].asBool(true)) {  // MG-3770: weekly-only
+        r.fiveHourReported = false;
+        r.fiveHourPercent = 0;
+    }
     r.weeklyPercent = (*j)["weekly_percent"].asDouble(-1);
     r.readAt = (*j)["read_at"].asInt(0);
     r.source = (*j)["source"].asString();
@@ -120,7 +124,9 @@ UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std:
     UsageReading r = j.value_or(UsageReading{});
     if (!j || !validateUsageReading(r).ok())
         return {"paused", "factory.usage_unknown",
-                "no valid usage reading: enter one with `factory usage --run DIR --five-hour P --weekly P`; nothing was sent"};
+                r.failureNote.empty()
+                    ? "no valid usage reading: enter one with `factory usage --run DIR --five-hour P --weekly P`; nothing was sent"
+                    : "no valid usage reading: " + r.failureNote + "; nothing was sent"};  // MG-3773
     // MG-3675 FR-010: by the per-send sequence when the reading carries one, never by whole-second times then.
     if (r.sendsSeen >= 0 ? !readingFreshBySequence(r, now, sendsStarted) : !readingFresh(r, now, lastSend))
         return {"paused", "factory.usage_stale",
@@ -267,6 +273,15 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
     if (!caps.isNull()) pin["caps"] = caps;  // MG-3656 amendment 002: part of the plan consent approves
     if (auto s = saveJson(p, pin); !s.ok()) return Result<Json>(s.error());
     if (auto s = saveJson(runDir / "status.json", Json(JsonObject{{"state", Json("planned")}})); !s.ok()) return Result<Json>(s.error());
+    {  // MG-3771: the run id, once, for a new folder only (run.json and its plan hash are unchanged)
+        const std::int64_t t = systemNow();
+        std::string compact = iso(t);
+        compact.erase(std::remove(compact.begin(), compact.end(), '-'), compact.end());
+        compact.erase(std::remove(compact.begin(), compact.end(), ':'), compact.end());
+        const Json id(JsonObject{{"schema", Json(kRunIdSchema)}, {"run_id", Json("run-" + compact + "-" + arm.label.substr(0, 12))},
+                                 {"created_utc", Json(iso(t))}});
+        if (auto s = saveJson(runDir / kRunIdFile, id); !s.ok()) return Result<Json>(s.error());
+    }
     return pin;
 }
 
@@ -314,14 +329,15 @@ Spend spendSoFar(const fs::path& runDir, double cellWorstUsdEq) {
     return sp;
 }
 
-Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now) {
-    UsageReading r{fiveHour, weekly, now, "entered"};
+Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported) {
+    UsageReading r{fiveHourReported ? fiveHour : 0.0, weekly, now, "entered"};
     if (auto v = validateUsageReading(r); !v.ok()) return v;
     if (!fs::exists(runDir / "run.json")) return Status::fail("factory.run", "not a factory run folder");
-    return saveJson(runDir / "usage.json",
-                    Json(JsonObject{{"five_hour_percent", Json(fiveHour)}, {"weekly_percent", Json(weekly)},
-                                    {"read_at", Json(now)}, {"read_at_utc", Json(iso(now))}, {"source", Json("entered")},
-                                    {"sends_seen", Json(startedSends(runDir))}}));
+    Json j(JsonObject{{"five_hour_percent", fiveHourReported ? Json(fiveHour) : Json()}, {"weekly_percent", Json(weekly)},
+                      {"read_at", Json(now)}, {"read_at_utc", Json(iso(now))}, {"source", Json("entered")},
+                      {"sends_seen", Json(startedSends(runDir))}});
+    if (!fiveHourReported) j["five_hour_reported"] = Json(false);  // MG-3770: a weekly-only reading, never 0%
+    return saveJson(runDir / "usage.json", j);
 }
 
 std::string planSha256(const Json& pin) { return sha256Hex(pin.dump()); }
@@ -381,7 +397,7 @@ Status setFlag(const fs::path& runDir, const std::string& name, bool on) {
     return saveText(runDir / name, "set by factory " + std::string(name == "STOP" ? "stop" : "pause") + "\n");
 }
 
-Result<std::vector<CellState>> cellStates(const fs::path& runDir) {
+Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Result<std::vector<CellState>>::fail("factory.run", "not a factory run folder");
     std::vector<CellState> out;
@@ -397,6 +413,14 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir) {
             s.code = r ? (*r)["code"].asString() : "";
             s.cls = r ? (*r)["class"].asString() : "";
             s.nextAction = r ? (*r)["next_action"].asString() : "";
+            const bool recovered = fs::exists(attemptDir(runDir, s.number, s.attempt) / "recovery.json");
+            if (s.state == "sending" && runnerLive && !recovered) {  // MG-3772: a live runner is sending it now
+                s.cls = "live";
+                s.code.clear();
+                s.nextAction = "the live runner is sending this cell; wait for its outcome (do not rerun)";
+                out.push_back(s);
+                continue;
+            }
             if (s.state == "sending") {
                 s.cls = "uncertain";
                 s.nextAction = "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number);
@@ -415,8 +439,10 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir) {
     return out;
 }
 
-Result<Json> runStatus(const fs::path& runDir) {
-    auto states = cellStates(runDir);
+Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness& live) {
+    if (now == 0) now = systemNow();
+    const bool runnerLive = runnerAlive(runDir, now, live).value_or(false);
+    auto states = cellStates(runDir, runnerLive);
     if (!states.ok()) return Result<Json>(states.error());
     Json st = loadJson(runDir / "status.json").value_or(Json::object());
     JsonArray cells;
@@ -431,6 +457,7 @@ Result<Json> runStatus(const fs::path& runDir) {
     for (const auto& [k, v] : counts) c[k] = Json(v);
     st["cells"] = Json(cells);
     st["counts"] = Json(c);
+    st["runner_live"] = Json(runnerLive);
     st["pause_file"] = Json(fs::exists(runDir / "PAUSE"));
     st["stop_file"] = Json(fs::exists(runDir / "STOP"));
     if (auto done = completion(runDir); done.ok())
@@ -519,7 +546,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         std::to_string(taken.value()["old_epoch"].asInt()) + " new epoch " + epoch);
     (void)recoverSending(run, now());
     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())}, {"attended", Json(opt.attended)}}));
-    (void)writeStatusTsv(run);
+    (void)writeStatusTsv(run, true);
     std::mutex beatMutex;
     std::condition_variable beatCv;
     bool beatStop = false;
@@ -528,7 +555,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         while (!beatCv.wait_for(lk, std::chrono::seconds(std::max(1, opt.heartbeatSeconds)), [&] { return beatStop; })) {
             if (superseded) break;
             if (!heartbeatRunnerLock(run, now(), owner).ok()) { superseded = true; break; }  // FR-002: never rewrite another's lock
-            (void)writeStatusTsv(run);
+            (void)writeStatusTsv(run, true);
         }
     });
     struct StopBeat {
@@ -573,6 +600,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::string version = thisBuild().engineVersion;  // "midigenesis <version>"
     if (const auto sp = version.rfind(' '); sp != std::string::npos) version = version.substr(sp + 1);
     const std::string actor = "tool:midigenesis-factory@" + version;  // §3: an actor on every record and transformation
+    // MG-3771: the run id (when the folder was planned with one) and the build that sends, for the song record header.
+    std::string runId;
+    if (auto id = loadJson(run / kRunIdFile)) runId = (*id)["run_id"].asString();
+    Json buildBlock(JsonObject{{"version", Json(version)}, {"commit", Json(thisBuild().sourceCommit)},
+                               {"binary_sha256", Json(opt.programSha256)}, {"gated", Json(!opt.gateRef.empty())}});
+    if (!opt.gateRef.empty()) buildBlock["gate_ref"] = Json(opt.gateRef);
     std::string consentReceipt = "none";  // §3: consent.receipt_id = sha256 of the consent.json bytes the run checked
     if (auto c = platform::readLimited(run / "consent.json", std::size_t{1} << 20); c.ok()) consentReceipt = "consent:" + sha256Hex(c.value());
     Json budget(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
@@ -675,6 +708,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                       {"seed", Json(cell->seed)}, {"attempt", Json(attempt)}, {"state", Json("sending")},
                                       {"request_sha256", Json(sha256Hex(texts[cell->number]))}, {"route_identity", routeIdentity},
                                       {"started_at", Json(started)}, {"started_at_utc", Json(iso(started))}});
+                if (!runId.empty()) rec["run_id"] = Json(runId);  // MG-3771
+                rec["build"] = buildBlock;
                 if (auto st = orderStamp.find(cell->number); st != orderStamp.end()) rec["order"] = st->second;  // MG-3690
                 if (!cell->anchor.isNull()) rec["anchor"] = cell->anchor;  // MG-3686
                 rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256,
@@ -759,7 +794,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
             appendEvent(run, ended, "end", cell->number, attempt, state, code);
-            (void)writeStatusTsv(run);
+            (void)writeStatusTsv(run, true);
             if (opt.print)
                 opt.print(Json(JsonObject{{"cell", Json(cell->number)}, {"attempt", Json(attempt)}, {"state", Json(state)},
                                           {"code", Json(code)}}).dump());
@@ -837,7 +872,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json(res.state)}, {"code", Json(res.code)},
                                                         {"message", Json(res.message)}, {"updated_at", Json(now())},
                                                         {"attended", Json(opt.attended)}}));
-    (void)writeStatusTsv(run);
+    (void)writeStatusTsv(run, true);
     (void)writeRunEnvelope(arm, opt, rt.identity(), now());  // MG-3679: facts only; changes no record and sends nothing
     return res;
 }

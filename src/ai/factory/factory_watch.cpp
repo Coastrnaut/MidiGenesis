@@ -213,8 +213,8 @@ void appendEvent(const fs::path& runDir, std::int64_t now, const std::string& ki
     out << iso(now) << '\t' << kind << '\t' << cell << '\t' << attempt << '\t' << clean(state) << '\t' << clean(code) << '\n';
 }
 
-Status writeStatusTsv(const fs::path& runDir) {
-    auto cells = cellStates(runDir);
+Status writeStatusTsv(const fs::path& runDir, bool runnerLive) {
+    auto cells = cellStates(runDir, runnerLive);
     if (!cells.ok()) return Status::fail(cells.error().code, cells.error().message);
     std::string t = "cell\ttitle\tstate\tclass\tattempts\tlast_change_utc\tnext_action\n";
     for (const auto& c : cells.value()) {
@@ -258,8 +258,8 @@ std::string completionLine(const Completion& c) {
 Result<WatchResult> watchOnce(const fs::path& runDir, std::int64_t now, std::int64_t stallSeconds, std::size_t offset,
                               bool stallPrinted, const Liveness& live) {
     using R = Result<WatchResult>;
-    (void)live;  // the stall rule reads files only; liveness is for the attention list
-    auto cells = cellStates(runDir);
+    // MG-3772: a cell a live runner is sending reads `sending` (in flight), not uncertain; the stall rule is unchanged.
+    auto cells = cellStates(runDir, runnerAlive(runDir, now, live).value_or(false));
     if (!cells.ok()) return R(cells.error());
     WatchResult w;
     std::map<std::string, int> counts;
@@ -300,7 +300,7 @@ Result<WatchResult> watchOnce(const fs::path& runDir, std::int64_t now, std::int
     } else if (state == "running") {
         int inFlight = 0;
         for (const auto& c : cells.value())
-            if (c.attempt > 0 && c.state == "uncertain" && c.code.empty()) ++inFlight;  // `sending` reads as uncertain
+            if (c.attempt > 0 && ((c.state == "uncertain" && c.code.empty()) || c.state == "sending")) ++inFlight;
         const std::int64_t last = lastProgress(runDir, cells.value());
         if ((waiting > 0 || inFlight > 0) && now - last >= stallSeconds) {
             w.stalled = true;
@@ -325,7 +325,7 @@ Result<WatchResult> watchOnce(const fs::path& runDir, std::int64_t now, std::int
 }
 
 Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t stallSeconds, const Liveness& live) {
-    auto cells = cellStates(runDir);
+    auto cells = cellStates(runDir, runnerAlive(runDir, now, live).value_or(false));  // MG-3772
     if (!cells.ok()) return Result<Json>(cells.error());
     auto pin = loadJson(runDir / "run.json");
     const std::string dir = "--run " + runDir.generic_string();
@@ -386,7 +386,7 @@ Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t st
         const std::int64_t last = lastProgress(runDir, cells.value());
         int inFlight = 0;
         for (const auto& c : cells.value())
-            if (c.attempt > 0 && c.state == "uncertain" && c.code.empty()) ++inFlight;
+            if (c.attempt > 0 && ((c.state == "uncertain" && c.code.empty()) || c.state == "sending")) ++inFlight;
         if (waiting + inFlight > 0 && now - last >= stallSeconds)
             add("stall", 0, "no attempt started or ended for " + std::to_string((now - last) / 60) + " minutes",
                 "read events.log; end the hung call or factory stop " + dir);

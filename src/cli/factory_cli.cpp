@@ -12,6 +12,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/factory_brief.h"
+#include "midigenesis/orchestration/factory_from_cell.h"
 #include "midigenesis/orchestration/factory_notes.h"
 #include "midigenesis/orchestration/factory_picks.h"
 #include "midigenesis/orchestration/factory_prompt.h"
@@ -39,6 +40,7 @@ int factoryUsage() {
                  "  midigenesis factory record init DIR --header FILE.json\n"
                  "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
                  "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json | --attempt ATTEMPT.json]\n"
+                 "  midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.json] [--gate-ref TEXT]\n"
                  "  midigenesis factory record check DIR [--study]\n"
                  "  midigenesis factory record show DIR\n"
                  "  midigenesis factory rebuild DIR --chart REL --midi REL --dialect funk|industrial --builder ID\n"
@@ -309,9 +311,39 @@ int cmdPrompt(const cli::ParsedOptions& o) {
     return 0;
 }
 
+// MG-3771: a replied run cell becomes a song record (header, send and result events) without hand assembly.
+int cmdFromCell(const std::vector<std::string>& args) {
+    cli::OptionTable t;
+    t.valued = {"run", "cell", "song", "pool", "gate-ref"};
+    const auto o = cli::parseOptions(args, 4, t, "factory record from-cell");
+    if (o.help) return factoryUsage();
+    if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
+    if (!o.positional.empty() || !o.values.count("run") || !o.values.count("cell") || !o.values.count("song")) return factoryUsage();
+    factory::FromCellInput in;
+    in.runDir = o.values.at("run");
+    in.songDir = o.values.at("song");
+    if (!smallInt(o.values.at("cell"), in.cell) || in.cell < 1) return factoryFail(2, "cli.usage", "--cell is a whole number from 1");
+    if (o.values.count("pool")) in.poolPath = o.values.at("pool");
+    if (o.values.count("gate-ref")) {
+        in.gateRef = o.values.at("gate-ref");
+        if (in.gateRef.empty() || in.gateRef.size() > 200 || in.gateRef.find_first_of("\r\n") != std::string::npos)
+            return factoryFail(2, "cli.usage", "--gate-ref is 1..200 characters on one line");
+    }
+    auto r = factory::recordFromCell(in);
+    if (!r) {
+        const std::string& c = r.error().code;
+        return factoryFail(c == "cli.parse" ? 4 : (c == "cli.io" || c.rfind("io.", 0) == 0) ? 3 : 5, c, r.error().message);
+    }
+    std::cout << "from-cell: cell " << in.cell << " attempt " << r.value().attempt << " header " << r.value().headerSha256 << " fallbacks "
+              << r.value().fallbacks.size() << "\n";
+    for (const auto& [field, source] : r.value().fallbacks) std::cout << "fallback " << field << ": " << source << "\n";
+    return 0;
+}
+
 int cmdRecord(const std::vector<std::string>& args) {
     if (args.size() < 5) return factoryUsage();
     const std::string action = args[3];
+    if (action == "from-cell") return cmdFromCell(args);
     cli::OptionTable t;
     if (action == "init") t.valued = {"header"};
     else if (action == "event") {
