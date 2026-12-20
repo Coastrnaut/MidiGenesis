@@ -10,4 +10,5 @@
   - section spans read `Section <label> (bars a-b)` (1-based, inclusive); the song row reads `Song`.
 - Inspector: QLabel `inspectorKeyCheck` (accessible name "Declared and estimated key"), text = the row lines joined by
   newlines, refreshed in `ContextInspectorPanel::refresh()`.
-- Empty-song state (panel headers' NoNotes rule) and the Simple page's emptied rule use `songHasContent`.
+- Empty-song state (panel headers' NoNotes rule) uses `songHasContent`. The Simple page's MG-1684 emptied rule is unchanged
+  (its actions need notes; it does not label the song empty).
