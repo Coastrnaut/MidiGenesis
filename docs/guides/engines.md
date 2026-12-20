@@ -741,6 +741,13 @@ tracks; with `--project` outputs are applied to that project's tracks (the proje
 writes the resulting composition as MIDI; `--json` prints the provenance. Exit codes: 4 parse, 5 validation, 6
 run/apply failure.
 
+After each `output ...` line the report states the lengths (`lengths <layer>: layer N notes to <bar.beat.tick>, written
+M notes to <bar.beat.tick>, region <first>-<last>`) and names every layer note that was not written because it starts
+outside the region (`dropped-addition <layer> at <bar.beat.tick> pitch <name> (<midi>) before|after the applied
+region`, at most 32 lines, then `... and N more`). When no note of a layer falls in the region, a `warning:` line says
+nothing was written. A stage whose note count rose (for example a `sequence` whose copies all start after the region)
+is visible this way (MG-2543).
+
 #### Sources
 
 Design lineage only (register): S044 (functional taxonomy of generation systems: melody, harmony, rhythm and

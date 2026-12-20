@@ -109,11 +109,23 @@ struct PipelineResult {
     const PipelineLayer* layer(const std::string& id) const;
 };
 
+// MG-2543: one layer note that applyPipeline did not write because its onset is outside the applied region.
+struct DroppedAddition {
+    Tick start = 0;
+    int pitch = 0;
+    bool after = true;  // at or after the region end; false = before the region start
+};
 struct ApplyOutputReport {
     std::string layer;
     StableId track = 0;
     bool created = false;
     std::size_t removed = 0, added = 0, dropped = 0, clipped = 0;
+    // MG-2543 (reporting only): every dropped note in layer note order (size == dropped), the layer's note count and
+    // the end of its last-ending note, the end of the last-ending written note after clipping (0 = nothing written)
+    // and the region [regionStart, regionEnd). added + dropped == layerNotes; writtenEnd <= regionEnd.
+    std::vector<DroppedAddition> droppedNotes;
+    std::size_t layerNotes = 0;
+    Tick layerEnd = 0, writtenEnd = 0, regionStart = 0, regionEnd = 0;
 };
 struct ApplyReport {
     std::vector<ApplyOutputReport> outputs;
@@ -148,5 +160,11 @@ Result<std::vector<Note>> combineRhythmPitch(const std::vector<Note>& rhythm, co
 // MG-1663: with the key that counts in `bar` (from 0), the first bar that is written.
 Context contextFromComposition(const Composition& c, int bar = 0);
 Json pipelineResultJson(const PipelineResult& r);
+// MG-2543: readable lines for one output of an apply report (specs/2543-mg-2543-extends-mg-498-before-after-note-diff/
+// contracts/pipeline-apply-report.md): a lengths line, one "dropped-addition" line per dropped note (at most
+// kApplyReportMaxDroppedLines, then a remainder line) and a warning line when the layer had notes and none was written.
+// Positions are bar.beat.tick of `tm`. Every line ends in "\n".
+inline constexpr std::size_t kApplyReportMaxDroppedLines = 32;
+std::string applyReportText(const ApplyOutputReport& o, const TimeMap& tm);
 
 }  // namespace mg::gen
