@@ -9,6 +9,20 @@
 **Input**: MG-1672 (CAP-0240 AC-1): New song on a song with unsaved changes asks whether to save, discard or cancel.
 Test `backlog.cap_0240.ac01_new_song_asks_to_save` [fail: The dirty song is discarded without asking.]
 
+## Clarifications
+
+### Session 2026-12-20
+
+Resolved by the agent with documented defaults (autonomous run, never asked; reversible).
+
+- Q: Does the same question also appear for other ways of starting a new song (the New song... wizard, the start
+  screen)? → A: No, only File > New (Ctrl+N) is in scope; the wizard opens only when no song is open, and opening and
+  importing already ask (MG-1672 is part 1 of 3 of CAP-0240).
+- Q: After Discard, is the empty song itself marked unsaved? → A: It behaves as File > New does today (an empty song
+  loaded as one step, no file path); the question is only about the earlier song.
+- Q: What happens to the earlier song's file name after Save then New? → A: The new song has no file (as today); the
+  saved file keeps the changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Do not lose my changes when I start a new song (Priority: P1)
