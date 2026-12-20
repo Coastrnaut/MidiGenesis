@@ -54,6 +54,12 @@ Ownership: `[x]` means the reviewer found the requirements-quality criterion met
 - [x] CHK025 - Is the assumption about the usage report's two lines and its 90-second limit documented? [Assumption, Spec §Assumptions]
 - [x] CHK026 - Are tests restricted to synthetic inputs with the fake program (no real Claude Code, no network, no spend)? [Assumption, Spec §Assumptions]
 
+## Scope addition (owner decision 322)
+
+- [x] CHK027 - Is the weekly-only report case specified with its record form (five_hour_percent null, five_hour_reported false) and with which guard still applies (79% weekly stop) and which does not (five-hour pause)? [Completeness, Spec §FR-013]
+- [x] CHK028 - Are the still-failing report shapes (no weekly figure, a present but malformed session line) stated, so a weekly-only plan cannot hide a broken report? [Clarity, Spec §FR-013, §FR-004]
+- [x] CHK029 - Is the studio route's behaviour for reports with a session line stated as unchanged? [Consistency, Spec §FR-013]
+
 ## Notes
 
 - Items are reviewed against spec.md, plan.md and contracts/ before `/speckit-analyze`.

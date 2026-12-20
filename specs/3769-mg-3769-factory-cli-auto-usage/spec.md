@@ -40,6 +40,12 @@ defaults), reported in the agent's summary.
   when the runner is given the fake (`--fake-claude`), the host passes the planted-report settings
   (FAKE_CLAUDE_USAGE_FIXTURE, FAKE_CLAUDE_USAGE_EXIT) to it as test settings; the real program never receives them.
 
+### Scope addition 2026-12-19 (lead decision under owner decision 322)
+
+The owner's plan has no five-hour window: its usage report shows only weekly figures ("Current week (all models)" and a
+per-model weekly line). MG-3662's parser refused a report without a "Current session" line, so `--auto-usage` would
+pause forever. FR-013 and AC-6 below make a weekly-only report a valid reading; the ledger acceptance is amended to match.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An unattended run reads its own usage (Priority: P1)
@@ -82,6 +88,25 @@ automatic.
    that send does not start; the earlier cell's record is unchanged (AC-2).
 2. **Given** a planted report with five-hour usage at or above the arm's pause limit, **When** the run reaches its next
    send, **Then** the run pauses with `cli.usage.five_hour_pause` (exit 4) and nothing is sent (AC-2).
+
+---
+
+### User Story 2b - A plan with only weekly figures (Priority: P1)
+
+**Why this priority**: the owner's own plan reports no five-hour figure (owner decision 322).
+
+**Independent Test**: plant weekly-only reports (30%, then 79%), a report without the all-models weekly line and a
+report with a malformed session line.
+
+**Acceptance Scenarios**:
+
+1. **Given** a report with "Current week (all models): 30%" and no "Current session" line, **When** a 3-cell run with
+   `--auto-usage` starts, **Then** all 3 cells are sent and each reading is recorded with five_hour_percent null and
+   five_hour_reported false (AC-6).
+2. **Given** a weekly-only report at 79%, **When** the run reaches a send, **Then** it stops with
+   `cli.usage.weekly_stop` and nothing is sent (AC-6).
+3. **Given** a report without the all-models weekly figure, or with a "Current session" line whose figure cannot be read,
+   **When** the run reaches a send, **Then** it pauses with `factory.usage_unknown` and nothing is sent (AC-6).
 
 ---
 
@@ -175,6 +200,12 @@ reader under a fake home folder holding a planted credentials canary.
   (run, rerun, interleave, plan) with `factory.route_unavailable` (exit 7) naming midigenesis_ws, and send nothing.
 - **FR-011**: `--detach` MUST pass `--auto-usage` on to the detached runner unchanged.
 - **FR-012**: The factory command's usage text and `docs/cli/README.md` MUST document the flag.
+- **FR-013 (owner decision 322)**: A usage report with a readable "Current week (all models)" figure and no
+  "Current session" line at all MUST be a valid reading without a five-hour figure: it is recorded as
+  five_hour_percent null with five_hour_reported false (in the attempt record's usage_before and usage_after and in the
+  usage-log line), the five-hour pause does not apply to it, and the 79% weekly stop still gates every send. A missing or
+  unreadable weekly figure, or a "Current session" line that is present but unreadable or outside 0..100, still fails
+  (FR-004). Readings from reports that do have a session line are unchanged, in the factory and in the studio route.
 
 ### Key Entities
 
@@ -195,6 +226,9 @@ reader under a fake home folder holding a planted credentials canary.
   `factory.usage_unknown` (AC-3).
 - **SC-004**: Without the flag, the existing typed-reading tests pass unchanged and a planted report is never read
   (0 usage-log lines) (AC-4).
+- **SC-006**: A weekly-only planted report lets a 3-cell run send 3 of 3 cells with 3 of 3 records showing the
+  five-hour figure as not reported; weekly-only at 79% starts 0 sends (weekly stop); a report without the weekly figure
+  and one with a malformed session line each start 0 sends (`factory.usage_unknown`) (AC-6).
 - **SC-005**: Under a fake home folder with a credentials canary, the canary text occurs 0 times in all output, usage-log
   lines and records, and the canary file is unchanged (AC-5).
 

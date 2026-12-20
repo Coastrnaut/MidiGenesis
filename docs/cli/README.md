@@ -679,7 +679,11 @@ nothing started) pauses the run with `factory.usage_unknown` and sends nothing; 
 report text is not a documented interface). Each report run appends one line to `usage-log.jsonl` in the run folder
 (interleave: the `--out` folder): the figures or the failure code, never the report text. Only the report's output is
 read: Claude Code's stored credentials and settings (`~/.claude`, `%APPDATA%`) are never opened. Without the flag
-nothing changes: typed `factory usage` readings only. The Qt-free `midigenesis` refuses the flag (exit 7).
+nothing changes: typed `factory usage` readings only. The Qt-free `midigenesis` refuses the flag (exit 7). A report with
+only weekly figures (plans without a five-hour window: no "Current session" line at all) is a valid reading: the
+five-hour figure is recorded as not reported (`five_hour_percent` null, `five_hour_reported` false) and the five-hour
+pause does not apply, while the 79% weekly stop does; a report without the all-models weekly figure, or with a session
+line that cannot be read, still pauses.
 
 #### Song factory: cell charge, estimate and settings (MG-3526)
 
