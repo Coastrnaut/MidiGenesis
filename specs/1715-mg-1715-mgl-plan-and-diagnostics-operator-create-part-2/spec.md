@@ -41,7 +41,7 @@ An operator with no network and no keys runs `studio song create --brief brief.j
 **Acceptance Scenarios**:
 
 1. **Given** `--lane offline --provider mock:...` (any provider other than offline), **When** the command runs, **Then** it exits 2 with `studio.usage.lane` and nothing is saved or sent.
-2. **Given** `--lane` with another value, **Then** exit 2 with `studio.usage.lane`.
+2. **Given** `--lane` with another value, **When** the command runs, **Then** it exits 2 with `studio.usage.lane` and nothing is saved.
 3. **Given** `--out-dir` with `--until` before generate, **Then** exit 2 with `studio.usage.out_dir` and nothing is saved.
 
 ### Edge Cases
@@ -55,7 +55,7 @@ An operator with no network and no keys runs `studio song create --brief brief.j
 
 ### Functional Requirements
 
-- **FR-001**: `studio song create` MUST accept `--lane offline`; another value exits 2 (`studio.usage.lane`).
+- **FR-001**: `studio song create` MUST accept `--lane offline`; another value exits 2 (`studio.usage.lane`) before anything is saved.
 - **FR-002**: With `--lane offline` a `--provider` other than `offline` MUST be refused before anything is saved (exit 2, `studio.usage.lane`); `--provider offline` is allowed.
 - **FR-003**: The result MUST carry `lane`: `name`, `stages_run` (the flow steps done up to the reached step, in order), `stages_skipped` (each `{stage, reason}`: `provider_plan_request`, `provider_plan_repair`, `role_proposals`), and `outbound_connections` 0.
 - **FR-004**: `--out-dir DIR` MUST write `DIR/song.mid` (the generated song) and `DIR/song.mgl` (its reviewed generation plan, the text the song was compiled from) when the flow reaches generate; it is refused with `--out`/`--plan-out` or with `--until` before generate (`studio.usage.out_dir`).
