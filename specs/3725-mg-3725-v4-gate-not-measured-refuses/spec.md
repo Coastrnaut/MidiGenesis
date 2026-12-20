@@ -21,8 +21,9 @@ not applied to the edit and is named instead (it does not refuse). Extends MG-37
   the synthetic test rules that configure only some gates keep working).
 - Q: Which exit code does a check refused only by `<gate>_not_measured` return? → A: 5, the existing fail code; the
   reason names the cause, so no new exit code is added.
-- Q: Does the refusal reach `editGates` (the §9 harness's edit gate)? → A: No. editGates measures edits for research
-  and keeps `not_measured`; only the v4 verdict of `target check` refuses.
+- Q: Does the refusal reach `editGates` (the edit-gate function)? → A: Superseded by research's ruling of 2026-12-20
+  (Session 2026-12-20 below): editGates never refuses an unconfigured or other unmeasured row, but a gate term lost in
+  the edit (case b) fails there exactly as in `target check`.
 
 ### Session 2026-12-19 b (research-chart2.md §25, binding)
 
@@ -48,6 +49,19 @@ not applied to the edit and is named instead (it does not refuse). Extends MG-37
   row status follows the other terms: the v1 side keeps its single-song status, the v4 side its parent-relative status;
   neither is changed by the unknown term (reversible lead decision, consistent with §25.2: 139 passes, 114 is reported
   on v1 and passes on v4).
+
+### Session 2026-12-20 (research's ruling on 9b87a68b48)
+
+- Q: Must the text output of `target check` name the unmeasured gate terms too? → A: Yes. For each side whose gate_term
+  row lists terms, one line `<side> chart.gate.gate_term not measured: <metric> (parent: measured|not measured) ...`.
+- Q: How is "every gate term unknown in the parent" made visible? → A: The gate_term row carries
+  `gate_terms_all_unmeasured: true` (on the v1 side when the parent measures none of them, on the v4 side when none is
+  applied), and the text line ends with `[gate_terms_all_unmeasured]`.
+- Q: Does case b behave differently in the edit-gate function? → A: No; there is one behaviour. §9 runs `target check`
+  itself (run.py), where case b refuses with `gate_term_not_measured` and exit 5. The edit-gate function used by factory
+  and morph previews fails the same row the same way (status fail, reason `gate_term_not_measured`, the edit zeroed);
+  it never reports that row as pass.
+- Q: Where do the per-reason refusal counts come from? → A: From research's next §9 rerun (SC-003), not this branch.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -108,8 +122,9 @@ A gate row of the v4 side is "not measured" when the check lacks what that gate 
 1. **Given** the v1 165 parents, **When** `target score` runs before and after, **Then** every result is byte-identical
    (AC-3); `target score` keeps reporting `not_measured` rows without refusing.
 2. **Given** a check, **Then** the v1 side's rows keep status `not_measured` where they did before.
-3. **Given** the edit-gates function used by the §9 harness (`editGates`), **Then** it does not refuse `not_measured` rows
-   (it is a measurement of edits, not a verdict); its gate_term row follows FR-007.
+3. **Given** the edit-gate function (`editGates`, used by factory and morph previews), **Then** it does not refuse
+   unconfigured or other `not_measured` rows, but a gate term lost in the edit (case b) fails its gate_term row with
+   `gate_term_not_measured` and zeroes the edit, as in `target check`; that row is never reported as pass.
 
 ### Edge Cases
 
@@ -117,8 +132,7 @@ A gate row of the v4 side is "not measured" when the check lacks what that gate 
 - Several gate terms with mixed cases: a moved term fails the row as `gate_term` (the moved list wins); otherwise a term
   lost in the edit refuses as `gate_term_not_measured`; terms unknown in the parent never refuse. Every unknown term is
   named.
-- editGates shares the parent-relative gate_term row: cases (a) and (c) apply there; a lost term (b) stays status
-  not_measured there, named, without refusing.
+- editGates shares the parent-relative gate_term row: cases (a), (b) and (c) behave there exactly as in `target check`.
 - Hook record present with a refused status (MG-3687): measured, unchanged.
 
 ## Requirements *(mandatory)*
@@ -132,7 +146,11 @@ A gate row of the v4 side is "not measured" when the check lacks what that gate 
   `not_configured`.
 - **FR-002**: The hook gate without any hook definition MUST give `hook_not_measured` (replacing MG-3718's text "hook
   not measured" and reason `hook`).
-- **FR-003**: `target score`, the v1 side of a check and `editGates` MUST NOT refuse a `not_measured` row; target score output stays byte-identical, and the only change to the v1 side and `editGates` is the FR-007 gate_term rule (terms named, a term unknown in the parent applied to the edit's band).
+- **FR-003**: `target score` and the v1 side of a check MUST NOT refuse a `not_measured` row, and target score output
+  stays byte-identical. The edit-gate function (`editGates`) MUST NOT refuse an unconfigured or other `not_measured`
+  row, except that its gate_term row follows FR-007 exactly as `target check` does: a gate term known in the parent and
+  unknown in the edit (case b) MUST fail that row with reason `gate_term_not_measured` and zero the edit; it MUST NEVER
+  be reported as pass. There is one case-b behaviour: `target check` (which §9 runs itself) refuses it with exit 5.
 - **FR-004**: The schema ids MUST stay `mg.target.check/1` and `mg.target.score/1`; codes stay `chart.gate.<gate>`.
 - **FR-005**: The CLI help and docs/cli/README.md MUST say that an unmeasured gate refuses with `<gate>_not_measured`.
 - **FR-006**: A check refused only by unmeasured gates MUST exit 5, as any failed check does.
@@ -143,6 +161,11 @@ A gate row of the v4 side is "not measured" when the check lacks what that gate 
   check, on the v1 and v4 sides; target score rows stay unchanged.
 - **FR-008** (research §25.5): when every credited family value of the edit equals the parent's, the v4 GRADED and CHART
   MUST equal the parent's single-song values bit for bit.
+- **FR-009** (research ruling 2026-12-20): the text output of `target check` MUST name every gate term listed under a
+  gate_term row's not_measured list, per side, with whether the parent measured it.
+- **FR-010** (research ruling 2026-12-20): when every gate term is unknown in the parent, the gate_term row MUST carry
+  `gate_terms_all_unmeasured: true` (v1 side: none measured in the parent; v4 side: none applied) and the text line MUST
+  show `[gate_terms_all_unmeasured]`; the row still does not refuse.
 
 ### Key Entities
 
@@ -161,7 +184,11 @@ A gate row of the v4 side is "not measured" when the check lacks what that gate 
   bit-equal), b (lost in the edit: `gate_term_not_measured`) and c (unknown in the parent: out of band fails, in band
   passes).
 - **SC-002**: The v1 165 `target score` results are identical before and after (combined §9 rerun record).
-- **SC-003**: The combined §9 rerun reports how many C0 and variant rows each `<gate>_not_measured` reason refuses.
+- **SC-001b**: `cli.fault_check` runs `target check` on a parent/edit pair (the edit drops the drum kit, so
+  groove.kick_bass_alignment is measured only in the parent): case b exits 5 with `gate_term_not_measured` and the text
+  names the term; the reverse pair passes the term in band; the edit checked against itself names the term on both
+  sides with `gate_terms_all_unmeasured` and does not refuse for it. The unit test shows editGates failing case b.
+- **SC-003**: The next §9 rerun (research) reports how many C0 and variant rows each `<gate>_not_measured` reason refuses.
 
 ## Assumptions
 

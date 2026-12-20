@@ -15,6 +15,9 @@ row not_measured (so the v4 switch refuses it as `gate_term_not_measured`), name
 edit → applied to the edit's own band (outside → moved list, kind "outside the band (not measured in the parent)").
 A gate row carries an optional named list that the gate table writes as the row's `not_measured` key only when set.
 `checkTarget` asks `songJson` to name the v1 side's unknown gate terms; `target score` does not, so its bytes stay.
+Research ruling 2026-12-20: case b fails the row in parentRows itself (reason `gate_term_not_measured`), so the check
+and editGates behave alike; the row carries `gate_terms_all_unmeasured` when no gate term is measured in the parent;
+`printText` in src/cli/target_cli.cpp names the listed terms per side.
 `creditFamilies` (MG-3724) returns the parent's own GRADED when every credited family value equals the parent's.
 
 ## Technical Context
