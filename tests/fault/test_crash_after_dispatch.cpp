@@ -132,6 +132,8 @@ class TestCrashAfterDispatch : public QObject {
     }
 
 private slots:
+    // MG-1938: book this check's injected faults (recovered when the check passed).
+    void cleanup() { mg::fault::faultTallyCheckEnd(QTest::currentTestFailed()); }
     void inCall() { crashAndCheck(QStringLiteral("in-call"), "dispatched"); }
     void responseBeforeReceipt() { crashAndCheck(QStringLiteral("response-before-receipt"), "completed"); }
     void receiptInTransaction() { crashAndCheck(QStringLiteral("receipt-in-transaction"), "completed"); }
@@ -216,6 +218,7 @@ private slots:
     }
 
     void cleanupTestCase() {
+        mg::fault::faultTallyWrite("test_crash_after_dispatch");  // MG-1938 fault recovery record
         const QByteArray out = allChildOutput();
         QVERIFY(!out.isEmpty());
         QVERIFY(!out.contains("Tighten the bass"));
