@@ -1110,7 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
-- 2026-12-20 03:08 EST, macOS: **Target `main` `9dd17dabc3` (ledger head `20b3522c52`, MG-3724/3725) builds clean on macOS. Full tree 3035/3038 (only the 3 known macOS-local failures). Core 1845/1846: one finding, every platform:** `core.gate_core_step_dropped_list`: `analysis.gate_not_measured_refuses` and `analysis.chart_credited_families` (new in MG-3725/3724) are dropped by the core filter but missing from `tests/governance/gate_core_step/core-step-dropped-tests.tsv`. The gate's core step runs with `-E "^(governance|docs)\."` only, which is probably why it passed there; the test fails on a full core ctest. Two rows fix it (the check passes with them here):
+- 2026-12-20 03:08 EST, macOS: **Target `main` `9dd17dabc3` (ledger head `20b3522c52`, MG-3724/3725) builds clean on macOS. Full tree 3035/3038 (only the 3 known macOS-local failures). Core 1845/1846: one finding, every platform:** `core.gate_core_step_dropped_list`: `analysis.gate_not_measured_refuses` and `analysis.chart_credited_families` (new in MG-3725/3724) are dropped by the core filter but missing from `tests/governance/gate_core_step/core-step-dropped-tests.tsv`. It fails here in the core tree's Release ctest (run with `-E "^(governance|docs)\."`, so that exclusion does not skip it); I can't tell from here why gate 1220b2 passed it. Two rows fix it (the check passes with them here):
 ```diff
 diff --git a/tests/governance/gate_core_step/core-step-dropped-tests.tsv b/tests/governance/gate_core_step/core-step-dropped-tests.tsv
 index 627891d7dc..50a4556c73 100644
