@@ -49,6 +49,8 @@ shares no code with the product, and on a small planted song the oracle returns 
   integer and one computed value, both easy to work out on paper; the working is written beside the expectation.
 - Q: Does this change any product metric or the locked CHART? → A: No. Only the test oracle and the test change; no
   product metric code, version or value moves (owner decision 325).
+- Q: What is the oracle mode called and how does it fail? → A: `mg_oracle_metric_family hand <song.json>`; exit 0
+  with the value lines, exit 2 naming the file when it cannot be read or parsed (the oracle's existing usage-error code).
 - Q: Where do the planted song and its hand values live? → A: One file under tests/oracles/metric_family/hand/, holding
   the song, the expected values, the tolerance and the working, read only by this test.
 
@@ -56,7 +58,7 @@ shares no code with the product, and on a small planted song the oracle returns 
 
 ### Functional Requirements
 
-- **FR-001**: The metric oracle MUST offer a mode that reads one planted song file and prints its family values, one
+- **FR-001**: The metric oracle MUST offer a mode (`hand <song.json>`, exit 2 on an unreadable file) that reads one planted song file and prints its family values, one
   "id<TAB>value" line each ("unknown" when not computable), using only its own code.
 - **FR-002**: `governance.oracle_independence` MUST run that mode on the planted song and compare the named values with
   the hand-worked values in the same file (exact for integers, absolute 1e-12 otherwise).
