@@ -57,7 +57,8 @@ length; check the list, check the song is unchanged after the preview, then acce
 - **FR-002**: The preview MUST remove whole sections only, never the peak and never a locked section, choosing first
   sections whose label repeats an earlier section's label (latest first), then the other sections (latest first),
   until the song is at most the target length.
-- **FR-003**: The preview MUST list the removed bars as 1-based inclusive ranges of the original song, the removed
+- **FR-003**: The preview MUST list the removed bars as 1-based inclusive ranges of the original song (ascending,
+  adjacent ranges merged), the removed
   sections (label and bars), and each track that loses notes with its name, its role and the count of notes removed.
 - **FR-004**: The preview MUST state the length before and after, in bars, where a song's length is the larger of the
   end of its last section and the bar holding the end of its last note.
@@ -69,6 +70,8 @@ length; check the list, check the song is unchanged after the preview, then acce
   section-editing refusals) MUST leave the song unchanged and name the reason.
 - **FR-008**: The studio's section inspector MUST offer the shorten preview (target length, peak, Preview, Accept) and
   show the list before Accept is enabled.
+- **FR-009**: Any change to the song after a preview MUST discard the preview in the inspector (Accept disabled, the
+  summary says the preview is out of date).
 
 ### Key Entities
 
