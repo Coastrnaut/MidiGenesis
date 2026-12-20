@@ -15,6 +15,7 @@
 //   window, text and grid in window text, the selected-note outline and the playhead in highlight; off again, or an
 //   explicit Dark choice, gives the token colours back; nothing about the pairs is saved in the settings.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <QAction>
 #include <QApplication>
 #include <QDockWidget>
@@ -117,7 +118,14 @@ void TestThemeTokens::systemContrastPairs() {
     settle();
     LayeredRollWidget* roll = w.studioShell()->layeredRoll();
     QVERIFY(roll && roll->scene());
-    // A note the roll draws in its active layer (inside the view), so its selection outline is drawn too.
+    // Show the fixture's notes (pitches 60-61 from the song start), then pick a note the roll draws in its active layer,
+    // so its selection outline is drawn too.
+    roll::Viewport vp = roll->viewport();
+    vp.width = std::max(vp.width, 800);
+    vp.height = std::max(vp.height, 400);
+    vp.scrollX = 0;
+    vp.scrollY = std::max<std::int64_t>(0, vp.rowOfPitch(61) * vp.rowHeight - vp.height / 2);
+    roll->setViewport(vp);
     StableId noteId = 0;
     for (const roll::DrawBatch& b : roll->currentDrawList().batches)
         if (b.layer == roll::DrawLayer::Active && b.kind == roll::CmdKind::Rects)
