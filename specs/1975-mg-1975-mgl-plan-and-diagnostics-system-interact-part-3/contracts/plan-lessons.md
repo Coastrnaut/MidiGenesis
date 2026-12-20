@@ -5,7 +5,7 @@ version is 2 or 3):
 
 ```
 Advisory lessons (optional advice from offline notes on symbolic songs; nobody listened, and they are not shown to
-improve songs; the plan rules above always win):
+improve songs; the plan rules above always win, and the song stays original):
 - register_floor_width: <text> (source: 4dfaf356b:docs/lab/songs2/NOTES.md)
 - ... one line per lesson, in the data-model order
 ```

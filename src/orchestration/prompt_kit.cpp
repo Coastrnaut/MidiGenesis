@@ -141,7 +141,7 @@ const char* kPlanRepairV3 =
 #define MG_LESSON_SOURCE " (source: 4dfaf356b:docs/lab/songs2/NOTES.md)"
 const char* kPlanLessonsV1 =
     "Advisory lessons (optional advice from offline notes on symbolic songs; nobody listened, and they are not shown to "
-    "improve songs; the plan rules above always win):\n"
+    "improve songs; the plan rules above always win, and the song stays original):\n"
     "- register_floor_width: " MG_LESSON_REGISTER MG_LESSON_SOURCE "\n"
     "- stacking_bands: " MG_LESSON_BANDS MG_LESSON_SOURCE "\n"
     "- extended_chords: " MG_LESSON_CHORDS MG_LESSON_SOURCE "\n"
@@ -153,13 +153,13 @@ const char* kPlanOutlineV1 =
     "This song is long, so write the plan in two steps. Now write only the outline: the complete MGL plan without any "
     "HARMONY statement. Every SECTION names the harmony it uses with HARMONY <name> inside its braces; give sections "
     "that should share chords the same name. Each HARMONY <name> { ... } statement will be asked for separately. Reply "
-    "with the outline MGL only.";
+    "with the outline MGL only; keep the music original.";
 const char* kPlanDetailV1 =
     "Here is the outline of your plan:\n"
     "{{OUTLINE}}\n"
     "\n"
     "Write only the statement HARMONY {{HARMONY_NAME}} { ... } used by: {{SECTIONS}}. Bars are separated by |. Reply "
-    "with that one MGL line only.";
+    "with that one MGL line only; keep the chords original to this song.";
 
 // ---- melody hooks (v1: MG-202 melody specialist; v2: lab K5 docs/lab/prompt-kit/05-s2-hook-themes.md) ----
 const char* kMelodySystemV1 =

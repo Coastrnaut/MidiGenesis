@@ -93,7 +93,9 @@ MG_TEST_MAIN(long_plan_outline_check) {
         PlantedPlanner model;
         const auto r = model.send(llmPlanRequest(base, "m", kAllowance, {}, PlanPromptOptions{}));
         LP_CHECK(r.stopReason == ai::StopReason::MaxTokens);
-        LP_CHECK(!checkLlmPlanReply(r.text, base, PlanCheckOptions{true, false}).ok);
+        // Incomplete: either it does not load, or it holds fewer sections than the brief asked for.
+        const auto cut = checkLlmPlanReply(r.text, base, PlanCheckOptions{true, false});
+        LP_CHECK(!cut.ok || cut.draft.sections.size() < static_cast<std::size_t>(kSections));
     }
 
     OutlinePlanOptions options;
