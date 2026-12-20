@@ -68,7 +68,7 @@ check the solo flags and the State column, then undo once and check the solo fla
 - **FR-005**: After the action, the State column MUST read "Audible" for the chosen track when it has notes and is not
   muted, and "Silent: another track is soloed" for every other unmuted track with notes.
 - **FR-006**: When the chosen track is already the only soloed track, the action MUST change nothing, add no undo step
-  and say so in the mixer status line.
+  and say "the track is already the only soloed track" in the mixer status line.
 - **FR-007**: When the chosen track does not exist, the action MUST be refused with the reason "the track no longer
   exists" and leave the song unchanged.
 - **FR-008**: The rule that decides the new solo set MUST be part of the Qt-free core (the export mixer helpers), so
