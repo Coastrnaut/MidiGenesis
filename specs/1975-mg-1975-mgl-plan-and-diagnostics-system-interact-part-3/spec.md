@@ -8,6 +8,14 @@
 
 **Input**: User description: "Prompt kit lessons: register and texture lessons. AC-4: Add the listed songs2 lessons (register floor and width per engine family, stacking bands, extended chord symbols, steps mixed with chord-tone skips, contour gestures in chant hooks) as advisory hints citing their source. The test lists each one. No claim that they improve songs." Source CAP-0412 (part 3), actor system, artifact MGL plan and diagnostics.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Where is the opt-in set? → A: A boolean `lessons` in the plan prompt options (default false); nothing else (CLI, studio) turns it on in this id.
+- Q: Where does the block go in the request? → A: Appended to the end of the system instructions after a blank line, so the rest of the instructions keep their bytes.
+- Q: Does turning lessons on change the request's prompt version? → A: No; the request records `plan.lessons` v1 in its prompt identity text only through the block itself, and the planner version stays the same.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The planning model can be shown the songs2 lessons as advice (Priority: P1)
