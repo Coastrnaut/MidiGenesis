@@ -11,6 +11,21 @@ refusal. Test backlog.cap_0329.ac01_open_older_project_later_build [fail: opens 
 portable archive second machine: archive opens with matching canonical hashes or clear refusal. Test
 backlog.cap_0329.ac02_open_portable_archive_second_machine [fail: archive opens with changed hashes and no refusal]"
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Which older stored format is tested? → A: Format version 1 (the oldest embedded one), so the open runs every later
+  format step; the same song copied from a current-format file is the source of truth.
+- Q: Which MIDI file is compared? → A: The standard MIDI file this build exports by default for each version's notes;
+  source and opened bytes must be identical.
+- Q: How is the "notes silently changed" failure planted? → A: The check's comparison is run once on a version whose
+  pitch was changed in memory after opening; it must report the mismatch (proves the comparison can fail).
+- Q: Does a changed byte inside the archive's song data count, or only the manifest? → A: Both are covered: one byte of
+  the stored song data (checksum mismatch) is the acceptance case; the manifest case stays with MG-354's tests.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song saved by an older build opens with the same music (Priority: P1)
