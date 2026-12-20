@@ -14,13 +14,20 @@ endforeach()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 
-# The example plan plus one comment line `// <pad>\n`, padded so the file has exactly `total` bytes.
+# The example plan plus one comment line `// <pad>`, padded so the file has exactly `total` bytes. The size is measured
+# on disk after a first write, because file(WRITE) on Windows may write each line end as CR LF.
 file(READ "${PLAN}" base)
-string(LENGTH "${base}" base_bytes)  # string(LENGTH) counts bytes
 function(write_padded name total)
-    math(EXPR pad "${total} - ${base_bytes} - 4")
+    set(path "${WORK}/${name}.mgl")
+    file(WRITE "${path}" "${base}// \n")
+    file(SIZE "${path}" empty_bytes)
+    math(EXPR pad "${total} - ${empty_bytes}")
     string(REPEAT "x" ${pad} fill)
-    file(WRITE "${WORK}/${name}.mgl" "${base}// ${fill}\n")
+    file(WRITE "${path}" "${base}// ${fill}\n")
+    file(SIZE "${path}" got)
+    if(NOT got EQUAL total)
+        message(FATAL_ERROR "plan_size_parity.cmake: ${name}.mgl is ${got} bytes, expected ${total}")
+    endif()
 endfunction()
 write_padded(at-limit 262144)
 write_padded(over-limit 262145)
