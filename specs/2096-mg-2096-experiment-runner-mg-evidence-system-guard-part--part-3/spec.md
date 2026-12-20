@@ -32,6 +32,9 @@ Autonomous defaults (reversible decisions; nobody was asked).
   like the other package rules.
 - Q: Does this change the package itself? → A: No; the current install rules already ship none of these, so a real package
   still passes. Only planted packages are used in the tests.
+- Q: How is the acceptance test run? → A: As the check's own planted self-test (`mg_repo_check check-package --self-test`),
+  which builds each planted package in a scratch folder and expects its exit code and lines; the acceptance CTest name
+  runs that self-test, so the rule is proven by the same program a release uses.
 
 ## User Scenarios & Testing *(mandatory)*
 
