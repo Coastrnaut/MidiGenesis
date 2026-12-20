@@ -19,7 +19,7 @@
 
 - [X] T004 Register CTest backlog.cap_0272.ac02_job_limit_in_presets in tests/build.cmake (PASS_REGULAR_EXPRESSION "job limits in presets: OK", TIMEOUT 120)
 - [X] T005 [P] Add the sorted row to tests/governance/gate_core_step/core-step-dropped-tests.tsv and add `preset_job_limits_test.cmake` to a reviewed entry in tests/r6/end_user_paths/honesty-reasons.json
-- [ ] T006 Reconfigure and run the new test plus governance.r6_test_honesty, governance.cmake_script_policy and the gate_core_step dropped-list checks; record results
+- [X] T006 Reconfigure and run the new test plus governance.r6_test_honesty, governance.cmake_script_policy and the gate_core_step dropped-list checks; record results
 
 ## Dependencies
 

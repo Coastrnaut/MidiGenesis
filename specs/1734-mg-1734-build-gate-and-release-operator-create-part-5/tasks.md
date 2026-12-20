@@ -28,7 +28,7 @@
 
 - [X] T007 Register CTest backlog.cap_0270.ac05_packaged_start_smoke in tests/repo_check/batches/r6-281.cmake (PASS_REGULAR_EXPRESSION "packaged start smoke: OK", TIMEOUT 300) and add it to the Windows-only entry in tests/windows_only.cmake with its reason
 - [X] T008 [P] Add the sorted row to tests/governance/gate_core_step/core-step-dropped-tests.tsv and a reviewed entry for `cap0270-packaged-start-smoke.cmake` in tests/r6/end_user_paths/honesty-reasons.json
-- [ ] T009 Reconfigure, build mg_repo_check and mg_package_standin, run the new test, governance.r6_install_without_python, governance.r6_test_honesty and core/governance gate_core_step checks; record results
+- [X] T009 Reconfigure, build mg_repo_check and mg_package_standin, run the new test, governance.r6_install_without_python, governance.r6_test_honesty and core/governance gate_core_step checks; record results
 
 ## Dependencies
 

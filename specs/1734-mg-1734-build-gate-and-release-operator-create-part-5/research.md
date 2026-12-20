@@ -18,3 +18,10 @@
 - Decision: register in `tests/repo_check/batches/r6-281.cmake`; Windows-only entry; core-step dropped row (the name
   does not match the core filter and the Qt-free build registers it); honesty entry keyed by the script name.
 - Rationale: the governance checks named in the agent brief (dropped list, test honesty, cmake script policy).
+
+## R4 Observation from the first run (2026-12-20)
+- The package check starts each program through `cmake -E env`, which reports an abnormal end such as 0xC0000135 as
+  exit 1 (a direct `execute_process` reports `Exit code 0xc0000135`). The start still fails and is reported with its
+  stderr, which is what AC-5's fail clause needs; only the status number is lost. The test accepts 1 or the status.
+- Follow-up candidate for the lead (not in this feature, FR-006 forbids changing the package check): pass the status
+  through so a loader error is named as such in the FAIL line.
