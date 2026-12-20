@@ -144,12 +144,12 @@ else()
     check_report("mgl" "${_out}" "tempo|met|90;genre|unmeasured|pop;tempo|unmeasured|100 bpm")
 endif()
 
-# 5. Bad asks values are refused (exit 5), never dropped.
+# 5. Bad asks are refused (a wrong type exit 4, a bad value exit 5), never dropped.
 foreach(_bad [=[{"asks": "dreamy"}]=] [=[{"asks": []}]=] [=[{"asks": ["  "]}]=] [=[{"asks": [3]}]=])
     file(WRITE "${WORK}/bad.json" "${_bad}")
     execute_process(COMMAND "${CLI}" adherence "${WORK}/song.mid" --brief "${WORK}/bad.json"
                     RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
-    if(NOT _rc EQUAL 5 OR NOT _err MATCHES "adherence\\.brief\\.(type|value)")
+    if(NOT (_rc EQUAL 4 AND _err MATCHES "adherence\\.brief\\.type") AND NOT (_rc EQUAL 5 AND _err MATCHES "adherence\\.brief\\.value"))
         fail("bad asks ${_bad}: rc ${_rc} ${_err}")
     endif()
 endforeach()

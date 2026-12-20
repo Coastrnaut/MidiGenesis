@@ -17,7 +17,7 @@ evaluate.adherence (`adherence` object). Additive: the existing `schema`, `sourc
 ```
 
 Brief JSON field (midigenesis.brief/1): `asks`: array of 1..64 strings (1..200 characters each), free-text asks with no
-metric; each is listed as unmeasured. Errors: `adherence.brief.type`, `adherence.brief.value` (CLI exit 5 as for other
+metric; each is listed as unmeasured. Errors: `adherence.brief.type`, `adherence.brief.value` (CLI exit 4 for a wrong type and 5 for a bad value, as for other
 brief field errors).
 
 Unmeasured asks and reasons:

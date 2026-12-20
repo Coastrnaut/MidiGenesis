@@ -47,7 +47,9 @@ StyleProfile deriveStyleProfile(const std::vector<StyleSource>& sources) {
         const int bars = notes == 0 ? 0 : c.timeMap.tickToBar(end > 0 ? end - 1 : 0).bar + 1;
         densities.push_back(bars > 0 ? double(notes) / bars : 0.0);
         if (hasPitched(c)) {
-            const std::string k = gen::keyText(estimateKey(c, KeyEvidence::NotesOnly).key);
+            Composition pitched = c;  // drum tracks (channel 10) are left out of the key estimate
+            std::erase_if(pitched.tracks, [](const Track& t) { return t.channel == 9; });
+            const std::string k = gen::keyText(estimateKey(pitched, KeyEvidence::NotesOnly).key);
             if (keyCount[k]++ == 0) keyOrder.push_back(k);
         }
     }
@@ -79,7 +81,7 @@ Json styleProfileJson(const StyleProfile& p) {
         {"sources", Json(std::move(sources))},
         {"defaults", Json(std::move(defaults))},
         {"method", Json("Simple statistics of the listed files: tempo minimum, maximum and median (lower middle) of each file's "
-                        "first tempo; the most frequent key estimated from the notes of each file; the median notes per bar; the "
+                        "first tempo; the most frequent key estimated from the notes of each file (drum tracks left out); the median notes per bar; the "
                         "most used non-drum instrument programs by note count. No model is trained and no weights are stored. "
                         "generate --style-profile applies the tempo and key; density and programs are recorded only.")}});
 }

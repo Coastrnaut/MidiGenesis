@@ -17,7 +17,7 @@
 - [ ] T003 [US1] In adherenceBriefFromJson (src/analysis/adherence/brief_parse.cpp) accept the field `asks` (refuse non-array or non-string with adherence.brief.type; count outside 1..64 or a trimmed length outside 1..200 with adherence.brief.value) and add unmeasured asks: prompt mood, plan mood, plan themes, each `asks` entry, role_ranges, chromaticism (data-model.md reasons)
 - [ ] T004 [US1] In adherenceBriefFromMgl (src/analysis/adherence/brief_parse.cpp) add unmeasured asks for GENRE, SCALE and every TEMPO/METER after the first; keep the empty-brief refusal computed before them (MGL-only labels stay refused)
 - [ ] T005 [US1] In briefAdherenceJson (src/analysis/adherence/brief_parse.cpp) add the `asks` part after `structure`: prompt rows, structure rows (key "not run" → unmeasured), unmeasured rows, totals met/not_met/unmeasured/total and the note; prompt/structure parts unchanged
-- [ ] T006 [US1] Write tests/cli/adherence_unmeasured.cmake (prompt "a dreamy ambient piece in C major at 90 bpm"; JSON brief with asks, role_ranges, chromaticism; MGL brief with GENRE and two TEMPO statements; bad asks value exit 5) and register `cli.adherence.unmeasured_listed` in tests/cli/CMakeLists.txt
+- [ ] T006 [US1] Write tests/cli/adherence_unmeasured.cmake (prompt "a dreamy ambient piece in C major at 90 bpm"; JSON brief with asks, role_ranges, chromaticism; MGL brief with GENRE and two TEMPO statements; bad asks: a wrong type exit 4, a bad value exit 5) and register `cli.adherence.unmeasured_listed` in tests/cli/CMakeLists.txt
 
 ## Phase 4: User Story 2 - existing readers unchanged (P2)
 

@@ -69,7 +69,7 @@ if(NOT rc EQUAL 5 OR EXISTS "${WORK}/p1.json")
 endif()
 
 # 4. generate takes tempo and key from the profile; an explicit --tempo wins.
-execute_process(COMMAND "${CLI}" generate --preset pop --seed 3 --bars 8 --style-profile "${WORK}/profile.json" --out "${WORK}/song.mid"
+execute_process(COMMAND "${CLI}" generate --preset pop --seed 3 --style-profile "${WORK}/profile.json" --out "${WORK}/song.mid"
                 RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
 if(NOT rc EQUAL 0 OR NOT o MATCHES "style profile: tempo 100, key E:major")
     fail("generate with profile: exit ${rc}: ${o} ${e}")
@@ -79,7 +79,7 @@ else()
         fail("generated song tempo not 100: ${a} ${e}")
     endif()
 endif()
-execute_process(COMMAND "${CLI}" generate --preset pop --seed 3 --bars 8 --tempo 80 --style-profile "${WORK}/profile.json" --out "${WORK}/song2.mid"
+execute_process(COMMAND "${CLI}" generate --preset pop --seed 3 --tempo 80 --style-profile "${WORK}/profile.json" --out "${WORK}/song2.mid"
                 RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
 if(NOT rc EQUAL 0 OR NOT o MATCHES "style profile: key E:major \\(from" OR o MATCHES "tempo 100")
     fail("explicit --tempo did not win: ${o} ${e}")

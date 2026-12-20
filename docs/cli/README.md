@@ -2782,7 +2782,7 @@ MG-1440. `--declare-own-files` states that you own the MIDI files in DIR or may 
 before any file is read (it is recorded, not verified). Every `.mid`/`.midi` file directly in DIR (at most 500) is read
 and the profile (`midigenesis.style_profile/1`) records each file's name and SHA-256, the declaration, and simple
 statistics as defaults: tempo minimum, maximum and median (lower middle) of the files' first tempos; the most frequent
-key estimated from the notes; the median notes per bar; up to 8 non-drum instrument programs by note count. No model is
+key estimated from the notes (drum tracks left out); the median notes per bar; up to 8 non-drum instrument programs by note count. No model is
 trained and no weights are stored. The profile is written only after every file was read. Exit 2 usage (also without
 the declaration), 3 unreadable folder or file, 4 invalid MIDI file, 5 no MIDI file or more than 500.
 
