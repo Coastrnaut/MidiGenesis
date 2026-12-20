@@ -1,0 +1,30 @@
+{
+  "alternative" : "two-sided",
+  "estimable" : true,
+  "method" : "wilcoxon_signed_rank_exact",
+  "n" : 5,
+  "p" : 0.125,
+  "p_greater" : 0.0625,
+  "p_less" : 0.96875,
+  "p_two_sided" : 0.125,
+  "pairs" : 6,
+  "rank_biserial_pratt" : 0.80000000000000004,
+  "schema" : "mg.stats.paired/1",
+  "test" : "wilcoxon",
+  "test_result" : 
+  {
+    "exact" : true,
+    "min_attainable_p" : 0.0625,
+    "n" : 5,
+    "p_greater" : 0.0625,
+    "p_less" : 0.96875,
+    "p_two_sided" : 0.125,
+    "pairs" : 6,
+    "ties" : false,
+    "w_minus" : 2.0,
+    "w_plus" : 18.0,
+    "zeros" : 1
+  },
+  "zero_method" : "pratt",
+  "zeros" : 1
+}

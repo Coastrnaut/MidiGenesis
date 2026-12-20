@@ -212,7 +212,7 @@ CatalogInfo pairedCatalog() {
         "reps": {"type": "integer", "minimum": 1},
         "tost_margin": {"type": "number", "minimum": 0, "description": "a positive number (0 is refused)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "test", "method", "alternative", "n", "pairs", "zeros", "test_result", "estimable"],
-        "description": "Keys outside the schema subset: p_two_sided, p_greater, p_less, p (always present; each a number, or null when not estimable; p_greater and p_less are null for the permutation test); MG-1919: exactly one of rank_biserial (zero_method other than pratt, and the permutation test) and rank_biserial_pratt (zero_method pratt), each (W+ - W-)/(W+ + W-) over the non-zero differences with mid-ranks, a number or null when W+ + W- = 0.",
+        "description": "Keys outside the schema subset: p_two_sided, p_greater, p_less, p (always present; each a number, or null when not estimable; p_greater and p_less are null for the permutation test), rank_biserial (MG-1919: zero_method other than pratt, and the permutation test; the rank-biserial correlation [W+ - W-] / [W+ + W-] over the non-zero differences with mid-ranks; a number, or null when W+ + W- = 0), rank_biserial_pratt (zero_method pratt; exactly one of the two keys is present).",
         "properties": {
         "schema": {"type": "string", "enum": ["mg.stats.paired/1"]},
         "test": {"type": "string", "enum": ["wilcoxon", "sign", "permutation"]},

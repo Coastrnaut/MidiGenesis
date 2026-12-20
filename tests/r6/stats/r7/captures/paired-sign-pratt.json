@@ -8,6 +8,7 @@
   "p_less" : 0.92700195312499845,
   "p_two_sided" : 0.38769531250000333,
   "pairs" : 12,
+  "rank_biserial_pratt" : 0.46666666666666667,
   "schema" : "mg.stats.paired/1",
   "test" : "sign",
   "test_result" : 

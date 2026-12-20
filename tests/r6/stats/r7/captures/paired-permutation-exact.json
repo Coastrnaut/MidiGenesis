@@ -8,6 +8,7 @@
   "p_less" : null,
   "p_two_sided" : 0.125,
   "pairs" : 6,
+  "rank_biserial" : 0.8666666666666667,
   "schema" : "mg.stats.paired/1",
   "test" : "permutation",
   "test_result" : 
