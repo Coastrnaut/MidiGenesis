@@ -148,6 +148,14 @@ Result<Json> cmdPaired(Invocation& inv) {
             r["reason"] = "no units";
         else if (zeros == static_cast<std::int64_t>(d.size()))
             r["reason"] = "no non-zero differences";
+        // MG-1919: matched-pairs rank-biserial r = (W+ - W-)/(W+ + W-) over the non-zero differences (mid-ranks);
+        // the Pratt zero method names it rank_biserial_pratt. Null when W+ + W- = 0 (reason above).
+        {
+            const bool pratt = zeroMethod == "pratt" && test != "permutation";
+            const xstats::SignedRanks sr = xstats::signedRanks(d, pratt ? "pratt" : "wilcox");
+            const double total = sr.wPlus + sr.wMinus;
+            r[pratt ? "rank_biserial_pratt" : "rank_biserial"] = total > 0 ? Json(xstats::rankBiserial(sr)) : Json();
+        }
         if (p["hl"].asBool())
             r["hl"] = haveClusters ? xstats::hodgesLehmannClustered(clusters, resamples, seed, level) : xstats::hodgesLehmann(diffs, resamples, seed, level);
         if (p.contains("mde_power")) {
@@ -204,7 +212,7 @@ CatalogInfo pairedCatalog() {
         "reps": {"type": "integer", "minimum": 1},
         "tost_margin": {"type": "number", "minimum": 0, "description": "a positive number (0 is refused)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "test", "method", "alternative", "n", "pairs", "zeros", "test_result", "estimable"],
-        "description": "Keys outside the schema subset: p_two_sided, p_greater, p_less, p (always present; each a number, or null when not estimable; p_greater and p_less are null for the permutation test).",
+        "description": "Keys outside the schema subset: p_two_sided, p_greater, p_less, p (always present; each a number, or null when not estimable; p_greater and p_less are null for the permutation test); MG-1919: exactly one of rank_biserial (zero_method other than pratt, and the permutation test) and rank_biserial_pratt (zero_method pratt), each (W+ - W-)/(W+ + W-) over the non-zero differences with mid-ranks, a number or null when W+ + W- = 0.",
         "properties": {
         "schema": {"type": "string", "enum": ["mg.stats.paired/1"]},
         "test": {"type": "string", "enum": ["wilcoxon", "sign", "permutation"]},

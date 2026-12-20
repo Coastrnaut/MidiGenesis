@@ -1,12 +1,18 @@
 {
  "schema": "mg.oracle.stats.parity_cases/1",
- "note": "MG-1048 three-way parity cases: every MG-721 reference case of the 13 oracle methods with an MG-721 file, plus R7 captures and test_stats_parity synthetic cases. One product call per entry; rows map product result paths to oracle fields. Bootstrap rows compare the estimate only: the product exports no resample indices (research R10). bca_ci and hodges_lehmann_ci have no product counterpart rows (PROTOCOL.md Not in the oracle). MG-1083j: association rows of spearman, mann_whitney_auc, cliffs_delta, cluster_mean_t, cohen_kappa; mcnemar_odds_ratio and newcombe_unpaired_score rows on the paired and independent proportion entries; a power group (design_effect, effective_n); spearman bootstrap row compares the estimate only. MG-1083k: paired permutation rows (exact branch, at most 16 non-zero differences; the sampled branch is not compared, research R10), power rows of power_mcnemar and the wilson, newcombe and spearman half-widths, association known-groups rows (estimate only, research R10). MG-1129: the product's default paired rows compare with newcombe_paired_score_m8 (Newcombe 1998 method 8, plain phi); newcombe_m10/* entries call the command with newcombe_method 10 and compare with newcombe_paired_score (method 10, corrected phi), phi included.",
+ "note": "MG-1048 three-way parity cases: every MG-721 reference case of the 13 oracle methods with an MG-721 file, plus R7 captures and test_stats_parity synthetic cases. One product call per entry; rows map product result paths to oracle fields. Bootstrap rows compare the estimate only: the product exports no resample indices (research R10). bca_ci and hodges_lehmann_ci have no product counterpart rows (PROTOCOL.md Not in the oracle). MG-1083j: association rows of spearman, mann_whitney_auc, cliffs_delta, cluster_mean_t, cohen_kappa; mcnemar_odds_ratio and newcombe_unpaired_score rows on the paired and independent proportion entries; a power group (design_effect, effective_n); spearman bootstrap row compares the estimate only. MG-1083k: paired permutation rows (exact branch, at most 16 non-zero differences; the sampled branch is not compared, research R10), power rows of power_mcnemar and the wilson, newcombe and spearman half-widths, association known-groups rows (estimate only, research R10). MG-1129: the product's default paired rows compare with newcombe_paired_score_m8 (Newcombe 1998 method 8, plain phi); newcombe_m10/* entries call the command with newcombe_method 10 and compare with newcombe_paired_score (method 10, corrected phi), phi included. MG-1919: paired rank_biserial rows (wilcox with ties, one zero under wilcox and Pratt) and one planted rank_biserial value.",
  "planted": [
   {
    "group": "paired",
    "entry": "wilcoxon/diffs_0",
    "path": "test_result/p_two_sided",
    "value": 0.5123
+  },
+  {
+   "group": "paired",
+   "entry": "rank_biserial/ties",
+   "path": "rank_biserial",
+   "value": 0.5
   },
   {
    "group": "proportion",
@@ -6947,6 +6953,118 @@
       }
      },
      "name": "synthetic/permutation_float_tie"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "rank_biserial/ties",
+   "source": "MG-1919 hand-worked (contract goldens rank_biserial.json)",
+   "params": {
+    "diffs": [
+     1,
+     1,
+     -1,
+     2
+    ]
+   },
+   "rows": [
+    {
+     "method": "rank_biserial",
+     "args": {
+      "diffs": [
+       1,
+       1,
+       -1,
+       2
+      ]
+     },
+     "fields": {
+      "rank_biserial": {
+       "path": "rank_biserial",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rank_biserial/ties"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "rank_biserial/one_zero_wilcox",
+   "source": "MG-1919 hand-worked (contract goldens rank_biserial.json)",
+   "params": {
+    "diffs": [
+     0.4,
+     -0.1,
+     0.7,
+     0.2,
+     0.0,
+     0.5
+    ]
+   },
+   "rows": [
+    {
+     "method": "rank_biserial",
+     "args": {
+      "diffs": [
+       0.4,
+       -0.1,
+       0.7,
+       0.2,
+       0.0,
+       0.5
+      ]
+     },
+     "fields": {
+      "rank_biserial": {
+       "path": "rank_biserial",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rank_biserial/one_zero_wilcox"
+    }
+   ]
+  },
+  {
+   "group": "paired",
+   "command": "paired",
+   "name": "rank_biserial/one_zero_pratt",
+   "source": "MG-1919 hand-worked (contract goldens rank_biserial.json)",
+   "params": {
+    "diffs": [
+     0.4,
+     -0.1,
+     0.7,
+     0.2,
+     0.0,
+     0.5
+    ],
+    "zero_method": "pratt"
+   },
+   "rows": [
+    {
+     "method": "rank_biserial",
+     "args": {
+      "diffs": [
+       0.4,
+       -0.1,
+       0.7,
+       0.2,
+       0.0,
+       0.5
+      ],
+      "zero_method": "pratt"
+     },
+     "fields": {
+      "rank_biserial": {
+       "path": "rank_biserial_pratt",
+       "tol": "rel:1e-12"
+      }
+     },
+     "name": "rank_biserial/one_zero_pratt"
     }
    ]
   },
