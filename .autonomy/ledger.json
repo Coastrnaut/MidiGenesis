@@ -191514,9 +191514,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3772",
+      "name": "Factory status: a cell being sent by a live run shows sending (live), not uncertain",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3769"
+      ],
+      "slug": "mg-3772-factory-status-live-send",
+      "spec_path": "specs/3772-mg-3772-factory-status-live-send",
+      "scope": "factory status (and watch) read from another process show a cell whose record says sending while the run's lock or runner process is alive as 'sending (live)', with no rerun advice; only a sending cell with no live runner is 'uncertain' with the rerun hint. factory rerun refuses a cell while the run is live",
+      "acceptance": "AC-1: planted run folder with a held run lock and a sending cell: status prints sending (live) and no rerun hint. AC-2: same folder with the lock released and no runner: uncertain with the rerun hint, unchanged. AC-3: factory rerun --cell N on a live run is refused and sends nothing. AC-4: nothing is sent by any test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T06:50:40+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-20 under decision 322: Music saw uncertain + rerun advice for live F200 sends (double-send risk)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T06:13:49+00:00",
+  "updated_utc": "2026-12-20T06:51:27+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -191732,7 +191760,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2485,
+    "count": 2486,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
