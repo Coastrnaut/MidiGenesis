@@ -32,4 +32,4 @@
 ## Notes
 
 - Product-facing names (the operation `adjust_track`, the review source `plan`, the test `mgl.instrument_name_follows_program`) are part of the
-  contract, not implementation details. FR-008 (Qt-free core) is constitution-mandated.
+  contract, not implementation details. FR-006 (Qt-free core) is constitution-mandated.
