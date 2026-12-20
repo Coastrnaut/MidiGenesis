@@ -174,6 +174,8 @@ envelope.json naming the made build, then run from-cell with and without `--gate
   `factory.from_cell_pool`.
 - A sheet file arm (`sheet` ending in `.json`): the sheet is read relative to the run folder's parent folder and must
   hash to the arm's sheet_sha256; else `factory.from_cell_prompt`.
+- A sent-brief arm (MG-3654 amendment 007) re-assembles from the sent brief, not the pool, so its prompt check fails
+  and the cell is refused with `factory.from_cell_prompt`; such runs keep the reference script until a later id.
 - Interleaved runs: each run folder of an interleave is planned separately and gets its own run id.
 
 ## Requirements *(mandatory)*
@@ -196,17 +198,19 @@ envelope.json naming the made build, then run from-cell with and without `--gate
 - **FR-004**: from-cell MUST refuse, exit 5 and write nothing when: the cell is not in run.json; it has no attempt; the
   latest attempt's state is not replied, class not ok, bench state not done or bench reached_model not true; the
   attempt is a mock or its mock flag is not false; the send identity is void or names a void rule; plugins were loaded;
-  the attempt's cell differs; (`factory.from_cell_refused`) — or the arm route is not cli (`factory.from_cell_route`).
+  the attempt's cell differs (all `factory.from_cell_refused`); or the arm route is not cli (`factory.from_cell_route`).
 - **FR-005**: from-cell MUST re-assemble the prompt from the arm's sheet and the pool brief and refuse
   (`factory.from_cell_prompt`, exit 5, nothing written) unless the manifest's user sha256 equals the plan row's
   request_sha256, its system sha256 equals the plan row's system_sha256 (or both are absent), and its brief sha256
-  equals the pool brief's sha256. It MUST also refuse when request.txt, system.txt or reply.txt do not hash to the
-  recorded request, system and reply sha256.
+  equals the pool brief's sha256. It MUST also refuse (`factory.from_cell_refused`, exit 5, nothing written) when
+  request.txt, system.txt or reply.txt do not hash to the recorded request, system and reply sha256. A pool that is not
+  an mg.factory.pool/1 pool or has no brief N is refused with `factory.from_cell_pool` (exit 5).
 - **FR-006**: The send event's time MUST be the attempt's send time and the result event's time the attempt's reply
   time (ended_at_utc), not the time the command runs (AC-3).
 - **FR-007 (fallbacks for older folders)**: When the attempt lacks a field, from-cell MUST use: run_id → run.json label;
   build.version and build.commit → envelope.json builds.made.id; build.binary_sha256 → bench.settings.binary_sha256;
-  build.gated/gate_ref → `--gate-ref` (gated true) or gated false when not given; send time → started_at (epoch) or
+  build.gated/gate_ref (when the attempt has no build block or records gated false) → `--gate-ref` (gated true) or
+  gated false when not given (a recorded gated true is kept and `--gate-ref` ignored); send time → started_at (epoch) or
   the current time; reply time → ended_at (epoch) or the current time. Each such field MUST be listed in from_cell
   (AC-4). With neither a build block nor a readable envelope build, it refuses with `factory.from_cell_build`.
 - **FR-008**: The runner (`midigenesis_ws factory plan`, `run`, `rerun`, `interleave`, and the studio run page through
@@ -219,6 +223,8 @@ envelope.json naming the made build, then run from-cell with and without `--gate
   folder (AC-5).
 - **FR-011**: Nothing is written on any refusal; a failure after the first write MUST remove the song folder this
   command created (it was absent or empty before).
+- **FR-013**: No secret is read or written: the header and both events pass the record's existing secret scan
+  (MG-3659 `factory.record_secret`), and from-cell reads only the run folder files named in FR-001 and the pool.
 - **FR-012**: The factory command's usage text and the factory section of `docs/cli/README.md` MUST document
   from-cell and `--gate-ref`.
 
