@@ -1703,7 +1703,7 @@ if(NOT DEFINED GATE_REPO OR GATE_REPO STREQUAL "")
     get_filename_component(GATE_REPO "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 endif()
 
-# Chore C12: while a gate runs, agents get only GATE_SLOTS (default 3) of the 4 build tokens (cmake/build_token.cmake
+# Chore C12: while a gate runs, builds get GATE_SLOTS (default 4) of the 6 build tokens in total (cmake/build_token.cmake
 # probes this lock). The gate holds <token dir>/gate.lock for as long as this process runs (run: the whole gate;
 # workflow prepare/step: each step) and the operating system releases it when the process ends. It never waits: a lock
 # already held (a second gate) or no token dir found just continues. The token dir is GATE_TOKEN_DIR, else
