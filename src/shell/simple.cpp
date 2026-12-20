@@ -109,6 +109,13 @@ void FirstSongFlow::playbackUnavailable(std::string_view reason) {
     playbackReason_ = std::string(reason);
 }
 
+void FirstSongFlow::songEmptied() {  // MG-1684
+    if (state_ != FlowState::Created && state_ != FlowState::Listened) return;
+    state_ = hasBrief_ ? FlowState::Ready : FlowState::Empty;
+    noPlayback_ = false;
+    playbackReason_.clear();
+}
+
 NextAction FirstSongFlow::next() const {
     switch (state_) {
         case FlowState::Empty: return {"describe", "Describe your song", false};
