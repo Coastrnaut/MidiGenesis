@@ -9,7 +9,7 @@
 
 ## Phase 2: User Story 1 - A chord sketch is not an empty song (P1)
 
-- [ ] T003 [US1] Use `shell::songHasContent` for the NoNotes empty state in src/gui/panel_help.cpp and for the emptied rule in src/gui/simple_compose_page.cpp
+- [ ] T003 [US1] Use `shell::songHasContent` for the NoNotes empty state in src/gui/panel_help.cpp (the Simple page's MG-1684 emptied rule keeps counting notes: its Listen and Export MIDI actions need notes, and it never labels the song empty)
 - [ ] T004 [US1] Offscreen slot `chordOnlySongNotEmpty` (chords-only song: no panel header shows the empty-song state; an empty song still does) in tests/gui/test_song_content_key.cpp, registered as `backlog.cap_0247.ac06_chord_only_song_not_empty` in tests/qt/CMakeLists.txt
 
 ## Phase 3: User Story 2 - Declared and estimated key side by side (P1)
