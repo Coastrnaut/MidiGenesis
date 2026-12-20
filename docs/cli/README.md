@@ -730,6 +730,15 @@ failed cell and the run-level items (no consent, no fresh usage reading, a pilot
 a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
 them.
 
+A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
+process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as
+held), `status`, `watch`, `status --attention` and the runner's own `status.tsv` show a cell whose latest attempt is
+still sending as `sending (live)` (JSON: state `sending`, class `live`, next action "the live runner is sending this
+cell; wait for its outcome (do not rerun)"). It is not listed as needing a person, `watch` counts it in flight for the
+stall alarm, and `status --json` gains `runner_live`. Only with no live runner does such a cell read uncertain with the
+`factory rerun --cell N` advice, as before. `factory rerun` on a run whose runner is alive is refused
+(`factory.runner_busy`) before anything is sent.
+
 Unattended safeguards (MG-3675). Each lock take raises an ownership `epoch` in `runner.lock`; a stale claim is taken by a
 rename that only one runner can win, and the lock is read back before any send. A runner whose lock now names another
 owner sends nothing more, never heartbeats, removes or rewrites that lock, and stops (`factory.runner_superseded`, exit 5).
