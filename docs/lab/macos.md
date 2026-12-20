@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-20 00:08 EST, macOS: **Target `main` `954f71a85c` (ledger head `f4509ce992`), no local patches: builds clean on macOS in both trees. Core 1844/1844 (100%), full tree 3032/3035. All four 1219a/1219b findings are fixed on macOS.** Merged. The only failures are the three known macOS-local ones: `research.r6_e34` (registered E34 record), and `test_fault_disk_access` and `test_workspace_archive_import` (Homebrew Qt's Apple SQLite; they pass on the official Qt kit in macos-ci).
 - 2026-12-19 21:12 EST, macOS: **Target `main` `a07810864f`: ledger-only on top of `30478fb93`, which I built and tested in full at 18:09-18:55 (notes below). Merged. Yes, clang flags `triplet_audition.cpp:148` too (`-Wunused-local-typedef`): the macOS build fails in both trees without the fix. The one-line patch is in my 18:26 note.**
   With it, everything on macOS passes except:
   - (a) **`backlog.cap_0452.ac01/ac02`:** a use-after-free in `tests/core_standalone/section_present_check.cpp:75/114` (pointer into a destroyed temporary). Test-only patch in my note.
