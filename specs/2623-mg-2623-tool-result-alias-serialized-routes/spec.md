@@ -13,6 +13,14 @@ track names toward the provider). AC-2 (allowlist bypass through an allowed host
 each send and the per-model truncation denominator) and AC-4 (separate input redaction, bind check and actual egress
 count on all supported routes) are proposed as a split under cycle-time rule 7; they are not delivered by this id.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Which layers sit between the tool loop and the route in the check: the full studio provider chain or the two privacy layers only? → A: The song-scoped layer and the privacy layer, in the order the studio chain uses (song-scoped outside, privacy inside); the rest of the chain does not rewrite text (FR-001).
+- Q: Is a name matched case-insensitively in the bytes? → A: Yes; the search lower-cases the bytes and looks for the distinctive part of each name ("alexandra", "marta"), so a changed case still counts as a leak (SC-001).
+- Q: Must the bytes be valid to send, or only searchable? → A: Valid: each body must parse as JSON, so a broken body cannot pass by hiding text (SC-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The bytes that would leave name no withheld track (Priority: P1)
@@ -70,8 +78,8 @@ privacy layers, capture the next request, serialize it with each route's own bod
 
 ### Measurable Outcomes
 
-- **SC-001**: 0 occurrences of each withheld name in both route bodies; at least 1 occurrence of each alias; checked
-  by `backlog.r8_350.ac01`.
+- **SC-001**: 0 occurrences (case-insensitive) of each withheld name in both route bodies, both bodies valid JSON, and
+  at least 1 occurrence of each alias; checked by `backlog.r8_350.ac01`.
 - **SC-002**: With names shared, both bodies contain each name at least once (the check would catch a leak).
 - **SC-003**: The existing privacy and MG-660 checks stay green.
 
