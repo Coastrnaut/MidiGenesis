@@ -21,8 +21,10 @@
 
 #include "studio_core.h"
 #include "studio_provider.h"
+#include "studio_song_attempts.h"
 
 #include "midigenesis/workspace/cli_driver.h"
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
@@ -36,6 +38,7 @@
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/orchestration/specialist_stage.h"
+#include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
@@ -343,6 +346,14 @@ R cmdSongCreate(Invocation& inv) {
         const std::filesystem::path dir = pathFromUtf8(prm["out_dir"].asString());
         outPath = pathToUtf8(dir / "song.mid");
         planOutPath = pathToUtf8(dir / "song.mgl");
+    }
+    // MG-1406: --attempts N makes the reviewed plan at N seeds and keeps the best composite; checked before anything is saved.
+    std::int64_t attemptCount = 1;
+    if (!prm["attempts"].isNull()) {
+        attemptCount = prm["attempts"].isNumber() ? prm["attempts"].asInt() : 0;
+        if (attemptCount < 1 || attemptCount > 8) return fail("studio.usage.attempts", "--attempts must be a whole number from 1 to 8; nothing was saved");
+        if (attemptCount > 1 && untilIdx < stepIndex("generate"))
+            return fail("studio.usage.attempts", "--attempts makes the song several times at generate; use --until generate or approve; nothing was saved");
     }
     // MG-1279: --accept-plan-value FIELD (repeatable): take the plan's value for exactly the named conflict fields.
     // Checked before anything is saved or sent; an unknown name is refused, naming it.
@@ -671,6 +682,69 @@ R cmdSongCreate(Invocation& inv) {
     if (untilIdx == 2) return finish("review", "reached");
 
     // ---- 4. generate: adopt (durable Guided session on the draft) and compile with --seed on the draft ----
+    std::uint64_t generateSeed = inv.seed.value_or(1);
+    if (reachedBefore < 3 && attemptCount > 1) {
+        // MG-1406: each attempt is the generation plan made at one seed over the draft's score (the path compilePlan
+        // takes), scored with the composite `studio analyze --composite` reports. Only the kept seed is committed.
+        auto probe = ws::DocumentBridge::attach(svc, draft);
+        if (!probe.ok()) return R(probe.error());
+        const Composition current = probe->score();
+        std::vector<Attempt> attempts;
+        std::string profileName, profileNote;
+        for (std::int64_t i = 0; i < attemptCount; ++i) {
+            Attempt a;
+            a.seed = generateSeed + static_cast<std::uint64_t>(i);
+            auto loaded = orch::wb::loadPlan(genText.value(), a.seed, &current);
+            std::size_t notes = 0;
+            if (loaded.composition)
+                for (const auto& t : loaded.composition->tracks) notes += t.notes.size();
+            if (!loaded.ok()) {
+                a.failed = true;
+                a.reason = "compile refused";
+                for (const auto& d : loaded.diagnostics)
+                    if (d.severity == mgl::Severity::Error) {
+                        a.reason += ": " + d.code + " " + d.message;
+                        break;
+                    }
+            } else if (notes == 0) {
+                a.failed = true;
+                a.reason = "no notes";
+            } else {
+                const auto choice = analysis::chooseCompositeProfile(*loaded.composition, std::nullopt);
+                auto profile = analysis::weightProfileFor(choice.profile);  // never an ungated range profile (MG-3706)
+                if (profileName.empty()) {
+                    profileName = choice.profile;
+                    profileNote = choice.note;
+                }
+                if (!profile.ok()) {
+                    a.failed = true;
+                    a.reason = "profile unavailable: " + profile.error().message;
+                } else {
+                    const auto c = analysis::compositeScore(analysis::computeMetrics(*loaded.composition), profile.value());
+                    a.score = c.score;
+                    a.coverage = c.coverage;
+                    if (c.coverage <= 0.0) {
+                        a.failed = true;
+                        a.reason = "no scorable metric";
+                    }
+                }
+            }
+            attempts.push_back(a);
+        }
+        const int kept = bestAttempt(attempts);
+        const Json block = attemptsJson(attempts, kept, profileName, profileNote);
+        if (kept < 0) {
+            Json er = Json::object();
+            er["draft"] = draft;
+            er["attempts"] = block;
+            inv.errorResult = er;
+            return fail("studio.song.attempts_failed", "every one of the " + std::to_string(attemptCount) +
+                                                           " attempts failed (see attempts.list); nothing was generated");
+        }
+        generateSeed = attempts[static_cast<std::size_t>(kept)].seed;
+        rec["attempts"] = block;
+    }
+    if (rec["attempts"].isObject()) out["attempts"] = rec["attempts"];  // MG-1406: also on later calls of the flow
     if (reachedBefore < 3) {
         if (!view->adoptedPlan) {
             orch::SessionService sessions(svc.store(), ids, inv.now ? orch::SessionService::Clock(inv.now) : orch::SessionService::Clock());
@@ -678,7 +752,7 @@ R cmdSongCreate(Invocation& inv) {
             cfg.mode = ws::SessionMode::Guided;
             cfg.branch = draft;
             cfg.brief = in.brief.prompt.empty() ? std::string("studio song create ") + in.file : in.brief.prompt;
-            cfg.seed = inv.seed.value_or(1);
+            cfg.seed = generateSeed;
             // MG-1279: with conflicts the adoption records the decisions (field, brief, plan, decision, source).
             auto adopted = view->divergences.empty() ? planner.adoptAndStart(view->attempt, reviewed, cfg, sessions, orch::TaskActor::user())
                                                      : planner.adoptAndStart(view->attempt, reviewed, accept, cfg, sessions, orch::TaskActor::user());
@@ -689,7 +763,7 @@ R cmdSongCreate(Invocation& inv) {
         if (!bridge.ok()) return R(bridge.error());
         ws::CompileRequest req;
         req.source = genText.value();
-        req.seed = inv.seed.value_or(1);
+        req.seed = generateSeed;
         req.baseToken = bridge->token();
         req.label = "song create --until generate (studio cli)";
         auto committed = ws::compilePlan(bridge.value(), req);
@@ -769,6 +843,7 @@ R cmdSongStatus(Invocation& inv) {
     out["flow_step"] = std::string(composer::aiFlowStepName(snap->step));
     out["brief_saved"] = snap->briefSaved;
     out["approved"] = r["approved"].isBool() && r["approved"].asBool();
+    if (r["attempts"].isObject()) out["attempts"] = r["attempts"];  // MG-1406
     if (r["attempt"].isString()) {
         orch::SongSessionPlanner planner(svc);
         auto v = planner.attempt(r["attempt"].asString());
@@ -809,6 +884,7 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the draft head as SMF after generate"},
     "plan_out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the generation plan MGL after review"},
     "overwrite": {"type": "boolean", "description": "replace existing output files"},
+    "attempts": {"type": "integer", "description": "--attempts N: make the reviewed plan at seeds seed..seed+N-1 and keep the best composite (ties: lowest seed); N above 1 needs --until generate or approve (studio.usage.attempts)"},
     "lane": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--lane offline: run the offline stages only and list the skipped provider stages; a provider other than offline, or another value, exits 2 (studio.usage.lane)"},
     "out_dir": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "--out-dir DIR: write DIR/song.mid and DIR/song.mgl (the generation plan) at generate; not with --out, --plan-out or --until before generate (studio.usage.out_dir)"},
     "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch the draft starts from, default main"}}})js";
@@ -832,6 +908,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success; no flag is no proof of a good song"},
     "shared_channels": {"type": "string", "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},
+    "attempts": {"type": "object", "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, reason)"},
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 
