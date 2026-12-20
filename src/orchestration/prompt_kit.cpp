@@ -120,6 +120,34 @@ const char* kPlanRepairV3 =
     "Fix every hard problem and change nothing else; follow the soft advice where it costs nothing; keep following the "
     "plan rules. Reply with the complete corrected MGL plan only.";
 
+// MG-1975: the songs2 lessons (source 4dfaf356b:docs/lab/songs2/NOTES.md, "Lessons for teaching an AI"; offline notes on
+// symbolic songs, nobody listened). Advisory only; plan.lessons v1 is built from the same literals as planLessons().
+#define MG_LESSON_REGISTER                                                                                                \
+    "keep every part above its register floor (bass at or above E1) and give each engine family the register width it " \
+    "needs: gv_*, at_* and comp_* engines need at least 24 semitones, bi_* engines at least 15; a narrower register "    \
+    "leaves the engine nothing to work with"
+#define MG_LESSON_BANDS                                                                                                   \
+    "stack the parts in separate bands (bass low, harmony in the middle, lead above it; a pad may sit above the lead) " \
+    "and check that two parts do not crowd the same notes"
+#define MG_LESSON_CHORDS                                                                                                 \
+    "extended chord symbols (maj9, m9, m11, 9, 13, maj13, m13, 7#11, 6/9, add9) act as a budget of chord tones that the " \
+    "parts can share out; use them where the style wants colour"
+#define MG_LESSON_STEPS                                                                                                  \
+    "mix steps with chord-tone skips in melodic lines: in the notes roughly 0.6 to 0.75 of the moves were steps and the " \
+    "interval entropy sat near 0.55 to 0.7; all steps sounds like a scale, all skips like an arpeggio"
+#define MG_LESSON_CONTOUR                                                                                                \
+    "give a repeated chant hook a contour gesture: a leap up and a fall back somewhere in every 4-bar loop, so the hook " \
+    "is not one flat pitch"
+#define MG_LESSON_SOURCE " (source: 4dfaf356b:docs/lab/songs2/NOTES.md)"
+const char* kPlanLessonsV1 =
+    "Advisory lessons (optional advice from offline notes on symbolic songs; nobody listened, and they are not shown to "
+    "improve songs; the plan rules above always win):\n"
+    "- register_floor_width: " MG_LESSON_REGISTER MG_LESSON_SOURCE "\n"
+    "- stacking_bands: " MG_LESSON_BANDS MG_LESSON_SOURCE "\n"
+    "- extended_chords: " MG_LESSON_CHORDS MG_LESSON_SOURCE "\n"
+    "- steps_and_skips: " MG_LESSON_STEPS MG_LESSON_SOURCE "\n"
+    "- chant_contour: " MG_LESSON_CONTOUR MG_LESSON_SOURCE;
+
 // ---- melody hooks (v1: MG-202 melody specialist; v2: lab K5 docs/lab/prompt-kit/05-s2-hook-themes.md) ----
 const char* kMelodySystemV1 =
     "You are the melody specialist role of an offline-first MIDI composition tool. Propose original short hooks as scale degrees "
@@ -385,6 +413,7 @@ std::vector<PromptEntry> buildCatalogue() {
         {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", kLabHooks, kMelodyUserV2},
         {"plan.channels", 1, "added to the plan prompt when the person chose more than 15 layers", "MG-3546", kPlanChannelsV1},
         {"plan.layers", 1, "added to the plan prompt when the person chose a number of layers", "MG-3538", kPlanLayersV1},
+        {"plan.lessons", 1, "advisory songs2 register and texture lessons, added only when opted in", "MG-1975", kPlanLessonsV1},
         {"plan.names.user", 1, "added to the plan request: a harmony name is declared before it is used", "MG-3553", kPlanNamesV1},
         {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
@@ -744,6 +773,17 @@ std::array<JudgeRun, 2> pairwiseJudgeRequests(std::string_view brief, std::strin
                                     maxTokens);
     }
     return runs;
+}
+
+const std::vector<PlanLesson>& planLessons() {
+    static const std::vector<PlanLesson> lessons{
+        {"register_floor_width", MG_LESSON_REGISTER, kPlanLessonsSource},
+        {"stacking_bands", MG_LESSON_BANDS, kPlanLessonsSource},
+        {"extended_chords", MG_LESSON_CHORDS, kPlanLessonsSource},
+        {"steps_and_skips", MG_LESSON_STEPS, kPlanLessonsSource},
+        {"chant_contour", MG_LESSON_CONTOUR, kPlanLessonsSource},
+    };
+    return lessons;
 }
 
 }  // namespace mg::orch

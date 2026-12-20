@@ -390,6 +390,7 @@ ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::str
     r.system = systemPrompt(version);
     if (base.brief.layers != 0) r.system += "\n\n" + songLayersPrompt(base.brief.layers);  // MG-3538
     if (!base.brief.tuning.empty()) r.system += "\n\n" + songTuningPrompt(base.brief.tuning);
+    if (options.lessons && version != kPlanPromptVersionMg593) r.system += "\n\n" + render("plan.lessons", 1, {});  // MG-1975
     r.maxTokens = maxTokens > 0 ? maxTokens : planTokensForLayers(base.brief.layers);
     r.reasoning = ai::validReasoningSetting(options.reasoning) ? options.reasoning : std::string(kDefaultPlanReasoning);
     const std::string names = layerNamesText(base.brief);  // MG-3538
