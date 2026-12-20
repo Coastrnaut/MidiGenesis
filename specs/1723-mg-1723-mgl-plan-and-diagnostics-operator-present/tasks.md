@@ -35,3 +35,7 @@
 
 T001 before T003 and T006; T002 before T003; T004 and T005 before T006; T007-T008 after T002-T005; T009 last.
 Parallel: T004 and T005 (different files). MVP: User Story 1.
+
+## Phase 5: Convergence
+
+- [ ] T010 Extend the `tempo` mode of tests/cli/mgl_lint_summary_mg1723.cmake with a 72 BPM plan written at run time that must decompile to `TEMPO 72` per SC-002 (partial)
