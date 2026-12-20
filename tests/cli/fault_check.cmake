@@ -159,7 +159,8 @@ if(NOT ours EQUAL theirs)
 endif()
 # MG-3725 (research §25): gate terms follow the parent. The edit drops the drum kit, so groove.kick_bass_alignment is
 # measured in v1 and unknown in the edit. Case b (parent measured, edit not) refuses the check with
-# gate_term_not_measured (exit 5) and the text names the term; the reverse check applies the term to the edit's band;
+# gate_term_not_measured (exit 5) and the text names the term; the reverse check (case c) names it on the parent side
+# and applies it to the edit's band;
 # a no-op check of the edit (the term unknown in both) names it on both sides, flags gate_terms_all_unmeasured and
 # does not refuse for it.
 file(READ "${V1}" chart)
@@ -212,12 +213,17 @@ if(NOT lostText MATCHES "v4 chart.gate.gate_term not measured: groove.kick_bass_
     message(FATAL_ERROR "case b text does not name the term: ${lostText}")
 endif()
 anyCheck(rev "${DIR}/nokit.mgchart" "${V1}" --dialect funk --rules "${DIR}/rules-kick.json" --json)
+gateRow("${rev}" v1 gate_term row)
+string(JSON m GET "${row}" not_measured 0 metric)
+if(NOT m STREQUAL "groove.kick_bass_alignment")
+    message(FATAL_ERROR "case c: the parent side does not name the term: ${row}")
+endif()
 gateRow("${rev}" v4 gate_term row)
 string(JSON st GET "${row}" status)
-string(JSON m GET "${row}" not_measured 0 metric)
+string(JSON listed ERROR_VARIABLE noList GET "${row}" not_measured)
 string(JSON flag ERROR_VARIABLE noFlag GET "${row}" gate_terms_all_unmeasured)
-if(NOT st STREQUAL "pass" OR NOT m STREQUAL "groove.kick_bass_alignment" OR noFlag STREQUAL "NOTFOUND")
-    message(FATAL_ERROR "case c (in band) row: ${row}")
+if(NOT st STREQUAL "pass" OR noList STREQUAL "NOTFOUND" OR noFlag STREQUAL "NOTFOUND")
+    message(FATAL_ERROR "case c (applied to the edit, in band) row: ${row}")
 endif()
 anyCheck(both "${DIR}/nokit.mgchart" "${DIR}/nokit.mgchart" --dialect funk --rules "${DIR}/rules-kick.json" --json)
 foreach(side v1 v4)
