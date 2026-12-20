@@ -46,7 +46,7 @@ T001 first; US1, US2, US5 independent; US3 before US4 (rows show the class). Edi
 
 ## Phase 8: Convergence
 
-- [ ] T017 Confirm the score's overlap_truncated item with the independent reader (the truncated note's written duration in score.musicxml) instead of letting it pass unchecked, in tests/export/independent_reader.cpp and tests/export/export_owner_check.cpp per FR-006/SC-003 (partial)
-- [ ] T018 Run the existing export report goldens (core.r6_export_drop_report, cli.r6_export_report, cli.r6_export_report_every_path, unit.r6_mcp_export_report, backlog.cap_0177.ac05/ac06) per SC-006 (partial)
-- [ ] T019 Add the SC-001 case (8 value steps over 16 grid steps: 17 events) to mode ramp in tests/export/export_owner_check.cpp per SC-001 (partial)
-- [ ] T020 Assert the register line in the guided export status in tests/gui/test_export_assistant.cpp per FR-008 (partial)
+- [X] T017 Confirm the score's overlap_truncated item with the independent reader (the truncated note's written duration in score.musicxml) instead of letting it pass unchecked, in tests/export/independent_reader.cpp and tests/export/export_owner_check.cpp per FR-006/SC-003 (partial)
+- [X] T018 Run the existing export report goldens (core.r6_export_drop_report, cli.r6_export_report, cli.r6_export_report_every_path, unit.r6_mcp_export_report, backlog.cap_0177.ac05/ac06) per SC-006 (partial)
+- [X] T019 Add the SC-001 case (8 value steps over 16 grid steps: 17 events) to mode ramp in tests/export/export_owner_check.cpp per SC-001 (partial)
+- [X] T020 Assert the register line in the guided export status in tests/gui/test_export_assistant.cpp per FR-008 (partial)
