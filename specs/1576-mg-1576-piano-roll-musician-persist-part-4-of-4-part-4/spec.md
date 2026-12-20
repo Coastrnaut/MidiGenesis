@@ -89,8 +89,11 @@ check that only those notes return; then plant a later change to the same notes 
 
 Answered with documented, reversible defaults (autonomous run, no owner question).
 
-- Q: Which change does the piano roll undo? → A: The latest change in the history that touched the scope; earlier ones
-  can be reached by repeating the command (each scoped undo is itself skipped as a target).
+- Q: Which change does the piano roll undo? → A: The latest change before the current point in the history that touched
+  the scope. A scoped undo is itself such a change, so repeating the command puts the notes back (a toggle); older
+  changes are reached with ordinary undo.
+- Q: Does the bar range follow the musician's bar selection exactly? → A: Yes, the selected bars (1-based, inclusive) of
+  the active track; with no bar selection the whole active track.
 - Q: What happens on a conflict? → A: Refuse whole, list the conflicting notes; no partial undo.
 
 ## Assumptions
