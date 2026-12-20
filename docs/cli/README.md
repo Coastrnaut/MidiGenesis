@@ -449,7 +449,8 @@ gate. The gate lists every zero by reason
 `fault_rise`, `velocity_only`). The hook gate is never passed unmeasured (MG-3718): it reads a `--hook-check` record,
 else matches v1's hook notes (from `--hook-lock`, an MG-3687 lock over v1's own sidecar, or the plan's
 `"hook": {"lead": LANE, "ids": [logical ids]}`) against v4 by lane, onset and duration, a missing or re-pitched hook note
-failing it; with neither it fails with "hook not measured". The genre is `--genre`, else the chart's dialect, else the file's own, resolved through
+failing it; with neither it fails with `hook_not_measured`. Every v4 gate the rules configure but the check cannot
+measure refuses the same way, with `<gate>_not_measured` (MG-3725); a gate the rules leave out reports `not_configured`. A gate term the parent cannot measure is not applied to the edit; it is listed under the `gate_term` row's `not_measured` key on both sides. A term the parent measures and the edit cannot refuses with `gate_term_not_measured`. The edit gates used by factory and morph previews fail that row the same way and never pass it. When the parent measures none of the gate terms, the row also carries `gate_terms_all_unmeasured: true`. The text output lists each unmeasured gate term per side, with whether the parent measured it. The genre is `--genre`, else the chart's dialect, else the file's own, resolved through
 the file's alias table. Exit 0 on a pass (v4 CHART at or above the file's threshold), 5 on a fail, 2 usage, 3 input or rules
 error. `midigenesis target score FILE --rules RULES.json` scores one song with the song-level reasons only. Both
 commands also score each section (the parent's map in a check, the song's own in a score) and, for every family below
@@ -660,6 +661,30 @@ the same request. A reply in several turns is flagged; `joined.txt` joins it by 
 (`factory.seam_unresolved`). With `--pilot N` only the first N cells run until `factory release --author NAME`. Exit 0
 every cell has an outcome, 3 a cell is uncertain or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
 the route is not in this program.
+
+#### Song factory: automatic usage readings (MG-3769)
+
+```text
+midigenesis_ws factory run ... --auto-usage          (also rerun and interleave)
+```
+
+With `--auto-usage` the runner does not wait for typed readings: before every Claude Code send it runs Claude Code's own
+usage report (`claude -p /usage` with the route's isolation flags, never `--bare`, in the same isolated child
+environment the sends get, input closed, stopped after 90 s) and reads its two lines, "Current session" (the five-hour
+figure) and "Current week (all models)"; after the send it reads again to settle that cell's budget. The guard is
+unchanged: weekly at or above 79% stops the run (`cli.usage.weekly_stop`), five-hour at or above the arm's pause limit
+pauses it (`cli.usage.five_hour_pause`), and consent, the outbound byte checks and no resend or switch all still hold.
+A report that fails, gives no answer, cannot be read, or an API-key variable in the environment (`cli.usage.api_key_set`,
+nothing started) pauses the run with `factory.usage_unknown` and sends nothing; no figure is estimated. Each record's
+`budget` shows `usage_source` `reader`, `usage_before`, `usage_after`, `settled` and `source_documented: false` (the
+report text is not a documented interface). Each report run appends one line to `usage-log.jsonl` in the run folder
+(interleave: the `--out` folder): the figures or the failure code, never the report text. Only the report's output is
+read: Claude Code's stored credentials and settings (`~/.claude`, `%APPDATA%`) are never opened. Without the flag
+nothing changes: typed `factory usage` readings only. The Qt-free `midigenesis` refuses the flag (exit 7). A report with
+only weekly figures (plans without a five-hour window: no "Current session" line at all) is a valid reading: the
+five-hour figure is recorded as not reported (`five_hour_percent` null, `five_hour_reported` false) and the five-hour
+pause does not apply, while the 79% weekly stop does; a report without the all-models weekly figure, or with a session
+line that cannot be read, still pauses.
 
 #### Song factory: cell charge, estimate and settings (MG-3526)
 

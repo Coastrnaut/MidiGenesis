@@ -44,29 +44,35 @@ std::vector<std::string> usageReportArgs() {
 
 Result<UsageReading> parseUsageReport(std::string_view report, std::int64_t now) {
     std::optional<double> session, week;
-    bool badSession = false, badWeek = false;
+    bool badSession = false, badWeek = false, sawSession = false, sawWeek = false;  // the first line of each counts
     std::size_t pos = 0;
     while (pos <= report.size()) {
         const auto nl = report.find('\n', pos);
         const std::string_view line = trimmed(report.substr(pos, nl == std::string_view::npos ? std::string_view::npos : nl - pos));
-        if (const Figure s = figureAfter(line, "Current session:"); s.matched && !session) {
+        if (const Figure s = figureAfter(line, "Current session:"); s.matched && !sawSession) {
+            sawSession = true;
             session = s.value;
             badSession = !s.value;
-        } else if (const Figure w = figureAfter(line, "Current week (all models):"); w.matched && !week) {
+        } else if (const Figure w = figureAfter(line, "Current week (all models):"); w.matched && !sawWeek) {
+            sawWeek = true;
             week = w.value;
             badWeek = !w.value;
         }
         if (nl == std::string_view::npos) break;
         pos = nl + 1;
     }
-    if (!session || !week || badSession || badWeek) {
+    // MG-3769 (owner decision 322): a report with a weekly figure and no session line at all is valid (plans without a
+    // five-hour window); a session line that is present but unreadable, or a missing or unreadable weekly figure, fails.
+    const bool sessionLine = sawSession;
+    if (!week || badWeek || badSession) {
         return Error{kFailed, "the usage figures were not found in Claude Code's usage report"};
     }
-    if (*session < 0 || *session > 100 || *week < 0 || *week > 100) {
+    if ((sessionLine && (*session < 0 || *session > 100)) || *week < 0 || *week > 100) {
         return Error{kFailed, "a usage figure in Claude Code's usage report is outside 0..100"};
     }
     UsageReading r;
-    r.fiveHourPercent = *session;
+    r.fiveHourPercent = sessionLine ? *session : 0;
+    r.fiveHourReported = sessionLine;
     r.weeklyPercent = *week;
     r.readAt = now;
     r.source = kUsageReaderSource;
@@ -86,7 +92,8 @@ Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional
     JsonObject o{{"schema", Json(std::string(kUsageLogSchema))}, {"at", Json(at)}, {"source", Json(std::string(kUsageReaderSource))}};
     if (r) {
         o["ok"] = Json(true);
-        o["five_hour_percent"] = Json(r.value().fiveHourPercent);
+        o["five_hour_percent"] = r.value().fiveHourReported ? Json(r.value().fiveHourPercent) : Json();
+        if (!r.value().fiveHourReported) o["five_hour_reported"] = Json(false);  // MG-3769
         o["weekly_percent"] = Json(r.value().weeklyPercent);
     } else {
         o["ok"] = Json(false);

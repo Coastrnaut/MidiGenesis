@@ -3,6 +3,7 @@
 // reason with its in-limit twin, and each located fault family with its exemption. Qt-free.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -719,7 +720,7 @@ int gateMatchingCase(const std::string& dir) {
 }
 
 // MG-3718 (research 16a): the hook gate never passes unmeasured. Without a lock-check record it matches v1's hook notes
-// against v4 by lane, onset and duration; with no hook definition at all it fails "hook not measured".
+// against v4 by lane, onset and duration; with no hook definition at all it fails hook_not_measured (MG-3725).
 int hookCase() {
     const auto v1 = baseSong();
     const auto r = rules(passingTerms(v1));
@@ -746,10 +747,11 @@ int hookCase() {
     auto moved = v1;
     lane(moved, "gtr").notes[0].start += kQ;
     TG_CHECK(hookRow(moved, in)["detail"]["changed"].asArray()[0]["kind"].asString() == "missing");
-    // No hook definition and no record: fail "hook not measured" in the check; editGates (section 9 harness) keeps
-    // the hook unmeasured instead.
+    // No hook definition and no record: the check refuses with hook_not_measured (MG-3725); editGates (section 9
+    // harness) keeps the hook unmeasured instead.
     const Json none = hookRow(v1, {});
-    TG_CHECK(none["status"].asString() == "fail" && none["detail"].asString() == "hook not measured");
+    TG_CHECK(none["status"].asString() == "fail" && none["detail"].asString() == "hook_not_measured");
+    TG_CHECK(hasReason(tg::checkTarget(v1, v1, r, {})["v4"], "hook_not_measured") && !hasReason(tg::checkTarget(v1, v1, r, {})["v4"], "hook"));
     TG_CHECK(tg::checkTarget(v1, v1, r, {})["v4"]["chart"].asDouble() == 0.0);
     TG_CHECK(gateStatus(tg::editGates(v1, v1, r)["gate"], "hook") == "not_measured");
     TG_CHECK(gateStatus(tg::editGates(v1, repitched, r, in)["gate"], "hook") == "fail");
@@ -819,7 +821,7 @@ int rangeParentCase() {
     // Range not configured: not_measured, as before.
     const auto noRange = rules(passingTerms(v1), withFaults({"parse"}));
     TG_CHECK(!tg::rangeByLane(v1, noRange));
-    TG_CHECK(gateStatus(tg::checkTarget(v1, added, noRange, hooked(v1))["v4"]["gate"], "range") == "not_measured");
+    TG_CHECK(gateStatus(tg::checkTarget(v1, added, noRange, hooked(v1))["v4"]["gate"], "range") == "not_configured");  // MG-3725
     return 0;
 }
 
@@ -887,6 +889,239 @@ int rangeBoundsCase() {
     return 0;
 }
 
+// MG-3724 round 2 (owner decision 309, research chart2 §22): in a check the edit's graded part averages over the
+// parent's scored families (R1) and credits hook_development and energy_arc at min(edit, parent) (R2).
+namespace {
+const Json* creditedRow(const Json& v4, const std::string& family) {
+    for (const auto& f : v4["credited"]["families"].asArray())
+        if (f["family"].asString() == family) return &f;
+    return nullptr;
+}
+bool listed(const Json& a, const std::string& s) {
+    for (const auto& x : a.asArray())
+        if (x.asString() == s) return true;
+    return false;
+}
+}  // namespace
+
+int creditedCase() {
+    const auto v1 = baseSong();
+    // An edit that empties material: the guitar and the drums lose every note.
+    auto emptied = v1;
+    lane(emptied, "gtr").notes.clear();
+    lane(emptied, "drums").notes.clear();
+    const auto a = tg::metricValues(v1.song), b = tg::metricValues(emptied.song);
+    std::string gone, stable;
+    double goneV = 0, stableV = 0;
+    for (const auto& [id, m] : a) {
+        const auto it = b.find(id);
+        if (m.unknown || !std::isfinite(m.value)) continue;
+        if (gone.empty() && (it == b.end() || it->second.unknown)) gone = id, goneV = m.value;
+        if (stable.empty() && it != b.end() && !it->second.unknown && it->second.value == m.value) stable = id, stableV = m.value;
+    }
+    TG_CHECK(!gone.empty() && !stable.empty());
+    // Parent: groove_lock 0.6 (the metric the edit loses), form_contrast 1. GRADED 0.8.
+    const auto r = rules(arr({lowerAt(gone, "groove_lock", goneV, 0.6), lowerAt(stable, "form_contrast", stableV - 100, 1)}));
+    // AC-3a: the emptied family counts 0, so the CHART does not rise (own single-song value would be 1.0).
+    const Json e = tg::checkTarget(v1, emptied, r, hooked(v1));
+    TG_CHECK(near(e["v1"]["graded"].asDouble(), 0.8));
+    TG_CHECK(near(e["v4"]["graded_own"].asDouble(), 1.0));
+    TG_CHECK(near(e["v4"]["graded"].asDouble(), 0.5));
+    TG_CHECK(e["v4"]["graded"].asDouble() <= e["v1"]["graded"].asDouble());
+    TG_CHECK(creditedRow(e["v4"], "groove_lock") && (*creditedRow(e["v4"], "groove_lock"))["own"].isNull());
+    TG_CHECK(e["v4"]["credited"]["rule"].asString() == "parent_families_capped/1");
+    TG_CHECK(near(e["v4"]["chart"].asDouble(), e["v4"]["gate_value"].asInt() == 1 ? 0.5 : 0.0));
+    TG_CHECK(near(tg::scoreTarget(emptied, r, {})["song"]["graded"].asDouble(), 1.0));  // target score unchanged
+    // AC-3c: the reverse edit makes groove_lock measurable; it is left out (parent has only form_contrast).
+    const Json n = tg::checkTarget(emptied, v1, r, hooked(emptied));
+    TG_CHECK(listed(n["v4"]["credited"]["left_out"], "groove_lock") && !creditedRow(n["v4"], "groove_lock"));
+    TG_CHECK(near(n["v4"]["graded_own"].asDouble(), 0.8) && near(n["v4"]["graded"].asDouble(), 1.0));
+    // AC-3b: a metric whose value rises in an edit (one more keys note per bar) raises energy_arc or hook_development;
+    // the credited value equals the parent's. The reverse edit lowers it and is credited at the edit's own value.
+    auto busier = v1;
+    for (int bar = 0; bar < 8; ++bar) lane(busier, "keys").notes.push_back(note(static_cast<StableId>(9000 + bar), bar * kBar + kQ, kQ, 72));
+    const auto c = tg::metricValues(busier.song);
+    std::string up;
+    double upV = 0;
+    for (const auto& [id, m] : a) {
+        const auto it = c.find(id);
+        if (!m.unknown && std::isfinite(m.value) && it != c.end() && !it->second.unknown && std::isfinite(it->second.value) &&
+            it->second.value > m.value + 0.05 && it->second.value < m.value + 0.3) {
+            up = id, upV = m.value;
+            break;
+        }
+    }
+    TG_CHECK(!up.empty());
+    for (const std::string fam : {"energy_arc", "hook_development"}) {
+        const auto rc = rules(arr({lowerAt(up, fam, upV, 0.6), lowerAt(stable, "form_contrast", stableV - 100, 1)}));
+        const Json raised = tg::checkTarget(v1, busier, rc, hooked(v1));
+        const Json* row = creditedRow(raised["v4"], fam);
+        TG_CHECK(row && (*row)["capped"].asBool() && (*row)["own"].asDouble() > 0.6 + 1e-9);
+        TG_CHECK(near((*row)["credited"].asDouble(), 0.6) && near((*row)["parent"].asDouble(), 0.6));
+        TG_CHECK(near(raised["v4"]["graded"].asDouble(), 0.8));
+        // Not capped: the same rise in groove_lock is credited.
+        const auto rg = rules(arr({lowerAt(up, "groove_lock", upV, 0.6), lowerAt(stable, "form_contrast", stableV - 100, 1)}));
+        TG_CHECK(tg::checkTarget(v1, busier, rg, hooked(v1))["v4"]["graded"].asDouble() > 0.8 + 1e-9);
+        // A fall in a capped family is credited at the edit's lower value.
+        const auto rl = rules(arr({lowerAt(up, fam, c.at(up).value, 0.6), lowerAt(stable, "form_contrast", stableV - 100, 1)}));
+        const Json fell = tg::checkTarget(busier, v1, rl, hooked(busier));
+        const Json* frow = creditedRow(fell["v4"], fam);
+        TG_CHECK(frow && (*frow)["own"].asDouble() < 0.6 && near((*frow)["credited"].asDouble(), (*frow)["own"].asDouble()));
+    }
+    // No-op identity: a check of the parent against itself credits exactly the parent's GRADED and CHART.
+    const Json same = tg::checkTarget(v1, v1, r, hooked(v1));
+    TG_CHECK(same["v4"]["graded"].asDouble() == same["v1"]["graded"].asDouble());
+    TG_CHECK(same["v4"]["chart"].asDouble() == same["v1"]["chart"].asDouble());
+    // Bit identity for sums whose value depends on the order (for example 0.55 + 0.55 + 0.6): the credited mean adds the
+    // families in the order the single-song GRADED does.
+    const auto k = known(v1);
+    TG_CHECK(k.size() >= 3);
+    for (double x : {0.55, 0.6, 0.85})
+        for (double y : {0.55, 0.6, 0.85})
+            for (double z : {0.55, 0.6, 0.85}) {
+                const auto r3 = rules(arr({lowerAt(k[0].first, "voice_leading_harmony", k[0].second, x),
+                                           lowerAt(k[1].first, "groove_lock", k[1].second, y),
+                                           lowerAt(k[2].first, "arrangement_texture", k[2].second, z)}));
+                const Json three = tg::checkTarget(v1, v1, r3, hooked(v1));
+                TG_CHECK(three["v4"]["graded"].asDouble() == three["v1"]["graded"].asDouble());
+            }
+    return 0;
+}
+
+// MG-3725 (research P1, §16a): on the v4 side of a check every configured gate that cannot measure refuses with
+// <gate>_not_measured; a gate the rules leave out says not_configured; v1, target score and editGates are unchanged.
+// The first element of a JSON array, or null when the array is empty or missing (never indexes past the end).
+Json first(const Json& a) { return a.size() > 0 ? a.asArray()[0] : Json(); }
+
+int notMeasuredCase() {
+    const auto v1 = baseSong();
+    const auto k = known(v1);
+    auto reasons = [](const Json& song) {
+        std::vector<std::string> v;
+        for (const auto& x : song["reasons"].asArray()) v.push_back(x.asString());
+        return v;
+    };
+    auto row = [](const Json& song, const std::string& reason) {
+        for (const auto& g : song["gate"].asArray())
+            if (g["reason"].asString() == reason) return g;
+        return Json();
+    };
+    // Every gate configured and measured: no refusal.
+    Json terms = passingTerms(v1);
+    terms.push(term(k[1].first, "groove_lock", "lower", k[1].second - 2, 0, 0, k[1].second + 2, "gate"));  // k[0] is passingTerms' graded term
+    const auto full = rules(terms, withFaults({"range", "parse", "clash", "wrong_chord", "clutter", "stab"}));
+    const Json ok = tg::checkTarget(v1, v1, full, hooked(v1));
+    TG_CHECK(ok["verdict"].asString() == "PASS" && ok["v4"]["reasons"].size() == 0);
+    for (const auto& g : ok["v4"]["gate"].asArray())
+        TG_CHECK(g["status"].asString() != "not_measured" && g["status"].asString() != "not_configured");
+    // AC-1: no hook definition.
+    const Json noHook = tg::checkTarget(v1, v1, full, {})["v4"];
+    TG_CHECK(reasons(noHook) == std::vector<std::string>{"hook_not_measured"});
+    TG_CHECK(row(noHook, "hook")["status"].asString() == "fail" && row(noHook, "hook")["detail"].asString() == "hook_not_measured");
+    TG_CHECK(row(noHook, "hook")["code"].asString() == "chart.gate.hook" && noHook["chart"].asDouble() == 0.0);
+    // AC-2 / research §25: gate terms by what the parent and the edit can measure.
+    std::string unknownMetric;
+    for (const auto& [id, m] : tg::metricValues(v1.song))
+        if (m.unknown && id.find("velocity") == std::string::npos && id.find("loudness") == std::string::npos) {
+            unknownMetric = id;
+            break;
+        }
+    TG_CHECK(!unknownMetric.empty());
+    const auto faults6 = withFaults({"range", "parse", "clash", "wrong_chord", "clutter", "stab"});
+    // (a) unknown in the parent and the edit (funk 114/139, development.transformation_diversity): not applied, no
+    // refusal, named under not_measured on both sides; the no-op CHART is bit-equal to the single-song CHART.
+    Json unknownTerms = terms;
+    unknownTerms.push(term(unknownMetric, "form_contrast", "lower", 0, 0, 0, 1, "gate"));
+    const auto unknownRules = rules(unknownTerms, faults6);
+    const Json both = tg::checkTarget(v1, v1, unknownRules, hooked(v1));
+    const Json gt = both["v4"];
+    TG_CHECK(reasons(gt).empty() && both["verdict"].asString() == "PASS");
+    TG_CHECK(row(gt, "gate_term")["status"].asString() == row(both["v1"], "gate_term")["status"].asString());
+    for (const Json& side : {both["v1"], gt}) {
+        const Json named = row(side, "gate_term")["not_measured"];
+        TG_CHECK(named.size() == 1 && named.asArray()[0]["metric"].asString() == unknownMetric);
+    }
+    TG_CHECK(gt["chart"].asDouble() == both["v1"]["chart"].asDouble() && gt["graded"].asDouble() == gt["graded_own"].asDouble());
+    TG_CHECK(!row(tg::scoreTarget(v1, unknownRules, {})["song"], "gate_term").contains("not_measured"));  // score unchanged
+    // Research ruling: every gate term unknown in the parent shows gate_terms_all_unmeasured on both sides.
+    Json onlyUnknown = passingTerms(v1);
+    onlyUnknown.push(term(unknownMetric, "form_contrast", "lower", 0, 0, 0, 1, "gate"));
+    const Json all = tg::checkTarget(v1, v1, rules(onlyUnknown, faults6), hooked(v1));
+    for (const char* side : {"v1", "v4"}) {
+        const Json g = row(all[side], "gate_term");
+        TG_CHECK(g["gate_terms_all_unmeasured"].asBool() && g["status"].asString() == "pass");
+    }
+    TG_CHECK(reasons(all["v4"]).empty());
+    TG_CHECK(!row(gt, "gate_term").contains("gate_terms_all_unmeasured"));  // one gate term measured: no flag
+    // A metric known in the parent and unknown in an edit that empties the guitar and the drums.
+    auto emptied = v1;
+    lane(emptied, "gtr").notes.clear();
+    lane(emptied, "drums").notes.clear();
+    const auto av = tg::metricValues(v1.song), ev = tg::metricValues(emptied.song);
+    std::string gone;
+    double goneV = 0;
+    const Json graded = passingTerms(v1);  // named: a range-for over a temporary's asArray() would dangle (GCC)
+    auto inTerms = [&](const std::string& id) {
+        for (const auto& t : graded.asArray())
+            if (t["metric"].asString() == id) return true;
+        return false;
+    };
+    for (const auto& [id, m] : av) {
+        const auto it = ev.find(id);
+        if (!m.unknown && std::isfinite(m.value) && (it == ev.end() || it->second.unknown) && !inTerms(id)) {
+            gone = id, goneV = m.value;
+            break;
+        }
+    }
+    TG_CHECK(!gone.empty());
+    auto withGate = [&](double p5, double p95) {
+        Json t = passingTerms(v1);  // the only gate term is the one under test
+        t.push(term(gone, "form_contrast", "lower", p5, 0, 0, p95, "gate"));
+        return rules(t, faults6);
+    };
+    auto has = [&](const Json& song, const std::string& reason) {
+        const auto v = reasons(song);
+        return std::find(v.begin(), v.end(), reason) != v.end();
+    };
+    // (b) known in the parent, unknown in the edit: refuses as gate_term_not_measured, naming the term.
+    const Json lostJ = tg::checkTarget(v1, emptied, withGate(goneV - 1, goneV + 1), hooked(v1))["v4"];
+    TG_CHECK(has(lostJ, "gate_term_not_measured") && lostJ["chart"].asDouble() == 0.0);
+    TG_CHECK(row(lostJ, "gate_term")["status"].asString() == "fail" && row(lostJ, "gate_term")["detail"].asString() == "gate_term_not_measured");
+    TG_CHECK(first(row(lostJ, "gate_term")["not_measured"])["metric"].asString() == gone);
+    // The edit gates (factory and morph previews) never pass case b: the row fails the same way and zeroes the edit.
+    const Json eg = tg::editGates(v1, emptied, withGate(goneV - 1, goneV + 1));
+    TG_CHECK(gateStatus(eg["gate"], "gate_term") == "fail" && eg["zero"].asBool());
+    bool egReason = false;
+    for (const auto& x : eg["reasons"].asArray()) egReason = egReason || x.asString() == "gate_term_not_measured";
+    TG_CHECK(egReason);
+    // (c) unknown in the parent, known in the edit: applied. Out of the band fails as gate_term; inside passes.
+    const Json outJ = tg::checkTarget(emptied, v1, withGate(goneV + 1, goneV + 3), hooked(emptied))["v4"];
+    TG_CHECK(has(outJ, "gate_term") && row(outJ, "gate_term")["status"].asString() == "fail");
+    TG_CHECK(first(row(outJ, "gate_term")["detail"])["metric"].asString() == gone);
+    const Json inJ = tg::checkTarget(emptied, v1, withGate(goneV - 1, goneV + 1), hooked(emptied))["v4"];
+    TG_CHECK(!has(inJ, "gate_term") && !has(inJ, "gate_term_not_measured") && row(inJ, "gate_term")["status"].asString() == "pass");
+    // Both missing: each listed, in the fixed gate order (hook before gate_term).
+    TG_CHECK((reasons(tg::checkTarget(v1, v1, unknownRules, {})["v4"]) == std::vector<std::string>{"hook_not_measured"}));
+    const auto lostBoth = reasons(tg::checkTarget(v1, emptied, withGate(goneV - 1, goneV + 1), {})["v4"]);
+    const auto ih = std::find(lostBoth.begin(), lostBoth.end(), "hook_not_measured"), ig = std::find(lostBoth.begin(), lostBoth.end(), "gate_term_not_measured");
+    TG_CHECK(ih != lostBoth.end() && ig != lostBoth.end() && ih < ig);
+    // range, parse and fault_rise give a count whenever the rules configure them; leaving them out is the
+    // not_configured case below. Every reason has a row in a measured check.
+    TG_CHECK(ok["v4"]["gate"].size() == tg::gateReasons().size());
+    // Unconfigured gates: not_configured, no refusal.
+    const auto bare = rules(passingTerms(v1));
+    const Json loose = tg::checkTarget(v1, v1, bare, hooked(v1));
+    TG_CHECK(loose["verdict"].asString() == "PASS");
+    for (const char* g : {"range", "parse", "gate_term", "fault_rise"})
+        TG_CHECK(row(loose["v4"], g)["status"].asString() == "not_configured");
+    // AC-3: v1 rows, target score and editGates keep not_measured.
+    TG_CHECK(row(loose["v1"], "range")["status"].asString() == "not_measured");
+    TG_CHECK(row(tg::scoreTarget(v1, bare, {})["song"], "range")["status"].asString() == "not_measured");
+    TG_CHECK(gateStatus(tg::editGates(v1, v1, full)["gate"], "hook") == "not_measured");
+    TG_CHECK(tg::scoreTarget(v1, full, {}).dump() == tg::scoreTarget(v1, full, {}).dump());
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     const std::string wanted = argc > 1 ? argv[1] : "";
     int failed = 2;
@@ -904,6 +1139,8 @@ MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     if (wanted == "hook") failed = hookCase();
     if (wanted == "range_parent") failed = rangeParentCase();
     if (wanted == "range_bounds") failed = rangeBoundsCase();
+    if (wanted == "credited") failed = creditedCase();
+    if (wanted == "not_measured") failed = notMeasuredCase();
     if (wanted == "gate_matching" && argc > 2) failed = gateMatchingCase(argv[2]);
     if (failed == 0) std::printf("v4_target_check %s: OK\n", wanted.c_str());
     return failed;

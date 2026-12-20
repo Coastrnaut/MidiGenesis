@@ -67,7 +67,7 @@ private slots:
         QVERIFY(recordedArgs(j) == r.args);
         const std::vector<std::string> head = {"-p", "--output-format", "stream-json", "--verbose", "--include-hook-events", "--model",
                                                "claude-opus-5-5", "--tools", "", "--setting-sources", "project,local", "--settings",
-                                               "{\"disableAllHooks\":true}", "--disable-slash-commands", "--disallowedTools",
+                                               cliSettingsJson(), "--disable-slash-commands", "--disallowedTools",
                                                "Skill,Agent", "--permission-mode", "dontAsk", "--no-session-persistence",
                                                "--strict-mcp-config"};
         QVERIFY(r.args.size() > head.size());
@@ -81,6 +81,35 @@ private slots:
         }
         QCOMPARE(j["stdin_bytes"].asInt(), std::int64_t(15));  // the prompt only on stdin
         for (const auto& a : r.args) QVERIFY(a.find("the user prompt") == std::string::npos);
+    }
+    void settingsSwitchBuiltinPluginsOff() {
+        // MG-3768 (contracts/settings-text.md): the inline --settings value turns every known built-in plugin off; the
+        // void rule "plugins" is unchanged (test_claude_cli_stream, void_plugins.jsonl).
+        const std::string expected =
+            "{\"disableAllHooks\":true,\"enabledPlugins\":{\"cc-plugin-agents-md@builtin\":false,"
+            "\"cc-plugin-plugin-authoring@builtin\":false,\"cc-plugin-privacy@builtin\":false,\"cc-plugin-flag@builtin\":false,"
+            "\"cc-plugin-flag-gate@builtin\":false,\"cc-plugin-verbs@builtin\":false}}";
+        QCOMPARE(QString::fromStdString(cliSettingsJson()), QString::fromStdString(expected));
+        const Json j = Json::parse(cliSettingsJson()).value();
+        QVERIFY(j["disableAllHooks"].asBool());
+        QCOMPARE(int(j["enabledPlugins"].asObject().size()), int(cliBuiltinPlugins().size()));
+        QCOMPARE(int(cliBuiltinPlugins().size()), 6);
+        std::vector<std::string> seen;
+        for (const auto& p : cliBuiltinPlugins()) {
+            QVERIFY(!p.name.empty() && !p.firstSeen.empty());
+            for (const char c : p.name) QVERIFY((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-');
+            QVERIFY(std::find(seen.begin(), seen.end(), p.name) == seen.end());
+            seen.push_back(p.name);
+            QVERIFY(!j["enabledPlugins"][p.name + "@builtin"].asBool(true));  // present and false
+        }
+        const CliArgsResult r = buildCliArgs(basicInvocation());
+        QVERIFY(r.args.has_value());
+        const auto& v = r.args->args;
+        const auto at = std::find(v.begin(), v.end(), "--settings");
+        QVERIFY(at != v.end() && at + 1 != v.end());
+        QCOMPARE(QString::fromStdString(*(at + 1)), QString::fromStdString(expected));
+        QCOMPARE(int(std::count(v.begin(), v.end(), "--settings")), 1);
+        for (const auto& a : v) QVERIFY(a.find("plugin disable") == std::string::npos);
     }
     void credentialVariablesNeverReachTheChild() {
         // MG-1209 refuses API-key variables before the start (test_claude_cli_preflight); the MG-1206 filter still keeps

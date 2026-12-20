@@ -39,6 +39,17 @@ void parseCases() {
     EXPECT(failed(parseUsageReport("Current session: lots\nCurrent week (all models): 5%\n", 1)));      // not a number
     EXPECT(failed(parseUsageReport("", 1)));
     EXPECT(failed(parseUsageReport("Error: not logged in\n", 1)));
+    EXPECT(r && r.value().fiveHourReported);
+    // MG-3769 (owner decision 322): a weekly-only report (no session line at all) is a valid reading without a five-hour
+    // figure; a session line that is present but unreadable still fails, and so does a report without a weekly figure.
+    auto weekly = parseUsageReport("Usage\nCurrent week (all models): 30% used\nCurrent week (Opus): 12%\n", 9);
+    EXPECT(weekly && !weekly.value().fiveHourReported && weekly.value().weeklyPercent == 30 && validateUsageReading(weekly.value()));
+    EXPECT(failed(parseUsageReport("Current session: soon\nCurrent week (all models): 30%\n", 1)));  // session line malformed
+    EXPECT(failed(parseUsageReport("Current session: lots\nCurrent session: 5%\nCurrent week (all models): 5%\n", 1)));
+    EXPECT(failed(parseUsageReport("Usage\nCurrent week (Opus): 12%\n", 1)));  // no all-models weekly figure
+    const Json wl = usageLogEntry(weekly, 9, std::nullopt);
+    EXPECT(wl["five_hour_reported"].isBool() && !wl["five_hour_reported"].asBool(true) && wl["five_hour_percent"].isNull() &&
+           wl["weekly_percent"].asDouble(-1) == 30);
 }
 
 void argsCase() {
