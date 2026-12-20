@@ -16,6 +16,13 @@ its field after a song is created. What is not met: the journey only moves forwa
 (a new empty song, undo back to no notes), the page still offers Listen or Open in Edit for a song with nothing in it.
 No test checks the page at the minimum window size for overflow.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Does emptying the song also change the Failed and Cancelled states? → A: No. "Try again" starts a new creation from the brief and is allowed for an empty song; only Created and Listened, whose actions need notes, go back to the brief state.
+- Q: What counts as "clipped text" at the minimum size? → A: The studio's existing clipping scan (a label, button or field whose text needs more room than it has, or a widget cut by the window edge) finds nothing on the page.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The next action is one the song allows (Priority: P1)
