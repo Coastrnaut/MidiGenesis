@@ -95,10 +95,10 @@ refuses) and compare the reported code and message.
   checks. The fallback is announced like every other fallback (never silent).
 - **FR-005**: A missing SoundFont MUST be reported as `soundfont.missing` whatever the characters of its path; an ASCII path that the library
   refuses MUST keep `soundfont.load_failed`. Neither message mentions encoding.
-- **FR-008**: When a spelling other than the path as given is used, the backend reason MUST name it ("loaded through the short path" or
-  "loaded through the system code page").
 - **FR-006**: The approval check, the fingerprint and the order of checks before the probe MUST stay unchanged; only approved files are probed.
 - **FR-007**: Nothing is downloaded, no new library or asset is added, and the composition core stays free of the UI toolkit.
+- **FR-008**: When a spelling other than the path as given is used, the backend reason MUST name it ("loaded through the short path" or
+  "loaded through the system code page").
 
 ### Key Entities
 
