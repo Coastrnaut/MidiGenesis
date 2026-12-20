@@ -80,3 +80,11 @@ target_link_libraries(reimport_candidate_check PRIVATE mg_core)
 mg_apply_flags(reimport_candidate_check)
 add_test(NAME core.candidate.reimport_against_origin COMMAND mg_core_tests reimport_candidate_check)
 set_tests_properties(core.candidate.reimport_against_origin PROPERTIES PASS_REGULAR_EXPRESSION "reimport_candidate_check: OK" TIMEOUT 300)
+
+# MG-1456 (CAP-0135): Stage fix for a register band overlap finding stores a compiled plan on its own draft branch that
+# lints clean; the current version stays unchanged (planted plan).
+mg_test_program(mg_core_tests register_fix_check core_standalone/register_fix_check.cpp)
+target_link_libraries(register_fix_check PRIVATE mg_core)
+mg_apply_flags(register_fix_check)
+add_test(NAME core.findings.stage_register_fix COMMAND mg_core_tests register_fix_check)
+set_tests_properties(core.findings.stage_register_fix PROPERTIES PASS_REGULAR_EXPRESSION "register_fix_check: OK" TIMEOUT 300)

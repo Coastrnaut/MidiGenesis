@@ -39,6 +39,13 @@ public:
     // MG-1454: carries the selected stale candidate onto the newest version (Alt+P). True when a replacement now waits
     // (it is then selected); a refusal names its reasons in the status line and stays as lastRefusal().
     bool previewReplacementSelected();
+    // MG-1456: candidates recovered after an interruption, listed apart (never approved by themselves). Promote
+    // (Alt+O) puts the selected one on a new draft branch "recovered/<task key>" for review.
+    int recoveredCount() const;
+    QStringList recoveredTexts() const;
+    bool selectRecovered(int row);
+    bool promoteRecoveredSelected();
+    const std::vector<orch::InboxItem>& recovered() const { return recovered_; }
     const std::optional<orch::ReplacementPreview>& lastReplacement() const { return lastReplacement_; }
     QString compareText() const;
     QString statusText() const;
@@ -73,6 +80,9 @@ private:
     QPushButton* reject_ = nullptr;
     QPushButton* compare_ = nullptr;
     QPushButton* replace_ = nullptr;
+    QPushButton* promote_ = nullptr;
+    QTreeWidget* recoveredList_ = nullptr;
+    std::vector<orch::InboxItem> recovered_;
     QPushButton* refresh_ = nullptr;
     QPlainTextEdit* compareText_ = nullptr;
     QLabel* status_ = nullptr;

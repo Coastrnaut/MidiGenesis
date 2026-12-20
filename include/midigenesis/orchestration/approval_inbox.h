@@ -59,6 +59,8 @@ struct InboxItem {
     std::string harmony;     // stale only: MG-1623 warning naming the bars whose chords or key changed ("" when none)
     // MG-1454: the replacement preview this candidate led to (record hash), or the candidate it replaces ("" = none).
     std::string replacedBy, replaces;
+    // MG-1456: a stored, undecided candidate of an Interrupted or Uncertain task (listed in ApprovalInbox::recovered).
+    bool recovered = false;
     ws::UtcTime createdAt;
     std::string title() const;  // short label, e.g. "Patch - bass_specialist - verse bars 5-12"
     std::string text() const;   // full readable line with every field, no colour or symbol needed
@@ -66,11 +68,39 @@ struct InboxItem {
 
 struct ApprovalInbox {
     std::vector<InboxItem> items;
+    // MG-1456 (CAP-0135): candidates left by an interruption (task Interrupted or Uncertain, no decision); never in
+    // `items`, never approved by themselves; the person promotes one to a branch of its own to review it.
+    std::vector<InboxItem> recovered;
     std::vector<std::string> notes;  // sessions that could not be read, with the reason
     std::string text() const;
 };
 // Reads every active, paused or interrupted session. Errors: ws.store.* (a damaged session is reported in notes).
 Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionService& sessions);
+
+// MG-1454 (CAP-0133 part 4). Contract: specs/1454-mg-1454-candidate-chooser-musician-create-cap-0133-part-4/contracts/
+// replacement-preview.md. The outcome of the person's request to carry a stale candidate onto the newest version.
+enum class ReplacementKind { Offered, Refused };
+struct ReplacementPreview {
+    ReplacementKind kind = ReplacementKind::Refused;
+    std::string original;     // record hash of the stale candidate
+    std::string replacement;  // Offered: record hash of the new candidate on the newest version
+    ws::RevisionId checkedRevision;
+    std::uint64_t checkedSequence = 0;
+    std::vector<ConflictReason> reasons;  // Refused
+    bool recorded = false;                // a durable outcome record exists (new or found)
+    std::string reasonText() const;       // "write Bass@1; recheck ingest.lock /add/0"
+    std::string text() const;             // one readable line
+};
+
+// MG-1456: the person's promotion of a recovered candidate: a new draft branch whose head is the candidate's version.
+inline constexpr const char* kRecoveredBranchStem = "recovered/";
+struct RecoveredPromotion {
+    std::string branch;  // "recovered/<task key>" (or -2, -3, ...)
+    ws::BranchId branchId;
+    ws::RevisionId revision;  // the candidate's version
+    std::string candidate;    // record hash
+    std::string text() const;
+};
 
 // MG-466 follow-up: how a stored result entered the inbox through MG-458 RunPolicyService::stage.
 struct InboxStaging {
@@ -102,6 +132,11 @@ public:
     // keeps its record and stays stale. Errors: orch.inbox.not_permitted (not the person), orch.inbox.not_stale (not a
     // candidate, or its base is the newest version), orch.inbox.gone, cand.*, ws.*.
     Result<ReplacementPreview> previewReplacement(const InboxItem& item, const TaskActor& actor);
+    // MG-1456: the person's explicit promotion of a recovered candidate (item from ApprovalInbox::recovered) to a new
+    // draft branch "recovered/<task key>" whose head is the candidate's version. The session, its branch, the task and
+    // the candidate (still undecided) are unchanged. Errors: orch.inbox.not_permitted (not the person),
+    // orch.inbox.not_recovered, orch.inbox.gone (no longer recovered), cand.*, ws.*.
+    Result<RecoveredPromotion> promoteRecovered(const InboxItem& item, const TaskActor& actor);
 
 private:
     ws::UtcTime now() const;
@@ -109,21 +144,6 @@ private:
     SessionService* sessions_;
     ws::IdGenerator* ids_;
     Clock clock_;
-};
-
-// MG-1454 (CAP-0133 part 4). Contract: specs/1454-mg-1454-candidate-chooser-musician-create-cap-0133-part-4/contracts/
-// replacement-preview.md. The outcome of the person's request to carry a stale candidate onto the newest version.
-enum class ReplacementKind { Offered, Refused };
-struct ReplacementPreview {
-    ReplacementKind kind = ReplacementKind::Refused;
-    std::string original;     // record hash of the stale candidate
-    std::string replacement;  // Offered: record hash of the new candidate on the newest version
-    ws::RevisionId checkedRevision;
-    std::uint64_t checkedSequence = 0;
-    std::vector<ConflictReason> reasons;  // Refused
-    bool recorded = false;                // a durable outcome record exists (new or found)
-    std::string reasonText() const;       // "write Bass@1; recheck ingest.lock /add/0"
-    std::string text() const;             // one readable line
 };
 
 struct ComparedSide {

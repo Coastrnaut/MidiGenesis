@@ -21,6 +21,8 @@
 namespace mg::orch {
 
 inline constexpr const char* kReimportBranchStem = "reimport/";
+// `base` when no branch has that name (case-insensitive), else base-2, base-3, ... (also used by MG-1456).
+std::string freeDraftBranchName(const std::vector<ws::BranchRecord>& branches, const std::string& base);
 
 struct ReimportCounts {
     std::size_t notesAdded = 0, notesRemoved = 0, notesChanged = 0;

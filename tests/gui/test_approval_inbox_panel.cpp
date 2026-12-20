@@ -111,6 +111,86 @@ private slots:
         QVERIFY(second.statusText().contains("Nothing is waiting"));
     }
 
+    // MG-1456 (CAP-0135) gui.approval_inbox.recovered_separate: after a restart, the stored candidate of an interrupted
+    // task is listed apart from the held drafts with its task and source, is never approved by itself, and becomes a
+    // draft branch only on the person's promotion (Alt+O). Scripted fixtures only.
+    void recoveredSeparate() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "inbox", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        GuidedMode guided(song, sessions, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        ApprovalInboxPanel panel(song, sessions);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        QVERIFY(panel.selectRow(0) && panel.approveSelected());  // the plan
+        const mgtest::Mover gated = [&](const ws::TaskId& t, TaskState from, std::uint32_t n, TaskState to, const TaskActor& a) -> Status {
+            auto r = guided.transition(t, from, n, to, a, "check");
+            if (!r.ok()) return r.error();
+            return okStatus();
+        };
+        auto move = [&](const std::string& key, TaskState to, const TaskActor& a) { return mgtest::moveTask(sessions, sid, key, to, a, gated); };
+        for (const char* k : {"form@song", "harmony@song", "motif@song"})
+            for (auto to : {TaskState::Ready, TaskState::Running, TaskState::Succeeded}) QVERIFY(move(k, to, TaskActor::systemActor()).ok());
+        // bass@s02: a held draft (waiting approval); bass@s01: running with a stored candidate when the app stops.
+        for (const char* k : {"bass@s02", "bass@s01"}) {
+            QVERIFY(move(k, TaskState::Ready, TaskActor::systemActor()).ok());
+            QVERIFY(move(k, TaskState::Running, TaskActor::systemActor()).ok());
+        }
+        const auto held = mgtest::produceCandidate(song, sessions, sid, "bass@s02", "main", 47).take();
+        QVERIFY(move("bass@s02", TaskState::WaitingApproval, TaskActor::systemActor()).ok());
+        const auto left = mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main", 43).take();
+        auto rec = sessions.recoverAfterRestart(sid);
+        QVERIFY(rec.ok() && !rec.value().moved.empty());
+
+        panel.refresh();
+        QCOMPARE(panel.itemCount(), 1);
+        QCOMPARE(panel.items().front().candidate, held.recordHash);
+        QCOMPARE(panel.recoveredCount(), 1);
+        const auto& r0 = panel.recovered().front();
+        QCOMPARE(r0.candidate, left.recordHash);
+        QCOMPARE(r0.taskKey, std::string("bass@s01"));
+        QCOMPARE(r0.role, left.record.provenance.role);
+        QCOMPARE(r0.providerProfile, left.record.provenance.providerProfile);
+        QVERIFY(panel.recoveredTexts().front().contains("RECOVERED") && panel.recoveredTexts().front().contains("bass@s01"));
+        for (const auto& i : panel.items()) QVERIFY(i.candidate != left.recordHash);  // never among the held drafts
+        // Reading again changes nothing and approves nothing.
+        const std::size_t before = events(store);
+        const auto mainHead = song.snapshot("main").value().revision.id;
+        panel.refresh();
+        QCOMPARE(events(store), before);
+        QCOMPARE(panel.recoveredCount(), 1);
+        QCOMPARE(song.snapshot("main").value().revision.id, mainHead);
+        // Agents may not promote; Approve does not touch the recovered list.
+        ApprovalInboxActions actions(song, sessions);
+        QCOMPARE(actions.promoteRecovered(r0, TaskActor::agent("bass_specialist")).error().code, std::string("orch.inbox.not_permitted"));
+        QCOMPARE(actions.promoteRecovered(panel.items().front(), TaskActor::user()).error().code, std::string("orch.inbox.not_recovered"));
+        QCOMPARE(events(store), before);
+
+        // The person promotes it (Alt+O): a draft branch at the candidate's version; nothing else changes.
+        QVERIFY(panel.selectRecovered(0));
+        auto* promote = panel.findChild<QPushButton*>("approvalInboxPromote");
+        QVERIFY(promote->isEnabled());
+        QTest::keyClick(panel.findChild<QTreeWidget*>("approvalInboxRecovered"), Qt::Key_O, Qt::AltModifier);
+        QVERIFY2(panel.statusText().startsWith("Promoted"), qPrintable(panel.statusText()));
+        auto branch = song.snapshot("recovered/bass@s01");
+        QVERIFY(branch.ok());
+        QCOMPARE(branch.value().revision.id, left.record.candidateRevision);
+        QCOMPARE(song.snapshot("main").value().revision.id, mainHead);
+        QCOMPARE(panel.recoveredCount(), 1);  // still undecided
+        auto view = sessions.load(sid).take();
+        for (const auto& t : view.tasks)
+            if (t.key == "bass@s01") QVERIFY(t.state == TaskState::Interrupted || t.state == TaskState::Uncertain);
+        // A second promotion names the next free branch.
+        QVERIFY(panel.selectRecovered(0) && panel.promoteRecoveredSelected());
+        QVERIFY(song.snapshot("recovered/bass@s01-2").ok());
+    }
+
     // MG-1454 (CAP-0133 part 4) gui.approval_inbox.replacement_preview: approving one candidate makes its siblings stale.
     // A disjoint sibling gets a replacement on the new version (Alt+P) and the original stays listed as stale, replaced;
     // a sibling that writes the same bar is refused with the overlap; the replacement approves into a song with both changes; a

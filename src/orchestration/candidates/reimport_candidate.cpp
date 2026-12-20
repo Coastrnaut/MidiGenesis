@@ -21,6 +21,20 @@
 
 namespace mg::orch {
 
+std::string freeDraftBranchName(const std::vector<ws::BranchRecord>& branches, const std::string& base) {
+    auto lower = [](std::string s) {
+        for (char& c : s)
+            if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        return s;
+    };
+    auto taken = [&](const std::string& name) {
+        return std::any_of(branches.begin(), branches.end(), [&](const ws::BranchRecord& b) { return lower(b.name) == lower(name); });
+    };
+    if (!taken(base)) return base;
+    for (std::size_t n = 2;; ++n)
+        if (const std::string name = base + "-" + std::to_string(n); !taken(name)) return name;
+}
+
 namespace {
 using R = Result<ReimportCandidate>;
 
@@ -86,18 +100,7 @@ Result<ws::Snapshot> resolveOrigin(ws::WorkspaceService& song, const std::string
 }
 
 std::string freeBranchName(const std::vector<ws::BranchRecord>& branches, const std::string& stem) {
-    auto taken = [&](const std::string& name) {
-        auto lower = [](std::string s) {
-            for (char& c : s)
-                if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
-            return s;
-        };
-        return std::any_of(branches.begin(), branches.end(), [&](const ws::BranchRecord& b) { return lower(b.name) == lower(name); });
-    };
-    const std::string base = std::string(kReimportBranchStem) + stem;
-    if (!taken(base)) return base;
-    for (std::size_t n = 2;; ++n)
-        if (const std::string name = base + "-" + std::to_string(n); !taken(name)) return name;
+    return freeDraftBranchName(branches, std::string(kReimportBranchStem) + stem);
 }
 }  // namespace
 
