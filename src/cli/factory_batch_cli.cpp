@@ -313,7 +313,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         return 0;
     }
     if (sub == "status") {
-        auto st = fac::runStatus(run);
+        auto st = fac::runStatus(run, now);  // MG-3772: liveness at this time
         if (!st.ok()) return refuse(err, st.error().code, st.error().message);
         if (has("--json")) {
             out << st.value().dump() << "\n";

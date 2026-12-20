@@ -345,6 +345,52 @@ MG_TEST_MAIN(factory_run_check) {
               "a null five-hour figure without five_hour_reported false stays invalid");
     }
 
+    // --- MG-3772: a cell a live runner is sending reads sending (live); a rerun on a live run is refused, nothing sent
+    {
+        Runner r;
+        r.run = root / "live_send";
+        r.planted.answer = [](int) { return ok("x"); };
+        auto first = r.go(arm, pool(2));
+        check(first.ok() && r.planted.sends == 2, "live: two mock cells sent");
+        const fs::path recPath = r.run / "cells" / "001" / "attempt-1" / "record.json";
+        Json rec = readJson(recPath);
+        rec["state"] = Json("sending");  // planted: the record a runner writes before its send ends
+        writeFile(recPath, rec.dump());
+        writeFile(r.run / "runner.lock", Json(JsonObject{{"pid", Json(424242)}, {"start_time", Json("planted")}, {"host", Json("other-host")},
+                                                         {"started_at", Json(r.clock)}, {"heartbeat_at", Json(r.clock)}, {"owner", Json("planted")},
+                                                         {"epoch", Json(7)}}).dump());
+        Liveness here;
+        here.host = "this-host";  // the planted lock is on another host: live while its heartbeat is fresh
+        auto st = runStatus(r.run, r.clock + 10, here);
+        const Json c1 = st.value()["cells"][0];
+        check(st.ok() && st.value()["runner_live"].asBool(false) && c1["state"].asString() == "sending" &&
+                  c1["class"].asString() == "live" && c1["next_action"].asString().find("rerun --cell") == std::string::npos &&
+                  c1["next_action"].asString().find("do not rerun") != std::string::npos,
+              "AC-1: a live runner's sending cell reads sending (live) with no rerun advice");
+        auto att = attention(r.run, r.clock + 10, kDefaultStallSeconds, here);
+        bool listed = false;
+        for (const auto& i : att.value()["items"].asArray())
+            if (i["cell"].asInt() == 1) listed = true;
+        check(att.ok() && !listed, "the needs-a-person list does not list a live send");
+        check(runStatus(r.run, r.clock + 10 + kTakeoverSeconds + 1, here).value()["cells"][0]["state"].asString() == "uncertain",
+              "an old heartbeat is not live: uncertain");
+        const int before = r.planted.sends;
+        RunOptions rerun;
+        rerun.rerunCell = 1;
+        rerun.liveness = here;
+        r.clock += 10;
+        auto busy = r.go(arm, pool(2), rerun);
+        check(!busy.ok() && busy.error().code == "factory.runner_busy" && r.planted.sends == before,
+              "AC-3: a rerun on a live run is refused and sends nothing");
+        fs::remove(r.run / "runner.lock");
+        auto gone = runStatus(r.run, r.clock, here);
+        const Json g1 = gone.value()["cells"][0];
+        check(gone.ok() && !gone.value()["runner_live"].asBool(true) && g1["state"].asString() == "uncertain" &&
+                  g1["class"].asString() == "uncertain" && g1["next_action"].asString().find("factory rerun --cell 1") != std::string::npos,
+              "AC-2: with no runner the cell is uncertain with the rerun advice, as before");
+        check(cellStates(r.run, false).value()[0].state == "uncertain", "the default reading is unchanged");
+    }
+
     // --- spend refusal stops, 429 pauses, a failure is never resent
     {
         Runner r;

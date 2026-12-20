@@ -1,0 +1,47 @@
+# MG-3772: factory status on a planted run folder whose cell is being sent by a live runner (a lock on another host
+# with a fresh heartbeat) shows "sending (live)" with no rerun advice; with the lock removed the cell is uncertain with
+# the rerun advice, as before. Nothing is sent: no route is started.
+if(NOT EXE OR NOT DIR)
+  message(FATAL_ERROR "EXE and DIR are required")
+endif()
+file(REMOVE_RECURSE "${DIR}")
+set(run "${DIR}/run")
+file(MAKE_DIRECTORY "${run}/cells/001/attempt-1")
+file(WRITE "${run}/run.json"
+  "{\"arm\":{\"route\":\"mock\",\"model\":\"m\"},\"pilot\":0,\"cells\":[{\"number\":1,\"title\":\"live one\"},{\"number\":2,\"title\":\"not yet\"}]}")
+file(WRITE "${run}/status.json" "{\"state\":\"running\"}")
+string(TIMESTAMP now "%s" UTC)
+file(WRITE "${run}/cells/001/attempt-1/record.json"
+  "{\"schema\":\"mg.factory.attempt/1\",\"state\":\"sending\",\"cell\":1,\"attempt\":1,\"started_at\":${now}}")
+file(WRITE "${run}/runner.lock"
+  "{\"pid\":424242,\"start_time\":\"planted\",\"host\":\"mg-planted-other-host\",\"started_at\":${now},\"heartbeat_at\":${now},\"owner\":\"planted\",\"epoch\":3}")
+
+execute_process(COMMAND "${EXE}" factory status --run "${run}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT rc EQUAL 0 OR NOT out MATCHES "1 sending \\(live\\) attempt 1" OR out MATCHES "rerun --cell")
+  message(FATAL_ERROR "AC-1: a live send must read sending (live) with no rerun advice (rc ${rc}):\n${out}${err}")
+endif()
+execute_process(COMMAND "${EXE}" factory status --run "${run}" --json RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT rc EQUAL 0)
+  message(FATAL_ERROR "status --json failed: ${out}${err}")
+endif()
+string(JSON live GET "${out}" runner_live)
+string(JSON st GET "${out}" cells 0 state)
+string(JSON cls GET "${out}" cells 0 class)
+if(NOT live OR NOT st STREQUAL "sending" OR NOT cls STREQUAL "live")
+  message(FATAL_ERROR "status --json: runner_live ${live}, state ${st}, class ${cls}")
+endif()
+execute_process(COMMAND "${EXE}" factory status --run "${run}" --attention RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT rc EQUAL 0 OR out MATCHES "cell 1 is")
+  message(FATAL_ERROR "the needs-a-person list must not list a live send (rc ${rc}):\n${out}${err}")
+endif()
+
+file(REMOVE "${run}/runner.lock")
+execute_process(COMMAND "${EXE}" factory status --run "${run}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT rc EQUAL 0 OR NOT out MATCHES "1 uncertain attempt 1 class uncertain" OR NOT out MATCHES "factory rerun --cell 1")
+  message(FATAL_ERROR "AC-2: with no runner the cell must be uncertain with the rerun advice (rc ${rc}):\n${out}${err}")
+endif()
+execute_process(COMMAND "${EXE}" factory status --run "${run}" --attention RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT out MATCHES "cell 1 is uncertain")
+  message(FATAL_ERROR "with no runner the uncertain cell needs a person:\n${out}${err}")
+endif()
+message(STATUS "cli.factory_status_live: OK")

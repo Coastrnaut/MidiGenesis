@@ -463,6 +463,12 @@ add_test(NAME cli.factory_from_cell
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_from_cell"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_from_cell.cmake")
 set_tests_properties(cli.factory_from_cell PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_from_cell: OK" TIMEOUT 300)
+# MG-3772: a live send reads sending (live) in factory status (specs/3772-*).
+add_test(NAME cli.factory_status_live
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_status_live"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_status_live.cmake")
+set_tests_properties(cli.factory_status_live PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_status_live: OK" TIMEOUT 300)
 # MG-3663: per-song listening notes (specs/3663-*).
 add_test(NAME cli.factory_notes
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
