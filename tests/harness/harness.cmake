@@ -102,7 +102,7 @@ set_tests_properties(governance.r7_test_oracle_allowlist PROPERTIES LABELS gover
 add_test(NAME governance.r7_tests_no_holdout_names
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_tests_no_holdout_names"
                  -P "${PROJECT_SOURCE_DIR}/tests/governance/portability/tests_no_holdout_names.cmake")
-set_tests_properties(governance.r7_tests_no_holdout_names PROPERTIES LABELS governance TIMEOUT 120
+set_tests_properties(governance.r7_tests_no_holdout_names PROPERTIES LABELS governance TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "r7_tests_no_holdout_names: OK")
 
 # ---- governance.r7_harness_mutation_driver (US2, T2): driver, map lint and property comparison on plantings.

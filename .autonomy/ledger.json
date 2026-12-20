@@ -189345,17 +189345,51 @@
       "spec_path": "specs/3724-mg-3724-chart-v2-one-sided-remedy",
       "scope": "In the genres where the section 9 rerun on MG-3716 showed rises (research chart2 section 17), hook_development and energy_arc become one-sided P5/P95 gates instead of graded terms; groove_lock is reviewed on the same run. Locked rules files are versioned explicitly; the combined section 9 rerun (C0-C10 pooled and per genre, both eligible sets, C1 sanity bar, v1 165 before/after) is reported for research ruling and the owner re-lock card. Nothing merges to main before that ruling",
       "acceptance": "AC-1: each changed genre term is one-sided P5/P95 and named in the rules version note. AC-2: unchanged genres score byte-identically. AC-3: the combined section 9 rerun report exists with C0-C10 pooled and per genre, both eligible sets, the C1 sanity bar and the v1 165 before/after. AC-4: goldens that move carry an explicit version change",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-19T04:31:19+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "d68d11025a85bf7dde318b2b7a52155ad8b84cf9",
+      "started_utc": "2026-12-19T04:58:14+00:00",
+      "updated_utc": "2026-12-20T07:20:06+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3724/20261220T064410Z/configure.log",
+          "log_sha256": "5f7404ec189d0ab604a24fccdee72c95e106722ea66c5b22d5595742c903e2d7",
+          "kind": "native-windows",
+          "run_id": "20261220T064410Z",
+          "tests": "^(analysis\\.(chart_credited_families|fault_hook_measured|range_bounds_program)|cli\\.(chart_bytes_mg3527|occurrences_join_position|target_lanes|target_section_lines))"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3724/20261220T064410Z/build-release.log",
+          "log_sha256": "813c3bb9434737b0d106f873653e0ff3f16f129f34d4cad7d5c310907643720c",
+          "kind": "native-windows",
+          "run_id": "20261220T064410Z",
+          "tests": "^(analysis\\.(chart_credited_families|fault_hook_measured|range_bounds_program)|cli\\.(chart_bytes_mg3527|occurrences_join_position|target_lanes|target_section_lines))"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3724/20261220T064410Z/test-product.log",
+          "log_sha256": "290104bc95308d84058044e1a1ab2ac0892149ce0dcbf353d01ac56bc7ffb050",
+          "kind": "native-windows",
+          "run_id": "20261220T064410Z",
+          "tests": "^(analysis\\.(chart_credited_families|fault_hook_measured|range_bounds_program)|cli\\.(chart_bytes_mg3527|occurrences_join_position|target_lanes|target_section_lines))"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3724/20261220T064410Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "owner decision 302 (via PM, 2026-12-19: \"Approve with Music's range fix (Recommended)\"); research chart2 section 17 remedy"
+        "owner decision 302 (via PM, 2026-12-19: \"Approve with Music's range fix (Recommended)\"); research chart2 section 17 remedy",
+        "Re-lock A-prime (decisions 309/312): every genre except Jazz re-locked; Jazz report-only. Lock record chart2/lock-r2/LOCK-RECORD.md (sha256 09719371eb77...), disclosed exception verbatim: \"The CHART v2 lock r2 is a disclosed, owner-approved exception to the pre-declared acceptance rule. Remedy round 2 (research-chart2.md \u00a722) passed every section 9 bar except one cell, Jazz C6 on the eligible_old set (2 of 31 titles rose, both in groove_lock, by +0.003 and +0.005; 93.5% no gain against a 95% bar). \u00a722 rule 5 said any failure means no re-lock. After seeing that result, the owner chose to re-lock every genre except Jazz (decision 309, outcome A\u2032). The rule was not written for a per-genre exclusion, so this lock is post hoc. Both remedy rounds were written after earlier results had been seen. The groove_lock one-tick jitter gain is a known, small, uncapped gameability path in every genre. Under R2, 65 of the 165 v1 titles can reach 0.90 by edits; 100 cannot.\" Identity: relock-3725/identity.json 1e40ea7b (165/165 numeric fields vs b07ee67c20). Gate run 20261220T064410Z at d68d11025a."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -189373,23 +189407,67 @@
       "spec_path": "specs/3725-mg-3725-v4-gate-not-measured-refuses",
       "scope": "Every v4 target-check gate that cannot measure refuses with reason <gate>_not_measured (extends MG-3718 from the hook gate to all gates)",
       "acceptance": "AC-1: a planted chart with no hook definition fails with hook_not_measured. AC-2: a planted chart with each gate's input removed fails for each gate with <gate>_not_measured. AC-3: the v1 165 check is unchanged",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-19T04:59:15+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "d68d11025a85bf7dde318b2b7a52155ad8b84cf9",
+      "started_utc": "2026-12-19T04:50:32+00:00",
+      "updated_utc": "2026-12-20T07:23:17+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3724/20261220T064410Z/configure.log",
+          "log_sha256": "5f7404ec189d0ab604a24fccdee72c95e106722ea66c5b22d5595742c903e2d7",
+          "kind": "native-windows",
+          "run_id": "20261220T064410Z",
+          "tests": "^(analysis\\.gate_not_measured_refuses|cli\\.fault_check)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3724/20261220T064410Z/build-release.log",
+          "log_sha256": "813c3bb9434737b0d106f873653e0ff3f16f129f34d4cad7d5c310907643720c",
+          "kind": "native-windows",
+          "run_id": "20261220T064410Z",
+          "tests": "^(analysis\\.gate_not_measured_refuses|cli\\.fault_check)"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3724/20261220T064410Z/test-product.log",
+          "log_sha256": "290104bc95308d84058044e1a1ab2ac0892149ce0dcbf353d01ac56bc7ffb050",
+          "kind": "native-windows",
+          "run_id": "20261220T064410Z",
+          "tests": "^(analysis\\.gate_not_measured_refuses|cli\\.fault_check)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3724/20261220T064410Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research proposal P1, proposals-20261219.md (owner decision 305 overnight go); evidence research-chart2.md section 16a",
-        "Lead decision under decision 307 (reversible, conservative, same reason as the PM ruling on MS-34): built after the re-lock, not on the remedy branch, so the combined section 9 rerun tests only what decisions 301/302 approved."
+        "Lead decision under decision 307 (reversible, conservative, same reason as the PM ruling on MS-34): built after the re-lock, not on the remedy branch, so the combined section 9 rerun tests only what decisions 301/302 approved.",
+        "owner reopen 2026-12-20T07:22:39+00:00 (pass -> pending): lead correction under the owner's standing rule of 2026-12-06: set pass before applying the planned acceptance amendment (research rulings); amend, then re-set pass from the same gate run 20261220T064410Z",
+        "owner reopen 2026-12-20T07:23:05+00:00 (pass -> pending): lead correction under the owner's standing rule of 2026-12-06: reopen to apply the planned acceptance amendment (research rulings) before re-setting pass from gate run 20261220T064410Z"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "Acceptance as gated (research rulings 2026-12-20, spec FR-003 amended, FR-009, FR-010, SC-001b): An unmeasured gate never passes unnamed. On the v4 side of `target check`, a configured gate whose input is missing refuses with `<gate>_not_measured` (status fail, CHART 0, exit 5); an unconfigured gate reports `not_configured`; the hook without a definition gives `hook_not_measured`. Gate terms follow the parent (research-chart2.md section 25): a term unknown in the parent is not applied, is listed in the gate_term row not_measured list on the v1 and v4 sides and named in the text output, and does not refuse; when the parent measures none of the gate terms the row carries gate_terms_all_unmeasured true on both sides; a term known in the parent and unknown in the edit refuses in `target check` with `gate_term_not_measured` (exit 5) and the edit-gate function fails that row the same way, never reporting it as pass; a term unknown in the parent and known in the edit is checked against the edit band (outside fails as `gate_term`). A no-op check gives v4 GRADED/CHART equal to the single-song values bit for bit. `target score` output is byte-identical. Planted tests analysis.gate_not_measured_refuses and cli.fault_check cover cases a, b and c, the flag and no-op equality.",
+        "source_revision": "d68d11025a85bf7dde318b2b7a52155ad8b84cf9",
+        "blobs": {
+          "spec.md": "4e8ee0582318c5f6bf409b4e9cef41e564399a1b",
+          "plan.md": "d90ce593520328acd97ced19453adb3642b85392"
+        },
+        "utc": "2026-12-20T07:23:16+00:00"
+      }
     },
     {
       "id": "MG-3726",
@@ -191486,9 +191564,93 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3771",
+      "name": "Factory: build the song record header from a run cell (record from-cell)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3769"
+      ],
+      "slug": "mg-3771-factory-record-from-cell",
+      "spec_path": "specs/3771-mg-3771-factory-record-from-cell",
+      "scope": "midigenesis factory record from-cell --run RUN --cell N --song DIR builds the mg.factory.song/2 header and the send and result events from the run's files (run.json, the latest settled attempt's record.json, the pool brief, the prompt manifest), so a factory run cell becomes a song record without hand assembly. The runner records what the header needs and today lacks: a run id, the build's gated state and gate ref, the brief sha the prompt manifest uses, and the original send and reply times",
+      "acceptance": "AC-1: on a planted replied cell, from-cell writes a song folder that passes record check, post and deliver, with header fields equal to the run's recorded values. AC-2: a cell that is voided, mock, not replied, plugin-loaded or whose prompt re-assembles to a different sha is refused and nothing is written. AC-3: events carry the original send and reply times from the attempt. AC-4: run folders written before this change (no run id or gate ref) are accepted with those fields taken from the documented fallbacks and marked as such in the header. AC-5: nothing is sent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T06:12:43+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-20 under decision 322: F200 song folders needed a hand-built header (MidiGenesis-tmp/f200/song-folders.sh)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3772",
+      "name": "Factory status: a cell being sent by a live run shows sending (live), not uncertain",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3769"
+      ],
+      "slug": "mg-3772-factory-status-live-send",
+      "spec_path": "specs/3772-mg-3772-factory-status-live-send",
+      "scope": "factory status (and watch) read from another process show a cell whose record says sending while the run's lock or runner process is alive as 'sending (live)', with no rerun advice; only a sending cell with no live runner is 'uncertain' with the rerun hint. factory rerun refuses a cell while the run is live",
+      "acceptance": "AC-1: planted run folder with a held run lock and a sending cell: status prints sending (live) and no rerun hint. AC-2: same folder with the lock released and no runner: uncertain with the rerun hint, unchanged. AC-3: factory rerun --cell N on a live run is refused and sends nothing. AC-4: nothing is sent by any test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T06:50:40+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-20 under decision 322: Music saw uncertain + rerun advice for live F200 sends (double-send risk)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3773",
+      "name": "Factory auto-usage: keep the raw usage report on a reader failure and retry once",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3769"
+      ],
+      "slug": "mg-3773-factory-usage-reader-diagnostics",
+      "spec_path": "specs/3773-mg-3773-factory-usage-reader-diagnostics",
+      "scope": "When --auto-usage cannot parse Claude Code's /usage report, the run writes the report text it received (capped at 64 KiB, with e-mail addresses and anything token-like masked) to usage-raw-<at>.txt next to usage-log.jsonl and names it in the pause record. The reader retries once after a short wait before pausing. Two factory runs reading usage at once do not both fail (the read is serialized per machine with a lock, or the retry covers it)",
+      "acceptance": "AC-1: a planted unparseable report pauses with factory.usage_unknown and leaves usage-raw-<at>.txt with the masked text, named in the record. AC-2: a planted report that fails once and parses on the retry records the reading with no pause. AC-3: a planted e-mail address and token-shaped string are masked in the saved file. AC-4: two concurrent planted readers both get a reading. AC-5: nothing is sent; no stored Claude Code credentials are read",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T07:10:09+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-20 under decision 322: Music saw two reader failures during concurrent funk/industrial F200 runs (cli.usage.reader_failed), with no text to diagnose."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T05:40:08+00:00",
+  "updated_utc": "2026-12-20T07:23:22+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -191704,7 +191866,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2484,
+    "count": 2487,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

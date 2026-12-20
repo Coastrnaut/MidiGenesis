@@ -23,7 +23,11 @@ int targetUsage() {
                  "  midigenesis target lanes FILE --rules RULES.json [--dialect D] [--json]   (range family of each lane; writes nothing)\n"
                  "V1, V4, FILE: .mgchart (needs --dialect) or MIDI. Exit 0 PASS, 5 FAIL, 2 usage, 3 input or rules error.\n"
                  "The hook gate of a check is measured: a --hook-check record, else v1's hook notes (--hook-lock, or the plan's\n"
-                 "\"hook\": {\"lead\", \"ids\"}) matched against V4 by lane, onset and duration; else it fails (hook not measured).\n"
+                 "\"hook\": {\"lead\", \"ids\"}) matched against V4 by lane, onset and duration; else it fails (hook_not_measured).\n"
+                 "  A V4 gate the rules configure but the check cannot measure refuses with <gate>_not_measured; one the rules leave\n"
+                 "  out reports not_configured. A gate term V1 cannot measure is not applied: it is listed under the gate_term row's\n"
+                 "  not_measured on both sides (gate_terms_all_unmeasured when none is measured); one V1 measures and V4 cannot\n"
+                 "  refuses with gate_term_not_measured (also in the edit gates).\n"
                  "--note-count-floor N: notes a lane-section may always change by (default: the rules file's, else 1; 0 = literal 15%).\n";
     return 2;
 }
@@ -73,6 +77,19 @@ void printText(const mg::Json& report, bool check) {
     std::cout << "; genre " << report["rules"]["genre"].asString() << ")\n";
     for (const auto& g : song["gate"].asArray())
         if (g["status"].asString() == "fail") std::cout << "  " << g["code"].asString() << ": " << g["detail"].dump() << "\n";
+    // MG-3725 (research §25): name every gate term that could not be measured (check only; score rows carry no list).
+    for (const char* side : {"v1", "v4"}) {
+        if (!check) break;
+        for (const auto& g : report[side]["gate"].asArray()) {
+            if (g["not_measured"].isNull() && g["gate_terms_all_unmeasured"].isNull()) continue;
+            std::cout << "  " << side << " " << g["code"].asString() << " not measured:";
+            if (!g["not_measured"].isNull())
+                for (const auto& m : g["not_measured"].asArray())
+                    std::cout << " " << m["metric"].asString() << (m["v1"].isNull() ? " (parent: not measured)" : " (parent: measured)");
+            if (!g["gate_terms_all_unmeasured"].isNull()) std::cout << " [gate_terms_all_unmeasured]";
+            std::cout << "\n";
+        }
+    }
     // MG-3717: where each low family is lowest.
     auto three = [](const mg::Json& v) {
         if (v.isNull()) return std::string("n/a");
