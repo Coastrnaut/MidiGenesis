@@ -39,6 +39,7 @@ A writer has a song made from a preset (for example funk or rock) and previews i
 - The template's own nominal tempo and metre never replace the song's; the kept line names the song's values.
 - A song whose tempo changes inside: the line names the starting tempo (tempo changes already travel with their sections and are noticed).
 - A song with key changes: the line names the key at bar 1; key changes travel with their material as today.
+- A song with one track reads "instruments of 1 track".
 - Tracks without a program change count as instruments of the song all the same (the count is the number of tracks).
 - The stored plan (`mgl.plan`) is still not carried; that existing notice stays and the kept line does not claim it.
 
