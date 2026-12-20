@@ -47,8 +47,8 @@ Composition song(int sections, const std::vector<int>& statements, std::vector<i
             for (std::size_t i = 0; i < kTheme.size(); ++i) {
                 Note n;
                 n.id = c.allocateId();
-                n.start = (s * 4 + k) * BAR + static_cast<Tick>(i) * Q;
-                n.duration = Q;
+                n.start = (s * 4 + k) * BAR + static_cast<Tick>(i) * (Q / 2);  // eighths: one statement fits a bar
+                n.duration = Q / 2;
                 n.pitch = kTheme[i];
                 n.velocity = 90;
                 n.motifId = "HOOK";
