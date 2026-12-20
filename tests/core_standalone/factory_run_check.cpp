@@ -307,6 +307,42 @@ MG_TEST_MAIN(factory_run_check) {
         (void)writeUsage(r.run, 10, 79, r.clock);
         auto week = r.go(arm, pool(3));
         check(week.ok() && week.value().code == "cli.usage.weekly_stop" && week.value().exitCode == 5 && r.planted.sends == 1, "weekly 79%: stopped");
+        check(!readJson(r.run / "usage.json").contains("five_hour_reported"), "MG-3770: a reading with a five-hour figure is written as before");
+    }
+
+    // --- MG-3770: a weekly-only usage.json (five_hour_percent null, five_hour_reported false)
+    {
+        Runner r;
+        r.run = root / "weekly_only";
+        r.planted.subscription = true;
+        r.planted.answer = [](int) { return ok("x"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(3), plan);
+        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "weekly-only: consent");
+        check(writeUsage(r.run, 0, 20, r.clock, false).ok(), "weekly-only reading written");
+        const Json u = readJson(r.run / "usage.json");
+        check(u["five_hour_percent"].isNull() && u["five_hour_reported"].isBool() && !u["five_hour_reported"].asBool(true) &&
+                  u["weekly_percent"].asDouble() == 20.0,
+              "usage.json: five_hour_percent null, five_hour_reported false");
+        r.clock += 1;
+        auto one = r.go(arm, pool(3));
+        check(one.ok() && r.planted.sends == 1, "a weekly-only typed reading allows a send");
+        const Json b = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json")["budget"]["usage_before"];
+        check(b["five_hour_percent"].isNull() && !b["five_hour_reported"].asBool(true) && b["weekly_percent"].asDouble() == 20.0,
+              "the attempt records the five-hour figure as not reported");
+        r.clock += 5;
+        (void)writeUsage(r.run, 0, 79, r.clock, false);
+        r.clock += 1;
+        auto week = r.go(arm, pool(3));
+        check(week.ok() && week.value().code == "cli.usage.weekly_stop" && r.planted.sends == 1, "weekly-only at 79%: stopped");
+        r.clock += 5;
+        writeFile(r.run / "usage.json", "{\"five_hour_percent\":null,\"weekly_percent\":20,\"read_at\":" + std::to_string(r.clock) +
+                                             ",\"source\":\"entered\",\"sends_seen\":1}");
+        r.clock += 1;
+        auto bad = r.go(arm, pool(3));
+        check(bad.ok() && bad.value().code == "factory.usage_unknown" && r.planted.sends == 1,
+              "a null five-hour figure without five_hour_reported false stays invalid");
     }
 
     // --- spend refusal stops, 429 pauses, a failure is never resent
