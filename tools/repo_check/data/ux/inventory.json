@@ -1347,6 +1347,7 @@
         "control:dockMgl/mglApply",
         "control:dockMgl/mglComplete",
         "control:dockMgl/mglSaveDraft",
+        "control:dockMgl/mglApplyFix",
         "control:dockMgl/mglSeed",
         "control:dockMgl/mglPreview",
         "control:dockMgl/mglDiagnostics",
@@ -1575,7 +1576,6 @@
       "menu_action": "action:actionTrackMixer",
       "controls": [
         "control:trackMixerDock/mixerTable",
-        "control:trackMixerDock/mixerExclusiveSolo",
         "control:trackMixerDock/mixerResetPreview",
         "control:trackMixerDock/mixerMeterReset"
       ]
@@ -1774,6 +1774,7 @@
         "control:ExportAssistantDialog/exportBrowse",
         "control:ExportAssistantDialog/exportName",
         "control:ExportAssistantDialog/exportPlan",
+        "control:ExportAssistantDialog/exportLossPreview",
         "control:ExportAssistantDialog/exportRun",
         "control:ExportAssistantDialog/QPushButton:Close"
       ]
@@ -2329,7 +2330,6 @@
         "function:MainWindow::MainWindow",
         "function:MainWindow::askAboutUnsavedSong",
         "function:MainWindow::askCloseAfterFailedSave",
-        "function:MainWindow::build",
         "function:MainWindow::exportBundleTo",
         "function:MainWindow::importMidiFile",
         "function:MainWindow::newSongCommand",
@@ -3557,6 +3557,21 @@
       "tool_tip": "",
       "accessible_name": "Save plan draft",
       "spoken_name": "Save plan draft",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockMgl/mglApplyFix",
+      "owner": "dock:dockMgl",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Apply fix",
+      "tool_tip": "",
+      "accessible_name": "Apply fix",
+      "spoken_name": "Apply fix",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": false,
@@ -4914,21 +4929,6 @@
       "focusable": true
     },
     {
-      "id": "control:trackMixerDock/mixerExclusiveSolo",
-      "owner": "dock:trackMixerDock",
-      "type": "QPushButton",
-      "kind": "button",
-      "text": "Solo only this track",
-      "tool_tip": "",
-      "accessible_name": "Solo only this track",
-      "spoken_name": "Solo only this track",
-      "has_object_name": true,
-      "has_accessible_name": true,
-      "enabled": false,
-      "hidden": false,
-      "focusable": true
-    },
-    {
       "id": "control:trackMixerDock/mixerResetPreview",
       "owner": "dock:trackMixerDock",
       "type": "QPushButton",
@@ -5612,6 +5612,21 @@
       "tool_tip": "",
       "accessible_name": "Files to be written",
       "spoken_name": "Files to be written",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportLossPreview",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Export loss preview",
+      "spoken_name": "Export loss preview",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -6635,7 +6650,7 @@
     "menus": 9,
     "actions": 82,
     "docks": 16,
-    "controls": 233,
+    "controls": 234,
     "dialogs": 66
   }
 }

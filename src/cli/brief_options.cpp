@@ -7,6 +7,10 @@
 #include <sstream>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/composer/brief.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/generators/song.h"
 #include "param_parse.h"
 
@@ -110,6 +114,33 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
     for (const char* name : {"mood", "constraints", "layers", "tuning"})
         if (value(name)) out.unused.push_back(std::string("--") + name);
     return out;
+}
+
+// MG-1396: the genre a brief asks for, as a preset id when it names one (by id or name, any letter case). The file is a
+// composer brief or a brief file with hints. nullopt: the brief states no genre.
+Result<std::optional<std::string>> briefGenre(const std::string& path) {
+    using R = Result<std::optional<std::string>>;
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    const std::string text(bytes.value().begin(), bytes.value().end());
+    auto json = Json::parse(text);
+    if (!json || !json.value().isObject()) return R::fail("cli.brief", "the brief file is not a JSON object");
+    std::string genre;
+    if (json.value()["hints"].isObject()) {
+        genre = json.value()["hints"]["genre"].isString() ? json.value()["hints"]["genre"].asString() : std::string();
+    } else {
+        auto brief = composer::parseBrief(text);
+        if (!brief) return brief.error();
+        genre = brief.value().genre.value_or("");
+    }
+    if (genre.empty()) return std::optional<std::string>();
+    const auto lower = [](std::string s) {
+        for (char& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        return s;
+    };
+    for (const auto& g : gen::genreProfiles())
+        if (g.preset.id == lower(genre) || lower(g.preset.name) == lower(genre)) return std::optional<std::string>(g.preset.id);
+    return std::optional<std::string>(genre);
 }
 
 }  // namespace mg::cli

@@ -318,6 +318,11 @@ public:
         if (const Element* misc = identification ? identification->child("miscellaneous") : nullptr)
             for (const auto& f : misc->children)
                 if (f.attribute("name") == "midigenesis-ai-provenance") c.metadata["ai_provenance"] = f.text;
+        // MG-1533 (CAP-0178 AC-2): the licence written as <rights> (MG-2120) comes back as the song's licence, as the SMF
+        // copyright event does on MIDI import. The first non-empty <rights> is read.
+        if (identification)
+            for (const auto& r : identification->children)
+                if (r.name == "rights" && !r.text.empty()) { c.metadata["licence"] = r.text; break; }
         if (const Element* list = root.child("part-list")) readHeads(*list);
         std::vector<const Element*> parts;
         for (const auto& e : root.children)

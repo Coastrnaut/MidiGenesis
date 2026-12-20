@@ -162,6 +162,7 @@ src/generators/rhythm_grammar.cpp	1	values	pairs compared by both members	std::s
 src/generators/semantic_diversity.cpp	1	values	whole numbers	std::nth_element(vels.begin(), vels.begin() + static_cast<std::ptrdiff_t>(vels.size() / 2), vels.end());
 src/generators/semantic_diversity.cpp	1	values	whole numbers	std::sort(d.shingles.begin(), d.shingles.end());
 src/generators/semantic_diversity.cpp	1	open-tie	MG-3466: of two notes with one onset and pitch the last gives velocity and duration	std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+src/generators/song.cpp	1	values	whole numbers	std::sort(d.begin(), d.end());
 src/generators/song.cpp	1	values	whole numbers	std::sort(on.begin(), on.end());
 src/generators/song.cpp	1	values	whole numbers	std::sort(vel.begin(), vel.end());
 src/generators/strategy_browser.cpp	1	total	strategy ids are unique in the registry	std::sort(out.begin(), out.end(), [](const StrategyInfo& a, const StrategyInfo& b) { return a.id < b.id; });

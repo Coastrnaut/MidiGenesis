@@ -1,6 +1,6 @@
 {
   "schema": "mg.cli_parity.scripts/1",
-  "comment": "MG-732: one script per seam command for cli.r6_parity_execute and cli.r6_studio_repeat_identity. Each runs as `midigenesis_ws studio run --script S --transcript transcript.jsonl --input seed.mgproj --clock 2026-01-01T00:00:00Z --seed 1 --json` in a fresh folder holding the script, ops/, the listed files, the seed song (written by the check) and an empty output folder pkg. exit is the documented exit code. branch promote runs the refusal path (exit 7, ws.promote.candidate): no offline command saves an assistant candidate without a provider script; its commit path is covered in process by the golden and dry-run cases. consent record (MG-896) also runs its refusal path (exit 7, studio.host.no_persistent_store): consent is bound to a persistent song, and a script runs on an in-memory --input song; its record path is covered in process by the golden case and cli.r6_consent_single_store.",
+  "comment": "MG-732: one script per seam command for cli.r6_parity_execute and cli.r6_studio_repeat_identity. Each runs as `midigenesis_ws studio run --script S --transcript transcript.jsonl --input seed.mgproj --clock 2026-01-01T00:00:00Z --seed 1 --json` in a fresh folder holding the script, ops/, the listed files, the seed song (written by the check) and an empty output folder pkg. exit is the documented exit code. branch promote runs the refusal path (exit 7, ws.promote.candidate): no offline command saves an assistant candidate without a provider script; its commit path is covered in process by the golden and dry-run cases. consent record (MG-896) also runs its refusal path (exit 7, studio.host.no_persistent_store): consent is bound to a persistent song, and a script runs on an in-memory --input song; its record path is covered in process by the golden case and cli.r6_consent_single_store. lock remove (MG-2107) also runs its refusal path (exit 7, ws.service.lock_override_required): a command line clears a lock only with the program flag --allow-lock-override, which a script line cannot carry; its remove path is covered by the golden case and backlog.cap_0492c.ac01_region_lock_panel_cli_golden. lock add runs its commit path (exit 0).",
   "scripts": [
     {"command": "branch switch", "script": "branch-switch.jsonl", "exit": 0, "files": []},
     {"command": "branch merge", "script": "branch-merge.jsonl", "exit": 0, "files": []},
@@ -11,6 +11,8 @@
     {"command": "export", "script": "export.jsonl", "exit": 0, "files": []},
     {"command": "consent record", "script": "consent-record.jsonl", "exit": 7, "files": []},
     {"command": "consent show", "script": "consent-show.jsonl", "exit": 0, "files": []},
-    {"command": "edit tuning", "script": "edit-tuning.jsonl", "exit": 0, "files": []}
+    {"command": "edit tuning", "script": "edit-tuning.jsonl", "exit": 0, "files": []},
+    {"command": "lock add", "script": "lock-add.jsonl", "exit": 0, "files": []},
+    {"command": "lock remove", "script": "lock-remove.jsonl", "exit": 7, "files": []}
   ]
 }

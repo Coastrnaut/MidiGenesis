@@ -22,9 +22,13 @@
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QtTest>
 #include <atomic>
+#include <chrono>
+#include <condition_variable>
 #include <map>
+#include <mutex>
 
 #include "ai_connection.h"
 #include "composer_session.h"
@@ -142,6 +146,65 @@ struct Recorder {
     };
 };
 
+// The first send waits (bounded, 60 s) until the test releases it, so the test can act while a run is in flight.
+struct HeldFirstSend {
+    std::mutex m;
+    std::condition_variable cv;
+    bool entered = false, released = false;
+    void install(qt::ProviderFactory& f) {
+        f.setAdapterBuilder([this](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
+            ai::StructuredResponse r;
+            r.ok = true;
+            r.text = "this is a mock reply, not a plan";
+            r.stopReason = ai::StopReason::EndTurn;
+            r.model = kModel;
+            auto caps = spec.kind == ai::ProviderKind::Claude ? ai::claudeCapabilities() : ai::localCompatibleCapabilities(false);
+            caps.toolUse = false;
+            caps.maxOutputTokens = spec.claude ? spec.claude->maxTokens : spec.local->maxTokens;
+            return std::make_unique<Held>(
+                std::make_unique<ai::ScriptedModelProvider>("mock-adapter", caps, std::vector<ai::StructuredResponse>{r}), *this);
+        });
+    }
+    // Polls without processing events, so the test's own wait never refreshes the views.
+    bool waitEntered() {
+        QElapsedTimer t;
+        t.start();
+        while (t.elapsed() < 60000) {
+            {
+                std::lock_guard lock(m);
+                if (entered) return true;
+            }
+            QThread::msleep(10);
+        }
+        return false;
+    }
+    void release() {
+        {
+            std::lock_guard lock(m);
+            released = true;
+        }
+        cv.notify_all();
+    }
+    struct Held : ai::ModelProvider {
+        Held(std::unique_ptr<ai::ModelProvider> in, HeldFirstSend& h) : inner(std::move(in)), hold(h) {}
+        std::string name() const override { return inner->name(); }
+        bool isMock() const override { return true; }
+        ai::ProviderCapabilities capabilities() const override { return inner->capabilities(); }
+        ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+            {
+                std::unique_lock lock(hold.m);
+                hold.entered = true;
+                hold.cv.wait_for(lock, std::chrono::seconds(60), [this] { return hold.released; });
+            }
+            return inner->send(req);
+        }
+        void cancel() override { inner->cancel(); }
+        void resetCancel() override { inner->resetCancel(); }
+        std::unique_ptr<ai::ModelProvider> inner;
+        HeldFirstSend& hold;
+    };
+};
+
 // Runs one composer session from the brief with the provider, `calls` provider calls, tools off.
 bool runComposer(MainWindow& w, int calls, QString* status) {
     auto* p = w.composerSession();
@@ -203,6 +266,7 @@ private slots:
     void limitUnlimitedControl();
     void flowChainUsesStricterLimits();
     void saveFailurePausesComposer();
+    void limitViewsReadNoLiveRun();
     // gui.r6_cost_panel_shows_spend
     void costPanelShowsSummedSpend();
     void costPanelUncertainAfterReopen();
@@ -314,6 +378,40 @@ void TestR6SpendSafety::saveFailurePausesComposer() {
     sql->setStatementHookForTest({});
     w.retrySaveAction()->trigger();
     QVERIFY(w.document()->criticalPersistenceAvailable());
+}
+
+// Regression (windows-ci on 1faa3c1d82: "Caught unhandled exception" in limitCostRefusedBeforeSending). While a run is
+// in flight on its worker thread, a refresh of the session views (the panel, the status-bar alerts) must not read the
+// live coordinator: its log, findings and proposals grow on that thread, and a concurrent read is a data race that can
+// throw or crash. The views keep what they showed when the run started and refresh from the coordinator after it ends.
+void TestR6SpendSafety::limitViewsReadNoLiveRun() {
+    QTemporaryDir d;
+    const auto o = opts(d, false);
+    writePrefs(o.settingsFile, 0, 0);
+    MainWindow w(o);
+    HeldFirstSend hold;
+    hold.install(w.providerFactory());
+    readyForLocal(w.models());
+    auto* p = w.composerSession();
+    p->providerCheck()->setChecked(true);
+    p->toolsCheck()->setChecked(false);
+    p->callsBox()->setValue(4);
+    const QString logBefore = p->logView()->toPlainText();
+    const auto rowsBefore = p->service()->proposalRows().size();
+    QVERIFY(p->startFromBrief());
+    const bool entered = hold.waitEntered();
+    if (!entered) hold.release();
+    QVERIFY2(entered, "the first request never reached the provider");
+    QVERIFY(p->isRunning());
+    emit p->service()->updated();  // a refresh while the request is in flight (the worker has logged its start by now)
+    const QString logDuring = p->logView()->toPlainText();
+    const auto rowsDuring = p->service()->proposalRows().size();
+    hold.release();
+    QTRY_VERIFY_WITH_TIMEOUT(!p->isRunning(), 120000);
+    settle();
+    QCOMPARE(logDuring, logBefore);
+    QCOMPARE(rowsDuring, rowsBefore);
+    QVERIFY2(!p->logView()->toPlainText().isEmpty(), "the views refresh from the coordinator once the run ended");
 }
 
 // US2-1/2: two scripted requests -> two recorded attempts and their summed cost (2 x 0.006 USD) in the panel.

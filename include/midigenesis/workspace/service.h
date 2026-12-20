@@ -295,8 +295,10 @@ public:
     Result<std::vector<RevisionSummary>> history(std::string_view branch, std::size_t limit);
 
     // Records the branch head with an optional unsaved draft (stored as a draft blob, never as the accepted plan).
+    // MG-2181: `session` is the checkpoint's origin session (stored in CheckpointRecord::session; an id the workspace
+    // does not hold is refused by the store, ws.store.constraint).
     Result<CheckpointRecord> checkpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft,
-                                        const Actor& caller);
+                                        const Actor& caller, std::optional<SessionId> session = std::nullopt);
     Result<std::optional<CheckpointInfo>> latestCheckpoint(std::string_view branch);
 
     // MG-377 revision graph of one read snapshot (also on read-only workspaces). verifyGraph reports structural

@@ -229,23 +229,11 @@ std::size_t strongBeatOnsets(const std::vector<Note>& notes, const TimeMap& tm) 
     return n;
 }
 
-// Plan intents the compiler does not realize (reported, never silently dropped).
+// Plan intents the compiler does not realize (reported, never silently dropped). MG-1401: FOLLOW, a THEME beside an ENGINE and
+// a PHRASE no track plays are no-op constructs now, warned (mgl.compile.no_effect) by directiveNoEffectDiagnostics on every surface;
+// only GENRE is left here.
 void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
     const char* code = "mgl.compile.unrealized";
-    for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
-        const TrackStmt& t = doc.tracks[i];
-        const std::string p = idx("tracks", i);
-        const SourceLocation at = tokenSpan(doc, p, t.loc);  // MG-881: a track-level note names the track (its name token)
-        if (t.follow && !followsHarmony(t))  // MG-620: FOLLOW HARMONY on a theme track is realized
-            note(ds, code, "track " + t.name + ": FOLLOW is not realized (engines follow the plan harmony)", p + "/follow", at);
-        if (t.theme && t.engine) note(ds, code, "track " + t.name + ": THEME is ignored because the track has an ENGINE", p + "/theme", at);
-        for (std::size_t k = 0; k < t.overrides.size(); ++k) {
-            const auto& o = t.overrides[k];
-            const std::string op = p + "/overrides/" + std::to_string(k);
-            if (o.theme && o.engine)  // MG-617: same rule as a track THEME with an ENGINE
-                note(ds, code, "track " + t.name + " in " + o.section + ": THEME is ignored because the IN block has an ENGINE", op + "/theme", at);
-        }
-    }
     // MG-637: ENERGY ... TO, VARIATION, DEVELOPMENT, section TENSION and CADENCE are realized (VOICING since MG-1518; the cases where a
     // realized directive cannot act) are warnings from directiveNoEffectDiagnostics.
     // MODULATE is realized (chord spelling and score key changes, research mismatch item 10): no note.
@@ -253,12 +241,8 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
     // reported like every other recorded construct (MG-164 coverage contract).
     if (doc.genre)
         note(ds, code, "GENRE " + *doc.genre + " is recorded with the song and changes no note", "/genre", tokenSpan(doc, "/genre", doc.loc));
-    for (std::size_t i = 0; i < doc.phrases.size(); ++i)
-        if (std::none_of(doc.tracks.begin(), doc.tracks.end(), [&](const TrackStmt& t) {  // MG-164; MG-617: or an IN block plays it
-                return (!t.engine && t.theme && *t.theme == doc.phrases[i].name) ||
-                       std::any_of(t.overrides.begin(), t.overrides.end(), [&](const SectionOverride& o) { return !o.engine && o.theme && *o.theme == doc.phrases[i].name; });
-            }))
-        note(ds, code, "phrase " + doc.phrases[i].name + " is not placed on any track", idx("phrases", i), doc.phrases[i].loc);
+    if (doc.style)  // MG-1959
+        note(ds, code, "STYLE " + *doc.style + " is recorded with the song and changes no note", "/style", tokenSpan(doc, "/style", doc.loc));
 }
 
 // Research mismatch item 10 (C08): the song key map from the realized harmony. Walking the chord spans in time order,
@@ -1209,6 +1193,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     c.seed = options.seed;
     c.metadata[kPlanCompilerMetadata] = kCompilerId;
     if (doc.genre) c.metadata["mgl.genre"] = *doc.genre;  // MG-1396: `analyze` compares it with the brief
+    if (doc.style) c.metadata["mgl.style"] = *doc.style;  // MG-1959: `mgl validate --brief` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
     if (base)  // MG-3558: the region locks stay with the song
         if (const auto locks = base->metadata.find(kRegionLocksKey); locks != base->metadata.end()) c.metadata[kRegionLocksKey] = locks->second;

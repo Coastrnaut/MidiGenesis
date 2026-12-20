@@ -50,7 +50,7 @@ std::optional<std::int64_t> CheckpointScheduler::nextDue() const {
 
 Result<CheckpointRecord> CheckpointScheduler::write(CheckpointReason reason, std::int64_t nowMs) {
     view_.lastAttemptMs = nowMs;
-    auto r = service_->checkpoint(branch_, reason, bundle_.dump(), Actor::user());
+    auto r = service_->checkpoint(branch_, reason, bundle_.dump(), Actor::user(), options_.session);  // MG-2181
     if (!r.ok()) {
         ++view_.failures;
         view_.error = r.error();

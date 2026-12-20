@@ -53,6 +53,11 @@ std::vector<LaneValue> laneValues(const Track& track, const ExpressionLane& lane
 // sustain thresholded (>= 64 -> 127, else 0); a point equal in value to the previous one is dropped.
 std::vector<LaneValue> drawLine(const ExpressionLane& lane, Tick t0, int v0, Tick t1, int v1, const std::function<Tick(Tick)>& next);
 
+// MG-1533 (CAP-0178 AC-1): a ramp: the same ticks and values as drawLine, but no point is dropped for repeating the
+// previous value, so a controller ramp has one event at every grid step from start to end (monotonic). The sustain lane
+// keeps drawLine's on/off line.
+std::vector<LaneValue> rampLine(const ExpressionLane& lane, Tick t0, int v0, Tick t1, int v1, const std::function<Tick(Tick)>& next);
+
 struct ExpressionEdit {
     StableId trackId = 0;
     ExpressionLane lane;

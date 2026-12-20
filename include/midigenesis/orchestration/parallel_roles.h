@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/analysis/line_clashes.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/result_ingestion.h"
@@ -182,8 +183,18 @@ struct JobReport {
     std::string errorCode;
 };
 
+// MG-2181 AC-4 (contract specs/2181-mg-2181-song-workspace-system-guard-part-1-of-2/contracts/guards.md): a clash (MG-1471
+// line clash: minor second or major seventh between two pitched tracks sounding together) in the merged draft between
+// tracks written (note footprint) by two different merged jobs, which the base song did not have. Report only.
+struct CrossRoleClash {
+    std::string jobA, jobB;          // job keys in plan order of the tracks' writers (partA's writer first)
+    analysis::LineFinding finding;   // parts, pitches, interval, bar, beat, section
+};
+
 struct BatchReport {
     std::vector<JobReport> jobs;  // batch (plan) order
+    // MG-2181: filled when two or more jobs merged and the merged draft was stored; not part of digest().
+    std::vector<CrossRoleClash> crossRoleClashes;
     std::string baseToken;
     std::optional<std::string> mergedBranch, mergedRevision, mergedHash;
     bool baseMoved = false;

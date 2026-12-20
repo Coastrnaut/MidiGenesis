@@ -90,6 +90,10 @@ class TestCrashDuringManualEdit : public QObject {
     }
 
 private slots:
+    // MG-1938: book this check's injected faults (recovered when the check passed).
+    void cleanup() { mg::fault::faultTallyCheckEnd(QTest::currentTestFailed()); }
+    // MG-1938: the fault recovery record for backlog.cap_0392.ac01_fault_recovery_tally.
+    void cleanupTestCase() { mg::fault::faultTallyWrite("test_crash_during_manual_edit"); }
     void duringDrag() {
         Json ready;
         crashAndExpect({QStringLiteral("drag")}, "A", &ready);

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <system_error>
+#include <utility>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/workspace/disk_fault.h"
@@ -16,6 +17,9 @@ namespace fs = std::filesystem;
 namespace {
 
 constexpr std::int64_t kHourMs = 3600LL * 1000LL;
+
+// Floor division for interval numbers (creation times before 1970 stay well defined).
+std::int64_t floorDiv(std::int64_t a, std::int64_t b) { return a / b - ((a % b != 0) && ((a < 0) != (b < 0)) ? 1 : 0); }
 
 bool isScheduled(const BackupListing& l) { return l.manifest && l.manifest->reason == BackupReason::Scheduled; }
 
@@ -47,6 +51,18 @@ Status validateBackupPolicy(const BackupPolicy& p) {
     if (p.quotaBytes < kMinBackupQuotaBytes || p.quotaBytes > kMaxBackupQuotaBytes)
         return Status::fail("ws.backup.policy", "the backup space limit must be 16 MiB..1 TiB");
     if (p.root.empty()) return Status::fail("ws.backup.policy", "no backup folder was chosen");
+    // MG-2180: retention tiers.
+    if (p.tiers.size() > kMaxBackupTiers) return Status::fail("ws.backup.policy", "at most 8 backup retention tiers");
+    int lastWindow = 0;
+    for (const auto& t : p.tiers) {
+        if (t.windowHours < 1 || t.windowHours > kMaxBackupTierWindowHours)
+            return Status::fail("ws.backup.policy", "a retention tier must reach back 1..87600 hours");
+        if (t.windowHours <= lastWindow)
+            return Status::fail("ws.backup.policy", "retention tiers must reach further back one after another");
+        if (t.spacingHours < 1 || t.spacingHours > t.windowHours)
+            return Status::fail("ws.backup.policy", "a retention tier's spacing must be 1 hour up to its window");
+        lastWindow = t.windowHours;
+    }
     return okStatus();
 }
 
@@ -93,9 +109,41 @@ RotationPlan planRotation(const RotationInput& in) {
         if (counted.insert(c.directory).second) ++plan.keptUnique;
         return false;
     };
-    const std::size_t keep = static_cast<std::size_t>(std::max(1, in.policy.keepScheduled));
-    // 1. Beyond the keep count, oldest first.
-    for (std::size_t i = scheduled.size(); i > keep; --i) (void)tryRemove(*scheduled[i - 1]);
+    if (in.policy.tiers.empty()) {
+        const std::size_t keep = static_cast<std::size_t>(std::max(1, in.policy.keepScheduled));
+        // 1. Beyond the keep count, oldest first.
+        for (std::size_t i = scheduled.size(); i > keep; --i) (void)tryRemove(*scheduled[i - 1]);
+    } else {
+        // 1'. MG-2180 tier thinning: the newest scheduled backup always stays; then, newest first, the first backup of
+        // each (tier, spacing interval) stays and the rest (and everything past the last window) are candidates,
+        // tried oldest first through the same uniqueness guard.
+        std::vector<const BackupListing*> candidates;
+        std::set<std::pair<std::size_t, std::int64_t>> filled;
+        for (std::size_t i = 0; i < scheduled.size(); ++i) {
+            const std::int64_t created = scheduled[i]->manifest->createdAt.ms;
+            const std::int64_t age = std::max<std::int64_t>(0, in.now.ms - created);
+            std::size_t tier = in.policy.tiers.size();
+            for (std::size_t t = 0; t < in.policy.tiers.size(); ++t)
+                if (age < static_cast<std::int64_t>(in.policy.tiers[t].windowHours) * kHourMs) {
+                    tier = t;
+                    break;
+                }
+            if (i == 0) {  // newest: always kept, and it fills its bucket
+                if (tier < in.policy.tiers.size()) {
+                    const std::int64_t spacing = static_cast<std::int64_t>(in.policy.tiers[tier].spacingHours) * kHourMs;
+                    filled.insert({tier, floorDiv(created, spacing)});
+                }
+                continue;
+            }
+            if (tier == in.policy.tiers.size()) {
+                candidates.push_back(scheduled[i]);
+                continue;
+            }
+            const std::int64_t spacing = static_cast<std::int64_t>(in.policy.tiers[tier].spacingHours) * kHourMs;
+            if (!filled.insert({tier, floorDiv(created, spacing)}).second) candidates.push_back(scheduled[i]);
+        }
+        for (auto it = candidates.rbegin(); it != candidates.rend(); ++it) (void)tryRemove(**it);
+    }
     // 2. Over the quota: oldest staying scheduled backups first, never the newest one.
     std::uint64_t total = 0;
     for (const auto& l : in.backups)
@@ -193,6 +241,7 @@ Status BackupScheduler::rotate(UtcTime now) {
     if (!list.ok()) return list.error();
     RotationInput in;
     in.policy = policy_;
+    in.now = now;  // MG-2180: tier ages from this tick
     for (const auto& l : list.value()) in.folderBytes[l.directory] = folderSize(pathFromUtf8(l.directory));
     in.backups = std::move(list).take();
     {

@@ -274,7 +274,9 @@ std::vector<DiagnosticSeed> buildSeeds() {
       "SECTION A 4 BARS\nTHEME T { MOTIF G4 C5 E5 G5; PICKUP <<1/4>> }\nTRACK L { ROLE lead; THEME T; CHANNEL {v} }", {"1", "2", "3"}, {}, "-");
     S("mgl.compile.pickup_empty", "plan", "PICKUP <<1/4>>\n" + song + "TRACK L { ROLE lead; THEME T; CHANNEL {v} }", {"1", "2", "3"}, {}, "-");
     S("mgl.compile.genre_default", "plan", "GENRE FUNK\n" + song + "TRACK <<{v}>> { ROLE bass }", {"BASS", "LOW", "B2"});  // MG-3763
-    S("mgl.compile.unrealized", "plan", song + "TRACK <<{v}>> { ENGINE bass_octave; THEME T }", {"BASS", "LINE", "B2"}, {}, "-");
+    // MG-1401: GENRE is the one construct left on mgl.compile.unrealized; a FOLLOW TRACK is a no-op construct (mgl.compile.no_effect).
+    S("mgl.compile.unrealized", "plan", "GENRE <<{v}>>\n" + song + "TRACK BASS { ENGINE bass_octave }", {"FUNK", "ROCK", "JAZZ"}, {}, "-");
+    S("mgl.compile.no_effect", "plan", song + "TRACK BASS { ENGINE bass_octave }\nTRACK <<{v}>> { ENGINE arp_up; FOLLOW TRACK BASS }", {"ARP", "LINE", "B2"}, {}, "-");
     S("mgl.compile.voicing_heard", "plan",
       "KEY C_MAJOR\nSECTION A 4 BARS\n<<HARMONY>> { C | Am | F | G; VOICING {v} }\nTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }",
       {"CLOSE", "OPEN", "DROP2"}, {}, "-");

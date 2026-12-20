@@ -1,0 +1,187 @@
+// MG-2092: `mg_evidence attempt-ledger append|list` (specs/2092-mg-2092-experiment-runner-mg-evidence-system-create/
+// contracts/cli.md). Append-only: the earlier bytes of the ledger are written back unchanged and one line follows.
+// Reads and writes only `<run dir>/attempts-ledger.jsonl`; no network, provider, key or credential.
+#include "attempt_ledger.h"
+
+#include "canonjson.h"
+#include "cli.h"
+#include "commands.h"
+#include "run.h"
+
+#include "midigenesis/core/json.h"
+
+#include <set>
+
+namespace mgevidence::ledger {
+
+namespace {
+
+const std::set<std::string> kStatuses = {"started", "ok", "failed", "spend_refusal", "rate_limit", "announced", "not_run"};
+const std::set<std::string> kBackends = {"api", "cli", "none"};
+
+[[noreturn]] void usage(const std::string& m) { throw EvidenceError(kExitUsage, "evidence.usage.argument", m); }
+[[noreturn]] void damaged(const std::string& m) { throw EvidenceError(kExitRefused, "evidence.attempt_ledger.damaged", m); }
+
+std::string str(const mg::Json& v) { return dumps(v, Form::Compact); }
+
+}  // namespace
+
+void validate(const Event& e) {
+    if (e.stage.empty() || e.stage.size() > 120) usage("--stage must be 1 to 120 characters");
+    if (e.cell.empty() || e.cell.size() > 200) usage("--cell must be 1 to 200 characters");
+    if (e.attempt < 1 || e.attempt > 99) usage("--attempt must be a whole number from 1 to 99");
+    if (!kStatuses.count(e.status))
+        usage("--status must be started, ok, failed, spend_refusal, rate_limit, announced or not_run");
+    if (!kBackends.count(e.backend)) usage("--backend must be api, cli or none");
+    if (e.note.size() > 500) usage("--note must be at most 500 characters");
+    for (const std::string* s : {&e.stage, &e.cell, &e.note})
+        if (s->find('\n') != std::string::npos || s->find('\r') != std::string::npos) usage("values must be one line");
+}
+
+std::string line(const Event& e) {
+    return std::string("{\"schema\":") + str(mg::Json(std::string(kEventSchema))) + ",\"stage\":" + str(mg::Json(e.stage)) +
+           ",\"cell\":" + str(mg::Json(e.cell)) + ",\"attempt\":" + std::to_string(e.attempt) +
+           ",\"status\":" + str(mg::Json(e.status)) + ",\"backend\":" + str(mg::Json(e.backend)) +
+           ",\"note\":" + str(mg::Json(e.note)) + ",\"utc\":" + str(mg::Json(e.utc)) + "}\n";
+}
+
+Ledger read(const fs::path& runDir) {
+    Ledger l;
+    const fs::path p = runDir / kLedgerName;
+    std::error_code ec;
+    if (!fs::exists(p, ec)) return l;
+    const auto bytes = readBytes(p);
+    if (!bytes) throw EvidenceError(kExitIo, "evidence.io.read", "cannot read " + pathToUtf8(p));
+    l.bytes = *bytes;
+    if (l.bytes.empty()) return l;
+    if (l.bytes.back() != '\n') damaged("the ledger's last line has no line break (a torn write): " + pathToUtf8(p));
+    std::size_t start = 0, n = 0;
+    while (start < l.bytes.size()) {
+        const std::size_t end = l.bytes.find('\n', start);
+        const std::string text = l.bytes.substr(start, end - start);
+        start = end + 1;
+        ++n;
+        const auto j = parseJson(text);
+        const std::string where = "line " + std::to_string(n) + " of " + pathToUtf8(p);
+        if (!j || !j->isObject() || (*j)["schema"].asString() != kEventSchema) damaged(where + " is not a " + kEventSchema + " event");
+        const mg::Json& o = *j;
+        if (!o["stage"].isString() || !o["cell"].isString() || !o["attempt"].isInt() || !o["status"].isString() ||
+            !o["backend"].isString() || !o["note"].isString() || !o["utc"].isString())
+            damaged(where + " lacks an event field");
+        Event e{o["stage"].asString(), o["cell"].asString(), o["attempt"].asInt(), o["status"].asString(),
+                o["backend"].asString(), o["note"].asString(), o["utc"].asString()};
+        l.events.push_back(std::move(e));
+    }
+    return l;
+}
+
+void checkAppend(const std::vector<Event>& events, const Event& e) {
+    long long highest = 0;
+    for (const auto& x : events) {
+        if (x.cell != e.cell) continue;
+        if (x.attempt == e.attempt && x.status == e.status)
+            throw EvidenceError(kExitRefused, "evidence.attempt_ledger.duplicate",
+                                "cell " + e.cell + " attempt " + std::to_string(e.attempt) + " " + e.status + " is already recorded");
+        highest = std::max(highest, x.attempt);
+    }
+    if (e.attempt < highest)
+        throw EvidenceError(kExitRefused, "evidence.attempt_ledger.order",
+                            "cell " + e.cell + " already has attempt " + std::to_string(highest) + "; attempt " +
+                                std::to_string(e.attempt) + " cannot follow it");
+}
+
+void append(const fs::path& runDir, const Ledger& old, const std::string& newLines) {
+    const fs::path p = runDir / kLedgerName;
+    if (!atomicWrite(p, old.bytes + newLines)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write " + pathToUtf8(p));
+}
+
+}  // namespace mgevidence::ledger
+
+namespace mgevidence {
+
+namespace {
+
+fs::path runDirOf(const Args& a) {
+    const auto v = a.value("run-dir");
+    if (!v || v->empty()) throw EvidenceError(kExitUsage, "evidence.usage.argument", "--run-dir is required");
+    const fs::path d = pathFromUtf8(*v);
+    std::error_code ec;
+    if (!fs::is_directory(d, ec)) throw EvidenceError(kExitIo, "evidence.io.read", "the run folder does not exist: " + *v);
+    return d;
+}
+
+mg::Json eventJson(const ledger::Event& e) {
+    auto j = parseJson(ledger::line(e));
+    return j ? *j : mg::Json::object();
+}
+
+Outcome runAppend(const Args& a) {
+    const fs::path dir = runDirOf(a);
+    ledger::Event e;
+    e.stage = a.value("stage").value_or("");
+    e.cell = a.value("cell").value_or("");
+    const std::string at = a.value("attempt").value_or("");
+    if (at.empty() || at.size() > 2 || at.find_first_not_of("0123456789") != std::string::npos)
+        throw EvidenceError(kExitUsage, "evidence.usage.argument", "--attempt must be a whole number from 1 to 99");
+    e.attempt = std::stoll(at);
+    e.status = a.value("status").value_or("");
+    e.backend = a.value("backend").value_or("none");
+    e.note = a.value("note").value_or("");
+    e.utc = a.value("now").value_or(run::utcNow());
+    ledger::validate(e);
+    const ledger::Ledger old = ledger::read(dir);
+    ledger::checkAppend(old.events, e);
+    ledger::append(dir, old, ledger::line(e));
+    mg::Json r = mg::Json::object();
+    r["path"] = pathToUtf8(dir / ledger::kLedgerName);
+    r["line"] = static_cast<std::int64_t>(old.events.size() + 1);
+    r["event"] = eventJson(e);
+    Outcome o = Outcome::ok(r);
+    o.text = "attempt-ledger: line " + std::to_string(old.events.size() + 1) + " cell=" + e.cell + " attempt=" +
+             std::to_string(e.attempt) + " status=" + e.status + "\n";
+    return o;
+}
+
+Outcome runList(const Args& a) {
+    const fs::path dir = runDirOf(a);
+    const ledger::Ledger l = ledger::read(dir);
+    mg::Json r = mg::Json::object();
+    mg::JsonArray events;
+    std::string text;
+    for (const auto& e : l.events) {
+        events.push_back(eventJson(e));
+        text += e.stage + "\t" + e.cell + "\t" + std::to_string(e.attempt) + "\t" + e.status + "\t" + e.backend + "\t" + e.utc + "\n";
+    }
+    r["path"] = pathToUtf8(dir / ledger::kLedgerName);
+    r["events"] = mg::Json(std::move(events));
+    r["count"] = static_cast<std::int64_t>(l.events.size());
+    Outcome o = Outcome::ok(r);
+    o.text = text;
+    return o;
+}
+
+}  // namespace
+
+Command attemptLedgerAppendCommand() {
+    Command c;
+    c.name = "attempt-ledger append";
+    c.summary = "append one attempt event to a stage's append-only attempt ledger (MG-2092)";
+    c.schema = "mg.evidence.attempt_ledger/1";
+    c.usage = "--run-dir DIR --stage S --cell C --attempt N --status STATUS [--backend api|cli|none] [--note TEXT] [--now UTC] [--json]";
+    c.valueOptions = {"run-dir", "stage", "cell", "attempt", "status", "backend", "note", "now"};
+    c.run = runAppend;
+    return c;
+}
+
+Command attemptLedgerListCommand() {
+    Command c;
+    c.name = "attempt-ledger list";
+    c.summary = "list a stage's attempt ledger in file order (MG-2092)";
+    c.schema = "mg.evidence.attempt_ledger/1";
+    c.usage = "--run-dir DIR [--json]";
+    c.valueOptions = {"run-dir"};
+    c.run = runList;
+    return c;
+}
+
+}  // namespace mgevidence
