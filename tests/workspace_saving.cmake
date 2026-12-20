@@ -189,6 +189,13 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_history_portability workspace_qt/test_history_portability.cpp)
     target_link_libraries(test_history_portability PRIVATE mg_workspace_qt)
     set_tests_properties(test_history_portability PROPERTIES RUN_SERIAL TRUE)
+    # MG-2181 AC-5: no acknowledgement before the flush; copies of the files on disk after each acknowledgement reopen
+    # with that commit; a refused COMMIT is never acknowledged.
+    mg_add_qtest(mg_qt_tests test_no_ack_before_flush workspace_qt/test_no_ack_before_flush.cpp)
+    target_link_libraries(test_no_ack_before_flush PRIVATE mg_workspace_qt)
+    add_test(NAME backlog.cap_0543.ac05_no_ack_before_flush COMMAND mg_qt_tests test_no_ack_before_flush)
+    set_tests_properties(backlog.cap_0543.ac05_no_ack_before_flush PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # MG-391: history integration gate on real files - every versions-phase operation with a reopen after each step, a
     # stale approval across a restart, a lock bypass after a restart and an archive roundtrip.
     mg_add_qtest(mg_qt_tests test_history_integration workspace_qt/test_history_integration.cpp)
