@@ -197,4 +197,5 @@ are into a new folder and reopen the copy; inject a failed flush and check that 
   are provided for it (the studio already asks before restoring a checkpoint, MG-1632).
 - Merged backlog ids that the four-way review folded into MG-2181 (MG-2182, 2185, 2194, 2435, 2437, 2438, 2447, 2462,
   2469, 2471) are not carried here: carriage waits for the mg_ledger merged-state tooling (MERGE-PLAN step 1).
+- No schema or file format changes: the origin session uses the existing checkpoint session field.
 - Power loss is simulated at process level by copying the files on disk; no hardware cut is performed or claimed.
