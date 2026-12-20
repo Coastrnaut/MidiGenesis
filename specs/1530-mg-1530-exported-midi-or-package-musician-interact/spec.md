@@ -11,6 +11,22 @@ per track, the values that will be filled with defaults and the controllers that
 AC-4: the export summary reports MIDI losses, MusicXML losses and key-name changes as three separate counts. AC-5: merged
 into AC-1, no separate acceptance.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run).
+
+- Q: How is the median length taken when a section has an even number of melody notes? → A: The mean of the two middle
+  lengths after sorting; the ending note must be strictly longer than that value, measured on the section's final notes.
+- Q: Which note is "last" when two melody notes start at the same latest tick? → A: The higher one; the other notes keep
+  their pitch and length.
+- Q: Which lead tracks does the mode change when a song has several? → A: Every lead track, each on its own notes.
+- Q: Where does the studio show the three counts? → A: In the bundle export's status message, as "MIDI losses <a>,
+  MusicXML losses <b>, key name changes <c>", beside the existing item count.
+- Q: Does the guided export dialog's preview change what is written? → A: No; it is information only, shown under the file
+  list and refreshed with it, and the written files keep their bytes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Melody phrases that end at the section boundary (Priority: P1)
@@ -124,7 +140,8 @@ losses and a key the MIDI key signature cannot name, and checks the three counts
   default, and with it off generation is byte-identical to before.
 - **FR-002**: With the mode on, for every section and every lead track, the lead note that starts last in the section
   MUST be a chord tone of the chord sounding at its start (moved to the nearest chord tone, the lower one on a tie) and,
-  when the section has two or more lead notes, MUST be longer than the median length of the section's lead notes (held to
+  when the section has two or more lead notes, MUST be longer than the median length of the section's lead notes (the mean
+  of the two middle lengths for an even count; ties for "last" go to the higher note; every lead track is treated; held to
   the section's end; if that is still not longer, the note is removed and the previous note is treated the same way).
 - **FR-003**: The mode MUST be saved with the song (song metadata `melody_endings` = `boundary`) and in the recorded compose
   request (`boundaryMelody`, written only when on), and re-generating from the recorded request MUST give the same canonical
