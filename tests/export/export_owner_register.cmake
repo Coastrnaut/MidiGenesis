@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.25)
 # MG-1533 backlog.cap_0178.ac06_register_check_reported_on_export: the register check's line (export_owner_check register)
 # and the `register_check:` line `midigenesis export` prints beside its success line, for a song inside its ranges and one
 # with a note outside (the export still succeeds). Inputs: -DTOOL= (mg_core_tests) -DCLI= (midigenesis) -DWORK=.

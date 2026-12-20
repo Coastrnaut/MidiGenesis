@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.25)
 # MG-1530 backlog.cap_0175.ac04_loss_summary_by_target: the loss summary counts (export_owner_check summary) and the line
 # `midigenesis export` prints for the same planted song. Inputs: -DTOOL= (mg_core_tests) -DCLI= (midigenesis) -DWORK=.
 foreach(v TOOL CLI WORK)
