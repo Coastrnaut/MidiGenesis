@@ -17,6 +17,16 @@ parameter out of range, an unknown parameter, a bad register) or by the engine's
 narrow a register). Once a fallback succeeds, the section sounds normal and the only trace of why is folded into the
 announcement's text.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04).
+
+- Q: Should a validation-stage refusal still be replaced by the fallback engine, or should it stop the compile? → A: It is still replaced (MG-636 behaviour unchanged); the record now says it was an input-check refusal, so a tool can act on it. Changing the behaviour would be a new id.
+- Q: Should the stage appear in the announcement text or the studio JSON now? → A: No; text and JSON stay byte-identical, the stage lives on the records (fallback record and compile fallback row).
+- Q: Do the failed fallback attempts also get a stage? → A: No; attempts keep today's "engine: [code] message" strings; only the requested engine's refusal is staged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Tell an input mistake from an engine limit after a fallback (Priority: P1)
