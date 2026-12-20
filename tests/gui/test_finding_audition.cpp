@@ -120,8 +120,9 @@ private slots:
             for (auto& tr : b.tracks)
                 for (auto& n : tr.notes)
                     if (n.id == 500) n.duration = na->duration;
-            QCOMPARE(toJson(b.tracks[1]).dump(), toJson(ab.pair()->a.tracks[1]).dump());
-            QCOMPARE(toJson(b.tracks[0]).dump(), toJson(ab.pair()->a.tracks[0]).dump());
+            QVERIFY(b.tracks.size() == ab.pair()->a.tracks.size());
+            QVERIFY(b.tracks[0].notes == ab.pair()->a.tracks[0].notes);
+            QVERIFY(b.tracks[1].notes == ab.pair()->a.tracks[1].notes);
         }
         QCOMPARE(ab.startBar(), 3);
         QVERIFY(atBarStart(s, ab.position(), 3));

@@ -91,7 +91,7 @@ Status FindingAuditionPanel::auditionSelected() {
         text += tr(" The start bar was not set: %1.").arg(QString::fromStdString(st.error().message));
     result_->setText(text);
     abPanel_->refresh();
-    return {};
+    return okStatus();
 }
 
 }  // namespace mg::gui
