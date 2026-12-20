@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <functional>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -192,6 +193,7 @@ struct Campaign {
     std::size_t accepted = 0;
     std::size_t refusedSection = 0, refusedTrack = 0, refusedChord = 0;
     bool findingsAllGenerated = true;
+    std::map<std::string, std::pair<std::size_t, std::size_t>> perKind;  // kind -> (accepted, refused), FR-005
 };
 
 Campaign runCampaign(const std::vector<Plan>& plans, const Composition& base, const Locks& locks, const Validator& v) {
@@ -201,6 +203,8 @@ Campaign runCampaign(const std::vector<Plan>& plans, const Composition& base, co
         const Reading r = readPlan(p.text, locks);
         const std::string sha = sha256Hex(p.text);
         out.verdicts.push_back(p.origin + "\t" + sha + "\t" + (ok ? "accepted" : "refused"));
+        auto& k = out.perKind[p.generated ? std::string("generated") : p.origin.substr(p.origin.find(':') + 1)];
+        ++(ok ? k.first : k.second);
         if (ok) {
             ++out.accepted;
             if (r.ruleBreak || !r.lockBreaks.empty()) {
@@ -263,6 +267,7 @@ MG_TEST_MAIN(mgl_plan_lock_fuzz_core_check) {
                 "%zu/%zu/%zu, refused clean %zu\n",
                 plans.size(), generated, c.accepted, c.findings.size(), c.refusedSection, c.refusedTrack, c.refusedChord,
                 c.refusedClean.size());
+    for (const auto& [kind, n] : c.perKind) std::printf("  kind %s: accepted %zu, refused %zu\n", kind.c_str(), n.first, n.second);
     for (const auto& f : c.findings) std::printf("  finding: %s\n", f.c_str());
     for (const auto& f : c.refusedClean) std::printf("  refused clean: %s\n", f.c_str());
     CHECK(c.findings.empty());
