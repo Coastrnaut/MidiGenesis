@@ -9,9 +9,10 @@ windows-msvc-release`).
   cache, UTF-8 with BOM and CRLF). `governance.r6_gate_workflow_manifest_equal` compares the key order of a
   `cmake/gate.cmake` manifest with it (shape mode: each step object reduced to one marker).
 - `default-step-commands.txt`: the `command` strings of the gate's default steps, one `<step>: <command>` line each
-  (with CMAKE_BUILD_PARALLEL_LEVEL unset). Since owner decision 96 (2026-12-14, the fast gate) these are the three steps
-  configure, build-release and test-product; until then they were the six `command` strings of that manifest, and the
-  paragraph below describes that earlier text. Since the owner's
+  (with CMAKE_BUILD_PARALLEL_LEVEL unset). Since owner decision 96 (2026-12-14, the fast gate) these are the steps
+  configure, build-release and test-product, with the fail-fast step test-governance (the product suite's governance.*
+  tests, `-R ^governance\.`) before test-product since 2026-12-20; until then they were the six `command` strings of
+  that manifest, and the paragraph below describes that earlier text. Since the owner's
   rerun-once rule (2026-12-04) both runners add `--repeat until-pass:2` to the two ctest steps, so those two lines carry it.
   Since MG-1201 (owner 2026-12-11) the core-test-release line also carries the core filter, which keeps the core,
   unit, regression, policy and perf tests plus `cli.version` and `cli.reproduce` (its exact text is in

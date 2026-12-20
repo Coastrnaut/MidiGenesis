@@ -1389,7 +1389,8 @@ target_link_libraries(r6_critique_match_check PRIVATE mg_core)
 mg_apply_flags(r6_critique_match_check)
 add_test(NAME core.r6_critique_match COMMAND mg_core_tests r6_critique_match_check "${PROJECT_SOURCE_DIR}"
          "${CMAKE_BINARY_DIR}/r6_critique_match")
-# RUN_SERIAL: its SC-005 timing budget (600 statements in 1 s) missed under parallel load on windows-ci (1.19 s at -j 4).
+# RUN_SERIAL kept: its SC-005 timing budget (600 statements in 1 s) missed under parallel load on windows-ci (1.19 s at
+# -j 4). Its files are only under its own folder r6_critique_match.
 set_tests_properties(core.r6_critique_match PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_match_check: OK" RUN_SERIAL TRUE)
 # MG-747: critique check and commentary guard: planted contradicted/unsupported statements marked and counted,
 # supported text byte-identical, nothing removed; the critic's mock commentary and diff claims through the guard.
@@ -1615,7 +1616,7 @@ add_test(NAME core.util_hash_errors COMMAND mg_core_tests util_hash_check errors
 add_test(NAME core.util_crc_fnv COMMAND mg_core_tests util_hash_check crc_fnv)
 set_tests_properties(core.util_hash_vectors core.util_hash_large_file core.util_hash_errors core.util_crc_fnv
                      PROPERTIES PASS_REGULAR_EXPRESSION "hash_check: OK")
-set_tests_properties(core.util_hash_large_file PROPERTIES RUN_SERIAL TRUE)
+# Not RUN_SERIAL: its 300 MiB file is written and removed in its own work folder util_hash/large; nothing is timed.
 
 # MG-1025 (the refactor plan F08-4, AC02): shared atomic writer, bounded reader and path helpers. The kill case starts the
 # runner again (its own argv[0]) as a child through the test harness, which kills it before the replace.
@@ -1633,7 +1634,9 @@ add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${
 add_test(NAME core.util_midi_export_digest COMMAND mg_core_tests util_file_io_check midi_digest "${MG_UTIL_FILE_IO_WORK}/midi_digest")  # MG-1025 FR-013
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
                      core.util_replace_file core.util_place_new_file core.util_read_limited core.util_paths core.util_midi_export_digest PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
-set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+# Not RUN_SERIAL: each kill case works in its own folder (util_file_io/kill, util_file_io/replace) and its child blocks
+# forever before the replace until it is killed (pauseBeforeReplace), so load only delays it within the 30 s waits.
+set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES TIMEOUT 120)
 # MG-1027 (the refactor plan F08-5, AC04): the bounded child run of the platform seam (mg::platform::runBounded) and its JSON
 # form, against a separate test child (standard library only, no product code) so the modes are the same everywhere.
 add_executable(mg_test_bounded_child "${CMAKE_CURRENT_LIST_DIR}/util/bounded_child.cpp")
@@ -1666,15 +1669,22 @@ target_link_libraries(mg_budget_journal_check PRIVATE mg_core)
 mg_apply_flags(mg_budget_journal_check)
 add_test(NAME core.budget_journal_faults COMMAND mg_budget_journal_check --self $<TARGET_FILE:mg_budget_journal_check>
                  --work "${CMAKE_CURRENT_BINARY_DIR}/budget_journal_faults")
+# Not RUN_SERIAL: every case uses its own journal under its own --work folder, and the named process lock is derived
+# from that journal path; the lock waits are 30 s (default) and a 5 s live holder against a 200 ms wait.
 set_tests_properties(core.budget_journal_faults PROPERTIES PASS_REGULAR_EXPRESSION "budget_journal_check: OK"
-                     RUN_SERIAL TRUE TIMEOUT 900)
+                     TIMEOUT 900)
 # MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
 # closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
 mg_test_program(mg_core_tests api_verb_route_check ai/budget/api_verb_route_check.cpp)
 target_link_libraries(api_verb_route_check PRIVATE mg_core)
 mg_apply_flags(api_verb_route_check)
 add_test(NAME core.api_verb_route COMMAND mg_core_tests api_verb_route_check all)
-set_tests_properties(core.api_verb_route PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK" TIMEOUT 300 RUN_SERIAL TRUE)
+# Not RUN_SERIAL: its only shared thing was the fixed folder %TEMP%/mg_api_verb_route_<case>; TEMP, TMP and TMPDIR now
+# point at its own folder in the build tree (scripted mock provider only, no port, no timing).
+set(MG_API_VERB_ROUTE_TEMP "${CMAKE_CURRENT_BINARY_DIR}/api_verb_route_temp")
+file(MAKE_DIRECTORY "${MG_API_VERB_ROUTE_TEMP}")
+set_tests_properties(core.api_verb_route PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
 # MG-3662: the Claude Code usage reader's parser, arguments, due rule and log entry (planted reports only).
 mg_test_program(mg_core_tests cli_usage_reader_check ai/cli_usage_reader_check.cpp)
 target_link_libraries(cli_usage_reader_check PRIVATE mg_core)
@@ -1710,6 +1720,7 @@ mg_test_program(mg_core_tests commit_undo_bench_check core_standalone/commit_und
 target_link_libraries(commit_undo_bench_check PRIVATE mg_core)
 mg_apply_flags(commit_undo_bench_check)
 add_test(NAME backlog.cap_0009.ac01_measure_commit_undo_million_notes COMMAND mg_core_tests commit_undo_bench_check)
+# RUN_SERIAL kept: release-to-commit and Undo times are checked against their budgets in optimized builds.
 set_tests_properties(backlog.cap_0009.ac01_measure_commit_undo_million_notes PROPERTIES PASS_REGULAR_EXPRESSION "commit_undo_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 # MG-1296: whole-song zoom on the piano roll: cold/warm raster frames timed through drawing, click identity against
 # the drawn rectangles; density-hit, deferred-draw and LOD-grid plants (Qt-free).
@@ -1718,6 +1729,8 @@ target_link_libraries(whole_song_bench_check PRIVATE mg_core)
 mg_apply_flags(whole_song_bench_check)
 add_test(NAME backlog.cap_0010.ac01_whole_song_zoom_hits COMMAND mg_core_tests whole_song_bench_check ac01)
 set_tests_properties(backlog.cap_0010.ac01_whole_song_zoom_hits PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 600)
+# RUN_SERIAL kept on ac02 and ac03: they time raster frames (p95 and the 33 ms target, enforced in optimized builds) and
+# compare the timing of two renderers.
 add_test(NAME backlog.cap_0010.ac02_stress_scene_p95 COMMAND mg_core_tests whole_song_bench_check ac02)
 set_tests_properties(backlog.cap_0010.ac02_stress_scene_p95 PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 add_test(NAME backlog.cap_0010.ac03_forced_raster_click_identity COMMAND mg_core_tests whole_song_bench_check ac03)

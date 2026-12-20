@@ -108,7 +108,7 @@
     {
       "name": "gate",
       "displayName": "Gate driver (MG-841)",
-      "description": "Driver for `cmake --workflow --preset gate`: runs the gate steps (default configure, build-release, test-product: owner decision 96, the fast gate; the earlier six steps by name through MG_GATE_STEPS) as CTest tests through cmake/gate.cmake and writes .autonomy/evidence/<feature>/<run id>/. Inputs: MG_GATE_FEATURE (required), MG_GATE_STEPS, MG_GATE_RESUME, MG_GATE_COMMIT, MG_GATE_WORKTREE (ON or a path), MG_GATE_TEST_REGEX, MG_GATE_EXTENDED (ON: also the step test-extended, the extended test tier of MG-1014, after test-product), MG_GATE_PRESET_FAMILY (empty: the host family; windows-msvc-ninja: the Ninja presets inside msvc_env, chore C38); build jobs from CMAKE_BUILD_PARALLEL_LEVEL (default 24).",
+      "description": "Driver for `cmake --workflow --preset gate`: runs the gate steps (default configure, build-release, test-governance, test-product: owner decision 96, the fast gate, with the fail-fast step test-governance running the product suite's governance.* tests first; the earlier six steps by name through MG_GATE_STEPS) as CTest tests through cmake/gate.cmake and writes .autonomy/evidence/<feature>/<run id>/. Inputs: MG_GATE_FEATURE (required), MG_GATE_STEPS, MG_GATE_RESUME, MG_GATE_COMMIT, MG_GATE_WORKTREE (ON or a path), MG_GATE_TEST_REGEX, MG_GATE_EXTENDED (ON: also the step test-extended, the extended test tier of MG-1014, after test-product), MG_GATE_PRESET_FAMILY (empty: the host family; windows-msvc-ninja: the Ninja presets inside msvc_env, chore C38); build jobs from CMAKE_BUILD_PARALLEL_LEVEL (default 24).",
       "binaryDir": "${sourceDir}/build/gate",
       "cacheVariables": {
         "MIDIGENESIS_GATE_DRIVER": "ON",
@@ -126,7 +126,7 @@
       "name": "gate-full",
       "inherits": "gate",
       "displayName": "Gate driver, the six-step gate",
-      "description": "Owner decision 96 (2026-12-14): `cmake --workflow --preset gate-full` runs the earlier six steps (configure, build-release, test-release, core-configure, core-build-release, core-test-release) instead of the fast gate's three. Same inputs as the gate preset except MG_GATE_STEPS.",
+      "description": "Owner decision 96 (2026-12-14): `cmake --workflow --preset gate-full` runs the earlier six steps (configure, build-release, test-release, core-configure, core-build-release, core-test-release) instead of the fast gate's four. Same inputs as the gate preset except MG_GATE_STEPS.",
       "binaryDir": "${sourceDir}/build/gate-full",
       "cacheVariables": {
         "MG_GATE_STEPS": "configure,build-release,test-release,core-configure,core-build-release,core-test-release"

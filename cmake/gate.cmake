@@ -16,8 +16,14 @@
 #   Any other -DGATE_* option is refused before any step, naming it (_GATE_KNOWN_OPTIONS, governance.gate_unknown_option).
 #
 # Default steps (owner decision 96, 2026-12-14: "get me a gate that passes in 30 minutes"): configure, build-release,
-# test-product. test-product runs `ctest --preset <family>-product`: Release without tier_extended, full or registered_run
-# (tests/gate_scope.cmake and tests/tiers.cmake). The Qt-free proof is the configure step's mg_core
+# test-governance, test-product. test-governance (fail fast, 2026-12-20) runs only the governance.* tests of the product
+# suite first (`ctest --preset <family>-product -R ^governance\.`, same rerun and -j as test-product), which hold the
+# generated-staleness checks and the governance checks any merge can trip (interface_index, r6_test_honesty): a failure
+# there stops the gate in a few minutes instead of after the 20-30 minute test-product step. test-product still runs
+# the whole product suite (the governance tests again included), so a record's evidence is unchanged; skip the early
+# step by naming the steps (-DGATE_STEPS=configure,build-release,test-product). GATE_TEST_REGEX replaces its filter, as
+# for core-test-release. test-product runs `ctest --preset <family>-product`: Release without tier_extended, full or
+# registered_run (tests/gate_scope.cmake and tests/tiers.cmake). The Qt-free proof is the configure step's mg_core
 # link-closure guard (cmake/MidiGenesisQtFreeGuard.cmake) plus governance.qt_free_core, build.qt_free_core_guard and
 # build.core_only in test-product; CI keeps the Qt-free core builds. The earlier six steps (owner, 2026-12-04: configure,
 # build-release, test-release, core-configure, core-build-release, core-test-release) stay available by name:
@@ -86,7 +92,7 @@ endif()
 # about 24 idle nodes with a console each, which used up the desktop heap and made later process starts fail with
 # 0xc0000142 error boxes (2026-12-08). Set for the gate's child processes only; no machine-wide setting.
 set(ENV{MSBUILDDISABLENODEREUSE} 1)
-set(_GATE_DEFAULT_STEPS configure build-release test-product)
+set(_GATE_DEFAULT_STEPS configure build-release test-governance test-product)
 # GATE_EXTENDED=ON (MG_GATE_EXTENDED in the workflow driver): the extended tier runs too, right after test-product.
 set(_gate_extended_value "${GATE_EXTENDED}")
 if("${_gate_extended_value}" STREQUAL "")
@@ -95,15 +101,16 @@ endif()
 string(TOUPPER "${_gate_extended_value}" _gate_extended_value)
 if(_gate_extended_value STREQUAL "ON" OR _gate_extended_value STREQUAL "1" OR _gate_extended_value STREQUAL "TRUE"
    OR _gate_extended_value STREQUAL "YES")
-    set(_GATE_DEFAULT_STEPS configure build-release test-product test-extended)
+    set(_GATE_DEFAULT_STEPS configure build-release test-governance test-product test-extended)
 endif()
 unset(_gate_extended_value)
-set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release test-product test-extended core-configure
-    core-build core-test core-build-release core-test-release install stage cpack preflight repro ledger package-check
-    zip-check pass-probe fail-probe test-probe)
+set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release test-governance test-product
+    test-extended core-configure core-build core-test core-build-release core-test-release install stage cpack preflight
+    repro ledger package-check zip-check pass-probe fail-probe test-probe)
 # Test steps: ctest reruns a failure once (--repeat until-pass:2) and their logs feed known-flaky.txt. test-probe is the
 # self-test step (governance.r6_gate_known_flaky): a probe that prints planted ctest result lines.
-set(_GATE_TEST_STEPS_RX "^(test-debug|test-release|test-product|test-extended|core-test|core-test-release|test-probe)$")
+set(_GATE_TEST_STEPS_RX
+    "^(test-debug|test-release|test-governance|test-product|test-extended|core-test|core-test-release|test-probe)$")
 set(_GATE_FEATURE_RX "^MG-[0-9][0-9][0-9]+$")
 # MG-1201 (owner via the build engineer, 2026-12-11 16:52 EST: "yes to MG-1201, narrow the core test step"): the
 # core-test-release step runs only the tests whose result can differ on the Qt-free build. Every other test the core
@@ -115,6 +122,10 @@ set(_GATE_FEATURE_RX "^MG-[0-9][0-9][0-9]+$")
 # (src/core/build_provenance.cpp, studio_reproduce.cpp labels the recorded build against thisBuild()); the qt flag of
 # --version --json is checked by core.version_json_qt_flag. The JSON field check runs in test-release (amendment 002).
 set(_GATE_CORE_TEST_FILTER "^(core|unit|regression|policy|perf)\\.|^cli\\.(version|reproduce)$")
+# Fail fast (2026-12-20): the test-governance step runs the product suite's governance.* tests before test-product. They
+# hold the generated-staleness checks (cmake/regen_generated.cmake, all governance.*) and the governance part of
+# tier_fast; docs.* and build.* (the rest of tier_fast) stay in test-product only, to keep the step short.
+set(_GATE_GOVERNANCE_TEST_FILTER "^governance\\.")
 
 # ---------------------------------------------------------------------------------------------------------------
 # Small helpers
@@ -506,7 +517,7 @@ function(_gate_step_command step repo out_display out_argv)
         set(disp cmake --build --preset ${_GATE_FAMILY}-release -j ${jobs})
     elseif(step STREQUAL "test-release")
         set(disp ctest --preset ${_GATE_FAMILY}-release)
-    elseif(step STREQUAL "test-product")
+    elseif(step STREQUAL "test-governance" OR step STREQUAL "test-product")
         set(disp ctest --preset ${_GATE_FAMILY}-product)
     elseif(step STREQUAL "test-extended")
         set(disp ctest --preset ${_GATE_FAMILY}-tier-extended)
@@ -598,7 +609,7 @@ function(_gate_step_command step repo out_display out_argv)
     endif()
     # Owner 2026-12-07 ("Yes, use 24"): the gate's release test steps run 24 tests at once (presets keep jobs 16 for
     # agents and CI); GATE_TEST_JOBS overrides.
-    if(step MATCHES "^(test-release|test-product|test-extended|core-test-release)$")
+    if(step MATCHES "^(test-release|test-governance|test-product|test-extended|core-test-release)$")
         if("${GATE_TEST_JOBS}" STREQUAL "")
             set(GATE_TEST_JOBS 24)
         endif()
@@ -612,6 +623,10 @@ function(_gate_step_command step repo out_display out_argv)
         # MG-1201: the core filter; an explicit GATE_TEST_REGEX (above) replaces it (one include pattern per step).
         list(APPEND disp -R "${_GATE_CORE_TEST_FILTER}")
         list(APPEND argv -R "${_GATE_CORE_TEST_FILTER}")
+    elseif(step STREQUAL "test-governance")
+        # Fail fast: the governance filter; an explicit GATE_TEST_REGEX (above) replaces it, as for the core step.
+        list(APPEND disp -R "${_GATE_GOVERNANCE_TEST_FILTER}")
+        list(APPEND argv -R "${_GATE_GOVERNANCE_TEST_FILTER}")
     endif()
     # CR-01: the waived test, set by _gate_do_step only for a test step whose inventory lists it exactly once.
     if(NOT "${_gate_waive_rx}" STREQUAL "" AND step MATCHES "${_GATE_TEST_STEPS_RX}")
@@ -620,7 +635,7 @@ function(_gate_step_command step repo out_display out_argv)
     endif()
     # C38: Ninja family steps (and the repro rebuilds) run inside the MSVC developer environment.
     if(_GATE_ENV_WRAP AND step MATCHES
-       "^(configure|build-debug|test-debug|build-release|test-release|test-product|test-extended|core-.*|repro)$")
+       "^(configure|build-debug|test-debug|build-release|test-release|test-governance|test-product|test-extended|core-.*|repro)$")
         list(PREPEND disp cmake -P cmake/msvc_env.cmake --)
         list(PREPEND argv "${CMAKE_COMMAND}" -P "${repo}/cmake/msvc_env.cmake" --)
     endif()
@@ -762,7 +777,7 @@ function(_gate_waiver_inventory step out_count out_total)
         set(preset ${_GATE_FAMILY}-debug)
     elseif(step STREQUAL "test-release")
         set(preset ${_GATE_FAMILY}-release)
-    elseif(step STREQUAL "test-product")
+    elseif(step STREQUAL "test-governance" OR step STREQUAL "test-product")
         set(preset ${_GATE_FAMILY}-product)
     elseif(step STREQUAL "core-test")
         set(preset ${_GATE_FAMILY}-core-debug)
@@ -772,6 +787,8 @@ function(_gate_waiver_inventory step out_count out_total)
     set(include_rx "")
     if(step STREQUAL "core-test-release")
         _gate_core_include_rx(include_rx)  # MG-1201: the inventory of what the narrowed step runs
+    elseif(step STREQUAL "test-governance")
+        set(include_rx "${_GATE_GOVERNANCE_TEST_FILTER}")  # a waiver gate has no GATE_TEST_REGEX
     endif()
     _gate_ctest_names(names ${preset} "${include_rx}")
     set(count 0)
@@ -1249,7 +1266,7 @@ macro(_gate_do_step _step)
             _gate_waiver_inventory("${_step}" _gate_wcount _gate_wtotal)
             if(_gate_wcount EQUAL 1)
                 string(REPLACE "." "\\." _gate_waive_rx "^${GATE_WAIVER_TEST}$")
-            elseif(_gate_wcount GREATER 1 OR "${_step}" MATCHES "^test-")
+            elseif(_gate_wcount GREATER 1 OR ("${_step}" MATCHES "^test-" AND NOT "${_step}" STREQUAL "test-governance"))
                 set(_gate_waive_problem "waived test ${GATE_WAIVER_TEST} is listed ${_gate_wcount} times in the ${_step} inventory (${_gate_wtotal} tests), expected 1")
             else()
                 message("[gate] waiver: ${GATE_WAIVER_TEST} is not in the ${_step} inventory; nothing excluded there")
@@ -1686,7 +1703,7 @@ if(NOT DEFINED GATE_REPO OR GATE_REPO STREQUAL "")
     get_filename_component(GATE_REPO "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 endif()
 
-# Chore C12: while a gate runs, agents get only GATE_SLOTS (default 3) of the 4 build tokens (cmake/build_token.cmake
+# Chore C12: while a gate runs, builds get GATE_SLOTS (default 4) of the 6 build tokens in total (cmake/build_token.cmake
 # probes this lock). The gate holds <token dir>/gate.lock for as long as this process runs (run: the whole gate;
 # workflow prepare/step: each step) and the operating system releases it when the process ends. It never waits: a lock
 # already held (a second gate) or no token dir found just continues. The token dir is GATE_TOKEN_DIR, else
