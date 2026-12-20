@@ -20,6 +20,17 @@ Main already checks two kinds of cross-platform output identity:
 No check pins the written MIDI file of the generated genre songs, which is what an operator actually exports and
 compares. This feature closes that gap.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: What happens when Linux or macOS CI computes a MIDI hash that differs from the Windows pin? → A: The check fails
+  and names the cell; the cause is fixed in its own scoped feature, never by changing a Windows pin (same rule as the
+  note pins, MG-985).
+- Q: Should the second test name run a separate program or the same check? → A: The same check program and fixture
+  folder as `core.r7_note_identity`, without writing a receipt (the receipt stays the existing test's job, so two tests
+  never write the same file).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One MIDI hash per fixture cell, the same on every platform (Priority: P1)
@@ -83,7 +94,7 @@ agree on every hash report "same", and one that differs on a MIDI hash reports a
   report a differing `smf` hash as a DIFF that fails the comparison; its planted self-test MUST cover an `smf`
   difference.
 - **FR-006**: A test named `backlog.cap_0270.ac04_same_midi_hashes_three_platforms` MUST run the check and pass only on
-  its OK line; it MUST be registered in every preset that registers `core.r7_note_identity` (so Windows CI and the
+  its OK line, with no receipt argument; it MUST be registered in every preset that registers `core.r7_note_identity` (so Windows CI and the
   macOS core job run it) and MUST be added to the Linux CI identity step.
 - **FR-007**: No product source file changes; Windows product outputs stay byte-identical.
 
