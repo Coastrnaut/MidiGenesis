@@ -306,3 +306,11 @@ target_link_libraries(pianoroll_paste_modes_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_paste_modes_check)
 add_test(NAME backlog.cap_0198.ac03_paste_modes_and_undo COMMAND mg_core_tests pianoroll_paste_modes_check)
 set_tests_properties(backlog.cap_0198.ac03_paste_modes_and_undo PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_paste_modes_check: OK" TIMEOUT 300)
+
+# MG-1576 (CAP-0204 AC-4): passage and track undo keeps later independent changes; overlapping later changes are
+# conflicts that change nothing; one new undo step.
+mg_test_program(mg_core_tests pianoroll_scoped_undo_check core_standalone/pianoroll_scoped_undo_check.cpp)
+target_link_libraries(pianoroll_scoped_undo_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_scoped_undo_check)
+add_test(NAME backlog.cap_0204.ac04_scoped_undo_keeps_independent_changes COMMAND mg_core_tests pianoroll_scoped_undo_check)
+set_tests_properties(backlog.cap_0204.ac04_scoped_undo_keeps_independent_changes PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_scoped_undo_check: OK" TIMEOUT 300)

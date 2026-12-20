@@ -169,6 +169,7 @@ backlog.cap_0199.ac06_trackpad_zoom_anchor	same test, same sources, runs in test
 backlog.cap_0199.ac07_transform_preview_reasons	same test, same sources, runs in test-release	yes
 backlog.cap_0200.ac01_note_authorship_shown	same test, same sources, runs in test-release	yes
 backlog.cap_0204.ac01_record_with_count_in	same test, same sources, runs in test-release	yes
+backlog.cap_0204.ac04_scoped_undo_keeps_independent_changes	same test, same sources, runs in test-release	yes
 backlog.cap_0208.ac01_partial_accept_of_clashing_proposal	same test, same sources, runs in test-release	yes
 backlog.cap_0208.ac03_regenerate_scope_same_from_menu_and_toolbar	same test, same sources, runs in test-release	yes
 backlog.cap_0208.ac04_brief_plan_conflict_choice_recorded	same test, same sources, runs in test-release	yes
