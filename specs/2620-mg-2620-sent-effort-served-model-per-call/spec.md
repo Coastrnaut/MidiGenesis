@@ -69,7 +69,7 @@ a refused request reports none.
 
 ### Edge Cases
 
-- Mock and replay providers send nothing: `effort_sent` is null for them.
+- Mock, replay and offline providers send nothing: `effort_sent` is null for them.
 - A transport failure after the request was handed over (connection refused, timeout): the effort is reported, since
   the body carrying it was handed to the transport.
 - The Claude Code program route records its effort flag in its own per-call record (owner amendment 2026-12-13:
