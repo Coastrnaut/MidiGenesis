@@ -1915,7 +1915,7 @@ if(TARGET midigenesis_studio_core)
     add_test(NAME cli.studio_melody_motifs_shared
         COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_melody_motifs_shared"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_melody_motifs_shared.cmake")
-    set_tests_properties(cli.studio_melody_motifs_shared PROPERTIES PASS_REGULAR_EXPRESSION "studio_melody_motifs_shared: OK" TIMEOUT 300)
+    set_tests_properties(cli.studio_melody_motifs_shared PROPERTIES TIMEOUT 300)  # judged by its exit code (FATAL_ERROR on any failure)
 endif()
 # MG-3743: the 57 presets that existed before industrial_metal and metal generate byte-identical seed-1 MIDI.
 add_test(NAME cli.presets_unchanged_mg3743
