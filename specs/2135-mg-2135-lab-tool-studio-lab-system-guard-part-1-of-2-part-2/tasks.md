@@ -15,7 +15,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Build mg_core_tests, run the test and governance.r6_test_honesty / gate_core_step checks; record results in quickstart.md
+- [X] T006 Build mg_core_tests, run the test and governance.r6_test_honesty / gate_core_step checks; record results in quickstart.md
 
 ## Dependencies
 

@@ -11,7 +11,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T005 Build `mg_oracle_metric_family`; run `governance.oracle_independence`, `oracle.metric_families`, `governance.r6_test_honesty`, `governance.cmake_script_policy`
+- [X] T005 Build `mg_oracle_metric_family`; run `governance.oracle_independence`, `oracle.metric_families`, `governance.r6_test_honesty`, `governance.cmake_script_policy`
 
 ## Dependencies
 

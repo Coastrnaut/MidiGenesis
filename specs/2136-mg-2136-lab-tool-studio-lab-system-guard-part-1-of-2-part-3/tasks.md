@@ -15,7 +15,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Build mg_core_tests, run the test (check SC-004 time) and the governance checks; record results in quickstart.md
+- [X] T006 Build mg_core_tests, run the test (check SC-004 time) and the governance checks; record results in quickstart.md
 
 ## Dependencies
 
