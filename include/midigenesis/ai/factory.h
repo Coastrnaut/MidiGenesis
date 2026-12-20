@@ -243,7 +243,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                              const RouteResolver& resolve, const RunOptions& opt);
 
 // The person's typed-in reading (usage.json) and consent (consent.json).
-Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double weekly, std::int64_t now);
+// MG-3770: fiveHourReported false (a weekly-only reading, MG-3769 FR-013) writes five_hour_percent null and
+// five_hour_reported false; true writes exactly the fields written before.
+Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported = true);
 // Owner decision 201 ("Approve the plan once"): consent names the sha256 of the recorded plan (run.json: the arm, every
 // cell's brief and request hash, N and the pilot). Errors: factory.run, consent.mismatch.
 std::string planSha256(const Json& pin);

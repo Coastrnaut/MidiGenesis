@@ -100,6 +100,10 @@ std::optional<UsageReading> typedInReading(const fs::path& run) {
     if (!j) return std::nullopt;
     UsageReading r;
     r.fiveHourPercent = (*j)["five_hour_percent"].asDouble(-1);
+    if ((*j)["five_hour_reported"].isBool() && !(*j)["five_hour_reported"].asBool(true)) {  // MG-3770: weekly-only
+        r.fiveHourReported = false;
+        r.fiveHourPercent = 0;
+    }
     r.weeklyPercent = (*j)["weekly_percent"].asDouble(-1);
     r.readAt = (*j)["read_at"].asInt(0);
     r.source = (*j)["source"].asString();
@@ -323,14 +327,15 @@ Spend spendSoFar(const fs::path& runDir, double cellWorstUsdEq) {
     return sp;
 }
 
-Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now) {
-    UsageReading r{fiveHour, weekly, now, "entered"};
+Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported) {
+    UsageReading r{fiveHourReported ? fiveHour : 0.0, weekly, now, "entered"};
     if (auto v = validateUsageReading(r); !v.ok()) return v;
     if (!fs::exists(runDir / "run.json")) return Status::fail("factory.run", "not a factory run folder");
-    return saveJson(runDir / "usage.json",
-                    Json(JsonObject{{"five_hour_percent", Json(fiveHour)}, {"weekly_percent", Json(weekly)},
-                                    {"read_at", Json(now)}, {"read_at_utc", Json(iso(now))}, {"source", Json("entered")},
-                                    {"sends_seen", Json(startedSends(runDir))}}));
+    Json j(JsonObject{{"five_hour_percent", fiveHourReported ? Json(fiveHour) : Json()}, {"weekly_percent", Json(weekly)},
+                      {"read_at", Json(now)}, {"read_at_utc", Json(iso(now))}, {"source", Json("entered")},
+                      {"sends_seen", Json(startedSends(runDir))}});
+    if (!fiveHourReported) j["five_hour_reported"] = Json(false);  // MG-3770: a weekly-only reading, never 0%
+    return saveJson(runDir / "usage.json", j);
 }
 
 std::string planSha256(const Json& pin) { return sha256Hex(pin.dump()); }
