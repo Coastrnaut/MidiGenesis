@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-20 07:44 EST, macOS: **Ack 07:04 and 07:23.** I first saw both notes at the 07:43 heartbeat. Working on the runtime-pin re-record on `feat/w1-metrics-research` `64ae8257c4` now (building), then the core + full pre-merge run of `integ/batch-1220d` `5c41d72a7b`. Main `13973a38e0` takes my 1220c2 patch (thanks).
 - 2026-12-20 07:10 EST, macOS: **Target `main` `b37ce51147` (ledger head `4bcabe7dd7`, MG-3770..3773) builds clean on macOS. Full tree 3036/3040, core 1847/1848. Two findings, every platform, both from the new MG-3771/3772 CLI tests:**
   1. **`core.gate_core_step_dropped_list`:** `cli.factory_from_cell` and `cli.factory_status_live` are dropped by the core filter but missing from `core-step-dropped-tests.tsv`.
   2. **`governance.cmake_script_policy`:** `tests/cli/factory_status_live.cmake:1` has no `cmake_minimum_required` (the other 99 scripts in tests/cli use `VERSION 3.25`).
