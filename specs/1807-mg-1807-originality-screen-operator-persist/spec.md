@@ -11,6 +11,14 @@ backup copies only and never mirrors, purges or deletes at the destination. It e
 type, files over 90 MB, the sealed set and key paths, matching by path without opening sealed folders, and lists each
 exclusion. Tests use stand-ins. Committing and pushing the private repository stays the owner's step".
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Are version-control folders (such as a .git folder) inside the source copied? → A: No; any folder named .git is left out as `vcs` without being entered, so the backup never writes into the destination's repository data (FR-005).
+- Q: Does a run that finds conflicts end with an error? → A: No; conflicts are listed and the run ends normally (exit 0); only refusals (bad paths, sealed source) and copy failures end with an error (FR-002, Edge Cases).
+- Q: Where does the result go? → A: To standard output (plain text, or the tool's JSON envelope with --json); the backup writes no report file into either folder (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Persist working files into a private checkout without losing or leaking anything (Priority: P1)
@@ -74,9 +82,10 @@ each exclusion and the conflict.
   excluded as `over_size_limit`, with the size listed.
 - **FR-005**: Folders MUST be excluded by path, without being entered: any folder whose name contains "holdout" (the
   sealed set) as `sealed`, and any folder named .ssh, .gnupg, keys, secrets or credentials (letter case ignored) as
-  `key_path`.
+  `key_path`, and any folder named .git as `vcs`.
 - **FR-006**: Every exclusion and conflict MUST be listed with its path relative to the source and its reason; the
-  result also gives counts of copied, unchanged, conflicts and excluded.
+  result also gives counts of copied, unchanged, conflicts and excluded. The result goes to standard output only; no report file
+  is written. Conflicts do not make the run fail.
 - **FR-007**: The backup MUST NOT run any repository command; the result MUST state that committing and pushing stays
   the owner's step.
 - **FR-008**: A dry run MUST produce the same lists and write nothing.
