@@ -10,6 +10,14 @@
 style: declared style picks profile without --weights. Test backlog.cap_0527.ac01_choose_analysis_profile_declared_sty
 [fail: Default profile used unless --weights given.]"
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Which profiles may a declaration name? → A: Only the catalogue profiles (the authored genre profiles, the preset profiles and the extra catalogue profiles such as industrial); a declaration never selects a range profile (`range-...`) or the calibrated `industrial-v2` profile, which belong to the CHART work (decision 325). Such a value is treated as having no profile (FR-001a).
+- Q: Is the declared value matched exactly or loosely (case, spaces)? → A: Exactly, after trimming surrounding spaces; no case folding or synonyms (Edge Cases).
+- Q: Which declaration wins when style and genre name different profiles? → A: The style (the more specific declaration); the genre is used only when the style is absent or has no profile (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song's declared style chooses its analysis profile (Priority: P1)
@@ -42,9 +50,10 @@ weights option; the composite names that profile and the source "declared_style"
 
 ### Edge Cases
 
-- Declared style present but empty text: treated as not declared.
-- Declared style that differs only in letter case from a profile name: not matched (profile names are exact, as for the
-  weights option); the note says it has no profile.
+- Declared style present but empty (or only spaces): treated as not declared.
+- Declared value is compared after trimming surrounding spaces; one that differs only in letter case from a profile
+  name is not matched (profile names are exact, as for the weights option); the note says it has no profile.
+- Declared value naming a range profile (`range-...`) or `industrial-v2`: treated as having no profile (FR-001a).
 - Declared style names a profile and the declared genre names another: the style wins (the more specific declaration).
 - Songs not compiled from MGL (no declarations): behaviour is unchanged.
 
@@ -55,6 +64,8 @@ weights option; the composite names that profile and the source "declared_style"
 - **FR-001**: The shared composite profile rule MUST choose, in this order: the explicit weights option; else the
   profile of the song's recorded generator preset; else the profile named by the song's declared style; else the profile
   named by the song's declared genre; else the announced default profile.
+- **FR-001a**: A declaration MAY name only a catalogue profile (authored genre, preset or extra catalogue profile); a
+  range profile (`range-...`) or the calibrated `industrial-v2` profile is never selected from a declaration.
 - **FR-002**: A profile chosen from a declaration MUST be reported with source `declared_style`, and the report's
   profile note MUST name which declaration (style or genre) and its value.
 - **FR-003**: When a declaration is present but names no known profile, the default profile MUST be used with source
