@@ -393,6 +393,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0223.ac07_duplicate_take_try_another_seed COMMAND mg_studio_tests test_variant_generation_panel tryAnotherSeed)
     set_tests_properties(backlog.cap_0223.ac07_duplicate_take_try_another_seed PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1397: apply a diagnostic's fix in the studio MGL editor, then Undo (offscreen).
+    add_test(NAME gui.mgl_editor.apply_fix_and_undo COMMAND mg_studio_tests test_mgl_editor applyFixAndUndo)
+    set_tests_properties(gui.mgl_editor.apply_fix_and_undo PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2495: resize a note with clicks only, against a snapped drag (offscreen).
     # MG-1492: drum fill before a section, preview then undo (written, not run).
     add_test(NAME backlog.cap_0161.ac01_drum_fill_last_bar_only COMMAND mg_qt_tests test_mcp_rhythm fillBeforeSectionLastBarOnly)
