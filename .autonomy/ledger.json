@@ -191780,9 +191780,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3774",
+      "name": "no live model call outside a consented run (probe and test guard)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3773"
+      ],
+      "slug": "mg-3774-no-live-call-guard",
+      "spec_path": "specs/3774-mg-3774-no-live-call-guard",
+      "scope": "Every live model route (Claude Code CLI launcher including the usage reader, Claude API, compatible HTTPS, local LM Studio) refuses to start while MG_NO_LIVE_CALLS=1 is set; CTest sets it for every test; the usage reader accepts only the literal /usage argument and never passes through a shell. Lead decision under owner decision 322 after the 2026-12-20 MG-3773 probe incident (8 accidental prompts on the subscription, Git Bash path rewriting)",
+      "acceptance": "AC-1: With MG_NO_LIVE_CALLS=1 every live route refuses before any process launch or connection with code provider.live_refused, and the refusal is logged; mock and replay routes still work. AC-2: Every registered CTest test runs with MG_NO_LIVE_CALLS=1; a governance check fails on any test without it (no exceptions by default). AC-3: The usage reader refuses any prompt argument other than the literal /usage and launches the CLI with an argument vector, never through a shell; a planted path-shaped argument is refused with no launch. AC-4: A consented factory or experiment run with the variable unset is unchanged (send count and records equal to before); a test checks both settings",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T11:51:42+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (allocate ids for findings), PM request 2026-12-20 ~08:10 EST after the MG-3773 probe incident; incident notes in MidiGenesis-tmp/mg3773-probe/INCIDENT.md (not committed)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T11:38:04+00:00",
+  "updated_utc": "2026-12-20T11:52:01+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -191998,7 +192026,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2487,
+    "count": 2488,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
