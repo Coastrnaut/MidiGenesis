@@ -620,6 +620,15 @@ void musicalSelfTest(Cases& c, const Context&) {
              v2Rec.find("mchange\tpop\t120\tC:major\tdefault (no tempo event)\t0\t0.000\t1\t0\t1.000\t-\t-\t4/4\t1\t3\t"
                         "x:1,y:2\tx:0.500:0;y:2.500:1\tno\t(unnamed)\tmeasured\n") != std::string::npos,
              v2Rec);
+    // T017/T018: a requested form against a file without markers; a track name with ';' and a tab.
+    t.write("d/nomark.json", tracksOf({{meta(0, 3, "613b620963"), note(0, 0, 60, 90), noteOff(480, 0, 60)}}));
+    const Outcome nm = runCases("nomark.tsv", head2 + "nomark\tpop\t120\tC:major\t-\tx:1\n");
+    c.expect("form-without-markers",
+             nm.exit == kExitOk && readText(t.root() / "o-nomark.tsv" / "musical_baseline.tsv")
+                                           .value_or("")
+                                           .find("\t-\tdefault 4/4 (no time signature)\t0\t1\tx:1\t-\tno\ta_b_c\tmeasured\n") !=
+                                       std::string::npos,
+             joined(nm));
     const Outcome ts = runCases("badts.tsv", head2 + "badts\tpop\t120\tC:major\t7/8\t-\n");
     c.expect("malformed-time-signature", ts.exit == kExitDefects && ts.contains("DEFECT badts malformed time signature"),
              joined(ts));

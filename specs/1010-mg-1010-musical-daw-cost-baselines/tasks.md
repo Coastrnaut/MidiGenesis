@@ -63,5 +63,5 @@ Dependencies: T011 → T012 → T013; T014 in parallel; T015 after T014; T016 la
 
 ## Phase 8: Convergence
 
-- [ ] T017 Plant a /2 case with a requested form against a dump without markers (measured sections `-`, sections_match `no`) in the self-test of tools/repo_check/checks/musical_baseline.cpp per spec §Edge Cases (partial)
-- [ ] T018 Plant a track name holding `;` and a tab (role shown with `_`) in the self-test of tools/repo_check/checks/musical_baseline.cpp per spec Clarifications 2026-12-20 roles answer and data-model roles rule (partial)
+- [X] T017 Plant a /2 case with a requested form against a dump without markers (measured sections `-`, sections_match `no`) in the self-test of tools/repo_check/checks/musical_baseline.cpp per spec §Edge Cases (partial)
+- [X] T018 Plant a track name holding `;` and a tab (role shown with `_`) in the self-test of tools/repo_check/checks/musical_baseline.cpp per spec Clarifications 2026-12-20 roles answer and data-model roles rule (partial)
