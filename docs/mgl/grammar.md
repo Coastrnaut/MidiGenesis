@@ -305,8 +305,8 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
   notes that are not in the new key (`lint.theme.key_mismatch`). Engine tracks already follow the key; plans without a modulation are
   unchanged.
 - `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
-  notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t` and FOLLOW on engine
-  tracks are recorded only.
+  notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t`, and FOLLOW HARMONY on an
+  engine track that names another harmony than its sections play or a mode, change no note and warn `mgl.compile.no_effect` (MG-1401).
 - `VARIATION v` moves about v/2 of engine notes to neighbouring chord tones; `DENSITY` (0..1) thins engine notes;
   `PARAM name = value` sets an engine parameter (repeatable, each name once).
 - `SECTIONS a, b` limits the track to those sections. `IN <section> { ... }` overrides the engine, theme, density,
@@ -662,8 +662,8 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
   the pitches. `CHANNEL` is the MIDI channel 1..16, `PROGRAM` the GM program 0..127, `INSTRUMENT` an instrument by
   name (`electric_bass`, `synth_lead`).
 - `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
-  notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t` and FOLLOW on engine
-  tracks are recorded only.
+  notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t`, and FOLLOW HARMONY on an
+  engine track that names another harmony than its sections play or a mode, change no note and warn `mgl.compile.no_effect` (MG-1401).
 - `VARIATION v` moves about v/2 of engine notes to neighbouring chord tones; `DENSITY` (0..1) thins engine notes;
   `PARAM name = value` sets an engine parameter (repeatable, each name once).
 - `SECTIONS a, b` limits the track to those sections. `IN <section> { ... }` overrides the engine, theme, density,

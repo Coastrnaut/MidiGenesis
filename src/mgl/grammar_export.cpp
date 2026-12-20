@@ -210,8 +210,9 @@ std::vector<GrammarProduction> buildProductions() {
          {"lint.theme.key_mismatch"}, {{"KEY_CHANGE", kOnce}}, "MGL 1\nSECTION A 4 BARS\nTRACK T { %s }\n", {"KEY_CHANGE KEEP", "KEY_CHANGE FOLLOW"},
          "How the track's THEME or PHRASE notes meet a modulation: FOLLOW (default) moves them by the tonic interval of the key in force; KEEP plays them as written (MG-3760)."});
     add({"follow", "operand", R"("HARMONY" , [ Identifier , [ follow_mode ] ] | "TRACK" , name)", "FollowSpec", {"mgl.parse.expected"},
-         {"mgl.sem.unknown_reference", "mgl.compile.unrealized"}, {}, "MGL 1\nTRACK T { FOLLOW %s }\n",
-         {"HARMONY", "HARMONY main SNAP", "TRACK BASS"}, "FOLLOW TRACK and FOLLOW on engine tracks are recorded only."});
+         {"mgl.sem.unknown_reference", "mgl.compile.no_effect"}, {}, "MGL 1\nTRACK T { FOLLOW %s }\n",
+         {"HARMONY", "HARMONY main SNAP", "TRACK BASS"},
+         "FOLLOW TRACK, and FOLLOW HARMONY on an engine track that names another harmony or a mode, change no note and warn (MG-1401)."});
     add({"follow_mode", "value", R"('SNAP' | 'TRANSPOSE')", "", {"mgl.parse.expected"}, {}, {}, "MGL 1\nTRACK T { FOLLOW HARMONY main %s }\n",
          {"SNAP", "transpose"}, "Only after an explicit harmony name."});
     add({"param", "operand", R"(Identifier , "=" , number)", "", {"mgl.parse.expected"},
