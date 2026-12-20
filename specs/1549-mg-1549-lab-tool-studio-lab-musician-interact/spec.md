@@ -21,6 +21,9 @@ Autonomous run: each answer is a reversible lead default under CLAUDE.md, report
   auditions, so song playback and candidate auditions take it back as they do today.
 - Q: How is "within 1 s" measured? → A: from the click to the transport reporting playback started, for the default
   preview length, with the real preview generator (not a slow test stand-in).
+- Q: What if the person changes the seed or parameters and clicks again while a preview is prepared? → A: a click with
+  the same request (strategy, seed, parameters, role, bars) cancels; a click with a changed request starts the new
+  preview instead (MG-1544's restart behaviour is kept for that case).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -53,7 +56,7 @@ again and check that no preview plays or appears.
 
 1. **Given** a preview whose preparation takes longer than 1 s, **When** it is prepared, **Then** every event-loop
    turnaround measured during the preparation is under 100 ms.
-2. **Given** a preview being prepared, **When** the same Preview or Audition button is clicked again, **Then** the
+2. **Given** a preview being prepared, **When** the same Preview or Audition button is clicked again with nothing changed, **Then** the
    preparation is cancelled, the status says so, and its result is never shown or played.
 
 ### User Story 3 - Choose the transition window length (Priority: P2)
@@ -88,7 +91,7 @@ not found in the last bar only, with a 2-bar window they are.
 - **FR-002**: Auditioning MUST NOT change the open song (notes, revision, undo history).
 - **FR-003**: Playback MUST start within 1 s of the click for the default preview length.
 - **FR-004**: Preparation MUST NOT block the window: event-loop turnaround stays under 100 ms during preparation.
-- **FR-005**: A second click on the same button while preparing MUST cancel the preparation; a cancelled result is
+- **FR-005**: A second click on the same button while preparing, with the same request, MUST cancel the preparation; a cancelled result is
   never shown or played.
 - **FR-006**: The transition detectors MUST accept a window length in whole bars, 1..8, default 1, and look for
   thinning, sweep and ramp over that window before the boundary.
