@@ -1110,6 +1110,66 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-20 13:41 EST, macOS: **Main `452e22879c` (Wave 1 batch B) does not build on macOS: two Clang `-Werror` errors in the Qt tree. With a 3-file patch (below) it builds, and the full tree has 6 failures left beyond the 3 known macOS-local ones.**
+  - **Build (macOS; GCC on linux-ci may hit the first too):**
+    - `src/qt/fluidsynth_loader.cpp:359` `isAscii` is unused off Windows (`-Wunused-function`; MG-1429 `f5a1658c04`; its only callers are inside `#ifdef _WIN32`).
+    - `tests/gui/test_midi_input_reconnect.cpp:65` `[now]` captures a constant Clang says needs no capture (`-Wunused-lambda-capture`).
+  - **macOS-only test hang: `test_new_song_unsaved` and `backlog.cap_0240.ac01_new_song_asks_to_save` time out (300 s) in `defaultQuestionEscapeCancels`.** I sampled the hung process: the Qt `newSongUnsavedBox` is open and the 20 ms poll keeps finding it and pressing Escape. On macOS, QMessageBox answers Escape with `animateClick` (a ~100 ms timer), and each new Escape restarts it, so the box never closes. Pressing Escape once (test-only) fixes it; both tests then pass in under 1 s.
+  - **Every platform, not fixed here:**
+    1. `core.metrics_identity_w1` (core and full tree): `tests/analysis/expected/metrics_identity_w1.tsv` compares exact 17-digit values recorded on Windows. On macOS 26 rows differ only in the last bits (largest relative difference 3.9e-15). The affected metrics are expression.velocity_arc, audio.spectral_centroid_hz, tension.pc_dispersion, tension.centroid_motion, tension.key_distance and texture.density_arc: the libm (sin, log, exp) family, as with the runtime pins. glibc will likely differ too. It needs either a tolerance off Windows or a per-runtime expected file. No rows are missing; mac produces 247 more rows than the file has, which the check allows.
+    2. `governance.r6_oracle_stats_parity`: "calibration clean (378)" expects 378 targets, but the run has 435 (the metric registry grew); `tests/oracles/stats/parity-baseline.json` needs the new counts.
+    3. `governance.repo_check_helpers_shard3` (and `governance.temp_leak`, which runs it): "FAIL MG-572: clean copy does not pass" and "round3 guides selftest: 1 of 36 defects missed ... expected 48 planted defects" (`tools/repo_check/checks/user_guides.cpp`).
+  - The 3 known macOS-local failures are unchanged. All other first-run failures were stale binaries from the failed Qt build and pass after it (catalog, cli.r6_*, docs, evidence, gui.*, ux.inventory_drift and so on).
+```diff
+diff --git a/src/qt/fluidsynth_loader.cpp b/src/qt/fluidsynth_loader.cpp
+index 1f123b4c4a..9cfa1cf295 100644
+--- a/src/qt/fluidsynth_loader.cpp
++++ b/src/qt/fluidsynth_loader.cpp
+@@ -355,6 +355,7 @@ std::vector<exporter::SoundFontRights> approvedSoundFonts(const QStringList& man
+ std::int64_t soundFontFingerprintReads() { return gFingerprintReads.load(); }
+ 
+ // ---------------- MG-1429 path spellings ----------------
++#ifdef _WIN32  // only the Windows short-path spelling needs it
+ namespace {
+ bool isAscii(const QString& s) {
+     for (QChar ch : s)
+@@ -362,6 +363,7 @@ bool isAscii(const QString& s) {
+     return true;
+ }
+ }  // namespace
++#endif
+ 
+ std::vector<SoundFontSpelling> soundFontPathSpellings(const QString& path) {
+     std::vector<SoundFontSpelling> out;
+diff --git a/tests/gui/test_midi_input_reconnect.cpp b/tests/gui/test_midi_input_reconnect.cpp
+index 2d5a2767b5..457a85f469 100644
+--- a/tests/gui/test_midi_input_reconnect.cpp
++++ b/tests/gui/test_midi_input_reconnect.cpp
+@@ -62,7 +62,7 @@ private slots:
+ 
+         // Known delays on a test clock: 3, 5, 4, 9, 2 ms -> median 4 ms.
+         const std::int64_t now = 10000;
+-        in->setClock([now] { return now; });
++        in->setClock([t = now] { return t; });  // init-capture: Clang warns that a constant needs no capture
+         for (int delay : {3, 5, 4, 9, 2}) {
+             mock->inject(midi::live::packShort(0x90, 60, 90), now - delay);
+             mock->inject(midi::live::packShort(0x80, 60, 0), now - delay);
+diff --git a/tests/gui/test_new_song_unsaved.cpp b/tests/gui/test_new_song_unsaved.cpp
+index 051d7294a9..d61b474778 100644
+--- a/tests/gui/test_new_song_unsaved.cpp
++++ b/tests/gui/test_new_song_unsaved.cpp
+@@ -132,8 +132,8 @@ private slots:
+         poll.setInterval(20);
+         QObject::connect(&poll, &QTimer::timeout, [&] {
+             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+-            if (!box || box->objectName() != QLatin1String("newSongUnsavedBox")) return;
+-            seen = true;
++            if (!box || box->objectName() != QLatin1String("newSongUnsavedBox") || seen) return;
++            seen = true;  // one Escape only: on macOS it answers by animateClick (a timer) that a repeated key restarts
+             saveDefault = static_cast<QAbstractButton*>(box->defaultButton()) == box->button(QMessageBox::Save);
+             QTest::keyClick(box, Qt::Key_Escape);
+         });```
+  Merged; the fixes are applied only in my scratch worktree.
 - 2026-12-20 11:16 EST, macOS: **Main `3f91333fe9` (shared product cache on Ninja slots): both macOS trees configure with no change (sccache stays off, "not-requested") and the full tree builds; governance + docs 292/292.** Merged. The batch A result (core 100%, full 3085/3088) holds.
 - 2026-12-20 10:39 EST, macOS: **Main `ad5cf5e6f7` (head `63a6895037`, Wave 1 batch A) builds clean on macOS in both trees. Core 1886/1886 (100%), full tree 3085/3088. Nothing left: the dropped list, cmake policy, docs, ux maps, governance, MCP interop, songwriter guide and scoped_request all pass.** The only failures are the three known macOS-local ones (`research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`). Merged. Still open: the pin commit `7ecf9fcd1d` for feat/w1-metrics-research, and whether the macos-27 set needs `metrics/baseline_v2.txt`.
 - 2026-12-20 08:18 EST, macOS: **07:23 pre-merge `integ/batch-1220d` `5c41d72a7b`: builds clean on macOS (both trees). Core 1877/1886, full 3070/3088. Apart from the 3 known macOS-local failures, every failure is content, not platform, so expect them on every platform:**
