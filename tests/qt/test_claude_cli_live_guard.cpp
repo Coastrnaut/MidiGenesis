@@ -48,14 +48,14 @@ QString plantedProgram(const QTemporaryDir& tmp) {
 #ifdef _WIN32
     const QString path = tmp.filePath("claude-planted.cmd");
     QFile f(path);
-    f.open(QIODevice::WriteOnly);
+    if (!f.open(QIODevice::WriteOnly)) return QString();
     f.write("@echo started> \"%~dp0started.txt\"\r\n@echo 9.9.9 (Claude Code)\r\n");
 #else
     const QString path = tmp.filePath("claude-planted");
     QFile f(path);
-    f.open(QIODevice::WriteOnly);
+    if (!f.open(QIODevice::WriteOnly)) return QString();
     f.write("#!/bin/sh\necho started > \"$(dirname \"$0\")/started.txt\"\necho \"9.9.9 (Claude Code)\"\n");
-    f.setPermissions(f.permissions() | QFileDevice::ExeOwner | QFileDevice::ExeUser);
+    (void)f.setPermissions(f.permissions() | QFileDevice::ExeOwner | QFileDevice::ExeUser);
 #endif
     f.close();
     return path;
