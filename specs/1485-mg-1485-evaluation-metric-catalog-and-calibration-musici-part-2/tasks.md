@@ -19,7 +19,7 @@
 
 **Independent test**: `core.relative_register_known`
 
-- [ ] T005 [US1] Implement `pitch.relative_register_shift_jsd` and `texture.relative_register_occupancy` (bands relative to the song-wide reference pitch L, clamp of out-of-range bands, drums excluded, unknown rules per data-model.md) in src/analysis/metric_relative_register.cpp
+- [ ] T005 [US1] Implement `pitch.relative_register_shift_jsd` and `texture.relative_register_occupancy` (bands relative to the song-wide reference pitch L, clamp of out-of-range bands, drums excluded, unknown rules per data-model.md; cards state drum lanes are excluded and the invariance scope "within range, pitched lanes") in src/analysis/metric_relative_register.cpp
 - [ ] T006 [US1] Add the planted known-answer case `relative_register_known` to tests/analysis/research_metrics_check.cpp and register `core.relative_register_known` in tests/analysis/CMakeLists.txt
 
 ## Phase 4: User Story 2 - The invariance is proven (P1)
@@ -27,7 +27,7 @@
 **Independent test**: `core.relative_register_metamorphic`
 
 - [ ] T007 [US2] Add reason `relband_t` and the two relation rows (transpose cell cites `core.relative_register_metamorphic`, scope "within range, pitched lanes") in src/analysis/metric_relations_data.cpp
-- [ ] T008 [US2] Add case `relative_register_metamorphic` (transposes +1, +7, +12, -12, -5 over at least three planted songs; values byte-equal; one clipping case reported not invariant) to tests/analysis/research_metrics_check.cpp and register `core.relative_register_metamorphic`
+- [ ] T008 [US2] Add case `relative_register_metamorphic` (transposes +1, +7, +12, -12, -5 over at least three planted songs and the four gate-matching Funk chart fixtures of MG-3716, 35 or more cases; values byte-equal; one clipping case reported not invariant) to tests/analysis/research_metrics_check.cpp and register `core.relative_register_metamorphic`
 
 ## Phase 5: User Story 3 - Nothing already measured moves (P1)
 
