@@ -52,8 +52,9 @@ the histograms of onset intervals (time from one note's start to the next).
    different note values occur.
 5. **Given** any rhythm choice and one seed, **When** the pitch sequences are compared, **Then** they are the same
    sequence of scale degrees (the rhythm choice does not change the drawn pitches).
-6. **Given** a fractional or out-of-range rhythm value (for example 0.5 or 3), **When** the engine is run, **Then**
-   the request is refused as an invalid parameter value.
+6. **Given** an out-of-range rhythm value (for example 3 or -1), **When** the engine is run through the registry,
+   **Then** it is refused with `registry.param_range`; **Given** a fraction (for example 0.5), **When** it is checked by
+   the shared parameter check every plan surface uses (MGL, CLI, MCP), **Then** it is refused as not a whole number.
 
 ### Edge Cases
 
