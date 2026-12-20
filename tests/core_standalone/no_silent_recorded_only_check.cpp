@@ -96,8 +96,14 @@ MG_TEST_MAIN(no_silent_recorded_only_check) {
         h.replace(h.find(from), from.size(), "HARMONY other { Am | Dm | E | Am; VOICING DROP2 }\n");
         expectReport("voicing_without_chord_track", h, kHead, "mgl.compile.no_effect", W, "/harmonies/1/voicing");
     }
-    expectReport("unplaced_phrase", kHead + "PHRASE P { T T }\n", kHead, "mgl.compile.no_effect", W, "/phrases/0");
-    expectReport("genre_recorded", "MGL 1\nGENRE FUNK\n" + kHead.substr(6), "", "mgl.compile.unrealized", mgl::Severity::Note, "/genre");
+    expectReport("unplaced_phrase", kHead + "PHRASE P { T; T }\n", kHead, "mgl.compile.no_effect", W, "/phrases/0");
+    {
+        // A track without ROLE or INSTRUMENT takes no GENRE default (MG-3763), so GENRE stays a recorded-only note.
+        std::string g = "MGL 1\nGENRE FUNK\n" + kHead.substr(6);
+        const std::string role = "ROLE bass; ";
+        g.erase(g.find(role), role.size());
+        expectReport("genre_recorded", g, "", "mgl.compile.unrealized", mgl::Severity::Note, "/genre");
+    }
     std::printf(failures == 0 ? "no_silent_recorded_only_check: OK\n" : "no_silent_recorded_only_check: %d failure(s)\n", failures);
     return failures == 0 ? 0 : 1;
 }

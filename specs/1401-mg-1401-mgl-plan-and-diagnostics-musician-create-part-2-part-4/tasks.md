@@ -25,11 +25,11 @@
 
 ## Phase 5: Test
 
-- [ ] T008 Add tests/core_standalone/no_silent_recorded_only_check.cpp (mg_core_tests command `no_silent_recorded_only_check`) with the nine planted cases and note comparisons, and register `mgl.compile.no_silent_recorded_only` in tests/generators/CMakeLists.txt (FR-008)
+- [x] T008 Add tests/core_standalone/no_silent_recorded_only_check.cpp (mg_core_tests command `no_silent_recorded_only_check`) with the planted cases (eight reported, two silent) and note comparisons, and register `mgl.compile.no_silent_recorded_only` in tests/mgl/CMakeLists.txt (FR-008)
 
 ## Phase 6: Polish
 
-- [ ] T009 [P] Update the FOLLOW/THEME code lists and notes in src/mgl/grammar_export.cpp and src/mgl/coverage.cpp, regenerate docs/mgl/grammar/mgl-1.grammar.json with its writer, and adjust the FOLLOW sentence of docs/mgl/grammar.md (FR-005)
+- [x] T009 [P] Update the FOLLOW/THEME code lists and notes in src/mgl/grammar_export.cpp and src/mgl/coverage.cpp, regenerate docs/mgl/grammar/mgl-1.grammar.json with its writer, and adjust the FOLLOW sentence of docs/mgl/grammar.md (FR-005)
 - [x] T010 [P] Add the row to "Recorded behaviour changes" in docs/mgl/grammar/versioning.md with the corpus note "no corpus document changed" (FR-007)
 - [ ] T011 Update tests that expected `mgl.compile.unrealized` for the moved constructs, then run `^mgl\.`, `core.r6_mgl_version_corpus`, the census and grammar checks (FR-006)
 
