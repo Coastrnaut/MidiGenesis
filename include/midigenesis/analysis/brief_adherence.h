@@ -137,6 +137,34 @@ struct RequestedForm {
 Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Composition& delivered, bool endedNormally,
                                          std::string stopReason = {});
 
+// ---------------- MG-1968: brief form check ----------------
+// A song against the form a brief asked for (contract
+// specs/1968-mg-1968-mgl-plan-and-diagnostics-system-guard-part-2-of--part-2/contracts/brief-form.md): key (the song's
+// declared opening key; minor = aeolian, major = ionian), tempo (the opening tempo at MIDI resolution) and metre (every
+// metre of the song) exactly, the section count within min..max and the length in seconds within the tolerance
+// (default 10% of the target). Fields in order key, tempo, meter, sections, length: pass | fail | not_stated.
+inline constexpr const char* kBriefFormSchema = "mg.brief_form/1";
+inline constexpr const char* kBriefFormVerdictSchema = "mg.brief_form_verdict/1";
+struct BriefForm {
+    std::optional<KeySignature> key;
+    std::optional<double> tempo;
+    std::optional<std::pair<int, int>> meter;
+    std::optional<int> sectionsMin, sectionsMax;
+    std::optional<double> lengthSeconds, lengthToleranceSeconds;
+};
+struct BriefFormField {
+    std::string field, status, requested, delivered;
+};
+struct BriefFormVerdict {
+    std::string status;  // pass | fail
+    std::vector<BriefFormField> fields;
+    std::size_t tempoChanges = 0;  // tempo events after the opening one
+    Json toJson() const;
+};
+// Errors: brief_form.schema, brief_form.field, brief_form.type, brief_form.value, brief_form.empty.
+Result<BriefForm> briefFormFromJson(const Json& j);
+BriefFormVerdict checkBriefForm(const BriefForm& form, const Composition& song);
+
 // ---------------- MG-923 (Round 7 G4): brief attribute verdicts and key_met ----------------
 // Ports of the experiment pipeline's attribute rules, so `studio lab attributes` gives exactly what the scripts gave:
 // corpus.key_met (scripts/experiments/corpus.py), corpus.brief_targets, e63 brief_attrs, and the verdict rules of

@@ -33,6 +33,7 @@ constexpr const char* kImport = "raised while reading ABC text or a JSON note li
 constexpr const char* kClone = "raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it";
 constexpr const char* kSchemaAuthor = "raised only for a malformed schema; the published MGL JSON Schema has none";
 constexpr const char* kFill = "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it";
+constexpr const char* kBrief = "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it";
 constexpr const char* kScaffold = "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it";
 
 // clang-format off
@@ -84,7 +85,7 @@ const Row kRows[] = {
     {"mgl.compile.locked_section", 'e', 's', "locked section '{x}' (score bar {x}, {x} bars) ...", kBase},
     {"mgl.compile.locked_track", 'e', 's', "track '{x}' of the base composition is locked or holds locked notes but the plan has no such track", kBase},
     {"mgl.compile.max_leap", 'w', 'a', "", ""},
-    {"mgl.compile.no_effect", 'w', 's', "a statement has no effect", "dead: named in the MG-724 grammar table only; no code in src/mgl emits it"},
+    {"mgl.compile.no_effect", 'w', 'a', "", ""},  // MG-1401: emitted (directiveNoEffectDiagnostics, VOICING and CADENCE in compile)
     {"mgl.compile.no_sections", 'n', 'a', "", ""},
     {"mgl.compile.pickup_empty", 'w', 'a', "", ""},
     {"mgl.compile.request_lossy", 'n', 's', "{x} cannot be expressed in a compose request", "raised only by the compose-request projection, not by compile"},
@@ -242,6 +243,11 @@ const Row kRows[] = {
     {"mgl.schema.type", 'e', 'n', "", ""},
     {"mgl.schema.unknown_field", 'e', 'a', "", ""},
     {"mgl.schema.unsupported_version", 'e', 'a', "", ""},
+    {"mgl.sem.bad_style", 'e', 'a', "invalid style '{v}'", "mgl.genre_style_field covers it (MG-1959, a word over 32 characters); the parser refuses other bad words first"},
+    {"mgl.sem.brief_genre_mismatch", 'e', 'a', "GENRE {x} contradicts the brief genre '{x}'", kBrief},
+    {"mgl.sem.brief_no_genre", 'n', 'n', "the brief states no genre, so GENRE and STYLE were not compared", kBrief},
+    {"mgl.sem.brief_style_mismatch", 'e', 'a', "STYLE {x} contradicts the brief genre '{x}'", kBrief},
+    {"mgl.sem.brief_unstated", 'n', 'a', "the plan states neither GENRE nor STYLE, so nothing was compared with the brief genre '{x}'", kBrief},
     {"mgl.sem.contradiction", 'e', 'a', "", ""},
     {"mgl.sem.cycle", 'e', 'a', "", ""},
     {"mgl.sem.density_mode_unused", 'w', 'a', "", ""},
@@ -377,6 +383,7 @@ const std::vector<NonDiagnosticKey>& nonDiagnosticKeys() {
     static const std::vector<NonDiagnosticKey> k = {
         {"mgl.compiler", "composition metadata key written by compile (compiler id)"},
         {"mgl.genre", "composition metadata key written by compile (stated genre, MG-1396)"},
+        {"mgl.style", "composition metadata key written by compile (stated style, MG-1959)"},
         {"mgl.seed", "composition metadata key written by compile (seed)"},
         {"mgl.follow_chords", "composition metadata key written by compile (chord-following switch, MG-1539; only when on)"},
         {"mgl.theme_stream", "composition metadata key written by compile (song-level theme stream, MG-1474; only when on)"},

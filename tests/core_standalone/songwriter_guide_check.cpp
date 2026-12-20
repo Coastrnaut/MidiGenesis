@@ -229,7 +229,8 @@ MG_TEST_MAIN(songwriter_guide_check) {
         SG_CHECK(a.turns.size() == 1 && b.turns.size() == 1 && a.turns[0].text == b.turns[0].text);
         SG_CHECK(a.model == b.model && a.maxTokens == b.maxTokens && a.reasoning == b.reasoning);
         SG_CHECK(llmPlanRequestDigest(planRequest(2)) == llmPlanRequestDigest(llmPlanRequest(baseDraft(), "m", 4096, {}, def, "lint report text")));
-        // repair turn of v3 uses plan.repair v2 (check | where | found | required plus the lint report)
+        // repair turns of v2 and v3 use plan.repair v3 since MG-1964 (check | where | found | required, the conflict set,
+        // the rejected plan and the lint report)
         PlanReason reason;
         reason.code = "plan.kit.no_bass";
         reason.where = "plan";

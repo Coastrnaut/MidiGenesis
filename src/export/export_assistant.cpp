@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
+#include <map>
 #include <set>
 
 #include "midigenesis/core/fs.h"
@@ -235,6 +236,83 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
         }
     }
     return res;
+}
+
+// ---------------- MG-1530 track loss preview ----------------
+std::vector<TrackLossPreview> trackLossPreview(const Composition& c, const LossPreviewOptions& options) {
+    std::vector<TrackLossPreview> out;
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        const Track& t = c.tracks[ti];
+        TrackLossPreview p;
+        p.track = static_cast<int>(ti);
+        p.trackName = t.name.empty() ? roleName(t.role) : t.name;
+        if (t.name.empty()) p.defaults.push_back("track name written as \"" + roleName(t.role) + "\"");
+        int low = 0, high = 0, bends = 0;
+        for (const auto& n : t.notes) {
+            if (n.velocity < 1) ++low;
+            if (n.velocity > 127) ++high;
+        }
+        for (const auto& e : t.controls)
+            if (e.type == ControlType::PitchBend && (e.b < -8192 || e.b > 8191)) ++bends;
+        if (low) p.defaults.push_back(std::to_string(low) + " note velocities written as 1");
+        if (high) p.defaults.push_back(std::to_string(high) + " note velocities written as 127");
+        if (bends) p.defaults.push_back(std::to_string(bends) + " pitch bend values written at the nearest end of -8192..8191");
+        // Counts per kind, in a fixed order: CC by number, then program change, pitch bend, channel pressure, poly pressure.
+        std::map<int, int> cc;
+        int programs = 0, bendEvents = 0, channelPressure = 0, polyPressure = 0;
+        for (const auto& e : t.controls) {
+            switch (e.type) {
+                case ControlType::ControlChange: ++cc[e.a]; break;
+                case ControlType::ProgramChange: ++programs; break;
+                case ControlType::PitchBend: ++bendEvents; break;
+                case ControlType::ChannelPressure: ++channelPressure; break;
+                case ControlType::PolyPressure: ++polyPressure; break;
+            }
+        }
+        const bool leftOut = options.excludeMuted && t.muted && !t.notes.empty();
+        const std::string midi = leftOut ? "the MIDI files (muted track left out)" : "the MIDI files";
+        auto list = [&p](const std::string& what, int n, const std::string& where) {
+            if (n > 0) p.missingControllers.push_back(what + ": " + std::to_string(n) + (n == 1 ? " event" : " events") + " not in " + where);
+        };
+        for (const auto& [num, n] : cc) {
+            std::vector<std::string> where;
+            if (leftOut || (!options.programChanges && (num == 0 || num == 32))) where.push_back(midi);
+            if (options.score) where.push_back("score.musicxml");
+            if (!where.empty()) list("CC " + std::to_string(num), n, where.size() == 2 ? where[0] + " and " + where[1] : where[0]);
+        }
+        const auto both = [&](bool inMidi) {
+            std::vector<std::string> where;
+            if (inMidi) where.push_back(midi);
+            if (options.score) where.push_back("score.musicxml");
+            return where.empty() ? std::string() : where.size() == 2 ? where[0] + " and " + where[1] : where[0];
+        };
+        if (const auto w = both(leftOut || !options.programChanges); !w.empty()) {
+            list("program change", programs, w);
+            if (!leftOut && !options.programChanges) p.missingControllers.push_back("track program " + std::to_string(t.program) + " not in " + midi);
+        }
+        if (const auto w = both(leftOut); !w.empty()) {
+            list("pitch bend", bendEvents, w);
+            list("channel pressure", channelPressure, w);
+            list("poly pressure", polyPressure, w);
+        }
+        out.push_back(std::move(p));
+    }
+    return out;
+}
+
+std::vector<std::string> trackLossPreviewLines(const std::vector<TrackLossPreview>& preview) {
+    auto join = [](const std::vector<std::string>& v) {
+        if (v.empty()) return std::string("none");
+        std::string s;
+        for (const auto& x : v) s += (s.empty() ? "" : "; ") + x;
+        return s;
+    };
+    std::vector<std::string> out;
+    for (const auto& p : preview) {
+        out.push_back(p.trackName + ": filled with defaults: " + join(p.defaults));
+        out.push_back(p.trackName + ": controllers missing: " + join(p.missingControllers));
+    }
+    return out;
 }
 
 }  // namespace mg::exporter

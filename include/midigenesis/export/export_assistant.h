@@ -88,4 +88,25 @@ Result<AssistantPlan> planAssistantExport(const Composition& c, const std::strin
 Result<AssistantResult> runAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice,
                                            const ConfirmReplace& confirm, const SynthBackend* backend = nullptr, const AssistantPlan* shown = nullptr);
 
+// ---------------- MG-1530 (CAP-0175 AC-3) track loss preview ----------------
+// What an export will fill in and what it will leave out, per track, before anything is written. Two separate lists:
+// `defaults` (values the song does not hold in a form the file can take, written with a default: an empty track name
+// as the role name, note velocities outside 1..127 as 1 or 127, pitch bend values outside -8192..8191 at the nearest end)
+// and `missingControllers` (controller events the export leaves out, per controller with its count and where).
+struct LossPreviewOptions {
+    bool programChanges = true;  // false: program changes, the track program and bank selects (CC 0, CC 32) are left out
+    bool excludeMuted = false;   // true: every event of a muted track with music is left out of the MIDI files
+    bool score = false;          // true: a score (score.musicxml) is written too; it carries no controller events
+};
+struct TrackLossPreview {
+    int track = 0;  // 0-based track index
+    std::string trackName;  // as written (the role name when the track has none)
+    std::vector<std::string> defaults;
+    std::vector<std::string> missingControllers;
+};
+// One entry per track, in track order. Pure; deterministic.
+std::vector<TrackLossPreview> trackLossPreview(const Composition& c, const LossPreviewOptions& options = {});
+// Per track two lines, "<name>: filled with defaults: a; b" and "<name>: controllers missing: x; y" ("none" when empty).
+std::vector<std::string> trackLossPreviewLines(const std::vector<TrackLossPreview>& preview);
+
 }  // namespace mg::exporter

@@ -22,6 +22,7 @@
 
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/transaction.h"
 #ifdef Q_OS_MACOS
@@ -141,6 +142,9 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
            "compile, or music without an accepted plan, press Apply a second time to confirm; Undo returns to the previous version"));
     completeBtn_ = button(tr("Complete"), "mglComplete", tr("Complete word"));
     saveDraftBtn_ = button(tr("Save draft"), "mglSaveDraft", tr("Save plan draft"));  // MG-328: workspace draft, not the plan
+    fixBtn_ = button(tr("Apply fix"), "mglApplyFix", tr("Apply fix"));  // MG-1397: the MG-750 fix of the selected problem
+    fixBtn_->setAccessibleDescription(
+        tr("Replaces only the marked text of the selected problem with its offered fix and checks the plan again; Undo restores the text"));
     auto* seedLabel = new QLabel(tr("Seed"), this);
     bar->addWidget(seedLabel);
     seed_ = new QSpinBox(this);
@@ -219,7 +223,11 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
 #endif
     connect(list_, &QListWidget::itemActivated, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
     connect(list_, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
+    connect(list_, &QListWidget::currentRowChanged, this, [this](int) { refreshFixButton(); });  // MG-1397
+    connect(text_, &QPlainTextEdit::textChanged, this, &MglEditorPanel::refreshFixButton);
+    connect(fixBtn_, &QPushButton::clicked, this, [this] { applyFix(list_->currentRow()); });
     applyBtn_->setEnabled(false);
+    fixBtn_->setEnabled(false);
     refreshPlanState();
 }
 
@@ -273,6 +281,7 @@ bool MglEditorPanel::hasCurrentPreview() const {
 
 void MglEditorPanel::showDiagnostics(const std::vector<mgl::Diagnostic>& ds) {
     diags_ = ds;
+    checkedText_ = planText();  // MG-1397
     list_->clear();
     QList<QTextEdit::ExtraSelection> marks;
     for (const auto& d : diags_) {
@@ -295,6 +304,63 @@ void MglEditorPanel::showDiagnostics(const std::vector<mgl::Diagnostic>& ds) {
         marks.push_back(sel);
     }
     text_->setExtraSelections(marks);
+    refreshFixButton();
+}
+
+// ---------------- MG-1397 apply a fix ----------------
+
+const mgl::Fix* MglEditorPanel::textFixOf(int row) const {
+    if (row < 0 || row >= static_cast<int>(diags_.size())) return nullptr;
+    const auto& fixes = diags_[static_cast<std::size_t>(row)].fixes;
+    if (fixes.empty() || fixes.front().edits.empty()) return nullptr;
+    for (const auto& e : fixes.front().edits)
+        if (!e.pointer.empty()) return nullptr;  // a JSON-pointer fix is not offered in the text editor
+    return &fixes.front();
+}
+
+void MglEditorPanel::refreshFixButton() {
+    const mgl::Fix* f = textFixOf(list_->currentRow());
+    fixBtn_->setEnabled(f && planText() == checkedText_);
+    fixBtn_->setToolTip(f ? QString::fromStdString(f->rationale) : QString());
+}
+
+bool MglEditorPanel::applyFix(int row) {
+    const mgl::Fix* f = textFixOf(row);
+    if (!f) {
+        setStatus(tr("No fix to apply: choose a problem that offers one."));
+        return false;
+    }
+    const QString before = planText();
+    if (before != checkedText_) {
+        setStatus(tr("Refused: the plan changed since it was checked; check the plan again (mgl.editor.stale_fix)."));
+        return false;
+    }
+    std::string utf8;
+    const auto map = utf16Index(before, utf8);
+    const mgl::Fix fix = *f;  // copied: check() below replaces diags_
+    auto fixed = mgl::applyFix(utf8, fix);  // the core's own checks: ranges inside the text, no overlap, text edits only
+    if (!fixed.ok()) {
+        setStatus(tr("Refused: %1 (%2).").arg(QString::fromStdString(fixed.error().message), QString::fromStdString(fixed.error().code)));
+        return false;
+    }
+    std::vector<mgl::FixEdit> edits = fix.edits;
+    std::sort(edits.begin(), edits.end(), [](const auto& a, const auto& b) { return a.start > b.start; });
+    QTextCursor c(text_->document());
+    c.beginEditBlock();  // one undo step for every edit of the fix
+    for (const auto& e : edits) {
+        c.setPosition(map[e.start]);
+        c.setPosition(map[e.end], QTextCursor::KeepAnchor);
+        c.insertText(QString::fromStdString(e.replacement));
+    }
+    c.endEditBlock();
+    if (planText().toStdString() != fixed.value()) {  // the editor and the core must agree byte for byte
+        text_->undo();
+        setStatus(tr("Refused: the fix did not land on the expected text; nothing changed."));
+        return false;
+    }
+    check();  // at once, not after the typing delay
+    setStatus(tr("Applied fix: %1. %2 Edit > Undo restores the text.").arg(QString::fromStdString(fix.rationale), statusText()));
+    return true;
 }
 
 void MglEditorPanel::refuse(const std::string& code, const std::string& message, const std::string& hint) {
