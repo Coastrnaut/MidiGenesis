@@ -26,8 +26,8 @@ generation for the current selection."
 - Q: Which candidates count as recovered? → A: Stored candidates with no decision whose task is Interrupted or Uncertain
   (the MG-357 restart rule) in a session that is not cancelled or completed. Held drafts stay the WaitingApproval items.
 - Q: What does promoting a recovered candidate do? → A: Only on the person's explicit action, it creates a new draft
-  branch "recovered/<task key>" (then -2, -3 when taken) at the candidate's base version and commits the candidate's
-  change there as the person; the session's branch and the task's state are unchanged. Agents and the system are refused.
+  branch "recovered/<task key>" (then -2, -3 when taken) whose head is the candidate's own stored version, as the
+  person; the session's branch and the task's state are unchanged. Agents and the system are refused.
 - Q: How is the register for the staged fix chosen? → A: For the first band overlap finding, the planner's suggested
   REGISTER for either part is tried first, then the second part moved by one octave up, one down, two up, two down, then
   the same for the first part; the first plan whose lint has no band overlap for that pair is staged. The proposal is
@@ -116,7 +116,7 @@ band finding, the current version is unchanged, and the proposal is a separate p
   that are not cancelled or completed in a separate recovered list, never among the held drafts, each with its task,
   role, provider profile, model label and mock flag.
 - **FR-004**: A recovered candidate MUST never be approved, merged or promoted without the person's explicit promotion;
-  promotion creates a new draft branch "recovered/<task key>" at the candidate's base version holding its change,
+  promotion creates a new draft branch "recovered/<task key>" whose head is the candidate's stored version,
   leaves every other branch and the task's state unchanged, and is refused for agents and the system.
 - **FR-005**: Staging a register fix MUST take a band overlap finding of the song's plan, move one of the two parts'
   REGISTER to a band where the finding is gone (order of tries in Clarifications), and store the compiled changed plan
