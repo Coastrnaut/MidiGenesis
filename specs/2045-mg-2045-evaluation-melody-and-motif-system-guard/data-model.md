@@ -7,4 +7,5 @@ SharedMotif
 - parts: [{track (index in the score), start (tick of the first place), first_pitch, transposition (first_pitch minus
   the first part's first_pitch)}], at least 2, track order
 
-Result: entries ordered by earliest start, then key; at most 64; `truncated` when more exist.
+Result: entries ordered by earliest start tick, ties by offsets, durations, intervals (lexicographic); at most 64;
+`shared_truncated` true when more exist.

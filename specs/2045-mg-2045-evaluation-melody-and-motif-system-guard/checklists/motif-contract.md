@@ -8,30 +8,30 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is "shared" defined with all three conditions (offsets, durations, intervals) and the two-part minimum? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are all fields of an entry and of a part place named with units? [Completeness, Spec §FR-002, Data Model]
-- [ ] CHK003 Is the metric-reader search result recorded with the ids searched and the versioning consequence? [Completeness, Spec §FR-005]
-- [ ] CHK004 Is the CLI behaviour with `--track` defined? [Completeness, Spec §FR-004]
+- [x] CHK001 Is "shared" defined with all three conditions (offsets, durations, intervals) and the two-part minimum? [Completeness, Spec §FR-001]
+- [x] CHK002 Are all fields of an entry and of a part place named with units? [Completeness, Spec §FR-002, Data Model]
+- [x] CHK003 Is the metric-reader search result recorded with the ids searched and the versioning consequence? [Completeness, Spec §FR-005]
+- [x] CHK004 Is the CLI behaviour with `--track` defined? [Completeness, Spec §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the truncation flag named identically wherever it appears (MCP, CLI, contract)? [Clarity, Spec §FR-004, Contract]
-- [ ] CHK006 Is the entry order defined unambiguously, including ties? [Clarity, Spec §Edge Cases, Data Model]
+- [x] CHK005 Is the truncation flag named identically wherever it appears (MCP, CLI, contract)? [Clarity, Spec §FR-004, Contract]
+- [x] CHK006 Is the entry order defined unambiguously, including ties? [Clarity, Spec §Edge Cases, Data Model]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do spec, data model and contract agree on the bound (64) and the order? [Consistency]
-- [ ] CHK008 Is it stated that existing `score.motifs` and CLI output fields keep their content? [Consistency, Spec §FR-004]
+- [x] CHK007 Do spec, data model and contract agree on the bound (64) and the order? [Consistency]
+- [x] CHK008 Is it stated that existing `score.motifs` and CLI output fields keep their content? [Consistency, Spec §FR-004]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Are the two planted pairs (rhythm-only, +5 transposed) and the planted skipped-step failure measurable? [Measurability, Spec §US1]
+- [x] CHK009 Are the two planted pairs (rhythm-only, +5 transposed) and the planted skipped-step failure measurable? [Measurability, Spec §US1]
 
 ## Edge Cases and Non-Functional
 
-- [ ] CHK010 Are drums, repeats inside one part, three-part sharing and overlapping windows covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK011 Are read-only, deterministic and offline behaviour and the bounded output stated? [Non-Functional, Spec §FR-006]
-- [ ] CHK012 Is the tool catalogue pin change for the output schema acknowledged as a dependency? [Dependency, Plan §Technical Context]
+- [x] CHK010 Are drums, repeats inside one part, three-part sharing and overlapping windows covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK011 Are read-only, deterministic and offline behaviour and the bounded output stated? [Non-Functional, Spec §FR-006]
+- [x] CHK012 Is the tool catalogue pin change for the output schema acknowledged as a dependency? [Dependency, Plan §Technical Context]
 
 ## Notes
 

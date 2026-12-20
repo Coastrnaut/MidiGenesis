@@ -69,8 +69,9 @@ the shared list (none), so no metric is versioned.
 - A figure repeated inside one part is not a shared motif (that is motif discovery's job); sharing needs two parts.
 - The same figure shared by three parts is one entry listing all three parts.
 - Overlapping figures: every 4-note window is tested; the list keeps distinct (rhythm, intervals) figures, each with its
-  parts and first place per part, in a deterministic order (first onset, then part index).
-- Output is bounded: at most 64 shared figures, with a `truncated` flag.
+  parts and first place per part, ordered by the earliest start tick of the entry, ties broken by offsets, then
+  durations, then intervals (lexicographic).
+- Output is bounded: at most 64 shared figures, with a `shared_truncated` flag.
 
 ## Requirements *(mandatory)*
 
@@ -83,9 +84,9 @@ the shared list (none), so no metric is versioned.
   part the track index, the first place's start tick, its first pitch and its transposition relative to the entry's
   first part.
 - **FR-003**: A rhythm-only match (same offsets and durations, different intervals) MUST NOT be reported.
-- **FR-004**: MCP `score.motifs` MUST return the list under `shared` (with `truncated`), beside its existing fields,
-  which keep their content; the CLI `studio melody motifs --json` MUST return the same list under `shared` (empty when
-  one `--track` is chosen).
+- **FR-004**: MCP `score.motifs` MUST return the list under `shared` with the flag `shared_truncated`, beside its existing
+  fields, which keep their content; the CLI `studio melody motifs --json` MUST return the same list under `shared` and
+  the same flag (`shared` empty and the flag false when one `--track` is chosen).
 - **FR-005**: Readers: no catalogue metric reads this list. The motif- and hook-related metrics
   (`melody.motif_recurrence`, `longform.theme_recurrence`, `song.hook_recurrence`, `song.hook_distinctiveness`, the
   development family and the V4 `hook_development` terms) read the melody line, stored motif tags or their own figure
