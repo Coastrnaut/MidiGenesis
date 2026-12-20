@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "midigenesis/generators/song.h"
+#include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/shell/simple.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -221,12 +222,30 @@ int emptied() {
     return 0;
 }
 
+// MG-1696 AC-1: one fallback line per report entry, in order; played and silent wording; none for an empty report.
+int fallbackLines() {
+    gen::ComposeReport r;
+    CHECK(fallbackNoticeLines(r).empty());
+    gen::ComposeReport::Fallback a{"Lead", "intro", {}};
+    a.detail.requested = "af_rondo";
+    a.detail.used = "melody_contour";
+    gen::ComposeReport::Fallback b{"Bass", "verse", {}};
+    b.detail.requested = "bass_octave";
+    r.fallbacks = {a, b};
+    const auto lines = fallbackNoticeLines(r);
+    CHECK(lines.size() == 2);
+    CHECK(lines[0] == "Section intro, track Lead: af_rondo was asked for, melody_contour played instead.");
+    CHECK(lines[1] == "Section verse, track Bass: bass_octave was asked for; no engine could write it, so it is left silent.");
+    return 0;
+}
+
 MG_TEST_MAIN(shell_simple_check) {
     if (brief()) return 1;
     if (flowTable()) return 1;
     if (journey()) return 1;
     if (exportStep()) return 1;
     if (emptied()) return 1;
+    if (fallbackLines()) return 1;
     std::printf("shell_simple_check: OK\n");
     return 0;
 }
