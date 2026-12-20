@@ -194,7 +194,7 @@ void refreshRollAccessibility(LayeredRollWidget& roll, RollAccessState& st, bool
             mg::roll::NoteStates s;
             s.cursor = true;
             s.outsideView = true;
-            cursorWords = QString::fromStdString(mg::roll::describeNote(*n, wordingFor(n->trackId), s)) + writtenBy(n->id);
+            cursorWords = QString::fromStdString(mg::roll::describeNote(*n, wordingFor(n->trackId), s)) + writtenBy(n->noteId);
         }
     QString active_;
     const StableId activeTrack = roll.layerOrder().active;

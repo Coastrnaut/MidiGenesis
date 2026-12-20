@@ -562,7 +562,7 @@ DrawList LayeredRollWidget::currentDrawList() const {
         const auto* who = &authorship_;
         theme.noteLabel = [who, base](const NoteItem& n, bool active) {
             std::string label = base(n, active);
-            const std::string_view mark = mg::roll::authorMark(who->of(n.id));
+            const std::string_view mark = mg::roll::authorMark(who->of(n.noteId));
             if (!mark.empty()) label = std::string(mark) + (label.empty() ? "" : " ") + label;
             return label;
         };
