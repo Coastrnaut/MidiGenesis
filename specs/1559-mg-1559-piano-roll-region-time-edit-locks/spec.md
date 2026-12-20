@@ -78,6 +78,10 @@ only; the lock list says which.
 - Other paths that only know "notes are locked here" (merging, generation into locked bars) keep treating a time or edit
   lock as a full note lock: they refuse more, never less.
 - Undo of a refused change: nothing to undo; the song is unchanged.
+- A note "sounds in the range" by the MG-443 rule: its sounding interval [start, start + max(length, 1)) overlaps the
+  lock's half-open range [start, end).
+- Notes on tracks the lock does not cover are never protected by it.
+- Stored locks that cannot be read still refuse every change until removed (unchanged MG-443 behaviour).
 
 ## Requirements *(mandatory)*
 
@@ -110,7 +114,8 @@ only; the lock list says which.
   refused and 100% of velocity changes accepted; the reverse for an edit-locked region (moves and resizes accepted,
   velocity and pitch changes, additions and deletions refused).
 - **SC-002**: Every refusal message contains the lock id, its kind and its reason.
-- **SC-003**: Songs with existing region locks keep identical stored bytes and identical check results.
+- **SC-003**: Songs with existing region locks keep identical stored bytes (a lock without a chosen kind is written in
+  the seven-field MG-443 form) and identical check results.
 
 ## Assumptions
 
