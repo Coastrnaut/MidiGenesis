@@ -124,7 +124,9 @@ UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std:
     UsageReading r = j.value_or(UsageReading{});
     if (!j || !validateUsageReading(r).ok())
         return {"paused", "factory.usage_unknown",
-                "no valid usage reading: enter one with `factory usage --run DIR --five-hour P --weekly P`; nothing was sent"};
+                r.failureNote.empty()
+                    ? "no valid usage reading: enter one with `factory usage --run DIR --five-hour P --weekly P`; nothing was sent"
+                    : "no valid usage reading: " + r.failureNote + "; nothing was sent"};  // MG-3773
     // MG-3675 FR-010: by the per-send sequence when the reading carries one, never by whole-second times then.
     if (r.sendsSeen >= 0 ? !readingFreshBySequence(r, now, sendsStarted) : !readingFresh(r, now, lastSend))
         return {"paused", "factory.usage_stale",

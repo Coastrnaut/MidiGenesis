@@ -37,7 +37,16 @@ bool runReadingDue(const std::optional<UsageReading>& last, std::int64_t now);
 
 // One usage-log line: {schema, at, ok, five_hour_percent, weekly_percent, source[, delivered]} for a reading, or
 // {schema, at, ok:false, code, reason, source[, api_key_variables][, delivered]} for a failure. Never the report text.
+// MG-3773: a failure whose report text was kept names the file (`raw_file`, the file name only).
 Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional<std::int64_t> delivered,
-                   const std::vector<std::string>& apiKeyNames = {});
+                   const std::vector<std::string>& apiKeyNames = {}, const std::string& rawFile = std::string());
+
+// MG-3773: the text kept when a report cannot be read: at most kUsageRawCapBytes (then "\n[cut at 64 KiB]\n"), with
+// every e-mail address replaced by "[email]" and every token-shaped string by "[token]" (a run of 24 or more letters,
+// digits, '_' or '-' holding both letters and digits, or any such run starting "sk-").
+inline constexpr std::size_t kUsageRawCapBytes = 65536;
+std::string maskUsageReport(std::string_view report);
+// "usage-raw-YYYYMMDDTHHMMSSZ.txt" for the reading time (UTC).
+std::string usageRawFileName(std::int64_t at);
 
 }  // namespace mg::ai

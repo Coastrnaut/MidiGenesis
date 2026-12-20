@@ -48,6 +48,9 @@ struct UsageReading {
     // whose report shows only weekly figures; fiveHourPercent is then 0 and means nothing, and the five-hour pause does
     // not apply (the 79% weekly stop still does).
     bool fiveHourReported = true;
+    // MG-3773: set only on a reader failure handed to the factory runner (the reading's time is 0, so it is never
+    // valid): why there is no reading, naming the kept report file; the runner puts it in its pause message.
+    std::string failureNote;
 };
 // cli.usage.invalid when a percentage is outside 0..100, the source is empty or the time is not set.
 Status validateUsageReading(const UsageReading& r);
