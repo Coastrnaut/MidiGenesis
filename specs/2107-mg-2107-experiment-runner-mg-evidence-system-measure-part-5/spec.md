@@ -40,6 +40,11 @@ Autonomous defaults (reversible decisions; nobody was asked).
   list but has no export of it).
 - Q: Where does the golden run? → A: In one offscreen test program: the panel on a studio document and the CLI on an
   in-memory song workspace built from the same song, compared after every step. No provider, no network.
+- Q: Does the new `scope` parameter reach every surface built from the command catalogue (JSON schema, MCP tool, generated
+  interface reference)? → A: Yes; the catalogue entry is the one source, and any generated reference that lists the
+  parameter is regenerated with the repository's generator (not hand-edited).
+- Q: How is the panel driven in the golden, by clicking or by calling its methods? → A: By setting its form widgets (scope,
+  section, bars, track, reason) and pressing its Add and Remove buttons offscreen, exactly as a person would.
 
 ## User Scenarios & Testing *(mandatory)*
 
