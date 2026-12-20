@@ -14,6 +14,19 @@ and listen for timing change. AC-1: separate tempo range accelerando @ plan.temp
 tempo changes exactly, but the offline plan never asks for a change: the prompt reader turns "120-128 bpm" and
 "accelerando from 120 to 128 bpm" into the same steady 124 BPM, so a requested accelerando is lost without a word.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md, reported in the agent's summary.
+
+- Q: Must the accelerando word stand next to the range? → A: No; anywhere in the same prompt (prompts are one or two
+  sentences, and the first stated tempo already wins). Documented in the tempo grammar note.
+- Q: Are the per-bar tempos rounded to whole BPM? → A: No; each bar gets the exact linear value, stored as the tempo
+  map stores any tempo (whole microseconds per quarter note), so the first and last bars are exactly the two bounds.
+- Q: Which tempo sets the number of bars when the prompt also gives a duration? → A: The start tempo, through the
+  existing formula; the song then plays slightly shorter than the stated duration, and nothing else changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An accelerando brief speeds up (Priority: P1)
@@ -66,7 +79,7 @@ end tempo.
 - **FR-001**: A tempo range stated without an accelerando word MUST keep producing one steady tempo at the range's
   midpoint (unchanged).
 - **FR-002**: A tempo range stated in a prompt that also contains an accelerando word (accelerando, accel, accelerating,
-  speeding up, speed up; whole words, any case) MUST produce a start tempo (the first bound) and an end tempo (the second
+  speeding up, speed up; whole words, any case, anywhere in the prompt) MUST produce a start tempo (the first bound) and an end tempo (the second
   bound).
 - **FR-003**: The song plan MUST carry the end tempo when there is one; its JSON form gains an optional `tempo_end`
   (40-200 BPM), written only when set and read when present.
