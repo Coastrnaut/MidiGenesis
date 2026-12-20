@@ -10,6 +10,17 @@
 person or a model wrote it, and a later edit by another author changes only the notes it touched. Test
 `backlog.cap_0200.ac01_note_authorship_shown` (fail: all notes are labelled with the last editor).
 
+## Clarifications
+
+### Session 2026-12-20
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: What text mark shows the author in a note's label? → A: "AI" before the label for a model's note, "?" for unknown, no mark for a person's note; the roll's status line explains the marks once, and every note's spoken description names the author in words.
+- Q: Where is the track authorship shown? → A: In the roll's status text and accessible description for the active track: "Track <name>: 13 notes by a person, 3 by a model".
+- Q: Which versions count? → A: The first-parent line of the current branch, oldest to newest; a merge version gives its author to the notes it changed relative to its first parent.
+- Q: When is authorship recomputed? → A: Whenever the shown song changes (a new version); it is display state only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which notes the model wrote (Priority: P1)
@@ -63,7 +74,8 @@ for screen readers.
   articulation, motif, or track); every other note keeps the author it had.
 - **FR-003**: A version is a model's when it was made by an assistant role or records a model whose proposal was
   accepted; made by a person otherwise; system versions (imports) are "unknown".
-- **FR-004**: Each track MUST show whether its notes were written by a person, a model or both, with counts.
+- **FR-004**: The active track MUST show whether its notes were written by a person, a model or both, with counts
+  (status text and accessible description of the roll).
 - **FR-005**: The authorship MUST be readable without colour (text mark in the label, words in the description).
 - **FR-006**: Authorship MUST be derived from the stored version history only; it never changes the song, is never
   written anywhere and needs no provider contact.
