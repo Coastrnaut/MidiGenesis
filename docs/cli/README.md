@@ -661,6 +661,26 @@ the same request. A reply in several turns is flagged; `joined.txt` joins it by 
 every cell has an outcome, 3 a cell is uncertain or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
 the route is not in this program.
 
+#### Song factory: automatic usage readings (MG-3769)
+
+```text
+midigenesis_ws factory run ... --auto-usage          (also rerun and interleave)
+```
+
+With `--auto-usage` the runner does not wait for typed readings: before every Claude Code send it runs Claude Code's own
+usage report (`claude -p /usage` with the route's isolation flags, never `--bare`, in the same isolated child
+environment the sends get, input closed, stopped after 90 s) and reads its two lines, "Current session" (the five-hour
+figure) and "Current week (all models)"; after the send it reads again to settle that cell's budget. The guard is
+unchanged: weekly at or above 79% stops the run (`cli.usage.weekly_stop`), five-hour at or above the arm's pause limit
+pauses it (`cli.usage.five_hour_pause`), and consent, the outbound byte checks and no resend or switch all still hold.
+A report that fails, gives no answer, cannot be read, or an API-key variable in the environment (`cli.usage.api_key_set`,
+nothing started) pauses the run with `factory.usage_unknown` and sends nothing; no figure is estimated. Each record's
+`budget` shows `usage_source` `reader`, `usage_before`, `usage_after`, `settled` and `source_documented: false` (the
+report text is not a documented interface). Each report run appends one line to `usage-log.jsonl` in the run folder
+(interleave: the `--out` folder): the figures or the failure code, never the report text. Only the report's output is
+read: Claude Code's stored credentials and settings (`~/.claude`, `%APPDATA%`) are never opened. Without the flag
+nothing changes: typed `factory usage` readings only. The Qt-free `midigenesis` refuses the flag (exit 7).
+
 #### Song factory: cell charge, estimate and settings (MG-3526)
 
 ```text

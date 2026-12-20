@@ -1,0 +1,281 @@
+// MG-3769 cli.factory_auto_usage: `midigenesis_ws factory run|rerun|interleave --auto-usage` with the fake Claude Code
+// program (absolute path; every record a mock; no model, no network). The fake prints a planted usage report when asked
+// `-p /usage` (FAKE_CLAUDE_USAGE_FIXTURE, FAKE_CLAUDE_USAGE_EXIT). Cases: AC-1 three cells sent and settled by the reader
+// with no typed reading (and a rerun, and an interleave); AC-2 the 79% weekly stop after a send and the five-hour pause;
+// AC-3 a failing report, an unparsable report and an API-key variable pause with factory.usage_unknown and send nothing;
+// AC-4 without the flag nothing is read (typed readings only) and the Qt-free program refuses the flag (exit 7); AC-5
+// every run uses a fake HOME/USERPROFILE/APPDATA holding Claude Code credentials canaries, which never appear in any
+// output, usage log or record and are left unchanged.
+#include "mg_test_main.h"
+#include <QCoreApplication>
+#include <QDateTime>
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QProcess>
+#include <QTemporaryDir>
+#include <cstdio>
+#include <string>
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        ++failures;
+    }
+}
+
+const char* kCanary = "MG3769-CANARY-CREDENTIAL-do-not-read-7f3a";
+
+struct Out {
+    int code = -1;
+    QString out, err;
+};
+
+QString gHome;      // the fake home folder (HOME, USERPROFILE, APPDATA, LOCALAPPDATA point into it)
+QString gAllOutput;  // every program output, for the canary check
+
+Out run(const QString& exe, const QStringList& args, const QStringList& addEnv = {}) {
+    QProcess p;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    // The guard refuses while an API-key variable is set; the developer's shell may carry one.
+    for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "ANTHROPIC_BEDROCK_BASE_URL",
+                          "ANTHROPIC_VERTEX_BASE_URL", "ANTHROPIC_FOUNDRY_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK",
+                          "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "AWS_BEARER_TOKEN_BEDROCK", "FAKE_CLAUDE_USAGE_FIXTURE",
+                          "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_MODE"})
+        env.remove(QString::fromLatin1(k));
+    env.remove(QStringLiteral("MG_BUILD_TOKEN_DIR"));  // the machine's quiet folder never holds a test run
+    env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
+    // AC-5: Claude Code's usual credential places all point at the planted canaries.
+    env.insert("HOME", gHome);
+    env.insert("USERPROFILE", gHome);
+    env.insert("APPDATA", gHome + "/AppData/Roaming");
+    env.insert("LOCALAPPDATA", gHome + "/AppData/Local");
+    for (const QString& kv : addEnv) env.insert(kv.section('=', 0, 0), kv.section('=', 1));
+    p.setProcessEnvironment(env);
+    p.start(exe, args);
+    if (!p.waitForFinished(180000)) {
+        p.kill();
+        p.waitForFinished(5000);
+    }
+    Out o;
+    o.code = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -2;
+    o.out = QString::fromUtf8(p.readAllStandardOutput());
+    o.err = QString::fromUtf8(p.readAllStandardError());
+    gAllOutput += o.out + o.err;
+    return o;
+}
+
+void write(const QString& path, const QByteArray& bytes) {
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile f(path);
+    if (f.open(QIODevice::WriteOnly)) (void)f.write(bytes);
+}
+QByteArray read(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+QJsonObject record(const QString& run, int cell, int attempt) {
+    return QJsonDocument::fromJson(read(QStringLiteral("%1/cells/%2/attempt-%3/record.json")
+                                            .arg(run, QString::number(cell).rightJustified(3, '0'), QString::number(attempt))))
+        .object();
+}
+QList<QJsonObject> logLines(const QString& dir) {
+    QList<QJsonObject> out;
+    for (const QByteArray& l : read(dir + "/usage-log.jsonl").split('\n'))
+        if (!l.trimmed().isEmpty()) out << QJsonDocument::fromJson(l).object();
+    return out;
+}
+QString planSha(const QString& text) {
+    const qsizetype at = text.indexOf("plan sha256 ");
+    return at < 0 ? QString() : text.mid(at + 12, 64);
+}
+// The budget of a send the reader gated and settled (AC-1).
+bool readerBudget(const QJsonObject& rec) {
+    const QJsonObject b = rec.value("budget").toObject();
+    return rec.value("state").toString() == "replied" && b.value("usage_source").toString() == "reader" &&
+           b.value("usage_before").isObject() && b.value("usage_after").isObject() && b.value("settled").toBool(false) &&
+           b.value("source_documented").isBool() && !b.value("source_documented").toBool(true);
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
+    QCoreApplication app(argc, argv);
+    QTemporaryDir tmp;
+    const QString ws = QStringLiteral(MG_WS_EXE), cli = QStringLiteral(MG_CLI_EXE), fake = QStringLiteral(MG_FAKE_CLAUDE);
+    const QString d = tmp.path();
+    gHome = d + "/home";
+
+    // AC-5: credential canaries where Claude Code keeps its login (never read by the reader).
+    const QStringList canaries = {gHome + "/.claude/.credentials.json", gHome + "/.claude/settings.json",
+                                  gHome + "/AppData/Roaming/Claude/.credentials.json"};
+    const QByteArray canaryBytes = QByteArray("{\"claudeAiOauth\":{\"accessToken\":\"") + kCanary + "\"}}\n";
+    for (const QString& c : canaries) write(c, canaryBytes);
+    QList<QDateTime> canaryTimes;
+    for (const QString& c : canaries) canaryTimes << QFileInfo(c).lastModified();
+
+    write(d + "/arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
+                           R"J("max_tokens":8192,"pause_limit":90,"cli_version":"0.0.0-fake (Claude Code)"})J");
+    write(d + "/pool.json", R"({"schema":"mg.factory.cells/1","cells":[)"
+                            R"({"number":1,"title":"One","brief":"a short funk song","seed":1},)"
+                            R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},)"
+                            R"({"number":3,"title":"Three","brief":"a third funk song","seed":3}]})");
+    write(d + "/pool1.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
+    write(d + "/ok.txt", "Usage\nCurrent session: 10% used\nresets 3pm\nCurrent week (all models): 20% used\n");
+    write(d + "/weekly79.txt", "Current session: 10%\nCurrent week (all models): 79%\n");
+    write(d + "/fivehour90.txt", "Current session: 90%\nCurrent week (all models): 20%\n");
+    write(d + "/garbled.txt", "Usage\nsomething went sideways\n");
+    const QString ok = "FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/ok.txt";
+
+    // Plans and consents a run folder; returns the run arguments with --auto-usage.
+    auto prepared = [&](const QString& runDir, const QString& pool) {
+        Out plan = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", pool, "--run", runDir, "--auto-usage"});
+        check(plan.code == 0 && plan.out.contains("nothing was sent") && !QFile::exists(runDir + "/usage-log.jsonl"),
+              "plan with --auto-usage sends and reads nothing");
+        check(run(ws, {"factory", "consent", "--run", runDir, "--plan-sha256", planSha(plan.out)}).code == 0, "consent recorded");
+        return QStringList{"factory", "run", "--arm", d + "/arm.json", "--pool", pool, "--run", runDir, "--fake-claude", fake, "--auto-usage"};
+    };
+
+    // ---- AC-1: three cells, no typed reading, each gated and settled by the reader ----
+    {
+        const QString r = d + "/run1";
+        QStringList args = prepared(r, d + "/pool.json");
+        args << "--jobs" << "2";
+        Out o = run(ws, args, {ok});
+        check(o.code == 0 && o.out.contains("run done") && !QFile::exists(r + "/usage.json"), "AC-1: all three cells sent, no typed reading");
+        for (int c = 1; c <= 3; ++c)
+            check(readerBudget(record(r, c, 1)), "AC-1: cell " + std::to_string(c) + " usage_source reader, before and after, settled");
+        const QJsonObject before = record(r, 1, 1).value("budget").toObject().value("usage_before").toObject();
+        check(before.value("five_hour_percent").toDouble() == 10 && before.value("weekly_percent").toDouble() == 20,
+              "AC-1: the reading's figures are the report's");
+        const auto lines = logLines(r);
+        bool allOk = lines.size() == 6;
+        for (const auto& l : lines)
+            allOk = allOk && l.value("schema").toString() == "mg.cli_usage_reading/1" && l.value("ok").toBool() &&
+                    l.value("source").toString() == "claude /usage";
+        check(allOk, "AC-1: six usage-log lines (before and after each send), all ok");
+        check(!read(r + "/usage-log.jsonl").contains("resets 3pm"), "the report text is never kept");
+
+        // rerun one cell: gated and settled the same way
+        Out re = run(ws, {"factory", "rerun", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", r, "--cell", "2",
+                          "--fake-claude", fake, "--auto-usage"}, {ok});
+        check(re.code == 0 && readerBudget(record(r, 2, 2)), "rerun --auto-usage: attempt 2 gated and settled by the reader");
+    }
+
+    // ---- AC-2: the weekly stop after a send, the five-hour pause ----
+    {
+        const QString r = d + "/run2";
+        const QStringList args = prepared(r, d + "/pool.json");
+        Out first = run(ws, QStringList(args) << "--cap-cells" << "1", {ok});
+        check(readerBudget(record(r, 1, 1)), "AC-2: one cell sent under the limits");
+        Out stop = run(ws, args, {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weekly79.txt"});
+        check(stop.code == 5 && stop.out.contains("cli.usage.weekly_stop") && !QDir(r + "/cells/002/attempt-1").exists() &&
+                  !QDir(r + "/cells/003/attempt-1").exists() && readerBudget(record(r, 1, 1)),
+              "AC-2: weekly 79% stops the run before the next send; the sent cell is unchanged");
+
+        const QString p = d + "/run2p";
+        Out pause = run(ws, prepared(p, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/fivehour90.txt"});
+        check(pause.code == 4 && pause.out.contains("cli.usage.five_hour_pause") && !QDir(p + "/cells/001/attempt-1").exists(),
+              "AC-2: five-hour at the pause limit pauses, nothing sent");
+    }
+
+    // ---- AC-3: a failed reading never guesses ----
+    {
+        struct Case {
+            const char* name;
+            QStringList env;
+            const char* logCode;
+        };
+        const QList<Case> cases = {
+            {"exit1", {ok, "FAKE_CLAUDE_USAGE_EXIT=1"}, "cli.usage.reader_failed"},
+            {"garbled", {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/garbled.txt"}, "cli.usage.reader_failed"},
+            {"apikey", {ok, "ANTHROPIC_API_KEY=sk-test-not-a-key"}, "cli.usage.api_key_set"},
+        };
+        for (const Case& c : cases) {
+            const QString r = d + "/run3-" + c.name;
+            Out o = run(ws, prepared(r, d + "/pool1.json"), c.env);
+            const auto lines = logLines(r);
+            check(o.code == 4 && o.out.contains("factory.usage_unknown") && !QDir(r + "/cells/001/attempt-1").exists(),
+                  std::string("AC-3 ") + c.name + ": paused factory.usage_unknown, nothing sent");
+            check(lines.size() == 1 && !lines[0].value("ok").toBool(true) && lines[0].value("code").toString() == c.logCode &&
+                      !lines[0].contains("five_hour_percent"),
+                  std::string("AC-3 ") + c.name + ": one failure line, no figure estimated");
+            if (QString(c.name) == "apikey")
+                check(lines[0].value("api_key_variables").toArray().contains(QStringLiteral("ANTHROPIC_API_KEY")) &&
+                          !read(r + "/usage-log.jsonl").contains("sk-test-not-a-key"),
+                      "AC-3 apikey: the variable's name is logged, never its value");
+        }
+    }
+
+    // ---- AC-4: without the flag nothing is read; the Qt-free program refuses the flag ----
+    {
+        const QString r = d + "/run4";
+        QStringList args = prepared(r, d + "/pool1.json");
+        args.removeAll(QStringLiteral("--auto-usage"));
+        Out o = run(ws, args, {ok});
+        check(o.code == 4 && o.out.contains("factory.usage_unknown") && !QFile::exists(r + "/usage-log.jsonl") &&
+                  !QDir(r + "/cells/001/attempt-1").exists(),
+              "AC-4: no flag: typed readings only, the planted report is never read");
+        Out q = run(cli, {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", d + "/qtfree", "--auto-usage"});
+        check(q.code == 7 && q.err.contains("factory.route_unavailable") && q.err.contains("midigenesis_ws") && !QDir(d + "/qtfree/cells").exists(),
+              "AC-4: midigenesis refuses --auto-usage (exit 7), nothing sent");
+        Out qi = run(cli, {"factory", "interleave", "--plan", d + "/none.json", "--out", d + "/qtfree-il", "--auto-usage"});
+        check(qi.code == 7 && qi.err.contains("factory.route_unavailable"), "AC-4: midigenesis refuses interleave --auto-usage");
+        Out help = run(ws, {"factory", "--help"});
+        check(help.code == 0 && help.out.contains("--auto-usage"), "the usage text names --auto-usage");
+        Out dry = run(ws, {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", r, "--detach", "--dry-run",
+                           "--auto-usage", "--fake-claude", fake}, {ok});
+        check(dry.code == 0 && dry.out.contains("nothing was sent") && !QFile::exists(r + "/usage-log.jsonl"),
+              "FR-011: --detach --auto-usage is accepted; a dry run reads nothing");
+    }
+
+    // ---- interleave: every position gated and settled by the reader ----
+    {
+        write(d + "/il.json", R"({"schema":"mg.factory.interleave/1","order_seed":7,"runs":[)"
+                              R"({"name":"a","arm":"arm.json","pool":"pool1.json","run":"ilA"},)"
+                              R"({"name":"b","arm":"arm.json","pool":"pool1.json","run":"ilB"}]})");
+        const QStringList il = {"factory", "interleave", "--plan", d + "/il.json", "--out", d + "/ilOut", "--fake-claude", fake, "--auto-usage"};
+        Out dry = run(ws, QStringList(il) << "--dry-run", {ok});
+        check(dry.code == 0, "interleave dry run plans both runs");
+        for (const QString& line : dry.out.split('\n'))
+            if (line.startsWith("run ")) {
+                const QString name = line.section(' ', 1, 1);
+                (void)run(ws, {"factory", "consent", "--run", d + "/il" + name.toUpper(), "--plan-sha256", planSha(line)});
+            }
+        Out o = run(ws, il, {ok});
+        check(o.code == 0 && readerBudget(record(d + "/ilA", 1, 1)) && readerBudget(record(d + "/ilB", 1, 1)) &&
+                  logLines(d + "/ilOut").size() == 4,
+              "interleave --auto-usage: both positions gated and settled; four log lines in --out");
+    }
+
+    // ---- AC-5: the credentials canaries ----
+    {
+        bool unchanged = true;
+        for (int i = 0; i < canaries.size(); ++i)
+            unchanged = unchanged && read(canaries[i]) == canaryBytes && QFileInfo(canaries[i]).lastModified() == canaryTimes[i];
+        check(unchanged, "AC-5: every credentials canary is byte-identical with its modification time unchanged");
+        check(!gAllOutput.contains(QLatin1String(kCanary)), "AC-5: the canary appears in no program output");
+        int scanned = 0;
+        bool leaked = false;
+        QDirIterator it(d, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            const QString f = it.next();
+            if (f.startsWith(gHome)) continue;  // the canaries themselves
+            ++scanned;
+            if (read(f).contains(kCanary)) {
+                leaked = true;
+                std::printf("canary found in %s\n", f.toUtf8().constData());
+            }
+        }
+        check(scanned > 20 && !leaked, "AC-5: the canary appears in no usage log, record or other run file");
+    }
+
+    if (failures == 0) std::printf("factory_auto_usage: OK\n");
+    return failures == 0 ? 0 : 1;
+}
