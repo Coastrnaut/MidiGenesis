@@ -10,6 +10,19 @@
 maps to it again and the measured input latency is shown. Test `gui.midi_input.reconnect_same_name` [fail: the armed track stays unmapped after
 reconnect, or maps to another device of a different name].
 
+## Clarifications
+
+### Session 2026-12-20
+
+Answered with documented, reversible defaults (autonomous run, no owner question needed).
+
+- Q: Is the reconnect announced to assistive technology or only shown? → A: Shown in the status line through the existing recorder status
+  (which MainWindow already shows on every recorder state change); no focus change.
+- Q: What if the delay sample is negative (driver clock ahead of the studio clock)? → A: Negative samples are counted as 0 ms; the median is
+  never below 0.
+- Q: Does a reconnect clear the measured latency? → A: No; samples are kept for the same device name and cleared when another device (or none)
+  is chosen.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Keep recording after a cable wobble (Priority: P1)
@@ -67,7 +80,7 @@ explicit choice.
 - **FR-002**: The studio MUST NOT open any device of a different name (including a disambiguated duplicate such as "Keys A (2)") on its own.
 - **FR-003**: After a reconnect the armed track MUST still be armed and a take MUST record from the reconnected device.
 - **FR-004**: The studio MUST measure the input latency as the time between the device's timestamp of a message and the moment the studio handles
-  it, report the median of the last 32 messages in whole milliseconds, and keep the measurement for the same device name across a reconnect.
+  it, report the median of the last 32 messages in whole milliseconds (negative samples count as 0), and keep the measurement for the same device name across a reconnect.
 - **FR-005**: On reconnect the status MUST name the device, the armed track and the measured input latency ("input latency 4 ms, measured"), or
   "input latency not measured yet".
 - **FR-006**: With no track armed (never armed, or disarmed), a lost device MUST be reopened only on an explicit choice (unchanged MG-521 rule).
