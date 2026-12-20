@@ -102,6 +102,13 @@ EnergyCurvePanel::EnergyCurvePanel(StudioDocument* doc, QWidget* parent) : QWidg
     value_->setKeyboardTracking(false);
     form->addRow(tr("&Target"), value_);
     root->addLayout(form);
+    inspection_ = new QLabel(this);  // MG-1438
+    inspection_->setObjectName("energySectionInspection");
+    inspection_->setAccessibleName(tr("Selected section: values per bar and denominators"));
+    inspection_->setAccessibleDescription(tr("Per-bar measured energy, bars in the mean and the busiest bar of the song"));
+    inspection_->setWordWrap(true);
+    inspection_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    root->addWidget(inspection_);
     auto* buttons = new QHBoxLayout();
     set_ = new QPushButton(tr("Set &target"), this);
     set_->setObjectName("energySetTarget");
@@ -123,6 +130,7 @@ EnergyCurvePanel::EnergyCurvePanel(StudioDocument* doc, QWidget* parent) : QWidg
             const QSignalBlocker b(value_);
             value_->setValue(curve_.sections[std::size_t(i)].target);
         }
+        showInspection();
     });
     connect(set_, &QPushButton::clicked, this, [this] { setTarget(); });
     connect(request_, &QPushButton::clicked, this, [this] { requestGeneration(); });
@@ -154,7 +162,16 @@ void EnergyCurvePanel::rebuild() {
     }
     set_->setEnabled(sel >= 0);
     request_->setEnabled(sel >= 0);
+    showInspection();
 }
+
+void EnergyCurvePanel::showInspection() {
+    const int sel = selectedSection();
+    auto in = sel >= 0 ? arrange::inspectEnergySection(curve_, std::size_t(sel)) : Result<arrange::SectionInspection>::fail("energy.bad_section", "");
+    inspection_->setText(in ? q(in->text()).trimmed() : QString());
+}
+
+QString EnergyCurvePanel::inspectionText() const { return inspection_->text(); }
 
 int EnergyCurvePanel::selectedSection() const {
     const int i = section_->currentIndex();

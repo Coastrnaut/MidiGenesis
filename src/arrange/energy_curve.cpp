@@ -28,6 +28,8 @@ Result<EnergyCurve> buildEnergyCurve(const Composition& song) {
     EnergyCurve curve;
     curve.fingerprint = tl::songFingerprint(song);
     curve.note = kEnergyMeasurementNote;
+    curve.scaleRaw = view->energyScaleRaw;  // MG-1438
+    curve.scaleBar = view->energyScaleBar;
     // MG-276 reports 0.0 for bars without onsets; the curve shows those as "no material" instead of a measured zero.
     std::vector<bool> material(static_cast<std::size_t>(std::max(view->bars, 0)), false);
     for (const auto& t : song.tracks)
@@ -72,6 +74,7 @@ Result<EnergyCurve> buildEnergyCurve(const Composition& song) {
                 sum += *curve.points[static_cast<std::size_t>(b)].measured;
                 ++n;
             }
+        se.barsWithMaterial = n;  // MG-1438
         se.description = s.label + ": target " + fixed2(s.energy);
         if (n > 0) {
             se.measuredMean = sum / n;
@@ -98,6 +101,53 @@ std::string EnergyCurve::text() const {
         if (p.overlap) t += " (sections overlap)";
         t += "\n";
     }
+    return t;
+}
+
+Result<SectionInspection> inspectEnergySection(const EnergyCurve& curve, std::size_t section) {
+    using R = Result<SectionInspection>;
+    if (section >= curve.sections.size()) return R::fail("energy.bad_section", "section " + std::to_string(section + 1) + " does not exist");
+    const SectionEnergy& s = curve.sections[section];
+    SectionInspection in;
+    in.index = s.index;
+    in.label = s.label;
+    in.startBar = s.startBar;
+    in.bars = s.bars;
+    in.target = s.target;
+    in.measuredMean = s.measuredMean;
+    in.barsWithMaterial = s.barsWithMaterial;
+    in.scaleBar = curve.scaleBar;
+    in.scaleRaw = curve.scaleRaw;
+    for (int b = s.startBar; b < s.startBar + s.bars; ++b) {
+        SectionInspectionRow r;
+        r.bar = b;
+        if (b >= 0 && b < static_cast<int>(curve.points.size())) {
+            r.measured = curve.points[static_cast<std::size_t>(b)].measured;
+            r.overlap = curve.points[static_cast<std::size_t>(b)].overlap;
+        }
+        in.rows.push_back(r);
+    }
+    return in;
+}
+
+std::string SectionInspection::text() const {
+    std::string t = label + " (section " + std::to_string(index + 1) + ", bars " + std::to_string(startBar + 1) + "-" +
+                    std::to_string(startBar + bars) + "): target " + fixed2(target) + "\n";
+    if (measuredMean)
+        t += "mean " + fixed2(*measuredMean) + " over " + std::to_string(barsWithMaterial) + " of " + std::to_string(bars) +
+             " bars with material (bars without material are left out of the mean)\n";
+    else
+        t += "mean: not measured (0 of " + std::to_string(bars) + " bars with material)\n";
+    for (const auto& r : rows) {
+        t += "bar " + std::to_string(r.bar + 1) + ": " + (r.measured ? fixed2(*r.measured) : std::string("no material"));
+        if (r.overlap) t += " (sections overlap)";
+        t += "\n";
+    }
+    if (scaleBar)
+        t += "scale: values are fractions of bar " + std::to_string(*scaleBar + 1) + ", the busiest bar of the song (raw " + fixed2(scaleRaw) +
+             " = onsets per quarter note x mean velocity / 127)\n";
+    else
+        t += "scale: undefined (the song has no material)\n";
     return t;
 }
 

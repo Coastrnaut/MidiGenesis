@@ -399,9 +399,9 @@ Result<Json> briefAdherenceJson(const AdherenceBrief& brief, const Composition& 
         };
         if (out.contains("prompt"))
             for (const auto& i : out["prompt"]["items"].asArray()) {
-                const std::string c = i["constraint"].asString();
-                const bool notRun = c == "key" && i["actual"].asString().rfind("not run", 0) == 0;
-                row(c, "prompt", i["requested"].asString(), notRun ? "unmeasured" : i["satisfied"].asBool() ? "met" : "not_met", notRun ? kKeyNotRun : "");
+                const std::string name = i["constraint"].asString();
+                const bool notRun = name == "key" && i["actual"].asString().rfind("not run", 0) == 0;
+                row(name, "prompt", i["requested"].asString(), notRun ? "unmeasured" : i["satisfied"].asBool() ? "met" : "not_met", notRun ? kKeyNotRun : "");
             }
         if (out.contains("structure"))
             for (const auto& i : out["structure"]["items"].asArray())
