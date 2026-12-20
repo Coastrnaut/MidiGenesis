@@ -15,6 +15,8 @@
 #include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/shell/simple.h"
 #include "midigenesis/shell/song_content.h"
+#include "midigenesis/shell/generation_failure.h"
+#include "midigenesis/shell/adherence_card.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -287,6 +289,29 @@ int contentAndKey() {
     return 0;
 }
 
+// MG-3780: closed-list failure classes; the adherence card lists the unmet items of the CLI's adherence JSON.
+int failureClassesAndCard() {
+    CHECK(generationFailureClasses().size() == 4);
+    CHECK(classifyGenerationFailure("ai.verb.context_overflow").id == "too_long");
+    CHECK(classifyGenerationFailure("plan.too_long").id == "too_long");
+    CHECK(classifyGenerationFailure("provider.timeout").id == "provider");
+    CHECK(classifyGenerationFailure("claude.invalid_request_error").id == "provider");
+    CHECK(classifyGenerationFailure("plan.no_json").id == "provider");
+    CHECK(classifyGenerationFailure("plan.key").id == "brief");
+    CHECK(classifyGenerationFailure("harmony.infeasible").id == "brief");
+    CHECK(classifyGenerationFailure("gen.bad_spec").id == "brief");
+    CHECK(classifyGenerationFailure("zz.never_seen").id == "generation");
+    CHECK(classifyGenerationFailure("").id == "generation");
+    for (std::size_t a = 0; a < generationFailureClasses().size(); ++a)
+        for (std::size_t b = a + 1; b < generationFailureClasses().size(); ++b)
+            CHECK(generationFailureText(generationFailureClasses()[a]) != generationFailureText(generationFailureClasses()[b]));
+    const auto card = adherenceCard("fast song in F# minor at 170 BPM", keySong(0));
+    CHECK(card.ok && card.checked > 0 && !card.unmet.empty());
+    const auto lines = adherenceCardLines(card);
+    CHECK(lines.size() == card.unmet.size() + 1 && lines[0].rfind("Not met in this song (", 0) == 0);
+    return 0;
+}
+
 MG_TEST_MAIN(shell_simple_check) {
     if (brief()) return 1;
     if (flowTable()) return 1;
@@ -295,6 +320,7 @@ MG_TEST_MAIN(shell_simple_check) {
     if (emptied()) return 1;
     if (fallbackLines()) return 1;
     if (contentAndKey()) return 1;
+    if (failureClassesAndCard()) return 1;
     std::printf("shell_simple_check: OK\n");
     return 0;
 }
