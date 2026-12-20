@@ -637,3 +637,16 @@ foreach(_mg_mus
              COMMAND mg_evidence_musician_test ${_mg_mus_case} "${CMAKE_BINARY_DIR}/evidence/musician_${_mg_mus_case}")
     set_tests_properties(${_mg_mus_test} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+
+# G005 (MG-1900, MG-2092): composite-rank on planted pools and the append-only attempt ledger with the lane switch.
+add_test(NAME evidence.composite_resists_hack
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/g005/composite"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/g005/composite.cmake")
+set_tests_properties(evidence.composite_resists_hack PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "composite_resists_hack: OK")
+add_test(NAME backlog.cap_0488.ac01_append_attempt_attempt_ledger
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>"
+                 "-DLANE=${CMAKE_CURRENT_LIST_DIR}/cli_backend/fixtures/lane"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/g005_attempt_ledger" -P "${CMAKE_CURRENT_LIST_DIR}/g005/ledger.cmake")
+set_tests_properties(backlog.cap_0488.ac01_append_attempt_attempt_ledger PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "attempt ledger: OK")

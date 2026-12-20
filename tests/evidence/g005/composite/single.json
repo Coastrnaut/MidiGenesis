@@ -1,0 +1,3 @@
+{"schema": "mg.evidence.composite_candidates/1", "candidates": [
+  {"id": "original", "metrics": {"m1": 0.6, "m2": 0.6}}
+]}
