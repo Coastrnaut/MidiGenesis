@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-1438 auto refine loop, musician: measure. AC-1: inspect energy section: section values and denominator shown. Test backlog.cap_0125.ac01_inspect_energy_section [fail: planted energy-curve-screen where the inspect energy section step is skipped, so "section values and denominator shown" does not hold]." Source CAP-0125 (CX013-0008).
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a documented default.
+
+- Q: Is the inspection also offered on the command line? → A: No; the AC names the energy-curve screen. The inspection is a core function (tested by the named test) and is shown in the studio panel; a CLI surface is not added.
+- Q: Is the raw scale value shown with the formula or as a bare number? → A: With the formula in words ("onsets per quarter note x mean velocity / 127"), so the denominator is readable without documentation.
+- Q: Which bar numbering does the inspection use? → A: 1-based bar numbers, as the existing curve text uses.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Inspect the energy of one section (Priority: P1)
