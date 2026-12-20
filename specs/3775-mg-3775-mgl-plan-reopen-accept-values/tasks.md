@@ -27,8 +27,8 @@
 ## Phase 4: Polish
 
 - [X] T007 Register `gui.ai_song_flow.reopen_shows_plan` and `gui.ai_song_flow.accept_plan_value_parity` (offscreen, RESOURCE_LOCK qt-offscreen, timeout 300) in tests/qt/CMakeLists.txt
-- [ ] T008 Add the capability-map row for `aiSongPlanSections` in tools/repo_check/data/ux/capability-map.md and regenerate tools/repo_check/data/ux/inventory.json
-- [ ] T009 Build and run both tests, `test_ai_song_flow`, `test_plan_value_choice` and the ux checks after the final `git merge main`
+- [X] T008 Add the capability-map row for `aiSongPlanSections` in tools/repo_check/data/ux/capability-map.md and regenerate tools/repo_check/data/ux/inventory.json
+- [X] T009 Build and run both tests, `test_ai_song_flow`, `test_plan_value_choice` and the ux checks after the final `git merge main`
 
 ## Dependencies
 
