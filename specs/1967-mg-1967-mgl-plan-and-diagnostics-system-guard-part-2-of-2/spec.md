@@ -38,7 +38,7 @@ A plan writer (a person or an AI) silences a track in one section (`IN VERSE { M
 
 - A note that starts in an earlier section and is still sounding when a muted section starts belongs to the earlier section; it is counted as carried, never as a violation.
 - A plan that does not compile: the report carries the compile diagnostics and no cells.
-- A theme track (no ENGINE) with a density override: density applies only to ENGINE cells; the planned density is reported but not checked (reason `density_not_applied_to_theme`).
+- A theme track (no ENGINE) with a density override: density applies only to ENGINE cells; the planned density is reported, `engine` is false, and no density check is made.
 - Repeated sections with the same name are separate cells (by section position).
 
 ## Requirements *(mandatory)*
