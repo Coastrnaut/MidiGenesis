@@ -13,6 +13,13 @@ words on the studio's own labels. The studio's main labels have tooltips (page t
 button: "Show the professional panels ...") that name a shortcut but never say what the word means, and the user guide
 has no list of studio words. Nothing is met yet.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Is "Simple" a glossary word? → A: Yes, it is listed in the guide (it names the level the Professional button leaves), but it has no label of its own, so only the guide entry is checked for it (lead default, reversible).
+- Q: How is the guide entry written so it can be compared word for word? → A: One bullet per word in the "Studio words" section: `- **<word>**: <definition>`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The word on a label means what the guide says (Priority: P1)
@@ -45,8 +52,8 @@ glossary definition and the guide's entry with the glossary wording.
 
 - **FR-001**: The studio MUST have one glossary of studio words, each with a single-sentence plain definition.
 - **FR-002**: The glossary MUST cover the words of the studio's main labels: the page tabs Create, Edit, Arrange and
-  Review, the top tabs Studio and Panels, and the Professional level button.
-- **FR-003**: The user guide MUST list every glossary word once in a "Studio words" section, with the definition word
+  Review, the top tabs Studio and Panels, and the Professional level button, plus the level word Simple.
+- **FR-003**: The user guide MUST list every glossary word once in a "Studio words" section, as `- **<word>**: <definition>`, with the definition word
   for word.
 - **FR-004**: Each of those labels' tooltip MUST begin with the word's glossary definition; an existing shortcut hint
   MUST be kept after it.
