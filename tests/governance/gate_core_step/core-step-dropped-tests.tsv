@@ -214,6 +214,7 @@ backlog.cap_0503.ac01_mark_ai_involvement_exported_file	same test, same sources,
 backlog.cap_0503.ac02_show_losse_midi_export	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac03_show_midi_carrie_no_timbre	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac04_show_polymeter_known_limit	same test, same sources, runs in test-release	yes
+backlog.cap_0510b.ac01_role_guarded_diverse_shortlist	same test, same sources, runs in test-release	yes
 backlog.cap_0511b.ac01_empty_song_start_state	same test, same sources, runs in test-release	yes
 backlog.cap_0511c.ac01_fuzz_plans_against_validator_locks	same test, same sources, runs in test-release	yes
 backlog.cap_0514.ac03_close_pairs_listed_for_review	same test, same sources, runs in test-release	yes
