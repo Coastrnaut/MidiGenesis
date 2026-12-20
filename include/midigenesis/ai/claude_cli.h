@@ -94,6 +94,19 @@ struct CliArgsResult {
     ProviderFailure failure;  // kind None when args is set
 };
 CliArgsResult buildCliArgs(const CliInvocation& inv);
+
+// MG-3768: Claude Code loads its built-in plugins (<name>@builtin) even with --setting-sources project,local, and a
+// loaded plugin voids the cell (rule "plugins"). The child's inline --settings switches every name below off; nothing is
+// written to a settings file and `claude plugin` is never run. A new CLI version can add names: such a cell is still
+// voided until its names are added here (specs/3768-mg-3768-cli-builtin-plugins-off/contracts/settings-text.md).
+struct CliBuiltinPlugin {
+    std::string name;       // without the "@builtin" suffix
+    std::string firstSeen;  // the Claude Code version the name was first observed on
+};
+// Ordered by firstSeen, then name.
+const std::vector<CliBuiltinPlugin>& cliBuiltinPlugins();
+// The --settings value of every headless child: {"disableAllHooks":true,"enabledPlugins":{"<name>@builtin":false,...}}.
+const std::string& cliSettingsJson();
 // MG-3719: the one rule for the bytes a CLI call transmits: the --system-prompt value, a blank line, then standard input;
 // standard input alone when there is no system text. No trimming. Used by the invoker's transmit check, the factory
 // route's expected bytes and the studio preview, so the three can never drift apart.

@@ -9,6 +9,8 @@
 #include <QString>
 
 #include <algorithm>
+#include <memory>
+#include <mutex>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/ai/claude_cli.h"
@@ -22,6 +24,20 @@ namespace fac = mg::ai::factory;
 namespace fs = std::filesystem;
 using namespace mg::ai;
 using namespace mg::qt;
+
+namespace {
+// The test fake (`PROGRAM fake_claude_cli`) with its replay settings; every response and record is a mock.
+CliProgram fakeProgram(const std::string& path, const std::string& cliVersion, std::initializer_list<const char*> settings) {
+    CliProgram p;
+    p.program = QString::fromStdString(path);
+    p.prefixArgs = {QStringLiteral("fake_claude_cli")};
+    p.fake = true;
+    p.cliVersion = cliVersion;  // the fake has no version of its own
+    for (const char* name : settings)
+        if (const auto v = platform::getEnv(name)) p.extraEnv[name] = *v;
+    return p;
+}
+}  // namespace
 
 mg::cli::HostRoutes factoryHostRoutes() {
     return [](const fac::Arm& arm, const fs::path&, const std::map<std::string, std::string>& opt)
@@ -37,12 +53,8 @@ mg::cli::HostRoutes factoryHostRoutes() {
         f.timeoutMs = arm.wallLimitS * 1000;
         auto fake = opt.find("--fake-claude");
         if (fake != opt.end()) {
-            f.program.program = QString::fromStdString(fake->second);
-            f.program.prefixArgs = {QStringLiteral("fake_claude_cli")};
-            f.program.fake = true;
-            f.program.cliVersion = arm.cliVersion;  // the fake has no version of its own
-            for (const char* name : {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID"})
-                if (const auto v = platform::getEnv(name)) f.program.extraEnv[name] = *v;
+            f.program = fakeProgram(fake->second, arm.cliVersion,
+                                    {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID"});
             // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
             if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
                 try {
@@ -61,6 +73,45 @@ mg::cli::HostRoutes factoryHostRoutes() {
             f.program = *prog;
         }
         return R(makeFactoryCliRoute(std::move(f)));
+    };
+}
+
+mg::cli::UsageReaderMaker factoryUsageReader() {
+    return [](const std::map<std::string, std::string>& opt, const fs::path& logDir) -> mg::cli::UsageSource {
+        // One route object per command: it holds only the program and the usage-log folder (it is never chosen, loaded
+        // or saved, and holds no consent; its settings path is empty, so nothing else is ever written). FR-009: readings are taken one at a time.
+        struct Reader {
+            std::mutex m;
+            std::unique_ptr<CliStudioRoute> route;
+            bool resolved = false;
+        };
+        auto r = std::make_shared<Reader>();
+        r->route = std::make_unique<CliStudioRoute>(QString(), QString::fromStdString(mg::pathToUtf8(logDir)));
+        std::optional<std::string> fake, given;
+        if (auto f = opt.find("--fake-claude"); f != opt.end()) fake = f->second;
+        if (auto g = opt.find("--claude"); g != opt.end()) given = g->second;
+        return [r, fake, given]() -> std::optional<UsageReading> {
+            std::lock_guard<std::mutex> lock(r->m);
+            if (!r->resolved) {  // at the first reading: plan and --dry-run start nothing
+                r->resolved = true;
+                if (fake) {
+                    // The fake prints a planted usage report (MG-3662 test seam); the real program never gets these.
+                    r->route->setProgram(fakeProgram(*fake, std::string(),
+                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT"}));
+                } else {
+                    // A missing program stays unset: readUsage then logs cli.usage.reader_failed and the run pauses.
+                    r->route->setProgram(CliStudioRoute::findProgram(given ? QString::fromStdString(*given) : QString()));
+                }
+            }
+            // FR-005/FR-006: only `-p /usage` with the isolation flags and the route's child environment; only its
+            // standard output is read. A failure (api key set, no answer, unparsable, log unwritable) gives no reading:
+            // the runner pauses and sends nothing; nothing is estimated.
+            auto reading = r->route->readUsage();
+            if (!reading.ok()) return std::nullopt;
+            UsageReading u = reading.value();
+            u.source = "reader";  // FR-007: the record's usage_source
+            return u;
+        };
     };
 }
 
