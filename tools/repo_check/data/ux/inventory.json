@@ -80,6 +80,17 @@
       ]
     },
     {
+      "id": "menu:Transport/Count-in",
+      "title": "Transport/Count-in",
+      "mnemonic": "C",
+      "actions": [
+        "action:actionCountIn0",
+        "action:actionCountIn1",
+        "action:actionCountIn2",
+        "action:actionCountInDrums"
+      ]
+    },
+    {
       "id": "menu:Transport",
       "title": "Transport",
       "mnemonic": "N",
@@ -698,6 +709,54 @@
       "shortcut": "Ctrl+Shift+R",
       "shortcut_native": "Ctrl+Shift+R",
       "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionCountIn0",
+      "menu": "menu:Transport/Count-in",
+      "text": "Count-in off",
+      "objectName": "actionCountIn0",
+      "mnemonic": "O",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionCountIn1",
+      "menu": "menu:Transport/Count-in",
+      "text": "Count-in 1 bar",
+      "objectName": "actionCountIn1",
+      "mnemonic": "1",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionCountIn2",
+      "menu": "menu:Transport/Count-in",
+      "text": "Count-in 2 bars",
+      "objectName": "actionCountIn2",
+      "mnemonic": "2",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionCountInDrums",
+      "menu": "menu:Transport/Count-in",
+      "text": "Count-in drums",
+      "objectName": "actionCountInDrums",
+      "mnemonic": "D",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
       "status_tip": "",
       "shows_dock": ""
     },
@@ -1347,6 +1406,7 @@
         "control:dockMgl/mglApply",
         "control:dockMgl/mglComplete",
         "control:dockMgl/mglSaveDraft",
+        "control:dockMgl/mglApplyFix",
         "control:dockMgl/mglSeed",
         "control:dockMgl/mglPreview",
         "control:dockMgl/mglDiagnostics",
@@ -1576,6 +1636,7 @@
       "menu_action": "action:actionTrackMixer",
       "controls": [
         "control:trackMixerDock/mixerTable",
+        "control:trackMixerDock/mixerExclusiveSolo",
         "control:trackMixerDock/mixerResetPreview",
         "control:trackMixerDock/mixerMeterReset"
       ]
@@ -1774,6 +1835,7 @@
         "control:ExportAssistantDialog/exportBrowse",
         "control:ExportAssistantDialog/exportName",
         "control:ExportAssistantDialog/exportPlan",
+        "control:ExportAssistantDialog/exportLossPreview",
         "control:ExportAssistantDialog/exportRun",
         "control:ExportAssistantDialog/QPushButton:Close"
       ]
@@ -2329,6 +2391,7 @@
         "function:MainWindow::MainWindow",
         "function:MainWindow::askAboutUnsavedSong",
         "function:MainWindow::askCloseAfterFailedSave",
+        "function:MainWindow::build",
         "function:MainWindow::exportBundleTo",
         "function:MainWindow::importMidiFile",
         "function:MainWindow::newSongCommand",
@@ -3556,6 +3619,21 @@
       "tool_tip": "",
       "accessible_name": "Save plan draft",
       "spoken_name": "Save plan draft",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockMgl/mglApplyFix",
+      "owner": "dock:dockMgl",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Apply fix",
+      "tool_tip": "",
+      "accessible_name": "Apply fix",
+      "spoken_name": "Apply fix",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": false,
@@ -4928,6 +5006,21 @@
       "focusable": true
     },
     {
+      "id": "control:trackMixerDock/mixerExclusiveSolo",
+      "owner": "dock:trackMixerDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Solo only this track",
+      "tool_tip": "",
+      "accessible_name": "Solo only this track",
+      "spoken_name": "Solo only this track",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:trackMixerDock/mixerResetPreview",
       "owner": "dock:trackMixerDock",
       "type": "QPushButton",
@@ -5611,6 +5704,21 @@
       "tool_tip": "",
       "accessible_name": "Files to be written",
       "spoken_name": "Files to be written",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportLossPreview",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Export loss preview",
+      "spoken_name": "Export loss preview",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -6502,6 +6610,10 @@
       "action:actionRegisterPlanner",
       "action:actionKeyboardShortcuts",
       "action:actionRecordArm",
+      "action:actionCountIn0",
+      "action:actionCountIn1",
+      "action:actionCountIn2",
+      "action:actionCountInDrums",
       "action:actionPlayExternal",
       "action:actionMidiPanic",
       "action:actionMidiDevices",
@@ -6631,10 +6743,10 @@
     ]
   },
   "counts": {
-    "menus": 9,
-    "actions": 82,
+    "menus": 10,
+    "actions": 86,
     "docks": 16,
-    "controls": 233,
+    "controls": 236,
     "dialogs": 66
   }
 }

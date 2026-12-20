@@ -423,7 +423,7 @@ metric id -> value (null when unknown) of one revision (--seeds LIST: means); di
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `interpretation`, `known`, `registry_size`, `schema`, `source`, `statistic`, `unknown`, `values`
+- Answer fields: `interpretation`, `known`, `registry_size`, `schema`, `smf_roundtrip`, `source`, `statistic`, `unknown`, `values`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio album create
@@ -725,7 +725,7 @@ locked tracks, sections, notes, chords and region locks of the head or --revisio
 
 ### studio lock add
 
-lock a track (--track ID), section (--section LABEL), bar region (--start-bar A --end-bar B [--tracks IDS] --reason TEXT), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run)
+lock a track (--track ID), section (--section LABEL), region (--kind region [--scope section|track|chord|note|range] with --section LABEL or --start-bar A --end-bar B [--tracks IDS], --reason TEXT, as the Region Lock panel), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run)
 
 - Side effect: write
 - Needs: base revision required
@@ -882,7 +882,7 @@ literal repeats found on the notes alone, ostinatos listed apart (MG-1648)
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `figure_notes`, `motifs`, `note`, `ostinato_min_run`, `ostinatos`, `outcome`, `schema`, `tracks`
+- Answer fields: `figure_notes`, `motifs`, `note`, `ostinato_min_run`, `ostinatos`, `outcome`, `schema`, `shared`, `shared_truncated`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio song dead-sections
@@ -954,7 +954,7 @@ the studio's AI song flow headless (brief, plan, review, generate, approve) on t
 
 - Side effect: write
 - Needs: consent, budget, base revision none
-- Answer fields: `abandoned`, `brief_file`, `brief_sha256`, `calls`, `draft`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `layers`, `outcome`, `output`, `plan`, `plan_output`, `provider`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`
+- Answer fields: `abandoned`, `attempts`, `brief_file`, `brief_sha256`, `calls`, `draft`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `lane`, `layers`, `outcome`, `output`, `plan`, `plan_output`, `provider`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent_required, 9 budget, 10 provider_failure
 
 ### studio song status

@@ -230,6 +230,17 @@ Result<std::vector<std::string>> supersededRecords(ws::WorkspaceStore& store, co
     return out;
 }
 
+Result<std::vector<std::pair<std::string, std::string>>> rebasedPairs(ws::WorkspaceStore& store, const ws::TaskId& task) {
+    auto rd = store.read();
+    if (!rd.ok()) return rd.error();
+    auto all = outcomesOf(*rd.value(), task);
+    if (!all.ok()) return all.error();
+    std::vector<std::pair<std::string, std::string>> out;
+    for (auto it = all.value().rbegin(); it != all.value().rend(); ++it)  // outcomesOf lists newest first
+        if (it->kind == "rebased") out.emplace_back(it->record, it->rebasedRecord);
+    return out;
+}
+
 Result<std::vector<ConflictRecord>> conflictRecords(ws::WorkspaceStore& store, const ws::TaskId& task) {
     auto rd = store.read();
     if (!rd.ok()) return rd.error();

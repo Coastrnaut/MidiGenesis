@@ -47,6 +47,18 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     list_->setRootIsDecorated(false);
     list_->setAllColumnsShowFocus(true);
     root->addWidget(list_, 1);
+    // MG-1456: recovered candidates, apart from the waiting items.
+    auto* recoveredLabel = new QLabel(tr("Recovered after an interruption (not approved; promote to review)"), this);
+    root->addWidget(recoveredLabel);
+    recoveredList_ = new QTreeWidget(this);
+    recoveredList_->setObjectName("approvalInboxRecovered");
+    recoveredList_->setAccessibleName(tr("Recovered after an interruption (not approved; promote to review)"));
+    recoveredList_->setAccessibleDescription(tr("Candidates left by an interrupted task. They are never approved by themselves."));
+    recoveredList_->setHeaderLabels({tr("Task"), tr("Scope"), tr("Role"), tr("Source"), tr("State")});
+    recoveredList_->setRootIsDecorated(false);
+    recoveredList_->setAllColumnsShowFocus(true);
+    recoveredLabel->setBuddy(recoveredList_);
+    root->addWidget(recoveredList_);
     auto* form = new QFormLayout();
     rationale_ = new QLineEdit(this);
     rationale_->setObjectName("approvalInboxRationale");
@@ -69,10 +81,16 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     compare_ = new QPushButton(tr("Compare (Alt+C)"), this);
     compare_->setObjectName("approvalInboxCompare");
     compare_->setAccessibleName(tr("Compare the selected candidate"));
+    replace_ = new QPushButton(tr("Preview replacement (Alt+P)"), this);
+    replace_->setObjectName("approvalInboxReplace");
+    replace_->setAccessibleName(tr("Carry the selected stale candidate onto the newest version"));
+    promote_ = new QPushButton(tr("Promote to a branch (Alt+O)"), this);
+    promote_->setObjectName("approvalInboxPromote");
+    promote_->setAccessibleName(tr("Put the selected recovered candidate on a new branch for review"));
     refresh_ = new QPushButton(tr("Refresh (Alt+U)"), this);
     refresh_->setObjectName("approvalInboxRefresh");
     refresh_->setAccessibleName(tr("Read the waiting items again"));
-    for (auto* b : {approve_, reject_, compare_, refresh_}) buttons->addWidget(b);
+    for (auto* b : {approve_, reject_, compare_, replace_, promote_, refresh_}) buttons->addWidget(b);
     buttons->addStretch(1);
     root->addLayout(buttons);
     compareText_ = new QPlainTextEdit(this);
@@ -93,6 +111,8 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     const std::pair<QPushButton*, QKeySequence> keys[] = {{approve_, QKeySequence(Qt::ALT | Qt::Key_A)},
                                                           {reject_, QKeySequence(Qt::ALT | Qt::Key_R)},
                                                           {compare_, QKeySequence(Qt::ALT | Qt::Key_C)},
+                                                          {replace_, QKeySequence(Qt::ALT | Qt::Key_P)},
+                                                          {promote_, QKeySequence(Qt::ALT | Qt::Key_O)},
                                                           {refresh_, QKeySequence(Qt::ALT | Qt::Key_U)}};
     for (const auto& [b, k] : keys) {
         auto* sc = new QShortcut(k, this);
@@ -103,6 +123,9 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     connect(approve_, &QPushButton::clicked, this, [this] { approveSelected(); });
     connect(reject_, &QPushButton::clicked, this, [this] { rejectSelected(); });
     connect(compare_, &QPushButton::clicked, this, [this] { compareSelected(); });
+    connect(replace_, &QPushButton::clicked, this, [this] { previewReplacementSelected(); });
+    connect(promote_, &QPushButton::clicked, this, [this] { promoteRecoveredSelected(); });
+    connect(recoveredList_, &QTreeWidget::currentItemChanged, this, [this] { updateButtons(); });
     connect(refresh_, &QPushButton::clicked, this, [this] {
         refusal_.clear();  // F4: the person acted
         refresh();
@@ -115,6 +138,8 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
 void ApprovalInboxPanel::refresh() {
     list_->clear();
     items_.clear();
+    recoveredList_->clear();
+    recovered_.clear();
     auto inbox = orch::buildApprovalInbox(*song_, *sessions_);
     if (!inbox.ok()) {
         status_->setText(tr("The inbox could not be read: %1").arg(q(inbox.error().message)));
@@ -122,11 +147,20 @@ void ApprovalInboxPanel::refresh() {
         return;
     }
     items_ = inbox.value().items;
+    recovered_ = inbox.value().recovered;
+    for (const auto& i : recovered_) {
+        const QString source = (i.mock ? tr("scripted test result (mock)") : q(i.providerProfile)) + (i.model.empty() ? QString() : ", " + q(i.model));
+        auto* row = new QTreeWidgetItem(recoveredList_, {q(i.taskKey), scopeOf(i), q(i.role), source, tr("recovered: not approved")});
+        row->setData(0, Qt::AccessibleTextRole, q(i.text()));
+        row->setToolTip(0, q(i.text()));
+    }
     for (const auto& i : items_) {
         QString source = i.kind == orch::InboxItemKind::Patch
                              ? (i.mock ? tr("scripted test result (mock)") : q(i.providerProfile)) + (i.model.empty() ? QString() : ", " + q(i.model))
                              : tr("person");
         QString state = i.stale ? tr("stale: the song changed") : tr("waiting");
+        if (!i.replacedBy.empty()) state += tr(", replaced by %1").arg(q(i.replacedBy.substr(0, 12)));
+        if (!i.replaces.empty()) state += tr(", replaces %1").arg(q(i.replaces.substr(0, 12)));
         if (i.kind == orch::InboxItemKind::Plan && i.lastPlanChoice)
             state += tr(" (last decision: %1)").arg(q(std::string(orch::decisionChoiceName(*i.lastPlanChoice))));
         auto* row = new QTreeWidgetItem(list_, {q(std::string(orch::durableSessionStageName(i.stage))),
@@ -170,6 +204,8 @@ void ApprovalInboxPanel::updateButtons() {
     approve_->setEnabled(i != nullptr);
     reject_->setEnabled(i != nullptr);
     compare_->setEnabled(i && i->kind == orch::InboxItemKind::Patch);
+    replace_->setEnabled(i && i->kind == orch::InboxItemKind::Patch && i->stale);
+    promote_->setEnabled(recoveredList_->currentItem() != nullptr);
     compareWith_->clear();
     compareWith_->addItem(tr("its base version"), QString());
     if (i && i->kind == orch::InboxItemKind::Patch)
@@ -231,6 +267,67 @@ bool ApprovalInboxPanel::compareSelected() {
     }
     compareText_->setPlainText(q(c.value().text()));
     status_->setText(tr("Comparison shown. Nothing was changed."));
+    return true;
+}
+
+bool ApprovalInboxPanel::previewReplacementSelected() {
+    const auto* i = selected();
+    if (!i || i->kind != orch::InboxItemKind::Patch || !i->stale) {
+        status_->setText(tr("Select a stale candidate to carry onto the newest version."));
+        return false;
+    }
+    const orch::InboxItem item = *i;
+    refusal_.clear();  // the person acted
+    auto r = actions_->previewReplacement(item, orch::TaskActor::user());
+    if (!r.ok()) {
+        refusal_ = q(r.error().message);
+        refresh();
+        return false;
+    }
+    lastReplacement_ = r.value();
+    if (r.value().kind == orch::ReplacementKind::Refused) {
+        refusal_ = tr("no replacement for %1: %2").arg(q(item.candidate.substr(0, 12)), q(r.value().reasonText()));
+        refresh();
+        return false;
+    }
+    refresh();
+    for (std::size_t k = 0; k < items_.size(); ++k)
+        if (items_[k].candidate == r.value().replacement) selectRow(static_cast<int>(k));
+    status_->setText(tr("Replacement ready: %1. It waits for your decision; the stale original stays in the history. %2")
+                         .arg(q(r.value().text()), status_->text()));
+    return true;
+}
+
+int ApprovalInboxPanel::recoveredCount() const { return static_cast<int>(recovered_.size()); }
+
+QStringList ApprovalInboxPanel::recoveredTexts() const {
+    QStringList out;
+    for (int i = 0; i < recoveredList_->topLevelItemCount(); ++i) out << recoveredList_->topLevelItem(i)->data(0, Qt::AccessibleTextRole).toString();
+    return out;
+}
+
+bool ApprovalInboxPanel::selectRecovered(int row) {
+    if (row < 0 || row >= recoveredList_->topLevelItemCount()) return false;
+    recoveredList_->setCurrentItem(recoveredList_->topLevelItem(row));
+    return true;
+}
+
+bool ApprovalInboxPanel::promoteRecoveredSelected() {
+    const int r = recoveredList_->indexOfTopLevelItem(recoveredList_->currentItem());
+    if (r < 0 || r >= static_cast<int>(recovered_.size())) {
+        status_->setText(tr("Select a recovered candidate to promote."));
+        return false;
+    }
+    const orch::InboxItem item = recovered_[static_cast<std::size_t>(r)];
+    refusal_.clear();
+    auto p = actions_->promoteRecovered(item, orch::TaskActor::user());
+    if (!p.ok()) {
+        refusal_ = q(p.error().message);
+        refresh();
+        return false;
+    }
+    refresh();
+    status_->setText(tr("Promoted: %1. %2").arg(q(p.value().text()), status_->text()));
     return true;
 }
 

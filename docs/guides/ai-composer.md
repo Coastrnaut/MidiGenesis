@@ -1365,15 +1365,14 @@ The lint catches the deterministic mistakes before any compile and before any mo
 and engine register minimums against the REGISTERs, one sustained harmony part per register band per section, theme
 length against the loop and the section, bar sums and bar-line crossings, theme strong beats against the plan's
 chords, duplicate names and the MIDI channel budget. Each finding has a fix hint. Lint errors exit 5; warnings alone
-exit 0; the lint never changes the plan. The lint line comes first, followed by the `ok` line of the plain validation,
-whose `warnings=` count does not include the lint warnings. A directive that cannot change the notes (for example
+exit 0; the lint never changes the plan. Each problem is listed once, and the run ends with one summary line whose
+counts cover the validation and lint lines above it. A directive that cannot change the notes (for example
 `ENERGY a TO a`) is reported as `lint.directive.no_effect`.
 
 ```console mg-verify
 $ midigenesis mgl validate examples/morning_canon.mgl --lint
 ...
-lint examples/morning_canon.mgl errors=... warnings=...
-ok examples/morning_canon.mgl warnings=0 notes=0
+lint examples/morning_canon.mgl errors=... warnings=... notes=...
 ```
 
 Over MCP the same lint is `mgl.lint`.
@@ -1569,7 +1568,7 @@ the driver `tests/repo_check/r6-273/song_album_driver.cmake`
 | MCP tool (midigenesis_mcp) | `evolve.search` | Searches region regenerations of an opened project (or candidate): each gene names a part, a section or bar range and 1..8 strategies; a genome picks a strat... |
 | MCP tool (midigenesis_mcp) | `metrics.styles` | Lists every style evaluate.metrics accepts, sorted: whether it has calibrated bands, how many, how many are degenerate (no spread in the calibration values;... |
 | MCP tool (midigenesis_mcp) | `mgl.compile_candidate` | Compiles MGL text with the existing compiler into a candidate. Session target (session_id, optional project_id): a temporary session candidate; an opened pro... |
-| MCP tool (midigenesis_mcp) | `mgl.format` | Prints an MGL plan (text or JSON) in its canonical text or canonical JSON form. Comments are dropped and reported; reads no files and changes nothing. |
+| MCP tool (midigenesis_mcp) | `mgl.format` | Prints an MGL plan (text or JSON) in its canonical text or canonical JSON form. Comments are dropped and reported; reads no files and changes nothing. Plans... |
 | MCP tool (midigenesis_mcp) | `mgl.lint` | Checks an MGL plan (text or JSON) before compiling: role gate ranges and engine register minimums against REGISTERs, one sustained harmony part per band per... |
 | MCP tool (midigenesis_mcp) | `mgl.registers` | Suggests a REGISTER band per pitched engine track from a whole-mix layout (bass low, harmony in the middle, melody above, a high layer above the melody; one... |
 | MCP tool (midigenesis_mcp) | `mgl.validate` | Loads MGL text or canonical JSON and runs the same checks as `midigenesis mgl validate`: semantic validation (names, references, engines, keys, chords, range... |

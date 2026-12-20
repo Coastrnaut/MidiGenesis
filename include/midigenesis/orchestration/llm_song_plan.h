@@ -107,10 +107,14 @@ struct PlanPromptOptions {
     int version = kPlanPromptVersionKit;   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628)
     bool enforceKit = false;               // plan.kit.* findings send the reply back (default: advisories only)
     std::string reasoning = kDefaultPlanReasoning;  // ai::StructuredRequest::reasoning ("" = model default)
+    bool lessons = false;  // MG-1975: add the advisory plan.lessons v1 block to the system text (v2/v3 only)
 };
 struct PlanCheckOptions {
     bool lintErrorsRefuse = false;  // MG-619 lint errors become refusal reasons (the planner sets this for model replies)
     bool enforceKit = false;        // plan.kit.* findings become refusal reasons
+    // MG-1977: the owner's private deny list of artist, band and song names (never stored). Imitation phrases are
+    // always scanned; every hit is a refusal reason plan.artist_reference (see plan_artist_scan.h).
+    std::vector<std::string> artistDenyList;
 };
 // Kit rule codes (advisories unless enforced): plan.kit.no_harmony, plan.kit.no_bass, plan.kit.no_lead,
 // plan.kit.no_harmony_part, plan.kit.no_register, plan.kit.section_length, plan.kit.loop_length, plan.kit.avoid_engine,
@@ -182,6 +186,24 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
 // a v2 repair turn; "" = no lint report (the reply did not load).
 ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const std::vector<PlanReason>& repairReasons,
                                      const PlanPromptOptions& options, const std::string& lintText = {});
+// MG-1964 (contract specs/1964-mg-1964-mgl-plan-and-diagnostics-system-create-part-2-of-part-3/contracts/repair-turn.md):
+// the full payload of a repair turn. For prompt versions 2 and 3 the turn renders `plan.repair` v3: the failed checks
+// (code | where | message | required), the minimal conflict set (distinct code and location pairs: the reasons
+// labelled hard, then the advisories not already listed labelled soft, at most kMaxPlanConflictLines per label), the
+// rejected plan as the model wrote it (at most kMaxPlanRejectedQuoteBytes, cut at a UTF-8 boundary) and the lint
+// report. Version 1 (MG-593) ignores everything but the reasons' codes and locations, as before.
+inline constexpr std::size_t kMaxPlanConflictLines = 20;
+inline constexpr std::size_t kMaxPlanRejectedQuoteBytes = 16384;
+struct PlanRepairPayload {
+    std::vector<PlanReason> reasons;     // refusal reasons: hard
+    std::vector<PlanReason> advisories;  // advisories not enforced: soft
+    std::string rejectedMgl;             // the rejected plan text ("" = the reply held none)
+    std::string lintText;                // planLintText ("" = no lint report)
+};
+// The conflict-set lines ("- hard: CODE at WHERE", "- soft: ..."; "- soft: none" when there is no soft line).
+std::string planConflictSetText(const std::vector<PlanReason>& hard, const std::vector<PlanReason>& soft);
+ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
+                                     const PlanPromptOptions& options);
 std::string llmPlanRequestDigest(const ai::StructuredRequest& req);  // SHA-256 hex of the canonical request JSON
 std::optional<std::string> extractMgl(std::string_view reply);
 
@@ -355,6 +377,8 @@ public:
     const PlanPromptOptions& promptOptions() const { return options_; }
     // MG-1128: the bounded continuation (default off: the studio and the GUI flow keep their behaviour).
     void setContinuation(PlanContinuationOptions options) { continuation_ = std::move(options); }
+    // MG-1977: the deny list every plan check of this planner uses (first replies and repair replies).
+    void setArtistDenyList(std::vector<std::string> list) { artistDenyList_ = std::move(list); }
 
 private:
     ws::UtcTime now() const;
@@ -364,6 +388,7 @@ private:
     Clock clock_;
     PlanPromptOptions options_;
     PlanContinuationOptions continuation_;
+    std::vector<std::string> artistDenyList_;  // MG-1977
     std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };
 

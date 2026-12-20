@@ -6,6 +6,7 @@
 #include <QTcpSocket>
 #include <QtTest>
 
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/qt/llm.h"
 
 using namespace mg;
@@ -22,6 +23,7 @@ public:
     QTcpServer server;
     MockHttpServer() {
         server.listen(QHostAddress::LocalHost, 0);
+        mg::ai::registerPlantedStandInPort(server.serverPort());  // MG-3774: a planted stand-in, not a live model
         connect(&server, &QTcpServer::newConnection, this, [this] {
             while (auto* s = server.nextPendingConnection()) {
                 connect(s, &QTcpSocket::readyRead, this, [this, s] {
@@ -121,6 +123,7 @@ private slots:
     void offlineFallback() {
         QTcpServer probe;
         probe.listen(QHostAddress::LocalHost, 0);
+        mg::ai::registerPlantedStandInPort(probe.serverPort());  // MG-3774: a planted stand-in, not a live model
         quint16 port = probe.serverPort();
         probe.close();  // nothing listens here now
         OpenAiCompatibleProvider p(local({QString("http://127.0.0.1:%1/v1").arg(port), "m", 3000}));

@@ -126,12 +126,22 @@ add_test(NAME mgl.decompile.plan_level_roundtrip COMMAND ${CMAKE_COMMAND} "-DEXE
 # MG-1396: the genre of a plan is checked, recorded in the project and compared with a brief; MG-3763: it fills open tracks.
 add_test(NAME mgl.genre.kept_and_checked COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/genre"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre.cmake")
+# MG-1959: STYLE is recorded; `mgl validate --brief` refuses a GENRE or STYLE that contradicts the brief genre.
+add_test(NAME mgl.genre_style_field COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg1959"
+         "-DDIR=${MG_MGL_OUT}/genre_style" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre_style.cmake")
+set_tests_properties(mgl.genre_style_field PROPERTIES PASS_REGULAR_EXPRESSION "mgl_genre_style: OK" TIMEOUT 300)
 # MG-3763: GENRE fills the engine and instrument of open tracks, with one note per fill (Qt-free).
 mg_test_program(mg_core_tests mgl_genre_defaults_check core_standalone/mgl_genre_defaults_check.cpp)
 target_link_libraries(mgl_genre_defaults_check PRIVATE mg_core)
 mg_apply_flags(mgl_genre_defaults_check)
 add_test(NAME core.mgl_genre_defaults_mg3763 COMMAND mg_core_tests mgl_genre_defaults_check)
 set_tests_properties(core.mgl_genre_defaults_mg3763 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_genre_defaults_check: OK")
+# MG-1401: no plan construct is accepted with a note-level report only (FOLLOW, THEME beside ENGINE, unplaced PHRASE warn).
+mg_test_program(mg_core_tests no_silent_recorded_only_check core_standalone/no_silent_recorded_only_check.cpp)
+target_link_libraries(no_silent_recorded_only_check PRIVATE mg_core)
+mg_apply_flags(no_silent_recorded_only_check)
+add_test(NAME mgl.compile.no_silent_recorded_only COMMAND mg_core_tests no_silent_recorded_only_check)
+set_tests_properties(mgl.compile.no_silent_recorded_only PROPERTIES PASS_REGULAR_EXPRESSION "no_silent_recorded_only_check: OK" TIMEOUT 300)
 # MG-1393: channel pressure, poly pressure and an MPE part of a plan in the written MIDI file, and their report.
 mg_test_program(mg_core_tests mgl_pressure_check core_standalone/mgl_pressure_check.cpp)
 target_link_libraries(mgl_pressure_check PRIVATE mg_core mg_test_harness)
@@ -196,6 +206,12 @@ target_link_libraries(mgl_r6_decompile_overlap_check PRIVATE mg_core)
 mg_apply_flags(mgl_r6_decompile_overlap_check)
 add_test(NAME mgl.r6_decompile_overlap_lossless COMMAND mg_core_tests mgl_r6_decompile_overlap_check "${MG_FIXTURE_DIR}")
 set_tests_properties(mgl.r6_decompile_overlap_lossless PROPERTIES PASS_REGULAR_EXPRESSION "mgl_r6_decompile_overlap_check: OK")
+# MG-1963: a bar split unequally by its chords (C 3 beats + G 1 beat) decompiles to `C C C G` and compiles back (Qt-free).
+mg_test_program(mg_core_tests mgl_decompile_two_chords_check core_standalone/mgl_decompile_two_chords_check.cpp)
+target_link_libraries(mgl_decompile_two_chords_check PRIVATE mg_core)
+mg_apply_flags(mgl_decompile_two_chords_check)
+add_test(NAME mgl.decompile_two_chords COMMAND mg_core_tests mgl_decompile_two_chords_check)
+set_tests_properties(mgl.decompile_two_chords PROPERTIES PASS_REGULAR_EXPRESSION "mgl_decompile_two_chords_check: OK")
 # MG-665: the existing MG-158 decompile suite under its R6 name (the test_mgl_decompiler binary; Qt builds only).
 if(MIDIGENESIS_BUILD_QT)
     add_test(NAME mgl.decompile COMMAND mg_qt_tests test_mgl_decompiler)
@@ -274,6 +290,36 @@ target_link_libraries(song_layers_check PRIVATE mg_core)
 mg_apply_flags(song_layers_check)
 add_test(NAME ai.song_layers COMMAND mg_core_tests song_layers_check)
 set_tests_properties(ai.song_layers PROPERTIES PASS_REGULAR_EXPRESSION "song_layers_check: OK" TIMEOUT 300)
+# MG-1964: the plan repair turn carries the message, the hint, the rejected plan and the hard/soft conflict set. Scripted mock only.
+mg_test_program(mg_core_tests repair_turn_payload_check "${CMAKE_CURRENT_LIST_DIR}/repair_turn_payload_check.cpp")
+target_link_libraries(repair_turn_payload_check PRIVATE mg_core)
+mg_apply_flags(repair_turn_payload_check)
+add_test(NAME ai.repair_turn_payload COMMAND mg_core_tests repair_turn_payload_check)
+set_tests_properties(ai.repair_turn_payload PROPERTIES PASS_REGULAR_EXPRESSION "repair_turn_payload_check: OK" TIMEOUT 300)
+# MG-1967: mute, entry and density overrides on a section produce the planned track activity. Planted plans only.
+mg_test_program(mg_core_tests section_overrides_check "${CMAKE_CURRENT_LIST_DIR}/section_overrides_check.cpp")
+target_link_libraries(section_overrides_check PRIVATE mg_core)
+mg_apply_flags(section_overrides_check)
+add_test(NAME mgl.section_overrides COMMAND mg_core_tests section_overrides_check)
+set_tests_properties(mgl.section_overrides PROPERTIES PASS_REGULAR_EXPRESSION "section_overrides_check: OK" TIMEOUT 300)
+# MG-1968: a song against the brief form (key, tempo, metre exactly; sections in range; length within tolerance). Planted songs.
+mg_test_program(mg_core_tests brief_form_check "${CMAKE_CURRENT_LIST_DIR}/brief_form_check.cpp")
+target_link_libraries(brief_form_check PRIVATE mg_core)
+mg_apply_flags(brief_form_check)
+add_test(NAME ai.brief_form_check COMMAND mg_core_tests brief_form_check)
+set_tests_properties(ai.brief_form_check PROPERTIES PASS_REGULAR_EXPRESSION "brief_form_check: OK" TIMEOUT 300)
+# MG-1975: the songs2 register and texture lessons as opt-in advisory plan hints (plan.lessons v1).
+mg_test_program(mg_core_tests prompt_kit_lessons_check "${CMAKE_CURRENT_LIST_DIR}/prompt_kit_lessons_check.cpp")
+target_link_libraries(prompt_kit_lessons_check PRIVATE mg_core)
+mg_apply_flags(prompt_kit_lessons_check)
+add_test(NAME ai.prompt_kit_lessons COMMAND mg_core_tests prompt_kit_lessons_check)
+set_tests_properties(ai.prompt_kit_lessons PROPERTIES PASS_REGULAR_EXPRESSION "prompt_kit_lessons_check: OK" TIMEOUT 300)
+# MG-1974: a long plan by outline first, then one request per harmony (planted provider with a reply allowance).
+mg_test_program(mg_core_tests long_plan_outline_check "${CMAKE_CURRENT_LIST_DIR}/long_plan_outline_check.cpp")
+target_link_libraries(long_plan_outline_check PRIVATE mg_core)
+mg_apply_flags(long_plan_outline_check)
+add_test(NAME ai.long_plan_outline COMMAND mg_core_tests long_plan_outline_check)
+set_tests_properties(ai.long_plan_outline PROPERTIES PASS_REGULAR_EXPRESSION "long_plan_outline_check: OK" TIMEOUT 300)
 
 # MG-3546: CHANNELS REPEAT, more than 15 melodic tracks in a plan and in a song made from eight bars. Written and compiled, not run.
 mg_test_program(mg_core_tests mgl_repeat_channels_check core_standalone/mgl_repeat_channels_check.cpp)
@@ -541,3 +587,32 @@ mg_mgl_cli(fill_dry_run 0 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT
 mg_mgl_cli(fill_first_section 5 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT}/arrange_energy.mgproj|--track|DRUMS|--before|LOW|--seed|1|--dry-run"
            "-DREGEX=mgl.fill.no_bar_before")
 set_tests_properties(cli.mgl_fill_dry_run cli.mgl_fill_first_section PROPERTIES FIXTURES_REQUIRED mgl_arrange_project)
+
+# MG-1723: `mgl validate --lint` lists each problem once with one summary line; decompile writes TEMPO 112; the lint names
+# a written Bb4 as written (specs/1723-*).
+foreach(_mg1723 IN ITEMS summary tempo)
+    if(_mg1723 STREQUAL "summary")
+        set(_mg1723_name backlog.cap_0264.ac01_lint_summary_counts_match)
+    else()
+        set(_mg1723_name backlog.cap_0264.ac02_decompile_whole_tempo)
+    endif()
+    add_test(NAME ${_mg1723_name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg1723"
+             "-DCANON=${CMAKE_SOURCE_DIR}/examples/morning_canon.mgl" "-DDIR=${MG_MGL_OUT}/mg1723_${_mg1723}" "-DMODE=${_mg1723}"
+             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_lint_summary_mg1723.cmake")
+    set_tests_properties(${_mg1723_name} PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_summary_mg1723: OK" TIMEOUT 300)
+endforeach()
+
+# MG-1977: a model plan naming an entry of the owner's deny list or using an imitation phrase is refused before it is
+# adopted (planted names only). Qt-free.
+mg_test_program(mg_core_tests plan_artist_scan_check "${CMAKE_CURRENT_LIST_DIR}/plan_artist_scan_check.cpp")
+target_link_libraries(plan_artist_scan_check PRIVATE mg_core)
+mg_apply_flags(plan_artist_scan_check)
+add_test(NAME ai.plan_artist_scan COMMAND mg_core_tests plan_artist_scan_check)
+set_tests_properties(ai.plan_artist_scan PROPERTIES PASS_REGULAR_EXPRESSION "plan_artist_scan_check: OK" TIMEOUT 300)
+
+# MG-1981: a program change by transaction rewrites the plan's INSTRUMENT in the same transaction. Qt-free.
+mg_test_program(mg_core_tests instrument_name_follows_program_check "${CMAKE_CURRENT_LIST_DIR}/instrument_name_follows_program_check.cpp")
+target_link_libraries(instrument_name_follows_program_check PRIVATE mg_core)
+mg_apply_flags(instrument_name_follows_program_check)
+add_test(NAME mgl.instrument_name_follows_program COMMAND mg_core_tests instrument_name_follows_program_check)
+set_tests_properties(mgl.instrument_name_follows_program PROPERTIES PASS_REGULAR_EXPRESSION "instrument_name_follows_program_check: OK" TIMEOUT 300)

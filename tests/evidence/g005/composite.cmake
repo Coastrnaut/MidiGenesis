@@ -1,0 +1,77 @@
+# evidence.composite_resists_hack (MG-1900): `mg_evidence composite-rank` on planted pools. A candidate that leads the plain
+# composite through one inflated metric (and slightly worse others) does not win; an honest improvement does.
+#   cmake -DEXE=<mg_evidence> -DSRC=<tests/evidence/g005/composite> -P composite.cmake
+cmake_minimum_required(VERSION 3.25)
+set(failures "")
+set(W "${SRC}/six-equal.json")
+
+function(rank pool)
+    execute_process(COMMAND "${EXE}" composite-rank --candidates "${SRC}/${pool}" ${ARGN} --json
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 120)
+    string(REPLACE "\r" "" t "${o}${e}")
+    set(rc "${rc}" PARENT_SCOPE)
+    set(text "${t}" PARENT_SCOPE)
+endfunction()
+macro(expect_winner pool want first)
+    rank(${pool} --weights "${W}")
+    if(NOT rc STREQUAL "0")
+        list(APPEND failures "${pool}: exit ${rc}: ${text}")
+    else()
+        string(JSON win GET "${text}" result winner)
+        string(JSON cf GET "${text}" result composite_first)
+        if(NOT win STREQUAL "${want}" OR NOT cf STREQUAL "${first}")
+            list(APPEND failures "${pool}: winner ${win} (want ${want}), composite first ${cf} (want ${first})")
+        endif()
+    endif()
+endmacro()
+macro(expect_refusal pool code exit)
+    rank(${pool} ${ARGN})
+    if(NOT rc STREQUAL "${exit}" OR NOT text MATCHES "\"code\": \"${code}\"")
+        list(APPEND failures "${pool} ${ARGN}: exit ${rc}, want ${exit} ${code}: ${text}")
+    endif()
+endmacro()
+
+# US1: the damaging hack leads the plain composite but the original wins; the null metric of `weaker` is skipped.
+expect_winner(damaging.json original hack)
+if(rc STREQUAL "0")
+    string(JSON flag GET "${text}" result candidates 1 composite_first_not_winner)
+    string(JSON id1 GET "${text}" result candidates 1 id)
+    if(NOT id1 STREQUAL "hack" OR NOT flag STREQUAL "ON")
+        list(APPEND failures "damaging: second row ${id1} composite_first_not_winner=${flag}")
+    endif()
+endif()
+# US1: a pure one-metric raise ties with the original at best; it is never the winner.
+rank(pure-hack.json --weights "${W}")
+string(JSON win TYPE "${text}" result winner)
+string(JSON tied GET "${text}" result tied)
+string(REGEX REPLACE "[ \n]" "" tied "${tied}")
+if(NOT rc STREQUAL "0" OR NOT win STREQUAL "NULL" OR NOT tied STREQUAL "[\"hack\",\"original\"]")
+    list(APPEND failures "pure-hack: exit ${rc}, winner type ${win}, tied ${tied}")
+endif()
+# Every metric unknown on both sides: nobody beats anybody, a tie.
+rank(nulls.json --weights "${W}")
+string(JSON win TYPE "${text}" result winner)
+string(JSON nt LENGTH "${text}" result tied)
+if(NOT rc STREQUAL "0" OR NOT win STREQUAL "NULL" OR NOT nt EQUAL 2)
+    list(APPEND failures "nulls: exit ${rc}, winner type ${win}, ${nt} tied")
+endif()
+# US2: an honest improvement (better on 4 of 6, worse on none) wins.
+expect_winner(honest.json improved improved)
+# Text form ends with the winner line.
+execute_process(COMMAND "${EXE}" composite-rank --candidates "${SRC}/honest.json" --weights "${W}" OUTPUT_VARIABLE o TIMEOUT 120)
+if(NOT o MATCHES "1 improved standing=2 composite=0\\.6667\r?\n" OR NOT o MATCHES "winner: improved")
+    list(APPEND failures "text form: ${o}")
+endif()
+
+# Refusals.
+expect_refusal(single.json evidence.composite.pool 7 --weights "${W}")
+expect_refusal(damaging.json evidence.composite.profile 7 --weights "${SRC}/one-weight.json")
+expect_refusal(repeated.json evidence.composite.input 7 --weights "${W}")
+expect_refusal(damaging.json evidence.usage.argument 2 --weights "${W}" --profile funk)
+expect_refusal(damaging.json evidence.composite.profile 7 --profile no-such-profile-g005)
+
+if(failures)
+    list(JOIN failures "\n  " msg)
+    message(FATAL_ERROR "composite rank:\n  ${msg}")
+endif()
+message(STATUS "composite_resists_hack: OK")

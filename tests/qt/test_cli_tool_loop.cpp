@@ -4,11 +4,14 @@
 // Contract: specs/1212-mg-1212-cli-tool-loop-runner/contracts/cli-loop-record.md.
 #include "mg_test_main.h"
 #include <QDir>
+#include <QFileInfo>
+#include <QTemporaryDir>
 #include <algorithm>
 #include <QFile>
 #include <QtTest>
 
 #include "cli_tool_loop.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/toolloop.h"
 
 using namespace mg;
@@ -241,6 +244,34 @@ private slots:
         out = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("extra_tool.json"), inv2);
         QVERIFY(!out.record["census"]["pass"].asBool(true));
         QCOMPARE(out.record["census"]["cli_unexpected"].asArray()[0].asString(), std::string("Bash"));
+    }
+    // MG-3774: with MG_NO_LIVE_CALLS=1 (CTest sets it) a program without the planted marker is refused before it starts;
+    // the planted file would only write a file if it ever ran.
+    void liveCallRefusedWithoutThePlantedMarker() {
+        QVERIFY(noLiveCalls());
+        QTemporaryDir tmp;
+#ifdef _WIN32
+        const QString program = tmp.filePath("claude-planted.cmd");
+        const QByteArray body = "@echo started> \"%~dp0started.txt\"\r\n";
+#else
+        const QString program = tmp.filePath("claude-planted");
+        const QByteArray body = "#!/bin/sh\necho started > \"$(dirname \"$0\")/started.txt\"\n";
+#endif
+        QFile f(program);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(body);
+        (void)f.setPermissions(f.permissions() | QFileDevice::ExeOwner | QFileDevice::ExeUser);
+        f.close();
+        RecordingInvoker inv;
+        CliRunnerOptions planted = runnerOptions("three_turn.json");
+        planted.program = program.toStdString();
+        planted.programArgs.clear();
+        const auto out = runCliToolLoop(startRequest(), cellTools(), {}, planted, inv);
+        QCOMPARE(out.result.failure.code, std::string("provider.live_refused"));
+        QVERIFY(out.result.failure.kind == FailureKind::PolicyRefused);
+        QVERIFY(!inv.runs.empty() && !inv.runs[0].started);
+        QVERIFY(!QFileInfo::exists(tmp.filePath("started.txt")));
+        // The planted fake (the test runner carries the marker) still runs: runnerOptions uses it everywhere above.
     }
     // FR-001: the orch::ToolLoopRunner seam; the provider is never called.
     void runnerSeamAdapter() {

@@ -25,6 +25,7 @@
 
 #include "accessible_naming.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -53,6 +54,7 @@ class FakeLlmServer : public QObject {
 public:
     explicit FakeLlmServer(QByteArray body) : body_(std::move(body)) {
         server_.listen(QHostAddress::LocalHost, 0);
+        mg::ai::registerPlantedStandInPort(server_.serverPort());  // MG-3774: a planted stand-in, not a live model
         connect(&server_, &QTcpServer::newConnection, this, [this] {
             while (auto* s = server_.nextPendingConnection()) {
                 auto buf = std::make_shared<QByteArray>();
@@ -94,6 +96,7 @@ private slots:
             QVERIFY2(w.findChild<QAction*>(a), a);
         w.document()->setComposition(gen::composeSong(shortSong()).value(), "test");
         auto before = w.document()->comp().tracks.size();
+        w.setNewSongDecider([] { return 1; });  // MG-1672: the unsaved song is discarded on purpose (Undo below)
         w.findChild<QAction*>("actionNew")->trigger();
         QCOMPARE(w.document()->comp().tracks.size(), std::size_t(0));
         w.findChild<QAction*>("actionUndo")->trigger();
@@ -737,6 +740,20 @@ private slots:
         QVERIFY(m.value().contains("request"));
         auto r = exporter::reproduce(m.value(), m.value()["midiSha256"].asString());
         QVERIFY2(r.identical, r.reason.c_str());
+        // MG-1533 (CAP-0178 AC-5, AC-6): the export report view has one row per export_report.json item, in the same order,
+        // shown in the status bar's tool tip and accessible description; the register check's line is beside the success message.
+        auto rep = readText(d.filePath("repro/export_report.json").toStdString());
+        QVERIFY(rep.ok());
+        auto rj = Json::parse(rep.value());
+        QVERIFY(rj.ok());
+        const auto& items = rj.value()["items"].asArray();
+        QCOMPARE(w.exportReportView().size(), static_cast<qsizetype>(items.size()));
+        for (qsizetype i = 0; i < w.exportReportView().size(); ++i)
+            QVERIFY(w.exportReportView()[i].startsWith(QString::fromStdString(items[static_cast<std::size_t>(i)]["target"].asString() + " | " +
+                                                                               items[static_cast<std::size_t>(i)]["kind"].asString() + " | ")));
+        for (const auto& row : w.exportReportView()) QVERIFY(w.statusBar()->toolTip().contains(row));
+        QCOMPARE(w.statusBar()->accessibleDescription(), w.statusBar()->toolTip());
+        QVERIFY(w.statusBar()->currentMessage().contains("register check: "));
     }
     void localLlmGating() {  // MG-062..066: disabled by default; only a loopback endpoint is ever contacted
         QTemporaryDir d;

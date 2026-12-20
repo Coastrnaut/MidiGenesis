@@ -117,6 +117,7 @@ int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 int runTargetCommand(int argc, char** argv);  // src/cli/target_cli.cpp (MG-3715)
 Json reviewReader(const chart::ChartDocument& doc);
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
+int runTensionRankCommand(int argc, char** argv);  // src/cli/tension_rank_cli.cpp (MG-1439)
 int runVersionCommand(int argc, char** argv);  // src/cli/version_cli.cpp (MG-645: --version [--json])
 int runRecipesCommand(int argc, char** argv);  // src/cli/recipes_cli.cpp (MG-1068)
 int runLanesCommand(int argc, char** argv);  // src/cli/lanes_cli.cpp (MG-3539, MG-3540)
@@ -139,7 +140,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
                        "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "lyrics", "beats",
                        "chords", "fit-parent", "dialect", "section", "lane", "fit-report"},
-                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass"}}},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass", "boundary-melody"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
         {"kick-lock", {{"bass", "drums", "window", "kick-pitches", "dialect", "out"}, {"json"}}},
@@ -222,7 +223,7 @@ const char* usageText() {
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "exit codes: 0 ok, 2 bad argument (unknown option, value or name), 3 file not readable or writable, 4 input not understood, 5 refused by a rule, 6 export or write failed, 7 unknown (chart check)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -296,7 +297,8 @@ const char* usageText() {
                  "  midigenesis harmonize FILE.mgproj|FILE.mid --melody NAME [--grammar pop|classical|jazz|trance|ambient|modal] [--name TRACK] [--no-split] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
-                 "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n";
+                 "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n"
+                 "  midigenesis tension-rank --curve V1,V2,... FILE.mid|FILE.mgproj [FILE...]   (rank candidates toward a drawn tension curve, JSON)\n";
 }
 
 // MG-3750: "usage:", every line of CMD (with the six-space continuation lines after it), then the exit-code line.
@@ -505,6 +507,7 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
     // MG-1544 (lead 2026-12-12 21:23: off by default again): --guard-pad-bass switches the pad and bass guard on;
     // --one-note-riff names the roles whose one-note line is intended (left alone by the guard).
     r.guardPadBass = a.has("guard-pad-bass");
+    r.boundaryMelody = a.has("boundary-melody");  // MG-1530: cadential section endings of the lead (off by default)
     if (a.has("one-note-riff")) {
         if (!r.guardPadBass) return R::fail("cli.one_note_riff", "--one-note-riff needs --guard-pad-bass");
         std::stringstream ss(a.get("one-note-riff"));
@@ -674,6 +677,9 @@ int cmdGenerate(const Args& a) {
         for (const auto& n : report.notes)
             if (n.find(": bass budget ") != std::string::npos || n.find(": coordinated bass fell back to ") != std::string::npos)
                 std::cout << "note: " << n << "\n";
+    if (req.value().boundaryMelody)  // MG-1530: one line per section whose lead ending changed
+        for (const auto& n : report.notes)
+            if (n.find(" ending held on a chord tone") != std::string::npos || n.rfind("boundary-aware melody:", 0) == 0) std::cout << "note: " << n << "\n";
     if (!req.value().lyrics.empty())  // MG-1613: how many syllables were set and whether stress marks were given
         for (const auto& n : report.notes)
             if (n.rfind("lyric", 0) == 0) std::cout << "note: " << n << "\n";
@@ -797,33 +803,6 @@ int cmdValidate(const Args& a) {
     return hasErrors(diags) ? 5 : 0;
 }
 
-// MG-1396: the genre a brief asks for, as a preset id when it names one (by id or name, any letter case). The file is a
-// composer brief or a brief file with hints. nullopt: the brief states no genre.
-Result<std::optional<std::string>> briefGenre(const std::string& path) {
-    using R = Result<std::optional<std::string>>;
-    auto bytes = midi::readFileBytes(path);
-    if (!bytes) return bytes.error();
-    const std::string text(bytes.value().begin(), bytes.value().end());
-    auto json = Json::parse(text);
-    if (!json || !json.value().isObject()) return R::fail("cli.brief", "the brief file is not a JSON object");
-    std::string genre;
-    if (json.value()["hints"].isObject()) {
-        genre = json.value()["hints"]["genre"].isString() ? json.value()["hints"]["genre"].asString() : std::string();
-    } else {
-        auto brief = composer::parseBrief(text);
-        if (!brief) return brief.error();
-        genre = brief.value().genre.value_or("");
-    }
-    if (genre.empty()) return std::optional<std::string>();
-    const auto lower = [](std::string s) {
-        for (char& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-        return s;
-    };
-    for (const auto& g : gen::genreProfiles())
-        if (g.preset.id == lower(genre) || lower(g.preset.name) == lower(genre)) return std::optional<std::string>(g.preset.id);
-    return std::optional<std::string>(genre);
-}
-
 int cmdAnalyze(const Args& a) {
     // MG-121 follow-up (paper/code mismatch item 13): --all reports every registered metric (metric catalogue) instead
     // of the 39 baseline metrics, with the same entry shape; the default output is unchanged. --all is a flag in the
@@ -847,7 +826,7 @@ int cmdAnalyze(const Args& a) {
     }
     std::optional<std::string> wantedGenre;
     if (a.has("brief")) {
-        auto g = briefGenre(a.get("brief"));
+        auto g = mg::cli::briefGenre(a.get("brief"));  // MG-1959: shared with `mgl validate --brief`
         if (!g) return fail(g.error().code.rfind("io.", 0) == 0 ? 3 : 4, "[" + g.error().code + "] " + g.error().message);
         wantedGenre = g.value();
     }
@@ -1102,6 +1081,8 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
         return fail(6, "[" + b.error().code + "] " + b.error().message);
     }
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
+    // MG-1533 (CAP-0178 AC-6): the register check beside the success line; it never blocks the export.
+    std::cout << "register_check: " << exporter::registerCheck(c).line.substr(std::string("register check: ").size()) << "\n";
     // MG-1041 amendment 001: an earlier interrupted export (old bundle put back, older copy kept); nothing otherwise.
     for (const auto& n : b.value().notes) std::cout << "bundle_note: " << n << "\n";
     // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
@@ -1112,6 +1093,8 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     const auto& dr = b.value().dropReport;
     std::cout << "export_report: " << b.value().directory << "/export_report.json items=" << dr.items.size() << "\n";
     for (const auto& [kind, n] : dr.counts()) std::cout << "export_drop: " << kind << "=" << n << "\n";
+    for (const auto& l : exporter::exportDropClassLines(dr)) std::cout << l << "\n";  // MG-1533: audible or cosmetic per kind
+    std::cout << exporter::summarizeLosses(dr).line() << "\n";  // MG-1530: MIDI, score and key-name counts apart
     printFindings(std::cout, "score_notation", b.value().notation);  // MG-1529
     if (const auto& tn = b.value().textNotation)  // MG-1524
         std::cout << "text_notation: score.ly score.abc voices=" << tn->voices << " moved_to_grid=" << tn->movedToGrid << " drums_left_out=" << tn->drumsLeftOut
@@ -3370,6 +3353,13 @@ int main(int argc, char** argv) {
     if (cmd == "judge") {
         try {
             return runJudgeCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "tension-rank") {
+        try {
+            return runTensionRankCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }

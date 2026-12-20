@@ -6,6 +6,8 @@
 // transport-using operations read the recorded responses (responses/<attempt id>-<seq>.json) through the spy in mode
 // `replay` (real sends 0); a missing recorded response gives `unavailable: response <file>` for that attempt. Other
 // attempts are listed `not_compared` with their recorded status. Exit 0 even with unavailable items (listed).
+// MG-1764: a recorded response whose own attempt_id or seq is not the cell's is refused (`refused: receipt of another
+// cell <file>` / `refused: receipt sequence <file>`), the operation does not run and `refused_receipts` counts it.
 #include "record.h"
 
 #include "../ops/registry.h"
@@ -47,6 +49,7 @@ Command replayCommand() {
         Transport transport;
         transport.mode = "replay";
         std::int64_t counts[3] = {0, 0, 0};  // equal, differs, unavailable
+        std::int64_t refusedReceipts = 0;     // MG-1764
         if (unavailable.size() == 0) {
             fs::create_directories(out, ec);
             for (const auto& at : plan["attempts"].asArray()) {
@@ -62,7 +65,7 @@ Command replayCommand() {
                 }
                 const Operation& op = *findOperation(at["operation"].asString(), at["version"].asInt());
                 transport.replayResponses.clear();
-                std::string missing;
+                std::string missing, refused;
                 if (op.usesTransport) {
                     const mg::Json& resp = rec->merged["responses"];
                     if (!resp.isArray() || resp.size() == 0) missing = "responses/" + id + "-1.json";
@@ -78,10 +81,25 @@ Command replayCommand() {
                                 missing = rsp["file"].asString();
                                 break;
                             }
+                            // MG-1764: a receipt belongs to exactly one cell and one sequence number
+                            if ((*doc)["attempt_id"].asString() != id) {
+                                refused = "refused: receipt of another cell " + rsp["file"].asString();
+                                break;
+                            }
+                            if ((*doc)["seq"].asInt() != rsp["seq"].asInt()) {
+                                refused = "refused: receipt sequence " + rsp["file"].asString();
+                                break;
+                            }
                             transport.replayResponses[id + "-" + std::to_string(rsp["seq"].asInt())] = (*doc)["response"].asString();
                         }
                 }
                 if (op.timeoutS && !a.value("studio")) missing = "studio (cli_export needs --studio)";
+                if (!refused.empty()) {
+                    row["result"] = refused;
+                    ++refusedReceipts;
+                    rows.push(row);
+                    continue;
+                }
                 if (!missing.empty()) {
                     row["result"] = "unavailable: response " + missing;
                     ++counts[2];
@@ -98,8 +116,8 @@ Command replayCommand() {
                 ctx.seed = static_cast<std::uint64_t>(at["seed"].asInt());
                 ctx.briefSeed = at["brief_seed"].asString();
                 ctx.mode = "replay";
-                ctx.workDir = out / "work" / id;
-                fs::create_directories(ctx.workDir, ec);
+                ctx.workDir = freshCellWorkspace(out, id);  // MG-1764: fresh private folder and cache per cell
+                ctx.cacheDir = ctx.workDir / "cache";
                 ctx.studio = a.value("studio").value_or("");
                 ctx.transport = &transport;
                 transport.beginAttempt(id);
@@ -124,6 +142,7 @@ Command replayCommand() {
         r["equal"] = counts[0];
         r["differs"] = counts[1];
         r["unavailable_attempts"] = counts[2];
+        r["refused_receipts"] = refusedReceipts;
         mg::Json spy = mg::Json::object();
         spy["replay_calls"] = transport.mockCalls;
         spy["real_sends"] = transport.realSends;

@@ -4,7 +4,8 @@
 
 # The only folders under <main>/.claude/worktrees that may share. One explicit list: no patterns.
 set(MG_SHARED_CACHE_FOLDERS slot-1 slot-2 slot-3 slot-4 slot-5 slot-6 slot-7 slot-8 b1000-a b1000-b b1000-c b1000-d b1000-e
-    b1000-f b1000-g)
+    b1000-f b1000-g
+    integ-1218 integ-1220d)  # integ-*: the integration builder's folders; add a new one here when it is created
 
 # The environment sccache needs to reach that server, or to start it, as a list of NAME=value.
 #   SCCACHE_DIRECT=false  sccache then keys a file by its fully preprocessed text. A folder path in the code

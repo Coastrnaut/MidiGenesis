@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "document.h"
+#include "midigenesis/midi/count_in.h"
 #include "midigenesis/midi/recording.h"
 #include "midigenesis/qt/midi_devices.h"
 
@@ -31,6 +32,18 @@ public:
     // Refusals: record.not_armed, record.no_input (no connected MIDI input), record.busy (a take is pending review
     // or recording), edit.locked / record.no_track (the armed track was locked or removed since arming).
     bool start(QString* error = nullptr);
+    // MG-1573 count-in (session setting, never stored in the song; default off, no drums). With bars > 0, start()
+    // hands the count-in plan to the click sink (MainWindow plays it on the MIDI output; false = not played, the
+    // status says so), and the take starts after the count-in: notes begun during it are dropped. Stopping during the
+    // count-in keeps nothing and calls the click stop.
+    void setCountIn(const midi::countin::CountInSettings& settings) { countIn_ = settings; }
+    const midi::countin::CountInSettings& countIn() const { return countIn_; }
+    void setClickSink(std::function<bool(const Composition&)> play, std::function<void()> stopClick = {}) {
+        clickPlay_ = std::move(play);
+        clickStop_ = std::move(stopClick);
+    }
+    bool inCountIn() const { return recording() && input_->clockMs() < origin_; }
+    std::int64_t countInMs() const { return countInMs_; }
     bool recording() const { return capture_.active(); }
     std::int64_t originMs() const { return origin_; }
     // Ends the take; returns false (and keeps nothing) when it captured no note.
@@ -65,6 +78,10 @@ private:
     std::int64_t lastMs_ = 0;
     bool inputLost_ = false;
     QString status_;
+    midi::countin::CountInSettings countIn_;
+    std::function<bool(const Composition&)> clickPlay_;
+    std::function<void()> clickStop_;
+    std::int64_t countInMs_ = 0;
 };
 
 }  // namespace mg::gui

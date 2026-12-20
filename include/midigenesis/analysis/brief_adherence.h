@@ -31,13 +31,26 @@ struct RoleRange {
     int high = 127;
 };
 
+// MG-1445: an ask of the brief that no adherence item measures (a mood word, a plan theme, a free-text `asks` entry,
+// a field checked only by the located findings, or an MGL label declared but not measured). Listed in the `asks` part
+// of the report as unmeasured, never counted as met.
+struct UnmeasuredAsk {
+    std::string ask;        // mood | theme | ask | role_ranges | chromaticism | genre | scale | tempo | meter
+    std::string source;     // prompt | plan | brief | mgl
+    std::string requested;  // the text of the ask
+    std::string reason;     // why it is unmeasured, in words
+};
+inline constexpr std::size_t kMaxBriefAsks = 64;
+inline constexpr std::size_t kMaxBriefAskBytes = 200;
+
 struct AdherenceBrief {
     std::optional<ai::ConstraintSet> prompt;       // MG-084 items (tempo, key, meter, duration, genre, instruments)
     std::optional<StructureRequest> structure;     // MG-271 items (sections, roles, excluded pitch classes)
     std::string source;                            // "json" | "mgl"
     std::vector<RoleRange> roleRanges;             // MG-1054 brief field role_ranges (findings only)
     std::string chromaticism = "none";             // MG-1054 brief field chromaticism: none | passing | free
-    bool empty() const { return !prompt && !structure && roleRanges.empty() && chromaticism == "none"; }
+    std::vector<UnmeasuredAsk> unmeasured;         // MG-1445: asks no item measures, in report order
+    bool empty() const { return !prompt && !structure && roleRanges.empty() && chromaticism == "none" && unmeasured.empty(); }
 };
 
 // Brief JSON fields (all optional, at least one; unknown fields are refused):
@@ -47,7 +60,8 @@ struct AdherenceBrief {
 //   items unless given explicitly, its sections and track roles the MG-271 request); sections ([{label, bars, energy,
 //   required_roles, excluded_roles, motif_return, key}], replace the plan's), required_roles, excluded_roles,
 //   excluded_pitch_classes (0..11), energy_tolerance (>= 0); MG-1054: role_ranges ([{role, low, high}], MIDI 0..127,
-//   low <= high), chromaticism ("none" | "passing" | "free") and sections[].silent (boolean).
+//   low <= high), chromaticism ("none" | "passing" | "free") and sections[].silent (boolean); MG-1445: asks (an array
+//   of 1..64 free-text asks, 1..200 characters each after trimming, listed as unmeasured: no metric measures them).
 // Errors: adherence.brief.field (unknown field), adherence.brief.type, adherence.brief.value, adherence.brief.empty,
 // adherence.brief.plan (the plan object does not validate), adherence.brief.schema.
 Result<AdherenceBrief> adherenceBriefFromJson(const Json& j);
@@ -60,7 +74,11 @@ Result<AdherenceBrief> adherenceBriefFromMgl(std::string_view text);
 Result<AdherenceBrief> adherenceBriefFromText(std::string_view text);
 
 // The adherence document: {schema, source, prompt: {score, hard_violations, items[...]}, structure: {score,
-// hard_violations, soft_violations, items[...]}, note}; a part the brief does not state is left out.
+// hard_violations, soft_violations, items[...]}, asks, note}; a part the brief does not state is left out.
+// MG-1445 `asks`: {items: [{ask, source, requested, status (met | not_met | unmeasured), reason?}], met, not_met,
+// unmeasured, total, note}: every prompt and structure item (a key item whose verdict was not run is unmeasured), then
+// brief.unmeasured. Unmeasured asks are never counted as met; the prompt and structure parts and scores are unchanged.
+// Contract: specs/1445-mg-1445-brief-adherence-report-musician-present-part-2/contracts/adherence-asks.md.
 // Errors: the MG-271 request errors (adherence.bad_request), adherence.brief.empty.
 Result<Json> briefAdherenceJson(const AdherenceBrief& brief, const Composition& c);
 
@@ -136,6 +154,34 @@ struct RequestedForm {
 };
 Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Composition& delivered, bool endedNormally,
                                          std::string stopReason = {});
+
+// ---------------- MG-1968: brief form check ----------------
+// A song against the form a brief asked for (contract
+// specs/1968-mg-1968-mgl-plan-and-diagnostics-system-guard-part-2-of--part-2/contracts/brief-form.md): key (the song's
+// declared opening key; minor = aeolian, major = ionian), tempo (the opening tempo at MIDI resolution) and metre (every
+// metre of the song) exactly, the section count within min..max and the length in seconds within the tolerance
+// (default 10% of the target). Fields in order key, tempo, meter, sections, length: pass | fail | not_stated.
+inline constexpr const char* kBriefFormSchema = "mg.brief_form/1";
+inline constexpr const char* kBriefFormVerdictSchema = "mg.brief_form_verdict/1";
+struct BriefForm {
+    std::optional<KeySignature> key;
+    std::optional<double> tempo;
+    std::optional<std::pair<int, int>> meter;
+    std::optional<int> sectionsMin, sectionsMax;
+    std::optional<double> lengthSeconds, lengthToleranceSeconds;
+};
+struct BriefFormField {
+    std::string field, status, requested, delivered;
+};
+struct BriefFormVerdict {
+    std::string status;  // pass | fail
+    std::vector<BriefFormField> fields;
+    std::size_t tempoChanges = 0;  // tempo events after the opening one
+    Json toJson() const;
+};
+// Errors: brief_form.schema, brief_form.field, brief_form.type, brief_form.value, brief_form.empty.
+Result<BriefForm> briefFormFromJson(const Json& j);
+BriefFormVerdict checkBriefForm(const BriefForm& form, const Composition& song);
 
 // ---------------- MG-923 (Round 7 G4): brief attribute verdicts and key_met ----------------
 // Ports of the experiment pipeline's attribute rules, so `studio lab attributes` gives exactly what the scripts gave:

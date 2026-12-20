@@ -1195,8 +1195,8 @@ class api:
 
     @staticmethod
     def lock_add(client, *words, branch: str = None, chord: str = None, end_bar: str = None, kind: str = None,
-                 lock: str = None, notes: str = None, reason: str = None, section: str = None, start_bar: str = None,
-                 track: str = None, tracks: str = None, **host) -> Result:
+                 lock: str = None, notes: str = None, reason: str = None, scope: str = None, section: str = None,
+                 start_bar: str = None, track: str = None, tracks: str = None, **host) -> Result:
         return client.call("lock add", *words, **given(locals()))
 
     @staticmethod
@@ -1205,8 +1205,8 @@ class api:
 
     @staticmethod
     def lock_remove(client, *words, branch: str = None, chord: str = None, end_bar: str = None, kind: str = None,
-                    lock: str = None, notes: str = None, reason: str = None, section: str = None, start_bar: str = None,
-                    track: str = None, tracks: str = None, **host) -> Result:
+                    lock: str = None, notes: str = None, reason: str = None, scope: str = None, section: str = None,
+                    start_bar: str = None, track: str = None, tracks: str = None, **host) -> Result:
         return client.call("lock remove", *words, **given(locals()))
 
     @staticmethod
@@ -1219,7 +1219,7 @@ class api:
 
     @staticmethod
     def metrics(client, *words, branch: str = None, composite: bool = None, mgl: str = None, revision: str = None,
-                seeds: str = None, weights: str = None, **host) -> Result:
+                seeds: str = None, smf_roundtrip: bool = None, weights: str = None, **host) -> Result:
         return client.call("metrics", *words, **given(locals()))
 
     @staticmethod
@@ -1423,10 +1423,10 @@ class api:
 
     @staticmethod
     def song_create(client, *words, abandon_uncertain: bool = None, accept_plan_value: list = None,
-                    approve: bool = None, branch: str = None, brief: str = None, fallback: str = None,
-                    layers: int = None, model: str = None, out: str = None, overwrite: bool = None,
-                    plan_out: str = None, provider: str = None, resume: bool = None, session: str = None,
-                    tuning: str = None, until: str = None, **host) -> Result:
+                    approve: bool = None, attempts: int = None, branch: str = None, brief: str = None,
+                    fallback: str = None, lane: str = None, layers: int = None, model: str = None, out: str = None,
+                    out_dir: str = None, overwrite: bool = None, plan_out: str = None, provider: str = None,
+                    resume: bool = None, session: str = None, tuning: str = None, until: str = None, **host) -> Result:
         return client.call("song create", *words, **given(locals()))
 
     @staticmethod

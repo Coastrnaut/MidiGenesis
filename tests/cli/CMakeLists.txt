@@ -1385,6 +1385,11 @@ add_test(NAME cli.density_level_direction COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARG
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/density_level" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/density_level.cmake")
 set_tests_properties(cli.density_level_direction PROPERTIES PASS_REGULAR_EXPRESSION "density_level_direction: OK 6 strategies")
 
+# MG-1445: the adherence report lists every brief ask as met, not_met or unmeasured; unmeasured asks are never met.
+add_test(NAME cli.adherence.unmeasured_listed COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adherence_unmeasured" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/adherence_unmeasured.cmake")
+set_tests_properties(cli.adherence.unmeasured_listed PROPERTIES PASS_REGULAR_EXPRESSION "adherence_unmeasured: OK" TIMEOUT 300)
+
 # MG-894: `studio export --input PLAN --format mid` velocities rise strictly with section ENERGY on the hand-built grid
 # (tests/fixtures/mgl/energy); the exported means equal the core-compiled song (r6_energy_velocity_monotone_check smf).
 if(TARGET midigenesis_ws)
@@ -1947,6 +1952,13 @@ if(TARGET midigenesis_studio_core AND TARGET midigenesis)
                 "-DSRC=${PROJECT_SOURCE_DIR}" "-DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/cli/expected/chart_bytes_mg3527"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_bytes_mg3527" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_bytes_mg3527.cmake")
     set_tests_properties(cli.chart_bytes_mg3527 PROPERTIES TIMEOUT 600)
+endif()
+# MG-2045: `studio melody motifs --json` lists the figures two parts share (same rhythm, same intervals) under `shared`.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_melody_motifs_shared
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_melody_motifs_shared"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_melody_motifs_shared.cmake")
+    set_tests_properties(cli.studio_melody_motifs_shared PROPERTIES TIMEOUT 300)  # judged by its exit code (FATAL_ERROR on any failure)
 endif()
 # MG-3743: the 57 presets that existed before industrial_metal and metal generate byte-identical seed-1 MIDI.
 add_test(NAME cli.presets_unchanged_mg3743
