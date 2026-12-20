@@ -87,13 +87,13 @@ Windows windowsOfReference() {
     w.reference = orch::offlineReference().value();
     w.all = orch::studyWindows(w.reference);
     for (const auto& x : w.all)
-        if (x.kind == TaskKind::Harmony && x.index == 0) {
+        if (x.kind == orch::TaskKind::Harmony && x.index == 0) {
             w.first = x;
             break;
         }
     std::string second;
     for (const auto& x : w.all)
-        if (x.index == 0 && x.track != w.first.track && x.kind != TaskKind::Harmony) {
+        if (x.index == 0 && x.track != w.first.track && x.kind != orch::TaskKind::Harmony) {
             second = x.key;
             break;
         }
@@ -148,7 +148,7 @@ private slots:
 
 // US1 (FR-001, FR-002, FR-010; SC-001, SC-002): every draft gets exactly one validation call, in every arm.
 void TestFsdSameCall::sameCall() {
-    for (const QString variant : {"plan_only", "plan_feedback", "tool_use"}) {
+    for (const QString& variant : QStringList{"plan_only", "plan_feedback", "tool_use"}) {
         const QString out = fresh("same-" + variant);
         const Run r = recorded(mock(out, variant, "fsd_invalid_then_valid", w_.twoKeys) + QStringList{"--check-draft-metric", "yes"}, out);
         QCOMPARE(r.rc, 0);
@@ -335,7 +335,7 @@ void TestFsdSameCall::strictOptions() {
 // US3 (FR-009, SC-004): without tools and the T-only sentence, the first request of every attempt is byte-equal in P, P+, T.
 void TestFsdSameCall::matched() {
     std::vector<std::string> base;
-    for (const QString variant : {"plan_only", "plan_feedback", "tool_use"}) {
+    for (const QString& variant : QStringList{"plan_only", "plan_feedback", "tool_use"}) {
         const QString out = fresh("matched-" + variant);
         const Run r = recorded(mock(out, variant, "window_ok", w_.twoKeys), out);
         QCOMPARE(r.rc, 0);
@@ -374,7 +374,7 @@ void TestFsdSameCall::negatives() {
 // FR-011 (SC-006): without the new options there is no fsd block and the run's records are as before.
 void TestFsdSameCall::defaults() {
     const QString key = QString::fromStdString("keys:" + w_.first.key);
-    for (const QString variant : {"plan_only", "tool_use"}) {
+    for (const QString& variant : QStringList{"plan_only", "tool_use"}) {
         const QString out = fresh("default-" + variant);
         QCOMPARE(run(mock(out, variant, "window_repair", key)), 0);
         const Json res = readJson(out + "/result.json");
