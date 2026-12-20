@@ -22,7 +22,7 @@ dynamics marks fewer than distinct velocities (-> `velocities` item), accented c
 top_voice_accent item).
 
 ## Report rows (AC-5)
-`<target> | <kind> | <disposition> | <class> | track <name or -> | bar <n or -> | <detail>`.
+`<target> | <kind> | <disposition> | <class> | track <name or -> | tick <n or -> | <detail>`.
 
 ## Register check (AC-6)
 - pass: `register check: pass - every pitched note is inside its instrument's range`

@@ -103,7 +103,7 @@ exports a song with an accented top voice.
 ### User Story 4 - The studio shows the same report (Priority: P2)
 
 After a bundle export in the studio, the export report view lists one row per item of export_report.json, in the same
-order, each row naming the file, kind, disposition, class, track, bar and detail.
+order, each row naming the file, kind, disposition, class, track, tick and detail (the fields of the JSON item).
 
 **Independent Test**: `backlog.cap_0178.ac05_report_view_matches_json` exports a planted song, reads export_report.json
 from disk and compares it with the rows the studio view shows.

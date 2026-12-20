@@ -1106,6 +1106,8 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
         return fail(6, "[" + b.error().code + "] " + b.error().message);
     }
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
+    // MG-1533 (CAP-0178 AC-6): the register check beside the success line; it never blocks the export.
+    std::cout << "register_check: " << exporter::registerCheck(c).line.substr(std::string("register check: ").size()) << "\n";
     // MG-1041 amendment 001: an earlier interrupted export (old bundle put back, older copy kept); nothing otherwise.
     for (const auto& n : b.value().notes) std::cout << "bundle_note: " << n << "\n";
     // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
@@ -1116,6 +1118,7 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     const auto& dr = b.value().dropReport;
     std::cout << "export_report: " << b.value().directory << "/export_report.json items=" << dr.items.size() << "\n";
     for (const auto& [kind, n] : dr.counts()) std::cout << "export_drop: " << kind << "=" << n << "\n";
+    for (const auto& l : exporter::exportDropClassLines(dr)) std::cout << l << "\n";  // MG-1533: audible or cosmetic per kind
     std::cout << exporter::summarizeLosses(dr).line() << "\n";  // MG-1530: MIDI, score and key-name counts apart
     printFindings(std::cout, "score_notation", b.value().notation);  // MG-1529
     if (const auto& tn = b.value().textNotation)  // MG-1524

@@ -1767,8 +1767,16 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     for (const auto& n : r.value().notes) leftovers += QStringLiteral("; ") + QString::fromStdString(n);
     if (const int mistakes = static_cast<int>(r.value().notation.size()))  // MG-1529
         leftovers += tr("; %n mistake(s) in the notation of the score, first: ", nullptr, mistakes) + QString::fromStdString(r.value().notation.front().text());
+    // MG-1533 (CAP-0178 AC-6): the register check's one line beside the success message (it never blocks the export).
+    leftovers += QStringLiteral("; ") + QString::fromStdString(exporter::registerCheck(doc_->comp()).line);
     statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops) +
                              leftovers);
+    // MG-1533 (CAP-0178 AC-5): the export report view, one row per item of export_report.json in the same order; the
+    // status bar's tool tip and accessible description show it.
+    exportReportView_.clear();
+    for (const auto& row : exporter::exportReportRows(r.value().dropReport)) exportReportView_ << QString::fromStdString(row);
+    statusBar()->setToolTip(exportReportView_.isEmpty() ? QString() : tr("Export report (export_report.json):") + QLatin1Char('\n') + exportReportView_.join(QLatin1Char('\n')));
+    statusBar()->setAccessibleDescription(statusBar()->toolTip());
     return okStatus();
 }
 

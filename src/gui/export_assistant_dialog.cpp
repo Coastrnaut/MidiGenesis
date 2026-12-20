@@ -266,6 +266,8 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
                          .arg(r.value().replaced.size())
                          .arg(r.value().audioError.empty() ? QString() : tr("; audio previews failed: %1").arg(QString::fromStdString(r.value().audioError))) +
                      (shared.isEmpty() ? QString() : QStringLiteral(". ") + shared));
+    // MG-1533 (CAP-0178 AC-6): the register check's one line beside the success message.
+    status_->setText(status_->text() + QLatin1Char('\n') + QString::fromStdString(exporter::registerCheck(doc_->comp()).line));
     // MG-1517: the export report of the song file, the lines `midigenesis midi-export` prints for the same song.
     QStringList report;
     for (const auto& line : exporter::midiExportReportText(r.value().songFile, r.value().midiReport)) report << QString::fromStdString(line);

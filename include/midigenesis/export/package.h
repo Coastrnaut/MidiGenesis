@@ -103,6 +103,26 @@ struct LossSummary {
 };
 LossSummary summarizeLosses(const ExportDropReport& report);
 
+// ---------------- MG-1533 (CAP-0178) ----------------
+// AC-7: a chord's top note this many velocity steps above every other note of the chord is an accent (kind top_voice_accent
+// when the score cannot carry it).
+inline constexpr int kTopVoiceAccentSteps = 10;
+// AC-3: the class of an export report item, from its kind: "cosmetic" (key_change, chord_symbol, muted_track: notation or
+// names only) or "audible" (everything else, unknown kinds too). Derived, never stored: export_report.json is unchanged.
+std::string dropAudibility(const std::string& kind);
+// "export_drop_class: <kind>=<class>", one per kind present, in kind order (the CLI prints them after the export_drop lines).
+std::vector<std::string> exportDropClassLines(const ExportDropReport& report);
+// AC-5: the studio's export report view: one row per item of export_report.json, same order:
+// "<target> | <kind> | <disposition> | <class> | track <name or -> | tick <tick or -> | <detail>".
+std::string exportReportRow(const ExportDrop& item);
+std::vector<std::string> exportReportRows(const ExportDropReport& report);
+// AC-6: the register check reported beside a successful export (never blocks it): every pitched note (not drums or
+// percussion, not channel 10) against its instrument range (theory::instrumentInSong, as the MG-618 hard gate).
+// line: "register check: pass - every pitched note is inside its instrument's range" or "register check: <n> note(s) outside
+// their instrument's range - first: track <name> note <pitch> at bar <b> (<instrument> range <low>..<high>)".
+struct RegisterCheck { bool passed = true; int outside = 0; std::string line; };
+RegisterCheck registerCheck(const Composition& c);
+
 // ---------------- MG-102 MusicXML ----------------
 // unsupported: one line per kind of detail the score cannot carry (unchanged since MG-102); drops: the same, item by item.
 struct MusicXmlReport { std::string xml; std::vector<std::string> unsupported; int parts = 0; int measures = 0; std::vector<ExportDrop> drops; };
