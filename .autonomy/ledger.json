@@ -116019,7 +116019,7 @@
       "slug": "mg-1412-mgl-plan-and-diagnostics-musician-present-part-2-of-2",
       "spec_path": "specs/1412-mg-1412-mgl-plan-and-diagnostics-musician-present-part-2-of-2",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact MGL plan and diagnostics; class product; drafted by joint. Source CAP-0112; source units: CX011-0059; CX016-0110; R-IDEA-32157; RR11-0041; CX007-0215; CX015-0211; CX016-0111; codex-wave-010:74. Nearest: MG-1054; MG-799; MG-806; MG-513; MG-328. Start: owner-start",
-      "acceptance": "AC-1: Reopening a song with a stored plan shows its sections and each section's approval state, not an empty workspace. Test gui.ai_song_flow.reopen_shows_plan [fail: The reopened song shows an empty plan view.] | AC-2: Completion in the MGL editor offers context values from the plan: bar numbers that exist in the current section, legal durations at the cursor, and role and track names already declared. Test gui.mgl_editor.context_completion [fail: Completion offers only keywords and the fixed role list.] | AC-4: When the reviewed plan differs from the brief, the studio window lets the musician choose per field to keep the plan value, and that choice reaches adoption exactly as the CLI's accept-plan-value list does. Test gui.ai_song_flow.accept_plan_value_parity [fail: The GUI adopts without passing any accepted plan values, so divergent fields are always resolved the default way.] | AC-6: The plan view labels a tempo reset (returning to the song tempo) differently from an intentional tempo override. Test gui.plan.tempo_reset_vs_override [fail: Both show as the same tempo change.] | AC-7: A diagnostic for a conflicting token names the token or field and gives a repair that validates in its context. Test mgl.validate.conflict_repair_validates [fail: The repair offered still fails validation in place.] | AC-8: A section metre conflict (for example a theme in 4/4 placed in a 3/4 section) is shown in the plan preview before generation starts. Test gui.plan_preview.metre_conflict_before_generation [fail: The conflict appears only after generation.]",
+      "acceptance": "AC-2: Completion in the MGL editor offers context values from the plan: bar numbers that exist in the current section, legal durations at the cursor, and role and track names already declared. Test gui.mgl_editor.context_completion [fail: Completion offers only keywords and the fixed role list.] | AC-7: A diagnostic for a conflicting token names the token or field and gives a repair that validates in its context. Test mgl.validate.conflict_repair_validates [fail: The repair offered still fails validation in place.]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -116030,7 +116030,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0112 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1054; MG-799; MG-806; MG-513; MG-328. AC row 4 of the draft (unit R-IDEA-5313) dropped: already allocated in MG-1280. Full review: fix_ac (full-review-cap1:113; research-check-R3:46; research-check-R3:48). Dropped ACs: AC-3 covered: Already met (MG-750); the GUI apply action is CAP-0105 AC3.; AC-5 covered: Already met in core (MG-750)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0112 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1054; MG-799; MG-806; MG-513; MG-328. AC row 4 of the draft (unit R-IDEA-5313) dropped: already allocated in MG-1280. Full review: fix_ac (full-review-cap1:113; research-check-R3:46; research-check-R3:48). Dropped ACs: AC-3 covered: Already met (MG-750); the GUI apply action is CAP-0105 AC3.; AC-5 covered: Already met in core (MG-750)",
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): AC-1 and AC-4 move to MG-3775, AC-6 and AC-8 to MG-3776; this id keeps AC-2 and AC-7."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -117330,7 +117331,7 @@
       "slug": "mg-1459-critique-report-musician-create",
       "spec_path": "specs/1459-mg-1459-critique-report-musician-create",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact critique report; class product; drafted by joint. Source CAP-0138; source units: CX012-0066; R-IDEA-11830. Nearest: MG-723; MG-725; MG-742; MG-444; MG-216. Start: owner-start",
-      "acceptance": "AC-1: A located finding can be auditioned before and after its repair at its location. Test gui.critique.finding_audition_before_after [fail: The finding cannot be auditioned at its location.] | AC-2: `studio critique run --provider local:qwen` runs the critic against a loopback LM Studio model under the consent rules; when no local model is reachable it is refused as unavailable with exit 7, and it never falls back to a remote provider. Test cli.studio_critique.local_qwen [fail: The run silently falls back to a remote provider, or crashes instead of being refused.]",
+      "acceptance": "AC-2: `studio critique run --provider local:qwen` runs the critic against a loopback LM Studio model under the consent rules; when no local model is reachable it is refused as unavailable with exit 7, and it never falls back to a remote provider. Test cli.studio_critique.local_qwen [fail: The run silently falls back to a remote provider, or crashes instead of being refused.]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -117341,7 +117342,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0138 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-723; MG-725; MG-742; MG-444; MG-216. Full review: fix_ac (full-review-cap1:139)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0138 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-723; MG-725; MG-742; MG-444; MG-216. Full review: fix_ac (full-review-cap1:139)",
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): AC-1 (before/after audition) moves to MG-3779; this id keeps AC-2."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -120910,7 +120912,7 @@
       "slug": "mg-1565-piano-roll-musician-interact-part-3-of-4",
       "spec_path": "specs/1565-mg-1565-piano-roll-musician-interact-part-3-of-4",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact piano roll; class product; drafted by eng. Source CAP-0198; source units: RR08-0014; codex-wave-010:190; codex-wave-009:340; RR05-0012; codex-wave-009:3. Nearest: MG-423. Start: owner-start",
-      "acceptance": "AC-1: Pressing Enter on a voice-leading finding selects the two notes, on their two voices, that the finding names. Test backlog.cap_0198.ac01_enter_selects_finding_note_pair [fail: Enter selects the whole bar or one note.] | AC-2: Shift+F10 on a note opens its context menu at the note, and closing the menu returns focus to the note. Test backlog.cap_0198.ac02_shift_f10_note_menu [fail: Shift+F10 does nothing or focus goes to the window after close.] | AC-3: Paste offers merge, replace and insert; replace leaves only the pasted notes in the span, insert shifts later notes, merge keeps both, and one undo restores the span. Test backlog.cap_0198.ac03_paste_modes_and_undo [fail: Replace keeps old notes in the span, or undo needs several steps.] | AC-4: Merged into AC3: no separate acceptance. Test backlog.cap_0198.ac03_paste_modes_and_undo [fail: Same as AC3.] | AC-5: Before a song is shortened, the studio lists the bars and roles that will be removed and keeps the chosen peak section. Test backlog.cap_0198.ac05_shorten_preview_lists_removed_bars [fail: Bars are removed before the list is shown, or the peak is cut.]",
+      "acceptance": "AC-1: Pressing Enter on a voice-leading finding selects the two notes, on their two voices, that the finding names. Test backlog.cap_0198.ac01_enter_selects_finding_note_pair [fail: Enter selects the whole bar or one note.] | AC-2: Shift+F10 on a note opens its context menu at the note, and closing the menu returns focus to the note. Test backlog.cap_0198.ac02_shift_f10_note_menu [fail: Shift+F10 does nothing or focus goes to the window after close.]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -120921,7 +120923,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0198 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-423. Full review: fix_ac (full-review-cap1:199)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0198 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-423. Full review: fix_ac (full-review-cap1:199)",
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): AC-3/AC-4 (paste modes) move to MG-3777, AC-5 (shorten preview) to MG-3778; this id keeps AC-1 and AC-2."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -191808,9 +191811,149 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3775",
+      "name": "MGL plan and diagnostics, musician: present - reopen shows plan and per-field plan acceptance (split from MG-1412 AC-1, AC-4)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1412"
+      ],
+      "slug": "mg-3775-mgl-plan-reopen-accept-values",
+      "spec_path": "specs/3775-mg-3775-mgl-plan-reopen-accept-values",
+      "scope": "Studio AI song flow: reopening a song with a stored plan shows its sections and approval states; per-field keep-plan-value choice reaches adoption exactly as the CLI accept-plan-value list",
+      "acceptance": "AC-1: Reopening a song with a stored plan shows its sections and each section's approval state, not an empty workspace. Test gui.ai_song_flow.reopen_shows_plan [fail: The reopened song shows an empty plan view.] | AC-4: When the reviewed plan differs from the brief, the studio window lets the musician choose per field to keep the plan value, and that choice reaches adoption exactly as the CLI's accept-plan-value list does. Test gui.ai_song_flow.accept_plan_value_parity [fail: The GUI adopts without passing any accepted plan values.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T13:59:35+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20; the parent's group agent estimated it well over 3 h). Full Spec Kit. Source and test names unchanged from the parent. Parent: MG-1412 (listed as predecessor as in the MG-2119 split)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3776",
+      "name": "MGL plan and diagnostics, musician: present - tempo reset label and metre conflict preview (split from MG-1412 AC-6, AC-8)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1412"
+      ],
+      "slug": "mg-3776-mgl-plan-tempo-metre-preview",
+      "spec_path": "specs/3776-mg-3776-mgl-plan-tempo-metre-preview",
+      "scope": "Plan view and preview: label a tempo reset differently from an override; show a section metre conflict before generation",
+      "acceptance": "AC-6: The plan view labels a tempo reset (returning to the song tempo) differently from an intentional tempo override. Test gui.plan.tempo_reset_vs_override [fail: Both show as the same tempo change.] | AC-8: A section metre conflict (for example a theme in 4/4 placed in a 3/4 section) is shown in the plan preview before generation starts. Test gui.plan_preview.metre_conflict",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T13:59:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20; the parent's group agent estimated it well over 3 h). Full Spec Kit. Source and test names unchanged from the parent. Parent: MG-1412 (listed as predecessor as in the MG-2119 split)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3777",
+      "name": "piano roll, musician: interact - paste modes merge, replace, insert with one undo (split from MG-1565 AC-3, AC-4)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1565"
+      ],
+      "slug": "mg-3777-pianoroll-paste-modes",
+      "spec_path": "specs/3777-mg-3777-pianoroll-paste-modes",
+      "scope": "Piano roll paste offers merge, replace and insert; one undo restores the span",
+      "acceptance": "AC-3: Paste offers merge, replace and insert; replace leaves only the pasted notes in the span, insert shifts later notes, merge keeps both, and one undo restores the span. Test backlog.cap_0198.ac03_paste_modes_and_undo [fail: Replace keeps old notes in the span, or undo needs several steps.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T13:59:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20; the parent's group agent estimated it well over 3 h). Full Spec Kit. Source and test names unchanged from the parent. Parent: MG-1565 (listed as predecessor as in the MG-2119 split)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3778",
+      "name": "piano roll, musician: interact - shorten preview lists removed bars and keeps the peak (split from MG-1565 AC-5)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1565"
+      ],
+      "slug": "mg-3778-pianoroll-shorten-preview",
+      "spec_path": "specs/3778-mg-3778-pianoroll-shorten-preview",
+      "scope": "Before a song is shortened the studio lists the bars and roles to be removed and keeps the chosen peak section",
+      "acceptance": "AC-5: Before a song is shortened, the studio lists the bars and roles that will be removed and keeps the chosen peak section. Test backlog.cap_0198.ac05_shorten_preview_lists_removed_bars [fail: Bars are removed before the list is shown, or the peak is cut.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T13:59:57+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20; the parent's group agent estimated it well over 3 h). Full Spec Kit. Source and test names unchanged from the parent. Parent: MG-1565 (listed as predecessor as in the MG-2119 split)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3779",
+      "name": "critique report, musician: create - audition a finding before and after its repair (split from MG-1459 AC-1)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1459"
+      ],
+      "slug": "mg-3779-critique-finding-audition",
+      "spec_path": "specs/3779-mg-3779-critique-finding-audition",
+      "scope": "Studio: a located critique finding can be auditioned before and after its repair at its location (uses the existing A/B audition)",
+      "acceptance": "AC-1: A located finding can be auditioned before and after its repair at its location. Test gui.critique.finding_audition_before_after [fail: The finding cannot be auditioned at its location.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T14:00:02+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20; the parent's group agent estimated it well over 3 h). Full Spec Kit. Source and test names unchanged from the parent. Parent: MG-1459 (listed as predecessor as in the MG-2119 split)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T11:52:01+00:00",
+  "updated_utc": "2026-12-20T14:00:31+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -192026,7 +192169,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2488,
+    "count": 2493,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
