@@ -7,6 +7,26 @@
 research's binding ruling `MidiGenesis-tmp/research-r/g019-rulings.md` (MG-2051 section, 2026-12-19), which supplies
 the two formulas AC-1 waited for (late-song surprise and hierarchy depth, no trained neural model).
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: How is one song-level value formed from many part pairs for onset alignment and range overlap? → A: The mean over
+  all qualifying pairs (ordered pairs for onset alignment, unordered for range overlap); the explanation names the pair
+  count.
+- Q: How is a whole-bar circular shift applied when bars have different lengths? → A: An onset at bar b with offset o
+  moves to bar (b + k) mod n with the same offset, clamped to that bar's length minus one tick; n = the song's bar count
+  (bar of the last note end, at least the last onset bar + 1).
+- Q: Which bars are "the first 25%" and "the last 25%" of the song for late-song surprise? → A: Early = bars with index
+  < ceil(n / 4); late = bars with index >= n - ceil(n / 4); an event belongs to the bar of its onset.
+- Q: Which escape method blends the PPM orders? → A: Interpolated method C: P_k(x) = (c(x) + d * P_{k-1}(x)) / (t + d)
+  with t = count of the context and d = distinct symbols seen after it; contexts not seen fall through to the lower order;
+  order -1 is uniform 1/128.
+- Q: Which ids, family and order are registered? → A: Family `coordination`, appended after `relative_register`:
+  texture.onset_alignment_excess, texture.pitch_range_overlap, melody.late_song_surprise, form.hierarchy_depth.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - How tightly parts play together, beyond chance (Priority: P1)
