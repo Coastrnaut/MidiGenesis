@@ -8,7 +8,7 @@
 now renders a new catalogue entry `plan.repair` v3 with four parts: the failed checks (code | where | message | required),
 the minimal conflict set (hard lines from the refusal reasons, then soft lines from the advisories, deduplicated by code
 and location), the rejected plan quoted in a fenced block (at most 16 KiB, cut at a UTF-8 boundary with the count left
-out stated) and the lint report. A new overload takes a `PlanRepairPayload` (reasons, advisories, rejected text, lint
+out stated) and the lint report. A new function `llmPlanRepairRequest` takes a `PlanRepairPayload` (reasons, advisories, rejected text, lint
 text); the old overloads keep their behaviour for v1 and build an empty payload otherwise. `plan.repair` v1 and v2 stay in
 the catalogue unchanged.
 
@@ -33,7 +33,7 @@ Post-design re-check: unchanged, PASS.
 ## Project Structure
 
 ```text
-include/midigenesis/orchestration/llm_song_plan.h  # PlanRepairPayload, new llmPlanRequest overload, planConflictSet
+include/midigenesis/orchestration/llm_song_plan.h  # PlanRepairPayload, llmPlanRepairRequest, planConflictSetText
 src/orchestration/llm_song_plan.cpp                # payload rendering; receive() passes advisories and sentMgl
 src/orchestration/prompt_kit.cpp                   # plan.repair v3 text and catalogue row
 tests/core_standalone/prompt_kit_check.cpp         # new pin for plan.repair v3 (no earlier pin changed)

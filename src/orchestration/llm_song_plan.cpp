@@ -344,7 +344,7 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
     PlanRepairPayload repair;
     repair.reasons = repairReasons;
     repair.lintText = lintText;
-    return llmPlanRequest(base, model, maxTokens, repair, options);
+    return llmPlanRepairRequest(base, model, maxTokens, repair, options);
 }
 
 std::string planConflictSetText(const std::vector<PlanReason>& hard, const std::vector<PlanReason>& soft) {
@@ -379,7 +379,7 @@ std::string rejectedPlanQuote(const std::string& text) {
 }
 }  // namespace
 
-ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
+ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
                                      const PlanPromptOptions& options) {
     const std::vector<PlanReason>& repairReasons = repair.reasons;
     const std::string& lintText = repair.lintText;
@@ -862,7 +862,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
         } else if (ask.repairTurns < kMaxLlmPlanRepairTurns) {
             // One repair turn: the new request is recorded before it is handed back for sending.
             // MG-1964: the full payload (reasons hard, advisories soft, the rejected plan as written, the lint report).
-            ai::StructuredRequest next = llmPlanRequest(ask.base, ask.who.model, ask.request.maxTokens,
+            ai::StructuredRequest next = llmPlanRepairRequest(ask.base, ask.who.model, ask.request.maxTokens,
                                                         PlanRepairPayload{check.reasons, check.advisories, check.sentMgl, check.lintText}, ask.options);
             const std::string digest = llmPlanRequestDigest(next);
             auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who);

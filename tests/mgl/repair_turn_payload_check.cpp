@@ -106,10 +106,10 @@ MG_TEST_MAIN(repair_turn_payload_check) {
     {
         PlanRepairPayload p;
         p.reasons = {PlanReason{"plan.llm.no_mgl", "", "The reply holds no MGL plan.", ""}};
-        const std::string none = llmPlanRequest(base, "m", 4096, p, PlanPromptOptions{}).turns[0].text;
+        const std::string none = llmPlanRepairRequest(base, "m", 4096, p, PlanPromptOptions{}).turns[0].text;
         RT_CHECK(contains(none, "The reply held no MGL plan.") && contains(none, "required: a plan that passes this check"));
         p.rejectedMgl = std::string(kMaxPlanRejectedQuoteBytes + 100, 'x');
-        const std::string big = llmPlanRequest(base, "m", 4096, p, PlanPromptOptions{}).turns[0].text;
+        const std::string big = llmPlanRepairRequest(base, "m", 4096, p, PlanPromptOptions{}).turns[0].text;
         RT_CHECK(contains(big, "(100 bytes left out)") && !contains(big, std::string(kMaxPlanRejectedQuoteBytes + 1, 'x')));
     }
 
@@ -119,7 +119,7 @@ MG_TEST_MAIN(repair_turn_payload_check) {
         v1.version = kPlanPromptVersionMg593;
         v1.reasoning.clear();
         PlanRepairPayload p{check.reasons, check.advisories, check.sentMgl, check.lintText};
-        const auto a = llmPlanRequest(base, {}, kDefaultLlmPlanMaxTokens, p, v1);
+        const auto a = llmPlanRepairRequest(base, {}, kDefaultLlmPlanMaxTokens, p, v1);
         const auto b = llmPlanRequest(base, {}, kDefaultLlmPlanMaxTokens, check.reasons);
         RT_CHECK(llmPlanRequestDigest(a) == llmPlanRequestDigest(b));
         RT_CHECK(!contains(a.turns[0].text, "Conflict set") && !contains(a.turns[0].text, "TRACK LINE"));

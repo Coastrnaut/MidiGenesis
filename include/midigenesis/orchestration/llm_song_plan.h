@@ -198,7 +198,7 @@ struct PlanRepairPayload {
 };
 // The conflict-set lines ("- hard: CODE at WHERE", "- soft: ..."; "- soft: none" when there is no soft line).
 std::string planConflictSetText(const std::vector<PlanReason>& hard, const std::vector<PlanReason>& soft);
-ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
+ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
                                      const PlanPromptOptions& options);
 std::string llmPlanRequestDigest(const ai::StructuredRequest& req);  // SHA-256 hex of the canonical request JSON
 std::optional<std::string> extractMgl(std::string_view reply);

@@ -14,7 +14,7 @@
 
 **Independent test**: `ai.repair_turn_payload`
 
-- [ ] T003 [US1] Declare `PlanRepairPayload` (reasons, advisories, rejectedMgl, lintText), `planConflictSetText` and the payload overload of `llmPlanRequest` in include/midigenesis/orchestration/llm_song_plan.h
+- [ ] T003 [US1] Declare `PlanRepairPayload` (reasons, advisories, rejectedMgl, lintText), `planConflictSetText` and `llmPlanRepairRequest` (a separate name, so existing `{}` calls of llmPlanRequest stay unambiguous) in include/midigenesis/orchestration/llm_song_plan.h
 - [ ] T004 [US1] Implement the conflict set ("distinct by (code, where); a soft pair equal to a hard pair is dropped; at most 20 lines per label") and the v3 rendering for prompt versions 2 and 3 in src/orchestration/llm_song_plan.cpp; v1 path byte for byte unchanged
 - [ ] T005 [US1] Pass `check.advisories` and `check.sentMgl` from `SongSessionPlanner::receive` into the repair request in src/orchestration/llm_song_plan.cpp
 - [ ] T006 [US1] Write tests/mgl/repair_turn_payload_check.cpp (scripted mock provider: invalid first plan with a hard reason and a soft advisory; the second recorded request carries message, hint, rejected plan, hard and soft lines; duplicates once; v1 turn unchanged) and register `ai.repair_turn_payload` in tests/mgl/CMakeLists.txt
