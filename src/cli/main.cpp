@@ -1116,6 +1116,7 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     const auto& dr = b.value().dropReport;
     std::cout << "export_report: " << b.value().directory << "/export_report.json items=" << dr.items.size() << "\n";
     for (const auto& [kind, n] : dr.counts()) std::cout << "export_drop: " << kind << "=" << n << "\n";
+    std::cout << exporter::summarizeLosses(dr).line() << "\n";  // MG-1530: MIDI, score and key-name counts apart
     printFindings(std::cout, "score_notation", b.value().notation);  // MG-1529
     if (const auto& tn = b.value().textNotation)  // MG-1524
         std::cout << "text_notation: score.ly score.abc voices=" << tn->voices << " moved_to_grid=" << tn->movedToGrid << " drums_left_out=" << tn->drumsLeftOut

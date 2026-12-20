@@ -883,6 +883,22 @@ Json ExportDropReport::toJson() const {
     return j;
 }
 
+// MG-1530: three separate counts of the export report (package.h).
+LossSummary summarizeLosses(const ExportDropReport& report) {
+    LossSummary s;
+    for (const auto& d : report.items) {
+        if (d.kind == "key_change") ++s.keyNames;
+        else if (d.target == "score.musicxml") ++s.musicxml;
+        else ++s.midi;
+    }
+    return s;
+}
+
+std::string LossSummary::line() const {
+    return "export_summary: midi_losses=" + std::to_string(midi) + " musicxml_losses=" + std::to_string(musicxml) +
+           " key_name_changes=" + std::to_string(keyNames);
+}
+
 // MG-648 detail of a key the MIDI key signature cannot name. SMF export version 3 (chore RP-178 F3-03) writes the
 // parent scale's signature and keeps the exact key in an mg:key text event.
 namespace {

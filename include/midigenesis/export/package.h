@@ -92,6 +92,17 @@ struct ExportDropReport {
     Json toJson() const;
 };
 
+// MG-1530 (CAP-0175 AC-4): the report's items in three separate counts: key_change items are key-name changes; every
+// other item counts for its file, a MIDI file (target ending in ".mid") or the score ("score.musicxml"). The three add up
+// to items.size(); any other target counts as MIDI (none is produced today).
+struct LossSummary {
+    int midi = 0, musicxml = 0, keyNames = 0;
+    int total() const { return midi + musicxml + keyNames; }
+    // "export_summary: midi_losses=<a> musicxml_losses=<b> key_name_changes=<c>", the line `midigenesis export` prints.
+    std::string line() const;
+};
+LossSummary summarizeLosses(const ExportDropReport& report);
+
 // ---------------- MG-102 MusicXML ----------------
 // unsupported: one line per kind of detail the score cannot carry (unchanged since MG-102); drops: the same, item by item.
 struct MusicXmlReport { std::string xml; std::vector<std::string> unsupported; int parts = 0; int measures = 0; std::vector<ExportDrop> drops; };
