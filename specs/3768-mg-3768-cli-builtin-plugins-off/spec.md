@@ -41,9 +41,9 @@ lists no plugin and the cell is not voided for that reason.
    recorded settings text of this feature (see FR-002), and no other argument changes.
 2. **Given** the fake Claude Code child used by the tests, **When** a cell runs, **Then** the recorded arguments contain the
    new settings text and the prompt still reaches the child only on standard input, with the same byte count as before (AC-4).
-3. **Given** a real `claude` on PATH, **When** the optional no-send loopback probe runs with the Anthropic base address
-   pointing at an unused loopback port and a short time limit, **Then** the init event lists no plugin; **Given** no `claude`
-   on PATH, **Then** the probe is reported skipped (AC-2).
+3. **Given** the lead's no-send loopback probe 3 (Anthropic base address pointing at an unused loopback port, CONSENT-NOTE
+   537ccbae), **When** it ran Claude Code 2.1.332 and 2.1.353 with this settings text, **Then** the init event listed no
+   plugin; this is the live evidence for AC-2. This feature adds no automated live probe (FR-007, plan research R3).
 
 ### User Story 2 - The void rule keeps protecting the arm (Priority: P1)
 
@@ -89,7 +89,8 @@ version adds a built-in plugin that is not yet on the list.
   recorded flags change.
 - **FR-006**: The change MUST be recorded as a behaviour change of the CLI arm with the CLI versions it was observed on, so
   cells recorded before and after it are never pooled without notice.
-- **FR-007**: An optional no-send loopback probe test MAY exist; it MUST never contact the network (Anthropic base address
+- **FR-007**: An optional no-send loopback probe test MAY exist (this feature does not add one; the lead's probe 3 is the
+  live evidence); if one is added it MUST never contact the network (Anthropic base address
   `http://127.0.0.1:9`, a time limit), MUST be skipped when no `claude` is on PATH, and MUST carry a test label that keeps it
   out of CI and the gate's product guards.
 
