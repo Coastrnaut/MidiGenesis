@@ -30,9 +30,20 @@
 - [X] T008 [P] Help text in src/cli/target_cli.cpp and one sentence in docs/cli/README.md: an unmeasured gate refuses with `<gate>_not_measured`
 - [ ] T009 Build mg_core_tests and midigenesis through the build token; run analysis.gate_not_measured_refuses, analysis.fault_hook_measured, cli.fault_check, cli.occurrences_join_position, cli.target_*
 
+## Phase 7: Research §25 update (User Story 2, FR-007, FR-008)
+
+**Goal**: gate terms follow the parent; unknown terms named on both sides; no-op CHART bit-equal.
+**Independent test**: `analysis.gate_not_measured_refuses` cases a, b, c and the no-op equality.
+
+- [ ] T010 [US2] In src/analysis/v4_target.cpp parentRows, judge each gate term by what the parent and the edit can measure: both unknown → not applied, named; parent known and edit unknown → row status not_measured (refused on the v4 side as `gate_term_not_measured`), named; parent unknown and edit known → edit's own band, outside → moved entry kind "outside the band (not measured in the parent)"; GateRow gains the named list and gateJson writes it as the row's `not_measured` key only when set ({metric, v1}, v1 null when the parent cannot measure it)
+- [ ] T011 [US2] In src/analysis/v4_target.cpp, songJson names the v1 side's unknown gate terms only when checkTarget asks (target score bytes unchanged)
+- [ ] T012 [US3] In src/analysis/v4_target.cpp creditFamilies (MG-3724), use the parent's GRADED when every credited family value equals the parent's (FR-008)
+- [ ] T013 [US2] In tests/analysis/v4_target_check.cpp notMeasuredCase: case a (unknown in both: no refusal, named on v1 and v4, same row status, v4 chart == v1 chart bit for bit, score has no key), case b (lost in the edit: `gate_term_not_measured`, named), case c (unknown in the parent: out of band fails as gate_term, in band passes); hook-before-gate_term order kept
+- [ ] T014 [US2] Real-title check: a no-op `target check` of a funk title with development.transformation_diversity unknown, with the lock-r2 rules (MidiGenesis-tmp/chart2/lock-r2/chart2-rnb.json, read-only, `--genre funk`), names the term on both sides, has no `_not_measured` reason and v4 chart == v1 chart; output kept outside the repository
+
 ## Dependencies
 
-T002 → T003 → T004, T005, T006; T008 any time; T009 last but T007 (after the rerun).
+T002 → T003 → T004, T005, T006; T008 any time; T010 → T011 → T013 (T012 [P] beside T010); T009 after T013; T014 after T009; T007 last (identity against the recorded remedy2 v1 165 outputs).
 
 ## Implementation strategy
 
