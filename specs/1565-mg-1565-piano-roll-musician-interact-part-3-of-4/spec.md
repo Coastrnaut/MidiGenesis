@@ -82,17 +82,20 @@ inside or at the edge of the note's rectangle, press Escape and check focus and 
 - **FR-002**: The mapping MUST refuse, without any change, a finding that names other than exactly two tracks
   (`pianoroll.finding_not_pair`), a track that does not exist (`pianoroll.finding_track_missing`) and a voice with no
   note at the tick (`pianoroll.finding_note_missing`); each message names the finding's bar and beat.
-- **FR-003**: The piano roll MUST offer a keyboard-focusable voice findings list with one row per finding, worded as
-  rule, bar and beat, and voices; Enter on a row MUST replace the selection with exactly the pair and put the note
+- **FR-003**: The piano roll MUST offer a keyboard-focusable voice findings list with one row per finding, worded
+  "<rule id>, bar B beat b: <voice> and <voice>" (bar and beat 1-based); the list follows the roll in the Tab order and
+  is hidden while it has no rows; Enter on a row MUST replace the selection with exactly the pair and put the note
   cursor on the first note of the pair (the upper voice's note).
 - **FR-004**: Shift+F10 and the Menu key on the piano roll MUST open the note context menu of the note under the note
-  cursor, positioned at that note's rectangle (clamped to the visible roll).
+  cursor, its top-left corner at the top-left corner of that note's rectangle, clamped into the visible roll.
 - **FR-005**: The note context menu MUST hold Copy, Duplicate, Delete, Louder and Softer; each runs the same action as
   its keyboard shortcut (one edit, one undo step).
 - **FR-006**: When the note context menu closes for any reason, keyboard focus MUST return to the piano roll and the
   note cursor MUST be on the same note as before (unless the chosen action deleted it).
 - **FR-007**: With no note under the cursor, Shift+F10 MUST open no menu and show "No note under the cursor".
 - **FR-009**: Enter MUST resolve a listed finding against the current song each time (no cached note ids).
+- **FR-010**: After Enter selects a pair, the roll's selection text and accessible description MUST name the two
+  selected notes ("2 notes selected" with the cursor note's description), as for any other selection.
 - **FR-008**: Selecting a finding's pair MUST NOT change the song (no edit, no undo step).
 
 ### Key Entities

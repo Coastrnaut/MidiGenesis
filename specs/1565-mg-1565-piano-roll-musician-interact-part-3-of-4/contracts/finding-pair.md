@@ -10,4 +10,4 @@
 `std::string describeFinding(const theory::Finding&)` -> "<rule id>, bar B beat b: <voice> and <voice>".
 
 GUI: Enter on a findings row -> selection = pair, cursor = first; Shift+F10 / Menu -> note menu at the cursor note;
-menu close -> roll focus, same cursor. No note under the cursor -> status "No note under the cursor", no menu.
+menu top-left = cursor note rect top-left clamped into the roll; menu close -> roll focus, same cursor. No note under the cursor -> status "No note under the cursor", no menu.
