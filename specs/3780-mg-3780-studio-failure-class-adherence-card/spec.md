@@ -7,6 +7,22 @@
 unknown failures show no class, or every failure gets the same text] and `backlog.cap_0247.ac04_adherence_card_equals_cli`
 [fail: the card computes its own values].
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Which failure codes fall in which class? → A: first match wins, in this order: Request too long = the code
+  contains "too_long", "too_large", "overflow" or "too_many"; AI service did not answer = the code starts with
+  "provider.", "claude.", "ai.provider.", "ai.local.", "http." or "net.", or is "plan.no_json", "plan.bad_json",
+  "plan.not_object" or "plan.retries_exhausted" (the reply could not be used); Brief cannot be used = the code starts
+  with "plan.", "brief", "adherence.brief." or "gen.bad_", or ends with ".invalid" or ".infeasible"; everything else,
+  an empty code included, is Generation failed.
+- Q: How is the class shown? → A: the status line reads "Compose failed - <label>: <advice sentence>" and one notice
+  carries the same text; the job's own message stays in the job list.
+- Q: What does a card item read? → A: one line per unmet item, "<constraint>: asked <requested>, got <actual>", with
+  " (hard)" after hard items, in the order the adherence check lists them; the card's title line reads "Not met in
+  this song (N of M checked items)".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A failed song says what kind of failure it was and what to do (Priority: P1)
@@ -66,7 +82,8 @@ command-line adherence check with the same description; every failed item and it
 - **FR-001**: The studio MUST class every failure of a song generation into exactly one class of a closed list of four:
   AI service did not answer (advice: try again), Request too long (advice: shorten), Brief cannot be used (advice: fix
   the brief), Generation failed (advice: try again; every failure not in the first three, unknown ones included).
-- **FR-002**: The class MUST be decided from the failure's stable code only, never from its free text.
+- **FR-002**: The class MUST be decided from the failure's stable code only, never from its free text, by the ordered
+  rules in Clarifications.
 - **FR-003**: Every failed song generation started in the studio (the Compose dialog, the Simple Compose page and the
   AI routes) MUST show the class and its advice in the status line and as a notice.
 - **FR-004**: Each class MUST have its own label and advice sentence; no two classes share the same text.
