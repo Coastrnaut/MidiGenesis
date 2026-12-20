@@ -24,8 +24,8 @@ Independent test: `docs.check_negative` detects HOST, UNVERIFIED, USAGE and NETW
 
 ## Phase 4: Polish
 
-- [ ] T008 Add an honesty entry only if `governance.r6_test_honesty` asks for one (the new test uses the docs.check driver) in tests/r6/end_user_paths/honesty-reasons.json
-- [ ] T009 Build mg_repo_check and run `docs.documented_commands_run`, `docs.check`, `docs.check_negative`, `governance.(interface_index|r6_test_honesty|cmake_script_policy)`; record results in the hand-back
+- [X] T008 Add an honesty entry only if `governance.r6_test_honesty` asks for one (the new test uses the docs.check driver) in tests/r6/end_user_paths/honesty-reasons.json
+- [X] T009 Build mg_repo_check and run `docs.documented_commands_run`, `docs.check`, `docs.check_negative`, `governance.(interface_index|r6_test_honesty|cmake_script_policy)`; record results in the hand-back
 
 ## Dependencies
 

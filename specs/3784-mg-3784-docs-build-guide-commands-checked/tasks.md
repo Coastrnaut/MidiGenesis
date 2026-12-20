@@ -27,7 +27,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 Build `mg_repo_check`, re-run `cmake --preset windows-msvc-ninja`, run `docs.build_guide_commands_exist`, the self-test test and `^governance\.(repo_check_list|cmake_script_policy|r6_test_honesty|interface_index)$`; tick the tasks
+- [X] T007 Build `mg_repo_check`, re-run `cmake --preset windows-msvc-ninja`, run `docs.build_guide_commands_exist`, the self-test test and `^governance\.(repo_check_list|cmake_script_policy|r6_test_honesty|interface_index)$`; tick the tasks
 
 ## Dependencies
 

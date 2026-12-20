@@ -24,7 +24,7 @@ Independent test: the repo_check self-test of studio-action-audit and `backlog.c
 
 ## Phase 4: Polish
 
-- [ ] T008 Build the touched targets, run the targeted tests (`studio_action_audit`, `cap_0342`, repo_check self-test, `governance.(interface_index|r6_test_honesty|cmake_script_policy)`, `core.gate_core_step_dropped_list`) and record the results in the hand-back
+- [X] T008 Build the touched targets, run the targeted tests (`studio_action_audit`, `cap_0342`, repo_check self-test, `governance.(interface_index|r6_test_honesty|cmake_script_policy)`, `core.gate_core_step_dropped_list`) and record the results in the hand-back
 
 ## Dependencies
 
