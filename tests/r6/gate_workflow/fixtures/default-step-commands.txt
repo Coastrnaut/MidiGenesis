@@ -1,3 +1,4 @@
 configure: cmake --preset windows-msvc -DMIDIGENESIS_SCCACHE_SHARED=OFF
 build-release: cmake --build --preset windows-msvc-release -j 24
+test-governance: ctest --preset windows-msvc-product --repeat until-pass:2 -j 24 -R ^governance\.
 test-product: ctest --preset windows-msvc-product --repeat until-pass:2 -j 24
