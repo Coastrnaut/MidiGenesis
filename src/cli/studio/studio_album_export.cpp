@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -56,6 +57,7 @@ namespace {
 inline constexpr const char* kExportManifestSchema = "mg.studio.export_manifest/1";
 inline constexpr const char* kAnalyzeSchema = "mg.studio.analyze/1";
 inline constexpr const char* kMetricsSchema = "mg.studio.metrics/1";
+inline constexpr const char* kSmfRoundtripSchema = "mg.studio.smf_roundtrip_metrics/1";  // MG-1871
 inline constexpr const char* kSongStem = "song";
 constexpr std::size_t kMaxSeeds = 100;
 constexpr std::size_t kMaxAlbumFileBytes = 64u * 1024u;
@@ -604,7 +606,59 @@ Result<Json> cmdAnalyze(Invocation& inv) {
     return j;
 }
 
+// MG-1871: a metric value as the round-trip block writes it (null when unknown, never 0) and as its table prints it.
+Json valueJson(const analysis::MetricValue& v) { return known(v) ? Json(v.value) : Json(); }
+std::string tableCell(const analysis::MetricValue& v) {
+    if (!known(v)) return "unknown";
+    char buf[64];
+    std::snprintf(buf, sizeof buf, "%.6g", v.value);
+    return buf;
+}
+
+// MG-1871: the song written as `studio export --format mid` writes it (no song marks, mark or licence), read back with the
+// reader of `--input FILE.mid`, and every registered metric of both songs side by side. Diagnostic, not quality.
+Result<Json> smfRoundtripBlock(const Composition& score) {
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(score, midi::SmfExportVersion::V3));
+    auto reread = ws::readLegacyMidiBytes(bytes, "song.mid");
+    if (!reread.ok()) return Result<Json>::fail(reread.error().code, "the round-trip MIDI file could not be read back: " + reread.error().message);
+    const auto before = analysis::registryReport(score);
+    const auto after = analysis::registryReport(reread->envelope.score);
+    std::map<std::string, const analysis::MetricValue*> afterById;
+    for (const auto& v : after.values) afterById[v.id] = &v;
+    Json rows = Json::array();
+    Json table = Json::array();
+    table.push("metric | original | re-read | changed");
+    std::uint64_t changedCount = 0;
+    analysis::MetricValue unknownValue{};  // a metric the re-read report lacks counts as unknown
+    unknownValue.unknown = true;
+    for (const auto& o : before.values) {
+        const auto it = afterById.find(o.id);
+        const analysis::MetricValue& r = it == afterById.end() ? unknownValue : *it->second;
+        const bool changed = known(o) != known(r) || (known(o) && known(r) && o.value != r.value);
+        changedCount += changed ? 1 : 0;
+        Json row = Json::object();
+        row["id"] = o.id;
+        row["original"] = valueJson(o);
+        row["reread"] = valueJson(r);
+        row["changed"] = Json(changed);
+        rows.push(row);
+        table.push(o.id + " | " + tableCell(o) + " | " + tableCell(r) + " | " + (changed ? "changed" : ""));
+    }
+    Json b = Json::object();
+    b["schema"] = kSmfRoundtripSchema;
+    b["interpretation"] = analysis::kMetricInterpretation;
+    b["smf_bytes"] = Json(static_cast<std::uint64_t>(bytes.size()));
+    b["smf_sha256"] = sha256Hex(std::string(bytes.begin(), bytes.end()));
+    b["changed_count"] = Json(changedCount);
+    b["rows"] = rows;
+    b["table"] = table;
+    return b;
+}
+
 Result<Json> cmdMetrics(Invocation& inv) {
+    const bool roundtrip = inv.params["smf_roundtrip"].asBool();  // MG-1871
+    if (roundtrip && inv.params["seeds"].isString())
+        return Result<Json>::fail("studio.usage.smf_roundtrip", "--smf-roundtrip compares one revision with its MIDI file; leave --seeds out");
     auto a = analysed(inv);
     if (!a.ok()) return Result<Json>(a.error());
     Json values = Json::object();
@@ -642,6 +696,11 @@ Result<Json> cmdMetrics(Invocation& inv) {
         Json s = analysis::seedVarianceToJson(*a->seeds);
         j["seeds"] = s["seeds"];
         j["realisations"] = s["realisations"];
+    }
+    if (roundtrip) {
+        auto block = smfRoundtripBlock(a->snap.envelope.score);
+        if (!block.ok()) return block;
+        j["smf_roundtrip"] = std::move(block).take();
     }
     return j;
 }
@@ -1277,15 +1336,32 @@ CatalogInfo metricsCatalog() {
     const auto pos = params.find("\"all\"");
     const auto end = params.find("\"seeds\"");
     params.erase(pos, end - pos);
+    // MG-1871: --smf-roundtrip, the metrics of the song beside those of its re-read Standard MIDI File.
+    params.erase(params.size() - 2);
+    params += R"js(, "smf_roundtrip": {"type": "boolean", "description": "also write the song as the MIDI file studio export --format mid writes, read it back as --input FILE.mid does, and list every metric of both side by side (not with --seeds)"}}})js";
     c.params = schemaOf(params.c_str());
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "interpretation", "source", "registry_size", "known", "values", "unknown", "statistic"],
         "properties": {"schema": {"type": "string", "enum": ["mg.studio.metrics/1"]},
         "interpretation": {"type": "string", "enum": ["diagnostic, not quality"]},
         "source": {"type": "object"}, "registry_size": {"type": "integer", "minimum": 0}, "known": {"type": "integer", "minimum": 0},
         "values": {"type": "object", "description": "metric id -> number, or null when unknown (never 0)"},
-        "unknown": {"type": "array", "items": {"type": "string"}}, "statistic": {"type": "string"}}})js");
+        "unknown": {"type": "array", "items": {"type": "string"}}, "statistic": {"type": "string"},
+        "smf_roundtrip": {"type": "object", "required": ["schema", "interpretation", "smf_bytes", "smf_sha256", "changed_count", "rows", "table"],
+            "description": "with --smf-roundtrip (MG-1871): every registered metric of the song and of its re-read MIDI file",
+            "properties": {"schema": {"type": "string", "enum": ["mg.studio.smf_roundtrip_metrics/1"]},
+            "interpretation": {"type": "string", "enum": ["diagnostic, not quality"]},
+            "smf_bytes": {"type": "integer", "minimum": 0}, "smf_sha256": {"type": "string"},
+            "changed_count": {"type": "integer", "minimum": 0},
+            "rows": {"type": "array", "items": {"type": "object", "required": ["id", "original", "reread", "changed"], "properties": {
+                "id": {"type": "string"}, "original": {"type": ["number", "null"]}, "reread": {"type": ["number", "null"]},
+                "changed": {"type": "boolean", "description": "exactly one side unknown, or both known and unequal"}}}},
+            "table": {"type": "array", "items": {"type": "string"}, "description": "header, then one line per row: metric | original | re-read | changed"}}}}})js");
     c.sideEffect = "read";
-    c.examples = {{{"studio", "metrics", "--input", "{song}", "--json"}, 0, "metric id -> value (null when unknown) for the head"}};
+    c.examples = {{{"studio", "metrics", "--input", "{song}", "--json"}, 0, "metric id -> value (null when unknown) for the head"},
+                  {{"studio", "metrics", "--input", "{song}", "--smf-roundtrip", "--json"}, 0,
+                   "every metric of the head beside the same metric of its re-read MIDI file, changed ones marked"},
+                  {{"studio", "metrics", "--input", "{song}", "--seeds", "1", "--smf-roundtrip", "--json"}, 2,
+                   "--smf-roundtrip with --seeds is refused with studio.usage.smf_roundtrip"}};
     return c;
 }
 

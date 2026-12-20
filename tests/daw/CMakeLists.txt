@@ -62,3 +62,13 @@ set_tests_properties(daw.reaper_template_config PROPERTIES TIMEOUT 120 LABELS da
 add_test(NAME daw.reaper_script_loops COMMAND "${CMAKE_COMMAND}"
     "-DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/../tools/daw/reaper_import_check.lua" -P "${MG_DAW_TESTS}/ReaperScriptLoops.cmake")
 set_tests_properties(daw.reaper_script_loops PROPERTIES TIMEOUT 120 LABELS daw PASS_REGULAR_EXPRESSION "reaper_script_loops: OK")
+
+# MG-1871: `studio metrics --smf-roundtrip` lists every metric of the song beside its re-read MIDI file; both columns
+# are checked against independent `studio export` and `studio metrics` runs, and a planted self-comparison is caught.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME daw.smf_roundtrip_metrics_table COMMAND "${CMAKE_COMMAND}"
+        "-DSTUDIO=$<TARGET_FILE:midigenesis_studio_core>" "-DPLAN=${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl"
+        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_smf_roundtrip_metrics" -P "${MG_DAW_TESTS}/SmfRoundtripMetrics.cmake")
+    set_tests_properties(daw.smf_roundtrip_metrics_table PROPERTIES TIMEOUT 300 LABELS daw
+        PASS_REGULAR_EXPRESSION "smf_roundtrip_metrics: OK \\([0-9]+ metrics, [1-9][0-9]* changed, planted self-comparison caught\\)")
+endif()

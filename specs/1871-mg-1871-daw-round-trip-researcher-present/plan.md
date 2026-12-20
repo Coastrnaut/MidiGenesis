@@ -44,8 +44,8 @@ specs/1871-mg-1871-daw-round-trip-researcher-present/   spec, plan, research, da
 include/midigenesis/workspace/legacy_import.h   # + readLegacyMidiBytes(bytes, fileName, open)
 src/workspace/legacy_import.cpp                 # Midi case factored into readLegacyMidiBytes; readLegacy calls it
 src/cli/studio/studio_album_export.cpp          # cmdMetrics --smf-roundtrip, catalog param/output/examples
-tests/cli/studio/smf_roundtrip_metrics.cmake    # new test driver
-tests/cli/CMakeLists.txt                        # registers daw.smf_roundtrip_metrics_table
+tests/daw/SmfRoundtripMetrics.cmake             # new test driver
+tests/daw/CMakeLists.txt                        # registers daw.smf_roundtrip_metrics_table
 tests/resources/generated/reference/cli/command-catalog.md, cli-reference.md   # regenerated
 tests/resources/generated/reference/interfaces/interface-index.json           # regenerated (new schema literal)
 ```
