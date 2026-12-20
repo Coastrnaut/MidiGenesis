@@ -16,6 +16,14 @@ top_p, top_k, seed and max tokens as `requested` with the value sent or `provide
 the weights SHA-256 from a file or a server-reported hash; the runtime name and version; each runtime field `known` or
 `unavailable` with a reason, never left out. Only the context length is missing.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Should the context length be an optional extra field in schema 1, or a required field under a new schema version? → A: Required field, schema 2; schema 1 records still read with the field unavailable ("not recorded by schema 1"). An optional field would let a record leave it out, which AC-7 forbids.
+- Q: Which routes count as cloud for the context length? → A: Every route that is not the local compatible route (the Claude API and the Claude Code CLI routes); they record the cloud reason, as for the weights and runtime fields.
+- Q: Which context length does the local route record when its settings hold one? → A: The value in its connection settings at send time (source `settings`), the one the route uses for its own size checks; 0 or less means unknown and gives unavailable.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The record names the context length the local call ran with (Priority: P1)
