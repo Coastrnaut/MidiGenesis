@@ -1,7 +1,10 @@
 // MG-3662: see include/midigenesis/ai/cli_usage_reader.h.
 #include "midigenesis/ai/cli_usage_reader.h"
+#include "midigenesis/core/platform.h"
 
+#include <cctype>
 #include <charconv>
+#include <ctime>
 
 namespace mg::ai {
 
@@ -88,7 +91,7 @@ bool runReadingDue(const std::optional<UsageReading>& last, std::int64_t now) {
 }
 
 Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional<std::int64_t> delivered,
-                   const std::vector<std::string>& apiKeyNames) {
+                   const std::vector<std::string>& apiKeyNames, const std::string& rawFile) {
     JsonObject o{{"schema", Json(std::string(kUsageLogSchema))}, {"at", Json(at)}, {"source", Json(std::string(kUsageReaderSource))}};
     if (r) {
         o["ok"] = Json(true);
@@ -104,9 +107,69 @@ Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional
             for (const auto& n : apiKeyNames) names.push_back(Json(n));
             o["api_key_variables"] = Json(std::move(names));
         }
+        if (!rawFile.empty()) o["raw_file"] = Json(rawFile);  // MG-3773
     }
     if (delivered) o["delivered"] = Json(*delivered);
     return Json(std::move(o));
+}
+
+namespace {
+bool tokenChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '-'; }
+bool emailLocalChar(char c) { return tokenChar(c) || c == '.' || c == '+'; }
+bool domainChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == '.'; }
+}  // namespace
+
+std::string maskUsageReport(std::string_view report) {
+    const bool cut = report.size() > kUsageRawCapBytes;
+    const std::string_view text = cut ? report.substr(0, kUsageRawCapBytes) : report;
+    std::string out;
+    out.reserve(text.size());
+    std::size_t i = 0;
+    while (i < text.size()) {
+        // An e-mail address: local part, '@', a domain holding a dot.
+        if (emailLocalChar(text[i])) {
+            std::size_t j = i;
+            while (j < text.size() && emailLocalChar(text[j])) ++j;
+            if (j < text.size() && text[j] == '@') {
+                std::size_t k = j + 1;
+                while (k < text.size() && domainChar(text[k])) ++k;
+                const std::string_view domain = text.substr(j + 1, k - j - 1);
+                if (domain.find('.') != std::string_view::npos && domain.front() != '.' && domain.back() != '.') {
+                    out += "[email]";
+                    i = k;
+                    continue;
+                }
+            }
+        }
+        // A token-shaped run.
+        if (tokenChar(text[i])) {
+            std::size_t j = i;
+            bool letter = false, digit = false;
+            while (j < text.size() && tokenChar(text[j])) {
+                letter = letter || std::isalpha(static_cast<unsigned char>(text[j]));
+                digit = digit || std::isdigit(static_cast<unsigned char>(text[j]));
+                ++j;
+            }
+            const std::string_view run = text.substr(i, j - i);
+            if (run.rfind("sk-", 0) == 0 || (run.size() >= 24 && letter && digit)) {
+                out += "[token]";
+            } else {
+                out += run;
+            }
+            i = j;
+            continue;
+        }
+        out += text[i++];
+    }
+    if (cut) out += "\n[cut at 64 KiB]\n";
+    return out;
+}
+
+std::string usageRawFileName(std::int64_t at) {
+    const std::tm tm = platform::utcCalendar(static_cast<std::time_t>(at));
+    char buf[32];
+    std::strftime(buf, sizeof buf, "%Y%m%dT%H%M%SZ", &tm);
+    return std::string("usage-raw-") + buf + ".txt";
 }
 
 }  // namespace mg::ai
