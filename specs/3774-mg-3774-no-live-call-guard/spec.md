@@ -11,6 +11,15 @@
 the owner's subscription). Every live model route refuses while `MG_NO_LIVE_CALLS=1` is set; CTest sets it for every
 test; the usage reader accepts only the literal `/usage` argument and never passes through a shell.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Does the provider factory need its own check, in addition to the transport and the program launcher? → A: No separate refusal; every provider the factory builds sends through the transport or the launcher, so those two are the single choke points. A test builds live providers through the factory under the switch and sees `provider.live_refused` (FR-012).
+- Q: Is the tool-bridge client of the paid runs (the CLI tool loop that starts Claude Code itself) covered? → A: Yes; its own program start applies the same launcher rule before starting (FR-001).
+- Q: What happens to a test that points a local provider at a loopback port with nothing listening (the "LM Studio not running" cases)? → A: Under the switch it is refused with `provider.live_refused` unless the test registers that port as a planted stand-in; tests whose assertions depend on the connection error register the port (FR-003).
+- Q: Which value turns the switch on? → A: Exactly `1`; any other value or absence means off (Edge Cases, FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A probe or test can never reach a real model (Priority: P1)
@@ -121,7 +130,7 @@ count and records as before this feature; set refuses at the first live step (mo
 ### Functional Requirements
 
 - **FR-001**: With `MG_NO_LIVE_CALLS=1`, the Claude Code program launcher (sends, the factory and studio usage reader,
-  and the program version probe) MUST refuse before starting any process unless the program file is a planted stand-in,
+  the program version probe, and the paid-run tool-bridge client's own program start) MUST refuse before starting any process unless the program file is a planted stand-in,
   with failure code `provider.live_refused`.
 - **FR-002**: With `MG_NO_LIVE_CALLS=1`, the provider transport (Claude API, compatible HTTPS, local LM Studio HTTP,
   local model listing and detection) MUST refuse before any name lookup or connection object unless the target is a
@@ -149,6 +158,9 @@ count and records as before this feature; set refuses at the first live step (mo
   records, consent or credential handling.
 - **FR-011**: The guard's rule (when the guard is on, what a stand-in is, the refusal text) MUST live in the Qt-free core
   so every front end uses one rule; the core still links no Qt.
+
+- **FR-012**: Providers built by the provider factory MUST be covered by the transport and launcher rule; no live
+  provider has a path around them.
 
 ### Key Entities
 
