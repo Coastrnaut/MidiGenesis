@@ -13,6 +13,21 @@ report view lists the same rewrites as export_report.json, item for item. AC-6: 
 register check's result with a one-line explanation beside the success message. AC-7: a chord whose top-voice accent is
 lost in export is listed with its bar.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Answered with documented, reversible defaults (autonomous run).
+
+- Q: Which grid gives the ramp's spacing when snap is off? → A: One beat, the spacing the lane already uses without snap.
+- Q: How big must the velocity gap be for a "top-voice accent"? → A: At least 10 steps above the loudest other note of the
+  chord (a smaller gap is ordinary voicing balance).
+- Q: Which kinds are cosmetic? → A: key_change, chord_symbol and muted_track only; everything else, and any unknown kind,
+  is audible.
+- Q: Where is the studio's export report view? → A: The bundle export's status message: its tool tip and accessible
+  description list every row (one per item), and the window keeps the rows for the last export.
+- Q: Does the register check stop an export? → A: No; it is reported only, beside the success line.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Draw an even controller ramp (Priority: P1)
