@@ -71,6 +71,7 @@ private slots:
     void enterSelectsFindingPair();
     void shiftF10NoteMenu();
     void pasteModes();
+    void scopedUndo();
 };
 
 void TestLayeredRollInteract::enterSelectsFindingPair() {
@@ -205,6 +206,35 @@ void TestLayeredRollInteract::pasteModes() {
     QCOMPARE(r.view.pasteMode(), PasteMode::Insert);
     QTest::keyClick(&r.view, Qt::Key_V, Qt::ControlModifier | Qt::AltModifier);
     QCOMPARE(r.view.pasteMode(), PasteMode::Merge);
+}
+
+// MG-1576: Ctrl+Alt+Z undoes the latest Soprano change only; the later Bass change stays; one document step that one
+// ordinary undo reverses. The document's scoped undo picks the latest step that touched the scope. (Conflicts are
+// covered by backlog.cap_0204.ac04_scoped_undo_keeps_independent_changes.)
+void TestLayeredRollInteract::scopedUndo() {
+    Rig r;
+    QVERIFY(r.doc.apply(QStringLiteral("Raise soprano"), [&](Composition& c) { c.tracks[0].notes[1].pitch = 71; return okStatus(); }));
+    QVERIFY(r.doc.apply(QStringLiteral("Louder bass"), [&](Composition& c) { c.tracks[1].notes[0].velocity = 120; return okStatus(); }));
+    const std::string withBoth = toJson(r.doc.comp()).dump();
+    QCOMPARE(r.view.scopedUndoScope().tracks, std::vector<StableId>{r.S});
+    QVERIFY(!r.view.scopedUndoScope().bars);
+    QSignalSpy changed(&r.doc, &gui::StudioDocument::changed);
+    QTest::keyClick(&r.view, Qt::Key_Z, Qt::ControlModifier | Qt::AltModifier);
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(r.doc.comp().tracks[0].notes[1].pitch, 67);       // Soprano back
+    QCOMPARE(r.doc.comp().tracks[1].notes[0].velocity, 120);   // the later Bass change kept
+    QVERIFY2(r.view.statusText().contains(QStringLiteral("Undo Raise soprano in Soprano")), qPrintable(r.view.statusText()));
+    r.doc.undo();
+    QCOMPARE(toJson(r.doc.comp()).dump(), withBoth);
+    // A later edit of the same note: refused, nothing changes.
+    QVERIFY(r.doc.apply(QStringLiteral("Soften soprano"), [&](Composition& c) { c.tracks[0].notes[1].velocity = 40; return okStatus(); }));
+    QVERIFY(r.doc.apply(QStringLiteral("Bass again"), [&](Composition& c) { c.tracks[1].notes[1].velocity = 110; return okStatus(); }));
+    QString message;
+    mg::roll::UndoScope scope{{r.S}, std::nullopt};
+    QVERIFY(r.doc.undoScoped(scope, &message));
+    QVERIFY(message.contains(QStringLiteral("Soften soprano")));
+    QCOMPARE(r.doc.comp().tracks[0].notes[1].velocity, 90);
+    QCOMPARE(r.doc.comp().tracks[1].notes[1].velocity, 110);
 }
 
 MG_QTEST_MAIN(test_layered_roll_interact, TestLayeredRollInteract)

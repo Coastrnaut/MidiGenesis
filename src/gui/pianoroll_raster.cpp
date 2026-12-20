@@ -1199,6 +1199,29 @@ bool LayeredRollWidget::copySelection() {
     return true;
 }
 
+UndoScope LayeredRollWidget::scopedUndoScope() const {
+    UndoScope scope;
+    const StableId active = gesture_.activeTrack();
+    if (active == 0) return scope;
+    scope.tracks.push_back(active);
+    if (!song_) return scope;
+    int first = 0, last = 0;
+    for (const auto& sel : gesture_.selection()) {
+        if (sel.trackId != active) continue;
+        for (const auto& t : song_->tracks) {
+            if (t.id != active) continue;
+            for (const auto& n : t.notes) {
+                if (n.id != sel.noteId) continue;
+                const int bar = song_->timeMap.tickToBar(n.start).bar + 1;
+                first = first == 0 ? bar : std::min(first, bar);
+                last = std::max(last, bar);
+            }
+        }
+    }
+    if (first > 0) scope.bars = std::pair{first, last};
+    return scope;
+}
+
 void LayeredRollWidget::setPasteMode(PasteMode mode) {
     pasteMode_ = mode;
     statusText_ = tr("Paste mode: %1.").arg(QString::fromLatin1(pasteModeName(mode).data(), int(pasteModeName(mode).size())));
@@ -1535,6 +1558,11 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     }
     if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter) && e->modifiers().testFlag(Qt::ControlModifier)) {
         handle(gesture_.createAtCursor(*scene_, vp_));
+        return;
+    }
+    // MG-1576: Ctrl+Alt+Z undoes the latest change to the active track (or the bars of its selected notes) only.
+    if (e->key() == Qt::Key_Z && e->modifiers() == (Qt::ControlModifier | Qt::AltModifier)) {
+        emit scopedUndoRequested();
         return;
     }
     // MG-3777: Ctrl+Alt+V cycles the paste mode (merge -> replace -> insert).

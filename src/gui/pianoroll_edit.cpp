@@ -37,6 +37,17 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
     connect(view_, &LayeredRollWidget::isolateBarsRequested, this, &LayeredRollEditor::toggleBarIsolation);
     connect(view_, &LayeredRollWidget::isolationEndRequested, this, &LayeredRollEditor::endIsolation);
     connect(doc_, &StudioDocument::projectOpened, this, &LayeredRollEditor::endIsolation);  // never carried to another song
+    // MG-1576: passage and track undo from the roll; the result or the refusal is announced in the status text.
+    connect(view_, &LayeredRollWidget::scopedUndoRequested, this, [this] {
+        QString message;
+        const mg::roll::UndoScope scope = view_->scopedUndoScope();
+        if (scope.tracks.empty()) {
+            view_->showStatus(tr("No active track to undo in."));
+            return;
+        }
+        if (doc_->undoScoped(scope, &message)) view_->showStatus(tr("%1 (one undo step).").arg(message));
+        else view_->showRefusal(mg::Error{doc_->lastErrorCode().toStdString(), message.toStdString()});
+    });
     connect(view_, &LayeredRollWidget::quantizeRequested, this, &LayeredRollEditor::quantizeFromView);
     connect(view_, &LayeredRollWidget::quantizeApplyRequested, this, [this] {
         const QString what = preview_ ? QString::fromStdString(preview_->summary()) : QString();
