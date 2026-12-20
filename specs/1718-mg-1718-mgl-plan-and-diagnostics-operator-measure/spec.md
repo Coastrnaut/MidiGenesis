@@ -107,6 +107,8 @@ validate: status intact, 2 unchained rows, 1 chained row, exit success.
 - A workspace with no audit rows: status `empty`, no problem.
 - A row whose stored chain value is not 64 lowercase hex characters: broken at that row.
 - Two rows swapped (content of seq 2 and 3 exchanged): broken at seq 2.
+- A failed upgrade to the new schema: the migration runs in the existing single migration transaction, so a failure
+  leaves the workspace at its previous version with every row unchanged (the existing migration rule).
 - An older unchained row linked after the upgrade: still unchained, no link value, not a problem.
 - Only the last row edited: broken at the last row (each row's own value covers its content, not only the next row).
 - The text output (without --json) names the status in one line ("audit chain: intact, 3 chained rows" or "audit chain:
@@ -131,7 +133,7 @@ validate: status intact, 2 unchained rows, 1 chained row, exit success.
   after a chained row, its link value does not match its link fields (or is missing or present without a link), or its
   stored value is not 64 lowercase hex characters.
 - **FR-007**: A broken chain MUST add one problem starting `audit_chain_broken:` that names the seq, so validate exits with
-  the existing validation failure code; an intact or empty chain adds no problem.
+  the existing validation failure code (exit code 5); an intact or empty chain adds no problem.
 - **FR-008**: `validate --json` MUST add an `auditChain` object with `status`, `chained`, `unchained` and, when broken,
   `brokenAt` (seq) and `reason`; the text output MUST add one plain line with the same status.
 - **FR-009**: Validation MUST remain read-only: it never repairs, rewrites or re-chains rows.
