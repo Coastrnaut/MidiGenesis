@@ -559,7 +559,7 @@ if(MIDIGENESIS_BUILD_QT)
     set_target_properties(test_r6_spend_safety PROPERTIES AUTOMOC ON)
     mg_apply_flags(test_r6_spend_safety)
     add_test(NAME gui.r6_composer_respects_session_limits COMMAND mg_studio_tests test_r6_spend_safety limitCostRefusedBeforeSending
-             limitRequestsHoldsExactly limitUnlimitedControl flowChainUsesStricterLimits saveFailurePausesComposer)
+             limitRequestsHoldsExactly limitUnlimitedControl flowChainUsesStricterLimits saveFailurePausesComposer limitViewsReadNoLiveRun)
     add_test(NAME gui.r6_cost_panel_shows_spend COMMAND mg_studio_tests test_r6_spend_safety costPanelShowsSummedSpend
              costPanelUncertainAfterReopen costPanelKeyboardAndNames)
     set_tests_properties(gui.r6_composer_respects_session_limits gui.r6_cost_panel_shows_spend PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300
@@ -762,7 +762,7 @@ if(MIDIGENESIS_BUILD_QT)
         TOOL $<TARGET_FILE:mg_studio_tests> TOOL_ARGS ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl" --runs 3
         ARGS check --runs 3
         PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" TIMEOUT 300)
-    set_tests_properties(ux.usability_baseline PROPERTIES RESOURCE_LOCK qt-offscreen ENVIRONMENT
+    set_tests_properties(ux.usability_baseline PROPERTIES RUN_SERIAL ON RESOURCE_LOCK qt-offscreen ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-394: Studio 2.0 first-song journey (Simple mode) after project setup, <= 3 primary actions, 3 stable runs.
     # Separate tool mode so the committed classic baseline above is unchanged. Automated measurement, not user research.
