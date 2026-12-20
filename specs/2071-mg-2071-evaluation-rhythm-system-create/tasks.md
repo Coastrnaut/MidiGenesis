@@ -15,16 +15,16 @@
 
 **Independent test**: `drum_idioms_check ac1` over seeds 1..8 of the trap profile request.
 
-- [ ] T003 [US1] Write case ac1 in tests/generators/drum_idioms_check.cpp: for every section with a following section and closed/pedal hats in a Drums track, the last beat holds exactly 8 closed-hat onsets on the 32nd grid and no other closed/pedal hat; the last section's last beat has no roll; determinism (same seed, same bytes)
+- [ ] T003 [US1] Write case ac1 in tests/core_standalone/drum_idioms_check.cpp: for every section with a following section and closed/pedal hats in a Drums track, the last beat holds exactly 8 closed-hat onsets on the 32nd grid and no other closed/pedal hat; the last section's last beat has no roll; determinism (same seed, same bytes)
 - [ ] T004 [US1] Implement the trap roll step in src/generators/song.cpp after the MG-2024 shared-section copy (contract: "8 closed hats are added at end - beat + k * beat/8 (k = 0..7)", velocities rising 60..102)
 
 ## Phase 4: User Story 2 - Lo-fi swing pin (P2)
 
-- [ ] T005 [P] [US2] Write case ac2 in tests/generators/drum_idioms_check.cpp: drum onsets on the second sixteenth of an eighth pair across seeds 1..8 give first/second in 1.1..1.3 (at least one pair), and the preset's groove template (swing_16th at 0.25) gives a ratio in the same range
+- [ ] T005 [P] [US2] Write case ac2 in tests/core_standalone/drum_idioms_check.cpp: drum onsets on the second sixteenth of an eighth pair across seeds 1..8 give first/second in 1.1..1.3 (at least one pair), and the preset's groove template (swing_16th at 0.25) gives a ratio in the same range
 
 ## Phase 5: User Story 3 - Lo-fi late beat-2 snare (P2)
 
-- [ ] T006 [US3] Write case ac3 in tests/generators/drum_idioms_check.cpp: every snare near beat 2 is late by ticksPerBeat/32, every snare near beat 4 is exactly on the beat, at least one of each over seeds 1..8
+- [ ] T006 [US3] Write case ac3 in tests/core_standalone/drum_idioms_check.cpp: every snare near beat 2 is late by ticksPerBeat/32, every snare near beat 4 is exactly on the beat, at least one of each over seeds 1..8
 - [ ] T007 [US3] Implement the late beat-2 snare step in src/generators/song.cpp ("every snare (GM 38 or 40) ... exactly on beat 2 moves by ticksPerBeat/32" in 4-beat simple-metre bars)
 
 ## Phase 6: Polish

@@ -40,7 +40,7 @@ the report gains one note. Shared drum engines (`rhythm_arrangement.cpp`) are no
 ```text
 src/generators/song.cpp                         # the two steps + metadata/report note
 src/generators/genre_profiles.cpp               # trap and lofi_hiphop band rows re-measured (if they move)
-tests/generators/drum_idioms_check.cpp          # new: ac1 ac2 ac3
+tests/core_standalone/drum_idioms_check.cpp          # new: ac1 ac2 ac3
 tests/generators/CMakeLists.txt                 # registers backlog.cap_0477a.* tests
 tests/cli/expected/presets_unchanged_mg3743/hashes.txt  # two lines re-recorded
 tests/cli/presets_unchanged.cmake               # header note naming the MG-2071 version change
