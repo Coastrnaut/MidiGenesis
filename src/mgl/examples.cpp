@@ -139,7 +139,7 @@ std::string modelReference() {
          "  theme (SEQUENTIAL: each a scale step further). `THEME T { METER 4/4; ... }` names the theme's own\n"
          "  meter, so a section in 3/4 regroups its bars.\n";
     r += "- `GENRE POP` (an id of `midigenesis presets`) fills missing ENGINE and INSTRUMENT.\n";
-    r += "- `STYLE LOFI` (a free word) is recorded and changes no note.\n";
+    r += "- `STYLE LOFI` (a free word) changes no note.\n";
     r += "- CADENCE (checked against the chords) shapes ENGINE notes at the goal bar's last chord: melody arrival and\n"
          "  approach, bass roots, top voice of chords and pads. VOICING changes no note (warning `mgl.compile.no_effect`, as for\n"
          "  any directive that cannot act). FOLLOW on ENGINE tracks and FOLLOW TRACK are recorded only (with a note). Prefer the\n"

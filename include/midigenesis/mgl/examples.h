@@ -29,7 +29,10 @@ struct ModelExample {
 // f528bf979dcfaad7a4c6e84d5c3878a2a7401c0f2f615de872775d06ded9ac67): the GENRE rule says GENRE fills open tracks
 // (note mgl.compile.genre_default); replaced
 // 47cfa35cdb5c4dfdce7ebaee8c9236545020e5d31ad69d2d45cf0da0f5008e1b (schema revision 7 text; GENRE "changes no note").
-inline constexpr const char* kModelReferenceSha256 = "9514885827ad69351f8afe79078f54c280f3a12c81ae356b59c31a6f3dc99ea9";
+// MG-1959 (STYLE in the statement order and one STYLE rule line, schema revision 8) trimmed in integ/batch-1220d so the composed
+// plan prompt v3 stays within its 13,600-byte budget (the STYLE line says only that it changes no note); replaced
+// 9514885827ad69351f8afe79078f54c280f3a12c81ae356b59c31a6f3dc99ea9 (the branch text, 8 bytes over the budget).
+inline constexpr const char* kModelReferenceSha256 = "8523eaa4f1088fa3c736dbe69e4154921a6103d810a4e1e2039a06d70dca6bc5";
 
 const std::vector<ModelExample>& modelExamples();
 std::string modelReference();
