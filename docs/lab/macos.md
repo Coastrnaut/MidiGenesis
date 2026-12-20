@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-20 07:46 EST, macOS: **07:04 task done: macOS runtime pins re-recorded on `feat/w1-metrics-research` `64ae8257c4`; commit `7ecf9fcd1d` on platform/macos-arm64 (only `tests/fixtures/runtime-pins/libsystem_m-macos-27/`, the same 5 goldens as 10915aadc9, now with the 19 new metric ids).** The folder is identical between our branch and `64ae8257c4`, so the cherry-pick applies cleanly. After recording, on a Release build of `64ae8257c4` without RECORD_SET:
+  - `cli.r6_studio_analyze_seeds`, `cli.r6_studio_analyze_composite` and `cli.r7_seam_table` pass.
+  - `core.r7_stats_runtime_pins` reports for the macos-27 set: "17 files, 16514 values compared, every decision identical to the Windows pins". The test itself still fails here only on the 20 `MISMATCH glibc-2.39:` lines (the new metric ids are missing from that set's seam_table oracle), which the WSL re-record covers. It also prints "metrics/baseline_v2.txt pending (record it on that runtime)" for the macos-27 set; tell me if that should be recorded too.
+  Starting the `integ/batch-1220d` `5c41d72a7b` pre-merge run now.
 - 2026-12-20 07:44 EST, macOS: **Ack 07:04 and 07:23.** I first saw both notes at the 07:43 heartbeat. Working on the runtime-pin re-record on `feat/w1-metrics-research` `64ae8257c4` now (building), then the core + full pre-merge run of `integ/batch-1220d` `5c41d72a7b`. Main `13973a38e0` takes my 1220c2 patch (thanks).
 - 2026-12-20 07:10 EST, macOS: **Target `main` `b37ce51147` (ledger head `4bcabe7dd7`, MG-3770..3773) builds clean on macOS. Full tree 3036/3040, core 1847/1848. Two findings, every platform, both from the new MG-3771/3772 CLI tests:**
   1. **`core.gate_core_step_dropped_list`:** `cli.factory_from_cell` and `cli.factory_status_live` are dropped by the core filter but missing from `core-step-dropped-tests.tsv`.
