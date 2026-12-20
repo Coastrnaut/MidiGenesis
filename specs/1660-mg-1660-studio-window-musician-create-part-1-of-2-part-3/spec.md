@@ -78,7 +78,8 @@ silently changes another.
 - **FR-001**: Showing a panel through its command (View > Panels, the Inspector command, or any button that asks for a
   panel) MUST make it visible and focused inside the usable area of a screen.
 - **FR-002**: When the panel floats and none of it lies inside any screen's usable area, the command MUST dock it on
-  its default side of the main window.
+  its default side of the main window and say in the status line "<panel> was outside every screen; it is docked in
+  the window again."
 - **FR-003**: A floating panel that is at least partly on a screen MUST keep its floating position.
 - **FR-004**: Reset layout MUST remove only the current page's saved values for the current level: its panel
   arrangement and folds, and the editor split sizes only when the current page is Edit.
