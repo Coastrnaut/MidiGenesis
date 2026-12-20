@@ -162,6 +162,8 @@ backlog.cap_0186.ac01_techno_hihat_no_collision	same test, same sources, runs in
 backlog.cap_0192.ac06_time_and_edit_locks	same test, same sources, runs in test-release	yes
 backlog.cap_0193.ac04_velocity_ramp_time_vs_note_order	same test, same sources, runs in test-release	yes
 backlog.cap_0193.ac06_new_note_reuses_last_length	same test, same sources, runs in test-release	yes
+backlog.cap_0198.ac03_paste_modes_and_undo	same test, same sources, runs in test-release	yes
+backlog.cap_0198.ac05_shorten_preview_lists_removed_bars	same test, same sources, runs in test-release	yes
 backlog.cap_0199.ac04_zoom_history_back_to_fit	same test, same sources, runs in test-release	yes
 backlog.cap_0199.ac06_trackpad_zoom_anchor	same test, same sources, runs in test-release	yes
 backlog.cap_0199.ac07_transform_preview_reasons	same test, same sources, runs in test-release	yes
