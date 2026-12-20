@@ -203,6 +203,7 @@ add_library(mg_evidence_lib STATIC
     cli_backend.cpp  # MG-1221: backend-fields (cell backend record contract)
     cli_backend_check.cpp  # MG-1222: backend-check (API and CLI cells never pooled)
     lane_switch.cpp  # MG-1220: lane-switch announce|guard
+    history.cpp  # MG-2082: history verify | prov
     status_guard.cpp)  # MG-2084: run-all / run sealed and paid guard
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no

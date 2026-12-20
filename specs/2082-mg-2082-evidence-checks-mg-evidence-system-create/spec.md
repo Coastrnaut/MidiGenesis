@@ -115,7 +115,8 @@ a tampered store is refused.
   (`parent_title_mismatch`) and to appear once (`cycle`). A revision is intact only when it and its whole ancestry pass.
 - **FR-003**: The result (`mg.evidence.history_verify/1`) lists every checked revision in file-name order with its id,
   title, kind, parent, status, `intact` and its problem codes, plus counts and outcome `verified` (all intact) or
-  `failed`. Exit 0 when verified, 5 when failed (`evidence.validation.history`), 3 when the store cannot be listed.
+  `failed`. Exit 0 when verified, 5 when failed (the result is still printed), 3 (`evidence.io.store`) when the store
+  is not a folder.
 - **FR-004**: `mg_evidence history prov --store DIR --title NNN [--out FILE]` exports the title's history as PROV-JSON
   only when FR-001..FR-002 pass for every revision of the title: `prefix` (`mgrev`, `mgart`, `mg` namespaces as URN
   prefixes), `entity` (one per revision with `prov:type` `mg:revision`, `mg:title`, `mg:kind`, `mg:status`; one per

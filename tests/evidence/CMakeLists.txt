@@ -648,3 +648,14 @@ foreach(_mg_sg sealed paid single malformed)
              COMMAND mg_evidence_status_guard_test ${_mg_sg} "${CMAKE_BINARY_DIR}/evidence/status_guard_${_mg_sg}")
     set_tests_properties(evidence.status_guard_${_mg_sg} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+
+# MG-2082: history verify catches a body edit of any stored revision (in place or renamed to its new digest) through
+# the whole ancestry, and history prov exports a verified title as PROV-JSON (planted store; exit code is the verdict).
+add_executable(mg_evidence_history_test "${CMAKE_CURRENT_LIST_DIR}/history/test_history.cpp")
+target_link_libraries(mg_evidence_history_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_history_test)
+add_test(NAME backlog.cap_0484a.ac01_revision_history_tamper_evident
+         COMMAND mg_evidence_history_test tamper "${CMAKE_BINARY_DIR}/evidence/history_tamper")
+add_test(NAME evidence.history_prov COMMAND mg_evidence_history_test prov "${CMAKE_BINARY_DIR}/evidence/history_prov")
+set_tests_properties(backlog.cap_0484a.ac01_revision_history_tamper_evident evidence.history_prov
+                     PROPERTIES LABELS evidence TIMEOUT 300)

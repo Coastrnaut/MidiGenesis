@@ -1,5 +1,6 @@
 // The command table of mg_evidence (cli.h builtinCommands). Order here does not matter: --help sorts by name.
 #include "commands.h"
+#include "history.h"
 
 #include "entries/entry.h"
 #include "journal.h"
@@ -35,6 +36,7 @@ std::vector<Command> builtinCommands() {
     all.push_back(op::opCommand());                                         // MG-956..959 (op.h)
     for (auto& c : op::opToolCommands()) all.push_back(std::move(c));      // MG-963 (op_tools.cpp)
     for (auto& c : hashCommands()) all.push_back(std::move(c));            // hash_commands.cpp
+    for (auto& c : history::historyCommands()) all.push_back(std::move(c));  // MG-2082 (history.cpp)
     for (auto& c : gigaCommands()) all.push_back(std::move(c));            // MG-3709 (giga_commands.cpp)
     for (auto& c : lakhCommands()) all.push_back(std::move(c));            // MG-3704 (lakh_commands.cpp)
     all.push_back(lakhStatsCommand());                                      // MG-3705 (lakh_stats_commands.cpp)
