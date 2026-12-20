@@ -1599,6 +1599,14 @@ if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET mg_repo_check)
             set_property(TEST ${mg_audit_name} APPEND PROPERTY LABELS generated-staleness)  # cmake/regen_generated.cmake
         endif()
     endforeach()
+    # MG-1860: relabelled planned rows and the planned_passed rule; plants a studio row without a command and a planned
+    # row naming a passed feature in a scratch copy of the audit inputs.
+    add_test(NAME backlog.cap_0342.ac01_cover_remaining_studio_action_headle
+        COMMAND ${CMAKE_COMMAND} "-DMG_EXE=$<TARGET_FILE:midigenesis>" "-DMG_WS_EXE=$<TARGET_FILE:midigenesis_ws>"
+            "-DRC_EXE=$<TARGET_FILE:mg_repo_check>" "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/cap_0342_ac01" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/audit/cap_0342_ac01.cmake")
+    set_tests_properties(backlog.cap_0342.ac01_cover_remaining_studio_action_headle PROPERTIES TIMEOUT 180
+        PASS_REGULAR_EXPRESSION "cap_0342 ac01: OK")
 endif()
 
 # MG-683: the Paper v2 plan scripted journeys, command line and MCP, offline from brief to promote; step summaries against
