@@ -14,7 +14,7 @@
   emits `planSectionsChanged()` and, on reaching generate or approve, `adoptedPlanReady(mgl, source)` with the
   generation MGL of the adopted plan (`composer::generationPlanText`). `AiSongFlowPanel` gets a read-only list
   `aiSongPlanSections` ("Plan sections") shown only when rows exist. `StudioShell` connects `adoptedPlanReady` to the
-  plan card's `showProposedPlan` in a new block.
+  plan card's new `showApprovedPlan` (source Accepted: the card says the plan is stored in the song) in a new block.
 - AC-4 is already met by MG-1280 (checkboxes, `adoptAndStart` with the accept list); a new parity test approves in the
   window with each of the four lists and compares the adoption record's decisions and the adopted tempo and metre with
   `orch::planValueDecisions` + `orch::applyPlanValueDecisions` for the same list, the two calls `studio song` makes.
