@@ -36,12 +36,12 @@ MG_TEST_MAIN_ARGS(song_start_core_check, int argc, char** argv) {
     ss << in.rdbuf();
     auto fixture = Json::parse(ss.str());
     CHECK(fixture.ok());
-    auto brief = composer::parseBrief((*fixture)["brief"].dump());
+    auto brief = composer::parseBrief(fixture.value()["brief"].dump());
     CHECK(brief.ok());
-    const std::string recorded = (*fixture)["sha256"].asString();
+    const std::string recorded = fixture.value()["sha256"].asString();
 
     g_case = "recorded_start";
-    const Composition start = composer::songStartState(*brief);
+    const Composition start = composer::songStartState(brief.value());
     CHECK(noteCount(start) == 0);
     CHECK(start.tracks.empty() && start.chords.empty() && start.motifs.empty());
     CHECK(start.sections.size() == 1 && start.sections[0].label == "song" && start.sections[0].bars == 11);
@@ -50,10 +50,10 @@ MG_TEST_MAIN_ARGS(song_start_core_check, int argc, char** argv) {
     const std::string hash = composer::songStateHash(start);
     std::printf("empty-start hash %s (recorded %s)\n", hash.c_str(), recorded.c_str());
     CHECK(hash == recorded);
-    CHECK(composer::checkSongStart(start, *brief).ok());
+    CHECK(composer::checkSongStart(start, brief.value()).ok());
 
     g_case = "deterministic";
-    CHECK(composer::songStateHash(composer::songStartState(*brief)) == hash);
+    CHECK(composer::songStateHash(composer::songStartState(brief.value())) == hash);
 
     g_case = "empty_brief_defaults";
     const Composition bare = composer::songStartState(composer::SongBrief{});
@@ -72,7 +72,7 @@ MG_TEST_MAIN_ARGS(song_start_core_check, int argc, char** argv) {
     n.velocity = 90;
     lead.notes.push_back(n);
     carried.tracks.push_back(lead);
-    auto r1 = composer::checkSongStart(carried, *brief);
+    auto r1 = composer::checkSongStart(carried, brief.value());
     CHECK(!r1.ok() && r1.error().code == "composer.start.carried_notes");
     CHECK(r1.error().message.find("1 notes") != std::string::npos);
     CHECK(composer::songStateHash(carried) != recorded);
@@ -84,13 +84,13 @@ MG_TEST_MAIN_ARGS(song_start_core_check, int argc, char** argv) {
     ch.duration = 1440;
     ch.symbol = "C";
     chords.chords.push_back(ch);
-    auto r2 = composer::checkSongStart(chords, *brief);
+    auto r2 = composer::checkSongStart(chords, brief.value());
     CHECK(!r2.ok() && r2.error().code == "composer.start.carried_material");
 
     g_case = "structure";
-    composer::SongBrief other = *brief;
+    composer::SongBrief other = brief.value();
     other.tempo = 140.0;
-    auto r3 = composer::checkSongStart(composer::songStartState(other), *brief);
+    auto r3 = composer::checkSongStart(composer::songStartState(other), brief.value());
     CHECK(!r3.ok() && r3.error().code == "composer.start.structure");
 
     std::printf("song_start_check: OK (0 notes, hash matches the recorded empty-start hash, 3/3 planted states refused)\n");
