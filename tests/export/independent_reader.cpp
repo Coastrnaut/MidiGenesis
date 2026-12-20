@@ -130,6 +130,26 @@ ScoreReadResult readScoreIndependently(const std::string& xml) {
         if (xml.substr(at, close - at).find("dynamics=") != std::string::npos) ++r.perNoteDynamics;
     }
     r.controllerElements = count(xml, "<pedal") + count(xml, "damper-pedal") + count(xml, "soft-pedal") + count(xml, "<bend");
+    r.divisions = std::atoi(between(xml, "<divisions>", "</divisions>").c_str());
+    int part = -1;
+    for (std::size_t at = 0;;) {
+        const auto p = xml.find("<part id=", at), n1 = xml.find("<note>", at), n2 = xml.find("<note ", at);
+        const auto n = std::min(n1, n2);
+        if (n == std::string::npos) break;
+        if (p < n) { ++part; at = p + 1; continue; }
+        const auto end = xml.find("</note>", n);
+        if (end == std::string::npos) break;
+        const std::string body = xml.substr(n, end - n);
+        ScoreNote sn;
+        sn.part = part;
+        sn.rest = body.find("<rest") != std::string::npos;
+        sn.step = between(body, "<step>", "</step>");
+        sn.alter = std::atoi(between(body, "<alter>", "</alter>").c_str());
+        sn.octave = std::atoi(between(body, "<octave>", "</octave>").c_str());
+        sn.duration = std::atoi(between(body, "<duration>", "</duration>").c_str());
+        r.noteList.push_back(sn);
+        at = end;
+    }
     r.rights = unescape(between(xml, "<rights>", "</rights>"));
     r.aiMark = unescape(between(xml, "<miscellaneous-field name=\"midigenesis-ai-provenance\">", "</miscellaneous-field>"));
     return r;

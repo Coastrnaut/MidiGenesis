@@ -25,6 +25,7 @@ struct SmfReadResult {
 };
 SmfReadResult readSmfIndependently(const std::vector<std::uint8_t>& bytes);
 
+struct ScoreNote { int part = 0; std::string step; int alter = 0, octave = 0, duration = 0; bool rest = false; };
 struct ScoreReadResult {
     int parts = 0, notes = 0;
     int soundTempos = 0;            // <sound tempo="..."> elements
@@ -33,7 +34,9 @@ struct ScoreReadResult {
     int dynamicsMarks = 0;          // <dynamics> elements
     int perNoteDynamics = 0;        // <note ... dynamics="..."> attributes (per-note velocity)
     int controllerElements = 0;     // <pedal>, damper-pedal, soft-pedal, <bend>: what a controller could be written as
-    std::string rights, aiMark;     // <rights>, <miscellaneous-field name="midigenesis-ai-provenance">
+    std::string rights, aiMark;
+    int divisions = 0;              // first <divisions> (all parts share it in these exports)
+    std::vector<ScoreNote> noteList;  // every <note> in file order, part = 0-based <part> index     // <rights>, <miscellaneous-field name="midigenesis-ai-provenance">
 };
 ScoreReadResult readScoreIndependently(const std::string& xml);
 

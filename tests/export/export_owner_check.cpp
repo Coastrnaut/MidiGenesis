@@ -343,6 +343,9 @@ int ramp() {
     CHECK(up.size() == 9 && up.front().tick == 0 && up.back().tick == 960 && up.front().value == 64 && up.back().value == 70);
     CHECK(monotonic(up, true) && evenlySpaced(up, 120));
     CHECK(roll::drawLine(cc11, 0, 64, 960, 70, grid(120)).size() < up.size());
+    // SC-001: 8 value steps over 16 grid steps -> 17 events, equal spacing, no reversal.
+    const auto sc1 = roll::rampLine(cc11, 0, 40, 16 * 120, 48, grid(120));
+    CHECK(sc1.size() == 17 && evenlySpaced(sc1, 120) && monotonic(sc1, true) && sc1.back().value == 48);
     const auto down = roll::rampLine(cc11, 1920, 20, 0, 100, grid(480));  // drawn right to left: falls from 100 to 20
     CHECK(down.size() == 5 && monotonic(down, false) && evenlySpaced(down, 480) && down.front().value == 100 && down.back().value == 20);
     const auto ragged = roll::rampLine(cc11, 0, 0, 1000, 127, grid(480));  // the end off the grid: last step shorter
@@ -541,9 +544,19 @@ int reader(const std::string& work) {
     confirmed.insert("score.musicxml/tempo_change");
     CHECK(score.accents == 0 && listed("score.musicxml", "top_voice_accent"));
     confirmed.insert("score.musicxml/top_voice_accent");
+    // overlapping notes of one key in the first part (the Lead): the song holds two E4s of 2 quarters each, starting a
+    // quarter apart; a written E4 shorter than 2 quarters shows the truncation.
+    {
+        bool shortE4 = false;
+        for (const auto& n : score.noteList)
+            if (n.part == 0 && !n.rest && n.step == "E" && n.alter == 0 && n.octave == 4 && n.duration < 2 * score.divisions) shortE4 = true;
+        CHECK(score.divisions > 0);
+        CHECK(shortE4 == listed("score.musicxml", "overlap_truncated"));
+        if (shortE4) confirmed.insert("score.musicxml/overlap_truncated");
+    }
     // No unlisted drop and no unconfirmed item: every item's (target, kind) is one the reader confirmed, or a kind this
     // reader cannot see in a file (listed in the contract) and then only with a detail.
-    const std::set<std::string> unseen = {"overlap_truncated", "microtiming", "legato"};
+    const std::set<std::string> unseen = {"microtiming", "legato"};  // not planted in this song
     for (const auto& d : items) {
         const std::string key = d.target + "/" + d.kind;
         if (!confirmed.count(key) && !unseen.count(d.kind)) {

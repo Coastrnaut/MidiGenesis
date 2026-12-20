@@ -107,6 +107,8 @@ private slots:
         QVERIFY(first.ok());
         QCOMPARE(asked, 0);  // nothing existed: no confirmation
         QCOMPARE(int(first.value().written.size()), 6);
+        // MG-1533 FR-008: the register check's line beside the success message.
+        QVERIFY(dlg->findChild<QLabel*>("exportStatus")->text().contains("register check: "));
         // Byte-identical to File > Export production MIDI (MG-295) for the same song and name.
         QVERIFY(w.exportProductionMidiTo(ref.path(), "Guided").ok());
         for (const char* f : {"Guided.mid", "stems/01-Keys.mid", "stems/02-Bass.mid", "stems/03-Drums.mid", "stems.json", "daw_import_checklist.md"})
