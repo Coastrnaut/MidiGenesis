@@ -46,6 +46,7 @@ def remove_tree(path):
 
 
 tmp = Path(tempfile.mkdtemp(prefix="mg-runner-fixes-"))
+burners = []  # busy sibling processes of part 2; ended in the finally below even when an assertion fails
 try:
     # The package folder: this checkout's scripts beside the binaries, as mg_offline_experiment installs them.
     pkg = tmp / "package"
@@ -99,7 +100,10 @@ try:
 
     # Three busy sibling processes started before the runner's first call: the runner's own job object must not
     # count them (prototype 3 read 124.8 CPU seconds for 6.5 s elapsed from the containing job).
-    burners = [subprocess.Popen([sys.executable, "-I", "-c", "while True: pass"]) for _ in range(3)]
+    # The runs below fake CPU pressure; the machine's real memory and disk state must not decide them (the test runs in
+    # parallel with the rest of the suite, and a loaded machine stopped the run with "memory pressure" instead).
+    queue_render.capacity = lambda path: None
+    burners += [subprocess.Popen([sys.executable, "-I", "-c", "while True: pass"]) for _ in range(3)]
     # Pressure that never clears and max_wait 0: the run stops with the CPU reason and loses nothing.
     ex.q.Pressure = lambda: FakePressure([True])
     (tmp / "ws-cpu").mkdir()
@@ -167,5 +171,9 @@ try:
     assert p.returncode == 3 and json.loads(p.stdout)["verdict"] == "retained reference", (p.returncode, p.stderr[-400:])
     print("accept.py: contract in --help, MG_BIN_DIR default OK", flush=True)
 finally:
+    for b in burners:
+        if b.poll() is None:
+            b.kill()
+            b.wait()
     remove_tree(tmp)
 print("runner fixes: OK")
