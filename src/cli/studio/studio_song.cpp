@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
+#include <filesystem>
 #include <optional>
 #include <string>
 #include <vector>
@@ -325,6 +326,24 @@ R cmdSongCreate(Invocation& inv) {
     const bool fallbackOffline = prm["fallback"].isString() && prm["fallback"].asString() == "offline";
     if (prm["fallback"].isString() && !fallbackOffline) return fail("studio.usage.fallback", "--fallback takes the value offline");
     const std::string spec = prm["provider"].isString() ? prm["provider"].asString() : std::string("offline");
+    // MG-1715: --lane offline runs the offline stages only; a provider is refused, never switched to. --out-dir DIR writes
+    // DIR/song.mid and DIR/song.mgl at generate. Both checked before anything is saved or sent.
+    const bool offlineLane = prm["lane"].isString();
+    if (offlineLane && prm["lane"].asString() != "offline")
+        return fail("studio.usage.lane", "--lane takes the value offline; nothing was saved");
+    if (offlineLane && spec != "offline")
+        return fail("studio.usage.lane", "--lane offline runs no provider stage; drop --provider " + spec + " or the lane; nothing was saved or sent");
+    std::string outPath = prm["out"].isString() ? prm["out"].asString() : std::string();
+    std::string planOutPath = prm["plan_out"].isString() ? prm["plan_out"].asString() : std::string();
+    if (prm["out_dir"].isString()) {
+        if (!outPath.empty() || !planOutPath.empty())
+            return fail("studio.usage.out_dir", "--out-dir writes song.mid and song.mgl itself; drop --out and --plan-out; nothing was saved");
+        if (untilIdx < stepIndex("generate"))
+            return fail("studio.usage.out_dir", "--out-dir writes the song made at generate; use --until generate or approve; nothing was saved");
+        const std::filesystem::path dir = pathFromUtf8(prm["out_dir"].asString());
+        outPath = pathToUtf8(dir / "song.mid");
+        planOutPath = pathToUtf8(dir / "song.mgl");
+    }
     // MG-1279: --accept-plan-value FIELD (repeatable): take the plan's value for exactly the named conflict fields.
     // Checked before anything is saved or sent; an unknown name is refused, naming it.
     std::vector<std::string> accept;
@@ -404,6 +423,26 @@ R cmdSongCreate(Invocation& inv) {
     }
     int calls = 0;
     auto finish = [&](const std::string& reached, const std::string& outcome) -> R {
+        if (offlineLane) {  // MG-1715
+            Json lane = Json::object();
+            lane["name"] = "offline";
+            Json run = Json::array();
+            for (int i = 0; i <= stepIndex(reached); ++i) run.push(stepNames()[static_cast<std::size_t>(i)]);
+            lane["stages_run"] = run;
+            Json skipped = Json::array();
+            auto skip = [&skipped](const char* stage, const char* reason) {
+                Json e = Json::object();
+                e["stage"] = stage;
+                e["reason"] = reason;
+                skipped.push(e);
+            };
+            skip("provider_plan_request", "the offline lane makes the plan with the built-in offline planner; no provider is asked");
+            skip("provider_plan_repair", "no provider answer to repair; the offline plan is checked by the compiler");
+            skip("role_proposals", "this command makes the song from the plan and runs no role");
+            lane["stages_skipped"] = skipped;
+            lane["outbound_connections"] = 0;
+            out["lane"] = lane;
+        }
         out["step"] = reached;
         out["outcome"] = outcome;
         out["calls"] = calls;
@@ -667,14 +706,14 @@ R cmdSongCreate(Invocation& inv) {
     if (const auto flags = mgl::songFlags(head->envelope.score); !flags.empty()) out["flags"] = mgl::songFlagsJson(flags);  // MG-1982: of the finished song
     if (const std::string mixed = exporter::channelConflictText(head->envelope.score); !mixed.empty()) out["shared_channels"] = mixed;  // MG-3546 amendment 001
     out["specialists"] = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());  // MG-3517
-    if (prm["out"].isString()) {
+    if (!outPath.empty()) {
         const auto smf = midi::writeSmf(midi::compositionToSmf(head->envelope.score));
-        auto w = inv.writeOutput(prm["out"].asString(), std::string(smf.begin(), smf.end()), "mid");
+        auto w = inv.writeOutput(outPath, std::string(smf.begin(), smf.end()), "mid");
         if (!w.ok()) return w;
         out["output"] = w.value();
     }
-    if (prm["plan_out"].isString()) {
-        auto w = inv.writeOutput(prm["plan_out"].asString(), genText.value(), "mgl");
+    if (!planOutPath.empty()) {
+        auto w = inv.writeOutput(planOutPath, genText.value(), "mgl");
         if (!w.ok()) return w;
         out["plan_output"] = w.value();
     }
@@ -770,6 +809,8 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the draft head as SMF after generate"},
     "plan_out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the generation plan MGL after review"},
     "overwrite": {"type": "boolean", "description": "replace existing output files"},
+    "lane": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--lane offline: run the offline stages only and list the skipped provider stages; a provider other than offline, or another value, exits 2 (studio.usage.lane)"},
+    "out_dir": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "--out-dir DIR: write DIR/song.mid and DIR/song.mgl (the generation plan) at generate; not with --out, --plan-out or --until before generate (studio.usage.out_dir)"},
     "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch the draft starts from, default main"}}})js";
 
 const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcome", "draft", "brief_sha256", "seed", "calls", "fallback", "abandoned"],
@@ -791,6 +832,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success; no flag is no proof of a good song"},
     "shared_channels": {"type": "string", "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},
+    "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 
 const char* kStatusParams = R"js({"type": "object", "additionalProperties": false, "properties": {
