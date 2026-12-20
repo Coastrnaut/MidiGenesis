@@ -67,7 +67,8 @@ weights option; the composite names that profile and the source "declared_style"
 - **FR-001a**: A declaration MAY name only a catalogue profile (authored genre, preset or extra catalogue profile); a
   range profile (`range-...`) or the calibrated `industrial-v2` profile is never selected from a declaration.
 - **FR-002**: A profile chosen from a declaration MUST be reported with source `declared_style`, and the report's
-  profile note MUST name which declaration (style or genre) and its value.
+  profile note MUST name which declaration (style or genre) and its value. When the style has no profile and the
+  genre is used, the note MUST also name the unmatched style.
 - **FR-003**: When a declaration is present but names no known profile, the default profile MUST be used with source
   `default`, and the note MUST say that the declared value has no profile.
 - **FR-004**: Every surface that uses the shared rule (`midigenesis analyze`, `studio analyze --composite`, the studio
