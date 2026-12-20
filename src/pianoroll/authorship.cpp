@@ -150,7 +150,7 @@ void AuthorshipTracker::reset() {
 Result<NoteAuthorship> AuthorshipTracker::update(ws::WorkspaceService& service, std::string_view branch, const Composition* shown) {
     // The person's edit not yet stored: unchanged notes keep their stored author, added or changed notes are the person's.
     auto withShown = [&](const NoteAuthorship& stored) -> NoteAuthorship {
-        if (!shown || versions_.empty() || *shown == versions_.back().song) return stored;
+        if (!shown || versions_.empty() || shown->tracks == versions_.back().song.tracks) return stored;
         const auto before = notesOf(versions_.back().song);
         NoteAuthorship out = stored;
         out.notes.clear();
