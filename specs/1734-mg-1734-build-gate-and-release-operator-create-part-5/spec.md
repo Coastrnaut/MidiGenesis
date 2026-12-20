@@ -108,7 +108,8 @@ start log of the stand-in.
   prints a FAIL line naming `midigenesis_studio.exe --smoke-test` with the exit code; and plant a failing CLI
   `--version` and prove the check names it.
 - **FR-005**: The test MUST be CTest `backlog.cap_0270.ac05_packaged_start_smoke`, pass on the line
-  `packaged start smoke: OK`, run offline with no live model or provider call, and be listed in the gate core step's
+  `packaged start smoke: OK` printed only after every check passed (any problem ends the run with a non-zero exit, so
+  the pass line adds nothing to the exit code), have a reviewed test-honesty entry for its script, run offline with no live model or provider call, and be listed in the gate core step's
   dropped list (it is registered in the Qt-free build too and runs in test-release), and be listed in the Windows-only
   test registry with its reason.
 - **FR-006**: The feature MUST NOT change what the shipped programs, the package check or the gate do; the real
