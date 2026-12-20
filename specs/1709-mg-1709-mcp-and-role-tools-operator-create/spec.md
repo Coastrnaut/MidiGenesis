@@ -19,6 +19,21 @@ tools refuse a plan over 262144 characters through their input schema, with the 
 command line reads plans up to 16 MiB and accepts them. A 300 KiB plan therefore passes on one path and fails on the
 other, and the refusal names no limit the operator can act on.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md, reported in the agent's summary.
+
+- Q: Over MCP, should an over-limit plan come back as a tool error result or as a protocol (JSON-RPC) error? → A: A tool
+  error result with the code `mgl.plan_too_large` and the message, like the other MCP refusals of a tool's own rules;
+  a protocol error stays reserved for malformed requests.
+- Q: Does the limit also apply to `midigenesis mgl format --check` and `format --out`? → A: Yes. Every form of
+  `mgl format` reads the plan first and is refused before any check or write.
+- Q: What bound should the MCP input schema of `mgl.validate` and `mgl.format` advertise for `source`? → A: 1048576 (the
+  MCP message limit), with the description stating the 262144-byte plan limit, so the tool itself, not the generic schema
+  check, refuses an over-limit plan with the shared message (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The same large plan gets the same answer on both paths (Priority: P1)
@@ -70,7 +85,10 @@ plan is not refused for size on any of the four calls; the 262145-byte plan is r
 - **FR-005**: MCP MUST return the refusal as a tool error carrying the code and the same message, and MUST NOT fall back to
   the schema checker's generic wording for an over-limit plan that fits in one MCP message.
 - **FR-006**: The limit and the message MUST come from one shared definition used by both paths, so they cannot drift.
-- **FR-007**: The MCP tool descriptions of `mgl.validate` and `mgl.format` MUST state the limit in bytes.
+- **FR-007**: The MCP tool descriptions of `mgl.validate` and `mgl.format` MUST state the limit in bytes; their input
+  schema bound for `source` is the MCP message limit (1048576), so the size refusal comes from the tool (FR-005).
+- **FR-009**: Every form of `midigenesis mgl format` (print, `--check`, `--out`) MUST apply the limit before any check or
+  write.
 - **FR-008**: The test `backlog.cap_0254.ac02_plan_size_limit_parity` MUST run the four calls at the limit and one byte
   over, and fail when one path accepts what the other refuses or when the two messages differ.
 
