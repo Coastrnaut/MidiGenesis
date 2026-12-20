@@ -633,7 +633,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             budget = Json(JsonObject{{"receipt_id", Json("usage:" + sha256Hex(before.dump()))}, {"usage_before", before},
                                      {"usage_source", Json(opt.usage ? (u.reading.source.empty() ? std::string("reader") : u.reading.source)
                                                                      : std::string("entered"))}});
-            if (u.reading.source == "cli-usage-text")  // owner decision 218: the /usage text is the audit source, undocumented
+            // owner decision 218: the /usage text is the audit source, undocumented (MG-3769: the CLI runner's reader too)
+            if (u.reading.source == "cli-usage-text" || u.reading.source == "reader")
                 budget["source_documented"] = Json(false);
         }
         return kGo;
