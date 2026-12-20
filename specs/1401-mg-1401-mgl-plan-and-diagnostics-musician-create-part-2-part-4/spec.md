@@ -63,7 +63,7 @@ A musician (or the in-app AI) writes a plan with `FOLLOW TRACK BASS` on an arpeg
 ### Functional Requirements
 
 - **FR-001**: The compiler MUST report, with the warning `mgl.compile.no_effect` (message naming the construct, location, JSON path, hint), every `FOLLOW TRACK`, every `THEME` beside an `ENGINE` in the same track or `IN` block, and every `FOLLOW HARMONY` on an ENGINE track that names a harmony not used by every section the track plays or that gives `SNAP` or `TRANSPOSE`.
-- **FR-002**: An ENGINE track's `FOLLOW HARMONY` without a mode whose harmony (default `main`) is the harmony of every section the track plays MUST compile with no diagnostic for the FOLLOW.
+- **FR-002**: An ENGINE track's `FOLLOW HARMONY` without a mode whose harmony (default `main`) is the harmony of every section in which the track plays ENGINE material (a section without a HARMONY item plays `main`), and that plays no THEME in any section, MUST compile with no diagnostic for the FOLLOW.
 - **FR-003**: A `PHRASE` that no track plays MUST be reported with the warning `mgl.compile.no_effect` instead of a note.
 - **FR-004**: After this change the only construct reported with `mgl.compile.unrealized` MUST be `GENRE`.
 - **FR-005**: The diagnostic registry entry of `mgl.compile.no_effect` MUST describe it as emitted; the grammar coverage text and grammar export MUST list `mgl.compile.no_effect` where they list the codes of FOLLOW and THEME; generated files are regenerated with their writers.
