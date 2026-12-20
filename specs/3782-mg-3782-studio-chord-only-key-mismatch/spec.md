@@ -17,6 +17,13 @@ no mismatch, or an empty section shows a key].
 - Panels that need music show an empty state "The song has no notes yet." when no track has a note; that rule ignores
   the song's chords, so a chords-only song (for example a chord sketch from a plan) is shown as empty.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Which estimate settings does the row use? → A: The notes-only key estimate with its default settings (the same estimate the adherence report calls "realised key"), so the studio and the command line read the notes the same way.
+- Q: What exact words does a row use? → A: `<span>: declared <key>, estimated <key>` followed by ` - MISMATCH` when flagged; an undefined estimate reads `estimated undefined (no pitched note)` or `estimated undefined (flat pitch-class distribution)`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A chord sketch is not an empty song (Priority: P1)
