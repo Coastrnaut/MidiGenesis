@@ -9,6 +9,8 @@
 #include <QStringList>
 #include <cstdint>
 #include <memory>
+#include <string>
+#include <vector>
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/export/fluidsynth.h"
@@ -80,5 +82,21 @@ std::vector<exporter::SoundFontRights> approvedSoundFonts(const QStringList& man
 // match and it was taken at least 2 s after the modification time; otherwise the file is read again, so an approval
 // always follows the content.
 std::int64_t soundFontFingerprintReads();
+
+// MG-1429: the lossless ways of naming one SoundFont file to a FluidSynth library. The first entry is always the path
+// as given (UTF-8, native separators). On Windows, for a path with a character above code 127, older FluidSynth builds
+// open the bytes with the ANSI code page, so two more spellings may follow: "short path" (the 8.3 name, only when it
+// exists and is pure ASCII) and "system code page" (only when converting it back gives exactly the original path, so
+// no best-fit substitute can name another file). Duplicates are dropped. Linux and macOS: the path as given only.
+struct SoundFontSpelling {
+    QString label;      // "as given", "short path" or "system code page"
+    std::string bytes;  // what the library receives
+};
+std::vector<SoundFontSpelling> soundFontPathSpellings(const QString& path);
+// Probes each spelling in order and returns the first the library loads. When none loads: soundfont.path_encoding for a
+// path with a non-ASCII character (the message names the file and the first such character and suggests a folder with
+// plain letters), else the probe's own error (soundfont.load_failed). Call only for an existing, approved SoundFont.
+Result<SoundFontSpelling> chooseSoundFontSpelling(const exporter::FluidApi& api, const QString& path,
+                                                  const std::vector<SoundFontSpelling>& spellings);
 
 }  // namespace mg::qt

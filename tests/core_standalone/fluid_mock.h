@@ -26,6 +26,7 @@ struct FluidMockState {
     long long frame = 0;
     int liveSynths = 0, liveSettings = 0;
     bool failSfload = false, failSynth = false;
+    bool refuseNonAscii = false;  // MG-1429: like an old build that opens the path with the ANSI code page
     std::string version = "2.6.3-mock";
 };
 inline FluidMockState& mockState() { static FluidMockState s; return s; }
@@ -45,6 +46,9 @@ inline void* newSynth(void*) {
 inline void deleteSynth(void*) { --mockState().liveSynths; }
 inline int sfload(void*, const char* path, int) {
     if (mockState().failSfload) return -1;
+    if (mockState().refuseNonAscii)
+        for (const char* p = path; *p; ++p)
+            if (static_cast<unsigned char>(*p) > 127) return -1;
     mockState().sfloaded.push_back(path);
     return 1;
 }
