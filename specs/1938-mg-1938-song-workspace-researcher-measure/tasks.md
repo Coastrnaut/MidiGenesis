@@ -17,22 +17,22 @@
 
 ## Phase 2: User Story 2 - fault recovery tally (P2)
 
-- [ ] T005 [US2] tests/fault/fault_harness.h: count every helper run that reached its fault point (runToReady and the
+- [x] T005 [US2] tests/fault/fault_harness.h: count every helper run that reached its fault point (runToReady and the
   self-terminating run); `faultTallyCheckEnd(failed)` books a check's faults; `faultTallyWrite(fixture)` writes
   `<fixture> injected=I recovered=R` to the record folder compiled in as MG_FAULT_TALLY_DIR
-- [ ] T006 [US2] In each of tests/fault/test_crash_before_dispatch.cpp, test_crash_after_dispatch.cpp,
+- [x] T006 [US2] In each of tests/fault/test_crash_before_dispatch.cpp, test_crash_after_dispatch.cpp,
   test_crash_after_candidate.cpp, test_crash_during_approval.cpp and test_crash_during_manual_edit.cpp: a `cleanup()`
   slot booking the check with QTest::currentTestFailed() and a `cleanupTestCase()` (or the existing one) writing the
   record; no existing check changed
-- [ ] T007 [US2] tests/fault/fault_tally.cmake: read the five records, print per fixture and the total with the label,
+- [x] T007 [US2] tests/fault/fault_tally.cmake: read the five records, print per fixture and the total with the label,
   fail on a missing record, injected 0 or recovered below injected
-- [ ] T008 [US2] tests/fault_injection.cmake: MG_FAULT_TALLY_DIR on the five fixtures, a clean step
+- [x] T008 [US2] tests/fault_injection.cmake: MG_FAULT_TALLY_DIR on the five fixtures, a clean step
   (FIXTURES_SETUP fault_tally_clean), the five fixtures FIXTURES_SETUP fault_tally and FIXTURES_REQUIRED
   fault_tally_clean, and `backlog.cap_0392.ac01_fault_recovery_tally` FIXTURES_REQUIRED fault_tally
 
 ## Phase 3: Build and run
 
-- [ ] T009 Reconfigure, build mg_core_tests, mg_qt_tests and mg_studio_tests, run both CTest names (Qt offscreen)
+- [x] T009 Reconfigure, build mg_core_tests, mg_qt_tests and mg_studio_tests, run both CTest names (Qt offscreen)
 
 ## Dependencies
 
