@@ -1,7 +1,7 @@
 {
   "baseline_count": 39,
-  "count": 133,
-  "distinct_after_dedup": 129,
+  "count": 152,
+  "distinct_after_dedup": 148,
   "metrics": [
     {
       "baseline": true,
@@ -3726,6 +3726,538 @@
       "units": "share of transitions",
       "unknown_when": "fewer than two sections, or no transition with a pitched note",
       "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: larger register change between consecutive sections, measured from the song's lowest note",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "drum and percussion lanes are excluded; the invariance under transposition holds only within the MIDI range and for pitched lanes (a transposition that clips a note at 0 or 127 changes the value; core.relative_register_metamorphic)",
+        "reference": "no validity check recorded; registry source: original implementation; octave bands counted from the song's lowest pitched note (research ruling MG-1485, 2026-12-19)"
+      },
+      "category": "melody",
+      "confidence": "min(1, compared section pairs / 6)",
+      "direction": "larger register change between consecutive sections, measured from the song's lowest note",
+      "family": "relative_register",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases relative_register_known and relative_register_metamorphic",
+      "formula": "L = lowest pitch of the song's pitched notes (role not drums/percussion, duration > 0); relative band = (pitch - L) div 12; per section, duration-weighted histogram of relative bands of pitched notes starting in it; raw = mean Jensen-Shannon divergence (log2, 0..1) between consecutive sections that contain pitched notes; normalized = raw; invariant under transposition within the MIDI range, pitched lanes only (core.relative_register_metamorphic)",
+      "id": "pitch.relative_register_shift_jsd",
+      "kind": "descriptor",
+      "overlap": "shared-input: pitch.register_shift_jsd",
+      "scope": "section",
+      "source": "original implementation; octave bands counted from the song's lowest pitched note (research ruling MG-1485, 2026-12-19)",
+      "target_range": [
+        0.0,
+        0.3
+      ],
+      "units": "JS divergence (bits, 0..1)",
+      "unknown_when": "fewer than two sections containing pitched notes",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more octave registers, counted from the song's lowest note, sound at the same time",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "drum and percussion lanes are excluded; the invariance under transposition holds only within the MIDI range and for pitched lanes (a transposition that clips a note at 0 or 127 changes the value; core.relative_register_metamorphic)",
+        "reference": "no validity check recorded; registry source: original implementation; octave bands counted from the song's lowest pitched note (research ruling MG-1485, 2026-12-19)"
+      },
+      "category": "arrangement",
+      "confidence": "min(1, pitched notes / 64)",
+      "direction": "more octave registers, counted from the song's lowest note, sound at the same time",
+      "family": "relative_register",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases relative_register_known and relative_register_metamorphic",
+      "formula": "L = lowest pitch of the song's pitched notes (role not drums/percussion, duration > 0); relative band = (pitch - L) div 12; pitched notes sound on [start, start + duration); segments between consecutive note boundaries; o = distinct relative bands sounding; active time T = total length of segments with a sounding note; raw = sum(o x length) / T; normalized = (raw - 1) / 4 clamped; invariant under transposition within the MIDI range, pitched lanes only (core.relative_register_metamorphic)",
+      "id": "texture.relative_register_occupancy",
+      "kind": "descriptor",
+      "overlap": "shared-input: texture.register_occupancy",
+      "scope": "song (pitched tracks, sounding time)",
+      "source": "original implementation; octave bands counted from the song's lowest pitched note (research ruling MG-1485, 2026-12-19)",
+      "target_range": [
+        0.0,
+        0.75
+      ],
+      "units": "octave bands",
+      "unknown_when": "no pitched note",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: parts start notes together more often than the same parts shifted by whole bars",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: original implementation; formula from research ruling MG-2051 (2026-12-19)"
+      },
+      "category": "arrangement",
+      "confidence": "min(1, pairs / 6)",
+      "direction": "parts start notes together more often than the same parts shifted by whole bars",
+      "family": "coordination",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases onset_alignment, range_overlap, late_surprise, hierarchy_depth",
+      "formula": "parts = tracks with at least 8 distinct onsets of notes of positive duration; for an ordered pair (A pitched, B any other part) value = share of A's onsets with a B onset within +-w ticks, w = PPQ / 8; reference = mean of that share over the whole-bar circular shifts of B by k = 1..n-1 bars (n = bars to the last note end; an onset at bar b, offset o moves to bar (b + k) mod n, offset min(o, that bar's length - 1)); excess = value - reference; raw = mean excess over pairs; normalized = (raw + 1) / 2",
+      "id": "texture.onset_alignment_excess",
+      "kind": "descriptor",
+      "overlap": "shared-input: rhythm.cross_track_beat_sync, groove.onset_collision_density",
+      "scope": "part pairs",
+      "source": "original implementation; formula from research ruling MG-2051 (2026-12-19)",
+      "target_range": [
+        0.5,
+        0.8
+      ],
+      "units": "share (-1..1)",
+      "unknown_when": "song shorter than 2 bars; no pair of a pitched part and another part with at least 8 onsets each; more than 16 such parts or 512 bars",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: parts share more of the same pitch range",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: original implementation; formula from research ruling MG-2051 (2026-12-19)"
+      },
+      "category": "arrangement",
+      "confidence": "min(1, pairs / 6)",
+      "direction": "parts share more of the same pitch range",
+      "family": "coordination",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases onset_alignment, range_overlap, late_surprise, hierarchy_depth",
+      "formula": "pitched parts (role not drums/percussion) with notes of positive duration; per unordered pair overlap = max(0, min(maxA, maxB) - max(minA, minB)) / (max(maxA, maxB) - min(minA, minB)), 1 when that joint span is 0; raw = mean over pairs; normalized = raw",
+      "id": "texture.pitch_range_overlap",
+      "kind": "descriptor",
+      "overlap": "shared-input: arrangement.role_separation, arrangement.register_collisions",
+      "scope": "pitched part pairs",
+      "source": "original implementation; formula from research ruling MG-2051 (2026-12-19)",
+      "target_range": [
+        0.0,
+        0.5
+      ],
+      "units": "semitones / semitones (0..1)",
+      "unknown_when": "fewer than two pitched parts with notes",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: the last quarter of the song is less predictable from what came before",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "doubt descriptor until a relations result settles it (research ruling MG-2051 item 5); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; formula from research ruling MG-2051 (2026-12-19); PPM after Pearce 2005 and Pearce and Wiggins 2012 (concept only)"
+      },
+      "category": "melody",
+      "confidence": "min(1, lead notes / 128)",
+      "direction": "the last quarter of the song is less predictable from what came before",
+      "family": "coordination",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases onset_alignment, range_overlap, late_surprise, hierarchy_depth",
+      "formula": "lead line = the melody line of the melody metrics (MG-617: top note per onset of the melody tracks); each pitch event's information content IC = -log2 P from a PPM model over orders 0..3 (interpolated escape method C, P_k(x) = (c(x) + d P_{k-1}(x)) / (t + d), order -1 uniform 1/128, unseen contexts skipped) trained online on the song's earlier events only; n = bars to the last note end, q = ceil(n / 4); early IC = mean over events starting in bars < q, late IC = mean over bars >= n - q; raw = late IC; normalized = min(1, raw / 7); the explanation gives early IC, late - early and predictability = -late IC (doubt descriptor until a relations result settles it, research ruling MG-2051 item 5)",
+      "id": "melody.late_song_surprise",
+      "kind": "descriptor",
+      "overlap": "shared-input: melody.pitch_entropy, melody.motif_recurrence",
+      "scope": "lead line",
+      "source": "original implementation; formula from research ruling MG-2051 (2026-12-19); PPM after Pearce 2005 and Pearce and Wiggins 2012 (concept only)",
+      "target_range": [
+        1.0,
+        4.0
+      ],
+      "units": "bits",
+      "unknown_when": "fewer than 32 lead notes, or no lead event in the first or the last quarter of the bars",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: repetition happens at more levels of the bar hierarchy",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "doubt descriptor until a relations result settles it (research ruling MG-2051 item 5); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; formula from research ruling MG-2051 (2026-12-19)"
+      },
+      "category": "longform",
+      "confidence": "min(1, bars / 32)",
+      "direction": "repetition happens at more levels of the bar hierarchy",
+      "family": "coordination",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases onset_alignment, range_overlap, late_surprise, hierarchy_depth",
+      "formula": "n = bars to the last note end; for block sizes s in {1, 2, 4, 8, 16} bars, full blocks of s bars from bar 0; block content = set of (onset tick - block start tick, pitch) of pitched notes of positive duration starting in the block; a size counts when some block j repeats an earlier non-adjacent block i < j - 1 with Jaccard >= 0.9 (both non-empty); raw = counted sizes (0..5); normalized = raw / 5 (doubt descriptor until a relations result settles it, research ruling MG-2051 item 5)",
+      "id": "form.hierarchy_depth",
+      "kind": "descriptor",
+      "overlap": "shared-input: form.repeated_block_coverage, form.structureness_short",
+      "scope": "bars",
+      "source": "original implementation; formula from research ruling MG-2051 (2026-12-19)",
+      "target_range": [
+        1.0,
+        4.0
+      ],
+      "units": "block sizes (0..5)",
+      "unknown_when": "fewer than 8 bars",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more parallel unisons/octaves/fifths between parts",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of voice.parallel_perfect_rate (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "harmony",
+      "confidence": "min(1, counted part pairs / 32)",
+      "direction": "more parallel unisons/octaves/fifths between parts",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as voice.parallel_perfect_rate, except voices are paired by part: parts = pitched tracks with notes of positive duration; at each distinct pitched onset a sounding part contributes its highest sounding pitch; for consecutive onsets every pair of parts sounding at both and both moving (the top pitch differs) is counted; parallel when both move in the same direction and the interval mod 12 is 0 or 7 at both onsets; raw = parallel / counted",
+      "id": "voice.parallel_perfect_rate_v2",
+      "kind": "descriptor",
+      "overlap": "shared-input: voice.parallel_perfect_rate",
+      "scope": "song (pitched parts)",
+      "source": "original implementation; versioned fix of voice.parallel_perfect_rate (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.0,
+        0.3
+      ],
+      "units": "share of moving part pairs",
+      "unknown_when": "no pair of parts in which both parts move between consecutive onsets",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more sections end on the tonic of their own key",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of harmony.cadence_strength (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "harmony",
+      "confidence": "min(1, sections / 6)",
+      "direction": "more sections end on the tonic of their own key",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as harmony.cadence_strength, except each section's tonic is the tonic of the key in force at the section's last bar (the latest key change at or before it, else the song key)",
+      "id": "harmony.cadence_strength_v2",
+      "kind": "conformance",
+      "overlap": "shared-input: harmony.cadence_strength",
+      "scope": "section",
+      "source": "original implementation; versioned fix of harmony.cadence_strength (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.5,
+        1.0
+      ],
+      "units": "share of sections",
+      "unknown_when": "no chord map, or no section with a chord at its end",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: the song ends on the tonic of its closing key",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of longform.final_resolution (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "longform",
+      "confidence": "1",
+      "direction": "the song ends on the tonic of its closing key",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "1 when the last chord's root is the tonic of the key in force at that chord's bar (the latest key change at or before it, else the song key), else 0",
+      "id": "longform.final_resolution_v2",
+      "kind": "conformance",
+      "overlap": "shared-input: longform.final_resolution",
+      "scope": "song end",
+      "source": "original implementation; versioned fix of longform.final_resolution (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.5,
+        1.0
+      ],
+      "units": "0 or 1",
+      "unknown_when": "no chord map",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more stepwise motion among moving intervals",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of melody.stepwise_ratio (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "melody",
+      "confidence": "interval-weighted mean of the per-lead confidences",
+      "direction": "more stepwise motion among moving intervals",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as melody.stepwise_ratio, except every lead track (pitched, role Lead, at least five notes) is scored alone with that formula and the value is the mean weighted by each lead's interval count over the leads where it is known (confidence weighted the same way); with fewer than two such leads the value, confidence, unknown flag and explanation of melody.stepwise_ratio are copied (explanation prefixed \"single lead:\")",
+      "id": "melody.stepwise_ratio_v2",
+      "kind": "descriptor",
+      "overlap": "shared-input: melody.stepwise_ratio",
+      "scope": "lead tracks",
+      "source": "original implementation; versioned fix of melody.stepwise_ratio (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.4,
+        0.8
+      ],
+      "units": "ratio 0..1 (normalized; raw = value)",
+      "unknown_when": "at least two leads and the metric is unknown on every one of them",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more leaps immediately answered by a contrary step",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of melody.leap_recovery (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "melody",
+      "confidence": "interval-weighted mean of the per-lead confidences",
+      "direction": "more leaps immediately answered by a contrary step",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as melody.leap_recovery, except every lead track (pitched, role Lead, at least five notes) is scored alone with that formula and the value is the mean weighted by each lead's interval count over the leads where it is known (confidence weighted the same way); with fewer than two such leads the value, confidence, unknown flag and explanation of melody.leap_recovery are copied (explanation prefixed \"single lead:\")",
+      "id": "melody.leap_recovery_v2",
+      "kind": "conformance",
+      "overlap": "shared-input: melody.leap_recovery",
+      "scope": "lead tracks",
+      "source": "original implementation; versioned fix of melody.leap_recovery (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.5,
+        1.0
+      ],
+      "units": "ratio 0..1 (normalized; raw = value)",
+      "unknown_when": "at least two leads and the metric is unknown on every one of them",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more recurring four-interval figures",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of melody.motif_recurrence (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "melody",
+      "confidence": "interval-weighted mean of the per-lead confidences",
+      "direction": "more recurring four-interval figures",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as melody.motif_recurrence, except every lead track (pitched, role Lead, at least five notes) is scored alone with that formula and the value is the mean weighted by each lead's interval count over the leads where it is known (confidence weighted the same way); with fewer than two such leads the value, confidence, unknown flag and explanation of melody.motif_recurrence are copied (explanation prefixed \"single lead:\")",
+      "id": "melody.motif_recurrence_v2",
+      "kind": "descriptor",
+      "overlap": "shared-input: melody.motif_recurrence",
+      "scope": "lead tracks",
+      "source": "original implementation; versioned fix of melody.motif_recurrence (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.3,
+        0.8
+      ],
+      "units": "ratio 0..1 (normalized; raw = value)",
+      "unknown_when": "at least two leads and the metric is unknown on every one of them",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more frequent direction changes",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of melody.contour_variety (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "melody",
+      "confidence": "interval-weighted mean of the per-lead confidences",
+      "direction": "more frequent direction changes",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as melody.contour_variety, except every lead track (pitched, role Lead, at least five notes) is scored alone with that formula and the value is the mean weighted by each lead's interval count over the leads where it is known (confidence weighted the same way); with fewer than two such leads the value, confidence, unknown flag and explanation of melody.contour_variety are copied (explanation prefixed \"single lead:\")",
+      "id": "melody.contour_variety_v2",
+      "kind": "descriptor",
+      "overlap": "shared-input: melody.contour_variety",
+      "scope": "lead tracks",
+      "source": "original implementation; versioned fix of melody.contour_variety (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.2,
+        0.6
+      ],
+      "units": "ratio 0..1 (normalized; raw = value)",
+      "unknown_when": "at least two leads and the metric is unknown on every one of them",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: wider melodic range",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of melody.range_usage (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "melody",
+      "confidence": "interval-weighted mean of the per-lead confidences",
+      "direction": "wider melodic range",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as melody.range_usage, except every lead track (pitched, role Lead, at least five notes) is scored alone with that formula and the value is the mean weighted by each lead's interval count over the leads where it is known (confidence weighted the same way); with fewer than two such leads the value, confidence, unknown flag and explanation of melody.range_usage are copied (explanation prefixed \"single lead:\")",
+      "id": "melody.range_usage_v2",
+      "kind": "descriptor",
+      "overlap": "shared-input: melody.range_usage",
+      "scope": "lead tracks",
+      "source": "original implementation; versioned fix of melody.range_usage (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.4,
+        0.9
+      ],
+      "units": "ratio 0..1 (normalized; raw = value)",
+      "unknown_when": "at least two leads and the metric is unknown on every one of them",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more even use of pitch classes in the melody",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of melody.pitch_entropy (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "melody",
+      "confidence": "interval-weighted mean of the per-lead confidences",
+      "direction": "more even use of pitch classes in the melody",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as melody.pitch_entropy, except every lead track (pitched, role Lead, at least five notes) is scored alone with that formula and the value is the mean weighted by each lead's interval count over the leads where it is known (confidence weighted the same way); with fewer than two such leads the value, confidence, unknown flag and explanation of melody.pitch_entropy are copied (explanation prefixed \"single lead:\")",
+      "id": "melody.pitch_entropy_v2",
+      "kind": "descriptor",
+      "overlap": "shared-input: melody.pitch_entropy",
+      "scope": "lead tracks",
+      "source": "original implementation; versioned fix of melody.pitch_entropy (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.5,
+        0.85
+      ],
+      "units": "ratio 0..1 (normalized; raw = value)",
+      "unknown_when": "at least two leads and the metric is unknown on every one of them",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more even spread of interval sizes",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of melody.interval_entropy (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "melody",
+      "confidence": "interval-weighted mean of the per-lead confidences",
+      "direction": "more even spread of interval sizes",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as melody.interval_entropy, except every lead track (pitched, role Lead, at least five notes) is scored alone with that formula and the value is the mean weighted by each lead's interval count over the leads where it is known (confidence weighted the same way); with fewer than two such leads the value, confidence, unknown flag and explanation of melody.interval_entropy are copied (explanation prefixed \"single lead:\")",
+      "id": "melody.interval_entropy_v2",
+      "kind": "descriptor",
+      "overlap": "shared-input: melody.interval_entropy",
+      "scope": "lead tracks",
+      "source": "original implementation; versioned fix of melody.interval_entropy (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.4,
+        0.8
+      ],
+      "units": "ratio 0..1 (normalized; raw = value)",
+      "unknown_when": "at least two leads and the metric is unknown on every one of them",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more consecutive two-bar phrases related but not identical",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of melody.phrase_development (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "melody",
+      "confidence": "interval-weighted mean of the per-lead confidences",
+      "direction": "more consecutive two-bar phrases related but not identical",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as melody.phrase_development, except every lead track (pitched, role Lead, at least five notes) is scored alone with that formula and the value is the mean weighted by each lead's interval count over the leads where it is known (confidence weighted the same way); with fewer than two such leads the value, confidence, unknown flag and explanation of melody.phrase_development are copied (explanation prefixed \"single lead:\")",
+      "id": "melody.phrase_development_v2",
+      "kind": "conformance",
+      "overlap": "shared-input: melody.phrase_development",
+      "scope": "lead tracks",
+      "source": "original implementation; versioned fix of melody.phrase_development (MG-2063, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.3,
+        0.8
+      ],
+      "units": "ratio 0..1 (normalized; raw = value)",
+      "unknown_when": "at least two leads and the metric is unknown on every one of them",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more non-scale pitch classes, each counted by how long it sounds",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; additive weighted form of harmony.chromaticism (MG-2063 AC-5, research ruling g019, 2026-12-19)"
+      },
+      "category": "harmony",
+      "confidence": "min(1, pitched notes / 64)",
+      "direction": "more non-scale pitch classes, each counted by how long it sounds",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "pitched notes (role not drums/percussion); non-scale = outside the scale of the song key, as harmony.chromaticism decides it; T = summed duration of pitched notes, T_pc = summed duration of non-scale pitch class pc; raw = sum over non-scale pitch classes of min(1, 12 x T_pc / T); normalized = raw / 5 clamped",
+      "id": "harmony.chromaticism_weighted",
+      "kind": "descriptor",
+      "overlap": "shared-input: harmony.chromaticism, harmony.scale_alignment",
+      "scope": "song (pitched tracks)",
+      "source": "original implementation; additive weighted form of harmony.chromaticism (MG-2063 AC-5, research ruling g019, 2026-12-19)",
+      "target_range": [
+        0.0,
+        0.4
+      ],
+      "units": "weighted pitch classes (0..5)",
+      "unknown_when": "no pitched notes, or no pitched note time",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: notes on group starts are played louder than other notes",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of rhythm.accent_alignment (MG-2074, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "rhythm",
+      "confidence": "min(1, notes / 64)",
+      "direction": "notes on group starts are played louder than other notes",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as rhythm.accent_alignment, except an onset is strong when it starts exactly on a group start of its own bar's beat grouping: the song metadata analysis.grouping (\"3+3+2\", positive integers in units of the metre's denominator) when its sum equals the bar's numerator, else the default (x/8 with x divisible by 3: threes; other x/8 with x >= 4: twos with a final three when x is odd; x/8 below 4: one group; every other metre: one group per beat); unit = bar length / numerator; raw = clamp01(0.5 + (mean strong velocity - mean weak velocity) / 64)",
+      "id": "rhythm.accent_alignment_v2",
+      "kind": "conformance",
+      "overlap": "shared-input: rhythm.accent_alignment",
+      "scope": "song (all tracks)",
+      "source": "original implementation; versioned fix of rhythm.accent_alignment (MG-2074, research ruling g019, 2026-12-19: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.5,
+        0.8
+      ],
+      "units": "velocity balance (0.5 = none)",
+      "unknown_when": "fewer than four onsets, or onsets only on or only off group starts",
+      "version": 2
     }
   ],
   "note": "Metric values are explained estimates of measurable properties, not measures of musical taste or quality.",
