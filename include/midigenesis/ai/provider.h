@@ -170,6 +170,10 @@ struct StructuredResponse {
     // more than once), 0 when no key was read. Latency timers subtract it; it is never serialised, hashed, logged,
     // written to a transcript or shown.
     std::int64_t credentialReadMs = 0;
+    // MG-2620: the provider-native effort value the request carried when it was handed to the transport (Claude
+    // output_config.effort; local reasoning_effort or "off"); empty when none was sent or nothing was handed over.
+    // Copied into the audit record; never serialised to a provider, hashed or shown as model text.
+    std::string sentEffort;
 };
 
 std::optional<ProviderFailure> validateRequest(const StructuredRequest& req, const ProviderCapabilities& caps);

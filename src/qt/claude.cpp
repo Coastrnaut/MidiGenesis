@@ -315,8 +315,10 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     // FR-008: whatever a server echoes back, the key never leaves this function inside a failure or request id.
     const std::string secret = key->trimmed().toStdString();
     key.reset();
-    auto scrub = [&secret, &afterKeyRead](StructuredResponse r) {
+    bool handedOver = false;
+    auto scrub = [&secret, &afterKeyRead, &handedOver, this](StructuredResponse r) {
         r = afterKeyRead(std::move(r));  // MG-1356: every result after the key read carries the lookup time
+        r.sentEffort = handedOver ? cfg_.effort.toStdString() : std::string();  // MG-2620
         auto wipe = [&secret](std::string& s) {  // MG-169: explicit key plus key-like tokens and auth header forms
             s = redactSecrets(QString::fromStdString(s), {QString::fromStdString(secret)}).toStdString();
         };
@@ -333,6 +335,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         }
     const auto res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
+    handedOver = true;  // MG-2620: from here every result reports the effort the body carried
     std::string headerRequestId;
     if (auto it = res.headers.find("request-id"); it != res.headers.end()) headerRequestId = it->second.toStdString();
     if (cfg_.stream && res.status >= 200 && res.status < 300 && (streamBroken || accumulator.complete())) {

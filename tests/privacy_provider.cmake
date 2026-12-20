@@ -14,3 +14,10 @@ target_link_libraries(online_offer_consent_declined_check PRIVATE mg_core)
 mg_apply_flags(online_offer_consent_declined_check)
 add_test(NAME core.online_offer_consent_declined COMMAND mg_core_tests online_offer_consent_declined_check)
 set_tests_properties(core.online_offer_consent_declined PROPERTIES PASS_REGULAR_EXPRESSION "online_offer_consent_declined_check: OK" TIMEOUT 300)
+
+# MG-2620 (R8-347, extends MG-657): every audit record joins the sent effort with the served and requested model.
+mg_test_program(mg_core_tests sent_effort_audit_check core_standalone/sent_effort_audit_check.cpp)
+target_link_libraries(sent_effort_audit_check PRIVATE mg_core)
+mg_apply_flags(sent_effort_audit_check)
+add_test(NAME backlog.r8_347.ac01 COMMAND mg_core_tests sent_effort_audit_check)
+set_tests_properties(backlog.r8_347.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "sent_effort_audit_check: OK" TIMEOUT 300)

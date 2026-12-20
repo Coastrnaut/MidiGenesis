@@ -14,6 +14,15 @@
 namespace mg::ai {
 
 namespace {
+// MG-2620: an effort setting is a short word; keep at most 16 printable ASCII characters, anything else becomes '?'.
+std::string boundedEffort(const std::string& v) {
+    std::string out;
+    for (char c : v) {
+        if (out.size() >= 16) break;
+        out.push_back(c >= 0x20 && c < 0x7f ? c : '?');
+    }
+    return out;
+}
 Json toolCallsJson(const std::vector<ToolCall>& calls) {
     JsonArray arr;
     for (const auto& c : calls) arr.push_back(Json(JsonObject{{"id", Json(c.id)}, {"input", c.input}, {"name", Json(c.name)}}));
@@ -143,6 +152,7 @@ Json auditToJson(const SessionAudit& a) {
         o["runtime"] = Json(r.runtime);
         o["weight_format"] = Json(r.weightFormat);
         o["quantisation"] = Json(r.quantisation);
+        o["effort_sent"] = r.effortSent.empty() ? Json() : Json(r.effortSent);  // MG-2620: null when none was sent
         o["capability_fingerprint"] = Json(r.capabilityFingerprint);  // MG-1155
         if (!r.previousCapabilityFingerprint.empty()) o["previous_capability_fingerprint"] = Json(r.previousCapabilityFingerprint);
         records.push_back(Json(o));
@@ -212,6 +222,7 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         r.mock = v["mock"].asBool();
         r.model = v["model"].asString();
         if (v["requested_model"].isString()) r.requestedModel = v["requested_model"].asString();
+        if (v["effort_sent"].isString()) r.effortSent = v["effort_sent"].asString();  // MG-2620: absent or null = none
         r.schemaHash = v["schema_hash"].asString();
         r.requestHash = v["request_hash"].asString();
         r.responseHash = v["response_hash"].asString();
@@ -333,6 +344,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     stampTelemetry(rec, audit_.localModel);
     rec.model = r.model.empty() ? req.model : r.model;
     if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
+    rec.effortSent = boundedEffort(r.sentEffort);  // MG-2620: the effort this call carried, beside the served model
     rec.selection = selectionReasonName(sel.selection);
     rec.pinnedModel = sel.selection == SelectionReason::Pinned ? sel.pinnedModel : std::string();
     rec.capabilityProbe = sel.capabilityProbe.empty() ? std::string(kCapabilityProbeNotProbed) : sel.capabilityProbe;
