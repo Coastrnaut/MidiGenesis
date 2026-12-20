@@ -16,7 +16,7 @@
 
 ## Phase 3: User Story 1 - Onset alignment beyond chance (P1)
 
-- [ ] T004 [US1] Implement `texture.onset_alignment_excess` (w = PPQ/8; whole-bar circular shifts k = 1..n-1; A pitched, B any other part; both "at least 8 onsets"; raw mean excess, normalized (raw + 1) / 2; unknown "song < 2 bars; no pair with >= 8 onsets each") in src/analysis/metric_coordination.cpp
+- [ ] T004 [US1] Implement `texture.onset_alignment_excess` (w = PPQ/8; whole-bar circular shifts k = 1..n-1; A pitched, B any other part; both "at least 8 onsets"; raw mean excess, normalized (raw + 1) / 2; unknown "song < 2 bars; no pair with >= 8 onsets each"; more than 16 parts or 4096 bars: unknown "too large for the shift reference") in src/analysis/metric_coordination.cpp
 - [ ] T005 [US1] Add case `onset_alignment` (identical parts excess > 0, offbeat parts |excess| < 0.05, short parts unknown) to tests/analysis/research_metrics_check.cpp; register `core.coordination_onset_alignment` in tests/analysis/CMakeLists.txt
 
 ## Phase 4: User Story 2 - Pitch-range overlap (P1)
