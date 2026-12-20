@@ -10,6 +10,7 @@
 #include "panel_help.h"
 #include "start_screen.h"
 #include "midigenesis/shell/start_screen.h"
+#include "midigenesis/shell/studio_glossary.h"
 #include <QPlainTextEdit>
 #include "role_views_host.h"
 #include "studio_pages.h"
@@ -434,8 +435,9 @@ void StudioShell::buildHeader() {
     topTabs_->setDrawBase(true);
     topTabs_->addTab(tr("Studio"));
     topTabs_->addTab(tr("Panels"));
-    topTabs_->setTabToolTip(0, tr("Studio: the Create, Edit, Arrange and Review pages (Ctrl+Tab switches)"));
-    topTabs_->setTabToolTip(1, tr("Panels: every panel of the studio by task, with what it is for (Ctrl+Tab switches)"));
+    // MG-1707: each main label's tooltip begins with its studio glossary definition; the shortcut hint follows.
+    topTabs_->setTabToolTip(0, QString::fromStdString(shell::glossaryTooltip("Studio", "(Ctrl+Tab switches)")));
+    topTabs_->setTabToolTip(1, QString::fromStdString(shell::glossaryTooltip("Panels", "(Ctrl+Tab switches)")));
     topTabs_->setAccessibleTabName(0, tr("Studio tab"));
     topTabs_->setAccessibleTabName(1, tr("Panels tab"));
     connect(topTabs_, &QTabBar::currentChanged, this, [this](int i) {
@@ -454,9 +456,9 @@ void StudioShell::buildHeader() {
     for (shell::StudioPage p : shell::kStudioPages) {
         const int i = tabs_->addTab(pgLabel(p));
         tabs_->setTabData(i, pgId(p));
-        const QString tip = p == shell::StudioPage::Review ? tr("Review page (Ctrl+4; Ctrl+5 opens Review > History)")
-                                                           : tr("%1 page (Ctrl+%2)").arg(pgLabel(p)).arg(shell::pageDigit(p));
-        tabs_->setTabToolTip(i, tip);
+        const QString hint = p == shell::StudioPage::Review ? tr("(Ctrl+4; Ctrl+5 opens Review > History)")
+                                                            : tr("(Ctrl+%1)").arg(shell::pageDigit(p));
+        tabs_->setTabToolTip(i, QString::fromStdString(shell::glossaryTooltip(shell::pageLabel(p), hint.toStdString())));  // MG-1707
         tabs_->setAccessibleTabName(i, tr("%1 page").arg(pgLabel(p)));
     }
     connect(tabs_, &QTabBar::currentChanged, this, [this](int i) {
@@ -482,7 +484,7 @@ void StudioShell::buildHeader() {
     levelToggle_->setObjectName(QStringLiteral("levelToggle"));
     levelToggle_->setText(tr("Professional"));
     levelToggle_->setAccessibleName(tr("Professional level"));
-    levelToggle_->setToolTip(tr("Show the professional panels (Ctrl+Shift+L); the song stays as it is"));
+    levelToggle_->setToolTip(QString::fromStdString(shell::glossaryTooltip("Professional", "(Ctrl+Shift+L); the song stays as it is")));  // MG-1707
     levelToggle_->setCheckable(true);
     levelToggle_->setFocusPolicy(Qt::TabFocus);
     connect(levelToggle_, &QToolButton::clicked, this, [this] {

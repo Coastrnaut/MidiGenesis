@@ -6,8 +6,8 @@
 | Edit | The page where you change the notes and chords of the song. |
 | Arrange | The page where you shape the song's sections and tracks. |
 | Review | The page where you listen to the song, compare versions and check it before export. |
-| Studio | The view that shows the studio's pages for the open song. |
-| Panels | The view that shows every panel of the studio as its own tab. |
+| Studio | The view that shows the Create, Edit, Arrange and Review pages of the open song. |
+| Panels | The view that lists every panel of the studio by task, with what it is for. |
 | Simple | The level that shows only the panels needed to make a song. |
 | Professional | The level that also shows the detailed panels for editing, analysis and history. |
 
