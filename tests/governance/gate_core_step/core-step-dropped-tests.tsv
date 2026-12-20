@@ -22,6 +22,7 @@ analysis.audibility_plateau_after_window	same test, same sources, runs in test-r
 analysis.audibility_receipt_stable	same test, same sources, runs in test-release	yes
 analysis.audibility_recorded_floor	same test, same sources, runs in test-release	yes
 analysis.audibility_tail_window	same test, same sources, runs in test-release	yes
+analysis.chart_credited_families	same test, same sources, runs in test-release	yes
 analysis.edit_operators_edges	same test, same sources, runs in test-release	yes
 analysis.edit_operators_format0	same test, same sources, runs in test-release	yes
 analysis.edit_operators_operators	same test, same sources, runs in test-release	yes
@@ -48,6 +49,7 @@ analysis.fault_stab	same test, same sources, runs in test-release	yes
 analysis.fault_term_shapes	same test, same sources, runs in test-release	yes
 analysis.fault_threshold	same test, same sources, runs in test-release	yes
 analysis.fault_wrong_chord	same test, same sources, runs in test-release	yes
+analysis.gate_not_measured_refuses	same test, same sources, runs in test-release	yes
 analysis.genre_selection_parity	same test, same sources, runs in test-release	yes
 analysis.lead_map_embedded	same test, same sources, runs in test-release	yes
 analysis.lead_map_reader	same test, same sources, runs in test-release	yes
