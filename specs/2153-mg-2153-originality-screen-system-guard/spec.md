@@ -15,6 +15,14 @@ notes, titles or facts appear in any snapshot, request, system text, tool descri
 alarm does not fire." The registered rule is docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v2.md §7 (9a)
 and §8 (9b).
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: How are the brief's bar count and the initial state's bar count compared? → A: The initial state's bar count is the sum of its section lengths (or 0 without sections); tempo is compared at tick 0 to 0.01 BPM, meter at bar 0, section labels and role names in order (FR-001).
+- Q: Which note fields does a JSON note list need for the 16-note test? → A: Objects with integer "pitch" and an integer onset under "start", "tick" or "onset", at any depth; relative onsets are compared in the same units as given, so a reference in ticks matches note lists in ticks (FR-005).
+- Q: What overlap alarm threshold does the run guard use? → A: The shipped screen's default (0.35, uncalibrated) unless the caller sets one; the report names the value (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The system proves a run started empty and was never fed reference material (Priority: P1)
