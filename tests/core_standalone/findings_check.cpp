@@ -126,13 +126,13 @@ int caseRecord() {
     CHECK(withCode(fs, "register.outside_default").empty());
     CHECK(hardLocated(fs, u));
     // Amendment 001 (CX013-0021): one advisory summary for the ranged track: actual low 40, high 52, 1 of 3 notes
-    // (480 of 1440 ticks) inside 28..48, located over the track's notes [3840, 8640).
+    // (480 of 1440 ticks) inside 28..48, located over the track's notes [3840, 9120).
     auto sum = withCode(fs, "register.range_summary");
     CHECK(sum.size() == 1 && sum[0]->severity == FindingSeverity::Advisory && sum[0]->status == FindingStatus::Violated);
     CHECK(sum[0]->requested == "28..48" && sum[0]->actual == "40..52" && sum[0]->extra["low"].asInt() == 40 && sum[0]->extra["high"].asInt() == 52);
     CHECK(sum[0]->extra["notes"].asInt() == 3 && sum[0]->extra["notes_in_range"].asInt() == 1 && sum[0]->extra["ticks"].asInt() == 1440);
     CHECK(sum[0]->extra["ticks_in_range"].asInt() == 480 && std::abs(sum[0]->extra["time_in_range"].asDouble() - 0.333333) < 1e-9);
-    CHECK(sum[0]->location.track == 0 && sum[0]->location.startTick == 3840 && sum[0]->location.endTick == 8640 && sum[0]->location.noteIds.empty());
+    CHECK(sum[0]->location.track == 0 && sum[0]->location.startTick == 3840 && sum[0]->location.endTick == 9120 && sum[0]->location.noteIds.empty());
     // All notes inside: met, time in range 1.0; the planted out-of-range note above is what makes it violated.
     Composition in = song();
     const auto ib = addTrack(in, TrackRole::Bass, 1, "Bass");
