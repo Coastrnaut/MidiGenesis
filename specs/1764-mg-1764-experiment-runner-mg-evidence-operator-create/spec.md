@@ -40,6 +40,10 @@ Autonomous defaults (reversible lead-style decisions; nobody was asked).
 - Q: What happens to a stale cell folder (left by a kill) on resume? → A: It is removed before the cell runs again; the
   rerun starts from an empty folder and its listing hash is the empty-folder hash.
 - Q: Is any recorded study rerun to prove this? → A: No. Tests use planted dev plans in a scratch folder only.
+- Q: Does `kit replay` also give each replayed cell a fresh workspace with its own cache? → A: Yes, the same fresh
+  folder and cache; replay keeps no journal, so it logs nothing about it.
+- Q: When a receipt is refused in replay, does the replay still exit 0? → A: Yes, exit 0 with the refusal listed on the
+  cell's row and counted in `refused_receipts`, like `unavailable` items (replay is a report).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -112,7 +116,8 @@ than feeding it to the cell.
 - **FR-005**: `kit replay` MUST check every receipt it feeds to a cell: the receipt's recorded attempt id MUST equal the
   cell's id and its recorded sequence MUST equal the sequence the journal cites; otherwise the cell is reported
   `refused: receipt of another cell <file>` (or `refused: receipt sequence <file>`), its operation does not run, and the
-  replay counts it under `refused_receipts`.
+  replay counts it under `refused_receipts`; the replay still exits 0. Each replayed cell runs in a fresh
+  `work/<cell id>/` with its own `cache/`, removed afterwards.
 - **FR-006**: A receipt whose recorded attempt id names a cell of a different arm, or no cell in the plan, MUST be refused
   by FR-005 (the attempt id determines the arm).
 - **FR-007**: No network, provider or model contact; real sends stay 0. Recorded studies are never rerun by the tests.
