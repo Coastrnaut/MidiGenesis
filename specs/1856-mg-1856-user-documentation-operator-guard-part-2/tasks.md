@@ -30,3 +30,7 @@ Independent test: `docs.check_negative` detects HOST, UNVERIFIED, USAGE and NETW
 ## Dependencies
 
 T001 -> T002, T006 -> T007; T003 after T002; T004 and T005 are page edits in parallel; T009 last.
+
+## Phase 5: Convergence
+
+- [X] T010 Make the pass pattern of `docs.documented_commands_run` in tests/repo_check/batches/r6-277.cmake require 0 defects: CTest splits the pattern at `;`, so `...other hosts; 0 defects` became two alternatives and a run with defects would pass, per FR-005 (contradicts)

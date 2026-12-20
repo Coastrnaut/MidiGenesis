@@ -52,7 +52,7 @@ set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${M
 _mg_r6_277_jobs_test(NAME docs.documented_commands_run CHECK docs-check TIMEOUT 900
     ARGS --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> ${_mg_docs_ws_args}
          --host ${_mg_docs_host} --scope commands --only hosts,examples
-    PASS_REGULAR_EXPRESSION "documented commands: [1-9][0-9]* blocks/[0-9]+ commands run on [a-z]+, [0-9]+ blocks for other hosts; 0 defects")
+    PASS_REGULAR_EXPRESSION "documented commands: [1-9][0-9]* blocks/[0-9]+ commands run on [a-z]+, [0-9]+ blocks for other hosts. 0 defects")
 set_tests_properties(docs.documented_commands_run PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 # MG-3784: the build guide's cmake, ctest and cpack commands name existing presets (of the right kind), targets, scripts
 # and options, and every such block carries a host tag. Read only; the commands are never run.
