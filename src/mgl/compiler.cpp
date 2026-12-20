@@ -715,7 +715,8 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                 if (!run.fallback->used.empty()) out1.origin = run.fallback->used;
                 ++out.familyCounts.fallback;
                 out.familyCounts.fallbacks.push_back({at.name, sec.name, cellEngine, run.fallback->used, run.fallback->code,
-                                                      familyPick.has_value() || options.engineFamily == gen::EngineFamily::Declared});
+                                                      familyPick.has_value() || options.engineFamily == gen::EngineFamily::Declared,
+                                                      run.fallback->stage});  // MG-2605
             } else if (familyPick || options.engineFamily == gen::EngineFamily::Declared) {
                 ++out.familyCounts.ownEngine;
             }

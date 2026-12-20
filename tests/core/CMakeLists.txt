@@ -79,6 +79,12 @@ target_link_libraries(engine_robustness_check PRIVATE mg_core)
 mg_apply_flags(engine_robustness_check)
 add_test(NAME core.engine_robustness COMMAND mg_core_tests engine_robustness_check "${MG_FIXTURE_DIR}/mgl")
 set_tests_properties(core.engine_robustness PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_robustness_check: OK")
+# MG-2605: fallback records keep the refusal code and stage, separate from the compiler's announcement code.
+mg_test_program(mg_core_tests fallback_stage_check core_standalone/fallback_stage_check.cpp)
+target_link_libraries(fallback_stage_check PRIVATE mg_core)
+mg_apply_flags(fallback_stage_check)
+add_test(NAME backlog.r8_332.ac01_validation_and_compiler_codes_separate COMMAND mg_core_tests fallback_stage_check)
+set_tests_properties(backlog.r8_332.ac01_validation_and_compiler_codes_separate PROPERTIES PASS_REGULAR_EXPRESSION "fallback_stage_check: OK" TIMEOUT 300)
 
 # MG-629: Qt-free album layer (schema, readings, arc template with margin, sequencing, persistence, export; every preset).
 mg_test_program(mg_core_tests album_check core_standalone/album_check.cpp)
