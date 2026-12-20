@@ -71,14 +71,14 @@ struct PartOnsets {
     std::vector<std::pair<int, Tick>> barOffsets;  // (bar, tick in bar) per onset
 };
 
-bool within(const std::vector<Tick>& sorted, Tick t, Tick w) {
-    auto it = std::lower_bound(sorted.begin(), sorted.end(), t - w);
-    return it != sorted.end() && *it <= t + w;
-}
-
+// Share of a's onsets with an onset of b within +-w. Both lists are sorted, so one forward walk over b gives the same hits
+// as a lower_bound search per onset of a.
 double share(const std::vector<Tick>& a, const std::vector<Tick>& b, Tick w) {
-    std::size_t hit = 0;
-    for (Tick t : a) if (within(b, t, w)) ++hit;
+    std::size_t hit = 0, j = 0;
+    for (Tick t : a) {
+        while (j < b.size() && b[j] < t - w) ++j;
+        if (j < b.size() && b[j] <= t + w) ++hit;
+    }
     return double(hit) / double(a.size());
 }
 
@@ -105,34 +105,39 @@ MetricValue onsetAlignment(const Composition& c, const MetricSpec& spec, int bar
         barStart[std::size_t(b)] = c.timeMap.barToTick(b);
         barLen[std::size_t(b)] = c.timeMap.ticksPerBar(b);
     }
+    // refSum[a][b]: sum over the whole-bar shifts k = 1..bars-1 (in that order) of the share of A's onsets near B shifted by
+    // k bars. Each shifted copy of B is built once and used for every A. B's onsets are in bar order, and the shift keeps
+    // that order inside each of the two runs (bars that wrap past the end first, then the others), so the copy is built
+    // already sorted.
+    const std::size_t np = parts.size();
+    std::vector<double> refSum(np * np, 0.0);
+    std::vector<Tick> shifted;
+    for (std::size_t bi = 0; bi < np; ++bi) {
+        const auto& B = parts[bi];
+        shifted.reserve(B.barOffsets.size());
+        for (int k = 1; k < bars; ++k) {
+            shifted.clear();
+            const auto split = std::find_if(B.barOffsets.begin(), B.barOffsets.end(),
+                                            [&](const std::pair<int, Tick>& bo) { return bo.first >= bars - k; });
+            auto put = [&](const std::pair<int, Tick>& bo) {
+                const int nb = (bo.first + k) % bars;
+                const Tick len = barLen[std::size_t(nb)];
+                shifted.push_back(barStart[std::size_t(nb)] + std::min<Tick>(bo.second, std::max<Tick>(0, len - 1)));
+            };
+            std::for_each(split, B.barOffsets.end(), put);
+            std::for_each(B.barOffsets.begin(), split, put);
+            for (std::size_t ai = 0; ai < np; ++ai)
+                if (ai != bi && parts[ai].pitched) refSum[ai * np + bi] += share(parts[ai].ticks, shifted, w);
+        }
+    }
     double sumV = 0, sumR = 0;
     std::size_t pairs = 0;
-    for (std::size_t ai = 0; ai < parts.size(); ++ai) {
+    for (std::size_t ai = 0; ai < np; ++ai) {
         if (!parts[ai].pitched) continue;
-        for (std::size_t bi = 0; bi < parts.size(); ++bi) {
+        for (std::size_t bi = 0; bi < np; ++bi) {
             if (bi == ai) continue;
-            const auto& A = parts[ai];
-            const auto& B = parts[bi];
-            const double v = share(A.ticks, B.ticks, w);
-            double ref = 0;
-            std::vector<Tick> shifted;
-            shifted.reserve(B.barOffsets.size());
-            for (int k = 1; k < bars; ++k) {
-                // B's onsets are in bar order, and the shift keeps that order inside each of the two runs (bars that
-                // wrap past the end first, then the others), so the shifted list is built already sorted.
-                shifted.clear();
-                const auto split = std::find_if(B.barOffsets.begin(), B.barOffsets.end(),
-                                                [&](const std::pair<int, Tick>& bo) { return bo.first >= bars - k; });
-                auto put = [&](const std::pair<int, Tick>& bo) {
-                    const int nb = (bo.first + k) % bars;
-                    const Tick len = barLen[std::size_t(nb)];
-                    shifted.push_back(barStart[std::size_t(nb)] + std::min<Tick>(bo.second, std::max<Tick>(0, len - 1)));
-                };
-                std::for_each(split, B.barOffsets.end(), put);
-                std::for_each(B.barOffsets.begin(), split, put);
-                ref += share(A.ticks, shifted, w);
-            }
-            ref /= double(bars - 1);
+            const double v = share(parts[ai].ticks, parts[bi].ticks, w);
+            const double ref = refSum[ai * np + bi] / double(bars - 1);
             sumV += v;
             sumR += ref;
             ++pairs;
