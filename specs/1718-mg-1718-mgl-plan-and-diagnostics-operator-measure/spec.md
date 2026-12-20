@@ -19,6 +19,23 @@ the MG-762 decision log). Nearest: MG-490 (audit persistence, passed), MG-762 (h
 **Out of scope**: CAP-0262 row 2 (the `mgl` usage text equals the README block) is not part of the ledger acceptance of
 MG-1718 and is not built here.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md (resolve clarify questions with documented
+defaults), reported in the agent's summary.
+
+- Q: When an older, unchained row is linked to its result after the upgrade, does it get a link value? → A: No. A row
+  with no chain value stays unchained as a whole (no link value); validate counts it as unchained and never as broken.
+- Q: Do backups, portable archives and restore keep the chain? → A: Yes, unchanged: they copy the database rows as they
+  are, so a restored workspace validates the same; no export or import step recomputes or strips chain values.
+- Q: Can two appends race and fork the chain? → A: No. The previous chain value is read and the new row written inside the
+  store's single write transaction, the same serialisation every audit append already uses; validate reports any fork
+  (two rows naming the same previous value) as broken at the later row.
+- Q: Is the chain shown anywhere besides validate (studio, MCP, audit listing)? → A: No. Only `midigenesis_ws validate`
+  reports it in this feature; the audit listing commands are unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An operator finds an edited audit row (Priority: P1)
@@ -90,6 +107,7 @@ validate: status intact, 2 unchained rows, 1 chained row, exit success.
 - A workspace with no audit rows: status `empty`, no problem.
 - A row whose stored chain value is not 64 lowercase hex characters: broken at that row.
 - Two rows swapped (content of seq 2 and 3 exchanged): broken at seq 2.
+- An older unchained row linked after the upgrade: still unchained, no link value, not a problem.
 - Only the last row edited: broken at the last row (each row's own value covers its content, not only the next row).
 - The text output (without --json) names the status in one line ("audit chain: intact, 3 chained rows" or "audit chain:
   broken at row 2") so a person can read it without JSON tools.
