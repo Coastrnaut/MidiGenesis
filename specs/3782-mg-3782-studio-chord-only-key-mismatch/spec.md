@@ -60,7 +60,8 @@ kept), and a song with one empty section; read the key rows.
 - A song with no sections: only the whole-song row is shown.
 - A key change inside the song: each section is compared with the key declared at its first bar.
 - Only drum notes in a section: no pitched note sounds, so the estimate is undefined.
-- A tie or flat pitch distribution: the estimate is undefined, as the estimator reports.
+- A flat pitch-class distribution: the estimate is undefined, as the estimator reports. A tie between keys is not
+  undefined: the estimator's rule picks one (lowest tonic, major first) and the row compares that key.
 
 ## Requirements *(mandatory)*
 
@@ -71,8 +72,8 @@ kept), and a song with one empty section; read the key rows.
 - **FR-003**: The Inspector MUST show one key row for the whole song and one per section, in section order.
 - **FR-004**: Each row MUST show the declared key in force at the row's start and the key estimated from the row's
   pitched notes only (chords and the declared key are not read by the estimate).
-- **FR-005**: The estimate MUST read "undefined" when no pitched note sounds in the row's span or the estimator cannot
-  decide; such a row MUST carry no mismatch flag.
+- **FR-005**: The estimate MUST read "undefined" when no pitched note sounds in the row's span or the pitch-class
+  distribution is flat; such a row MUST carry no mismatch flag.
 - **FR-006**: A row MUST be flagged as a mismatch exactly when the estimate is defined and its tonic or mode differs from
   the declared key's.
 - **FR-007**: The rows MUST follow the song: they refresh when the song changes.
