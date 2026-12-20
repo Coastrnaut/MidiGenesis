@@ -8,6 +8,14 @@
 
 **Input**: ledger AC-2 of MG-2029 (CAP-0450 part 2: form inference, infer section structure); lead brief 2026-12-19 (if it changes values the CHART reads, put it under a new versioned id and keep existing values byte-identical).
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Are section boundaries inferred too, or only the letters? → A: Only the letters; the song's section boundaries are used as the units (their labels and types are ignored), and a song without sections is read in 4-bar blocks. Boundary detection is a later part of CAP-0450.
+- Q: Does this need a CLI or MCP command now? → A: No; it is a library reading with its test (the ledger acceptance names only the test); a command can expose it later under its own id.
+- Q: Does a repeat with only part of the parts transposed count? → A: No; one transposition applies to the whole unit (all pitched parts), as in a key-change chorus.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Infer the form from the notes (Priority: P1)
