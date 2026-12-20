@@ -120,6 +120,9 @@ void TestThemeTokens::systemContrastPairs() {
     QVERIFY(roll && roll->scene());
     // Show the fixture's notes (pitches 60-61 from the song start), then pick a note the roll draws in its active layer,
     // so its selection outline is drawn too.
+    roll->setMinimumSize(800, 400);  // the roll may be collapsed in this window layout
+    roll->resize(800, 400);
+    settle();
     roll::Viewport vp = roll->viewport();
     vp.width = std::max(vp.width, 800);
     vp.height = std::max(vp.height, 400);
@@ -127,11 +130,16 @@ void TestThemeTokens::systemContrastPairs() {
     vp.scrollY = std::max<std::int64_t>(0, vp.rowOfPitch(61) * vp.rowHeight - vp.height / 2);
     roll->setViewport(vp);
     StableId noteId = 0;
-    for (const roll::DrawBatch& b : roll->currentDrawList().batches)
-        if (b.layer == roll::DrawLayer::Active && b.kind == roll::CmdKind::Rects)
+    QString seen;
+    for (const roll::DrawBatch& b : roll->currentDrawList().batches) {
+        seen += QStringLiteral("[%1:%2:%3]").arg(int(b.layer)).arg(int(b.kind)).arg(b.rects.size());
+        if (b.kind == roll::CmdKind::Rects && b.layer == roll::DrawLayer::Active)
             for (const roll::RectCmd& r : b.rects)
                 if (!noteId && r.noteId) noteId = r.noteId;
-    QVERIFY(noteId != 0);
+    }
+    QVERIFY2(noteId != 0, qPrintable(QStringLiteral("no drawn note; viewport %1x%2 at %3,%4; batches %5")
+                                        .arg(roll->viewport().width).arg(roll->viewport().height)
+                                        .arg(roll->viewport().scrollX).arg(roll->viewport().scrollY).arg(seen)));
     auto expectSystem = [&](const QString& where) {
         const roll::RenderTheme& th = roll->theme();
         QVERIFY2(th.background == pairs.window && th.rowAlt == pairs.window, qPrintable(where + ": background"));

@@ -745,7 +745,14 @@ DrawList LayeredRollWidget::currentDrawList() const {
     // MG-427: read-only proposal overlay above the notes (Overlay/Label layers; never hit targets).
     if (proposal_) appendProposalOverlay(dl, *proposal_, order_, vp_, theme_);
     // MG-428: loop band (grid layer) and playhead line (overlay layer); display only.
-    appendPlayheadOverlay(dl, playhead_, vp_, theme_);
+    // MG-1558 FR-004: with the system's high-contrast colours on, the play cursor uses the system highlight.
+    if (systemContrast_) {
+        RenderTheme cursor = theme_;
+        cursor.text = cursor.selection;
+        appendPlayheadOverlay(dl, playhead_, vp_, cursor);
+    } else {
+        appendPlayheadOverlay(dl, playhead_, vp_, theme_);
+    }
     return dl;
 }
 
