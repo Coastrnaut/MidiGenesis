@@ -15,6 +15,16 @@ also fills open tracks. Two gaps remain: a plan cannot say its style in words th
 `lofi`), and `mgl validate` never sees the brief, so a plan whose GENRE contradicts the brief validates cleanly and is
 only caught, if at all, after the song is made.
 
+## Clarifications
+
+### Session 2026-12-19 (autonomous defaults, recorded as reversible lead decisions)
+
+- Q: How do the brief diagnostics appear with `--json` and with `--lint`? → A: as ordinary validation diagnostics: in
+  the `diagnostics` list of `--json`, in `validation` of `--lint --json`, and in the text lines and counts otherwise.
+- Q: When the brief's genre names a preset, is GENRE compared by id only? → A: yes, GENRE must equal that preset id;
+  STYLE is compared by the word rule against the brief text and against that preset id.
+- Q: Is a plan that fails the brief check also refused by compile? → A: no; compile takes no brief (Assumptions).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Validation refuses a plan whose GENRE or STYLE contradicts the brief (Priority: P1)
