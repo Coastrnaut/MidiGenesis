@@ -90,6 +90,43 @@ void recordTake(MainWindow& w, MockMidiInputPort* mock) {
 class TestMidiRecording : public QObject {
     Q_OBJECT
 private slots:
+    void countInPlaysClickThenTakeStarts() {  // MG-1573 (CAP-0204 AC-1): click sink, delayed origin, stop during count-in
+        QTemporaryDir d;
+        MockMidiInputPort* mock = nullptr;
+        MainWindow w(opts(d, &mock));
+        gRecorder = w.midiRecorder();
+        w.document()->setComposition(piece(), "test");
+        const std::string before = json(w.document());
+        auto* rec = w.midiRecorder();
+        QCOMPARE(rec->countIn().bars, 0);  // default off: MG-522 behaviour unchanged
+        QVERIFY(w.findChild<QAction*>("actionCountIn1"));
+        QVERIFY(w.findChild<QAction*>("actionCountInDrums"));
+        w.findChild<QAction*>("actionCountIn1")->trigger();
+        QCOMPARE(rec->countIn().bars, 1);
+        int clicks = -1, stops = 0;
+        rec->setClickSink([&](const Composition& c) { clicks = c.tracks.empty() ? 0 : int(c.tracks[0].notes.size()); return true; },
+                          [&] { ++stops; });
+        QVERIFY(w.midiInput()->choose("Keys A").ok());
+        QVERIFY(rec->arm(w.document()->comp().tracks[0].id));
+        QString err;
+        const std::int64_t pressed = w.midiInput()->clockMs();
+        QVERIFY2(rec->start(&err), qPrintable(err));
+        QCOMPARE(clicks, 4);  // 1 bar of 4/4
+        QCOMPARE(rec->countInMs(), std::int64_t(2000));
+        QVERIFY(rec->originMs() >= pressed + 2000);
+        QVERIFY(rec->statusText().contains("Count-in: 1 bar"));
+        QVERIFY(rec->inCountIn());
+        play(mock, pressed, 70, 10, 200);  // played during the count-in
+        QCoreApplication::processEvents();
+        QVERIFY(!rec->stop(&err));  // stopped during the count-in: nothing kept
+        QVERIFY(err.contains("count-in"));
+        QCOMPARE(stops, 1);
+        QVERIFY(!rec->hasPendingTake());
+        QCOMPARE(json(w.document()), before);
+        w.findChild<QAction*>("actionCountIn0")->trigger();
+        QCOMPARE(rec->countIn().bars, 0);
+    }
+
     void armAndStartAreExplicit() {  // US1, FR-001, FR-002, SC-001
         QTemporaryDir d;
         MockMidiInputPort* mock = nullptr;

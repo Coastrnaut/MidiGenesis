@@ -80,6 +80,17 @@
       ]
     },
     {
+      "id": "menu:Transport/Count-in",
+      "title": "Transport/Count-in",
+      "mnemonic": "C",
+      "actions": [
+        "action:actionCountIn0",
+        "action:actionCountIn1",
+        "action:actionCountIn2",
+        "action:actionCountInDrums"
+      ]
+    },
+    {
       "id": "menu:Transport",
       "title": "Transport",
       "mnemonic": "N",
@@ -698,6 +709,54 @@
       "shortcut": "Ctrl+Shift+R",
       "shortcut_native": "Ctrl+Shift+R",
       "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionCountIn0",
+      "menu": "menu:Transport/Count-in",
+      "text": "Count-in off",
+      "objectName": "actionCountIn0",
+      "mnemonic": "O",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionCountIn1",
+      "menu": "menu:Transport/Count-in",
+      "text": "Count-in 1 bar",
+      "objectName": "actionCountIn1",
+      "mnemonic": "1",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionCountIn2",
+      "menu": "menu:Transport/Count-in",
+      "text": "Count-in 2 bars",
+      "objectName": "actionCountIn2",
+      "mnemonic": "2",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionCountInDrums",
+      "menu": "menu:Transport/Count-in",
+      "text": "Count-in drums",
+      "objectName": "actionCountInDrums",
+      "mnemonic": "D",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
       "status_tip": "",
       "shows_dock": ""
     },
@@ -6518,6 +6577,10 @@
       "action:actionRegisterPlanner",
       "action:actionKeyboardShortcuts",
       "action:actionRecordArm",
+      "action:actionCountIn0",
+      "action:actionCountIn1",
+      "action:actionCountIn2",
+      "action:actionCountInDrums",
       "action:actionPlayExternal",
       "action:actionMidiPanic",
       "action:actionMidiDevices",
@@ -6647,8 +6710,8 @@
     ]
   },
   "counts": {
-    "menus": 9,
-    "actions": 82,
+    "menus": 10,
+    "actions": 86,
     "docks": 16,
     "controls": 234,
     "dialogs": 66

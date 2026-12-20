@@ -13,6 +13,7 @@
 #include <array>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include "midigenesis/ai/factory_ask.h"
@@ -148,6 +149,9 @@ public:
     // MG-403: the token theme of the shell's canvases (layered roll with the track manager's colours, both arrangement
     // timelines, track manager). Called by MainWindow on every theme change.
     void applyTheme(mg::roll::Theme t);
+    // MG-1558: the system high-contrast pairs for the layered roll (applied now and after every theme change).
+    void setSystemContrast(const std::optional<mg::roll::SystemContrastPairs>& pairs);
+    const std::optional<mg::roll::SystemContrastPairs>& systemContrast() const { return systemContrast_; }
     mg::roll::Theme theme() const { return theme_; }
 
     // ---- MG-404 session view restore ----
@@ -314,6 +318,7 @@ private:
     bool redirectPanel(const QString& oldDock);  // MG-399
     void applyLayout(bool force = false);
     mg::roll::Theme theme_ = mg::roll::Theme::Light;  // MG-403
+    std::optional<mg::roll::SystemContrastPairs> systemContrast_;  // MG-1558
     // MG-405
     mg::shell::AuxRegistry aux_;
     std::vector<QPointer<AuxWindow>> auxWins_;

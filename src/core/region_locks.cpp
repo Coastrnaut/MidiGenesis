@@ -39,6 +39,7 @@ Json lockToJson(const RegionLock& l) {
     j["kinds"] = k;
     j["reason"] = l.reason;
     j["scope"] = l.scope;
+    if (l.aspect != "all") j["aspect"] = l.aspect;  // MG-1559: absent for full locks (MG-443 bytes kept)
     return j;
 }
 
@@ -47,7 +48,9 @@ Result<RegionLock> lockFromJson(const Json& j) {
     if (!j.isObject()) return R::fail("region.malformed", "a region lock must be an object");
     for (const char* k : {"id", "start", "end", "tracks", "kinds", "reason", "scope"})
         if (!j.contains(k)) return R::fail("region.malformed", std::string("a region lock lacks '") + k + "'");
-    if (j.asObject().size() != 7) return R::fail("region.malformed", "a region lock has unknown fields");
+    const bool hasAspect = j.contains("aspect");  // MG-1559
+    if (j.asObject().size() != (hasAspect ? 8u : 7u)) return R::fail("region.malformed", "a region lock has unknown fields");
+    if (hasAspect && !j["aspect"].isString()) return R::fail("region.malformed", "a region lock field has the wrong type");
     RegionLock l;
     if (!j["id"].isString() || !j["start"].isInt() || !j["end"].isInt() || !j["tracks"].isArray() || !j["kinds"].isArray() ||
         !j["reason"].isString() || !j["scope"].isString())
@@ -69,6 +72,10 @@ Result<RegionLock> lockFromJson(const Json& j) {
     }
     l.reason = j["reason"].asString();
     l.scope = j["scope"].asString();
+    if (hasAspect) {
+        l.aspect = j["aspect"].asString();
+        if (l.aspect == "all") return R::fail("region.malformed", "a full region lock is stored without 'aspect'");
+    }
     if (auto v = validateRegionLock(l); !v.ok()) return R::fail("region.malformed", v.error().message);
     return l;
 }
@@ -90,6 +97,40 @@ std::multiset<NoteKey> protectedNotes(const Composition& c, const RegionLock& l)
                 out.insert({t.id, n.id, n.start, n.duration, n.pitch, n.velocity, static_cast<int>(n.articulation), n.motifId});
     }
     return out;
+}
+
+// MG-1559 time lock: when and how long the protected notes sound.
+using TimeKey = std::tuple<StableId, StableId, Tick, Tick>;  // track, id, start, duration
+std::multiset<TimeKey> protectedTiming(const Composition& c, const RegionLock& l) {
+    std::multiset<TimeKey> out;
+    for (const auto& t : c.tracks) {
+        if (!regionLockCovers(l, t.id)) continue;
+        for (const auto& n : t.notes)
+            if (overlaps(n.start, soundEnd(n.start, n.duration), l)) out.insert({t.id, n.id, n.start, n.duration});
+    }
+    return out;
+}
+
+// MG-1559 edit lock: the content of every note that sounds in the range before or after the change, matched by id, so a
+// moved note (also one moved out of or into the range) is the same note.
+bool protectedContentChanged(const Composition& before, const Composition& after, const RegionLock& l) {
+    using Content = std::tuple<StableId, int, int, int, std::string>;  // track, pitch, velocity, articulation, motif
+    auto index = [&](const Composition& c, std::map<StableId, Content>& all, std::set<StableId>& inRange) {
+        for (const auto& t : c.tracks)
+            for (const auto& n : t.notes) {
+                all[n.id] = {t.id, n.pitch, n.velocity, static_cast<int>(n.articulation), n.motifId};
+                if (regionLockCovers(l, t.id) && overlaps(n.start, soundEnd(n.start, n.duration), l)) inRange.insert(n.id);
+            }
+    };
+    std::map<StableId, Content> a, b;
+    std::set<StableId> ids;
+    index(before, a, ids);
+    index(after, b, ids);
+    for (StableId id : ids) {
+        const auto ia = a.find(id), ib = b.find(id);
+        if (ia == a.end() || ib == b.end() || ia->second != ib->second) return true;  // added, removed or edited
+    }
+    return false;
 }
 
 std::multiset<CtlKey> protectedControls(const Composition& c, const RegionLock& l) {
@@ -142,6 +183,10 @@ Status validateRegionLock(const RegionLock& l) {
         if (ch < 0x20 || ch == 0x7f) return Status::fail("region.bad_reason", "the reason must not contain control characters");
     if (std::find(std::begin(kScopes), std::end(kScopes), l.scope) == std::end(kScopes))
         return Status::fail("region.bad_scope", "scope must be section, track, chord, note or range");
+    if (l.aspect != "all" && l.aspect != "time" && l.aspect != "edit")
+        return Status::fail("region.bad_aspect", "a region lock protects everything, time or edits");
+    if (l.aspect != "all" && l.kinds != kRegionNotes)
+        return Status::fail("region.bad_aspect", "time and edit locks protect notes only");
     return okStatus();
 }
 
@@ -232,6 +277,8 @@ std::vector<std::string> regionLockViolations(const Composition& before, const C
 
 bool regionMaterialChanged(const Composition& before, const Composition& after, const RegionLock& l) {
     if (l.end <= l.start) return false;
+    if (l.aspect == "time") return protectedTiming(before, l) != protectedTiming(after, l);  // MG-1559
+    if (l.aspect == "edit") return protectedContentChanged(before, after, l);
     return ((l.kinds & kRegionNotes) && protectedNotes(before, l) != protectedNotes(after, l)) ||
            ((l.kinds & kRegionControls) && protectedControls(before, l) != protectedControls(after, l)) ||
            ((l.kinds & kRegionChords) && protectedChords(before, l) != protectedChords(after, l));
@@ -278,6 +325,10 @@ std::string trackPosition(const Composition& c, const std::string& key) {
 }
 }  // namespace
 
+std::string regionAspectText(const RegionLock& l) {
+    return l.aspect == "time" ? "time lock" : l.aspect == "edit" ? "edit lock" : std::string();
+}
+
 std::string describeLockViolations(const Composition& before, const std::vector<std::string>& violations) {
     auto locks = regionLocksOf(before);
     std::string out;
@@ -287,7 +338,8 @@ std::string describeLockViolations(const Composition& before, const std::vector<
         if (v.rfind("track:", 0) == 0) out += trackPosition(before, v.substr(6));  // MG-829
         if (v.rfind("region:", 0) == 0 && locks.ok())
             for (const auto& l : locks.value())
-                if ("region:" + l.id == v) out += " (reason: " + l.reason + ")";
+                if ("region:" + l.id == v)
+                    out += " (" + (l.aspect == "all" ? std::string() : regionAspectText(l) + "; ") + "reason: " + l.reason + ")";
     }
     return out;
 }

@@ -4559,6 +4559,42 @@
    "reachable_today": true
   },
   {
+   "id": "menu:Transport/Count-in",
+   "kind": "menu",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Transport > Count-in submenu",
+   "purpose": "Count-in before recording: off, 1 bar or 2 bars, with drums optional.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "edit",
+   "primary": false,
+   "current": "Transport > Count-in",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Count-in"
+   ],
+   "keys": "Alt+N, C",
+   "help": "Hear a click for one or two bars before the recording starts.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionCountIn0",
+    "action:actionCountIn1",
+    "action:actionCountIn2",
+    "action:actionCountInDrums"
+   ],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionPlayExternal",
    "kind": "action",
    "shells": [

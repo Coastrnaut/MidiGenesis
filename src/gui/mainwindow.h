@@ -19,6 +19,7 @@
 #include "midigenesis/qt/meters.h"
 #include "midigenesis/qt/transport.h"
 #include "midigenesis/orchestration/routing.h"
+#include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/qt/provider_factory.h"
 
 #include "composer_session.h"
@@ -193,6 +194,9 @@ public:
     void refreshSystemTheme();  // re-reads the system setting (applies only while following the system)
     // Tests: replaces the system reading with (dark, high contrast); an empty function restores the real reading.
     static void setSystemThemeProbe(std::function<std::pair<bool, bool>()> probe);
+    // MG-1558 tests: replaces the reading of the system high-contrast colour pairs. Without it the pairs are read from
+    // the system (Windows), except while a system-theme probe is set: a simulated system has no colours of its own.
+    static void setSystemContrastProbe(std::function<std::optional<mg::roll::SystemContrastPairs>()> probe);
     void setReducedMotion(bool on);
     bool reducedMotion() const { return reducedMotion_; }
     // MG-536: View > Follow playhead (shell shared playhead and layered rolls); stored at once.

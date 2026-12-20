@@ -1,5 +1,6 @@
 #include "midi_recorder.h"
 
+#include <QTimer>
 #include <algorithm>
 
 namespace mg::gui {
@@ -68,12 +69,32 @@ bool MidiRecorder::start(QString* error) {
     if (t->locked) return fail("edit.locked", tr("The armed track is locked: unlock it to record into it."), error);
     if (input_->state() != qt::MidiInputService::State::Connected)
         return fail("record.no_input", tr("Choose a MIDI input first (Transport > MIDI devices)."), error);
-    origin_ = input_->clockMs();
-    lastMs_ = origin_;
+    const std::int64_t now = input_->clockMs();
+    lastMs_ = now;
     takeStart_ = startTick_ ? std::max<Tick>(0, startTick_()) : 0;
     inputLost_ = false;
-    capture_.start(origin_);
-    status_ = tr("Recording into %1").arg(armedTrackName());
+    // MG-1573: the count-in plays first (playback only); the take starts after it and drops notes begun during it.
+    countInMs_ = 0;
+    if (countIn_.bars > 0) {
+        auto plan = midi::countin::countInPlan(doc_->comp(), takeStart_, countIn_);
+        if (!plan.ok()) return fail(QString::fromStdString(plan.error().code), QString::fromStdString(plan.error().message), error);
+        countInMs_ = plan.value().lengthMs;
+        const bool played = clickPlay_ && clickPlay_(plan.value().click);
+        origin_ = now + countInMs_;
+        capture_.start(origin_, midi::recording::BeforeOrigin::Drop);
+        status_ = tr("%1, then recording into %2").arg(QString::fromStdString(midi::countin::countInText(countIn_)), armedTrackName());
+        if (!played) status_ += tr(" (the click could not be played: choose a MIDI output)");
+        const std::int64_t origin = origin_;
+        QTimer::singleShot(static_cast<int>(countInMs_), this, [this, origin] {
+            if (!recording() || origin_ != origin) return;
+            status_ = tr("Recording into %1").arg(armedTrackName());
+            emit stateChanged();
+        });
+    } else {
+        origin_ = now;
+        capture_.start(origin_);
+        status_ = tr("Recording into %1").arg(armedTrackName());
+    }
     emit stateChanged();
     return true;
 }
@@ -104,6 +125,12 @@ void MidiRecorder::onInputState() {
 bool MidiRecorder::stop(QString* error) {
     if (!capture_.active()) return fail("record.not_recording", tr("Not recording."), error);
     const std::int64_t stopMs = std::max(lastMs_, input_->clockMs());
+    if (stopMs < origin_) {  // MG-1573: stopped during the count-in: nothing is kept, the click stops
+        capture_.cancel();
+        if (clickStop_) clickStop_();
+        pending_.clear();
+        return fail("record.count_in_stopped", tr("Recording stopped during the count-in."), error);
+    }
     const auto take = capture_.finish(stopMs);
     if (take.empty()) {
         pending_.clear();

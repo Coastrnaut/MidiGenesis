@@ -57,6 +57,14 @@ RegionLockPanel::RegionLockPanel(StudioDocument* doc, QWidget* parent) : QWidget
     track_->setObjectName("regionLockTrack");
     track_->setAccessibleName(tr("Track to lock"));
     form->addRow(tr("Trac&k"), track_);
+    // MG-1559: what the lock protects of the notes (everything, their timing, or their pitch and velocity).
+    aspect_ = new QComboBox(this);
+    aspect_->setObjectName("regionLockAspect");
+    aspect_->setAccessibleName(tr("What the lock protects"));
+    aspect_->addItem(tr("Everything"), QStringLiteral("all"));
+    aspect_->addItem(tr("Time only (start and length; velocity may change)"), QStringLiteral("time"));
+    aspect_->addItem(tr("Edits only (pitch and velocity; notes may move)"), QStringLiteral("edit"));
+    form->addRow(tr("&Protects"), aspect_);
     reason_ = new QLineEdit(this);
     reason_->setObjectName("regionLockReason");
     reason_->setAccessibleName(tr("Reason for the lock (required)"));
@@ -146,6 +154,7 @@ bool RegionLockPanel::addLock() {
     r.endBar = endBar_->value();  // inclusive 1-based -> exclusive 0-based
     if (track_->currentData().toInt() != kAllTracks && track_->currentIndex() > 0) r.tracks.push_back(track_->currentData().value<qulonglong>());
     r.reason = reason_->text().trimmed().toStdString();
+    r.aspect = aspect_->currentData().toString().toStdString();  // MG-1559
     if (r.scope == arrange::RegionScope::Section && section_->count() == 0) {
         status_->setText(tr("No lock added: the song has no sections."));
         return false;
