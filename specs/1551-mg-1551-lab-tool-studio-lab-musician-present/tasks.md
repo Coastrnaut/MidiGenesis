@@ -39,4 +39,4 @@ T001-T003 → US1 (T004-T006) → US2 (T007-T009); US3 (T010-T011) only needs T0
 
 ## Phase 7: Convergence
 
-- [ ] T014 Add the funk genre weight profile to the `profile` mode loop of `tests/cli/studio/lab/mg1551_lab_present.cmake` and check the report names it per SC-001 (partial)
+- [x] T014 Add the funk genre weight profile to the `profile` mode loop of `tests/cli/studio/lab/mg1551_lab_present.cmake` and check the report names it per SC-001 (partial)

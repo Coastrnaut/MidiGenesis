@@ -45,7 +45,7 @@ set(PLAN "${REPO}/tests/fixtures/mgl/genres/pop.mgl")
 set(POOL --plan "${PLAN}" --seeds 1..6)
 
 if(MODE STREQUAL "profile")
-    foreach(profile pop synthwave)
+    foreach(profile funk pop synthwave)  # SC-001: funk and at least one other catalogued profile
         run_ws(_o _rc rank ${POOL} --ranker composite --weight-profile ${profile})
         if(NOT _rc EQUAL 0)
             fail("${profile}: exit ${_rc}: ${_o}")
