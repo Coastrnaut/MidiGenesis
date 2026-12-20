@@ -15,6 +15,14 @@ unchanged). AC-2: the built `--settings` value contains disableAllHooks true and
 optional no-send loopback probe shows plugins []. AC-3: no user, project or global Claude Code settings file is written.
 AC-4: the prompt bytes sent are unchanged; only the recorded flags differ.
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: Does the usage reader's `/usage` call (MG-3662) get the new settings text too? → A: No; it sends no prompt, no cell is voided from it, and its contract is MG-3662's (out of scope).
+- Q: In what order are the plugin names listed in the settings text? → A: By the CLI version they were first seen on (2.1.332 first), then by name: cc-plugin-agents-md, cc-plugin-plugin-authoring, cc-plugin-privacy, cc-plugin-flag, cc-plugin-flag-gate, cc-plugin-verbs.
+- Q: Does a cell record gain a new field for the plugin list? → A: No; the recorded isolation flags carry the full settings text, which identifies cells before and after the change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A CLI cell starts with no built-in plugin loaded (Priority: P1)
@@ -71,7 +79,7 @@ version adds a built-in plugin that is not yet on the list.
 - **FR-001**: The project MUST keep one versioned list of known Claude Code built-in plugin names, in one place, with a note
   naming the CLI version in which each name was first seen and saying that a new CLI version can add names.
 - **FR-002**: The `--settings` value passed to every headless CLI child MUST be
-  `{"disableAllHooks":true,"enabledPlugins":{"<name>@builtin":false,...}}`, one entry per listed name in list order, built
+  `{"disableAllHooks":true,"enabledPlugins":{"<name>@builtin":false,...}}`, one entry per listed name in list order (first-seen CLI version, then name), built
   from that list; every place that builds or records the isolation flags (the child command line, the studio provider's
   per-cell flag record, and real_validation's cell flags and tool-loop extra arguments) MUST use the same value.
 - **FR-003**: The void rule "plugins" MUST be unchanged: an init event listing any plugin voids the cell.
