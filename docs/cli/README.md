@@ -2800,7 +2800,7 @@ same music as the current version (`ws.reimport.unchanged`).
   commands on a missing folder (`ws.cli.not_found`) or a folder without a workspace (`ws.cli.not_workspace`) stop with
   exit 3 and leave the folder exactly as it was (change note MG-878, 2026-12-06: they used to leave `workspace.lock`
   and `workspace.sqlite` behind, and a following `create` then failed).
-- Every `import` prints a migration note, for example `migration: mgproj formatVersion 1 -> workspace schema 10;
+- Every `import` prints a migration note, for example `migration: mgproj formatVersion 1 -> workspace schema 11;
   nothing dropped` (`--json`: `migration` with `from_format`, `from_version` or null, `to_schema`, `dropped`); items
   that were not imported are listed after the summary as before.
 - Writing needs the project lock. When the studio or another session holds it, write commands stop with exit code 7,

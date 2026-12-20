@@ -406,6 +406,8 @@ private slots:
         }
         {  // Turn the file back into a schema-8 workspace (test-only tampering through a separate connection).
             Raw raw(dbPath(dir));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN link_hash")));  // 0011 (MG-1718)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN chain_hash")));  // 0011 (MG-1718)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_fp_mode")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_type")));  // 0010 (MG-645)
@@ -446,6 +448,8 @@ private slots:
         }
         {  // Turn the file back into a schema-9 workspace (test-only tampering through a separate connection).
             Raw raw(dbPath(dir));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN link_hash")));  // 0011 (MG-1718)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN chain_hash")));  // 0011 (MG-1718)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")));
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_fp_mode")));
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_type")));
@@ -497,6 +501,8 @@ private slots:
         {  // Turn the file back into a schema-4 workspace (test-only tampering through a separate connection).
             Raw raw(dbPath(dir));
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE request_journal")));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN link_hash")));  // 0011 (MG-1718)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN chain_hash")));  // 0011 (MG-1718)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_fp_mode")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_type")));  // 0010 (MG-645)
@@ -522,6 +528,8 @@ private slots:
         {
             Raw raw(dbPath(dir2));
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE request_journal")));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN link_hash")));  // 0011 (MG-1718)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN chain_hash")));  // 0011 (MG-1718)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_fp_mode")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_type")));  // 0010 (MG-645)

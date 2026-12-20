@@ -715,7 +715,7 @@ void addLabCommand(Registry& r) {
                 R"js({"type": "object", "required": ["ranker", "objectives", "candidates", "ranking", "missing_objectives", "pool"], "properties": {
                     "ranker": {"type": "string"}, "objectives": {"type": "array", "items": {"type": "object"}}, "candidates": {"type": "array", "items": {"type": "string"}}, "ranking": {"type": "object"},
                     "missing_objectives": {"type": "array", "items": {"type": "object"}},
-                    "weight_profile": {"type": "object", "required": ["name", "version", "label", "weights"]}, "previous": {"type": "object"},
+                    "weight_profile": {"type": "object", "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "label": {"type": "string"}, "weights": {"type": "array", "items": {"type": "object"}}}, "required": ["name", "version", "label", "weights"]}, "previous": {"type": "object"},
                     "current_order": {"type": "array", "items": {"type": "string"}}, "rank_reversals": {"type": "array", "items": {"type": "object"}},
                     "summary": {"type": "array", "items": {"type": "string"}},
                     "pool": {"type": "object", "required": ["mode", "source", "requested", "compiled", "members", "excluded"], "properties": {
