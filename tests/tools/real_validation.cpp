@@ -9441,9 +9441,10 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
         // MG-1127: no key-file on fullsong (FR-002); song-cap-usd (FR-004). MG-1215..1217: the CLI backend options. MG-3518: comparison.
-        {"fullsong", {"attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "checkpoint", "comparison", "cli-bridge-args", "cli-bridge-program",
+        // MG-1144: check-draft-metric, issue-text-sha256.
+        {"fullsong", {"attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "check-draft-metric", "checkpoint", "comparison", "cli-bridge-args", "cli-bridge-program",
                       "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "critique", "effort",
-                      "guard-families", "guard-families-sha256", "kill-ms", "kill-send", "loop-turn-budget", "max-tokens", "mock-fail-window", "mock-script", "no-think",
+                      "guard-families", "guard-families-sha256", "issue-text-sha256", "kill-ms", "kill-send", "loop-turn-budget", "max-tokens", "mock-fail-window", "mock-script", "no-think",
                       "pause-file", "repairs",
                       "request-bytes", "rich-tools", "seed", "song-cap-usd", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns",
                       "usage-file", "usage-start", "windows", "work", "workers"}},
