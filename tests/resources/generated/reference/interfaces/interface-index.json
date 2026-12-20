@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 107,
     "mcp-route": 3,
-    "schema": 359,
+    "schema": 360,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -5713,6 +5713,15 @@
     {
       "kind": "schema",
       "name": "mg.provider_call_identity/1",
+      "owner": "MG-1228",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1228-mg-1228-persist-resolved-sampler-values-and-runtime-identity-per-pro",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.provider_call_identity/2",
       "owner": "MG-1228",
       "owner_source": "source-header",
       "registry": "source",
