@@ -745,6 +745,7 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.shareLabelMaterial) j["shareLabelMaterial"] = true;  // MG-2024: written only when on
     if (r.independentBass) j["independentBass"] = true;
     if (r.guardPadBass) j["guardPadBass"] = true;
+    if (r.boundaryMelody) j["boundaryMelody"] = true;  // MG-1530
     if (r.drumsFollowBass) j["drumsFollowBass"] = true;  // MG-2073: written only when on
     if (r.compoundBeats) j["compoundBeats"] = true;      // MG-1645: written only when on
     if (!r.lyrics.empty()) j["lyrics"] = r.lyrics;        // MG-1613: written only when set
@@ -775,6 +776,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     r.shareLabelMaterial = j["shareLabelMaterial"].asBool(false);  // MG-2024
     r.independentBass = j["independentBass"].asBool(false);  // MG-1543
     r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
+    r.boundaryMelody = j["boundaryMelody"].asBool(false);    // MG-1530
     r.drumsFollowBass = j["drumsFollowBass"].asBool(false);  // MG-2073
     r.compoundBeats = j["compoundBeats"].asBool(false);      // MG-1645
     r.lyrics = j["lyrics"].asString();                       // MG-1613 (absent: no lyric)

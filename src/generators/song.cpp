@@ -379,6 +379,76 @@ std::vector<Note> kicksFollowBass(std::vector<Note> drums, const std::vector<Not
 }
 
 namespace {
+// MG-1530 (CAP-0175 AC-1): the pitch classes of the chord sounding at `t`: the chord with start <= t < start + duration,
+// else the latest chord that starts before t, else the tonic triad of the song's key (minor third for minor-like scales).
+std::vector<int> chordTonesAt(const Composition& c, Tick t) {
+    const ChordEvent* best = nullptr;
+    for (const auto& ch : c.chords) {
+        if (ch.pitchClasses.empty() || ch.start > t) continue;
+        if (t < ch.start + ch.duration) return ch.pitchClasses;
+        if (!best || ch.start >= best->start) best = &ch;
+    }
+    if (best) return best->pitchClasses;
+    const std::string& sc = c.key.scale;
+    const bool minorThird = sc.find("minor") != std::string::npos || sc == "dorian" || sc == "phrygian" || sc == "aeolian" || sc == "locrian";
+    return {c.key.tonic % 12, (c.key.tonic + (minorThird ? 3 : 4)) % 12, (c.key.tonic + 7) % 12};
+}
+
+// The nearest pitch whose class is one of `pcs` (the lower one on a tie), inside 0..127.
+int nearestChordTone(int pitch, const std::vector<int>& pcs) {
+    for (int d = 0; d < 128; ++d)
+        for (int p : {pitch - d, pitch + d})
+            if (p >= 0 && p <= 127 && std::find(pcs.begin(), pcs.end(), ((p % 12) + 12) % 12) != pcs.end()) return p;
+    return pitch;
+}
+
+double medianLength(const std::vector<Note*>& notes) {
+    std::vector<Tick> d;
+    for (const Note* n : notes) d.push_back(n->duration);
+    std::sort(d.begin(), d.end());
+    const std::size_t k = d.size();
+    return k % 2 ? double(d[k / 2]) : (double(d[k / 2 - 1]) + double(d[k / 2])) / 2.0;
+}
+
+// MG-1530 boundary-aware melody endings (ComposeRequest::boundaryMelody): in every section, each lead track's note that
+// starts last (the higher one on a tie) moves to the nearest chord tone and, with two or more notes in the section, is
+// held to the section end; while it is still not longer than the median length of the section's notes it is removed and
+// the previous note is treated the same way. One report note per changed section.
+void applyBoundaryEndings(Composition& c, ComposeReport& rep) {
+    bool anyLead = false;
+    for (auto& t : c.tracks) {
+        if (t.role != TrackRole::Lead) continue;
+        anyLead = true;
+        for (const auto& s : c.sections) {
+            const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+            int removed = 0;
+            bool changed = false;
+            for (;;) {
+                std::vector<Note*> in;
+                for (auto& n : t.notes)
+                    if (n.start >= a && n.start < b) in.push_back(&n);
+                if (in.empty()) break;
+                Note* last = in.front();
+                for (Note* n : in)
+                    if (n->start > last->start || (n->start == last->start && n->pitch > last->pitch)) last = n;
+                const int tone = nearestChordTone(last->pitch, chordTonesAt(c, last->start));
+                if (tone != last->pitch) { last->pitch = tone; changed = true; }
+                if (in.size() < 2) break;
+                if (last->duration < b - last->start) { last->duration = b - last->start; changed = true; }
+                if (double(last->duration) > medianLength(in)) break;
+                t.notes.erase(t.notes.begin() + (last - t.notes.data()));
+                ++removed;
+                changed = true;
+            }
+            if (changed)
+                rep.notes.push_back("section " + s.label + ": " + t.name + " ending held on a chord tone" +
+                                    (removed ? " (" + std::to_string(removed) + " later notes removed)" : std::string()));
+        }
+    }
+    if (!anyLead) rep.notes.push_back("boundary-aware melody: the song has no lead track, nothing changed");
+    c.metadata["melody_endings"] = "boundary";
+}
+
 // MG-1463: lifts the final chorus and everything after it by `lift` semitones (see ComposeRequest::finalChorusLift).
 Status applyFinalChorusLift(Composition& c, std::size_t sectionIndex, int lift, ComposeReport& rep) {
     const Section& s = c.sections[sectionIndex];
@@ -870,6 +940,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         if (!lines) return lines.error();
         for (auto& line : lines.value()) rep.notes.push_back(std::move(line));
     }
+    if (req.boundaryMelody) applyBoundaryEndings(c, rep);  // MG-1530: after every note step, before channels and the lift
     if (auto st = assignChannels(c); !st) return st.error();
     if (finalChorus)
         if (auto st = applyFinalChorusLift(c, *finalChorus, req.finalChorusLift, rep); !st) return st.error();
