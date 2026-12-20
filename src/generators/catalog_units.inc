@@ -65,6 +65,7 @@ const std::map<std::string, std::string>& unitOverrides() {
         {"hp_secondary_dominant_chain.length", "count (chords)"},
         // Music P7 sensitivity run: a fractional variant gave no distinct output (the figure reads round(variant)).
         {"rg_hemiola.variant", "variant index (whole number; Music P7: fractions gave no distinct output)"},
+        {"zipf_melody.rhythm", "choice (0 steady eighths, 1 Zipf note values, 2 long-short)"},  // MG-3787
     };
     return units;
 }
@@ -76,6 +77,9 @@ const std::map<std::string, std::string>& controlEffectsByParam() {
         // Music P9: variant picks which grouping comes first, so the generated figure moves its attacks (onset,
         // duration), its chord tones (pitch) and its accents (velocity). Existing-part edits stay duration velocity.
         {"rg_hemiola.variant", "duration onset pitch velocity"},
+        // MG-3787: the rhythm choice moves every attack after the first (onset, duration); the same degree sequence then
+        // falls at other times, so the pitch and accent heard at a given time change too.
+        {"zipf_melody.rhythm", "duration onset pitch velocity"},
     };
     return effects;
 }
