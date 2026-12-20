@@ -116,4 +116,7 @@ end tempo.
 - "plan.tempo" in the ledger is the offline plan's tempo (prompt -> plan -> song); model-written plans may also send
   `tempo_end`, but the model instructions are not changed in this feature.
 - A linear per-bar step is a fair written-out accelerando; smoother curves are out of scope.
+- Only the offline plan path (prompt -> plan -> song, as in `plan`/`compose` with a prompt and the in-app offline
+  plan) turns an accelerando into tempo changes. Other readers of the prompt's tempo (for example `generate --prompt`,
+  studio briefs and benchmarks) keep the steady midpoint, unchanged.
 - Listening is not claimed; timing change is measured through the tempo map (MG-513 exact conversion).
