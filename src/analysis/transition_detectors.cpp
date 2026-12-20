@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <map>
 #include <set>
+#include <string>
 
 namespace mg::analysis {
 
@@ -31,7 +32,14 @@ BarCount countBar(const Composition& c, Tick a, Tick b) {
     return r;
 }
 
-TransitionDevice thinning(const Composition& c, int windowBar) {
+// MG-1549: the end tick of `bars` bars from bar `first` (0-based); for one bar exactly barToTick + ticksPerBar as before.
+Tick windowEnd(const Composition& c, int first, int bars) {
+    Tick t = c.timeMap.barToTick(first);
+    for (int k = 0; k < bars; ++k) t += c.timeMap.ticksPerBar(first + k);
+    return t;
+}
+
+TransitionDevice thinning(const Composition& c, int windowBar, int bars) {
     TransitionDevice d;
     d.device = "thinning";
     if (windowBar <= 0) {
@@ -39,8 +47,8 @@ TransitionDevice thinning(const Composition& c, int windowBar) {
         d.reason = "no_window_before";
         return d;
     }
-    const Tick wa = c.timeMap.barToTick(windowBar), wb = wa + c.timeMap.ticksPerBar(windowBar);
-    const Tick ba = c.timeMap.barToTick(windowBar - 1);
+    const Tick wa = c.timeMap.barToTick(windowBar), wb = windowEnd(c, windowBar, bars);
+    const Tick ba = c.timeMap.barToTick(std::max(0, windowBar - bars));
     const BarCount w = countBar(c, wa, wb), b = countBar(c, ba, wa);
     d.tracksBefore = b.tracks;
     d.tracksWindow = w.tracks;
@@ -50,10 +58,10 @@ TransitionDevice thinning(const Composition& c, int windowBar) {
     return d;
 }
 
-TransitionDevice sweep(const Composition& c, int windowBar) {
+TransitionDevice sweep(const Composition& c, int windowBar, int bars) {
     TransitionDevice d;
     d.device = "sweep";
-    const Tick wa = c.timeMap.barToTick(windowBar), wb = wa + c.timeMap.ticksPerBar(windowBar);
+    const Tick wa = c.timeMap.barToTick(windowBar), wb = windowEnd(c, windowBar, bars);
     const double beat = static_cast<double>(c.timeMap.ticksPerBeat(windowBar));
     for (const auto& t : c.tracks) {
         if (!pitched(t)) continue;
@@ -95,10 +103,10 @@ bool rising(const std::vector<double>& v) {
     return v.back() > v.front();
 }
 
-TransitionDevice ramp(const Composition& c, int windowBar) {
+TransitionDevice ramp(const Composition& c, int windowBar, int bars) {
     TransitionDevice d;
     d.device = "ramp";
-    const Tick wa = c.timeMap.barToTick(windowBar), wb = wa + c.timeMap.ticksPerBar(windowBar);
+    const Tick wa = c.timeMap.barToTick(windowBar), wb = windowEnd(c, windowBar, bars);
     const Tick pb = c.timeMap.ticksPerBeat(windowBar);
     std::vector<double> vel, cnt;
     for (Tick a = wa; a < wb; a += pb) {
@@ -146,7 +154,12 @@ Json deviceJson(const TransitionDevice& d) {
 
 }  // namespace
 
-TransitionReport transitions(const Composition& c) {
+TransitionReport transitions(const Composition& c) { return transitionsWith(c, TransitionOptions{}).value(); }
+
+Result<TransitionReport> transitionsWith(const Composition& c, const TransitionOptions& options) {
+    if (options.windowBars < 1 || options.windowBars > kTransitionWindowMaxBars)
+        return Result<TransitionReport>::fail("transitions.bad_window", "the transition window must be 1 to " + std::to_string(kTransitionWindowMaxBars) +
+                                                                            " bars, got " + std::to_string(options.windowBars));
     TransitionReport r;
     std::vector<const Section*> secs;
     for (const auto& s : c.sections)
@@ -160,8 +173,10 @@ TransitionReport transitions(const Composition& c) {
         b.bar = boundaryBar + 1;
         b.from = secs[i - 1]->label;
         b.to = secs[i]->label;
-        const int window = boundaryBar - 1;
-        b.devices = {thinning(c, window), sweep(c, window), ramp(c, window)};
+        const int window = std::max(0, boundaryBar - options.windowBars);  // MG-1549: cut at bar 1
+        const int bars = boundaryBar - window;
+        b.windowBars = options.windowBars;
+        b.devices = {thinning(c, window, bars), sweep(c, window, bars), ramp(c, window, bars)};
         r.boundaries.push_back(std::move(b));
     }
     return r;
@@ -178,7 +193,9 @@ Json transitionsJson(const TransitionReport& r) {
     for (const auto& b : r.boundaries) {
         JsonArray devs;
         for (const auto& d : b.devices) devs.push_back(deviceJson(d));
-        arr.push_back(Json(JsonObject{{"bar", Json(b.bar)}, {"devices", Json(std::move(devs))}, {"from", Json(b.from)}, {"index", Json(b.index)}, {"to", Json(b.to)}}));
+        JsonObject o{{"bar", Json(b.bar)}, {"devices", Json(std::move(devs))}, {"from", Json(b.from)}, {"index", Json(b.index)}, {"to", Json(b.to)}};
+        if (b.windowBars != 1) o["window_bars"] = Json(b.windowBars);  // MG-1549: the default report is unchanged
+        arr.push_back(Json(std::move(o)));
     }
     return Json(JsonObject{{"boundaries", Json(std::move(arr))}, {"note", Json(kTransitionsNote)}, {"schema", Json(kTransitionsSchema)}});
 }

@@ -3,7 +3,8 @@
 // scope, each row described in words (stage, kind, region, role, source, stale state) so nothing depends on colour.
 // Approve (Alt+A), Reject (Alt+R) and Compare (Alt+C) act on the selected row; decisions are the durable mode decisions
 // of the workspace (person only) and the list is re-read after each one. Compare shows the selected candidate against
-// its base, or against a second candidate of the same task chosen with "Compare with". Not docked yet.
+// its base, or against a second candidate of the same task chosen with "Compare with". MG-1454: Preview replacement
+// (Alt+P) carries a stale candidate onto the newest version, or names why it cannot. Not docked yet.
 #include <QString>
 #include <QStringList>
 #include <QWidget>
@@ -35,6 +36,17 @@ public:
     bool approveSelected();
     bool rejectSelected();
     bool compareSelected();
+    // MG-1454: carries the selected stale candidate onto the newest version (Alt+P). True when a replacement now waits
+    // (it is then selected); a refusal names its reasons in the status line and stays as lastRefusal().
+    bool previewReplacementSelected();
+    // MG-1456: candidates recovered after an interruption, listed apart (never approved by themselves). Promote
+    // (Alt+O) puts the selected one on a new draft branch "recovered/<task key>" for review.
+    int recoveredCount() const;
+    QStringList recoveredTexts() const;
+    bool selectRecovered(int row);
+    bool promoteRecoveredSelected();
+    const std::vector<orch::InboxItem>& recovered() const { return recovered_; }
+    const std::optional<orch::ReplacementPreview>& lastReplacement() const { return lastReplacement_; }
     QString compareText() const;
     QString statusText() const;
     // Follow-up F4 (MG-555 journey): the reason of the last refused decision, kept in the status line across list
@@ -60,12 +72,17 @@ private:
     std::unique_ptr<orch::ApprovalInboxActions> actions_;
     std::vector<orch::InboxItem> items_;
     std::optional<orch::InboxStaging> lastStaging_;
+    std::optional<orch::ReplacementPreview> lastReplacement_;
     QTreeWidget* list_ = nullptr;
     QLineEdit* rationale_ = nullptr;
     QComboBox* compareWith_ = nullptr;
     QPushButton* approve_ = nullptr;
     QPushButton* reject_ = nullptr;
     QPushButton* compare_ = nullptr;
+    QPushButton* replace_ = nullptr;
+    QPushButton* promote_ = nullptr;
+    QTreeWidget* recoveredList_ = nullptr;
+    std::vector<orch::InboxItem> recovered_;
     QPushButton* refresh_ = nullptr;
     QPlainTextEdit* compareText_ = nullptr;
     QLabel* status_ = nullptr;

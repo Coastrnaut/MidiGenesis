@@ -99,6 +99,15 @@ add_test(NAME evidence.run_preflight_selftest
                  -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
 # passes on its exit code: the script ends with FATAL_ERROR (exit 1) when any case fails
 set_tests_properties(evidence.run_preflight_selftest PROPERTIES LABELS evidence TIMEOUT 900)
+# MG-1743 (CAP-0272 AC-3): a registered start from a future freeze's record kept outside the root (bin_root from the
+# record, no second worktree, the root left clean, refusals); the same script's freeze-record cases only, stand-in CLI.
+add_test(NAME backlog.cap_0272.ac03_run_from_freeze_record
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/run_preflight" "-DPLANT=${CMAKE_CURRENT_LIST_DIR}/runner/plant"
+                 "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/run_from_freeze_record" -DCASES=freeze_record
+                 -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
+# passes on its exit code (FATAL_ERROR when any case fails), like evidence.run_preflight_selftest
+set_tests_properties(backlog.cap_0272.ac03_run_from_freeze_record PROPERTIES LABELS evidence TIMEOUT 900)
 # MG-963 T015: the old Python runner for the parity tests is run_experiment.py of the oracle export (scripts/experiments at the revision in
 # tests/r6/runner/slim/old_rev.txt, main before MG-963); the repository's run_experiment.py forwards to
 # mg_evidence and is only the new side's analysis-step host.
@@ -637,3 +646,27 @@ foreach(_mg_mus
              COMMAND mg_evidence_musician_test ${_mg_mus_case} "${CMAKE_BINARY_DIR}/evidence/musician_${_mg_mus_case}")
     set_tests_properties(${_mg_mus_test} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+
+# G005 (MG-1900, MG-2092): composite-rank on planted pools and the append-only attempt ledger with the lane switch.
+add_test(NAME evidence.composite_resists_hack
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/g005/composite"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/g005/composite.cmake")
+set_tests_properties(evidence.composite_resists_hack PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "composite_resists_hack: OK")
+add_test(NAME backlog.cap_0488.ac01_append_attempt_attempt_ledger
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>"
+                 "-DLANE=${CMAKE_CURRENT_LIST_DIR}/cli_backend/fixtures/lane"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/g005_attempt_ledger" -P "${CMAKE_CURRENT_LIST_DIR}/g005/ledger.cmake")
+set_tests_properties(backlog.cap_0488.ac01_append_attempt_attempt_ledger PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "attempt ledger: OK")
+# MG-1764: fresh private folder and cache per kit cell, and replay refusing another cell's receipt; the test executable
+# mg_evidence_g005 adds the test-only operation cell_peek/1 (never in the shipped catalog).
+add_executable(mg_evidence_g005 "${CMAKE_CURRENT_LIST_DIR}/g005/g005_main.cpp")
+target_link_libraries(mg_evidence_g005 PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_g005)
+add_test(NAME backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence_g005>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/g005"
+                 "-DKIT=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/g005_cells"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/g005/cells.cmake")
+set_tests_properties(backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "fresh isolated workspace: OK")

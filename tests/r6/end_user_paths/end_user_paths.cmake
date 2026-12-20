@@ -31,6 +31,11 @@ if(TARGET mg_repo_check)
              "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
              "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${_mg835_work}/honesty" -P "${_mg835}/test_honesty.cmake")
     set_tests_properties(governance.r6_test_honesty PROPERTIES LABELS governance TIMEOUT 300)
+    # MG-3774: every configured test runs with MG_NO_LIVE_CALLS=1 (set centrally in the top-level CMakeLists.txt).
+    add_test(NAME governance.no_live_calls_env COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}"
+             "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+             "-DWORK=${_mg835_work}/no_live_calls" -P "${PROJECT_SOURCE_DIR}/tests/governance/no_live_calls/no_live_calls.cmake")
+    set_tests_properties(governance.no_live_calls_env PROPERTIES LABELS governance TIMEOUT 300)
 endif()
 
 # US4 AS1-AS2: approve then Edit > Undo, and the AI actions from the main window (offscreen, scripted, no network).

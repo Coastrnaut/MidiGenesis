@@ -80,6 +80,24 @@ inline constexpr const char* kLocalOnlyDraftsExclusion = "local_only_drafts";
 // Opens a database file as a workspace store (SQLite adapter: sqliteStoreOpener() in sqlite_store.h).
 using StoreOpener = std::function<Result<std::unique_ptr<WorkspaceStore>>(const std::string& path, bool readOnly)>;
 
+// A backup or archive copy opened for checking. A copy written at an older schema cannot be opened read-only (its upgrade
+// would write), so it is opened through a private upgraded copy in a temporary folder that is removed with this object;
+// the checked file itself is never written. upgradedFrom is the copy's own schema (read from the file header) when that
+// happened, 0 when the copy was opened as it is. (MG-1718: the first migration after the cross-version archive fixture.)
+struct BackupCopyStore {
+    std::unique_ptr<WorkspaceStore> store;
+    std::string scratch;  // the temporary folder of an upgraded copy, empty otherwise
+    int upgradedFrom = 0;
+    BackupCopyStore() = default;
+    BackupCopyStore(BackupCopyStore&& o) noexcept;
+    BackupCopyStore& operator=(BackupCopyStore&& o) noexcept;
+    BackupCopyStore(const BackupCopyStore&) = delete;
+    BackupCopyStore& operator=(const BackupCopyStore&) = delete;
+    ~BackupCopyStore();
+};
+// Errors: those of the opener, ws.backup.io (the temporary copy cannot be made).
+Result<BackupCopyStore> openBackupCopy(const std::string& file, const StoreOpener& open);
+
 struct BackupRequest {
     std::string root;                  // created when missing; must be a directory
     BackupReason reason = BackupReason::Manual;

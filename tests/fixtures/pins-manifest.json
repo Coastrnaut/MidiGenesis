@@ -1174,6 +1174,12 @@
       "why": "MG-742 located voice-leading checkers: the frozen theory-definitions.md sha256 each finding reports (provenance of the definitions read); MG-877 adds the theory-definitions-v2.md sha256 that version 2 findings report, not an output pin"
     },
     {
+      "path": "include/midigenesis/workspace/provider_audit.h",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1718 kAuditChainGenesis: the fixed 64-zero previous value of the first chained provider audit row, a sentinel the chain starts from, not the hash of any content"
+    },
+    {
       "path": "tests/ai/capability/fixtures/base-reordered.json",
       "class": "input",
       "count": 1,
@@ -6894,6 +6900,42 @@
         "090b83d24b7a667a088df9518ee6f8cee0a10d1e98920b452295b25bc1a7835e"
       ],
       "why": "MG-1109 scoped request goldens, version 4 (evolution.scoped_request reads the .v4 files; v1, v2 and v3 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 7 (MG-3756, MG-3759, MG-3760) and the MG-3763 GENRE rule (GENRE fills missing ENGINE and INSTRUMENT); both had been recorded separately as .v3 on main and on the MG-3763 branch, so the merged text (integ/batch-1219b) is version 4; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.v5.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "28ac8bd1cf18a07bf9d59a73b959261137d508689795d9298f570be50fa0c16d"
+      ],
+      "why": "MG-1109 scoped request goldens, version 5 (evolution.scoped_request reads the .v5 files; v1 to v4 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 8 and STYLE (MG-1959: STYLE in the statement order and one STYLE rule line, trimmed in integ/batch-1220d to keep the composed plan prompt within its budget); MG-1530 boundaryMelody is written only when on and adds no byte; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.v5.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "5c5b6caa641e53254367475cd63746d3195e06ee19a17a1b116794b055bbb037"
+      ],
+      "why": "MG-1109 scoped request goldens, version 5 (evolution.scoped_request reads the .v5 files; v1 to v4 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 8 and STYLE (MG-1959: STYLE in the statement order and one STYLE rule line, trimmed in integ/batch-1220d to keep the composed plan prompt within its budget); MG-1530 boundaryMelody is written only when on and adds no byte; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v5.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "28ac8bd1cf18a07bf9d59a73b959261137d508689795d9298f570be50fa0c16d"
+      ],
+      "why": "MG-1109 scoped request goldens, version 5 (evolution.scoped_request reads the .v5 files; v1 to v4 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 8 and STYLE (MG-1959: STYLE in the statement order and one STYLE rule line, trimmed in integ/batch-1220d to keep the composed plan prompt within its budget); MG-1530 boundaryMelody is written only when on and adds no byte; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v5.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "3a63aa8889f9a15d636838b5f4918bb87a51f59211de6e51af461d85831df428"
+      ],
+      "why": "MG-1109 scoped request goldens, version 5 (evolution.scoped_request reads the .v5 files; v1 to v4 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which now states MGL schema revision 8 and STYLE (MG-1959: STYLE in the statement order and one STYLE rule line, trimmed in integ/batch-1220d to keep the composed plan prompt within its budget); MG-1530 boundaryMelody is written only when on and adds no byte; written by scoped_request_test --write, never an edit in place"
     },
     {
       "path": "tests/fixtures/style-bands/literature/C13.json",
@@ -18119,7 +18161,7 @@
     {
       "path": "tests/scripts/test_workspace_sqlite_oracle_native.cpp",
       "class": "determinism",
-      "count": 11,
+      "count": 12,
       "values": [
         "0000000000000000000000000000000000000000000000000000000000000000",
         "5aa27547ec9131a28f991029f591281ea94aff7c0631701848e95282fcb34595",
@@ -18130,6 +18172,7 @@
         "8ab533a5f8755f7d0d6354a76bb65df83ea64bbb6218a963d8c1a6dd8be33d19",
         "a5d761cec59011a211133ec6a5551a8154c3d87288be13fd7195b99c616a0286",
         "bbfc3fd60f435947e5a91fa46324de402f25d598a40bff345186e0e711dcf31b",
+        "cfa3ae155cdeeeea7a6d25b46d4b52979cc1640d22ae8146edf65ced0f46eb02",
         "dad1545f9d839f65723d0edf1b155763f12f165e512f58c20f90c71b82d528fc",
         "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63"
       ],
@@ -18169,6 +18212,12 @@
         "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       ],
       "why": "SHA-256 known-answer vectors (empty string, abc): never change"
+    },
+    {
+      "path": "tests/workspace_qt/test_ws_cli_audit_chain.cpp",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1718 planted edits: hand-written replacement values for schema_hash, request_hash and response_hash that the audit chain must report as broken; inputs of the test, not output pins"
     }
   ]
 }

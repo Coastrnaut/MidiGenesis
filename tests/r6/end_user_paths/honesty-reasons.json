@@ -3,6 +3,27 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "fault-recovery-tally-mg1938",
+      "programs": [
+        "fault_tally.cmake"
+      ],
+      "reason": "MG-1938 fault recovery tally. A missing fixture record, a fixture that injected nothing or fewer recovered than injected calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after all five records passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "daw-smf-roundtrip-metrics-mg1871",
+      "programs": [
+        "SmfRoundtripMetrics.cmake"
+      ],
+      "reason": "MG-1871 MIDI round-trip metrics driver. Every check (exit codes, block schema and header, row count, file size and sha256 against the exported song.mid, both columns against independent studio metrics runs, changed flags and count, at least one change, the planted self-comparison caught, the --seeds refusal) calls message(FATAL_ERROR) (non-zero exit, no OK line) when it fails; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mcp-plan-size-parity-mg1709",
+      "programs": [
+        "plan_size_parity.cmake"
+      ],
+      "reason": "MG-1709 plan size parity driver. The driver calls message(FATAL_ERROR) when plan_size_parity_check exits non-zero, and the program exits 1 on any mismatch (CLI versus MCP refusal, message text, exit 5, empty stdout, no --out file, planted one-byte limit changes not caught); the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "cli-chart-export-group-mg3742",
       "programs": [
         "chart_control_warnings.cmake",
@@ -74,6 +95,14 @@
         "factory_cells.cmake"
       ],
       "reason": "MG-3680 factory reprove, MG-3684 chart lead-title, MG-3683 chart calibrate and MG-3683 amendment 001 legacy reader and MG-3526 factory cells drivers. Every failed check ends in message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing code or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "cli-factory-followups-mg3771-3772",
+      "programs": [
+        "factory_from_cell.cmake",
+        "factory_status_live.cmake"
+      ],
+      "reason": "MG-3771 factory record from-cell and MG-3772 factory status live-send drivers. Every check ends in message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing or unexpected text or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "cli-nollm",
@@ -786,6 +815,52 @@
         "export_marks.cmake"
       ],
       "reason": "MG-2120 export-marks driver (backlog.cap_0503.*). Every check counts a failure, and any failure ends in message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mg-1530-1533-export-owner",
+      "programs": [
+        "export_owner_summary.cmake",
+        "export_owner_register.cmake"
+      ],
+      "reason": "MG-1530 loss summary and MG-1533 register check drivers (backlog.cap_0175.ac04, backlog.cap_0178.ac06): a missing -D input, a failed export_owner_check, a failed midigenesis export or a missing summary or register line call message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
+    },
+    {
+      "id": "mg-1764-1900-g005-evidence",
+      "programs": [
+        "composite.cmake",
+        "ledger.cmake",
+        "cells.cmake"
+      ],
+      "reason": "MG-1900 composite rank on planted pools, MG-1764 attempt ledger and MG-2092 fresh isolated cell workspaces (evidence.composite_resists_hack, backlog.cap_0488.ac01, backlog.cap_0290.ac01): each check appends to a failure list (a JSON read that fails is itself a CMake error), and a non-empty list ends in message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
+    },
+    {
+      "id": "mg-1959-1723-mgl-cli",
+      "programs": [
+        "mgl_genre_style.cmake",
+        "mgl_lint_summary_mg1723.cmake"
+      ],
+      "reason": "MG-1959 GENRE/STYLE and MG-1723 lint summary and decompile tempo drivers (mgl.genre_style_field, backlog.cap_0264.ac01/ac02): every exit code, expected or absent output, MIDI hash and project field check calls message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
+    },
+    {
+      "id": "cli-lab-present-mg1551",
+      "programs": [
+        "mg1551_lab_present.cmake"
+      ],
+      "reason": "MG-1551 lab present driver (weight profile disclosure, rank reversals, zero-change refine and regenerate offer). Every failed check is counted and the script then calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when the count is 0, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "cli-adherence-unmeasured-mg1445",
+      "programs": [
+        "adherence_unmeasured.cmake"
+      ],
+      "reason": "MG-1445 adherence unmeasured-asks driver (cli.adherence.unmeasured_listed): a failed generate calls message(FATAL_ERROR); every other check counts a failure, and a non-zero count calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-b)."
+    },
+    {
+      "id": "cli-tension-rank-mg1439",
+      "programs": [
+        "tension_rank.cmake"
+      ],
+      "reason": "MG-1439 tension rank driver (backlog.cap_0126.ac01): a failed core check calls message(FATAL_ERROR); every other check counts a failure, and a non-zero count calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-b)."
     }
   ]
 }

@@ -18,6 +18,7 @@ PcmSource::PcmSource(QObject* parent) : QIODevice(parent) { open(QIODevice::Read
 void PcmSource::setPcm(QByteArray pcm, int sampleRate, int channels) {
     if (stream_) { stream_->cancel(); stream_.reset(); }  // MG-519: the worker never outlives its material
     pcm_ = std::move(pcm);
+    queued_.clear();
     sampleRate_ = sampleRate;
     channels_ = channels;
     frame_ = 0;
@@ -45,6 +46,12 @@ void PcmSource::setLoop(qint64 s, qint64 e) {
     loopStart_ = std::clamp<qint64>(s, 0, frames());
     loopEnd_ = std::clamp<qint64>(e, 0, frames());
 }
+bool PcmSource::queuePcmAtLoopStart(QByteArray pcm) {
+    const qint64 bpf = 2 * channels_;
+    if (stream_ || loopEnd_ <= loopStart_ || pcm.isEmpty() || bpf <= 0 || pcm.size() % bpf != 0) return false;
+    queued_ = std::move(pcm);
+    return true;
+}
 bool PcmSource::atEnd() const { return false; }  // continuous stream (silence when stopped or finished)
 qint64 PcmSource::bytesAvailable() const { return (frames() - frame_) * 2 * channels_ + QIODevice::bytesAvailable(); }
 
@@ -58,7 +65,19 @@ qint64 PcmSource::readData(char* data, qint64 maxlen) {
         bool looping = loopEnd_ > loopStart_;
         qint64 limit = looping ? loopEnd_ : frames();
         if (frame_ >= limit) {
-            if (looping) { frame_ = loopStart_; continue; }
+            if (looping) {
+                frame_ = loopStart_;
+                if (!queued_.isEmpty()) {  // MG-1425: the queued material starts exactly at this loop start
+                    pcm_ = std::move(queued_);
+                    queued_.clear();
+                    ++swaps_;
+                    loopStart_ = std::min(loopStart_, frames());
+                    loopEnd_ = std::min(loopEnd_, frames());
+                    frame_ = loopStart_;
+                    if (loopEnd_ <= loopStart_) continue;  // the new material is shorter than the loop start: plays to its end
+                }
+                continue;
+            }
             std::memset(data + written, 0, static_cast<std::size_t>(want - written));  // finished: silence
             playing_ = false;
             return want;
@@ -124,14 +143,18 @@ Status PreviewPlayer::loadStreaming(const Composition& c, const audio::RenderOpt
     return okStatus();
 }
 
-void PreviewPlayer::loadBuffer(const audio::Buffer& b) {
-    stop();
+QByteArray PreviewPlayer::toPcm16(const audio::Buffer& b) {
     QByteArray pcm(static_cast<qsizetype>(b.samples.size() * 2), 0);
     auto* out = reinterpret_cast<qint16*>(pcm.data());
     for (std::size_t i = 0; i < b.samples.size(); ++i)
         out[i] = static_cast<qint16>(std::lround(std::clamp(double(b.samples[i]), -1.0, 1.0) * 32767.0));
+    return pcm;
+}
+
+void PreviewPlayer::loadBuffer(const audio::Buffer& b) {
+    stop();
     sampleRate_ = b.sampleRate;
-    source_->setPcm(pcm, sampleRate_, b.channels);
+    source_->setPcm(toPcm16(b), sampleRate_, b.channels);
 }
 
 Status PreviewPlayer::play(bool useDevice) {
@@ -156,7 +179,7 @@ void PreviewPlayer::pause() { source_->setPlaying(false); emit stateChanged(fals
 
 void PreviewPlayer::stop() {
     if (sink_) { sink_->stop(); delete sink_; sink_ = nullptr; }
-    if (source_) { source_->setPlaying(false); source_->seekFrame(0); }
+    if (source_) { source_->setPlaying(false); source_->seekFrame(0); source_->dropQueuedPcm(); }
     emit stateChanged(false);
 }
 

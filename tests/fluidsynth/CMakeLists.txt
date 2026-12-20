@@ -48,6 +48,10 @@ if(MIDIGENESIS_BUILD_QT)
                  COMMAND mg_qt_tests test_fluidsynth_loader revokeApprovalOnContentChange)
         set_tests_properties(backlog.cap_0061.ac01_revoke_soundfont_approval_content_ch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        # MG-1429: a SoundFont under a non-ASCII folder loads and plays; the load diagnostic names an encoding cause.
+        add_test(NAME qt.fluidsynth.non_ascii_soundfont_path COMMAND mg_qt_tests test_fluidsynth_loader nonAsciiSoundFontPath)
+        set_tests_properties(qt.fluidsynth.non_ascii_soundfont_path PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 
     # Evidence tool (developer tool, not shipped): selftest with the substitute library in the default suite.

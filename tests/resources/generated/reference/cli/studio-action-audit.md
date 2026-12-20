@@ -9,7 +9,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 146 | none 100, planned 15, studio 31 |
-| legacy | 123 | legacy 98, planned 13, studio 12 |
+| legacy | 124 | legacy 99, planned 13, studio 12 |
 | mcp | 101 | mcp 78, planned 7, studio 16 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -268,6 +268,7 @@ None.
 | midigenesis | strategies | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | suggest | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | target check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | tension-rank | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | validate | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis_ws | album add-track | planned | MG-691 |
 | midigenesis_ws | album check | planned | MG-691 |

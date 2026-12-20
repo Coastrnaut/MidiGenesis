@@ -2,6 +2,7 @@
 #include "midigenesis/qt/llm.h"
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/jobs.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/credentials.h"
@@ -290,6 +291,19 @@ void judgeRedirect(const GuardedHttpRequest& r, GuardedHttpResult& out) {
     while (out.redirectTarget.endsWith(QLatin1Char('.'))) out.redirectTarget.chop(1);
     out.redirectDecision = evaluateEndpoint(target.toString(QUrl::FullyEncoded), r.network);
 }
+
+// MG-3774: the live-call guard of the transport (Claude API, compatible HTTPS, LM Studio, local listing and detection).
+bool refuseLiveCall(GuardedHttpResult& out) {
+    const std::string host = out.decision.url.host().toStdString();
+    const int port = out.decision.url.port(out.decision.url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0 ? 443 : 80);
+    const auto refusal = mg::ai::liveCallRefusal(mg::ai::classifyHttpRoute(host), host + ":" + std::to_string(port),
+                                                 mg::ai::isPlantedHttpTarget(host, port));
+    if (!refusal) return false;
+    out.decision.allowed = false;
+    out.decision.code = QString::fromStdString(refusal->code);
+    out.decision.reason = QString::fromStdString(refusal->message);
+    return true;
+}
 }  // namespace
 
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel) {
@@ -306,12 +320,19 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     // MG-139: the networking policy is evaluated here as well, before any network object exists.
     out.decision = evaluateEndpoint(r.url, r.network);
     if (!out.decision.allowed) return out;
+    // MG-3774: with MG_NO_LIVE_CALLS=1 no live model is reached: refused before the system name lookup and before any
+    // network object, unless the target is a planted loopback stand-in. A request with a planted resolver (tests) keeps
+    // its resolved-address checks first, so their refusal codes are unchanged.
+    const bool literalHost = QHostAddress().setAddress(out.decision.url.host());
+    const bool plantedResolver = !literalHost && static_cast<bool>(r.resolver);
+    if (!plantedResolver && refuseLiveCall(out)) return out;
     // MG-170: host names are resolved and every address checked before any connection (DNS rebinding / SSRF).
-    if (QHostAddress literal; !literal.setAddress(out.decision.url.host())) {
+    if (!literalHost) {
         const HostResolver resolve = r.resolver ? r.resolver : systemHostResolver();
         out.decision = checkResolvedAddresses(out.decision, resolve(out.decision.url.host()));
         if (!out.decision.allowed) return out;
     }
+    if (plantedResolver && refuseLiveCall(out)) return out;
     detail::countNetworkObject();  // MG-292: only after the policy and the resolved-address checks
     // MAC-TEST-038: a plain-http GET (local model listing and detection) uses one connection attempt, never resent.
     if (r.method == "GET" && !r.onChunk && out.decision.url.scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) == 0) {

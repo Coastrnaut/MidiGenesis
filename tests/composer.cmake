@@ -92,6 +92,14 @@ target_link_libraries(transition_detectors_check PRIVATE mg_core)
 mg_apply_flags(transition_detectors_check)
 add_test(NAME album.transition_detectors COMMAND mg_core_tests transition_detectors_check)
 set_tests_properties(album.transition_detectors PROPERTIES PASS_REGULAR_EXPRESSION "transition_detectors_check: OK" TIMEOUT 300)
+# MG-1549 (CAP-0185 AC-3): the transition window length is a setting the detectors use (2-bar devices found with 2
+# bars, missed with 1; default report unchanged; windows outside 1..8 refused).
+mg_test_program(mg_core_tests mg1549_transition_window_check "${PROJECT_SOURCE_DIR}/tests/album/checks/mg1549_transition_window_check.cpp")
+target_link_libraries(mg1549_transition_window_check PRIVATE mg_core)
+mg_apply_flags(mg1549_transition_window_check)
+add_test(NAME backlog.cap_0185.ac03_transition_window_setting_used COMMAND mg_core_tests mg1549_transition_window_check)
+set_tests_properties(backlog.cap_0185.ac03_transition_window_setting_used PROPERTIES
+    PASS_REGULAR_EXPRESSION "mg1549_transition_window_check: OK" TIMEOUT 300)
 # MG-1879: hook links between album tracks (a song's recurring figure found in another song above chance).
 mg_test_program(mg_core_tests album_hook_links_check "${PROJECT_SOURCE_DIR}/tests/album/checks/album_hook_links_check.cpp")
 target_link_libraries(album_hook_links_check PRIVATE mg_core)

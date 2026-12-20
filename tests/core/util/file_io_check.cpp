@@ -1,6 +1,6 @@
 // MG-1025 (the refactor plan F08-4, AC02): the shared atomic writer (fault at every step, a child killed before the replace, two
 // writers racing), the bounded reader, the path helpers and the forwards' unchanged codes and messages.
-//   util_file_io_check faults <work> | kill <work> | kill_child <work> [replace] | replace <work> | place <work> | race <work> | read <work> | paths <work>
+//   util_file_io_check faults <work> | kill <work> | kill_child <work> [replace] | replace <work> | place <work> | race <work> | read <work> | paths <work> | midi_digest <work>
 #include <atomic>
 #include <cerrno>
 #include <chrono>
@@ -404,6 +404,90 @@ void pathsCase(const fs::path& base) {
     expect(!none.ok() && none.error().code == "io.not_found", "no marker: io.not_found");
 }
 
+
+// MG-1025 FR-013 / SC-006 (review residual RR15-0004, CX012-0161): a small fixed song saved through the MIDI byte save
+// equals the legacy plain-stream write and a hand-typed byte list; reading it back keeps the event order and digest;
+// the reader's size cap and the parser's event cap refuse it; the export path containment holds.
+void midiDigestCase(const fs::path& dir) {
+    namespace mm = mg::midi;
+    // Format 1, one track, PPQ 480: tempo 500000 at 0, note on C4 vel 100 at 0, note off vel 64 at 480, End Of Track.
+    const std::vector<std::uint8_t> hand = {
+        0x4d, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06, 0x00, 0x01, 0x00, 0x01, 0x01, 0xe0,
+        0x4d, 0x54, 0x72, 0x6b, 0x00, 0x00, 0x00, 0x14,
+        0x00, 0xff, 0x51, 0x03, 0x07, 0xa1, 0x20,
+        0x00, 0x90, 0x3c, 0x64,
+        0x83, 0x60, 0x80, 0x3c, 0x40,
+        0x00, 0xff, 0x2f, 0x00};
+    // SHA-256 of `hand`, typed by hand (recorded with coreutils sha256sum over the same 42 bytes, 2026-12-20).
+    const std::string kSongSha = "06a06cc9fd2da3955003d1b6f803445b6acac454c23c28afdfca70957d97e43a";
+
+    mm::SmfFile song;
+    song.format = 1;
+    song.division = 480;
+    mm::RawTrack t;
+    auto ev = [](mg::Tick tick, std::uint8_t status, std::uint8_t meta, std::vector<std::uint8_t> data) {
+        mm::RawEvent e;
+        e.tick = tick;
+        e.status = status;
+        e.metaType = meta;
+        e.data = std::move(data);
+        return e;
+    };
+    t.events = {ev(0, 0xFF, 0x51, {0x07, 0xa1, 0x20}), ev(0, 0x90, 0, {0x3c, 0x64}), ev(480, 0x80, 0, {0x3c, 0x40}),
+                ev(480, 0xFF, 0x2F, {})};
+    song.tracks.push_back(t);
+    const std::vector<std::uint8_t> bytes = mm::writeSmf(song);
+    expect(bytes == hand, "writeSmf gives the hand-typed bytes");
+    expect(mg::sha256Hex(hand) == kSongSha, "hand bytes have the recorded digest");
+
+    std::error_code ec;
+    const fs::path outDir = dir / "midi_digest";
+    fs::remove_all(outDir, ec);
+    fs::create_directories(outDir, ec);
+    const fs::path saved = outDir / "song.mid";
+    const fs::path legacy = outDir / "legacy.mid";
+    expect(mm::writeFileAtomic(mg::pathToUtf8(saved), bytes).ok(), "writeFileAtomic saves the song");
+    {  // Frozen copy of the pre-MG-1025 save: the serialized bytes through a plain binary stream.
+        std::ofstream o(legacy, std::ios::binary | std::ios::trunc);
+        o.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+    }
+    const auto dSaved = mg::sha256File(mg::pathToUtf8(saved));
+    const auto dLegacy = mg::sha256File(mg::pathToUtf8(legacy));
+    expect(dSaved.ok() && dSaved.value().first == kSongSha && dSaved.value().second == hand.size(),
+           "saved file digest equals the recorded digest");
+    expect(dLegacy.ok() && dLegacy.value().first == kSongSha, "legacy write digest equals the recorded digest");
+    expect(leftovers(saved).empty(), "no temporary file left by the save");
+
+    // Replay: byte reader + parser, then serialize again.
+    const auto back = mm::readFileBytes(mg::pathToUtf8(saved));
+    expect(back.ok() && back.value() == hand, "readFileBytes gives the saved bytes");
+    if (back.ok()) {
+        const auto parsed = mm::readSmf(back.value());
+        expect(parsed.ok(), "readSmf parses the saved song");
+        if (parsed.ok()) {
+            const auto& f = parsed.value();
+            bool sameOrder = f.tracks.size() == 1 && f.tracks[0].events.size() == t.events.size();
+            for (std::size_t i = 0; sameOrder && i < t.events.size(); ++i) {
+                const auto& a = f.tracks[0].events[i];
+                const auto& b = t.events[i];
+                sameOrder = a.tick == b.tick && a.status == b.status && a.metaType == b.metaType && a.data == b.data;
+            }
+            expect(sameOrder, "every event read back in its original order");
+            expect(mg::sha256Hex(mm::writeSmf(f)) == kSongSha, "replayed song re-serializes to the recorded digest");
+        }
+        mm::ReadLimits few;
+        few.maxEventsTotal = 3;
+        const auto refused = mm::readSmf(back.value(), few);
+        expect(!refused.ok() && refused.error().code == "midi.too_many_events", "event cap: midi.too_many_events");
+    }
+    const auto capped = mm::readFileBytes(mg::pathToUtf8(saved), hand.size() - 1);
+    expect(!capped.ok() && capped.error().code == "io.too_large", "size cap: io.too_large and no content");
+
+    // Path checks: the export target is inside its folder; a `..` path leaving it is not.
+    expect(mg::isInsideDir(saved, outDir, mg::CaseRule::Exact), "export path inside its folder");
+    expect(!mg::isInsideDir(outDir / ".." / "escape.mid", outDir, mg::CaseRule::Exact), "`..` path outside");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
@@ -429,8 +513,10 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
         readCase(dir);
     else if (mode == "paths")
         pathsCase(dir);
+    else if (mode == "midi_digest")
+        midiDigestCase(dir);
     else {
-        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths <work>\n";
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest <work>\n";
         return 2;
     }
     if (g_failures) return 1;

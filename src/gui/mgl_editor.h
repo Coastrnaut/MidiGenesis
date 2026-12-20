@@ -67,6 +67,11 @@ public:
     QStringList completeAtCursor();
     // Moves the caret to the location of a diagnostics row.
     void activateDiagnostic(int row);
+    // MG-1397: applies the MG-750 text fix of a diagnostics row as one undo step (only the fix's edit ranges change), then
+    // checks at once. Refused, text unchanged: mgl.editor.no_fix (no row or no text fix), mgl.editor.stale_fix (the text
+    // changed since the diagnostics were computed), or the core's fix.range / fix.overlap / fix.form.
+    bool applyFix(int row);
+    QPushButton* fixButton() const { return fixBtn_; }
     // MG-328: saves the editor text as the workspace draft "mgl.source" (never the accepted plan); refused without a
     // workspace. planStateText() describes the accepted/detached plan and whether the editor text is an uncompiled draft.
     bool saveDraft();
@@ -93,7 +98,7 @@ private:
     QPlainTextEdit* text_;
     QListWidget* list_;
     QPlainTextEdit* preview_;
-    QPushButton *checkBtn_, *formatBtn_, *previewBtn_, *applyBtn_, *completeBtn_, *saveDraftBtn_;
+    QPushButton *checkBtn_, *formatBtn_, *previewBtn_, *applyBtn_, *completeBtn_, *saveDraftBtn_, *fixBtn_;
     QLabel* planState_;           // MG-328
     QString previewToken_;        // MG-328: document revision token at the last preview
     QSpinBox* seed_;
@@ -103,6 +108,7 @@ private:
     QCompleter* completer_;
     QStringListModel* completionModel_;
     std::vector<mgl::Diagnostic> diags_;
+    QString checkedText_;          // MG-1397: the text diags_ were computed from
     std::string previewRevision_;  // empty = no preview
     std::string armedKey_;         // MG-464: confirmation key of the pending replace confirmation (transient)
     bool lastOk_ = false;
@@ -115,6 +121,8 @@ private:
     void setStatus(const QString& s);
     void insertCompletion(const QString& text);
     void refreshPlanState();
+    const mgl::Fix* textFixOf(int row) const;  // MG-1397: the row's fix when every edit is a text edit
+    void refreshFixButton();
 };
 
 }  // namespace mg::gui

@@ -456,6 +456,19 @@ add_test(NAME cli.factory_record
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_record"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_record.cmake")
 set_tests_properties(cli.factory_record PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_record: OK" TIMEOUT 300)
+# MG-3771: a factory run cell becomes a song record (specs/3771-*).
+add_test(NAME cli.factory_from_cell
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_from_cell"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_from_cell.cmake")
+set_tests_properties(cli.factory_from_cell PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_from_cell: OK" TIMEOUT 300)
+# MG-3772: a live send reads sending (live) in factory status (specs/3772-*).
+add_test(NAME cli.factory_status_live
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_status_live"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_status_live.cmake")
+set_tests_properties(cli.factory_status_live PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_status_live: OK" TIMEOUT 300)
 # MG-3663: per-song listening notes (specs/3663-*).
 add_test(NAME cli.factory_notes
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -956,6 +969,19 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/r6_studio_lab_rank_pools.cmake")
     set_tests_properties(cli.r6_studio_lab_rank_pools PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_rank_pools: OK"
         TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    # MG-1551 (CAP-0187): lab rank discloses a genre weight profile and marks reversed pairs; an a1 refine reports the
+    # notes it changed and offers to regenerate when none changed.
+    foreach(_mg1551 "profile;ac01_weight_profile_named_and_shown" "reversals;ac04_rank_reversals_marked"
+                    "refine;ac05_zero_change_refine_reported")
+        list(GET _mg1551 0 _mode)
+        list(GET _mg1551 1 _name)
+        add_test(NAME backlog.cap_0187.${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DMODE=${_mode}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg1551_${_mode}"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/mg1551_lab_present.cmake")
+        set_tests_properties(backlog.cap_0187.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg1551_lab_present ${_mode}: OK"
+            TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
 endif()
 # MG-747: `studio critique check` through midigenesis_ws (cmake -P, offline): outcomes, golden, JSON input,
 # song mode, error exits, byte identity and one `studio run --script` line.
@@ -1926,6 +1952,13 @@ if(TARGET midigenesis_studio_core AND TARGET midigenesis)
                 "-DSRC=${PROJECT_SOURCE_DIR}" "-DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/cli/expected/chart_bytes_mg3527"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_bytes_mg3527" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_bytes_mg3527.cmake")
     set_tests_properties(cli.chart_bytes_mg3527 PROPERTIES TIMEOUT 600)
+endif()
+# MG-2045: `studio melody motifs --json` lists the figures two parts share (same rhythm, same intervals) under `shared`.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_melody_motifs_shared
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_melody_motifs_shared"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_melody_motifs_shared.cmake")
+    set_tests_properties(cli.studio_melody_motifs_shared PROPERTIES TIMEOUT 300)  # judged by its exit code (FATAL_ERROR on any failure)
 endif()
 # MG-3743: the 57 presets that existed before industrial_metal and metal generate byte-identical seed-1 MIDI.
 add_test(NAME cli.presets_unchanged_mg3743

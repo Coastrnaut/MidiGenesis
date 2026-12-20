@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "dock_reach.h"  // MG-1660
 
 #include <QDebug>
 #include <utility>
@@ -553,6 +554,7 @@ void MainWindow::build() {
             if (ts[std::size_t(i)].id == id) tracks_->setCurrentCell(i, TrackPanel::Name);
     });
     transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
+    generators_->setTransport(transport_);  // MG-1549: generator auditions play through the one transport
     applyMemoryBudget();  // MG-548
     {
         // MG-521: MIDI input opens a device only when the person chooses one; the remembered name only preselects it.
@@ -585,6 +587,16 @@ void MainWindow::build() {
             if (!transport_->isOwner(transport::TransportOwner::Song)) return 0;
             return doc_->comp().timeMap.secondsToTick(transport_->snapshot().position);
         });
+        // MG-1573: the count-in click plays on the chosen external MIDI output (playback only, never in the song).
+        recorder_->setClickSink(
+            [this](const Composition& click) {
+                if (midiOutput_->state() != qt::MidiOutputService::State::Connected) return false;
+                if (midiOutput_->playing()) midiOutput_->stop();
+                return static_cast<bool>(midiOutput_->play(click));
+            },
+            [this] {
+                if (midiOutput_->playing()) midiOutput_->stop();
+            });
         connect(recorder_, &MidiRecorder::stateChanged, this, [this] {
             if (!recorder_->statusText().isEmpty()) statusBar()->showMessage(recorder_->statusText());
             if (auto* a = findChild<QAction*>("actionRecordArm")) {
@@ -709,6 +721,16 @@ void MainWindow::build() {
         if (doc_->attached()) return askCloseAfterFailedSave();
         auto b = QMessageBox::question(this, tr("Unsaved changes"), tr("Save changes before closing?"), QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
         return b == QMessageBox::Save ? 0 : b == QMessageBox::Discard ? 1 : 2;
+    };
+    newSongDecider_ = [this] {  // MG-1672: File > New on an unsaved song outside a song workspace
+        QMessageBox box(QMessageBox::Question, tr("New song"), tr("The song has unsaved changes."),
+                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
+        box.setObjectName(QStringLiteral("newSongUnsavedBox"));
+        box.setInformativeText(tr("Save them before starting a new song, discard them (Undo still brings this song back), or cancel."));
+        box.setDefaultButton(QMessageBox::Save);
+        box.setEscapeButton(QMessageBox::Cancel);
+        const int answer = box.exec();
+        return answer == QMessageBox::Save ? 0 : answer == QMessageBox::Discard ? 1 : 2;
     };
     recoveryOffer_ = [this] {  // MG-1632: Yes restores; No, Escape and the close button keep the journal; Discard asks again
         const auto b = QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?\n\nNo keeps the journal for later and offers it again at the next start. Discard deletes it after you confirm."),
@@ -1006,6 +1028,37 @@ void MainWindow::buildMenus() {
     });
     arm->setCheckable(true);
     act(transport, tr("&Record"), "actionRecord", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R), [this] { toggleRecording(); });
+    // MG-1573: count-in before recording (session setting, never stored in the song): off (default), 1 bar or 2 bars,
+    // with drums optional. The click plays on the external MIDI output only.
+    {
+        QMenu* countIn = transport->addMenu(tr("&Count-in"));
+        countIn->setObjectName("menuCountIn");
+        auto* group = new QActionGroup(countIn);
+        auto setBars = [this](int bars) {
+            auto c = recorder_->countIn();
+            c.bars = bars;
+            recorder_->setCountIn(c);
+            statusBar()->showMessage(QString::fromStdString(midi::countin::countInText(c)));
+        };
+        QAction* const choices[] = {
+            act(countIn, tr("Count-in &off"), "actionCountIn0", QKeySequence(), [setBars] { setBars(0); }),
+            act(countIn, tr("Count-in &1 bar"), "actionCountIn1", QKeySequence(), [setBars] { setBars(1); }),
+            act(countIn, tr("Count-in &2 bars"), "actionCountIn2", QKeySequence(), [setBars] { setBars(2); })};
+        for (int bars = 0; bars < 3; ++bars) {
+            choices[bars]->setCheckable(true);
+            choices[bars]->setChecked(bars == recorder_->countIn().bars);
+            group->addAction(choices[bars]);
+        }
+        countIn->addSeparator();
+        QAction* drums = act(countIn, tr("Count-in &drums"), "actionCountInDrums", QKeySequence(), [] {});
+        drums->setCheckable(true);
+        connect(drums, &QAction::toggled, this, [this](bool on) {
+            auto c = recorder_->countIn();
+            c.drums = on;
+            recorder_->setCountIn(c);
+            statusBar()->showMessage(QString::fromStdString(midi::countin::countInText(c)));
+        });
+    }
     // MG-523: external MIDI output and the panic (safe reset: all notes off on every channel).
     act(transport, tr("Play on e&xternal MIDI device"), "actionPlayExternal", QKeySequence(), [this] { playExternal(); });
     act(transport, tr("MIDI pa&nic (all notes off)"), "actionMidiPanic", QKeySequence(), [this] {
@@ -1136,6 +1189,8 @@ void MainWindow::showPanel(const QString& dockName) {  // MG-527
     if (panelRedirect_ && panelRedirect_(dockName)) return;  // MG-399 (studio2 consolidated docks)
     auto* d = findChild<QDockWidget*>(dockName);
     if (!d) { statusBar()->showMessage(tr("That panel is not available in this session.")); return; }
+    if (bringDockIntoReach(this, d))  // MG-1660: a floating panel outside every screen comes back into the window
+        statusBar()->showMessage(tr("%1 was outside every screen; it is docked in the window again.").arg(d->windowTitle()));
     d->show();
     d->raise();
     focusFirstIn(d->widget());
@@ -1242,6 +1297,31 @@ std::pair<bool, bool> readSystemTheme() {
 
 void MainWindow::setSystemThemeProbe(std::function<std::pair<bool, bool>()> probe) { systemThemeProbe() = std::move(probe); }
 
+namespace {
+std::function<std::optional<roll::SystemContrastPairs>()>& systemContrastProbe() {
+    static std::function<std::optional<roll::SystemContrastPairs>()> probe;
+    return probe;
+}
+// MG-1558: the window, window-text, highlight and highlighted-text colours of the system high-contrast theme.
+std::optional<roll::SystemContrastPairs> readSystemContrastPairs() {
+    if (systemContrastProbe()) return systemContrastProbe()();
+    if (systemThemeProbe()) return std::nullopt;  // a simulated system theme has no colours of its own
+#ifdef _WIN32
+    auto sys = [](int index) {
+        const DWORD c = GetSysColor(index);
+        return roll::Rgba{GetRValue(c), GetGValue(c), GetBValue(c), 255};
+    };
+    return roll::SystemContrastPairs{sys(COLOR_WINDOW), sys(COLOR_WINDOWTEXT), sys(COLOR_HIGHLIGHT), sys(COLOR_HIGHLIGHTTEXT)};
+#else
+    return std::nullopt;
+#endif
+}
+}  // namespace
+
+void MainWindow::setSystemContrastProbe(std::function<std::optional<roll::SystemContrastPairs>()> probe) {
+    systemContrastProbe() = std::move(probe);
+}
+
 QString MainWindow::loadThemeSetting() const {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     return s->value("ui/theme").toString();
@@ -1294,6 +1374,12 @@ void MainWindow::applyResolvedTheme(roll::Theme t) {
     setPalette(p);
     for (auto* w : findChildren<QWidget*>()) w->setPalette(p);
     tracks_->setColorTheme(t);  // MG-529
+    // MG-1558: while the system high-contrast theme is on and the studio follows the system or uses its own high-contrast
+    // theme, the piano roll draws in the system's colour pairs (display only; nothing is saved).
+    std::optional<roll::SystemContrastPairs> pairs;
+    if ((themeChoice_ == shell::ThemeChoice::System || themeChoice_ == shell::ThemeChoice::HighContrast) && readSystemTheme().second)
+        pairs = readSystemContrastPairs();
+    if (shell_) shell_->setSystemContrast(pairs);
     if (shell_) shell_->applyTheme(t);
     recolourSemanticIcons(this);
 }
@@ -1757,14 +1843,26 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     // MG-648 (R6-027): every dropped, changed or fixed detail is an item of export_report.json; say how many.
     const QString drops = r.value().dropReport.items.empty()
                               ? QString()
-                              : tr("; %n export difference(s) listed in export_report.json", nullptr, static_cast<int>(r.value().dropReport.items.size()));
+                              : tr("; %n export difference(s) listed in export_report.json", nullptr, static_cast<int>(r.value().dropReport.items.size())) +
+                                    [&] {  // MG-1530: MIDI, score and key-name counts apart
+                                        const auto sum = exporter::summarizeLosses(r.value().dropReport);
+                                        return tr(" (MIDI losses %1, MusicXML losses %2, key name changes %3)").arg(sum.midi).arg(sum.musicxml).arg(sum.keyNames);
+                                    }();
     // MG-1041 amendment 001: an earlier interrupted export, or an older copy that was kept (empty for a normal export).
     QString leftovers = putBack ? QStringLiteral("; ") + tr("a copy left by an earlier export was put back and then replaced") : QString();
     for (const auto& n : r.value().notes) leftovers += QStringLiteral("; ") + QString::fromStdString(n);
     if (const int mistakes = static_cast<int>(r.value().notation.size()))  // MG-1529
         leftovers += tr("; %n mistake(s) in the notation of the score, first: ", nullptr, mistakes) + QString::fromStdString(r.value().notation.front().text());
+    // MG-1533 (CAP-0178 AC-6): the register check's one line beside the success message (it never blocks the export).
+    leftovers += QStringLiteral("; ") + QString::fromStdString(exporter::registerCheck(doc_->comp()).line);
     statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops) +
                              leftovers);
+    // MG-1533 (CAP-0178 AC-5): the export report view, one row per item of export_report.json in the same order; the
+    // status bar's tool tip and accessible description show it.
+    exportReportView_.clear();
+    for (const auto& row : exporter::exportReportRows(r.value().dropReport)) exportReportView_ << QString::fromStdString(row);
+    statusBar()->setToolTip(exportReportView_.isEmpty() ? QString() : tr("Export report (export_report.json):") + QLatin1Char('\n') + exportReportView_.join(QLatin1Char('\n')));
+    statusBar()->setAccessibleDescription(statusBar()->toolTip());
     return okStatus();
 }
 
@@ -2442,6 +2540,13 @@ void MainWindow::newSongCommand() {
             return;
         }
         if (box.clickedButton() != empty) {
+            statusBar()->showMessage(tr("Nothing changed: the song is as it was."));
+            return;
+        }
+    }
+    if (!doc_->attached() && doc_->dirty()) {  // MG-1672: never replace unsaved changes without an answer
+        const int answer = newSongDecider_ ? newSongDecider_() : 2;
+        if ((answer == 0 && !saveCommand()) || (answer != 0 && answer != 1)) {
             statusBar()->showMessage(tr("Nothing changed: the song is as it was."));
             return;
         }

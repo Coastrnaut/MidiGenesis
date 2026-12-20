@@ -301,12 +301,13 @@ BackendResolution resolveFluid(const AudioBackendSettings& s, const QStringList&
         return fallback("soundfont.unapproved", QString("SoundFont %1 (SHA-256 %2...) is not approved; review its license and record the approval")
                                                      .arg(QFileInfo(s.soundFont).fileName(), sha.left(12)));
     auto api = lib.value()->api();
-    if (auto st = exporter::probeSoundFont(*api, QDir::toNativeSeparators(s.soundFont).toStdString()); !st)
-        return fallback(QString::fromStdString(st.error().code), QString::fromStdString(st.error().message));
+    // MG-1429: the first lossless spelling of the path that the library loads; the renderer gets that same spelling.
+    auto spelling = chooseSoundFontSpelling(*api, s.soundFont, soundFontPathSpellings(s.soundFont));
+    if (!spelling) return fallback(QString::fromStdString(spelling.error().code), QString::fromStdString(spelling.error().message));
 
     exporter::FluidSynthConfig cfg;
     cfg.libraryPath = lib.value()->path().toStdString();
-    cfg.soundFontPath = QDir::toNativeSeparators(s.soundFont).toStdString();
+    cfg.soundFontPath = spelling.value().bytes;
     cfg.gain = s.gain;
     cfg.soundFontLicence = approval->license;  // MG-3522: recorded beside sound files made with it
     BackendResolution r;
@@ -320,6 +321,7 @@ BackendResolution resolveFluid(const AudioBackendSettings& s, const QStringList&
     r.reason = QString("FluidSynth %1 with %2 (approved by %3, license %4)")
                    .arg(r.fluidVersion, QFileInfo(s.soundFont).fileName(), QString::fromStdString(approval->approver),
                         QString::fromStdString(approval->license));
+    if (spelling.value().label != QLatin1String("as given")) r.reason += QString(", loaded through the %1").arg(spelling.value().label);
     return r;
 }
 }  // namespace
@@ -351,5 +353,71 @@ std::vector<exporter::SoundFontRights> approvedSoundFonts(const QStringList& man
 }
 
 std::int64_t soundFontFingerprintReads() { return gFingerprintReads.load(); }
+
+// ---------------- MG-1429 path spellings ----------------
+namespace {
+bool isAscii(const QString& s) {
+    for (QChar ch : s)
+        if (ch.unicode() > 127) return false;
+    return true;
+}
+}  // namespace
+
+std::vector<SoundFontSpelling> soundFontPathSpellings(const QString& path) {
+    std::vector<SoundFontSpelling> out;
+    const QString native = QDir::toNativeSeparators(path);
+    auto add = [&out](const QString& label, std::string bytes) {
+        if (bytes.empty()) return;
+        for (const auto& o : out)
+            if (o.bytes == bytes) return;
+        out.push_back({label, std::move(bytes)});
+    };
+    add(QStringLiteral("as given"), native.toStdString());
+#ifdef _WIN32
+    if (!isAscii(native)) {
+        const auto* wide = reinterpret_cast<LPCWSTR>(native.utf16());
+        if (const DWORD n = GetShortPathNameW(wide, nullptr, 0); n > 0) {
+            std::wstring buf(n, L'\0');
+            const DWORD got = GetShortPathNameW(wide, buf.data(), n);
+            if (got > 0 && got < n) {
+                const QString shortPath = QString::fromWCharArray(buf.c_str(), int(got));
+                if (isAscii(shortPath)) add(QStringLiteral("short path"), shortPath.toStdString());
+            }
+        }
+        BOOL usedDefault = FALSE;
+        const int len = int(native.size());
+        if (const int bytes = WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, wide, len, nullptr, 0, nullptr, &usedDefault);
+            bytes > 0 && !usedDefault) {
+            std::string ansi(std::size_t(bytes), '\0');
+            WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, wide, len, ansi.data(), bytes, nullptr, &usedDefault);
+            const int back = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, ansi.data(), bytes, nullptr, 0);
+            std::wstring round(std::size_t(back > 0 ? back : 0), L'\0');
+            if (back > 0) MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, ansi.data(), bytes, round.data(), back);
+            if (!usedDefault && back > 0 && QString::fromWCharArray(round.c_str(), back) == native) add(QStringLiteral("system code page"), ansi);
+        }
+    }
+#endif
+    return out;
+}
+
+Result<SoundFontSpelling> chooseSoundFontSpelling(const exporter::FluidApi& api, const QString& path,
+                                                  const std::vector<SoundFontSpelling>& spellings) {
+    using R = Result<SoundFontSpelling>;
+    Status last = Status::fail("soundfont.load_failed", "FluidSynth could not load the SoundFont");
+    for (const auto& sp : spellings) {
+        last = exporter::probeSoundFont(api, sp.bytes);
+        if (last) return sp;
+    }
+    for (int i = 0; i < path.size(); ++i) {
+        if (path[i].unicode() <= 127) continue;
+        const QString ch = path.mid(i, path[i].isHighSurrogate() ? 2 : 1);
+        return R::fail("soundfont.path_encoding",
+                       QString("SoundFont %1 could not be loaded because its folder path contains the non-ASCII character '%2' that this "
+                               "FluidSynth library cannot open; move it to a folder whose path uses plain letters")
+                           .arg(QFileInfo(path).fileName(), ch)
+                           .toStdString());
+    }
+    return last.error();
+}
 
 }  // namespace mg::qt

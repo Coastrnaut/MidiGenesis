@@ -18,6 +18,7 @@
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/theory/theory.h"
 
 namespace mg::mgl {
 namespace {
@@ -316,6 +317,21 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::ve
     return std::nullopt;
 }
 
+// MG-1981: the plan's INSTRUMENT follows a program change, so the plan never names an instrument the track no longer
+// plays. The name becomes the catalogue instrument of the compiled role with the new program (the lookup the review and
+// the range gate use); with no such instrument the name is removed, and the role is written as ROLE when the track had
+// none, so the compiled role stays the same. A track without INSTRUMENT, or one already naming the new program, is kept.
+void followProgram(TrackStmt& t, TrackRole role, int program) {
+    if (!t.instrument) return;
+    if (const auto named = theory::findInstrument(*t.instrument); named.ok() && named.value().program == program) return;
+    if (const auto ri = theory::instrumentForTrack(role, program); ri.source == theory::RangeSource::Program && ri.profile) {
+        t.instrument = ri.profile->name;
+        return;
+    }
+    if (!t.role) t.role = roleName(role);
+    t.instrument.reset();
+}
+
 OpResult adjustTrack(Project& p, const TxOp& op) {
     auto ti = planTrack(p.plan, op.track);
     Track* st = scoreTrack(p.score, op.track);
@@ -328,6 +344,7 @@ OpResult adjustTrack(Project& p, const TxOp& op) {
         if (*op.program < 0 || *op.program > 127) return err("mgl.tx.range", "program " + std::to_string(*op.program) + " is outside 0..127");
         t.program = *op.program;
         chooseSound(p.score, *st, *op.program);  // MG-3552
+        followProgram(t, st->role, *op.program);  // MG-1981
     }
     if (op.channel) {
         if (*op.channel < 1 || *op.channel > 16) return err("mgl.tx.range", "channel " + std::to_string(*op.channel) + " is outside 1..16");

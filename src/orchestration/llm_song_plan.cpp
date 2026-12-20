@@ -1,11 +1,13 @@
 // LLM planning in song sessions (MG-593). See the header and
 // specs/593-mg-593-llm-planning-in-song-sessions/contracts/llm-song-plan.md.
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/plan_artist_scan.h"
 
 #include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <map>
+#include <set>
 #include <utility>
 
 #include "midigenesis/core/project.h"
@@ -340,6 +342,48 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
 
 ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const std::vector<PlanReason>& repairReasons,
                                      const PlanPromptOptions& options, const std::string& lintText) {
+    PlanRepairPayload repair;
+    repair.reasons = repairReasons;
+    repair.lintText = lintText;
+    return llmPlanRepairRequest(base, model, maxTokens, repair, options);
+}
+
+std::string planConflictSetText(const std::vector<PlanReason>& hard, const std::vector<PlanReason>& soft) {
+    std::set<std::pair<std::string, std::string>> seen;
+    std::string out;
+    const auto add = [&](const std::vector<PlanReason>& v, const char* label) {
+        std::size_t listed = 0, left = 0;
+        for (const auto& r : v) {
+            if (!seen.insert({r.code, r.where}).second) continue;
+            if (listed >= kMaxPlanConflictLines) {
+                ++left;
+                continue;
+            }
+            ++listed;
+            out += (out.empty() ? "" : "\n") + ("- " + std::string(label) + ": " + r.code + (r.where.empty() ? std::string() : " at " + r.where));
+        }
+        if (left > 0) out += (out.empty() ? "" : "\n") + ("... " + std::to_string(left) + " more " + label + " left out");
+        return listed;
+    };
+    add(hard, "hard");
+    if (add(soft, "soft") == 0) out += (out.empty() ? "" : "\n") + std::string("- soft: none");
+    return out;
+}
+
+namespace {
+std::string rejectedPlanQuote(const std::string& text) {
+    if (trimmed(text).empty()) return "The reply held no MGL plan.";
+    std::string body = clip(text, kMaxPlanRejectedQuoteBytes);
+    const std::size_t left = text.size() - body.size();
+    if (!body.empty() && body.back() != '\n') body += "\n";
+    return "```\n" + body + "```" + (left > 0 ? "\n(" + std::to_string(left) + " bytes left out)" : std::string());
+}
+}  // namespace
+
+ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
+                                     const PlanPromptOptions& options) {
+    const std::vector<PlanReason>& repairReasons = repair.reasons;
+    const std::string& lintText = repair.lintText;
     const int version =
         options.version == kPlanPromptVersionMg593 || options.version == kPlanPromptVersionGuide ? options.version : kPlanPromptVersionKit;
     ai::StructuredRequest r;
@@ -347,6 +391,7 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
     r.system = systemPrompt(version);
     if (base.brief.layers != 0) r.system += "\n\n" + songLayersPrompt(base.brief.layers);  // MG-3538
     if (!base.brief.tuning.empty()) r.system += "\n\n" + songTuningPrompt(base.brief.tuning);
+    if (options.lessons && version != kPlanPromptVersionMg593) r.system += "\n\n" + render("plan.lessons", 1, {});  // MG-1975
     r.maxTokens = maxTokens > 0 ? maxTokens : planTokensForLayers(base.brief.layers);
     r.reasoning = ai::validReasoningSetting(options.reasoning) ? options.reasoning : std::string(kDefaultPlanReasoning);
     const std::string names = layerNamesText(base.brief);  // MG-3538
@@ -364,7 +409,12 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
                 checks += (checks.empty() ? "" : "\n") + ("- " + x.code + " | " + x.where + " | " + x.message + " | required: " +
                                                           (x.hint.empty() ? std::string("a plan that passes this check") : x.hint));
             const std::string lint = lintText.empty() ? std::string("No lint report: the reply held no plan that loaded.") : lintText;
-            user += "\n\n" + render("plan.repair", 2, {{"FAILED_CHECKS", checks}, {"LINT_REPORT", lint}});
+            // MG-1964: plan.repair v3 adds the hard/soft conflict set and the rejected plan as the model wrote it.
+            user += "\n\n" + render("plan.repair", 3,
+                                      {{"FAILED_CHECKS", checks},
+                                       {"CONFLICT_SET", planConflictSetText(repairReasons, repair.advisories)},
+                                       {"REJECTED_PLAN", rejectedPlanQuote(repair.rejectedMgl)},
+                                       {"LINT_REPORT", lint}});
         }
     }
     r.turns.push_back(ai::ChatTurn{"user", std::move(user), {}, {}});
@@ -555,6 +605,11 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     }
     out.mgl = *text;
     out.sentMgl = *text;
+    // MG-1977: artist, band and song names of the owner's list and imitation phrases refuse the plan before it is adopted.
+    for (const auto& hit : scanPlanForArtists(*text, options.artistDenyList))
+        addReason(out.reasons, kPlanArtistReferenceCode, "line " + std::to_string(hit.line),
+                  "the plan names a listed artist, band or song or asks for an imitation ('" + hit.matched + "')",
+                  "remove artist, band and song names and imitation phrases; write original music");
     auto check = mgl::checkPlan(*text);
     std::vector<PlanPart> added;  // MG-3546 amendment 001: a forgotten line costs no second request; the registered runs stay as they were
     if (check.document && base.defaults.planDecides) {
@@ -802,7 +857,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
     } else {
         // MG-625: lint errors of a model reply are sent back (kit prompt); kit findings only when enforced.
         auto check = checkLlmPlanReply(replyText, ask.base,
-                                       PlanCheckOptions{ask.options.version != kPlanPromptVersionMg593, ask.options.enforceKit});
+                                       PlanCheckOptions{ask.options.version != kPlanPromptVersionMg593, ask.options.enforceKit, artistDenyList_});
         if (check.ok) {
             out.status = LlmPlanStatus::Proposed;
             out.draft = std::move(check.draft);
@@ -813,7 +868,9 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             if (ask.repairTurns > 0) out.repair = repairReport(ask.rejectedReasons, ask.rejectedMgl, check.sentMgl);
         } else if (ask.repairTurns < kMaxLlmPlanRepairTurns) {
             // One repair turn: the new request is recorded before it is handed back for sending.
-            ai::StructuredRequest next = llmPlanRequest(ask.base, ask.who.model, ask.request.maxTokens, check.reasons, ask.options, check.lintText);
+            // MG-1964: the full payload (reasons hard, advisories soft, the rejected plan as written, the lint report).
+            ai::StructuredRequest next = llmPlanRepairRequest(ask.base, ask.who.model, ask.request.maxTokens,
+                                                        PlanRepairPayload{check.reasons, check.advisories, check.sentMgl, check.lintText}, ask.options);
             const std::string digest = llmPlanRequestDigest(next);
             auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who);
             if (!rec.ok()) return rec.error();
@@ -960,7 +1017,9 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
 
     // Checked locally with the same checks as a model reply; nothing is sent.
     const std::string edit(text);
-    auto check = checkLlmPlanReply(edit, base);
+    PlanCheckOptions editOptions;
+    editOptions.artistDenyList = artistDenyList_;  // MG-1977: the person's repair of a refused plan is scanned too
+    auto check = checkLlmPlanReply(edit, base, editOptions);
     LlmPlanOutcome out;
     out.attempt = view.attempt;
     out.provenance = view.provenance;

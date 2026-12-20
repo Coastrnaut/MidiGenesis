@@ -91,4 +91,14 @@ inline Rgba blend(Rgba over, Rgba under) { return blendOver(over, under); }  // 
 // track patterns, outline cues and labels. `layers` may be null (no custom colours).
 RenderTheme makeRenderTheme(const TrackPalette& p, Theme t, const TrackLayerModel* layers = nullptr);
 
+// MG-1558: the four colour pairs the operating system's high-contrast theme defines for content and selection.
+struct SystemContrastPairs {
+    Rgba window{}, windowText{}, highlight{}, highlightedText{};
+    bool operator==(const SystemContrastPairs&) const = default;
+};
+// `base` drawn in the system pairs: background and rowAlt = window; text, gridBar and gridBeat = windowText; selection
+// (selected-note outline, lasso, previews, playhead and loop band) = highlight. Each colour is made opaque. Track
+// colours, note styles, labels, label ink and ghost settings are unchanged.
+RenderTheme withSystemContrast(RenderTheme base, const SystemContrastPairs& pairs);
+
 }  // namespace mg::roll

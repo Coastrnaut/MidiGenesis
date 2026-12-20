@@ -1,6 +1,7 @@
 // Layered piano roll editor binding (MG-413): StudioDocument <-> scene/layers/scope, EditSink implementation.
 #include "pianoroll_edit.h"
 
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/pianoroll/expression.h"
 
 #include <algorithm>
@@ -341,6 +342,15 @@ void LayeredRollEditor::refresh() {
     view_->setEditScope(currentScope());
     view_->setScopeDescription(scopeDescription());
     view_->setIsolation(isolationText(song));
+    // MG-1567: authorship from the song workspace's stored versions (read calls only); a detached song has none.
+    mg::roll::NoteAuthorship who;
+    if (mg::ws::WorkspaceService* svc = doc_->attached() ? doc_->workspaceService() : nullptr) {
+        auto r = authorship_.update(*svc, doc_->activeBranch().toStdString(), &song);
+        if (r.ok()) who = std::move(r).take();
+    } else {
+        authorship_.reset();
+    }
+    view_->setNoteAuthorship(std::move(who));
 }
 
 Status LayeredRollEditor::submitExpression(const ExpressionEdit& edit, const EditScope&) {

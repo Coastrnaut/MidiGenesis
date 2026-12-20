@@ -89,7 +89,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "tab:dockRoles/queue", "tab:dockRoles/findings", "tab:dockRoles/handoffs", "tab:dockRoles/conflicts",
         "tab:dockRoles/results", "tab:dockRoles/stages", "tab:dockRoles/album_loop" /* MG-1596 */, "panel:RegionLockPanel", "panel:ArrangementTemplatePanel",
         "panel:TimelineComparePanel", "panel:AgentOverlayPanel", "menu:File", "menu:Edit", "menu:Generate",
-        "menu:Tools", "menu:Transport", "menu:View", "menu:Help", "menu:View/Text size", "menu:View/Undocked views",
+        "menu:Tools", "menu:Transport", "menu:Transport/Count-in" /* MG-1573 */, "menu:View", "menu:Help", "menu:View/Text size", "menu:View/Undocked views",
         "menu:View/Panel areas", "action:actionNew", "action:actionNewSong", "action:actionOpen",
         "action:actionSave", "action:actionExportAssistant", "action:actionExportProductionMidi", "action:actionExportPlannedMidi",
         "action:actionExportBundle", "action:actionBackupNow", "action:actionBackupNamed",

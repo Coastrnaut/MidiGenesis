@@ -1386,7 +1386,8 @@
       ]
     },
     "lock add": {
-      "kind": "cli_only",
+      "kind": "seam",
+      "seam": "arrange::addRegionLock with one RegionLockRequest (scope section, track, chord, note or range; src/arrange/region_locks.cpp): studio lock add --kind region --scope and the Region Lock panel build the same request",
       "cli": [
         {
           "file": "src/cli/studio/studio_edit.cpp",
@@ -1394,10 +1395,20 @@
             "arrange::addRegionLock("
           ]
         }
-      ]
+      ],
+      "gui": [
+        {
+          "file": "src/gui/region_lock_panel.cpp",
+          "calls": [
+            "arrange::addRegionLock(c, r)"
+          ]
+        }
+      ],
+      "golden": true
     },
     "lock remove": {
-      "kind": "cli_only",
+      "kind": "seam",
+      "seam": "arrange::removeRegionLock by lock id (src/arrange/region_locks.cpp): studio lock remove --kind region --lock ID and the Region Lock panel's remove button",
       "cli": [
         {
           "file": "src/cli/studio/studio_edit.cpp",
@@ -1405,7 +1416,16 @@
             "arrange::removeRegionLock("
           ]
         }
-      ]
+      ],
+      "gui": [
+        {
+          "file": "src/gui/region_lock_panel.cpp",
+          "calls": [
+            "arrange::removeRegionLock(c, id.toStdString())"
+          ]
+        }
+      ],
+      "golden": true
     },
     "reproduce": {
       "kind": "cli_only",

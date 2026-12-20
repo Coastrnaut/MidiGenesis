@@ -2,6 +2,9 @@
 //
 //   <runner> <program> [args...]   run one test or check program (argv[0] stays the runner path)
 //   <runner> --list                print the program names of this runner
+//   <runner> --planted-marker      print the planted stand-in marker this runner carries (MG-3774)
+// MG-3774: every runner carries the planted stand-in marker, so with MG_NO_LIVE_CALLS=1 the live-call guard lets a
+// runner (e.g. the fake Claude Code program `mg_core_tests fake_claude_cli`) start: it is never a live model.
 // A direct run from a shell is headless: offscreen Qt platform, configured plugin folder, no dialogs (mg_headless.h).
 #include <cstdio>
 #include <cstring>
@@ -21,9 +24,18 @@ Registration::Registration(const char* name, int (*fn)(int, char**)) { programs(
 
 }  // namespace mg::test
 
+namespace {
+// Must equal mg::ai::plantedStandInMarker() (checked by qt.live_call_guard); referenced below so it stays in the file.
+const char kPlantedStandInMarker[] = "MG-PLANTED-STAND-IN/1 (MG-3774 test runner, never a live model)";
+}  // namespace
+
 int main(int argc, char** argv) {
     mg::test::prepareHeadlessStart(argc, argv);  // before any program builds its Q*Application: no window or dialog (mg_headless.h)
     const auto& all = mg::test::programs();
+    if (argc >= 2 && std::strcmp(argv[1], "--planted-marker") == 0) {
+        std::printf("%s\n", kPlantedStandInMarker);
+        return 0;
+    }
     if (argc >= 2 && std::strcmp(argv[1], "--list") == 0) {
         for (const auto& p : all) std::printf("%s\n", p.name);
         return 0;

@@ -34,7 +34,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Arrange:  | 15 |
 | In Create:  | 26 |
 | In Edit:  | 12 |
-| In Header:  | 64 |
+| In Header:  | 65 |
 | In Review:  | 41 |
 | In Start:  | 20 |
 | Panels > AI roles | 7 |
@@ -163,7 +163,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Timeline comparison (`panel:TimelineComparePanel`) | Two versions on the timeline, side by side or overlaid. | composer, reviewer | rare | review | no | Review > History, Timeline comparison view (MG-600 hub on the MG-596 Review page) | In Review: history | Review and compare | Ctrl+4, then History, Compare versions | MG-600 | Compare two versions of the song on the timeline, side by side or overlaid. |
 | AI work overlay (`panel:AgentOverlayPanel`) | Track by section grid of stored AI work. | composer, reviewer | sometimes | review | no | Hosted in its own panel on the Arrange page, bottom (professional level) (MG-596) | In Arrange: timeline overlay | AI roles | Ctrl+3, then the overlay switch | MG-595 | Which tasks, proposals and candidates touch each part of the song, with exact note counts. |
 
-## Menus (11)
+## Menus (12)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -178,6 +178,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Text size submenu (`menu:View/Text size`) | Text scale 100 to 225 percent or follow Windows. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | Settings > Appearance | - | Alt+V, Z | MG-601 | Make all text larger or smaller, or follow the Windows setting. |
 | View > Undocked views submenu (`menu:View/Undocked views`) | Open the editor or analysis in its own window. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, U | MG-596 | Open a second window on the same song, for a second monitor. |
 | View > Panel areas submenu (`menu:View/Panel areas`) | Fold left, right or bottom panels; focus on editor. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, N | MG-596 | Fold panel areas away to give the editor more room, and bring them back. |
+| Transport > Count-in submenu (`menu:Transport/Count-in`) | Count-in before recording: off, 1 bar or 2 bars, with drums optional. | composer, producer | rare | edit | no | Transport > Count-in | In Header: transport | - | Alt+N, C | MG-596 | Hear a click for one or two bars before the recording starts. |
 
 ## Menu commands (73)
 

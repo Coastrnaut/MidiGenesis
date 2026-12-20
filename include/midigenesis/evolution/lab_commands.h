@@ -79,6 +79,17 @@ Result<Json> detect(const Composition& song, const std::string& detector, const 
 // objectives: empty = bench::fitnessMetrics() with sense more, weight 1; else "id[:more|less][:weight],...".
 // Errors: lab.usage.ranker, lab.usage.objectives, lab.pool (no candidates), ranking.*.
 Result<Json> rank(const std::vector<std::pair<std::string, Composition>>& candidates, const std::string& ranker, const std::string& objectives);
+// MG-1551: weightProfile ranks with a genre weight profile's weights (sense more, weights > 0) and discloses it
+// (weight_profile, summary); previousObjectives / previousProfile rank the same metric values under an earlier setting
+// and add previous, current_order and rank_reversals. Errors as rank, plus lab.usage.weight_profile, lab.usage.previous.
+inline constexpr const char* kWeightProfileLabel = "developer preference, not a quality score";
+struct RankPresentation {
+    std::string weightProfile;
+    std::string previousObjectives;
+    std::string previousProfile;
+};
+Result<Json> rank(const std::vector<std::pair<std::string, Composition>>& candidates, const std::string& ranker, const std::string& objectives,
+                  const RankPresentation& presentation);
 
 // ---- critic ablation, critique loop, QD ----
 // Seeds seed, seed+1, ... (count 1..64); budget 1..100000. Errors: lab.usage.*, critic.*.
@@ -86,6 +97,14 @@ Result<Json> criticAblation(const Composition& song, std::uint64_t seed, int bud
 // mode loop: the critique iteration (rounds 1..8, offline critic); mode a1: the MG-281 A1 refinement with the budget.
 // Errors: lab.usage.mode, lab.usage.rounds, lab.usage.budget, orch.*, critic.*.
 Result<Json> critiqueLoop(const mgl::Project& project, const std::string& mode, std::uint64_t seed, int rounds, int budget);
+// MG-1551: a1 also reports changed_notes (added, removed, changed, total between the song and the refined song, by the
+// MG-498 note diff) and summary lines; at total 0 a regenerate_offer naming the same song at the next compile seed.
+struct RefineSource {
+    std::string songPath;          // as given on the command line
+    long long compileSeed = 0;     // the compile seed the song was realised with
+};
+Result<Json> critiqueLoop(const mgl::Project& project, const std::string& mode, std::uint64_t seed, int rounds, int budget,
+                          const RefineSource& source);
 // method quality_diversity | novelty | crowding; evaluations 1..100000. Errors: lab.usage.method, diversity.*.
 // MG-1245: optional approved references and policy (see evo::CompositionSearchOptions); none = unchanged output.
 Result<Json> qd(const Composition& song, const std::string& method, int evaluations, std::uint64_t seed,

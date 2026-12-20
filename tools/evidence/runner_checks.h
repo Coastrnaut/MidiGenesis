@@ -23,6 +23,9 @@ struct PreflightOptions {
     // the parent E26 run through argv; a registered run then accepts that record's bin-root instead of the
     // evidence-build record's, under the record's checks
     std::optional<fs::path> cleanroomRecord;
+    // MG-1743 (CAP-0272 AC-3): --evidence-record FILE, the evidence-build record of a future freeze kept outside the root;
+    // read instead of the root's record (checkEvidenceRecord validated it and gave --bin-root from it)
+    std::optional<fs::path> evidenceRecord;
     bool dryRun = false, mock = false, useFallback = false;
     // The driving tree as `git rev-parse HEAD` / `git status --porcelain` gave it before the caller wrote anything
     // (mg_evidence run reads it before creating the output folder, as run_experiment.py did); unset: read here.
@@ -65,6 +68,16 @@ struct Preflight {
     mg::Json report;
 };
 Preflight runPreflight(const fs::path& root, const PreflightOptions& o);
+
+// MG-1743: the checks of --evidence-record FILE, in order: FILE outside the root (evidence_record_inside_root), FILE a
+// JSON object with a non-empty bin_root and source_commit (wrong_build), --bin-root (when given) the record's bin_root
+// (wrong_build; a relative bin_root is read against FILE's folder), HEAD of the root the record's source_commit
+// (not_freeze_head). Reads only; writes nothing. code empty: passed, binRoot is the record's folder.
+struct EvidenceRecordCheck {
+    std::string code, reason;
+    fs::path binRoot;
+};
+EvidenceRecordCheck checkEvidenceRecord(const fs::path& root, const fs::path& file, const std::optional<fs::path>& binRoot);
 
 // run_experiment.validate(res, entry, reg): problems of an analysis result (empty means valid).
 std::vector<std::string> validateResult(const mg::Json& res, const std::string& entryId, bool confirmatory,

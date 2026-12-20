@@ -116,6 +116,8 @@ private slots:
         }
         {  // turn the file back into a schema-7 workspace (test-only tampering through a separate connection)
             Raw raw(dbPath(dir));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN link_hash")));  // 0011 (MG-1718)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN chain_hash")));  // 0011 (MG-1718)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_fp_mode")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_type")));  // 0010 (MG-645)

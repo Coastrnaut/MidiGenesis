@@ -1,0 +1,4 @@
+{"schema": "mg.evidence.composite_candidates/1", "candidates": [
+  {"id": "a", "metrics": {"m1": null, "m2": null, "m3": null, "m4": null, "m5": null, "m6": null}},
+  {"id": "b", "metrics": {"m1": null, "m2": null, "m3": null, "m4": null, "m5": null, "m6": null}}
+]}

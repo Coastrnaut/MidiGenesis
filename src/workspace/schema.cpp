@@ -31,6 +31,8 @@ extern const char kSchema0009[];  // engine version per revision (research misma
 extern const std::size_t kSchema0009Size;
 extern const char kSchema0010[];  // MG-645 build provenance per revision
 extern const std::size_t kSchema0010Size;
+extern const char kSchema0011[];  // MG-1718 provider audit hash chain
+extern const std::size_t kSchema0011Size;
 }  // namespace detail
 
 namespace {
@@ -55,6 +57,8 @@ constexpr std::string_view kSchema0008Sha256 = "dad1545f9d839f65723d0edf1b155763
 constexpr std::string_view kSchema0009Sha256 = "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63";
 // Pinned SHA-256 of 0010_revision_build_provenance.sql (MG-645, LF line endings).
 constexpr std::string_view kSchema0010Sha256 = "bbfc3fd60f435947e5a91fa46324de402f25d598a40bff345186e0e711dcf31b";
+// Pinned SHA-256 of 0011_provider_audit_chain.sql (MG-1718, LF line endings).
+constexpr std::string_view kSchema0011Sha256 = "cfa3ae155cdeeeea7a6d25b46d4b52979cc1640d22ae8146edf65ced0f46eb02";
 
 std::string upper(std::string_view s) {
     std::string out(s);
@@ -158,6 +162,7 @@ const std::vector<Migration>& migrations() {
         {8, "prompt_history", std::string_view(detail::kSchema0008, detail::kSchema0008Size), kSchema0008Sha256},
         {9, "revision_engine_version", std::string_view(detail::kSchema0009, detail::kSchema0009Size), kSchema0009Sha256},
         {10, "revision_build_provenance", std::string_view(detail::kSchema0010, detail::kSchema0010Size), kSchema0010Sha256},
+        {11, "provider_audit_chain", std::string_view(detail::kSchema0011, detail::kSchema0011Size), kSchema0011Sha256},
     };
     return list;
 }

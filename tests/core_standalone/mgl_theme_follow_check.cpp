@@ -205,6 +205,7 @@ MG_TEST_MAIN_ARGS(mgl_theme_follow_check, int argc, char** argv) {
         for (const auto& t : before->tracks)
             if (t.name != "HOOK_LINE") CHECK_MSG(track(*after, t.name)->notes == t.notes, t.name);  // other tracks untouched
         CHECK(count(ds, "mgl.compile.unrealized", "HOOK_LINE: FOLLOW") == 0);  // FR-006
+        CHECK(count(ds, "mgl.compile.no_effect", "HOOK_LINE: FOLLOW") == 0);  // MG-1401: a realised FOLLOW warns nothing
         // FR-007: lint sees the realized pitches
         auto d = parse(popFollow);
         CHECK(d.has_value());
@@ -299,13 +300,15 @@ MG_TEST_MAIN_ARGS(mgl_theme_follow_check, int argc, char** argv) {
         std::vector<Diagnostic> ds;
         const auto b = build(replaced(base, "REGISTER C2..C3 }", "REGISTER C2..C3; FOLLOW HARMONY main TRANSPOSE }"), &ds);
         CHECK(a && b && midiSha(*a) == midiSha(*b));
-        CHECK(count(ds, "mgl.compile.unrealized", "B: FOLLOW") == 1);
+        CHECK(count(ds, "mgl.compile.no_effect", "B: FOLLOW") == 1);  // MG-1401: a warning, no longer a compile note
+        CHECK(count(ds, "mgl.compile.unrealized", "B: FOLLOW") == 0);
         const std::string themed = plan("C | F | G | C", "MOTIF D5 F5 A5; RHYTHM 1/2 1/4 1/4", "TRACK B { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\nTRACK L { ROLE LEAD; THEME T }");
         const auto c = build(themed);
         std::vector<Diagnostic> ds2;
         const auto e = build(replaced(themed, "THEME T }", "THEME T; FOLLOW TRACK B }"), &ds2);
         CHECK(c && e && midiSha(*c) == midiSha(*e));
-        CHECK(count(ds2, "mgl.compile.unrealized", "L: FOLLOW") == 1);
+        CHECK(count(ds2, "mgl.compile.no_effect", "L: FOLLOW") == 1);  // MG-1401: a warning, no longer a compile note
+        CHECK(count(ds2, "mgl.compile.unrealized", "L: FOLLOW") == 0);
     }
 
     // ---- FR-003 grammar, canonical text and JSON ----

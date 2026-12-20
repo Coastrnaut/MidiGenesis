@@ -29,6 +29,9 @@ public:
     // Score edits (one undo step each; false with a reason on refusal).
     bool setMute(StableId track, bool muted, QString* error = nullptr);
     bool setSolo(StableId track, bool solo, QString* error = nullptr);
+    // MG-1659: solo only `track` (every other solo cleared) as one undo step "Solo only this track". Refusals:
+    // mixer.no_track, mixer.no_change (already the only soloed track; no undo step).
+    bool setExclusiveSolo(StableId track, QString* error = nullptr);
     bool setMidiVolume(StableId track, int value, QString* error = nullptr);  // -1 removes
     bool setMidiPan(StableId track, int value, QString* error = nullptr);     // -1 removes
     // Preview-only edits (no document change).
@@ -58,6 +61,8 @@ private:
     QTableWidget* table_;
     QLabel *legend_, *status_;
     QPushButton* reset_;
+    QPushButton* exclusiveSolo_ = nullptr;  // MG-1659: acts on the current row
+    void exclusiveSoloCurrentRow();
     exporter::PreviewMix mix_;
     bool updating_ = false;
     qt::MeterService* meters_ = nullptr;

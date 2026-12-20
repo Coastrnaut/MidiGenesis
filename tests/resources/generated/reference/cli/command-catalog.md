@@ -5800,6 +5800,8 @@ metric id -> value (null when unknown) of one revision (--seeds LIST: means); di
 Examples:
 
 - `studio metrics --input {song} --json` -> exit 0: metric id -> value (null when unknown) for the head
+- `studio metrics --input {song} --smf-roundtrip --json` -> exit 0: every metric of the head beside the same metric of its re-read MIDI file, changed ones marked
+- `studio metrics --input {song} --seeds 1 --smf-roundtrip --json` -> exit 2: --smf-roundtrip with --seeds is refused with studio.usage.smf_roundtrip
 
 Parameter schema:
 
@@ -5836,6 +5838,10 @@ Parameter schema:
       "pattern": "^[0-9]+(,[0-9]+)*$",
       "type": "string"
     },
+    "smf_roundtrip": {
+      "description": "also write the song as the MIDI file studio export --format mid writes, read it back as --input FILE.mid does, and list every metric of both side by side (not with --seeds)",
+      "type": "boolean"
+    },
     "weights": {
       "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)",
       "maxLength": 64,
@@ -5871,6 +5877,71 @@ Output schema (`result`):
         "mg.studio.metrics/1"
       ],
       "type": "string"
+    },
+    "smf_roundtrip": {
+      "description": "with --smf-roundtrip (MG-1871): every registered metric of the song and of its re-read MIDI file",
+      "properties": {
+        "changed_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "interpretation": {
+          "enum": [
+            "diagnostic, not quality"
+          ],
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "description": "also original and reread, always present: numbers, or null when unknown (never 0)",
+            "properties": {
+              "changed": {
+                "description": "exactly one side unknown, or both known and unequal",
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "changed"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "enum": [
+            "mg.studio.smf_roundtrip_metrics/1"
+          ],
+          "type": "string"
+        },
+        "smf_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "smf_sha256": {
+          "type": "string"
+        },
+        "table": {
+          "description": "header, then one line per row: metric | original | re-read | changed",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema",
+        "interpretation",
+        "smf_bytes",
+        "smf_sha256",
+        "changed_count",
+        "rows",
+        "table"
+      ],
+      "type": "object"
     },
     "source": {
       "type": "object"
@@ -10720,7 +10791,7 @@ Output schema (`result`):
 
 ## studio lock add
 
-lock a track (--track ID), section (--section LABEL), bar region (--start-bar A --end-bar B [--tracks IDS] --reason TEXT), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run)
+lock a track (--track ID), section (--section LABEL), region (--kind region [--scope section|track|chord|note|range] with --section LABEL or --start-bar A --end-bar B [--tracks IDS], --reason TEXT, as the Region Lock panel), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision required, persistent project no
@@ -10783,8 +10854,19 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "scope": {
+      "description": "what a region lock protects, as the Region Lock panel (kind region, add; default range)",
+      "enum": [
+        "section",
+        "track",
+        "chord",
+        "note",
+        "range"
+      ],
+      "type": "string"
+    },
     "section": {
-      "description": "section label (kind section)",
+      "description": "section label (kind section; kind region with scope section)",
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
@@ -10920,8 +11002,19 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "scope": {
+      "description": "what a region lock protects, as the Region Lock panel (kind region, add; default range)",
+      "enum": [
+        "section",
+        "track",
+        "chord",
+        "note",
+        "range"
+      ],
+      "type": "string"
+    },
     "section": {
-      "description": "section label (kind section)",
+      "description": "section label (kind section; kind region with scope section)",
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
@@ -12043,6 +12136,18 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "previous_profile": {
+      "description": "MG-1551: an earlier genre weight profile; pairs whose order reversed are marked",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "previous_weights": {
+      "description": "MG-1551: an earlier id[:more|less][:weight],... setting; pairs whose order reversed are marked",
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    },
     "ranker": {
       "maxLength": 32,
       "minLength": 1,
@@ -12051,6 +12156,12 @@ Parameter schema:
     "seeds": {
       "description": "compile seeds: N,N,... or a..b (at most 200)",
       "maxLength": 8000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "weight_profile": {
+      "description": "MG-1551: rank with a genre weight profile (shown, labelled a developer preference); not with --objectives",
+      "maxLength": 64,
       "minLength": 1,
       "type": "string"
     }
@@ -12068,6 +12179,12 @@ Output schema (`result`):
 {
   "properties": {
     "candidates": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "current_order": {
       "items": {
         "type": "string"
       },
@@ -12177,10 +12294,51 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "previous": {
+      "type": "object"
+    },
+    "rank_reversals": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "ranker": {
       "type": "string"
     },
     "ranking": {
+      "type": "object"
+    },
+    "summary": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "weight_profile": {
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "weights": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "label",
+        "weights"
+      ],
       "type": "object"
     }
   },
@@ -12351,6 +12509,10 @@ Output schema (`result`):
       "description": "a1: the set of mutation operators",
       "type": "string"
     },
+    "changed_notes": {
+      "description": "MG-1551 a1: added, removed, changed, total notes",
+      "type": "object"
+    },
     "iteration": {
       "type": "object"
     },
@@ -12360,8 +12522,17 @@ Output schema (`result`):
     "refinement": {
       "type": "object"
     },
+    "regenerate_offer": {
+      "type": "object"
+    },
     "seed": {
       "type": "integer"
+    },
+    "summary": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     }
   },
   "required": [
@@ -13185,6 +13356,16 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "shared": {
+      "items": {
+        "description": "MG-2045: offsets, durations, intervals, parts [{track, start, first_pitch, transposition}] (two or more parts, same rhythm and same intervals; empty with --track)",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "shared_truncated": {
+      "type": "boolean"
+    },
     "tracks": {
       "items": {
         "type": "integer"
@@ -13200,7 +13381,9 @@ Output schema (`result`):
     "motifs",
     "ostinatos",
     "outcome",
-    "note"
+    "note",
+    "shared",
+    "shared_truncated"
   ],
   "type": "object"
 }
@@ -14047,6 +14230,10 @@ Parameter schema:
       "description": "--approve: the person's approval of step 5",
       "type": "boolean"
     },
+    "attempts": {
+      "description": "--attempts N: make the reviewed plan at seeds seed..seed+N-1 and keep the best composite (ties: lowest seed); N above 1 needs --until generate or approve (studio.usage.attempts)",
+      "type": "integer"
+    },
     "branch": {
       "description": "branch the draft starts from, default main",
       "maxLength": 256,
@@ -14065,6 +14252,12 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "lane": {
+      "description": "--lane offline: run the offline stages only and list the skipped provider stages; a provider other than offline, or another value, exits 2 (studio.usage.lane)",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
     "layers": {
       "description": "--layers N: how many tracks the AI song has, drums included (2 to 32); without it the AI decides",
       "maximum": 32,
@@ -14079,6 +14272,12 @@ Parameter schema:
     },
     "out": {
       "description": "write the draft head as SMF after generate",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out_dir": {
+      "description": "--out-dir DIR: write DIR/song.mid and DIR/song.mgl (the generation plan) at generate; not with --out, --plan-out or --until before generate (studio.usage.out_dir)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -14139,6 +14338,10 @@ Output schema (`result`):
         "type": "string"
       },
       "type": "array"
+    },
+    "attempts": {
+      "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, reason)",
+      "type": "object"
     },
     "brief_file": {
       "type": "object"
@@ -14201,6 +14404,10 @@ Output schema (`result`):
         "default",
         "available"
       ],
+      "type": "object"
+    },
+    "lane": {
+      "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0",
       "type": "object"
     },
     "layers": {

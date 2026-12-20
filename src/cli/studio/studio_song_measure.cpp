@@ -16,6 +16,7 @@
 #include "midigenesis/analysis/dead_sections.h"
 #include "midigenesis/analysis/expectancy_explain.h"
 #include "midigenesis/analysis/motif_discovery.h"
+#include "midigenesis/analysis/shared_motifs.h"
 
 namespace mg::studio {
 
@@ -81,7 +82,13 @@ Result<Json> cmdMelodyMotifs(Invocation& inv) {
     if (!song.ok()) return Result<Json>(song.error());
     auto d = analysis::discoverMotifs(song.value(), track.value());
     if (!d.ok()) return Result<Json>::fail("studio.usage.track", d.error().message);
-    return analysis::motifDiscoveryJson(song.value(), d.value());
+    Json out = analysis::motifDiscoveryJson(song.value(), d.value());
+    // MG-2045: the figures two or more parts share (same rhythm, same intervals), from the builder MCP score.motifs uses;
+    // empty when one part is searched (--track).
+    const auto shared = track.value() ? analysis::SharedMotifs{} : analysis::findSharedMotifs(song.value());
+    out["shared"] = analysis::sharedMotifsJson(shared);
+    out["shared_truncated"] = Json(shared.truncated);
+    return out;
 }
 
 CatalogInfo motifsCatalog() {
@@ -89,12 +96,14 @@ CatalogInfo motifsCatalog() {
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is read (--project)"},
         "track": {"type": "string", "minLength": 1, "maxLength": 4, "description": "index of the one part to search (default: every pitched part that is not drums)"}}})json");
-    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "figure_notes", "ostinato_min_run", "tracks", "motifs", "ostinatos", "outcome", "note"], "properties": {
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "figure_notes", "ostinato_min_run", "tracks", "motifs", "ostinatos", "outcome", "note", "shared", "shared_truncated"], "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.melody_motifs/1"]},
         "figure_notes": {"type": "object"}, "ostinato_min_run": {"type": "integer"},
         "tracks": {"type": "array", "items": {"type": "integer"}},
         "motifs": {"type": "array", "items": {"type": "object", "description": "track, notes, pitches, tagged, places [{start, position, end, note_ids, tagged}] (two or more)"}},
         "ostinatos": {"type": "array", "items": {"type": "object", "description": "track, notes, pitches, run (3 or more back to back), start, position, end, tagged"}},
+        "shared": {"type": "array", "items": {"type": "object", "description": "MG-2045: offsets, durations, intervals, parts [{track, start, first_pitch, transposition}] (two or more parts, same rhythm and same intervals; empty with --track)"}},
+        "shared_truncated": {"type": "boolean"},
         "outcome": {"type": "string", "enum": ["found", "none"]},
         "note": {"type": "string"}}})json");
     c.outcomes = {"found", "none"};

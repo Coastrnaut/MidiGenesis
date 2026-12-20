@@ -33,6 +33,7 @@ struct CliRun {
     bool timedOut = false;
     int exitCode = -1;
     std::vector<std::string> lines;  // stdout, one stream-json event per line
+    std::string refusal;             // MG-3774: provider.live_refused when the guard refused the start (nothing started)
 };
 class CliInvoker {
 public:
