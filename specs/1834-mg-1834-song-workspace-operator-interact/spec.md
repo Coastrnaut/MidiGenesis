@@ -88,7 +88,8 @@ import again.
 - **FR-003**: Importing a classic project file MUST give a version whose notes and MIDI bytes equal the project as read.
 - **FR-004**: Importing a portable archive into another folder (another root path) MUST give every version the same
   content hash and score hash as the source and each branch head the same MIDI bytes.
-- **FR-005**: Importing an altered archive MUST be refused with a clear error and leave no target folder.
+- **FR-005**: Importing an altered archive MUST be refused with a clear error (an archive error code and a plain
+  message) and leave no target folder.
 - **FR-006**: The two acceptance tests MUST fail when notes are changed on open (planted: a score altered after the
   open is detected by the comparison).
 
