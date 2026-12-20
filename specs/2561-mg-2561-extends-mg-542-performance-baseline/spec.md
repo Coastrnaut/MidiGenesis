@@ -94,7 +94,7 @@ host + measured fails; claim missing fails; withheld used as a recorded baseline
   edits, otherwise the run is refused as a usage error before anything is measured.
 - **FR-003**: The growth record MUST state: edits, step, samples (each with its edit count, resident bytes, private
   bytes), total resident growth and total private growth (last minus first sample), and private growth per edit (total
-  divided by edits). The journey has no latency percentiles; the six MG-542 journeys keep theirs.
+  divided by edits, rounded to two decimals; a checker accepts a difference up to 0.01). The journey has no latency percentiles; the six MG-542 journeys keep theirs.
 - **FR-004**: The edit-growth journey MUST check that the song after all edits equals the expected song (a content hash
   recorded as the output hash), so the measured session really applied the edits.
 - **FR-005**: Every current-format report MUST carry a claim with status "measured" or "withheld" and a reason;
