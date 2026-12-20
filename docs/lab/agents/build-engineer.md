@@ -110,6 +110,21 @@ Quick pool (owner 2026-12-10 ~20:00 EST, lead session, "Yes, add it"): `-DPOOL=q
 A gate does not reduce it. The wrapper stops the command after 900 s of wall time (`-DQUICK_LIMIT` may lower that)
 and exits 124, so long runs belong in `-DPOOL=test`.
 
+Reserved critical-path token (CLAUDE.md slot rules, owner 2026-12-18): to name the critical-path agent, the lead writes
+that agent's folder (an absolute path, for example `C:/GIT/MidiGenesis/.claude/worktrees/perf-gs`) as the first line of
+`build-tokens/critical.owner`, and deletes the file when the critical path is done. While it names a folder that exists,
+build token 4 goes only to commands started in that folder or below it; everyone else shares tokens 1-3. A folder whose
+name merely starts the same way (`perf-gs2`) does not count. A running gate still holds the others to 3 tokens, and the
+critical agent can still take token 4 then. No file, an empty file or a missing folder reserves nothing. The test and
+quick pools have no reserved token.
+
+Full builds refused: in the build pool, `cmake --build ...` without `--target` (or `-t`) stops at once with exit 5 and
+a message, before any token is taken. Build only the targets you need. Full builds are allowed only when started in an
+integration folder (the `integ-*` names in `cmake/shared_cache_settings.cmake`) or a `perf-*` folder under
+`.claude/worktrees`. Gates do not use the wrapper, so they are unaffected. A build hidden inside `cmd /c` or a script is
+not checked. The wrapper's own exit codes: 1 usage, 2 busy (try mode), 3 waited too long, 4 bare batch file with
+`start`, 5 full build refused, 124 quick-pool time limit.
+
 ## State at 2026-12-08 ~6 PM EST
 
 - Current work shape (owner 2026-12-08): the lead sweep and the MG-979..982 sweep skip builds and tests until

@@ -16,7 +16,12 @@ file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${_dir}")
 
 function(_case name expect)
-    execute_process(COMMAND ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    # _case_cwd, when set by the caller, is the folder the command starts in (cases 35-47).
+    set(cwd "")
+    if(NOT "${_case_cwd}" STREQUAL "")
+        set(cwd WORKING_DIRECTORY "${_case_cwd}")
+    endif()
+    execute_process(COMMAND ${ARGN} ${cwd} RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
     if(NOT rc STREQUAL "${expect}")
         message(FATAL_ERROR "build_token case '${name}': expected exit ${expect}, got ${rc}\n${out}\n${err}")
     endif()
@@ -267,4 +272,52 @@ message(STATUS "build_token case 'quiet_old': exit 2 with the age remark as expe
 _case(quiet_running_goes_on 0 ${_w} "${CMAKE_COMMAND}" -E touch "${_dir}/QUIET")
 file(REMOVE "${_dir}/QUIET")
 _case(quiet_over 0 ${_try} "${CMAKE_COMMAND}" -E true)
-message(STATUS "build token: OK (34 cases)")
+# 35-42. Reserved critical-path token: critical.owner names a folder; build token 4 is kept for commands started in it
+# or below it. The planted folders sit beside the token folder, as the slots sit beside build-tokens.
+foreach(_folder slot-1 perf-gs/sub/dir perf-gs2 integ-1218)
+    file(MAKE_DIRECTORY "${WORK}/${_folder}")
+endforeach()
+set(_chdir_owner "${CMAKE_COMMAND}" -E chdir "${WORK}/perf-gs")
+file(WRITE "${_dir}/critical.owner" "${WORK}/perf-gs\nnamed by the lead, planted\n")
+set(_case_cwd "${WORK}/slot-1")
+# 35. An outsider holding tokens 1-3 cannot take token 4; the message says it is reserved.
+execute_process(COMMAND ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true WORKING_DIRECTORY "${_case_cwd}"
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "is reserved for the critical path")
+    message(FATAL_ERROR "build_token case 'critical_refused_outsider': expected exit 2 and the reserve message, got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'critical_refused_outsider': exit 2 with the reserve message as expected")
+# 36. The owner's folder gets token 4 with tokens 1-3 held by outsiders.
+_case(critical_served_owner 0 ${_w} ${_w} ${_w} ${_chdir_owner} ${_try} "${CMAKE_COMMAND}" -E true)
+# 37. So does a folder inside it.
+_case(critical_served_subfolder 0 ${_w} ${_w} ${_w} "${CMAKE_COMMAND}" -E chdir "${WORK}/perf-gs/sub/dir" ${_try}
+      "${CMAKE_COMMAND}" -E true)
+# 38. A folder whose name only starts with the owner's (perf-gs2) is an outsider.
+_case(critical_boundary_refused 2 ${_w} ${_w} ${_w} "${CMAKE_COMMAND}" -E chdir "${WORK}/perf-gs2" ${_try}
+      "${CMAKE_COMMAND}" -E true)
+# 39. While a gate runs, outsiders get 3 tokens and the owner may still take token 4.
+_case(critical_under_gate 0 "${CMAKE_COMMAND}" -E env --unset=MG_BUILD_TOKEN_GATE_SLOTS
+      ${_hold} ${_w} ${_w} ${_w} ${_chdir_owner} ${_try} "${CMAKE_COMMAND}" -E true)
+# 40-42. Nothing is reserved without the file, with an empty file, or when the named folder does not exist: an
+# outsider takes token 4 as before.
+file(REMOVE "${_dir}/critical.owner")
+_case(critical_no_owner 0 ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
+file(WRITE "${_dir}/critical.owner" "")
+_case(critical_empty_file 0 ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
+file(WRITE "${_dir}/critical.owner" "${WORK}/no-such-folder\n")
+_case(critical_missing_folder 0 ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
+file(REMOVE "${_dir}/critical.owner")
+# 43-47. Full builds refused: `cmake --build` without --target or -t exits 5 before a token is taken, except in an
+# integ-* folder from MG_SHARED_CACHE_FOLDERS or a perf-* folder. `cmake -E true --build ...` stands in for a build: its
+# program is cmake and it has a --build argument, but it builds nothing and exits 0 when allowed.
+_case(full_build_refused_slot 5 ${_try} "${CMAKE_COMMAND}" -E true --build --preset agent-ninja-release)
+_case(full_build_target_ok 0 ${_try} "${CMAKE_COMMAND}" -E true --build --preset agent-ninja-release --target mg_ledger)
+_case(full_build_t_ok 0 ${_try} "${CMAKE_COMMAND}" -E true --build --preset agent-ninja-release -t mg_ledger)
+set(_case_cwd "${WORK}/integ-1218")
+_case(full_build_integ_ok 0 ${_try} "${CMAKE_COMMAND}" -E true --build --preset agent-ninja-release)
+set(_case_cwd "${WORK}/perf-gs")
+_case(full_build_perf_ok 0 ${_try} "${CMAKE_COMMAND}" -E true --build --preset agent-ninja-release)
+set(_case_cwd "")
+message(STATUS "build token: OK (47 cases)")
