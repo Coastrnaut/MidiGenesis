@@ -233,7 +233,7 @@ TRACK KEYS { ENGINE gv_ghost_variation; ROLE PIANO; REGISTER F2..F4; IN OUTRO { 
 
 The section's theme is tiled from the section start and its notes are tagged with the theme name. An override THEME
 replaces the track's ENGINE in that section; an override that sets both ENGINE and THEME uses the engine and the
-compiler reports the theme as ignored (`mgl.compile.unrealized`). An unknown name is `mgl.sem.unknown_reference`.
+compiler warns that the theme has no effect (`mgl.compile.no_effect`, MG-1401). An unknown name is `mgl.sem.unknown_reference`.
 The formatter writes override items in the order ENGINE, THEME, DENSITY, PARAM, VARIATION, MUTE; the JSON form uses
 `"theme"` in `tracks[*].overrides[*]`. Editing a theme with the `replace_motif` transaction re-tiles every section
 that plays it, including override sections.

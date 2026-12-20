@@ -94,6 +94,7 @@ its feature notes; corpus outcomes that change are recorded in a new corpus vers
 | Feature | Change | Corpus |
 |---|---|---|
 | MG-3763 | `GENRE` fills the engine and instrument of tracks that state none (note `mgl.compile.genre_default`) | version 3: `r4-example-genre-theme-meter` |
+| MG-1401 | `FOLLOW TRACK`, `FOLLOW HARMONY` on an engine track that names another harmony than its sections play or a mode, a `THEME` beside an `ENGINE` (track or `IN` block) and a `PHRASE` no track plays warn `mgl.compile.no_effect` on compile, validate and lint (before: `mgl.compile.unrealized` notes from compile only; a matching `FOLLOW HARMONY` on an engine track is realised and reports nothing). Diagnostics only: no note changes | no corpus document changed (outcomes, codes of refused documents and MIDI hashes as recorded) |
 | MG-2035 | `VOICING DROP3` on three voices puts the second and the third voice from the top an octave down; before, it gave the `DROP2` notes | no corpus document changed |
 
 ## Known breaks

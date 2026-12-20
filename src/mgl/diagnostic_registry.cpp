@@ -84,7 +84,7 @@ const Row kRows[] = {
     {"mgl.compile.locked_section", 'e', 's', "locked section '{x}' (score bar {x}, {x} bars) ...", kBase},
     {"mgl.compile.locked_track", 'e', 's', "track '{x}' of the base composition is locked or holds locked notes but the plan has no such track", kBase},
     {"mgl.compile.max_leap", 'w', 'a', "", ""},
-    {"mgl.compile.no_effect", 'w', 's', "a statement has no effect", "dead: named in the MG-724 grammar table only; no code in src/mgl emits it"},
+    {"mgl.compile.no_effect", 'w', 'a', "", ""},  // MG-1401: emitted (directiveNoEffectDiagnostics, VOICING and CADENCE in compile)
     {"mgl.compile.no_sections", 'n', 'a', "", ""},
     {"mgl.compile.pickup_empty", 'w', 'a', "", ""},
     {"mgl.compile.request_lossy", 'n', 's', "{x} cannot be expressed in a compose request", "raised only by the compose-request projection, not by compile"},

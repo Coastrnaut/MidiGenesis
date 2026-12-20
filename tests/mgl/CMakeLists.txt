@@ -132,6 +132,12 @@ target_link_libraries(mgl_genre_defaults_check PRIVATE mg_core)
 mg_apply_flags(mgl_genre_defaults_check)
 add_test(NAME core.mgl_genre_defaults_mg3763 COMMAND mg_core_tests mgl_genre_defaults_check)
 set_tests_properties(core.mgl_genre_defaults_mg3763 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_genre_defaults_check: OK")
+# MG-1401: no plan construct is accepted with a note-level report only (FOLLOW, THEME beside ENGINE, unplaced PHRASE warn).
+mg_test_program(mg_core_tests no_silent_recorded_only_check core_standalone/no_silent_recorded_only_check.cpp)
+target_link_libraries(no_silent_recorded_only_check PRIVATE mg_core)
+mg_apply_flags(no_silent_recorded_only_check)
+add_test(NAME mgl.compile.no_silent_recorded_only COMMAND mg_core_tests no_silent_recorded_only_check)
+set_tests_properties(mgl.compile.no_silent_recorded_only PROPERTIES PASS_REGULAR_EXPRESSION "no_silent_recorded_only_check: OK" TIMEOUT 300)
 # MG-1393: channel pressure, poly pressure and an MPE part of a plan in the written MIDI file, and their report.
 mg_test_program(mg_core_tests mgl_pressure_check core_standalone/mgl_pressure_check.cpp)
 target_link_libraries(mgl_pressure_check PRIVATE mg_core mg_test_harness)

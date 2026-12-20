@@ -2912,13 +2912,24 @@ same `--seed` and `--clock` from the same start (on a project only with `--dry-r
 identical or differs with the differing lines and fields. Provider-backed lines need a mock or replay provider.
 
 `song create --brief FILE [--until brief|plan|review|generate|approve] [--approve] [--provider mock:FILE|replay:FILE]
-[--fallback offline] [--resume] [--abandon-uncertain] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl]` runs the
+[--fallback offline] [--resume] [--abandon-uncertain] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl] [--lane offline]
+[--out-dir DIR] [--attempts N]` runs the
 studio's AI song flow without the window: it saves the brief (an `mg.composer.brief/1` object or an R6-004
 `midigenesis.r6.brief_targets.v1` sidecar) before anything is asked, plans it, reviews the plan with the brief's tempo,
 metre, key and sections, generates (adopts the plan as a guided session and compiles it with `--seed`) and stops at
 approve. Every write goes to the draft branch `song-<brief sha12>`; main never changes (promote the draft with
 `branch promote`). Step 5 needs the person's `--approve`; without it the outcome is `awaiting_approval`. Offline is
-the default (the built-in planner, `fallback.used` false, no provider call). With `--provider` the plan request goes
+the default (the built-in planner, `fallback.used` false, no provider call). `--lane offline` (MG-1715) makes that explicit: a
+`--provider` other than `offline` exits 2 (`studio.usage.lane`) before anything is saved, and the result's `lane` block
+lists `stages_run`, the skipped provider stages (`stages_skipped`: plan request, plan repair, role proposals, each with
+a reason) and `outbound_connections` 0. `--out-dir DIR` writes `DIR/song.mid` and `DIR/song.mgl` (the generation plan)
+at generate, under the usual output rules (existing folder outside the project, `--overwrite`); it is refused with
+`--out`, `--plan-out` or `--until` before generate (`studio.usage.out_dir`). `--attempts N` (MG-1406, 1 to 8) makes the
+reviewed plan at the seeds seed..seed+N-1 at generate, scores each with the composite `studio analyze --composite`
+reports, keeps the highest score (an exact tie goes to the lowest seed) and saves only that one; `attempts` lists every
+attempt (`kept`, `scored`, or `failed` with its reason), is stored with the flow and is reported again by `song status`
+and `--resume`. Every attempt failing exits with `studio.song.attempts_failed` and saves nothing; N above 1 before
+generate, or outside 1 to 8, exits 2 (`studio.usage.attempts`). With `--provider` the plan request goes
 through consent (8) and budget (9) and is sent once; a mock or replay reply is the JSON object `{"mgl": "<MGL plan>"}`.
 A provider failure exits 10 with `result.fallback {used: false, reason}`; only `--fallback offline` continues with the
 built-in planner, and the result, a warning and the plan's provenance say so. A second `song create` of the same brief
