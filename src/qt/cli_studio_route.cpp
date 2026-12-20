@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QLockFile>
 #include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -577,6 +578,8 @@ QString CliStudioRoute::usageLogFile() const { return QDir(dataDir_).filePath(QS
 Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered) {
     const std::int64_t at = now();
     std::vector<std::string> names;
+    std::string rawFile;
+    lastUsageRawFile_.clear();
     Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
     if (program_) {
         const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
@@ -584,6 +587,11 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
         if (!names.empty()) {
             r = Error{"cli.usage.api_key_set", "an API-key variable is set, so Claude Code would not use the subscription; nothing was started"};
         } else {
+            // MG-3773: reads on one machine take turns, so two runs asking at once do not clash; a holder that ended
+            // frees the lock (stale time 0: only a dead holder's lock is taken over). Past 120 s it reads anyway.
+            QLockFile turn(QDir(QDir::tempPath()).filePath(QStringLiteral("midigenesis-claude-usage.lock")));
+            turn.setStaleLockTime(0);
+            (void)turn.tryLock(120 * 1000);
             QProcess p;
             QProcessEnvironment env;
             for (const auto& [k, v] : buildCliEnvironment(parent, program_->extraEnv, 0))
@@ -606,11 +614,24 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             } else if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
                 r = Error{"cli.usage.reader_failed", "the usage command failed (exit " + std::to_string(p.exitCode()) + ")"};
             } else {
-                r = parseUsageReport(p.readAllStandardOutput().toStdString(), at);  // the text itself is not kept
+                const std::string report = p.readAllStandardOutput().toStdString();
+                r = parseUsageReport(report, at);  // the text itself is not kept, unless asked (MG-3773)
+                if (!r.ok() && keepRawUsage_) {
+                    const std::string base = ai::usageRawFileName(at);
+                    std::string name = base;
+                    for (int n = 2; QFileInfo::exists(QDir(dataDir_).filePath(QString::fromStdString(name))) && n < 1000; ++n)
+                        name = base.substr(0, base.size() - 4) + "-" + std::to_string(n) + ".txt";
+                    QSaveFile f(QDir(dataDir_).filePath(QString::fromStdString(name)));
+                    const std::string masked = ai::maskUsageReport(report);
+                    if (f.open(QIODevice::WriteOnly) && f.write(masked.data(), static_cast<qint64>(masked.size())) ==
+                                                                static_cast<qint64>(masked.size()) && f.commit())
+                        rawFile = name;
+                }
             }
         }
     }
-    if (!appendLine(usageLogFile(), usageLogEntry(r, at, delivered, names).dump())) {
+    lastUsageRawFile_ = rawFile;
+    if (!appendLine(usageLogFile(), usageLogEntry(r, at, delivered, names, rawFile).dump())) {
         return Error{"cli.usage.log_unwritable", "the usage reading could not be recorded; sends pause until it can be"};
     }
     return r;

@@ -9,6 +9,8 @@
 #include <QString>
 
 #include <algorithm>
+#include <chrono>
+#include <thread>
 #include <memory>
 #include <mutex>
 
@@ -76,6 +78,16 @@ mg::cli::HostRoutes factoryHostRoutes() {
     };
 }
 
+namespace {
+// MG-3773: the wait before the one retry (3 s; MG_FACTORY_USAGE_RETRY_MS 0..10000 for tests).
+int usageRetryWaitMs() {
+    const auto v = platform::getEnv("MG_FACTORY_USAGE_RETRY_MS");
+    if (!v || v->empty() || v->size() > 5 || v->find_first_not_of("0123456789") != std::string::npos) return 3000;
+    const int ms = std::stoi(*v);
+    return ms <= 10000 ? ms : 3000;
+}
+}  // namespace
+
 mg::cli::UsageReaderMaker factoryUsageReader() {
     return [](const std::map<std::string, std::string>& opt, const fs::path& logDir) -> mg::cli::UsageSource {
         // One route object per command: it holds only the program and the usage-log folder (it is never chosen, loaded
@@ -87,6 +99,7 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
         };
         auto r = std::make_shared<Reader>();
         r->route = std::make_unique<CliStudioRoute>(QString(), QString::fromStdString(mg::pathToUtf8(logDir)));
+        r->route->setKeepRawUsageReport(true);  // MG-3773
         std::optional<std::string> fake, given;
         if (auto f = opt.find("--fake-claude"); f != opt.end()) fake = f->second;
         if (auto g = opt.find("--claude"); g != opt.end()) given = g->second;
@@ -97,7 +110,7 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 if (fake) {
                     // The fake prints a planted usage report (MG-3662 test seam); the real program never gets these.
                     r->route->setProgram(fakeProgram(*fake, std::string(),
-                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT"}));
+                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE"}));
                 } else {
                     // A missing program stays unset: readUsage then logs cli.usage.reader_failed and the run pauses.
                     r->route->setProgram(CliStudioRoute::findProgram(given ? QString::fromStdString(*given) : QString()));
@@ -107,7 +120,20 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
             // standard output is read. A failure (api key set, no answer, unparsable, log unwritable) gives no reading:
             // the runner pauses and sends nothing; nothing is estimated.
             auto reading = r->route->readUsage();
-            if (!reading.ok()) return std::nullopt;
+            // MG-3773: a reader failure (not an API-key refusal or an unwritable log) gets one more try after a short
+            // wait; the unreadable report's masked text is kept (usage-raw-<at>.txt) and named in the pause.
+            std::string kept = r->route->lastUsageRawFile();
+            if (!reading.ok() && reading.error().code == "cli.usage.reader_failed") {
+                std::this_thread::sleep_for(std::chrono::milliseconds(usageRetryWaitMs()));
+                reading = r->route->readUsage();
+                if (!r->route->lastUsageRawFile().empty()) kept = r->route->lastUsageRawFile();
+            }
+            if (!reading.ok()) {
+                UsageReading failed;  // time 0: never a valid reading; the runner pauses with factory.usage_unknown
+                failed.failureNote = "the usage report could not be read (" + reading.error().code + ": " + reading.error().message + ")";
+                if (!kept.empty()) failed.failureNote += "; its text is kept in " + kept;
+                return failed;
+            }
             UsageReading u = reading.value();
             u.source = "reader";  // FR-007: the record's usage_source
             return u;
