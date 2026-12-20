@@ -3,10 +3,11 @@
   "id": "g005-mock-two",
   "question": "Does a replay refuse a recorded response that belongs to another cell?",
   "brief_set": {"id": "dev-one", "version": 1},
-  "seeds": [3, 4],
+  "seeds": [3],
   "design": {"unit": "brief_seed", "pairing": "brief_seed"},
   "arms": [
-    {"id": "reply", "operation": "mock_reply", "version": 1, "params": {}}
+    {"id": "reply", "operation": "mock_reply", "version": 1, "params": {}},
+    {"id": "reply2", "operation": "mock_reply", "version": 1, "params": {}}
   ],
   "checks": ["reply-present"],
   "analysis": {"primary": "reply-present", "method": "count"},

@@ -6,7 +6,8 @@
   "seeds": [3],
   "design": {"unit": "brief_seed", "pairing": "brief_seed"},
   "arms": [
-    {"id": "peek", "operation": "cell_peek", "version": 1, "params": {}}
+    {"id": "peek", "operation": "cell_peek", "version": 1, "params": {}},
+    {"id": "reply", "operation": "mock_reply", "version": 1, "params": {}}
   ],
   "checks": ["reply-present"],
   "analysis": {"primary": "reply-present", "method": "count"},

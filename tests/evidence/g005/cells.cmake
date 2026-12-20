@@ -32,12 +32,11 @@ function(journal_lines dir status out)
 endfunction()
 
 # The listing hash of a fresh cell folder: only the empty cache folder.
-file(WRITE "${WORK}/empty-listing.txt" "cache\tdir\t-\n")
-file(SHA256 "${WORK}/empty-listing.txt" EMPTY_SHA)
+string(SHA256 EMPTY_SHA "cache\tdir\t-\n")
 
 ev(ops kit operations --out "${WORK}/ops.json")
 
-# US1: three cells of cell_peek.
+# US1: three cells of cell_peek beside three mock_reply cells (a plan needs two arms).
 ev(pl kit plan --definition "${SRC}/peek-def.json" --operations "${WORK}/ops.json" --brief-sets "${BRF}"
    --briefs "${KIT}/briefs/three.json" --master-seed 5 --out "${WORK}/peek-plan.json")
 ev(rn kit run --plan "${WORK}/peek-plan.json" --run-dir "${WORK}/peek")
@@ -46,8 +45,8 @@ if(NOT rn_RC STREQUAL "0")
 endif()
 journal_lines("${WORK}/peek" started st)
 list(LENGTH st nst)
-if(NOT nst EQUAL 3)
-    fail("peek run: ${nst} started lines, want 3")
+if(NOT nst EQUAL 6)
+    fail("peek run: ${nst} started lines, want 6 (three cell_peek and three mock_reply cells)")
 endif()
 foreach(l IN LISTS st)
     string(JSON id GET "${l}" attempt_id)
@@ -76,7 +75,15 @@ endif()
 
 # US1: a resumed run with a leftover folder of a cell starts that cell clean.
 file(READ "${WORK}/peek-plan.json" plan)
-string(JSON first GET "${plan}" attempts 0 attempt_id)
+set(first "")
+string(JSON na LENGTH "${plan}" attempts)
+math(EXPR na "${na} - 1")
+foreach(i RANGE ${na})
+    string(JSON op GET "${plan}" attempts ${i} operation)
+    if(op STREQUAL "cell_peek" AND first STREQUAL "")
+        string(JSON first GET "${plan}" attempts ${i} attempt_id)
+    endif()
+endforeach()
 file(MAKE_DIRECTORY "${WORK}/resume/work/${first}/cache")
 file(WRITE "${WORK}/resume/work/${first}/stale.txt" "left by a stopped run\n")
 file(WRITE "${WORK}/resume/work/${first}/cache/stale.bin" "x")

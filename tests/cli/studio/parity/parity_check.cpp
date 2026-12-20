@@ -679,10 +679,16 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                     mg::Composition next = bridge->head().envelope.score;
                     if (mg::arrange::removeRegionLock(next, id).ok()) (void)bridge->edit(std::move(next), "Remove region lock");
                 }
+                // the state after each removal, so the compared value is never empty
+                cli += std::string("after remove ") + id + ":\n" + regionLockLines(a.head().envelope.score);
+                direct += std::string("after remove ") + id + ":\n" + regionLockLines(b.head().envelope.score);
             }
-        cli = regionLockLines(a.head().envelope.score);
-        direct = regionLockLines(b.head().envelope.score);
-        EXPECT(remove ? cli.empty() : std::count(cli.begin(), cli.end(), '\n') == 5, "lock state after the CLI steps: " + cli);
+        const std::string cliEnd = regionLockLines(a.head().envelope.score);
+        EXPECT(remove ? cliEnd.empty() : std::count(cliEnd.begin(), cliEnd.end(), '\n') == 5, "lock state after the CLI steps: " + cliEnd);
+        if (!remove) {
+            cli = cliEnd;
+            direct = regionLockLines(b.head().envelope.score);
+        }
         return std::make_pair(cli, direct);
     };
     cases.push_back({"lock add", [lockState] { return lockState(false); }});
