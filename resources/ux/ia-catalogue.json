@@ -4585,7 +4585,7 @@
    ],
    "keys": "Alt+N, C",
    "help": "Hear a click for one or two bars before the recording starts.",
-   "moved_by": "MG-1573",
+   "moved_by": "MG-596",
    "covers": [
     "action:actionCountIn0",
     "action:actionCountIn1",

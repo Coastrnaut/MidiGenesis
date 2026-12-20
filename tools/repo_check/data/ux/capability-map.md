@@ -174,10 +174,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionRecordArm` | action | Transport > Record arm active track | Edit | Both | Transport menu > Record arm active track; command search | 2 | MG-522: explicit arm of the piano roll's active track; locked tracks refused |
 | `actionRecord` | action | Transport > Record (Ctrl+Shift+R) | Edit | Both | Transport menu > Record or Ctrl+Shift+R | 1 | MG-522: start/stop recording into the armed track; stop opens the recording review |
 | `menuCountIn` | control | Transport > Count-in (MG-1573) | Edit | Both | Transport menu > Count-in | 2 | Count-in before recording; session setting, never stored in the song |
-| `actionCountIn0` | control | Transport > Count-in > Count-in off | Edit | Both | Transport menu > Count-in > Count-in off | 2 | MG-1573 default: recording starts at once |
-| `actionCountIn1` | control | Transport > Count-in > Count-in 1 bar | Edit | Both | Transport menu > Count-in > Count-in 1 bar | 2 | MG-1573 one bar of click before the take |
-| `actionCountIn2` | control | Transport > Count-in > Count-in 2 bars | Edit | Both | Transport menu > Count-in > Count-in 2 bars | 2 | MG-1573 two bars of click before the take |
-| `actionCountInDrums` | control | Transport > Count-in > Count-in drums | Edit | Both | Transport menu > Count-in > Count-in drums | 2 | MG-1573 adds kick and hi-hat to the click; external MIDI output only |
+| `actionCountIn0` | action | Transport > Count-in > Count-in off | Edit | Both | Transport menu > Count-in > Count-in off | 2 | MG-1573 default: recording starts at once |
+| `actionCountIn1` | action | Transport > Count-in > Count-in 1 bar | Edit | Both | Transport menu > Count-in > Count-in 1 bar | 2 | MG-1573 one bar of click before the take |
+| `actionCountIn2` | action | Transport > Count-in > Count-in 2 bars | Edit | Both | Transport menu > Count-in > Count-in 2 bars | 2 | MG-1573 two bars of click before the take |
+| `actionCountInDrums` | action | Transport > Count-in > Count-in drums | Edit | Both | Transport menu > Count-in > Count-in drums | 2 | MG-1573 adds kick and hi-hat to the click; external MIDI output only |
 | `takeReviewDialog` | control | Review recording dialog (non-modal, after Stop) | Edit | Both | Shown when recording stops; Transport > Record | 0 | MG-522 raw notes, quantize preview, keep or discard |
 | `takeSummary` | control | Review recording dialog | Edit | Both | Review recording (summary line) | 0 | MG-522 note count and input-lost note |
 | `takeQuantizeGrid` | control | Review recording dialog | Edit | Both | Review recording > Quantize grid | 1 | MG-522: 1/4..1/32, default 1/16; preview only |
@@ -477,6 +477,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `regionLockStartBar` | control | Not yet placed (region lock panel, MG-443) | Arrange | Both | Arrange workspace > Region locks once the studio shell hosts it (MG-392..406) | 2 | MG-443 first bar; not docked yet |
 | `regionLockEndBar` | control | Not yet placed (region lock panel, MG-443) | Arrange | Both | Arrange workspace > Region locks once the studio shell hosts it (MG-392..406) | 2 | MG-443 last bar (inclusive); not docked yet |
 | `regionLockTrack` | control | Not yet placed (region lock panel, MG-443) | Arrange | Both | Arrange workspace > Region locks once the studio shell hosts it (MG-392..406) | 2 | MG-443 track to lock; not docked yet |
+| `regionLockAspect` | control | Not yet placed (region lock panel, MG-443) | Arrange | Both | Arrange workspace > Region locks once the studio shell hosts it (MG-392..406) | 2 | MG-1559 what the lock protects (everything, time or edit); not docked yet |
 | `regionLockReason` | control | Not yet placed (region lock panel, MG-443) | Arrange | Both | Arrange workspace > Region locks once the studio shell hosts it (MG-392..406) | 2 | MG-443 reason (required); not docked yet |
 | `regionLockAdd` | control | Not yet placed (region lock panel, MG-443) | Arrange | Both | Arrange workspace > Region locks once the studio shell hosts it (MG-392..406) | 2 | MG-443 add lock (one undo step, person only); not docked yet |
 | `regionLockRemove` | control | Not yet placed (region lock panel, MG-443) | Arrange | Both | Arrange workspace > Region locks once the studio shell hosts it (MG-392..406) | 2 | MG-443 remove selected lock; not docked yet |
