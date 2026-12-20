@@ -14,6 +14,7 @@
 #include "midigenesis/generators/song.h"
 #include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/shell/simple.h"
+#include "midigenesis/shell/song_content.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -239,6 +240,53 @@ int fallbackLines() {
     return 0;
 }
 
+// MG-3782: chords alone are content; declared vs estimated key rows (matching, transposed copy, empty section).
+Composition keySong(int shift) {
+    Composition c;
+    c.key = KeySignature{0, "major"};
+    Track t;
+    t.name = "Piano";
+    t.role = TrackRole::Piano;
+    const int line[] = {60, 64, 67, 72, 65, 69, 72, 67, 71, 74, 79, 60, 64, 67, 60, 48};
+    const Tick bar = c.timeMap.barToTick(1);
+    StableId id = 1;
+    for (int b = 0; b < 4; ++b)
+        for (int i = 0; i < 4; ++i) {
+            Note n;
+            n.id = id++;
+            n.start = b * bar + i * bar / 4;
+            n.duration = bar / 4;
+            n.pitch = line[(b * 4 + i) % 16] + shift;
+            t.notes.push_back(n);
+        }
+    c.tracks.push_back(t);
+    c.sections = {Section{"a", "verse", 0, 4}, Section{"b", "outro", 4, 2}};
+    return c;
+}
+
+int contentAndKey() {
+    Composition empty;
+    CHECK(!songHasContent(empty));
+    Composition chords;
+    chords.chords.push_back(ChordEvent{});
+    CHECK(songHasContent(chords));
+    CHECK(songHasContent(keySong(0)));
+    const auto rows = keyRows(keySong(0));
+    CHECK(rows.size() == 3 && rows[0].span == "Song" && rows[1].span == "a" && rows[2].span == "b");
+    CHECK(rows[0].estimated && !rows[0].mismatch && rows[1].estimated && !rows[1].mismatch);
+    CHECK(!rows[2].estimated && !rows[2].mismatch && rows[2].reason == "empty");
+    CHECK(keyRowText(rows[2]) == "Section b (bars 5-6): declared C major, estimated undefined (no pitched note)");
+    CHECK(keyRowText(rows[0]) == "Song: declared C major, estimated C major");
+    const auto up = keyRows(keySong(2));
+    CHECK(up[0].mismatch && up[1].mismatch && !up[2].mismatch && !up[2].estimated);
+    CHECK(keyRowText(up[0]).find(" - MISMATCH") != std::string::npos);
+    Composition kc = keySong(2);  // a declared key change to D major at bar 1 makes the transposed copy match again
+    kc.keyChanges.push_back(KeyChange{0, KeySignature{2, "major"}});
+    CHECK(!keyRows(kc)[1].mismatch);
+    CHECK(minorScale("dorian") && minorScale("harmonic_minor") && !minorScale("mixolydian"));
+    return 0;
+}
+
 MG_TEST_MAIN(shell_simple_check) {
     if (brief()) return 1;
     if (flowTable()) return 1;
@@ -246,6 +294,7 @@ MG_TEST_MAIN(shell_simple_check) {
     if (exportStep()) return 1;
     if (emptied()) return 1;
     if (fallbackLines()) return 1;
+    if (contentAndKey()) return 1;
     std::printf("shell_simple_check: OK\n");
     return 0;
 }
