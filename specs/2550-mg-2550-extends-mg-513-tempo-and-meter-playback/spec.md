@@ -71,6 +71,11 @@ end tempo.
 - A plan read from JSON with an end tempo outside 40-200 BPM is refused with the plan.tempo_end error; a plan without
   the field is read as before.
 - "Ritardando"/slowing down: out of scope; such a prompt behaves as before.
+- A falling pair ("accelerando from 128 to 120 bpm") is not a range under the existing grammar (a range needs the
+  lower number first and the upper at most twice it), so the prompt reads as before (a steady tempo).
+- A plan whose end tempo equals its tempo is a steady plan: one tempo event, no per-bar changes.
+- A second stated tempo later in the prompt does not change the decision: only the first stated tempo is used, as
+  before.
 
 ## Requirements *(mandatory)*
 
@@ -79,7 +84,8 @@ end tempo.
 - **FR-001**: A tempo range stated without an accelerando word MUST keep producing one steady tempo at the range's
   midpoint (unchanged).
 - **FR-002**: A tempo range stated in a prompt that also contains an accelerando word (accelerando, accel, accelerating,
-  speeding up, speed up; whole words, any case, anywhere in the prompt) MUST produce a start tempo (the first bound) and an end tempo (the second
+  speeding up, speed up; whole words, any case, anywhere in the prompt), when the prompt's first stated tempo is that
+  range, MUST produce a start tempo (the first bound) and an end tempo (the second
   bound).
 - **FR-003**: The song plan MUST carry the end tempo when there is one; its JSON form gains an optional `tempo_end`
   (40-200 BPM), written only when set and read when present.
