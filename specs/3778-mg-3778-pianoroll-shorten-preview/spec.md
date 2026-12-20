@@ -42,7 +42,8 @@ length; check the list, check the song is unchanged after the preview, then acce
 - Target length at or above the song's length: refused (`shorten.already_short`).
 - No sections in the song: refused (`shorten.no_sections`).
 - A peak index that does not exist: refused (`shorten.bad_peak`).
-- A locked section is never chosen for removal; if only locked or peak sections remain, `shorten.cannot_reach`.
+- A locked section is never removed or moved, so only sections after the last locked section can go; if those are not
+  enough, `shorten.cannot_reach`.
 - A section removal that section editing refuses (for example a locked note or a meter change after the cut) is
   reported with that reason (`section.*`) and nothing changes.
 - Removing whole sections may leave the song shorter than the target (sections are not cut in the middle); the list says
@@ -54,7 +55,8 @@ length; check the list, check the song is unchanged after the preview, then acce
 
 - **FR-001**: The studio MUST compute a shorten preview from a target length in bars and a peak section (default: the
   section with the highest energy, the first one on a tie) without changing the song.
-- **FR-002**: The preview MUST remove whole sections only, never the peak and never a locked section, choosing first
+- **FR-002**: The preview MUST remove whole sections only, never the peak, never a locked section and never a section
+  before a locked one (a locked section may not move), choosing first
   sections whose label repeats an earlier section's label (latest first), then the other sections (latest first),
   until the song is at most the target length.
 - **FR-003**: The preview MUST list the removed bars as 1-based inclusive ranges of the original song (ascending,
