@@ -8,6 +8,14 @@
 
 **Input**: User description: "MGL section overrides realised (guard). AC-1: Mute, entry and density overrides on a section produce the planned track activity in the compiled song. Test mgl.section_overrides [fail: A muted track still sounds.]" Source CAP-0411 (part 1), actor system, artifact MGL plan and diagnostics. Dropped AC-4 (merged with CAP-0410).
 
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: What does "the same plan compiled without density" keep? → A: Everything else (seed, ARRANGE ENERGY, tension, themes, patches); only every track DENSITY and every IN-override DENSITY are removed, so the difference is the density alone.
+- Q: When a section name repeats, which cell does an override belong to? → A: Overrides are by section name, so each repeat of the name is its own cell with the same planned state (lead default).
+- Q: Does a planned-playing cell with no notes count as a violation? → A: No; an engine may rest, and the guard is about silences and thinning the plan asked for, not about notes it did not promise.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - What the plan says plays is what plays (Priority: P1)
