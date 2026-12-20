@@ -106,3 +106,8 @@ add_test(NAME build.core_warnings_fatal
                  "-DCXX=${CMAKE_CXX_COMPILER}" "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DGENERATOR=${CMAKE_GENERATOR}"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/core_warnings_fatal_test.cmake")
 set_tests_properties(build.core_warnings_fatal PROPERTIES PASS_REGULAR_EXPRESSION "core_warnings_fatal: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+
+# MG-1742 (CAP-0272 AC-2): the agent build and test job limit (8) is set in CMakePresets.json, not only in wrappers.
+add_test(NAME backlog.cap_0272.ac02_job_limit_in_presets
+         COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/preset_job_limits_test.cmake")
+set_tests_properties(backlog.cap_0272.ac02_job_limit_in_presets PROPERTIES PASS_REGULAR_EXPRESSION "job limits in presets: OK" TIMEOUT 120)
