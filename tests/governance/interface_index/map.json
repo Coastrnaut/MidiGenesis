@@ -33,6 +33,8 @@
     "cli midigenesis memory revoke": "MG-3609",
     "cli midigenesis mgl registers": "MG-638",
     "cli midigenesis occurrences join": "MG-3677",
+    "cli midigenesis style-profile": "MG-1440",
+    "cli midigenesis tension-rank": "MG-1439",
     "cli midigenesis_ws album history": "MG-629",
     "cli midigenesis_ws library forget": "MG-334",
     "cli midigenesis_ws library list": "MG-334",
