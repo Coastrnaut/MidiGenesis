@@ -10,6 +10,7 @@
 #include <QSignalSpy>
 #include <QtTest>
 #include <algorithm>
+#include <cstdlib>
 
 #include "../core_standalone/pianoroll_multitrack_fixture.h"
 #include "document.h"

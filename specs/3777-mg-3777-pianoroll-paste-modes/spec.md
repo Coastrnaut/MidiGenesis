@@ -68,6 +68,8 @@ track with the expected result, and undo once.
   touch a locked track, or move a note past the end of the song range; the refusal names the first such note.
 - **FR-008**: The roll MUST let the musician choose the mode (Ctrl+Alt+V cycles merge, replace, insert) and MUST show
   the current mode in its status and accessible description; Ctrl+V and Ctrl+Shift+V paste in the current mode.
+- **FR-010**: After a paste in any mode the pasted notes MUST be the selection and the next keyboard paste bar MUST be
+  the bar after the pasted span.
 - **FR-009**: The undo label MUST name the mode ("Paste (replace) 4 notes in 1 track, 3 removed").
 
 ### Key Entities
@@ -98,6 +100,8 @@ Answered with documented, reversible defaults (autonomous run, no owner question
   Ctrl+Alt+V; it stays until changed or the song changes.
 - Q: Does insert move other tracks or the song's tempo, meter and sections? → A: No: only notes of the tracks that
   receive pasted notes move (the musician pastes per part); the status says "Only the pasted tracks moved".
+- Q: What is selected after a paste, and where does the next keyboard paste go? → A: As today in every mode: the pasted
+  notes become the selection and the next keyboard paste goes to the bar after the pasted span.
 
 ## Assumptions
 
