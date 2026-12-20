@@ -38,3 +38,7 @@
 ## Dependencies
 
 T001 before T002-T006; T007 after the file; T008 last. MVP: Phase 1-2.
+
+## Phase 5: Convergence
+
+- [ ] T009 Add a planted check to slot `archiveOpensOnSecondRoot` in tests/workspace_qt/test_older_song_open.cpp: a note changed in the received song's branch head is reported by the same comparison, so backlog.cap_0329.ac02 can fail per FR-006 (partial)
