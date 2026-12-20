@@ -678,7 +678,6 @@ Command runAllCommand() {
         if (a.resume && (a.out || args.flag("dry-run") || a.rerunAll))
             throw EvidenceError(kExitUsage, "evidence.usage.argument", "--resume excludes --out, --dry-run and --rerun-all");
         const mg::Json reg = loadRegistry(a.registryPath);
-        const mg::Json result = checkRegistry(a.root, reg);
         std::set<std::string> ids;
         for (const auto& e : reg["entries"].asArray()) ids.insert(e["id"].asString());
         if (auto o = args.value("only")) {
@@ -709,6 +708,7 @@ Command runAllCommand() {
                 if (!a.only || keep.count(e)) closure.push_back(e);
             guard::refuseSealedOrPaid(records, closure, "the run-all closure");
         }
+        const mg::Json result = checkRegistry(a.root, reg);
         Outcome out;
         if (result["outcome"].isString() && result["outcome"].asString() == "selfcheck_failed") {
             mg::Json d = result;
