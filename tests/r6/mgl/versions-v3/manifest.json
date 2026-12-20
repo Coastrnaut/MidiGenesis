@@ -498,7 +498,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": "PENDING"
+        "smf_sha256": "be468c56ed6be28c3dfa52530a63a6ac595274068c1fc9fec9ff24781edf034b"
       },
       "file": "../versions/docs/r8-example-style.mgl",
       "file_sha256": "2934f77f6658c245d3ca351e15716d4c2a76da9b15e5ac2404519cb43eeed41c",
