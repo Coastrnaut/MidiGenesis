@@ -139,7 +139,8 @@ count and records as before this feature; set refuses at the first live step (mo
 - **FR-003**: A planted stand-in is (a) a program file that contains the planted stand-in marker (the test runners carry
   it; Claude Code never does), or (b) a loopback target (a loopback address literal or `localhost`) whose port is listed
   in `MG_PLANTED_STAND_IN_PORTS` (comma-separated). The in-test mock server helper registers its own port when it
-  starts listening; a test may register a port it plants by hand.
+  starts listening; a test may register a port it plants by hand. A program that its caller merely declares to be a fake is not a
+  stand-in without the marker.
 - **FR-004**: Every refusal MUST write one line to the standard error stream: the code, the route (`claude_cli`,
   `claude_api`, `compatible_https`, `local_http`), the target (program file name, or host and port) and the reason; it
   never contains prompt text, keys or environment values. The usage reader also records the refusal in its usage log.
@@ -150,12 +151,13 @@ count and records as before this feature; set refuses at the first live step (mo
   step that runs after all tests are registered.
 - **FR-008**: A governance check (`governance.no_live_calls_env`) MUST read the configured test listing and fail, naming
   the test, when any test lacks `MG_NO_LIVE_CALLS=1` (absent, or another value). It has no exception list. It proves
-  itself on a planted listing with one unguarded test.
+  itself on a planted listing with one unguarded test. Planted stand-ins are recognised by the guard itself (FR-003), so no test needs an
+  exemption.
 - **FR-009**: The usage reader MUST check its argument list before starting: the prompt argument (the item after `-p`)
   MUST be exactly `/usage` and appear once; any other value refuses with `cli.usage.bad_argument` and starts nothing.
   The program is always started from an argument list, never through a shell or a single command string.
 - **FR-010**: With the variable unset (or not `1`), every route MUST behave exactly as before: no change in sends,
-  records, consent or credential handling.
+  records, consent or credential handling. A test of the off setting turns the switch off inside its own process for that case.
 - **FR-011**: The guard's rule (when the guard is on, what a stand-in is, the refusal text) MUST live in the Qt-free core
   so every front end uses one rule; the core still links no Qt.
 
