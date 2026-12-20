@@ -23,7 +23,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T007 Build `mg_studio_tests` through the build token and run `backlog.cap_0237.ac02|test_track_mixer` (offscreen) through the test token; both pass
+- [X] T007 Build `mg_studio_tests` through the build token and run `backlog.cap_0237.ac02|test_track_mixer` (offscreen) through the test token; both pass
 
 ## Dependencies
 
