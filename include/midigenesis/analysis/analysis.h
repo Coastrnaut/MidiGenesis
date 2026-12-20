@@ -173,8 +173,10 @@ struct AnchoredComposite {
 AnchoredComposite anchoredComposite(const std::vector<MetricResult>& candidate, const std::vector<MetricResult>& original,
                                     const WeightProfile& profile);
 // MG-634, MG-895: the composite's profile choice, shared by `midigenesis analyze` and `studio analyze --composite`:
-// explicit weights when given, else the profile of the preset recorded in the song, else the announced default
-// profile (note says why). source is "explicit", "project" or "default"; note is empty unless the default was used.
+// explicit weights when given, else the profile of the preset recorded in the song, else (MG-2159) the catalogue profile
+// named by the declared style (mgl.style) or declared genre (mgl.genre), else the announced default profile (note says
+// why). source is "explicit", "project", "declared_style" or "default"; note is empty for explicit and project.
+// Contract: specs/2159-mg-2159-performance-bench-system-interact/contracts/profile-choice.md.
 struct CompositeChoice {
     std::string profile;
     std::string source;

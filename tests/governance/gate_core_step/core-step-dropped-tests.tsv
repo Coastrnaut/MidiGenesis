@@ -256,6 +256,7 @@ backlog.cap_0503.ac02_show_losse_midi_export	same test, same sources, runs in te
 backlog.cap_0503.ac03_show_midi_carrie_no_timbre	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac04_show_polymeter_known_limit	same test, same sources, runs in test-release	yes
 backlog.cap_0514.ac03_close_pairs_listed_for_review	same test, same sources, runs in test-release	yes
+backlog.cap_0527.ac01_choose_analysis_profile_declared_sty	same test, same sources, runs in test-release	yes
 backlog.cap_0529.ac02_no_same_pitch_overlaps_from_engines	same test, same sources, runs in test-release	yes
 backlog.cap_0532.ac01_check_semantic_conflict_dependency	same test, same sources, runs in test-release	yes
 backlog.cap_0532.ac02_refuse_pitch_outside_instrument_rang	same test, same sources, runs in test-release	yes
