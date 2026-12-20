@@ -132,8 +132,8 @@ private slots:
         poll.setInterval(20);
         QObject::connect(&poll, &QTimer::timeout, [&] {
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-            if (!box || box->objectName() != QLatin1String("newSongUnsavedBox")) return;
-            seen = true;
+            if (!box || box->objectName() != QLatin1String("newSongUnsavedBox") || seen) return;
+            seen = true;  // one Escape only: on macOS it answers by animateClick (a timer) that a repeated key restarts
             saveDefault = static_cast<QAbstractButton*>(box->defaultButton()) == box->button(QMessageBox::Save);
             QTest::keyClick(box, Qt::Key_Escape);
         });
