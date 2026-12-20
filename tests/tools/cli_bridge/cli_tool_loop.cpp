@@ -143,11 +143,15 @@ std::map<std::string, std::string> allowListedEnvironment(const std::map<std::st
 CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void()>& pump) {
     CliRun out;
     // MG-3774: with MG_NO_LIVE_CALLS=1 only a planted stand-in (a program file with the planted marker) may start.
+    // A program file that does not exist cannot start either; it keeps its cli.start_failed below.
     if (ai::noLiveCalls()) {
         QString path = QString::fromStdString(inv.program);
         if (const QString found = QStandardPaths::findExecutable(path); !QFileInfo::exists(path) && !found.isEmpty()) path = found;
-        if (const auto live = ai::liveCallRefusal(ai::LiveRoute::ClaudeCli, QFileInfo(path).fileName().toStdString(),
-                                                  ai::fileCarriesPlantedMarker(path.toStdString()))) {
+        const std::optional<Error> live =
+            !QFileInfo(path).isFile() ? std::nullopt
+                                      : ai::liveCallRefusal(ai::LiveRoute::ClaudeCli, QFileInfo(path).fileName().toStdString(),
+                                                            ai::fileCarriesPlantedMarker(path.toStdString()));
+        if (live) {
             out.refusal = live->code;
             return out;
         }
