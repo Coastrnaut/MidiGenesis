@@ -12,6 +12,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/transcripts.h"
 
 namespace mg::ws {
@@ -133,20 +134,22 @@ Status writeNewFile(const fs::path& p, const std::string& bytes) {
     return okStatus();
 }
 
-// Integrity report and summary of a database file opened read-only.
+// Integrity report and summary of a database file opened read-only (an older copy through openBackupCopy's private
+// upgraded copy; the summary then reports the copy's own schema, so the manifest comparison stays exact).
 Result<SnapshotSummary> checkCopy(const std::string& file, const StoreOpener& open) {
-    auto copy = open(file, true);
+    auto copy = openBackupCopy(file, open);
     if (!copy.ok()) return err("ws.backup.integrity", "the backup copy cannot be opened (" + copy.error().code + ")");
-    auto problems = copy.value()->integrityProblems();
+    auto problems = copy.value().store->integrityProblems();
     if (!problems.ok()) return problems.error();
     if (!problems.value().empty()) {
         std::string msg = std::to_string(problems.value().size()) + " problem(s) in the backup copy: " + problems.value().front();
         return err("ws.backup.integrity", msg.substr(0, 400));
     }
-    auto rd = copy.value()->read();
+    auto rd = copy.value().store->read();
     if (!rd.ok()) return rd.error();
     auto summary = summarizeSnapshot(*rd.value());
     if (!summary.ok()) return summary.error();
+    if (copy.value().upgradedFrom > 0) summary.value().schemaVersion = copy.value().upgradedFrom;
     // MG-390: the listed objects are part of the recomputed history; their bytes are re-hashed by the store's integrity
     // report above, and a restore decodes every version (MG-349), so no separate object pass runs here.
     // Every branch head must be a stored version of the copy (a readable head).
@@ -162,6 +165,67 @@ Result<SnapshotSummary> checkCopy(const std::string& file, const StoreOpener& op
 }
 
 }  // namespace
+
+BackupCopyStore::BackupCopyStore(BackupCopyStore&& o) noexcept
+    : store(std::move(o.store)), scratch(std::move(o.scratch)), upgradedFrom(o.upgradedFrom) {
+    o.scratch.clear();
+}
+BackupCopyStore& BackupCopyStore::operator=(BackupCopyStore&& o) noexcept {
+    if (this != &o) {
+        store.reset();
+        if (!scratch.empty()) {
+            std::error_code ignored;
+            fs::remove_all(u8path(scratch), ignored);
+        }
+        store = std::move(o.store);
+        scratch = std::move(o.scratch);
+        upgradedFrom = o.upgradedFrom;
+        o.scratch.clear();
+    }
+    return *this;
+}
+BackupCopyStore::~BackupCopyStore() {
+    store.reset();  // closed before its folder goes
+    if (!scratch.empty()) {
+        std::error_code ignored;
+        fs::remove_all(u8path(scratch), ignored);
+    }
+}
+
+Result<BackupCopyStore> openBackupCopy(const std::string& file, const StoreOpener& open) {
+    using R = Result<BackupCopyStore>;
+    BackupCopyStore out;
+    auto direct = open(file, true);
+    if (direct.ok()) {
+        out.store = std::move(direct).take();
+        return out;
+    }
+    if (direct.error().code != "ws.store.read_only") return direct.error();
+    // The copy needs a schema upgrade. Its own schema is the SQLite header's user_version (offset 60, 4 bytes, big-endian).
+    int from = 0;
+    {
+        std::ifstream in(u8path(file), std::ios::binary);
+        unsigned char h[64] = {};
+        if (!in.read(reinterpret_cast<char*>(h), sizeof(h))) return R::fail("ws.backup.io", "the backup copy header cannot be read");
+        from = (int(h[60]) << 24) | (int(h[61]) << 16) | (int(h[62]) << 8) | int(h[63]);
+    }
+    if (from < 1 || from >= kSchemaVersion) return direct.error();
+    std::random_device rnd;
+    char suffix[16];
+    std::snprintf(suffix, sizeof(suffix), "%08x", static_cast<unsigned>(rnd()));
+    std::error_code ec;
+    const fs::path dir = fs::temp_directory_path(ec) / ("mg-backup-check-" + std::string(suffix));
+    if (ec || !fs::create_directory(dir, ec) || ec)
+        return R::fail("ws.backup.io", "a temporary folder for checking an older copy cannot be made");
+    out.scratch = u8string(dir);
+    out.upgradedFrom = from;
+    if (!fs::copy_file(u8path(file), dir / "older-copy.sqlite", fs::copy_options::none, ec) || ec)
+        return R::fail("ws.backup.io", "an older backup copy cannot be copied for checking");
+    auto upgraded = open(u8string(dir / "older-copy.sqlite"), false);
+    if (!upgraded.ok()) return upgraded.error();
+    out.store = std::move(upgraded).take();
+    return out;
+}
 
 std::string_view backupReasonName(BackupReason r) {
     switch (r) {

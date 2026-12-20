@@ -12,9 +12,11 @@
 
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/qt/transport_counters.h"
 #include "midigenesis/workspace/provider_pause.h"
 #include "midigenesis/workspace/retry_policy.h"
 #include "midigenesis/workspace/service.h"
@@ -197,6 +199,27 @@ private slots:
         auto r = f.build(o);
         QVERIFY(!r.ok());
         QCOMPARE(QString::fromStdString(r.error().code), QString("factory.consent_missing"));
+    }
+
+    // MG-3774 FR-012: a live provider the factory builds goes through the transport guard: with MG_NO_LIVE_CALLS=1 (CTest
+    // sets it) a local endpoint on an unregistered loopback port is refused before any network object.
+    void factoryBuiltLiveProviderRefusedUnderTheSwitch() {
+        QVERIFY(mg::ai::noLiveCalls());
+        ProviderFactory f;
+        ProviderChainOptions o;
+        o.entry = ProviderEntryPoint::Test;
+        LlmEndpointConfig c = loopbackConfig();
+        c.baseUrl = "http://127.0.0.1:1234/v1";  // LM Studio's port, never registered as a planted stand-in
+        c.network.mode = NetworkMode::LocalOnly;
+        o.local = c;
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        const auto before = transportCounters();
+        const auto r = chain.value()->send(simpleRequest());
+        QVERIFY(!r.ok);
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("provider.live_refused"));
+        QVERIFY(r.failure.kind == FailureKind::PolicyRefused);
+        QCOMPARE(transportCounters().networkObjects, before.networkObjects);
     }
 
     void realClaudeWithEmbeddedCheckBuildsAndStaysOffline() {

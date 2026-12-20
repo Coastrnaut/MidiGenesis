@@ -1543,6 +1543,12 @@ target_link_libraries(r7_note_identity_check PRIVATE mg_core)
 mg_apply_flags(r7_note_identity_check)
 add_test(NAME core.r7_note_identity COMMAND mg_core_tests r7_note_identity_check "${MG_FIXTURE_DIR}" "${CMAKE_BINARY_DIR}/note_identity/receipt.tsv")
 set_tests_properties(core.r7_note_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_note_identity_check: OK" TIMEOUT 600)
+# MG-1733 (CAP-0270 AC-4): the same check (now with the written MIDI file hash per cell) under its acceptance name; no
+# receipt argument, so only core.r7_note_identity writes the receipt. Windows CI and the macOS core job run every core test;
+# the Linux CI identity step names it.
+add_test(NAME backlog.cap_0270.ac04_same_midi_hashes_three_platforms COMMAND mg_core_tests r7_note_identity_check "${MG_FIXTURE_DIR}")
+set_tests_properties(backlog.cap_0270.ac04_same_midi_hashes_three_platforms PROPERTIES
+                     PASS_REGULAR_EXPRESSION "r7_note_identity_check: OK" TIMEOUT 600)
 # MG-1023 (the refactor plan F08-1): error registry, canonical exit-code table and its subsets, ASCII string helpers and (when the
 # evidence tool is built) the helper-error boundary mappings of mg_evidence and mg_repo_check. Every preset.
 mg_test_program(mg_core_tests util_errors_text_check "${CMAKE_CURRENT_LIST_DIR}/util/errors_text_check.cpp")
@@ -1624,8 +1630,9 @@ add_test(NAME core.util_place_new_file COMMAND mg_core_tests util_file_io_check 
 add_test(NAME core.util_save_atomic_race COMMAND mg_core_tests util_file_io_check race "${MG_UTIL_FILE_IO_WORK}/race")
 add_test(NAME core.util_read_limited COMMAND mg_core_tests util_file_io_check read "${MG_UTIL_FILE_IO_WORK}/read")
 add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${MG_UTIL_FILE_IO_WORK}/paths")
+add_test(NAME core.util_midi_export_digest COMMAND mg_core_tests util_file_io_check midi_digest "${MG_UTIL_FILE_IO_WORK}/midi_digest")  # MG-1025 FR-013
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
-                     core.util_replace_file core.util_place_new_file core.util_read_limited core.util_paths PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+                     core.util_replace_file core.util_place_new_file core.util_read_limited core.util_paths core.util_midi_export_digest PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
 set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
 # MG-1027 (the refactor plan F08-5, AC04): the bounded child run of the platform seam (mg::platform::runBounded) and its JSON
 # form, against a separate test child (standard library only, no product code) so the modes are the same everywhere.
@@ -1674,6 +1681,12 @@ target_link_libraries(cli_usage_reader_check PRIVATE mg_core)
 mg_apply_flags(cli_usage_reader_check)
 add_test(NAME core.cli_usage_reader COMMAND mg_core_tests cli_usage_reader_check all)
 set_tests_properties(core.cli_usage_reader PROPERTIES PASS_REGULAR_EXPRESSION "cli_usage_reader_check: OK" TIMEOUT 120)
+# MG-3774: the live-call guard rule (switch, planted stand-ins, refusal, usage-argument rule).
+mg_test_program(mg_core_tests live_call_guard_check ai/live_call_guard_check.cpp)
+target_link_libraries(live_call_guard_check PRIVATE mg_core)
+mg_apply_flags(live_call_guard_check)
+add_test(NAME core.live_call_guard COMMAND mg_core_tests live_call_guard_check all)
+set_tests_properties(core.live_call_guard PROPERTIES PASS_REGULAR_EXPRESSION "live_call_guard_check: OK" TIMEOUT 120)
 # MG-3665: the "ask for N songs" batch request parser (Qt-free).
 mg_test_program(mg_core_tests factory_ask_check ai/factory_ask_check.cpp)
 target_link_libraries(factory_ask_check PRIVATE mg_core)

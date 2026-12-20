@@ -2291,6 +2291,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `judge flip ...` | Run `midigenesis judge` for its usage |
 | `listen package\|rank ...` | Blind A/B listening loop; run `midigenesis listen` for its usage |
 | `adherence ...` | Checks a piece against a brief ([below](#adherence)) |
+| `tension-rank ...` | Ranks candidates toward a drawn per-bar tension curve ([below](#tension-rank)) |
 
 Every command accepts only the options in its usage line. An unknown or misspelled option, or an option that needs a
 value but has none, stops with exit 2 before anything is opened or written; the message names the option and, for a
@@ -2779,8 +2780,16 @@ The brief is either a JSON object (`schema` `midigenesis.brief/1`, all fields op
 as `"D minor"`, `meter` such as `"3/4"`, `duration_seconds`, `genre`, `instruments`, `plan` (a song plan object),
 `sections` (`label`, `bars`, `energy`, `required_roles`, `excluded_roles`, `motif_return`, `key`), `required_roles`,
 `excluded_roles`, `excluded_pitch_classes`, `energy_tolerance`, `role_ranges` (`[{role, low, high}]`), `chromaticism`
-(`none`, `passing`, `free`), and `silent` in a section) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
+(`none`, `passing`, `free`), `silent` in a section, and `asks`: 1 to 64 free-text asks of up to 200 characters, such
+as `"warm low strings"`) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
 track ROLEs). `--prompt TEXT` checks a prompt alone; the prompt is compiled offline and nothing contacts a model.
+
+The `asks` member (MG-1445) lists every ask of the brief once, with the status `met`, `not_met` or `unmeasured` and
+the totals of each. An ask that nothing measures is listed as `unmeasured` with the reason, and never counted as met:
+a mood word of the prompt (such as "dreamy"), a plan's mood and themes, each free-text ask, `role_ranges` and
+`chromaticism` (checked only by `--findings`), and in an MGL brief its `GENRE`, `SCALE` and every `TEMPO` or `METER`
+after the first. A key that cannot be estimated from the notes is also `unmeasured`. The prompt and structure items and
+their scores do not change.
 
 Violations are reported in the JSON with exit 0. Exit 2 means usage, 3 an unreadable file, 4 a malformed brief, 5 an
 invalid brief value (for example an unknown field, `adherence.brief.field`). Over MCP the same check is
@@ -2791,6 +2800,22 @@ requested and actual values and its location (`T<track>:<bar.beat.tick> [<start>
 brief checks on the actual notes and event maps (key, tempo, metre, register and roles, form, pitch) and the inspector
 checks (hanging notes from a MIDI file's import report, advisory register clashes). Without the flag the output is
 unchanged.
+
+## Tension rank
+
+```text
+midigenesis tension-rank --curve V1,V2,...,Vn FILE.mid|FILE.mgproj [FILE...]
+```
+
+MG-1439. Give the tension shape you want as one value from 0 to 1 per bar (bar 1 first, at most 512) and 1 to 32
+candidate songs. Each candidate's per-bar tonal tension (the MG-262 measure) is compared with the curve; the candidates
+are ranked by the mean absolute difference over the bars where both exist, closest first (equal distances keep the
+order given). Bars without pitched notes are left out and counted in `bars_unmeasured`; a candidate with none is listed
+unranked (`"rank": null`) with the reason. Each candidate, and all ranked candidates pooled, also carries the per-bar
+correlation between tension and note onsets, labelled `not a quality measure` (`null` with a reason below 3 bars or
+without variation). The ranking is a distance to your curve and claims no musical improvement. Output:
+`midigenesis.tension_rank/1` JSON, numbers rounded to 4 decimals. Offline and read-only. Exit 2 usage (bad curve value,
+no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 
 ## `midigenesis_ws` commands
 
@@ -2846,7 +2871,7 @@ same music as the current version (`ws.reimport.unchanged`).
   commands on a missing folder (`ws.cli.not_found`) or a folder without a workspace (`ws.cli.not_workspace`) stop with
   exit 3 and leave the folder exactly as it was (change note MG-878, 2026-12-06: they used to leave `workspace.lock`
   and `workspace.sqlite` behind, and a following `create` then failed).
-- Every `import` prints a migration note, for example `migration: mgproj formatVersion 1 -> workspace schema 10;
+- Every `import` prints a migration note, for example `migration: mgproj formatVersion 1 -> workspace schema 11;
   nothing dropped` (`--json`: `migration` with `from_format`, `from_version` or null, `to_schema`, `dropped`); items
   that were not imported are listed after the summary as before.
 - Writing needs the project lock. When the studio or another session holds it, write commands stop with exit code 7,

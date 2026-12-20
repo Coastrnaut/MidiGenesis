@@ -52,7 +52,7 @@
    "lead"
   ]
  },
- "metricCount": 133,
+ "metricCount": 152,
  "metrics": {
   "arrangement.density_balance": {
    "confidence": 0.5,
@@ -234,6 +234,12 @@
    "unknown": false,
    "value": 0.49854013021999166
   },
+  "form.hierarchy_depth": {
+   "confidence": 0.25,
+   "explanation": "levels 0 of 5",
+   "unknown": false,
+   "value": 0.0
+  },
   "form.motif_recurrence": {
    "confidence": 0.25,
    "explanation": "4 of 8 bars recur with similarity >= 0.75",
@@ -336,6 +342,12 @@
    "unknown": false,
    "value": 1.0
   },
+  "harmony.cadence_strength_v2": {
+   "confidence": 0.3333333333333333,
+   "explanation": "1 of 2 sections end on the tonic of their key",
+   "unknown": false,
+   "value": 0.5
+  },
   "harmony.change_rate": {
    "confidence": 0.25,
    "explanation": "3 chord changes over 8.0000 bars",
@@ -359,6 +371,12 @@
    "explanation": "2 distinct non-scale pitch classes",
    "unknown": false,
    "value": 0.4
+  },
+  "harmony.chromaticism_weighted": {
+   "confidence": 1.0,
+   "explanation": "weighted 0.6903 (count 2 distinct non-scale pitch classes)",
+   "unknown": false,
+   "value": 0.1380615449026586
   },
   "harmony.common_tone_retention": {
    "confidence": 0.1875,
@@ -456,6 +474,12 @@
    "unknown": false,
    "value": 1.0
   },
+  "longform.final_resolution_v2": {
+   "confidence": 1.0,
+   "explanation": "ends away from the tonic of the key in force",
+   "unknown": false,
+   "value": 0.0
+  },
   "longform.form_balance": {
    "confidence": 0.3333333333333333,
    "explanation": "longest section is 4 of 8 bars",
@@ -492,15 +516,39 @@
    "unknown": false,
    "value": 0.36363636363636365
   },
+  "melody.contour_variety_v2": {
+   "confidence": 0.171875,
+   "explanation": "single lead: 4 direction changes [melody: lead tracks lead]",
+   "unknown": false,
+   "value": 0.36363636363636365
+  },
   "melody.interval_entropy": {
    "confidence": 0.171875,
    "explanation": "interval entropy 1.86 bits [melody: lead tracks lead]",
    "unknown": false,
    "value": 0.5047059358419744
   },
+  "melody.interval_entropy_v2": {
+   "confidence": 0.171875,
+   "explanation": "single lead: interval entropy 1.86 bits [melody: lead tracks lead]",
+   "unknown": false,
+   "value": 0.5047059358419744
+  },
+  "melody.late_song_surprise": {
+   "confidence": 0.0,
+   "explanation": "unknown: fewer than 32 lead notes",
+   "unknown": true,
+   "value": 0.0
+  },
   "melody.leap_recovery": {
    "confidence": 0.1875,
    "explanation": "0 of 3 leaps recovered by contrary step [melody: lead tracks lead]",
+   "unknown": false,
+   "value": 0.0
+  },
+  "melody.leap_recovery_v2": {
+   "confidence": 0.1875,
+   "explanation": "single lead: 0 of 3 leaps recovered by contrary step [melody: lead tracks lead]",
    "unknown": false,
    "value": 0.0
   },
@@ -510,9 +558,21 @@
    "unknown": false,
    "value": 0.0
   },
+  "melody.motif_recurrence_v2": {
+   "confidence": 0.125,
+   "explanation": "single lead: 0 of 8 interval 4-grams recur [melody: lead tracks lead]",
+   "unknown": false,
+   "value": 0.0
+  },
   "melody.phrase_development": {
    "confidence": 0.125,
    "explanation": "0 of 2 phrase pairs related but varied [melody: lead tracks lead]",
+   "unknown": false,
+   "value": 0.0
+  },
+  "melody.phrase_development_v2": {
+   "confidence": 0.125,
+   "explanation": "single lead: 0 of 2 phrase pairs related but varied [melody: lead tracks lead]",
    "unknown": false,
    "value": 0.0
   },
@@ -522,15 +582,33 @@
    "unknown": false,
    "value": 0.75
   },
+  "melody.pitch_entropy_v2": {
+   "confidence": 0.1875,
+   "explanation": "single lead: pitch-class entropy 2.68 bits [melody: lead tracks lead]",
+   "unknown": false,
+   "value": 0.75
+  },
   "melody.range_usage": {
    "confidence": 0.1875,
    "explanation": "range 10 semitones [melody: lead tracks lead]",
    "unknown": false,
    "value": 0.4166666666666667
   },
+  "melody.range_usage_v2": {
+   "confidence": 0.1875,
+   "explanation": "single lead: range 10 semitones [melody: lead tracks lead]",
+   "unknown": false,
+   "value": 0.4166666666666667
+  },
   "melody.stepwise_ratio": {
    "confidence": 0.171875,
    "explanation": "7 steps of 10 moves [melody: lead tracks lead]",
+   "unknown": false,
+   "value": 0.7
+  },
+  "melody.stepwise_ratio_v2": {
+   "confidence": 0.171875,
+   "explanation": "single lead: 7 steps of 10 moves [melody: lead tracks lead]",
    "unknown": false,
    "value": 0.7
   },
@@ -558,6 +636,12 @@
    "unknown": false,
    "value": 0.0004445808689098594
   },
+  "pitch.relative_register_shift_jsd": {
+   "confidence": 0.16666666666666666,
+   "explanation": "mean relative-register JS divergence 0.0004446 over 1 section pairs (bands from the lowest pitched note)",
+   "unknown": false,
+   "value": 0.0004445808689098594
+  },
   "pitch.repeated_ratio": {
    "confidence": 1.0,
    "explanation": "11 of 121 transitions repeat the pitch",
@@ -573,6 +657,12 @@
   "rhythm.accent_alignment": {
    "confidence": 1.0,
    "explanation": "mean on-beat velocity minus off-beat velocity -3.48",
+   "unknown": false,
+   "value": 0.44551268424036294
+  },
+  "rhythm.accent_alignment_v2": {
+   "confidence": 1.0,
+   "explanation": "strong minus weak velocity -3.487 (grouping 1+1+1+1)",
    "unknown": false,
    "value": 0.44551268424036294
   },
@@ -792,6 +882,18 @@
    "unknown": false,
    "value": 0.0
   },
+  "texture.onset_alignment_excess": {
+   "confidence": 1.0,
+   "explanation": "value 0.469, reference 0.445, excess 0.02401 over 9 part pairs",
+   "unknown": false,
+   "value": 0.5120039682539683
+  },
+  "texture.pitch_range_overlap": {
+   "confidence": 0.5,
+   "explanation": "mean overlap 0.1364 over 3 pitched pairs",
+   "unknown": false,
+   "value": 0.13636363636363638
+  },
   "texture.polyphony_mean": {
    "confidence": 1.0,
    "explanation": "time-weighted mean 3.1345 distinct pitches over 15240. sounding ticks",
@@ -807,6 +909,12 @@
   "texture.register_occupancy": {
    "confidence": 1.0,
    "explanation": "time-weighted mean 2.1131 octave bands sounding together",
+   "unknown": false,
+   "value": 0.2782972440944882
+  },
+  "texture.relative_register_occupancy": {
+   "confidence": 1.0,
+   "explanation": "time-weighted mean 2.113 octave bands, counted from the lowest pitched note, sounding together",
    "unknown": false,
    "value": 0.2782972440944882
   },
@@ -839,6 +947,12 @@
    "explanation": "1 parallel perfect intervals in 4 moving voice pairs",
    "unknown": false,
    "value": 0.25
+  },
+  "voice.parallel_perfect_rate_v2": {
+   "confidence": 0.125,
+   "explanation": "0 parallel perfect intervals in 4 moving part pairs",
+   "unknown": false,
+   "value": 0.0
   },
   "voice.spacing_wide_rate": {
    "confidence": 1.0,

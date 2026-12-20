@@ -31,6 +31,7 @@
 #include <utility>
 
 #include "editors.h"
+#include "midigenesis/qt/transport.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/generators/preview_apply.h"
 #include "midigenesis/generators/song.h"
@@ -192,6 +193,8 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
         return b;
     };
     previewBtn_ = button(tr("Preview (Alt+P)"), "generatorPreview", tr("Preview strategy without changing the document"));
+    auditionBtn_ = button(tr("Audition"), "generatorAudition", tr("Audition preview"));  // MG-1549
+    auditionBtn_->setToolTip(tr("Prepare the preview and play it through the studio transport; the song is unchanged"));
     stopBtn_ = button(tr("Stop"), "generatorStop", tr("Stop the running preview; its result is discarded"));
     keepA_ = button(tr("Keep as A (Alt+K)"), "generatorKeepA", tr("Keep preview as candidate A"));
     keepB_ = button(tr("Keep as B (Alt+B)"), "generatorKeepB", tr("Keep preview as candidate B"));
@@ -223,7 +226,7 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
         b->setAccessibleDescription(tr("Shortcut %1").arg(k.toString(QKeySequence::NativeText)));
     }
     auto* actions = new QHBoxLayout;
-    for (auto* b : {previewBtn_, stopBtn_, keepA_, keepB_, applyBtn_, exportBtn_, resetBtn_}) actions->addWidget(b);
+    for (auto* b : {previewBtn_, auditionBtn_, stopBtn_, keepA_, keepB_, applyBtn_, exportBtn_, resetBtn_}) actions->addWidget(b);
 
     diff_ = new CandidateDiffModel(this);
     compare_ = makeTable(diff_, "generatorCompare", tr("Candidate A/B metric comparison"), this);
@@ -285,7 +288,8 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     connect(seed_, &QSpinBox::valueChanged, this, [this](int v) {
         if (!selected_.isEmpty() && pin_->isChecked()) { pins_[selected_.toStdString()] = static_cast<std::uint64_t>(v); savePins(); }
     });
-    connect(previewBtn_, &QPushButton::clicked, this, [this] { startPreview(); });
+    connect(previewBtn_, &QPushButton::clicked, this, [this] { clickPreview(false); });
+    connect(auditionBtn_, &QPushButton::clicked, this, [this] { clickPreview(true); });
     connect(stopBtn_, &QPushButton::clicked, this, &GeneratorBrowserPanel::stopPreview);
     connect(keepA_, &QPushButton::clicked, this, [this] { keepCandidate(0); });
     connect(keepB_, &QPushButton::clicked, this, [this] { keepCandidate(1); });
@@ -454,7 +458,65 @@ gen::PreviewRequest GeneratorBrowserPanel::currentRequest() const {
 bool GeneratorBrowserPanel::giveUpPreview() {
     ++previewNumber_;
     previewWorker_.clear();  // what has not begun is never computed
+    runningRequest_.reset();
+    auditionPending_ = false;
     return std::exchange(previewRunning_, false);
+}
+
+namespace {
+bool sameRequest(const gen::PreviewRequest& a, const gen::PreviewRequest& b) {
+    return a.strategy == b.strategy && a.params == b.params && a.seed == b.seed && a.role == b.role && a.startBar == b.startBar && a.bars == b.bars;
+}
+}  // namespace
+
+bool GeneratorBrowserPanel::clickPreview(bool audition) {
+    if (previewRunning_ && runningRequest_ && sameRequest(*runningRequest_, currentRequest())) {
+        giveUpPreview();  // MG-1549: a repeat click cancels; the late result is never shown or played
+        setStatus(tr("Preview cancelled."));
+        updateActions();
+        return false;
+    }
+    return audition ? startAudition() : startPreview();
+}
+
+bool GeneratorBrowserPanel::startAudition() {
+    auditionClock_.start();
+    if (!startPreview()) return false;
+    auditionPending_ = true;
+    setStatus(tr("Preparing the audition of %1...").arg(selected_));
+    return true;
+}
+
+bool GeneratorBrowserPanel::auditionPlaying() const {
+    return transport_ && transport_->isOwner(transport::TransportOwner::InstrumentPreview) && transport_->player()->isPlaying();
+}
+
+void GeneratorBrowserPanel::playAudition() {
+    auditionPending_ = false;
+    if (!preview_) return;
+    if (!transport_) {
+        setStatus(statusText() + tr(" Audio is unavailable here: the preview is shown, not played."));
+        return;
+    }
+    const Composition c = gen::previewComposition(*preview_, doc_->comp());  // a copy: the song is never touched
+    const QString key = qs(preview_->fingerprint);
+    if (transport_->isOwner(transport::TransportOwner::InstrumentPreview)) transport_->stop();  // a new audition replaces the last
+    auto st = transport_->claimAndLoad(transport::TransportOwner::InstrumentPreview, tr("generator audition"), key, c);
+    if (!st.ok()) {
+        setStatus(tr("Audition refused: [%1] %2").arg(qs(st.error().code), qs(st.error().message)));
+        return;
+    }
+    transport_->seek(c.timeMap.tickToSeconds(c.timeMap.barToTick(preview_->request.startBar)));
+    auto played = transport_->play();
+    if (!played.ok()) {
+        setStatus(tr("Audition refused: [%1] %2").arg(qs(played.error().code), qs(played.error().message)));
+        return;
+    }
+    lastAuditionMs_ = static_cast<double>(auditionClock_.nsecsElapsed()) / 1e6;
+    setStatus(tr("Auditioning %1 (seed %2) through the transport, started %3 ms after the click - the document is unchanged.")
+                  .arg(selected_)
+                  .arg(static_cast<qulonglong>(preview_->request.seed))
+                  .arg(lastAuditionMs_, 0, 'f', 0));
 }
 
 bool GeneratorBrowserPanel::startPreview() {
@@ -467,6 +529,7 @@ bool GeneratorBrowserPanel::startPreview() {
     setStatus(tr("Previewing %1...").arg(selected_));
     updateActions();
     const gen::PreviewRequest wanted = currentRequest();
+    runningRequest_ = wanted;
     previewWorker_.start([this, number, run = previewFunction_, request = wanted, context = gen::contextFromComposition(doc_->comp(), wanted.startBar)] {
         if (number != previewNumber_) return;
         auto result = run ? run(request, context) : gen::previewStrategy(request, context);
@@ -526,6 +589,8 @@ QString GeneratorBrowserPanel::guardNote(const gen::StrategyPreview& p, const ge
 void GeneratorBrowserPanel::showPreviewResult(std::uint64_t number, const Result<gen::StrategyPreview>& p, const QString& guardNote) {
     if (number != previewNumber_) return;  // given up: never shown
     previewRunning_ = false;
+    runningRequest_.reset();
+    const bool audition = std::exchange(auditionPending_, false);
     if (!p) {
         setStatus(tr("Preview refused: [%1] %2").arg(qs(p.error().code), qs(p.error().message)));
         updateActions();
@@ -540,6 +605,10 @@ void GeneratorBrowserPanel::showPreviewResult(std::uint64_t number, const Result
     guardNote_->setText(guardNote);
     guardNote_->setVisible(!guardNote.isEmpty());
     updateActions();
+    if (audition) {
+        auditionPending_ = true;
+        playAudition();
+    }
 }
 
 bool GeneratorBrowserPanel::keepCandidate(int slot) {
@@ -622,6 +691,7 @@ void GeneratorBrowserPanel::savePins() {
 void GeneratorBrowserPanel::updateActions() {
     const bool has = !selected_.isEmpty();
     previewBtn_->setEnabled(has);
+    auditionBtn_->setEnabled(has);
     stopBtn_->setEnabled(previewRunning_);
     resetBtn_->setEnabled(has);
     pin_->setEnabled(has);

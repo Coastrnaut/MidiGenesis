@@ -11,6 +11,7 @@
 // Approval stays the person's compare-and-commit. No automatic merge of conflicting music. Part of mg_core.
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -60,6 +61,8 @@ Result<std::vector<ConflictRecord>> conflictRecords(ws::WorkspaceStore& store, c
 
 // Candidates of the task that were rebased onto some later version (their successors carry the work forward).
 Result<std::vector<std::string>> supersededRecords(ws::WorkspaceStore& store, const ws::TaskId& task);
+// MG-1454: (original, replacement) record hashes of every rebased outcome of the task, oldest first.
+Result<std::vector<std::pair<std::string, std::string>>> rebasedPairs(ws::WorkspaceStore& store, const ws::TaskId& task);
 
 struct ConcurrentProposal {
     std::string id;

@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 
 namespace mg::analysis {
@@ -38,6 +39,7 @@ struct TransitionDevice {
 
 struct BoundaryTransitions {
     int index = 0;
+    int windowBars = 1;  // MG-1549: bars inspected before the boundary (reported as window_bars when not 1)
     int bar = 1;  // 1-based start bar of the section after the boundary
     std::string from, to;
     std::vector<TransitionDevice> devices;  // thinning, sweep, ramp
@@ -56,6 +58,14 @@ struct AlbumTransitionReport {
     std::vector<AlbumSongTransitions> tracks;
 };
 
+// MG-1549 (CAP-0185 AC-3): the window is the N bars before each boundary (cut at bar 1); thinning compares it with
+// the N bars before it (not evaluated when nothing is before it); sweep and ramp look across the whole window.
+inline constexpr int kTransitionWindowMaxBars = 8;
+struct TransitionOptions {
+    int windowBars = 1;  // 1..kTransitionWindowMaxBars
+};
+// Error: transitions.bad_window (window outside 1..8). transitions(c) is transitionsWith(c, {}).
+Result<TransitionReport> transitionsWith(const Composition& c, const TransitionOptions& options);
 TransitionReport transitions(const Composition& c);
 // Songs in album order (track id, song).
 AlbumTransitionReport albumTransitions(const std::vector<std::pair<std::string, Composition>>& songs);

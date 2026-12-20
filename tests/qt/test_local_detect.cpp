@@ -14,6 +14,7 @@
 #include <QtTest>
 
 #include "../support/mock_http_server.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/providersettings.h"
@@ -55,6 +56,7 @@ quint16 unusedPort() {
     s.listen(QHostAddress::LocalHost, 0);
     const quint16 p = s.serverPort();
     s.close();
+    mg::ai::registerPlantedStandInPort(p);  // MG-3774: a planted (refusing) stand-in, not a live model
     return p;
 }
 // Every detection in this suite goes through here: the ports override is always set (never 1234).

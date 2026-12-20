@@ -37,10 +37,16 @@ struct RegionLock {
     std::uint8_t kinds = kRegionAllKinds;
     std::string reason;            // 1..200 bytes, no control characters
     std::string scope = "range";   // section | track | chord | note | range (display only)
+    // MG-1559: what the lock protects of its notes: "all" (everything, the MG-443 lock; not written to the JSON, so
+    // existing songs keep their bytes), "time" (start and length; velocity, pitch and other attributes may change) or
+    // "edit" (pitch, velocity, articulation and motif; start and length may change). Time and edit locks protect
+    // notes only (kinds == notes). Additions and removals of protected notes are refused by all three.
+    std::string aspect = "all";
     bool operator==(const RegionLock&) const = default;
 };
 
-// region.bad_id, region.bad_range, region.bad_tracks, region.bad_kinds, region.bad_reason, region.bad_scope
+// region.bad_id, region.bad_range, region.bad_tracks, region.bad_kinds, region.bad_reason, region.bad_scope,
+// region.bad_aspect (MG-1559: not all/time/edit, or a time/edit lock that protects more than notes)
 Status validateRegionLock(const RegionLock& l);
 // The stored locks (empty when the key is absent). region.malformed when the stored value cannot be read or fails
 // validation.
@@ -52,6 +58,8 @@ std::string regionLockJson(const RegionLock& l);  // canonical compact JSON of o
 std::string regionLockDigest(const RegionLock& l);  // first 16 hex digits of SHA-256 of regionLockJson
 bool regionLockCovers(const RegionLock& l, StableId trackId);
 std::string regionKindsText(std::uint8_t kinds);  // "notes, controller events, chords"
+// MG-1559: "time lock", "edit lock", or "" for a lock that protects everything.
+std::string regionAspectText(const RegionLock& l);
 // Lock-summary keys: "<id>#<digest>" per lock, or "malformed#<16 hex>" when the stored value cannot be read.
 std::vector<std::string> regionLockSummaryKeys(const Composition& c);
 // Violations of `before`'s region locks by `after`. A lock is exempt when "region:<id>#<digest>" (its before-summary key
@@ -69,7 +77,8 @@ std::vector<RegionLock> lockedSectionRegions(const Composition& c);
 // Whether the note's sounding interval [start, start + max(duration, 1)) overlaps [l.start, l.end) (tracks not checked).
 bool noteSoundsIn(const Note& n, const RegionLock& l);
 // Comma-separated violation list for refusal messages; "region:<id>" items carry the lock's reason from `before`,
-// e.g. "track:Lead, region:rl1 (reason: approved melody)".
+// e.g. "track:Lead, region:rl1 (reason: approved melody)"; a time or edit lock also its kind (MG-1559):
+// "region:rl2 (time lock; reason: groove approved)".
 std::string describeLockViolations(const Composition& before, const std::vector<std::string>& violations);
 
 }  // namespace mg

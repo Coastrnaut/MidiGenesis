@@ -17,6 +17,7 @@
 #include "midigenesis/analysis/development_detector.h"
 #include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/analysis/motif_search.h"
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/ranking.h"
 #include "midigenesis/analysis/transform_suite.h"
 #include "midigenesis/core/project.h"
@@ -26,6 +27,7 @@
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/orchestration/candidate_note_diff.h"
 #include "midigenesis/orchestration/critique_iteration.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/ids.h"
@@ -420,41 +422,110 @@ Result<Json> detect(const Composition& song, const std::string& detector, const 
     return j;
 }
 
+namespace {
+// "id[:more|less][:weight],..." (empty = the fitness metrics, sense more, weight 1).
+Result<std::vector<analysis::Objective>> parseObjectives(const std::string& objectives, const std::string& field, const std::string& option) {
+    std::vector<analysis::Objective> out;
+    if (objectives.empty()) {
+        for (const auto& id : bench::fitnessMetrics()) out.push_back({id, analysis::ObjectiveSense::More, 1.0});
+        return out;
+    }
+    std::stringstream ss(objectives);
+    std::string item;
+    while (std::getline(ss, item, ',')) {
+        std::vector<std::string> parts;
+        std::stringstream is(item);
+        std::string part;
+        while (std::getline(is, part, ':')) parts.push_back(part);
+        if (parts.empty() || parts[0].empty() || parts.size() > 3)
+            return usage<std::vector<analysis::Objective>>(field, "--" + option + " items are id[:more|less][:weight]");
+        analysis::Objective ob{parts[0], analysis::ObjectiveSense::More, 1.0};
+        if (parts.size() >= 2) {
+            if (parts[1] == "less") ob.sense = analysis::ObjectiveSense::Less;
+            else if (parts[1] != "more") return usage<std::vector<analysis::Objective>>(field, "objective sense must be more or less, got '" + parts[1] + "'");
+        }
+        if (parts.size() == 3) {
+            try {
+                std::size_t used = 0;
+                ob.weight = std::stod(parts[2], &used);
+                if (used != parts[2].size() || !std::isfinite(ob.weight) || ob.weight < 0) throw std::invalid_argument("w");
+            } catch (...) {
+                return usage<std::vector<analysis::Objective>>(field, "objective weight must be a finite number >= 0, got '" + parts[2] + "'");
+            }
+        }
+        out.push_back(ob);
+    }
+    if (out.empty()) return usage<std::vector<analysis::Objective>>(field, "--" + option + " names no objective");
+    return out;
+}
+
+// MG-1551: a genre weight profile as objectives (weights > 0, sense more, sorted by metric id).
+std::vector<analysis::Objective> profileObjectives(const analysis::WeightProfile& p) {
+    std::vector<analysis::Objective> out;
+    for (const auto& [metric, w] : p.weights)  // std::map: sorted by metric id
+        if (w > 0.0) out.push_back({metric, analysis::ObjectiveSense::More, w});
+    return out;
+}
+
+Json objectivesJson(const std::vector<analysis::Objective>& objectives) {
+    Json obj = Json::array();
+    for (const auto& ob : objectives) {
+        Json x = Json::object();
+        x["metric"] = ob.metricId;
+        x["sense"] = analysis::senseName(ob.sense);
+        x["weight"] = ob.weight;
+        obj.push(x);
+    }
+    return obj;
+}
+
+std::string weightText(double w) {
+    std::ostringstream os;
+    os << w;
+    return os.str();
+}
+}  // namespace
+
 Result<Json> rank(const std::vector<std::pair<std::string, Composition>>& candidates, const std::string& ranker, const std::string& objectives) {
+    return rank(candidates, ranker, objectives, RankPresentation{});
+}
+
+Result<Json> rank(const std::vector<std::pair<std::string, Composition>>& candidates, const std::string& ranker, const std::string& objectives,
+                  const RankPresentation& presentation) {
     auto kind = analysis::rankerFromName(ranker);
     if (!kind) return usage<Json>("ranker", "unknown ranker '" + ranker + "' (pareto, composite, chebyshev, sweep)");
     if (candidates.empty()) return Result<Json>::fail("lab.pool", "the pool has no candidate songs (.mgl files)");
     analysis::SelectionOptions o;
     o.ranker = kind.value();
-    if (objectives.empty()) {
-        for (const auto& id : bench::fitnessMetrics()) o.ranking.objectives.push_back({id, analysis::ObjectiveSense::More, 1.0});
+    std::optional<analysis::WeightProfile> profile;
+    if (!presentation.weightProfile.empty()) {
+        if (!objectives.empty()) return usage<Json>("weight_profile", "give --weight-profile or --objectives, not both");
+        auto p = analysis::weightProfileFor(presentation.weightProfile);
+        if (!p) return usage<Json>("weight_profile", "unknown genre weight profile '" + presentation.weightProfile + "'");
+        profile = p.value();
+        o.ranking.objectives = profileObjectives(*profile);
+        if (o.ranking.objectives.empty()) return usage<Json>("weight_profile", "the profile '" + profile->name + "' has no weight above 0");
     } else {
-        std::stringstream ss(objectives);
-        std::string item;
-        while (std::getline(ss, item, ',')) {
-            std::vector<std::string> parts;
-            std::stringstream is(item);
-            std::string part;
-            while (std::getline(is, part, ':')) parts.push_back(part);
-            if (parts.empty() || parts[0].empty() || parts.size() > 3)
-                return usage<Json>("objectives", "--objectives items are id[:more|less][:weight]");
-            analysis::Objective ob{parts[0], analysis::ObjectiveSense::More, 1.0};
-            if (parts.size() >= 2) {
-                if (parts[1] == "less") ob.sense = analysis::ObjectiveSense::Less;
-                else if (parts[1] != "more") return usage<Json>("objectives", "objective sense must be more or less, got '" + parts[1] + "'");
-            }
-            if (parts.size() == 3) {
-                try {
-                    std::size_t used = 0;
-                    ob.weight = std::stod(parts[2], &used);
-                    if (used != parts[2].size() || !std::isfinite(ob.weight) || ob.weight < 0) throw std::invalid_argument("w");
-                } catch (...) {
-                    return usage<Json>("objectives", "objective weight must be a finite number >= 0, got '" + parts[2] + "'");
-                }
-            }
-            o.ranking.objectives.push_back(ob);
-        }
-        if (o.ranking.objectives.empty()) return usage<Json>("objectives", "--objectives names no objective");
+        auto parsed = parseObjectives(objectives, "objectives", "objectives");
+        if (!parsed) return parsed.error();
+        o.ranking.objectives = parsed.value();
+    }
+    std::optional<std::vector<analysis::Objective>> previous;
+    std::string previousSource, previousName;
+    if (!presentation.previousObjectives.empty() && !presentation.previousProfile.empty())
+        return usage<Json>("previous", "give --previous-weights or --previous-profile, not both");
+    if (!presentation.previousObjectives.empty()) {
+        auto parsed = parseObjectives(presentation.previousObjectives, "previous", "previous-weights");
+        if (!parsed) return parsed.error();
+        previous = parsed.value();
+        previousSource = "weights";
+    } else if (!presentation.previousProfile.empty()) {
+        auto p = analysis::weightProfileFor(presentation.previousProfile);
+        if (!p) return usage<Json>("previous", "unknown genre weight profile '" + presentation.previousProfile + "'");
+        previous = profileObjectives(p.value());
+        if (previous->empty()) return usage<Json>("previous", "the profile '" + p.value().name + "' has no weight above 0");
+        previousSource = "profile";
+        previousName = p.value().name;
     }
     std::vector<analysis::RankCandidate> rc;
     for (const auto& [id, c] : candidates) rc.push_back({id, analysis::computeSymbolicMetrics(c)});
@@ -472,22 +543,81 @@ Result<Json> rank(const std::vector<std::pair<std::string, Composition>>& candid
             m["objectives"] = ids;
             missing.push(m);
         }
-    Json obj = Json::array();
-    for (const auto& ob : o.ranking.objectives) {
-        Json x = Json::object();
-        x["metric"] = ob.metricId;
-        x["sense"] = analysis::senseName(ob.sense);
-        x["weight"] = ob.weight;
-        obj.push(x);
-    }
     Json ids = Json::array();
     for (const auto& c : candidates) ids.push(c.first);
     Json j = Json::object();
     j["ranker"] = analysis::rankerName(kind.value());
-    j["objectives"] = obj;
+    j["objectives"] = objectivesJson(o.ranking.objectives);
     j["candidates"] = ids;
     j["ranking"] = ranking.value();
     j["missing_objectives"] = missing;
+    if (!profile && !previous) return j;  // unchanged report without the MG-1551 options
+
+    Json summary = Json::array();
+    if (profile) {
+        Json wp = Json::object();
+        wp["name"] = profile->name;
+        wp["version"] = analysis::profileVersion(*profile);
+        wp["label"] = std::string(kWeightProfileLabel);
+        Json ws = Json::array();
+        for (const auto& [metric, w] : profile->weights) {
+            Json x = Json::object();
+            x["metric"] = metric;
+            x["weight"] = w;
+            ws.push(x);
+        }
+        wp["weights"] = ws;
+        j["weight_profile"] = wp;
+        summary.push("ranked with the genre weight profile \"" + profile->name + "\" (" + kWeightProfileLabel + ")");
+        for (const auto& [metric, w] : profile->weights) summary.push("weight " + metric + " = " + weightText(w));
+    }
+    if (previous) {
+        std::vector<std::string> current;
+        for (const auto& s : sel.value().order) current.push_back(s.id);
+        analysis::SelectionOptions po = o;
+        po.ranking.objectives = *previous;
+        auto before = analysis::selectCandidates(rc, po);
+        if (!before) return before.error();
+        std::vector<std::string> earlier;
+        for (const auto& s : before.value().order) earlier.push_back(s.id);
+        Json pv = Json::object();
+        pv["source"] = previousSource;
+        if (!previousName.empty()) pv["name"] = previousName;
+        pv["objectives"] = objectivesJson(*previous);
+        Json po_ = Json::array();
+        for (const auto& id : earlier) po_.push(id);
+        pv["order"] = po_;
+        j["previous"] = pv;
+        Json co = Json::array();
+        for (const auto& id : current) co.push(id);
+        j["current_order"] = co;
+        Json rev = Json::array();
+        const auto reversals = analysis::rankReversals(earlier, current);
+        for (const auto& r : reversals) {
+            Json x = Json::object();
+            x["a"] = r.a;
+            x["b"] = r.b;
+            Json p = Json::array();
+            p.push(r.previousA);
+            p.push(r.previousB);
+            Json c = Json::array();
+            c.push(r.currentA);
+            c.push(r.currentB);
+            x["previous"] = p;
+            x["current"] = c;
+            rev.push(x);
+        }
+        j["rank_reversals"] = rev;
+        if (reversals.empty()) {
+            summary.push("no pair changed order");
+        } else {
+            summary.push(std::to_string(reversals.size()) + " pair(s) changed order:");
+            for (const auto& r : reversals)
+                summary.push(r.a + " and " + r.b + " swapped (was " + std::to_string(r.previousA) + ", " + std::to_string(r.previousB) +
+                             "; now " + std::to_string(r.currentA) + ", " + std::to_string(r.currentB) + ")");
+        }
+    }
+    j["summary"] = summary;
     return j;
 }
 
@@ -514,6 +644,11 @@ Result<Json> criticAblation(const Composition& song, std::uint64_t seed, int bud
 }
 
 Result<Json> critiqueLoop(const mgl::Project& project, const std::string& mode, std::uint64_t seed, int rounds, int budget) {
+    return critiqueLoop(project, mode, seed, rounds, budget, RefineSource{});
+}
+
+Result<Json> critiqueLoop(const mgl::Project& project, const std::string& mode, std::uint64_t seed, int rounds, int budget,
+                          const RefineSource& source) {
     if (mode != "loop" && mode != "a1") return usage<Json>("mode", "unknown mode '" + mode + "' (loop, a1)");
     Json j = Json::object();
     j["mode"] = mode;
@@ -526,6 +661,32 @@ Result<Json> critiqueLoop(const mgl::Project& project, const std::string& mode, 
         j["budget"] = budget;
         j["catalog_version"] = evo::kMutationCatalogVersion;
         j["refinement"] = searchRunJson(run.value());
+        // MG-1551: how many notes the refine really changed; a zero-change refine offers to regenerate instead.
+        auto diff = orch::diffNotes(c, run.value().best, "song", "refined");
+        if (!diff) return diff.error();
+        const auto& d = diff.value();
+        const std::int64_t total = static_cast<std::int64_t>(d.added + d.removed + d.changed);
+        Json cn = Json::object();
+        cn["added"] = static_cast<std::int64_t>(d.added);
+        cn["removed"] = static_cast<std::int64_t>(d.removed);
+        cn["changed"] = static_cast<std::int64_t>(d.changed);
+        cn["total"] = total;
+        j["changed_notes"] = cn;
+        Json summary = Json::array();
+        if (total == 0) {
+            const std::string song = source.songPath.empty() ? std::string("FILE") : source.songPath;
+            Json offer = Json::object();
+            offer["message"] = "the refine changed no note; regenerate the song instead";
+            offer["command"] = "studio lab critique-loop --song " + song + " --mode a1 --compile-seed " +
+                               std::to_string(source.compileSeed + 1) + " --seed " + std::to_string(seed);
+            j["regenerate_offer"] = offer;
+            summary.push("the refine changed no note (accepted proposals: " + std::to_string(run.value().accepted) + ")");
+            summary.push("regenerate instead: " + offer["command"].asString());
+        } else {
+            summary.push("the refine changed " + std::to_string(total) + " notes (" + std::to_string(d.added) + " added, " +
+                         std::to_string(d.removed) + " removed, " + std::to_string(d.changed) + " changed)");
+        }
+        j["summary"] = summary;
         return j;
     }
     if (rounds < 1 || rounds > orch::kMaxIterationRounds) return usage<Json>("rounds", "--rounds must be 1..8");

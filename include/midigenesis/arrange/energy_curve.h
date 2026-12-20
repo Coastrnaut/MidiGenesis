@@ -32,6 +32,7 @@ struct SectionEnergy {
     double target = 0.0;
     std::optional<double> measuredMean;  // over the section's bars with material
     std::optional<double> difference;    // measuredMean - target
+    int barsWithMaterial = 0;            // MG-1438: the mean's denominator (bars of the section with material)
     bool locked = false;
     std::string description;  // "chorus: target 0.80, measured 0.55, 0.25 below target"
 };
@@ -41,6 +42,8 @@ struct EnergyCurve {
     std::vector<EnergyPoint> points;
     std::vector<SectionEnergy> sections;
     std::string note;          // the measurement caveat shown with the curve
+    double scaleRaw = 0.0;         // MG-1438: raw energy of the busiest bar (the scale denominator); 0 when no material
+    std::optional<int> scaleBar;   // MG-1438: that bar (0-based); unset when the song has no material
     std::string text() const;  // readable list (sections, then bars)
 };
 
@@ -50,6 +53,29 @@ Result<EnergyCurve> buildEnergyCurve(const Composition& song);
 inline constexpr const char* kEnergyMeasurementNote =
     "Measured energy is an estimate of activity and loudness (onsets per quarter x mean velocity), relative to the "
     "busiest bar of the song; it is not a quality judgement.";
+
+// MG-1438: one section of the curve with its values and both denominators (the bars the mean is taken over and the
+// busiest-bar scale). Read-only. Contract: specs/1438-mg-1438-auto-refine-loop-musician-measure/contracts/section-inspection.md.
+struct SectionInspectionRow {
+    int bar = 0;                     // 0-based
+    std::optional<double> measured;  // nullopt = no material
+    bool overlap = false;
+};
+struct SectionInspection {
+    std::size_t index = 0;
+    std::string label;
+    int startBar = 0;
+    int bars = 0;
+    double target = 0.0;
+    std::optional<double> measuredMean;
+    int barsWithMaterial = 0;
+    std::vector<SectionInspectionRow> rows;
+    std::optional<int> scaleBar;
+    double scaleRaw = 0.0;
+    std::string text() const;
+};
+// Errors: energy.bad_section.
+Result<SectionInspection> inspectEnergySection(const EnergyCurve& curve, std::size_t section);
 
 // Changes only song.sections[section].energy (rounded to two decimals). Errors: energy.bad_section, energy.locked,
 // energy.bad_value (not finite or outside 0..1), energy.no_change. The song is unchanged on error.

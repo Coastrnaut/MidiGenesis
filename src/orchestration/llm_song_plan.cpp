@@ -1,6 +1,7 @@
 // LLM planning in song sessions (MG-593). See the header and
 // specs/593-mg-593-llm-planning-in-song-sessions/contracts/llm-song-plan.md.
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/plan_artist_scan.h"
 
 #include <algorithm>
 #include <cctype>
@@ -604,6 +605,11 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     }
     out.mgl = *text;
     out.sentMgl = *text;
+    // MG-1977: artist, band and song names of the owner's list and imitation phrases refuse the plan before it is adopted.
+    for (const auto& hit : scanPlanForArtists(*text, options.artistDenyList))
+        addReason(out.reasons, kPlanArtistReferenceCode, "line " + std::to_string(hit.line),
+                  "the plan names a listed artist, band or song or asks for an imitation ('" + hit.matched + "')",
+                  "remove artist, band and song names and imitation phrases; write original music");
     auto check = mgl::checkPlan(*text);
     std::vector<PlanPart> added;  // MG-3546 amendment 001: a forgotten line costs no second request; the registered runs stay as they were
     if (check.document && base.defaults.planDecides) {
@@ -851,7 +857,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
     } else {
         // MG-625: lint errors of a model reply are sent back (kit prompt); kit findings only when enforced.
         auto check = checkLlmPlanReply(replyText, ask.base,
-                                       PlanCheckOptions{ask.options.version != kPlanPromptVersionMg593, ask.options.enforceKit});
+                                       PlanCheckOptions{ask.options.version != kPlanPromptVersionMg593, ask.options.enforceKit, artistDenyList_});
         if (check.ok) {
             out.status = LlmPlanStatus::Proposed;
             out.draft = std::move(check.draft);
@@ -1011,7 +1017,9 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
 
     // Checked locally with the same checks as a model reply; nothing is sent.
     const std::string edit(text);
-    auto check = checkLlmPlanReply(edit, base);
+    PlanCheckOptions editOptions;
+    editOptions.artistDenyList = artistDenyList_;  // MG-1977: the person's repair of a refused plan is scanned too
+    auto check = checkLlmPlanReply(edit, base, editOptions);
     LlmPlanOutcome out;
     out.attempt = view.attempt;
     out.provenance = view.provenance;

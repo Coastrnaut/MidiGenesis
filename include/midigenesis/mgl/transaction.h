@@ -48,7 +48,7 @@ struct TxOp {
     std::optional<std::string> section;
     std::optional<int> from, to;  // MGL bars (regenerate_phrase)
     std::optional<std::uint64_t> seed;
-    std::optional<int> program;         // 0..127
+    std::optional<int> program;         // 0..127; MG-1981: the plan's INSTRUMENT follows it (catalogue name or removed)
     std::optional<int> channel;         // 1..16
     std::optional<std::string> engine;  // registered strategy id ("" clears)
     std::optional<bool> mute;

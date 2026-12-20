@@ -601,3 +601,18 @@ foreach(_mg1723 IN ITEMS summary tempo)
              -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_lint_summary_mg1723.cmake")
     set_tests_properties(${_mg1723_name} PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_summary_mg1723: OK" TIMEOUT 300)
 endforeach()
+
+# MG-1977: a model plan naming an entry of the owner's deny list or using an imitation phrase is refused before it is
+# adopted (planted names only). Qt-free.
+mg_test_program(mg_core_tests plan_artist_scan_check "${CMAKE_CURRENT_LIST_DIR}/plan_artist_scan_check.cpp")
+target_link_libraries(plan_artist_scan_check PRIVATE mg_core)
+mg_apply_flags(plan_artist_scan_check)
+add_test(NAME ai.plan_artist_scan COMMAND mg_core_tests plan_artist_scan_check)
+set_tests_properties(ai.plan_artist_scan PROPERTIES PASS_REGULAR_EXPRESSION "plan_artist_scan_check: OK" TIMEOUT 300)
+
+# MG-1981: a program change by transaction rewrites the plan's INSTRUMENT in the same transaction. Qt-free.
+mg_test_program(mg_core_tests instrument_name_follows_program_check "${CMAKE_CURRENT_LIST_DIR}/instrument_name_follows_program_check.cpp")
+target_link_libraries(instrument_name_follows_program_check PRIVATE mg_core)
+mg_apply_flags(instrument_name_follows_program_check)
+add_test(NAME mgl.instrument_name_follows_program COMMAND mg_core_tests instrument_name_follows_program_check)
+set_tests_properties(mgl.instrument_name_follows_program PROPERTIES PASS_REGULAR_EXPRESSION "instrument_name_follows_program_check: OK" TIMEOUT 300)

@@ -115,6 +115,63 @@ private slots:
         QVERIFY(m->table()->rowCount() == 3);
     }
 
+    // MG-1659 (CAP-0237 AC-2): exclusive solo leaves only the chosen track soloed and audible, the State column says
+    // why the others are silent, and one Undo restores the earlier solo set.
+    void exclusiveSoloOneUndo() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        w.document()->setComposition(piece(), "test");
+        QCoreApplication::processEvents();
+        auto* m = w.trackMixer();
+        auto* doc = w.document();
+        const auto ids = std::vector<StableId>{doc->comp().tracks[0].id, doc->comp().tracks[1].id, doc->comp().tracks[2].id};
+        QVERIFY(m->setSolo(ids[0], true));
+        QVERIFY(m->setSolo(ids[1], true));
+        QVERIFY(m->setMute(ids[0], true));
+        QCoreApplication::processEvents();
+        const int base = undoDepth(doc);
+        auto* button = m->findChild<QPushButton*>("mixerExclusiveSolo");
+        QVERIFY(button && !button->accessibleName().isEmpty());
+        m->table()->setCurrentCell(2, TrackMixerPanel::Name);  // track C, from the keyboard
+        QCoreApplication::processEvents();
+        QVERIFY(button->isEnabled());
+        button->click();
+        QCoreApplication::processEvents();
+        const auto& c = doc->comp();
+        QVERIFY(!c.tracks[0].solo);
+        QVERIFY(!c.tracks[1].solo);
+        QVERIFY(c.tracks[2].solo);
+        QVERIFY(c.tracks[0].muted);  // mute untouched
+        QCOMPARE(undoDepth(doc), base + 1);
+        QCOMPARE(m->stateText(ids[2]), QString("Audible"));
+        QCOMPARE(m->stateText(ids[1]), QString("Silent: another track is soloed"));
+        QCOMPARE(m->stateText(ids[0]), QString("Silent: muted"));
+        QCOMPARE(m->table()->item(1, TrackMixerPanel::State)->text(), QString("Silent: another track is soloed"));
+        QVERIFY(m->statusText().contains("one undo step"));
+        // Already the only soloed track: nothing changes, no undo step, the status says so.
+        QString err;
+        QVERIFY(!m->setExclusiveSolo(ids[2], &err));
+        QVERIFY(err.contains("already the only soloed track"));
+        QCOMPARE(undoDepth(doc), base + 1);
+        // One Undo restores the earlier solo set exactly.
+        doc->undo();
+        QCoreApplication::processEvents();
+        QVERIFY(doc->comp().tracks[0].solo);
+        QVERIFY(doc->comp().tracks[1].solo);
+        QVERIFY(!doc->comp().tracks[2].solo);
+        // The row context menu runs the same command on the current row.
+        m->table()->setCurrentCell(1, TrackMixerPanel::Name);
+        auto* action = m->table()->findChild<QAction*>("mixerExclusiveSoloAction");
+        QVERIFY(action && m->table()->actions().contains(action));
+        action->trigger();
+        QCoreApplication::processEvents();
+        QVERIFY(!doc->comp().tracks[0].solo);
+        QVERIFY(doc->comp().tracks[1].solo);
+        QVERIFY(!doc->comp().tracks[2].solo);
+        // A track that no longer exists is refused and nothing changes.
+        QVERIFY(!m->setExclusiveSolo(StableId(999999), &err));
+        QVERIFY(err.contains("no longer exists"));
+    }
     void previewValuesNeverTouchTheSong() {
         QTemporaryDir d;
         MainWindow w(opts(d));

@@ -26,3 +26,17 @@
 - Decision: committed status.tsv with AC04 `measured` (record name), AC05/AC06 `not evaluated` with the spec reasons;
   the driver checks it so a later edit claiming a pass without a session record fails review (rows marked
   `needs_review` for Q-R8-2 sign-off).
+
+## R6 Meter, bars, sections and roles (2026-12-20)
+- Decision: bar positions from ticks and time-signature events (meta 0x58: numerator, log2 denominator), ticks per bar
+  = division x 4 x N / D; a time-signature event starts a new bar. Markers (0x06) give section starts and labels,
+  track names (0x03) give role labels; section content is the count of pitched note-ons inside it, from the notes.
+  Probe on the slot build: `generate --preset pop --meter 7/8` writes `07031808` (7/8) and markers `intro`, `verse1`, ...
+- Rationale: the review asked for bar count and roles against the requested sections; positions and content from the
+  file's events keep the measurement independent of the plan; labels alone never count as content.
+- Alternatives: reading the project file's sections (rejected: generator self-report); inferring sections from
+  note density (rejected: a judgement, not a deviation from the request).
+
+## R7 Modulation (2026-12-20)
+- Decision: not requestable (`generate` takes one `--key`); recorded `not evaluated` in status.tsv, needs review.
+- Alternatives: an MGL or chord-plan workaround (rejected: not the generator's request path, would test something else).

@@ -190,13 +190,13 @@ jobs:
           path: build/linux-gcc/package/MidiGenesis-*-linux-x64.tar.gz
           retention-days: 14
       # Determinism criterion 4 (platform plan, section 3 (c)): the dev fixtures' note hashes equal the pinned Windows
-      # hashes, so a sort tie or a library difference shows up on its own before the full suite. The shards leave
-      # these three out.
+      # hashes, so a sort tie or a library difference shows up on its own before the full suite; MG-1733 adds the
+      # written MIDI file hashes (backlog.cap_0270.ac04_same_midi_hashes_three_platforms). The shards leave these four out.
       - name: Dev-fixture note identity and portable-source scans
         if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
         run: >-
           ctest --preset linux-gcc-release --output-on-failure -LE "^registered_run$" -j "$(nproc)"
-          -R "^core[.]r7_(note_identity|linux_build_part1|linux_build_part2)$"
+          -R "^(core[.]r7_(note_identity|linux_build_part1|linux_build_part2)|backlog[.]cap_0270[.]ac04_same_midi_hashes_three_platforms)$"
           --output-junit "$RUNNER_TEMP/junit-identity.xml"
       # MG-992: Windows-only tests are disabled here with a named reason (tests/windows_only.cmake).
       - name: Windows-only tests skipped on Linux (name, reason, registered)
@@ -331,7 +331,7 @@ jobs:
             foreach ($l in Get-Content $costFile) { if ($l -eq '---') { break }; $p = $l -split ' '; if ($p.Count -ge 3) { $cost[$p[0]] = [double]$p[2] } }
           } else { "no recorded durations: interleaved split" }
           $info = ctest --preset linux-gcc-release --show-only=json-v1 | ConvertFrom-Json
-          $identity = '^core[.]r7_(note_identity|linux_build_part1|linux_build_part2)$'
+          $identity = '^(core[.]r7_(note_identity|linux_build_part1|linux_build_part2)|backlog[.]cap_0270[.]ac04_same_midi_hashes_three_platforms)$'
           $items = foreach ($t in $info.tests) {
             if ($t.name -match $identity) { continue }
             $d = if ($cost.ContainsKey($t.name)) { $cost[$t.name] } else { 10.0 }
