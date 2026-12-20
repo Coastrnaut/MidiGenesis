@@ -80,7 +80,8 @@ moment of the switch, also inside the release tail; the tail is not played out.
 - **FR-001**: When another owner claims the transport, the previous owner's audio MUST stop at the playhead position
   read from the player at the moment of the claim (the cut point); no later audio of it is played.
 - **FR-002**: The transport log's "stopped" and "preempted" entries for the previous owner MUST carry the cut point.
-- **FR-003**: The transport MUST know where the loaded material's notes end (the content end) and MUST mark a log entry
+- **FR-003**: The transport MUST know where the loaded material's notes end (the content end: the end of the last note
+  of the tracks the render includes, muted tracks left out and solo respected) and MUST mark a log entry
   as in the release tail when its position is strictly after the content end.
 - **FR-004**: After the switch the new owner MUST hold the transport at position 0 with only its own audio loaded.
 - **FR-005**: The professional guide MUST state the stop rule (cut at the playhead at the switch, also inside the
