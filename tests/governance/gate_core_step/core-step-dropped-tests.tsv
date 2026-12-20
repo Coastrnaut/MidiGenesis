@@ -198,6 +198,7 @@ backlog.cap_0234.ac02_lead_gap_not_dead_section	same test, same sources, runs in
 backlog.cap_0236.ac05_import_title_from_track_or_stem	same test, same sources, runs in test-release	yes
 backlog.cap_0270.ac04_same_midi_hashes_three_platforms	same test, same sources, runs in test-release	yes
 backlog.cap_0271.ac02_licence_register_primary_sources	same test, same sources, runs in test-release	yes
+backlog.cap_0272.ac03_run_from_freeze_record	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac01_show_declared_fallback_segmentation	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac02_show_excluded_section_tied_candidate	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac03_show_repeatability_contract_artifact	same test, same sources, runs in test-release	yes

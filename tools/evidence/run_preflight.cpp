@@ -124,6 +124,7 @@ std::optional<mg::Json> evidenceRecord(const fs::path& root, const PreflightOpti
         if (cr && cr->isObject() && (*cr)["evidence_build"].isObject()) return (*cr)["evidence_build"];
         return std::nullopt;
     }
+    if (b.evidenceRecord) return readJson(*b.evidenceRecord);  // MG-1743: a future freeze's record outside the root
     return readJson(root / pathFromUtf8(kEvidenceBuildFile));
 }
 

@@ -243,9 +243,9 @@ Command runPreflightCommand() {
     c.name = "run-preflight";
     c.summary = "the one registered-run preflight for start, retry and resume (owner decision 97; see run_preflight.h)";
     c.schema = kRunPreflightSchema;
-    c.usage = "--entry Exx --bin-root DIR [--cleanroom-record FILE] --revision REV | --profile FILE [--phase start|retry|resume] "
+    c.usage = "--entry Exx --bin-root DIR [--cleanroom-record FILE] | --evidence-record FILE --revision REV | --profile FILE [--phase start|retry|resume] "
               "[--run-dir DIR] [--spend-journal FILE] [--cell FILE --previous-cell FILE] [--root DIR]";
-    c.valueOptions = {"root", "entry", "bin-root", "dev-bin", "cleanroom-record", "phase", "revision", "profile", "run-dir",
+    c.valueOptions = {"root", "entry", "bin-root", "dev-bin", "cleanroom-record", "evidence-record", "phase", "revision", "profile", "run-dir",
                       "spend-journal", "cell", "previous-cell"};
     c.flagOptions = {"dry-run", "mock"};
     c.run = [](const Args& a) {
@@ -268,6 +268,26 @@ Command runPreflightCommand() {
         mg::Json r = mg::Json::object();
         r["schema"] = mg::Json(kRunPreflightSchema);
         r["phase"] = mg::Json(o.phase);
+        // MG-1743: a future freeze's record outside the root; --bin-root comes from it when not given
+        if (auto er = a.value("evidence-record")) {
+            if (o.base.cleanroomRecord)
+                throw EvidenceError(kExitUsage, "evidence.usage.evidence_record",
+                                    "--evidence-record and --cleanroom-record exclude each other");
+            const EvidenceRecordCheck chk = checkEvidenceRecord(rootOf(a), argPath(*er), o.base.binRoot);
+            if (!chk.code.empty()) {
+                r["entry"] = mg::Json(*e);
+                r["steps"] = mg::Json::array();
+                r["outcome"] = mg::Json("refused");
+                r["refusal"] = mg::Json::object();
+                r["refusal"]["code"] = mg::Json(chk.code);
+                r["refusal"]["reason"] = mg::Json(chk.code + ": " + chk.reason);
+                Outcome out = Outcome::ok(r);
+                out.exit = kExitRefused;
+                return out;
+            }
+            o.base.evidenceRecord = argPath(*er);
+            o.base.binRoot = chk.binRoot;
+        }
         Preflight p;
         if (!o.base.binRoot || o.base.devBin || o.base.dryRun || o.base.mock) {
             // a dry, mock or development run never authorizes execution

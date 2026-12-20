@@ -99,6 +99,15 @@ add_test(NAME evidence.run_preflight_selftest
                  -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
 # passes on its exit code: the script ends with FATAL_ERROR (exit 1) when any case fails
 set_tests_properties(evidence.run_preflight_selftest PROPERTIES LABELS evidence TIMEOUT 900)
+# MG-1743 (CAP-0272 AC-3): a registered start from a future freeze's record kept outside the root (bin_root from the
+# record, no second worktree, the root left clean, refusals); the same script's freeze-record cases only, stand-in CLI.
+add_test(NAME backlog.cap_0272.ac03_run_from_freeze_record
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/run_preflight" "-DPLANT=${CMAKE_CURRENT_LIST_DIR}/runner/plant"
+                 "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/run_from_freeze_record" -DCASES=freeze_record
+                 -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
+# passes on its exit code (FATAL_ERROR when any case fails), like evidence.run_preflight_selftest
+set_tests_properties(backlog.cap_0272.ac03_run_from_freeze_record PROPERTIES LABELS evidence TIMEOUT 900)
 # MG-963 T015: the old Python runner for the parity tests is run_experiment.py of the oracle export (scripts/experiments at the revision in
 # tests/r6/runner/slim/old_rev.txt, main before MG-963); the repository's run_experiment.py forwards to
 # mg_evidence and is only the new side's analysis-step host.
