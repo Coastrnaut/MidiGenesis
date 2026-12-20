@@ -1,5 +1,6 @@
 // Approval inbox (MG-454). See include/midigenesis/orchestration/approval_inbox.h.
 #include "midigenesis/orchestration/approval_inbox.h"
+#include "midigenesis/orchestration/reimport_candidate.h"
 
 #include "midigenesis/orchestration/run_policy.h"
 
@@ -120,6 +121,9 @@ std::string InboxItem::text() const {
              (model.empty() ? "" : ", model " + model) + ".";
         if (stale) t += " The song changed since this was prepared: approving it is refused; ask for a new candidate.";
         if (!harmony.empty()) t += " " + harmony;
+        if (recovered) t += " RECOVERED after an interruption: not approved; promote it to a branch to review it.";
+        if (!replacedBy.empty()) t += " Replaced by " + replacedBy.substr(0, 12) + " on a newer version.";
+        if (!replaces.empty()) t += " Replaces " + replaces.substr(0, 12) + ".";
     }
     if (kind == InboxItemKind::Plan && lastPlanChoice) t += " Last decision on this plan: " + std::string(decisionChoiceName(*lastPlanChoice)) + ".";
     return t;
@@ -128,6 +132,10 @@ std::string InboxItem::text() const {
 std::string ApprovalInbox::text() const {
     std::string t = items.empty() ? "Nothing is waiting for your decision.\n" : std::to_string(items.size()) + " item(s) waiting for your decision:\n";
     for (std::size_t i = 0; i < items.size(); ++i) t += std::to_string(i + 1) + ". " + items[i].text() + "\n";
+    if (!recovered.empty()) {
+        t += std::to_string(recovered.size()) + " recovered candidate(s), not approved:\n";
+        for (std::size_t i = 0; i < recovered.size(); ++i) t += std::to_string(i + 1) + ". " + recovered[i].text() + "\n";
+    }
     for (const auto& n : notes) t += "Note: " + n + "\n";
     return t;
 }
@@ -202,14 +210,20 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
                         inbox.items.push_back(std::move(mi));
                     }
         }
-        // Candidates of tasks waiting approval, not decided yet.
+        // Candidates of tasks waiting approval, not decided yet; MG-1456: those of interrupted or uncertain tasks are
+        // listed apart as recovered.
         for (const auto& t : v.tasks) {
-            if (t.state != TaskState::WaitingApproval) continue;
+            const bool recovered = t.state == TaskState::Interrupted || t.state == TaskState::Uncertain;
+            if (t.state != TaskState::WaitingApproval && !recovered) continue;
             auto cs = listCandidates(song, t.record.id);
             if (!cs.ok()) {
                 inbox.notes.push_back("candidates of task " + t.key + " could not be read (" + cs.error().code + ")");
                 continue;
             }
+            // MG-1454: replacement previews of this task (original -> replacement).
+            std::vector<std::pair<std::string, std::string>> pairs;
+            if (auto rp = rebasedPairs(song.store(), t.record.id); rp.ok()) pairs = std::move(rp).take();
+            else inbox.notes.push_back("replacements of task " + t.key + " could not be read (" + rp.error().code + ")");
             for (const auto& c : cs.value()) {
                 if (decided.count(c.recordHash)) continue;
                 InboxItem it = base;
@@ -231,6 +245,10 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
                 it.modified = c.record.evaluation.modified;
                 it.createdAt = c.record.createdAt;
                 it.stale = !headToken.empty() && c.record.baseToken != headToken;
+                for (const auto& [original, replacement] : pairs) {
+                    if (original == c.recordHash) it.replacedBy = replacement;
+                    if (replacement == c.recordHash) it.replaces = original;
+                }
                 auto loaded = loadCandidate(song, c.recordHash);
                 if (loaded.ok()) {
                     auto baseSnap = song.snapshotAt(c.record.baseRevision.str());
@@ -241,7 +259,9 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
                             it.harmony = ws::harmonyWarning(baseSnap.value().envelope.score, head.value().envelope.score, loaded.value().envelope.score);
                     }
                 }
-                inbox.items.push_back(std::move(it));
+                it.recovered = recovered;
+                if (recovered) inbox.recovered.push_back(std::move(it));
+                else inbox.items.push_back(std::move(it));
             }
         }
     }
@@ -319,6 +339,90 @@ Result<InboxStaging> ApprovalInboxActions::stageResult(const ws::SessionId& sess
     for (const auto& i : inbox.value().items)
         if (i.kind == InboxItemKind::Patch && i.session == session && i.candidate == candidateRecordHash) out.waiting = true;
     return out;
+}
+
+std::string RecoveredPromotion::text() const {
+    return "recovered candidate " + candidate.substr(0, 12) + " is on branch " + branch + " for review; nothing was approved";
+}
+
+Result<RecoveredPromotion> ApprovalInboxActions::promoteRecovered(const InboxItem& item, const TaskActor& actor) {
+    if (actor.kind != TaskActorKind::User) return fail("orch.inbox.not_permitted", "only the person promotes a recovered candidate");
+    if (!item.recovered || item.kind != InboxItemKind::Patch || item.candidate.empty())
+        return fail("orch.inbox.not_recovered", "only a candidate recovered after an interruption can be promoted here");
+    auto fresh = buildApprovalInbox(*song_, *sessions_);
+    if (!fresh.ok()) return fresh.error();
+    const auto& rec = fresh.value().recovered;
+    const auto found = std::find_if(rec.begin(), rec.end(), [&](const InboxItem& f) { return f.session == item.session && f.candidate == item.candidate; });
+    if (found == rec.end()) return fail("orch.inbox.gone", "this candidate is no longer a recovered candidate; the inbox was refreshed");
+    auto loaded = loadCandidate(*song_, item.candidate);
+    if (!loaded.ok()) return loaded.error();
+    auto branches = song_->branches();
+    if (!branches.ok()) return branches.error();
+    const std::string name = freeDraftBranchName(branches.value(), std::string(kRecoveredBranchStem) + found->taskKey);
+    auto made = song_->createBranch(name, ws::BranchKind::Draft, loaded.value().record.candidateRevision.str(), ws::Actor::user());
+    if (!made.ok()) return made.error();
+    RecoveredPromotion p;
+    p.branch = made.value().name;
+    p.branchId = made.value().id;
+    p.revision = loaded.value().record.candidateRevision;
+    p.candidate = item.candidate;
+    return p;
+}
+
+std::string ReplacementPreview::reasonText() const {
+    std::string t;
+    for (const auto& r : reasons) t += (t.empty() ? "" : "; ") + r.kind + " " + r.detail;
+    return t;
+}
+
+std::string ReplacementPreview::text() const {
+    if (kind == ReplacementKind::Offered)
+        return "replacement " + replacement.substr(0, 12) + " of " + original.substr(0, 12) + " waits on version #" + std::to_string(checkedSequence);
+    return "no replacement for " + original.substr(0, 12) + " on version #" + std::to_string(checkedSequence) + ": " + reasonText();
+}
+
+Result<ReplacementPreview> ApprovalInboxActions::previewReplacement(const InboxItem& item, const TaskActor& actor) {
+    if (actor.kind != TaskActorKind::User)
+        return fail("orch.inbox.not_permitted", "only the person asks for a replacement preview");
+    if (item.kind != InboxItemKind::Patch || !item.task)
+        return fail("orch.inbox.not_stale", "only a waiting candidate can be carried onto a newer version");
+    auto fresh = buildApprovalInbox(*song_, *sessions_);
+    if (!fresh.ok()) return fresh.error();
+    const auto& items = fresh.value().items;
+    const auto waiting = std::find_if(items.begin(), items.end(), [&](const InboxItem& f) {
+        return f.kind == InboxItemKind::Patch && f.session == item.session && f.candidate == item.candidate;
+    });
+    if (waiting == items.end()) return fail("orch.inbox.gone", "this item is no longer waiting for a decision; the inbox was refreshed");
+    if (!waiting->stale) return fail("orch.inbox.not_stale", "this candidate was prepared on the newest version; nothing needs replacing");
+    auto view = sessions_->load(item.session);
+    if (!view.ok()) return view.error();
+    auto head = song_->snapshot(view.value().record.branch.str());
+    if (!head.ok()) return head.error();
+    auto list = listCandidates(*song_, *waiting->task);
+    if (!list.ok()) return list.error();
+    const auto stored = std::find_if(list.value().begin(), list.value().end(), [&](const StoredCandidate& c) { return c.recordHash == item.candidate; });
+    if (stored == list.value().end()) return fail("orch.inbox.gone", "the candidate is no longer stored for its task");
+    IngestScope scope{waiting->role, waiting->wholeSong, waiting->fromBar, waiting->toBar, waiting->tracks};
+    auto out = rebaseCandidate(*song_, *ids_, *waiting->task, ReadSet{}, scope, *stored, head.value(), now());
+    if (!out.ok()) return out.error();
+    ReplacementPreview p;
+    p.original = item.candidate;
+    p.checkedRevision = head.value().revision.id;
+    p.checkedSequence = head.value().revision.sequence;
+    p.recorded = out.value().recorded;
+    if (out.value().kind == RebaseKind::Rebased && out.value().rebased) {
+        p.kind = ReplacementKind::Offered;
+        p.replacement = out.value().rebased->recordHash;
+    } else {
+        p.kind = ReplacementKind::Refused;
+        p.reasons = out.value().reasons;
+        // A lock gesture also changes the locked track, so the overlap check may name it first: say the lock itself.
+        for (const auto& t : head.value().envelope.score.tracks)
+            if (t.locked && std::find(waiting->tracks.begin(), waiting->tracks.end(), t.name) != waiting->tracks.end())
+                p.reasons.insert(p.reasons.begin(), {"lock", "track " + t.name + " is locked on the newest version"});
+        if (p.reasons.empty()) p.reasons.push_back({"recheck", "the candidate could not be replayed"});
+    }
+    return p;
 }
 
 std::string InboxStaging::text() const {

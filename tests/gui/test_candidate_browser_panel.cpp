@@ -3,6 +3,7 @@
 // Qt-free filter; Enter on a row emits the record hash; browsing stores nothing. Scripted fixtures only.
 #include "mg_test_main.h"
 #include <QComboBox>
+#include <QPushButton>
 #include <QSignalSpy>
 #include <QTableWidget>
 #include <QtTest>
@@ -10,6 +11,10 @@
 #include "../core_standalone/session_mode_fixture.h"
 #include "accessible_naming.h"
 #include "candidate_browser_panel.h"
+
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace mg;
 using namespace mg::gui;
@@ -70,6 +75,108 @@ private slots:
         QCOMPARE(chosen.count(), 1);
         QCOMPARE(chosen.at(0).at(0).toString(), QString::fromStdString(b.recordHash));
         QCOMPARE(store.read().value()->events(100000).value().size(), before);
+    }
+
+    // MG-1456 (CAP-0135) gui.candidate_browser.archive_order: the diverse archive is listed in the report's own order
+    // (not by time), each row says how it was kept; Audition (Alt+L) emits the version and writes nothing; an unreadable
+    // version is listed with its reason and refused.
+    void archiveOrder() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "archive", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        std::vector<std::string> revs;
+        for (int k = 0; k < 3; ++k) {
+            auto c = mgtest::modeSong();
+            for (auto& t : c.tracks)
+                for (auto& n : t.notes) n.pitch = n.pitch + k;
+            auto r = person.edit(c, "take " + std::to_string(k));
+            QVERIFY(r.ok());
+            revs.push_back(r.value().revision.str());
+        }
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        CandidateBrowserPanel panel(song, sessions);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+
+        ArchiveReport report;  // best = the second take, then the third, then the first; then an unknown version
+        const std::vector<std::pair<std::string, std::string>> order = {{revs[1], "best"}, {revs[2], "mmr"}, {revs[0], "mmr"}, {"rev_unknown", "mmr"}};
+        for (std::size_t i = 0; i < order.size(); ++i) {
+            ArchiveEntry e;
+            e.index = i;
+            e.revision = order[i].first;
+            e.admitted = order[i].second;
+            e.maxSimilarity = order[i].second == "best" ? 0.0 : 0.25 * static_cast<double>(i);
+            report.entries.push_back(e);
+        }
+        panel.setArchive(report);
+        QCOMPARE(panel.archiveRowCount(), 4);
+        for (int r = 0; r < 4; ++r) QVERIFY2(panel.archiveRowText(r).contains(QString::fromStdString(order[static_cast<std::size_t>(r)].first)), qPrintable(panel.archiveRowText(r)));
+        QVERIFY(panel.archiveRowText(0).startsWith("1. best"));
+        QVERIFY(panel.archiveRowText(1).startsWith("2. kept for difference"));
+        QVERIFY(panel.archiveRowText(3).contains("cannot be read"));
+
+        const auto heads = song.branches().value();
+        const std::size_t before = store.read().value()->events(100000).value().size();
+        QSignalSpy spy(&panel, &CandidateBrowserPanel::auditionRequested);
+        for (int r = 0; r < 3; ++r) {
+            QVERIFY(panel.selectArchiveRow(r));
+            QTest::keyClick(panel.findChild<QTableWidget*>("candidateBrowserArchive"), Qt::Key_L, Qt::AltModifier);
+        }
+        QCOMPARE(spy.count(), 3);
+        for (int r = 0; r < 3; ++r) QCOMPARE(spy.at(r).at(0).toString(), QString::fromStdString(order[static_cast<std::size_t>(r)].first));
+        QVERIFY(!panel.auditionArchive(3));
+        QVERIFY(panel.statusText().startsWith("Not auditioned"));
+        QCOMPARE(spy.count(), 3);
+        QCOMPARE(store.read().value()->events(100000).value().size(), before);
+        const auto after = song.branches().value();
+        QCOMPARE(after.size(), heads.size());
+        for (std::size_t i = 0; i < after.size(); ++i) QVERIFY(after[i].head == heads[i].head);
+    }
+
+    // MG-1456 (CAP-0135) gui.candidate_browser.empty_starts_generation: with no stored candidates the panel offers
+    // "Generate candidates for the selection"; Alt+G asks for exactly the current selection (the whole song without
+    // one); once a candidate is stored the action is not offered.
+    void emptyStartsGeneration() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "empty", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        CandidateBrowserPanel panel(song, sessions);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        auto* gen = panel.findChild<QPushButton*>("candidateBrowserGenerate");
+        QVERIFY(gen && gen->isVisible() && gen->isEnabled());
+        QVERIFY(gen->text().contains("Generate candidates for the selection"));
+        QVERIFY(panel.statusText().contains("the whole song"));
+        QSignalSpy spy(&panel, &CandidateBrowserPanel::generationRequested);
+        const std::size_t before = store.read().value()->events(100000).value().size();
+        QTest::keyClick(panel.findChild<QTableWidget*>("candidateBrowserTable"), Qt::Key_G, Qt::AltModifier);
+        QCOMPARE(spy.count(), 1);
+        QVERIFY(spy.at(0).at(0).toStringList().isEmpty());
+        QCOMPARE(spy.at(0).at(1).toInt(), 0);
+        QCOMPARE(spy.at(0).at(2).toInt(), 0);
+        panel.setSelection({"Bass"}, 5, 8);
+        QVERIFY(panel.statusText().contains("Bass") && panel.statusText().contains("bars 5-8"));
+        QVERIFY(panel.generateForSelection());
+        QCOMPARE(spy.count(), 2);
+        QCOMPARE(spy.at(1).at(0).toStringList(), QStringList{"Bass"});
+        QCOMPARE(spy.at(1).at(1).toInt(), 5);
+        QCOMPARE(spy.at(1).at(2).toInt(), 8);
+        QCOMPARE(store.read().value()->events(100000).value().size(), before);  // asking stores nothing
+
+        QVERIFY(mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main", 43).ok());
+        QVERIFY(panel.refresh());
+        QVERIFY(!gen->isVisible() && !gen->isEnabled());
+        QVERIFY(!panel.generateForSelection());
+        QCOMPARE(spy.count(), 2);
     }
 };
 
