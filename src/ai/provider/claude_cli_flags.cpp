@@ -31,7 +31,7 @@ const std::vector<CliFlag>& cliBackendFlags() {
         {"--permission-mode", CliFlagClass::Required, "dontAsk: anything not allowed is denied"},
         {"--no-session-persistence", CliFlagClass::Required, "no session transcript saved by Claude Code (owner Q7)"},
         {"--setting-sources", CliFlagClass::Required, "project,local: user settings, hooks and plugins are not read (Q8)"},
-        {"--settings", CliFlagClass::Required, "{\"disableAllHooks\": true}"},
+        {"--settings", CliFlagClass::Required, "inline {\"disableAllHooks\": true} plus enabledPlugins with every known built-in plugin false (MG-3768)"},
         {"--disable-slash-commands", CliFlagClass::Required, "no skills or commands"},
         {"--system-prompt", CliFlagClass::Required, "the product's system prompt replaces the default"},
         {"--max-turns", CliFlagClass::Optional, "turn cap; when absent the parent enforces the cap (divergence recorded)"},
