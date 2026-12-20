@@ -117,7 +117,13 @@ void TestThemeTokens::systemContrastPairs() {
     settle();
     LayeredRollWidget* roll = w.studioShell()->layeredRoll();
     QVERIFY(roll && roll->scene());
-    const StableId noteId = w.document()->comp().tracks.front().notes.front().id;
+    // A note the roll draws in its active layer (inside the view), so its selection outline is drawn too.
+    StableId noteId = 0;
+    for (const roll::DrawBatch& b : roll->currentDrawList().batches)
+        if (b.layer == roll::DrawLayer::Active && b.kind == roll::CmdKind::Rects)
+            for (const roll::RectCmd& r : b.rects)
+                if (!noteId && r.noteId) noteId = r.noteId;
+    QVERIFY(noteId != 0);
     auto expectSystem = [&](const QString& where) {
         const roll::RenderTheme& th = roll->theme();
         QVERIFY2(th.background == pairs.window && th.rowAlt == pairs.window, qPrintable(where + ": background"));
