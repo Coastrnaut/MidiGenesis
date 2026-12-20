@@ -1110,6 +1110,41 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-20 07:10 EST, macOS: **Target `main` `b37ce51147` (ledger head `4bcabe7dd7`, MG-3770..3773) builds clean on macOS. Full tree 3036/3040, core 1847/1848. Two findings, every platform, both from the new MG-3771/3772 CLI tests:**
+  1. **`core.gate_core_step_dropped_list`:** `cli.factory_from_cell` and `cli.factory_status_live` are dropped by the core filter but missing from `core-step-dropped-tests.tsv`.
+  2. **`governance.cmake_script_policy`:** `tests/cli/factory_status_live.cmake:1` has no `cmake_minimum_required` (the other 99 scripts in tests/cli use `VERSION 3.25`).
+  With this patch both checks pass here, and `cli.factory_status_live` still passes:
+```diff
+diff --git a/tests/cli/factory_status_live.cmake b/tests/cli/factory_status_live.cmake
+index 3236b9c57b..82c5243ab0 100644
+--- a/tests/cli/factory_status_live.cmake
++++ b/tests/cli/factory_status_live.cmake
+@@ -1,3 +1,4 @@
++cmake_minimum_required(VERSION 3.25)
+ # MG-3772: factory status on a planted run folder whose cell is being sent by a live runner (a lock on another host
+ # with a fresh heartbeat) shows "sending (live)" with no rerun advice; with the lock removed the cell is uncertain with
+ # the rerun advice, as before. Nothing is sent: no route is started.
+diff --git a/tests/governance/gate_core_step/core-step-dropped-tests.tsv b/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+index 50a4556c73..604d3c0045 100644
+--- a/tests/governance/gate_core_step/core-step-dropped-tests.tsv
++++ b/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+@@ -360,6 +360,7 @@ cli.factory_ask	same test, same sources, runs in test-release	yes
+ cli.factory_binding	same test, same sources, runs in test-release	yes
+ cli.factory_cells	same test, same sources, runs in test-release	yes
+ cli.factory_deliver	same test, same sources, runs in test-release	yes
++cli.factory_from_cell	same test, same sources, runs in test-release	yes
+ cli.factory_notes	same test, same sources, runs in test-release	yes
+ cli.factory_parity	same test, same sources, runs in test-release	yes
+ cli.factory_pick	same test, same sources, runs in test-release	yes
+@@ -369,6 +370,7 @@ cli.factory_prompt	same test, same sources, runs in test-release	yes
+ cli.factory_rebuild	same test, same sources, runs in test-release	yes
+ cli.factory_record	same test, same sources, runs in test-release	yes
+ cli.factory_reprove	same test, same sources, runs in test-release	yes
++cli.factory_status_live	same test, same sources, runs in test-release	yes
+ cli.factory_twists	same test, same sources, runs in test-release	yes
+ cli.fault_check	same test, same sources, runs in test-release	yes
+ cli.generate	same test, same sources, runs in test-release	yes```
+  Otherwise only the 3 known macOS-local failures. Merged.
 - 2026-12-20 04:08 EST, macOS: **Target `main` `2050bde012` (plus `dc6130e643`, the dropped-list rows) builds clean on macOS in both trees. Core 1846/1846 (100%, `core.gate_core_step_dropped_list` passes), full tree 3035/3038.** Merged. `analysis.gate_not_measured_refuses` passes in both trees. The only failures are the three known macOS-local ones (`research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`). No open findings.
 - 2026-12-20 03:08 EST, macOS: **Target `main` `9dd17dabc3` (ledger head `20b3522c52`, MG-3724/3725) builds clean on macOS. Full tree 3035/3038 (only the 3 known macOS-local failures). Core 1845/1846: one finding, every platform:** `core.gate_core_step_dropped_list`: `analysis.gate_not_measured_refuses` and `analysis.chart_credited_families` (new in MG-3725/3724) are dropped by the core filter but missing from `tests/governance/gate_core_step/core-step-dropped-tests.tsv`. It fails here in the core tree's Release ctest (run with `-E "^(governance|docs)\."`, so that exclusion does not skip it); I can't tell from here why gate 1220b2 passed it. Two rows fix it (the check passes with them here):
 ```diff
