@@ -24,7 +24,7 @@
 ## Phase 5: Tests
 
 - [ ] T007 [P] tests/ai/cli_usage_reader_check.cpp: masking of a planted e-mail and token, report lines kept, the 64 KiB cut, raw_file in the log entry (AC-3)
-- [ ] T008 tests/cli/factory/test_factory_auto_usage.cpp: garbled on all four tries → pause naming usage-raw-*.txt, the file masked, four log lines each with its reason and file (AC-1, AC-3); garbled once then good → no pause (AC-2); two runs at once both read (AC-4); exit1 now gives two lines; apikey still one; nothing sent to a model (AC-5)
+- [ ] T008 tests/cli/factory/test_factory_auto_usage.cpp: garbled on all four tries → pause naming usage-raw-*.txt, the file masked, four log lines each with its reason and file (AC-1, AC-3); garbled once then good → no pause (AC-2); two runs at once both read (AC-4); exit1 now gives four lines; apikey still one; nothing sent to a model (AC-5)
 - [ ] T009 tests/core_standalone/factory_run_check.cpp: a usage source returning a failure note pauses with factory.usage_unknown and the note in the message
 
 ## Phase 6: Polish
