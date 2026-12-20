@@ -202,3 +202,12 @@ target_link_libraries(phrase_interlock_check PRIVATE mg_core)
 mg_apply_flags(phrase_interlock_check)
 add_test(NAME core.metric.interlock_selected_phrase COMMAND mg_core_tests phrase_interlock_check)
 set_tests_properties(core.metric.interlock_selected_phrase PROPERTIES PASS_REGULAR_EXPRESSION "phrase_interlock_check: OK" TIMEOUT 300)
+# MG-1485, MG-2051, MG-2063, MG-2074 core.metrics_identity_w1: every metric value registered before the group (recorded at
+# main 30478fb939, before any src/ edit) stays byte-identical on the MGL genre plans, the chart fixtures and two inline
+# songs; only rows of new ids may appear. The expected file is never re-recorded to make this test pass.
+mg_test_program(mg_core_tests metrics_identity_w1_check "${CMAKE_CURRENT_LIST_DIR}/metrics_identity_w1_check.cpp")
+target_link_libraries(metrics_identity_w1_check PRIVATE mg_core)
+mg_apply_flags(metrics_identity_w1_check)
+add_test(NAME core.metrics_identity_w1 COMMAND mg_core_tests metrics_identity_w1_check check "${PROJECT_SOURCE_DIR}"
+         "${CMAKE_CURRENT_LIST_DIR}/expected/metrics_identity_w1.tsv")
+set_tests_properties(core.metrics_identity_w1 PROPERTIES PASS_REGULAR_EXPRESSION "metrics_identity_w1_check: OK" TIMEOUT 600)
