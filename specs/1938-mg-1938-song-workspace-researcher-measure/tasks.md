@@ -5,15 +5,15 @@
 
 ## Phase 1: User Story 1 - locality count (P1)
 
-- [ ] T001 [US1] Declare `LocalityCount` and `measureLocality(base, result, scopes)` plus `localityReportLine` in
+- [x] T001 [US1] Declare `LocalityCount` and `measureLocality(base, result, scopes)` plus `localityReportLine` in
   include/midigenesis/orchestration/locality.h (Qt-free; scopes are IngestScope)
-- [ ] T002 [US1] Implement them in src/orchestration/locality.cpp per contracts/measures.md (stable ids, 1-based start bar,
+- [x] T002 [US1] Implement them in src/orchestration/locality.cpp per contracts/measures.md (stable ids, 1-based start bar,
   covered rule, changed rule, at most 20 examples, secondary label)
-- [ ] T003 [US1] tests/workspace/locality/locality_check.cpp: a person's edit of one note (scope its track and bar), a
+- [x] T003 [US1] tests/workspace/locality/locality_check.cpp: a person's edit of one note (scope its track and bar), a
   batch of two parallel jobs (bass and lead, bars 1-2), a batch of one job (keys, bars 3-4) all 0 of N with N above 0;
   planted: one note changed outside every scope gives exactly 1 and names it; edge cases (moved across the boundary
   counts inside, added and removed outside count, empty track list, whole song gives 0 of 0)
-- [ ] T004 [US1] Register `backlog.cap_0392.ac01_locality_count` in tests/workspace/CMakeLists.txt
+- [x] T004 [US1] Register `backlog.cap_0392.ac01_locality_count` in tests/workspace/CMakeLists.txt
 
 ## Phase 2: User Story 2 - fault recovery tally (P2)
 
