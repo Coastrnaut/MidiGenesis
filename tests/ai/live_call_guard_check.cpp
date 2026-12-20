@@ -87,8 +87,12 @@ void usageArgsCase() {
 
 MG_TEST_MAIN_ARGS(live_call_guard_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "all";
+    if (which == "refusal-line") {  // FR-004: the one stderr line, read by test_claude_cli_live_guard
+        platform::setEnv(kNoLiveCallsVariable, "1");
+        return liveCallRefusal(LiveRoute::ClaudeApi, "api.anthropic.com:443", false) ? 0 : 1;
+    }
     if (which != "all") {
-        std::printf("usage: live_call_guard_check all\n");
+        std::printf("usage: live_call_guard_check all|refusal-line\n");
         return 2;
     }
     switchCase();

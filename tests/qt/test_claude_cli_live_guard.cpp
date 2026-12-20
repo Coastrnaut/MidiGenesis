@@ -143,6 +143,19 @@ private slots:
         QVERIFY(!cliProgramIsPlantedStandIn(plantedProgram(tmp)));
     }
 
+    // FR-004: one stderr line per refusal: code, route, target and reason; never prompt text, keys or environment values.
+    void refusalLineOnStandardError() {
+        QProcess p;
+        p.start(fakeProgram(), {QStringLiteral("live_call_guard_check"), QStringLiteral("refusal-line")});
+        QVERIFY(p.waitForFinished(20000));
+        QCOMPARE(p.exitCode(), 0);
+        const QString err = QString::fromUtf8(p.readAllStandardError()).trimmed();
+        QCOMPARE(err.count(QLatin1Char('\n')), 0);
+        QVERIFY2(err.startsWith("provider.live_refused route=claude_api target=api.anthropic.com:443: MG_NO_LIVE_CALLS=1 is set"),
+                 qPrintable(err));
+        QVERIFY(!err.contains("PATH") && !err.contains("prompt text"));
+    }
+
     // AC-1: the Claude Code send route.
     void cliSendRefusedForAProgramWithoutTheMarker() {
         Switch on(true);
