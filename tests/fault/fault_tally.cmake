@@ -3,6 +3,7 @@
 # fixtures wrote into TALLY_DIR (one "<fixture> injected=I recovered=R" line each). Fails on a missing record, a fixture
 # that injected nothing, or fewer recovered than injected.
 # Usage: cmake -DTALLY_DIR=<build>/fault-tally -P tests/fault/fault_tally.cmake
+cmake_minimum_required(VERSION 3.25)
 if(NOT DEFINED TALLY_DIR)
     message(FATAL_ERROR "fault tally: TALLY_DIR is not set")
 endif()
