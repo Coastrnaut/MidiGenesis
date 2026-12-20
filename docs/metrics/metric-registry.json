@@ -3860,8 +3860,8 @@
       "scope": "lead line",
       "source": "original implementation; formula from research ruling MG-2051 (2026-12-19); PPM after Pearce 2005 and Pearce and Wiggins 2012 (concept only)",
       "target_range": [
-        1.0,
-        4.0
+        0.14,
+        0.57
       ],
       "units": "bits",
       "unknown_when": "fewer than 32 lead notes, or no lead event in the first or the last quarter of the bars",
@@ -3888,8 +3888,8 @@
       "scope": "bars",
       "source": "original implementation; formula from research ruling MG-2051 (2026-12-19)",
       "target_range": [
-        1.0,
-        4.0
+        0.2,
+        0.8
       ],
       "units": "block sizes (0..5)",
       "unknown_when": "fewer than 8 bars",
