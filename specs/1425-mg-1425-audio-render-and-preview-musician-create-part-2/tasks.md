@@ -41,4 +41,4 @@ MVP: US1 and US2 together (both P1 acceptance criteria). Implement core first, t
 
 ## Phase 6: Convergence
 
-- [ ] T010 Cover mute in the loop pass: a muted track in the `scheduleLoopPass` check of tests/qt/test_loop_transport.cpp sends no program change and no note per FR-009 (partial)
+- [X] T010 Cover mute in the loop pass: a muted track in the `scheduleLoopPass` check of tests/qt/test_loop_transport.cpp sends no program change and no note per FR-009 (partial)

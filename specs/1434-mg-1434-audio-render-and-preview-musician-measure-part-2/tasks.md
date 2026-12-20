@@ -40,4 +40,4 @@ MVP is US1 (T002-T007); US2 is a guard on the same change.
 
 ## Phase 6: Convergence
 
-- [ ] T010 Cover the busy-on-return edge case in tests/gui/test_midi_input_reconnect.cpp: the returning "Keys A" is busy, the input stays Lost with reason `midi.device_busy` and the next check after it frees reconnects, per spec Edge Cases (partial)
+- [X] T010 Cover the busy-on-return edge case in tests/gui/test_midi_input_reconnect.cpp: the returning "Keys A" is busy, the input stays Lost with reason `midi.device_busy` and the next check after it frees reconnects, per spec Edge Cases (partial)
