@@ -120,7 +120,7 @@ int fixtures() {
         return 1;
     // 3. One job: keys (Keys, bars 3-4).
     if (batch(svc, base, "one-job batch", {job("keys", "harmony_specialist", "Keys", 3, 4, 67)},
-              {{"keys", orch::TaskKind::Chords}}))
+              {{"keys", orch::TaskKind::Harmony}}))
         return 1;
     return 0;
 }
