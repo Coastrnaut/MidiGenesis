@@ -1569,7 +1569,7 @@ the driver `tests/repo_check/r6-273/song_album_driver.cmake`
 | MCP tool (midigenesis_mcp) | `evolve.search` | Searches region regenerations of an opened project (or candidate): each gene names a part, a section or bar range and 1..8 strategies; a genome picks a strat... |
 | MCP tool (midigenesis_mcp) | `metrics.styles` | Lists every style evaluate.metrics accepts, sorted: whether it has calibrated bands, how many, how many are degenerate (no spread in the calibration values;... |
 | MCP tool (midigenesis_mcp) | `mgl.compile_candidate` | Compiles MGL text with the existing compiler into a candidate. Session target (session_id, optional project_id): a temporary session candidate; an opened pro... |
-| MCP tool (midigenesis_mcp) | `mgl.format` | Prints an MGL plan (text or JSON) in its canonical text or canonical JSON form. Comments are dropped and reported; reads no files and changes nothing. |
+| MCP tool (midigenesis_mcp) | `mgl.format` | Prints an MGL plan (text or JSON) in its canonical text or canonical JSON form. Comments are dropped and reported; reads no files and changes nothing. Plans... |
 | MCP tool (midigenesis_mcp) | `mgl.lint` | Checks an MGL plan (text or JSON) before compiling: role gate ranges and engine register minimums against REGISTERs, one sustained harmony part per band per... |
 | MCP tool (midigenesis_mcp) | `mgl.registers` | Suggests a REGISTER band per pitched engine track from a whole-mix layout (bass low, harmony in the middle, melody above, a high layer above the melody; one... |
 | MCP tool (midigenesis_mcp) | `mgl.validate` | Loads MGL text or canonical JSON and runs the same checks as `midigenesis mgl validate`: semantic validation (names, references, engines, keys, chords, range... |
