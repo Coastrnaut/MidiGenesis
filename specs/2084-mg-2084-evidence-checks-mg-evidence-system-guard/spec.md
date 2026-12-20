@@ -127,7 +127,7 @@ written; `run --entry E02` (depends on sealed E01) is not refused by the guard.
   dependencies are never re-run and their sealed or paid state never refuses it.
 - **FR-006**: No option of either command overrides the guard.
 - **FR-007**: A named status records file that is unreadable or malformed (no `entries` list, an entry without a string
-  `id`, a non-numeric `provider_spend_usd`) ends with exit 3 and code `evidence.io.status_records` before anything is
+  `id`, a non-numeric `provider_spend_usd`, two different records for one id) ends with exit 3 and code `evidence.io.status_records` before anything is
   written.
 - **FR-008**: Without sealed or paid entries in the closure, run-all and run behave exactly as before (same outputs).
 
