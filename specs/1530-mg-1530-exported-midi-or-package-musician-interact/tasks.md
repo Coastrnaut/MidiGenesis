@@ -33,7 +33,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T014 Build the touched targets, run `^backlog\.cap_0175\.` and the export/CLI tests of touched areas; existing goldens unchanged
+- [X] T014 Build the touched targets, run `^backlog\.cap_0175\.` and the export/CLI tests of touched areas; existing goldens unchanged
 
 ## Dependencies
 

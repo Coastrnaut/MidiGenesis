@@ -38,7 +38,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T016 Build the touched targets; run `^backlog\.cap_0178\.`, the export report goldens (`r6_export|export_report|export\.`) and the CLI/studio export tests; record any golden change in the plan's version note
+- [X] T016 Build the touched targets; run `^backlog\.cap_0178\.`, the export report goldens (`r6_export|export_report|export\.`) and the CLI/studio export tests; record any golden change in the plan's version note
 
 ## Dependencies
 
