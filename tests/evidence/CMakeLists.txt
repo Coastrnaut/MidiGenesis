@@ -648,6 +648,12 @@ foreach(_mg_sg sealed paid single malformed)
              COMMAND mg_evidence_status_guard_test ${_mg_sg} "${CMAKE_BINARY_DIR}/evidence/status_guard_${_mg_sg}")
     set_tests_properties(evidence.status_guard_${_mg_sg} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+# the dated sealed list (research ruling 2026-12-20): a planted copy of the committed file refuses E43/E63 and
+# allows a normal entry; a missing or unreadable list refuses (fails closed)
+add_test(NAME evidence.status_guard_list
+         COMMAND mg_evidence_status_guard_test list "${CMAKE_BINARY_DIR}/evidence/status_guard_list"
+                 "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json")
+set_tests_properties(evidence.status_guard_list PROPERTIES LABELS evidence TIMEOUT 300)
 
 # MG-2082: history verify catches a body edit of any stored revision (in place or renamed to its new digest) through
 # the whole ancestry, and history prov exports a verified title as PROV-JSON (planted store; exit code is the verdict).

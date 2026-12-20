@@ -48,14 +48,24 @@ void write(const fs::path& f, const std::string& text) {
     check(writeBytes(f, text), "write " + pathToUtf8(f.filename()));
 }
 
-// The planted root: a registry only (no preregistered entries, so an unrefused run-all ends at its registry check).
+const char* kSealedListPath = "docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json";
+
+std::string sealedList(const std::string& ids) {
+    return R"({"schema": "mg.evidence.sealed_entries/1", "reason": "holdout_sealed", "ids": [)" + ids + "]}";
+}
+
+// The planted root: a registry (no preregistered entries, so an unrefused run-all ends at its registry check) and
+// an empty sealed list at the default place (the guard fails closed without one).
 fs::path plantRoot(const fs::path& work) {
     const fs::path root = work / "root";
     write(root / "registry.json",
           R"({"schema": "midigenesis.r6.evidence_registry.v1", "entries": [)"
           R"({"id": "E01", "cost": "offline", "depends_on": []},)"
           R"({"id": "E02", "cost": "offline", "depends_on": ["E01"]},)"
-          R"({"id": "E03", "cost": "offline", "depends_on": []}]})");
+          R"({"id": "E03", "cost": "offline", "depends_on": []},)"
+          R"({"id": "E43", "cost": "offline", "depends_on": []},)"
+          R"({"id": "E63", "cost": "offline", "depends_on": []}]})");
+    write(root / kSealedListPath, sealedList(""));
     return root;
 }
 
@@ -162,10 +172,74 @@ void malformed(const fs::path& work) {
           "an absent default records file is not an error (got " + r.code + ")");
 }
 
+// The dated sealed list (a planted copy of the committed file, named with --sealed-list): E43 and E63 are refused,
+// a normal entry is not; a missing, unreadable or malformed list refuses every guarded run (fails closed).
+void list(const fs::path& work, const fs::path& committed) {
+    const fs::path root = plantRoot(work);
+    const auto bytes = readBytes(committed);
+    check(bytes.has_value(), "read the committed sealed list");
+    const fs::path copy = work / "sealed-copy.json";
+    write(copy, bytes.value_or(""));
+    const fs::path rec = records(work, "none", "");
+    auto runAllWith = [&](const fs::path& listFile, const std::string& only, const std::string& out) {
+        return cli({"run-all", "--root", pathToUtf8(root), "--registry", pathToUtf8(root / "registry.json"), "--dev-bin",
+                    pathToUtf8(root), "--out", pathToUtf8(work / out), "--status-records", pathToUtf8(rec), "--only", only,
+                    "--sealed-list", pathToUtf8(listFile)});
+    };
+    auto runWith = [&](const fs::path& listFile, const std::string& eid, const std::string& out) {
+        return cli({"run", "--entry", eid, "--root", pathToUtf8(root), "--dry-run", "--out", pathToUtf8(work / out),
+                    "--status-records", pathToUtf8(rec), "--sealed-list", pathToUtf8(listFile)});
+    };
+    for (const char* eid : {"E43", "E63"}) {
+        Run r = runAllWith(copy, eid, std::string("all-") + eid);
+        check(r.exit == 7 && r.code == "evidence.refused.sealed", std::string("run-all --only ") + eid + " refused (got " + r.code + ")");
+        check(r.message.find(std::string("[") + eid + "]") != std::string::npos, "the refusal names " + std::string(eid));
+        r = runWith(copy, eid, std::string("one-") + eid);
+        check(r.exit == 7 && r.code == "evidence.refused.sealed", std::string("run --entry ") + eid + " refused (got " + r.code + ")");
+        check(absent(work / (std::string("all-") + eid)) && absent(work / (std::string("one-") + eid)), "nothing written for " + std::string(eid));
+    }
+    Run r = runAllWith(copy, "E01", "all-E01");
+    check(r.code.rfind("evidence.refused.", 0) != 0, "run-all --only E01 is not refused (got " + r.code + ")");
+    r = runWith(copy, "E01", "one-E01");
+    check(r.code.rfind("evidence.refused.", 0) != 0, "run --entry E01 is not refused (got " + r.code + ")");
+    // fails closed: missing, a folder in its place, not JSON, wrong reason or schema, ids not a list, a non-string id
+    std::error_code ec;
+    fs::create_directories(work / "a-folder.json", ec);
+    write(work / "notjson.json", "{not json");
+    write(work / "reason.json", R"({"schema": "mg.evidence.sealed_entries/1", "reason": "other", "ids": ["E43"]})");
+    write(work / "schema.json", R"({"schema": "x", "reason": "holdout_sealed", "ids": ["E43"]})");
+    write(work / "noids.json", R"({"schema": "mg.evidence.sealed_entries/1", "reason": "holdout_sealed", "ids": "E43"})");
+    write(work / "badid.json", sealedList("43"));
+    int n = 0;
+    for (const char* bad : {"missing.json", "a-folder.json", "notjson.json", "reason.json", "schema.json", "noids.json", "badid.json"}) {
+        const std::string tag = std::to_string(n++);
+        r = runAllWith(work / bad, "E01", "bad-all-" + tag);
+        check(r.exit == 7 && r.code == "evidence.refused.sealed_list",
+              std::string("run-all refuses with sealed list ") + bad + " (got " + r.code + ")");
+        r = runWith(work / bad, "E01", "bad-one-" + tag);
+        check(r.exit == 7 && r.code == "evidence.refused.sealed_list",
+              std::string("run refuses with sealed list ") + bad + " (got " + r.code + ")");
+        check(absent(work / ("bad-all-" + tag)) && absent(work / ("bad-one-" + tag)), std::string("nothing written: ") + bad);
+    }
+    // the default place under --root: a listed id is sealed; no list there refuses
+    write(root / kSealedListPath, sealedList(R"("E43")"));
+    r = cli({"run-all", "--root", pathToUtf8(root), "--registry", pathToUtf8(root / "registry.json"), "--dev-bin",
+             pathToUtf8(root), "--out", pathToUtf8(work / "def-sealed"), "--status-records", pathToUtf8(rec), "--only", "E43"});
+    check(r.exit == 7 && r.code == "evidence.refused.sealed", "the default list seals E43 (got " + r.code + ")");
+    fs::remove(root / kSealedListPath, ec);
+    r = cli({"run-all", "--root", pathToUtf8(root), "--registry", pathToUtf8(root / "registry.json"), "--dev-bin",
+             pathToUtf8(root), "--out", pathToUtf8(work / "def-missing"), "--status-records", pathToUtf8(rec), "--only", "E01"});
+    check(r.exit == 7 && r.code == "evidence.refused.sealed_list", "no default list refuses (got " + r.code + ")");
+    r = cli({"run", "--entry", "E01", "--root", pathToUtf8(root), "--dry-run", "--out", pathToUtf8(work / "def-one"),
+             "--status-records", pathToUtf8(rec)});
+    check(r.exit == 7 && r.code == "evidence.refused.sealed_list", "no default list refuses run (got " + r.code + ")");
+    check(absent(work / "def-sealed") && absent(work / "def-missing") && absent(work / "def-one"), "nothing written at the default place");
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 3) return 2;
+    if (argc != 3 && argc != 4) return 2;
     const std::string name = argv[1];
     const fs::path work = pathFromUtf8(argv[2]);
     std::error_code ec;
@@ -175,6 +249,7 @@ int main(int argc, char** argv) {
     else if (name == "paid") paid(work);
     else if (name == "single") single(work);
     else if (name == "malformed") malformed(work);
+    else if (name == "list" && argc == 4) list(work, pathFromUtf8(argv[3]));
     else return 2;
     if (failures == 0) std::cout << "status guard " << name << ": OK\n";
     return failures == 0 ? 0 : 1;

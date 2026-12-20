@@ -324,7 +324,9 @@ Outcome runEntryCommand(const Args& a) {
     {
         std::optional<fs::path> named;
         if (auto v = a.value("status-records")) named = resolvePath(pathFromUtf8(*v));
-        guard::refuseSealedOrPaid(guard::loadStatusRecords(root, named), {eid}, "entry " + eid);
+        std::optional<fs::path> sealedList;
+        if (auto v = a.value("sealed-list")) sealedList = resolvePath(pathFromUtf8(*v));
+        guard::refuseSealedOrPaid(guard::loadGuardInputs(root, named, sealedList), {eid}, "entry " + eid);
     }
     const FreezeLoad loaded = loadFreezeEntries(root);
     const FreezeEntry* e = loaded.find(eid);
@@ -779,11 +781,11 @@ std::vector<Command> runCommands() {
     run.schema = kRunSchema;
     run.usage = "--entry Exx [--bin-root DIR [--cleanroom-record FILE] | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST] "
                 "[--out DIR] [--evidence-dir DIR] [--root DIR] [--clock T] [--python EXE] [--runner FILE] "
-                "[--revision REV] [--profile FILE] [--spend-journal FILE] [--status-records FILE] | "
+                "[--revision REV] [--profile FILE] [--spend-journal FILE] [--status-records FILE] [--sealed-list FILE] | "
                 "--entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR] [--python EXE]";
     run.valueOptions = {"entry", "bin-root", "dev-bin", "seeds", "out", "evidence-dir", "root", "clock", "python", "runner", "bin",
                         "revision", "profile", "spend-journal",
-                        "cleanroom-record", "status-records"};
+                        "cleanroom-record", "status-records", "sealed-list"};
     run.flagOptions = {"dry-run", "mock", "use-fallback"};
     run.run = runEntryCommand;
     Command step;

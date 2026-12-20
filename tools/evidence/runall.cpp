@@ -618,11 +618,11 @@ Command runAllCommand() {
     c.schema = kSummarySchema;
     c.usage = "[--root DIR] [--registry FILE] [--out DIR | --resume DIR] [--only Exx] [--bin-root DIR [--cleanroom-record FILE] | --dev-bin DIR] "
               "[--clock T] [--jobs N] [--dry-run] [--rerun-all] [--python EXE] [--runner FILE] [--revision REV] [--profile FILE] "
-              "[--spend-journal FILE] [--status-records FILE]";
+              "[--spend-journal FILE] [--status-records FILE] [--sealed-list FILE]";
     c.valueOptions = {"root", "registry", "out", "only", "bin-root", "dev-bin", "clock", "resume", "jobs", "python",
                       "runner", "test-pause-file", "test-pause-at", "test-probe-cmd", "test-runner",
                       "test-entry-timeout", "cleanroom-record", "revision", "profile", "spend-journal",
-                      "status-records"};
+                      "status-records", "sealed-list"};
     c.flagOptions = {"dry-run", "rerun-all", "test-no-verify"};
     c.run = [](const Args& args) {
         RunAllOptions a;
@@ -690,7 +690,9 @@ Command runAllCommand() {
             // and --resume alike), reading only the status records; no option overrides it.
             std::optional<fs::path> named;
             if (auto v = args.value("status-records")) named = fs::absolute(pathFromUtf8(*v)).lexically_normal();
-            const guard::StatusRecords records = guard::loadStatusRecords(a.root, named);
+            std::optional<fs::path> sealedList;
+            if (auto v = args.value("sealed-list")) sealedList = fs::absolute(pathFromUtf8(*v)).lexically_normal();
+            const guard::StatusRecords records = guard::loadGuardInputs(a.root, named, sealedList);
             std::map<std::string, mg::Json> byId;
             for (const auto& e : reg["entries"].asArray()) byId[e["id"].asString()] = e;
             std::set<std::string> keep;

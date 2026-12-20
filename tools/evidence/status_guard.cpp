@@ -57,6 +57,39 @@ StatusRecords loadStatusRecords(const fs::path& root, const std::optional<fs::pa
     return out;
 }
 
+std::set<std::string> loadSealedList(const fs::path& root, const std::optional<fs::path>& named) {
+    std::error_code ec;
+    const fs::path file = named ? *named : root / pathFromUtf8(kSealedListFile);
+    const std::string name = pathToUtf8(file.filename());
+    auto refuse = [&](const std::string& why) -> void {
+        throw EvidenceError(kExitRefused, "evidence.refused.sealed_list",
+                            "refused: sealed list " + name + " " + why + "; a guarded run needs it (fails closed)");
+    };
+    const auto raw = fs::is_regular_file(file, ec) ? readBytes(file) : std::nullopt;
+    if (!raw) refuse("is missing or unreadable");
+    const auto doc = parseJson(*raw);
+    if (!doc || !doc->isObject()) refuse("is not a JSON object");
+    if (!(*doc)["schema"].isString() || (*doc)["schema"].asString() != kSealedListSchema)
+        refuse(std::string("does not carry schema ") + kSealedListSchema);
+    if (!(*doc)["reason"].isString() || (*doc)["reason"].asString() != "holdout_sealed")
+        refuse("does not carry reason holdout_sealed");
+    if (!(*doc)["ids"].isArray()) refuse("has no ids list");
+    std::set<std::string> ids;
+    for (const auto& v : (*doc)["ids"].asArray()) {
+        if (!v.isString() || v.asString().empty()) refuse("has an id that is not a non-empty string");
+        ids.insert(v.asString());
+    }
+    return ids;
+}
+
+StatusRecords loadGuardInputs(const fs::path& root, const std::optional<fs::path>& namedRecords,
+                              const std::optional<fs::path>& namedSealedList) {
+    const std::set<std::string> sealed = loadSealedList(root, namedSealedList);
+    StatusRecords records = loadStatusRecords(root, namedRecords);
+    for (const auto& id : sealed) records[id].sealed = true;
+    return records;
+}
+
 void refuseSealedOrPaid(const StatusRecords& records, const std::vector<std::string>& ids, const std::string& what) {
     std::vector<std::string> sealed, paid;
     for (const auto& id : ids) {
