@@ -102,10 +102,11 @@ private slots:
         // The armed track records from the reconnected device.
         in->setClock({});
         QVERIFY(rec->start());
+        const auto base = in->messageCount();
         const auto o = rec->originMs();
         mock->inject(midi::live::packShort(0x90, 67, 100), o + 0);
         mock->inject(midi::live::packShort(0x80, 67, 0), o + 250);
-        QTRY_VERIFY(in->messageCount() >= 2);
+        QTRY_COMPARE(in->messageCount(), base + 2);
         QVERIFY(rec->stop());
         QCOMPARE(int(rec->pendingTake().size()), 1);
         QCOMPARE(int(rec->pendingTake()[0].pitch), 67);
