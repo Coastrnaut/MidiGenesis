@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.25)
 # MG-1551 (CAP-0187): `studio lab rank` and `studio lab critique-loop --mode a1` present their results honestly
 # (cmake -P through midigenesis_ws, offline, development fixtures only; no registered song, no holdout).
 #  MODE=profile   (backlog.cap_0187.ac01_weight_profile_named_and_shown): --weight-profile names the profile, shows every
