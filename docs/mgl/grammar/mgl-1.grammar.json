@@ -104,8 +104,8 @@
       "kind": "statement",
       "limits": {},
       "name": "statement",
-      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
-      "rhs": "composition | genre | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch",
+      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
+      "rhs": "composition | genre | style | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch",
       "sentences": [
         "PPQ 480",
         "TEMPO 120"
@@ -152,6 +152,28 @@
       "rhs": "'GENRE' , word",
       "sentences": [
         "GENRE POP"
+      ]
+    },
+    {
+      "ast": "Document",
+      "codes": [
+        "mgl.parse.duplicate_statement",
+        "mgl.parse.expected",
+        "mgl.parse.bad_enum"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.sem.bad_style"
+      ],
+      "kind": "statement",
+      "limits": {
+        "STYLE": "once_per_document"
+      },
+      "name": "style",
+      "note": "MG-1959: the stated style, a free word of 1 to 32 letters, digits or underscores; at most once. It is recorded and changes no note; `mgl validate --brief` compares it with the brief genre.",
+      "rhs": "'STYLE' , word",
+      "sentences": [
+        "STYLE LOFI"
       ]
     },
     {
@@ -1445,13 +1467,13 @@
     "=",
     ".."
   ],
-  "revision": 5,
+  "revision": 6,
   "semantics": "docs/mgl/README.md",
   "start": [
     "document",
     "patch"
   ],
-  "table_sha256": "4fee12811ce90576bd55522cbe8fa6ee264d54b2df41c13f43831c823e7a7b72",
+  "table_sha256": "70ee2783cfdb4d0608126353753b3436c96e9b8d7a5941bde797e57865a34d6f",
   "terminals": [
     {
       "codes": [
