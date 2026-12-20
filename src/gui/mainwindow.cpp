@@ -1387,7 +1387,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         ctx.progress->store(100);
         return QString();
     });
-    connect(jobs_, &JobManager::jobFinished, this, [this, id, result, failCode](int jid, const QString& state) {
+    connect(jobs_, &JobManager::jobFinished, this, [this, id, result, failCode, fallbacks](int jid, const QString& state) {
         if (jid != id) return;
         if (state == "done") doc_->loadSong(*result, tr("Compose"));  // only a completed job touches the document
         QString msg = tr("Compose %1").arg(state);
