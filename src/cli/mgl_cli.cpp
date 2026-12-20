@@ -20,6 +20,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/plan_size.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
@@ -157,6 +158,20 @@ std::optional<std::string> readInput(const std::string& path, int& exitCode) {
     return text.value();
 }
 
+// MG-1709: validate and format apply the plan size limit shared with MCP mgl.validate|format, before reading the plan.
+// A file that is missing or unreadable is left to readInput. Returns false (exit code set) when the plan is refused.
+bool planSizeOk(const std::string& path, int& exitCode) {
+    std::error_code ec;
+    const auto size = std::filesystem::file_size(pathFromUtf8(path), ec);
+    if (ec) return true;
+    if (const auto refusal = mg::core::planSizeRefusal(size)) {
+        std::cerr << "error: " << *refusal << "\n";
+        exitCode = code(CliExit::Validation);
+        return false;
+    }
+    return true;
+}
+
 bool looksLikeJson(const std::string& s) {
     std::size_t i = s.rfind("\xEF\xBB\xBF", 0) == 0 ? 3 : 0;
     while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\r' || s[i] == '\n')) ++i;
@@ -269,6 +284,7 @@ int cmdValidate(const Args& a) {
     if (a.positional.size() != 1) return usage("validate takes exactly one PLAN");
     if (a.has("json") && a.has("value-ranges")) return usage("--value-ranges prints text; leave --json out");
     int ec = 0;
+    if (!planSizeOk(a.positional[0], ec)) return ec;
     auto text = readInput(a.positional[0], ec);
     if (!text) return ec;
     // MG-831 (RP-178 F4-01): the one validation shared with MCP mgl.validate and the studio check: load (text or JSON)
@@ -328,6 +344,7 @@ int cmdFormat(const Args& a) {
     if (a.positional.size() != 1) return usage("format takes exactly one PLAN");
     if (a.has("check") && a.has("out")) return usage("--check and --out cannot be combined");
     int ec = 0;
+    if (!planSizeOk(a.positional[0], ec)) return ec;  // every form (print, --check, --out), before any write
     auto text = readInput(a.positional[0], ec);
     if (!text) return ec;
     auto f = mgl::formatSource(*text, a.has("json") ? mgl::OutputForm::Json : mgl::OutputForm::Text);
