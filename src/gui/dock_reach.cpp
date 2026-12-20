@@ -7,13 +7,28 @@
 #include <QScreen>
 
 namespace mg::gui {
+namespace {
+std::function<QList<QRect>()>& areasOverride() {
+    static std::function<QList<QRect>()> f;
+    return f;
+}
+}  // namespace
+
+void setUsableScreenAreasForTest(std::function<QList<QRect>()> areas) { areasOverride() = std::move(areas); }
+
+QList<QRect> usableScreenAreas() {
+    if (areasOverride()) return areasOverride()();
+    QList<QRect> out;
+    for (const QScreen* s : QGuiApplication::screens())
+        if (s) out.push_back(s->availableGeometry());
+    return out;
+}
 
 bool dockOutOfReach(const QDockWidget* dock) {
     if (!dock || !dock->isFloating()) return false;
     const QRect frame = dock->frameGeometry();
-    const auto screens = QGuiApplication::screens();
-    for (const QScreen* s : screens)
-        if (s && s->availableGeometry().intersects(frame)) return false;
+    for (const QRect& r : usableScreenAreas())
+        if (r.intersects(frame)) return false;
     return true;
 }
 

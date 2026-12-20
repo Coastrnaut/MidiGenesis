@@ -964,16 +964,19 @@ void StudioShell::buildShellDocks() {
     }
     // MG-1658: the audio level of the offline FluidSynth render, drawn beside (never replacing) the Energy curve's MIDI
     // proxies in the same dock.
-    if (auto* energyDock = w_->findChild<QDockWidget*>(QStringLiteral("dockEnergyCurve")); energyDock && energyDock->widget()) {
-        auto* split = new QSplitter(Qt::Horizontal, energyDock);
+    // The splitter goes inside the dock's scroll area, so the dock keeps its small minimum size (MG-402).
+    auto* energyDock = w_->findChild<QDockWidget*>(QStringLiteral("dockEnergyCurve"));
+    if (auto* scroll = energyDock ? qobject_cast<QScrollArea*>(energyDock->widget()) : nullptr; scroll && scroll->widget()) {
+        QWidget* panel = scroll->takeWidget();
+        auto* split = new QSplitter(Qt::Horizontal);
         split->setObjectName(QStringLiteral("energyCurveAudioSplit"));
         split->setChildrenCollapsible(false);
-        split->addWidget(energyDock->widget());
+        split->addWidget(panel);
         split->addWidget(new AudioLevelView(w_->document(), [w = w_]() -> std::shared_ptr<const exporter::SynthBackend> {
             auto* preview = w->instrumentPreview();
             return preview ? preview->backend() : nullptr;
         }, split));
-        energyDock->setWidget(split);
+        scroll->setWidget(split);
     }
     // MG-398: the context inspector over the window's single shared selection (edits through the document).
     inspector_ = new ContextInspectorPanel(w_->document(), &selection_, w_);

@@ -64,19 +64,24 @@ private slots:
         QVERIFY(insp);
         w.showPanel(QStringLiteral("dockInspector"));
         settle(w);
-        // The musician floats the Inspector on a monitor that is gone later, and saves the layout.
+        // The musician floats the Inspector on a second monitor and saves the layout; later that monitor is gone (the
+        // usable screen areas no longer include the panel's place: the offscreen platform has one fixed screen).
         insp->setFloating(true);
-        insp->move(-20000, -20000);
         QCoreApplication::processEvents();
-        QVERIFY(dockOutOfReach(insp));
+        const auto where = [insp] {
+            return QStringLiteral("floating %1 frame %2,%3 %4x%5 visible %6").arg(insp->isFloating()).arg(insp->frameGeometry().x())
+                .arg(insp->frameGeometry().y()).arg(insp->frameGeometry().width()).arg(insp->frameGeometry().height()).arg(insp->isVisible());
+        };
+        QVERIFY2(!dockOutOfReach(insp), qPrintable(where()));  // on the screen while the monitor exists
         shell->saveCurrentLayout();
+        setUsableScreenAreasForTest([] { return QList<QRect>{QRect(100000, 100000, 1280, 720)}; });
         // Another page and back: the saved layout is restored with the Inspector outside every screen.
         QVERIFY(shell->switchTo(Workspace::Compose));
         settle(w);
         QVERIFY(shell->switchTo(Workspace::Edit));
         settle(w);
-        QVERIFY(insp->isFloating());
-        QVERIFY(dockOutOfReach(insp));
+        QVERIFY2(insp->isFloating(), qPrintable(where()));
+        QVERIFY2(dockOutOfReach(insp), qPrintable(where()));
         // The show-panel command brings it back into the window.
         w.showPanel(QStringLiteral("dockInspector"));
         settle(w);
@@ -84,6 +89,7 @@ private slots:
         QVERIFY(!insp->isFloating());
         QVERIFY(!dockOutOfReach(insp));
         QVERIFY(w.statusBar()->currentMessage().contains("outside every screen"));
+        setUsableScreenAreasForTest({});
         // A floating panel that is on a screen keeps its place.
         insp->setFloating(true);
         const QRect screen = QGuiApplication::primaryScreen()->availableGeometry();

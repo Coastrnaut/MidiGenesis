@@ -6,6 +6,7 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QSplitter>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -122,7 +123,9 @@ private slots:
         w.document()->loadSong(fixture(), QStringLiteral("fixture"));
         auto* dock = w.findChild<QDockWidget*>(QStringLiteral("dockEnergyCurve"));
         QVERIFY(dock);
-        auto* split = qobject_cast<QSplitter*>(dock->widget());
+        auto* scroll = qobject_cast<QScrollArea*>(dock->widget());
+        QVERIFY(scroll);
+        auto* split = qobject_cast<QSplitter*>(scroll->widget());
         QVERIFY(split);
         QCOMPARE(split->count(), 2);
         QVERIFY(qobject_cast<EnergyCurvePanel*>(split->widget(0)));  // the MIDI proxies stay, first

@@ -4,7 +4,7 @@
 
 ## Summary
 
-A new small GUI helper `bringDockIntoReach(QMainWindow*, QDockWidget*)` (src/gui/dock_reach.*) docks a floating dock
+A new small GUI helper `bringDockIntoReach(QMainWindow*, QDockWidget*)` (src/gui/dock_reach.*; its usable screen areas can be replaced by tests to simulate a monitor that is gone) docks a floating dock
 whose frame intersects no screen's available geometry (back to its last dock area, or the right side when it has
 none) and reports whether it moved it. `MainWindow::showPanel` calls it right before `show()/raise()` (one line in its
 own MG-1660 block). `StudioShell::resetLayout` removes the edit-splitter key only when the current workspace is Edit.
