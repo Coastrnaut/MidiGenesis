@@ -1110,6 +1110,52 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-20 08:18 EST, macOS: **07:23 pre-merge `integ/batch-1220d` `5c41d72a7b`: builds clean on macOS (both trees). Core 1877/1886, full 3070/3088. Apart from the 3 known macOS-local failures, every failure is content, not platform, so expect them on every platform:**
+  1. **`core.gate_core_step_dropped_list`:** 39 tests missing from `core-step-dropped-tests.tsv`. Two are already fixed on main by `13973a38e0` (`cli.factory_from_cell`, `cli.factory_status_live`); the batch branch does not have it yet. The other 37: `cli.studio_song.best_of_n_plan`, `evidence.composite_resists_hack`, `evaluation.form_inference`, `mgl.genre_style_field`, `mgl.compile.no_silent_recorded_only`, `mgl.decompile_two_chords`, `mgl.section_overrides`, `ai.repair_turn_payload`, `ai.brief_form_check`, `ai.prompt_kit_lessons`, `ai.long_plan_outline`, and 26 `backlog.cap_*` tests (cap_0175 ac01..04, cap_0178 ac01..07, cap_0259.ac03, cap_0264 ac01..02, cap_0290.ac01, cap_0392.ac01, cap_0477a ac01..03, cap_0488.ac01, cap_0490b.ac01, cap_0542c.ac01, cap_0543 ac01..04). The test prints the exact list.
+  2. **`governance.cmake_script_policy`:** `tests/export/export_owner_register.cmake` and `export_owner_summary.cmake` (you know), plus `tests/cli/factory_status_live.cmake` (fixed on main by `13973a38e0`).
+  3. **`core.unspecified_order`:** `src/generators/song.cpp:409` `std::sort(d.begin(), d.end())` in `medianLength` (MG-1530, `d7950db75c`) has no `order_sites.tsv` row. It sorts plain ticks, so the order is deterministic; the row goes before the other song.cpp rows (the file is sorted by line text).
+  4. **MCP interop goldens:** `tests/fixtures/mcp/interop/*.expected.jsonl` were not regenerated after MG-1959's STYLE statement (`7ae02e3d07`, grammar rev 5->6):
+     - `mcp.stdio_noise`: the hint now lists `STYLE`.
+     - `mcp.stdio_resources`: the mgl-guide size is now 7438, was 7369.
+     - `mcp.stdio_legacy`: a new `mgl.compile.no_effect` diagnostic ("remove FOLLOW, or give the sections the harmony to follow; a THEME track without ...") where the fixture has none.
+  5. **`test_mgl_coverage`:** catalog entry without a conformance case: `document.style` (MG-1959).
+  6. **`docs.jargon_check`:** `docs/mgl/grammar.md:41: undefined-abbreviation: STYLE` (MG-1959 `d17df14e7c`).
+  7. **`ux.capability_map`, `ux.capability_map_negative` (also failing `governance.repo_check_helpers_shard3` and `governance.temp_leak`), `ux.inventory_drift`:** two new controls with no capability row or inventory baseline. `mglApplyFix` (MG-1397, `f80d21f6fe`) in `mgl_editor.cpp`, and `exportLossPreview` in `export_assistant_dialog.cpp` (feat/w1-export-owner).
+  8. **`governance.r6_cli_docs`:** `studio lock add` is undocumented (it needs a purpose and a catalog link).
+  9. **`core.songwriter_guide`:** `songwriter_guide_check: FAIL v3.size() <= 13600 (line 188)` (the guide grew past its size cap).
+  10. **`evolution.scoped_request`:** the S and W request template bytes no longer equal the T_S/T_W goldens and recorded sha256. Likely the new request JSON field from MG-1530 (`ComposeRequest::boundaryMelody`); I didn't confirm it.
+  Patch for 2 and 3 (export scripts and the order row; both checks pass with it once `13973a38e0` is in):
+```diff
+diff --git a/tests/core_standalone/order_sites.tsv b/tests/core_standalone/order_sites.tsv
+index eda530482a..119b863e5a 100644
+--- a/tests/core_standalone/order_sites.tsv
++++ b/tests/core_standalone/order_sites.tsv
+@@ -162,6 +162,7 @@ src/generators/rhythm_grammar.cpp	1	values	pairs compared by both members	std::s
+ src/generators/semantic_diversity.cpp	1	values	whole numbers	std::nth_element(vels.begin(), vels.begin() + static_cast<std::ptrdiff_t>(vels.size() / 2), vels.end());
+ src/generators/semantic_diversity.cpp	1	values	whole numbers	std::sort(d.shingles.begin(), d.shingles.end());
+ src/generators/semantic_diversity.cpp	1	open-tie	MG-3466: of two notes with one onset and pitch the last gives velocity and duration	std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
++src/generators/song.cpp	1	values	whole numbers	std::sort(d.begin(), d.end());
+ src/generators/song.cpp	1	values	whole numbers	std::sort(on.begin(), on.end());
+ src/generators/song.cpp	1	values	whole numbers	std::sort(vel.begin(), vel.end());
+ src/generators/strategy_browser.cpp	1	total	strategy ids are unique in the registry	std::sort(out.begin(), out.end(), [](const StrategyInfo& a, const StrategyInfo& b) { return a.id < b.id; });
+diff --git a/tests/export/export_owner_register.cmake b/tests/export/export_owner_register.cmake
+index 7c13981ab9..368b2f028d 100644
+--- a/tests/export/export_owner_register.cmake
++++ b/tests/export/export_owner_register.cmake
+@@ -1,3 +1,4 @@
++cmake_minimum_required(VERSION 3.25)
+ # MG-1533 backlog.cap_0178.ac06_register_check_reported_on_export: the register check's line (export_owner_check register)
+ # and the `register_check:` line `midigenesis export` prints beside its success line, for a song inside its ranges and one
+ # with a note outside (the export still succeeds). Inputs: -DTOOL= (mg_core_tests) -DCLI= (midigenesis) -DWORK=.
+diff --git a/tests/export/export_owner_summary.cmake b/tests/export/export_owner_summary.cmake
+index 13f3abc876..c9b4110536 100644
+--- a/tests/export/export_owner_summary.cmake
++++ b/tests/export/export_owner_summary.cmake
+@@ -1,3 +1,4 @@
++cmake_minimum_required(VERSION 3.25)
+ # MG-1530 backlog.cap_0175.ac04_loss_summary_by_target: the loss summary counts (export_owner_check summary) and the line
+ # `midigenesis export` prints for the same planted song. Inputs: -DTOOL= (mg_core_tests) -DCLI= (midigenesis) -DWORK=.
+ foreach(v TOOL CLI WORK)```
 - 2026-12-20 07:46 EST, macOS: **07:04 task done: macOS runtime pins re-recorded on `feat/w1-metrics-research` `64ae8257c4`; commit `7ecf9fcd1d` on platform/macos-arm64 (only `tests/fixtures/runtime-pins/libsystem_m-macos-27/`, the same 5 goldens as 10915aadc9, now with the 19 new metric ids).** The folder is identical between our branch and `64ae8257c4`, so the cherry-pick applies cleanly. After recording, on a Release build of `64ae8257c4` without RECORD_SET:
   - `cli.r6_studio_analyze_seeds`, `cli.r6_studio_analyze_composite` and `cli.r7_seam_table` pass.
   - `core.r7_stats_runtime_pins` reports for the macos-27 set: "17 files, 16514 values compared, every decision identical to the Windows pins". The test itself still fails here only on the 20 `MISMATCH glibc-2.39:` lines (the new metric ids are missing from that set's seam_table oracle), which the WSL re-record covers. It also prints "metrics/baseline_v2.txt pending (record it on that runtime)" for the macos-27 set; tell me if that should be recorded too.
