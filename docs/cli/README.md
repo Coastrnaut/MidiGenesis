@@ -683,7 +683,12 @@ nothing changes: typed `factory usage` readings only. The Qt-free `midigenesis` 
 only weekly figures (plans without a five-hour window: no "Current session" line at all) is a valid reading: the
 five-hour figure is recorded as not reported (`five_hour_percent` null, `five_hour_reported` false) and the five-hour
 pause does not apply, while the 79% weekly stop does; a report without the all-models weekly figure, or with a session
-line that cannot be read, still pauses. The studio's factory view writes such a reading to the run's `usage.json` the
+line that cannot be read, still pauses. When a report cannot be read (MG-3773), the runner keeps the text it received
+as `usage-raw-<at>.txt` beside `usage-log.jsonl` (at most 64 KiB, e-mail addresses shown as `[email]` and token-shaped
+strings as `[token]`), names it in that log line (`raw_file`), tries once more after 3 seconds, and only then pauses
+with `factory.usage_unknown`, the pause message naming the kept file. An API-key refusal is not retried. Reads of the
+report on one machine take turns (a lock file in the temporary folder), so two runs reading at once both get readings.
+The studio's own readings keep no text. The studio's factory view writes such a reading to the run's `usage.json` the
 same way (MG-3770), and the runner reads a typed `usage.json` with `five_hour_reported` false as weekly-only.
 
 `--gate-ref TEXT` on `factory run`, `rerun` and `interleave` (MG-3771; 1-200 characters, one line) names the gate record
