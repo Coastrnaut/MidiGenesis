@@ -1047,9 +1047,14 @@ int notMeasuredCase() {
     const auto av = tg::metricValues(v1.song), ev = tg::metricValues(emptied.song);
     std::string gone;
     double goneV = 0;
+    auto inTerms = [&](const std::string& id) {
+        for (const auto& t : terms.asArray())
+            if (t["metric"].asString() == id) return true;
+        return false;
+    };
     for (const auto& [id, m] : av) {
         const auto it = ev.find(id);
-        if (!m.unknown && std::isfinite(m.value) && (it == ev.end() || it->second.unknown)) {
+        if (!m.unknown && std::isfinite(m.value) && (it == ev.end() || it->second.unknown) && !inTerms(id)) {
             gone = id, goneV = m.value;
             break;
         }

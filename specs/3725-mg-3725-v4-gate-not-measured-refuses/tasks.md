@@ -23,7 +23,7 @@
 ## Phase 5: User Story 3 - score, v1 and editGates unchanged (P1)
 
 - [X] T006 [US3] In the `not_measured` case: v1 rows keep not_measured; `scoreTarget` keeps not_measured rows; `editGates` keeps not_measured rows
-- [ ] T007 [US3] v1 165 `target score` before/after identical, in the combined §9 rerun record (MidiGenesis-tmp/chart2/s9-remedy-<sha>.md)
+- [X] T007 [US3] v1 165 `target score` before/after identical, in the combined §9 rerun record (MidiGenesis-tmp/chart2/s9-remedy-<sha>.md). Done 2026-12-19 against main's gated drop build-proto-b07ee67c20: 165/165 `target score` outputs byte-equal with lock and lock-r2 RnB rules; v1 165 median 0.870, 114 below 0.90 (MidiGenesis-tmp/relock-3725/identity.json)
 
 ## Phase 6: Polish
 
@@ -35,11 +35,11 @@
 **Goal**: gate terms follow the parent; unknown terms named on both sides; no-op CHART bit-equal.
 **Independent test**: `analysis.gate_not_measured_refuses` cases a, b, c and the no-op equality.
 
-- [ ] T010 [US2] In src/analysis/v4_target.cpp parentRows, judge each gate term by what the parent and the edit can measure: both unknown → not applied, named; parent known and edit unknown → row status not_measured (refused on the v4 side as `gate_term_not_measured`), named; parent unknown and edit known → edit's own band, outside → moved entry kind "outside the band (not measured in the parent)"; GateRow gains the named list and gateJson writes it as the row's `not_measured` key only when set ({metric, v1}, v1 null when the parent cannot measure it)
-- [ ] T011 [US2] In src/analysis/v4_target.cpp, songJson names the v1 side's unknown gate terms only when checkTarget asks (target score bytes unchanged)
-- [ ] T012 [US3] In src/analysis/v4_target.cpp creditFamilies (MG-3724), use the parent's GRADED when every credited family value equals the parent's (FR-008)
+- [X] T010 [US2] In src/analysis/v4_target.cpp parentRows, judge each gate term by what the parent and the edit can measure: both unknown → not applied, named; parent known and edit unknown → row status not_measured (refused on the v4 side as `gate_term_not_measured`), named; parent unknown and edit known → edit's own band, outside → moved entry kind "outside the band (not measured in the parent)"; GateRow gains the named list and gateJson writes it as the row's `not_measured` key only when set ({metric, v1}, v1 null when the parent cannot measure it)
+- [X] T011 [US2] In src/analysis/v4_target.cpp, songJson names the v1 side's unknown gate terms only when checkTarget asks (target score bytes unchanged)
+- [X] T012 [US3] In src/analysis/v4_target.cpp creditFamilies (MG-3724), use the parent's GRADED when every credited family value equals the parent's (FR-008)
 - [ ] T013 [US2] In tests/analysis/v4_target_check.cpp notMeasuredCase: case a (unknown in both: no refusal, named on v1 and v4, same row status, v4 chart == v1 chart bit for bit, score has no key), case b (lost in the edit: `gate_term_not_measured`, named), case c (unknown in the parent: out of band fails as gate_term, in band passes); hook-before-gate_term order kept
-- [ ] T014 [US2] Real-title check: a no-op `target check` of a funk title with development.transformation_diversity unknown, with the lock-r2 rules (MidiGenesis-tmp/chart2/lock-r2/chart2-rnb.json, read-only, `--genre funk`), names the term on both sides, has no `_not_measured` reason and v4 chart == v1 chart; output kept outside the repository
+- [X] T014 [US2] Real-title check: a no-op `target check` of a funk title with development.transformation_diversity unknown, with the lock-r2 rules (MidiGenesis-tmp/chart2/lock-r2/chart2-rnb.json, read-only, `--genre funk`), names the term on both sides, has no `_not_measured` reason and v4 chart == v1 chart; output kept outside the repository. Done: 114 and 139 name development.transformation_diversity on both sides, v4 gate_term pass, no refusal, no-op v4 CHART == v1 CHART (139 was 2e-16 apart on the lock-r2 binary); the 165 no-op checks are graded bit-equal 165/165 and name terms identically on both sides (MidiGenesis-tmp/relock-3725/identity.json)
 
 ## Dependencies
 
