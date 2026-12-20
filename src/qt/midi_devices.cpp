@@ -218,16 +218,22 @@ Status MidiInputService::choose(const QString& name) {
     closePort();
     count_ = 0;
     last_.reset();
+    if (name != name_) latency_.clear();  // MG-1434: the measurement belongs to one device name
     name_ = name;
-    if (!port_) {
-        setState(State::Failed, QStringLiteral("midi.no_port"));
-        return Status::fail("midi.no_port", "no MIDI input interface is available");
+    reconnects_ = 0;
+    auto st = openChosen();
+    if (!st) {
+        setState(State::Failed, QString::fromStdString(st.error().code));
+        return st;
     }
-    const int index = devices().indexOf(name);
-    if (index < 0) {
-        setState(State::Failed, QStringLiteral("midi.device_missing"));
-        return Status::fail("midi.device_missing", "the MIDI input device '" + name.toStdString() + "' is not connected");
-    }
+    setState(State::Connected, QString());
+    return okStatus();
+}
+
+Status MidiInputService::openChosen() {
+    if (!port_) return Status::fail("midi.no_port", "no MIDI input interface is available");
+    const int index = devices().indexOf(name_);
+    if (index < 0) return Status::fail("midi.device_missing", "the MIDI input device '" + name_.toStdString() + "' is not connected");
     const quint64 gen = generation_;
     // Driver threads only post; the service handles everything on its own thread (generation-checked).
     auto st = port_->open(
@@ -238,29 +244,53 @@ Status MidiInputService::choose(const QString& name) {
         [this, gen](const QString& reason) {
             QMetaObject::invokeMethod(this, [this, gen, reason] { onPortClosed(gen, reason); }, Qt::QueuedConnection);
         });
-    if (!st) {
-        setState(State::Failed, QString::fromStdString(st.error().code));
-        return st;
-    }
+    if (!st) return st;
     opened_.start();  // midiInStart has just run: same zero as the driver timestamps
     presence_.start();
-    setState(State::Connected, QString());
     return okStatus();
+}
+
+void MidiInputService::becomeLost(const QString& reason) {
+    closePort();
+    setState(State::Lost, reason);
+    if (reconnect_) presence_.start();  // MG-1434: keep looking for the same name
+}
+
+void MidiInputService::setReconnectSameName(bool on) {
+    reconnect_ = on;
+    if (state_ != State::Lost) return;
+    if (on) presence_.start();
+    else presence_.stop();
 }
 
 void MidiInputService::turnOff() {
     closePort();
     name_.clear();
+    latency_.clear();
+    reconnects_ = 0;
     count_ = 0;
     last_.reset();
     setState(State::Off, QString());
 }
 
 void MidiInputService::checkPresence() {
+    if (state_ == State::Lost && reconnect_ && !name_.isEmpty()) {
+        // MG-1434: only the very name the musician chose ("Keys A (2)" is another device); a failure stays Lost and
+        // the next check tries again.
+        if (!devices().contains(name_)) return;
+        auto st = openChosen();
+        if (!st) {
+            reason_ = QString::fromStdString(st.error().code);
+            presence_.start();
+            return;
+        }
+        ++reconnects_;
+        setState(State::Connected, QStringLiteral("reconnected"));
+        return;
+    }
     if (state_ != State::Connected) return;
     if (devices().contains(name_)) return;
-    closePort();
-    setState(State::Lost, QStringLiteral("disconnected"));
+    becomeLost(QStringLiteral("disconnected"));
 }
 
 void MidiInputService::onPortMessage(quint64 generation, std::uint32_t packed, std::int64_t timeMs) {
@@ -269,13 +299,29 @@ void MidiInputService::onPortMessage(quint64 generation, std::uint32_t packed, s
     if (!m) return;  // system or malformed messages are ignored
     ++count_;
     last_ = *m;
+    // MG-1434: delay from the driver timestamp to handling here, in the driver's time base.
+    const std::int64_t now = clock_ ? clock_() : (opened_.isValid() ? opened_.elapsed() : timeMs);
+    latency_.push_back(static_cast<int>(std::clamp<std::int64_t>(now - timeMs, 0, 60000)));
+    while (latency_.size() > static_cast<size_t>(kLatencySamples)) latency_.pop_front();
     emit messageReceived(*m);
 }
 
 void MidiInputService::onPortClosed(quint64 generation, const QString& reason) {
     if (generation != generation_ || state_ != State::Connected) return;
-    closePort();
-    setState(State::Lost, reason.isEmpty() ? QStringLiteral("disconnected") : reason);
+    becomeLost(reason.isEmpty() ? QStringLiteral("disconnected") : reason);
+}
+
+std::optional<int> MidiInputService::inputLatencyMs() const {
+    if (latency_.empty()) return std::nullopt;
+    std::vector<int> v(latency_.begin(), latency_.end());
+    const size_t mid = (v.size() - 1) / 2;  // lower median
+    std::nth_element(v.begin(), v.begin() + static_cast<std::ptrdiff_t>(mid), v.end());
+    return v[mid];
+}
+
+QString MidiInputService::latencyText() const {
+    const auto ms = inputLatencyMs();
+    return ms ? tr("input latency %1 ms, measured").arg(*ms) : tr("input latency not measured yet");
 }
 
 QString MidiInputService::statusText() const {
