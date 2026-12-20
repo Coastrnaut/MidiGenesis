@@ -3,7 +3,7 @@
 - `RegionLock::aspect` (std::string, default "all"). `validateRegionLock`: `region.bad_aspect` ("the lock protects
   everything, time or edits") for values other than all/time/edit, and when aspect != all and kinds != notes
   ("time and edit locks protect notes only").
-- `regionLockJson`: adds `"aspect"` after `"end"`... in key order of the canonical JSON object only when not "all".
+- `regionLockJson`: adds the key `"aspect"` (in the JSON writer's canonical key order) only when it is not "all".
   `lockFromJson` accepts 7 fields, or 8 with "aspect".
 - `regionMaterialChanged` / `regionLockViolations`: as the data model; `region:<id>` keys unchanged.
 - `describeLockViolations`: "(time lock; reason: ...)" / "(edit lock; reason: ...)".
