@@ -25,7 +25,7 @@
 ## Phase 4: Polish
 
 - [X] T009 Register `backlog.cap_0237.ac01_audio_level_per_bar` = `mg_studio_tests test_audio_level levelsPerBar viewBesideEnergyCurve refusesWithoutSoundFont` (RESOURCE_LOCK qt-offscreen, TIMEOUT 300, offscreen ENVIRONMENT) in tests/qt/CMakeLists.txt
-- [ ] T010 Reconfigure, build `mg_studio_tests` through the build token, run `backlog\.cap_0237\.ac01|test_energy_curve` offscreen through the test token; pass
+- [X] T010 Reconfigure, build `mg_studio_tests` through the build token, run `backlog\.cap_0237\.ac01|test_energy_curve` offscreen through the test token; pass
 
 ## Dependencies
 
