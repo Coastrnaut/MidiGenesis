@@ -49,6 +49,7 @@ public:
     QLabel* stateLabel() const { return state_; }
     QLabel* progressLabel() const { return progress_; }
     QLabel* saveLabel() const { return save_; }
+    QLabel* adherenceCardLabel() const { return card_; }  // MG-3780
     const mg::shell::FirstSongFlow& flow() const { return flow_; }
     mg::shell::SimpleSettings settings() const;  // explicit settings only (unset = from the description)
     // MG-3589 T010: when Claude Code is the chosen AI (a verb backend is installed), Create hands the description to this
@@ -110,6 +111,7 @@ private:
     QString lastState_;
     QLabel* progress_;
     QLabel* save_;
+    QLabel* card_ = nullptr;  // MG-3780 adherence card
     QTimer* poll_;
     std::uint64_t seed_ = 1;
     QString refusal_;
@@ -119,6 +121,7 @@ private:
     void briefChanged();
     void jobFinished(int id, const QString& state);
     void refresh();
+    void updateCard();  // MG-3780
     void perform(const std::string& id);
     bool guideConnected_ = false;
 };

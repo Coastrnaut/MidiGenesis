@@ -330,6 +330,13 @@ public:
     // MG-1696 AC-1: per-section engine fallback lines of the last completed compose job (shell::fallbackNoticeLines);
     // empty when it had none, or when the last compose job failed or was cancelled.
     QStringList fallbackNotices() const { return fallbackNotices_; }
+    // MG-3780: the class id of the last failed compose job ("" after a success or a cancel).
+    QString lastGenerationFailure() const { return lastGenerationFailure_; }
+    // The one path every studio compose job takes (dialog, Simple page, AI routes); public so the MG-3780 failure-class
+    // test can end a job with a chosen failure code. MG-1696: `fallbacks`, when given, is filled by `fn` with the
+    // compose report's fallback lines; the window announces them when the job completes.
+    using FallbackLines = std::shared_ptr<std::vector<std::string>>;
+    int startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks = {});
 
 signals:
     void providerJobsChanged();  // MG-397: a provider-backed job was started or finished
@@ -349,6 +356,7 @@ private:
     void postMemoryNotice(const QString& text);
     QStringList memoryNotices_;
     QStringList fallbackNotices_;
+    QString lastGenerationFailure_;
     QString lastHistoryNotice_;
     std::size_t renderRefused_ = 0;
     // MG-171/MG-486: the user's affirmative answer for this exact destination and model (existing grant, or the consent
@@ -453,10 +461,6 @@ private:
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
     void indexInLibrary(const QString& path, const QString& status);
-    // MG-1696: `fallbacks`, when given, is filled by `fn` with the compose report's fallback lines; the window announces
-    // them when the job completes.
-    using FallbackLines = std::shared_ptr<std::vector<std::string>>;
-    int startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks = {});
     // MG-397: startComposeJob for a provider-backed job; the id is tracked for the header's provider job count.
     int startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks = {});
     std::set<int> providerJobs_;

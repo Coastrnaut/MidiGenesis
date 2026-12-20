@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "midigenesis/shell/fallback_notice.h"
+#include "midigenesis/shell/generation_failure.h"
 #include "midigenesis/shell/recovery.h"
 #include "recovery_prompt.h"
 #include "level_presenter.h"
@@ -1373,19 +1374,34 @@ QString MainWindow::statusText() const { return statusBar()->currentMessage(); }
 
 int MainWindow::startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks) {
     auto result = std::make_shared<Composition>();
-    int id = jobs_->start(name, [fn = std::move(fn), result](JobContext ctx) -> QString {
+    auto failCode = std::make_shared<std::string>();  // MG-3780: the failed job's stable code (written before the job ends)
+    int id = jobs_->start(name, [fn = std::move(fn), result, failCode](JobContext ctx) -> QString {
         ctx.progress->store(5);
         auto c = fn(ctx);
         if (ctx.cancel->load()) return "cancelled";
-        if (!c) return QString::fromStdString(c.error().message);
+        if (!c) {
+            *failCode = c.error().code;
+            return QString::fromStdString(c.error().message);
+        }
         *result = c.value();
         ctx.progress->store(100);
         return QString();
     });
-    connect(jobs_, &JobManager::jobFinished, this, [this, id, result](int jid, const QString& state) {
+    connect(jobs_, &JobManager::jobFinished, this, [this, id, result, failCode](int jid, const QString& state) {
         if (jid != id) return;
         if (state == "done") doc_->loadSong(*result, tr("Compose"));  // only a completed job touches the document
         QString msg = tr("Compose %1").arg(state);
+        // MG-3780 (MG-1696 AC-2): a failed generation shows one class from the closed list and its advice (never a resend).
+        lastGenerationFailure_.clear();
+        if (state != QLatin1String("done") && state != QLatin1String("cancelled")) {
+            const auto f = mg::shell::classifyGenerationFailure(*failCode);
+            lastGenerationFailure_ = QString::fromStdString(f.id);
+            const std::string text = mg::shell::generationFailureText(f);
+            msg = tr("Compose failed - %1").arg(QString::fromStdString(text));
+            if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
+            statusBar()->showMessage(msg);
+            return;
+        }
         auto prov = result->metadata.find("planProvenance");
         if (state == "done" && prov != result->metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
         // MG-1696 AC-1: a section written by a fallback engine is announced per section, never played silently.
