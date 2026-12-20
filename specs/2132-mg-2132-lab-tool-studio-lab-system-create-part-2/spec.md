@@ -73,6 +73,10 @@ below a groove on one scale, and the shortlist holds the best of each class.
   grooves, the same-strategy rule and the new `rankClass`/`deadZones` report fields change the lab report. The committed
   cycle fixtures that change (drum cycles, and any cycle with dead zones or equal-valued same-strategy entries) are
   re-recorded in the same commit and listed in the hand-back; reviews and promoted presets are kept valid.
+- Q: What happens to a review or promoted preset whose candidate leaves a shortlist? → A: Promoted presets must still
+  reproduce (catalog.discovery_lab). A promoted candidate that leaves its shortlist is a blocker reported to the lead,
+  never silently dropped; a rejected or noted candidate that leaves it has its review decision removed with a note in
+  the re-recording commit.
 
 ## Requirements *(mandatory)*
 
