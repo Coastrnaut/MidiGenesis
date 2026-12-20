@@ -35,6 +35,11 @@ Autonomous defaults (reversible decisions; nobody was asked).
   refused (`attempt_ledger.duplicate`); a new status for the same attempt (started, then finished) is a new line.
 - Q: Why not the existing name `attempts.jsonl`? → A: That name belongs to the run journal of `mg_evidence run` and `kit
   run`, whose format is fixed; the stage ledger is a separate file so neither changes.
+- Q: What may the free-text note hold? → A: At most 500 characters of one line; a note that looks like a secret (the
+  runner's existing secret scan) is refused (`attempt_ledger.secret`), so no key ever lands in the ledger.
+- Q: Which backend values are allowed? → A: api, cli or none (default none).
+- Q: Which exit codes? → A: 0 written or listed, 2 usage, 3 unreadable or unwritable file, 7 refused (damaged,
+  duplicate, order, secret) with nothing written.
 
 ## User Scenarios & Testing *(mandatory)*
 
