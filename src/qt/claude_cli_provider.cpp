@@ -22,10 +22,11 @@ std::string argvSha256(const std::vector<std::string>& args) {
     return QCryptographicHash::hash(joined, QCryptographicHash::Sha256).toHex().toStdString();
 }
 
-// The fixed isolation flags of research amendment v2 section 3 (owner Q8), as they appear on every command line.
+// The fixed isolation flags of research amendment v2 section 3 (owner Q8), as they appear on every command line; the
+// --settings value carries the built-in plugins switched off (MG-3768).
 const std::vector<std::string>& isolationFlags() {
     static const std::vector<std::string> flags = {
-        "--tools \"\"", "--setting-sources project,local", "--settings {\"disableAllHooks\":true}", "--disable-slash-commands",
+        "--tools \"\"", "--setting-sources project,local", "--settings " + ai::cliSettingsJson(), "--disable-slash-commands",
         "--disallowedTools Skill,Agent", "--permission-mode dontAsk", "--no-session-persistence", "--strict-mcp-config",
         "--verbose", "--include-hook-events"};
     return flags;
