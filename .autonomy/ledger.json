@@ -191424,9 +191424,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3770",
+      "name": "Studio factory view: weekly-only usage readings recorded as five-hour not reported",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3769"
+      ],
+      "slug": "mg-3770-studio-weekly-only-usage",
+      "spec_path": "specs/3770-mg-3770-studio-weekly-only-usage",
+      "scope": "src/gui/factory_ask_view.cpp copies reader readings into usage.json; for a weekly-only report it writes five_hour 0. It records five_hour_percent null and five_hour_reported false instead, matching the runner (MG-3769 FR-013)",
+      "acceptance": "AC-1: a planted weekly-only reading in the studio factory view writes usage.json with five_hour_percent null and five_hour_reported false; AC-2: a reading with a session figure is unchanged byte for byte; AC-3: the runner reads the file as not reported and applies only the weekly stop",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T05:02:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-20 under decision 322: found by the MG-3769 agent."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T04:35:34+00:00",
+  "updated_utc": "2026-12-20T05:03:03+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -191642,7 +191670,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2483,
+    "count": 2484,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
