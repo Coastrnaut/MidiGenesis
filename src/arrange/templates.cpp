@@ -177,6 +177,9 @@ std::string TemplateAdaptation::text() const {
     std::ostringstream os;
     os << "Alternative from template '" << templateName << "' (" << templateId << "): " << totalBars << " bars, about "
        << fixed2(minutes) << " min at the song tempo. The open song is not changed.\n";
+    // MG-2394: what the alternative keeps from the song (its preset first).
+    os << "Kept from the song: preset " << kept.preset << ", key " << kept.key << ", tempo " << kept.tempoBpm << " BPM, metre "
+       << kept.meterNumerator << "/" << kept.meterDenominator << ", instruments of " << kept.tracks << (kept.tracks == 1 ? " track" : " tracks") << "\n";
     for (std::size_t i = 0; i < sections.size(); ++i) {
         const auto& m = sections[i];
         os << (i + 1) << ". " << m.label << " (" << m.type << ", " << bars1(m.startBar, m.bars) << ") <- ";
@@ -462,6 +465,17 @@ Result<TemplateAdaptation> adaptToTemplate(const Composition& song, const gen::A
     if (song.metadata.count("mgl.plan")) a.notices.push_back("the stored plan describes the original arrangement and is not carried into the alternative");
     if (!options.applyRoles) a.notices.push_back("role filtering is off: every track plays in every section");
     a.lockViolations = brokenLocks(song, r);
+    {  // MG-2394: the kept features, read from the song (the alternative starts as its copy)
+        static const char* const names[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+        if (auto it = song.metadata.find("preset"); it != song.metadata.end() && !it->second.empty()) a.kept.preset = it->second;
+        const KeySignature k0 = keyAt(song.key, song.keyChanges, 0);
+        a.kept.key = std::string(names[((k0.tonic % 12) + 12) % 12]) + " " + k0.scale;
+        const std::uint32_t micros = song.timeMap.microsAt(0);
+        a.kept.tempoBpm = micros > 0 ? static_cast<int>(std::lround(60000000.0 / static_cast<double>(micros))) : 120;
+        a.kept.meterNumerator = m0.numerator;
+        a.kept.meterDenominator = m0.denominator;
+        a.kept.tracks = static_cast<int>(song.tracks.size());
+    }
     return a;
 }
 

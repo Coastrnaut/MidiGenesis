@@ -65,6 +65,13 @@ mg_apply_flags(arrangement_templates_check)
 add_test(NAME core.arrangement_templates COMMAND mg_core_tests arrangement_templates_check)
 set_tests_properties(core.arrangement_templates PROPERTIES PASS_REGULAR_EXPRESSION "arrangement_templates_check: OK" TIMEOUT 300)
 
+# MG-2394 (backlog.r8_121.ac01, extends MG-244): the form-template preview names what the song keeps, its preset first.
+mg_test_program(mg_core_tests mg2394_template_keeps_preset_check core_standalone/mg2394_template_keeps_preset_check.cpp)
+target_link_libraries(mg2394_template_keeps_preset_check PRIVATE mg_core)
+mg_apply_flags(mg2394_template_keeps_preset_check)
+add_test(NAME backlog.r8_121.ac01 COMMAND mg_core_tests mg2394_template_keeps_preset_check)
+set_tests_properties(backlog.r8_121.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2394_template_keeps_preset_check: OK" TIMEOUT 300)
+
 # MG-443: region locks - model and limits, exact-bound matrix (notes by sounding interval, controls by tick, chords),
 # kinds and track scoping, exemption, malformed fail-closed, unchanged summaries without locks, workspace: agents refused
 # inside / accepted outside, agents cannot change locks, person lock changes, reopen and restore, .mgproj round-trip.
