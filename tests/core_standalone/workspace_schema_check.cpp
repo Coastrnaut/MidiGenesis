@@ -148,15 +148,15 @@ int checkNegativeDdl() {
 
 int checkMigrationPlanning() {
     auto from0 = planMigrations(0);
-    CHECK(from0.ok() && from0->size() == 10 && from0->front().version == 1 && from0->back().version == 10);
-    // Each workspace version upgrades with every later migration, up to 0010 (MG-645 build provenance per revision).
-    for (int v = 1; v <= 9; ++v) {
+    CHECK(from0.ok() && from0->size() == 11 && from0->front().version == 1 && from0->back().version == 11);
+    // Each workspace version upgrades with every later migration, up to 0011 (MG-1718 provider audit hash chain).
+    for (int v = 1; v <= 10; ++v) {
         auto from = planMigrations(v);
-        CHECK(from.ok() && from->size() == static_cast<std::size_t>(10 - v) && from->front().version == v + 1 && from->back().version == 10);
+        CHECK(from.ok() && from->size() == static_cast<std::size_t>(11 - v) && from->front().version == v + 1 && from->back().version == 11);
     }
-    auto from10 = planMigrations(10);
-    CHECK(from10.ok() && from10->empty());
-    CHECK(planMigrations(11).error().code == "ws.schema.newer");
+    auto from11 = planMigrations(11);
+    CHECK(from11.ok() && from11->empty());
+    CHECK(planMigrations(12).error().code == "ws.schema.newer");
     CHECK(planMigrations(-1).error().code == "ws.schema.version");
     CHECK(std::string(kMinSqliteVersion) == "3.37.0");
     return 0;
