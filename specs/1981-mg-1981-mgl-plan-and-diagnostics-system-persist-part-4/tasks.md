@@ -22,7 +22,7 @@
 ## Phase 4: Polish
 
 - [X] T006 Note the rule in the transaction header comment (include/midigenesis/mgl/transaction.h, adjust_track)
-- [ ] T007 Build mg_core_tests and run `mgl.instrument_name_follows_program` plus the transaction and orchestrator tests (`mgl\.|orch|orchestrat`) through the test token
+- [X] T007 Build mg_core_tests and run `mgl.instrument_name_follows_program` plus the transaction and orchestrator tests (`mgl\.|orch|orchestrat`) through the test token
 
 ## Dependencies
 
