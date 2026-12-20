@@ -17,7 +17,7 @@ person or a model wrote it, and a later edit by another author changes only the 
 Answered with documented, reversible defaults (autonomous run, no owner question).
 
 - Q: What text mark shows the author in a note's label? → A: "AI" before the label for a model's note, "?" for unknown, no mark for a person's note; the roll's tooltip explains the marks once, and every note's spoken description names the author in words.
-- Q: Where is the track authorship shown? → A: In the roll's description for the active track (its tooltip and the text screen readers read): "Track <name>: 13 notes by a person, 3 by a model".
+- Q: Where is the track authorship shown? → A: In the roll's description for the active track (its tooltip and the text screen readers read): "Track <name>: 13 notes by a person, 3 by a model" (an author with no notes is left out; an empty track says "no notes").
 - Q: Which versions count? → A: The first-parent line of the current branch, oldest to newest; a merge version gives its author to the notes it changed relative to its first parent.
 - Q: When is authorship recomputed? → A: Whenever the shown song changes (a new version); it is display state only.
 
@@ -63,7 +63,7 @@ for screen readers.
 - Imports and other system versions: "person" is not claimed; the notes show "unknown" until someone edits them.
 - A note whose only change is that it was locked or unlocked keeps its authorship.
 - Very long histories: authorship is computed from at most the newest 1000 versions; notes untouched in that window
-  take the author of the oldest version read, and the roll says the history was cut.
+  take the author of the oldest version read, and the roll's description adds "(read from the newest 1000 versions)".
 
 ## Requirements *(mandatory)*
 
