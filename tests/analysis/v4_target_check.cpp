@@ -990,6 +990,9 @@ int creditedCase() {
 
 // MG-3725 (research P1, §16a): on the v4 side of a check every configured gate that cannot measure refuses with
 // <gate>_not_measured; a gate the rules leave out says not_configured; v1, target score and editGates are unchanged.
+// The first element of a JSON array, or null when the array is empty or missing (never indexes past the end).
+Json first(const Json& a) { return a.size() > 0 ? a.asArray()[0] : Json(); }
+
 int notMeasuredCase() {
     const auto v1 = baseSong();
     const auto k = known(v1);
@@ -1057,8 +1060,9 @@ int notMeasuredCase() {
     const auto av = tg::metricValues(v1.song), ev = tg::metricValues(emptied.song);
     std::string gone;
     double goneV = 0;
+    const Json graded = passingTerms(v1);  // named: a range-for over a temporary's asArray() would dangle (GCC)
     auto inTerms = [&](const std::string& id) {
-        for (const auto& t : passingTerms(v1).asArray())
+        for (const auto& t : graded.asArray())
             if (t["metric"].asString() == id) return true;
         return false;
     };
@@ -1083,7 +1087,7 @@ int notMeasuredCase() {
     const Json lostJ = tg::checkTarget(v1, emptied, withGate(goneV - 1, goneV + 1), hooked(v1))["v4"];
     TG_CHECK(has(lostJ, "gate_term_not_measured") && lostJ["chart"].asDouble() == 0.0);
     TG_CHECK(row(lostJ, "gate_term")["status"].asString() == "fail" && row(lostJ, "gate_term")["detail"].asString() == "gate_term_not_measured");
-    TG_CHECK(row(lostJ, "gate_term")["not_measured"].asArray()[0]["metric"].asString() == gone);
+    TG_CHECK(first(row(lostJ, "gate_term")["not_measured"])["metric"].asString() == gone);
     // The edit gates (factory and morph previews) never pass case b: the row fails the same way and zeroes the edit.
     const Json eg = tg::editGates(v1, emptied, withGate(goneV - 1, goneV + 1));
     TG_CHECK(gateStatus(eg["gate"], "gate_term") == "fail" && eg["zero"].asBool());
@@ -1093,7 +1097,7 @@ int notMeasuredCase() {
     // (c) unknown in the parent, known in the edit: applied. Out of the band fails as gate_term; inside passes.
     const Json outJ = tg::checkTarget(emptied, v1, withGate(goneV + 1, goneV + 3), hooked(emptied))["v4"];
     TG_CHECK(has(outJ, "gate_term") && row(outJ, "gate_term")["status"].asString() == "fail");
-    TG_CHECK(row(outJ, "gate_term")["detail"].asArray()[0]["metric"].asString() == gone);
+    TG_CHECK(first(row(outJ, "gate_term")["detail"])["metric"].asString() == gone);
     const Json inJ = tg::checkTarget(emptied, v1, withGate(goneV - 1, goneV + 1), hooked(emptied))["v4"];
     TG_CHECK(!has(inJ, "gate_term") && !has(inJ, "gate_term_not_measured") && row(inJ, "gate_term")["status"].asString() == "pass");
     // Both missing: each listed, in the fixed gate order (hook before gate_term).
