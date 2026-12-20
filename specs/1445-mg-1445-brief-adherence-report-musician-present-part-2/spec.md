@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-1445 brief adherence report, musician: present (part 2). AC-2: The adherence report lists every brief ask: each control attribute is met, not met, or unmeasured, and an ask with no metric (for example "dreamy") or a label declared but not measured is listed as unmeasured, never counted as met. Test cli.adherence.unmeasured_listed [fail: An unmeasurable ask is dropped from the report or counted toward the met total.]" Source CAP-0130 (rows 2-4: show brief asks with no metric, show control adherence per attribute, show a label declared but not measured).
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is a documented default (reversible lead-style decision).
+
+- Q: In what order are the asks listed? → A: The prompt items in report order, then the structure items in report order, then the unmeasured asks in a fixed order (prompt mood, plan mood, plan themes, brief `asks` entries in the order written, role_ranges, chromaticism, MGL GENRE, SCALE, later TEMPO, later METER), so the list is deterministic.
+- Q: Does the MCP tool evaluate.adherence declare the new part in its output schema? → A: Yes; `asks` is added as an optional object property of `adherence`, so the declared schema matches the output.
+- Q: Is the brief field `asks` also accepted inside a plan object or an MGL brief? → A: No; only as a top-level field of a JSON brief (midigenesis.brief/1). MGL briefs report their unmeasured declared labels (FR-004) instead.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See every ask of my brief with its status (Priority: P1)
