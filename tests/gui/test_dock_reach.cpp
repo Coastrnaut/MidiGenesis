@@ -67,6 +67,7 @@ private slots:
         // The musician floats the Inspector on a second monitor and saves the layout; later that monitor is gone (the
         // usable screen areas no longer include the panel's place: the offscreen platform has one fixed screen).
         insp->setFloating(true);
+        insp->move(QGuiApplication::primaryScreen()->availableGeometry().topLeft() + QPoint(20, 20));
         QCoreApplication::processEvents();
         const auto where = [insp] {
             return QStringLiteral("floating %1 frame %2,%3 %4x%5 visible %6").arg(insp->isFloating()).arg(insp->frameGeometry().x())
