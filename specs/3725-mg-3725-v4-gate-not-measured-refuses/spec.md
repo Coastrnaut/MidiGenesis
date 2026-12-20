@@ -3,8 +3,10 @@
 **Feature Branch**: `feat/mg-3724-3725-relock` (first written on `feat/mg-3716-3718-v4-gates`)
 **Created**: 2026-12-19
 **Status**: Draft
-**Input**: MG-3725, research P1 (proposals-20261219, evidence §16a): "No gate may pass silently as not_measured." Every
-v4 target-check gate that cannot measure refuses with reason `<gate>_not_measured`. Extends MG-3718 (hook gate).
+**Input**: MG-3725, research P1 (proposals-20261219, evidence §16a), as narrowed by research's binding rule
+research-chart2.md §25 (2026-12-19): an unmeasured gate never passes unnamed. A configured v4 target-check gate whose
+input is missing in the edit refuses with reason `<gate>_not_measured`; a gate term the parent itself cannot measure is
+not applied to the edit and is named instead (it does not refuse). Extends MG-3718 (hook gate).
 
 ## Clarifications
 
@@ -66,7 +68,7 @@ tell "the hook moved" from "the hook could not be measured".
 
 ---
 
-### User Story 2 - No configured gate passes while unmeasured (Priority: P1)
+### User Story 2 - No configured gate passes unnamed while unmeasured (Priority: P1)
 
 A gate row of the v4 side is "not measured" when the check lacks what that gate compares. Today such a row has status
 `not_measured` and does not lower the gate value, so the edit passes. Two cases are told apart:

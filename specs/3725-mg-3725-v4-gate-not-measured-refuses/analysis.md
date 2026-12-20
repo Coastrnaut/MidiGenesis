@@ -21,5 +21,5 @@
 | SC-002 | T007 |
 | SC-003 | research's rerun |
 
-Constitution: no issues (Qt-free core, deterministic, honest reporting: no gate passes silently; unknown terms named).
+Constitution: no issues (Qt-free core, deterministic, honest reporting: no unmeasured gate passes unnamed; terms unknown in the parent named, not applied).
 Metrics: 8 FR + 4 SC, 14 tasks, coverage 100%, 0 critical/high/medium, 4 low. Next action: implement.
