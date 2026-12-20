@@ -26,7 +26,7 @@
 
 - [X] T008 Add a reviewed entry (id, programs, reason) for the new test to tests/r6/end_user_paths/honesty-reasons.json and run `mg_repo_check test-honesty` (must print "test honesty: OK")
 - [X] T009 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (MODE=write) and confirm MODE=check prints "0 defects"
-- [ ] T010 Build `midigenesis`, `mg_core_tests`, `midigenesis_mcp` and `mg_repo_check` through the build token and run the targeted tests: the new test, `^mcp\.`, `^mgl\.` CLI tests touching validate/format, and `^governance\.(interface_index|r6_test_honesty)$`
+- [X] T010 Build `midigenesis`, `mg_core_tests`, `midigenesis_mcp` and `mg_repo_check` through the build token and run the targeted tests: the new test, `^mcp\.`, `^mgl\.` CLI tests touching validate/format, and `^governance\.(interface_index|r6_test_honesty)$`
 
 ## Dependencies
 
