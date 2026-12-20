@@ -683,7 +683,13 @@ nothing changes: typed `factory usage` readings only. The Qt-free `midigenesis` 
 only weekly figures (plans without a five-hour window: no "Current session" line at all) is a valid reading: the
 five-hour figure is recorded as not reported (`five_hour_percent` null, `five_hour_reported` false) and the five-hour
 pause does not apply, while the 79% weekly stop does; a report without the all-models weekly figure, or with a session
-line that cannot be read, still pauses.
+line that cannot be read, still pauses. The studio's factory view writes such a reading to the run's `usage.json` the
+same way (MG-3770), and the runner reads a typed `usage.json` with `five_hour_reported` false as weekly-only.
+
+`--gate-ref TEXT` on `factory run`, `rerun` and `interleave` (MG-3771; 1-200 characters, one line) names the gate record
+of the running build. Every attempt record carries `build {version, commit, binary_sha256, gated, gate_ref}`: gated true
+only with `--gate-ref`. A new run folder also gets `run-id.json` (`mg.factory.run_id/1`) when it is planned; its
+`run_id` is copied into every attempt record. run.json and the plan hash are unchanged.
 
 #### Song factory: cell charge, estimate and settings (MG-3526)
 
@@ -2471,6 +2477,32 @@ records it is accepted and `check` and `show` print it as `flag factory.record_h
 event carries `trace {state, sha256}`: `recorded` with the file's sha256, `none` for a first reply without one, and
 `pending` otherwise until a later `step` event named `trace` records it. Other records cite a song record by its header
 sha256 and chain head (MG-3686).
+
+```text
+midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.json] [--gate-ref TEXT]
+```
+
+`from-cell` (MG-3771) turns a replied run cell into a version 2 song record with no hand assembly and sends nothing. It
+reads `run.json`, the cell's `request.txt` and `system.txt`, its latest attempt's `record.json` and `reply.txt`, and
+the brief pool (`--pool`, default `pool.json` beside the run folder). It writes `record.json`, the copied texts and two
+events, a `send` and an `ok` result built as `--attempt` builds it, stamped with the attempt's original send and reply
+times. The header takes the run id, the build, the brief and seed from the pool, the re-assembled prompt manifest's
+sha256, the arm, the send identity's cli block, the consent receipt and the order stamp from the run. A `from_cell`
+block (`mg.factory.from_cell/1`) names the attempt used and lists every field taken from a fallback, as it does for
+folders written before this change: run id from the run label, version and commit from `envelope.json`, the binary from
+the bench settings, the gate from `--gate-ref` (else `gated` false) and times from the epoch fields. The output is one
+line, `from-cell: cell N attempt K header SHA fallbacks n`, then one `fallback FIELD: SOURCE` line per fallback.
+
+Every refusal exits 5 and writes nothing:
+- `factory.from_cell_refused`: not replied, ok, done or model-reached; a mock, void or plugin-loaded attempt; no
+  attempt; or a text whose bytes do not match its recorded sha256.
+- `factory.from_cell_route`: a non-cli arm.
+- `factory.from_cell_prompt`: the prompt re-assembles to another user, system or brief sha256.
+- `factory.from_cell_pool`: an unusable pool.
+- `factory.from_cell_build`: the making build cannot be named.
+- `factory.record_exists`: the song folder holds files.
+
+Post, deliver and notes follow as before.
 
 ### Song factory rebuilds and run decisions (MG-3672)
 
