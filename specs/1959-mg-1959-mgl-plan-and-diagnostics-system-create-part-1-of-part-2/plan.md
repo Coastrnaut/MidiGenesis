@@ -32,7 +32,7 @@ existing MGL unit, schema, grammar-diff, coverage, census and version-corpus che
 
 **Constraints**: mg_core stays Qt-free; offline; MGL changes only additive (rule 2 of the versioning contract)
 
-**Scale/Scope**: one statement, one CLI option, five diagnostic codes (four `mgl.brief.*` and `mgl.sem.bad_style`)
+**Scale/Scope**: one statement, one CLI option, five diagnostic codes (four `mgl.sem.brief_*` and `mgl.sem.bad_style`)
 
 ## Constitution Check
 

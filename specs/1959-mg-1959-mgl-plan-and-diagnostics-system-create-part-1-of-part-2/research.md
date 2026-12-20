@@ -38,3 +38,11 @@
   version).
 - Rationale: rule 2 of the versioning contract and the checks `governance.r6_mgl_grammar_diff` and
   `core.r6_mgl_version_corpus`.
+
+## R6: Where the brief comparison lives
+
+- Decision: the comparison is a Qt-free core function `checkPlanAgainstBrief(Document, brief genre)` declared in
+  include/midigenesis/mgl/semantic.h and defined in src/mgl/semantic.cpp; its codes use the semantic stage
+  (`mgl.sem.brief_*`). The CLI only reads the brief file and passes the genre text.
+- Rationale: the diagnostic registry requires every registered code to be emitted in src/mgl and every code to have a
+  known stage; MCP or the studio can call the same function later.

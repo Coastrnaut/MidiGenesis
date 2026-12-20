@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Product-facing names (CLI commands, diagnostic codes, test names, MGL keywords, `--brief`, the codes `mgl.brief.*`) are contract names, not
+- Product-facing names (CLI commands, diagnostic codes, test names, MGL keywords, `--brief`, the codes `mgl.sem.brief_*`) are contract names, not
   implementation details.

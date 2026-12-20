@@ -38,13 +38,13 @@ A model or a person writes a plan for a brief and validates it with the brief be
 **Acceptance Scenarios**:
 
 1. **Given** a brief whose genre is `jazz` and a plan with `GENRE POP`, **When** `mgl validate PLAN --brief BRIEF.json`
-   runs, **Then** it reports the error `mgl.brief.genre_mismatch` naming both genres and exits 5 (AC-2).
+   runs, **Then** it reports the error `mgl.sem.brief_genre_mismatch` naming both genres and exits 5 (AC-2).
 2. **Given** the same brief and a plan with `GENRE JAZZ`, **When** validated with the brief, **Then** it passes (exit 0)
    and the output names the matched genre.
 3. **Given** a brief whose genre is `lofi`, **When** a plan with `STYLE LOFI` is validated with it, **Then** it passes;
-   with `STYLE METAL` it reports `mgl.brief.style_mismatch` and exits 5.
+   with `STYLE METAL` it reports `mgl.sem.brief_style_mismatch` and exits 5.
 4. **Given** a brief that states no genre, **When** validated with it, **Then** nothing is compared and a note
-   `mgl.brief.no_genre` says so (exit unchanged).
+   `mgl.sem.brief_no_genre` says so (exit unchanged).
 5. **Given** any plan, **When** validated without `--brief`, **Then** the result is as today apart from STYLE being
    accepted.
 
@@ -65,7 +65,7 @@ A model or a person writes a plan for a brief and validates it with the brief be
 - The brief's genre names a preset by id or name in any letter case: compared as that preset id.
 - The brief's genre is free text of several words (`lofi hip hop`): GENRE or STYLE matches when it equals the whole
   text or one of its words (lower case; spaces, hyphens and underscores separate words).
-- A plan states neither GENRE nor STYLE: nothing is compared; the note `mgl.brief.unstated` says so.
+- A plan states neither GENRE nor STYLE: nothing is compared; the note `mgl.sem.brief_unstated` says so.
 - STYLE is any word of 1 to 32 letters, digits or underscores; it is not checked against a list.
 
 ## Requirements *(mandatory)*
@@ -80,10 +80,10 @@ A model or a person writes a plan for a brief and validates it with the brief be
   with a note that it changes no note.
 - **FR-003**: `midigenesis mgl validate PLAN --brief BRIEF.json` MUST read the brief's genre the same way `analyze
   --brief` does and compare GENRE and STYLE with it by the matching rule in Edge Cases.
-- **FR-004**: A GENRE that does not match the brief's genre MUST be the error `mgl.brief.genre_mismatch`; a STYLE that
-  does not match MUST be the error `mgl.brief.style_mismatch`; both exit 5.
-- **FR-005**: A brief with no genre MUST give the note `mgl.brief.no_genre`; a plan with neither field the note
-  `mgl.brief.unstated`; neither changes the exit code.
+- **FR-004**: A GENRE that does not match the brief's genre MUST be the error `mgl.sem.brief_genre_mismatch`; a STYLE that
+  does not match MUST be the error `mgl.sem.brief_style_mismatch`; both exit 5.
+- **FR-005**: A brief with no genre MUST give the note `mgl.sem.brief_no_genre`; a plan with neither field the note
+  `mgl.sem.brief_unstated`; neither changes the exit code.
 - **FR-006**: The new diagnostic codes MUST be registered in the diagnostic registry and census, and the MGL guide and
   versioning record MUST describe STYLE and `--brief`, with a version-corpus note. STYLE is an addition, so the grammar
   revision becomes 6 and the schema revision 8, with a frozen revision-6 grammar copy and a revision-8 corpus document.
@@ -97,7 +97,7 @@ A model or a person writes a plan for a brief and validates it with the brief be
 
 ### Measurable Outcomes
 
-- **SC-001**: The planted GENRE-contradicts-brief plan is refused with `mgl.brief.genre_mismatch` (test
+- **SC-001**: The planted GENRE-contradicts-brief plan is refused with `mgl.sem.brief_genre_mismatch` (test
   `mgl.genre_style_field`), and the matching plan passes.
 - **SC-002**: The lofi brief passes STYLE LOFI and refuses STYLE METAL.
 - **SC-003**: A plan with STYLE compiles to the same notes as without it and keeps `mgl.style`.

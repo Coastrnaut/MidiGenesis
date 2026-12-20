@@ -14,15 +14,15 @@
 - [ ] T005 [P] Canonical format after GENRE in src/mgl/format.cpp
 - [ ] T006 Semantic check `mgl.sem.bad_style` (error) in src/mgl/semantic.cpp for a word outside 1-32 of [a-z0-9_]
 - [ ] T007 Grammar production `style` and statement alternative in src/mgl/grammar_export.cpp, grammar revision 6 in include/midigenesis/mgl/grammar_export.h; coverage row in src/mgl/coverage.cpp; example/fuzz entries in src/mgl/examples.cpp and src/mgl/grammar_fuzz.cpp where GENRE has them
-- [ ] T008 Register `mgl.sem.bad_style`, `mgl.brief.genre_mismatch`, `mgl.brief.style_mismatch`, `mgl.brief.no_genre`, `mgl.brief.unstated` in src/mgl/diagnostic_registry.cpp and census seeds in src/mgl/diagnostic_census.cpp
+- [ ] T008 Register `mgl.sem.bad_style`, `mgl.sem.brief_genre_mismatch`, `mgl.sem.brief_style_mismatch`, `mgl.sem.brief_no_genre`, `mgl.sem.brief_unstated` in src/mgl/diagnostic_registry.cpp and census seeds in src/mgl/diagnostic_census.cpp
 
 ## Phase 3: User Story 1 - validate --brief refuses a contradiction (P1)
 
 **Independent test**: `mgl.genre_style_field`
 
 - [ ] T009 [US1] Move `briefGenre` from src/cli/main.cpp to src/cli/brief_options.{h,cpp} as `mg::cli::briefGenre`; `analyze --brief` keeps its output
-- [ ] T010 [US1] Add `--brief FILE` to `mgl validate` in src/cli/mgl_cli.cpp: unreadable brief exit 3; append the brief diagnostics (matching rule of research R4) to the validation diagnostics before printing, so text, `--json` and `--lint` show and count them; mismatches exit 5
-- [ ] T011 [US1] Add tests/cli/mgl_genre_style.cmake and register CTest `mgl.genre_style_field` in tests/mgl/CMakeLists.txt: lofi brief + STYLE LOFI exit 0; STYLE METAL exit 5 with `mgl.brief.style_mismatch`; GENRE contradicting exit 5 with `mgl.brief.genre_mismatch`; brief without genre note `mgl.brief.no_genre`; plain plan note `mgl.brief.unstated`; missing brief exit 3
+- [ ] T010 [US1] Add `checkPlanAgainstBrief(const Document&, const std::optional<std::string>& briefGenre)` to include/midigenesis/mgl/semantic.h and src/mgl/semantic.cpp (research R4, R6); add `--brief FILE` to `mgl validate` in src/cli/mgl_cli.cpp: unreadable brief exit 3; append the brief diagnostics (matching rule of research R4) to the validation diagnostics before printing, so text, `--json` and `--lint` show and count them; mismatches exit 5
+- [ ] T011 [US1] Add tests/cli/mgl_genre_style.cmake and register CTest `mgl.genre_style_field` in tests/mgl/CMakeLists.txt: lofi brief + STYLE LOFI exit 0; STYLE METAL exit 5 with `mgl.sem.brief_style_mismatch`; GENRE contradicting exit 5 with `mgl.sem.brief_genre_mismatch`; brief without genre note `mgl.sem.brief_no_genre`; plain plan note `mgl.sem.brief_unstated`; missing brief exit 3
 
 ## Phase 4: User Story 2 - STYLE is recorded with the song (P2)
 
