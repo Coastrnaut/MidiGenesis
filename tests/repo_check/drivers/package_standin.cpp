@@ -2,7 +2,8 @@
 // Standard C++ only. The test copies it to <package>/bin/<program>.exe for every program of the launch plan, so the
 // clean-PATH launch path of cmake/check_package.cmake runs without starting a real Qt program (no window, no Qt).
 //   - named midigenesis_visualhost: exits 2 (the real visualiser host prints its usage and exits 2 without arguments);
-//   - named as MG_STANDIN_FAIL: writes "standin failure" to stderr and exits 3 (an unexpected exit);
+//   - named as MG_STANDIN_FAIL: writes "standin failure" to stderr and exits 3 (an unexpected exit), or the decimal
+//     code in MG_STANDIN_FAIL_CODE when set (MG-1734: 3221225781 = 0xC0000135, the Windows "DLL not found" status);
 //   - otherwise exits 0.
 // Every start appends "<program name>\t<arguments>\t<PATH>" to the file named by MG_STANDIN_LOG (outside the package,
 // so the package report is unchanged). It opens no other file, window or socket.
@@ -41,7 +42,8 @@ int main(int argc, char** argv) {
     }
     if (name == env("MG_STANDIN_FAIL")) {
         std::cerr << "standin failure\n";
-        return 3;
+        const std::string code = env("MG_STANDIN_FAIL_CODE");
+        return code.empty() ? 3 : static_cast<int>(std::stoul(code));
     }
     return name == "midigenesis_visualhost" ? 2 : 0;
 }
