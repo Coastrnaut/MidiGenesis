@@ -17,22 +17,23 @@
 
 - [ ] T003 [US1] Implement findSharedMotifs in src/analysis/shared_motifs.cpp (4-note windows of each non-drum pitched part's melody line; key = offsets, durations, intervals; "at least 2" parts; entries ordered by earliest start tick, ties by offsets, durations, intervals; "at most 64"; `shared_truncated` when more exist)
 - [ ] T004 [US1] Add `shared` and `shared_truncated` to MCP `score.motifs` and its output schema in src/mcp/tools/inspection_tools.cpp, existing fields unchanged
-- [ ] T005 [US1] Add `shared` and `shared_truncated` to `studio melody motifs --json` (empty / false with `--track`) in src/cli/studio/studio_song_measure.cpp
+- [ ] T005 [US1] Add `shared` and `shared_truncated` to `studio melody motifs --json` (empty / false with `--track`), built by the same `sharedMotifsJson` as the MCP tool, in src/cli/studio/studio_song_measure.cpp
 - [ ] T006 [US1] Add case `shared_motif` (rhythm-only pair absent; +5 pair present with transposition 5; planted requirePitchMatch=false lists the rhythm-only pair) to tests/analysis/research_metrics_check.cpp; register `backlog.cap_0461.ac01_require_pitch_match_shared_motif`
 - [ ] T007 [US1] Add an MCP check that `score.motifs` returns `shared` equal to the core list on a planted workspace song (tests/core_standalone or the existing MCP test folder) and register `mcp.score_motifs_shared`
-- [ ] T008 [US1] Update the `score.motifs` schema line in tests/fixtures/mcp/interop/tools.catalog.txt with the digest the catalogue check reports
+- [ ] T008 [US1] Add a CLI check that `studio melody motifs --json` on the planted shared-motif song writes the same `shared` list as the MCP tool (tests/cli), registered as `cli.studio_melody_motifs_shared`
+- [ ] T009 [US1] Update the `score.motifs` schema line in tests/fixtures/mcp/interop/tools.catalog.txt with the digest the catalogue check reports
 
 ## Phase 4: User Story 2 - No metric moves (P1)
 
-- [ ] T009 [US2] Run `core.metrics_identity_w1`, `cli.chart_bytes_mg3527`, and the touched MCP and CLI suites; 0 changed metric rows
+- [ ] T010 [US2] Run `core.metrics_identity_w1`, `cli.chart_bytes_mg3527`, and the touched MCP and CLI suites; 0 changed metric rows
 
 ## Phase 5: Polish
 
-- [ ] T010 Keep the reader list of spec FR-005 current if the search changes before merge
+- [ ] T011 Keep the reader list of spec FR-005 current if the search changes before merge
 
 ## Dependencies
 
-T001 first; T002 before T003; T003 before T004-T007; T008 after T004; T009-T010 last.
+T001 first; T002 before T003; T003 before T004-T007; T008 after T005; T009 after T004; T010-T011 last.
 
 ## Parallel Example
 
