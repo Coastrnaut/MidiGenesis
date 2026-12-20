@@ -362,7 +362,7 @@ MG_TEST_MAIN(factory_run_check) {
         Liveness here;
         here.host = "this-host";  // the planted lock is on another host: live while its heartbeat is fresh
         auto st = runStatus(r.run, r.clock + 10, here);
-        const Json c1 = st.value()["cells"][0];
+        const Json c1 = st.value()["cells"].asArray().at(0);
         check(st.ok() && st.value()["runner_live"].asBool(false) && c1["state"].asString() == "sending" &&
                   c1["class"].asString() == "live" && c1["next_action"].asString().find("rerun --cell") == std::string::npos &&
                   c1["next_action"].asString().find("do not rerun") != std::string::npos,
@@ -372,7 +372,7 @@ MG_TEST_MAIN(factory_run_check) {
         for (const auto& i : att.value()["items"].asArray())
             if (i["cell"].asInt() == 1) listed = true;
         check(att.ok() && !listed, "the needs-a-person list does not list a live send");
-        check(runStatus(r.run, r.clock + 10 + kTakeoverSeconds + 1, here).value()["cells"][0]["state"].asString() == "uncertain",
+        check(runStatus(r.run, r.clock + 10 + kTakeoverSeconds + 1, here).value()["cells"].asArray().at(0)["state"].asString() == "uncertain",
               "an old heartbeat is not live: uncertain");
         const int before = r.planted.sends;
         RunOptions rerun;
@@ -384,11 +384,34 @@ MG_TEST_MAIN(factory_run_check) {
               "AC-3: a rerun on a live run is refused and sends nothing");
         fs::remove(r.run / "runner.lock");
         auto gone = runStatus(r.run, r.clock, here);
-        const Json g1 = gone.value()["cells"][0];
+        const Json g1 = gone.value()["cells"].asArray().at(0);
         check(gone.ok() && !gone.value()["runner_live"].asBool(true) && g1["state"].asString() == "uncertain" &&
                   g1["class"].asString() == "uncertain" && g1["next_action"].asString().find("factory rerun --cell 1") != std::string::npos,
               "AC-2: with no runner the cell is uncertain with the rerun advice, as before");
         check(cellStates(r.run, false).value()[0].state == "uncertain", "the default reading is unchanged");
+    }
+
+    // --- MG-3773: a reader failure's note (naming the kept report) is in the pause message; nothing is sent
+    {
+        Runner r;
+        r.run = root / "reader_note";
+        r.planted.subscription = true;
+        r.planted.answer = [](int) { return ok("x"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(1), plan);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "reader note: consent");
+        RunOptions o;
+        o.usage = [] {
+            UsageReading failed;
+            failed.failureNote = "the usage report could not be read (cli.usage.reader_failed: x); its text is kept in usage-raw-20261220T030000Z.txt";
+            return std::optional<UsageReading>(failed);
+        };
+        auto res = r.go(arm, pool(1), o);
+        check(res.ok() && res.value().code == "factory.usage_unknown" && res.value().message.find("usage-raw-20261220T030000Z.txt") != std::string::npos &&
+                  r.planted.sends == 0,
+              "MG-3773: the pause names the kept report; nothing sent");
+        check(readFile(r.run / "status.json").find("usage-raw-20261220T030000Z.txt") != std::string::npos, "the pause record names it");
     }
 
     // --- spend refusal stops, 429 pauses, a failure is never resent
