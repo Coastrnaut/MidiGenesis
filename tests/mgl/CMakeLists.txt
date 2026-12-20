@@ -290,6 +290,36 @@ target_link_libraries(song_layers_check PRIVATE mg_core)
 mg_apply_flags(song_layers_check)
 add_test(NAME ai.song_layers COMMAND mg_core_tests song_layers_check)
 set_tests_properties(ai.song_layers PROPERTIES PASS_REGULAR_EXPRESSION "song_layers_check: OK" TIMEOUT 300)
+# MG-1964: the plan repair turn carries the message, the hint, the rejected plan and the hard/soft conflict set. Scripted mock only.
+mg_test_program(mg_core_tests repair_turn_payload_check "${CMAKE_CURRENT_LIST_DIR}/repair_turn_payload_check.cpp")
+target_link_libraries(repair_turn_payload_check PRIVATE mg_core)
+mg_apply_flags(repair_turn_payload_check)
+add_test(NAME ai.repair_turn_payload COMMAND mg_core_tests repair_turn_payload_check)
+set_tests_properties(ai.repair_turn_payload PROPERTIES PASS_REGULAR_EXPRESSION "repair_turn_payload_check: OK" TIMEOUT 300)
+# MG-1967: mute, entry and density overrides on a section produce the planned track activity. Planted plans only.
+mg_test_program(mg_core_tests section_overrides_check "${CMAKE_CURRENT_LIST_DIR}/section_overrides_check.cpp")
+target_link_libraries(section_overrides_check PRIVATE mg_core)
+mg_apply_flags(section_overrides_check)
+add_test(NAME mgl.section_overrides COMMAND mg_core_tests section_overrides_check)
+set_tests_properties(mgl.section_overrides PROPERTIES PASS_REGULAR_EXPRESSION "section_overrides_check: OK" TIMEOUT 300)
+# MG-1968: a song against the brief form (key, tempo, metre exactly; sections in range; length within tolerance). Planted songs.
+mg_test_program(mg_core_tests brief_form_check "${CMAKE_CURRENT_LIST_DIR}/brief_form_check.cpp")
+target_link_libraries(brief_form_check PRIVATE mg_core)
+mg_apply_flags(brief_form_check)
+add_test(NAME ai.brief_form_check COMMAND mg_core_tests brief_form_check)
+set_tests_properties(ai.brief_form_check PROPERTIES PASS_REGULAR_EXPRESSION "brief_form_check: OK" TIMEOUT 300)
+# MG-1975: the songs2 register and texture lessons as opt-in advisory plan hints (plan.lessons v1).
+mg_test_program(mg_core_tests prompt_kit_lessons_check "${CMAKE_CURRENT_LIST_DIR}/prompt_kit_lessons_check.cpp")
+target_link_libraries(prompt_kit_lessons_check PRIVATE mg_core)
+mg_apply_flags(prompt_kit_lessons_check)
+add_test(NAME ai.prompt_kit_lessons COMMAND mg_core_tests prompt_kit_lessons_check)
+set_tests_properties(ai.prompt_kit_lessons PROPERTIES PASS_REGULAR_EXPRESSION "prompt_kit_lessons_check: OK" TIMEOUT 300)
+# MG-1974: a long plan by outline first, then one request per harmony (planted provider with a reply allowance).
+mg_test_program(mg_core_tests long_plan_outline_check "${CMAKE_CURRENT_LIST_DIR}/long_plan_outline_check.cpp")
+target_link_libraries(long_plan_outline_check PRIVATE mg_core)
+mg_apply_flags(long_plan_outline_check)
+add_test(NAME ai.long_plan_outline COMMAND mg_core_tests long_plan_outline_check)
+set_tests_properties(ai.long_plan_outline PROPERTIES PASS_REGULAR_EXPRESSION "long_plan_outline_check: OK" TIMEOUT 300)
 
 # MG-3546: CHANNELS REPEAT, more than 15 melodic tracks in a plan and in a song made from eight bars. Written and compiled, not run.
 mg_test_program(mg_core_tests mgl_repeat_channels_check core_standalone/mgl_repeat_channels_check.cpp)
