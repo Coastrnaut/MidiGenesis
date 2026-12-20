@@ -415,6 +415,37 @@ MG_TEST_MAIN(factory_run_check) {
         s3.purpose = "real";
         auto bp = runFactory(a, pool(1), "p", [](const Arm& x, const fs::path&) { return makeMockRoute(x); }, s3);
         check(!bp.ok() && bp.error().code == "factory.purpose", "unknown purpose refused");
+
+        // MG-3771: run-id.json once at planning; run_id and the build block in every attempt; --gate-ref marks it gated.
+        const std::string idText = readFile(o.runDir / kRunIdFile);
+        const Json id = readJson(o.runDir / kRunIdFile);
+        const std::string runId = id["run_id"].asString();
+        check(id["schema"].asString() == kRunIdSchema && runId.rfind("run-", 0) == 0 && runId.size() == 4 + 16 + 1 + 12 &&
+                  runId.substr(runId.size() - 12) == a.label.substr(0, 12) && id["created_utc"].asString().size() == 20,
+              "run-id.json: schema, run-<time>-<label prefix>, created_utc");
+        check(rec["run_id"].asString() == runId, "the attempt carries the run id");
+        const Json& b = rec["build"];
+        check(!b["version"].asString().empty() && !b["commit"].asString().empty() && b["binary_sha256"].asString() == o.programSha256 &&
+                  b["gated"].isBool() && !b["gated"].asBool(true) && !b.contains("gate_ref"),
+              "the attempt's build block: version, commit, binary, not gated without --gate-ref");
+        RunOptions again;
+        again.runDir = o.runDir;
+        again.rerunCell = 1;
+        again.gateRef = "gate MG-1 run X";
+        auto rr = runFactory(a, pool(2), "p", [](const Arm& x, const fs::path&) { return makeMockRoute(x); }, again);
+        check(rr.ok() && readFile(o.runDir / kRunIdFile) == idText, "a later run keeps run-id.json unchanged");
+        const Json r2 = readJson(o.runDir / "cells" / "001" / "attempt-2" / "record.json");
+        check(r2["build"]["gated"].asBool(false) && r2["build"]["gate_ref"].asString() == "gate MG-1 run X" && r2["run_id"].asString() == runId,
+              "with a gate ref the build is recorded gated, with its ref");
+        // An older folder (planned before run-id.json existed) gets none and its attempts carry no run id.
+        fs::remove(s2.runDir / kRunIdFile);
+        RunOptions older;
+        older.runDir = s2.runDir;
+        older.rerunCell = 1;
+        (void)runFactory(a, pool(1), "p", [](const Arm& x, const fs::path&) { return makeMockRoute(x); }, older);
+        check(!fs::exists(s2.runDir / kRunIdFile) && fs::exists(s2.runDir / "cells" / "001" / "attempt-2" / "record.json") &&
+                  !readJson(s2.runDir / "cells" / "001" / "attempt-2" / "record.json").contains("run_id"),
+              "an older folder gets no run-id.json and no run_id");
     }
 
     // --- MG-3668: jobs 12 with a usage source giving a fresh reading per start; a 96% plant after 4 starts
