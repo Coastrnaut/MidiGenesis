@@ -18,6 +18,7 @@
 #include "export_assistant_dialog.h"
 #include "mainwindow.h"
 
+#include "midigenesis/export/export_assistant.h"
 #include "midigenesis/midi/smf.h"
 
 using namespace mg;
@@ -109,6 +110,17 @@ private slots:
         QCOMPARE(int(first.value().written.size()), 6);
         // MG-1533 FR-008: the register check's line beside the success message.
         QVERIFY(dlg->findChild<QLabel*>("exportStatus")->text().contains("register check: "));
+        // MG-1530 FR-006: the per-track loss preview, accessible by name, one row per preview line of the dialog's choices
+        // (defaults: program changes kept, muted tracks kept).
+        {
+            auto* preview = dlg->findChild<QListWidget*>("exportLossPreview");
+            QVERIFY(preview);
+            QCOMPARE(preview->accessibleName(), QString("Export loss preview"));
+            const auto lines = exporter::trackLossPreviewLines(exporter::trackLossPreview(w.document()->comp(), exporter::LossPreviewOptions{}));
+            QCOMPARE(preview->count(), int(lines.size()));
+            for (int i = 0; i < preview->count(); ++i) QCOMPARE(preview->item(i)->text(), QString::fromStdString(lines[std::size_t(i)]));
+            QVERIFY(dlg->planText().contains(preview->item(0)->text()));
+        }
         // Byte-identical to File > Export production MIDI (MG-295) for the same song and name.
         QVERIFY(w.exportProductionMidiTo(ref.path(), "Guided").ok());
         for (const char* f : {"Guided.mid", "stems/01-Keys.mid", "stems/02-Bass.mid", "stems/03-Drums.mid", "stems.json", "daw_import_checklist.md"})

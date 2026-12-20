@@ -38,3 +38,8 @@
 ## Dependencies
 
 T001 before the test tasks; US1..US4 are independent (different files except tests/export/export_owner_check.cpp and src/cli/main.cpp, edited in order).
+
+## Phase 7: Convergence
+
+- [ ] T015 Run the existing generation, export and reproduce goldens (cli.generate, cli.export, cli.reproduce, cli.r6_parity_golden, cli.mgl_corpus_*, the export report goldens) to show bytes unchanged with the mode off per FR-001/SC-005 (partial)
+- [ ] T016 Assert the guided export's `exportLossPreview` list (accessible name "Export loss preview", one row per preview line, refreshed with the plan) in tests/gui/test_export_assistant.cpp per FR-006 (partial)
