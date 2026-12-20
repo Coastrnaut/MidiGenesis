@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 #include <charconv>
+#include <cmath>
 #include <map>
 #include <numeric>
 #include <set>
@@ -220,8 +221,16 @@ static DecompileResult decompileImpl(const Composition& c, const DecompileOption
     for (std::size_t i = 0; i < tm.tempos().size(); ++i) {
         const auto& t = tm.tempos()[i];
         TempoStmt ts;
-        ts.bpm = 60'000'000.0 / static_cast<double>(t.microsPerQuarter);
-        if (TempoChange::microsFromBpm(ts.bpm) != t.microsPerQuarter) { count("mgl.decompile.unrepresentable", idx("tempos", i)); continue; }
+        // MG-1723: the shortest decimal (0 to 3 places) that compiles back to the same microseconds, so a 112 BPM file
+        // reads TEMPO 112, not 112.00005973336519.
+        const double exact = 60'000'000.0 / static_cast<double>(t.microsPerQuarter);
+        bool found = false;
+        for (double scale : {1.0, 10.0, 100.0, 1000.0}) {
+            const double rounded = std::round(exact * scale) / scale;
+            if (TempoChange::microsFromBpm(rounded) == t.microsPerQuarter) { ts.bpm = rounded; found = true; break; }
+        }
+        if (!found && TempoChange::microsFromBpm(exact) == t.microsPerQuarter) { ts.bpm = exact; found = true; }  // as before
+        if (!found) { count("mgl.decompile.unrepresentable", idx("tempos", i)); continue; }
         if (t.tick > 0) {
             auto p = tl.tickToPosition(t.tick);
             if (!p.ok()) { count("mgl.decompile.unrepresentable", idx("tempos", i)); continue; }

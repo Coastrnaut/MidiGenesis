@@ -1,6 +1,7 @@
 // `midigenesis mgl ...` (MG-161): validate, format, compile, inspect, revision, patch and decompile MGL plans with the shared
 // core library. Never links Qt or opens the network (architecture rule cli-core-only, ADR 0006).
 // Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation/refusal, 6 generation/export (mg::mgl::cliExitCode).
+#include <algorithm>
 #include <charconv>
 #include <cstdint>
 #include <cstdio>
@@ -10,6 +11,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #ifdef _WIN32
@@ -274,7 +276,9 @@ int cmdValidate(const Args& a) {
     // MG-831 (RP-178 F4-01): the one validation shared with MCP mgl.validate and the studio check: load (text or JSON)
     // plus the generator-free compile stages, bounded once.
     auto check = mgl::checkPlan(*text);
-    printDiagnostics(a.positional[0], check.diagnostics);
+    // MG-1723: `--lint` in text mode prints each problem once and one summary line (printed below, after the lint ran).
+    const bool lintText = a.has("lint") && !a.has("json") && check.document.has_value();
+    if (!lintText) printDiagnostics(a.positional[0], check.diagnostics);
     if (a.has("json") && !a.has("lint")) {
         // MG-750: plain `validate --json` prints {ok, diagnostics} (the MCP mgl_validate shape, with offered fixes) on
         // stdout; the stderr text and the exit code are unchanged. Before MG-750 --json was ignored here.
@@ -305,13 +309,40 @@ int cmdValidate(const Args& a) {
             if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
             std::cout << out.dump(2) << "\n";
         } else {
-            for (const auto& f : lint.findings) std::cout << a.positional[0] << ": " << mgl::formatLintFinding(f) << "\n";
+            // MG-1723: one line per problem. Identical validation diagnostics once; a validation diagnostic that a paired
+            // lint rule repeats on the same line is left to the lint line (it carries the fix). One summary, last.
+            static const std::map<std::string, std::string> kPairs = {{"mgl.compile.no_effect", "lint.directive.no_effect"},
+                                                                       {"mgl.compile.theme_loop", "lint.theme.loop_length"}};
+            std::size_t counts[3] = {0, 0, 0};  // errors, warnings, notes
+            auto tally = [&](mgl::Severity sv) {
+                if (sv == mgl::Severity::Error) ++counts[0];
+                else if (sv == mgl::Severity::Warning) ++counts[1];
+                else ++counts[2];
+            };
+            std::set<std::tuple<int, std::string, int, int, std::string>> seen;
+            for (const auto& d : check.diagnostics) {
+                if (!seen.insert({static_cast<int>(d.severity), d.code, d.location.line, d.location.column, d.message}).second) continue;
+                if (auto pair = kPairs.find(d.code); pair != kPairs.end() && d.location.known()) {
+                    const bool repeated = std::any_of(lint.findings.begin(), lint.findings.end(), [&](const mgl::LintFinding& f) {
+                        return f.rule == pair->second && f.location.known() && f.location.line == d.location.line;
+                    });
+                    if (repeated) continue;
+                }
+                std::cerr << a.positional[0] << ": " << mgl::formatDiagnostic(d) << "\n";
+                tally(d.severity);
+            }
+            for (const auto& f : lint.findings) {
+                std::cout << a.positional[0] << ": " << mgl::formatLintFinding(f) << "\n";
+                tally(f.severity);
+            }
             for (const auto& [rule, why] : lint.rulesSkipped) std::cout << a.positional[0] << ": skipped " << rule << ": " << why << "\n";
-            std::cout << "lint " << a.positional[0] << " errors=" << lint.errors() << " warnings=" << lint.warnings() << "\n";
+            printFlags(check.flags);
+            std::cout << "lint " << a.positional[0] << " errors=" << counts[0] << " warnings=" << counts[1] << " notes=" << counts[2] << "\n";
         }
         if (!r.ok) return code(mgl::cliExitCode(r.diagnostics));
         if (!lint.ok()) return code(CliExit::Validation);
         if (a.has("json")) return 0;
+        return a.has("value-ranges") ? printValueRanges(*doc) : 0;  // MG-1723: the summary above was the last line
     }
     if (!r.ok) return code(mgl::cliExitCode(r.diagnostics));
     std::size_t warnings = 0, notes = 0;
