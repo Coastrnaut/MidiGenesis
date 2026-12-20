@@ -3,6 +3,7 @@
 // reason with its in-limit twin, and each located fault family with its exemption. Qt-free.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -1015,7 +1016,7 @@ int notMeasuredCase() {
     TG_CHECK(reasons(noHook) == std::vector<std::string>{"hook_not_measured"});
     TG_CHECK(row(noHook, "hook")["status"].asString() == "fail" && row(noHook, "hook")["detail"].asString() == "hook_not_measured");
     TG_CHECK(row(noHook, "hook")["code"].asString() == "chart.gate.hook" && noHook["chart"].asDouble() == 0.0);
-    // AC-2: a configured gate whose input is missing. gate_term: a gate term on a metric the song cannot measure.
+    // AC-2 / research §25: gate terms by what the parent and the edit can measure.
     std::string unknownMetric;
     for (const auto& [id, m] : tg::metricValues(v1.song))
         if (m.unknown && id.find("velocity") == std::string::npos && id.find("loudness") == std::string::npos) {
@@ -1023,14 +1024,62 @@ int notMeasuredCase() {
             break;
         }
     TG_CHECK(!unknownMetric.empty());
+    const auto faults6 = withFaults({"range", "parse", "clash", "wrong_chord", "clutter", "stab"});
+    // (a) unknown in the parent and the edit (funk 114/139, development.transformation_diversity): not applied, no
+    // refusal, named under not_measured on both sides; the no-op CHART is bit-equal to the single-song CHART.
     Json unknownTerms = terms;
-    unknownTerms.push(term(unknownMetric, "groove_lock", "lower", 0, 0, 0, 1, "gate"));
-    const auto unknownRules = rules(unknownTerms, withFaults({"range", "parse", "clash", "wrong_chord", "clutter", "stab"}));
-    const Json gt = tg::checkTarget(v1, v1, unknownRules, hooked(v1))["v4"];
-    TG_CHECK(reasons(gt) == std::vector<std::string>{"gate_term_not_measured"});
-    TG_CHECK(row(gt, "gate_term")["detail"].asString() == "gate_term_not_measured");
+    unknownTerms.push(term(unknownMetric, "development", "lower", 0, 0, 0, 1, "gate"));
+    const auto unknownRules = rules(unknownTerms, faults6);
+    const Json both = tg::checkTarget(v1, v1, unknownRules, hooked(v1));
+    const Json gt = both["v4"];
+    TG_CHECK(reasons(gt).empty() && both["verdict"].asString() == "PASS");
+    TG_CHECK(row(gt, "gate_term")["status"].asString() == row(both["v1"], "gate_term")["status"].asString());
+    for (const Json& side : {both["v1"], gt}) {
+        const Json named = row(side, "gate_term")["not_measured"];
+        TG_CHECK(named.size() == 1 && named.asArray()[0]["metric"].asString() == unknownMetric);
+    }
+    TG_CHECK(gt["chart"].asDouble() == both["v1"]["chart"].asDouble() && gt["graded"].asDouble() == gt["graded_own"].asDouble());
+    TG_CHECK(row(tg::scoreTarget(v1, unknownRules, {})["song"], "gate_term")["not_measured"].isNull());  // score unchanged
+    // A metric known in the parent and unknown in an edit that empties the guitar and the drums.
+    auto emptied = v1;
+    lane(emptied, "gtr").notes.clear();
+    lane(emptied, "drums").notes.clear();
+    const auto av = tg::metricValues(v1.song), ev = tg::metricValues(emptied.song);
+    std::string gone;
+    double goneV = 0;
+    for (const auto& [id, m] : av) {
+        const auto it = ev.find(id);
+        if (!m.unknown && std::isfinite(m.value) && (it == ev.end() || it->second.unknown)) {
+            gone = id, goneV = m.value;
+            break;
+        }
+    }
+    TG_CHECK(!gone.empty());
+    auto withGate = [&](double p5, double p95) {
+        Json t = terms;
+        t.push(term(gone, "development", "lower", p5, 0, 0, p95, "gate"));
+        return rules(t, faults6);
+    };
+    auto has = [&](const Json& song, const std::string& reason) {
+        const auto v = reasons(song);
+        return std::find(v.begin(), v.end(), reason) != v.end();
+    };
+    // (b) known in the parent, unknown in the edit: refuses as gate_term_not_measured, naming the term.
+    const Json lostJ = tg::checkTarget(v1, emptied, withGate(goneV - 1, goneV + 1), hooked(v1))["v4"];
+    TG_CHECK(has(lostJ, "gate_term_not_measured") && lostJ["chart"].asDouble() == 0.0);
+    TG_CHECK(row(lostJ, "gate_term")["status"].asString() == "fail" && row(lostJ, "gate_term")["detail"].asString() == "gate_term_not_measured");
+    TG_CHECK(row(lostJ, "gate_term")["not_measured"].asArray()[0]["metric"].asString() == gone);
+    // (c) unknown in the parent, known in the edit: applied. Out of the band fails as gate_term; inside passes.
+    const Json outJ = tg::checkTarget(emptied, v1, withGate(goneV + 1, goneV + 3), hooked(emptied))["v4"];
+    TG_CHECK(has(outJ, "gate_term") && row(outJ, "gate_term")["status"].asString() == "fail");
+    TG_CHECK(row(outJ, "gate_term")["detail"].asArray()[0]["metric"].asString() == gone);
+    const Json inJ = tg::checkTarget(emptied, v1, withGate(goneV - 1, goneV + 1), hooked(emptied))["v4"];
+    TG_CHECK(!has(inJ, "gate_term") && !has(inJ, "gate_term_not_measured") && row(inJ, "gate_term")["status"].asString() == "pass");
     // Both missing: each listed, in the fixed gate order (hook before gate_term).
-    TG_CHECK((reasons(tg::checkTarget(v1, v1, unknownRules, {})["v4"]) == std::vector<std::string>{"hook_not_measured", "gate_term_not_measured"}));
+    TG_CHECK((reasons(tg::checkTarget(v1, v1, unknownRules, {})["v4"]) == std::vector<std::string>{"hook_not_measured"}));
+    const auto lostBoth = reasons(tg::checkTarget(v1, emptied, withGate(goneV - 1, goneV + 1), {})["v4"]);
+    const auto ih = std::find(lostBoth.begin(), lostBoth.end(), "hook_not_measured"), ig = std::find(lostBoth.begin(), lostBoth.end(), "gate_term_not_measured");
+    TG_CHECK(ih != lostBoth.end() && ig != lostBoth.end() && ih < ig);
     // range, parse and fault_rise give a count whenever the rules configure them; leaving them out is the
     // not_configured case below. Every reason has a row in a measured check.
     TG_CHECK(ok["v4"]["gate"].size() == tg::gateReasons().size());

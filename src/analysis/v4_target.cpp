@@ -446,6 +446,9 @@ namespace {
 struct GateRow {
     std::string reason, status;  // pass | fail | not_measured
     Json detail;
+    // MG-3725 (research §25): gate terms that could not be measured, named ({"metric", "v1"}); emitted as the row's
+    // "not_measured" key only when set.
+    Json unmeasured = Json();
 };
 
 bool drumTrack(const Track& t) { return t.channel == kPercussionChannel || t.role == TrackRole::Drums || t.role == TrackRole::Percussion; }
@@ -705,27 +708,39 @@ std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& 
     rows["chord_track"] = {"chord_track", v1.chordTrack == v4.chordTrack ? "pass" : "fail",
                            Json(JsonObject{{"v1", Json(static_cast<std::int64_t>(v1.chordTrack.size()))},
                                            {"v4", Json(static_cast<std::int64_t>(v4.chordTrack.size()))}})};
-    {  // gate_term (amendment 3): inside the band in the parent stays inside; outside may not move further out
-        bool any = false, measured = true;
-        Json moved = Json::array();
+    {  // gate_term (amendment 3): inside the band in the parent stays inside; outside may not move further out.
+        // MG-3725 (research §25): a term unknown in the parent and the edit is not applied (named under not_measured, no
+        // refusal, the row passing as the single-song row does); known in the parent and unknown in the edit refuses (gate_term_not_measured); unknown in the parent
+        // and known in the edit is applied to the edit's own band.
+        bool applied = false;
+        Json moved = Json::array(), skipped = Json::array(), lost = Json::array();
         const auto a1 = metricValues(v1.song), a4 = metricValues(v4.song);
         for (const auto& t : r.terms) {
             if (!t.gate) continue;
-            any = true;
             const auto i1 = a1.find(t.metric), i4 = a4.find(t.metric);
-            if (i1 == a1.end() || i1->second.unknown || i4 == a4.end() || i4->second.unknown) {
-                measured = false;
+            const bool k1 = i1 != a1.end() && !i1->second.unknown, k4 = i4 != a4.end() && !i4->second.unknown;
+            if (!k4) {
+                (k1 ? lost : skipped).push(Json(JsonObject{{"metric", Json(t.metric)}, {"v1", k1 ? num(i1->second.value) : Json()}}));
                 continue;
             }
-            const double b1 = beyondBand(t, i1->second.value), b4 = beyondBand(t, i4->second.value);
+            applied = true;
+            const double b1 = k1 ? beyondBand(t, i1->second.value) : 0.0, b4 = beyondBand(t, i4->second.value);
             if (b4 > b1)
-                moved.push(Json(JsonObject{{"metric", Json(t.metric)}, {"v1", num(i1->second.value)}, {"v4", num(i4->second.value)},
-                                           {"v1_beyond", num(b1)}, {"v4_beyond", num(b4)},
-                                           {"kind", Json(b1 == 0 ? "left the band" : "moved further out")}}));
+                moved.push(Json(JsonObject{{"metric", Json(t.metric)}, {"v1", k1 ? num(i1->second.value) : Json()},
+                                           {"v4", num(i4->second.value)}, {"v1_beyond", k1 ? num(b1) : Json()}, {"v4_beyond", num(b4)},
+                                           {"kind", Json(!k1 ? "outside the band (not measured in the parent)"
+                                                         : b1 == 0 ? "left the band" : "moved further out")}}));
         }
-        if (moved.size() > 0) rows["gate_term"] = {"gate_term", "fail", moved};
-        else if (any && measured) rows["gate_term"] = {"gate_term", "pass", moved};
-        else rows["gate_term"] = {"gate_term", "not_measured", moved};
+        Json named = Json::array();
+        for (const auto* list : {&lost, &skipped})
+            for (const auto& x : list->asArray()) named.push(x);
+        GateRow row;
+        if (moved.size() > 0) row = {"gate_term", "fail", moved};
+        else if (lost.size() > 0) row = {"gate_term", "not_measured", Json()};
+        else if (applied || skipped.size() > 0) row = {"gate_term", "pass", moved};  // skipped terms are named, as on v1
+        else row = {"gate_term", "not_measured", Json()};
+        if (named.size() > 0) row.unmeasured = named;
+        rows["gate_term"] = row;
     }
     {  // lanes
         auto ids = [](const Composition& c) {
@@ -838,25 +853,34 @@ Json gateJson(const std::map<std::string, GateRow>& rows, std::vector<std::strin
         GateRow row = it == rows.end() ? GateRow{reason, "not_measured", Json()} : it->second;
         if (refuse && row.status == "not_measured") {
             if (refuse->count(reason)) row.status = "not_configured";
-            else row = {reason, "fail", Json(reason + "_not_measured")};
+            else row.status = "fail", row.detail = Json(reason + "_not_measured");
             if (row.status == "fail") failed.push_back(reason + "_not_measured");
         } else if (row.status == "fail") {
             failed.push_back(reason);
         }
-        out.push(Json(JsonObject{{"reason", Json(reason)}, {"code", Json("chart.gate." + reason)}, {"status", Json(row.status)},
-                                 {"detail", row.detail}}));
+        Json o = Json(JsonObject{{"reason", Json(reason)}, {"code", Json("chart.gate." + reason)}, {"status", Json(row.status)},
+                                 {"detail", row.detail}});
+        if (!row.unmeasured.isNull()) o["not_measured"] = row.unmeasured;
+        out.push(o);
     }
     return out;
 }
 
 Json songJson(const SongInput& s, const Rules& r, const Faults& f, const std::map<std::string, GateRow>& rows, double& chart,
-              bool refuseUnmeasured = false) {
+              bool refuseUnmeasured = false, bool nameUnmeasured = false) {
     double graded = 0;
     std::vector<std::string> outside;
     bool gateTerms = false;
     Json out = gradedJson(s, r, graded, outside, gateTerms);
     std::map<std::string, GateRow> all = rows;
     songRows(f, outside, gateTerms, all);
+    if (nameUnmeasured && !rows.count("gate_term")) {  // MG-3725 (research §25): a check's v1 side names its unknown gate terms
+        Json named = Json::array();
+        for (const auto& t : out["terms"].asArray())
+            if (t["role"].asString() == "gate" && t["unknown"].asBool())
+                named.push(Json(JsonObject{{"metric", t["metric"]}, {"v1", Json()}}));
+        if (named.size() > 0) all["gate_term"].unmeasured = named;
+    }
     std::vector<std::string> failed;
     const std::set<std::string> loose = unconfigured(r);
     out["gate"] = gateJson(all, failed, refuseUnmeasured ? &loose : nullptr);
@@ -1020,7 +1044,14 @@ double creditFamilies(const Json& parent, Json& edit) {
     }
     for (const auto& [family, v] : e)
         if (!p.count(family)) leftOut.push(Json(family));
-    const double graded = p.empty() ? 0.0 : sum / static_cast<double>(p.size());
+    // Research §25.5: when every credited value equals the parent's bit for bit (a no-op edit), the credited GRADED is
+    // the parent's own value, so a no-op check never differs from the single-song CHART by summation rounding.
+    bool same = e.size() == p.size();
+    for (const auto& [family, v] : p) {
+        const auto it = e.find(family);
+        same = same && it != e.end() && it->second == v;
+    }
+    const double graded = same ? parent["graded"].asDouble() : p.empty() ? 0.0 : sum / static_cast<double>(p.size());
     edit["graded_own"] = edit["graded"];
     edit["credited"] = Json(JsonObject{{"rule", Json("parent_families_capped/1")}, {"capped", cappedJ}, {"families", rows},
                                        {"left_out", leftOut}, {"graded", num(graded)}});
@@ -1049,7 +1080,7 @@ Json checkTarget(const SongInput& v1, const SongInput& v4, const Rules& r, const
     const Faults f1 = locateFaults(v1, r, in.plan, nullptr);
     const Faults f4 = locateFaults(v4, r, in.plan, in.hook ? &*in.hook : nullptr);
     double c1 = 0, c4 = 0;
-    Json s1 = songJson(v1, r, f1, {}, c1);
+    Json s1 = songJson(v1, r, f1, {}, c1, false, true);
     Json s4 = songJson(v4, r, f4, parentRows(v1, v4, r, f1, f4, in), c4, true);
     c4 = creditFamilies(s1, s4);  // MG-3724 round 2: R1 and R2
     Json out = Json::object();
