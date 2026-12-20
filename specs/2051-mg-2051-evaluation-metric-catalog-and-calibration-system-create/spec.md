@@ -108,6 +108,9 @@ non-adjacent block.
 - Late-song surprise on a lead with repeated notes at one onset uses the melody line rule already used by the melody
   metrics (highest note per onset).
 - Hierarchy depth compares only full blocks; empty blocks never match.
+- A drums-only song: onset alignment unknown ("no part pair qualifies"), overlap unknown ("fewer than two pitched
+  parts"), surprise unknown (no lead line); a song with one pitched part: overlap unknown, onset alignment known only
+  when that part and a drum part both have 8 onsets.
 
 ## Requirements *(mandatory)*
 
