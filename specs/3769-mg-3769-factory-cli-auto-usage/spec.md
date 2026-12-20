@@ -22,6 +22,24 @@ the budget receipt), the run pauses after each send (`factory.usage_unsettled`).
 Code's own usage report (MG-3662, owner decision 218); this feature offers the same reader to the command-line runner,
 opt-in.
 
+## Clarifications
+
+### Session 2026-12-19
+
+Autonomous run: each answer is a reversible lead default under CLAUDE.md (resolve clarify questions with documented
+defaults), reported in the agent's summary.
+
+- Q: Should one report reading serve several sends (for example the after-send reading of one cell as the before-send
+  reading of the next)? → A: No. Every before-send gate and every after-send settlement runs the usage report anew
+  (two report runs per cell); a before-send reading must be taken after every send started before it (the existing
+  per-send sequence rule), so reuse would only save time by loosening the guard.
+- Q: Which usage_source does a cell record carry for a reader reading: "reader" or the reader's report name
+  "claude /usage"? → A: "reader" (AC-1 and the lead's brief); the usage-log line keeps MG-3662's source name
+  "claude /usage".
+- Q: How do tests plant a usage report without the real Claude Code? → A: through the fake Claude Code program only:
+  when the runner is given the fake (`--fake-claude`), the host passes the planted-report settings
+  (FAKE_CLAUDE_USAGE_FIXTURE, FAKE_CLAUDE_USAGE_EXIT) to it as test settings; the real program never receives them.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An unattended run reads its own usage (Priority: P1)
@@ -149,7 +167,8 @@ reader under a fake home folder holding a planted credentials canary.
 - **FR-008**: Each reader attempt MUST append one usage-log line (MG-3662's `mg.cli_usage_reading/1`: time, ok, the two
   figures or the failure code and reason, and the API-key variable names only) to `usage-log.jsonl` in the run folder
   (for interleave, the `--out` folder). The report text itself is never kept.
-- **FR-009**: Readings MUST be taken one at a time when several workers run.
+- **FR-009**: Readings MUST be taken one at a time when several workers run, and each before-send gate and each
+  after-send settlement MUST run the usage report anew (no reading is reused for another gate or settlement).
 - **FR-010**: The Qt-free `midigenesis factory` (mock route only) MUST refuse `--auto-usage` on run, rerun and
   interleave with `factory.route_unavailable` (exit 7) naming midigenesis_ws, and send nothing.
 - **FR-011**: `--detach` MUST pass `--auto-usage` on to the detached runner unchanged.
