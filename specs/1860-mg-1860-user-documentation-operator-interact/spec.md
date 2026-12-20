@@ -38,6 +38,9 @@ Autonomous run: each answer is a reversible lead default under CLAUDE.md, report
 - Q: Does the passed-feature rule cover the experiment command list (`planned_commands`) too? → A: Yes. Every planned
   value in the hand-edited map is checked, whether or not a row uses it today; the four stale entries naming passed
   features (analyze, bench, lab, theory) are removed because those studio commands now exist.
+- Q: Where does the acceptance test plant its defects, without touching the committed map? → A: In a scratch copy of the
+  audit's five read-only inputs (IA catalogue, MCP tool list, experiment entries, coverage map, ledger) under the test's
+  work folder, used as the check's root; the committed files are never edited by the test.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -101,8 +104,8 @@ feature; both are reported. The acceptance test also plants both in a copy of th
 - **FR-005**: The check's self-test MUST plant both defects and see them reported, and a clean planted tree MUST stay
   clean.
 - **FR-006**: The acceptance test `backlog.cap_0342.ac01_cover_remaining_studio_action_headle` MUST run the audit check on
-  the real inputs (expecting 0 defects and no planned row naming a passed feature) and on a copy of the map with a planted
-  studio row without a command and a planted planned row naming a passed feature (expecting both defects and a failing
+  the real inputs (expecting 0 defects and no planned row naming a passed feature) and on a copy of the map in a scratch
+  copy of the audit inputs, with a planted studio row without a command and a planted planned row naming a passed feature (expecting both defects and a failing
   exit).
 - **FR-007**: The audit MUST stay offline and read files only; the only programs it starts are the product tools' own
   `--help` listings, as before.
