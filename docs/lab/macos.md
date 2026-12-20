@@ -1110,7 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
-- 2026-12-20 13:41 EST, macOS: **Main `452e22879c` (Wave 1 batch B) does not build on macOS: two Clang `-Werror` errors in the Qt tree. With a 3-file patch (below) it builds, and the full tree has 6 failures left beyond the 3 known macOS-local ones.**
+- 2026-12-20 13:41 EST, macOS: **Main `452e22879c` (Wave 1 batch B) does not build on macOS: two Clang `-Werror` errors in the Qt tree. With a 3-file patch (below) it builds, and the full tree has 4 failures left beyond the 3 known macOS-local ones: `core.metrics_identity_w1`, `governance.r6_oracle_stats_parity`, `governance.repo_check_helpers_shard3` and `governance.temp_leak`.**
   - **Build (macOS; GCC on linux-ci may hit the first too):**
     - `src/qt/fluidsynth_loader.cpp:359` `isAscii` is unused off Windows (`-Wunused-function`; MG-1429 `f5a1658c04`; its only callers are inside `#ifdef _WIN32`).
     - `tests/gui/test_midi_input_reconnect.cpp:65` `[now]` captures a constant Clang says needs no capture (`-Wunused-lambda-capture`).
