@@ -12,6 +12,16 @@ winner keeps at least half the original bass notes. Test `backlog.cap_0505.ac01_
 [fail: planted evolve report where the bass guard step is skipped, so the collapse is not flagged and the winner keeps
 fewer than half the original bass notes].
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04).
+
+- Q: Does a collapse alarm change the ranking or the winner choice? → A: No. Like the MG-622 soft bands it is an alarm only; the hard note-ratio finding is what keeps the winner at half the notes or more.
+- Q: Where do the bass bands show in the search response? → A: As codes on each version (`rejected`, `guard_alarms`); the guards block keeps its five melody bands and version unchanged, and its note names the bass guard.
+- Q: Which regions does the bass guard check? → A: Every gene region whose track has the Bass role, in evolve.search; evolve.refine and evolve.rank stay as they are (out of scope).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A bass that collapses is flagged (Priority: P1)
@@ -64,6 +74,7 @@ region had before.
   collapse, no collapse finding from the one-pitch rule.
 - A bass region that was already one pitch before the edit (a pedal bass): staying on one pitch is not a collapse.
 - Chords in the bass track (several notes on one onset): the lowest note per onset is the bass line.
+- evolve.refine and evolve.rank do not run the bass guard (out of scope).
 - Tracks whose role is not Bass are never checked by the bass guard (melody guards stay as they are).
 
 ## Requirements *(mandatory)*
@@ -81,6 +92,7 @@ region had before.
   finding rejects the version (it is never stored), and collapse alarms are listed in the version's `guard_alarms`.
 - **FR-005**: The stored winner of a guarded evolve search MUST keep, in every bass gene region, at least half the
   number of notes the region had in the original.
+- **FR-009**: The guards block of the search response MUST keep its five melody bands and version; its note MUST name the bass guard and its two codes.
 - **FR-006**: With guards off, the bass guard MUST NOT run, and the search response MUST be unchanged from before.
 - **FR-007**: The bass guard MUST be deterministic and part of the Qt-free core; the melody guard table (its five bands
   and version) MUST stay unchanged.
