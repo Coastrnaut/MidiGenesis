@@ -128,6 +128,41 @@ struct MotifOccurrence {
     std::size_t notes = 0;
 };
 
+// MG-2639 (extends MG-673, part 1): the evidence of one realised CADENCE point. Where it falls (section, phrase, score
+// bar, the local key of the compiled song there), what makes it (type, approach and arrival chords as written and
+// spelled) and who realises it: per pitched ENGINE track that plays it, the MG-673 outcome and the note that decided it
+// (cadenceDecidingNote). realised follows the MG-673 warning rule (some track has a note and none misses).
+struct CadenceChordEvidence {
+    std::string text;    // as written (roman numeral or chord symbol)
+    std::string symbol;  // as spelled by the harmony realiser
+    int root = 0;        // pitch class
+};
+struct CadenceTrackEvidence {
+    std::string track;
+    std::size_t trackIndex = 0;  // arrangement track order
+    std::string outcome;         // "met" | "missed" | "no_note"
+    bool hasNote = false;
+    int pitch = 0;
+    Tick tick = 0;               // note start
+    int bar = 1;                 // score bar of the note start, from 1
+    Tick length = 0;             // at the check
+};
+struct CadenceEvidence {
+    std::string type, harmony, section;
+    int phrase = 1;  // passes of this harmony's cadence in the section, from 1
+    int bar = 1;     // score bar of the arrival chord, from 1
+    Tick startTick = 0, endTick = 0;
+    std::string key;  // "G major": the key in force at the bar
+    std::optional<CadenceChordEvidence> approach;
+    CadenceChordEvidence arrival;
+    std::vector<int> targets;
+    std::vector<CadenceTrackEvidence> tracks;
+    bool realised = false;
+};
+// [{type, harmony, section, phrase, bar, start_tick, end_tick, key, approach: {text, symbol, root} | null, arrival,
+//   targets, realised, tracks: [{track, outcome, note: {pitch, tick, bar, length} | null}]}]
+Json cadenceEvidenceJson(const std::vector<CadenceEvidence>& evidence);
+
 struct CompileResult {
     std::optional<Composition> composition;  // set iff no error diagnostics
     std::vector<Diagnostic> diagnostics;     // errors, warnings and notes of every stage
@@ -136,6 +171,7 @@ struct CompileResult {
     FamilyCounts familyCounts;  // MG-897
     std::vector<MotifOccurrence> motifOccurrences;  // MG-1982: in compile order; none for a locked base track
     std::vector<PhraseStructureEntry> phraseStructure;  // MG-1474: only with CompileOptions::songTheme; track then section order
+    std::vector<CadenceEvidence> cadenceEvidence;       // MG-2639: per realised cadence point, in time order
     bool ok() const { return composition.has_value(); }
 };
 

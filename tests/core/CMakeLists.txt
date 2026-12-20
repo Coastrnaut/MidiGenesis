@@ -643,6 +643,13 @@ mg_apply_flags(r6_cadence_realised_check)
 add_test(NAME core.r6_cadence_realised COMMAND mg_core_tests r6_cadence_realised_check)
 set_tests_properties(core.r6_cadence_realised PROPERTIES PASS_REGULAR_EXPRESSION "r6_cadence_realised_check: OK")
 
+# MG-2639 (extends MG-673, part 1): cadence evidence in the compile result, checked on the realised notes (Qt-free).
+mg_test_program(mg_core_tests mg2639_cadence_evidence_check core_standalone/mg2639_cadence_evidence_check.cpp)
+target_link_libraries(mg2639_cadence_evidence_check PRIVATE mg_core)
+mg_apply_flags(mg2639_cadence_evidence_check)
+add_test(NAME core.mg2639_cadence_evidence COMMAND mg_core_tests mg2639_cadence_evidence_check)
+set_tests_properties(core.mg2639_cadence_evidence PROPERTIES PASS_REGULAR_EXPRESSION "mg2639_cadence_evidence_check: OK" TIMEOUT 300)
+
 # MG-719: the published mg.bench.v1 report schema and the committed smoke report (schema plus the rules in
 # tests/r6/bench/bench_rules.h); doctored copies must fail. Deterministic, no timings measured.
 mg_test_program(mg_core_tests r6_bench_report_schema_check ${PROJECT_SOURCE_DIR}/tests/r6/bench/bench_report_schema_check.cpp)
