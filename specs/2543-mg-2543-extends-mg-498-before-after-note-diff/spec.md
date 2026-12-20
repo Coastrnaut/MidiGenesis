@@ -77,9 +77,11 @@ written song are byte-identical; the new lines follow each output line.
 ### Functional Requirements
 
 - **FR-001**: Applying a pipeline MUST record, per output, every layer note that was not written because its onset lies
-  outside the applied region: its onset, pitch, and side (before or after the region).
+  outside the applied region (the region holds onsets from the first tick of its first bar up to, not including, the
+  first tick after its last bar, the rule the apply step already uses): its onset, pitch, and side (before or after).
 - **FR-002**: The apply report MUST state, per output, the layer length (end of its last note), the written length (end
-  of the last written note after clipping) and the region (first and last bar), as bars and beats of the song.
+  of the last written note after clipping) and the region (first and last bar, 1-based); ends are positions in the
+  bar.beat.tick form of the Clarifications, counted with the song's meter map.
 - **FR-003**: A readable report MUST give, per output, one length line, one line per dropped addition in layer note
   order (layer, position as bar.beat.tick, pitch as name with octave and MIDI number, side), at most 32 such lines plus a remainder line, and one warning line when the layer had
   notes and none of them was written.
