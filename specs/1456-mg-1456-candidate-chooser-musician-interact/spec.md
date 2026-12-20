@@ -103,6 +103,11 @@ band finding, the current version is unchanged, and the proposal is a separate p
 - An interrupted session without stored candidates: nothing in the recovered list.
 - No selection: the empty panel's action asks for the whole song.
 - A band finding whose parts cannot be moved to a free band: the fix is refused with a reason.
+- A recovered candidate that was decided or whose task moved on since the inbox was read: promotion is refused as gone.
+- A branch name already taken ("recovered/<task key>", "fix/register-<track>"): the next free suffix -2, -3 is used.
+- The compile of a staged fix fails after its draft branch was made: the error is reported; the branch holds only the
+  unchanged head version and the current branch is untouched.
+- Several band findings: only the first (lint order) is fixed per request; the person stages again for the next.
 
 ## Requirements *(mandatory)*
 
@@ -126,6 +131,13 @@ band finding, the current version is unchanged, and the proposal is a separate p
   band removes it.
 - **FR-007**: An empty candidate panel MUST offer an action that requests candidate generation for the current
   selection (the whole song without one); the action is not offered when candidates exist.
+- **FR-008**: Every new action has visible words, an accessible name and an Alt shortcut that no other button of the
+  same panel uses: "Generate candidates for the selection (Alt+G)" and the audition action "Audition (Alt+L)" in the
+  candidate browser; "Promote to a branch (Alt+O)" in the approval inbox, whose recovered list carries the heading
+  "Recovered after an interruption (not approved; promote to review)". Each row's state is a word in its text, never
+  colour alone.
+- **FR-009**: Only the person may promote a recovered candidate or stage a register fix; promotions and staged fixes are
+  recorded with the person as author.
 
 ### Key Entities
 

@@ -12,14 +12,15 @@
 `Result<StagedRegisterFix> stageRegisterFix(ws::WorkspaceService& service, std::string_view branch, const ws::Actor& actor)`
 - Reads the head of `branch`; the plan must be attached.
 - Errors: `orch.fix.no_plan`, `orch.fix.no_finding` (no lint.band.sustained_overlap), `orch.fix.no_band` (no try
-  clears it), `ws.*` (compile and store errors pass through; no branch is left behind on a compile failure when the
-  branch was created by this call — it is created only after a try lints clean and formats).
+  clears it), `orch.fix.not_permitted` (actor is not the person), `ws.*` (compile and store errors pass through; the
+  branch is created only after a try lints clean and formats, so a compile failure leaves a branch holding only the
+  unchanged head version).
 - Effect: Draft branch `fix/register-<track>` (suffixes as above) from the head, one mgl_compile version on it.
 
 ## GUI (mg_studio)
 
 CandidateBrowserPanel: `setArchive(const orch::ArchiveReport&)`, `archiveRowCount()`, `archiveRowText(int)`,
-`auditionArchive(int) -> bool`, signal `auditionRequested(QString revision)`; table objectName
+`auditionArchive(int) -> bool` (button `candidateBrowserAudition` "Audition (Alt+L)"), signal `auditionRequested(QString revision)`; table objectName
 `candidateBrowserArchive`. `setSelection(QStringList tracks, int fromBar, int toBar)`, button
 `candidateBrowserGenerate` "Generate candidates for the selection (Alt+G)" visible only with 0 stored candidates,
 signal `generationRequested(QStringList tracks, int fromBar, int toBar)`.
