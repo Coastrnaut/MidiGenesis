@@ -29,7 +29,7 @@
 ## Phase 5: Polish
 
 - [X] T010 Register `backlog.cap_0242.ac02_energy_target_candidate` = `mg_studio_tests test_energy_candidate candidateRaisesSection acceptDiscardStale refusals` (RESOURCE_LOCK qt-offscreen, TIMEOUT 300, offscreen ENVIRONMENT) in tests/qt/CMakeLists.txt
-- [ ] T011 Reconfigure, build `mg_studio_tests` through the build token, run `backlog\.cap_0242\.ac02|test_energy_curve` offscreen through the test token; pass
+- [X] T011 Reconfigure, build `mg_studio_tests` through the build token, run `backlog\.cap_0242\.ac02|test_energy_curve` offscreen through the test token; pass
 
 ## Dependencies
 
