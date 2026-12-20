@@ -98,8 +98,9 @@ remove`, end with the same locks in the song.
   (unchanged behaviour, covered by the golden).
 - **FR-004**: The command catalogue and its parameter schema MUST list `scope` (enum) and the docs reference for `studio
   lock add` MUST describe it.
-- **FR-005**: The parity map MUST mark `lock add` and `lock remove` as `seam` with the Region Lock panel as GUI hop; the
-  parity check passes.
+- **FR-005**: The parity map MUST mark `lock add` and `lock remove` as `seam` with the Region Lock panel as GUI hop and a
+  golden case each in the parity check's own golden mode; `lock list` stays `cli_only` (the panel has no list command);
+  the parity map check and its golden mode pass.
 - **FR-006**: The golden test MUST compare the stored region locks (id, start, end, tracks, kinds, scope, reason) after each
   of five adds and five removes; any difference fails it.
 - **FR-007**: Offline: no provider, no network; the panel runs offscreen.
