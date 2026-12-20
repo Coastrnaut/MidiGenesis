@@ -20,6 +20,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include <QSet>
 #include <QTemporaryDir>
 #include <cstdio>
 #include <string>
@@ -212,12 +213,13 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
             const auto lines = logLines(r);
             check(o.code == 4 && o.out.contains("factory.usage_unknown") && !QDir(r + "/cells/001/attempt-1").exists(),
                   std::string("AC-3 ") + c.name + ": paused factory.usage_unknown, nothing sent");
-            // MG-3773: a reader failure is tried once more (two lines); an API-key refusal is not retried (one line).
-            const int want = QString(c.name) == "apikey" ? 1 : 2;
+            // MG-3773: a reader failure is tried three more times (four lines, each with its reason); an API-key
+            // refusal is not retried (one line).
+            const int want = QString(c.name) == "apikey" ? 1 : 4;
             bool linesOk = lines.size() == want;
             for (const auto& l : lines)
                 linesOk = linesOk && !l.value("ok").toBool(true) && l.value("code").toString() == c.logCode && !l.contains("five_hour_percent");
-            check(linesOk, std::string("AC-3 ") + c.name + ": failure lines (one retry for a reader failure), no figure estimated");
+            check(linesOk, std::string("AC-3 ") + c.name + ": failure lines (three retries for a reader failure), no figure estimated");
             if (QString(c.name) == "apikey")
                 check(lines[0].value("api_key_variables").toArray().contains(QStringLiteral("ANTHROPIC_API_KEY")) &&
                           !read(r + "/usage-log.jsonl").contains("sk-test-not-a-key"),
@@ -251,7 +253,7 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
             Out o2 = run(ws, prepared(p, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/" + f + ".txt"});
             const auto l2 = logLines(p);
             check(o2.code == 4 && o2.out.contains("factory.usage_unknown") && !QDir(p + "/cells/001/attempt-1").exists() &&
-                      l2.size() == 2 && l2[0].value("code").toString() == "cli.usage.reader_failed",
+                      l2.size() == 4 && l2[0].value("code").toString() == "cli.usage.reader_failed",
                   std::string("AC-6: ") + f + ": paused factory.usage_unknown, nothing sent");
         }
     }
@@ -268,8 +270,15 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(o.code == 4 && o.out.contains("factory.usage_unknown") && o.out.contains("usage-raw-") && o.out.contains(named) &&
                   !named.isEmpty() && named.startsWith("usage-raw-") && named.endsWith(".txt") && !QDir(r + "/cells/001/attempt-1").exists(),
               "MG-3773 AC-1: an unreadable report pauses, nothing sent, and the pause names the kept file");
-        check(lines.size() == 2 && !lines[0].value("raw_file").toString().isEmpty() && lines[0].value("raw_file") != lines[1].value("raw_file"),
-              "MG-3773 AC-1: two tries, each with its own kept file");
+        QSet<QString> keptFiles;
+        bool everyTry = lines.size() == 4;
+        for (const auto& l : lines) {
+            everyTry = everyTry && l.value("code").toString() == "cli.usage.reader_failed" && !l.value("reason").toString().isEmpty() &&
+                       !l.value("raw_file").toString().isEmpty();
+            keptFiles.insert(l.value("raw_file").toString());
+        }
+        check(everyTry && keptFiles.size() == 4,
+              "MG-3773 AC-1: four tries (3 s, 30 s, 60 s retries, waits replaced by the test hook), each logged with its reason and kept file");
         check(kept.contains("something went sideways") && kept.contains("[email]") && kept.contains("[token]") &&
                   !kept.contains("jane.doe") && !kept.contains("example.com") && !kept.contains("PLANTEDsecret99"),
               "MG-3773 AC-3: the kept text is masked");
@@ -291,8 +300,11 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         const QStringList aArgs = prepared(a, d + "/pool1.json"), bArgs = prepared(b, d + "/pool1.json");
         auto start = [&](const QStringList& args, QProcess& p) {
             QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-            for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "MG_BUILD_TOKEN_DIR", "FAKE_CLAUDE_MODE"})
-                env.remove(QString::fromLatin1(k));
+            for (const QString& k : env.keys())  // every credential-looking variable, as run() removes them
+                if (k.startsWith("ANTHROPIC_", Qt::CaseInsensitive) || k.startsWith("CLAUDE_CODE_", Qt::CaseInsensitive) ||
+                    k.startsWith("AWS_", Qt::CaseInsensitive) || k.startsWith("FAKE_CLAUDE_", Qt::CaseInsensitive) ||
+                    k.compare("MG_BUILD_TOKEN_DIR", Qt::CaseInsensitive) == 0)
+                    env.remove(k);
             env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
             env.insert("HOME", gHome);
             env.insert("USERPROFILE", gHome);
@@ -312,6 +324,10 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         gAllOutput += outA + outB;
         check(fa && fb && pa.exitCode() == 0 && pb.exitCode() == 0 && readerBudget(record(a, 1, 1)) && readerBudget(record(b, 1, 1)),
               "MG-3773 AC-4: two runs reading usage at once both get readings and send");
+        if (!(pa.exitCode() == 0 && pb.exitCode() == 0))
+            std::printf("AC-4 detail: a=%d b=%d\n--a--\n%s\n--b--\n%s\n--aerr--\n%s\n--berr--\n%s\n", pa.exitCode(), pb.exitCode(),
+                        outA.toUtf8().constData(), outB.toUtf8().constData(), pa.readAllStandardError().constData(),
+                        pb.readAllStandardError().constData());
     }
 
     // ---- AC-4: without the flag nothing is read; the Qt-free program refuses the flag ----

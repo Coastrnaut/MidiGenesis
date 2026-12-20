@@ -2,6 +2,8 @@
 // MG-3662: the automatic usage reader of the Claude Code route. Qt-free and pure: the report command's fixed arguments,
 // the parser of its two usage lines, the "is a reading due" rule and the usage-log entry. It starts nothing and reads
 // nothing; the studio route runs the command (src/qt/cli_studio_route.cpp) and keeps only the figures.
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -45,6 +47,9 @@ Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional
 // every e-mail address replaced by "[email]" and every token-shaped string by "[token]" (a run of 24 or more letters,
 // digits, '_' or '-' holding both letters and digits, or any such run starting "sk-").
 inline constexpr std::size_t kUsageRawCapBytes = 65536;
+// MG-3773: the factory reader's retries after a failed read (cli.usage.reader_failed): 3 s, 30 s, then 60 s (about 93 s in
+// all), so a short window in which Claude Code's report shows no figures is ridden out; every try is a usage-log line.
+inline constexpr std::array<int, 3> kUsageRetryWaitsMs = {3000, 30000, 60000};
 std::string maskUsageReport(std::string_view report);
 // "usage-raw-YYYYMMDDTHHMMSSZ.txt" for the reading time (UTC).
 std::string usageRawFileName(std::int64_t at);

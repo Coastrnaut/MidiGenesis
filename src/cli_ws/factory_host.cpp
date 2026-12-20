@@ -16,6 +16,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/factory_cli_route.h"
@@ -79,12 +80,14 @@ mg::cli::HostRoutes factoryHostRoutes() {
 }
 
 namespace {
-// MG-3773: the wait before the one retry (3 s; MG_FACTORY_USAGE_RETRY_MS 0..10000 for tests).
-int usageRetryWaitMs() {
+// MG-3773: the wait before retry `i` (ai::kUsageRetryWaitsMs). Test hook: MG_FACTORY_USAGE_RETRY_MS (0..10000) replaces
+// every wait, so planted tests never sleep for real.
+int usageRetryWaitMs(std::size_t i) {
+    const int planned = ai::kUsageRetryWaitsMs[i];
     const auto v = platform::getEnv("MG_FACTORY_USAGE_RETRY_MS");
-    if (!v || v->empty() || v->size() > 5 || v->find_first_not_of("0123456789") != std::string::npos) return 3000;
+    if (!v || v->empty() || v->size() > 5 || v->find_first_not_of("0123456789") != std::string::npos) return planned;
     const int ms = std::stoi(*v);
-    return ms <= 10000 ? ms : 3000;
+    return ms <= 10000 ? ms : planned;
 }
 }  // namespace
 
@@ -120,11 +123,12 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
             // standard output is read. A failure (api key set, no answer, unparsable, log unwritable) gives no reading:
             // the runner pauses and sends nothing; nothing is estimated.
             auto reading = r->route->readUsage();
-            // MG-3773: a reader failure (not an API-key refusal or an unwritable log) gets one more try after a short
-            // wait; the unreadable report's masked text is kept (usage-raw-<at>.txt) and named in the pause.
+            // MG-3773: a reader failure (not an API-key refusal or an unwritable log) is tried again after 3 s, 30 s and
+            // 60 s; each try is its own usage-log line with its reason, and the last unreadable report's masked text is
+            // kept (usage-raw-<at>.txt) and named in the pause.
             std::string kept = r->route->lastUsageRawFile();
-            if (!reading.ok() && reading.error().code == "cli.usage.reader_failed") {
-                std::this_thread::sleep_for(std::chrono::milliseconds(usageRetryWaitMs()));
+            for (std::size_t i = 0; i < ai::kUsageRetryWaitsMs.size() && !reading.ok() && reading.error().code == "cli.usage.reader_failed"; ++i) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(usageRetryWaitMs(i)));
                 reading = r->route->readUsage();
                 if (!r->route->lastUsageRawFile().empty()) kept = r->route->lastUsageRawFile();
             }
