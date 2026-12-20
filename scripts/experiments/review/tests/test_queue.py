@@ -31,6 +31,12 @@ class TestQueue(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name).resolve()
         self.o=objective()
+        # The suite runs beside other tests: the machine's real QUIET, disk and memory state must not decide these
+        # cases (a loaded machine refused with "memory pressure", which needs about 9.6 GB free).
+        for module in (render,calibration,registry):
+            stub=patch.object(module,"capacity",lambda path:None)
+            stub.start()
+            self.addCleanup(stub.stop)
 
     def readings(self):
         def side(x):
