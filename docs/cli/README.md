@@ -2270,6 +2270,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `judge flip ...` | Run `midigenesis judge` for its usage |
 | `listen package\|rank ...` | Blind A/B listening loop; run `midigenesis listen` for its usage |
 | `adherence ...` | Checks a piece against a brief ([below](#adherence)) |
+| `tension-rank ...` | Ranks candidates toward a drawn per-bar tension curve ([below](#tension-rank)) |
 
 Every command accepts only the options in its usage line. An unknown or misspelled option, or an option that needs a
 value but has none, stops with exit 2 before anything is opened or written; the message names the option and, for a
@@ -2752,6 +2753,22 @@ requested and actual values and its location (`T<track>:<bar.beat.tick> [<start>
 brief checks on the actual notes and event maps (key, tempo, metre, register and roles, form, pitch) and the inspector
 checks (hanging notes from a MIDI file's import report, advisory register clashes). Without the flag the output is
 unchanged.
+
+## Tension rank
+
+```text
+midigenesis tension-rank --curve V1,V2,...,Vn FILE.mid|FILE.mgproj [FILE...]
+```
+
+MG-1439. Give the tension shape you want as one value from 0 to 1 per bar (bar 1 first, at most 512) and 1 to 32
+candidate songs. Each candidate's per-bar tonal tension (the MG-262 measure) is compared with the curve; the candidates
+are ranked by the mean absolute difference over the bars where both exist, closest first (equal distances keep the
+order given). Bars without pitched notes are left out and counted in `bars_unmeasured`; a candidate with none is listed
+unranked (`"rank": null`) with the reason. Each candidate, and all ranked candidates pooled, also carries the per-bar
+correlation between tension and note onsets, labelled `not a quality measure` (`null` with a reason below 3 bars or
+without variation). The ranking is a distance to your curve and claims no musical improvement. Output:
+`midigenesis.tension_rank/1` JSON, numbers rounded to 4 decimals. Offline and read-only. Exit 2 usage (bad curve value,
+no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 
 ## `midigenesis_ws` commands
 
