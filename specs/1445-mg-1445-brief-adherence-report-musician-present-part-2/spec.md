@@ -44,7 +44,7 @@ Tools and tests that read the existing prompt and structure parts of the report 
 
 ### Edge Cases
 
-- A brief whose only asks are unmeasurable (only free-text asks, or only role_ranges/chromaticism) still produces a report; met and not met totals are 0.
+- A JSON brief whose only asks are unmeasurable (only free-text asks, or only role_ranges/chromaticism) still produces a report; met and not met totals are 0. An MGL brief that states only unmeasured labels (for example only GENRE) keeps today's refusal as an empty brief (`adherence.brief.empty`), so its error behaviour is unchanged.
 - The same free-text ask given twice is listed twice (each ask the musician wrote is listed).
 - A free-text ask that is empty, longer than 200 characters, or more than 64 asks, is refused as a bad brief value (no silent drop).
 - A plan brief's mood and themes are listed as unmeasured asks; an empty mood or empty theme list adds nothing.
