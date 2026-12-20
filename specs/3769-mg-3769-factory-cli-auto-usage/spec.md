@@ -77,8 +77,9 @@ automatic.
 
 **Acceptance Scenarios**:
 
-1. **Given** a planted report with weekly usage at 79%, **When** the run reaches its next send, **Then** the run stops
-   with `cli.usage.weekly_stop` (exit 5) and that send does not start (AC-2).
+1. **Given** a run in which one cell was already sent under the limits and the planted report now shows weekly usage
+   at 79%, **When** the run reaches its next send, **Then** the run stops with `cli.usage.weekly_stop` (exit 5) and
+   that send does not start; the earlier cell's record is unchanged (AC-2).
 2. **Given** a planted report with five-hour usage at or above the arm's pause limit, **When** the run reaches its next
    send, **Then** the run pauses with `cli.usage.five_hour_pause` (exit 4) and nothing is sent (AC-2).
 
