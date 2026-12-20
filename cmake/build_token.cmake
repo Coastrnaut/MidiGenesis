@@ -1,9 +1,9 @@
 # Machine-wide build token (owner 2026-12-05, throughput approval C).
 #
-# Up to 7 agents may run at once, but at most SLOTS (default 4) of them may run a `cmake --build` at the same time, and
+# Up to 7 agents may run at once, but at most SLOTS (default 6) of them may run a `cmake --build` at the same time, and
 # at most 3 a `ctest` run (POOL=test, below), plus 2 short runs in the quick pool (POOL=quick, below). An agent runs those commands through this wrapper:
 #
-#   cmake [-DPOOL=build|test|quick] [-DQUICK_LIMIT=900] [-DSLOTS=4] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
+#   cmake [-DPOOL=build|test|quick] [-DQUICK_LIMIT=900] [-DSLOTS=6] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
 #
 # The wrapper takes one of SLOTS token files with file(LOCK ... GUARD PROCESS), runs the command with its output
 # passed through, and exits with the command's exit code. The operating system releases the lock when this process
@@ -13,7 +13,7 @@
 # MODE=try returns 2 at once when every token is taken, so the agent can do Spec Kit work and try again later.
 # Gates do not take a token: they keep priority (owner 2026-12-03/05).
 # Gate share (chore C12): a running gate holds <TOKEN_DIR>/gate.lock (cmake/gate.cmake). While it does, agents may take
-# only tokens 1..GATE_SLOTS (-DGATE_SLOTS, else MG_BUILD_TOKEN_GATE_SLOTS, default 3); the wait and try messages say
+# only tokens 1..GATE_SLOTS (-DGATE_SLOTS, else MG_BUILD_TOKEN_GATE_SLOTS, default 3 in the build pool); the wait and try messages say
 # "gate running: agents limited to N tokens". The gate never waits, and a holder of a higher token keeps it until its
 # command ends (no preemption); once the gate ends all SLOTS tokens are open again.
 #
@@ -37,10 +37,11 @@
 # or no runner built yet, runs the command directly as before (with a status line).
 #
 # Pools (owner approval 2026-12-07, CLAUDE.md slot rule C: 4 build tokens plus 3 test tokens in place of 5 combined):
-# -DPOOL=build (the default) is the pool described above with SLOTS default 4: token-N.lock, gate share GATE_SLOTS
-# default 3 from MG_BUILD_TOKEN_GATE_SLOTS. -DPOOL=test is a separate pool for `ctest` runs: test-N.lock, SLOTS default 3, gate share
-# default 2 from MG_TEST_TOKEN_GATE_SLOTS, job runner copy job-run-test-N.exe. The pools never block each other, so a
-# long test tail no longer keeps builds waiting (measured 2026-12-07: four test runs held the tokens at 28% CPU while
+# -DPOOL=build (the default) is the pool described above with SLOTS default 6 (owner 2026-12-20, "6 tokens at -j 5
+# (Recommended)"; agent builds use -j 5): token-N.lock, gate share GATE_SLOTS default 3 from MG_BUILD_TOKEN_GATE_SLOTS.
+# -DPOOL=test is a separate pool for `ctest` runs: test-N.lock, SLOTS default 3, gate share default 2
+# from MG_TEST_TOKEN_GATE_SLOTS, job runner copy job-run-test-N.exe. The pools never block each other, so a long test tail
+# no longer keeps builds waiting (measured 2026-12-07: four test runs held the tokens at 28% CPU while
 # four builds waited). gate.lock limits both pools; the gate takes neither and never waits.
 #
 # Quick pool (owner 2026-12-10 ~20:00 EST, lead session, "Yes, add it"): -DPOOL=quick is a third pool for short
@@ -57,12 +58,17 @@
 #   3. runs the timing, and 4. deletes QUIET. Nothing deletes it automatically.
 #
 # Reserved critical-path token (CLAUDE.md slot rules, owner 2026-12-18): when <TOKEN_DIR>/critical.owner exists and its
-# first line is an absolute path to a folder that exists, the highest build token (token-SLOTS.lock, token 4 by default)
+# first line is an absolute path to a folder that exists, the highest build token (token-SLOTS.lock, token 6 by default)
 # is kept for commands started in that folder or below it. Every other caller uses tokens 1..SLOTS-1. The lead writes the
 # file when naming the critical-path agent and deletes it afterwards. No file, an empty first line or a folder that does
 # not exist: nothing is reserved. Paths are compared whole folder by folder (C:/x/perf-gs2 is not inside C:/x/perf-gs),
 # ignoring case on Windows. A running gate still limits the other callers to GATE_SLOTS tokens, but the critical caller
-# may take the reserved token while a gate runs. The test and quick pools have no reserved token.
+# may take the reserved token while a gate runs. With the defaults (6 tokens, gate share 3): no gate, others share
+# tokens 1-5 and the critical caller also has token 6 (6 builds at most); under a gate, others share tokens 1-3 and the
+# critical caller may still take token 6, so 4 builds in total under a gate (3 + 1; owner 2026-12-20: "builds get 4 of
+# the 6"), plus any holder of tokens 4-5 from before the gate (no preemption). The test and quick pools have no reserved token.
+# A token number never used before works on first use: file(LOCK) creates token-N.lock, and the job runner copy
+# job-run-N.exe is made from the locally built mg_job_run the same way as for every other token (nothing is downloaded).
 #
 # Full builds refused (build pool only): a command whose program is cmake (or cmake.exe, any folder) with a `--build`
 # argument and no `--target` or `-t` argument is refused with exit 5, before a token is taken, unless it is started in an
@@ -140,7 +146,7 @@ if(POOL STREQUAL "build")
     set(_file_prefix "token")
     set(_runner_prefix "job-run")
     set(_noun "token")
-    set(_default_slots 4)
+    set(_default_slots 6)
     set(_gate_env MG_BUILD_TOKEN_GATE_SLOTS)
     set(_default_gate_slots 3)
 elseif(POOL STREQUAL "test")

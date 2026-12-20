@@ -59,7 +59,7 @@ _case(start_program_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
       "${CMAKE_COMMAND}" -E echo "start /belownormal /wait /b cmake --build --preset agent-ninja-release")
 _case(cmd_without_start_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
       "${CMAKE_COMMAND}" -E echo "call slot2-build.cmd")
-# 13-15. Gate share (chore C12): while a gate holds gate.lock, agents get only GATE_SLOTS (default 3) of the 4 build tokens.
+# 13-15. Gate share (chore C12): while a gate holds gate.lock, agents get only GATE_SLOTS (default 3) of the 6 build tokens.
 # gate_hold.cmake stands in for a gate: it holds gate.lock (as cmake/gate.cmake does) and runs its command. Three
 # nested wrappers take tokens 1-3; a fourth in try mode then gets exit 2 and says why.
 file(WRITE "${WORK}/gate_hold.cmake" [=[
@@ -92,8 +92,8 @@ ${_out}
 ${_err}")
 endif()
 message(STATUS "build_token case 'gate_share_busy': exit 2 with the gate message as expected")
-# 14. With the gate gone, the same fourth wrapper gets token 4.
-_case(gate_released_token4 0 ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
+# 14. With the gate gone, all 6 build tokens are open: five wrappers hold tokens 1-5 and a sixth gets token 6.
+_case(gate_released_token6 0 ${_w} ${_w} ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
 # 15. MG_BUILD_TOKEN_GATE_SLOTS widens the gate share: with 4, the fourth wrapper runs under the gate.
 _case(gate_share_env 0 "${CMAKE_COMMAND}" -E env MG_BUILD_TOKEN_GATE_SLOTS=4 ${_hold} ${_w} ${_w} ${_w} ${_try}
       "${CMAKE_COMMAND}" -E true)
@@ -137,7 +137,7 @@ if(CMAKE_HOST_WIN32)
 else()
     message(STATUS "build_token case 'runner_missing': exit 1 as expected (not Windows: no runner needed)")
 endif()
-# 17-24. Pools (owner 2026-12-07: 4 build tokens plus 3 test tokens): -DPOOL=test is a separate pool (test-N.lock, 3 tokens,
+# 17-24. Pools (owner 2026-12-07: build tokens plus 3 test tokens; 6 build tokens since 2026-12-20): -DPOOL=test is a separate pool (test-N.lock, 3 tokens,
 # gate share 2 from MG_TEST_TOKEN_GATE_SLOTS). The pools never block each other; gate.lock limits both.
 set(_wt "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -P "${_wrap}" --)
 set(_tryt "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -DMODE=try -P "${_wrap}" --)
@@ -147,15 +147,15 @@ _case(test_held_build_runs 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test 
 # 18. A held build pool does not block a test run.
 _case(build_held_test_runs 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DSLOTS=1 -P "${_wrap}" --
       "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -DSLOTS=1 -DMODE=try -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
-# 19. The build-pool limit (4) holds with test tokens taken: three test runs and four builds held, a fifth is busy.
-execute_process(COMMAND ${_wt} ${_wt} ${_wt} ${_w} ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true
+# 19. The build-pool limit (6) holds with test tokens taken: three test runs and six builds held, a seventh is busy.
+execute_process(COMMAND ${_wt} ${_wt} ${_wt} ${_w} ${_w} ${_w} ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true
                 RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
-if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "all 4 tokens are taken")
-    message(FATAL_ERROR "build_token case 'build_limit_holds': expected exit 2 and 'all 4 tokens are taken', got ${_rc}
+if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "all 6 tokens are taken")
+    message(FATAL_ERROR "build_token case 'build_limit_holds': expected exit 2 and 'all 6 tokens are taken', got ${_rc}
 ${_out}
 ${_err}")
 endif()
-message(STATUS "build_token case 'build_limit_holds': exit 2 as expected (4 build tokens)")
+message(STATUS "build_token case 'build_limit_holds': exit 2 as expected (6 build tokens)")
 # 20. The test-pool limit holds: three test runs held, a fourth is busy with the test-token message.
 execute_process(COMMAND ${_wt} ${_wt} ${_wt} ${_tryt} "${CMAKE_COMMAND}" -E true
                 RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
@@ -206,8 +206,8 @@ message(STATUS "build_token case 'gate_owner_named': exit 2 naming the gate as e
 # each command stopped after QUICK_LIMIT seconds (default and maximum 900) with exit 124.
 set(_wq "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=quick -P "${_wrap}" --)
 set(_tryq "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=quick -DMODE=try -P "${_wrap}" --)
-# 26. Independent of the other pools: all 4 build and 3 test tokens held, a quick run still goes ahead.
-_case(quick_independent 0 ${_w} ${_w} ${_w} ${_w} ${_wt} ${_wt} ${_wt} ${_tryq} "${CMAKE_COMMAND}" -E true)
+# 26. Independent of the other pools: all 6 build and 3 test tokens held, a quick run still goes ahead.
+_case(quick_independent 0 ${_w} ${_w} ${_w} ${_w} ${_w} ${_w} ${_wt} ${_wt} ${_wt} ${_tryq} "${CMAKE_COMMAND}" -E true)
 # 27. The quick limit holds: two quick runs held, a third is busy with the quick-token message.
 execute_process(COMMAND ${_wq} ${_wq} ${_tryq} "${CMAKE_COMMAND}" -E true
                 RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
@@ -272,7 +272,7 @@ message(STATUS "build_token case 'quiet_old': exit 2 with the age remark as expe
 _case(quiet_running_goes_on 0 ${_w} "${CMAKE_COMMAND}" -E touch "${_dir}/QUIET")
 file(REMOVE "${_dir}/QUIET")
 _case(quiet_over 0 ${_try} "${CMAKE_COMMAND}" -E true)
-# 35-42. Reserved critical-path token: critical.owner names a folder; build token 4 is kept for commands started in it
+# 35-42. Reserved critical-path token: critical.owner names a folder; build token 6 is kept for commands started in it
 # or below it. The planted folders sit beside the token folder, as the slots sit beside build-tokens.
 foreach(_folder slot-1 perf-gs/sub/dir perf-gs2 integ-1218)
     file(MAKE_DIRECTORY "${WORK}/${_folder}")
@@ -280,8 +280,8 @@ endforeach()
 set(_chdir_owner "${CMAKE_COMMAND}" -E chdir "${WORK}/perf-gs")
 file(WRITE "${_dir}/critical.owner" "${WORK}/perf-gs\nnamed by the lead, planted\n")
 set(_case_cwd "${WORK}/slot-1")
-# 35. An outsider holding tokens 1-3 cannot take token 4; the message says it is reserved.
-execute_process(COMMAND ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true WORKING_DIRECTORY "${_case_cwd}"
+# 35. With outsiders holding tokens 1-5, another outsider cannot take token 6; the message says it is reserved.
+execute_process(COMMAND ${_w} ${_w} ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true WORKING_DIRECTORY "${_case_cwd}"
                 RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
 if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "is reserved for the critical path")
     message(FATAL_ERROR "build_token case 'critical_refused_outsider': expected exit 2 and the reserve message, got ${_rc}
@@ -289,25 +289,25 @@ ${_out}
 ${_err}")
 endif()
 message(STATUS "build_token case 'critical_refused_outsider': exit 2 with the reserve message as expected")
-# 36. The owner's folder gets token 4 with tokens 1-3 held by outsiders.
-_case(critical_served_owner 0 ${_w} ${_w} ${_w} ${_chdir_owner} ${_try} "${CMAKE_COMMAND}" -E true)
+# 36. The owner's folder gets token 6 with tokens 1-5 held by outsiders.
+_case(critical_served_owner 0 ${_w} ${_w} ${_w} ${_w} ${_w} ${_chdir_owner} ${_try} "${CMAKE_COMMAND}" -E true)
 # 37. So does a folder inside it.
-_case(critical_served_subfolder 0 ${_w} ${_w} ${_w} "${CMAKE_COMMAND}" -E chdir "${WORK}/perf-gs/sub/dir" ${_try}
+_case(critical_served_subfolder 0 ${_w} ${_w} ${_w} ${_w} ${_w} "${CMAKE_COMMAND}" -E chdir "${WORK}/perf-gs/sub/dir" ${_try}
       "${CMAKE_COMMAND}" -E true)
 # 38. A folder whose name only starts with the owner's (perf-gs2) is an outsider.
-_case(critical_boundary_refused 2 ${_w} ${_w} ${_w} "${CMAKE_COMMAND}" -E chdir "${WORK}/perf-gs2" ${_try}
+_case(critical_boundary_refused 2 ${_w} ${_w} ${_w} ${_w} ${_w} "${CMAKE_COMMAND}" -E chdir "${WORK}/perf-gs2" ${_try}
       "${CMAKE_COMMAND}" -E true)
-# 39. While a gate runs, outsiders get 3 tokens and the owner may still take token 4.
+# 39. While a gate runs, outsiders get tokens 1-3 and the owner may still take token 6: 4 builds in total.
 _case(critical_under_gate 0 "${CMAKE_COMMAND}" -E env --unset=MG_BUILD_TOKEN_GATE_SLOTS
       ${_hold} ${_w} ${_w} ${_w} ${_chdir_owner} ${_try} "${CMAKE_COMMAND}" -E true)
 # 40-42. Nothing is reserved without the file, with an empty file, or when the named folder does not exist: an
-# outsider takes token 4 as before.
+# outsider takes token 6 as before.
 file(REMOVE "${_dir}/critical.owner")
-_case(critical_no_owner 0 ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
+_case(critical_no_owner 0 ${_w} ${_w} ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
 file(WRITE "${_dir}/critical.owner" "")
-_case(critical_empty_file 0 ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
+_case(critical_empty_file 0 ${_w} ${_w} ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
 file(WRITE "${_dir}/critical.owner" "${WORK}/no-such-folder\n")
-_case(critical_missing_folder 0 ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
+_case(critical_missing_folder 0 ${_w} ${_w} ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
 file(REMOVE "${_dir}/critical.owner")
 # 43-47. Full builds refused: `cmake --build` without --target or -t exits 5 before a token is taken, except in an
 # integ-* folder from MG_SHARED_CACHE_FOLDERS or a perf-* folder. `cmake -E true --build ...` stands in for a build: its

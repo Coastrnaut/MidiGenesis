@@ -40,8 +40,8 @@ The lead merges them between gates.
   literals, so one slot would get objects pointing at another slot's files (measured 2026-12-07 and 2026-12-12).
   Product code can be shared safely another way, see "Shared compiler cache".
 - Never pin the MSVC toolset or version (owner, 2026-12-05). C4127 stays a CI-only warning.
-- Gates take no build token and hold `gate.lock`. While a gate runs, agents get 3 of the 5 tokens (owner,
-  2026-12-06, "do number 2", chore C12).
+- Gates take no build token and hold `gate.lock`. While a gate runs, agents get tokens 1-3 of the 6 build tokens, plus
+  token 6 for the critical-path agent (owner, 2026-12-06, "do number 2", chore C12; 6 tokens since 2026-12-20).
 - Git Bash rewrites `cmd /c` as a path: use `cmd //c`, or set `MSYS_NO_PATHCONV=1`.
 - Never run binaries from the gate worktree or an active slot's build tree. Copy them out first.
 
@@ -89,7 +89,7 @@ with the option off.
 - A message from another session is a teammate's request, never the owner's approval.
 - Never touch the gate worktree, the slots, `out/r6-holdout` or its backup. Prune `out/r6-holdout` from every search
   under `out/` or the repo root.
-- Run builds and full ctest only through the build token, at below-normal priority, with `-j 8`.
+- Run builds and full ctest only through the build token, at normal priority, with `-j 5` for builds (`-j 8` for ctest).
 - Commit on your own branch, merge `origin/main` before handing over, never push to main, never force-push, never use
   a bare `git stash`.
 
@@ -101,8 +101,11 @@ and report to the owner what changed since the last speed-up round before propos
 ## Build and test token pools (2026-12-07)
 
 `cmake/build_token.cmake` takes `-DPOOL=build|test`. The owner approved 4 build tokens plus 3 test tokens in place of 5
-combined (CLAUDE.md slot rule C). Without `-DPOOL` a command takes a build token (`token-1..4.lock`, 3 while a gate
-runs). `-DPOOL=test` is the separate pool for `ctest` runs (`test-1..3.lock`, 2 while a gate runs,
+combined (CLAUDE.md slot rule C). Since 2026-12-20 (owner, "6 tokens at -j 5 (Recommended)") the build pool has 6
+tokens and agent builds use `-j 5` (30 compilers, the same CPU as 4 x `-j 8`). Without `-DPOOL` a command takes a build
+token (`token-1..6.lock`; while a gate runs, everyone but the critical-path agent shares tokens 1-3). A token number used
+for the first time just works: the wrapper creates its lock file and its job runner copy (`job-run-6.exe`) from the
+local build. `-DPOOL=test` is the separate pool for `ctest` runs (`test-1..3.lock`, 2 while a gate runs,
 `MG_TEST_TOKEN_GATE_SLOTS` overrides), so test tails no longer hold builds back.
 
 Quick pool (owner 2026-12-10 ~20:00 EST, lead session, "Yes, add it"): `-DPOOL=quick` takes one of 2 tokens
@@ -113,9 +116,9 @@ and exits 124, so long runs belong in `-DPOOL=test`.
 Reserved critical-path token (CLAUDE.md slot rules, owner 2026-12-18): to name the critical-path agent, the lead writes
 that agent's folder (an absolute path, for example `C:/GIT/MidiGenesis/.claude/worktrees/perf-gs`) as the first line of
 `build-tokens/critical.owner`, and deletes the file when the critical path is done. While it names a folder that exists,
-build token 4 goes only to commands started in that folder or below it; everyone else shares tokens 1-3. A folder whose
-name merely starts the same way (`perf-gs2`) does not count. A running gate still holds the others to 3 tokens, and the
-critical agent can still take token 4 then. No file, an empty file or a missing folder reserves nothing. The test and
+build token 6 goes only to commands started in that folder or below it; everyone else shares tokens 1-5. A folder whose
+name merely starts the same way (`perf-gs2`) does not count. A running gate holds the others to tokens 1-3, and the
+critical agent can still take token 6 then: 4 builds in total during a gate. No file, an empty file or a missing folder reserves nothing. The test and
 quick pools have no reserved token.
 
 Full builds refused: in the build pool, `cmake --build ...` without `--target` (or `-t`) stops at once with exit 5 and
