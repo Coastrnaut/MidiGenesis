@@ -12,6 +12,7 @@
 #include "midigenesis/generators/algorithmic_form.h"
 #include "midigenesis/generators/arrangement_templates.h"
 #include "midigenesis/generators/bass_interaction.h"
+#include "midigenesis/generators/generators.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/lyric_prosody.h"
 #include "midigenesis/generators/rhythm_guide.h"
@@ -415,6 +416,67 @@ Status applyFinalChorusLift(Composition& c, std::size_t sectionIndex, int lift, 
     rep.notes.push_back("final chorus " + s.label + ": lifted " + std::string(lift > 0 ? "+" : "") + std::to_string(lift) +
                         " semitones (key change at bar " + std::to_string(s.startBar + 1) + ")");
     return okStatus();
+}
+
+// MG-2071 (drum idioms mg-2071-v1, preset-specific, after the groove): see specs/2071-mg-2071-evaluation-rhythm-system-create.
+bool isRollHat(const Note& n) { return n.pitch == gm::ClosedHat || n.pitch == gm::PedalHat; }
+
+// Trap: in the last beat of every section followed by another section, the closed and pedal hats of each Drums track
+// that plays hats in that section become 8 closed hats on the 32nd grid, velocity rising 60..102. Returns the rolls.
+int trapHatRolls(Composition& c) {
+    int rolls = 0;
+    for (auto& t : c.tracks) {
+        if (t.role != TrackRole::Drums) continue;
+        for (std::size_t i = 0; i + 1 < c.sections.size(); ++i) {
+            const Section& s = c.sections[i];
+            if (s.bars <= 0) continue;
+            const Tick s0 = c.timeMap.barToTick(s.startBar), end = c.timeMap.barToTick(s.startBar + s.bars);
+            const Tick beat = c.timeMap.ticksPerBeat(s.startBar + s.bars - 1);
+            const Tick from = std::max(s0, end - beat), step = std::max<Tick>(1, beat / 8);
+            bool hats = false, locked = false;
+            for (const auto& n : t.notes) {
+                if (!isRollHat(n) || n.start < s0 || n.start >= end) continue;
+                hats = true;
+                if (n.locked && n.start >= from) locked = true;
+            }
+            if (!hats || locked) continue;
+            t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return isRollHat(n) && n.start >= from && n.start < end; }),
+                          t.notes.end());
+            for (int k = 0; k < 8; ++k) {
+                Note n;
+                n.start = from + k * step;
+                if (n.start >= end) break;
+                n.duration = std::max<Tick>(1, std::min(step, end - n.start));
+                n.pitch = gm::ClosedHat;
+                n.velocity = 60 + 6 * k;
+                t.notes.push_back(n);
+            }
+            ++rolls;
+        }
+        std::stable_sort(t.notes.begin(), t.notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+    }
+    return rolls;
+}
+
+// Lo-fi hip-hop: every unlocked snare (38, 40) of a Drums track exactly on beat 2 of a 4/4 bar moves late by a 32nd of a
+// beat; beat-4 snares stay on the grid. Returns the moved snares.
+int lofiLateBeat2Snares(Composition& c) {
+    int moved = 0;
+    for (auto& t : c.tracks) {
+        if (t.role != TrackRole::Drums) continue;
+        for (auto& n : t.notes) {
+            if ((n.pitch != gm::Snare && n.pitch != 40) || n.locked) continue;
+            const auto pos = c.timeMap.tickToBar(n.start);
+            const auto m = c.timeMap.meterAtBar(pos.bar);
+            if (m.numerator != 4 || m.denominator != 4) continue;
+            const Tick beat = c.timeMap.ticksPerBeat(pos.bar);
+            if (pos.tickInBar != beat) continue;
+            n.start += beat / 32;
+            ++moved;
+        }
+        std::stable_sort(t.notes.begin(), t.notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+    }
+    return moved;
 }
 }  // namespace
 
@@ -864,6 +926,16 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             t.notes.insert(t.notes.end(), copy.begin(), copy.end());
             std::stable_sort(t.notes.begin(), t.notes.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
         }
+    }
+    // MG-2071: preset drum idioms (version mg-2071-v1), after the groove and the shared-section copy, so a copied
+    // section never carries a roll into the song end; only the trap and lofi_hiphop presets change.
+    if (preset.id == "trap") {
+        c.metadata["drum_idioms"] = "mg-2071-v1";
+        rep.notes.push_back("drum idioms mg-2071-v1: trap hi-hat rolls before " + std::to_string(trapHatRolls(c)) + " section changes");
+    } else if (preset.id == "lofi_hiphop") {
+        c.metadata["drum_idioms"] = "mg-2071-v1";
+        const int moved = lofiLateBeat2Snares(c);
+        rep.notes.push_back("drum idioms mg-2071-v1: lo-fi beat-2 snare late by a 32nd of a beat (" + std::to_string(moved) + " snares)");
     }
     if (!req.lyrics.empty()) {  // MG-1613: last, so every other step is the exact existing route
         auto lines = applyLyric(c, req.lyrics);
