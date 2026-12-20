@@ -782,13 +782,26 @@ The owner approved a remedy (decision 302), written after this result was seen, 
 - the absolute range bounds move to common practice;
 - edits get a one-note floor.
 
-It is pending one combined rerun of the check. No fallback is chosen automatically.
+The combined rerun failed: the missing-data path below raised C10 once, and Pop's sanity bar (C1) failed at 6.8%. It also showed that the one-sided gates made funk's score saturate. With no note changed, the median of the 165 original titles rose from 0.870 to 1.000, because the two families that could be gamed were also the two that separated songs.
+
+The owner then chose one more round (decision 309), again written after a result was seen. It made three changes:
+- An edit is averaged over the families scored in its parent, and a family the edit makes unscored counts as 0. This closes a missing-data path, in which deleting material removed a low family from the mean.
+- Hook development and energy arc are graded as in the lock, but an edit is credited no more than its parent's value in those two families.
+- Pop gets no special rule.
+
+The acceptance rule said that any failure meant no re-lock.
+
+The second rerun kept the 165 originals equal to the lock and passed every bar except one cell: Jazz C6 on the smaller eligible set, where 2 of 31 titles rose (by 0.003 and 0.005, in groove lock), so 93.5% showed no gain against the 95% bar. After seeing this, the owner re-locked every genre except Jazz, which is reported but not locked. We record that lock as a post hoc exception to the pre-declared rule.
+
+Two limits remain:
+- one-tick jitter can still raise groove lock slightly in every genre;
+- under the cap, only 65 of the 165 original titles can reach 0.90 through edits.
 <!-- src: research-chart2.md (eb471d31…; §1 families, §2 grading, §4 CHART = GATE × GRADED, §5 bars, §9 attempt 1
 failure (definition ad26e01f, s9.json 028b0c9c) and amendment 3, §10 decision 274); research-lakh.md amendment 20
 (decision 271), §9 (gate); amendment 14 (one CHART, latest lock). Operators C8 and C10 are not described in the sources
 read beyond their ids. Attempt 2 lock, pilot and corrected-gate rerun: research-chart2.md §12-§20 (lock record
 ba49126d…; pilot §16-§16b; s9-mg3716.md a4b4750c… ruled in §17; range breakdown s9-range-c0.md d356c6f6… ruled in §18;
-decisions 301-302 in §20). -->
+decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… ruled in §21; round 2 rules §22 (decision 309); s9-remedy2-870bf129b1.md 9c2333d7… ruled in §23; lock r2 and the owner's exception in §24, chart2/lock-r2 SHA256SUMS 7b695dd1…). -->
 
 **What this adds to the audit.** Each corpus score showed a failure on its first check: saturation, rules that flag
 normal practice, and a gate that damage could exploit. No edit study had targeted any of them when the failure was
@@ -1185,7 +1198,8 @@ revisers (owner decision 228e).
 | Range score 161/165 at 1.0; c16 120/165 | research-r/epre/run1 ranking.tsv 8cc69788 via research-epre.md §9 | record (E-pre cancelled) |
 | Fault rules: stab 68%, clash 86%, clutter 83% of RnB files fire | rules 57a2c2e7…, target-proto/F/report.md via target-dialogue/DIALOGUE.md | engineering's table, not recomputed by research |
 | CHART v2 (corpus-graded) attempt 1: C7 10.9%, C8 6.0%, C10 1.5% | chart2/s9.json 028b0c9c via research-chart2.md §9 | failed; attempt 2 locked in 7 genres, then report-only |
-| CHART v2 on the corrected gate: C10 5 rises (hook development); C6 eligible 94.7% no gain | chart2/s9-mg3716.md a4b4750c via research-chart2.md §17 | failed; remedy (decision 302) pending rerun |
+| CHART v2 on the corrected gate: C10 5 rises (hook development); C6 eligible 94.7% no gain | chart2/s9-mg3716.md a4b4750c via research-chart2.md §17 | failed; remedy (decision 302) rerun failed (§21) |
+| CHART v2 remedy round 2: all bars pass except Jazz C6 eligible_old 2/31; v1 165 equal to the lock; 65/165 can reach 0.90 | chart2/s9-remedy2-870bf129b1.md 9c2333d7 via research-chart2.md §23 | failed one cell; owner re-locked all genres but Jazz as a disclosed post hoc exception (lock r2, §24) |
 | O = V2 of 12-15 (200/200 match, 0/200 factory) | music-r9-part-a.md N-1 via reframe §49 | settled as hash matching; makers per R10-1 (research-r10-assessment.md) |
 | R7: C1, C3 shares, failures, 679/782, C8 564/102, secondary | research-r/r7/report.md 6a1e76c4; prereg bf8aac3c; scorer 57375d3d | settled on the frozen scorer |
 | Revocations 180/178/104 | revoked.tsv a69dfd52 via reframe §49 | settled |
