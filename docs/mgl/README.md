@@ -8,7 +8,7 @@ below.
 MGL (MidiGenesis Language) is a small, deterministic plan language: a plan states the form, harmony, themes and
 tracks of a piece, and the compiler turns it into notes with the product's own engines. Plans are what language
 models and the MCP tools exchange with MidiGenesis; they never contain URLs, paths or code. MGL 1 has
-<!--count:mgl-constructs-->153 constructs (aliases not counted).
+<!--count:mgl-constructs-->154 constructs (aliases not counted).
 
 ## A minimal plan
 
@@ -109,7 +109,7 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The last three pages are generated; the documentation checker regenerates them with the built tool and fails when a
-committed copy is stale. MGL 1 has <!--count:mgl-constructs-->153 constructs (aliases not counted).
+committed copy is stale. MGL 1 has <!--count:mgl-constructs-->154 constructs (aliases not counted).
 
 model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
 not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each.
@@ -118,7 +118,7 @@ not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and
 ### Commands
 
 ```text
-midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges]
+midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges] [--brief BRIEF.json]
 midigenesis mgl format PLAN [--json] [--out FILE] [--check]
 midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
 midigenesis mgl inspect PLAN [--base FILE.mgproj]
@@ -143,7 +143,9 @@ Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation
 `validate --lint` (MG-619) also runs the plan lint before any compile: role gate ranges and engine register minimums
 against REGISTERs, one sustained harmony part per band per section, theme length against the harmony loop and the
 section, bar sums and bar-line crossings, theme strong beats against the plan's chords, duplicate names and the MIDI
-channel budget. Each finding prints its rule id, severity, line and a fix hint; `--json` prints the structured report.
+channel budget. Each finding prints its rule id, severity, line and a fix hint; each problem is listed once (MG-1723), and the run
+ends with one line `lint PLAN errors=E warnings=W notes=N` counting the validation and lint lines above it; `--json`
+prints the structured report.
 Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
 `specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
 
@@ -261,6 +263,15 @@ is regrouped into the section's meter (above). `midigenesis midi-export` and `st
 id is `mgl.sem.unknown_genre`. The statement changes no note. A project saved by `mgl compile --project` keeps it, and
 `midigenesis analyze song.mgproj --brief brief.json` reports the stated genre, the genre the brief asks for and whether
 they match. `GENRE` is not a reserved word.
+
+`STYLE LOFI` (MG-1959) states a free style word (1 to 32 letters, digits or underscores; a longer word is
+`mgl.sem.bad_style`). It changes no note; a compiled song keeps it as `mgl.style`. `STYLE` is not a reserved word.
+`midigenesis mgl validate PLAN --brief brief.json` reads the brief's genre as `analyze --brief` does and compares
+`GENRE` and `STYLE` with it: a value matches when it equals the whole genre text or one of its words (lower case;
+spaces, hyphens and underscores separate words), and when the brief names a preset, `GENRE` must be that preset id. A
+contradiction is `mgl.sem.brief_genre_mismatch` or `mgl.sem.brief_style_mismatch` (exit 5); a brief without a genre
+gives the note `mgl.sem.brief_no_genre`, a plan with neither field the note `mgl.sem.brief_unstated`, and a brief that
+cannot be read exits 3.
 
 ### More than 15 melodic tracks (MG-3546)
 

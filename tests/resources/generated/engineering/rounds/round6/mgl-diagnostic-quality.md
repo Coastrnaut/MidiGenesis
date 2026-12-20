@@ -280,6 +280,11 @@ Instances: 3875 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.schema.too_deep` | schema | the JSON reader's depth cap is reached first for deeper groups; the text form reports mgl.parse.too_deep |
 | `mgl.schema.too_large` | schema | resource limit far above the census inputs; the MG-166 robustness tests exercise it |
 | `mgl.schema.too_many_elements` | schema | resource limit far above the census inputs; the MG-166 robustness tests exercise it |
+| `mgl.sem.bad_style` | semantic | mgl.genre_style_field covers it (MG-1959, a word over 32 characters); the parser refuses other bad words first |
+| `mgl.sem.brief_genre_mismatch` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
+| `mgl.sem.brief_no_genre` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
+| `mgl.sem.brief_style_mismatch` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
+| `mgl.sem.brief_unstated` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
 | `mgl.sem.engine_disabled` | semantic | needs a generator registry with a disabled engine; plan input alone cannot disable one |
 | `mgl.sem.unknown_genre` | semantic | mgl.genre.kept_and_checked covers it; the recorded quality census keeps its sample |
 | `mgl.sem.unknown_pitch_class` | semantic | shadowed: the text parser (mgl.parse.bad_key) and the JSON loader (mgl.schema.pitch) refuse an unknown tonic first |

@@ -29,7 +29,7 @@ struct ModelExample {
 // f528bf979dcfaad7a4c6e84d5c3878a2a7401c0f2f615de872775d06ded9ac67): the GENRE rule says GENRE fills open tracks
 // (note mgl.compile.genre_default); replaced
 // 47cfa35cdb5c4dfdce7ebaee8c9236545020e5d31ad69d2d45cf0da0f5008e1b (schema revision 7 text; GENRE "changes no note").
-inline constexpr const char* kModelReferenceSha256 = "e1d9fab07d6a67712ba8787657a5ed67ef825937370439e45ac0a41cd8b7e3e2";
+inline constexpr const char* kModelReferenceSha256 = "9514885827ad69351f8afe79078f54c280f3a12c81ae356b59c31a6f3dc99ea9";
 
 const std::vector<ModelExample>& modelExamples();
 std::string modelReference();

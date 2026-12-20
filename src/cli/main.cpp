@@ -797,33 +797,6 @@ int cmdValidate(const Args& a) {
     return hasErrors(diags) ? 5 : 0;
 }
 
-// MG-1396: the genre a brief asks for, as a preset id when it names one (by id or name, any letter case). The file is a
-// composer brief or a brief file with hints. nullopt: the brief states no genre.
-Result<std::optional<std::string>> briefGenre(const std::string& path) {
-    using R = Result<std::optional<std::string>>;
-    auto bytes = midi::readFileBytes(path);
-    if (!bytes) return bytes.error();
-    const std::string text(bytes.value().begin(), bytes.value().end());
-    auto json = Json::parse(text);
-    if (!json || !json.value().isObject()) return R::fail("cli.brief", "the brief file is not a JSON object");
-    std::string genre;
-    if (json.value()["hints"].isObject()) {
-        genre = json.value()["hints"]["genre"].isString() ? json.value()["hints"]["genre"].asString() : std::string();
-    } else {
-        auto brief = composer::parseBrief(text);
-        if (!brief) return brief.error();
-        genre = brief.value().genre.value_or("");
-    }
-    if (genre.empty()) return std::optional<std::string>();
-    const auto lower = [](std::string s) {
-        for (char& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-        return s;
-    };
-    for (const auto& g : gen::genreProfiles())
-        if (g.preset.id == lower(genre) || lower(g.preset.name) == lower(genre)) return std::optional<std::string>(g.preset.id);
-    return std::optional<std::string>(genre);
-}
-
 int cmdAnalyze(const Args& a) {
     // MG-121 follow-up (paper/code mismatch item 13): --all reports every registered metric (metric catalogue) instead
     // of the 39 baseline metrics, with the same entry shape; the default output is unchanged. --all is a flag in the
@@ -847,7 +820,7 @@ int cmdAnalyze(const Args& a) {
     }
     std::optional<std::string> wantedGenre;
     if (a.has("brief")) {
-        auto g = briefGenre(a.get("brief"));
+        auto g = mg::cli::briefGenre(a.get("brief"));  // MG-1959: shared with `mgl validate --brief`
         if (!g) return fail(g.error().code.rfind("io.", 0) == 0 ? 3 : 4, "[" + g.error().code + "] " + g.error().message);
         wantedGenre = g.value();
     }

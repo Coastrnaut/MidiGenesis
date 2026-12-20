@@ -85,6 +85,37 @@ std::string pitchName(int midi) {
     if (midi < 0 || midi > 127) return std::to_string(midi);
     return std::string(names[midi % 12]) + std::to_string(midi / 12 - 1);
 }
+// MG-1723: a theme note named as the plan writes it (Bb4 stays Bb4) when the theme is a plain written motif and the
+// k-th token spells this very pitch; otherwise the sharp name.
+std::string writtenPitchName(const Document& doc, const std::string& theme, std::size_t k, int pitch) {
+    for (const auto& th : doc.themes) {
+        if (th.name != theme) continue;
+        if (th.from || th.intervals || !th.transforms.empty() || k >= th.motif.size()) break;
+        const std::string& tok = th.motif[k];
+        if (tok.empty()) break;
+        static const int base[] = {9, 11, 0, 2, 4, 5, 7};  // A..G
+        const char letter = static_cast<char>(std::toupper(static_cast<unsigned char>(tok[0])));
+        if (letter < 'A' || letter > 'G') break;
+        int pc = base[letter - 'A'];
+        std::size_t i = 1;
+        for (; i < tok.size() && (tok[i] == '#' || tok[i] == 'b'); ++i) pc += tok[i] == '#' ? 1 : -1;
+        if (i >= tok.size()) break;
+        const bool negative = tok[i] == '-';
+        if (negative) ++i;
+        if (i >= tok.size() || tok.size() - i > 2) break;
+        int octave = 0;
+        bool digits = true;
+        for (; i < tok.size(); ++i) {
+            if (!std::isdigit(static_cast<unsigned char>(tok[i]))) { digits = false; break; }
+            octave = octave * 10 + (tok[i] - '0');
+        }
+        if (!digits) break;
+        if (negative) octave = -octave;
+        if ((octave + 1) * 12 + pc == pitch) return tok;
+        break;
+    }
+    return pitchName(pitch);
+}
 std::string pcName(int pc) {
     static const char* names[] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
     return names[((pc % 12) + 12) % 12];
@@ -529,7 +560,7 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                                 std::vector<std::string> tones;
                                 for (int pc : span->pitchClasses) tones.push_back(pcName(pc));
                                 c.add(kStrongBeat, Severity::Warning, loc, path,
-                                      "THEME " + *theme + " note " + std::to_string(k + 1) + " (" + pitchName(pitch) + ") falls on a strong beat over " +
+                                      "THEME " + *theme + " note " + std::to_string(k + 1) + " (" + writtenPitchName(doc, *theme, k, pitch) + ") falls on a strong beat over " +
                                           span->symbol + " in section " + sec.name + " (bar " + std::to_string(b.bar) + ", beat " + beatToString(b.beat) +
                                           ") and is not a chord tone",
                                       "use a chord tone (" + join(tones) + ") there, move the note off the strong beat, or change the chord", t.name,

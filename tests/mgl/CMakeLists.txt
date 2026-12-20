@@ -126,6 +126,10 @@ add_test(NAME mgl.decompile.plan_level_roundtrip COMMAND ${CMAKE_COMMAND} "-DEXE
 # MG-1396: the genre of a plan is checked, recorded in the project and compared with a brief; MG-3763: it fills open tracks.
 add_test(NAME mgl.genre.kept_and_checked COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/genre"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre.cmake")
+# MG-1959: STYLE is recorded; `mgl validate --brief` refuses a GENRE or STYLE that contradicts the brief genre.
+add_test(NAME mgl.genre_style_field COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg1959"
+         "-DDIR=${MG_MGL_OUT}/genre_style" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre_style.cmake")
+set_tests_properties(mgl.genre_style_field PROPERTIES PASS_REGULAR_EXPRESSION "mgl_genre_style: OK" TIMEOUT 300)
 # MG-3763: GENRE fills the engine and instrument of open tracks, with one note per fill (Qt-free).
 mg_test_program(mg_core_tests mgl_genre_defaults_check core_standalone/mgl_genre_defaults_check.cpp)
 target_link_libraries(mgl_genre_defaults_check PRIVATE mg_core)
@@ -202,6 +206,12 @@ target_link_libraries(mgl_r6_decompile_overlap_check PRIVATE mg_core)
 mg_apply_flags(mgl_r6_decompile_overlap_check)
 add_test(NAME mgl.r6_decompile_overlap_lossless COMMAND mg_core_tests mgl_r6_decompile_overlap_check "${MG_FIXTURE_DIR}")
 set_tests_properties(mgl.r6_decompile_overlap_lossless PROPERTIES PASS_REGULAR_EXPRESSION "mgl_r6_decompile_overlap_check: OK")
+# MG-1963: a bar split unequally by its chords (C 3 beats + G 1 beat) decompiles to `C C C G` and compiles back (Qt-free).
+mg_test_program(mg_core_tests mgl_decompile_two_chords_check core_standalone/mgl_decompile_two_chords_check.cpp)
+target_link_libraries(mgl_decompile_two_chords_check PRIVATE mg_core)
+mg_apply_flags(mgl_decompile_two_chords_check)
+add_test(NAME mgl.decompile_two_chords COMMAND mg_core_tests mgl_decompile_two_chords_check)
+set_tests_properties(mgl.decompile_two_chords PROPERTIES PASS_REGULAR_EXPRESSION "mgl_decompile_two_chords_check: OK")
 # MG-665: the existing MG-158 decompile suite under its R6 name (the test_mgl_decompiler binary; Qt builds only).
 if(MIDIGENESIS_BUILD_QT)
     add_test(NAME mgl.decompile COMMAND mg_qt_tests test_mgl_decompiler)
@@ -547,3 +557,17 @@ mg_mgl_cli(fill_dry_run 0 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT
 mg_mgl_cli(fill_first_section 5 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT}/arrange_energy.mgproj|--track|DRUMS|--before|LOW|--seed|1|--dry-run"
            "-DREGEX=mgl.fill.no_bar_before")
 set_tests_properties(cli.mgl_fill_dry_run cli.mgl_fill_first_section PROPERTIES FIXTURES_REQUIRED mgl_arrange_project)
+
+# MG-1723: `mgl validate --lint` lists each problem once with one summary line; decompile writes TEMPO 112; the lint names
+# a written Bb4 as written (specs/1723-*).
+foreach(_mg1723 IN ITEMS summary tempo)
+    if(_mg1723 STREQUAL "summary")
+        set(_mg1723_name backlog.cap_0264.ac01_lint_summary_counts_match)
+    else()
+        set(_mg1723_name backlog.cap_0264.ac02_decompile_whole_tempo)
+    endif()
+    add_test(NAME ${_mg1723_name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg1723"
+             "-DCANON=${CMAKE_SOURCE_DIR}/examples/morning_canon.mgl" "-DDIR=${MG_MGL_OUT}/mg1723_${_mg1723}" "-DMODE=${_mg1723}"
+             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_lint_summary_mg1723.cmake")
+    set_tests_properties(${_mg1723_name} PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_summary_mg1723: OK" TIMEOUT 300)
+endforeach()

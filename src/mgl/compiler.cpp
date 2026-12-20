@@ -241,6 +241,8 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
     // reported like every other recorded construct (MG-164 coverage contract).
     if (doc.genre)
         note(ds, code, "GENRE " + *doc.genre + " is recorded with the song and changes no note", "/genre", tokenSpan(doc, "/genre", doc.loc));
+    if (doc.style)  // MG-1959
+        note(ds, code, "STYLE " + *doc.style + " is recorded with the song and changes no note", "/style", tokenSpan(doc, "/style", doc.loc));
 }
 
 // Research mismatch item 10 (C08): the song key map from the realized harmony. Walking the chord spans in time order,
@@ -1191,6 +1193,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     c.seed = options.seed;
     c.metadata[kPlanCompilerMetadata] = kCompilerId;
     if (doc.genre) c.metadata["mgl.genre"] = *doc.genre;  // MG-1396: `analyze` compares it with the brief
+    if (doc.style) c.metadata["mgl.style"] = *doc.style;  // MG-1959: `mgl validate --brief` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
     if (base)  // MG-3558: the region locks stay with the song
         if (const auto locks = base->metadata.find(kRegionLocksKey); locks != base->metadata.end()) c.metadata[kRegionLocksKey] = locks->second;

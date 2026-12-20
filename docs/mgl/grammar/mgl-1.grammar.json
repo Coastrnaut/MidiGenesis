@@ -104,8 +104,8 @@
       "kind": "statement",
       "limits": {},
       "name": "statement",
-      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
-      "rhs": "composition | genre | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch",
+      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
+      "rhs": "composition | genre | style | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch",
       "sentences": [
         "PPQ 480",
         "TEMPO 120"
@@ -152,6 +152,28 @@
       "rhs": "'GENRE' , word",
       "sentences": [
         "GENRE POP"
+      ]
+    },
+    {
+      "ast": "Document",
+      "codes": [
+        "mgl.parse.duplicate_statement",
+        "mgl.parse.expected",
+        "mgl.parse.bad_enum"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.sem.bad_style"
+      ],
+      "kind": "statement",
+      "limits": {
+        "STYLE": "once_per_document"
+      },
+      "name": "style",
+      "note": "MG-1959: the stated style, a free word of 1 to 32 letters, digits or underscores; at most once. It is recorded and changes no note; `mgl validate --brief` compares it with the brief genre.",
+      "rhs": "'STYLE' , word",
+      "sentences": [
+        "STYLE LOFI"
       ]
     },
     {
@@ -1227,12 +1249,12 @@
       "context": "MGL 1\nTRACK T { FOLLOW %s }\n",
       "follow": [
         "mgl.sem.unknown_reference",
-        "mgl.compile.no_effect"
+        "mgl.compile.unrealized"
       ],
       "kind": "operand",
       "limits": {},
       "name": "follow",
-      "note": "FOLLOW TRACK, and FOLLOW HARMONY on an engine track that names another harmony or a mode, change no note and warn (MG-1401).",
+      "note": "FOLLOW TRACK and FOLLOW on engine tracks are recorded only.",
       "rhs": "\"HARMONY\" , [ Identifier , [ follow_mode ] ] | \"TRACK\" , name",
       "sentences": [
         "HARMONY",
@@ -1445,13 +1467,13 @@
     "=",
     ".."
   ],
-  "revision": 5,
+  "revision": 6,
   "semantics": "docs/mgl/README.md",
   "start": [
     "document",
     "patch"
   ],
-  "table_sha256": "d9303d1645b86aeb9c7025f67deed979b35234bfe21c546f8f3e8c0844b7017b",
+  "table_sha256": "70ee2783cfdb4d0608126353753b3436c96e9b8d7a5941bde797e57865a34d6f",
   "terminals": [
     {
       "codes": [

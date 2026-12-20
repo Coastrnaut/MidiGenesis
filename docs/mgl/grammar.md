@@ -36,9 +36,9 @@ statement = composition | ppq | pickup | tempo | key | scale | meter | section |
 ```
 
 The first statement must be the header `MGL 1` (`mgl.parse.missing_header`; other versions are
-`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `CHANNELS`, `ARRANGE`, `PPQ`, `PICKUP`, `KEY` and `SCALE` may
+`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `STYLE`, `CHANNELS`, `ARRANGE`, `PPQ`, `PICKUP`, `KEY` and `SCALE` may
 appear only once (`mgl.parse.duplicate_statement`). The canonical order written by `midigenesis mgl format` is
-COMPOSITION, GENRE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
+COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
 
 Shared operands:
 
@@ -55,6 +55,7 @@ range    = "BAR" Integer | "BARS" Integer ".." Integer ;
 ```text
 composition = "COMPOSITION" String ;
 genre       = "GENRE" word ;                           (a preset id; fills open tracks)
+style       = "STYLE" word ;                           (a free style word, 1-32 characters; recorded only)
 channels    = "CHANNELS" "REPEAT" ;                    (more than 15 melodic tracks share channels; for a DAW)
 arrange     = "ARRANGE" "ENERGY" ;                     (section ENERGY also shapes the arrangement)
 ppq         = "PPQ" Integer ;                          (pulses per quarter note)
@@ -83,6 +84,7 @@ MGL 1
 /* A block comment. */
 COMPOSITION "Header demo" // the title
 GENRE SYNTHWAVE
+STYLE DREAMY
 CHANNELS REPEAT
 PPQ 960
 PICKUP 1/8
