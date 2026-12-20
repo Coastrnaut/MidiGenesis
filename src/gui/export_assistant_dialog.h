@@ -65,6 +65,7 @@ private:
     QLineEdit *folder_, *name_;
     QPushButton *browse_, *run_;
     QListWidget* plan_;
+    QListWidget* lossPreview_ = nullptr;  // MG-1530: two lines per track (defaults, controllers missing)
     QLabel* status_;
     bool nameEdited_ = false;
     std::optional<exporter::AssistantPlan> shown_;  // MG-1529: the list on screen

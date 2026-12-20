@@ -34,6 +34,7 @@ public:
         line("MGL " + std::to_string(kMglVersion));
         if (d.title) line("COMPOSITION " + quoted(*d.title));
         if (d.genre) line("GENRE " + upper(*d.genre));
+        if (d.style) line("STYLE " + upper(*d.style));  // MG-1959
         if (d.repeatChannels) line("CHANNELS REPEAT");
         if (d.arrangeEnergy) line("ARRANGE ENERGY");  // MG-3756
         if (d.ppq) line("PPQ " + std::to_string(*d.ppq));

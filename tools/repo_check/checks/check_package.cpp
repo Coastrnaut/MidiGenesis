@@ -51,6 +51,20 @@ const std::vector<std::string> kRequired = {
 // Components excluded after the MG-133 license review (unused by the studio; unreviewed notices).
 const std::set<std::string> kForbiddenNames = {"opengl32sw.dll", "d3dcompiler_47.dll", "qsqlibase.dll", "qsqlmimer.dll",
                                                "qsqloci.dll",    "qsqlodbc.dll",       "qsqlpsql.dll"};
+// MG-2096: test-only libraries (test frameworks used only by the test programs). A lower-case file name that starts with
+// one of the first prefixes and ends with ".dll", or starts with one of the shared-object prefixes, is refused.
+const std::vector<std::string> kTestOnlyDllPrefixes = {"qt6test", "qt5test", "qt6quicktest", "qt5quicktest", "gtest", "gmock",
+                                                       "catch2", "boost_unit_test_framework", "boost_prg_exec_monitor"};
+const std::vector<std::string> kTestOnlySoPrefixes = {"libqt6test.so", "libqt5test.so"};
+bool isTestOnlyLibrary(const std::string& lowerName) {
+    const auto starts = [&](const std::string& p) { return lowerName.rfind(p, 0) == 0; };
+    const bool dll = lowerName.size() >= 4 && lowerName.compare(lowerName.size() - 4, 4, ".dll") == 0;
+    for (const auto& p : kTestOnlyDllPrefixes)
+        if (dll && starts(p)) return true;
+    for (const auto& p : kTestOnlySoPrefixes)
+        if (starts(p)) return true;
+    return false;
+}
 const std::vector<std::string> kRequiredGlobs = {"plugins/platforms/qwindows*.dll", "plugins/sqldrivers/qsqlite*.dll"};
 const std::set<std::string> kForbiddenSuffixes = {".sf2", ".sf3", ".sfz", ".onnx", ".safetensors", ".gguf", ".pt",
                                                   ".bin", ".ckpt", ".pdb", ".ilk"};
@@ -183,6 +197,7 @@ Result staticChecks(const fs::path& root) {
         const std::string suf = py::lowerAscii(pySuffix(name));
         if (kForbiddenNames.count(lname)) r.problems.push_back("excluded component shipped: " + f);
         if (kForbiddenSuffixes.count(suf)) r.problems.push_back("forbidden file shipped: " + f);
+        if (isTestOnlyLibrary(lname)) r.problems.push_back("test-only library shipped: " + f);
         const auto data = rel::readBytes(root / pathFromUtf8(f)).value_or("");
         if (kTextSuffixes.count(suf) || name == "qt.conf")
             for (const auto& m : kDevMarkers)
@@ -348,6 +363,29 @@ std::vector<ReleaseCase> cases() {
     return v;
 }
 
+// MG-2096 planted cases: test-only libraries fail the check, a look-alike name does not. Kept apart from cases() so the
+// planted parity set of MG-856 is unchanged.
+std::vector<ReleaseCase> testLibraryCases() {
+    const std::vector<std::string> args = {"{dir}/pkg", "--manifest", "{dir}/manifest.json"};
+    const auto plant = [](std::vector<std::string> files) {
+        return [files](const fs::path& d, const fs::path&) {
+            completePackage(d);
+            for (const auto& f : files) py::writeText(d / "pkg" / pathFromUtf8(f), "MZ");
+        };
+    };
+    std::vector<ReleaseCase> v;
+    for (const char* f : {"bin/Qt6Test.dll", "bin/qt6testd.dll", "bin/gtest.dll", "plugins/x/Qt6Test.dll"}) {
+        std::string name = std::string("package_test_library_") + f;
+        for (char& ch : name)
+            if (ch == '/' || ch == '.') ch = '_';
+        v.push_back({name, plant({f}), args, 1, {std::string("test-only library shipped: ") + f}});
+    }
+    v.push_back({"package_test_libraries_two", plant({"bin/gtest.dll", "bin/gmock.dll"}), args, 1,
+                 {"test-only library shipped: bin/gmock.dll", "test-only library shipped: bin/gtest.dll"}});
+    v.push_back({"package_test_library_lookalike", plant({"bin/latest.dll"}), args, 0, {"problems: 0"}, {"test-only library"}});
+    return v;
+}
+
 // Launch-result cases (new: the driver records launches; no Python counterpart takes results, so these are not planted
 // for the parity run).
 std::vector<ReleaseCase> launchCases() {
@@ -406,6 +444,7 @@ const std::vector<std::vector<std::string>>& packageLaunchCommands() { return kL
 void checkPackageCases(Cases& cases, const fs::path& repo) {
     runCases(cases, ::mg::repo_check::cases(), repo, &::mg::repo_check::run);
     runCases(cases, launchCases(), repo, &::mg::repo_check::run);
+    runCases(cases, testLibraryCases(), repo, &::mg::repo_check::run);  // MG-2096
 }
 }  // namespace rel
 

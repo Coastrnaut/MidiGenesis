@@ -174,10 +174,11 @@ public:
     QString providerModeText() const { return providerMode_; }
     // MG-537: why a requested provider is not used in the current session ("Offline: ..."); empty otherwise.
     QString providerNotice() const { return providerNotice_; }
+    // Read the coordinator and state only while !isRunning(): a run changes them on its own thread.
     const orch::Coordinator* coordinator() const { return coordinator_.get(); }
     const orch::CompositionState* state() const { return state_.get(); }
 
-    // MG-330 durable session.
+    // MG-330 durable session. While a run is in flight: the rows taken when it started, none approvable.
     std::vector<ProposalRow> proposalRows() const;
     const std::optional<ws::SessionRecord>& restoredRecord() const { return restored_; }
     bool hasSession() const { return coordinator_ != nullptr || restored_.has_value(); }
@@ -204,6 +205,7 @@ private:
 
     std::unique_ptr<orch::CompositionState> state_;
     std::unique_ptr<orch::Coordinator> coordinator_;
+    std::vector<ProposalRow> runRows_;  // proposalRows() while a run is in flight (taken in runAsync, while idle)
     std::shared_ptr<ai::ModelProvider> provider_;      // the provider chain in use (null = offline)
     std::shared_ptr<qt::ConsentGatedProvider> gated_;  // consent gate around provider_ when required
     std::shared_ptr<ai::ModelProvider> innerProvider_;

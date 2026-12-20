@@ -427,3 +427,27 @@ target_link_libraries(licence_declaration_check PRIVATE mg_core)
 mg_apply_flags(licence_declaration_check)
 add_test(NAME backlog.cap_0229.ac02_licence_declaration_persisted COMMAND mg_core_tests licence_declaration_check)
 set_tests_properties(backlog.cap_0229.ac02_licence_declaration_persisted PROPERTIES PASS_REGULAR_EXPRESSION "licence_declaration_check: OK" TIMEOUT 300)
+
+# MG-2181: song workspace guards, one case per acceptance line (atomic failure, checkpoint origin, exact restore and
+# draft isolation, cross-role clashes, no acknowledgement on a failed commit). Qt-free, mock work functions only. The
+# SQLite part of AC-5 is backlog.cap_0543.ac05_no_ack_before_flush (tests/workspace_saving.cmake).
+mg_test_program(mg_core_tests workspace_guards_check workspace/guards/guards_check.cpp)
+target_link_libraries(workspace_guards_check PRIVATE mg_core)
+mg_apply_flags(workspace_guards_check)
+add_test(NAME backlog.cap_0543.ac01_atomic_under_injected_post_apply_failure COMMAND mg_core_tests workspace_guards_check atomic)
+add_test(NAME backlog.cap_0543.ac02_verify_checkpoint_origin COMMAND mg_core_tests workspace_guards_check origin)
+add_test(NAME backlog.cap_0543.ac03_exact_restore_and_draft_isolation COMMAND mg_core_tests workspace_guards_check restore)
+add_test(NAME backlog.cap_0543.ac04_report_cross_role_harmony_clashes COMMAND mg_core_tests workspace_guards_check clashes)
+add_test(NAME core.workspace_guard_ack_core COMMAND mg_core_tests workspace_guards_check ack)
+set_tests_properties(backlog.cap_0543.ac01_atomic_under_injected_post_apply_failure backlog.cap_0543.ac02_verify_checkpoint_origin
+                     backlog.cap_0543.ac03_exact_restore_and_draft_isolation backlog.cap_0543.ac04_report_cross_role_harmony_clashes
+                     core.workspace_guard_ack_core PROPERTIES PASS_REGULAR_EXPRESSION "workspace_guards_check [a-z]+: OK" TIMEOUT 300)
+
+# MG-1938: locality count (notes outside the declared tracks and bars that differ from the base, with the denominator)
+# over fixture edits and a planted change. Secondary by-construction measure. The fault recovery tally is
+# backlog.cap_0392.ac01_fault_recovery_tally (tests/fault_injection.cmake).
+mg_test_program(mg_core_tests workspace_locality_check workspace/locality/locality_check.cpp)
+target_link_libraries(workspace_locality_check PRIVATE mg_core)
+mg_apply_flags(workspace_locality_check)
+add_test(NAME backlog.cap_0392.ac01_locality_count COMMAND mg_core_tests workspace_locality_check)
+set_tests_properties(backlog.cap_0392.ac01_locality_count PROPERTIES PASS_REGULAR_EXPRESSION "workspace_locality_check: OK" TIMEOUT 300)

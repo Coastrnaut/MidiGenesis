@@ -1347,6 +1347,7 @@
         "control:dockMgl/mglApply",
         "control:dockMgl/mglComplete",
         "control:dockMgl/mglSaveDraft",
+        "control:dockMgl/mglApplyFix",
         "control:dockMgl/mglSeed",
         "control:dockMgl/mglPreview",
         "control:dockMgl/mglDiagnostics",
@@ -1773,6 +1774,7 @@
         "control:ExportAssistantDialog/exportBrowse",
         "control:ExportAssistantDialog/exportName",
         "control:ExportAssistantDialog/exportPlan",
+        "control:ExportAssistantDialog/exportLossPreview",
         "control:ExportAssistantDialog/exportRun",
         "control:ExportAssistantDialog/QPushButton:Close"
       ]
@@ -3555,6 +3557,21 @@
       "tool_tip": "",
       "accessible_name": "Save plan draft",
       "spoken_name": "Save plan draft",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockMgl/mglApplyFix",
+      "owner": "dock:dockMgl",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Apply fix",
+      "tool_tip": "",
+      "accessible_name": "Apply fix",
+      "spoken_name": "Apply fix",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": false,
@@ -5602,6 +5619,21 @@
       "focusable": true
     },
     {
+      "id": "control:ExportAssistantDialog/exportLossPreview",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Export loss preview",
+      "spoken_name": "Export loss preview",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:ExportAssistantDialog/exportRun",
       "owner": "dialog:ExportAssistantDialog",
       "type": "QPushButton",
@@ -6618,7 +6650,7 @@
     "menus": 9,
     "actions": 82,
     "docks": 16,
-    "controls": 232,
+    "controls": 234,
     "dialogs": 66
   }
 }

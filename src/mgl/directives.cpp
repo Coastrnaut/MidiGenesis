@@ -13,6 +13,7 @@
 #include <set>
 #include <string>
 
+#include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/theory/theory.h"
 #include "plan_values.h"
 #include "scale_steps.h"
@@ -766,6 +767,62 @@ std::size_t applyVoicing(std::vector<Note>& notes, const std::string& voicing, i
     return shaped;
 }
 
+// MG-1401: plan statements the compiler cannot realise are no-op constructs, warned like every other directive that changes no
+// note (they were mgl.compile.unrealized notes in the compiler only). FOLLOW TRACK; FOLLOW HARMONY on a track with ENGINE material,
+// unless it names the harmony of every section where the track plays an ENGINE (or no harmony), gives no SNAP/TRANSPOSE and the
+// track plays no THEME (engines follow the section harmony; the theme follow is for engine-less tracks); a THEME beside an ENGINE
+// in a track or an IN block; a PHRASE that no track plays. Contract: specs/1401-mg-1401-mgl-plan-and-diagnostics-musician-create-
+// part-2-part-4/contracts/no-effect-constructs.md.
+static void recordedOnlyDiagnostics(const Document& doc, const Arrangement& a, std::vector<Diagnostic>& ds) {
+    for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
+        const TrackStmt& t = doc.tracks[i];
+        const std::string p = idx("tracks", i);
+        const SourceLocation at = tokenSpan(doc, p, t.loc);  // MG-881: a track-level report names the track
+        if (t.follow && !followsHarmony(t)) {
+            if (t.follow->kind == FollowKind::Track) {
+                warn(ds, "track " + t.name + ": FOLLOW TRACK " + t.follow->target + " has no effect (the compiler does not realise FOLLOW TRACK)", p + "/follow", at,
+                     "remove FOLLOW TRACK; shape the part with its ENGINE, PARAM or THEME instead");
+            } else {
+                bool engine = false, theme = false;
+                std::string other;
+                for (const auto& c : a.cells) {
+                    if (c.track != i || c.muted || c.section >= a.sections.size()) continue;
+                    if (c.engine.empty()) {
+                        theme = theme || !c.theme.empty();
+                        continue;
+                    }
+                    engine = true;
+                    const std::string h = a.sections[c.section].harmony.value_or("main");
+                    if (!t.follow->target.empty() && h != t.follow->target && other.empty()) other = a.sections[c.section].name;
+                }
+                std::string why;
+                if (engine && t.follow->mode) why = "an ENGINE follows the section harmony; SNAP and TRANSPOSE apply to THEME tracks only";
+                else if (engine && !other.empty()) why = "section " + other + " plays another harmony, and its ENGINE follows that one";
+                else if (engine && theme) why = "the THEME sections of a track with an ENGINE are played as written";
+                if (!why.empty())
+                    warn(ds, "track " + t.name + ": FOLLOW HARMONY has no effect (" + why + ")", p + "/follow", at,
+                         "remove FOLLOW, or give the sections the harmony to follow; a THEME track without an ENGINE follows with SNAP or TRANSPOSE");
+            }
+        }
+        if (t.theme && t.engine)
+            warn(ds, "track " + t.name + ": THEME " + *t.theme + " has no effect (the track plays its ENGINE)", p + "/theme", at,
+                 "remove the THEME or the ENGINE; play the theme on an engine-less TRACK");
+        for (std::size_t k = 0; k < t.overrides.size(); ++k) {
+            const SectionOverride& o = t.overrides[k];
+            if (o.theme && o.engine)  // MG-617: same rule as a track THEME with an ENGINE
+                warn(ds, "track " + t.name + " in " + o.section + ": THEME " + *o.theme + " has no effect (the IN block plays its ENGINE)",
+                     p + "/overrides/" + std::to_string(k) + "/theme", at, "remove the THEME or the ENGINE of the IN block");
+        }
+    }
+    for (std::size_t i = 0; i < doc.phrases.size(); ++i)
+        if (std::none_of(doc.tracks.begin(), doc.tracks.end(), [&](const TrackStmt& t) {  // MG-164; MG-617: or an IN block plays it
+                return (!t.engine && t.theme && *t.theme == doc.phrases[i].name) ||
+                       std::any_of(t.overrides.begin(), t.overrides.end(), [&](const SectionOverride& o) { return !o.engine && o.theme && *o.theme == doc.phrases[i].name; });
+            }))
+            warn(ds, "phrase " + doc.phrases[i].name + " has no effect (no track plays it)", idx("phrases", i), doc.phrases[i].loc,
+                 "play it with THEME " + doc.phrases[i].name + " on an engine-less TRACK or IN block, or remove it");
+}
+
 std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const Arrangement& a, const MotifResolution& motifs, const MusicalTimeline& tl) {
     std::vector<Diagnostic> ds;
     // ENERGY a TO a
@@ -872,6 +929,7 @@ std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const 
     }
     // MG-673 (R6-013): section TENSION that the arrangement cannot realise (declared but not realised, or dynamics only)
     for (auto& d : tensionRealisationDiagnostics(doc, a)) ds.push_back(std::move(d));
+    recordedOnlyDiagnostics(doc, a, ds);  // MG-1401
     return ds;
 }
 

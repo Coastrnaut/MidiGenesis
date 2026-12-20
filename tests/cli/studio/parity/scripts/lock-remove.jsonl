@@ -1,0 +1,3 @@
+{"command":"snapshot"}
+{"command":"lock add","params":{"kind":"region","start_bar":"0","end_bar":"1","reason":"parity script region lock"},"base_revision":{"$ref":"1.revision"}}
+{"command":"lock remove","params":{"kind":"region","lock":"rl1"},"base_revision":{"$ref":"2.revision"}}

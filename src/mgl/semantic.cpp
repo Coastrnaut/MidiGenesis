@@ -10,6 +10,7 @@
 #include <set>
 #include <sstream>
 #include <tuple>
+#include <utility>
 
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/arrangement.h"
@@ -57,6 +58,7 @@ public:
         hasPickup_ = d_.pickup.has_value();
         timing();
         genre();
+        style();
         key();
         symbols();
         sections();
@@ -171,6 +173,14 @@ private:
         if (!pow2) range(p + "/denominator", m.loc, "meter denominator", std::to_string(m.denominator), "a power of two 1..64");
     }
 
+    void style() {  // MG-1959: a free word, 1 to 32 of a-z, 0-9 and _
+        if (!d_.style) return;
+        const std::string& s = *d_.style;
+        const bool ok = !s.empty() && s.size() <= 32 && std::all_of(s.begin(), s.end(), [](char ch) {
+            return (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_';
+        });
+        if (!ok) err("mgl.sem.bad_style", "invalid style '" + s + "'", "/style", d_.loc, "use one word of 1 to 32 letters, digits or underscores, such as LOFI");
+    }
     void genre() {  // MG-1396
         if (!d_.genre || gen::findGenreProfile(*d_.genre).ok()) return;
         std::vector<std::string> ids;
@@ -496,6 +506,52 @@ private:
 };
 
 }  // namespace
+
+std::vector<Diagnostic> checkPlanAgainstBrief(const Document& doc, const std::optional<std::string>& briefGenre) {
+    std::vector<Diagnostic> out;
+    auto add = [&](Severity sv, const char* code, std::string msg, const char* path, std::string hint) {
+        Diagnostic d;
+        d.severity = sv;
+        d.code = code;
+        d.message = std::move(msg);
+        d.path = path;
+        d.location = *path ? tokenSpan(doc, path, doc.loc) : doc.loc;
+        d.hint = std::move(hint);
+        out.push_back(std::move(d));
+    };
+    if (!briefGenre || briefGenre->empty()) {
+        add(Severity::Note, "mgl.sem.brief_no_genre", "the brief states no genre, so GENRE and STYLE were not compared", "", "");
+        return out;
+    }
+    if (!doc.genre && !doc.style) {
+        add(Severity::Note, "mgl.sem.brief_unstated", "the plan states neither GENRE nor STYLE, so nothing was compared with the brief genre '" + *briefGenre + "'", "",
+            "add GENRE or STYLE to record what the plan is meant to be");
+        return out;
+    }
+    std::string whole;
+    std::vector<std::string> words;
+    std::string w;
+    for (char ch : *briefGenre) {
+        const char c = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        const bool sep = c == ' ' || c == '-' || c == '_';
+        whole += sep ? '_' : c;
+        if (sep) {
+            if (!w.empty()) words.push_back(std::exchange(w, {}));
+        } else {
+            w += c;
+        }
+    }
+    if (!w.empty()) words.push_back(w);
+    const bool preset = gen::findGenreProfile(whole).ok();
+    auto matches = [&](const std::string& v) { return v == whole || std::find(words.begin(), words.end(), v) != words.end(); };
+    if (doc.genre && !(preset ? *doc.genre == whole : matches(*doc.genre)))
+        add(Severity::Error, "mgl.sem.brief_genre_mismatch", "GENRE " + *doc.genre + " contradicts the brief genre '" + *briefGenre + "'", "/genre",
+            preset ? "use GENRE " + whole : "use a GENRE the brief names, or change the brief");
+    if (doc.style && !matches(*doc.style))
+        add(Severity::Error, "mgl.sem.brief_style_mismatch", "STYLE " + *doc.style + " contradicts the brief genre '" + *briefGenre + "'", "/style",
+            "use STYLE " + (words.empty() ? whole : words.front()) + " or another word of the brief genre");
+    return out;
+}
 
 Result<int> pitchToMidi(std::string_view name) {
     if (!isPitchName(name)) return Result<int>::fail("mgl.pitch", "invalid pitch name '" + std::string(name) + "'");
