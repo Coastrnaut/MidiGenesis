@@ -74,6 +74,8 @@ open the roll, select a note, and read the colours the roll draws with.
 - **FR-005**: Outside that state the roll MUST draw exactly as before (same colours for every theme).
 - **FR-006**: The roll MUST follow a system theme change while the studio runs.
 - **FR-007**: Track colours, patterns, outlines and labels of notes MUST stay as before.
+- **FR-008**: The system colours MUST only be read for display: they are never saved with the song or the settings and
+  never sent anywhere.
 
 ### Key Entities
 
@@ -87,7 +89,7 @@ open the roll, select a note, and read the colours the roll draws with.
 - **SC-001**: With simulated system pairs, 100% of the checked roll colours (background, row shade, text, grid lines,
   selected outline, playhead) equal the corresponding system colour.
 - **SC-002**: With the system high-contrast theme off, the roll's colours for Light, Dark and High contrast are
-  identical to the colours before this feature.
+  identical to that theme's design-token colours (the colours the roll used before this feature).
 
 ## Assumptions
 
