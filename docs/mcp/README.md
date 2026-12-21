@@ -901,7 +901,7 @@ Contract: `specs/197-mg-197-mcp-resources-and-prompts/contracts/resources-prompt
   `ttlMs`/`cacheScope` (static material public 3600000 ms, project summaries private 0 ms). `resources/subscribe`,
   `resources/unsubscribe`, `subscriptions/listen` and `completion/complete` are `-32601`; a non-empty `cursor` is `-32602`.
 - Resources (scheme `midigenesis://`, versioned): `guide/mgl/v1` (the MGL reference that
-  `midigenesis mgl examples` prints; every example passes the lint, and the description names its SHA-256), `schema/mgl/v1` (MGL JSON schema),
+  `midigenesis mgl examples` prints; every example passes the lint, and the description names its SHA-256; plan prompt versions 1 to 3, 5 and 6 keep an older text so that old requests can be rebuilt), `schema/mgl/v1` (MGL JSON schema),
   `catalog/engines/v1` (registered generator strategies with roles and parameter ranges), `guide/composer-workflow/v1`
   (original workflow). Template `midigenesis://session/{session_id}/project/{project_id}/summary` (opaque ids only; needs
   `score.read`, honours session restrictions). Static reads need `catalog.read`. Any other URI (`file:`, `https:`, traversal,
