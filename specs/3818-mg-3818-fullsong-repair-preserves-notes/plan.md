@@ -1,113 +1,70 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Full-song repair reports changes to notes that were correct
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/g-fullsong-repair` | **Date**: 2026-12-21 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3818-mg-3818-fullsong-repair-preserves-notes/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+All arms send every answer through one check function in the window loop. After each check, a pure function compares the answer
+with the last readable rejected one and adds the result to the window's record. The harness writes it into the study block of
+`result.json`, together with the identity of the song version of every check.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20, CMake
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (Qt-free) for the comparison and the loop; the full-song harness (Qt Core) for the record
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `result.json`, block `fsd`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest through `mg_qt_tests fsd_same_call` with scripted answers
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS development
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application plus CLI and test harness
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: an answer has at most 512 entries; the comparison is quadratic in that number at worst
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: mg_core links no Qt; requests, checks and accepted notes are unchanged; no model call
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one comparison, two record fields, one test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- **I Native toolchains**: C++ and CMake only. PASS.
+- **II Local-first, deterministic core**: a pure function in the Qt-free core with a fixed matching order. PASS.
+- **III Safe optional integrations**: consent, budget and provider choice untouched. PASS.
+- **IV MIDI correctness**: notes are only read. PASS.
+- **V Proportionate, honest verification**: the ledger criterion has its planted fault; nothing is ticked before it ran. PASS.
+- **VI No unsupported claims**: the record says what changed, not whether it is better. PASS.
+- **VII Privacy**: entry kinds, numbers and field names only; no track name and no model text. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3818-mg-3818-fullsong-repair-preserves-notes/
+|-- spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md
+|-- contracts/repair-record.md
+|-- checklists/requirements.md, checklists/comparison.md
+`-- evidence/planted.md   (written when the planted fault has run)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/orchestration/window_answers.h       the comparison and its result type
+src/orchestration/window_answers.cpp                     the comparison
+include/midigenesis/orchestration/full_song_workflow.h   the window record holds the comparisons and the song version
+src/orchestration/full_song_workflow.cpp                 the loop calls the comparison after each check
+tests/tools/real_validation.cpp                          the study block; mock script fsd_repair_changes_note
+tests/qt/fs/fsd_same_call.cpp                            repairPreservesNotes
+tests/qt/CMakeLists.txt                                  the test name
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+**Structure Decision**: one new source file for reading and comparing window answers. The workflow file is long already, and MG-3819
+adds a second function of the same kind there.
