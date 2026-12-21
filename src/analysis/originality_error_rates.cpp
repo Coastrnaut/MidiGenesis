@@ -40,7 +40,7 @@ Json errorRatesJson(ScreenMode mode, double threshold) {
     detector["outcome_rules"] = std::move(rules);
     r["detector"] = std::move(detector);
     r["mode"] = screenModeName(mode);
-    r["basis"] = "measured on planted synthetic pairs made for this test; these are not error rates for real music";
+    r["basis"] = "measured on planted synthetic pairs made for this test, songs of at most 100 notes; these are not error rates for real music, and a longer song has more hits by chance";
     r["threshold"] = kScreenDefaultThreshold;
     r["threshold_matches"] = threshold == kScreenDefaultThreshold;
     r["false_hits"] = share(counts.falseHits, counts.noCopyPairs);

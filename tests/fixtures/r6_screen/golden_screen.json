@@ -13,7 +13,7 @@
   "error_rates" : 
   {
     "adjudication" : "known by construction: a pair has a copy when the song was built from a passage of the reference of at least 8 notes and 8 beats, at any transposition, in any voice or track, with any rhythm, with at most a quarter of the notes changed or added; every other pair has none",
-    "basis" : "measured on planted synthetic pairs made for this test; these are not error rates for real music",
+    "basis" : "measured on planted synthetic pairs made for this test, songs of at most 100 notes; these are not error rates for real music, and a longer song has more hits by chance",
     "detector" : 
     {
       "name" : "near_literal_ngram",

@@ -349,6 +349,12 @@ int caseProvenance() {
 int caseRates() {
     const auto pairs = plantedPairs();
     CHECK(pairs.size() == 260);
+    for (const auto& p : pairs)
+        for (const Composition* c : {&p.song, &p.reference}) {
+            std::size_t notes = 0;
+            for (const auto& t : c->tracks) notes += t.notes.size();
+            CHECK(notes <= 100);  // as the published basis says
+        }
     for (const ScreenMode mode : kModes) {
         const auto now = measured(pairs, mode, false);
         const auto published = analysis::publishedErrorCounts(mode);
