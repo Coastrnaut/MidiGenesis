@@ -57,11 +57,12 @@ std::set<int> pitchClasses(const std::vector<Note>& notes) {
 }
 
 std::string plan(const char* key, const char* harmony) {
-    return std::string("KEY ") + key + "\nSECTION A 4 BARS\n" + harmony + "TRACK ARP { ENGINE arp_up; ROLE ARPEGGIO; REGISTER C4..C6 }\n";
+    return std::string("MGL 1\nKEY ") + key + "\nSECTION A 4 BARS\n" + harmony + "TRACK ARP { ENGINE arp_up; ROLE ARPEGGIO; REGISTER C4..C6 }\n";
 }
 
 mgl::CompileResult build(const std::string& text, int rules) {
     auto loaded = mgl::loadPlanSource(text);
+    if (!loaded.document) return {};
     mgl::CompileOptions o;
     o.soundRules = rules;
     return mgl::compile(*loaded.document, o);
@@ -108,7 +109,7 @@ MG_TEST_MAIN(arp_minor_third_check) {
     // 4
     const std::string bare = plan("A_MINOR", "");
     const auto now = build(bare, 2), before = build(bare, 1);
-    AT_CHECK(now.ok() && before.ok());
+    AT_CHECK(now.ok() && before.ok() && now.composition->tracks.size() == 1);
     AT_CHECK((pitchClasses(now.composition->tracks[0].notes) == std::set<int>{9, 0, 4}));
     AT_CHECK((pitchClasses(before.composition->tracks[0].notes) == std::set<int>{9, 1, 4}));
     AT_CHECK(now.composition->metadata.at(mgl::kSoundRulesMetadata) == "2" && notesNamed(now) == 1);

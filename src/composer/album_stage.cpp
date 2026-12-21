@@ -1,5 +1,6 @@
 #include "midigenesis/composer/album_stage.h"
 
+#include <cmath>
 #include <algorithm>
 #include <set>
 
@@ -69,7 +70,11 @@ Json seamToJson(const StageRecord& r, std::size_t i) {
     if (!from.realised || !to.realised) {
         tempo["outcome"] = "missing";
     } else {
-        const auto inBand = [&](double bpm) { return bpm >= r.bible.tempoBand.minBpm && bpm <= r.bible.tempoBand.maxBpm; };
+        // A stored tempo is a whole number of microseconds per beat, so 84 BPM reads back as 83.99997: judge 0.01 BPM.
+        const auto inBand = [&](double exact) {
+            const double bpm = std::round(exact * 100.0) / 100.0;
+            return bpm >= r.bible.tempoBand.minBpm && bpm <= r.bible.tempoBand.maxBpm;
+        };
         tempo["end"] = from.realised->tempoEnd;
         tempo["start"] = to.realised->tempoStart;
         tempo["outcome"] = inBand(from.realised->tempoEnd) && inBand(to.realised->tempoStart) ? "within_band" : "outside_band";

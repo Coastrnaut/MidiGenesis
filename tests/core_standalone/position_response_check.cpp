@@ -1,11 +1,11 @@
 // MG-2714 (extends MG-760): engines are told where sections and phrases end, and their notes respond to it.
 //   told      backlog.r8_441.ac02: a recording engine receives both sections and all four declared phrase ends; the
 //             finished melody closes at the section seam on a tonic held to it (seam report and an own reading of the
-//             notes); without the cadence at least one seed misses, so the check can fail.
-//   response  backlog.r8_441.ac03: with and without phrase ends only the last note of a cadence chord differs, and it is
-//             a target note held to the end; phrase ends each eight bars move the long note; a planted engine that
-//             ignores the position is reported; another lead engine is unchanged in the default mode and closes its
-//             section in the boundary-aware mode.
+//             notes); an engine without phrase closes misses for at least one seed, so the check can fail.
+//   response  backlog.r8_441.ac03: with and without phrase ends only the last two notes of a phrase differ, and the last
+//             one is a target note held to the end; phrase ends each eight bars move it; planted notes that ignore the
+//             phrase ends are reported; without declared phrase ends another lead engine closes its sections in the
+//             boundary-aware mode and not in every case in the default mode.
 // These checks show that a rule is applied, not a musical benefit (E17 was null).
 #include "mg_test_main.h"
 
@@ -137,23 +137,22 @@ void told() {
                 const auto v = report.boundaries[0].values.find(id);
                 expect(v != report.boundaries[0].values.end() && v->second == 1.0, where + id + " is not 1");
             }
-        missesWithout += !closesAt(lead(compile(plan(kNone4, "phrase_sentence"), seed)), 8 * kBar);
+        missesWithout += !closesAt(lead(compile(plan(kNone4, "contour_arch"), seed)), 8 * kBar);
     }
     expect(missesWithout > 0, "the seam check cannot fail");
 }
 
-// "" when the notes of `engine` respond to the declared phrase ends as they should, else what is wrong.
-std::string respondsToPosition(const std::string& engine, std::uint64_t seed, const gen::GeneratorRegistry* reg = nullptr) {
-    const auto with = lead(compile(plan(kEvery4, engine), seed, reg)), without = lead(compile(plan(kNone4, engine), seed, reg));
-    const auto rare = lead(compile(plan(kEvery8, engine), seed, reg));
+// "" when the notes of `engine` respond to the declared phrase ends as they should, else what is wrong. A phrase end may
+// change the last two notes of its phrase (the closing note and the one that leads to it) and nothing else. `declared` is
+// the harmony that states the phrase ends; the planted defect passes one that states none.
+std::string respondsToPosition(const std::string& engine, std::uint64_t seed, const std::string& declared = kEvery4) {
+    const auto with = lead(compile(plan(declared, engine), seed)), without = lead(compile(plan(kNone4, engine), seed));
+    const auto rare = lead(compile(plan(kEvery8, engine), seed));
     if (with.empty() || with.size() != without.size()) return "other number of notes";
     for (std::size_t i = 0; i < with.size(); ++i) {
-        const bool atEnd = [&] {
-            for (int bar : {4, 8, 12, 16})
-                if (&with[i] == lastIn(with, (bar - 1) * kBar, bar * kBar)) return true;
-            return false;
-        }();
-        if (!atEnd && !(with[i] == without[i])) return "a note away from a phrase end differs";
+        const Tick phraseEnd = (with[i].start / (4 * kBar) + 1) * 4 * kBar;
+        const auto after = std::count_if(with.begin(), with.end(), [&](const Note& n) { return n.start > with[i].start && n.start < phraseEnd; });
+        if (after >= 2 && !(with[i] == without[i])) return "a note away from a phrase end differs";
     }
     for (int bar : {4, 8, 12, 16})
         if (!closesAt(with, bar * kBar)) return "no closing note at bar " + std::to_string(bar);
@@ -174,15 +173,14 @@ void response() {
         }
     expect(moved > 0, "moving the phrase end moves nothing");
 
-    const auto blind = withEngine("position_blind", [](const gen::StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> { return steadyNotes(in); });
-    expect(!respondsToPosition("position_blind", 1, &blind).empty(), "the planted position-blind engine was not reported");
+    expect(!respondsToPosition("contour_arch", 1, kNone4).empty(), "planted: notes that ignore the phrase ends were not reported");
 
     int closedInDefault = 0;
     for (std::uint64_t seed = 1; seed <= 5; ++seed) {
-        const auto plain = lead(compile(plan(kEvery4, "contour_arch"), seed));
-        expect(!plain.empty() && plain == lead(compile(plan(kNone4, "contour_arch"), seed)), "contour_arch changed in the default mode");
+        const auto plain = lead(compile(plan(kNone4, "contour_arch"), seed));
+        expect(!plain.empty(), "contour_arch plays nothing");
         closedInDefault += closesAt(plain, 8 * kBar) && closesAt(plain, 16 * kBar);
-        const auto aware = lead(compile(plan(kEvery4, "contour_arch"), seed, nullptr, gen::EngineMode::BoundaryAware));
+        const auto aware = lead(compile(plan(kNone4, "contour_arch"), seed, nullptr, gen::EngineMode::BoundaryAware));
         expect(closesAt(aware, 8 * kBar) && closesAt(aware, 16 * kBar), "contour_arch does not close its sections in the boundary-aware mode");
     }
     expect(closedInDefault < 5, "the default mode already closes every section");

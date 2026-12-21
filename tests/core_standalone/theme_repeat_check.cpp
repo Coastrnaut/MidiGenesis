@@ -24,11 +24,11 @@ using namespace mg;
 namespace {
 constexpr const char* kLoop = "HARMONY main { C | Am | F | G }\n";
 // Three bars of half notes: chord notes over C, Am and F; over any other chord some of them clash.
-constexpr const char* kThreeBars = "THEME T { MOTIF E4:1/2 G4:1/2 | E4:1/2 A4:1/2 | F4:1/2 A4:1/2 }\n";
-constexpr const char* kFourBars = "THEME T { MOTIF E4:1/2 G4:1/2 | E4:1/2 A4:1/2 | F4:1/2 A4:1/2 | D4:1/2 G4:1/2 }\n";
+constexpr const char* kThreeBars = "THEME T { MOTIF E4 G4 E4 A4 F4 A4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 }\n";
+constexpr const char* kFourBars = "THEME T { MOTIF E4 G4 E4 A4 F4 A4 D4 G4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\n";
 
 std::string plan(int bars, const std::string& harmony, const std::string& theme, const std::string& track) {
-    return "KEY C_MAJOR\nMETER 4/4\nSECTION A " + std::to_string(bars) + " BARS\n" + harmony + theme + track + "\n";
+    return "MGL 1\nKEY C_MAJOR\nMETER 4/4\nSECTION A " + std::to_string(bars) + " BARS\n" + harmony + theme + track + "\n";
 }
 
 mgl::CompileResult build(const std::string& text, int rules) {
