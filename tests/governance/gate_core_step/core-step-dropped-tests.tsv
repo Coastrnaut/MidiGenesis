@@ -344,6 +344,10 @@ backlog.r8_347.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac03_every_output_carries_both	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac04_two_models_per_draft_provenance	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac02	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac04_locator_and_short_span	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac07_both_spans_and_within_song_reuse	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac09_all_voices_combined_fingerprint	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
