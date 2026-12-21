@@ -142,7 +142,9 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
                                 tr("The last session of this song did not close normally."), QMessageBox::NoButton, this);
                 QString details;
                 for (const auto& r : scan.reasons) details += QString::fromStdString(r) + "\n";
+                if (!doc_->recoveryTakeText().isEmpty()) details += doc_->recoveryTakeText() + "\n";  // MG-3816
                 box.setInformativeText(details + tr("Recover keeps every stored version and draft; nothing is sent."));
+                box.setDetailedText(doc_->recoveryTakeDetails());  // no "Show Details..." button when empty
                 auto* recover = box.addButton(tr("&Recover"), QMessageBox::AcceptRole);
                 auto* readOnly = box.addButton(tr("Open &read-only"), QMessageBox::RejectRole);
                 auto* exportBtn = box.addButton(tr("&Export..."), QMessageBox::ActionRole);

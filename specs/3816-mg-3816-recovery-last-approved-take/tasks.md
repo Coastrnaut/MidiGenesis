@@ -23,7 +23,7 @@
 
 **Goal**: FR-005, FR-008. **Independent test**: the other cases of tests/gui/test_recovery_approved_take.cpp.
 
-- [ ] T007 [US2] Extend tests/gui/test_recovery_approved_take.cpp: nothing approved, no change since, only the tempo changed, a take undone later, a promoted candidate, more than 200 changed notes, and a normal close (no text at all)
+- [ ] T007 [US2] Extend tests/gui/test_recovery_approved_take.cpp: nothing approved, no change since, only the tempo changed, a take undone later, a promoted candidate, more than 200 changed notes, the words for a take that cannot be read, and a normal close (no text at all)
 
 ## Phase 5: Polish
 
