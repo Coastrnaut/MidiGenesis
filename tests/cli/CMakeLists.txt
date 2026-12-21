@@ -1582,6 +1582,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_tests_properties(backlog.r8_362.ac01 PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-2279: the motif answer report and `studio edit apply` name transposed notes that leave the key.
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg2279_left_key cli/studio/edit/test_mg2279_left_key.cpp)
+    target_link_libraries(mg2279_left_key PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg2279_left_key PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2279_left_key)
+    add_test(NAME backlog.r8_006.ac01 COMMAND mg_qt_tests mg2279_left_key)
+    set_tests_properties(backlog.r8_006.ac01 PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3487: a stored song made before sound rules 2 replays with its own notes, and the replay says so.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests mg3487_stored_arp cli/studio/reproduce/test_mg3487_stored_arp.cpp)
