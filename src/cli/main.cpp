@@ -683,12 +683,7 @@ int cmdGenerate(const Args& a) {
     if (!req.value().lyrics.empty())  // MG-1613: how many syllables were set and whether stress marks were given
         for (const auto& n : report.notes)
             if (n.rfind("lyric", 0) == 0) std::cout << "note: " << n << "\n";
-    for (const auto& r : report.padBassRepairs) {
-        std::cout << "pad_bass_repair: section=" << r.section << " track=" << r.track << " bars=" << (r.startBar + 1) << "-"
-                  << (r.startBar + r.bars) << " engine=" << r.engine << " reasons=";
-        for (std::size_t i = 0; i < r.reasons.size(); ++i) std::cout << (i ? "; " : "") << r.reasons[i];
-        std::cout << "\n";
-    }
+    for (const auto& r : report.padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
     std::vector<gen::FitTrack> fitTracks;
     std::vector<gen::FitMove> fitMoves;
     if (fit.value().on) {  // MG-3646: the song's chords become the plan, then every pitched non-drum track is fitted
