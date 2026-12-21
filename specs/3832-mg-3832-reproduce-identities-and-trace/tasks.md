@@ -31,7 +31,7 @@
 
 **Goal**: seed scope, model request and plan are named apart. **Independent test**: `backlog.r8_362.ac05`.
 
-- [ ] T008 [US3] Test `backlog.r8_362.ac05` in `tests/core_standalone/reproduce_identities_check.cpp`: a recorded request and a typed plan, in the report and in the manifest
+- [ ] T008 [US3] Test `backlog.r8_362.ac05` in `tests/core_standalone/reproduce_identities_check.cpp`: a recorded request and a typed plan, in the report and in the manifest; no folder path in the report
 - [ ] T009 [US3] `seed_scope`, `model_request` and `plan_record` in `src/cli/studio/studio_reproduce.cpp`
 - [ ] T010 [US3] `seedScope`, `modelRequest` and `plan` in `src/export/package.cpp`; the recorded request handed over by `src/cli/studio/studio_album_export.cpp`
 
@@ -39,7 +39,7 @@
 
 **Goal**: two labels on comparable inputs. **Independent test**: `backlog.r8_362.ac04`.
 
-- [ ] T011 [US4] Test `backlog.r8_362.ac04` in `tests/core_standalone/reproduce_identities_check.cpp`: two other plans, one that does not compile, none, and the refusals (more than 16, above 1 MiB, missing file)
+- [ ] T011 [US4] Test `backlog.r8_362.ac04` in `tests/core_standalone/reproduce_identities_check.cpp`: two other plans, one that does not compile, none, and the refusals (more than 16, above 1 MiB, missing file); a refusal names a file without its folder
 - [ ] T012 [US4] Plan comparison in `src/mgl/replay_report.cpp` and `--other-plan` in `src/cli/studio/studio_reproduce.cpp`
 
 ## Phase 7: User Story 5 - Spread over seeds, and what it is not (P2)

@@ -8,6 +8,8 @@ Nothing here is stored in a song or project. All entries are values of one repor
 
 **SeedDistribution**: plan hash, seeds (1..N, N from 1 to 64, default 8), distinct_results, notes_min, notes_max, per track: name, distinct_results; failed (seeds that did not compile).
 
+**BuildDifference**: value, recorded, this_build. The values are the compiler, the /fp mode, the build type and the engine version, and `voicing` when the recording was made before VOICING was heard although the version text of both builds is equal (MG-1518).
+
 **PlanComparison**: label `hosted variability`, state (measured, not_measured), held equal, varies, plans (source, plan hash, compiles, result hash or reason), distinct_plans, distinct_results.
 
 **Lineage**: state (verified, changed, unknown), chain {versions, complete, problem}, archive {state: not_checked, verified, changed; versions; added_since}, differences (version, value, archived, now; the first 20, with the total), builds (distinct builds of the versions from the replayed one to the first, with their count).
