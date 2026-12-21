@@ -758,6 +758,33 @@ void TestFsdSameCall::recordToolSelections() {
         nativeWithNotes += count > 0;
     }
     QVERIFY(nativeWithNotes > 0);
+
+    // an answer restored without running its tools: the record says that not every call was seen
+    ws::MemoryWorkspaceStore store;
+    auto service = ws::WorkspaceService::create(store, "study").take();
+    orch::FullSongOptions o;
+    o.variant = orch::WorkflowVariant::ToolUse;
+    o.critiqueRounds = 0;
+    o.workers = 1;
+    o.providerWindows = [&](const orch::StudyWindow& w) { return w.key == w_.withNotes.key; };
+    o.providers = [this]() -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<full_song_mocks::WindowMock>(w_.reference, w_.all, true); };
+    o.toolLoopRunner = [this](ai::ModelProvider&, const ai::StructuredRequest&, const std::vector<ai::ClientTool>&, const ai::ToolLoopOptions&) {
+        ai::ToolLoopResult restored;
+        restored.ok = true;
+        restored.toolCallsExecuted = 1;
+        restored.text = orch::roleResultDocument("restored", {}, orch::windowPatch(w_.reference, w_.withNotes)).dump();
+        return restored;
+    };
+    const auto report = orch::runFullSongWorkflow(service, o);
+    QVERIFY(report.ok());
+    int restoredWindows = 0;
+    for (const auto& record : report.value().windows)
+        if (record.window.key == w_.withNotes.key) {
+            ++restoredWindows;
+            QVERIFY(!record.origins.allToolCallsSeen);
+            QCOMPARE(record.origins.answer.size(), orch::windowPatch(w_.reference, w_.withNotes).add.size());
+        }
+    QCOMPARE(restoredWindows, 1);
 }
 
 // FR-010, FR-014: the run record shows each check's outcome and reason, the same in every arm, for wrong notes and for an
