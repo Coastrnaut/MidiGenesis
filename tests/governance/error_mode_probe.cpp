@@ -9,7 +9,12 @@
 //                                      server, and exits once the server has written <dir>/ready
 //   mg_error_mode_probe --serve <dir>  writes <dir>/ready, waits up to 60 s for <dir>/go, then starts itself as `--child` on its console,
 //                                      as the server starts cl.exe, and writes the child's exit code to <dir>/result
+//                                      With MG_PROBE_LISTEN=1 it also listens on a free loopback port, writes that
+//                                      number to <dir>/port, and starts `--power` instead, so the result is 0 only when
+//                                      its child was set to full speed
 //   mg_error_mode_probe --child        exits 0
+//   mg_error_mode_probe --power        prints its own power setting as "power: control=<n> state=<n>" and exits 0 once
+//                                      it is full speed (control 1, state 0), or 1 when it still is not after 3 s
 //   mg_error_mode_probe --desktop      prints the window station and desktop it runs on, as
 //                                      "desktop: <station>\<desktop> (interactive|non-interactive)" (chore C26)
 //   mg_error_mode_probe --kill-after <ms> <command> [args...]
@@ -34,7 +39,9 @@
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
+#include <winsock2.h>
 #include <windows.h>
+#pragma comment(lib, "ws2_32.lib")
 
 #include <cstdlib>
 #include <string>
@@ -122,6 +129,34 @@ int printDesktop() {
     return 0;
 }
 
+// Full speed (2026-12-21): the runner sets this from outside shortly after the process starts, so wait a little for it.
+int printPower() {
+    PROCESS_POWER_THROTTLING_STATE s{};
+    for (int i = 0; i < 60; ++i) {
+        s.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+        if (!GetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &s, sizeof s)) return 6;
+        if (s.ControlMask == PROCESS_POWER_THROTTLING_EXECUTION_SPEED && s.StateMask == 0) break;
+        Sleep(50);
+    }
+    std::printf("power: control=%lu state=%lu\n", s.ControlMask, s.StateMask);
+    return s.ControlMask == PROCESS_POWER_THROTTLING_EXECUTION_SPEED && s.StateMask == 0 ? 0 : 1;
+}
+
+// Listens on a free loopback port, as the sccache server does; returns the port (0: failed). Nothing ever connects.
+unsigned listenLocal() {
+    WSADATA data;
+    if (WSAStartup(MAKEWORD(2, 2), &data) != 0) return 0;
+    const SOCKET s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (s == INVALID_SOCKET) return 0;
+    sockaddr_in a{};
+    a.sin_family = AF_INET;
+    a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    int n = sizeof a;
+    if (bind(s, reinterpret_cast<sockaddr*>(&a), n) != 0 || listen(s, 1) != 0) return 0;
+    if (getsockname(s, reinterpret_cast<sockaddr*>(&a), &n) != 0) return 0;
+    return ntohs(a.sin_port);
+}
+
 std::wstring widen(const char* s) {
     std::wstring w;
     for (; *s; ++s) w.push_back(static_cast<wchar_t>(static_cast<unsigned char>(*s)));
@@ -155,10 +190,18 @@ int main(int argc, char** argv) {
     if (argc >= 3 && std::strcmp(argv[1], "--serve") == 0) {
         const std::string dir = argv[2];
         const std::string go = dir + "/go";
+        const char* wanted = std::getenv("MG_PROBE_LISTEN");
+        const bool listening = wanted && *wanted == '1';
+        if (listening) {
+            if (FILE* f = std::fopen((dir + "/port").c_str(), "w")) {
+                std::fprintf(f, "%u\n", listenLocal());
+                std::fclose(f);
+            }
+        }
         if (FILE* f = std::fopen((dir + "/ready").c_str(), "w")) std::fclose(f);
         for (int i = 0; i < 600 && GetFileAttributesA(go.c_str()) == INVALID_FILE_ATTRIBUTES; ++i) Sleep(100);
         DWORD code = 0xFFFFFFFFu;
-        if (!startSelf(L"--child", 0, &code)) code = 0xFFFFFFFEu;
+        if (!startSelf(listening ? L"--power" : L"--child", 0, &code)) code = 0xFFFFFFFEu;
         if (FILE* f = std::fopen((dir + "/result").c_str(), "w")) {
             std::fprintf(f, "%lx\n", static_cast<unsigned long>(code));
             std::fclose(f);
@@ -166,6 +209,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (argc >= 2 && std::strcmp(argv[1], "--child") == 0) return 0;
+    if (argc >= 2 && std::strcmp(argv[1], "--power") == 0) return printPower();
     if (argc >= 2 && std::strcmp(argv[1], "--desktop") == 0) return printDesktop();
     if (argc >= 4 && std::strcmp(argv[1], "--kill-after") == 0)
         return killAfter(static_cast<DWORD>(std::strtoul(argv[2], nullptr, 10)));
