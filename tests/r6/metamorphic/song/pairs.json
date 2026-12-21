@@ -1,6 +1,6 @@
 {
   "schema": "midigenesis.r6.metamorphic_song_pairs.v1",
-  "note": "MG-2683 paired fixtures: one whole song per preset in two keys. Key A is the preset's default key; key B moves its tonic by shift semitones, same scale. Synthetic requests only.",
+  "note": "MG-2683 paired fixtures: one whole song per preset in two keys. Key A is a key chosen for the preset; key B moves its tonic by shift semitones, same scale. Synthetic requests only.",
   "pairs": [
     {"id": "progressive_rock_up3", "preset": "progressive_rock", "seed": 2683, "key_a": {"tonic": 9, "scale": "minor"}, "key_b": {"tonic": 0, "scale": "minor"}, "shift": 3},
     {"id": "rock_down5", "preset": "rock", "seed": 2683, "key_a": {"tonic": 4, "scale": "minor"}, "key_b": {"tonic": 11, "scale": "minor"}, "shift": -5},

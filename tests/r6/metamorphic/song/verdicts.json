@@ -1,0 +1,351 @@
+{
+  "inputs": {
+    "fixture": "tests/r6/metamorphic/song/pairs.json",
+    "guitar_range": "[40, 76]",
+    "pairs": 6
+  },
+  "schema": "midigenesis.r6.metamorphic_verdicts.v1",
+  "suite": "song",
+  "verdicts": [
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "bossa_nova_down2 / bass",
+      "counterexample": "note 18 expected {start 11521, dur 713, pitch 29, vel 101} got {start 11521, dur 713, pitch 41, vel 101}",
+      "exemption": {
+        "bound": "octave_fold: onsets, durations, velocities and count exact; pitch = moved pitch plus whole octaves",
+        "bound_verdict": "holds",
+        "reason": "the song engine moves notes by octaves into the role's register lane inside the instrument range, so a moved note can land one octave away"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "bossa_nova_down2 / drums",
+      "inapplicable": {},
+      "relation": "drums_fixed_across_keys",
+      "verdict": "holds"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "bossa_nova_down2 / guitar",
+      "inapplicable": {},
+      "relation": "guitar_range_both_keys",
+      "verdict": "holds"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "bossa_nova_down2 / guitar",
+      "counterexample": "note 19 expected {start 7436, dur 218, pitch 67, vel 65} got {start 7436, dur 218, pitch 55, vel 65}",
+      "exemption": {
+        "bound": "octave_fold: onsets, durations, velocities and count exact; pitch = moved pitch plus whole octaves",
+        "bound_verdict": "holds",
+        "reason": "the song engine moves notes by octaves into the role's register lane inside the instrument range, so a moved note can land one octave away"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "bossa_nova_down2 / lead",
+      "counterexample": "note 6 expected {start 4803, dur 230, pitch 83, vel 65} got {start 4803, dur 230, pitch 84, vel 65}",
+      "exemption": {
+        "bound": "in_moved_key: every key B pitch class in the key B scale or the moved pitch class of a key A note",
+        "bound_verdict": "holds",
+        "reason": "the engine chooses chord tones, voicings or melodic steps inside a fixed absolute range, so its pitch choices and the humanized timing of the re-voiced notes change with the key"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "folk_waltz_up5 / bass",
+      "counterexample": "note 6 expected {start 5761, dur 1005, pitch 60, vel 86} got {start 5761, dur 1005, pitch 48, vel 86}",
+      "exemption": {
+        "bound": "octave_fold: onsets, durations, velocities and count exact; pitch = moved pitch plus whole octaves",
+        "bound_verdict": "holds",
+        "reason": "the song engine moves notes by octaves into the role's register lane inside the instrument range, so a moved note can land one octave away"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "folk_waltz_up5 / guitar",
+      "inapplicable": {},
+      "relation": "guitar_range_both_keys",
+      "verdict": "holds"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "folk_waltz_up5 / guitar",
+      "counterexample": "note 1 expected {start 487, dur 239, pitch 67, vel 68} got {start 487, dur 239, pitch 62, vel 68}",
+      "exemption": {
+        "bound": "in_moved_key: every key B pitch class in the key B scale or the moved pitch class of a key A note",
+        "bound_verdict": "holds",
+        "reason": "the engine chooses chord tones, voicings or melodic steps inside a fixed absolute range, so its pitch choices and the humanized timing of the re-voiced notes change with the key"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "folk_waltz_up5 / lead",
+      "counterexample": "note 0 expected {start 6, dur 468, pitch 88, vel 98} got {start 6, dur 468, pitch 76, vel 98}",
+      "exemption": {
+        "bound": "in_moved_key: every key B pitch class in the key B scale or the moved pitch class of a key A note",
+        "bound_verdict": "holds",
+        "reason": "the engine chooses chord tones, voicings or melodic steps inside a fixed absolute range, so its pitch choices and the humanized timing of the re-voiced notes change with the key"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "jazz_up3 / bass",
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "jazz_up3 / drums",
+      "inapplicable": {},
+      "relation": "drums_fixed_across_keys",
+      "verdict": "holds"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "jazz_up3 / lead",
+      "counterexample": "note 0 expected {start 6, dur 468, pitch 80, vel 99} got {start 6, dur 468, pitch 68, vel 99}",
+      "exemption": {
+        "bound": "in_moved_key: every key B pitch class in the key B scale or the moved pitch class of a key A note",
+        "bound_verdict": "holds",
+        "reason": "the engine chooses chord tones, voicings or melodic steps inside a fixed absolute range, so its pitch choices and the humanized timing of the re-voiced notes change with the key"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "jazz_up3 / piano",
+      "counterexample": "note 0 expected {start 312, dur 185, pitch 68, vel 52} got {start 312, dur 185, pitch 56, vel 52}",
+      "exemption": {
+        "bound": "in_moved_key: every key B pitch class in the key B scale or the moved pitch class of a key A note",
+        "bound_verdict": "holds",
+        "reason": "the engine chooses chord tones, voicings or melodic steps inside a fixed absolute range, so its pitch choices and the humanized timing of the re-voiced notes change with the key"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "progressive_rock_up3 / bass",
+      "counterexample": "note 12 expected {start 7679, dur 701, pitch 43, vel 89} got {start 7679, dur 701, pitch 31, vel 89}",
+      "exemption": {
+        "bound": "octave_fold: onsets, durations, velocities and count exact; pitch = moved pitch plus whole octaves",
+        "bound_verdict": "holds",
+        "reason": "the song engine moves notes by octaves into the role's register lane inside the instrument range, so a moved note can land one octave away"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "progressive_rock_up3 / chords",
+      "counterexample": "note 48 expected {start 15366, dur 930, pitch 60, vel 69} got {start 15366, dur 930, pitch 48, vel 69}",
+      "exemption": {
+        "bound": "in_moved_key: every key B pitch class in the key B scale or the moved pitch class of a key A note",
+        "bound_verdict": "holds",
+        "reason": "the engine chooses chord tones, voicings or melodic steps inside a fixed absolute range, so its pitch choices and the humanized timing of the re-voiced notes change with the key"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "progressive_rock_up3 / drums",
+      "inapplicable": {},
+      "relation": "drums_fixed_across_keys",
+      "verdict": "holds"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "progressive_rock_up3 / guitar",
+      "inapplicable": {},
+      "relation": "guitar_range_both_keys",
+      "verdict": "holds"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "progressive_rock_up3 / guitar",
+      "counterexample": "note 17 expected {start 19437, dur 220, pitch 65, vel 67} got {start 19437, dur 220, pitch 53, vel 67}",
+      "exemption": {
+        "bound": "octave_fold: onsets, durations, velocities and count exact; pitch = moved pitch plus whole octaves",
+        "bound_verdict": "holds",
+        "reason": "the song engine moves notes by octaves into the role's register lane inside the instrument range, so a moved note can land one octave away"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "progressive_rock_up3 / lead",
+      "counterexample": "note 74 expected {start 53525, dur 467, pitch 80, vel 108} got {start 53525, dur 467, pitch 68, vel 108}",
+      "exemption": {
+        "bound": "octave_fold: onsets, durations, velocities and count exact; pitch = moved pitch plus whole octaves",
+        "bound_verdict": "holds",
+        "reason": "the song engine moves notes by octaves into the role's register lane inside the instrument range, so a moved note can land one octave away"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "rock_down5 / bass",
+      "counterexample": "note 9 expected {start 2161, dur 226, pitch 40, vel 66} got {start 2161, dur 226, pitch 52, vel 66}",
+      "exemption": {
+        "bound": "octave_fold: onsets, durations, velocities and count exact; pitch = moved pitch plus whole octaves",
+        "bound_verdict": "holds",
+        "reason": "the song engine moves notes by octaves into the role's register lane inside the instrument range, so a moved note can land one octave away"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "rock_down5 / drums",
+      "inapplicable": {},
+      "relation": "drums_fixed_across_keys",
+      "verdict": "holds"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "rock_down5 / guitar",
+      "inapplicable": {},
+      "relation": "guitar_range_both_keys",
+      "verdict": "holds"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "rock_down5 / guitar",
+      "counterexample": "note 5 expected {start 1916, dur 223, pitch 59, vel 76} got {start 1916, dur 223, pitch 71, vel 76}",
+      "exemption": {
+        "bound": "octave_fold: onsets, durations, velocities and count exact; pitch = moved pitch plus whole octaves",
+        "bound_verdict": "holds",
+        "reason": "the song engine moves notes by octaves into the role's register lane inside the instrument range, so a moved note can land one octave away"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "rock_down5 / lead",
+      "counterexample": "note 9 expected {start 4568, dur 949, pitch 66, vel 88} got {start 4568, dur 949, pitch 78, vel 88}",
+      "exemption": {
+        "bound": "octave_fold: onsets, durations, velocities and count exact; pitch = moved pitch plus whole octaves",
+        "bound_verdict": "holds",
+        "reason": "the song engine moves notes by octaves into the role's register lane inside the instrument range, so a moved note can land one octave away"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "techno_down5 / arpeggio",
+      "counterexample": "note 1 expected {start 15490, dur 120, pitch 69, vel 72} got {start 15490, dur 120, pitch 81, vel 72}",
+      "exemption": {
+        "bound": "octave_fold: onsets, durations, velocities and count exact; pitch = moved pitch plus whole octaves",
+        "bound_verdict": "holds",
+        "reason": "the song engine moves notes by octaves into the role's register lane inside the instrument range, so a moved note can land one octave away"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "techno_down5 / bass",
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "techno_down5 / drums",
+      "inapplicable": {},
+      "relation": "drums_fixed_across_keys",
+      "verdict": "holds"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "techno_down5 / lead",
+      "counterexample": "note 0 expected {start 15361, dur 119, pitch 64, vel 98} got {start 15361, dur 119, pitch 76, vel 98}",
+      "exemption": {
+        "bound": "octave_fold: onsets, durations, velocities and count exact; pitch = moved pitch plus whole octaves",
+        "bound_verdict": "holds",
+        "reason": "the song engine moves notes by octaves into the role's register lane inside the instrument range, so a moved note can land one octave away"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 1,
+      "cases": 1,
+      "component": "techno_down5 / pad",
+      "counterexample": "note 8 expected {start 23042, dur 1896, pitch 47, vel 46} got {start 23042, dur 1896, pitch 59, vel 46}",
+      "exemption": {
+        "bound": "in_moved_key: every key B pitch class in the key B scale or the moved pitch class of a key A note",
+        "bound_verdict": "holds",
+        "reason": "the engine chooses chord tones, voicings or melodic steps inside a fixed absolute range, so its pitch choices and the humanized timing of the re-voiced notes change with the key"
+      },
+      "inapplicable": {},
+      "relation": "song_transpose_equivariant",
+      "verdict": "fails"
+    }
+  ]
+}

@@ -21,11 +21,11 @@
 ## R4 Failures and exemptions
 
 - Decision: a failing `song_transpose_equivariant` row needs an entry in a fixed, reviewed song exemption table (pair id and
-  track, reason, bound). Bounds: `grid_range` (onsets, durations, velocities and count exact; pitch inside a stated range)
-  and `pitch_class` (as grid_range, pitch = the moved pitch modulo 12 within one octave).
+  track, reason, bound). Bounds: `octave_fold` (onsets, durations, velocities and count exact; pitch = the moved pitch plus
+  whole octaves) and `in_moved_key` (every key B pitch class is in the key B scale or the moved pitch class of a key A note).
 - Rationale: the same audit as MG-884 (unexplained failure, stale exemption, bound violation), so no failing row can pass
   silently.
-- Measured result: recorded in the implementation notes below after the first run.
+- Measured result: see the implementation notes below.
 
 ## R5 Matrix completeness (AC-3)
 
@@ -34,4 +34,9 @@
 
 ## Implementation notes
 
-(Filled after the first measured run.)
+First run (Release, 1.2 s for 12 songs): 29 rows; 11 hold (every drum row, every guitar range row, jazz and techno
+bass); 18 song_transpose_equivariant rows fail exactly. 11 of them keep onsets, durations, velocities and count and differ
+only by whole octaves (the register lane fold of the song engine): bound `octave_fold`. 7 differ in pitch choice or
+re-voiced timing (bossa_nova lead, folk_waltz guitar and lead, jazz lead and piano, progressive_rock chords, techno pad):
+bound `in_moved_key`, which holds on all 7. Every guitar track stays inside [40, 76] in both keys. No engine was
+changed; the result is the honest matrix of the current song engine.

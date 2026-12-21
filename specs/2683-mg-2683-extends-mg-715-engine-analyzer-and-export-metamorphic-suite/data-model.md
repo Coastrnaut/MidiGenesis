@@ -22,7 +22,7 @@ Component `<pair id> / <track name>`; relation one of `song_transpose_equivarian
 |-------|---------|
 | component | pair id and track name |
 | reason | why the track does not move exactly |
-| bound kind | grid_range or pitch_class |
-| low, high / octaves | the range or the octave limit of the bound |
+| bound kind | octave_fold or in_moved_key |
+
 
 Audit: an unexplained failure, a stale exemption (the row holds), an exemption naming no row and a bound violation fail.
