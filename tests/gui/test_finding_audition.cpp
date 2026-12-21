@@ -332,7 +332,7 @@ private slots:
             vp.scrollX = vp.absX(1920);
             roll->restoreUnfoldedViewport(vp);
         };
-        const auto barAtLeft = [&] { return doc->comp().timeMap.tickToPosition(roll->unfoldedViewport().firstTickAtX(0)).bar + 1; };
+        const auto barAtLeft = [&] { return doc->comp().timeMap.positionAt(roll->unfoldedViewport().firstTickAtX(0)).bar + 1; };
         lookAtBar2();
         const auto first = s->captureViewSession();
         QCOMPARE(barAtLeft(), 2);

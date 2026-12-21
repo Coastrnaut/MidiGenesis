@@ -2378,7 +2378,7 @@ void StudioShell::showPlace(int track, Tick tick, int pitch) {
     const Composition& c = w_->document()->comp();
     if (track >= 0 && static_cast<std::size_t>(track) < c.tracks.size())
         (void)rollEditor_->setActiveTrack(c.tracks[static_cast<std::size_t>(track)].id);
-    const int bar = c.timeMap.tickToPosition(tick).bar;
+    const int bar = c.timeMap.positionAt(tick).bar;
     roll::Viewport vp = roll_->unfoldedViewport();
     vp.scrollX = vp.absX(c.timeMap.barToTick(bar));
     if (pitch >= 0) vp.scrollY = std::max<std::int64_t>(0, std::int64_t(roll::kMaxPitch - pitch) * vp.rowHeight - vp.height / 2);
