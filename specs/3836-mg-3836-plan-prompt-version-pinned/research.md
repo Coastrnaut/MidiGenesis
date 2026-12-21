@@ -46,5 +46,7 @@ bytes differ from the approved cell is refused.
 
 ## R4. Other runs that follow the default
 
-The offline experiment entries that call `studio song create` (E15, E42, E65 and the validity set) name no provider, so they send no
-plan request. A later paid run over that route should pass `--plan-prompt`.
+Three offline experiment sources call `studio song create`: E65 (no provider, so no plan request), E42 and the validity set (a scripted
+mock provider for some calls; the request is built with the shared default and answered by the script, nothing leaves the machine).
+Their runs of record use a pinned build. **Decision**: leave them as they are, because the frozen experiment files are not edited; a
+later run on a newer build, or a paid run over this route, should pass `--plan-prompt 2`.
