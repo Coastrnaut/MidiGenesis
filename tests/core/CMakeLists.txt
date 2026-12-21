@@ -698,6 +698,21 @@ mg_apply_flags(r6_transform_suite_check)
 add_test(NAME core.r6_transform_suite COMMAND mg_core_tests r6_transform_suite_check "${MG_FIXTURE_DIR}"
          "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels-v2")
 set_tests_properties(core.r6_transform_suite PROPERTIES PASS_REGULAR_EXPRESSION "r6_transform_suite_check: OK")
+# MG-2644: recall and false-positive rates of the two motif detectors, labels against the changed events, findings judged from the
+# notes, and tempo, metre and key that move with a reordered section (Qt-free, offline).
+mg_test_program(mg_core_tests planted_rates_check ../r6/transforms/planted_rates_check.cpp)
+target_link_libraries(planted_rates_check PRIVATE mg_core)
+mg_apply_flags(planted_rates_check)
+add_test(NAME backlog.r8_371.ac01 COMMAND mg_core_tests planted_rates_check rates "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms")
+add_test(NAME backlog.r8_371.ac02 COMMAND mg_core_tests planted_rates_check labels "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms")
+add_test(NAME backlog.r8_371.ac03 COMMAND mg_core_tests planted_rates_check voices)
+add_test(NAME backlog.r8_371.ac04 COMMAND mg_core_tests planted_rates_check reorder)
+foreach(_t rates:ac01 labels:ac02 voices:ac03 reorder:ac04)
+    string(REPLACE ":" ";" _t "${_t}")
+    list(GET _t 0 _mode)
+    list(GET _t 1 _ac)
+    set_tests_properties(backlog.r8_371.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "planted_rates_check: OK ${_mode}" TIMEOUT 900)
+endforeach()
 # MG-681 (R6-036): seeded-fault set: regenerates the 24 x 5 fault set (classes frozen in tests/r6/faults/README.md),
 # compares answer-key.json and manifest.json byte for byte, verifies every label, round-trips every fault song as a
 # Standard MIDI File and runs the tampering cases (Qt-free; Release suite; governance.* is excluded from core presets).
