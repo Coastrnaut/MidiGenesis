@@ -204656,9 +204656,121 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3839",
+      "name": "MG-2199 part 2: stdio tool server end-to-end flow (W7-106)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2199"
+      ],
+      "slug": "mg-3839-mg-2199-stdio-tool-server-flow",
+      "spec_path": "specs/3839-mg-3839-mg-2199-stdio-tool-server-flow",
+      "scope": "The W7-106 row of tests/docs/user_flows/user-flows.tsv: the MCP stdio tool server is started, lists its tools, runs one read tool and one propose tool and exits cleanly, as an end-to-end CTest",
+      "acceptance": "AC-1: an end-to-end test starts the stdio server, runs a read and a propose tool, and checks the replies and a clean exit; a planted wrong reply and a planted hang are caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:07:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent ran over 3 h; this id carries the remainder."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3840",
+      "name": "MG-2199 part 3: window user flows W7-01, 43, 47, 54, 67, 117, 118",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2199"
+      ],
+      "slug": "mg-3840-mg-2199-window-user-flows",
+      "spec_path": "specs/3840-mg-3840-mg-2199-window-user-flows",
+      "scope": "The window rows W7-01, W7-43, W7-47, W7-54, W7-67, W7-117 and W7-118 of tests/docs/user_flows/user-flows.tsv as offscreen GUI flow tests. W7-57 waits on MG-1672, W7-101 needs an album view, and W7-29 stays open by policy",
+      "acceptance": "AC-1: each named row has an offscreen flow test that passes and catches one planted fault; the user-flows table names the test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:08:24+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent ran over 3 h; this id carries the remainder."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3841",
+      "name": "MG-2603 part 2: prompt word scope statement, weight profiles, alias page and calibration",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2603"
+      ],
+      "slug": "mg-3841-mg-2603-prompt-scope-calibration",
+      "spec_path": "specs/3841-mg-3841-mg-2603-prompt-scope-calibration",
+      "scope": "The remainder of MG-2603: a cultural-scope statement for prompt words, the weight profiles shown to the person, the alias page generated with a stale check, and calibration examples for derived and neutral profiles",
+      "acceptance": "AC-1: the scope statement and the weight profiles are shown; the alias page is generated and a stale page fails its check; calibration examples for derived and neutral profiles are tested",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:08:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent ran over 3 h; this id carries the remainder."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3842",
+      "name": "MG-1109 part 2: scoped paid request builder kit operations",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1109"
+      ],
+      "slug": "mg-3842-mg-1109-kit-operations",
+      "spec_path": "specs/3842-mg-3842-mg-1109-kit-operations",
+      "scope": "The remainder of MG-1109 (its tasks T001-T002 kit part, T010-T021 and T023): the kit operations of the scoped request builder. New op ids follow MG-1042's simple-id rule. Mock providers only",
+      "acceptance": "AC-1: the kit operations build scoped requests that checkScopedBeforeSend accepts; planted out-of-scope operations are refused with nothing sent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:08:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent ran over 3 h; this id carries the remainder."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T23:03:21+00:00",
+  "updated_utc": "2026-12-21T23:09:14+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -204886,7 +204998,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2552,
+    "count": 2556,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
