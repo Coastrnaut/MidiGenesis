@@ -40,7 +40,7 @@ Result<BackupManifest> readManifest(const fs::path& dir) {
 }
 
 // Decodes every stored version (envelope and every blob it refers to, hash-verified).
-Result<std::size_t> decodeAllVersions(WorkspaceStore& store) {
+Result<std::size_t> decodeAllVersions(WorkspaceStore& store, const ImportObserver& observer) {
     std::vector<RevisionId> revisions;
     {
         auto rd = store.read();
@@ -52,18 +52,21 @@ Result<std::size_t> decodeAllVersions(WorkspaceStore& store) {
     auto svc = WorkspaceService::open(store);
     if (!svc.ok()) return Result<std::size_t>::fail("ws.restore.content", "the backup copy does not open as a song workspace (" + svc.error().code + ")");
     std::size_t n = 0;
+    if (auto s = reportImport(observer, ImportStep::ReadVersions); !s.ok()) return s.error();
     for (const auto& id : revisions) {
         auto snap = svc->snapshotAt(id.str());
         if (!snap.ok())
             return Result<std::size_t>::fail("ws.restore.content", "a stored version cannot be read completely (" + snap.error().code + ")");
         ++n;
+        if (auto s = reportImport(observer, ImportStep::ReadVersions, static_cast<double>(n) / static_cast<double>(revisions.size())); !s.ok())
+            return s.error();
     }
     return n;
 }
 
 }  // namespace
 
-Result<BackupCheck> verifyBackupForRestore(const std::string& backupDirectory, const StoreOpener& open) {
+Result<BackupCheck> verifyBackupForRestore(const std::string& backupDirectory, const StoreOpener& open, const ImportObserver& observer) {
     using R = Result<BackupCheck>;
     if (!open) return R::fail("ws.restore.target", "no store opener");
     const fs::path dir = pathFromUtf8(backupDirectory);
@@ -72,18 +75,19 @@ Result<BackupCheck> verifyBackupForRestore(const std::string& backupDirectory, c
     if (m->snapshot.schemaVersion < 1 || m->snapshot.schemaVersion > kSchemaVersion)
         return R::fail("ws.restore.schema", "the backup was written by schema " + std::to_string(m->snapshot.schemaVersion) +
                                                 "; this version of MidiGenesis reads 1.." + std::to_string(kSchemaVersion));
+    if (auto s = reportImport(observer, ImportStep::Verify, 0.5); !s.ok()) return s.error();
     auto verified = verifyBackupFolder(backupDirectory, open);
     if (!verified.ok()) return verified.error();
     auto copy = openBackupCopy(pathToUtf8(dir / kBackupDatabaseFile), open);  // MG-1718: an older copy is checked upgraded
     if (!copy.ok()) return R::fail("ws.backup.integrity", "the backup copy cannot be opened (" + copy.error().code + ")");
-    auto n = decodeAllVersions(*copy.value().store);
+    auto n = decodeAllVersions(*copy.value().store, observer);
     if (!n.ok()) return n.error();
     return BackupCheck{std::move(verified).take(), n.value()};
 }
 
 Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirectory, const std::string& targetDirectory,
                                                   const std::string& databaseFileName,
-                                                  const StoreOpener& open, std::optional<UtcTime> now) {
+                                                  const StoreOpener& open, std::optional<UtcTime> now, const ImportObserver& observer) {
     using R = Result<RestoreReport>;
     if (targetDirectory.empty()) return R::fail("ws.restore.target", "no target folder was given");
     const fs::path target = pathFromUtf8(targetDirectory).lexically_normal();
@@ -92,7 +96,7 @@ Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirec
         return R::fail("ws.restore.exists", "the target folder already exists; a restore never overwrites anything");
     const std::string name = pathToUtf8(target.filename());
     if (name.empty() || name.front() == '.') return R::fail("ws.restore.target", "the target folder name is not valid");
-    auto check = verifyBackupForRestore(backupDirectory, open);
+    auto check = verifyBackupForRestore(backupDirectory, open, observer);
     if (!check.ok()) return check.error();
 
     fs::path parent = target.parent_path();
@@ -123,12 +127,14 @@ Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirec
         if (databaseFileName.empty() || databaseFileName.find_first_of("/\\:") != std::string::npos)
             return Error{"ws.restore.target", "invalid database file name"};
         const fs::path dst = staging / pathFromUtf8(databaseFileName);
+        if (auto s = reportImport(observer, ImportStep::Create); !s.ok()) return s.error();
         std::error_code cec;
         if (!fs::copy_file(src, dst, fs::copy_options::none, cec) || cec)
             return Error{"ws.restore.io", "the backup copy could not be copied into the new folder"};
         auto hash = sha256File(pathToUtf8(dst));
         if (!hash.ok() || hash->first != check->manifest.fileSha256 || hash->second != check->manifest.fileBytes)
             return Error{"ws.backup.hash", "the copied file does not match the verified backup"};
+        if (auto s = reportImport(observer, ImportStep::Create, 0.5); !s.ok()) return s.error();
         RestoreReport report;
         report.manifest = check->manifest;
         report.versionsChecked = check->versionsChecked;

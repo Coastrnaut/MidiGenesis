@@ -215,6 +215,34 @@ Result<StorageReport> measureStorage(StoreReader& rd) {
     return r;
 }
 
+std::vector<StorageConsumer> storageConsumers(const StorageReport& report) {
+    static const std::map<std::string, std::string> names{
+        {"score", "Notes and tracks"},   {"plan", "Song plans"},          {"constraints", "Musical constraints"},
+        {"locks", "Locks"},              {"envelope", "Version records"}, {"patch", "Proposed changes"},
+        {"candidate", "Assistant candidate records"}, {"brief", "Briefs"}, {"diagnostic", "Check results"},
+        {"response", "Assistant answers"}, {"draft", "Unsaved drafts"}};
+    std::vector<StorageConsumer> out;
+    for (const auto& [kind, total] : report.kinds) {
+        const auto it = names.find(kind);
+        out.push_back({kind, it == names.end() ? "Other content" : it->second, total.bytes, total.count});
+    }
+    std::sort(out.begin(), out.end(), [](const StorageConsumer& a, const StorageConsumer& b) {
+        return a.bytes != b.bytes ? a.bytes > b.bytes : a.kind < b.kind;
+    });
+    return out;
+}
+
+std::vector<VersionGrowth> largestVersions(const StorageReport& report, std::size_t limit) {
+    std::vector<VersionGrowth> out;
+    for (const auto& g : report.growth)
+        if (g.addedBytes > 0) out.push_back(g);
+    std::sort(out.begin(), out.end(), [](const VersionGrowth& a, const VersionGrowth& b) {
+        return a.addedBytes != b.addedBytes ? a.addedBytes > b.addedBytes : a.sequence > b.sequence;
+    });
+    if (out.size() > limit) out.resize(limit);
+    return out;
+}
+
 Result<StorageBudget> currentBudget(StoreReader& rd, const WorkspaceId& workspace) {
     auto events = rd.eventsFor(workspace.str());
     if (!events.ok()) return events.error();

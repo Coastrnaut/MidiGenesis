@@ -92,6 +92,7 @@
 #include "consentdialog.h"
 #include "guided_tour.h"
 #include "history_search_dialog.h"
+#include "archive_import_progress.h"
 #include "storage_dialog.h"
 #include "merge_dialog.h"
 #include "studio_shell.h"
@@ -144,7 +145,9 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
                                 tr("The last session of this song did not close normally."), QMessageBox::NoButton, this);
                 QString details;
                 for (const auto& r : scan.reasons) details += QString::fromStdString(r) + "\n";
+                if (!doc_->recoveryTakeText().isEmpty()) details += doc_->recoveryTakeText() + "\n";  // MG-3816
                 box.setInformativeText(details + tr("Recover keeps every stored version and draft; nothing is sent."));
+                box.setDetailedText(doc_->recoveryTakeDetails());  // no "Show Details..." button when empty
                 auto* recover = box.addButton(tr("&Recover"), QMessageBox::AcceptRole);
                 auto* readOnly = box.addButton(tr("Open &read-only"), QMessageBox::RejectRole);
                 auto* exportBtn = box.addButton(tr("&Export..."), QMessageBox::ActionRole);
@@ -902,8 +905,15 @@ void MainWindow::buildMenus() {
     auto triggerSource = [] {
         return qobject_cast<QMenu*>(QApplication::activePopupWidget()) ? shell::CommandSource::Menu : shell::CommandSource::Shortcut;
     };
-    act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionUndo"), triggerSource()); });
-    act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionRedo"), triggerSource()); });
+    // MG-3815: Undo and Restore version can both bring the version before back; each says what it does to the versions.
+    const auto explain = [](QAction* a, const QString& text) {
+        a->setStatusTip(text);
+        a->setToolTip(text);
+    };
+    explain(act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionUndo"), triggerSource()); }),
+            tr("Step back over the last change; Redo brings it back"));
+    explain(act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionRedo"), triggerSource()); }),
+            tr("Bring back the change that Undo stepped over"));
     // MG-342: explicit retry after a storage failure (enabled only then; no automatic retry loop).
     retrySave_ = act(edit, tr("Retry sa&ve"), "actionRetrySave", QKeySequence(), [this] {
         QString why;
@@ -918,7 +928,8 @@ void MainWindow::buildMenus() {
     act(edit, tr("Switch &branch..."), "actionSwitchBranch", QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_B),
         [this] { (void)switchBranchInteractive(); });
     // MG-386: restore an earlier version as a new version of the active branch (list, preview, confirm).
-    act(edit, tr("Res&tore version..."), "actionRestoreVersion", QKeySequence(), [this] { (void)restoreVersionInteractive(); });
+    explain(act(edit, tr("Res&tore version..."), "actionRestoreVersion", QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_R), [this] { (void)restoreVersionInteractive(); }),
+            tr("Choose any earlier version and copy it forward as a new version; nothing is deleted"));
     // MG-385: merge another branch or a named version into the active branch (prepare, review conflicts, merge).
     act(edit, tr("&Merge from branch..."), "actionMergeFromBranch", QKeySequence(), [this] {
         if (!doc_->attached()) {
@@ -2391,17 +2402,8 @@ QString MainWindow::exportArchive(const QString& target) {
     return text;
 }
 
-QString MainWindow::importArchive(const QString& archive, const QString& target) {
-    auto r = ws::importArchiveAsNewWorkspace(archive.toUtf8().toStdString(), target.toUtf8().toStdString(), ws::kDatabaseFileName,
-                                             ws::sqliteStoreOpener());
-    if (!r.ok())
-        return tr("The archive was not imported (%1): %2 Nothing was created and the open song is unchanged.")
-            .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
-    return tr("Imported %1 checked versions and %2 assets into a new song workspace folder. Open it as a song workspace to "
-              "continue there; the open song is unchanged.")
-        .arg(static_cast<qulonglong>(r.value().restore.versionsChecked))
-        .arg(static_cast<qulonglong>(r.value().assets));
-}
+// MG-3814: with a progress window and Cancel.
+QString MainWindow::importArchive(const QString& archive, const QString& target) { return importArchiveWithProgress(this, archive, target); }
 
 QString MainWindow::restoreBackup(const QString& backupDir, const QString& target) {
     auto r = ws::restoreBackupAsNewWorkspace(backupDir.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());

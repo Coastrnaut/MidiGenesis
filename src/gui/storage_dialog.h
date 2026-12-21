@@ -5,7 +5,9 @@
 // budget, and the assistants' candidates with why each can or cannot be removed (rejected ones marked). Removal is
 // explicit: Preview shows exactly what would be removed and the space it frees; Remove asks for confirmation (removal
 // cannot be undone; earlier backups may still contain the candidates) and removes exactly the previewed plan through the
-// workspace service. Keyboard: every control is in the tab order with an accessible name; list rows are plain text.
+// workspace service. MG-3813: a read-only list names what uses the space, largest first, the versions that added the most
+// and the size of the song file and its backups; a statement above the candidates says that removal is permanent (neither
+// Undo nor Restore version brings a candidate back). Keyboard: every control is in the tab order with an accessible name; list rows are plain text.
 #include <QDialog>
 #include <QString>
 #include <optional>
@@ -29,6 +31,8 @@ public:
 
     // Test and automation hooks (the same paths the controls use).
     QLabel* reportLabel() const { return report_; }
+    QListWidget* useList() const { return use_; }          // MG-3813: what uses the space, largest first
+    QLabel* permanentLabel() const { return permanent_; }  // MG-3813: removal cannot be undone
     QLabel* levelLabel() const { return level_; }
     QListWidget* candidateList() const { return list_; }
     QSpinBox* budgetMiB() const { return budgetMiB_; }
@@ -43,8 +47,11 @@ public:
 
 private:
     std::vector<ws::RevisionId> checkedRevisions() const;
+    void showUse(const ws::StorageReport& report);
     StudioDocument* doc_;
     QLabel* report_ = nullptr;
+    QListWidget* use_ = nullptr;
+    QLabel* permanent_ = nullptr;
     QLabel* level_ = nullptr;
     QSpinBox* budgetMiB_ = nullptr;
     QSpinBox* warn_ = nullptr;

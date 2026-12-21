@@ -360,7 +360,8 @@ Result<std::vector<ContainerEntry>> readContainerDirectory(const std::string& pa
     return out;
 }
 
-Status extractContainerEntry(const std::string& path, const ContainerEntry& entry, const std::string& target) {
+Status extractContainerEntry(const std::string& path, const ContainerEntry& entry, const std::string& target,
+                             const std::function<Status(std::uint64_t)>& onBytes) {
     if (entry.method != 0 || entry.compressedSize != entry.uncompressedSize)
         return failStatus("ws.archive.method", "only stored archive entries are supported");
     const fs::path t = pathFromUtf8(target);
@@ -386,6 +387,12 @@ Status extractContainerEntry(const std::string& path, const ContainerEntry& entr
         crc = crc32Update(crc, reinterpret_cast<const unsigned char*>(buf.data()), got);
         o.write(buf.data(), static_cast<std::streamsize>(got));
         left -= got;
+        if (!onBytes) continue;
+        if (auto s = onBytes(entry.uncompressedSize - left); !s.ok()) {
+            o.close();
+            fs::remove(t, ec);
+            return s;
+        }
     }
     o.flush();
     const bool written = static_cast<bool>(o);

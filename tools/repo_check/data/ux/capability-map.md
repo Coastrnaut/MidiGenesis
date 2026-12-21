@@ -109,7 +109,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionFollowPlayhead` | action | View > Follow playhead | Global | Both | View menu > Follow playhead | 2 | MG-536: shared playhead and layered rolls page along during playback; stored at once |
 | `actionSwitchBranch` | action | Edit > Switch branch... (Ctrl+Alt+B) | History | Both | Edit menu or Ctrl+Alt+B; a list of the song's branches | 2 | MG-382: pending work stays with its branch; the switch itself writes nothing |
 | `actionMergeFromBranch` | action | Edit > Merge from branch... | History | Both | Edit menu > Merge from branch; opens the merge dialog | 2 | MG-385: prepare writes nothing; conflicts default to keep current |
-| `actionRestoreVersion` | action | Edit > Restore version... | History | Both | Edit menu > Restore version: list, preview summary, confirm | 3 | MG-386: restores as a new version; nothing deleted |
+| `actionRestoreVersion` | action | Edit > Restore version... (Ctrl+Alt+R) | History | Both | Edit menu or Ctrl+Alt+R: list, preview summary, confirm | 3 | MG-386: restores as a new version; nothing deleted |
 | `actionPromoteCandidate` | action | Edit > Promote candidate... | History | Both | Edit menu > Promote candidate: list, keep as named alternative or stage into the active branch | 3 | MG-388: main unchanged until accepted; candidate hash retained |
 | `actionCandidateDecisions` | action | Edit > Candidate decisions... | History | Both | Edit menu > Candidate decisions: opens the candidate decisions window | 2 | MG-507..MG-510: decisions on compared candidates |
 | `candidateDecisionsWindow` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 window holding the candidate decisions panel |
@@ -263,8 +263,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `storageLevel` | control | Storage dialog: Budget level text (within budget, approaching, over) | History | Both | Tools menu > Storage and cleanup | 0 | MG-389: warning only |
 | `storagePreview` | control | Storage dialog: Preview removal button | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: reads only |
 | `storageRemove` | control | Storage dialog: Remove previewed button (confirmation) | History | Both | Tools menu > Storage and cleanup | 2 | MG-389: exactly the previewed plan; cannot be undone |
+| `storagePermanent` | control | Storage dialog: Statement that a removal is permanent | History | Both | Tools menu > Storage and cleanup | 0 | MG-3813: Undo and Restore version cannot bring a candidate back |
 | `storageReport` | control | Storage dialog: What the history stores (kinds, versions, candidates, shared content, growth) | History | Both | Tools menu > Storage and cleanup | 0 | MG-389 |
 | `storageStatus` | control | Storage dialog: Status text | History | Both | Tools menu > Storage and cleanup | 0 | MG-389 |
+| `storageUse` | control | Storage dialog: What uses the space, largest first | History | Both | Tools menu > Storage and cleanup | 0 | MG-3813: every kind with its size and share, reads only |
 | `storageWarnPercent` | control | Storage dialog: Warn from this percentage of the budget | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: default 80 |
 | `instrumentFallback` | control | Instrument preview dock | Global | Both | Shown automatically next to the instrument source when FluidSynth cannot be used | 0 | MG-514 visible fallback banner |
 | `instrumentFamily` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 GM family filter |
@@ -1757,3 +1759,4 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `sessionToolTurns` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 3 | MG-1593 provider turns per role while role tools are on; tools off makes one turn per role |
 | `recoveryConfirmDiscard` | control | Discard recovery journal confirmation > Discard | Global | Both | Recovery prompt > Discard... | 2 | MG-1632: the only control that deletes the journal |
 | `recoveryConfirmKeep` | control | Discard recovery journal confirmation > Keep | Global | Both | Recovery prompt > Discard...; Enter, Escape or the close button | 2 | MG-1632: the default; keeps the journal |
+| `archiveImportProgress` | control | Archive import progress window: step, percentage and Cancel | Global | Both | File > Import portable archive as new workspace | 2 | MG-3814: Cancel, Escape and the close button stop the import; nothing is created |
