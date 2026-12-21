@@ -18,7 +18,7 @@ The first report says identical, valid, repeated and lineage verified. The secon
 
 ## Planted failures
 
-Each acceptance test was run once with the old behaviour put back (a separate copy of the file was compiled; the repository file was not changed). All failed:
+Each acceptance test was run once with the old behaviour put back (ac06 in the slot build, with the file restored afterwards; the others on a separate copy of the file). All failed:
 
 | Test | Old behaviour put back | First failed check |
 |------|------------------------|--------------------|

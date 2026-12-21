@@ -33,7 +33,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Command palette only | 15 |
 | In Arrange:  | 15 |
 | In Create:  | 26 |
-| In Edit:  | 13 |
+| In Edit:  | 12 |
 | In Header:  | 71 |
 | In Review:  | 41 |
 | In Start:  | 21 |
