@@ -14,7 +14,7 @@ open question.
   file changed.
 - Report: 24 songs, 2 detectors, 7 transforms, 672 cases per detector (670 planted, 2 refused). The detector of all voices finds
   668 of 670 copies (0.997, interval 0.989 to 0.999), the top-voice detector 572 of 670: it finds no copy of the kind
-  `inner_voice`. The two misses are `reharmonise` copies whose chords are the same as before.
+  `inner_voice`. The two misses are `reharmonise` copies that it reports as exact ("coincident").
 - A `fragment` is found in 40 of 96 untouched songs: a short fragment is often there already. It is not an error of the detector.
 - All planted copies of the stored set are alone in their part, so the voice rows top, middle and lowest have 0 cases there;
   `ac03` covers them with its own songs.
@@ -28,3 +28,5 @@ open question.
 | US4 | tempo and metre changes stay at their bars (the state of MG-707) | `ac04`: changes that did not move are reported |
 
 `ac03` also found a fault in the new code: the rule for `varied` accepted an unchanged copy. Corrected.
+
+Convergence (speckit-converge): 12 requirements, 5 success criteria and 4 stories checked against the code and tests; no open work.
