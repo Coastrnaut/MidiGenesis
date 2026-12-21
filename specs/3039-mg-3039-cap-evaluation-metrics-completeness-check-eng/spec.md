@@ -8,6 +8,17 @@
 
 **Input**: Ledger MG-3039: "New capability evaluation-metrics: completeness-check. AC-1: each planned role and section has rendered output or truthful gap; oracle: pass when this holds; planted run where it does not (test must reject)."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Decided with documented defaults under the standing rule for autonomous work.
+
+- Q: Does a planned rest count as a gap? â†’ A: No. The plan promised silence there, so it is its own state and never lowers the outcome (FR-001).
+- Q: Which reason wins when several apply (a missing part in a missing section)? â†’ A: The first of: section missing, part missing, part muted, no notes (FR-003).
+- Q: How is a planned part found in the song? â†’ A: By the name the plan gives it, as every edit of a plan does; a renamed part is therefore reported as "part missing" and the renamed one as "not in the plan", and the report shows both (FR-004).
+- Q: Does a plan kept for reference make the check invalid? â†’ A: No, the check runs and says so (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what the plan promised and the song does not have (Priority: P1)
@@ -37,6 +48,7 @@ places are gaps with the right reason, and every other line gives the number of 
 - The song was edited after the plan was accepted, so the plan is kept for reference only: the check still runs and says that the plan is a reference.
 - Two sections of the plan have the same name: they are matched in order.
 - A note that starts before a section and is still sounding in it counts as sounding there.
+- A planned part was renamed in the song: it is "part missing", and the renamed part is listed as "not in the plan".
 - The song has parts that the plan does not name: they are listed separately as "not in the plan" and never fill a gap.
 
 ## Requirements *(mandatory)*
