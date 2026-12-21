@@ -197691,9 +197691,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3812",
+      "name": "MGL track sections can state fixed anchor notes for melody generation",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1537"
+      ],
+      "slug": "mg-3812-mgl-melody-anchor-notes",
+      "spec_path": "specs/3812-mg-3812-mgl-melody-anchor-notes",
+      "scope": "MG-1537 built melody generation that keeps fixed anchor notes and offers it through the MCP tool melody.constrained. Its spec leaves MGL out. This id adds the anchor notes to an MGL track section; the grammar change is additive and songs without anchors compile to the same notes",
+      "acceptance": "AC-1: An MGL track section that states anchor notes compiles to a melody that keeps every anchor at its time and pitch, and a song without anchors keeps its hash. An anchor outside the section or the track's range is refused with its line number. Test backlog.cap_0180.mgl_anchor_notes_kept [fail: an anchor is moved, dropped or ignored, a bad anchor is accepted, or a song without anchors changes.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T06:04:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322): MG-1537 task T010, outside that spec's scope."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T05:52:03+00:00",
+  "updated_utc": "2026-12-21T06:06:58+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -197921,7 +197949,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2525,
+    "count": 2526,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
