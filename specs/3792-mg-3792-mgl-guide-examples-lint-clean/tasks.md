@@ -8,7 +8,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write tests/mgl/guide_examples_lint_check.cpp: read the three documents and examples/morning_canon.mgl from the repo root argument, extract complete `mgl` blocks ("```mgl" fence, text starting with "MGL 1"), lint each with mgl::lintPlan, print `<doc>#<n>: findings=F skipped=S` and every formatted finding; require >= 10 examples
+- [ ] T002 Write tests/mgl/guide_examples_lint_check.cpp: read the three documents and examples/morning_canon.mgl from the repo root argument, extract complete `mgl` blocks ("```mgl" fence, text starting with "MGL 1"), lint each with mgl::lintPlan, print `<doc>#<n>: findings=F skipped=S` and every formatted finding; an example that does not parse fails the check naming `<doc>#<n>`; require >= 10 examples
 - [ ] T003 Register `core.mgl_guide_examples_lint` (mg_core only, argument PROJECT_SOURCE_DIR, TIMEOUT 300) in tests/mgl/CMakeLists.txt
 
 ## Phase 3: User Story 1 - Guide examples teach lint-clean plans (P1)
