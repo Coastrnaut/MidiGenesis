@@ -27,26 +27,26 @@ Seed-insensitive strategies (seeds 1 and 2 give the same notes with default para
 
 | Candidate | Strategy (version) | Params | Seed | Rank | Front | In all bands | `harmony.chord_tone_ratio` | `pitch.range_semitones` |
 |---|---|---|---|---|---|---|---|---|
-| c05_arpeggio_register-000 | `arp_converge` (v1) | gate=0.7 | 1 | 1 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-000 | `arp_converge` (v2) | gate=0.7 | 1 | 1 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
 | c05_arpeggio_register-059 | `ax_rhythmic_mask` (v1) | - | 2 | 2 | 0 | yes | 1.0000 | 0.3667 (22 semitones) |
-| c05_arpeggio_register-006 | `arp_diverge` (v1) | gate=0.7 | 1 | 8 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
-| c05_arpeggio_register-012 | `arp_down` (v1) | gate=0.7 | 1 | 14 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
-| c05_arpeggio_register-018 | `arp_downup` (v1) | gate=0.7 | 1 | 20 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-006 | `arp_diverge` (v2) | gate=0.7 | 1 | 8 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-012 | `arp_down` (v2) | gate=0.7 | 1 | 14 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-018 | `arp_downup` (v2) | gate=0.7 | 1 | 20 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
 
 ## Top ranked candidates (up to 10)
 
 | Candidate | Strategy (version) | Params | Seed | Rank | Front | In all bands | `harmony.chord_tone_ratio` | `pitch.range_semitones` |
 |---|---|---|---|---|---|---|---|---|
-| c05_arpeggio_register-000 | `arp_converge` (v1) | gate=0.7 | 1 | 1 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-000 | `arp_converge` (v2) | gate=0.7 | 1 | 1 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
 | c05_arpeggio_register-059 | `ax_rhythmic_mask` (v1) | - | 2 | 2 | 0 | yes | 1.0000 | 0.3667 (22 semitones) |
-| c05_arpeggio_register-001 | `arp_converge` (v1) | gate=0.7 | 2 | 3 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
-| c05_arpeggio_register-002 | `arp_converge` (v1) | gate=0.200128 | 1 | 4 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
-| c05_arpeggio_register-003 | `arp_converge` (v1) | gate=0.200128 | 2 | 5 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
-| c05_arpeggio_register-004 | `arp_converge` (v1) | gate=0.6078 | 1 | 6 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
-| c05_arpeggio_register-005 | `arp_converge` (v1) | gate=0.6078 | 2 | 7 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
-| c05_arpeggio_register-006 | `arp_diverge` (v1) | gate=0.7 | 1 | 8 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
-| c05_arpeggio_register-007 | `arp_diverge` (v1) | gate=0.7 | 2 | 9 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
-| c05_arpeggio_register-008 | `arp_diverge` (v1) | gate=0.154165 | 1 | 10 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-001 | `arp_converge` (v2) | gate=0.7 | 2 | 3 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-002 | `arp_converge` (v2) | gate=0.200128 | 1 | 4 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-003 | `arp_converge` (v2) | gate=0.200128 | 2 | 5 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-004 | `arp_converge` (v2) | gate=0.6078 | 1 | 6 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-005 | `arp_converge` (v2) | gate=0.6078 | 2 | 7 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-006 | `arp_diverge` (v2) | gate=0.7 | 1 | 8 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-007 | `arp_diverge` (v2) | gate=0.7 | 2 | 9 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-008 | `arp_diverge` (v2) | gate=0.154165 | 1 | 10 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
 
 ## Candidates that failed a check
 

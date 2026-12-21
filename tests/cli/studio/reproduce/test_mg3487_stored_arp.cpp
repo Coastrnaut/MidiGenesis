@@ -20,7 +20,7 @@
 #include "ws_cli.h"
 
 namespace {
-constexpr const char* kPlan = "KEY A_MINOR\nSECTION A 4 BARS\nTRACK ARP { ENGINE arp_up; ROLE ARPEGGIO; REGISTER C4..C6 }\n";
+constexpr const char* kPlan = "MGL 1\nKEY A_MINOR\nSECTION A 4 BARS\nTRACK ARP { ENGINE arp_up; ROLE ARPEGGIO; REGISTER C4..C6 }\n";
 
 struct Out {
     int code = -1;

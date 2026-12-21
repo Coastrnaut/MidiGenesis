@@ -94,7 +94,7 @@ class TestMg2279LeftKey : public QObject {
         const std::string base = (tmp_.path() + "/" + name).toStdString();
         if (!saveProject(base + ".mgproj", c).ok()) return {};
         if (auto im = ws({"import", base + ".mgproj", "--into", base, "--json"}); im.code != 0) return im;
-        const std::string head = ws({"studio", "branch", "list", "--project", base, "--json"}).json()["base_revision"].asString();
+        const std::string head = ws({"studio", "info", "--project", base, "--json"}).json()["result"]["head"]["revision"].asString();
         write(base + ".json", "[{\"op\": \"transpose\", \"notes\": [" + std::to_string(note) + "], \"semitones\": " + std::to_string(semitones) + "}]");
         return ws({"studio", "edit", "apply", "--ops", base + ".json", "--base-revision", head, "--project", base, "--json"});
     }

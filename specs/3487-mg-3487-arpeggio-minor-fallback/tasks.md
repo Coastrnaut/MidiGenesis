@@ -42,4 +42,17 @@ MVP is US1 with US2 (the lead's condition ships with the change).
 
 ## Changed goldens (FR-003)
 
-Filled by T010.
+No fingerprint and no recorded note changed: the catalogue fixture context has chords. Reason for every row: the `arp_*`
+strategies are version 2 (MG-3487), unless the row says otherwise.
+
+| File | Old | New |
+|---|---|---|
+| tests/catalog/fixtures.json, tests/catalog/metadata.json, strategies.md | version 1 | version 2 for arp_up, arp_down, arp_updown, arp_downup, arp_converge, arp_diverge, arp_random, arp_evolving |
+| tests/unit/strategy_test_support.h | expected version 1 | expected version 2 for `arp_*` |
+| tests/fixtures/lab/cycles/c05_arpeggio_register/report.json, report.md; tests/fixtures/lab/promoted.json | `"version": 1`, `(v1)` | `"version": 2`, `(v2)`; every score, seed and fingerprint is the same |
+| resources/mgl/diagnostics.json | 260 codes, sha256 015aba69... | 261 codes, sha256 0176a47b... (new code `mgl.compile.sound_rules`); resources/MANIFEST.json holds the new hash |
+| tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md | 260 codes | 261 codes |
+| tests/governance interface-index.json | 364 schemas | 365 schemas (`mg.album.stage/1`, MG-1161) |
+| strategies.md, tests/catalog/metadata.json: `ra_reversible_palindrome` | "into an exact retrograde" | "so the same bars return in reverse order" (text correction asked by the lead; no output change) |
+
+tests/r6/mgl/versions/version_checks.h compiles the recorded version corpus under sound rules 1; its manifest is unchanged.
