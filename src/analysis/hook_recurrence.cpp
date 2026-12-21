@@ -512,7 +512,9 @@ Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report
     if (const auto& mark = report.hook.mark) {
         Json m = Json::object();
         m["track"] = Json(mark->track);
-        const Track* part = c.findTrack(mark->track);
+        const Track* part = nullptr;
+        for (const auto& t : c.tracks)
+            if (t.id == mark->track) part = &t;
         m["track_name"] = part ? Json(part->name) : Json();
         m["first_bar"] = Json(mark->startBar + 1);
         m["last_bar"] = Json(mark->endBar);
