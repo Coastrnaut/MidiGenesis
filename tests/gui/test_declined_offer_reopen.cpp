@@ -241,6 +241,13 @@ void TestDeclinedOfferReopen::ordinaryActions() {
         QVERIFY(!qt::requestLeft(qt::guardedPostJson(r, cancel)));
     }), QStringList("planted request: connection attempts +1"));
     QCOMPARE(f.run("level", [&] { shell->levelToggle()->click(); }), QStringList());
+
+    // A studio without an open song folder reads a project file the same way.
+    QVERIFY(w->close());
+    w = f.open(false);
+    QVERIFY(w);
+    QTest::qWait(200);
+    QCOMPARE(f.run("project file without a song folder", [&] { QVERIFY(w->openProject(named).ok()); }), QStringList());
     QCOMPARE(f.prompts, 0);
 }
 
