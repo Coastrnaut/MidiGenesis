@@ -7325,6 +7325,17 @@ Parameter schema:
       "description": "replace an existing output file",
       "type": "boolean"
     },
+    "part": {
+      "description": "MG-3805: measure one part only: the grid cells and engines, the large project's edit_latency, fixture_latency or render_latency (default all)",
+      "enum": [
+        "all",
+        "grid",
+        "large",
+        "fixtures",
+        "render"
+      ],
+      "type": "string"
+    },
     "warmup": {
       "description": "untimed runs before the measured ones (default 2)",
       "maximum": 10,
@@ -7378,6 +7389,10 @@ Output schema (`result`):
       },
       "type": "array"
     },
+    "fixture_latency": {
+      "description": "MG-3805: fixtures, one row for each grid cell and the large project, each with its own edit and export timing; rule",
+      "type": "object"
+    },
     "grid": {
       "enum": [
         "smoke",
@@ -7417,9 +7432,23 @@ Output schema (`result`):
       "description": "format, bytes, sha256, written (with --out)",
       "type": "object"
     },
+    "part": {
+      "enum": [
+        "all",
+        "grid",
+        "large",
+        "fixtures",
+        "render"
+      ],
+      "type": "string"
+    },
     "peak_working_set_bytes": {
       "minimum": 0,
       "type": "integer"
+    },
+    "render_latency": {
+      "description": "MG-3805: tail (audible_ms after the last note's end, rendered_ms) and preemption (old_silent and new_audible, each p50/p95/max from the claim); rule; device",
+      "type": "object"
     },
     "schema": {
       "enum": [
@@ -15103,7 +15132,7 @@ Parameter schema:
       "type": "string"
     },
     "plan_prompt": {
-      "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 4 (default 2; 4 adds the role ranges and engine minimums); needs --provider and a flow without a plan (studio.usage.plan_prompt)",
+      "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 7 (default 2; 4 adds the role ranges and engine minimums; 5, 6 and 7 are 2, 3 and 4 with VOICING described as heard); needs --provider and a flow without a plan (studio.usage.plan_prompt)",
       "type": "integer"
     },
     "provider": {
