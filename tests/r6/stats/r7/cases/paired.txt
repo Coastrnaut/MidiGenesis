@@ -5,6 +5,8 @@ paired-permutation-exact | 0 | stats paired --params '{"diffs": [0.4, -0.1, 0.7,
 paired-permutation-sampled | 0 | stats paired --params '{"diffs": [0.55, -0.45, 1.55, -1.45, 2.55, -2.45, 3.55, -3.45, 4.55, -4.45, 5.55, -5.45, 6.55, -6.45, 7.55, -7.45, 8.55, -8.45, 9.55, -9.45]}' --test permutation --seed 7
 paired-clusters-hl | 0 | stats paired --data {here}/data/paired-clusters.json --hl --resamples 500 --level 0.9
 paired-empty | 0 | stats paired --params '{"diffs": []}'
+paired-rb-ties | 0 | stats paired --params '{"diffs": [1, 1, -1, 2]}'
+paired-rb-pratt | 0 | stats paired --params '{"diffs": [0.4, -0.1, 0.7, 0.2, 0.0, 0.5]}' --zero-method pratt
 paired-all-zero | 0 | stats paired --params '{"diffs": [0, 0.0, 0]}' --alternative greater
 - | 2 | stats paired --params '{"diffs": [1, 2]}' --test ttest
 - | 2 | stats paired --params '{"diffs": [1, 2]}' --test permutation --alternative greater

@@ -57,6 +57,12 @@ None.
 
 None.
 
+## Parameter dead zones
+
+- `contour_inverted_arch` lead seed 1: rest 0.416912 .. 0.417172 give the same output (c06_lead_leap_band-039, c06_lead_leap_band-042)
+- `contour_inverted_arch` lead seed 2: rest 0.416912 .. 0.417172 give the same output (c06_lead_leap_band-040, c06_lead_leap_band-043)
+- `contour_inverted_arch` lead seed 3: rest 0.416912 .. 0.417172 give the same output (c06_lead_leap_band-041, c06_lead_leap_band-044)
+
 All candidates with their parameters, fingerprints and values are listed in `report.json`.
 
 _Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed._

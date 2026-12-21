@@ -12,7 +12,11 @@
 #include <vector>
 
 #include "midigenesis/generators/song.h"
+#include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/shell/simple.h"
+#include "midigenesis/shell/song_content.h"
+#include "midigenesis/shell/generation_failure.h"
+#include "midigenesis/shell/adherence_card.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -190,11 +194,133 @@ int exportStep() {
     return 0;
 }
 
+// MG-1684: an emptied song takes back the actions that need notes; other states are unchanged.
+int emptied() {
+    FirstSongFlow f;
+    f.setBrief(true, false);
+    CHECK(f.start(1).ok());
+    f.finished(1, "done");
+    f.playbackUnavailable("no output device");
+    f.songEmptied();
+    CHECK(f.state() == FlowState::Ready && f.next().id == "create" && !f.exportAvailable() && !f.playbackIsUnavailable());
+    FirstSongFlow g;  // listened, then the brief cleared: back to Empty
+    g.setBrief(true, false);
+    CHECK(g.start(2).ok());
+    g.finished(2, "done");
+    g.listened();
+    g.setBrief(false, false);
+    g.songEmptied();
+    CHECK(g.state() == FlowState::Empty && g.next().id == "describe");
+    FirstSongFlow c;  // creating: the job's result decides
+    c.setBrief(true, false);
+    CHECK(c.start(3).ok());
+    c.songEmptied();
+    CHECK(c.state() == FlowState::Creating);
+    c.finished(3, "failed", "engine error");
+    c.songEmptied();
+    CHECK(c.state() == FlowState::Failed && c.next().id == "retry");
+    FirstSongFlow e;
+    e.songEmptied();
+    CHECK(e.state() == FlowState::Empty);
+    return 0;
+}
+
+// MG-1696 AC-1: one fallback line per report entry, in order; played and silent wording; none for an empty report.
+int fallbackLines() {
+    gen::ComposeReport r;
+    CHECK(fallbackNoticeLines(r).empty());
+    gen::ComposeReport::Fallback a{"Lead", "intro", {}};
+    a.detail.requested = "af_rondo";
+    a.detail.used = "melody_contour";
+    gen::ComposeReport::Fallback b{"Bass", "verse", {}};
+    b.detail.requested = "bass_octave";
+    r.fallbacks = {a, b};
+    const auto lines = fallbackNoticeLines(r);
+    CHECK(lines.size() == 2);
+    CHECK(lines[0] == "Section intro, track Lead: af_rondo was asked for, melody_contour played instead.");
+    CHECK(lines[1] == "Section verse, track Bass: bass_octave was asked for; no engine could write it, so it is left silent.");
+    return 0;
+}
+
+// MG-3782: chords alone are content; declared vs estimated key rows (matching, transposed copy, empty section).
+Composition keySong(int shift) {
+    Composition c;
+    c.key = KeySignature{0, "major"};
+    Track t;
+    t.name = "Piano";
+    t.role = TrackRole::Piano;
+    const int line[] = {60, 64, 67, 72, 65, 69, 72, 67, 71, 74, 79, 60, 64, 67, 60, 48};
+    const Tick bar = c.timeMap.barToTick(1);
+    StableId id = 1;
+    for (int b = 0; b < 4; ++b)
+        for (int i = 0; i < 4; ++i) {
+            Note n;
+            n.id = id++;
+            n.start = b * bar + i * bar / 4;
+            n.duration = bar / 4;
+            n.pitch = line[(b * 4 + i) % 16] + shift;
+            t.notes.push_back(n);
+        }
+    c.tracks.push_back(t);
+    c.sections = {Section{"a", "verse", 0, 4}, Section{"b", "outro", 4, 2}};
+    return c;
+}
+
+int contentAndKey() {
+    Composition empty;
+    CHECK(!songHasContent(empty));
+    Composition chords;
+    chords.chords.push_back(ChordEvent{});
+    CHECK(songHasContent(chords));
+    CHECK(songHasContent(keySong(0)));
+    const auto rows = keyRows(keySong(0));
+    CHECK(rows.size() == 3 && rows[0].span == "Song" && rows[1].span == "a" && rows[2].span == "b");
+    CHECK(rows[0].estimated && !rows[0].mismatch && rows[1].estimated && !rows[1].mismatch);
+    CHECK(!rows[2].estimated && !rows[2].mismatch && rows[2].reason == "empty");
+    CHECK(keyRowText(rows[2]) == "Section b (bars 5-6): declared C major, estimated undefined (no pitched note)");
+    CHECK(keyRowText(rows[0]) == "Song: declared C major, estimated C major");
+    const auto up = keyRows(keySong(2));
+    CHECK(up[0].mismatch && up[1].mismatch && !up[2].mismatch && !up[2].estimated);
+    CHECK(keyRowText(up[0]).find(" - MISMATCH") != std::string::npos);
+    Composition kc = keySong(2);  // a declared key change to D major at bar 1 makes the transposed copy match again
+    kc.keyChanges.push_back(KeyChange{0, KeySignature{2, "major"}});
+    CHECK(!keyRows(kc)[1].mismatch);
+    CHECK(minorScale("dorian") && minorScale("harmonic_minor") && !minorScale("mixolydian"));
+    return 0;
+}
+
+// MG-3780: closed-list failure classes; the adherence card lists the unmet items of the CLI's adherence JSON.
+int failureClassesAndCard() {
+    CHECK(generationFailureClasses().size() == 4);
+    CHECK(classifyGenerationFailure("ai.verb.context_overflow").id == "too_long");
+    CHECK(classifyGenerationFailure("plan.too_long").id == "too_long");
+    CHECK(classifyGenerationFailure("provider.timeout").id == "provider");
+    CHECK(classifyGenerationFailure("claude.invalid_request_error").id == "provider");
+    CHECK(classifyGenerationFailure("plan.no_json").id == "provider");
+    CHECK(classifyGenerationFailure("plan.key").id == "brief");
+    CHECK(classifyGenerationFailure("harmony.infeasible").id == "brief");
+    CHECK(classifyGenerationFailure("gen.bad_spec").id == "brief");
+    CHECK(classifyGenerationFailure("zz.never_seen").id == "generation");
+    CHECK(classifyGenerationFailure("").id == "generation");
+    for (std::size_t a = 0; a < generationFailureClasses().size(); ++a)
+        for (std::size_t b = a + 1; b < generationFailureClasses().size(); ++b)
+            CHECK(generationFailureText(generationFailureClasses()[a]) != generationFailureText(generationFailureClasses()[b]));
+    const auto card = adherenceCard("fast song in F# minor at 170 BPM", keySong(0));
+    CHECK(card.ok && card.checked > 0 && !card.unmet.empty());
+    const auto lines = adherenceCardLines(card);
+    CHECK(lines.size() == card.unmet.size() + 1 && lines[0].rfind("Not met in this song (", 0) == 0);
+    return 0;
+}
+
 MG_TEST_MAIN(shell_simple_check) {
     if (brief()) return 1;
     if (flowTable()) return 1;
     if (journey()) return 1;
     if (exportStep()) return 1;
+    if (emptied()) return 1;
+    if (fallbackLines()) return 1;
+    if (contentAndKey()) return 1;
+    if (failureClassesAndCard()) return 1;
     std::printf("shell_simple_check: OK\n");
     return 0;
 }

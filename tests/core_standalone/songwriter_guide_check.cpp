@@ -51,14 +51,21 @@ const ComposedPin kComposedPins[] = {
     {"composed.plan.system", 1, "31d066b0d5ff08e80207fe4228cfcecf43cc49830e31afe65afa5aba145417a3"},
     {"composed.plan.system", 2, "3b25ad193fb90d7b4adf863b4f4d78c0564d3025248a31c76fedbdb384ba6ce5"},
     {"composed.plan.system", 3, "6740701bb25dedee8a32d910a994d305c1b409acde6b8cd0d0a67c03050301e6"},
+    // MG-3793: v4 embeds the lint-clean reference and the rendered ranges block (both masked: the reference has its own pin, the
+    // ranges template its catalogue pin, and its numbers follow the engines; ai.prompt_kit_ranges checks them).
+    {"composed.plan.system", 4, "443e5b5363b91738a370f9926beb6db98f7f86fd36e7b64e9da0a82da3d3c8be"},
 };
 
 // The composed prompt with its (single) embedded model reference replaced by a fixed token.
 std::string maskedComposed(const std::string& composed) {
-    const std::string ref = mgl::modelReference();
     std::string out = composed;
-    const auto at = out.find(ref);
-    if (at != std::string::npos) out.replace(at, ref.size(), "@MODEL_REFERENCE@");
+    const auto mask = [&out](const std::string& text, const char* token) {
+        const auto at = out.find(text);
+        if (at != std::string::npos) out.replace(at, text.size(), token);
+    };
+    mask(mgl::modelReference(), "@MODEL_REFERENCE@");
+    mask(mgl::modelReferenceLintClean(), "@MODEL_REFERENCE_LINT_CLEAN@");
+    mask(planRangesText(), "@PLAN_RANGES@");
     return out;
 }
 
@@ -129,10 +136,13 @@ MG_TEST_MAIN(songwriter_guide_check) {
     // ---- FR-007 / SC-002: byte-for-byte reproduction of every planner system prompt version ----
     {
         SG_CHECK(sha256Hex(mgl::modelReference()) == mgl::kModelReferenceSha256);
-        bool ok = true;
+        if (sha256Hex(mgl::modelReferenceLintClean()) != mgl::kModelReferenceLintCleanSha256)
+            std::printf("songwriter_guide_check: lint-clean reference = %s\n", sha256Hex(mgl::modelReferenceLintClean()).c_str());
+        bool ok = sha256Hex(mgl::modelReferenceLintClean()) == mgl::kModelReferenceLintCleanSha256;
         for (const auto& p : kComposedPins) {
             const std::string text = composedPlanSystemPrompt(p.version);
-            SG_CHECK(text.find(mgl::modelReference()) != std::string::npos);  // every version embeds the full reference
+            const std::string ref = p.version == kPlanPromptVersionRanges ? mgl::modelReferenceLintClean() : mgl::modelReference();
+            SG_CHECK(text.find(ref) != std::string::npos);  // every version embeds its full reference
             const std::string h = sha256Hex(maskedComposed(text));
             if (h != p.hash) {
                 std::printf("songwriter_guide_check: pin %s v%d = %s (%zu bytes)\n", p.id, p.version, h.c_str(), text.size());
@@ -240,7 +250,7 @@ MG_TEST_MAIN(songwriter_guide_check) {
         const auto rb = planRequest(3, {reason});
         SG_CHECK(ra.turns[0].text == rb.turns[0].text && contains(rb.turns[0].text, "required: add a BASS track") &&
                  contains(rb.turns[0].text, "lint report text"));
-        for (int v : {0, 4, -1, 99}) SG_CHECK(planRequest(v).system == composedPlanSystemPrompt(2) && composedPlanSystemPrompt(v) == composedPlanSystemPrompt(2));
+        for (int v : {0, 5, -1, 99}) SG_CHECK(planRequest(v).system == composedPlanSystemPrompt(2) && composedPlanSystemPrompt(v) == composedPlanSystemPrompt(2));
         ++scenarios;
     }
 

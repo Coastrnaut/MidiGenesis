@@ -1837,6 +1837,23 @@
   "unstable": 0,
   "valid": 63
  },
+ "deadZones": [
+  {
+   "candidates": [
+    "c01_lead_pop_bands-055",
+    "c01_lead_pop_bands-058"
+   ],
+   "params": {
+    "amount": {
+     "high": 0.4,
+     "low": 0.32907499282735797
+    }
+   },
+   "role": "lead",
+   "seed": 2,
+   "strategy": "ornamented_phrase"
+  }
+ ],
  "disclaimer": "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.",
  "hypothesis": "Contour strategies with default density produce lead lines whose range and leap ratio sit inside the pop_rock bands for at least one parameter sample and seed.",
  "question": "Which melody-category strategies, alone on a lead line in the catalog context, fall inside the pop_rock calibrated bands for pitch range and leap ratio?",

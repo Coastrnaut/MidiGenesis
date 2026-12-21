@@ -1,0 +1,29 @@
+{
+ "about": "MG-1926: planted song for the hand-checked value of governance.oracle_independence. Read only by that test.",
+ "song": {
+  "fixture": "mg1926_hand",
+  "ticks_per_beat": 480,
+  "ticks_per_bar": 1920,
+  "ppq": 480,
+  "key": {"tonic": 0, "scale": "major"},
+  "tracks": [
+   {"role": "lead", "channel": 0, "notes": [
+    {"start": 0, "duration": 480, "pitch": 60, "velocity": 90},
+    {"start": 480, "duration": 480, "pitch": 64, "velocity": 90},
+    {"start": 960, "duration": 960, "pitch": 67, "velocity": 90}
+   ]}
+  ],
+  "sections": [{"start_tick": 0, "end_tick": 1920, "start_bar": 0, "bars": 1, "tension": 0.5}],
+  "meters": [{"bar": 0, "numerator": 4, "denominator": 4}],
+  "key_changes": [],
+  "metadata": {},
+  "tempos": [{"tick": 0, "micros": 500000}],
+  "chords": []
+ },
+ "expect": [
+  {"id": "pitch.range_semitones", "value": 7, "tol": "exact",
+   "working": "highest pitch 67 (G4) minus lowest 60 (C4) = 7 semitones"},
+  {"id": "pitch.class_entropy_weighted", "value": 1.5, "tol": 1e-12,
+   "working": "duration weights C 480, E 480, G 960 of 1920 = 1/4, 1/4, 1/2; -(2 x 1/4 log2 1/4 + 1/2 log2 1/2) = 1 + 0.5 = 1.5 bits"}
+ ]
+}

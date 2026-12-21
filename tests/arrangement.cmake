@@ -65,6 +65,13 @@ mg_apply_flags(arrangement_templates_check)
 add_test(NAME core.arrangement_templates COMMAND mg_core_tests arrangement_templates_check)
 set_tests_properties(core.arrangement_templates PROPERTIES PASS_REGULAR_EXPRESSION "arrangement_templates_check: OK" TIMEOUT 300)
 
+# MG-2394 (backlog.r8_121.ac01, extends MG-244): the form-template preview names what the song keeps, its preset first.
+mg_test_program(mg_core_tests mg2394_template_keeps_preset_check core_standalone/mg2394_template_keeps_preset_check.cpp)
+target_link_libraries(mg2394_template_keeps_preset_check PRIVATE mg_core)
+mg_apply_flags(mg2394_template_keeps_preset_check)
+add_test(NAME backlog.r8_121.ac01 COMMAND mg_core_tests mg2394_template_keeps_preset_check)
+set_tests_properties(backlog.r8_121.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2394_template_keeps_preset_check: OK" TIMEOUT 300)
+
 # MG-443: region locks - model and limits, exact-bound matrix (notes by sounding interval, controls by tick, chords),
 # kinds and track scoping, exemption, malformed fail-closed, unchanged summaries without locks, workspace: agents refused
 # inside / accepted outside, agents cannot change locks, person lock changes, reopen and restore, .mgproj round-trip.
@@ -126,3 +133,11 @@ target_link_libraries(accessible_arrangement_check PRIVATE mg_core)
 mg_apply_flags(accessible_arrangement_check)
 add_test(NAME core.accessible_arrangement COMMAND mg_core_tests accessible_arrangement_check)
 set_tests_properties(core.accessible_arrangement PROPERTIES PASS_REGULAR_EXPRESSION "accessible_arrangement_check: OK" TIMEOUT 300)
+
+# MG-3778 (CAP-0198 AC-5): shorten preview lists the removed bars, sections and losing tracks with roles before anything
+# changes, keeps the chosen peak, and commits as one undo step only on the unchanged song.
+mg_test_program(mg_core_tests arrange_shorten_check core_standalone/arrange_shorten_check.cpp)
+target_link_libraries(arrange_shorten_check PRIVATE mg_core)
+mg_apply_flags(arrange_shorten_check)
+add_test(NAME backlog.cap_0198.ac05_shorten_preview_lists_removed_bars COMMAND mg_core_tests arrange_shorten_check)
+set_tests_properties(backlog.cap_0198.ac05_shorten_preview_lists_removed_bars PROPERTIES PASS_REGULAR_EXPRESSION "arrange_shorten_check: OK" TIMEOUT 300)

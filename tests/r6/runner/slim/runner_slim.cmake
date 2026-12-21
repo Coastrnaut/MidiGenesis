@@ -129,6 +129,7 @@ endif()
 # ---- 2. subset root, E02 dev dry run, planted faults
 execute_process(COMMAND "${GIT}" -C "${REPO}" archive --format=tar -o "${WORK}/root.tar" HEAD scripts/experiments
                         docs/lab/round6/experiments-r6.md docs/lab/engineering/rounds/round6/claim-table-rules.md
+                        docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json
                         tests/fixtures/r6 RESULT_VARIABLE rc ERROR_VARIABLE err)
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "r7_runner_slim: FAIL git archive: ${err}")

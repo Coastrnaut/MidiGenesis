@@ -6,6 +6,8 @@
 #include <QKeyEvent>
 #include <QTimer>
 #include <QListWidget>
+#include <QMenu>
+#include <QContextMenuEvent>
 #include <QStringList>
 #include <algorithm>
 #include <QMouseEvent>
@@ -171,6 +173,15 @@ LayeredRollWidget::LayeredRollWidget(QWidget* parent) : QWidget(parent) {
     reasons_->setSelectionMode(QAbstractItemView::NoSelection);
     reasons_->installEventFilter(this);
     reasons_->hide();
+    // MG-1565: voice-leading findings (hidden while empty); Enter selects a finding's two notes.
+    findingsList_ = new QListWidget(this);
+    findingsList_->setObjectName(QStringLiteral("voiceFindings"));
+    findingsList_->setAccessibleName(tr("Voice-leading findings"));
+    findingsList_->setAccessibleDescription(tr("One line for each finding. Up and Down choose, Enter selects its two notes, Escape returns to the roll."));
+    findingsList_->setSelectionMode(QAbstractItemView::SingleSelection);
+    findingsList_->installEventFilter(this);
+    findingsList_->hide();
+    connect(findingsList_, &QListWidget::itemActivated, this, [this](QListWidgetItem* item) { selectFinding(findingsList_->row(item)); });
     connect(pickList_, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
         if (!scene_) return;
         handle(gesture_.pickNote(*scene_, StableId(item->data(Qt::UserRole).toULongLong())));
@@ -336,11 +347,18 @@ void LayeredRollWidget::setLayerModel(const TrackLayerModel& model) {
 
 // MG-428 playhead -------------------------------------------------------------------------------------------------------
 
+void LayeredRollWidget::followPlayhead() {
+    Viewport v = vp_;
+    if (!follow_.onUpdate(v, playhead_, gesture_.pressed())) return;
+    followScrolling_ = true;  // view state only
+    setViewport(v);
+    followScrolling_ = false;
+}
+
 void LayeredRollWidget::setPlayhead(const PlayheadView& p) {
     const bool changed = !(p == playhead_);
     playhead_ = p;
-    Viewport v = vp_;
-    if (follow_.onUpdate(v, playhead_, gesture_.pressed())) setViewport(v);  // view state only
+    followPlayhead();
     if (changed) updateAccessibleText();
 }
 
@@ -822,6 +840,7 @@ void LayeredRollWidget::setWideScope(bool on) {
 
 void LayeredRollWidget::forgetSong() {
     stopHearing();
+    pasteMode_ = PasteMode::Merge;  // MG-3777 FR-011
     const bool dropped = gesture_.forgetSong();
     zoomHistory_.clear();
     selectionHistory_.clear();
@@ -877,6 +896,7 @@ void LayeredRollWidget::updateAccessibleText() {
     if (!clipboard_.empty())
         d += QLatin1Char(' ') + tr("Clipboard: %1; paste %2.").arg(QString::fromStdString(clipboard_.describe()),
                                                                      QString::fromStdString(mapping_.describe()));
+    d += QLatin1Char(' ') + tr("Paste mode: %1.").arg(QString::fromLatin1(pasteModeName(pasteMode_).data(), int(pasteModeName(pasteMode_).size())));  // MG-3777
     // MG-421: the drag in progress (operation, note count, signed amounts, constrained axis).
     if (gesture_.dragging()) d += QLatin1Char(' ') + QString::fromStdString(describePreview(gesture_.preview())) + QLatin1Char('.');
     setAccessibleDescription(d);
@@ -977,6 +997,17 @@ void LayeredRollWidget::syncPickList() {
 }
 
 bool LayeredRollWidget::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == findingsList_ && event->type() == QEvent::KeyPress) {  // MG-1565
+        const int key = static_cast<QKeyEvent*>(event)->key();
+        if (key == Qt::Key_Return || key == Qt::Key_Enter) {
+            selectFinding(findingsList_->currentRow());
+            return true;
+        }
+        if (key == Qt::Key_Escape) {
+            setFocus(Qt::OtherFocusReason);
+            return true;
+        }
+    }
     if (watched == reasons_ && event->type() == QEvent::KeyPress) {  // MG-1566: the same two keys as in the roll
         const int key = static_cast<QKeyEvent*>(event)->key();
         if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Escape) {
@@ -1175,6 +1206,35 @@ bool LayeredRollWidget::copySelection() {
     return true;
 }
 
+UndoScope LayeredRollWidget::scopedUndoScope() const {
+    UndoScope scope;
+    const StableId active = gesture_.activeTrack();
+    if (active == 0) return scope;
+    scope.tracks.push_back(active);
+    if (!song_) return scope;
+    int first = 0, last = 0;
+    for (const auto& sel : gesture_.selection()) {
+        if (sel.trackId != active) continue;
+        for (const auto& t : song_->tracks) {
+            if (t.id != active) continue;
+            for (const auto& n : t.notes) {
+                if (n.id != sel.noteId) continue;
+                const int bar = song_->timeMap.tickToBar(n.start).bar + 1;
+                first = first == 0 ? bar : std::min(first, bar);
+                last = std::max(last, bar);
+            }
+        }
+    }
+    if (first > 0) scope.bars = std::pair{first, last};
+    return scope;
+}
+
+void LayeredRollWidget::setPasteMode(PasteMode mode) {
+    pasteMode_ = mode;
+    statusText_ = tr("Paste mode: %1.").arg(QString::fromLatin1(pasteModeName(mode).data(), int(pasteModeName(mode).size())));
+    updateAccessibleText();
+}
+
 int LayeredRollWidget::nextPasteBar() const { return nextPasteBar_ >= 0 ? nextPasteBar_ : clipboard_.lastBar + 1; }
 
 bool LayeredRollWidget::pasteAtBar(int bar) { return pasteAtBar(bar, mapping_); }
@@ -1184,7 +1244,7 @@ bool LayeredRollWidget::pasteAtBar(int bar, const TrackMapping& mapping) {
         showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
-    auto edit = pasteEdit(*song_, clipboard_, bar, mapping, gesture_.scope());
+    auto edit = pasteEdit(*song_, clipboard_, bar, mapping, gesture_.scope(), pasteMode_);  // MG-3777: in the current mode
     if (!edit.ok()) {
         showRefusal(edit.error());
         return false;
@@ -1378,6 +1438,11 @@ void LayeredRollWidget::wheelEvent(QWheelEvent* e) {
 }
 
 void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
+    // MG-1565: Shift+F10 and the Menu key open the note menu at the cursor note (handled here so every platform agrees).
+    if ((e->key() == Qt::Key_F10 && e->modifiers() == Qt::ShiftModifier) || (e->key() == Qt::Key_Menu && e->modifiers() == Qt::NoModifier)) {
+        openNoteMenu();
+        return;
+    }
     // MG-418 navigation keys (view state only; checked before the editing keys so Ctrl+= never changes velocity).
     {
         const bool ctrl = e->modifiers().testFlag(Qt::ControlModifier);
@@ -1408,8 +1473,7 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         // Shift+L clear (not with Ctrl: the window uses those keys for Loop and Professional level).
         if (!ctrl && !shift && k == Qt::Key_F) {
             follow_.pressF();
-            Viewport v = vp_;
-            if (follow_.onUpdate(v, playhead_, gesture_.pressed())) setViewport(v);
+            followPlayhead();
             statusText_ = QString::fromStdString(follow_.text());
             updateAccessibleText();
             return;
@@ -1500,6 +1564,16 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     }
     if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter) && e->modifiers().testFlag(Qt::ControlModifier)) {
         handle(gesture_.createAtCursor(*scene_, vp_));
+        return;
+    }
+    // MG-1576: Ctrl+Alt+Z undoes the latest change to the active track (or the bars of its selected notes) only.
+    if (e->key() == Qt::Key_Z && e->modifiers() == (Qt::ControlModifier | Qt::AltModifier)) {
+        emit scopedUndoRequested();
+        return;
+    }
+    // MG-3777: Ctrl+Alt+V cycles the paste mode (merge -> replace -> insert).
+    if (e->key() == Qt::Key_V && e->modifiers() == (Qt::ControlModifier | Qt::AltModifier)) {
+        setPasteMode(nextPasteMode(pasteMode_));
         return;
     }
     // MG-422 copy / paste / duplicate (Ctrl+C, Ctrl+V, Ctrl+Shift+V, Ctrl+D; no Alt).
@@ -1609,6 +1683,115 @@ QString LayeredRollWidget::gridText() const {
 }
 
 // MG-1566: at the right edge, at most a third of a wide roll, so most notes stay in sight.
+// MG-1565 voice-leading findings and the note menu ---------------------------------------------------------------------
+
+void LayeredRollWidget::placeFindings() {
+    const int rows = std::min(5, findingsList_->count());
+    const int h = std::min(height() / 2, findingsList_->sizeHintForRow(0) * rows + 6);
+    findingsList_->setGeometry(0, height() - h, width(), h);
+}
+
+void LayeredRollWidget::setVoiceFindings(const std::vector<mg::theory::Finding>& findings) {
+    findings_ = findings;
+    findingsList_->clear();
+    for (const auto& f : findings_) findingsList_->addItem(QString::fromStdString(describeFinding(f)));
+    findingsList_->setVisible(!findings_.empty());
+    if (!findings_.empty()) {
+        findingsList_->setCurrentRow(0);
+        placeFindings();
+        findingsList_->raise();
+        setTabOrder(this, findingsList_);  // FR-003: the list follows the roll
+    }
+}
+
+bool LayeredRollWidget::selectFinding(int row) {
+    if (row < 0 || std::size_t(row) >= findings_.size()) return false;
+    if (!song_ || !scene_) {
+        showRefusal({"pianoroll.no_song", "No song is connected."});
+        return false;
+    }
+    // FR-009: resolved against the song as it is now, every time.
+    auto pair = findingNotePair(*song_, findings_[std::size_t(row)]);
+    if (!pair.ok()) {
+        showRefusal(pair.error());
+        return false;
+    }
+    std::vector<StableId> ids;
+    QStringList outside;
+    for (const auto& t : pair.value()) {
+        ids.push_back(t.noteId);
+        IdSelection probe = resolveIds(*scene_, gesture_.scope(), {t.noteId}, {});
+        if (probe.selected.empty()) {
+            QString name = QString::number(t.trackId);
+            for (const auto& tr : song_->tracks)
+                if (tr.id == t.trackId) name = QString::fromStdString(tr.name);
+            outside << name;
+        }
+    }
+    // FR-011: the roll selects only notes it can edit; never one note of the pair.
+    if (!outside.isEmpty()) {
+        showRefusal({"pianoroll.finding_out_of_scope",
+                     tr("The notes of this finding cannot all be selected here; include %1 in a multi-track edit.").arg(outside.join(tr(" and "))).toStdString()});
+        return false;
+    }
+    handle(gesture_.selectIds(*scene_, ids, SelectMode::Replace));
+    handle(gesture_.focusNote(*scene_, pair.value().front().noteId));
+    statusText_ = selectionText();
+    updateAccessibleText();
+    update();
+    return true;
+}
+
+bool LayeredRollWidget::openNoteMenu() {
+    const NoteItem* n = scene_ && gesture_.cursor() ? scene_->findNote(gesture_.cursor()) : nullptr;
+    if (!n) {
+        statusText_ = tr("No note under the cursor");
+        updateAccessibleText();
+        return false;
+    }
+    // The menu acts on the note under the cursor: it becomes the selection unless it is already part of it.
+    const auto sel = gesture_.selectedIds();
+    if (std::find(sel.begin(), sel.end(), n->noteId) == sel.end()) {
+        handle(gesture_.selectIds(*scene_, {n->noteId}, SelectMode::Replace));
+        handle(gesture_.focusNote(*scene_, n->noteId));
+    }
+    menuCursor_ = n->noteId;
+    if (!noteMenu_) {
+        noteMenu_ = new QMenu(this);
+        noteMenu_->setObjectName(QStringLiteral("noteContextMenu"));
+        noteMenu_->setAccessibleName(tr("Note actions"));
+        noteMenu_->addAction(tr("Copy"), this, [this] { copySelection(); });
+        noteMenu_->addAction(tr("Duplicate"), this, [this] { duplicateSelection(); });
+        noteMenu_->addAction(tr("Delete"), this, [this] { handle(gesture_.deleteSelection()); });
+        noteMenu_->addAction(tr("Louder"), this, [this] { if (scene_) handle(gesture_.changeVelocity(*scene_, 8)); });
+        noteMenu_->addAction(tr("Softer"), this, [this] { if (scene_) handle(gesture_.changeVelocity(*scene_, -8)); });
+        connect(noteMenu_, &QMenu::aboutToHide, this, [this] {
+            // FR-006: back to the roll with the same cursor note (unless the chosen action removed it). Queued so the
+            // chosen action has run first.
+            QTimer::singleShot(0, this, [this] {
+                setFocus(Qt::PopupFocusReason);
+                if (scene_ && menuCursor_ && scene_->findNote(menuCursor_)) handle(gesture_.focusNote(*scene_, menuCursor_));
+                updateAccessibleText();
+            });
+        });
+    }
+    // FR-004: top-left corner at the note's top-left corner, clamped into the visible roll.
+    const PixelRect r = vp_.noteRect(*n);
+    const int x = int(std::clamp<std::int64_t>(r.x, 0, std::max(0, width() - 1)));
+    const int y = int(std::clamp<std::int64_t>(r.y, 0, std::max(0, height() - 1)));
+    noteMenu_->popup(mapToGlobal(QPoint(x, y)));
+    return true;
+}
+
+void LayeredRollWidget::contextMenuEvent(QContextMenuEvent* e) {
+    if (e->reason() == QContextMenuEvent::Keyboard) {
+        openNoteMenu();
+        e->accept();
+        return;
+    }
+    QWidget::contextMenuEvent(e);
+}
+
 void LayeredRollWidget::placeReasons() {
     const int w = std::min(width(), std::max(width() / 3, 220));
     const int h = std::min(height(), reasons_->sizeHintForRow(0) * reasons_->count() + 6);
@@ -1647,6 +1830,7 @@ void LayeredRollWidget::paintEvent(QPaintEvent*) {
 
 void LayeredRollWidget::resizeEvent(QResizeEvent*) {
     if (glSurface_) glSurface_->setGeometry(rect());  // MG-429
+    if (findingsList_->isVisibleTo(this)) placeFindings();
     vp_.width = width();
     vp_.height = height();
     if (reasons_->isVisibleTo(this)) placeReasons();

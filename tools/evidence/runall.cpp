@@ -16,6 +16,7 @@
 #include "midigenesis/core/platform.h"
 #include "runner_checks.h"
 #include "selfcheck.h"
+#include "status_guard.h"
 
 #include <algorithm>
 #include <atomic>
@@ -617,10 +618,11 @@ Command runAllCommand() {
     c.schema = kSummarySchema;
     c.usage = "[--root DIR] [--registry FILE] [--out DIR | --resume DIR] [--only Exx] [--bin-root DIR [--cleanroom-record FILE] | --dev-bin DIR] "
               "[--clock T] [--jobs N] [--dry-run] [--rerun-all] [--python EXE] [--runner FILE] [--revision REV] [--profile FILE] "
-              "[--spend-journal FILE]";
+              "[--spend-journal FILE] [--status-records FILE] [--sealed-list FILE]";
     c.valueOptions = {"root", "registry", "out", "only", "bin-root", "dev-bin", "clock", "resume", "jobs", "python",
                       "runner", "test-pause-file", "test-pause-at", "test-probe-cmd", "test-runner",
-                      "test-entry-timeout", "cleanroom-record", "revision", "profile", "spend-journal"};
+                      "test-entry-timeout", "cleanroom-record", "revision", "profile", "spend-journal",
+                      "status-records", "sealed-list"};
     c.flagOptions = {"dry-run", "rerun-all", "test-no-verify"};
     c.run = [](const Args& args) {
         RunAllOptions a;
@@ -676,7 +678,6 @@ Command runAllCommand() {
         if (a.resume && (a.out || args.flag("dry-run") || a.rerunAll))
             throw EvidenceError(kExitUsage, "evidence.usage.argument", "--resume excludes --out, --dry-run and --rerun-all");
         const mg::Json reg = loadRegistry(a.registryPath);
-        const mg::Json result = checkRegistry(a.root, reg);
         std::set<std::string> ids;
         for (const auto& e : reg["entries"].asArray()) ids.insert(e["id"].asString());
         if (auto o = args.value("only")) {
@@ -684,6 +685,33 @@ Command runAllCommand() {
                 throw EvidenceError(kExitUsage, "evidence.usage.argument", "--only " + *o + ": not a registered entry");
             a.only = upperId(*o);
         }
+        if (!args.flag("dry-run") && (a.binRoot || a.devBin)) {
+            // MG-2084: refuse a closure holding a sealed or paid entry before anything is written or started (new runs
+            // and --resume alike), reading only the status records; no option overrides it. Without --dev-bin or
+            // --bin-root nothing can start, so the usage error below (exit 2) comes first, as before the guard.
+            std::optional<fs::path> named;
+            if (auto v = args.value("status-records")) named = fs::absolute(pathFromUtf8(*v)).lexically_normal();
+            std::optional<fs::path> sealedList;
+            if (auto v = args.value("sealed-list")) sealedList = fs::absolute(pathFromUtf8(*v)).lexically_normal();
+            const guard::StatusRecords records = guard::loadGuardInputs(a.root, named, sealedList);
+            std::map<std::string, mg::Json> byId;
+            for (const auto& e : reg["entries"].asArray()) byId[e["id"].asString()] = e;
+            std::set<std::string> keep;
+            if (a.only) {
+                std::vector<std::string> todo = {*a.only};
+                while (!todo.empty()) {
+                    const std::string e = todo.back();
+                    todo.pop_back();
+                    if (keep.insert(e).second)
+                        for (const auto& d : depsOf(byId[e])) todo.push_back(d);
+                }
+            }
+            std::vector<std::string> closure;
+            for (const auto& e : registryOrder(reg))
+                if (!a.only || keep.count(e)) closure.push_back(e);
+            guard::refuseSealedOrPaid(records, closure, "the run-all closure");
+        }
+        const mg::Json result = checkRegistry(a.root, reg);
         Outcome out;
         if (result["outcome"].isString() && result["outcome"].asString() == "selfcheck_failed") {
             mg::Json d = result;

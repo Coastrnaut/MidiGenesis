@@ -67,6 +67,9 @@ struct RegisterPlan {
     std::string chosen = "current";
     bool changed = false;
     std::vector<arrange::OverlapFlag> overlapsBefore, overlapsAfter;
+    // MG-2591: realised collisions per section of the first seed's song, current plan and chosen layout (after equals
+    // before when unchanged); their sums plus the outside counts equal those songs' colliding notes.
+    arrange::SectionBreakdown sectionsBefore, sectionsAfter;
     std::optional<Document> proposed;  // the plan with the chosen REGISTERs (equals the input when unchanged)
     std::string proposedText;          // canonical text of `proposed`
     std::vector<std::string> notes;    // e.g. "no pitched parts"

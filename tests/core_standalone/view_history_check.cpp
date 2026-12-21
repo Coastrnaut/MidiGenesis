@@ -1,0 +1,43 @@
+// Qt-free MG-2211 view history check: back and forward over visited places, a new place drops the later ones, a repeated
+// place adds nothing, at most 50 places, return to the chosen place after the view drifted, settle and clear.
+#include "mg_test_main.h"
+#include <cstdio>
+
+#include "midigenesis/shell/view_history.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+using namespace mg::shell;
+
+MG_TEST_MAIN(view_history_check) {
+    auto place = [](int k) { return ViewPlace{static_cast<mg::StableId>(k + 1), 1, 4 + k, 8, 100 * k, 10 * k}; };
+    ViewHistory h;
+    CHECK(!h.back(place(0)) && !h.forward());
+    h.visit(place(0));
+    h.visit(place(0));
+    CHECK(h.size() == 1 && !h.back(place(0)) && !h.forward());
+    h.visit(place(1));
+    h.visit(place(2));
+    CHECK(h.back(place(2)) == place(1) && h.back(place(1)) == place(0) && !h.back(place(0)));
+    CHECK(h.forward() == place(1) && h.forward() == place(2) && !h.forward());
+    // playback scrolled away: back returns to the chosen place first, then goes on
+    CHECK(h.back(place(9)) == place(2) && h.back(place(2)) == place(1));
+    // a new place after going back drops the later ones
+    h.visit(place(3));
+    CHECK(!h.forward() && h.size() == 3 && h.back(place(3)) == place(1));
+    // the screen shows the place a little differently (clamped): that is the current place now
+    ViewPlace clamped = place(1);
+    clamped.scrollX = 90;
+    h.settle(clamped);
+    CHECK(h.back(clamped) == place(0) && h.forward() == clamped);
+    const int last = 9 + 2 * static_cast<int>(kViewHistoryMax);
+    for (int k = 10; k <= last; ++k) h.visit(place(k));
+    CHECK(h.size() == kViewHistoryMax);
+    int k = last;
+    while (auto p = h.back(place(k))) CHECK(*p == place(--k));
+    CHECK(last - k == static_cast<int>(kViewHistoryMax) - 1);  // the oldest places were dropped
+    h.clear();
+    CHECK(h.size() == 0 && !h.back(place(0)) && !h.forward());
+    std::printf("view_history_check: OK\n");
+    return 0;
+}

@@ -1,0 +1,5 @@
+{
+  "note": "MG-2135: the recorded empty start state of a new song (tempo 96, meter 3/4, 20 seconds -> 11 bars). The hash is SHA-256 of the start state's canonical song JSON; it changes only when the brief's structure or the song schema changes.",
+  "brief": {"schema": "mg.composer.brief/1", "prompt": "A quiet waltz for strings", "tempo": 96, "meter": {"numerator": 3, "denominator": 4}, "duration_seconds": 20, "instruments": ["violin", "cello"]},
+  "sha256": "c24dca7e2a1ebd3f054484a610824116ee7c6807709e6a7fd347624109d6344b"
+}

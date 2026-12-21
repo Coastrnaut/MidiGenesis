@@ -689,3 +689,38 @@ add_test(NAME backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study
                  -P "${CMAKE_CURRENT_LIST_DIR}/g005/cells.cmake")
 set_tests_properties(backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "fresh isolated workspace: OK")
+# MG-2084: run-all refuses a closure with a sealed or paid entry and run refuses a sealed or paid entry, reading only the
+# status records, before anything is written (planted roots in the work folder; exit code is the verdict).
+add_executable(mg_evidence_status_guard_test "${CMAKE_CURRENT_LIST_DIR}/status_guard/test_status_guard.cpp")
+target_link_libraries(mg_evidence_status_guard_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_status_guard_test)
+foreach(_mg_sg sealed paid single malformed)
+    add_test(NAME evidence.status_guard_${_mg_sg}
+             COMMAND mg_evidence_status_guard_test ${_mg_sg} "${CMAKE_BINARY_DIR}/evidence/status_guard_${_mg_sg}")
+    set_tests_properties(evidence.status_guard_${_mg_sg} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
+# the dated sealed list (research ruling 2026-12-20): a planted copy of the committed file refuses E43/E63 and
+# allows a normal entry; a missing or unreadable list refuses (fails closed)
+add_test(NAME evidence.status_guard_list
+         COMMAND mg_evidence_status_guard_test list "${CMAKE_BINARY_DIR}/evidence/status_guard_list"
+                 "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json")
+set_tests_properties(evidence.status_guard_list PROPERTIES LABELS evidence TIMEOUT 300)
+
+# MG-2082: history verify catches a body edit of any stored revision (in place or renamed to its new digest) through
+# the whole ancestry, and history prov exports a verified title as PROV-JSON (planted store; exit code is the verdict).
+add_executable(mg_evidence_history_test "${CMAKE_CURRENT_LIST_DIR}/history/test_history.cpp")
+target_link_libraries(mg_evidence_history_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_history_test)
+add_test(NAME backlog.cap_0484a.ac01_revision_history_tamper_evident
+         COMMAND mg_evidence_history_test tamper "${CMAKE_BINARY_DIR}/evidence/history_tamper")
+add_test(NAME evidence.history_prov COMMAND mg_evidence_history_test prov "${CMAKE_BINARY_DIR}/evidence/history_prov")
+set_tests_properties(backlog.cap_0484a.ac01_revision_history_tamper_evident evidence.history_prov
+                     PROPERTIES LABELS evidence TIMEOUT 300)
+
+# MG-1807: copy-only backup into a private checkout, with stand-in keys, tokens, a large file and sealed, key and .git
+# folders left out, listed and never entered.
+add_test(NAME backlog.cap_0310.ac01_backup_copy_only_listed_exclusions
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/mg1807_backup"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/backup/backup.cmake")
+set_tests_properties(backlog.cap_0310.ac01_backup_copy_only_listed_exclusions PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "backup check: OK")

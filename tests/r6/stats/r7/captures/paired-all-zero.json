@@ -8,6 +8,7 @@
   "p_less" : 1.0,
   "p_two_sided" : 1.0,
   "pairs" : 3,
+  "rank_biserial" : null,
   "reason" : "no non-zero differences",
   "schema" : "mg.stats.paired/1",
   "test" : "wilcoxon",

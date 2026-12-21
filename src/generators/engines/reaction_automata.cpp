@@ -121,6 +121,23 @@ std::vector<Row> coupledRun(Row ph, int period, int coupling, int steps) {
     return out;
 }
 
+std::vector<Note> exactRetrograde(const std::vector<Note>& notes, Tick spanStart, Tick spanEnd) {
+    const Tick span = spanEnd - spanStart;
+    std::vector<Note> out;
+    for (const Note& n : notes) {
+        const Tick s = n.start - spanStart;
+        if (2 * s + n.duration > span) continue;  // second half: replaced by the mirrors below
+        out.push_back(n);
+        if (2 * s + n.duration < span) {
+            Note m = n;
+            m.start = spanStart + span - s - n.duration;
+            out.push_back(m);
+        }
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+    return out;
+}
+
 // ---------------- strategies ----------------
 namespace {
 using namespace mg::gen::detail;
@@ -272,6 +289,7 @@ RV automataStrategy(const std::string& id, const StrategyInput& in, RandomStream
     g.N = static_cast<int>((in.ctx.barTick(in.startBar + 1) - g.t0) / g.h);
     g.steps = static_cast<int>(total / g.h);
     Notes out = it->second(g, rng);
+    if (id == "ra_reversible_palindrome" && in.param("exact_retrograde") >= 1.0) out = exactRetrograde(out, g.t0, spanEnd(in));  // MG-3788
     std::stable_sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
     return out;
 }
@@ -297,7 +315,14 @@ void registerReactionAutomataStrategies(GeneratorRegistry& r) {
     };
     for (const auto& d : defs) {
         std::string id = d.id;
-        addStrategy(r, makeInfo(d.id, d.name, "automata", {TrackRole::Lead}, d.desc, std::string(d.src) + "; original implementation"),
+        std::vector<ParamSpec> params;
+        if (id == "ra_reversible_palindrome")  // MG-3788: opt-in; 0 keeps the bar-order mirror byte-identical
+            params.push_back({"exact_retrograde", 0, 1, 0,
+                              "1 = the second half is the exact note retrograde of the first half (each note mirrored "
+                              "about the middle with its pitch, length and velocity); 0 = generations mirrored by bar order (the default)",
+                              true, true});
+        addStrategy(r, makeInfo(d.id, d.name, "automata", {TrackRole::Lead}, d.desc, std::string(d.src) + "; original implementation",
+                                std::move(params)),
                     [id](const StrategyInput& in, RandomStream& rng) -> RV { return automataStrategy(id, in, rng); });
     }
 }

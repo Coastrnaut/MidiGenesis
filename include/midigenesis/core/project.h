@@ -53,6 +53,10 @@ public:
     const Composition* current() const { return states_.empty() ? nullptr : &states_[cursor_].comp; }
     std::string currentLabel() const { return states_.empty() ? std::string() : states_[cursor_].label; }
     std::size_t size() const { return states_.size(); }
+    // MG-1576 read-only access to past steps (scoped undo): step i holds the song after its label; 0 is the oldest kept.
+    std::size_t cursor() const { return cursor_; }
+    const Composition* stateAt(std::size_t i) const { return i < states_.size() ? &states_[i].comp : nullptr; }
+    std::string labelAt(std::size_t i) const { return i < states_.size() ? states_[i].label : std::string(); }
     // MG-548: byte cap on the kept copies (estimateBytes per entry; 0 = no cap, only the step count). When exceeded,
     // the oldest steps are dropped (the current state is always kept, even alone above the cap); applied at once.
     void setByteCap(std::uint64_t bytes);

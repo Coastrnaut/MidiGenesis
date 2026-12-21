@@ -192,7 +192,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Brownian motion: each degree step is a rounded Gaussian sample, reflected at the register edges. |  |  |  |  |  |  |
 | 93 | `pink_noise_melody` | 1/f melody | 1 | stochastic | lead | - | Voss & Clarke (1978), 1/f music | `534f678025fe` |
 |  |  | Voss-McCartney 1/f (pink) noise mapped onto scale pitches. |  |  |  |  |  |  |
-| 94 | `zipf_melody` | Zipf melody | 1 | stochastic | lead | - | Zipf's law in music (Manaris et al.); original implementation | `9d1ad381e524` |
+| 94 | `zipf_melody` | Zipf melody | 1 | stochastic | lead | rhythm [0.00..2.00] | Zipf's law in music (Manaris et al.); original implementation | `9d1ad381e524` |
 |  |  | Scale degrees drawn by Zipf's law over a rank ordering (tonic, fifth, third, ...). |  |  |  |  |  |  |
 | 95 | `poisson_onsets` | Poisson onsets | 1 | stochastic | lead | rate [1.00..8.00] | Poisson process (stochastic music, Xenakis); original implementation | `6c89fc8dcd5b` |
 |  |  | Exponential inter-onset times (Poisson process) quantized to sixteenths, on chord tones; quantizing caps the rate near four onsets per beat. |  |  |  |  |  |  |
@@ -474,7 +474,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | A fixed-point Gray-Scott-inspired ring, one cell per half beat: the pattern grows, fills the bar, decays and is reseeded. |  |  |  |  |  |  |
 | 234 | `ra_excitable_ring` | Excitable ring | 1 | automata | lead | - | Greenberg and Hastings (1978) excitable medium; original implementation | `64da5e3bbea6` |
 |  |  | Greenberg-Hastings excitable medium on a ring of scale pitches: waves spread both ways from a pacemaker note. |  |  |  |  |  |  |
-| 235 | `ra_reversible_palindrome` | Reversible palindrome | 1 | automata | lead | - | Fredkin second-order reversible automata (Toffoli and Margolus 1990); original implementation | `eda065e59e56` |
+| 235 | `ra_reversible_palindrome` | Reversible palindrome | 1 | automata | lead | exact_retrograde [0.00..1.00] | Fredkin second-order reversible automata (Toffoli and Margolus 1990); original implementation | `eda065e59e56` |
 |  |  | Second-order reversible elementary automaton: bar rhythms run forward, then the rule is run backward into an exact retrograde. |  |  |  |  |  |  |
 | 236 | `ra_cyclic_waves` | Cyclic waves | 1 | automata | lead | - | cyclic cellular automaton (Bramson and Griffeath 1989; Fisch, Gravner and Griffeath 1991); original implementation | `941ef54ab042` |
 |  |  | Cyclic cellular automaton across the bar: the first bar states every cell, later bars sound only the cells that advance. |  |  |  |  |  |  |
@@ -514,7 +514,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | A seeded cell of four to six notes grows one note per stage, each stage played twice, then repeats in full. |  |  |  |  |  |  |
 | 254 | `mp_subtractive_process` | Subtractive process | 1 | minimalism | lead | - | subtractive process (generic process technique); original implementation | `189cc1ff79b7` |
 |  |  | A one-bar cell loses one note per bar (replaced by a rest) in a seeded order, restarting full every N bars. |  |  |  |  |  |  |
-| 255 | `mp_phase_shift` | Gradual phase shift | 1 | minimalism | lead | - | gradual phase shifting (generic process technique; beat-class view after Cohn 1992); original implementation | `c18f36e42ad3` |
+| 255 | `mp_phase_shift` | Gradual phase shift | 1 | minimalism | lead | step_bars [1.00..16.0] | gradual phase shifting (generic process technique; beat-class view after Cohn 1992); original implementation | `c18f36e42ad3` |
 |  |  | Two copies of a one-bar cell; the upper copy alternates locked bars and drift bars in which it gains one slot, cycling through every offset. |  |  |  |  |  |  |
 | 256 | `mp_rhythmic_permutation` | Rhythmic permutation | 1 | minimalism | lead | - | permutation of durations (generic process technique); original implementation | `20a5d9c053f3` |
 |  |  | The same pitches every bar while the bar's durations step through their lexicographic permutations. |  |  |  |  |  |  |

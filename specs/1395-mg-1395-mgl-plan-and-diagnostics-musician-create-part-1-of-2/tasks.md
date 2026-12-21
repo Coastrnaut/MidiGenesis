@@ -15,7 +15,7 @@
 ## Phase 3: Test
 
 - [X] T005 tests/cli/generate_length_metre.cmake (`cli.generate.length_and_metre`): 48 bars in 3/4 for 3 presets, inline form, settings, refusals without files (SC-001, SC-002)
-- [ ] T006 Run the test and the recorded song hashes (run deferred to the final test run) (SC-003)
+- [x] T006 Run the test and the recorded song hashes (run deferred to the final test run) (SC-003) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

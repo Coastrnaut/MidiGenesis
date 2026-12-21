@@ -27,7 +27,7 @@
 - [X] T009 tests/core_standalone/note_import_check.cpp (`backlog.cap_0220.ac01_abc_json_import_via_mgl`): expected note tables, planted invalid inputs, plan recompile gives the same song, one changed plan note changes one song note (SC-001, SC-002, SC-003)
 - [X] T010 tests/cli/mgl_import.cmake (`cli.mgl_import`): files written, exit codes, nothing written on refusal
 - [X] T011 Command reference docs/lab/reference/mgl/README.md (the `mgl` commands are described there, not in docs/cli/README.md)
-- [ ] T012 Run the two tests and the decompiler and registry tests (run deferred to the final test run)
+- [x] T012 Run the two tests and the decompiler and registry tests (run deferred to the final test run) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Phase 6: Limits (lead review 2026-12-12)
 

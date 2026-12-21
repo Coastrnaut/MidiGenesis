@@ -236,7 +236,8 @@ namespace {
 mg::ai::CallIdentityResolver identityResolverFor(const ProviderChainOptions& o, std::string configuredModel) {
     const mg::ai::SamplerSettings sampler =
         o.local ? mg::ai::compatibleSampler(o.local->temperature, o.local->topP) : mg::ai::claudeSampler();
-    const mg::ai::RuntimeIdentity runtime = o.local ? mg::ai::RuntimeIdentity{} : mg::ai::cloudRuntime();
+    // MG-1693: the local route records the context length its settings hold (detected from the loaded model or typed).
+    const mg::ai::RuntimeIdentity runtime = o.local ? mg::ai::localRuntime(o.local->contextTokens) : mg::ai::cloudRuntime();
     const bool cli = o.claudeCli.has_value();
     const int cliLimit = cli ? o.claudeCli->maxTokens : 0;
     return [=](std::int64_t call, const ModelProvider& p, const mg::ai::StructuredRequest& req) {

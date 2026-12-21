@@ -267,7 +267,8 @@ def run_child(session, verb, template_id, argv, bin_dir, scratch=None):
     argv = [session.expand(a, bin_dir, scratch) for a in recorded]
     flags = 0
     if os.name == "nt":
-        flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
+        # Same priority as the caller: a below-normal child starves beside normal-priority builds (gate 1220m, 2026-12-20).
+        flags = subprocess.CREATE_NO_WINDOW
     settings, before = {}, files_in(cwd)
     env = qt_env(Path(bin_dir), settings)
     try:
@@ -876,8 +877,8 @@ class api:
         return client.call("auto stop", *words, **given(locals()))
 
     @staticmethod
-    def bench_run(client, *words, grid: str = None, iterations: int = None, merge: list = None, out: str = None,
-                  overwrite: bool = None, warmup: int = None, **host) -> Result:
+    def bench_run(client, *words, grid: str = None, iterations: int = None, large_only: bool = None, merge: list = None,
+                  out: str = None, overwrite: bool = None, warmup: int = None, **host) -> Result:
         return client.call("bench run", *words, **given(locals()))
 
     @staticmethod
@@ -1032,8 +1033,9 @@ class api:
         return client.call("critique list", *words, **given(locals()))
 
     @staticmethod
-    def critique_run(client, *words, branch: str = None, critic: str = None, provider: str = None, revision: str = None,
-                     role: str = None, **host) -> Result:
+    def critique_run(client, *words, branch: str = None, critic: str = None, endpoint: str = None, model: str = None,
+                     provider: str = None, revision: str = None, role: str = None, timeout_s: int = None,
+                     **host) -> Result:
         return client.call("critique run", *words, **given(locals()))
 
     @staticmethod
@@ -1425,8 +1427,9 @@ class api:
     def song_create(client, *words, abandon_uncertain: bool = None, accept_plan_value: list = None,
                     approve: bool = None, attempts: int = None, branch: str = None, brief: str = None,
                     fallback: str = None, lane: str = None, layers: int = None, model: str = None, out: str = None,
-                    out_dir: str = None, overwrite: bool = None, plan_out: str = None, provider: str = None,
-                    resume: bool = None, session: str = None, tuning: str = None, until: str = None, **host) -> Result:
+                    out_dir: str = None, overwrite: bool = None, plan_out: str = None, plan_prompt: int = None,
+                    provider: str = None, resume: bool = None, session: str = None, tuning: str = None,
+                    until: str = None, **host) -> Result:
         return client.call("song create", *words, **given(locals()))
 
     @staticmethod

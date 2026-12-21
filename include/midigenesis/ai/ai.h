@@ -23,6 +23,9 @@ struct SongPlan {
     std::string title;
     std::string genre;         // preset id
     double tempo = 120;
+    // MG-2550: end tempo of an accelerando (JSON "tempo_end", 40..200, written only when set); the song's tempo rises
+    // linearly bar by bar from tempo at the first bar to tempoEnd at the last. Unset or equal to tempo = steady.
+    std::optional<double> tempoEnd;
     KeySignature key;
     int meterNumerator = 4, meterDenominator = 4;
     std::vector<PlanSection> sections;
@@ -135,6 +138,7 @@ struct StatedTempo {
     std::string text;
     bool range = false;
     double quartersPerBeat = 1;  // MG-1408: 1.5 when the text states dotted quarters
+    double low = 0, high = 0;    // MG-2550: the range's bounds (Current grammar, range only; else 0)
 };
 std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar = PromptTempoGrammar::Current);
 std::string formatBpm(double bpm);  // "92", "92.5"
@@ -147,6 +151,10 @@ struct TempoResolution {
 struct ConstraintSet {
     std::optional<std::string> genre;
     std::optional<double> tempo;
+    // MG-2550: set only when the first stated tempo is a range and the prompt has an accelerando word (accelerando,
+    // accel, accelerating, "speeding up", "speed up"; whole words): the range's lower and upper bound. tempo keeps the
+    // midpoint, so every reader other than planFromConstraints is unchanged.
+    std::optional<double> tempoStart, tempoEnd;
     std::optional<KeySignature> key;
     std::optional<double> durationSeconds;
     std::optional<std::pair<int, int>> meter;
@@ -167,9 +175,10 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar 
 std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, const std::string& preset);
 // The announced tempo line: "prompt tempo: 92 BPM (stated "92 bpm")", "prompt tempo: 95 BPM (stated "90-100 bpm",
 // midpoint of the range)", "prompt tempo: 90 BPM (stated "dotted quarter = 60", converted to quarter notes)",
-// "prompt tempo: 200 BPM (stated "250 bpm", clamped to 40-200 BPM)" or
+// "prompt tempo: 200 BPM (stated "250 bpm", clamped to 40-200 BPM)",
+// "prompt tempo: accelerando 120 to 128 BPM (stated "120 to 128 bpm")" (MG-2550: tempoEnd is the plan's end tempo) or
 // "notice: tempo not stated; using 128 BPM (default of preset progressive_trance)".
-std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::string& preset);
+std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::string& preset, std::optional<double> tempoEnd = std::nullopt);
 
 // ---------------- MG-065 hierarchical planner ----------------
 // The instrument words that a prompt and `generate --instruments` know, with their parts ("flute" -> Winds).

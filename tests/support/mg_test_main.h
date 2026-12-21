@@ -58,10 +58,71 @@ struct Registration {
 
 // MAC-RUN-001 (chore C49, 2026-12-07): every QtTest program runs with QStandardPaths test mode on, set before the
 // application object exists, so writable locations (AppLocalDataLocation for audits, transcripts and the key ring
-// ledger, AppDataLocation, DocumentsLocation, ...) point at Qt's test folders, never the person's real user folders.
-// Test programs that also call it in initTestCase() are unaffected (the call is idempotent).
+// ledger, AppDataLocation, ...) point at Qt's test folders, never the person's real user folders.
+// Test programs that also call it in initTestCase() are unaffected (the call is idempotent). QtTestIsolation below
+// turns it on and also gives each test process its own settings store and data folders.
 #if defined(QT_TESTLIB_LIB)
+#include <QtCore/QCoreApplication>
+#include <QtCore/QDir>
+#include <QtCore/QSettings>
 #include <QtCore/QStandardPaths>
+#include <QtCore/QTemporaryDir>
+
+namespace mg::test {
+
+// Per-process settings and data folders (gate speed-up, 2026-12-20). Before this, every QtTest program shared one
+// settings store (QSettings() with no file: the registry under HKCU on Windows) and one set of QStandardPaths test
+// folders (<user data>/qttest/<runner name>), so two GUI tests running at the same time could read each other's
+// settings, audits, transcripts or key ring ledger. That is why the GUI tests ran one at a time (RESOURCE_LOCK
+// qt-offscreen). Now each test process gets:
+//   - its own settings: QSettings() writes an INI file inside a new temporary folder <temp>/mg-qtest-<random>, which
+//     is removed when the program ends. QSettings objects given an explicit file, or an explicit registry key (for
+//     example the Windows accessibility settings), are not affected;
+//   - its own data folders: the organisation name is set to that folder's unique name (mg-qtest-<random>), so the
+//     QStandardPaths locations that include it (AppDataLocation, AppLocalDataLocation, AppConfigLocation and
+//     CacheLocation) become <user data>/qttest/mg-qtest-<random>/<runner name>. Those folders are removed at the end.
+// The application name is left alone (it stays the runner's name), and no test or product code reads the
+// organisation name of a test process. Locations without the organisation name (DocumentsLocation,
+// GenericDataLocation, TempLocation) are unchanged and still shared, as before.
+class QtTestIsolation {
+public:
+    QtTestIsolation() : settingsDir_(QDir::tempPath() + QStringLiteral("/mg-qtest-XXXXXX")) {
+        QStandardPaths::setTestModeEnabled(true);
+        if (!settingsDir_.isValid()) return;  // cannot make the folder: keep the shared store rather than fail
+        org_ = QDir(settingsDir_.path()).dirName();
+        QCoreApplication::setOrganizationName(org_);
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        const QDir dir(settingsDir_.path());
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, dir.filePath(QStringLiteral("user")));
+        QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, dir.filePath(QStringLiteral("system")));
+    }
+    ~QtTestIsolation() {
+        if (org_.isEmpty()) return;
+        // Remove <...>/qttest/<org> for each location that holds the organisation name. Only folders inside a Qt test
+        // folder ("qttest" on Windows, ".qttest" elsewhere) and named exactly after this process's unique name are
+        // removed. A folder still in use (a child process that is ending) is left behind; nothing fails.
+        const QStandardPaths::StandardLocation locations[] = {QStandardPaths::AppDataLocation,
+                                                              QStandardPaths::AppLocalDataLocation,
+                                                              QStandardPaths::AppConfigLocation,
+                                                              QStandardPaths::CacheLocation};
+        for (const auto location : locations) {
+            const QString path = QDir::fromNativeSeparators(QStandardPaths::writableLocation(location));
+            const QString marker = QLatin1Char('/') + org_;
+            qsizetype at = path.indexOf(marker + QLatin1Char('/'));
+            if (at < 0 && path.endsWith(marker)) at = path.size() - marker.size();
+            if (at < 0 || !path.left(at).contains(QStringLiteral("qttest"))) continue;
+            QDir(path.left(at + marker.size())).removeRecursively();
+        }
+    }
+    QtTestIsolation(const QtTestIsolation&) = delete;
+    QtTestIsolation& operator=(const QtTestIsolation&) = delete;
+
+private:
+    QTemporaryDir settingsDir_;
+    QString org_;
+};
+
+}  // namespace mg::test
 #endif
 
 // MAC-TEST-026 cause B (fix round F5, 2026-12-07; reversible lead decision): off Windows, the GUI test programs use a
@@ -76,7 +137,7 @@ struct Registration {
 
 #define MG_QTEST_MAIN_WRAPPER(name, TestObject, ...)                                                                 \
     MG_TEST_MAIN_ARGS(name, int argc, char** argv) {                                                                 \
-        QT_PREPEND_NAMESPACE(QStandardPaths)::setTestModeEnabled(true);                                              \
+        const ::mg::test::QtTestIsolation mg_qtest_isolation;                                                        \
         QT_PREPEND_NAMESPACE(QTest::Internal::callInitMain)<TestObject>();                                           \
         __VA_ARGS__                                                                                                  \
         TestObject tc;                                                                                               \

@@ -1,5 +1,5 @@
 # Studio 2.0 AI composer workspace (MG-447..). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in
-# every preset including core-only; the Qt panel tests live in tests/gui (globbed) and take RESOURCE_LOCK qt-offscreen here (MG-1197).
+# every preset including core-only; the Qt panel tests live in tests/gui (globbed) and get their timeouts here.
 
 # MG-447: natural-language brief (round trip, strict parse, validation table, conversion oracle, no dispatch while typing,
 # save before dispatch, failing saves give no ticket, reopen restores, malformed stored draft reported).
@@ -48,7 +48,7 @@ if(MIDIGENESIS_BUILD_QT)
     # Panels attach on-disk workspaces in temporary folders and read the process-wide transport counters.
     foreach(_mg_composer_test IN ITEMS test_brief_panel test_quick_start_wizard test_template_panel test_prompt_history_panel test_plan_card_panel)
         if(TEST ${_mg_composer_test})
-            set_tests_properties(${_mg_composer_test} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
+            set_tests_properties(${_mg_composer_test} PROPERTIES TIMEOUT 180)
         endif()
     endforeach()
 endif()
@@ -108,31 +108,31 @@ add_test(NAME album.hook_links COMMAND mg_core_tests album_hook_links_check)
 set_tests_properties(album.hook_links PROPERTIES PASS_REGULAR_EXPRESSION "album_hook_links_check: OK" TIMEOUT 300)
 # MG-1590 (CAP-0215 AC-1): composer session statuses match the real save outcome (a failed save never shows saved).
 if(TARGET test_composer_save_status)
-    set_tests_properties(test_composer_save_status PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    set_tests_properties(test_composer_save_status PROPERTIES TIMEOUT 300)
     get_test_property(test_composer_save_status ENVIRONMENT _mg1590_env)
     add_test(NAME backlog.cap_0215.ac01_status_text_matches_outcome COMMAND mg_studio_tests test_composer_save_status)
     set_tests_properties(backlog.cap_0215.ac01_status_text_matches_outcome PROPERTIES
-        ENVIRONMENT "${_mg1590_env}" RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+        ENVIRONMENT "${_mg1590_env}" TIMEOUT 300)
 endif()
 
 # MG-1593 (CAP-0217 AC-1): role tool turns and role tools off on main (mock provider only).
 if(TARGET test_role_tool_option)
-    set_tests_properties(test_role_tool_option PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+    set_tests_properties(test_role_tool_option PROPERTIES TIMEOUT 600)
     get_test_property(test_role_tool_option ENVIRONMENT _mg1593_env)
     add_test(NAME backlog.cap_0217.ac01_port_role_tool_option_main_product COMMAND mg_studio_tests test_role_tool_option)
     set_tests_properties(backlog.cap_0217.ac01_port_role_tool_option_main_product PROPERTIES
-        ENVIRONMENT "${_mg1593_env}" RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+        ENVIRONMENT "${_mg1593_env}" TIMEOUT 600)
 endif()
 
 # MG-1596 (CAP-0218 AC-3): the album loop panel runs the loop offline and its live view matches
 # `studio auto album-status` for the same run (MG_WS names the midigenesis_ws binary; offline only, nothing is sent).
 if(TARGET test_album_loop_panel)
     target_compile_definitions(test_album_loop_panel PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    set_tests_properties(test_album_loop_panel PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    set_tests_properties(test_album_loop_panel PROPERTIES TIMEOUT 900)
     if(TARGET midigenesis_ws)
         get_test_property(test_album_loop_panel ENVIRONMENT _mg1596_env)
         add_test(NAME backlog.cap_0218.ac03_album_loop_panel_live COMMAND mg_studio_tests test_album_loop_panel)
         set_tests_properties(backlog.cap_0218.ac03_album_loop_panel_live PROPERTIES
-            ENVIRONMENT "${_mg1596_env};MG_WS=$<TARGET_FILE:midigenesis_ws>" RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+            ENVIRONMENT "${_mg1596_env};MG_WS=$<TARGET_FILE:midigenesis_ws>" TIMEOUT 900)
     endif()
 endif()

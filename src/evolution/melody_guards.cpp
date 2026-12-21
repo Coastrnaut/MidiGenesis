@@ -203,6 +203,76 @@ GuardReport checkRegionGuards(const Composition& after, const Composition& befor
     return r;
 }
 
+// ---------------- MG-2122 bass guard ----------------
+const std::vector<GuardBand>& defaultBassGuardBands() {
+    static const std::vector<GuardBand> bands = {
+        {"bass_collapse", GuardMeasure::NoteCountRatio, false, 0.5, GuardLevel::Alarm, true, false,
+         "RR07-0014 via CAP-0505 (docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv): guard the evolve search "
+         "against degenerate bass; a regenerated bass region that keeps under half its notes or turns into one repeated pitch "
+         "is flagged (heuristic, mirrors the MG-622 note_count_floor band)"},
+        {"bass_note_floor", GuardMeasure::NoteCountRatio, false, 0.5, GuardLevel::Reject, true, false,
+         "MG-2122 AC-1 (the winner keeps at least half the original bass notes); same floor as the MG-622 note_count_floor band"},
+    };
+    return bands;
+}
+
+std::vector<Note> bassRegionLine(const Track& t, Tick from, Tick to) {
+    std::map<Tick, Note> low;
+    for (const auto& n : t.notes) {
+        if (n.start < from || n.start >= to) continue;
+        auto it = low.find(n.start);
+        if (it == low.end() || n.pitch < it->second.pitch) low[n.start] = n;
+    }
+    std::vector<Note> out;
+    out.reserve(low.size());
+    for (auto& [s, n] : low) out.push_back(n);
+    return out;
+}
+
+BassMeasures measureBassRegion(const Track& after, const Track& before, Tick from, Tick to) {
+    auto distinct = [](const std::vector<Note>& v) {
+        std::vector<int> p;
+        for (const auto& n : v) p.push_back(n.pitch);
+        std::sort(p.begin(), p.end());
+        return static_cast<std::size_t>(std::unique(p.begin(), p.end()) - p.begin());
+    };
+    const auto a = bassRegionLine(after, from, to), b = bassRegionLine(before, from, to);
+    BassMeasures m;
+    m.before = b.size();
+    m.after = a.size();
+    m.distinctBefore = distinct(b);
+    m.distinctAfter = distinct(a);
+    if (m.before > 0) m.ratio = double(m.after) / double(m.before);
+    return m;
+}
+
+GuardReport checkBassRegionGuards(const Composition& after, const Composition& before, const std::vector<GuardRegion>& regions) {
+    GuardReport r;
+    const auto& bands = defaultBassGuardBands();
+    const GuardBand& collapse = bands[0];
+    const GuardBand& floor = bands[1];
+    for (const auto& g : regions) {
+        if (g.track >= after.tracks.size() || g.track >= before.tracks.size() || after.tracks[g.track].role != TrackRole::Bass) continue;
+        const auto m = measureBassRegion(after.tracks[g.track], before.tracks[g.track], g.from, g.to);
+        if (!m.ratio) continue;
+        const double ratio = *m.ratio;
+        if (ratio < floor.bound) {
+            addFinding(r, floor, g.label, ratio);
+            r.findings.back().code = "evolve.guard.bass_note_ratio";  // the melody table's reject codes name the measure
+            r.findings.back().message = g.label + ": bass keeps " + std::to_string(m.after) + " of " + std::to_string(m.before) +
+                                        " notes (ratio " + fmt(ratio) + " below " + fmt(floor.bound) + ", rejected)";
+            addFinding(r, collapse, g.label, ratio);
+            r.findings.back().message = g.label + ": bass collapse, " + std::to_string(m.after) + " of " + std::to_string(m.before) + " notes kept (alarm only)";
+        } else if (m.after >= kMinBassCollapseNotes && m.distinctAfter == 1 && m.distinctBefore >= 2) {
+            addFinding(r, collapse, g.label, 1.0);
+            r.findings.back().bound = 2.0;
+            r.findings.back().message = g.label + ": bass collapse, " + std::to_string(m.after) + " notes on one pitch (was " +
+                                        std::to_string(m.distinctBefore) + " pitches; alarm only)";
+        }
+    }
+    return r;
+}
+
 GuardReport checkSongGuards(const std::vector<analysis::MetricValue>& metrics, const std::vector<GuardBand>& bands) {
     GuardReport r;
     auto known = [&](const char* id) -> std::optional<double> {

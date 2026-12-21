@@ -13,7 +13,7 @@
 - [X] T004 Post requests (display, audit rows) in docs/lab/macos.md
 - [X] T005 Build both macOS trees with warnings as errors
 - [X] T006 Read the whole diff, checking the plain path's draw order is unchanged
-- [ ] T007 Deferred to the owner's final test run: run the test; until then "written, not run"
+- [x] T007 Deferred to the owner's final test run: run the test; until then "written, not run" (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Phase: Wiring (lead 2026-12-12 19:43 EST: done means reachable)
 

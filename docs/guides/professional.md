@@ -450,7 +450,7 @@ box of a new export is pending until a person ticks it.
 drag into a DAW. It works offline and never changes the project: articulation maps and controller lanes are
 applied only to the exported copy.
 
-```
+```text mg-usage
 midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
         [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks]
         [--clips all|NAME,NAME=FIRST-LAST,...]
@@ -627,11 +627,18 @@ Not in the file: articulations (a DAW gets them as keyswitches or controllers wi
 Opt-in: `--song-marks` writes the chords and the role of each part as text events. An import reads them back, other programs
 ignore them.
 
-```text
-midigenesis export song.mgproj --dir out --song-marks
-midigenesis midi-export song.mgproj --dir daw --song-marks
-midigenesis studio export --input song.mgproj --format mid --song-marks --out out
+```console mg-verify host=windows,linux,macos
+$ midigenesis generate --preset ambient --form a:4,b:4 --seed 9 --out song.mid --project song.mgproj
+wrote song.mid bars=8 ...
+$ midigenesis export song.mgproj --dir out --song-marks
+bundle ...Untitled files=...
+$ midigenesis midi-export song.mgproj --dir daw --song-marks
+midi-export ...Untitled stems=...
+$ midigenesis_ws studio export --input song.mgproj --format mid --song-marks --out daw
+ok export revision ...
 ```
+
+The studio command line (`midigenesis_ws studio export`) writes into a folder that already exists.
 
 A chord mark that was damaged is left out and named in the import warnings (`import.chord_text_ignored`). When two marks name
 different roles for a part, neither counts and the role follows the sound, as without marks. The text of an AI mark stays in the
@@ -645,10 +652,12 @@ other signs are not; each is listed. Compressed scores (`.mxl`) are refused: sav
 A note, rest or step with a wrong length is left out and named, and so is a note without a readable octave. The metre of the first
 part holds for the whole song; another metre in a later part is named.
 
-```text
-midigenesis score-check song.mgproj
-score notes=812 kept=805 f1=0.9914
-loss bar 5, part 2 "Pad": C4 at tick 7680 lasts 240 instead of 480 ticks
+```console mg-verify host=windows,linux,macos
+$ midigenesis generate --preset ambient --form a:4,b:4 --seed 9 --out song.mid --project song.mgproj
+wrote song.mid bars=8 ...
+$ midigenesis score-check song.mgproj
+score notes=... kept=... f1=...
+loss bar ..., part ...: ... lasts ... instead of ... ticks
 ```
 
 The command writes the score of the song, reads it back and lists the differences: the first five of every kind in every part and
@@ -784,7 +793,17 @@ Tested by `test_responsive_layout`, `test_focus_traversal` and `test_aux_windows
 the tempo, key and meter at the playhead; **Transport > Loop** (<kbd>Ctrl+L</kbd>) loops. When a button has focus,
 <kbd>Space</kbd> presses the button instead.
 
-Tested by `test_global_transport`, `test_transport_state` and `core.shell_transport`.
+When a note audition or a candidate audition takes the transport, the part that was playing stops where its playhead
+is at that moment, also inside the release tail that rings on for a second after the song's last note; the tail is not
+played out, and the audition starts from its beginning (MG-2549).
+
+Tested by `test_global_transport`, `test_transport_state` and `core.shell_transport`. The cut point is tested by `test_transport_release_tail`.
+
+**Transport > MIDI devices...** chooses the MIDI input and output. With both connected, **Check loopback** sends 64
+test notes (channel 16) to the output and counts what comes back on the input: received, lost, reordered, late (over
+20 ms) and the 95th-percentile delay, ending in `loopback OK`, `loopback SLOW` or `loopback FAILED`. Wire the output to
+the input first (a cable or a virtual loopback port). The check refuses while the output plays or a recording runs,
+opens no other device and never changes the song (MG-2554; tested on mock ports by `test_midi_loopback_check`).
 
 ### Piano roll
 
@@ -1180,11 +1199,18 @@ A lane layout is a small file that names the tracks of your DAW set: number, nam
 song exported with the same layout arrives on the same tracks in the same order, so one saved set with its instruments
 serves a whole album. Everything here works offline and never changes a song.
 
-```text
-midigenesis lanes list
-midigenesis lanes copy industrial-26 --out my-set.json --name my-set
-midigenesis lanes export song.mid --layout my-set.json --out "song lanes.mid"
-midigenesis lanes export song.mid --layout my-set.json --dir exports --name song
+```console mg-verify host=windows,linux,macos
+$ midigenesis generate --preset ambient --form a:4,b:4 --seed 9 --out song.mid --project song.mgproj
+wrote song.mid bars=8 ...
+$ midigenesis lanes list
+industrial-26...
+general-14...
+$ midigenesis lanes copy industrial-26 --out my-set.json --name my-set
+wrote my-set.json name=my-set lanes=26
+$ midigenesis lanes export song.mid --layout my-set.json --out "song lanes.mid"
+lanes-export song lanes.mid layout=my-set ...
+$ midigenesis lanes export song.mid --layout my-set.json --dir exports --name song
+lanes-export ...song layout=my-set ...
 ```
 
 | Shipped layout | Lanes |
@@ -1240,8 +1266,18 @@ checklist with your set.
 
 ### A whole album
 
-```text
-midigenesis lanes album 01.mgproj 02.mgproj 03.mgproj --layout my-set.json --dir out/album --report out/album/lanes.json
+```console mg-verify host=windows,linux,macos
+$ midigenesis generate --preset ambient --form a:4 --seed 1 --out 01.mid --project 01.mgproj
+wrote 01.mid ...
+$ midigenesis generate --preset ambient --form a:4 --seed 2 --out 02.mid --project 02.mgproj
+wrote 02.mid ...
+$ midigenesis generate --preset ambient --form a:4 --seed 3 --out 03.mid --project 03.mgproj
+wrote 03.mid ...
+$ midigenesis lanes copy industrial-26 --out my-set.json --name my-set
+wrote my-set.json name=my-set lanes=26
+$ midigenesis lanes album 01.mgproj 02.mgproj 03.mgproj --layout my-set.json --dir album --report album/lanes.json
+01 Untitled.mid tracks=26 ...
+lanes-album album layout=my-set songs=3 lanes=26
 ```
 
 writes `01 Title.mid`, `02 Title.mid` and so on. Every file has every lane, also the empty ones, so one DAW set with your
@@ -1256,7 +1292,7 @@ A part goes to the lane of its name, then to a free lane that suits its sound. S
 song and have it taken in the next. The command prints one line for each such name, and `--assign` puts it on one lane in
 every song:
 
-```text
+```text mg-usage
 "Glow": lane 17 in song 01, own track in song 03
 midigenesis lanes album ... --assign "Glow=18"
 ```
@@ -1270,22 +1306,34 @@ change the album.
 
 ### Changing a layout
 
-```text
-midigenesis lanes show my-set.json
-midigenesis lanes set my-set.json --lane 12 --name "Left guitar" --words "gtr l,guitar left"
-midigenesis lanes set my-set.json --lane 27 --name "Voice guide" --words "voice line,vox"
-midigenesis lanes remove my-set.json --lane 25
-midigenesis lanes check my-set.json
+```console mg-verify host=windows,linux,macos
+$ midigenesis lanes copy industrial-26 --out my-set.json --name my-set
+wrote my-set.json name=my-set lanes=26
+$ midigenesis lanes show my-set.json
+...
+$ midigenesis lanes set my-set.json --lane 12 --name "Left guitar" --words "gtr l,guitar left"
+changed lane 12 in my-set.json lanes=26
+$ midigenesis lanes set my-set.json --lane 27 --name "Voice guide" --words "voice line,vox"
+added lane 27 in my-set.json lanes=27
+$ midigenesis lanes remove my-set.json --lane 25
+removed lane 25 in my-set.json lanes=26
+$ midigenesis lanes check my-set.json
+valid my-set lanes=26 warnings=0
 ```
 
 ### Notes that fit the instrument
 
 Three settings of a lane belong to the instrument you put there. They apply to the exported file only.
 
-```text
-midigenesis lanes set my-set.json --lane 1 --map 36=24,35=24
-midigenesis lanes set my-set.json --lane 12 --range C1-E5
-midigenesis lanes set my-set.json --lane 12 --switches "C0::Palm mute:mute,D0:normal:Open"
+```console mg-verify host=windows,linux,macos
+$ midigenesis lanes copy industrial-26 --out my-set.json --name my-set
+wrote my-set.json name=my-set lanes=26
+$ midigenesis lanes set my-set.json --lane 1 --map 36=24,35=24
+changed lane 1 in my-set.json lanes=26
+$ midigenesis lanes set my-set.json --lane 12 --range C1-E5
+changed lane 12 in my-set.json lanes=26
+$ midigenesis lanes set my-set.json --lane 12 --switches "C0::Palm mute:mute,D0:normal:Open"
+changed lane 12 in my-set.json lanes=26
 ```
 
 - `--map` moves keys: the kick on key 36 is written on key 24. The shipped layouts use the General MIDI drum keys; look up

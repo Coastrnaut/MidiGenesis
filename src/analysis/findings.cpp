@@ -267,6 +267,38 @@ void registerRoleCheck(const FindingRequest& q, const Composition& c, std::vecto
             }
         if (range) {
             const std::string want = std::to_string(range->low) + ".." + std::to_string(range->high);
+            // MG-1054 amendment 001 (CX013-0021): one advisory summary per ranged track with notes: the actual lowest and
+            // highest pitch and the share of sounding time (note ticks) inside the requested range. The per-note hard
+            // findings below still decide the failure.
+            if (!t.notes.empty()) {
+                int lowest = 127, highest = 0, inside = 0;
+                Tick s = t.notes.front().start, e = 0;
+                std::int64_t ticks = 0, ticksIn = 0;
+                for (const auto& n : t.notes) {
+                    lowest = std::min(lowest, n.pitch);
+                    highest = std::max(highest, n.pitch);
+                    s = std::min(s, n.start);
+                    e = std::max(e, n.end());
+                    ticks += n.duration;
+                    const bool in = n.pitch >= range->low && n.pitch <= range->high;
+                    inside += in ? 1 : 0;
+                    ticksIn += in ? n.duration : 0;
+                }
+                const bool all = inside == static_cast<int>(t.notes.size());
+                const double share = ticks > 0 ? static_cast<double>(ticksIn) / static_cast<double>(ticks) : (all ? 1.0 : 0.0);
+                Finding sum = make("register.range_summary", FindingSeverity::Advisory, all ? FindingStatus::Met : FindingStatus::Violated, want,
+                                   std::to_string(lowest) + ".." + std::to_string(highest), "notes", locateNotes(c, track, {}, s, e),
+                                   roleName(t.role) + " actual range " + pitchText(lowest) + " to " + pitchText(highest) + ", " +
+                                       numText(round6(share * 100.0)) + "% of note time inside the requested range " + want);
+                sum.extra["low"] = Json(lowest);
+                sum.extra["high"] = Json(highest);
+                sum.extra["notes"] = Json(static_cast<std::int64_t>(t.notes.size()));
+                sum.extra["notes_in_range"] = Json(inside);
+                sum.extra["ticks"] = Json(ticks);
+                sum.extra["ticks_in_range"] = Json(ticksIn);
+                sum.extra["time_in_range"] = Json(round6(share));
+                check.push_back(std::move(sum));
+            }
             for (const auto& n : t.notes) {
                 if (n.pitch >= range->low && n.pitch <= range->high) continue;
                 check.push_back(make("register.out_of_range", FindingSeverity::Hard, FindingStatus::Violated, want, pitchText(n.pitch), "notes",

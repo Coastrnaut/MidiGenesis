@@ -1937,7 +1937,8 @@
         "control:MidiDevicesDialog/midiInputDevice",
         "control:MidiDevicesDialog/midiRefresh",
         "control:MidiDevicesDialog/QPushButton:Close",
-        "control:MidiDevicesDialog/midiOutputDevice"
+        "control:MidiDevicesDialog/midiOutputDevice",
+        "control:MidiDevicesDialog/midiCheckLoopback"
       ]
     },
     {
@@ -6251,6 +6252,21 @@
       "focusable": true
     },
     {
+      "id": "control:MidiDevicesDialog/midiCheckLoopback",
+      "owner": "dialog:MidiDevicesDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Check loopback",
+      "tool_tip": "Send test notes to the output and count what comes back on the input",
+      "accessible_name": "",
+      "spoken_name": "Check loopback",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:KeyboardReferenceDialog/keyboardReferenceSearch",
       "owner": "dialog:KeyboardReferenceDialog",
       "type": "QLineEdit",
@@ -6746,7 +6762,7 @@
     "menus": 10,
     "actions": 86,
     "docks": 16,
-    "controls": 236,
+    "controls": 237,
     "dialogs": 66
   }
 }

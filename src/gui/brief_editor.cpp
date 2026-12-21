@@ -22,6 +22,7 @@
 #include <cmath>
 #include <set>
 
+#include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/workspace/envelope.h"
 
@@ -542,6 +543,7 @@ bool ProofEPanel::write() {
         lines << tr("Tempo %1 BPM, %2 sections, %3 tracks.").arg(num(b.tempo)).arg(offline_->song.sections.size()).arg(offline_->song.tracks.size());
         if (plan.value().notes.empty()) lines << tr("Brief mismatches: none known.");
         for (const auto& n : plan.value().notes) lines << tr("Brief mismatch: %1").arg(q(n));
+        for (const auto& f : shell::fallbackNoticeLines(report)) lines << q(f);  // MG-1696 AC-1: never a silent fallback
         result_->setPlainText(lines.join('\n'));
         setStatus(tr("No AI connected, so Write used the local engines offline (announced; 0 calls). Apply keeps it, Discard drops it."));
         updateButtons();

@@ -327,6 +327,12 @@ const std::vector<std::pair<std::string, Method>>& methods() {
                                                                     : sm::WilcoxonAlgorithm::Auto,
                                                 o.tiesOrdinal);
          }},
+        {"rank_biserial",  // MG-1919
+         [](const JValue& a, const Options&) {
+             const std::string zm = textArg(a, "zero_method", "wilcox");
+             if (zm != "wilcox" && zm != "pratt") throw Refusal("zero_method", "not wilcox or pratt");
+             return sm::rankBiserial(diffsArg(a), zm == "pratt" ? sm::ZeroRule::Pratt : sm::ZeroRule::Wilcox);
+         }},
         {"sign_test", [](const JValue& a, const Options&) { return sm::signTest(diffsArg(a)); }},
         {"hodges_lehmann", [](const JValue& a, const Options&) { return sm::hodgesLehmann(diffsArg(a)); }},
         {"hodges_lehmann_ci",

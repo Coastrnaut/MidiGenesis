@@ -8,6 +8,7 @@
 //   lab_tool seed-sensitive ROOT              CTest catalog.lab_seed_sensitive: seed sensitivity (MG-1262)
 //   lab_tool raw-semitones ROOT               CTest catalog.lab_raw_semitones: raw semitones beside the band (MG-1265)
 //   lab_tool band-scope ROOT                  CTest catalog.lab_band_scope: whole-piece band scope warning (MG-1272)
+//   lab_tool role-guard ROOT                  CTest backlog.cap_0510b.ac01_role_guarded_diverse_shortlist (MG-2132)
 // Exit 0 ok, 1 check failure, 2 usage, 3 I/O.
 #include "mg_test_main.h"
 #include <algorithm>
@@ -21,6 +22,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -664,6 +666,136 @@ int cmdBandScope(int argc, char** argv) {
     if (!scopeProblems(everyRun, cycles).empty()) ++planted; else problems.push_back("planted 'warn on every run' rule not detected");
     return finish("band-scope", problems, "c01 lead, c02 bass, c03 drums warned; c04 and whole song silent; " + std::to_string(planted) + " planted defects detected");
 }
+
+// ---------------- role-guard (MG-2132) ----------------
+// Independent reading of a report: fill or groove by the words of the strategy id; within-class ranks; shortlist
+// strategy/value pairs; dead zones regrouped from the candidates' provenance.
+bool fillWord(const std::string& id) {
+    std::stringstream ss(id);
+    std::string w;
+    while (std::getline(ss, w, '_'))
+        if (w == "fill" || w == "fills") return true;
+    return false;
+}
+std::vector<std::string> roleGuardProblems(const LabReport& r, bool wantBoth, bool wantDeadZone) {
+    std::vector<std::string> p;
+    const std::string pre = r.brief + ": ";
+    std::vector<const LabCandidate*> drums;
+    for (const auto& c : r.candidates)
+        if (c.status == CandidateStatus::Valid && c.role == TrackRole::Drums) drums.push_back(&c);
+    const bool fills = std::any_of(drums.begin(), drums.end(), [](const LabCandidate* c) { return fillWord(c->strategy); });
+    const bool grooves = std::any_of(drums.begin(), drums.end(), [](const LabCandidate* c) { return !fillWord(c->strategy); });
+    if (fills && grooves) {
+        std::map<std::string, std::vector<std::size_t>> ranks;
+        for (const auto* c : drums) {
+            const std::string want = fillWord(c->strategy) ? "drum_fill" : "drum_groove";
+            if (c->rankClass != want) p.push_back(pre + c->id + " class '" + c->rankClass + "', expected " + want);
+            ranks[want].push_back(c->rank);
+        }
+        for (auto& [cls, rs] : ranks) {
+            std::sort(rs.begin(), rs.end());
+            for (std::size_t i = 0; i < rs.size(); ++i)
+                if (rs[i] != i + 1) { p.push_back(pre + cls + " ranks are not 1.." + std::to_string(rs.size()) + " (fills ranked against grooves)"); break; }
+        }
+        if (wantBoth) {
+            bool sf = false, sg = false;
+            for (const auto& id : r.shortlist)
+                if (const LabCandidate* c = r.candidate(id); c && c->role == TrackRole::Drums) (fillWord(c->strategy) ? sf : sg) = true;
+            if (!sf || !sg) p.push_back(pre + "shortlist lacks a fill or a groove");
+        }
+    } else if (wantBoth) {
+        p.push_back(pre + "cycle holds no fills and grooves");
+    }
+    for (std::size_t i = 0; i < r.shortlist.size(); ++i)
+        for (std::size_t j = i + 1; j < r.shortlist.size(); ++j) {
+            const LabCandidate* a = r.candidate(r.shortlist[i]);
+            const LabCandidate* b = r.candidate(r.shortlist[j]);
+            if (a && b && a->strategy == b->strategy && a->metricValues == b->metricValues)
+                p.push_back(pre + "shortlist holds " + a->id + " and " + b->id + " of " + a->strategy + " with equal values");
+        }
+    // Dead zones regrouped: (strategy, role, seed, fingerprint) groups of 2+ valid candidates with different params.
+    std::map<std::string, std::vector<const LabCandidate*>> groups;
+    for (const auto& c : r.candidates)
+        if (c.status == CandidateStatus::Valid)
+            groups[c.strategy + "|" + roleName(c.role) + "|" + std::to_string(c.seed) + "|" + c.fingerprint].push_back(&c);
+    std::set<std::string> expected, reported;
+    for (const auto& [k, g] : groups) {
+        if (g.size() < 2) continue;
+        bool differ = false;
+        for (const auto* c : g) differ = differ || c->params != g.front()->params;
+        if (!differ) continue;
+        std::string ids;
+        for (const auto* c : g) ids += c->id + ",";
+        expected.insert(g.front()->strategy + ":" + std::to_string(g.front()->seed) + ":" + ids);
+    }
+    for (const auto& z : r.deadZones) {
+        std::string ids;
+        for (const auto& id : z.candidates) ids += id + ",";
+        reported.insert(z.strategy + ":" + std::to_string(z.seed) + ":" + ids);
+        if (z.params.empty()) p.push_back(pre + "dead zone of " + z.strategy + " names no parameter");
+    }
+    if (expected != reported) p.push_back(pre + "dead zones differ from the regrouped candidates (" + std::to_string(expected.size()) + " expected, " + std::to_string(reported.size()) + " reported)");
+    if (wantDeadZone && expected.empty()) p.push_back(pre + "no dead zone found");
+    return p;
+}
+
+int cmdRoleGuard(int argc, char** argv) {
+    if (argc != 3) return 2;
+    const fsys::path root = pathFromUtf8(argv[2]);
+    std::vector<std::string> problems;
+    auto c03 = replayCycle(root, "c03");
+    auto c08 = replayCycle(root, "c08");
+    if (!c03 || !c08) { std::printf("FAIL replay of c03 or c08\n"); return 1; }
+    for (auto& s : roleGuardProblems(c03.value(), false, true)) problems.push_back(s);
+    for (auto& s : roleGuardProblems(c08.value(), true, false)) problems.push_back(s);
+    bool c03Zone = false;
+    for (const auto& z : c03.value().deadZones) c03Zone = c03Zone || z.strategy == "drums_ambient_pulse";
+    if (!c03Zone) problems.push_back("c03: no dead zone for drums_ambient_pulse");
+    // Every committed report: no strategy holds two slots with equal values.
+    std::size_t cycles = 0;
+    for (const auto& dir : cycleDirs(root)) {
+        auto b = loadBrief(dir / "brief.json");
+        if (!b) continue;
+        auto r = runLabCycle(b.value());
+        if (!r) { problems.push_back(dir.filename().string() + ": run failed"); continue; }
+        ++cycles;
+        for (std::size_t i = 0; i < r.value().shortlist.size(); ++i)
+            for (std::size_t j = i + 1; j < r.value().shortlist.size(); ++j) {
+                const LabCandidate* a = r.value().candidate(r.value().shortlist[i]);
+                const LabCandidate* bb = r.value().candidate(r.value().shortlist[j]);
+                if (a && bb && a->strategy == bb->strategy && a->metricValues == bb->metricValues)
+                    problems.push_back(r.value().brief + ": equal-valued entries of " + a->strategy);
+            }
+    }
+    // Planted reports.
+    int refused = 0;
+    {   // 1. fills ranked against grooves: drum ranks renumbered jointly.
+        LabReport bad = c08.value();
+        std::vector<LabCandidate*> drums;
+        for (auto& c : bad.candidates) if (c.status == CandidateStatus::Valid && c.role == TrackRole::Drums) drums.push_back(&c);
+        std::stable_sort(drums.begin(), drums.end(), [](const LabCandidate* a, const LabCandidate* b) { return a->rank < b->rank; });
+        for (std::size_t i = 0; i < drums.size(); ++i) drums[i]->rank = i + 1;
+        if (!roleGuardProblems(bad, true, false).empty()) ++refused; else problems.push_back("planted joint ranking not refused");
+    }
+    {   // 2. one strategy fills three slots with equal values.
+        LabReport bad = c08.value();
+        std::map<std::string, std::vector<LabCandidate*>> by;
+        for (auto& c : bad.candidates) if (c.status == CandidateStatus::Valid) by[c.strategy].push_back(&c);
+        for (auto& [s, cs] : by)
+            if (cs.size() >= 3) {
+                bad.shortlist.clear();
+                for (int k = 0; k < 3; ++k) { cs[k]->metricValues = cs[0]->metricValues; bad.shortlist.push_back(cs[k]->id); }
+                break;
+            }
+        if (!roleGuardProblems(bad, false, false).empty()) ++refused; else problems.push_back("planted three equal slots not refused");
+    }
+    {   // 3. a dead zone dropped.
+        LabReport bad = c03.value();
+        bad.deadZones.clear();
+        if (!roleGuardProblems(bad, false, true).empty()) ++refused; else problems.push_back("planted dropped dead zone not refused");
+    }
+    return finish("role-guard", problems, std::to_string(cycles) + " cycles checked, " + std::to_string(refused) + "/3 planted reports refused, 0 problems");
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(lab_tool, int argc, char** argv) {
@@ -679,6 +811,7 @@ MG_TEST_MAIN_ARGS(lab_tool, int argc, char** argv) {
         if (cmd == "seed-sensitive") return cmdSeedSensitive(argc, argv);
         if (cmd == "raw-semitones") return cmdRawSemitones(argc, argv);
         if (cmd == "band-scope") return cmdBandScope(argc, argv);
+        if (cmd == "role-guard") return cmdRoleGuard(argc, argv);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "error: %s\n", e.what());
         return 1;

@@ -77,11 +77,15 @@ src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(p.begin(), p.end(
 src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
 src/analysis/metric_voice_findings.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
 src/analysis/originality_screen.cpp	1	open-tie	MG-3466: two source tracks or song tracks of one name with the same overlap differ in run and passage	std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
+src/analysis/originality_screen.cpp	1	not-output	looked up by key only, never walked; each list is filled in index order	std::unordered_map<std::string, std::vector<std::size_t>> index;
 src/analysis/paraphrase_audit.cpp	1	values	names or ids (text)	std::sort(out.begin(), out.end());
 src/analysis/playing_report.cpp	1	values	numbers above 0	std::sort(gates.begin(), gates.end());
 src/analysis/ranking.cpp	1	total	the candidate id decides last, and duplicate ids are refused	std::sort(idx.begin(), idx.end(), [&](std::size_t a, std::size_t b) {
 src/analysis/ranking.cpp	2	total	the candidate id decides last, and duplicate ids are refused	std::sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
 src/analysis/ranking.cpp	1	total	the candidate id decides last, and duplicate ids are refused	std::sort(sorted.begin(), sorted.end(), [](const RankedCandidate& a, const RankedCandidate& b) {
+src/analysis/reference_guard.cpp	2	values	whole (start, pitch) pairs	std::sort(k.begin(), k.end());
+src/analysis/reference_guard.cpp	1	values	the hashed block holds pitch, start and duration, all compared	std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
+src/analysis/reference_guard.cpp	1	not-output	membership test only, never walked	std::unordered_set<std::string> windows;                 // 16-note window keys over every non-drum track
 src/analysis/rhythm_relationship.cpp	1	total	the note id decides last and is unique in a song	std::sort(list.begin(), list.end(), [](const Note* a, const Note* b) { return a->start != b->start ? a->start < b->start : a->id < b->id; });
 src/analysis/smf_view.cpp	1	values	compares every member of the metre	std::sort(ms.begin(), ms.end());
 src/analysis/smf_view.cpp	1	values	compares every member of the note	std::sort(v.notes.begin(), v.notes.end());
@@ -111,6 +115,7 @@ src/core/region_locks.cpp	1	total	the number in the lock id is unique; a duplica
 src/core/validate.cpp	1	values	whole numbers	std::sort(all.begin(), all.end());
 src/evolution/diversity_search.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::partial_sort(dist.begin(), dist.begin() + static_cast<std::ptrdiff_t>(k), dist.end());
 src/evolution/lab_commands.cpp	1	open-tie	MG-3466: of two notes with one onset and pitch the first is kept, and their durations may differ	std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch > b.pitch; });
+src/evolution/melody_guards.cpp	1	values	whole numbers	std::sort(p.begin(), p.end());
 src/evolution/mutation_catalog.cpp	1	values	whole numbers	std::sort(rep.addedNotes.begin(), rep.addedNotes.end());
 src/evolution/mutation_catalog.cpp	1	values	whole numbers	std::sort(rep.changedNotes.begin(), rep.changedNotes.end());
 src/evolution/mutation_catalog.cpp	1	values	whole numbers	std::sort(rep.removedNotes.begin(), rep.removedNotes.end());
@@ -130,7 +135,9 @@ src/generators/catalog_metadata.cpp	1	total	strategy ids are unique in the regis
 src/generators/catalog_metadata.cpp	1	values	names or ids (text)	std::sort(c.disabled.begin(), c.disabled.end());
 src/generators/counterpoint_expansion.cpp	2	values	pairs compared by both members	std::sort(cands.begin(), cands.end());
 src/generators/discovery_lab.cpp	1	total	a strategy id enters the list once	std::sort(out.begin(), out.end(), [](const Pick& x, const Pick& y) { return x.strategy < y.strategy; });
-src/generators/discovery_lab.cpp	1	total	every valid candidate has its own rank	std::sort(ranked.begin(), ranked.end(), [](const LabCandidate* a, const LabCandidate* b) { return a->rank < b->rank; });
+src/generators/discovery_lab.cpp	1	total	the candidate id decides last and is unique in a cycle	std::sort(ranked.begin(), ranked.end(), [](const LabCandidate* a, const LabCandidate* b) {
+src/generators/edit.cpp	1	values	whole numbers	std::sort(entry.crossingKept.begin(), entry.crossingKept.end());
+src/generators/edit.cpp	1	values	strings: equal names are the same value	std::sort(ids.begin(), ids.end());
 src/generators/edit.cpp	1	values	whole numbers	std::sort(now.begin(), now.end());
 src/generators/edit.cpp	1	values	whole numbers	std::sort(old.begin(), old.end());
 src/generators/edit.cpp	1	values	every field of the note: start, duration, pitch, velocity	std::sort(r.begin(), r.end());
@@ -213,6 +220,7 @@ src/mgl/roundtrip_check.cpp	1	total	one entry per set name	std::sort(rep.sets.be
 src/mgl/semantic.cpp	1	values	declaration indexes	std::priority_queue<std::size_t, std::vector<std::size_t>, std::greater<>> ready;
 src/mgl/timeline.cpp	1	total	a second meter at one bar is refused	std::sort(segs.begin(), segs.end(), [](const MeterSegment& a, const MeterSegment& b) { return a.startBar < b.startBar; });
 src/mgl/timeline.cpp	1	values	pairs compared by both members	std::sort(tempos.begin(), tempos.end());
+src/midi/loopback_check.cpp	1	values	whole numbers	std::sort(delays.begin(), delays.end());
 src/midi/smf_doc.cpp	1	values	compares every member of the event	std::sort(ev.begin(), ev.end(), [](const Ev& x, const Ev& y) { return std::tie(x.tick, x.order, x.data) < std::tie(y.tick, y.order, y.data); });
 src/midi/smf_doc.cpp	1	values	compares every member of the note	std::sort(out.begin(), out.end());
 src/theory/checkers_harmony.cpp	1	values	names or ids (text)	std::sort(flags.begin(), flags.end());

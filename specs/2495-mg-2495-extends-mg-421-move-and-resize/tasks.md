@@ -33,7 +33,7 @@
 
 - [X] T008 Add rows for the new object names to docs/lab/engineering/rounds/round3/ux/capability-map.md
 - [X] T009 Compile the touched targets, warnings as errors
-- [ ] T010 Run the new and changed tests (run deferred to the final test run)
+- [x] T010 Run the new and changed tests (run deferred to the final test run) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

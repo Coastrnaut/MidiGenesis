@@ -1,6 +1,8 @@
 // Candidate browser (MG-497). See include/midigenesis/orchestration/candidate_browser.h.
 #include "midigenesis/orchestration/candidate_browser.h"
 
+#include "midigenesis/orchestration/candidate_annotations.h"
+
 #include <algorithm>
 #include <map>
 #include <set>
@@ -70,6 +72,8 @@ std::string CandidateRow::text() const {
     if (baseMoved && status != CandidateStatus::Stale) t += " The song has changed since it was prepared.";
     t += " Branch " + branch + "; candidate branch " + candidateBranch + ".";
     t += " Changes: " + std::to_string(added) + " added, " + std::to_string(removed) + " removed, " + std::to_string(modified) + " modified.";
+    for (std::size_t i = 0; i < tags.size(); ++i) t += (i ? ", " : " Tags: ") + tags[i];
+    if (!tags.empty()) t += ".";
     t += " Source: " + (mock ? std::string("scripted test result (mock), ") : std::string()) + "profile " + providerProfile +
          (model.empty() ? "" : ", model " + model) + ".";
     t += " Stored " + ws::formatUtc(createdAt) + ".";
@@ -82,17 +86,19 @@ bool CandidateFilter::matches(const CandidateRow& r) const {
     if (section && r.section != *section) return false;
     if (provider && r.providerProfile != *provider) return false;
     if (status && r.status != *status) return false;
+    if (tag && std::find(r.tags.begin(), r.tags.end(), *tag) == r.tags.end()) return false;
     return true;
 }
 
 CandidateFacets CandidateBrowser::facets() const {
-    std::set<std::string> t, b, s, p;
+    std::set<std::string> t, b, s, p, g;
     std::set<int> st;
     for (const auto& r : rows) {
         t.insert(r.task.str());
         b.insert(r.branch);
         s.insert(r.section);
         p.insert(r.providerProfile);
+        g.insert(r.tags.begin(), r.tags.end());
         st.insert(static_cast<int>(r.status));
     }
     CandidateFacets f;
@@ -100,6 +106,7 @@ CandidateFacets CandidateBrowser::facets() const {
     f.branches.assign(b.begin(), b.end());
     f.sections.assign(s.begin(), s.end());
     f.providers.assign(p.begin(), p.end());
+    f.tags.assign(g.begin(), g.end());
     for (int v : st) f.statuses.push_back(static_cast<CandidateStatus>(v));
     return f;
 }
@@ -117,6 +124,7 @@ Result<CandidateBrowser> browseCandidates(ws::WorkspaceService& song, SessionSer
     using R = Result<CandidateBrowser>;
     // 1. Every candidate event and record, oldest first, in one read transaction.
     std::vector<Stored> stored;
+    std::set<std::string> annotated;  // tasks with candidate notes
     {
         auto rd = song.store().read();
         if (!rd.ok()) return rd.error();
@@ -125,6 +133,7 @@ Result<CandidateBrowser> browseCandidates(ws::WorkspaceService& song, SessionSer
         const auto& list = evs.value();
         std::set<std::string> seen;
         for (auto it = list.rbegin(); it != list.rend(); ++it) {
+            if (it->kind == kAnnotationEvent && it->subject) annotated.insert(*it->subject);
             if (it->kind != kCandidateStoredEvent) continue;
             auto payload = Json::parse(it->payload);
             if (!payload.ok() || !payload.value()["record"].isString()) return R::fail("cand.record", "a candidate event is malformed");
@@ -141,6 +150,19 @@ Result<CandidateBrowser> browseCandidates(ws::WorkspaceService& song, SessionSer
         }
     }
     CandidateBrowser out;
+    // MG-2542: the tags of the person's latest notes, read once per task that has notes.
+    std::map<std::string, std::vector<std::string>> tagsOf;  // candidate -> tags
+    std::set<std::string> asked;
+    for (const auto& s : stored) {
+        const std::string task = s.record.task.str();
+        if (!annotated.count(task) || !asked.insert(task).second) continue;
+        auto notes = taskAnnotations(song, s.record.task);
+        if (!notes.ok()) {
+            out.notes.push_back("the notes of task " + task + " could not be read (" + notes.error().code + "); its candidates are listed without tags");
+            continue;
+        }
+        for (const auto& a : notes.value()) tagsOf[a.candidate] = a.content.tags;
+    }
     // 2. Sessions, their tasks and decisions.
     struct TaskInfo {
         const SessionTaskView* task = nullptr;
@@ -196,6 +218,7 @@ Result<CandidateBrowser> browseCandidates(ws::WorkspaceService& song, SessionSer
         const auto& rec = s.record;
         CandidateRow row;
         row.candidate = s.hash;
+        if (auto g = tagsOf.find(s.hash); g != tagsOf.end()) row.tags = g->second;
         row.task = rec.task;
         row.candidateBranch = rec.candidateBranch;
         row.role = rec.provenance.role;

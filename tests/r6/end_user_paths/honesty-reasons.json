@@ -3,6 +3,20 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "preset-job-limits-mg1742",
+      "programs": [
+        "preset_job_limits_test.cmake"
+      ],
+      "reason": "MG-1742 agent job limits in CMakePresets.json. Every agent preset without the 8-job limit, an unknown inherited preset, no agent preset, or a planted copy that is not refused is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "packaged-start-smoke-mg1734",
+      "programs": [
+        "cap0270-packaged-start-smoke.cmake"
+      ],
+      "reason": "MG-1734 packaged CLI and studio start smoke on a planted package. Every failed check (launch-plan lines, zip launch exit, launch report, start-log PATH, planted loader error and CLI failure reported) is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "fault-recovery-tally-mg1938",
       "programs": [
         "fault_tally.cmake"
@@ -739,6 +753,13 @@
       "reason": "MG-2112 backlog.cap_0497 ac01 (MODE=locked) and ac03 (MODE=bend) driver on midigenesis midi-export. Every check (exit codes, the refusal code and message, no file written, the bend back to centre read back through the product import) is a ps_check of tests/cmake/production_song.cmake, which stops at once with message(FATAL_ERROR) on the first failure, and an unknown MODE is a FATAL_ERROR too; the OK line is the script's last line, printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "mg-1860-studio-action-audit-relabel",
+      "programs": [
+        "cap_0342_ac01.cmake"
+      ],
+      "reason": "MG-1860 backlog.cap_0342.ac01 driver on mg_repo_check studio-action-audit. It checks the real audit's exit code and summary and the committed audit's rows, then the planted scratch copy's exit code and both defect lines; every failed check stops at once with message(FATAL_ERROR), and the OK line is the script's last line, printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "batch-1220-export-album-drivers",
       "programs": [
         "export_studio_production.cmake",
@@ -863,6 +884,27 @@
         "tension_rank.cmake"
       ],
       "reason": "MG-1439 tension rank driver (backlog.cap_0126.ac01): a failed core check calls message(FATAL_ERROR); every other check counts a failure, and a non-zero count calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-b)."
+    },
+    {
+      "id": "evidence-backup-mg1807",
+      "programs": [
+        "backup.cmake"
+      ],
+      "reason": "MG-1807 copy-only backup driver (backlog.cap_0310.ac01): every failed check calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
+    },
+    {
+      "id": "bench-edit-latency-mg1814",
+      "programs": [
+        "edit_latency_check.cmake"
+      ],
+      "reason": "MG-1814 bench edit latency driver (backlog.cap_0315.ac01): every failed check calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
+    },
+    {
+      "id": "perf-edit-growth-mg2561",
+      "programs": [
+        "edit_growth_check.cmake"
+      ],
+      "reason": "MG-2561 edit growth and claim driver (backlog.r8_288.ac01 and ac02): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
     }
   ]
 }

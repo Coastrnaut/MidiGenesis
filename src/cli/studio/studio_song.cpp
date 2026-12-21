@@ -355,6 +355,17 @@ R cmdSongCreate(Invocation& inv) {
         if (attemptCount > 1 && untilIdx < stepIndex("generate"))
             return fail("studio.usage.attempts", "--attempts makes the song several times at generate; use --until generate or approve; nothing was saved");
     }
+    // MG-3793: --plan-prompt N picks the planner's prompt version; it shapes a request, so it needs a provider.
+    orch::PlanPromptOptions promptOptions;
+    const bool choosesPrompt = !prm["plan_prompt"].isNull();
+    if (choosesPrompt) {
+        if (!prm["plan_prompt"].isNumber() || !orch::isPlanPromptVersion(prm["plan_prompt"].asInt()))
+            return fail("studio.usage.plan_prompt", "--plan-prompt must be a whole number from 1 to " + std::to_string(orch::kPlanPromptVersionRanges) +
+                                                        "; nothing was saved or sent");
+        if (spec == "offline")
+            return fail("studio.usage.plan_prompt", "--plan-prompt changes the request to a model; add --provider (the offline planner reads no prompt); nothing was saved");
+        promptOptions.version = static_cast<int>(prm["plan_prompt"].asInt());
+    }
     // MG-1279: --accept-plan-value FIELD (repeatable): take the plan's value for exactly the named conflict fields.
     // Checked before anything is saved or sent; an unknown name is refused, naming it.
     std::vector<std::string> accept;
@@ -404,10 +415,13 @@ R cmdSongCreate(Invocation& inv) {
     if (!accept.empty() && reachedBefore >= 3)
         return fail("studio.usage.accept_plan_value", "the plan of " + draft + " was already adopted with its recorded decisions (see studio song status); "
                                                       "--accept-plan-value cannot change it; nothing was changed");
+    if (choosesPrompt && reachedBefore >= 1)
+        return fail("studio.usage.plan_prompt", "the plan of " + draft + " was already made; --plan-prompt cannot change it; nothing was changed");
 
     const orch::PlanDraft base = baseDraft(in);
     Json out = Json::object();
     out["draft"] = draft;
+    if (choosesPrompt) out["plan_prompt"] = promptOptions.version;  // MG-3793
     out["brief_sha256"] = briefHash;
     out["brief_file"] = Json::object();
     out["brief_file"]["file"] = in.file;
@@ -467,6 +481,7 @@ R cmdSongCreate(Invocation& inv) {
 
     ws::IdGenerator& ids = inv.ids ? *inv.ids : ws::processIdGenerator();
     orch::SongSessionPlanner planner(svc, ids, inv.now ? orch::SongSessionPlanner::Clock(inv.now) : orch::SongSessionPlanner::Clock());
+    planner.setPromptOptions(promptOptions);
 
     // ---- 1. brief: saved before anything is asked ----
     if (reachedBefore < 0) {
@@ -885,6 +900,7 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "plan_out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the generation plan MGL after review"},
     "overwrite": {"type": "boolean", "description": "replace existing output files"},
     "attempts": {"type": "integer", "description": "--attempts N: make the reviewed plan at seeds seed..seed+N-1 and keep the best composite (ties: lowest seed); N above 1 needs --until generate or approve (studio.usage.attempts)"},
+    "plan_prompt": {"type": "integer", "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 4 (default 2; 4 adds the role ranges and engine minimums); needs --provider and a flow without a plan (studio.usage.plan_prompt)"},
     "lane": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--lane offline: run the offline stages only and list the skipped provider stages; a provider other than offline, or another value, exits 2 (studio.usage.lane)"},
     "out_dir": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "--out-dir DIR: write DIR/song.mid and DIR/song.mgl (the generation plan) at generate; not with --out, --plan-out or --until before generate (studio.usage.out_dir)"},
     "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch the draft starts from, default main"}}})js";
@@ -909,6 +925,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "shared_channels": {"type": "string", "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},
     "attempts": {"type": "object", "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, reason)"},
+    "plan_prompt": {"type": "integer", "description": "with --plan-prompt: the prompt version of the plan request"},
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 

@@ -79,6 +79,12 @@ target_link_libraries(engine_robustness_check PRIVATE mg_core)
 mg_apply_flags(engine_robustness_check)
 add_test(NAME core.engine_robustness COMMAND mg_core_tests engine_robustness_check "${MG_FIXTURE_DIR}/mgl")
 set_tests_properties(core.engine_robustness PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_robustness_check: OK")
+# MG-2605: fallback records keep the refusal code and stage, separate from the compiler's announcement code.
+mg_test_program(mg_core_tests fallback_stage_check core_standalone/fallback_stage_check.cpp)
+target_link_libraries(fallback_stage_check PRIVATE mg_core)
+mg_apply_flags(fallback_stage_check)
+add_test(NAME backlog.r8_332.ac01_validation_and_compiler_codes_separate COMMAND mg_core_tests fallback_stage_check)
+set_tests_properties(backlog.r8_332.ac01_validation_and_compiler_codes_separate PROPERTIES PASS_REGULAR_EXPRESSION "fallback_stage_check: OK" TIMEOUT 300)
 
 # MG-629: Qt-free album layer (schema, readings, arc template with margin, sequencing, persistence, export; every preset).
 mg_test_program(mg_core_tests album_check core_standalone/album_check.cpp)
@@ -129,6 +135,13 @@ foreach(_mg_analysis IN ITEMS lead_repetition theme_check groove_baseline album_
     add_test(NAME core.${_mg_analysis} COMMAND mg_core_tests ${_mg_analysis}_check)
     set_tests_properties(core.${_mg_analysis} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_analysis}_check: OK" TIMEOUT 300)
 endforeach()
+
+# MG-2589 (backlog.r8_316.ac01): the theme check separates within-section repeats from cross-section returns (Qt-free).
+mg_test_program(mg_core_tests mg2589_theme_recurrence_split_check core_standalone/mg2589_theme_recurrence_split_check.cpp)
+target_link_libraries(mg2589_theme_recurrence_split_check PRIVATE mg_core)
+mg_apply_flags(mg2589_theme_recurrence_split_check)
+add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
+set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
@@ -521,6 +534,12 @@ mg_apply_flags(melody_guards_check)
 mg_test_stamp_command(core.melody_guards _mg_stamped_cmd mg_core_tests melody_guards_check)
 add_test(NAME core.melody_guards COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check: OK")
+# MG-2122: Qt-free bass guard on the evolve search (core cases, guarded search winners, planted skipped step).
+mg_test_program(mg_core_tests bass_guard_check core_standalone/bass_guard_check.cpp)
+target_link_libraries(bass_guard_check PRIVATE mg_mcp)
+mg_apply_flags(bass_guard_check)
+add_test(NAME backlog.cap_0505.ac01_guard_evolve_search_against_degenera COMMAND mg_core_tests bass_guard_check)
+set_tests_properties(backlog.cap_0505.ac01_guard_evolve_search_against_degenera PROPERTIES PASS_REGULAR_EXPRESSION "bass_guard_check: OK" TIMEOUT 600)
 # MG-635: Qt-free genre presets check (pop, rock, lofi_hiphop, rnb, trap: sources, calibrated bands, weight profiles,
 # gate-passing compose and MGL fixtures; every preset incl. core-only).
 mg_test_program(mg_core_tests genre_presets_check core_standalone/genre_presets_check.cpp)
@@ -635,6 +654,13 @@ target_link_libraries(r6_cadence_realised_check PRIVATE mg_core)
 mg_apply_flags(r6_cadence_realised_check)
 add_test(NAME core.r6_cadence_realised COMMAND mg_core_tests r6_cadence_realised_check)
 set_tests_properties(core.r6_cadence_realised PROPERTIES PASS_REGULAR_EXPRESSION "r6_cadence_realised_check: OK")
+
+# MG-2639 (extends MG-673, part 1): cadence evidence in the compile result, checked on the realised notes (Qt-free).
+mg_test_program(mg_core_tests mg2639_cadence_evidence_check core_standalone/mg2639_cadence_evidence_check.cpp)
+target_link_libraries(mg2639_cadence_evidence_check PRIVATE mg_core)
+mg_apply_flags(mg2639_cadence_evidence_check)
+add_test(NAME core.mg2639_cadence_evidence COMMAND mg_core_tests mg2639_cadence_evidence_check)
+set_tests_properties(core.mg2639_cadence_evidence PROPERTIES PASS_REGULAR_EXPRESSION "mg2639_cadence_evidence_check: OK" TIMEOUT 300)
 
 # MG-719: the published mg.bench.v1 report schema and the committed smoke report (schema plus the rules in
 # tests/r6/bench/bench_rules.h); doctored copies must fail. Deterministic, no timings measured.
@@ -782,6 +808,13 @@ foreach(_mg726 IN ITEMS mgl_grammar_fuzz mgl_grammar_fuzz_coverage mgl_grammar_f
     add_test(NAME core.r6_${_mg726} COMMAND mg_core_tests r6_${_mg726}_check)
     set_tests_properties(core.r6_${_mg726} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg726}_check: OK" TIMEOUT 900)
 endforeach()
+# MG-2136 (CAP-0511 AC-4): seeded mutated and grammar-generated MGL plans through the validator over a locked base
+# song; no accepted plan breaks a rule or a lock; a planted validator that skips the lock check for generated plans is caught.
+mg_test_program(mg_core_tests mgl_plan_lock_fuzz_core_check ${PROJECT_SOURCE_DIR}/tests/core_standalone/plan_lock_fuzz_check.cpp)
+target_link_libraries(mgl_plan_lock_fuzz_core_check PRIVATE mg_core)
+mg_apply_flags(mgl_plan_lock_fuzz_core_check)
+add_test(NAME backlog.cap_0511c.ac01_fuzz_plans_against_validator_locks COMMAND mg_core_tests mgl_plan_lock_fuzz_core_check)
+set_tests_properties(backlog.cap_0511c.ac01_fuzz_plans_against_validator_locks PROPERTIES PASS_REGULAR_EXPRESSION "plan_lock_fuzz_check: OK" TIMEOUT 900)
 # MG-735: MGL diagnostic code registry (source scan), diagnostic-quality census (Q1..Q4 with Wilson intervals) and
 # the freshness of resources/mgl/diagnostics.json (MG-1019; was docs/mgl/grammar) and its manifest digest. Generated and hand-written seeds only; every preset incl. core-only.
 foreach(_mg735 IN ITEMS registry:r6_mgl_diag_registry quality:r6_mgl_diag_quality fresh:r6_mgl_diag_registry_fresh)
@@ -1040,6 +1073,14 @@ target_link_libraries(studio_song_accept_plan_value_check PRIVATE mg_studio_cli 
 mg_apply_flags(studio_song_accept_plan_value_check)
 add_test(NAME core.studio_song_accept_plan_value COMMAND mg_core_tests studio_song_accept_plan_value_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_accept_plan_value")
 set_tests_properties(core.studio_song_accept_plan_value PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_accept_plan_value_check: OK" TIMEOUT 600)
+# MG-3793: core.studio_song_plan_prompt. `studio song create --plan-prompt 4` sends the plan request of prompt version 4 (role
+# ranges, engine minimums, lint-clean examples), proven by the recorded request digest; without the flag the default request is
+# unchanged; a bad value, the offline planner or a flow that has a plan is refused. Scripted mock provider; Qt-free, every preset.
+mg_test_program(mg_core_tests studio_song_plan_prompt_check cli/studio/song/plan_prompt_check.cpp)
+target_link_libraries(studio_song_plan_prompt_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_song_plan_prompt_check)
+add_test(NAME core.studio_song_plan_prompt COMMAND mg_core_tests studio_song_plan_prompt_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_plan_prompt")
+set_tests_properties(core.studio_song_plan_prompt PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_plan_prompt_check: OK" TIMEOUT 600)
 # MG-1406: cli.studio_song.best_of_n_plan. `studio song create --attempts N` keeps the attempt with the best composite
 # (exact ties: lowest seed), lists every attempt (failed ones with a reason) and stores the list with the flow. Planted
 # selection cases plus an in-memory run; Qt-free, every preset.
@@ -1389,7 +1430,8 @@ target_link_libraries(r6_critique_match_check PRIVATE mg_core)
 mg_apply_flags(r6_critique_match_check)
 add_test(NAME core.r6_critique_match COMMAND mg_core_tests r6_critique_match_check "${PROJECT_SOURCE_DIR}"
          "${CMAKE_BINARY_DIR}/r6_critique_match")
-# RUN_SERIAL: its SC-005 timing budget (600 statements in 1 s) missed under parallel load on windows-ci (1.19 s at -j 4).
+# RUN_SERIAL kept: its SC-005 timing budget (600 statements in 1 s) missed under parallel load on windows-ci (1.19 s at
+# -j 4). Its files are only under its own folder r6_critique_match.
 set_tests_properties(core.r6_critique_match PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_match_check: OK" RUN_SERIAL TRUE)
 # MG-747: critique check and commentary guard: planted contradicted/unsupported statements marked and counted,
 # supported text byte-identical, nothing removed; the critic's mock commentary and diff claims through the guard.
@@ -1615,7 +1657,7 @@ add_test(NAME core.util_hash_errors COMMAND mg_core_tests util_hash_check errors
 add_test(NAME core.util_crc_fnv COMMAND mg_core_tests util_hash_check crc_fnv)
 set_tests_properties(core.util_hash_vectors core.util_hash_large_file core.util_hash_errors core.util_crc_fnv
                      PROPERTIES PASS_REGULAR_EXPRESSION "hash_check: OK")
-set_tests_properties(core.util_hash_large_file PROPERTIES RUN_SERIAL TRUE)
+# Not RUN_SERIAL: its 300 MiB file is written and removed in its own work folder util_hash/large; nothing is timed.
 
 # MG-1025 (the refactor plan F08-4, AC02): shared atomic writer, bounded reader and path helpers. The kill case starts the
 # runner again (its own argv[0]) as a child through the test harness, which kills it before the replace.
@@ -1633,7 +1675,9 @@ add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${
 add_test(NAME core.util_midi_export_digest COMMAND mg_core_tests util_file_io_check midi_digest "${MG_UTIL_FILE_IO_WORK}/midi_digest")  # MG-1025 FR-013
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
                      core.util_replace_file core.util_place_new_file core.util_read_limited core.util_paths core.util_midi_export_digest PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
-set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+# Not RUN_SERIAL: each kill case works in its own folder (util_file_io/kill, util_file_io/replace) and its child blocks
+# forever before the replace until it is killed (pauseBeforeReplace), so load only delays it within the 30 s waits.
+set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES TIMEOUT 120)
 # MG-1027 (the refactor plan F08-5, AC04): the bounded child run of the platform seam (mg::platform::runBounded) and its JSON
 # form, against a separate test child (standard library only, no product code) so the modes are the same everywhere.
 add_executable(mg_test_bounded_child "${CMAKE_CURRENT_LIST_DIR}/util/bounded_child.cpp")
@@ -1666,15 +1710,22 @@ target_link_libraries(mg_budget_journal_check PRIVATE mg_core)
 mg_apply_flags(mg_budget_journal_check)
 add_test(NAME core.budget_journal_faults COMMAND mg_budget_journal_check --self $<TARGET_FILE:mg_budget_journal_check>
                  --work "${CMAKE_CURRENT_BINARY_DIR}/budget_journal_faults")
+# Not RUN_SERIAL: every case uses its own journal under its own --work folder, and the named process lock is derived
+# from that journal path; the lock waits are 30 s (default) and a 5 s live holder against a 200 ms wait.
 set_tests_properties(core.budget_journal_faults PROPERTIES PASS_REGULAR_EXPRESSION "budget_journal_check: OK"
-                     RUN_SERIAL TRUE TIMEOUT 900)
+                     TIMEOUT 900)
 # MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
 # closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
 mg_test_program(mg_core_tests api_verb_route_check ai/budget/api_verb_route_check.cpp)
 target_link_libraries(api_verb_route_check PRIVATE mg_core)
 mg_apply_flags(api_verb_route_check)
 add_test(NAME core.api_verb_route COMMAND mg_core_tests api_verb_route_check all)
-set_tests_properties(core.api_verb_route PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK" TIMEOUT 300 RUN_SERIAL TRUE)
+# Not RUN_SERIAL: its only shared thing was the fixed folder %TEMP%/mg_api_verb_route_<case>; TEMP, TMP and TMPDIR now
+# point at its own folder in the build tree (scripted mock provider only, no port, no timing).
+set(MG_API_VERB_ROUTE_TEMP "${CMAKE_CURRENT_BINARY_DIR}/api_verb_route_temp")
+file(MAKE_DIRECTORY "${MG_API_VERB_ROUTE_TEMP}")
+set_tests_properties(core.api_verb_route PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
 # MG-3662: the Claude Code usage reader's parser, arguments, due rule and log entry (planted reports only).
 mg_test_program(mg_core_tests cli_usage_reader_check ai/cli_usage_reader_check.cpp)
 target_link_libraries(cli_usage_reader_check PRIVATE mg_core)
@@ -1710,6 +1761,7 @@ mg_test_program(mg_core_tests commit_undo_bench_check core_standalone/commit_und
 target_link_libraries(commit_undo_bench_check PRIVATE mg_core)
 mg_apply_flags(commit_undo_bench_check)
 add_test(NAME backlog.cap_0009.ac01_measure_commit_undo_million_notes COMMAND mg_core_tests commit_undo_bench_check)
+# RUN_SERIAL kept: release-to-commit and Undo times are checked against their budgets in optimized builds.
 set_tests_properties(backlog.cap_0009.ac01_measure_commit_undo_million_notes PROPERTIES PASS_REGULAR_EXPRESSION "commit_undo_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 # MG-1296: whole-song zoom on the piano roll: cold/warm raster frames timed through drawing, click identity against
 # the drawn rectangles; density-hit, deferred-draw and LOD-grid plants (Qt-free).
@@ -1718,6 +1770,8 @@ target_link_libraries(whole_song_bench_check PRIVATE mg_core)
 mg_apply_flags(whole_song_bench_check)
 add_test(NAME backlog.cap_0010.ac01_whole_song_zoom_hits COMMAND mg_core_tests whole_song_bench_check ac01)
 set_tests_properties(backlog.cap_0010.ac01_whole_song_zoom_hits PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 600)
+# RUN_SERIAL kept on ac02 and ac03: they time raster frames (p95 and the 33 ms target, enforced in optimized builds) and
+# compare the timing of two renderers.
 add_test(NAME backlog.cap_0010.ac02_stress_scene_p95 COMMAND mg_core_tests whole_song_bench_check ac02)
 set_tests_properties(backlog.cap_0010.ac02_stress_scene_p95 PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 add_test(NAME backlog.cap_0010.ac03_forced_raster_click_identity COMMAND mg_core_tests whole_song_bench_check ac03)

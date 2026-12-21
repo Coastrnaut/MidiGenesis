@@ -510,6 +510,8 @@ RegisterPlan planRegisters(const Document& doc, const RegisterPlanOptions& optio
     }
     plan.overlapsBefore = planOverlaps(doc, parts, *cur.first, sectionNames);
     plan.overlapsAfter = planOverlaps(*plan.proposed, parts, *afterComp, sectionNames);
+    plan.sectionsBefore = arrange::registerCollisionsBySection(*cur.first);  // MG-2591
+    plan.sectionsAfter = plan.changed ? arrange::registerCollisionsBySection(*afterComp) : plan.sectionsBefore;
     return plan;
 }
 
@@ -577,6 +579,12 @@ Json registerPlanJson(const RegisterPlan& p) {
     for (const auto& f : p.overlapsAfter) oa.push_back(arrange::overlapJson(f));
     j["overlapsBefore"] = Json(std::move(ob));
     j["overlapsAfter"] = Json(std::move(oa));
+    if (p.ok()) {  // MG-2591: realised collisions per section
+        j["sectionsBefore"] = arrange::sectionBreakdownJson(p.sectionsBefore);
+        j["outsideSectionsBefore"] = Json(static_cast<std::int64_t>(p.sectionsBefore.outsideSections));
+        j["sectionsAfter"] = arrange::sectionBreakdownJson(p.sectionsAfter);
+        j["outsideSectionsAfter"] = Json(static_cast<std::int64_t>(p.sectionsAfter.outsideSections));
+    }
     j["proposedText"] = Json(p.proposedText);
     JsonArray diags;
     std::vector<Diagnostic> ds = p.diagnostics;
@@ -624,6 +632,19 @@ std::string formatRegisterPlan(const RegisterPlan& p, const std::string& label) 
         }
         s += " (" + f.hint + ")\n";
     }
+    // MG-2591: one line per section (before; after only when the layout changed), at most 3 pairs each.
+    auto sectionLines = [&](const arrange::SectionBreakdown& b, const char* tag) {
+        for (const auto& sc : b.sections) {
+            s += label + ": " + tag + " " + sc.section + " notes=" + std::to_string(sc.pitchedNotes) + " colliding=" + std::to_string(sc.collidingNotes) +
+                 " rate=" + fmtRate(sc.rate);
+            for (std::size_t i = 0; i < sc.pairs.size() && i < 3; ++i)
+                s += (i ? ", " : " pairs: ") + sc.pairs[i].a + "/" + sc.pairs[i].b + " " + std::to_string(sc.pairs[i].notes);
+            s += "\n";
+        }
+        if (b.outsideSections) s += label + ": " + tag + " outside sections colliding=" + std::to_string(b.outsideSections) + "\n";
+    };
+    sectionLines(p.sectionsBefore, "section");
+    if (p.changed) sectionLines(p.sectionsAfter, "section after");
     for (const auto& c : p.candidates)
         s += label + ": candidate " + c.name + (c.identicalToCurrent ? " same as written" : c.compiled ? " mean " + fmtRate(c.meanRate) : " failed: " + c.failure) +
              "\n";

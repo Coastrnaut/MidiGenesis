@@ -17,6 +17,9 @@ constexpr int kNonZeroMax = 500;      // polynomial method up to here; refused a
 // tiesOrdinal is the test-only planted defect (ordinal ranks for tied |d| in order of appearance).
 Result wilcoxonSignedRankExact(const std::vector<double>& diffs, ZeroRule rule, WilcoxonAlgorithm algorithm,
                                bool tiesOrdinal);
+// MG-1919: matched-pairs rank-biserial r = (W+ - W-) / (W+ + W-) over the non-zero differences (mid-ranks; Pratt:
+// zeros ranked, then dropped); null with a reason when W+ + W- = 0 (Kerby 2014; Pratt 1959).
+Result rankBiserial(const std::vector<double>& diffs, ZeroRule rule);
 Result signTest(const std::vector<double>& diffs);
 Result hodgesLehmann(const std::vector<double>& diffs);
 Result hodgesLehmannCi(const std::vector<double>& diffs);

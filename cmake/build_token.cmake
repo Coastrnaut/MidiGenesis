@@ -1,9 +1,9 @@
 # Machine-wide build token (owner 2026-12-05, throughput approval C).
 #
-# Up to 7 agents may run at once, but at most SLOTS (default 4) of them may run a `cmake --build` at the same time, and
+# Up to 7 agents may run at once, but at most SLOTS (default 6) of them may run a `cmake --build` at the same time, and
 # at most 3 a `ctest` run (POOL=test, below), plus 2 short runs in the quick pool (POOL=quick, below). An agent runs those commands through this wrapper:
 #
-#   cmake [-DPOOL=build|test|quick] [-DQUICK_LIMIT=900] [-DSLOTS=4] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
+#   cmake [-DPOOL=build|test|quick] [-DQUICK_LIMIT=900] [-DSLOTS=6] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
 #
 # The wrapper takes one of SLOTS token files with file(LOCK ... GUARD PROCESS), runs the command with its output
 # passed through, and exits with the command's exit code. The operating system releases the lock when this process
@@ -13,7 +13,8 @@
 # MODE=try returns 2 at once when every token is taken, so the agent can do Spec Kit work and try again later.
 # Gates do not take a token: they keep priority (owner 2026-12-03/05).
 # Gate share (chore C12): a running gate holds <TOKEN_DIR>/gate.lock (cmake/gate.cmake). While it does, agents may take
-# only tokens 1..GATE_SLOTS (-DGATE_SLOTS, else MG_BUILD_TOKEN_GATE_SLOTS, default 3); the wait and try messages say
+# only tokens 1..GATE_SLOTS (-DGATE_SLOTS, else MG_BUILD_TOKEN_GATE_SLOTS, default 4 in the build pool,
+# the total number of builds a gate allows; one fewer for the others when a critical-path folder is named, below); the wait and try messages say
 # "gate running: agents limited to N tokens". The gate never waits, and a holder of a higher token keeps it until its
 # command ends (no preemption); once the gate ends all SLOTS tokens are open again.
 #
@@ -37,10 +38,11 @@
 # or no runner built yet, runs the command directly as before (with a status line).
 #
 # Pools (owner approval 2026-12-07, CLAUDE.md slot rule C: 4 build tokens plus 3 test tokens in place of 5 combined):
-# -DPOOL=build (the default) is the pool described above with SLOTS default 4: token-N.lock, gate share GATE_SLOTS
-# default 3 from MG_BUILD_TOKEN_GATE_SLOTS. -DPOOL=test is a separate pool for `ctest` runs: test-N.lock, SLOTS default 3, gate share
-# default 2 from MG_TEST_TOKEN_GATE_SLOTS, job runner copy job-run-test-N.exe. The pools never block each other, so a
-# long test tail no longer keeps builds waiting (measured 2026-12-07: four test runs held the tokens at 28% CPU while
+# -DPOOL=build (the default) is the pool described above with SLOTS default 6 (owner 2026-12-20, "6 tokens at -j 5
+# (Recommended)"; agent builds use -j 5): token-N.lock, gate share GATE_SLOTS default 4 from MG_BUILD_TOKEN_GATE_SLOTS.
+# -DPOOL=test is a separate pool for `ctest` runs: test-N.lock, SLOTS default 3, gate share default 2
+# from MG_TEST_TOKEN_GATE_SLOTS, job runner copy job-run-test-N.exe. The pools never block each other, so a long test tail
+# no longer keeps builds waiting (measured 2026-12-07: four test runs held the tokens at 28% CPU while
 # four builds waited). gate.lock limits both pools; the gate takes neither and never waits.
 #
 # Quick pool (owner 2026-12-10 ~20:00 EST, lead session, "Yes, add it"): -DPOOL=quick is a third pool for short
@@ -55,6 +57,33 @@
 #   1. creates QUIET (its first line may say who and why; the message shows it),
 #   2. waits until the running builds and tests have ended,
 #   3. runs the timing, and 4. deletes QUIET. Nothing deletes it automatically.
+#
+# Reserved critical-path token (CLAUDE.md slot rules, owner 2026-12-18): when <TOKEN_DIR>/critical.owner exists and its
+# first line is an absolute path to a folder that exists, the highest build token (token-SLOTS.lock, token 6 by default)
+# is kept for commands started in that folder or below it. Every other caller uses tokens 1..SLOTS-1. The lead writes the
+# file when naming the critical-path agent and deletes it afterwards. No file, an empty first line or a folder that does
+# not exist: nothing is reserved. Paths are compared whole folder by folder (C:/x/perf-gs2 is not inside C:/x/perf-gs),
+# ignoring case on Windows. A gate always allows GATE_SLOTS builds in total (4 by default; owner 2026-12-20: "builds get
+# 4 of the 6"). With the defaults (6 tokens, gate share 4):
+#   no gate, no critical folder: everyone shares tokens 1-6;
+#   no gate, critical folder named: others share tokens 1-5, the critical caller also has token 6;
+#   gate, no critical folder: everyone shares tokens 1-4 (4 builds);
+#   gate, critical folder named: others share tokens 1-3 and the critical caller may still take token 6 (3 + 1 = 4).
+# Holders of higher tokens from before the gate keep them until their command ends (no preemption). The test and quick
+# pools have no reserved token.
+# A token number never used before works on first use: file(LOCK) creates token-N.lock, and the job runner copy
+# job-run-N.exe is made from the locally built mg_job_run the same way as for every other token (nothing is downloaded).
+#
+# Full builds refused (build pool only): a command whose program is cmake (or cmake.exe, any folder) with a `--build`
+# argument and no `--target` or `-t` argument is refused with exit 5, before a token is taken, unless it is started in an
+# integration folder (the integ-* entries of MG_SHARED_CACHE_FOLDERS, cmake/shared_cache_settings.cmake) or in a perf-*
+# folder, both directly under the folder that holds TOKEN_DIR (<main>/.claude/worktrees). Agents build only the targets
+# they need. Gates do not go through this wrapper (cmake/gate.cmake only holds gate.lock), so they are not affected.
+# Only the wrapped command itself is checked: a build started from inside `cmd /c` or a script is not looked into.
+#
+# Exit codes of the wrapper itself: 1 usage error or the command did not run, 2 busy in try mode, 3 no token within
+# MAX_WAIT, 4 a bare batch file started with `start`, 5 a full build refused, 124 quick-pool time limit. Any other code is
+# the command's own.
 #
 # TOKEN_DIR defaults to the MG_BUILD_TOKEN_DIR environment variable, otherwise to .claude/worktrees/build-tokens
 # beside the main checkout (found from the git common directory), so every slot shares the same tokens.
@@ -121,9 +150,9 @@ if(POOL STREQUAL "build")
     set(_file_prefix "token")
     set(_runner_prefix "job-run")
     set(_noun "token")
-    set(_default_slots 4)
+    set(_default_slots 6)
     set(_gate_env MG_BUILD_TOKEN_GATE_SLOTS)
-    set(_default_gate_slots 3)
+    set(_default_gate_slots 4)
 elseif(POOL STREQUAL "test")
     set(_file_prefix "test")
     set(_runner_prefix "job-run-test")
@@ -193,6 +222,95 @@ if(TOKEN_DIR STREQUAL "")
 endif()
 file(MAKE_DIRECTORY "${TOKEN_DIR}")
 
+# In script mode CMake sets CMAKE_CURRENT_BINARY_DIR to the folder the wrapper was started in.
+set(_cwd "${CMAKE_CURRENT_BINARY_DIR}")
+# <main>/.claude/worktrees: the folder that holds TOKEN_DIR, and the home of the integ-* and perf-* folders.
+get_filename_component(_worktrees "${TOKEN_DIR}" ABSOLUTE)
+get_filename_component(_worktrees "${_worktrees}" DIRECTORY)
+
+# Sets OUT to TRUE when folder PATH is folder ROOT or lies inside it. Both are made absolute with links resolved (the
+# current folder comes back resolved on macOS, for example) and tidied (forward slashes, no "." or "..", no slash at
+# the end); on Windows case is ignored. A slash is added to both before comparing, so the match stops at a folder
+# boundary: C:/x/perf-gs2 is not inside C:/x/perf-gs.
+function(_mg_inside path root out)
+    foreach(_v path root)
+        file(REAL_PATH "${${_v}}" _p)
+        file(TO_CMAKE_PATH "${_p}" _p)
+        cmake_path(NORMAL_PATH _p)
+        string(REGEX REPLACE "/+$" "" _p "${_p}")  # drop slashes at the end
+        if(CMAKE_HOST_WIN32)
+            string(TOLOWER "${_p}" _p)
+        endif()
+        set(_n_${_v} "${_p}/")
+    endforeach()
+    string(FIND "${_n_path}" "${_n_root}" _pos)
+    if(_pos EQUAL 0)
+        set(${out} TRUE PARENT_SCOPE)
+    else()
+        set(${out} FALSE PARENT_SCOPE)
+    endif()
+endfunction()
+
+# The critical-path folder named by <TOKEN_DIR>/critical.owner, or empty when nothing is reserved (no file, empty first
+# line, not an absolute path, or no such folder). Read through a separate command, like QUIET, because the lead may
+# delete the file at any moment.
+function(_critical_owner out)
+    set(${out} "" PARENT_SCOPE)
+    if(NOT EXISTS "${TOKEN_DIR}/critical.owner")
+        return()
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E cat "${TOKEN_DIR}/critical.owner"
+                    OUTPUT_VARIABLE line ERROR_QUIET RESULT_VARIABLE rc)
+    if(NOT rc EQUAL 0)
+        return()
+    endif()
+    string(REGEX REPLACE "[\r\n].*" "" line "${line}")  # first line only
+    string(STRIP "${line}" line)
+    if(line STREQUAL "" OR NOT IS_ABSOLUTE "${line}" OR NOT IS_DIRECTORY "${line}")
+        return()
+    endif()
+    set(${out} "${line}" PARENT_SCOPE)
+endfunction()
+
+# Full builds refused (see the header): exit 5 before any token is taken.
+if(POOL STREQUAL "build")
+    list(GET _args 0 _program)
+    get_filename_component(_program "${_program}" NAME)
+    string(TOLOWER "${_program}" _program)
+    if((_program STREQUAL "cmake" OR _program STREQUAL "cmake.exe") AND "--build" IN_LIST _args
+       AND NOT "--target" IN_LIST _args AND NOT "-t" IN_LIST _args)
+        set(_allowed FALSE)
+        set(MG_SHARED_CACHE_FOLDERS "")
+        include("${CMAKE_CURRENT_LIST_DIR}/shared_cache_settings.cmake" OPTIONAL)
+        foreach(_folder IN LISTS MG_SHARED_CACHE_FOLDERS)
+            string(FIND "${_folder}" "integ-" _pos)
+            # A listed integration folder that does not exist yet cannot hold the caller (and file(REAL_PATH) would warn).
+            if(_pos EQUAL 0 AND IS_DIRECTORY "${_worktrees}/${_folder}")
+                _mg_inside("${_cwd}" "${_worktrees}/${_folder}" _in)
+                if(_in)
+                    set(_allowed TRUE)
+                endif()
+            endif()
+        endforeach()
+        file(GLOB _perf_folders LIST_DIRECTORIES true "${_worktrees}/perf-*")
+        foreach(_folder IN LISTS _perf_folders)
+            if(IS_DIRECTORY "${_folder}")
+                _mg_inside("${_cwd}" "${_folder}" _in)
+                if(_in)
+                    set(_allowed TRUE)
+                endif()
+            endif()
+        endforeach()
+        if(NOT _allowed)
+            message(STATUS "build_token: refused (exit 5): a full `cmake --build` with no --target, started in ${_cwd}. "
+                           "Build only the targets you need (--target <name> ...). Full builds run only in an "
+                           "integration folder (integ-*, cmake/shared_cache_settings.cmake) or a perf-* folder in "
+                           "${_worktrees}.")
+            cmake_language(EXIT 5)
+        endif()
+    endif()
+endif()
+
 # Why nothing may start now: a sentence about the QUIET file, or empty when there is none.
 function(_quiet_reason out)
     set(${out} "" PARENT_SCOPE)
@@ -239,8 +357,34 @@ while(TRUE)
             endif()
         endforeach()
     endif()
+    # Reserved critical-path token (header): other callers stop at SLOTS-1; the critical caller tries the reserved
+    # token first and then the shared ones. During a gate the shared tokens shrink by one (4 -> 1-3 by default), so
+    # with the reserved token the gate still allows GATE_SLOTS builds in total. Read again each round, so a change by the lead
+    # takes effect while a caller waits.
+    set(_open ${_limit})
+    set(_scan "")
+    set(_critical "")
+    set(_mine FALSE)
+    if(POOL STREQUAL "build" AND SLOTS GREATER 1)
+        _critical_owner(_critical)
+    endif()
+    if(NOT _critical STREQUAL "")
+        _mg_inside("${_cwd}" "${_critical}" _mine)
+        if(_limit LESS SLOTS AND _open GREATER 1)
+            math(EXPR _open "${_open} - 1")  # gate running: one of its builds is the reserved token
+        endif()
+        if(_open GREATER_EQUAL SLOTS)
+            math(EXPR _open "${SLOTS} - 1")
+        endif()
+        if(_mine)
+            list(APPEND _scan ${SLOTS})
+        endif()
+    endif()
+    foreach(i RANGE 1 ${_open})
+        list(APPEND _scan ${i})
+    endforeach()
     if(_quiet STREQUAL "")
-        foreach(i RANGE 1 ${_limit})
+        foreach(i IN LISTS _scan)
             file(LOCK "${TOKEN_DIR}/${_file_prefix}-${i}.lock" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
             if(_r STREQUAL "0")
                 set(_token ${i})
@@ -260,12 +404,14 @@ while(TRUE)
     if(NOT _quiet STREQUAL "")
         set(_busy "${_quiet}")
     elseif(_limit LESS SLOTS)
-        set(_busy "gate running: agents limited to ${_limit} ${_noun}s; all ${_limit} are taken")
+        set(_busy "gate running: agents limited to ${_open} ${_noun}s; all ${_open} are taken")
         # gate.owner (cmake/gate.cmake) names the holder of gate.lock, so a refusal says which gate it is.
         if(EXISTS "${TOKEN_DIR}/gate.owner")
             file(STRINGS "${TOKEN_DIR}/gate.owner" _owner LIMIT_COUNT 1)
             set(_busy "${_busy} (gate: ${_owner})")
         endif()
+    elseif(NOT _critical STREQUAL "" AND NOT _mine)
+        set(_busy "all ${_open} ${_noun}s open to this folder are taken; ${_noun} ${SLOTS} is reserved for the critical path (${_critical})")
     else()
         set(_busy "all ${SLOTS} ${_noun}s are taken")
     endif()
@@ -285,7 +431,11 @@ while(TRUE)
     math(EXPR _waited "${_waited} + 15")
 endwhile()
 
-message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} taken")
+if(_mine AND _token EQUAL SLOTS)
+    message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} taken (reserved for the critical path)")
+else()
+    message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} taken")
+endif()
 
 # Chore C6: run the command under mg_job_run (see the header) from a per-token copy, so a build that relinks the
 # runner never finds it in use. No runner found or the copy failed: the command runs directly, as before.

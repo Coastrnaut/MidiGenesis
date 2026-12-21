@@ -2,11 +2,11 @@
   "counts": {
     "binding": 1,
     "cli": 124,
-    "ia": 146,
+    "ia": 148,
     "matcher": 3,
     "mcp": 107,
     "mcp-route": 3,
-    "schema": 363,
+    "schema": 364,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -815,11 +815,11 @@
     {
       "kind": "cli",
       "name": "pipeline",
-      "owner": "MG-830",
+      "owner": "MG-2543",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/830-mg-830-midi-fidelity-markers-key-changes-and-one-export",
+      "spec_path": "specs/2543-mg-2543-extends-mg-498-before-after-note-diff",
       "support": "supported"
     },
     {
@@ -1913,6 +1913,24 @@
     {
       "kind": "ia",
       "name": "action:actionUndo",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "action:actionViewBack",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "action:actionViewForward",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",
@@ -3026,11 +3044,11 @@
     {
       "kind": "mcp",
       "name": "export.lanes",
-      "owner": "MG-3591",
+      "owner": "MG-1860",
       "owner_source": "spec",
       "program": "main",
       "registry": "audit",
-      "spec_path": "specs/3591-mg-3591-lane-channel-wiring",
+      "spec_path": "specs/1860-mg-1860-user-documentation-operator-interact",
       "support": "supported"
     },
     {
@@ -5758,6 +5776,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.provider_call_identity/2",
+      "owner": "MG-1228",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1228-mg-1228-persist-resolved-sampler-values-and-runtime-identity-per-pro",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.queue.move/1",
       "owner": "MG-478",
       "owner_source": "source-header",
@@ -7667,10 +7694,10 @@
     {
       "kind": "studio",
       "name": "keys import",
-      "owner": "MG-872",
-      "owner_source": "source-header",
+      "owner": "MG-1860",
+      "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/872-mg-872-multi-key-ui-and-cli-key-list-caps-and-rollover",
+      "spec_path": "specs/1860-mg-1860-user-documentation-operator-interact",
       "support": "supported"
     },
     {

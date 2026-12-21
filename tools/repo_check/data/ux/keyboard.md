@@ -220,6 +220,10 @@ note operation has a key; each press is at most one edit through the same lock a
 | Velocity | + or =, - (8 steps) | MG-413 |
 | Delete | Delete, Backspace | MG-413 |
 | Copy, paste, duplicate | Ctrl+C, Ctrl+V, Ctrl+Shift+V (into the active track), Ctrl+D | MG-422 |
+| Paste mode: merge, replace, insert (cycles) | Ctrl+Alt+V | MG-3777 |
+| Note context menu on the cursor note (focus returns to the roll) | Shift+F10, Menu | MG-1565 |
+| Select the two notes of a voice-leading finding (in the findings list after the roll) | Tab, Enter | MG-1565 |
+| Undo the last change to the active track, or to its selected bars | Ctrl+Alt+Z | MG-1576 |
 | Switch the active track | Alt+Down next, Alt+Up previous visible, editable track (wraps) | MG-530 |
 | Zoom, scroll, fit | Ctrl+= / Ctrl+-, Ctrl+Shift+= / Ctrl+Shift+-, Page Up/Down, Ctrl+Page Up/Down, Z, X | MG-418 |
 | Follow the playback: resume, off, on | F | MG-428 |
@@ -295,6 +299,8 @@ and the header To start button.
 | `actionSwitchStudioPanels` | View > Studio or Panels tab | window | Ctrl+Tab | Ctrl+Tab |
 | `actionToggleLevel` | View > Professional level | window | Ctrl+Shift+L | Ctrl+Shift+L or Alt+V, A |
 | `actionResetLayout` | View > Reset layout | window | none | Alt+V, E |
+| `actionViewBack` | View > Go > Previous view | window | Alt+Left | Alt+Left or Alt+V, G, P |
+| `actionViewForward` | View > Go > Next view | window | Alt+Right | Alt+Right or Alt+V, G, N |
 | `actionOpenEditorWindow` | View > Undocked views > Editor window | window | none | Alt+V, U, E |
 | `actionOpenAnalysisWindow` | View > Undocked views > Analysis window | window | none | Alt+V, U, A |
 | `actionFoldLeft` | View > Panel areas > Fold left panels | window | Ctrl+F7 | Ctrl+F7 or Alt+V, N, L |
