@@ -46,8 +46,8 @@ The musician opens a song of 100,000 notes, zooms out to see all of it and back 
    **Then** the 95th percentile of the frame times is at most 33 ms.
 2. **Given** the same gesture, **When** a zoom step changes nothing or a frame is not painted, **Then** the check fails and
    says which step.
-3. **Given** any song, **When** it is drawn after this change, **Then** the picture is the same, pixel by pixel, and a click
-   finds the same note as before.
+3. **Given** any song, **When** it is drawn after this change, **Then** the picture is the same, pixel by pixel (exception in
+   FR-004), and a click finds the same note as before.
 
 ### Edge Cases
 
@@ -65,7 +65,9 @@ The musician opens a song of 100,000 notes, zooms out to see all of it and back 
   when a frame is not painted, or when the widest frame does not hold the whole song.
 - **FR-003**: The check MUST print every run with median, 95th percentile and maximum, mark each run over the target as MISSED
   and state how many runs missed, also when it passes.
-- **FR-004**: The drawn picture, the drawing order and the note found by a click MUST be unchanged.
+- **FR-004**: The drawn picture, the drawing order and the note found by a click MUST be unchanged. One exception: where
+  the roll's edge cuts a dashed or thick outline inside the window, single pixels at that edge may differ, because Qt draws an
+  outline cut by a clip differently from one cut by the edge of a picture.
 
 ## Success Criteria *(mandatory)*
 
