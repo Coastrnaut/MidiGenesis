@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 181
+Catalog version: mg.studio.catalog/1 minor 182
 
-Commands: 181. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 182. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -3773,6 +3773,16 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "sources": {
+      "description": "add the measured fact, its value and its bars behind each label",
+      "type": "boolean"
+    },
+    "tool_results": {
+      "description": "a JSON list of recorded tool-result ids; adds the counts of cited, uncited and unknown statements",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "type": "object"
@@ -3786,6 +3796,9 @@ Output schema (`result`):
   "properties": {
     "basis": {
       "type": "string"
+    },
+    "citations": {
+      "type": "object"
     },
     "counts": {
       "properties": {
@@ -3851,6 +3864,9 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "sources": {
+      "type": "object"
+    },
     "statements": {
       "items": {
         "type": "object"
@@ -3866,6 +3882,94 @@ Output schema (`result`):
     "matches",
     "marked",
     "facts_source",
+    "basis"
+  ],
+  "type": "object"
+}
+```
+
+## studio critique rates
+
+how often the critique check is wrong on labelled statements (--labelled FILE, --facts FILE): false accept, false reject and abstain, each as count, total, rate and statement ids; offline
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio critique rates --labelled {outdir}/statements.jsonl --facts {outdir}/facts.json --json` -> exit 3: a labelled file that does not exist is studio.io.labelled
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "facts": {
+      "description": "the facts file with a songs list",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "labelled": {
+      "description": "one statement per line: {id, song, text, label}",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "abstain": {
+      "type": "object"
+    },
+    "basis": {
+      "type": "string"
+    },
+    "false_accept": {
+      "type": "object"
+    },
+    "false_reject": {
+      "type": "object"
+    },
+    "labels": {
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.critique.rates/1"
+      ],
+      "type": "string"
+    },
+    "statements": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "statements",
+    "false_accept",
+    "false_reject",
+    "abstain",
+    "labels",
     "basis"
   ],
   "type": "object"
@@ -13202,6 +13306,7 @@ Examples:
 
 - `studio theory check --input {song} --rules all --json` -> exit 0: every theory checker's report for the song (voice, metric, cadence)
 - `studio theory check --input {song} --rules vl.parallel_fifths,cad.type --json` -> exit 0: only the parallel-fifths rule and the cadence checker
+- `studio theory check --input {song} --details --style power_chords --json` -> exit 0: the reports and the details view; parallels between one part's power chords are listed as intended
 - `studio theory check --input {song} --rules vl.no_such_rule --json` -> exit 2: an unknown rule id is refused with studio.usage.rules
 - `studio theory check --notes {outdir}/missing.notes.json --rules vl.range --json` -> exit 3: a note list (mg.theory.notes/1) is checked with its declared ranges; a missing file is studio.io.notes
 
@@ -13216,6 +13321,10 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "details": {
+      "description": "adds the details view of a song: lines inside polyphonic parts, intended parallels, part pairs, leading tones by key",
+      "type": "boolean"
     },
     "humanize": {
       "description": "require the unhumanised realisation (an MGL plan input); a recorded input is refused",
@@ -13235,6 +13344,14 @@ Parameter schema:
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
+    },
+    "style": {
+      "description": "with --details: power_chords lists the parallels between one part's power chords as intended, apart from the findings (default none)",
+      "enum": [
+        "none",
+        "power_chords"
+      ],
+      "type": "string"
     }
   },
   "type": "object"
@@ -13246,6 +13363,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "details": {
+      "description": "only with --details: mg.theory.voice_details/1 (split_parts, voice, intended, pairs, leading_tone), or {error} when the song cannot be read as voices; the outcome does not depend on it",
+      "type": "object"
+    },
     "families": {
       "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes); a family is {error: {code, message}} when its checker refuses and {not_applicable: {reason}} when it cannot read the input; families with no selected rule are omitted",
       "type": "object"
@@ -13326,6 +13447,8 @@ key estimate with a chosen mode, profile and bass weight (MG-736 key module)
 Examples:
 
 - `studio theory key --input {song} --mode notes_only --profile temperley --json` -> exit 0: the key estimated from the notes only with the Temperley profile
+- `studio theory key --input {song} --bars 1-2 --json` -> exit 0: the key of two bars with its evidence, its closest rival and the state of its mode
+- `studio theory key --input {song} --sections --json` -> exit 0: the key of each section, with its chords named in that key
 - `studio theory key --input {song} --profile as --json` -> exit 2: the as profile is not verified (MG-876) and is refused with key.unknown_option
 - `studio theory key --input {song} --bass-weight 0 --json` -> exit 2: a bass weight that is not a number > 0 is refused with key.invalid_option
 - `studio theory key --batch --inputs {outdir}/list.json --estimator as --json` -> exit 2: the batch refuses the as estimator with key.unknown_option before reading the list
@@ -13337,6 +13460,12 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "bars": {
+      "description": "adds the key of these bars from their notes alone, with its evidence: a bar or a range such as 5-8",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
     "bass_weight": {
       "description": "multiplier of bass-role notes, a number > 0 (default 2)",
       "maxLength": 32,
@@ -13376,6 +13505,10 @@ Parameter schema:
       "maxLength": 32,
       "minLength": 1,
       "type": "string"
+    },
+    "sections": {
+      "description": "adds the key of each section from its notes alone, with the section's chords named in that key",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -13411,6 +13544,10 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "phrase": {
+      "description": "with --bars: mg.key_phrase/1 (first_bar, last_bar, key, best, major_third, minor_third, mode major | minor | unresolved | undefined, mode_reason, declared, accuracy not_measured, text)",
+      "type": "object"
+    },
     "rows": {
       "description": "with --batch: per input id, file, exit, outcome, key, tied, tied_keys, acceptable_hit, error",
       "items": {
@@ -13423,6 +13560,13 @@ Output schema (`result`):
         "mg.studio.theory_key/1"
       ],
       "type": "string"
+    },
+    "sections": {
+      "description": "with --sections: the same fields per section, plus section and chords (bar, symbol, name)",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [
@@ -15103,7 +15247,7 @@ Parameter schema:
       "type": "string"
     },
     "plan_prompt": {
-      "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 4 (default 2; 4 adds the role ranges and engine minimums); needs --provider and a flow without a plan (studio.usage.plan_prompt)",
+      "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 7 (default 2; 4 adds the role ranges and engine minimums; 5, 6 and 7 are 2, 3 and 4 with VOICING described as heard); needs --provider and a flow without a plan (studio.usage.plan_prompt)",
       "type": "integer"
     },
     "provider": {
@@ -17326,6 +17470,10 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "counterexamples": {
+      "description": "also send every problem as a typed counterexample, hard or soft, and the statements to keep",
+      "type": "boolean"
+    },
     "info": {
       "description": "information level: code, locator, hint or fix (default fix)",
       "maxLength": 16,
@@ -17354,8 +17502,17 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "changed_kept": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "cost_usd": {
       "type": "number"
+    },
+    "counterexamples": {
+      "type": "object"
     },
     "errors_after": {
       "type": "integer"
