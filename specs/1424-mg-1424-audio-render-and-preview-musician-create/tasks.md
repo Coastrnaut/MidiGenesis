@@ -19,7 +19,7 @@
 
 - [ ] T004 [US1] Write tests/core_standalone/tuning_table_check.cpp case `realised`: compile edo19.mgl, export, read the bytes with an own small reader, follow range and bend per channel, compare each note with 63.158 cents times its step; no bend change under a sounding note; drums stay; programs and controllers on every channel; equal files from two exports; own bends and own range; save and reopen
 - [ ] T005 [US1] Case `same_bytes`: every plan of the version corpora under tests/r6/mgl/ and the examples exports the same MIDI bytes as recorded, and no exported song without the record passes through the retuning
-- [ ] T006 [US1] Store the record and give the two remarks in src/mgl/compiler.cpp; call the retuning in `compositionToSmf` in src/midi/smf.cpp and report parts that do not fit in `SmfExportReport`
+- [ ] T006 [US1] Store the record and give the two remarks in src/mgl/compiler.cpp; call the retuning in `compositionToSmf` in src/midi/smf.cpp and report parts that do not fit, and a record that cannot be read, in `SmfExportReport`
 - [ ] T007 [US1] Put keyswitch notes on every channel of a tuned part in src/export/production_midi.cpp
 
 ## Phase 4: User Story 2 - a wrong table is refused where it is written (P1)

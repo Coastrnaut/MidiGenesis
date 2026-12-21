@@ -92,7 +92,7 @@ A musician who mistypes a table learns which entry is wrong, instead of getting 
 - **FR-004**: The exported MIDI MUST make each pitched note sound within 1 cent of its table pitch, using a bend set
   before the note and a stated bend range (2 semitones, or the range the part sets itself), and MUST never bend a sounding note of another pitch class.
 - **FR-005**: Parts of a tuned song MUST keep their instrument, volume, pedal and other controllers on every channel they
-  use. The drum channel MUST stay for drums, and two parts MUST NOT share a channel because of the tuning.
+  use. The drum channel MUST stay for drums, and two tuned parts MUST NOT share a channel.
 - **FR-006**: A plan that needs more melodic channels than the 15 of a MIDI file MUST be refused with a diagnostic. An
   export of a song that was edited past that limit MUST report it.
 - **FR-007**: The compiled song MUST record the tuning's name and values, so every MIDI export of that song, now or
