@@ -125,11 +125,11 @@ MVP = Phases 1-3 (one shared formatter and one counted call per draft). Then US2
 
 ## Phase 9: Failing location and check record (lead's review, 2026-12-21)
 
-- [X] T029 Write `issueLocation` in `rih`/`ri`, add it to the shared lines, pass base and draft from the route and `window_check_draft` (FR-014); recompute the frozen hash
-  Written 2026-12-21, not compiled (slot-2 may not be rebuilt yet). The hash was computed by hand from the expected lines, so T032 also checks the code against it.
-- [X] T030 Write `DraftRecord` and `fsd.windows[].checks` in `fswh`/`fsw`/`rv` (FR-015)
-  Written 2026-12-21, not compiled.
-- [X] T031 Write the `qt` slots `location` and `record`, the place cases in `formatter`, the no-place negative in `negatives`; register `fullsong.fsd_location` and `fullsong.fsd_record`
-  Written 2026-12-21, not compiled.
+- [ ] T029 Write `issueLocation` in `rih`/`ri`, add it to the shared lines, pass base and draft from the route and `window_check_draft` (FR-014); recompute the frozen hash
+  Written 2026-12-21, open until T032 has built and run it; not compiled (slot-2 may not be rebuilt yet). The hash was computed by hand from the expected lines, so T032 also checks the code against it.
+- [ ] T030 Write `DraftRecord` and `fsd.windows[].checks` in `fswh`/`fsw`/`rv` (FR-015)
+  Written 2026-12-21, open until T032 has built and run it; not compiled.
+- [ ] T031 Write the `qt` slots `location` and `record`, the place cases in `formatter`, the no-place negative in `negatives`; register `fullsong.fsd_location` and `fullsong.fsd_record`
+  Written 2026-12-21, open until T032 has built and run it; not compiled.
 - [ ] T032 Configure, build `mg_qt_tests`, `mg_core_tests` and the programs that link the fullsong harness; run `^fullsong\.`, `core.full_song_standalone`, `^gen\.`, `test_real_validation`
 - [ ] T033 Planted runs, one at a time, each reverted; record the failing output in evidence/planted.md: (a) no place in the line, (b) P+ without the rejected draft, (c) P+ sends codes instead of lines, (d) no check call in arm T, (e) no `checks` in the record, (f) a rejected draft's notes kept in the song
