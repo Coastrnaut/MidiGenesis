@@ -1196,6 +1196,7 @@ void StudioShell::consolidateDocks() {
                         auto* verbs = new AiVerbPanel(s.song, "main", scroll);
                         connect(verbs, &AiVerbPanel::songChanged, this, [this] { followStoredSong(); });
                         connect(verbs, &AiVerbPanel::createApplied, this, [this] { followStoredSong(); });
+                        connect(w_->presentation(), &ShellPresentation::songPublished, verbs, [verbs] { verbs->refreshSong(); });  // MG-3781
                         connect(verbs, &AiVerbPanel::barRequested, this, [this](int bar) { (void)w_->goToBar(bar); });
                         scroll->setWidget(verbs);
                         return scroll;

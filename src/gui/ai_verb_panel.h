@@ -68,7 +68,8 @@ public:
     const std::vector<ai::verbs::VerbOutcome>& outcomes() const { return outcomes_; }
     std::optional<std::string> keptCandidate() const { return candidate_; }
     QString scopeText() const;
-    void refreshSong();  // re-reads the song's sections into the occurrence list
+    void refreshSong();  // re-reads the song's sections into the occurrence list and the difference's "changed since" line
+    QString differenceText() const;  // MG-3781: the last applied, unverified edit's difference ("" when there is none)
     QString backendText() const;
     // MG-3603 (proof E): sentence to song through an editable brief (Brief, Write, each send previewed, the person's Apply).
     ProofEPanel* proofE() const { return proofE_; }
@@ -84,6 +85,7 @@ private:
     void setStatus(const QString& s);
     void resetRun();
     void updateHeader();
+    void showDifference();
 
     ws::WorkspaceService* song_;
     std::string branch_;
@@ -101,6 +103,8 @@ private:
     std::string preparedToken_;  // MG-3592 FR-011: the song version the preview was made on ("" = no song yet)
     std::string headToken() const;
     std::vector<ai::verbs::VerbOutcome> outcomes_;
+    QString applied_;            // MG-3781: difference of the last applied, unverified edit
+    std::string appliedToken_;   // the song version that edit made
     QStringList links_;
 
     QLabel* backend_ = nullptr;
@@ -124,6 +128,7 @@ private:
     QPushButton* cancel_ = nullptr;
     QLabel* answerLabel_ = nullptr;
     QLabel* status_ = nullptr;
+    QLabel* difference_ = nullptr;
     AiVerbPreview* preview_ = nullptr;
     ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;

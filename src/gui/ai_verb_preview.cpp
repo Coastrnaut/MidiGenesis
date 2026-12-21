@@ -17,7 +17,35 @@ QString joined(const std::vector<std::string>& xs) {
     for (const auto& x : xs) l << q(x);
     return l.isEmpty() ? QObject::tr("none") : l.join(", ");
 }
+QString laneLine(const ai::verbs::LaneChange& lc) {
+    return QObject::tr("%1: %2 added, %3 removed, %4 changed").arg(q(lc.lane)).arg(lc.added).arg(lc.removed).arg(lc.changed);
+}
 }  // namespace
+
+QString appliedDifferenceText(const ai::verbs::VerbCheck& c, const Composition& base) {
+    namespace v = ai::verbs;
+    if (c.unmet.empty() && c.notChecked.empty()) return {};
+    QStringList t;
+    if (c.kind == v::ReplyKind::Fragment) {
+        const int first = base.timeMap.tickToBar(c.scope.begin).bar, last = base.timeMap.tickToBar(c.scope.end - 1).bar;
+        QString section = QObject::tr("no section");
+        for (std::size_t k = 0; k < base.sections.size(); ++k) {
+            const auto& s = base.sections[k];
+            if (first >= s.startBar && first < s.startBar + s.bars) section = QObject::tr("section s%1 \"%2\"").arg(k + 1).arg(q(s.label));
+        }
+        t << QObject::tr("Applied, not verified: %1, bars %2-%3.").arg(section).arg(first + 1).arg(last + 1);
+    } else if (c.kind == v::ReplyKind::ChartFull) {
+        t << QObject::tr("Applied, not verified: change to the whole song.");
+        for (const auto& r : c.affectedRanges) t << QObject::tr("  affected: %1").arg(q(r));
+    } else {
+        return {};
+    }
+    for (const auto& lc : c.changes)
+        if (lc.added || lc.removed || lc.changed) t << laneLine(lc);
+    if (!c.unmet.empty()) t << QObject::tr("Not met: %1").arg(joined(c.unmet));
+    if (!c.notChecked.empty()) t << QObject::tr("Not checked by the studio: %1").arg(joined(c.notChecked));
+    return t.join("\n");
+}
 
 QString verbPreviewText(const ai::verbs::VerbCheck& c) {
     namespace v = ai::verbs;
@@ -43,8 +71,7 @@ QString verbPreviewText(const ai::verbs::VerbCheck& c) {
         t << q(c.text);
         return t.join("\n");
     }
-    for (const auto& lc : c.changes)
-        t << QObject::tr("%1: %2 added, %3 removed, %4 changed").arg(q(lc.lane)).arg(lc.added).arg(lc.removed).arg(lc.changed);
+    for (const auto& lc : c.changes) t << laneLine(lc);
     if (c.kind == v::ReplyKind::Fragment) {
         t << QObject::tr("Sounding at the start: %1").arg(joined(c.atBegin.sounding));
         t << QObject::tr("Sounding at the end: %1").arg(joined(c.atEnd.sounding));
