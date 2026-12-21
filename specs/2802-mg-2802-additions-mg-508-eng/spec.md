@@ -76,7 +76,7 @@ A person takes bars of a candidate where notes are held over the first or the la
 - The held note ends exactly on the bar line: it does not cross the edge and there is no clash.
 - Two notes of one pitch overlap in the song or in the candidate already: this is not caused by the selection and is not refused.
 - The same pitch on another track: no clash.
-- A whole-song selection has no edge.
+- A whole-song selection has no edge: nothing is listed and the clash rule does not apply.
 - The candidate removes the held note and the removal is outside the selection: same as a shortened note.
 
 ## Requirements *(mandatory)*

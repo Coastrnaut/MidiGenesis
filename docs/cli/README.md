@@ -68,7 +68,8 @@ Three read-only studio commands compare their own report with the song before th
   nothing changes within one bar has the boundary "unknown". Changes at which no section starts are listed too.
 - `studio song lineage --track N --bars FROM-TO [--revision ID]`: every version that changed these bars of this track, oldest first, with
   who made it and how, and the references declared for the song. `history` is "closed" when every earlier version could be read, else
-  "open" with the version that could not. `studio export --phrase N:FROM-TO` (MIDI, MusicXML, package) writes the same record beside the
+  "open" with the version that could not. `--notes` adds `note_origins`: for every note the version that last wrote it and, when it was
+  accepted from an assistant's candidate, that candidate and whether the note was changed since (MG-2802). `studio export --phrase N:FROM-TO` (MIDI, MusicXML, package) writes the same record beside the
   song as `song.phrase_lineage.json`.
 
 ## What no longer fits (MG-3050)
