@@ -10,6 +10,22 @@
 a declined offer shows no credential dialog and no repeated tour, and the earlier song is preserved. Ledger AC-2: level
 selection, guide opening and project import make no network call and no silent credential probe.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Answered with documented defaults (no blocking questions, project rule); each default is the cautious choice.
+
+- Q: Does the rule against key lookups also cover the start of the studio? → A: No. The studio looks up at the start
+  whether a key is stored, to show "API key stored" in the Models panel (existing MG-172 behaviour). It shows no window and
+  sends nothing. The rule covers the three actions of the ledger text; the start must only show no dialog.
+- Q: Which kind of song must survive the restart? → A: A song in a song folder, the studio's normal kind, without a manual
+  save.
+- Q: What counts as "the tour appears again"? → A: The tour window opens by itself, or the start screen offers it. The Help
+  menu entry stays.
+- Q: Does project import mean the valid case only? → A: No. A damaged file and a file whose text names a provider and an
+  address are opened too.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The studio respects a "no" after a restart (Priority: P1)
@@ -102,6 +118,7 @@ the musician accepts.
   stored key that the person did not ask for.
 - "Guide" means the guided tour and the built-in panel help. The studio opens no web page for either.
 - "Project import" means opening a project file in the studio, with or without an open song folder.
+- The start of the studio looks up whether a key is stored, for the status text of the Models panel; it opens no window.
 - Showing a provider settings page looks up whether a key is stored; that is the purpose of the page and is not one of the
   three actions.
 - Tests use an in-memory key store, a planted consent answer and a planted request that is refused by the offline rule. No
