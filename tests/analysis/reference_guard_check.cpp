@@ -157,6 +157,13 @@ int ac01() {
     r = initialStateCheck(fromRef, brief(), refs);
     RG_CHECK(r.ok() && !r.value()["pass"].asBool() && count(r.value(), "structure_from_reference") >= 3 &&
              r.value()["findings"].asArray()[0]["reference"].asString() == "planted-alpha");
+    // One field taken from a reference (the bar count of planted-beta) is traced on its own.
+    Composition oneField = emptyInitial();
+    oneField.sections[0].bars = 2;
+    oneField.sections[1].bars = 2;
+    r = initialStateCheck(oneField, brief(), refs);
+    RG_CHECK(r.ok() && r.value()["findings"].asArray().size() == 1 && count(r.value(), "structure_from_reference") == 1 &&
+             r.value()["findings"].asArray()[0]["reference"].asString() == "planted-beta");
     RG_CHECK(!initialStateCheck(emptyInitial(), brief(), {}).ok());
     RG_CHECK(initialStateCheck(emptyInitial(), brief(), {}).error().code == "guard.references");
 
@@ -267,6 +274,10 @@ int ac02() {
     copied.finalSong.tracks[0].notes = refs[0].score.tracks[0].notes;
     auto c = runGuard(copied, refs);
     RG_CHECK(c.ok() && !c.value()["pass"].asBool() && c.value()["overlap"]["fired"].asBool());
+    const auto& of = c.value()["overlap"]["findings"].asArray();
+    RG_CHECK(!of.empty() && of[0]["check"].asString() == "overlap" && of[0]["reference"].asString() == "planted-alpha" &&
+             of[0]["place"].asString() == "lead" && of[0]["kind"].asString() == "final_song");
+    RG_CHECK(clean.value()["overlap"]["findings"].asArray().empty());
     RG_CHECK(c.value()["initial_state"]["pass"].asBool() && c.value()["injection"]["pass"].asBool());
     RG_CHECK(wordingClean(c.value()));
 

@@ -122,4 +122,22 @@ expect("missing destination: rc=${rc} ${out}" rc EQUAL 7 AND hit GREATER -1)
 run_backup(out rc --from "${S}" --to "${D}" --max-mb 91)
 expect("--max-mb 91 rc=${rc}: ${out}" rc EQUAL 2)
 
+# A copy that fails part way (the backup's temporary name is already taken): an error that lists the failure and what was
+# copied; the taken file is left as it was.
+file(MAKE_DIRECTORY "${WORK}/source2" "${WORK}/dest2")
+plant("${WORK}/source2/a-good.txt" "good\n")
+plant("${WORK}/source2/b-blocked.txt" "blocked\n")
+plant("${WORK}/dest2/b-blocked.txt.mgbackup.tmp" "not ours\n")
+run_backup(out rc --from "${WORK}/source2" --to "${WORK}/dest2" --json)
+expect("partial failure rc=${rc}: ${out}" rc EQUAL 3)
+string(JSON code GET "${out}" error code)
+string(JSON m GET "${out}" error message)
+expect("partial failure code ${code}" code STREQUAL "evidence.backup.copy_failed")
+expect("failure not listed: ${m}" m MATCHES "1 not copied: b-blocked.txt")
+expect("copied file not listed: ${m}" m MATCHES "1 copied before the end of the run: a-good.txt")
+expect("the good file was not copied" EXISTS "${WORK}/dest2/a-good.txt")
+expect("a partial file was left" NOT EXISTS "${WORK}/dest2/b-blocked.txt")
+file(READ "${WORK}/dest2/b-blocked.txt.mgbackup.tmp" t)
+expect("the taken temporary file was changed" t STREQUAL "not ours\n")
+
 message(STATUS "backup check: OK")

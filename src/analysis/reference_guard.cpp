@@ -226,12 +226,20 @@ Result<Json> initialStateCheck(const Composition& initial, const BriefShape& bri
     const Shape got = shapeOf(initial);
     const auto diff = differences(got, want);
     if (!diff.empty()) {
-        std::string from;
-        for (const auto& r : refs)
-            if (differences(got, shapeOf(r.score)).empty()) { from = r.label; break; }
-        for (const auto& [field, value] : diff)
+        // Per field: the first listed reference that has the same value there.
+        std::vector<std::pair<std::string, std::set<std::string>>> refDiff;
+        for (const auto& r : refs) {
+            std::set<std::string> fields;
+            for (const auto& d : differences(got, shapeOf(r.score))) fields.insert(d.first);
+            refDiff.emplace_back(r.label, std::move(fields));
+        }
+        for (const auto& [field, value] : diff) {
+            std::string from;
+            for (const auto& [label, fields] : refDiff)
+                if (!fields.count(field)) { from = label; break; }
             f.push_back(finding("9a", from.empty() ? "structure_mismatch" : "structure_from_reference", "", field, from,
                                 field + " is " + value + " where the brief differs"));
+        }
     }
     Json r = block("9a", std::move(f));
     r["schema"] = Json(kReferenceGuardSchema);
@@ -316,6 +324,13 @@ Result<Json> runGuard(const GuardRun& run, const std::vector<GuardReference>& re
     if (!screen) return screen.error();
     const std::string outcome = screen.value()["outcome"].asString();
     const bool fired = outcome == "hit";
+    // FR-008: name the matched reference, the song track and the reference track of every hit.
+    JsonArray overlapFindings;
+    if (fired)
+        for (const auto& m : screen.value()["matches"].asArray())
+            if (m["hit"].asBool() || m["run_hit"].asBool())
+                overlapFindings.push_back(finding("overlap", "overlap_alarm", "final_song", m["track"].asString(), m["source"].asString(),
+                                                  "matches reference track " + m["reference_track"].asString()));
     JsonArray labels;
     for (const auto& r : refs) labels.push_back(Json(r.label));
     const bool pass = a.value()["pass"].asBool() && b.value()["pass"].asBool() && !fired;
@@ -326,6 +341,7 @@ Result<Json> runGuard(const GuardRun& run, const std::vector<GuardReference>& re
                    {"injection", b.value()},
                    {"overlap", Json(JsonObject{{"fired", Json(fired)},
                                                {"outcome", Json(outcome)},
+                                               {"findings", Json(std::move(overlapFindings))},
                                                {"threshold", Json(threshold)},
                                                {"detector", Json(std::string(kScreenDetectorName) + " " + kScreenDetectorVersion)}})},
                    {"pass", Json(pass)}};

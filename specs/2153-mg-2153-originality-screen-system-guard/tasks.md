@@ -35,3 +35,8 @@
 ## Dependencies
 
 T001 -> T002 -> T003/T004 -> T005; T006 after T003-T004 -> T007; T008-T009 last.
+
+## Phase 6: Convergence
+
+- [ ] T010 Give the overlap alarm findings with check, song track and reference label in src/analysis/reference_guard.cpp, checked in tests/analysis/reference_guard_check.cpp per FR-008 (partial)
+- [ ] T011 Trace structure_from_reference per field in src/analysis/reference_guard.cpp, checked in tests/analysis/reference_guard_check.cpp per FR-001 (partial)

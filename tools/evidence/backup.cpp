@@ -226,8 +226,13 @@ Outcome run(const Args& a) {
             " conflicts=" + std::to_string(w.conflicts.size()) + " excluded=" + std::to_string(w.excluded.size()) +
             (w.dryRun ? " (dry run: nothing written)" : "") + "\n" + kOwnerStep + "\n";
     if (!w.failures.empty()) {
-        std::string m = "some files could not be copied (nothing else was changed):";
+        // The error lists what was done: earlier files of this run stay copied.
+        std::string m = std::to_string(w.failures.size()) + " not copied:";
         for (const auto& f : w.failures) m += " " + f + ";";
+        m += " " + std::to_string(w.copied.size()) + " copied before the end of the run:";
+        for (const auto& c : w.copied) m += " " + c + ";";
+        m += " " + std::to_string(w.unchanged.size()) + " unchanged, " + std::to_string(w.conflicts.size()) + " conflicts, " +
+             std::to_string(w.excluded.size()) + " excluded; no existing destination file was changed";
         throw EvidenceError(kExitIo, "evidence.backup.copy_failed", m);
     }
     Outcome o = Outcome::ok(std::move(r));

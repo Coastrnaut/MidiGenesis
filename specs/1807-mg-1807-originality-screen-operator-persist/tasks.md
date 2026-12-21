@@ -32,3 +32,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 (same file); T006/T007 after T005; T008-T010 last.
+
+## Phase 5: Convergence
+
+- [ ] T011 List the files already copied (and the counts) in the copy_failed error of tools/evidence/backup.cpp, with a planted partial failure in tests/evidence/backup/backup.cmake per Edge Cases: copy that fails part way (contradicts)
