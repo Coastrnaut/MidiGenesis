@@ -471,7 +471,7 @@ std::vector<PromptEntry> buildCatalogue() {
         {"plan.system", 4, "version 2, VOICING no longer among the statements without effect", "MG-3829", withoutVoicing(kPlanSystemV2)},
         {"plan.system", 5, "version 3, VOICING no longer among the statements without effect", "MG-3829", withoutVoicing(planSystemV3())},
         {"songwriter.guide", 2, "songwriter guide, VOICING no longer among the statements without effect", "MG-3829", withoutVoicing(kSongwriterGuide)},
-        {"songwriter.role.form_specialist", 2, "songwriter rules of the form part, VOICING no longer among the statements without effect", "MG-3829",
+        {"songwriter.role.form_specialist", 2, "songwriter rules of the form part, VOICING no longer among the statements without effect (MG-3829)", kLabGuide,
          withoutVoicing(kRoleForm)},
         {"role.commentary.system", 1, "short role commentary on findings (historical inline text)", "MG-206", kRoleCommentaryV1},
         {"role.commentary.system", 2, "short role commentary with the songwriter rules of the part", kLabGuide, kRoleCommentaryV2},

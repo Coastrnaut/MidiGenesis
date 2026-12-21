@@ -4,7 +4,7 @@ Text, any number of times (1 to 64) in a block `IN <SECTION>`, written by the fo
 
 ```text
 TRACK LEAD { ENGINE search_dp_smooth; ROLE LEAD; REGISTER C4..C6;
-  IN CHORUS { ANCHOR G4 AT BAR 1 LENGTH 1/4; ANCHOR D5 AT BAR 3 BEAT 2.5 LENGTH 1/8 VELOCITY 110 } }
+  IN CHORUS { ANCHOR G4 AT BAR 1 LENGTH 1/4; ANCHOR D5 AT BAR 3 BEAT 5/2 LENGTH 1/8 VELOCITY 110 } }
 ```
 
 JSON, in `tracks[*].overrides[*]`:

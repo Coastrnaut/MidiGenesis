@@ -231,6 +231,7 @@ int unchanged(const std::string& manifest) {
         CHECK(document);
         mgl::CompileOptions options;
         options.seed = static_cast<std::uint64_t>(e["seed"].asInt(1));
+        options.soundRules = 1;  // as the recorder of the corpus (tests/r6/mgl/versions/version_checks.h)
         const auto r = mgl::compile(*document, options);
         CHECK(r.ok());
         const std::string got = sha256Hex(midi::writeSmf(midi::compositionToSmf(*r.composition, midi::SmfExportVersion::V3, nullptr)));
