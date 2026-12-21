@@ -8,6 +8,18 @@
 
 **Input**: User description: "MG-3832 Reproduce: transform trace, separate identities, seed scope and a planted different build (AC-2 to AC-8 of MG-2635, extends the passed MG-670, source R8-362). Offline, no provider call."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered with documented defaults by the implementing agent (the lead's brief: ask nobody, record as reversible).
+
+- Q: Where does the export manifest take the model request from, when the exporter sees only the song and not its project? → A: From the project's version record when the export runs on a project version; else from the model named in the song's own part records; else "not recorded".
+- Q: Is the old combined outcome word removed? → A: No. It stays with its meaning (are the notes equal), and the three answers stand beside it.
+- Q: Does a compile switch that the person sets by hand count against a fair replay? → A: Yes, when it differs from what the song stores; setting the stored value again does not.
+- Q: May the archive check write anything? → A: Only a temporary unpacked copy, which is removed again, also after a failure. The song and the archive are not changed.
+- Q: What makes two plans different in the comparison of hosted answers? → A: Their content hash. Results are different when their notes differ. Both counts are given.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Three answers instead of one verdict (Priority: P1)
@@ -120,19 +132,19 @@ A song was archived. Later the person reproduces it from the working folder. Sam
 - **FR-002**: Replay validity MUST list its checks (plan, seed, settings, build, lineage), each as met, failed or unknown with a reason. It is invalid when a check failed, limited when none failed and at least one is unknown, else valid. The checks are:
   - plan: met when the replayed plan is the one stored with the song's version; unknown for a plan file without a song.
   - seed: met when the seed is the one stored with the song; failed when it is another; unknown when none is stored.
-  - settings: met when the stored compile settings are used; failed when one was replaced; unknown for a plan file without a song.
+  - settings: met when the stored compile settings are used; failed when one was replaced by another value; unknown for a plan file without a song.
   - build: met, failed or unknown when the build match reads same, different or unknown.
   - lineage: met when every version that was checked agrees; failed when the lineage is changed; unknown when there is no song.
 - **FR-003**: Invocation reproducibility MUST come from running the same replay twice and comparing all bytes of the result.
 - **FR-004**: The transform trace MUST survive the replay and MUST list, for each part and section, the origin of the notes, the operation and the number of notes, plus each fallback and each repair, in a fixed order.
-- **FR-005**: The report MUST label the replay of the recorded plan and the comparison of other recorded plans differently, naming for each what is held equal and what varies. The other plans MUST be compiled with the same seed, settings and build. The report MUST say that it cannot check that the plans answer the same request.
+- **FR-005**: The report MUST label the replay of the recorded plan and the comparison of other recorded plans differently, naming for each what is held equal and what varies, and giving the number of different plans (by content hash) and of different results. The other plans MUST be compiled with the same seed, settings and build. The report MUST say that it cannot check that the plans answer the same request.
 - **FR-006**: The report MUST name the seed, its source (stored with the song, given, default), what it governs and what it does not govern.
 - **FR-007**: The report MUST hold the model request and the plan as separate records; the request reads "not recorded" when no version names one.
-- **FR-008**: The reproducibility manifest of an export MUST hold the seed scope, the model request and the plan as separate entries.
+- **FR-008**: The reproducibility manifest of an export MUST hold the seed scope, the model request and the plan as separate entries. The model request comes from the version record of the project, else from the model named in the parts of the song, else it reads "not recorded".
 - **FR-009**: The report MUST check the chain of versions from the replayed one to the first and, when an archive is given, every archived version against the song. Any difference MUST make the lineage "changed" and name the version and the value.
 - **FR-010**: The report MUST give the distribution over seeds conditioned on the stored plan, for eight seeds unless the person asks for another number from 1 to 64, and MUST always state that replay does not estimate the sampling spread of a model.
 - **FR-011**: When the recorded build differs from this one, the build match MUST read "different" and each differing value MUST be named with both sides.
-- **FR-012**: Everything MUST work offline without a provider call, MUST read only, and MUST keep every existing field, outcome and exit code of the report.
+- **FR-012**: Everything MUST work offline without a provider call, MUST read only (an archive is unpacked into a temporary copy that is always removed), and MUST keep every existing field, outcome and exit code of the report.
 
 ### Key Entities
 
