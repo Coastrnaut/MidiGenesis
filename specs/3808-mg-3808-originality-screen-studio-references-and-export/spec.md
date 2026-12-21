@@ -67,7 +67,7 @@ with and without references.
 - A file that cannot be read, or of an unknown kind: refused with a sentence; the list is unchanged.
 - Two references with one name: refused with a sentence.
 - The song changes after a run: the page says that the result is of an earlier state of the song.
-- The page opens another song: the references stay chosen until removed; the result is marked as old.
+- Another song is opened: the references stay chosen until removed; the result is marked as old.
 - Closing the program: the references are not kept; the page says so.
 
 ## Requirements *(mandatory)*
