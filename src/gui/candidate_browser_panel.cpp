@@ -54,6 +54,8 @@ CandidateBrowserPanel::CandidateBrowserPanel(ws::WorkspaceService& song, orch::S
     section_ = makeCombo(this, tr("Filter by section"));
     provider_ = makeCombo(this, tr("Filter by provider profile"));
     status_ = makeCombo(this, tr("Filter by status"));
+    tag_ = makeCombo(this, tr("Filter by tag"));
+    tag_->setObjectName("candidateBrowserTag");
     task_->setObjectName("candidateBrowserTask");
     branch_->setObjectName("candidateBrowserBranch");
     section_->setObjectName("candidateBrowserSection");
@@ -64,6 +66,7 @@ CandidateBrowserPanel::CandidateBrowserPanel(ws::WorkspaceService& song, orch::S
     form->addRow(tr("Se&ction"), section_);
     form->addRow(tr("&Provider"), provider_);
     form->addRow(tr("St&atus"), status_);
+    form->addRow(tr("&Tag"), tag_);
     root->addLayout(form);
     table_ = new QTableWidget(0, 9, this);
     table_->setObjectName("candidateBrowserTable");
@@ -125,7 +128,7 @@ CandidateBrowserPanel::CandidateBrowserPanel(ws::WorkspaceService& song, orch::S
     statusLabel_->setAccessibleDescription(tr("Candidate browser status"));
     statusLabel_->setWordWrap(true);
     root->addWidget(statusLabel_);
-    for (auto* c : {task_, branch_, section_, provider_, status_})
+    for (auto* c : {task_, branch_, section_, provider_, status_, tag_})
         connect(c, &QComboBox::currentIndexChanged, this, [this] {
             if (!filling_) applyFilter();
         });
@@ -169,6 +172,7 @@ void CandidateBrowserPanel::refill() {
     std::vector<std::string> st;
     for (auto s : f.statuses) st.emplace_back(orch::candidateStatusName(s));
     fillCombo(status_, st, status_->currentData().toString());
+    fillCombo(tag_, f.tags, tag_->currentData().toString());
     filling_ = false;
 }
 
@@ -178,6 +182,7 @@ orch::CandidateFilter CandidateBrowserPanel::filter() const {
     f.branch = chosen(branch_);
     f.section = chosen(section_);
     f.provider = chosen(provider_);
+    f.tag = chosen(tag_);
     if (auto s = chosen(status_)) f.status = orch::candidateStatusFromName(*s);
     return f;
 }
@@ -192,6 +197,7 @@ void CandidateBrowserPanel::setFilter(const orch::CandidateFilter& f) {
     pick(branch_, f.branch);
     pick(section_, f.section);
     pick(provider_, f.provider);
+    pick(tag_, f.tag);
     pick(status_, f.status ? std::optional<std::string>(std::string(orch::candidateStatusName(*f.status))) : std::nullopt);
     filling_ = false;
     applyFilter();
