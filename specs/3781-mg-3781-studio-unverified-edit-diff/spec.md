@@ -6,6 +6,19 @@
 **Input**: MG-3781, split from MG-1696 (AC-3 only; AC-5 is MG-3795). Test
 `backlog.cap_0247.ac03_unverified_edit_difference` [fail: no difference is shown].
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: When is an edit unverified? → A: when its reply check lists at least one clause not met or not checked at the
+  moment the person applies it.
+- Q: What does the first line read? → A: "Applied, not verified: section s2 "Chorus", bars 5-8." for a section edit and
+  "Applied, not verified: change to the whole song." for a whole-song change, followed by one line per changed lane in
+  the preview's wording ("<lane>: A added, R removed, C changed").
+- Q: How long does the difference stay? → A: until another AI edit or a new AI song is applied, or the panel closes; a
+  later change of the song adds the line "The song has changed since this edit.".
+- Q: What if the newly applied edit is fully verified? → A: the earlier difference is removed and none is shown.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - After accepting an unverified edit I still see what it changed (Priority: P1)
@@ -46,7 +59,7 @@ numbers shown with the difference between the song before and after.
 - **FR-002**: The difference MUST name the section and its bars, and give the counts of notes added, removed and changed
   for each changed lane, equal to the counts shown in the preview the person accepted.
 - **FR-003**: The difference MUST state each clause that was not met and each clause the studio did not check.
-- **FR-004**: The difference MUST stay visible until another AI edit is applied, and MUST say so when the song has
+- **FR-004**: The difference MUST stay visible until another AI edit or AI song is applied, and MUST say so when the song has
   changed since the edit.
 - **FR-005**: Showing the difference MUST NOT write to the song, send anything or change the edit's recorded outcome.
 - **FR-006**: The difference MUST be readable as text by a screen reader and by keyboard selection.
