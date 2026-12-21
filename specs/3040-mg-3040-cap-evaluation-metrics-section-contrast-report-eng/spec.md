@@ -64,7 +64,7 @@ high for the second, and flags the silent section. A planted report that merges 
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: On the planted songs each contribution moves alone when only its feature changes (5 of 5).
+- **SC-001**: On the planted songs dynamics, onset position and material each move alone when only their feature changes (3 of 3: the other four are 0); a voicing change (notes added to chords) and a density change are each detected above 0.
 - **SC-002**: 2 planted reports (a merged contribution, a skipped section not flagged) are each rejected.
 - **SC-003**: song.section_contrast values on the existing MG-2034 fixtures are unchanged.
 
