@@ -20,6 +20,21 @@ errors, corpus migration and formatter shrink require separate checks."
 - The safety of the fixes, the unchanged old errors, the song corpus and the shrinking of a formatter fault are proved today inside
   larger tests of MG-750, MG-756 and MG-734. The review asks for four checks that can fail one at a time.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Resolved autonomously (owner rule: routine, reversible decisions use documented defaults).
+
+- Q: With what is the metre compared when the plan before the fix does not parse? → A: With the song, when one is given. Without a song
+  the metre before is "not known"; that alone does not make a fix unsafe, and the preview says it.
+- Q: Which song is "before" in the plan editor? → A: The open song, because Apply compiles over it.
+- Q: Does a compile that needs a lock report locked music as kept? → A: Only when the lock check that guards saving passes on the two songs. The
+  preview uses that same check, so preview and save cannot disagree.
+- Q: Are counterexamples sent to a real model by default? → A: No. The option is off; a new default needs a paid comparison first.
+- Q: What does "changed" mean for a kept statement? → A: Its text differs after both plans are written in the canonical form when they parse,
+  else after leading and trailing blanks are removed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what a fix does before applying it (Priority: P1)
