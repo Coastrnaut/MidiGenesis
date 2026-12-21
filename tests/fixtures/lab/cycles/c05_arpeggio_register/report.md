@@ -29,9 +29,9 @@ Seed-insensitive strategies (seeds 1 and 2 give the same notes with default para
 |---|---|---|---|---|---|---|---|---|
 | c05_arpeggio_register-000 | `arp_converge` (v1) | gate=0.7 | 1 | 1 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
 | c05_arpeggio_register-059 | `ax_rhythmic_mask` (v1) | - | 2 | 2 | 0 | yes | 1.0000 | 0.3667 (22 semitones) |
-| c05_arpeggio_register-002 | `arp_converge` (v1) | gate=0.200128 | 1 | 4 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
 | c05_arpeggio_register-006 | `arp_diverge` (v1) | gate=0.7 | 1 | 8 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
-| c05_arpeggio_register-008 | `arp_diverge` (v1) | gate=0.154165 | 1 | 10 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-012 | `arp_down` (v1) | gate=0.7 | 1 | 14 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
+| c05_arpeggio_register-018 | `arp_downup` (v1) | gate=0.7 | 1 | 20 | 0 | yes | 1.0000 | 0.2833 (17 semitones) |
 
 ## Top ranked candidates (up to 10)
 

@@ -60,6 +60,10 @@ None.
 
 - c01_lead_pop_bands-058 `ornamented_phrase` amount=0.329075 seed 2: no_effect (same fingerprint e03ad4fe as the defaults, c01_lead_pop_bands-055)
 
+## Parameter dead zones
+
+- `ornamented_phrase` lead seed 2: amount 0.329075 .. 0.4 give the same output (c01_lead_pop_bands-055, c01_lead_pop_bands-058)
+
 All candidates with their parameters, fingerprints and values are listed in `report.json`.
 
 _Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed._

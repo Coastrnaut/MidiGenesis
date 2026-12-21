@@ -95,6 +95,9 @@ struct LabCandidate {
     std::string noEffectOf;      // MG-1261: id of the default candidate with the same fingerprint (sampled values had no effect)
     int front = -1;        // Pareto front (valid candidates), -1 otherwise
     std::size_t rank = 0;  // 1-based rank among valid candidates, 0 otherwise
+    // MG-2132: "drum_fill" or "drum_groove" when the cycle holds drum fills and grooves (each ranked only within its
+    // class, rank and front then within the class); empty otherwise (one ranking).
+    std::string rankClass;
     bool insideAll = false;
 };
 
@@ -109,6 +112,16 @@ struct LabReport {
     std::vector<LabCandidate> candidates;  // enumeration order
     std::vector<std::string> shortlist;    // candidate ids, rank order
     std::size_t noEffect = 0;              // MG-1261: flagged candidates
+    // MG-2132: parameter dead zones. Valid candidates of one strategy, role and seed with the same output (fingerprint)
+    // but different parameter values; per differing parameter the lowest and highest value of the group.
+    struct DeadZone {
+        std::string strategy;
+        TrackRole role = TrackRole::Lead;
+        std::uint64_t seed = 0;
+        std::vector<std::string> candidates;                         // enumeration order
+        std::map<std::string, std::pair<double, double>> params;     // name -> (low, high)
+    };
+    std::vector<DeadZone> deadZones;
     std::map<std::string, std::optional<bool>> seedSensitivity;  // MG-1262: per strategy; nullopt = unknown
     struct ScopeWarning { std::string metric, origin, scope; TrackRole role = TrackRole::Lead; };
     std::vector<ScopeWarning> scopeWarnings;  // MG-1272

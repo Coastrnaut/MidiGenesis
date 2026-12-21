@@ -57,9 +57,12 @@ add_test(NAME governance.oracle_independence COMMAND ${CMAKE_COMMAND}
     "-DPLANTED=${CMAKE_BINARY_DIR}/oracles/planted.targets"
     "-DROOT=${PROJECT_SOURCE_DIR}"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/oracle_independence"
+    "-DMETRIC_ORACLE=$<TARGET_FILE:mg_oracle_metric_family>"
+    "-DHAND=${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/hand/planted_song.json"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/oracles/OracleIndependenceTest.cmake")
+# MG-1926: the pass line also names the hand-checked planted value (2/2 values worked out by hand).
 set_tests_properties(governance.oracle_independence PROPERTIES TIMEOUT 300
-    PASS_REGULAR_EXPRESSION "oracle independence test: real list clean, 8/8 planted cases detected")
+    PASS_REGULAR_EXPRESSION "oracle independence test: real list clean, 8/8 planted cases detected, hand-checked planted value: 2/2")
 
 add_test(NAME governance.r6_oracle_metric_family_parity COMMAND ${CMAKE_COMMAND}
     "-DORACLE=$<TARGET_FILE:mg_oracle_metric_family>" "-DTOOL=$<TARGET_FILE:mg_core_tests>" -DPROGRAM=metric_tool

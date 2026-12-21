@@ -250,6 +250,10 @@ def paired_expected(a):
         r["reason"] = "no units"
     elif zeros == len(d):
         r["reason"] = "no non-zero differences"
+    # MG-1919: rank-biserial r over the non-zero differences; Pratt gets its own key; None when W+ + W- = 0
+    pratt = zm == "pratt" and test != "permutation"
+    sr = S._signed_ranks(d, "pratt" if pratt else "wilcox")
+    r["rank_biserial_pratt" if pratt else "rank_biserial"] = S.rank_biserial(sr) if sr["w_plus"] + sr["w_minus"] > 0 else None
     res, seed, level = a.get("resamples", S.BOOTSTRAP_RESAMPLES), a.get("seed", S.BOOTSTRAP_SEED), a.get("level", 0.95)
     if a.get("hl"):
         r["hl"] = (S.hodges_lehmann(None, clusters=clusters, resamples=res, seed=seed, level=level) if clusters is not None

@@ -505,6 +505,15 @@ mg_apply_flags(protect_writes_refusal_core_check)
 add_test(NAME core.protect_writes_refusals COMMAND mg_core_tests protect_writes_refusal_core_check)
 set_tests_properties(core.protect_writes_refusals PROPERTIES PASS_REGULAR_EXPRESSION "protect_writes_refusal_check: OK" TIMEOUT 300)
 
+# MG-2135 (CAP-0511 AC-3): a new song starts with zero notes and only its brief's structure; its hash matches the
+# recorded empty-start hash; planted prior-song notes, chords and another brief's structure are refused.
+mg_test_program(mg_core_tests song_start_core_check core_standalone/song_start_check.cpp)
+target_link_libraries(song_start_core_check PRIVATE mg_core)
+mg_apply_flags(song_start_core_check)
+add_test(NAME backlog.cap_0511b.ac01_empty_song_start_state COMMAND mg_core_tests song_start_core_check
+         ${PROJECT_SOURCE_DIR}/tests/fixtures/song_start/empty-start.json)
+set_tests_properties(backlog.cap_0511b.ac01_empty_song_start_state PROPERTIES PASS_REGULAR_EXPRESSION "song_start_check: OK" TIMEOUT 300)
+
 # MG-1474: the song-level theme stream of MGL compile and its phrase-structure report.
 mg_test_program(mg_core_tests song_theme_stream_check core_standalone/song_theme_stream_check.cpp)
 target_link_libraries(song_theme_stream_check PRIVATE mg_core)

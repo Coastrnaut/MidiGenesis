@@ -441,21 +441,107 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
                 break;
             }
     }
+    // MG-2132: dead zones. Valid candidates of one strategy, role and seed with one fingerprint but different
+    // parameter values: the values in that range give the same output. Enumeration order; a report entry only.
+    {
+        std::vector<bool> used(rep.candidates.size(), false);
+        for (std::size_t i = 0; i < rep.candidates.size(); ++i) {
+            const LabCandidate& a = rep.candidates[i];
+            if (used[i] || a.status != CandidateStatus::Valid) continue;
+            std::vector<std::size_t> group{i};
+            for (std::size_t j = i + 1; j < rep.candidates.size(); ++j) {
+                const LabCandidate& o = rep.candidates[j];
+                if (!used[j] && o.status == CandidateStatus::Valid && o.strategy == a.strategy && o.role == a.role && o.seed == a.seed &&
+                    o.fingerprint == a.fingerprint)
+                    group.push_back(j);
+            }
+            for (std::size_t g : group) used[g] = true;
+            if (group.size() < 2) continue;
+            LabReport::DeadZone z;
+            z.strategy = a.strategy;
+            z.role = a.role;
+            z.seed = a.seed;
+            for (std::size_t g : group) z.candidates.push_back(rep.candidates[g].id);
+            for (const auto& [name, value] : a.params) {
+                double lo = value, hi = value;
+                for (std::size_t g : group) {
+                    auto it = rep.candidates[g].params.find(name);
+                    if (it == rep.candidates[g].params.end()) continue;
+                    lo = std::min(lo, it->second);
+                    hi = std::max(hi, it->second);
+                }
+                if (lo != hi) z.params[name] = {lo, hi};
+            }
+            if (!z.params.empty()) rep.deadZones.push_back(std::move(z));
+        }
+    }
     if (!rankIn.empty()) {
-        analysis::RankingOptions opt;
-        opt.objectives = objectives;
-        opt.unknownPolicy = analysis::UnknownPolicy::Incomparable;
-        auto ranked = analysis::rankCandidates(rankIn, opt);
-        if (!ranked) return R(err("bad_target", "ranking failed: [" + ranked.error().code + "] " + ranked.error().message));
+        // MG-2132: drum fills are ranked only against fills. When the cycle holds drum candidates of both kinds, each
+        // kind (and the non-drum candidates) is its own rank class with its own ranking; otherwise one ranking as before.
+        auto isFill = [](const std::string& id) {
+            std::size_t a = 0;
+            while (a <= id.size()) {
+                std::size_t b = id.find('_', a);
+                if (b == std::string::npos) b = id.size();
+                const std::string w = id.substr(a, b - a);
+                if (w == "fill" || w == "fills") return true;
+                a = b + 1;
+            }
+            return false;
+        };
+        bool fills = false, grooves = false;
+        for (std::size_t ri : rankIndex) {
+            const LabCandidate& c = rep.candidates[ri];
+            if (c.role != TrackRole::Drums) continue;
+            (isFill(c.strategy) ? fills : grooves) = true;
+        }
+        const bool classes = fills && grooves;
+        auto classOf = [&](const LabCandidate& c) -> int {  // 0 non-drum, 1 drum_groove, 2 drum_fill
+            if (!classes || c.role != TrackRole::Drums) return 0;
+            return isFill(c.strategy) ? 2 : 1;
+        };
+        struct Placed { std::size_t rank, cls, order, pos; };  // pos: rankIn position
+        std::vector<Placed> order;
+        for (int cls = 0; cls < 3; ++cls) {
+            std::vector<analysis::RankCandidate> sub;
+            std::vector<std::size_t> subPos;
+            for (std::size_t q = 0; q < rankIn.size(); ++q)
+                if (classOf(rep.candidates[rankIndex[q]]) == cls) { sub.push_back(rankIn[q]); subPos.push_back(q); }
+            if (sub.empty()) continue;
+            analysis::RankingOptions opt;
+            opt.objectives = objectives;
+            opt.unknownPolicy = analysis::UnknownPolicy::Incomparable;
+            auto ranked = analysis::rankCandidates(sub, opt);
+            if (!ranked) return R(err("bad_target", "ranking failed: [" + ranked.error().code + "] " + ranked.error().message));
+            std::size_t k = 0;
+            for (const auto& rc : ranked.value().ranked) {
+                LabCandidate& c = rep.candidates[rankIndex[subPos[rc.index]]];
+                c.front = rc.front;
+                c.rank = rc.rank + 1;
+                if (classes && c.role == TrackRole::Drums) c.rankClass = cls == 2 ? "drum_fill" : "drum_groove";
+                order.push_back({c.rank, static_cast<std::size_t>(cls), k++, subPos[rc.index]});
+            }
+        }
+        // One class keeps its ranking order; several classes are interleaved by rank (class order on a tie).
+        std::stable_sort(order.begin(), order.end(), [](const Placed& x, const Placed& y) {
+            if (x.cls == y.cls) return x.order < y.order;
+            if (x.rank != y.rank) return x.rank < y.rank;
+            return x.cls < y.cls;
+        });
         std::vector<SemanticDescriptor> chosen;
-        for (const auto& rc : ranked.value().ranked) {
-            LabCandidate& c = rep.candidates[rankIndex[rc.index]];
-            c.front = rc.front;
-            c.rank = rc.rank + 1;
-            if (rep.shortlist.size() >= kLabShortlist) continue;
-            const SemanticDescriptor d = semanticDescriptor(material[rankIndex[rc.index]], ctx);
+        std::vector<const LabCandidate*> kept;
+        for (const auto& pl : order) {
+            if (rep.shortlist.size() >= kLabShortlist) break;
+            const LabCandidate& c = rep.candidates[rankIndex[pl.pos]];
+            // MG-2132: at most one entry per strategy unless their measured values differ.
+            const bool sameValues = std::any_of(kept.begin(), kept.end(), [&](const LabCandidate* k) {
+                return k->strategy == c.strategy && k->metricValues == c.metricValues;
+            });
+            if (sameValues) continue;
+            const SemanticDescriptor d = semanticDescriptor(material[rankIndex[pl.pos]], ctx);
             if (!shortlistAdmits(d, chosen)) continue;
             chosen.push_back(d);
+            kept.push_back(&c);
             rep.shortlist.push_back(c.id);
         }
     }
@@ -567,10 +653,33 @@ Json labReportJson(const LabReport& r) {
             o["rank"] = static_cast<std::uint64_t>(c.rank);
             o["insideAll"] = c.insideAll;
             if (!c.noEffectOf.empty()) { o["flag"] = "no_effect"; o["sameAs"] = c.noEffectOf; }
+            if (!c.rankClass.empty()) o["rankClass"] = c.rankClass;  // MG-2132
         }
         cands.push(o);
     }
     j["candidates"] = cands;
+    if (!r.deadZones.empty()) {  // MG-2132
+        Json zones = Json::array();
+        for (const auto& z : r.deadZones) {
+            Json o = Json::object();
+            o["strategy"] = z.strategy;
+            o["role"] = roleName(z.role);
+            o["seed"] = z.seed;
+            Json ids = Json::array();
+            for (const auto& id : z.candidates) ids.push(Json(id));
+            o["candidates"] = ids;
+            Json ps = Json::object();
+            for (const auto& [name, range] : z.params) {
+                Json pr = Json::object();
+                pr["low"] = range.first;
+                pr["high"] = range.second;
+                ps[name] = pr;
+            }
+            o["params"] = ps;
+            zones.push(o);
+        }
+        j["deadZones"] = zones;
+    }
     j["disclaimer"] = kLabDisclaimer;
     return j;
 }
@@ -625,7 +734,7 @@ std::string labReportMarkdown(const LabReport& r) {
         line(head);
         line(sep);
         for (const auto* c : rows) {
-            std::string row = "| " + c->id + " | `" + c->strategy + "` (v" + std::to_string(c->version) + ") | " + paramText(c->params) + " | " + std::to_string(c->seed) + " | " +
+            std::string row = "| " + c->id + " | `" + c->strategy + "` (v" + std::to_string(c->version) + (c->rankClass.empty() ? std::string() : ", " + c->rankClass) + ") | " + paramText(c->params) + " | " + std::to_string(c->seed) + " | " +
                               std::to_string(c->rank) + " | " + std::to_string(c->front) + " | " + (c->insideAll ? "yes" : "no") + " |";
             for (std::size_t t = 0; t < c->metricValues.size(); ++t) {
                 row += " " + f4(c->metricValues[t]);
@@ -636,7 +745,7 @@ std::string labReportMarkdown(const LabReport& r) {
             line(row);
         }
     };
-    line("## Shortlist (rank order, semantic near-duplicates skipped)");
+    line(std::string("## Shortlist (rank order, semantic near-duplicates skipped") + (std::any_of(r.candidates.begin(), r.candidates.end(), [](const LabCandidate& c) { return !c.rankClass.empty(); }) ? "; drum fills and grooves ranked separately, interleaved by rank)" : ")"));
     line("");
     std::vector<const LabCandidate*> rows;
     for (const auto& id : r.shortlist) rows.push_back(r.candidate(id));
@@ -669,6 +778,19 @@ std::string labReportMarkdown(const LabReport& r) {
                 line("- " + c.id + " `" + c.strategy + "` " + paramText(c.params) + " seed " + std::to_string(c.seed) + ": no_effect (same fingerprint " +
                      c.fingerprint.substr(0, 8) + " as the defaults, " + c.noEffectOf + ")");
     line("");
+    if (!r.deadZones.empty()) {  // MG-2132
+        line("## Parameter dead zones");
+        line("");
+        for (const auto& z : r.deadZones) {
+            std::string ranges;
+            for (const auto& [name, range] : z.params)
+                ranges += (ranges.empty() ? "" : ", ") + name + " " + gText(range.first) + " .. " + gText(range.second);
+            std::string ids;
+            for (const auto& id : z.candidates) ids += (ids.empty() ? "" : ", ") + id;
+            line("- `" + z.strategy + "` " + roleName(z.role) + " seed " + std::to_string(z.seed) + ": " + ranges + " give the same output (" + ids + ")");
+        }
+        line("");
+    }
     line("All candidates with their parameters, fingerprints and values are listed in `report.json`.");
     line("");
     line("_" + std::string(kLabDisclaimer) + "_");
