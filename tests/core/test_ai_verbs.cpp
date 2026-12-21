@@ -372,6 +372,26 @@ int globalCreateAsk(const std::string& chartText) {
     CHECK(g.ok() && g.value().canApply() && g.value().kind == v::ReplyKind::ChartFull);
     CHECK(!g.value().affectedRanges.empty() && !g.value().changes.empty());
     for (const auto& lc : g.value().changes) CHECK(lc.lane == "09 Picked bass" || lc.lane == "12 Guitar left chug");
+    CHECK(g.value().requestedPart.empty() && g.value().outsidePart.empty());  // MG-3795: the whole song was asked for
+    {  // MG-3795: what lies outside the part a sentence names. The oracle reads the range texts ("s2 \"Chorus\" 09 Picked bass ...").
+        auto outside = [&](const std::string& sentence, const std::string& part, const std::string& section, const std::string& lane) {
+            v::VerbInput named = in;
+            named.sentence = sentence;
+            const auto c = v::checkVerbReply(requestOf(named), &base, slurp(dir + "/replies/global_pitch.txt"));
+            if (!c.ok() || c.value().requestedPart != part || c.value().affectedRanges != g.value().affectedRanges) return false;
+            std::vector<std::string> want;
+            for (const auto& r : c.value().affectedRanges)
+                if (r.find(section) == std::string::npos || r.find(lane) == std::string::npos) want.push_back(r);
+            return c.value().outsidePart == want;
+        };
+        CHECK(outside("raise the chorus bass by a whole step", "chorus; bass", "Chorus", "Picked bass"));
+        CHECK(outside("Raise the choruses by a whole step", "chorus", "Chorus", ""));
+        CHECK(outside("raise the guitars by a whole step", "guitar", "", "Guitar"));
+        CHECK(outside("raise the bass and the guitar", "bass, guitar", "", ""));
+        CHECK(outside("lead into the drop a whole step up", "", "", ""));  // no section, no instrument: the whole song
+        CHECK(outside("raise the trombone a whole step", "", "", ""));     // the song has none
+        CHECK(outside("raise the bass drum in the verse", "verse; kick", "Verse", "Kick"));
+    }
     CHECK(CODE(v::checkVerbReply(req, &base, slurp(dir + "/replies/global_velocity.txt")), "ai.verb.field_not_permitted"));
     CHECK(CODE(v::checkVerbReply(req, &base, slurp(dir + "/replies/global_added.txt")), "ai.verb.field_not_permitted"));
     CHECK(CODE(v::checkVerbReply(req, &base, slurp(dir + "/replies/global_tempo.txt")), "ai.verb.field_not_permitted"));

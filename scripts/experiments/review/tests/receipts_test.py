@@ -143,13 +143,15 @@ with tempfile.TemporaryDirectory(prefix="mg-3650-") as tmp:
     def morph():
         args = [sys.executable, "-I", "-B", str(HERE / "morph.py"), str(FIXTURE), "--sha256", sha, "--dialect", "funk",
                 "--weights", "funk", "--lane", "BASS", "--section", "2", "--lead", "CLAV", "--bin-dir", str(BIN),
-                "--seconds", "60", "--history", str(history)]
-        p = subprocess.run(args, capture_output=True, text=True, timeout=300)
+                "--seconds", "400", "--history", str(history)]
+        p = subprocess.run(args, capture_output=True, text=True, timeout=500)
         assert p.returncode == 0, p.stderr[-800:]
         return json.loads(p.stdout)
 
+    # Both searches must finish: with 60 s a loaded machine cut the cold run short and the two results differed.
     m1 = morph()
     m2 = morph()
+    assert not m1.get("timed_out") and not m2.get("timed_out"), (m1.get("completion_reason"), m2.get("completion_reason"))
     k1, k2 = m1["run_receipt"], m2["run_receipt"]
     assert k1["cache"]["state"] == "cold" and k1["cache"]["computed"] > 0, k1["cache"]
     assert k2["cache"]["state"] in ("warm", "mixed") and k2["cache"]["reused"] > 0, k2["cache"]

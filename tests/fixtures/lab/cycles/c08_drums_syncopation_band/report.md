@@ -45,8 +45,8 @@ Seed-insensitive strategies (seeds 1 and 2 give the same notes with default para
 |---|---|---|---|---|---|---|---|
 | c08_drums_syncopation_band-012 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 1 | 1 | 0 | yes | 0.4137 |
 | c08_drums_syncopation_band-038 | `pc_tom_fill` (v1, drum_fill) | - | 1 | 1 | 0 | yes | 0.4034 |
-| c08_drums_syncopation_band-039 | `pc_tom_fill` (v1, drum_fill) | - | 2 | 2 | 0 | yes | 0.4034 |
 | c08_drums_syncopation_band-026 | `euclid_drum_layers` (v1, drum_groove) | hat=10, kick=4 | 1 | 2 | 0 | yes | 0.4375 |
+| c08_drums_syncopation_band-039 | `pc_tom_fill` (v1, drum_fill) | - | 2 | 2 | 0 | yes | 0.4034 |
 | c08_drums_syncopation_band-013 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 2 | 3 | 0 | yes | 0.4014 |
 | c08_drums_syncopation_band-036 | `pc_phrase_boundary_fills` (v1, drum_fill) | - | 1 | 3 | 1 | no | 0.3267 |
 | c08_drums_syncopation_band-014 | `drums_four_on_floor` (v2, drum_groove) | energy=0.777333 | 1 | 4 | 0 | yes | 0.4137 |

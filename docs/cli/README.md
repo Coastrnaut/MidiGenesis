@@ -3569,6 +3569,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.critique.reply_not_json | 10 |
 | studio.host.no_local_model | 7 |
 | studio.provider.not_loopback | 7 |
+| studio.provider.unavailable | 7 |
 | studio.provider.unavailable_in_cli | 7 |
 | studio.song.plan | 5 |
 | studio.song.uncertain | 7 |
@@ -3911,6 +3912,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.output.exists | 7 |
 | studio.output.inside_project | 7 |
 | studio.host.no_persistent_store | 7 |
+| studio.provider.unavailable | 7 |
 | studio.provider.unavailable_in_cli | 7 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |

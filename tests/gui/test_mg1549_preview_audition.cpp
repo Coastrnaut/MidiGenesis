@@ -14,11 +14,14 @@
 #include <QSemaphore>
 #include <QSpinBox>
 #include <QTemporaryDir>
+#include <QAbstractEventDispatcher>
+#include <QStringList>
 #include <QTimer>
 #include <QtTest>
 
 #include <algorithm>
 #include <atomic>
+#include <vector>
 
 #include "generator_browser.h"
 #include "midigenesis/generators/strategy_browser.h"
@@ -53,6 +56,45 @@ Composition fixture() {
     return c;
 }
 std::string dump(const Composition& c) { return toJson(c).dump(); }
+
+// Gaps between the turnarounds of a 10 ms timer, and the longest stretch the event loop spent working instead of waiting.
+// Long gaps with little work mean late timers on this machine; long work means that something held the window.
+struct Turnaround {
+    std::vector<double> gaps;  // ms; the last one is the gap still open at the end
+    double busiest = 0.0;      // ms
+    double worst() const { return *std::max_element(gaps.begin(), gaps.end()); }
+    QString text() const {
+        QStringList l;
+        for (double g : gaps) l << QString::number(g, 'f', 0);
+        return QString("%1 turnarounds, worst gap %2 ms, longest work %3 ms, gaps [%4]")
+            .arg(gaps.size() - 1).arg(worst(), 0, 'f', 1).arg(busiest, 0, 'f', 1).arg(l.join(' '));
+    }
+};
+Turnaround measureTurnaround(int ms) {
+    Turnaround t;
+    QElapsedTimer total, gap, work;
+    QObject scope;
+    auto* loop = QAbstractEventDispatcher::instance();
+    const auto workEnds = [&] {
+        if (work.isValid()) t.busiest = std::max(t.busiest, static_cast<double>(work.nsecsElapsed()) / 1e6);
+        work.invalidate();
+    };
+    QObject::connect(loop, &QAbstractEventDispatcher::awake, &scope, [&] { work.start(); });
+    QObject::connect(loop, &QAbstractEventDispatcher::aboutToBlock, &scope, workEnds);
+    QTimer timer;
+    timer.setInterval(10);
+    QObject::connect(&timer, &QTimer::timeout, &scope, [&] {
+        t.gaps.push_back(static_cast<double>(gap.nsecsElapsed()) / 1e6);
+        gap.restart();
+    });
+    total.start();
+    gap.start();
+    timer.start();
+    while (total.elapsed() < ms) QTest::qWait(20);
+    timer.stop();
+    t.gaps.push_back(static_cast<double>(gap.nsecsElapsed()) / 1e6);
+    return t;
+}
 
 // Holds every preview with seed 1 until released.
 struct SlowEngine {
@@ -137,31 +179,20 @@ void TestMg1549PreviewAudition::previewNonBlockingAndCancellable() {
     QVERIFY(p.selectStrategy("contour_arch"));
     seed->setValue(1);
 
+    // The same measurement with no preview running, for comparison only (macos-ci: 20 ticks, worst gap 89 to 92 ms).
+    const Turnaround idle = measureTurnaround(600);
+    qInfo("idle, no preview: %s", qPrintable(idle.text()));
+
     for (QAbstractButton* button : {audition, preview}) {
         button->click();
         QVERIFY(engine.begun.tryAcquire(1, 10000));
         QVERIFY(p.previewRunning());
-        // Event-loop turnaround while the preparation is held for 1.2 s.
-        QElapsedTimer held, gap;
-        held.start();
-        gap.start();
-        double worst = 0.0;
-        int ticks = 0;
-        QTimer timer;
-        timer.setInterval(10);
-        QObject::connect(&timer, &QTimer::timeout, [&] {
-            worst = std::max(worst, static_cast<double>(gap.nsecsElapsed()) / 1e6);
-            gap.restart();
-            ++ticks;
-        });
-        timer.start();
-        while (held.elapsed() < 1200) QTest::qWait(20);
-        timer.stop();
-        // The gap still open at the end counts too, so a window that stopped answering cannot pass. The number of ticks is
-        // not limited: it depends on the machine (macos-ci: 20 ticks, worst 89.3 ms), the 100 ms limit is the requirement.
-        worst = std::max(worst, static_cast<double>(gap.nsecsElapsed()) / 1e6);
-        qInfo("%s: %d turnarounds while preparing, worst %.1f ms", qPrintable(button->objectName()), ticks, worst);
-        QVERIFY2(ticks > 0 && worst < 100.0, qPrintable(QString("ticks %1 worst %2").arg(ticks).arg(worst)));
+        // Event-loop turnaround while the preparation is held for 1.2 s. The gap still open at the end counts too, so a
+        // window that stopped answering cannot pass. The number of ticks is not limited: it depends on the machine; the
+        // 100 ms limit is the requirement.
+        const Turnaround held = measureTurnaround(1200);
+        qInfo("%s while preparing: %s", qPrintable(button->objectName()), qPrintable(held.text()));
+        QVERIFY2(held.gaps.size() > 1 && held.worst() < 100.0, qPrintable(held.text() + "; idle before: " + idle.text()));
         QVERIFY(p.previewRunning());
         // The repeat click with the same request cancels.
         button->click();

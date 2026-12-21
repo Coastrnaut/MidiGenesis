@@ -849,7 +849,10 @@ std::string labReportMarkdown(const LabReport& r) {
     line("");
     std::vector<const LabCandidate*> ranked;
     for (const auto& c : r.candidates) if (c.status == CandidateStatus::Valid) ranked.push_back(&c);
-    std::sort(ranked.begin(), ranked.end(), [](const LabCandidate* a, const LabCandidate* b) { return a->rank < b->rank; });
+    // MG-2132 ranks fills only against fills, so two candidates can share a rank: the candidate id decides last.
+    std::sort(ranked.begin(), ranked.end(), [](const LabCandidate* a, const LabCandidate* b) {
+        return a->rank != b->rank ? a->rank < b->rank : a->id < b->id;
+    });
     if (ranked.size() > 10) ranked.resize(10);
     if (ranked.empty()) line("No valid candidate.");
     else table(ranked);

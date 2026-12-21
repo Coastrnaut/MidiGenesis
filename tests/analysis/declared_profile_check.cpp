@@ -61,7 +61,7 @@ MG_TEST_MAIN_ARGS(declared_profile_check, int, char**) {
     a = chooseCompositeProfile(song({{"mgl.style", "   "}}), std::nullopt);
     DP_CHECK(a.profile == fallback && a.source == "default" && !has(a.note, "declared"));
     // CHART profiles are never selected from a declaration (decision 325).
-    for (const std::string chart : {std::string("range-funk"), std::string(mg::analysis::kIndustrialV2Profile)}) {
+    for (const std::string& chart : {std::string("range-funk"), std::string(mg::analysis::kIndustrialV2Profile)}) {
         a = chooseCompositeProfile(song({{"mgl.style", chart}}), std::nullopt);
         DP_CHECK(a.profile == fallback && a.source == "default");
         a = chooseCompositeProfile(song({{"mgl.genre", chart}}), std::nullopt);

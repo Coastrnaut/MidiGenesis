@@ -101,6 +101,8 @@
     "action:actionTransportLoop": "none:playback",
     "action:actionTransportToStart": "none:playback",
     "action:actionUndo": "studio:revision restore",
+    "action:actionViewBack": "none:view",
+    "action:actionViewForward": "none:view",
     "dialog:CliSendPreviewDialog": "none:claude_code_send",
     "dialog:CommandPalette": "none:view",
     "dialog:CompositionWizard": "studio:song create",
