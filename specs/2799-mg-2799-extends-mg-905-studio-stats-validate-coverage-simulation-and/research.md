@@ -10,3 +10,6 @@
   until coverage is complete; the gaps are listed, not hidden.
 - Measured 2026-12-21: 28 of 62 entry files name a validated id; uncovered kendall_tau_b (E11), permutation_test (E03,
   E39, E43), tost (E02, E17); stats_oracle_coverage.tsv 23 of 64 covered. No unresolved clarification.
+- Assumption (limit of the static trace): a method id that an entry builds at run time, rather than writing it as a
+  quoted string, is not seen. No entry does this today (every StatsLog call names its id literally); a future one would
+  show as a missing row only once it names the id.
