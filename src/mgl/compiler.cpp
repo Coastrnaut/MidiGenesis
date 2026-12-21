@@ -738,7 +738,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                 if (!notes.ok()) {
                     error(ds, "mgl.compile.engine_failed", "engine " + cellEngine + " failed for track " + at.name + " in section " + sec.name + ": [" +
                                                                notes.error().code + "] " + notes.error().message,
-                          tpath, ts.loc, "check the engine parameters and register");
+                          tpath, ts.loc, "check the engine parameters and register; " + gen::fallbackHint(reg, cellEngine, sec.bars, in.high - in.low));  // MG-3790
                     return fail();
                 }
                 run.notes = notes.value();
