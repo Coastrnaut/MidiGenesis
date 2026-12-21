@@ -5,7 +5,7 @@ Artifacts: spec.md, plan.md, tasks.md, data-model.md, contracts/album-links.md, 
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation / disposition |
 |----|----------|----------|-------------|---------|------------------------------|
-| C1 | Constitution | MEDIUM | plan.md Constitution Check (V); tasks.md T009, T013 | Principle V (test-first, evidence-backed) expects tests run before delivery; the owner's 2026-12-12 direction defers every run to one final test run. | Recorded as an owner-directed deviation in plan.md; the feature is reported "written, not run" and T013 holds the run. No change. |
+| C1 | Constitution | MEDIUM | plan.md Constitution Check (V); tasks.md T009, T013 | Principle V (test-first, evidence-backed) expects tests run before delivery; the owner's 2026-12-12 direction defers every run to one final test run. | Recorded as an owner-directed deviation in plan.md; the feature is reported "written, not run" and T013 holds the run. Closed 2026-12-21: both tests ran. |
 | E1 | Coverage | MEDIUM | spec.md SC-004; tasks.md T010 | SC-004 covers every fixture album; T010 compared album 1 only. | Fixed: T010 compares every constructed album. |
 | E2 | Coverage | MEDIUM | spec.md FR-009 | No task checked determinism. | Fixed: T008 calls the measurement twice and compares the JSON bytes. |
 | E3 | Coverage | LOW | spec.md SC-005, FR-005 | No task checked that counts exceed the 8-figure example cap. | Fixed: T008 adds an album with more than 8 shared figures. |
@@ -26,7 +26,7 @@ Artifacts: spec.md, plan.md, tasks.md, data-model.md, contracts/album-links.md, 
 | FR-008 studio album check section | yes | T011, T020, T021, T022 | wired |
 | FR-009 deterministic, Qt-free | yes | T008, T012 | |
 | FR-010 refusals | yes | T006 | |
-| SC-001..SC-005 | yes | T008, T010 | run deferred (T013) |
+| SC-001..SC-005 | yes | T008, T010 | T013 |
 
 No unmapped tasks (T001 and T012 are setup and build).
 
