@@ -355,12 +355,14 @@ R cmdSongCreate(Invocation& inv) {
         if (attemptCount > 1 && untilIdx < stepIndex("generate"))
             return fail("studio.usage.attempts", "--attempts makes the song several times at generate; use --until generate or approve; nothing was saved");
     }
+    std::optional<bool> guard;  // MG-1544: --guard-pad-bass (without it the setting stored with the song holds, off at first)
+    if (prm["guard_pad_bass"].isBool() && prm["guard_pad_bass"].asBool()) guard = true;
     // MG-3793: --plan-prompt N picks the planner's prompt version; it shapes a request, so it needs a provider.
     orch::PlanPromptOptions promptOptions;
     const bool choosesPrompt = !prm["plan_prompt"].isNull();
     if (choosesPrompt) {
         if (!prm["plan_prompt"].isNumber() || !orch::isPlanPromptVersion(prm["plan_prompt"].asInt()))
-            return fail("studio.usage.plan_prompt", "--plan-prompt must be a whole number from 1 to " + std::to_string(orch::kPlanPromptVersionRanges) +
+            return fail("studio.usage.plan_prompt", "--plan-prompt must be a whole number from 1 to " + std::to_string(orch::kPlanPromptVersionLast) +
                                                         "; nothing was saved or sent");
         if (spec == "offline")
             return fail("studio.usage.plan_prompt", "--plan-prompt changes the request to a model; add --provider (the offline planner reads no prompt); nothing was saved");
@@ -709,7 +711,7 @@ R cmdSongCreate(Invocation& inv) {
         for (std::int64_t i = 0; i < attemptCount; ++i) {
             Attempt a;
             a.seed = generateSeed + static_cast<std::uint64_t>(i);
-            auto loaded = orch::wb::loadPlan(genText.value(), a.seed, &current);
+            auto loaded = orch::wb::loadPlan(genText.value(), a.seed, &current, guard);
             std::size_t notes = 0;
             if (loaded.composition)
                 for (const auto& t : loaded.composition->tracks) notes += t.notes.size();
@@ -781,9 +783,13 @@ R cmdSongCreate(Invocation& inv) {
         req.seed = generateSeed;
         req.baseToken = bridge->token();
         req.label = "song create --until generate (studio cli)";
+        std::vector<gen::PadBassRepair> repairs;
+        req.guardPadBass = guard;
+        req.padBassRepairs = &repairs;
         auto committed = ws::compilePlan(bridge.value(), req);
         if (!committed.ok()) return mapped(committed.error(), "studio.song.plan");
         rec["revision"] = committed->revision.str();
+        if (!repairs.empty() || guard) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
         if (auto s = saveRec("generate"); !s.ok()) return R(s.error());
     }
     auto head = svc.snapshot(draft);
@@ -900,9 +906,10 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "plan_out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the generation plan MGL after review"},
     "overwrite": {"type": "boolean", "description": "replace existing output files"},
     "attempts": {"type": "integer", "description": "--attempts N: make the reviewed plan at seeds seed..seed+N-1 and keep the best composite (ties: lowest seed); N above 1 needs --until generate or approve (studio.usage.attempts)"},
-    "plan_prompt": {"type": "integer", "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 4 (default 2; 4 adds the role ranges and engine minimums); needs --provider and a flow without a plan (studio.usage.plan_prompt)"},
+    "plan_prompt": {"type": "integer", "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 7 (default 2; 4 adds the role ranges and engine minimums; 5, 6 and 7 are 2, 3 and 4 with VOICING described as heard); needs --provider and a flow without a plan (studio.usage.plan_prompt)"},
     "lane": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--lane offline: run the offline stages only and list the skipped provider stages; a provider other than offline, or another value, exits 2 (studio.usage.lane)"},
     "out_dir": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "--out-dir DIR: write DIR/song.mid and DIR/song.mgl (the generation plan) at generate; not with --out, --plan-out or --until before generate (studio.usage.out_dir)"},
+    "guard_pad_bass": {"type": "boolean", "description": "--guard-pad-bass: repair a stuck pad or bass line of the finished song and list each repair; stored with the song (give it with the call that reaches generate)"},
     "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch the draft starts from, default main"}}})js";
 
 const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcome", "draft", "brief_sha256", "seed", "calls", "fallback", "abandoned"],
@@ -925,6 +932,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "shared_channels": {"type": "string", "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},
     "attempts": {"type": "object", "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, reason)"},
+    "pad_bass_repairs": {"type": "array", "items": {"type": "object"}, "description": "with --guard-pad-bass, once the song is made: track, section, engine, start_bar, bars, reasons and what is left"},
     "plan_prompt": {"type": "integer", "description": "with --plan-prompt: the prompt version of the plan request"},
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";

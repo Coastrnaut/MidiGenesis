@@ -55,7 +55,77 @@ std::vector<std::string> instrumentNames() {
     return out;
 }
 
+constexpr std::size_t kMaxAnchors = 64;
+
+// MG-3812: the anchors of one IN block in ticks; every mistake is named at its anchor. `section` is null when the plan
+// has no such section (reported elsewhere), `tl` when its times are wrong (reported by the timeline).
+std::vector<CellAnchor> resolveAnchors(const Document& doc, const TrackStmt& t, const SectionOverride& o, const std::string& op,
+                                       const SectionStmt* section, int startBar, const MusicalTimeline* tl, DiagnosticSink& sink) {
+    std::vector<CellAnchor> out;
+    if (o.anchors.empty()) return out;
+    const auto refuse = [&](const char* code, std::size_t n, const std::string& why, const std::string& hint) {
+        const std::string ap = op + "/anchors/" + std::to_string(n);
+        sink.error(code, "anchor " + std::to_string(n + 1) + " of track '" + t.name + "' in section '" + o.section + "' " + why, ap, tokenSpan(doc, ap, t.loc), hint);
+    };
+    const char* other = o.engine ? "ENGINE" : o.theme ? "THEME" : !o.params.empty() ? "PARAM" : o.density ? "DENSITY" : o.variation ? "VARIATION" : o.mute ? "MUTE" : nullptr;
+    if (other)
+        refuse("mgl.sem.contradiction", 0, std::string("stands beside ") + other + " in the same IN block", std::string("remove ") + other + " or the anchors");
+    if (isDrumRole(resolveRole(t))) refuse("mgl.sem.contradiction", 0, "is on a drum track; anchors shape a melody", "use a PATCH for exact drum hits");
+    if (section && section->ending == "hit")
+        refuse("mgl.sem.contradiction", 0, "meets ENDING HIT, which cuts the notes of the last bar", "remove ENDING HIT or the anchors");
+    if (o.anchors.size() > kMaxAnchors)
+        refuse("mgl.sem.range", kMaxAnchors, "is one too many", "allowed: 1.." + std::to_string(kMaxAnchors) + " anchors in a section; write longer parts as a THEME");
+    const auto [low, high] = trackRange(t);
+    std::vector<std::pair<std::size_t, CellAnchor>> placed;
+    for (std::size_t n = 0; n < std::min(o.anchors.size(), kMaxAnchors); ++n) {
+        const AnchorStmt& s = o.anchors[n];
+        CellAnchor c;
+        if (const auto pitch = pitchToMidi(s.pitch); pitch.ok()) c.pitch = pitch.value();
+        else { refuse("mgl.sem.range", n, "has the unknown pitch " + s.pitch, "write a pitch such as G4"); continue; }
+        if (c.pitch < low || c.pitch > high)
+            refuse("mgl.sem.range", n, "(" + s.pitch + ") is outside the range of the track, " + theory::midiPitchName(low) + " to " + theory::midiPitchName(high),
+                   "move the anchor by an octave, or widen REGISTER");
+        c.velocity = s.velocity.value_or(96);
+        if (c.velocity < 1 || c.velocity > 127) refuse("mgl.sem.range", n, "has the velocity " + std::to_string(c.velocity), "allowed: 1..127");
+        if (!section || !tl) continue;
+        const std::string bars = "allowed: bar 1.." + std::to_string(section->bars) + ", counted from the start of section " + o.section;
+        if (s.at.bar < 1 || s.at.bar > section->bars) {
+            refuse("mgl.sem.range", n, "starts outside the section, at bar " + std::to_string(s.at.bar), bars);
+            continue;
+        }
+        const auto start = tl->positionToTick({startBar + s.at.bar - 1, s.at.beat});
+        const auto length = tl->durationToTicks(s.length);
+        const auto end = tl->barStart(startBar + section->bars);
+        if (!start.ok()) { refuse(start.error().code.c_str(), n, "has no place in its bar: " + start.error().message, "beats are 1-based; raise PPQ for finer beats"); continue; }
+        if (!length.ok()) { refuse(length.error().code.c_str(), n, "has a length that does not fit: " + length.error().message, "raise PPQ or choose another length"); continue; }
+        if (!end.ok()) continue;
+        c.start = start.value();
+        c.duration = length.value();
+        if (c.duration < 1 || c.start + c.duration > end.value()) {
+            refuse("mgl.sem.range", n, "ends outside the section", "shorten it or start it earlier; " + bars);
+            continue;
+        }
+        const auto hit = std::find_if(placed.begin(), placed.end(), [&](const auto& p) {
+            return c.start < p.second.start + p.second.duration && p.second.start < c.start + c.duration;
+        });
+        if (hit != placed.end())
+            refuse("mgl.sem.contradiction", n, "overlaps anchor " + std::to_string(hit->first + 1), "a melody plays one note at a time; shorten or move one of them");
+        placed.emplace_back(n, c);
+        out.push_back(c);
+    }
+    return out;
+}
+
 }  // namespace
+
+std::pair<int, int> trackRange(const TrackStmt& t) {
+    if (t.registerLow && t.registerHigh) {
+        const auto lo = pitchToMidi(*t.registerLow), hi = pitchToMidi(*t.registerHigh);
+        if (lo.ok() && hi.ok()) return {lo.value(), hi.value()};
+    }
+    const theory::InstrumentProfile p = resolveInstrument(t);
+    return {p.low, p.high};
+}
 
 ChannelAssignment assignChannels(const Document& doc) {
     ChannelAssignment out;
@@ -209,6 +279,13 @@ std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::Generat
                     sink.error("mgl.arr.duplicate_override", "controller " + std::to_string(curve.controller) + " is set twice in section '" + o.section + "'", cp, t.loc,
                                "keep one CC " + std::to_string(curve.controller) + " in IN " + o.section);
             }
+            if (!o.anchors.empty()) {  // MG-3812
+                const auto at = sections.find(o.section);
+                int startBar = 1;
+                for (std::size_t s = 0; at != sections.end() && s < at->second; ++s) startBar += doc.sections[s].bars;
+                const TimelineResult timeline = buildTimeline(doc);
+                resolveAnchors(doc, t, o, op, at == sections.end() ? nullptr : &doc.sections[at->second], startBar, timeline.ok() ? &*timeline.timeline : nullptr, sink);
+            }
             std::optional<gen::StrategyInfo> info;
             bool engineOk = true;
             if (o.engine) {
@@ -349,6 +426,12 @@ ArrangementResult compileArrangement(const Document& doc, const MusicalTimeline&
             // MG-617: an override THEME replaces the track's engine in that section; an override ENGINE still wins.
             cell.engine = (o && o->engine) ? *o->engine : (o && o->theme) ? std::string() : t.engine.value_or("");
             cell.theme = (o && o->theme) ? *o->theme : t.theme.value_or("");
+            if (o && !o->anchors.empty()) {  // MG-3812: like an override THEME, the anchored melody replaces the track's material
+                cell.engine.clear();
+                cell.theme.clear();
+                const std::string op = tpath(i) + "/overrides/" + std::to_string(o - t.overrides.data());
+                cell.anchors = resolveAnchors(doc, t, *o, op, &doc.sections[j], a.sections[j].startBar, &tl, sink);
+            }
             cell.density = (o && o->density) ? o->density : t.density;
             cell.params = t.params;
             if (o) for (const auto& [k, v] : o->params) cell.params[k] = v;
@@ -358,6 +441,10 @@ ArrangementResult compileArrangement(const Document& doc, const MusicalTimeline&
             cell.energyEnd = a.sections[j].energyEnd;
             a.cells.push_back(std::move(cell));
         }
+    }
+    if (sink.hasErrors()) {  // MG-3812: a wrong anchor
+        out.diagnostics = sink.take();
+        return out;
     }
     out.arrangement = std::move(a);
     out.diagnostics = sink.take();

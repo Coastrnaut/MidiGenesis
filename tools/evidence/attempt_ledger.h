@@ -22,7 +22,15 @@ struct Event {
     std::string network, captureSha256;
 };
 
-inline constexpr const char* kCaptureSchema = "mg.evidence.egress_capture/1";
+// MG-3800: version 2 names the attempt the capture observed; version 1 named none and is refused.
+inline constexpr const char* kCaptureSchema = "mg.evidence.egress_capture/2";
+struct CaptureNames {
+    std::string run, stage, cell;  // `run` is the name of the run folder, without its path
+    long long attempt = 0;
+};
+// MG-3800: throws 7 `evidence.attempt_ledger.capture_used` when the capture of `e` is on a line of another attempt (another
+// stage, cell or attempt number), and `.capture_mismatch` when its names differ from `e` or from the folder `runDir`.
+void checkCapture(const std::vector<Event>& events, const Event& e, const CaptureNames& names, const fs::path& runDir);
 // MG-1325: cells with a spend_refusal event at two different attempts (a provider halt twice), in ledger order.
 std::vector<std::string> doubleHalts(const std::vector<Event>& events);
 

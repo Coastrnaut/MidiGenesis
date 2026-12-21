@@ -30,6 +30,14 @@ add_test(NAME backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout COMMAND
 set_tests_properties(backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout PROPERTIES
                      PASS_REGULAR_EXPRESSION "batch_route_check: OK" TIMEOUT 300)
 
+# MG-3801 (CAP-0044, AC-4): a batch offer states how long the provider keeps the data, with source and date, or is refused.
+mg_test_program(mg_core_tests batch_retention_check core_standalone/batch_retention_check.cpp)
+target_link_libraries(batch_retention_check PRIVATE mg_core)
+mg_apply_flags(batch_retention_check)
+add_test(NAME backlog.cap_0044.ac08_batch_offer_states_retention COMMAND mg_core_tests batch_retention_check)
+set_tests_properties(backlog.cap_0044.ac08_batch_offer_states_retention PROPERTIES
+                     PASS_REGULAR_EXPRESSION "batch_retention_check: OK" TIMEOUT 300)
+
 # MG-1330 (CAP-0044, AC-2): the uncached-equivalent counter and the worst case of a cached request.
 mg_test_program(mg_core_tests uncached_equivalent_check core_standalone/uncached_equivalent_check.cpp)
 target_link_libraries(uncached_equivalent_check PRIVATE mg_core)

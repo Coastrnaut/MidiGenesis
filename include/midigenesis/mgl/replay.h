@@ -15,6 +15,7 @@
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/transform_trace.h"
 
 namespace mg::mgl {
 
@@ -35,6 +36,7 @@ struct Replay {
     std::vector<ReplayTrack> tracks;
     FamilyCounts familyCounts;  // MG-897
     bool voicingHeard = false;  // MG-1518: a chord follows VOICING (the mark mgl.voicing of the song)
+    TransformTrace trace;       // MG-3832: what was done to the material of the plan
     bool soundRules2 = false;   // MG-3487: a rule of sound rules 2 was at work (the mark kSoundRulesMetadata of the song)
     bool ok() const { return !smf.empty(); }
 };
@@ -46,7 +48,8 @@ struct Replay {
 Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode engineMode = gen::EngineMode::Default,
                   gen::EngineFamily engineFamily = gen::EngineFamily::Declared, bool followChords = false,
                   int drumFeelPercent = 0, bool songTheme = false,   // MG-1474: songTheme
-                  int soundRules = 2);                               // MG-3487
+                  int soundRules = 2,                                // MG-3487
+                  const gen::PadBassGuard& guard = {});  // MG-1544: the pad and bass guard stored with the song (default off)
 
 // Per-track hashes of SMF bytes (one entry per MTrk chunk, in file order). Empty when `smf` is not a well-formed SMF
 // (header MThd of length >= 6 followed by complete chunks).

@@ -267,6 +267,33 @@
     "override": {
       "additionalProperties": false,
       "properties": {
+        "anchors": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/position"
+              },
+              "length": {
+                "$ref": "#/$defs/duration"
+              },
+              "pitch": {
+                "$ref": "#/$defs/pitch"
+              },
+              "velocity": {
+                "$ref": "#/$defs/int32"
+              }
+            },
+            "required": [
+              "at",
+              "length",
+              "pitch"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "controllers": {
           "items": {
             "additionalProperties": false,
@@ -904,5 +931,5 @@
   ],
   "title": "MGL plan, version 1",
   "type": "object",
-  "x-mgl-schema-revision": 9
+  "x-mgl-schema-revision": 10
 }

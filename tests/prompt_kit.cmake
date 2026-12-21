@@ -35,3 +35,10 @@ target_link_libraries(plan_rule_arms_check PRIVATE mg_core)
 mg_apply_flags(plan_rule_arms_check)
 add_test(NAME core.plan_rule_arms COMMAND mg_core_tests plan_rule_arms_check)
 set_tests_properties(core.plan_rule_arms PROPERTIES PASS_REGULAR_EXPRESSION "plan_rule_arms_check: OK" TIMEOUT 300)
+
+# MG-3829: core.prompt_voicing_text. The newest texts for the AI no longer say that VOICING changes nothing; older versions keep their hash.
+mg_test_program(mg_core_tests prompt_voicing_text_check core_standalone/prompt_voicing_text_check.cpp)
+target_link_libraries(prompt_voicing_text_check PRIVATE mg_core)
+mg_apply_flags(prompt_voicing_text_check)
+add_test(NAME core.prompt_voicing_text COMMAND mg_core_tests prompt_voicing_text_check)
+set_tests_properties(core.prompt_voicing_text PROPERTIES PASS_REGULAR_EXPRESSION "prompt_voicing_text_check: OK" TIMEOUT 300)

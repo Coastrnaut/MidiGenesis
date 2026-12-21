@@ -1,0 +1,227 @@
+// MG-3801 (CAP-0044, AC-5): the batch part of the provider window against a stand-in server on 127.0.0.1. The key is planted
+// and kept in memory; nothing here reaches a provider.
+#include "mg_test_main.h"
+#include <QCheckBox>
+#include <QLabel>
+#include <QPushButton>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <functional>
+#include <map>
+
+#include "../support/mock_http_server.h"
+#include "mainwindow.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/providersettings.h"
+#include "provider_studio.h"
+
+using namespace mg;
+using namespace mg::gui;
+using mgtest::MockHttpServer;
+
+namespace {
+class MemoryStore : public qt::CredentialStore {  // never the machine's credential store
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override { return items[t] = s, true; }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory"; }
+};
+
+const QByteArray kReply =
+    R"({"id":"m","type":"message","role":"assistant","model":"test-model","content":[{"type":"text","text":"OK"}],"stop_reason":"end_turn","usage":{"input_tokens":1000,"output_tokens":100}})";
+const QByteArray kAccepted = R"({"id":"msgbatch_W1","type":"message_batch","processing_status":"in_progress","results_url":null})";
+
+struct Bench {
+    QTemporaryDir dir;
+    MockHttpServer server;
+    std::unique_ptr<MainWindow> window;
+    ProviderStudio* studio = nullptr;
+    std::vector<ai::BatchRecord> saved;
+
+    Bench() {
+        MainWindow::Options o;
+        o.settingsFile = dir.filePath("settings.ini");
+        o.journalPath = dir.filePath("recovery.mgj");
+        o.libraryPath = dir.filePath("library.sqlite");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.credentialStore = std::make_shared<MemoryStore>();
+        o.credentialTarget = "MidiGenesis/test-mg3801-memory";
+        window = std::make_unique<MainWindow>(o);
+        studio = window->providerStudio();
+        studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        studio->setBatchSave([this](const ai::BatchRecord& r) {
+            saved.push_back(r);
+            return okStatus();
+        });
+    }
+    QString address() const { return QString("http://127.0.0.1:%1").arg(server.port()); }
+    // Claude at the stand-in, priced, opted in, with consent from one status check (1000 + 100 tokens, 0.0045 USD).
+    void ready() {
+        auto* m = window->models();
+        m->setProvider(qt::ProviderChoice::Claude);
+        QVERIFY(m->setProviderModel("test-model"));
+        m->setProviderEndpoint(address());
+        m->setNetworkMode(qt::NetworkMode::LocalOnly);
+        QVERIFY(m->saveApiKey("test-key-not-real-0000-batch-control"));
+        QVERIFY(studio->setPrices("test-model", "3", "15", "USD"));
+        server.body = kReply;
+        QCOMPARE(studio->checkStatus(), ProviderStudio::Outcome::Done);
+        m->setBatchOptIn(true);
+        studio->refresh();
+        server.requests.clear();
+        server.connections = 0;
+        server.body = kAccepted;
+    }
+    QPushButton* button(const char* name) { return studio->findChild<QPushButton*>(name); }
+    bool canSend() { return button("studioBatchSend")->isEnabled(); }
+    QString note() { return studio->findChild<QLabel*>("studioBatchNote")->text(); }
+    QString press(const char* name) {
+        button(name)->click();
+        return note();
+    }
+    QByteArray ended() const {
+        return R"({"id":"msgbatch_W1","type":"message_batch","processing_status":"ended","results_url":")" + address().toUtf8() +
+               R"(/v1/messages/batches/msgbatch_W1/results"})";
+    }
+};
+}  // namespace
+
+class TestBatchControl : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
+
+    // Scenarios 1 to 3 and 5.
+    void acceptedOfferIsSentOnce() {
+        Bench b;
+        const auto saysUnavailable = [&b] { return b.note().contains("not available") || b.note().contains("cannot send"); };
+        QVERIFY(!saysUnavailable());
+        QVERIFY(!b.canSend() && !b.button("studioBatchCollect")->isEnabled());
+        QVERIFY(b.press("studioBatchOffer").contains("only for Claude"));
+        QVERIFY(!b.canSend());
+        b.ready();
+        // No offer on screen: neither the button nor the action sends.
+        QVERIFY(!b.canSend());
+        QVERIFY(b.studio->sendBatch().contains("Nothing was sent"));
+        // A refused offer.
+        QVERIFY(b.studio->setBudget(1, 0, 0));  // one request is already used
+        QVERIFY2(b.press("studioBatchOffer").contains("requests cap"), qPrintable(b.note()));
+        QVERIFY(!b.canSend() && b.studio->sendBatch().contains("Nothing was sent"));
+        QCOMPARE(b.server.connections, 0);
+
+        QVERIFY(b.studio->setBudget(3, 0, 1.0));
+        const QString offer = b.press("studioBatchOffer");
+        QVERIFY2(offer.contains("29 days") && offer.contains("checked 2026-12-21") && !saysUnavailable(), qPrintable(offer));
+        QVERIFY(b.canSend());
+        QCOMPARE(b.server.connections, 0);
+        QVERIFY(b.saved.empty());
+
+        const QString sent = b.press("studioBatchSend");
+        QVERIFY2(sent.contains("Sent once") && sent.contains("msgbatch_W1"), qPrintable(sent));
+        QCOMPARE(b.server.requests.size(), 1);
+        QVERIFY(b.server.lastRequest.startsWith("POST /v1/messages/batches HTTP/1.1") && b.server.lastBody().contains("status-check"));
+        QCOMPARE(b.saved.size(), std::size_t(2));
+        QVERIFY(b.saved[0].state == ai::BatchState::Saved && b.saved[1].state == ai::BatchState::Submitted);
+        QVERIFY(!b.canSend());
+        QVERIFY(b.studio->sendBatch().contains("Nothing was sent"));
+        QCOMPARE(b.server.requests.size(), 1);
+
+        // The open batch counts for normal requests: with 1 used, 1 open and a limit of 2 no check goes out.
+        QVERIFY2(b.studio->costText().contains("An open batch counts as up to 1 requests"), qPrintable(b.studio->costText()));
+        QVERIFY(b.studio->setBudget(2, 0, 1.0));
+        QCOMPARE(b.studio->checkStatus(), ProviderStudio::Outcome::Failed);
+        QCOMPARE(b.server.requests.size(), 1);
+
+        QVERIFY2(b.press("studioBatchCollect").contains("still working"), qPrintable(b.note()));
+        QVERIFY(b.button("studioBatchCollect")->isEnabled());
+        b.server.script = {{200, "OK", b.ended(), {}}, {200, "OK", R"({"custom_id":"status-check","result":{"type":"succeeded","message":)" + kReply + "}}\n", {}}};
+        const QString done = b.press("studioBatchCollect");
+        QVERIFY2(done.contains("finished") && done.contains("\"OK\""), qPrintable(done));
+        QVERIFY(!b.button("studioBatchCollect")->isEnabled());
+        const QString cost = b.studio->costText();
+        QVERIFY2(cost.contains("known cost 0.009000 USD") && !cost.contains("An open batch"), qPrintable(cost));  // two times 0.0045
+        int posts = 0;
+        for (const auto& r : b.server.requests) posts += r.startsWith("POST");
+        QCOMPARE(posts, 1);
+        QVERIFY(b.saved.back().state == ai::BatchState::Finished);
+    }
+
+    // Scenario 4: every kind of change withdraws the offer.
+    void changedSettingsWithdrawTheOffer() {
+        Bench b;
+        b.ready();
+        auto* m = b.window->models();
+        auto* optIn = b.studio->findChild<QCheckBox*>("studioBatchOptIn");
+        const std::vector<std::pair<const char*, std::function<void()>>> changes = {
+            {"limit", [&] { b.studio->setBudget(5, 0, 1.0); }},
+            {"price", [&] { b.studio->setPrices("test-model", "4", "15", "USD"); }},
+            {"opt-in", [&] { optIn->setChecked(false); }},
+            {"opt-in back", [&] { optIn->setChecked(true); }},
+            {"model", [&] { m->setProviderModel("test-model-2"); }},
+            {"model back", [&] { m->setProviderModel("test-model"); }},
+            {"address", [&] { m->setProviderEndpoint("http://127.0.0.1:9"); }},
+            {"address back", [&] { m->setProviderEndpoint(b.address()); }},
+            {"consent", [&] { b.studio->revokeConsent(); }},
+            {"provider", [&] { b.studio->setMode(ProviderStudio::Mode::Offline); }},
+        };
+        int offered = 0;
+        for (const auto& [what, change] : changes) {
+            b.press("studioBatchOffer");
+            offered += b.canSend();
+            change();
+            QVERIFY2(!b.canSend(), what);
+            QVERIFY2(b.studio->sendBatch().contains("Nothing was sent"), what);
+        }
+        QVERIFY2(offered >= 5, qPrintable(QString::number(offered)));  // the others had no consent or no opt-in
+        QCOMPARE(b.server.connections, 0);
+        QVERIFY(b.saved.empty());
+    }
+
+    // Scenarios 6 and 7, and an uncertain answer in the window.
+    void approvalPlaceAndUncertain() {
+        Bench b;
+        b.ready();
+        b.studio->setInspectPayload(true);
+        QByteArray shown;
+        bool approve = false;
+        b.studio->setPayloadInspector([&](const ProviderStudio::PayloadRenderer& render, bool title, bool names) {
+            shown = render(title, names).body;
+            return ProviderStudio::InspectorDecision{approve, title, names};
+        });
+        b.press("studioBatchOffer");
+        QVERIFY2(b.press("studioBatchSend").contains("not approved"), qPrintable(b.note()));
+        QCOMPARE(b.server.connections, 0);
+        approve = true;
+        b.press("studioBatchOffer");
+        QVERIFY2(b.press("studioBatchSend").contains("Sent once"), qPrintable(b.note()));
+        QCOMPARE(b.server.lastBody(), shown);
+        b.studio->setInspectPayload(false);
+
+        b.studio->setBatchSave({});
+        b.press("studioBatchOffer");
+        QVERIFY2(b.press("studioBatchSend").contains("no place to keep the batch record"), qPrintable(b.note()));
+        b.studio->setBatchSave([](const ai::BatchRecord&) { return Status::fail("test.disk", "disk full"); });
+        b.press("studioBatchOffer");
+        QVERIFY2(b.press("studioBatchSend").contains("could not be saved"), qPrintable(b.note()));
+        QCOMPARE(b.server.requests.size(), 1);
+
+        b.studio->setBatchSave([](const ai::BatchRecord&) { return okStatus(); });
+        b.server.body = "not json";
+        const QString before = b.studio->costText();
+        b.press("studioBatchOffer");
+        const QString text = b.press("studioBatchSend");
+        QVERIFY2(text.startsWith("Uncertain") && text.contains("will not be sent again"), qPrintable(text));
+        QVERIFY(b.studio->costText() != before);
+        QVERIFY(b.studio->sendBatch().contains("Nothing was sent"));
+        QCOMPARE(b.server.requests.size(), 2);
+    }
+};
+
+MG_QTEST_MAIN(test_batch_control, TestBatchControl)
+#include "test_batch_control.moc"

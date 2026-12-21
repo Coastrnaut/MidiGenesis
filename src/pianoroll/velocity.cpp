@@ -25,6 +25,10 @@ int laneValueAt(std::int64_t y, int height) {
 std::vector<VelocityBar> velocityBars(const Scene& scene, const LayerOrder& order, const Viewport& vp, const EditScope& scope,
                                       const std::vector<StableId>& selectedAscending) {
     std::vector<VelocityBar> out;
+    std::size_t most = 0;  // MG-3081
+    for (const LayerView& lv : order.layers)
+        if (const TrackItems* t = lv.visible ? scene.track(lv.trackId) : nullptr) most += t->items.size();
+    out.reserve(most);
     for (const LayerView& lv : order.layers) {
         if (!lv.visible) continue;
         const TrackItems* t = scene.track(lv.trackId);

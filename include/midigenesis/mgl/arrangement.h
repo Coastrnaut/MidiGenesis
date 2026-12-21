@@ -7,6 +7,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -53,6 +54,14 @@ struct ArrangementTrack {
     std::optional<double> density;
 };
 
+// MG-3812: an anchor of the plan in ticks of the song.
+struct CellAnchor {
+    Tick start = 0;
+    Tick duration = 0;
+    int pitch = 60;
+    int velocity = 96;
+};
+
 struct ArrangementCell {
     std::size_t track = 0;
     std::size_t section = 0;
@@ -63,6 +72,7 @@ struct ArrangementCell {
     std::optional<double> variation;
     bool muted = false;
     std::optional<double> energyStart, energyEnd;
+    std::vector<CellAnchor> anchors;  // MG-3812: the cell plays a melody around these notes; engine and theme are empty then
 };
 
 struct Arrangement {
@@ -93,6 +103,9 @@ ChannelAssignment assignChannels(const Document& doc);
 
 // MG-3538: the lowest tuning that an INSTRUMENT of the plan names (drop_d_bass); nullptr = standard tuning.
 const theory::LowTuning* planTuning(const Document& doc);
+
+// MG-3812: the pitches a track may play: REGISTER when both ends are given, otherwise the range of its instrument.
+std::pair<int, int> trackRange(const TrackStmt& t);
 
 // Arrangement rules (mgl.arr.* plus engine/parameter rules for overrides); called by validateSemantics.
 std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::GeneratorRegistry& registry);

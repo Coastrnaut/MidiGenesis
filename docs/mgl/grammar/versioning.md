@@ -7,9 +7,9 @@ often ship in releases whose version number promises compatibility. A stated pol
 
 Current major version: 1 (the header `MGL 1`, JSON `"mgl_version": 1`)
 
-Current schema revision: 9 (`midigenesis mgl schema`, `x-mgl-schema-revision`)
+Current schema revision: 10 (`midigenesis mgl schema`, `x-mgl-schema-revision`)
 
-Current grammar revision: 7 (`revision` in [mgl-1.grammar.json](mgl-1.grammar.json))
+Current grammar revision: 8 (`revision` in [mgl-1.grammar.json](mgl-1.grammar.json))
 
 ## Rules
 
@@ -64,11 +64,12 @@ copies taken from the repository history:
   grammar revision 5)
 - revision 8 (`STYLE`; MG-1959; grammar revision 6)
 - revision 9 (`TUNING`; MG-1424; grammar revision 7)
+- revision 10 (`ANCHOR` in an IN block; MG-3812; grammar revision 8)
 - the R6-004 songs, as they are now
 - round-1 legacy JSON plans
 - two refused future-version documents
 
-For revisions 2 to 9, the new construct existed only as a documentation example at its commit. Each of these
+For revisions 2 to 10, the new construct existed only as a documentation example at its commit. Each of these
 revisions therefore has one or two short plans built around that example. For every document,
 [manifest.json](../../../tests/r6/mgl/versions-v3/manifest.json) records the expected outcome on the current build:
 
@@ -101,6 +102,7 @@ its feature notes; corpus outcomes that change are recorded in a new corpus vers
 | MG-1963 | Decompile only: a bar whose chords cover it unequally (C for 3 beats, G for 1) is written on the finest equal grid of at most 16 parts (`C C C G`) instead of dropping the harmony with `mgl.decompile.chord`; equal splits, gaps and finer splits are unchanged | no corpus document changed (the corpus replays compile outcomes; decompile is not replayed) |
 | MG-1959 | `STYLE` is new (recorded as `mgl.style`, changes no note); `mgl validate --brief` compares `GENRE` and `STYLE` with the brief genre | version 3 gains the revision-8 document `r8-example-style` (accepted); no recorded outcome changed |
 | MG-1424 | `TUNING` is new: it changes no note of the score; the exported MIDI file realises it with a pitch bend for each note on separate channels. A plan without it exports the same bytes as before | version 3 gains the revision-9 document `r9-example-tuning` (accepted); no recorded outcome changed |
+| MG-3812 | `ANCHOR` is new in an IN block: the melody of that section keeps the stated notes. It is not a reserved word; a plan without it compiles to the same notes as before | version 3 gains the revision-10 document `r10-example-anchor` (accepted); no recorded outcome changed |
 | MG-2035 | `VOICING DROP3` on three voices puts the second and the third voice from the top an octave down; before, it gave the `DROP2` notes | no corpus document changed |
 
 ## Known breaks

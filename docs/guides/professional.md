@@ -921,7 +921,12 @@ Tested by `test_timeline_view`, `test_accessible_arrangement` and `core.timeline
 exact result; Commit applies exactly that preview as one undo step. If the song changed in between, the panel asks you
 to preview again; a change that touches locked material is refused and the song stays as it was.
 
-Tested by `test_section_edit_panel` and `core.section_edit`.
+**Drum fill in** puts a fill into the one bar before the chosen section (a section clicked on the timeline is chosen
+here). Pick the drum part and a variation number, then **Preview fill**: the panel names the bar and counts the notes,
+and the piano roll draws the changes, but the song stays as it was. **Keep fill** applies it as one undo step; **Discard
+fill** drops it. A locked part, section or region over that bar refuses the fill; single locked notes are kept.
+
+Tested by `test_section_edit_panel`, `core.section_edit`, `core.section_fill` and `gui.insert_fill_preview_keep_undo`.
 
 #### Manage tracks
 
@@ -933,10 +938,12 @@ Tested by `test_track_manager_panel` and `core.track_ops`.
 #### Harmony, motif and energy lanes
 
 **View > Panels > Harmony lane** adds, changes, moves, resizes or deletes chords and sets the key, with Preview before
-Commit; locked chords stay as they are. **View > Panels > Motif lane** shows where each motif appears. **View >
-Panels > Energy curve** sets a target energy per section and can prepare a generation request for that section.
+Commit; locked chords stay as they are. **View > Panels > Motif lane** shows where each motif appears.
+Choosing an occurrence makes its track active and marks its time range on the timeline. **View > Panels > Energy
+curve** sets a target energy per section and can prepare a generation request for that section.
 
-Tested by `test_harmony_lane_panel`, `test_motif_lane_panel` and `test_energy_curve_panel`.
+Tested by `test_harmony_lane_panel`, `test_motif_lane_panel`, `test_energy_curve_panel` and
+`gui.arrangement_additions`.
 
 ### Versions and branches
 

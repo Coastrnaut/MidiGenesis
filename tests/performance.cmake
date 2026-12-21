@@ -88,6 +88,14 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     set_tests_properties(perf.frame_budget_smoke PROPERTIES PASS_REGULAR_EXPRESSION "frame_budget smoke: OK" TIMEOUT 900
         RUN_SERIAL TRUE
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3081: zooming notes100k in the real studio window, frame time p95 at most 33 ms (five runs, all printed).
+    mg_test_program(mg_studio_tests zoom_frame_budget_check tools/zoom_frame_budget_check.cpp)
+    target_link_libraries(zoom_frame_budget_check PRIVATE mg_gui Qt6::Widgets)
+    mg_apply_flags(zoom_frame_budget_check)
+    add_test(NAME gui.zoom_frame_budget COMMAND mg_studio_tests zoom_frame_budget_check)
+    set_tests_properties(gui.zoom_frame_budget PROPERTIES PASS_REGULAR_EXPRESSION "zoom_frame_budget: OK" TIMEOUT 600
+        RUN_SERIAL TRUE
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-545: interaction latency through real mouse events on a durable workspace; smoke on song160.
     mg_test_program(mg_studio_tests interaction_latency_bench tools/interaction_latency_bench.cpp)
     target_link_libraries(interaction_latency_bench PRIVATE mg_gui Qt6::Widgets)

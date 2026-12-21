@@ -409,6 +409,17 @@ StructuredResponse SongScopedProvider::send(const StructuredRequest& req) {
     return inner_.send(scoped);
 }
 
+RetentionDisclosure claudeBatchRetention() {
+    RetentionDisclosure d;
+    d.provider = providerKindName(ProviderKind::Claude);
+    d.leavesComputer = true;
+    d.summary = "Anthropic stores the requests and results of a batch for up to 29 days after it is created, longer than a normal request.";
+    d.facts = {"MidiGenesis does not delete the batch there."};
+    d.sourceUrl = "https://platform.claude.com/docs/en/build-with-claude/batch-processing";
+    d.checkedOn = "2026-12-21";
+    return d;
+}
+
 RetentionDisclosure retentionDisclosure(ProviderKind kind, bool remote) {
     RetentionDisclosure d;
     d.provider = providerKindName(kind);

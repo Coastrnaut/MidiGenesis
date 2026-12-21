@@ -28,6 +28,7 @@
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/lineage_check.h"
 #include "midigenesis/workspace/store.h"
 #include "studio_core.h"
 
@@ -180,7 +181,9 @@ int modeExport(const std::string& song, const fs::path& work) {
     {
         const fs::path want = work / "want-package";
         fs::create_directories(want);
-        auto b = mg::exporter::exportBundle(c, nullptr, want.string(), "song", mg::exporter::BundleOptions{});
+        mg::exporter::BundleOptions options;
+        options.recordedPlan = ws::recordedPlanOf(svc, first);  // MG-3832: the window and the command both record the plan of the version
+        auto b = mg::exporter::exportBundle(c, nullptr, want.string(), "song", options);
         EXPECT(b.ok(), "reference bundle");
         auto r = runStudio(cmd({"export", "--format", "package", "--revision", firstId, "--out", out.generic_string()}, proj.dir), host);
         EXPECT(r.code == 0, "export package ok: " + r.err);

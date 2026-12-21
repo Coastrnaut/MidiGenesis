@@ -1,0 +1,393 @@
+// MG-3801 (CAP-0044, AC-1 to AC-3): the live batch route against stand-in servers on 127.0.0.1. Nothing here reaches a
+// provider, and the key is planted.
+#include "mg_test_main.h"
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QtTest>
+#include <functional>
+#include <memory>
+
+#include "../core_standalone/batch_send_cases.h"
+#include "../support/mock_http_server.h"
+#include "midigenesis/qt/claude_batch.h"
+#include "midigenesis/qt/payload.h"
+
+using namespace mg;
+using mgtest::MockHttpServer;
+using ai::BatchState;
+using test::batch::item;
+
+namespace {
+const char* kKey = "test-key-not-real-0000-batch-route";
+const char* kBatch = "msgbatch_01A";
+const QByteArray kAccepted = R"({"id":"msgbatch_01A","type":"message_batch","processing_status":"in_progress","results_url":null})";
+const QString kResultsPath = "/v1/messages/batches/msgbatch_01A/results";
+
+QString baseOf(const MockHttpServer& s) { return QString("http://127.0.0.1:%1").arg(s.port()); }
+QByteArray ended(const QString& resultsUrl) {
+    return R"({"id":"msgbatch_01A","type":"message_batch","processing_status":"ended","results_url":")" + resultsUrl.toUtf8() + "\"}";
+}
+QByteArray ownResults(const MockHttpServer& s) { return ended(baseOf(s) + kResultsPath); }
+MockHttpServer::Reply ok(const QByteArray& body) { return {200, "OK", body, {}}; }
+
+QByteArray line(const QByteArray& name, const QByteArray& result) { return "{\"custom_id\":\"" + name + "\",\"result\":" + result + "}\n"; }
+QByteArray succeeded(const QByteArray& name, const QByteArray& text, int in = 40, int out = 20) {
+    return line(name, R"({"type":"succeeded","message":{"id":"m","type":"message","role":"assistant","model":"m","content":[{"type":"text","text":")" + text +
+                          R"("}],"stop_reason":"end_turn","usage":{"input_tokens":)" + QByteArray::number(in) + ",\"output_tokens\":" + QByteArray::number(out) + "}}}");
+}
+
+// Takes the whole submission and closes without an answer.
+class ClosingServer : public QObject {
+public:
+    QTcpServer server;
+    int received = 0;
+    ClosingServer() {
+        server.listen(QHostAddress::LocalHost, 0);
+        ai::registerPlantedStandInPort(server.serverPort());
+        connect(&server, &QTcpServer::newConnection, this, [this] {
+            while (auto* s = server.nextPendingConnection()) {
+                auto buf = std::make_shared<QByteArray>();
+                connect(s, &QTcpSocket::readyRead, s, [this, s, buf] {
+                    *buf += s->readAll();
+                    if (!buf->endsWith("}]}")) return;  // not yet the end of the batch body
+                    ++received;
+                    s->disconnectFromHost();
+                });
+            }
+        });
+    }
+};
+
+// The sender with every condition met, the live route and one stand-in.
+struct Bench {
+    qt::ClaudeConfig cfg;
+    qt::ClaudeBatchRoute route;
+    ai::BudgetLedger ledger;
+    std::vector<ai::BatchRecord> saved;
+    ai::BatchSender sender;
+    std::vector<ai::BatchItem> items{item("a", "first"), item("b", "second")};
+
+    explicit Bench(const QString& base, qint64 maxResults = qt::kMaxBatchResultsBytes)
+        : route({}, maxResults),
+          sender(route, [](const std::string&) { return test::batch::ready(); }, test::batch::prices(), ai::PrivacyPolicy{},
+                 [this](const ai::BatchRecord& r) {
+                     saved.push_back(r);
+                     return okStatus();
+                 },
+                 ledger) {
+        cfg.baseUrl = base;
+        cfg.model = "m";
+        cfg.timeoutMs = 3000;
+        cfg.network.mode = qt::NetworkMode::LocalOnly;
+        cfg.credential = [] { return std::optional<QString>(kKey); };
+        cfg.consent = [] { return true; };
+        route.setConfig(cfg);
+    }
+    int accepted() {
+        const auto o = sender.offer(items);
+        return sender.accept(o.id) ? o.id : 0;
+    }
+    ai::BatchSendResult send() { return sender.send(accepted(), items); }
+    ai::BatchCollected collect() { return sender.collect(kBatch); }
+};
+
+bool holdsKey(const std::string& s) { return s.find(kKey) != std::string::npos; }
+bool has(const std::string& s, const std::string& part) { return s.find(part) != std::string::npos; }
+int posts(const MockHttpServer& s) {
+    int n = 0;
+    for (const auto& r : s.requests) n += r.startsWith("POST");
+    return n;
+}
+}  // namespace
+
+class TestClaudeBatchRoute : public QObject {
+    Q_OBJECT
+private slots:
+    // US1 scenarios 1 and 2.
+    void oneSubmission() {
+        MockHttpServer server;
+        server.body = kAccepted;
+        Bench b(baseOf(server));
+        const auto offer = b.sender.offer(b.items);
+        QVERIFY(offer.allowed);
+        QVERIFY(!b.sender.send(offer.id, b.items).ok);  // not accepted
+        QCOMPARE(server.connections, 0);
+        QVERIFY(b.sender.accept(offer.id));
+        const auto r = b.sender.send(offer.id, b.items);
+        QVERIFY2(r.ok, r.message.c_str());
+        QCOMPARE(r.record.batchId, std::string(kBatch));
+        QVERIFY(r.record.state == BatchState::Submitted);
+        QCOMPARE(server.requests.size(), 1);
+        QVERIFY(server.lastRequest.startsWith("POST /v1/messages/batches HTTP/1.1"));
+        QCOMPARE(server.lastHeader("authorization"), QByteArray("Bearer ") + kKey);
+        QCOMPARE(server.lastHeader("anthropic-version"), QByteArray(qt::kAnthropicApiVersion));
+        const QJsonArray sent = QJsonDocument::fromJson(server.lastBody()).object()["requests"].toArray();
+        QCOMPARE(sent.size(), 2);
+        for (int i = 0; i < 2; ++i) {
+            const auto& mine = b.items[static_cast<std::size_t>(i)];
+            const QJsonObject o = sent[i].toObject();
+            QCOMPARE(o["custom_id"].toString().toStdString(), mine.name);
+            QCOMPARE(QJsonDocument(o["params"].toObject()).toJson(QJsonDocument::Compact), qt::buildMessagesBody(mine.request, "m"));
+        }
+        // The preview shows the bytes that were sent.
+        const auto pv = qt::previewClaudeBatchPayload(b.cfg, b.items, ai::PrivacyPolicy{});
+        QCOMPARE(pv.body, server.lastBody());
+        QVERIFY(pv.url.endsWith("/v1/messages/batches") && pv.decision.allowed);
+        for (int again = 0; again < 2; ++again) QCOMPARE(b.sender.send(offer.id, b.items).code, std::string(ai::kBatchOfferUsedCode));
+        QCOMPARE(server.connections, 1);
+        for (const auto& rec : b.saved) QVERIFY(!holdsKey(rec.toJson().dump()));
+    }
+
+    // US1 scenario 3.
+    void redirectIsNotFollowed() {
+        MockHttpServer first, second;
+        second.body = kAccepted;
+        first.status = 307;
+        first.reason = "Temporary Redirect";
+        first.extraHeaders = "Location: " + baseOf(second).toUtf8() + "/v1/messages/batches\r\n";
+        Bench b(baseOf(first));
+        QVERIFY(!b.send().ok);
+        QCOMPARE(first.requests.size(), 1);
+        QCOMPARE(second.connections, 0);
+    }
+
+    // US1 scenario 5: a request error is a definite no; the server's echo of the key is wiped.
+    void requestErrorIsRefused() {
+        MockHttpServer server;
+        server.status = 400;
+        server.reason = "Bad Request";
+        server.body = QByteArray(R"({"type":"error","error":{"type":"invalid_request_error","message":"bad )") + kKey + "\"}}";
+        Bench b(baseOf(server));
+        const auto r = b.send();
+        QCOMPARE(r.code, std::string(ai::kBatchRefusedCode));
+        QVERIFY2(has(r.message, "bad") && !holdsKey(r.message), r.message.c_str());
+        QVERIFY(r.record.state == BatchState::Refused);
+        QCOMPARE(b.ledger.totals().attempts, 0);
+        QCOMPARE(server.requests.size(), 1);
+    }
+
+    // US1 scenario 4: refused with the reason, and no connection.
+    void refusedBeforeConnecting() {
+        const std::vector<std::pair<std::string, std::function<void(qt::ClaudeConfig&)>>> cases = {
+            {"net.offline", [](qt::ClaudeConfig& c) { c.network.mode = qt::NetworkMode::Offline; }},
+            {"net.", [](qt::ClaudeConfig& c) { c.baseUrl = "https://not-allowed.example.invalid"; }},
+            {"net.", [](qt::ClaudeConfig& c) { c.baseUrl = "http://api.anthropic.com"; }},
+            {"consent.required", [](qt::ClaudeConfig& c) { c.consent = [] { return false; }; }},
+            {"consent.required", [](qt::ClaudeConfig& c) { c.consent = {}; }},
+            {"claude.credential_missing", [](qt::ClaudeConfig& c) { c.credential = [] { return std::optional<QString>(); }; }},
+            {"claude.model_missing", [](qt::ClaudeConfig& c) { c.model = "another-model"; }},
+            {"payload.not_approved", [](qt::ClaudeConfig& c) { c.payloadGate = qt::payloadGateFor(std::make_shared<qt::PayloadApproval>()); }},
+        };
+        for (const auto& [reason, change] : cases) {
+            MockHttpServer server;
+            server.body = kAccepted;
+            Bench b(baseOf(server));
+            change(b.cfg);
+            b.route.setConfig(b.cfg);
+            const auto r = b.send();
+            QCOMPARE(r.code, std::string(ai::kBatchRefusedCode));
+            QVERIFY2(has(r.message, reason), (reason + " in: " + r.message).c_str());
+            QCOMPARE(server.connections, 0);
+            QCOMPARE(b.ledger.totals().attempts, 0);
+        }
+        // Consent is asked before the key is read.
+        MockHttpServer server;
+        Bench b(baseOf(server));
+        int keyReads = 0;
+        b.cfg.consent = [] { return false; };
+        b.cfg.credential = [&keyReads] {
+            ++keyReads;
+            return std::optional<QString>(kKey);
+        };
+        b.route.setConfig(b.cfg);
+        QVERIFY(!b.send().ok);
+        QCOMPARE(keyReads, 0);
+    }
+
+    // US2: every unclear end is uncertain, booked at the worst case, and never sent again.
+    void uncertainIsNotResent() {
+        const auto expectUncertain = [](Bench& b, const std::function<int()>& received, const char* what) {
+            const int id = b.accepted();
+            const auto r = b.sender.send(id, b.items);
+            QVERIFY2(r.code == ai::kBatchUncertainCode && r.record.state == BatchState::Uncertain, (std::string(what) + ": " + r.message).c_str());
+            QVERIFY2(!holdsKey(r.message), what);
+            QCOMPARE(b.ledger.totals().requestsSent, 2);
+            QVERIFY(b.ledger.totals().knownCost > 0);
+            QCOMPARE(b.ledger.totals().outputTokens, std::int64_t(200));
+            for (int again = 0; again < 2; ++again) QCOMPARE(b.sender.send(id, b.items).code, std::string(ai::kBatchUncertainCode));
+            QTest::qWait(50);
+            QVERIFY2(received() == 1, what);
+        };
+        {
+            ClosingServer server;
+            Bench b(QString("http://127.0.0.1:%1").arg(server.server.serverPort()));
+            expectUncertain(b, [&] { return server.received; }, "closed without an answer");
+        }
+        {
+            MockHttpServer server;
+            server.silent = true;
+            Bench b(baseOf(server));
+            b.cfg.timeoutMs = 400;
+            b.route.setConfig(b.cfg);
+            expectUncertain(b, [&] { return static_cast<int>(server.requests.size()); }, "no answer");
+        }
+        struct Reply {
+            int status;
+            QByteArray body;
+            const char* what;
+        };
+        const std::vector<Reply> replies = {{200, "not json", "unreadable"},
+                                            {200, R"({"type":"message_batch"})", "no name"},
+                                            {200, R"({"type":"message_batch","id":"../../v1/keys"})", "a name that is no name"},
+                                            {200, kAccepted + QByteArray(int(qt::kMaxBatchStatusBytes), ' '), "too large"},
+                                            {500, R"({"type":"error","error":{"type":"api_error","message":"x"}})", "server error"},
+                                            {529, "", "overloaded"},
+                                            {408, "", "time-out answer"},
+                                            {302, "", "redirect"}};
+        for (const auto& reply : replies) {
+            MockHttpServer server;
+            server.status = reply.status;
+            server.body = reply.body;
+            Bench b(baseOf(server));
+            expectUncertain(b, [&] { return static_cast<int>(server.requests.size()); }, reply.what);
+        }
+    }
+
+    // US3 scenarios 1, 2 and 6.
+    void resultsByName() {
+        MockHttpServer server;
+        server.body = kAccepted;
+        Bench b(baseOf(server));
+        b.items = {item("a", "1"), item("b", "2"), item("c", "3"), item("d", "4"), item("e", "5")};
+        QVERIFY(b.send().ok);
+        auto c = b.collect();
+        QVERIFY(c.pending && c.ok);
+        QCOMPARE(b.ledger.totals().attempts, 0);
+        QCOMPARE(b.sender.openWorst().requestsSent, 5);
+        QCOMPARE(server.requests.size(), 2);
+        QVERIFY(server.lastRequest.startsWith("GET /v1/messages/batches/msgbatch_01A HTTP/1.1"));
+
+        server.script = {ok(ownResults(server)),
+                         ok(succeeded("c", "third", 7, 3) +
+                            line("b", R"({"type":"errored","error":{"type":"error","error":{"type":"invalid_request_error","message":"no such tool"}}})") +
+                            line("d", R"({"type":"expired"})") + line("e", R"({"type":"canceled"})") +
+                            succeeded("a", QByteArray("first of ") + kKey, 11, 5))};
+        c = b.collect();
+        QVERIFY2(c.ok && !c.pending, c.message.c_str());
+        QVERIFY(server.lastRequest.startsWith("GET /v1/messages/batches/msgbatch_01A/results HTTP/1.1"));
+        QCOMPARE(c.items.size(), std::size_t(5));
+        QVERIFY(c.items[0].response.ok);
+        QCOMPARE(c.items[0].response.text, std::string("first of [REDACTED]"));
+        QVERIFY(!c.items[1].response.ok && has(c.items[1].response.failure.message, "no such tool"));
+        QVERIFY(c.items[2].response.ok);
+        QCOMPARE(c.items[2].response.text, std::string("third"));
+        QCOMPARE(c.items[3].response.failure.code, std::string("batch.expired"));
+        QCOMPARE(c.items[4].response.failure.code, std::string("batch.canceled"));
+        const auto& booked = b.ledger.attempts();
+        QCOMPARE(booked.size(), std::size_t(5));
+        QCOMPARE(booked[0].chargedInput, std::int64_t(11));
+        QCOMPARE(booked[1].cost.amount, 0.0);
+        QCOMPARE(booked[2].chargedOutput, std::int64_t(3));
+        QCOMPARE(booked[3].chargedOutput, std::int64_t(100));  // worst case
+        QCOMPARE(b.sender.openWorst().requestsSent, 0);
+        QCOMPARE(posts(server), 1);  // everything after the submission was a read
+        // The route's stop request goes to the same address, and only for a usable name.
+        b.route.cancel(kBatch);
+        QVERIFY(server.lastRequest.startsWith("POST /v1/messages/batches/msgbatch_01A/cancel HTTP/1.1"));
+        const auto before = server.requests.size();
+        b.route.cancel("../../keys");
+        QCOMPARE(server.requests.size(), before);
+    }
+
+    // US3 scenarios 4 and 5: unusable results are left alone, and asking again later works.
+    void damagedResults() {
+        QByteArray many;
+        for (int i = 0; i <= int(ai::kMaxBatchRequests); ++i) many += succeeded("n" + QByteArray::number(i), "x");
+        const QByteArray good = succeeded("a", "one") + succeeded("b", "two");
+        struct Case {
+            QByteArray lines;
+            const char* reason;
+            qint64 limit;
+        };
+        const std::vector<Case> cases = {{good + QByteArray(4096, ' '), "too large", 4096},
+                                         {line("a", "7"), "cannot be read", 4096},
+                                         {succeeded("a", "one") + "{\"custom_id\":\"b\",\"resu", "cannot be read", 4096},
+                                         {many, "more results", qt::kMaxBatchResultsBytes},
+                                         {succeeded("x", "?"), "none of them is used", 4096},
+                                         {succeeded("a", "1") + succeeded("a", "2"), "none of them is used", 4096}};
+        for (const Case& bad : cases) {
+            MockHttpServer server;
+            Bench b(baseOf(server), bad.limit);
+            server.script = {ok(kAccepted), ok(ownResults(server)), ok(bad.lines)};
+            QVERIFY(b.send().ok);
+            auto c = b.collect();
+            QVERIFY2(!c.ok && c.items.empty() && has(c.message, bad.reason), (std::string(bad.reason) + " in: " + c.message).c_str());
+            QVERIFY(b.ledger.attempts().empty());
+            QCOMPARE(b.sender.openBatches().size(), std::size_t(1));
+            server.script = {ok(ownResults(server)), ok(good)};
+            c = b.collect();
+            QVERIFY2(c.ok && !c.pending, c.message.c_str());
+            QCOMPARE(c.items[1].response.text, std::string("two"));
+            QCOMPARE(posts(server), 1);
+        }
+    }
+
+    // US3 scenario 3: the address in the answer is compared, never contacted.
+    void otherAddress() {
+        MockHttpServer planted, server;
+        planted.body = succeeded("a", "planted") + succeeded("b", "planted");
+        const QString port = QString::number(server.port());
+        const QStringList addresses = {baseOf(planted) + kResultsPath,
+                                       QString("http://127.0.0.1:%1@127.0.0.1:%2").arg(port).arg(planted.port()) + kResultsPath,
+                                       "http://user@127.0.0.1:" + port + kResultsPath,
+                                       "https://127.0.0.1:" + port + kResultsPath,
+                                       "http://localhost:" + port + kResultsPath,
+                                       "https://results.example.invalid" + kResultsPath,
+                                       kResultsPath,
+                                       ""};
+        for (const QString& address : addresses) {
+            Bench b(baseOf(server));
+            server.requests.clear();
+            server.script = {ok(kAccepted), ok(ended(address))};
+            QVERIFY(b.send().ok);
+            const auto c = b.collect();
+            QVERIFY2(!c.ok && c.pending && c.items.empty(), qPrintable(address));
+            QVERIFY2(has(c.message, "batch.results_address"), c.message.c_str());
+            QCOMPARE(server.requests.size(), 2);  // the submission and the status; no results were read
+            QCOMPARE(b.sender.openBatches().size(), std::size_t(1));
+            QVERIFY(b.ledger.attempts().empty());
+        }
+        // A status or results answer that redirects is not followed either.
+        for (const bool atResults : {false, true}) {
+            Bench b(baseOf(server));
+            server.script = {ok(kAccepted)};
+            if (atResults) server.script.append(ok(ownResults(server)));
+            server.script.append({302, "Found", "", "Location: " + baseOf(planted).toUtf8() + "\r\n"});
+            QVERIFY(b.send().ok);
+            QVERIFY(b.collect().pending);
+        }
+        QCOMPARE(planted.connections, 0);
+    }
+
+    // US3 scenario 7: the window's address changed after sending; neither address is contacted.
+    void changedAddress() {
+        MockHttpServer other, server;
+        Bench b(baseOf(server));
+        server.script = {ok(kAccepted)};
+        QVERIFY(b.send().ok);
+        b.cfg.baseUrl = baseOf(other);
+        b.route.setConfig(b.cfg);
+        QCOMPARE(b.collect().code, std::string(ai::kBatchOtherDestinationCode));
+        QCOMPARE(b.sender.cancel(kBatch).code, std::string(ai::kBatchOtherDestinationCode));
+        QCOMPARE(server.connections, 1);
+        QCOMPARE(other.connections, 0);
+        b.cfg.baseUrl = baseOf(server) + "/";  // the first address again
+        b.route.setConfig(b.cfg);
+        server.script = {ok(ownResults(server)), ok(succeeded("b", "two") + succeeded("a", "one"))};
+        QVERIFY(b.collect().ok);
+    }
+};
+
+MG_QTEST_MAIN(test_claude_batch_route, TestClaudeBatchRoute)
+#include "test_claude_batch_route.moc"

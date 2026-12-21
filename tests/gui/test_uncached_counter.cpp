@@ -151,27 +151,26 @@ private slots:
         QCOMPARE(route.submissions, 0);
     }
 
-    // US2 scenarios 12 and 13: the control is there, off, kept, says sending is not available, and sends nothing.
+    // US2 scenarios 12 and 13: the control is there, off, kept, and an offer sends nothing (the send is MG-3801).
     void batchOfferControl() {
         Bench b;
-        const QString unavailable = "Batch sending is not available in this version yet";
         auto* box = b.studio->findChild<QCheckBox*>("studioBatchOptIn");
         QVERIFY(box && !box->isChecked() && !box->accessibleName().isEmpty());
-        QVERIFY(b.studio->findChild<QLabel*>("studioBatchNote")->text().contains(unavailable));
+        QVERIFY(b.studio->findChild<QLabel*>("studioBatchNote")->text().contains("Nothing is sent"));
         QVERIFY(b.offer().contains("only for Claude"));
         b.connectClaude();
         QString said = b.offer();
-        QVERIFY2(said.contains("opt-in") && said.contains(unavailable), qPrintable(said));
+        QVERIFY2(said.contains("opt-in") && said.contains("nothing was sent"), qPrintable(said));
         box->setChecked(true);
         said = b.offer();
-        QVERIFY2(said.contains("consent") && said.contains(unavailable), qPrintable(said));
+        QVERIFY2(said.contains("consent") && said.contains("nothing was sent"), qPrintable(said));
         QCOMPARE(b.studio->consentPrompts(), 0);  // the offer asks nothing
         QCOMPARE(b.server.connections, 0);
         b.server.body = reply(kCachedUsage);
         QCOMPARE(b.studio->checkStatus(), Outcome::Done);  // the person consents here
         const int before = b.server.connections;
         said = b.offer();
-        QVERIFY2(said.contains("1 request in one batch: at most") && said.contains("24 hours") && said.contains(unavailable), qPrintable(said));
+        QVERIFY2(said.contains("1 request in one batch: at most") && said.contains("24 hours") && said.contains("Nothing is sent until"), qPrintable(said));
         QCOMPARE(b.server.connections, before);
         QCOMPARE(b.server.requests.size(), 1);
         b.open();  // restart

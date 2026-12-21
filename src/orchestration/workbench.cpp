@@ -157,7 +157,7 @@ std::string lockSnapshot(const Composition& c) {
 
 std::string lockDigest(const Composition& c) { return sha256Hex(lockSnapshot(c)); }
 
-LoadResult loadPlan(std::string_view text, std::uint64_t seed, const Composition* current) {
+LoadResult loadPlan(std::string_view text, std::uint64_t seed, const Composition* current, std::optional<bool> guardPadBass) {
     LoadResult r;
     auto pl = mgl::loadPlanSource(text);
     r.diagnostics = pl.diagnostics;
@@ -168,7 +168,11 @@ LoadResult loadPlan(std::string_view text, std::uint64_t seed, const Composition
     mgl::CompileOptions o;
     o.seed = seed;
     if (current && mgl::compositionHasLocks(*current)) o.base = current;
+    const gen::PadBassGuard guard = gen::padBassGuardFor(current, guardPadBass, {});  // MG-1544: also without locks
+    o.guardPadBass = guard.on;
+    o.oneNoteRiff = guard.oneNoteRiff;
     auto c = mgl::compile(*pl.document, o);
+    r.padBassRepairs = c.padBassRepairs;
     r.diagnostics.insert(r.diagnostics.end(), c.diagnostics.begin(), c.diagnostics.end());
     if (!c.ok()) return r;
     auto f = mgl::formatText(*pl.document);

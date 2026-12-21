@@ -158,6 +158,16 @@ PreviewReport previewCompileImpl(const Document& doc, const PreviewOptions& opti
             }
             ch.kind = "retile";
             ch.engine = (isPhrase ? "phrase:" : "theme:") + cell.theme;
+        } else if (!cell.anchors.empty()) {  // MG-3812: at most one note for each beat, and each anchor can cut a beat in two
+            ++e.engineCells;
+            std::size_t beats = 0;
+            for (int b = sec.startBar; b < sec.startBar + sec.bars; ++b) {
+                auto per = tl.ticksPerBar(b), beat = tl.ticksPerBeat(b);
+                if (per.ok() && beat.ok() && beat.value() > 0) beats += static_cast<std::size_t>(per.value() / beat.value()) + 1;
+            }
+            e.engineNoteUpperBound += beats + 2 * cell.anchors.size();
+            ch.kind = "regenerate";
+            ch.engine = "anchored_melody";
         } else {
             continue;
         }

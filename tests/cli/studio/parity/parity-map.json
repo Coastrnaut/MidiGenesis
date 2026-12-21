@@ -1352,6 +1352,29 @@
       ],
       "golden": true
     },
+    "edit hook": {
+      "kind": "seam",
+      "seam": "analysis::markHook or analysis::clearHookMark on the head song, committed as one manual-edit envelope (ws::envelopeWithScore): the CLI through commitScore, the studio window through StudioDocument::apply and the autosave's DocumentBridge::edit (MG-3831)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_edit.cpp",
+          "calls": [
+            "analysis::markHook(",
+            "analysis::clearHookMark("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/mainwindow.cpp",
+          "calls": [
+            "analysis::markHook(",
+            "analysis::clearHookMark("
+          ]
+        }
+      ],
+      "golden": true
+    },
     "part add": {
       "kind": "cli_only",
       "cli": [
@@ -1599,6 +1622,17 @@
           "file": "src/cli/studio/studio_song_measure.cpp",
           "calls": [
             "analysis::discoverMotifs"
+          ]
+        }
+      ]
+    },
+    "melody recurrence": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_measure.cpp",
+          "calls": [
+            "analysis::hookRecurrence"
           ]
         }
       ]
@@ -2626,6 +2660,18 @@
     "action:actionSongTuning": {
       "kind": "seam",
       "command": "edit tuning"
+    },
+    "action:actionMarkHook": {
+      "kind": "seam",
+      "command": "edit hook"
+    },
+    "action:actionRemoveHookMark": {
+      "kind": "seam",
+      "command": "edit hook"
+    },
+    "action:actionPadBassGuard": {
+      "kind": "exempt",
+      "class": "settings"
     },
     "action:actionStartScreen": {
       "kind": "exempt",

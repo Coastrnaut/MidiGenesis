@@ -960,7 +960,24 @@ void StudioShell::buildShellDocks() {
     auto* quality = w_->findChild<QDockWidget*>(QStringLiteral("dockQuality"));
     QDockWidget* d = shellDock(w_, manager, tr("Track manager"), "dockTrackManager", Qt::LeftDockWidgetArea);
     if (tracks) w_->splitDockWidget(tracks, d, Qt::Vertical);
-    d = shellDock(w_, new SectionEditPanel(w_->document(), w_), tr("Section inspector"), "dockSectionEdit", Qt::RightDockWidgetArea);
+    auto* sectionEdit = new SectionEditPanel(w_->document(), w_);
+    // MG-3834: the section activated on a timeline is the inspector's section, and its fill preview is drawn (read only)
+    // over the piano roll.
+    for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
+        if (tl) connect(tl, &ArrangementTimelineView::sectionActivated, sectionEdit, [sectionEdit](int s) { sectionEdit->setSection(s); });
+    connect(sectionEdit, &SectionEditPanel::fillPreviewChanged, this, [this, sectionEdit] {
+        if (!roll_) return;
+        roll_->clearProposalPreview();
+        const arrange::SectionFillPreview* fill = sectionEdit->fillPreview();
+        if (!fill) return;
+        const Composition& song = w_->document()->comp();
+        if (auto diff = roll::diffProposal(song, fill->result); diff.ok()) {
+            QStringList lines;
+            for (const std::string& line : roll::proposalLines(diff.value(), song)) lines << QString::fromStdString(line);
+            (void)roll_->setProposalPreview(diff.value(), lines);
+        }
+    });
+    d = shellDock(w_, sectionEdit, tr("Section inspector"), "dockSectionEdit", Qt::RightDockWidgetArea);
     if (chords) w_->splitDockWidget(chords, d, Qt::Vertical);
     for (QDockWidget* b : {shellDock(w_, new HarmonyLanePanel(w_->document(), w_), tr("Harmony lane"), "dockHarmonyLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new MotifLanePanel(w_->document(), w_), tr("Motif lane"), "dockMotifLane", Qt::BottomDockWidgetArea),
@@ -968,6 +985,19 @@ void StudioShell::buildShellDocks() {
                            // MG-1414: the album panel (studio album commands on the open song workspace).
                            shellDock(w_, new AlbumPanel(w_->document(), QString(), w_), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
+    // MG-2967: an occurrence chosen in the motif lane becomes the active track and the shared range (view state only).
+    if (auto* motifs = w_->findChild<MotifLanePanel*>()) {
+        connect(motifs, &MotifLanePanel::occurrenceActivated, this, [this](quint64 track, qint64 begin, qint64 end) {
+            const Composition& song = w_->document()->comp();
+            auto timeline = tl::Timeline::build(song);
+            if (!timeline) return;
+            auto range = tl::selectTicks(timeline.value(), song, Tick(begin), Tick(end), {StableId(track)});
+            if (!range) return;
+            if (rollEditor_) (void)rollEditor_->setActiveTrack(StableId(track));
+            (void)selection_.selectTrack(StableId(track));
+            (void)selection_.setRange(std::move(range.value()));
+        });
+    }
     // MG-1679: the Energy curve panel's "Request generation" opens the Energy candidate box (offline candidate).
     if (auto* energy = w_->findChild<EnergyCurvePanel*>()) {
         QObject::connect(energy, &EnergyCurvePanel::generationRequested, w_, [this](const arrange::EnergyGenerationRequest& r) {
@@ -1271,13 +1301,14 @@ void StudioShell::consolidateDocks() {
             });
             // MG-3603 (proof E): Brief and Write show the brief editor in the AI verbs panel; Write prepares its preview
             // (or, with no AI connected, the announced offline song). Nothing is sent from here.
-            composePage_->setProofEHandler([composer, verbsHost](const QString& sentence, bool write) -> QString {
+            composePage_->setProofEHandler([this, composer, verbsHost](const QString& sentence, bool write) -> QString {
                 QWidget* host = verbsHost->ensurePanel();
                 auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
                 if (!verbs || !verbs->proofE()) return tr("Open or start a song first: the brief needs a song workspace.");
                 if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
                 composer->setCurrentWidget(verbsHost);
                 auto* pe = verbs->proofE();
+                pe->setPadBassGuard([this] { return w_->document()->padBassGuard(); });  // MG-1544
                 pe->setSentence(sentence);
                 if (!pe->editor()->hasBrief() || !write) (void)pe->localBrief();
                 if (write) (void)pe->write();

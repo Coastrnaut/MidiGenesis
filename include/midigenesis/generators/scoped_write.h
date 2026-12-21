@@ -18,15 +18,17 @@ struct SelectionProposal {
     int added = 0;                // notes of the track that are new in the result
     int removed = 0;              // notes of the track that are not in the result
     int leftOutProtected = 0;     // new notes left out because they would sound in locked material
+    std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: what the pad and bass guard repaired (only with the guard)
 };
 
 // Regenerates the whole bars around [selectionStart, selectionEnd) of `track` on a copy, then keeps from that copy only
 // new notes with an onset inside the selection (collision and clip rule of MG-1059 against the kept notes and the
 // selection end). Every note of the song that starts outside the selection, and every protected note, stays. `base` is
 // never changed. Refusals: regen.no_selection, regen.no_track, regen.locked, regen.outside_scope, regen.lock_violation
-// and the errors of regenerateRegion.
+// and the errors of regenerateRegion. guardPadBass: RegenSpec::guardPadBass (MG-1544; unset = the song's setting).
 Result<SelectionProposal> proposeSelectionRegeneration(const Composition& base, std::string baseToken, StableId track,
-                                                       Tick selectionStart, Tick selectionEnd, std::uint64_t seed);
+                                                       Tick selectionStart, Tick selectionEnd, std::uint64_t seed,
+                                                       const std::optional<bool>& guardPadBass = std::nullopt);
 
 // Adds `fresh` (an extension's notes) beside the notes of `track`: nothing of the song is removed. Notes with an onset
 // outside the selection are dropped; the rest are clipped to the selection end and follow the collision rule; a note

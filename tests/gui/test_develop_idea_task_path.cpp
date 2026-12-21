@@ -25,6 +25,7 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QListWidget>
+#include <QMenu>
 #include <QMessageBox>
 #include <QAccessible>
 #include <QRegularExpression>
@@ -43,6 +44,7 @@
 #include "develop_idea_panel.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/analysis/hook_recurrence.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 #include "studio_shell.h"
@@ -208,6 +210,7 @@ class TestDevelopIdeaTaskPath : public QObject {
     Q_OBJECT
 private slots:
     void songTextOpened();
+    void hookMarkedInWindow();
     void staleAcceptRefused();  // first: its measured facts go into the developIdea task log
     void developIdea();
     void importRefusals();
@@ -471,6 +474,48 @@ void TestDevelopIdeaTaskPath::songTextOpened() {
         QVERIFY(w.importMidiFile(other).ok());
         QVERIFY(doc->path().isEmpty());
     }
+}
+
+// MG-3831: the bars selected in the timeline become the hook, one undo step each way; without a selection nothing changes.
+void TestDevelopIdeaTaskPath::hookMarkedInWindow() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    showActive(w);
+    StudioDocument* doc = w.document();
+    QVERIFY(doc->apply(QStringLiteral("song"), [](Composition& c) { c = hookComposition(); return okStatus(); }));
+    auto* mark = w.findChild<QAction*>("actionMarkHook");
+    auto* unmark = w.findChild<QAction*>("actionRemoveHookMark");
+    QVERIFY(mark && unmark);
+    w.timeline()->setSelection(0, 0);
+    mark->trigger();
+    QCOMPARE(doc->comp().metadata.count(analysis::kHookMarkMetadata), std::size_t(0));
+    const auto part = std::find_if(doc->comp().tracks.begin(), doc->comp().tracks.end(), [](const Track& t) { return t.role != TrackRole::Drums && t.notes.size() >= 3; });
+    QVERIFY(part != doc->comp().tracks.end());
+    const StableId hookPart = part->id;
+    const QString hookPartName = QString::fromStdString(part->name);
+    w.pianoRoll()->setTrack(hookPart);
+    w.timeline()->setSelection(0, doc->comp().endTick());
+    const std::string notes = edit::canonicalEventHash(doc->comp());
+    mark->trigger();
+    const auto stored = analysis::hookMarkOf(doc->comp());
+    QVERIFY2(stored && stored->track == hookPart && stored->startBar == 0, qPrintable(w.statusBar()->currentMessage()));
+    QVERIFY(w.statusBar()->currentMessage().contains("hook"));
+    QCOMPARE(edit::canonicalEventHash(doc->comp()), notes);
+    QVERIFY(analysis::hookRecurrence(doc->comp()).hook.source == analysis::HookSource::Marked);
+    QMenu* editMenu = nullptr;
+    for (auto* menu : w.findChildren<QMenu*>())
+        if (menu->actions().contains(unmark)) editMenu = menu;
+    QVERIFY(editMenu);
+    emit editMenu->aboutToShow();  // the menu names the marked bars
+    QVERIFY2(unmark->text().contains("bars 1 to ") && unmark->text().contains(hookPartName), qPrintable(unmark->text()));
+    unmark->trigger();
+    QVERIFY(!analysis::hookMarkOf(doc->comp()));
+    emit editMenu->aboutToShow();
+    QVERIFY(!unmark->text().contains("bars"));
+    doc->undo();
+    QVERIFY(analysis::hookMarkOf(doc->comp()).has_value());
+    doc->undo();
+    QVERIFY(!analysis::hookMarkOf(doc->comp()));
 }
 
 void TestDevelopIdeaTaskPath::staleAcceptRefused() {

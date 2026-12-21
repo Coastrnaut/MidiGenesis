@@ -46,7 +46,7 @@ std::vector<AuthoredLeadAddition> snapAuthoredLeads(Document& doc) {
         for (auto& o : t.overrides) {
             if (o.params.count(kChordSnapParam)) continue;
             // the block's effective engine: its own, or the track engine unless a block THEME replaces it (MG-617)
-            std::optional<std::string> eff = o.engine ? o.engine : (o.theme ? std::nullopt : t.engine);
+            std::optional<std::string> eff = o.engine ? o.engine : (o.theme || !o.anchors.empty() ? std::nullopt : t.engine);
             if (!eff || !engineTakesChordSnap(*eff)) continue;
             o.params[kChordSnapParam] = 1.0;
             out.push_back({t.name, o.section, *eff});

@@ -198,7 +198,7 @@ QString ArrangementTimelineView::statusText() const {
 
 void ArrangementTimelineView::paintEvent(QPaintEvent*) {
     QPainter p(this);
-    paintDrawList(p, currentDrawList());
+    paintDrawListFramed(p, currentDrawList(), frame_);
 }
 
 void ArrangementTimelineView::resizeEvent(QResizeEvent* e) {

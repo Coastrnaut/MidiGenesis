@@ -52,8 +52,9 @@ public:
             if (t.at) s += " AT " + position(*t.at);
             line(s);
         }
-        for (const auto& m : d.meters) {
-            std::string s = "METER " + std::to_string(m.numerator) + "/" + std::to_string(m.denominator);
+        for (std::size_t i = 0; i < d.meters.size(); ++i) {
+            const MeterStmt& m = d.meters[i];
+            std::string s = meterText(m.numerator, m.denominator, "/meters/" + std::to_string(i));
             if (m.bar) s += " AT BAR " + std::to_string(*m.bar);
             line(s);
         }
@@ -96,6 +97,13 @@ private:
         const std::size_t fracLen = dot == std::string::npos ? 0 : digits.size() - dot - 1;
         if (intLen > 18 || fracLen > 18) refuse(path, "number " + s.substr(0, 40) + " needs more than 18 digits before or after the point");
         return s;
+    }
+
+    // The text form of a metre takes one to six digits on each side; a JSON plan can hold any whole number.
+    std::string meterText(int numerator, int denominator, const std::string& path) {
+        if (numerator < 0 || numerator > 999999) refuse(path + "/numerator", "a metre has 1 to 6 digits on each side");
+        if (denominator < 0 || denominator > 999999) refuse(path + "/denominator", "a metre has 1 to 6 digits on each side");
+        return "METER " + std::to_string(numerator) + "/" + std::to_string(denominator);
     }
 
     std::string nameOnly(const std::string& n, const std::string& path) {
@@ -212,7 +220,7 @@ private:
 
     void theme(const ThemeStmt& t, const std::string& p) {
         std::vector<std::string> items;
-        if (t.meter) items.push_back("METER " + std::to_string(t.meter->numerator) + "/" + std::to_string(t.meter->denominator));  // MG-1400
+        if (t.meter) items.push_back(meterText(t.meter->numerator, t.meter->denominator, p + "/meter"));  // MG-1400
         if (t.pickup) items.push_back("PICKUP " + t.pickup->toString());  // MG-1478
         if (!t.motif.empty()) {
             std::string s = "MOTIF";
@@ -290,6 +298,9 @@ private:
             std::vector<std::string> ov;
             if (o.engine) ov.push_back("ENGINE " + nameOnly(*o.engine, op + "/engine"));
             if (o.theme) ov.push_back("THEME " + *o.theme);  // MG-617; MG-880: a keyword is a valid theme name (parser name rule)
+            for (const AnchorStmt& n : o.anchors)  // MG-3812
+                ov.push_back("ANCHOR " + n.pitch + " AT " + position(n.at) + " LENGTH " + n.length.toString() +
+                             (n.velocity ? " VELOCITY " + std::to_string(*n.velocity) : ""));
             if (o.density) ov.push_back("DENSITY " + number(*o.density, op + "/density"));
             for (const auto& [pk, pv] : o.params) ov.push_back("PARAM " + nameOnly(pk, op + "/params/" + pk) + " = " + number(pv, op + "/params/" + pk));
             if (o.variation) ov.push_back("VARIATION " + number(*o.variation, op + "/variation"));

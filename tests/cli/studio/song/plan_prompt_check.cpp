@@ -224,9 +224,15 @@ MG_TEST_MAIN_ARGS(studio_song_plan_prompt_check, int argc, char** argv) {
     sent("two", {"--plan-prompt", "2"});
     EXPECT(sentDigest("two") == kit && sentDigest("two") != sentDigest("four"), "version 2 is the default request");
 
+    // MG-3829: version 5 is version 2 with VOICING described as heard.
+    const auto r5 = sent("five", {"--plan-prompt", "5"});
+    EXPECT(r5.result()["plan_prompt"].asInt() == 5 && sentDigest("five") == mg::orch::llmPlanRequestDigest(expected(mg::orch::kPlanPromptVersionKitVoicing)),
+           "the recorded request is the version 5 request");
+    EXPECT(sentDigest("five") != kit, "version 5 is another request than the default");
+
     // Refusals: nothing saved, nothing sent.
     project("bad");
-    for (const std::string v : {"0", "5", "-1", "four", "2.5"}) {
+    for (const std::string v : {"0", "8", "-1", "four", "2.5"}) {
         const auto r = run(create("bad", script, "plan", {"--plan-prompt", v}));
         EXPECT(r.code == 2, "--plan-prompt " + v + ": " + r.describe());
     }
