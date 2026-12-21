@@ -19,7 +19,7 @@ macro(case name schema code)
 endmacro()
 case("theory check" mg.studio.theory_check/1 studio.usage.rules --input "${SONG}" --rules vl.no_such_rule)
 case("theory key" mg.studio.theory_key/1 studio.usage.mode --input "${SONG}" --mode no_such_mode)
-case("theory export-notes" mg.studio.theory_export_notes/1 studio.usage.input)
+case("theory export-notes" mg.theory.notes/1 studio.usage.input)
 
 run_studio(_catalog _rc commands --json)
 if(NOT _rc EQUAL 0)
