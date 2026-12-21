@@ -241,6 +241,7 @@ void addBuiltinCommands(Registry& r) {
     addReproduceCommand(r);  // MG-670
     addLabCommand(r);  // MG-720
     addTheoryCommands(r);    // MG-757
+    addHarmonyNotesCommand(r);  // MG-3320
     addSongMeasureCommands(r);  // MG-1647..1649
     addSongReportCommands(r);   // MG-3039, MG-2992, MG-3048
     addSongReplayCommand(r);    // MG-2609

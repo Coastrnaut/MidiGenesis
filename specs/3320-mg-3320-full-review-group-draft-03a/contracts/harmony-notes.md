@@ -1,7 +1,7 @@
 # Contract: theory harmony-notes (mg.studio.harmony_notes/1)
 
 `studio theory harmony-notes [--project DIR] [--branch NAME] [--json]` reads the branch head; side effect read; exit codes
-0, 1, 2, 3, 4, 5, 7. A song over 1024 bars exits 7 with `theory.harmony_notes.too_long`.
+0, 1, 2, 3, 4, 5, 7. A song over 1024 bars exits 7: the core code `theory.harmony_notes.too_long` is reported as `studio.refused.harmony_notes_too_long`.
 
 Core (Qt-free): `mg::analysis::HarmonyMap mg::analysis::harmonyFromNotes(const Composition&)`; returns
 `Result<HarmonyMap>` (fails only for too_long).
