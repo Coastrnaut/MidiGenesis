@@ -13,6 +13,16 @@ AC-4: badge critique claim checked against score (rule-8 extension of passed MG-
 score; uncheckable remark not checked. AC-5: show whole song finding without bar jump (rule-8 extension of passed
 MG-272): finding shown as whole song and view stays."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered by the agent with the recommended option under the owner's standing rule for routine, reversible choices.
+
+- Q: How is the confidence written in the support statement? → A: With up to three significant digits, as the severity is written (0.82, 0.8), so both numbers read alike.
+- Q: Where does the Support column go in the findings table? → A: Right after Severity, so the two are read together; the panel test is updated for the shifted columns.
+- Q: Is a stated finding (the result's own statement, no measured bars) whole-song? → A: Only when it meets the same rule (cites no notes and its bars cover the song); its recorded bars are used as they are, nothing is assumed.
+
 ## Scope of this feature
 
 Each ask is either built here or proved by a named test of a passed feature:
@@ -103,7 +113,7 @@ AC-2 and AC-4 are met by passed features; this feature names their tests so the 
 ### Functional Requirements
 
 - **FR-001**: Every finding in the role findings view MUST carry a support statement built only from what was recorded: the confidence (if any) and the count of cited notes present out of cited notes (if any); with neither it reads "support not recorded".
-- **FR-002**: The findings panel MUST show the support statement in its own "Support" column, and each finding's text line MUST contain it right after the severity.
+- **FR-002**: The findings panel MUST show the support statement in its own "Support" column right after Severity, and each finding's text line MUST contain it right after the severity.
 - **FR-003**: A finding MUST be whole-song when the song has at least one bar, the finding cites no notes, and its bars run from bar 1 to the song's last bar or beyond.
 - **FR-004**: A whole-song finding's Where text MUST read "whole song" (after the track name when it has one) instead of the bar range.
 - **FR-005**: Activating a whole-song finding MUST NOT request navigation; the status MUST say the finding is about the whole song and the view stays where it is.
