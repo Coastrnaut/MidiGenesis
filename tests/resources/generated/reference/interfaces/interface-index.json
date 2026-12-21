@@ -3760,7 +3760,7 @@
     },
     {
       "kind": "schema",
-      "name": "mg.ai.batch/1",
+      "name": "mg.ai.batch/2",
       "owner": "MG-1330",
       "owner_source": "source-header",
       "registry": "source",

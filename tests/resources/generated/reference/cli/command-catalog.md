@@ -15103,7 +15103,7 @@ Parameter schema:
       "type": "string"
     },
     "plan_prompt": {
-      "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 4 (default 2; 4 adds the role ranges and engine minimums); needs --provider and a flow without a plan (studio.usage.plan_prompt)",
+      "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 7 (default 2; 4 adds the role ranges and engine minimums; 5, 6 and 7 are 2, 3 and 4 with VOICING described as heard); needs --provider and a flow without a plan (studio.usage.plan_prompt)",
       "type": "integer"
     },
     "provider": {
@@ -19056,7 +19056,7 @@ Output schema (`result`):
       "type": "object"
     },
     "records": {
-      "description": "one E17 record per seed: realisation checks, per-boundary rows, metrics, summary",
+      "description": "one E17 record per seed: realisation checks, per-boundary rows (with bar, and cadence: its type or undefined), metrics, summary",
       "items": {
         "description": "seed, realisation, smf_sha256, assert_ok, smf_notes_match, identity_same, identity_check, boundaries, transition_counts, mg766_differs (null), mg766_reason and summary",
         "type": "object"
