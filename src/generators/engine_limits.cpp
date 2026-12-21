@@ -1,6 +1,7 @@
 // MG-636 engine robustness per section (research EP-15): measured engine limits and the per-section fallback used by
 // the whole-song writers (src/mgl/compiler.cpp, src/generators/song.cpp).
 #include "midigenesis/generators/engine_limits.h"
+#include "midigenesis/generators/family_strategies.h"
 
 #include <algorithm>
 #include <map>
@@ -165,7 +166,7 @@ std::optional<std::string> familyEngine(const GeneratorRegistry& reg, EngineFami
         case EngineFamily::Contrast: {
             std::vector<std::string> ids;
             for (const auto& s : reg.list(false))
-                if (std::find(s.roles.begin(), s.roles.end(), role) != s.roles.end()) ids.push_back(s.id);
+                if (std::find(s.roles.begin(), s.roles.end(), role) != s.roles.end() && !fam::pickedOnlyByName(s.id)) ids.push_back(s.id);
             std::sort(ids.begin(), ids.end());
             const std::string c0 = chain.size() > 0 ? chain[0] : std::string(), c1 = chain.size() > 1 ? chain[1] : std::string();
             for (const auto& id : ids) {

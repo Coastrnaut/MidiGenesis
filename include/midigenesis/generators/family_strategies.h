@@ -22,6 +22,10 @@ const FamilyProfile* familyProfile(TrackRole role);  // null for a role without 
 // registry, is disabled, or does not declare exactly the family's role (a generic strategy).
 std::vector<std::string> familyProfileGaps(const FamilyProfile& profile, const GeneratorRegistry& registry);
 
+// True for the six strategies of this file: a role or an option that chooses a strategy by itself (by seed or by name
+// order) skips them, so its choices for an existing request stay the same. Naming one works everywhere.
+bool pickedOnlyByName(const std::string& strategy);
+
 // Appends the six strategies of this file. Called at the end of registerBuiltinStrategies.
 void registerFamilyStrategies(GeneratorRegistry& r);
 

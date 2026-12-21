@@ -16,7 +16,8 @@ Each rule is applied per ENGINE cell, using the role of the cell's track and the
 - `alternate`: the engine is replaced by `fallbackChain(role)[1]`.
 - `contrast`: the engine is replaced by the first engine, in ascending id order over the enabled engines of the
   built-in registry, whose registered roles include the track role and that is neither `fallbackChain(role)[0]`, nor
-  `fallbackChain(role)[1]`, nor the cell's declared engine.
+  `fallbackChain(role)[1]`, nor the cell's declared engine. Engines that are played only when they are named
+  (`pickedOnlyByName`, MG-1546) are skipped, so the picks below stay as they were.
 
 Common rules:
 
@@ -37,7 +38,6 @@ Common rules:
 Derived 2026-12-06 from the registry listing (`midigenesis strategies --role <role>`, ascending id, enabled engines)
 and `fallbackChain`. Contrast shows the first candidate and, after "/", the one used when the declared engine is the
 first candidate. "declared" means the cell stays declared (counted).
-MG-1546 (2026-12-21) added two strategies each for winds, brass and guitar: their second candidate was "declared" before.
 
 | role | primary | alternate | contrast |
 |---|---|---|---|
@@ -45,9 +45,9 @@ MG-1546 (2026-12-21) added two strategies each for winds, brass and guitar: thei
 | percussion | drums_rock | drums_four_on_floor | clave_son / pc_breakbeat_variation |
 | bass | bass_root_fifth | tresillo_bass | af_ground_bass / bass_arpeggiated |
 | lead | contour_arch | chord_tone_weighted | additive_meter_riff / additive_process |
-| winds | contour_arch | chord_tone_weighted | ii_wind_breath / ii_wind_runs |
-| brass | comp_block | chord_tone_weighted | ii_brass_call_response / ii_brass_chorale |
-| guitar | comp_block | chord_tone_weighted | ii_guitar_voicing / ii_picked_guitar |
+| winds | contour_arch | chord_tone_weighted | ii_wind_breath / declared |
+| brass | comp_block | chord_tone_weighted | ii_brass_call_response / declared |
+| guitar | comp_block | chord_tone_weighted | ii_guitar_voicing / declared |
 | other | contour_arch | chord_tone_weighted | declared (no engine registers role other) |
 | piano | comp_block | arp_up | at_broken_contrary / at_ostinato_development |
 | chords | comp_block | arp_up | at_broken_contrary / at_ostinato_development |

@@ -349,6 +349,12 @@ const FamilyProfile* familyProfile(TrackRole role) {
     return nullptr;
 }
 
+bool pickedOnlyByName(const std::string& strategy) {
+    for (const char* id : {"ii_brass_chorale", "ii_brass_section_hits", "ii_picked_guitar", "ii_strummed_guitar", "ii_wind_runs", "ii_wind_thirds"})
+        if (strategy == id) return true;
+    return false;
+}
+
 std::vector<std::string> familyProfileGaps(const FamilyProfile& profile, const GeneratorRegistry& registry) {
     std::vector<std::string> gaps;
     if (profile.strategies.size() < 2) gaps.push_back(profile.name + ": fewer than two strategies");

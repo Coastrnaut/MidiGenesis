@@ -6,20 +6,27 @@
 //      one octave, five seeds each; same seed = same notes; at least two different results per five seeds;
 //   4. the property checks refuse a generic pattern (comp_block) for every strategy;
 //   5. refusals: too narrow register; a lab brief with only the role gives the family's strategies;
-//   6. a song plays the strategy it is asked to play, without a fallback.
+//   6. a song plays the strategy it is asked to play, without a fallback;
+//   7. old picks stay: the form role's contrast proposals (40 seeds per family) and `--engine-family contrast` never choose
+//      one of the six by themselves and start from the pick of the old catalog; planted: the grown list picks otherwise.
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
 #include "midigenesis/generators/discovery_lab.h"
+#include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/family_strategies.h"
 #include "midigenesis/generators/instrument_idioms.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/form_specialist.h"
 #include "mg_test_main.h"
 
 using namespace mg;
@@ -364,12 +371,70 @@ void labAndSong() {
     }
 }
 
+void oldPicksStay(TrackRole role, const std::string& mg247) {
+    const auto& reg = GeneratorRegistry::builtin();
+    const std::string name = roleName(role);
+    // `--engine-family contrast` before MG-1546: the MG-247 strategy, and no pick when the track already plays it.
+    check(familyEngine(reg, EngineFamily::Contrast, role, "comp_block") == std::optional<std::string>(mg247), name + ": first contrast pick");
+    check(!familyEngine(reg, EngineFamily::Contrast, role, mg247), name + ": second contrast pick");
+
+    auto plan = mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY { C | Am | F | G }\n"
+                               "TRACK PART { ENGINE comp_block; ROLE " + name + "; REGISTER C3..C5 }\n");
+    check(plan.ok(), name + ": plan");
+    if (!plan.ok()) return;
+    mgl::Project project;
+    project.plan = *plan.document;
+    auto compiled = mgl::compile(project.plan);
+    check(compiled.ok(), name + ": compile");
+    if (!compiled.ok()) return;
+    project.score = *compiled.composition;
+    auto state = orch::CompositionState::create(project);
+    check(state.ok(), name + ": state");
+    if (!state.ok()) return;
+
+    std::vector<std::string> before, grown;  // what the form role may choose for a contrast on this track
+    for (const auto& s : reg.list()) {
+        if (std::find(s.roles.begin(), s.roles.end(), role) == s.roles.end()) continue;
+        if (s.category == "form" || s.category == "transition" || s.id == "comp_block") continue;
+        grown.push_back(s.id);
+        if (!fam::pickedOnlyByName(s.id)) before.push_back(s.id);
+    }
+    check(grown.size() == before.size() + 2 && !before.empty(), name + ": two strategies are picked only by name");
+    int moved = 0;
+    for (std::uint64_t seed = 1; seed <= 40; ++seed) {
+        orch::FormRequest q;
+        q.device = "contrast";
+        q.section = "B";
+        q.reference = "A";
+        q.track = "PART";
+        q.candidates = 1;
+        orch::RoleContext ctx;
+        ctx.seed = seed;
+        const auto r = orch::proposeForm(*state.state->current(), q, ctx);
+        std::vector<std::string> tried = r.dropped;  // "<strategy> seed <n>: <reason>"
+        for (const auto& c : r.candidates) tried.push_back(c.strategy + " seed");
+        const std::string first = before[static_cast<std::size_t>(seed % before.size())];
+        bool startsAsBefore = false, onlyOld = !tried.empty();
+        for (const auto& t : tried) {
+            const std::string id = t.substr(0, t.find(' '));
+            startsAsBefore = startsAsBefore || id == first;
+            onlyOld = onlyOld && !fam::pickedOnlyByName(id);
+        }
+        check(startsAsBefore && onlyOld, name + ": form proposal, seed " + std::to_string(seed));
+        moved += grown[static_cast<std::size_t>(seed % grown.size())] != first ? 1 : 0;
+    }
+    check(moved > 0, name + ": the planted grown list picks otherwise");
+}
+
 }  // namespace
 
 MG_TEST_MAIN(family_strategies_check) {
     profiles();
     properties();
     labAndSong();
+    oldPicksStay(TrackRole::Brass, "ii_brass_call_response");
+    oldPicksStay(TrackRole::Guitar, "ii_guitar_voicing");
+    oldPicksStay(TrackRole::Winds, "ii_wind_breath");
     if (failures) {
         std::fprintf(stderr, "family_strategies_check: %d failure(s)\n", failures);
         return 1;
