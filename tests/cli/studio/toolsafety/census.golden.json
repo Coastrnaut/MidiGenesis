@@ -1624,7 +1624,7 @@
    "name": "generator.apply",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "0611f7c2675cc1f5efc4fb4cd828703510cb7a82ecf75c805b310625db89cfec",
+   "schema_sha256": "fa918ccd95a5cb5a43c1bd556705ea653c73bb0ba8412506c795410c37739153",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,

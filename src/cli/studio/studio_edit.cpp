@@ -688,7 +688,7 @@ void addEditCommands(Registry& r) {
              std::string(R"js({"type": "object", "required": ["declared_hook", "revision", "token", "sequence", "content_hash", "score_hash"],
                 "properties": {"declared_hook": {"type": "object", "description": "the hook the song has now, as in studio melody recurrence"}, )js") + kCommitProps + "}}",
              "write",
-             {{{"studio", "edit", "hook", "--clear", "--input", "{song}", "--dry-run", "--json"}, 3,
+             {{{"studio", "edit", "hook", "--clear", "--input", "{song}", "--dry-run", "--json"}, 5,
                "a song without a hook mark has nothing to remove (studio.validation.hook); nothing is written"}},
              "required"));
 
