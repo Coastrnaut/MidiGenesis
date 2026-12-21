@@ -21,7 +21,7 @@
 
 **Independent test**: `backlog.cap_0039.ac03_capture_names_its_attempt`
 
-- [ ] T004 [US1] Scenarios 1 to 4, each of the four names changed once, a missing, empty or wrongly typed name, network use together with another name, the folder typed in two ways, and upper and lower case, in tests/evidence/g005/capture_names.cmake (FR-001 to FR-003, FR-005, FR-006)
+- [ ] T004 [US1] Scenarios 1 to 4, each of the four names changed once, a missing, empty or wrongly typed name, network use together with another name, the folder typed in two ways, upper and lower case, and the message with the first difference and both values, in tests/evidence/g005/capture_names.cmake (FR-001 to FR-003, FR-005, FR-006)
 - [ ] T005 [US1] Compare the four names in the order run folder, stage, cell, attempt; `evidence.attempt_ledger.capture_mismatch` with both values, in tools/evidence/attempt_ledger.cpp (FR-002)
 
 ## Phase 4: User Story 2 - One capture backs one attempt (P1)
