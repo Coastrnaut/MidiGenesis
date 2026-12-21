@@ -44,7 +44,7 @@ branch, which is not an album track, shows none.
 ### Edge Cases
 
 - No album in the workspace: nothing is added anywhere; the outputs are as before.
-- An album whose tracks have no branch yet: the run history and the album show the id; no branch does.
+- An album whose tracks have no branch yet and that no run made: only the album record shows the id, and it says that no other place does yet.
 - A repair attempt's branch that is not the track's current branch belongs to no track and shows no id.
 - The workspace is copied by archive export and import: the id is that of the workspace it is in, the same in all places.
 

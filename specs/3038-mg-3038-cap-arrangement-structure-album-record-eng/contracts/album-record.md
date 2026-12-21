@@ -15,5 +15,5 @@ Added fields, only when the workspace has an album:
 Inspector rows (studio window), for an open branch that is an album track: `album` "Album" = `<title> (<id>)`, `album_track` "Album track" = `<n>. <title>`.
 Album loop panel: the id in the status line when the album is stored.
 
-`AlbumPlacesCheck ws::checkAlbumPlaces(record, places)`: a place with another id or with none, a track branch that is not among the places, and an album without any
-place shown are problems; the place is named.
+`AlbumPlacesCheck ws::checkAlbumPlaces(record, places)`: a place with another id or with none, and a track branch that is not among the places are
+problems; the place is named. An album without branches and runs has no places: `consistent`, with a note that nothing shows it yet.
