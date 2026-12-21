@@ -10,9 +10,9 @@ namespace mg::analysis {
 // decides an outcome.
 ScreenErrorCounts publishedErrorCounts(ScreenMode mode) {
     switch (mode) {
-        case ScreenMode::Top: return {0, 100, 0, 160};
-        case ScreenMode::AllVoice: return {0, 100, 0, 160};
-        case ScreenMode::Combined: return {0, 100, 0, 160};
+        case ScreenMode::Top: return {10, 100, 100, 160};
+        case ScreenMode::AllVoice: return {82, 100, 20, 160};
+        case ScreenMode::Combined: return {9, 100, 20, 160};
     }
     return {};
 }
