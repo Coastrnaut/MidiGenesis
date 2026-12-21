@@ -15,6 +15,22 @@ AC-1: progress shown; cancel leaves no partial import. Test
 File > Import Portable Archive as New Workspace checks and unpacks a whole song with its history. With a large archive the
 studio window stops answering until it ends: nothing says how far it is, and it cannot be stopped.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run; reversible lead defaults.
+
+- Q: Does the progress window open at once or after a delay? → A: At once, so that Cancel is there from the first moment;
+  a small import closes it again quickly.
+- Q: Can Cancel still work after the song folder has its name (the finishing step)? → A: Yes: the folder is the import's
+  own until the import ends, so it is removed as it is today after a failure in that step.
+- Q: Is a running check interrupted? → A: No. The window shows "Cancelling..." and the import stops at the next point of
+  SC-004; no check is changed or split.
+- Q: Which code and words does a cancelled import have? → A: `ws.import.cancelled`, "The import was cancelled. Nothing was
+  created and the open song is unchanged."
+- Q: Is the command-line restore changed? → A: No.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See how far the import is (Priority: P1)
