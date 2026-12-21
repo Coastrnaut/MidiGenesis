@@ -18,8 +18,8 @@ endfunction()
 macro(fail msg)
     list(APPEND failures "${msg}")
 endmacro()
-function(capture file t n h)
-    file(WRITE "${file}" "{\"schema\":\"mg.evidence.egress_capture/1\",\"transport_attempts\":${t},\"network_objects\":${n},\"host_lookups\":${h}}\n")
+function(capture file cell t n h)
+    file(WRITE "${file}" "{\"schema\":\"mg.evidence.egress_capture/2\",\"run\":\"run\",\"stage\":\"S\",\"cell\":\"${cell}\",\"attempt\":1,\"transport_attempts\":${t},\"network_objects\":${n},\"host_lookups\":${h}}\n")
 endfunction()
 
 set(R "${WORK}/run")
@@ -34,7 +34,7 @@ if(NOT rc STREQUAL "0" OR NOT l0 STREQUAL "{\"schema\":\"mg.evidence.attempt/1\"
 endif()
 
 # 1: capture with every counter 0 -> observed_none and the capture's hash.
-capture("${WORK}/zero.json" 0 0 0)
+capture("${WORK}/zero.json" c1 0 0 0)
 file(SHA256 "${WORK}/zero.json" zsha)
 ev(attempt-ledger append --run-dir "${R}" --stage S --cell c1 --attempt 1 --status ok --network none --egress-capture "${WORK}/zero.json" --now "${NOW}")
 file(READ "${L}" l1)
@@ -50,14 +50,14 @@ if(NOT rc STREQUAL "0" OR NOT l2 MATCHES "\"cell\":\"c2\"[^\n]*\"network\":\"dec
 endif()
 
 # 3: a capture showing one transport attempt refuses the claim; nothing is written.
-capture("${WORK}/seen.json" 1 0 0)
+capture("${WORK}/seen.json" c3 1 0 0)
 ev(attempt-ledger append --run-dir "${R}" --stage S --cell c3 --attempt 1 --status ok --network none --egress-capture "${WORK}/seen.json" --now "${NOW}")
 file(READ "${L}" l3)
 if(rc STREQUAL "0" OR NOT text MATCHES "evidence.attempt_ledger.egress_observed" OR NOT l3 STREQUAL l2)
     fail("egress seen: exit ${rc}: ${text}")
 endif()
 # a malformed capture refuses too
-file(WRITE "${WORK}/bad.json" "{\"schema\":\"mg.evidence.egress_capture/1\",\"transport_attempts\":0}\n")
+file(WRITE "${WORK}/bad.json" "{\"schema\":\"mg.evidence.egress_capture/2\",\"run\":\"run\",\"stage\":\"S\",\"cell\":\"c3\",\"attempt\":1,\"transport_attempts\":0}\n")
 ev(attempt-ledger append --run-dir "${R}" --stage S --cell c3 --attempt 1 --status ok --network none --egress-capture "${WORK}/bad.json" --now "${NOW}")
 if(rc STREQUAL "0" OR NOT text MATCHES "evidence.attempt_ledger.capture")
     fail("malformed capture: exit ${rc}: ${text}")

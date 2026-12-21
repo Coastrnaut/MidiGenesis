@@ -678,6 +678,17 @@ add_test(NAME backlog.cap_0039.ac02_rerun_provider_halt_same_cell
                  -P "${CMAKE_CURRENT_LIST_DIR}/g005/double_halt.cmake")
 set_tests_properties(backlog.cap_0039.ac02_rerun_provider_halt_same_cell PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "double halt: OK")
+# MG-3800 (CAP-0039): a capture backs only the attempt it names, and only one attempt.
+add_test(NAME backlog.cap_0039.ac03_capture_names_its_attempt
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0039_names"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/g005/capture_names.cmake")
+set_tests_properties(backlog.cap_0039.ac03_capture_names_its_attempt PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "capture names: OK")
+add_test(NAME backlog.cap_0039.ac04_capture_used_once
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0039_once"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/g005/capture_once.cmake")
+set_tests_properties(backlog.cap_0039.ac04_capture_used_once PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "capture used once: OK")
 # MG-1764: fresh private folder and cache per kit cell, and replay refusing another cell's receipt; the test executable
 # mg_evidence_g005 adds the test-only operation cell_peek/1 (never in the shipped catalog).
 add_executable(mg_evidence_g005 "${CMAKE_CURRENT_LIST_DIR}/g005/g005_main.cpp")

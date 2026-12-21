@@ -12,7 +12,9 @@
 
 #include <algorithm>
 #include <iterator>
+#include <optional>
 #include <set>
+#include <utility>
 
 namespace mgevidence::ledger {
 
@@ -137,6 +139,26 @@ void checkAppend(const std::vector<Event>& events, const Event& e) {
                                 std::to_string(e.attempt) + " cannot follow it");
 }
 
+void checkCapture(const std::vector<Event>& events, const Event& e, const CaptureNames& names, const fs::path& runDir) {
+    for (const auto& x : events)
+        if (x.captureSha256 == e.captureSha256 && (x.stage != e.stage || x.cell != e.cell || x.attempt != e.attempt))
+            throw EvidenceError(kExitRefused, "evidence.attempt_ledger.capture_used",
+                                "this egress capture already backs stage " + x.stage + " cell " + x.cell + " attempt " + std::to_string(x.attempt));
+    std::error_code ec;
+    const fs::path real = fs::canonical(runDir, ec);
+    if (ec) throw EvidenceError(kExitIo, "evidence.io.read", "cannot resolve the run folder " + pathToUtf8(runDir));
+    const std::pair<const char*, std::pair<std::string, std::string>> pairs[] = {
+        {"run folder", {names.run, pathToUtf8(real.filename())}},
+        {"stage", {names.stage, e.stage}},
+        {"cell", {names.cell, e.cell}},
+        {"attempt", {std::to_string(names.attempt), std::to_string(e.attempt)}}};
+    for (const auto& [what, values] : pairs)
+        if (values.first != values.second)
+            throw EvidenceError(kExitRefused, "evidence.attempt_ledger.capture_mismatch",
+                                std::string("the egress capture observed ") + what + " \"" + values.first + "\", but the attempt being recorded has " +
+                                    what + " \"" + values.second + "\"");
+}
+
 void append(const fs::path& runDir, const Ledger& old, const std::string& newLines) {
     const fs::path p = runDir / kLedgerName;
     if (!atomicWrite(p, old.bytes + newLines)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write " + pathToUtf8(p));
@@ -158,24 +180,34 @@ fs::path runDirOf(const Args& a) {
 }
 
 // MG-1325: --network none [--egress-capture FILE]. The label comes from the capture, never from the operator.
-void applyNetworkClaim(const Args& a, ledger::Event& e) {
+// Returns the attempt the capture names (MG-3800); empty without a capture.
+std::optional<ledger::CaptureNames> applyNetworkClaim(const Args& a, ledger::Event& e) {
     const auto net = a.value("network");
     const auto cap = a.value("egress-capture");
     if (!net) {
         if (cap) throw EvidenceError(kExitUsage, "evidence.usage.argument", "--egress-capture needs --network none");
-        return;
+        return std::nullopt;
     }
     if (*net != "none") throw EvidenceError(kExitUsage, "evidence.usage.argument", "--network must be none");
     if (!cap) {
         e.network = "declared_none";
-        return;
+        return std::nullopt;
     }
     auto refuse = [](const std::string& m) { throw EvidenceError(kExitRefused, "evidence.attempt_ledger.capture", m); };
     const auto bytes = readBytes(pathFromUtf8(*cap));
     if (!bytes) refuse("cannot read the egress capture " + *cap);
     const auto j = parseJson(*bytes);
+    if (j && j->isObject() && (*j)["schema"].asString() == "mg.evidence.egress_capture/1")
+        refuse("the egress capture has version 1, which names no attempt; version 2 is needed");
     if (!j || !j->isObject() || (*j)["schema"].asString() != ledger::kCaptureSchema)
         refuse("the egress capture is not a " + std::string(ledger::kCaptureSchema) + " object");
+    ledger::CaptureNames names;
+    for (const auto& [k, to] : {std::pair{"run", &names.run}, std::pair{"stage", &names.stage}, std::pair{"cell", &names.cell}}) {
+        if (!(*j)[k].isString() || (*j)[k].asString().empty()) refuse(std::string("the egress capture does not name its ") + k);
+        *to = (*j)[k].asString();
+    }
+    if (!(*j)["attempt"].isInt() || (*j)["attempt"].asInt() < 1) refuse("the egress capture does not name its attempt");
+    names.attempt = (*j)["attempt"].asInt();
     std::int64_t seen = 0;
     for (const char* k : {"transport_attempts", "network_objects", "host_lookups"}) {
         const mg::Json& v = (*j)[k];
@@ -187,6 +219,7 @@ void applyNetworkClaim(const Args& a, ledger::Event& e) {
                             "the egress capture shows network use (" + std::to_string(seen) + " events); the attempt cannot claim no network");
     e.network = "observed_none";
     e.captureSha256 = sha256(*bytes);
+    return names;
 }
 
 mg::Json eventJson(const ledger::Event& e) {
@@ -208,8 +241,9 @@ Outcome runAppend(const Args& a) {
     e.note = a.value("note").value_or("");
     e.utc = a.value("now").value_or(run::utcNow());
     ledger::validate(e);
-    applyNetworkClaim(a, e);
+    const auto observed = applyNetworkClaim(a, e);
     const ledger::Ledger old = ledger::read(dir);
+    if (observed) ledger::checkCapture(old.events, e, *observed, dir);
     ledger::checkAppend(old.events, e);
     ledger::append(dir, old, ledger::line(e));
     mg::Json r = mg::Json::object();
