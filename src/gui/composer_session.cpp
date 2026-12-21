@@ -179,7 +179,7 @@ bool ComposerSessionService::startFromBrief(const StartParams& p) {
         return false;
     }
     QString why;
-    auto seedProject = compilePlan(QString::fromUtf8(kSessionSeedPlan), &why, gen::PadBassGuard{doc_->padBassGuard().value_or(false), {}});
+    auto seedProject = compilePlan(QString::fromUtf8(kSessionSeedPlan), &why, gen::PadBassGuard{doc_->newSongGuard(), {}});
     if (!seedProject) {
         setStatus(tr("Cannot start: %1").arg(why));
         emit updated();
@@ -222,7 +222,7 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
         return false;
     }
     QString why;
-    auto project = compilePlan(text, &why, gen::padBassGuardFor(&doc_->comp(), doc_->padBassGuard(), {}));
+    auto project = compilePlan(text, &why, gen::padBassGuardFor(&doc_->comp(), doc_->stepGuard(), {}));
     if (!project) {
         setStatus(tr("Cannot start: %1").arg(why));
         emit updated();
@@ -232,6 +232,7 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
     params_ = p;
     origin_ = QStringLiteral("plan");
     planText_ = text;  // MG-611 follow-up: kept with a durable run so the person can resume it
+    planGuard_ = gen::padBassGuardOf(project->score).on;
     overrideProvider_ = p.useProvider ? std::move(provider) : nullptr;
     const bool started = start(std::move(*project), p.leadBrief);  // MG-1589: a brief only when lead_composer is listed
     overrideProvider_.reset();
@@ -428,6 +429,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         r.state = "running";
         r.baseToken = docBase_.toStdString();
         r.params = params_;
+        r.padBassGuard = planGuard_;
         resume_ = r;
         saveResumeRecord();
     } else if (resume_ && resume_->state != "done") {
@@ -823,6 +825,7 @@ void ComposerSessionService::saveResumeRecord() {
     j["origin"] = resume_->origin;
     j["state"] = resume_->state;
     j["base_token"] = resume_->baseToken;
+    if (resume_->padBassGuard) j["pad_bass_guard"] = *resume_->padBassGuard;  // MG-1544: absent in older records
     const auto& p = resume_->params;
     Json pj = Json::object();
     pj["genre"] = p.genre.toStdString();
@@ -857,6 +860,7 @@ void ComposerSessionService::loadResumeRecord() {
     r.origin = v["origin"].asString();
     r.state = v["state"].asString();
     r.baseToken = v["base_token"].asString();
+    if (v["pad_bass_guard"].isBool()) r.padBassGuard = v["pad_bass_guard"].asBool();
     const Json& p = v["params"];
     r.params.genre = q(p["genre"].asString());
     r.params.durationSeconds = static_cast<int>(p["duration_seconds"].asInt(60));
@@ -956,12 +960,14 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
         if (!st.ok()) return refuse(tr("Not resumed: %1 (%2)").arg(q(st.error().message), q(st.error().code)));
     }
     QString why;
-    auto project = compilePlan(q(resume_->plan), &why, gen::padBassGuardFor(&doc_->comp(), doc_->padBassGuard(), {}));
+    auto project = compilePlan(q(resume_->plan), &why,
+                               gen::padBassGuardFor(&doc_->comp(), resume_->padBassGuard ? resume_->padBassGuard : doc_->padBassGuard(), {}));
     if (!project) return refuse(tr("Not resumed: %1").arg(why));
     const ResumeRecord rec = *resume_;
     params_ = rec.params;
     origin_ = QStringLiteral("plan");
     planText_ = q(rec.plan);
+    planGuard_ = gen::padBassGuardOf(project->score).on;
     durableSession_ = ws::SessionId::parse(rec.session).value();
     runId_ = rec.run;
     overrideProvider_ = params_.useProvider ? std::move(provider) : nullptr;

@@ -58,7 +58,9 @@ set(N_RUN_FAIL 0)
 
 # run_one(<row id> <out base> <args...>): runs midigenesis, sets OUT_<idx> to the SMF hash or "run-failed".
 function(run_one key base)
-    execute_process(COMMAND "${MG}" ${ARGN} --out "${base}.mid" --project "${base}.mgproj"
+    # MG-1544 amendment 005: new songs get the pad and bass guard by default; X1 ran before the guard existed, so the
+    # census switches it off and keeps the paper's commands and the table's bytes.
+    execute_process(COMMAND "${MG}" ${ARGN} --no-guard-pad-bass --out "${base}.mid" --project "${base}.mgproj"
         RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err WORKING_DIRECTORY "${WORK}" TIMEOUT 300)
     if(NOT rc EQUAL 0 OR NOT EXISTS "${base}.mid")
         message("RUNFAIL ${key}: exit ${rc}: ${err}")

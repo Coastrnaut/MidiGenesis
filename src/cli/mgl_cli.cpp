@@ -473,9 +473,12 @@ int cmdCompile(const Args& a) {
         o.engineMode = *m;
     }
     o.followChords = a.has("follow-chords");  // MG-1539: lead engines follow the chords (off by default)
-    if (a.has("guard-pad-bass")) o.guardPadBass = true;  // MG-1544 (off by default; without it the setting stored in --base holds)
+    // MG-1544: on for a new song (owner 2026-12-21); with --base the setting stored in the base holds.
+    if (a.has("guard-pad-bass") && a.has("no-guard-pad-bass")) return usage("give --guard-pad-bass or --no-guard-pad-bass, not both");
+    if (a.has("guard-pad-bass") || !a.has("base")) o.guardPadBass = true;
+    if (a.has("no-guard-pad-bass")) o.guardPadBass = false;
     if (a.has("one-note-riff")) {
-        if (!o.guardPadBass) return usage("--one-note-riff needs --guard-pad-bass");
+        if (!o.guardPadBass.value_or(false)) return usage("--one-note-riff needs the pad and bass guard (--guard-pad-bass)");
         std::stringstream roles(a.get("one-note-riff"));
         for (std::string name; std::getline(roles, name, ',');) {
             auto role = roleFromName(name);
@@ -1129,7 +1132,7 @@ int runMglCommand(int argc, char** argv) {
         return cmdScaffold(t);
     }
     const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel", "sound-rules", "one-note-riff"};
-    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme", "guard-pad-bass"};
+    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme", "guard-pad-bass", "no-guard-pad-bass"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
     if (sub == "validate") return cmdValidate(a);

@@ -106,6 +106,7 @@ bool AlbumLoopPanel::start() {
     composer::AlbumRunOptions opts = o.value();
     opts.provider = "offline";        // offline only: nothing is sent
     opts.stop.maxIterations = 2;      // song-loop iterations per track (spec clarification)
+    opts.guardPadBass = !padBassGuard_ || padBassGuard_();  // MG-1544
     if (auto v = composer::validateAlbumRunOptions(opts); !v.ok())
         return refuse(tr("the album brief is refused (%1: %2)").arg(q(v.error().code), q(v.error().message)));
 

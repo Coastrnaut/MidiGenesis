@@ -1,5 +1,5 @@
 # MG-1543/MG-1544 cli.generate_song_switches: `midigenesis generate` opt-in switches --reuse-theme, --independent-bass
-# and --guard-pad-bass (off by default; --one-note-riff, part 4), and the seed note of `midigenesis catalog <id>`. Exit code decides (FATAL_ERROR on failure).
+# and --guard-pad-bass (on for a new song; --one-note-riff, part 4), and the seed note of `midigenesis catalog <id>`. Exit code decides (FATAL_ERROR on failure).
 # Written, not run (owner direction 2026-12-12).
 #   1. each switch alone and all three together exit 0 and write a file; the project file stores them;
 #   2. without switches two runs are byte-identical, and the project file names none of them;
@@ -37,7 +37,11 @@ else()
         fail("2: two plain runs differ")
     endif()
     file(READ "${WORK}/plain_a.mgproj" _proj)
-    foreach(_k reuseTheme independentBass guardPadBass oneNoteRiff)
+    # MG-1544 (owner 2026-12-21): a new song has the pad and bass guard and stores it.
+    if(NOT _proj MATCHES "guardPadBass")
+        fail("2: the plain project does not store the pad and bass guard")
+    endif()
+    foreach(_k reuseTheme independentBass oneNoteRiff)
         string(FIND "${_proj}" "${_k}" _at)
         if(NOT _at EQUAL -1)
             fail("2: the plain project names ${_k}")
@@ -63,7 +67,7 @@ generate(_rc_all all --reuse-theme --independent-bass --guard-pad-bass)
 if(NOT _rc_all EQUAL 0)
     fail("1: all switches exit ${_rc_all} (want 0)")
 endif()
-# MG-1544 (lead 2026-12-12 21:23, off by default): --one-note-riff names intended one-note parts, needs the guard and
+# MG-1544: --one-note-riff names intended one-note parts, needs the guard and
 # is stored; without the guard it is refused; an unknown role is refused.
 generate(_rc_riff riff --guard-pad-bass --one-note-riff bass)
 if(NOT _rc_riff EQUAL 0)
@@ -75,7 +79,7 @@ elseif(EXISTS "${WORK}/riff.mgproj")
         fail("4: the --one-note-riff project does not store oneNoteRiff")
     endif()
 endif()
-generate(_rc_riff_alone riff_alone --one-note-riff bass)
+generate(_rc_riff_alone riff_alone --no-guard-pad-bass --one-note-riff bass)
 generate(_rc_riff_bad riff_bad --guard-pad-bass --one-note-riff Kazoo)
 if(_rc_riff_alone EQUAL 0 OR _rc_riff_bad EQUAL 0)
     fail("4: --one-note-riff without the guard or with an unknown role was accepted (${_rc_riff_alone}/${_rc_riff_bad})")

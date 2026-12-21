@@ -496,7 +496,14 @@ std::string txOpName(TxOpKind k) {
     return "adjust_track";
 }
 
-std::string revisionOf(const Project& p) { return "r1-" + sha256Hex(dumpCanonical(p.plan) + "\n" + mg::toJson(p.score).dump()); }
+std::string revisionOf(const Project& p) {
+    const auto id = [&](const Composition& score) { return "r1-" + sha256Hex(dumpCanonical(p.plan) + "\n" + mg::toJson(score).dump()); };
+    // MG-1544: the pad and bass guard setting is no content, so requests that carry the id do not change with it.
+    if (!gen::padBassGuardOf(p.score).on) return id(p.score);
+    Composition score = p.score;
+    gen::storePadBassGuard(score, {});
+    return id(score);
+}
 
 bool ScoreDiff::empty() const {
     return notesAdded.empty() && notesRemoved.empty() && notesModified.empty() && chordsBefore == chordsAfter && chordsChanged.empty() &&

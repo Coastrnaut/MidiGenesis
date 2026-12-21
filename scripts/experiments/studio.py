@@ -859,8 +859,8 @@ class api:
 
     @staticmethod
     def auto_album(client, *words, album_brief: str = None, album_patience: int = None, budget: str = None,
-                   guard: str = None, passes: int = None, provider: str = None, scripts: str = None, stop: str = None,
-                   **host) -> Result:
+                   guard: str = None, guard_pad_bass: bool = None, passes: int = None, provider: str = None,
+                   scripts: str = None, stop: str = None, **host) -> Result:
         return client.call("auto album", *words, **given(locals()))
 
     @staticmethod
@@ -882,8 +882,8 @@ class api:
 
     @staticmethod
     def auto_run(client, *words, arm: str = None, brief: str = None, budget: str = None, continue_run: int = None,
-                 mock_script: str = None, n: int = None, novelty_guard: str = None, plan: str = None,
-                 provider: str = None, stop: str = None, **host) -> Result:
+                 guard_pad_bass: bool = None, mock_script: str = None, n: int = None, novelty_guard: str = None,
+                 plan: str = None, provider: str = None, stop: str = None, **host) -> Result:
         return client.call("auto run", *words, **given(locals()))
 
     @staticmethod

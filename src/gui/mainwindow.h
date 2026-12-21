@@ -369,9 +369,9 @@ private:
     void showSongTextReport(const QString& name, const QString& lines, int leftOut);
 
     void applyMemoryBudget();                 // MG-548
-    bool padBassGuardSetting() const;         // MG-1544
+    std::optional<bool> padBassGuardSetting() const;         // MG-1544
     void setPadBassGuard(bool on);
-    static gen::ComposeRequest withPadBassGuard(gen::ComposeRequest req, std::optional<bool> guard);
+    static gen::ComposeRequest withPadBassGuard(gen::ComposeRequest req, bool guard);
     QStringList padBassRepairs_;
     void postMemoryNotice(const QString& text);
     QStringList memoryNotices_;

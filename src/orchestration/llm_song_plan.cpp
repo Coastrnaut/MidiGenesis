@@ -4,6 +4,7 @@
 #include "midigenesis/orchestration/plan_artist_scan.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <charconv>
 #include <chrono>
@@ -335,6 +336,13 @@ Json PlanProvenance::toJson() const {
 }
 
 // ---------------- pure helpers ----------------
+
+namespace {
+std::atomic<int> sharedPlanPromptVersion{kPlanPromptVersionKit};
+}  // namespace
+int defaultPlanPromptVersion() { return sharedPlanPromptVersion.load(); }
+ScopedPlanPromptDefaultForTests::ScopedPlanPromptDefaultForTests(int version) : before_(sharedPlanPromptVersion.exchange(version)) {}
+ScopedPlanPromptDefaultForTests::~ScopedPlanPromptDefaultForTests() { sharedPlanPromptVersion.store(before_); }
 
 ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const std::vector<PlanReason>& repairReasons) {
     PlanPromptOptions v1;

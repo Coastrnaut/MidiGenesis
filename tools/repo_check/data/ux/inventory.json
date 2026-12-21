@@ -556,7 +556,7 @@
       "shortcut": "",
       "shortcut_native": "",
       "checkable": true,
-      "status_tip": "Repair a pad or bass line that stays on one pitch or one held note, and say what was repaired",
+      "status_tip": "Repair a pad or bass line that stays on one pitch or one held note, and say what was repaired. New songs have it; a saved song keeps its own setting until you change this",
       "shows_dock": ""
     },
     {

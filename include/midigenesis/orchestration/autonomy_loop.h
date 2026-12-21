@@ -225,6 +225,7 @@ struct LoopOptions {
     std::uint64_t seed = 1;
     LoopArm arm = LoopArm::LocatedRepair;
     int maxIterations = kDefaultLoopIterations;  // 1..64
+    bool guardPadBass = false;  // MG-1544: make the song with the pad and bass guard; every repair keeps the song's setting
     std::optional<double> recurrenceCeiling;     // 0..1
     std::vector<std::string> excludedTracks;
     ai::ModelProvider* provider = nullptr;  // mock only (isMock()); no other provider is ever called

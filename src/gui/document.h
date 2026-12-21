@@ -301,6 +301,11 @@ public:
     // with the song holds (off for a song that never switched it on). True or false: used, and stored with the next song.
     std::optional<bool> padBassGuard() const { return padBassGuard_; }
     void setPadBassGuard(std::optional<bool> on) { padBassGuard_ = on; }
+    // Amendment 005: a new song gets the guard unless the person switched it off. newSongGuard: for a song made from
+    // nothing; stepGuard: for a plan compiled into the open song, which is new only while it has no note.
+    void setGuardNewSongs(bool on) { guardNewSongs_ = on; }
+    bool newSongGuard() const { return padBassGuard_.value_or(guardNewSongs_); }
+    std::optional<bool> stepGuard() const;
     // One line for every repair of the last plan this document compiled (empty without the guard).
     const std::vector<gen::PadBassRepair>& padBassRepairs() const { return padBassRepairs_; }
     bool retrySave(QString* error = nullptr);
@@ -350,6 +355,7 @@ signals:
 
 private:
     std::optional<bool> padBassGuard_;  // MG-1544
+    bool guardNewSongs_ = true;
     std::vector<gen::PadBassRepair> padBassRepairs_;
     struct WorkspaceLink;
     bool fail(const QString& code, const QString& message, QString* error);
