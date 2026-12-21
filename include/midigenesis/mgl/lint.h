@@ -58,6 +58,11 @@ struct LintReport {
 
 struct LintOptions {
     const gen::GeneratorRegistry* registry = nullptr;  // null = gen::GeneratorRegistry::builtin()
+    // MG-3793: also report every engine cell (track x section) whose engine refuses its input, as errors
+    // lint.engine.precondition. Compiles the plan once (seed 1, engine fallback on) when the generator-free stages pass
+    // within the compile limits; nothing of that compile is kept. Off by default: only the CLI `mgl validate --lint` and
+    // MCP `mgl.lint` ask for it. The rule is listed in rulesRun only when it reports (lintRules() is unchanged).
+    bool engineCells = false;
 };
 
 // Lints a parsed plan (it need not be semantically valid: rules that need a valid timeline, harmony or arrangement are

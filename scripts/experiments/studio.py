@@ -1426,8 +1426,9 @@ class api:
     def song_create(client, *words, abandon_uncertain: bool = None, accept_plan_value: list = None,
                     approve: bool = None, attempts: int = None, branch: str = None, brief: str = None,
                     fallback: str = None, lane: str = None, layers: int = None, model: str = None, out: str = None,
-                    out_dir: str = None, overwrite: bool = None, plan_out: str = None, provider: str = None,
-                    resume: bool = None, session: str = None, tuning: str = None, until: str = None, **host) -> Result:
+                    out_dir: str = None, overwrite: bool = None, plan_out: str = None, plan_prompt: int = None,
+                    provider: str = None, resume: bool = None, session: str = None, tuning: str = None,
+                    until: str = None, **host) -> Result:
         return client.call("song create", *words, **given(locals()))
 
     @staticmethod

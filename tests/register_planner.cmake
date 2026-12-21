@@ -17,3 +17,7 @@ set_tests_properties(cli.mgl_registers_same_path PROPERTIES WILL_FAIL TRUE TIMEO
 add_test(NAME cli.mgl_registers_same_path_message COMMAND midigenesis mgl registers "${MG_FIXTURE_DIR}/mgl/register_planner/crowded.mgl" --seeds 1
          --out "${MG_FIXTURE_DIR}/mgl/register_planner/../register_planner/crowded.mgl")
 set_tests_properties(cli.mgl_registers_same_path_message PROPERTIES PASS_REGULAR_EXPRESSION "registers.same_path" TIMEOUT 300)
+
+# MG-2591: the text report lists realised collisions per section of the current plan.
+add_test(NAME cli.mgl_registers_sections COMMAND midigenesis mgl registers "${MG_FIXTURE_DIR}/mgl/register_planner/crowded.mgl" --seeds 1)
+set_tests_properties(cli.mgl_registers_sections PROPERTIES PASS_REGULAR_EXPRESSION "section VERSE notes=[0-9]+ colliding=[0-9]+ rate=" TIMEOUT 300)
