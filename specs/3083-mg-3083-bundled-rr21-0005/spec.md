@@ -6,6 +6,15 @@
 **Input**: MG-3083 (review unit RR21-0005; the same request is AC-6 of CAP-0599): a section end without a cadence shows undefined at
 its bar, and a PAC is shown as PAC. Known failure: the missing cadence is shown as "none".
 
+## Clarifications
+
+### Session 2026-12-21 (documented defaults, no question to the owner)
+
+- Q: Does the existing cadence field change from "none" to "undefined"? → A: No. Recorded studies read it; the table gets a new field
+  for the reader and keeps the old one.
+- Q: Which bar is "its bar"? → A: The first bar of the next section, counted from 1, as in the other seam reports.
+- Q: Do the two reasons for undefined get different words? → A: No. The old fields still tell them apart.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read how each section ends (Priority: P1)
