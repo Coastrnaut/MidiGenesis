@@ -133,7 +133,7 @@ Already delivered by MG-625: a model's rejected plan gets a repair turn that car
   as optional properties; pairs bounded at 64 per section).
 - **FR-004**: The rates, chosen layout, proposed text, track report, overlap flags and every pre-existing JSON field MUST be
   unchanged; arrangement.register_collisions and every metric are unchanged.
-- **FR-005**: The breakdown MUST be computed in the Qt-free core with no file or network access, deterministically.
+- **FR-005**: The breakdown MUST be computed in the Qt-free core with no file or network access, deterministically from the compositions the planner already compiled (no extra compile); nothing is stored, sent or applied.
 - **FR-006**: A lint purity check MUST demonstrate, on the MG-619 lint fixtures: canonical text unchanged by lint, equal
   reports when linted twice, and equal reports per plan in forward and reverse call order; it runs in the Qt-free core.
 - **FR-007**: AC-2 is met by the existing MG-625 test `core.prompt_kit_plan`; this feature cites it in its evidence and
