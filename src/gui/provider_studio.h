@@ -13,8 +13,10 @@
 #include <QString>
 #include <QWidget>
 #include <functional>
+#include <memory>
 #include <optional>
 
+#include "midigenesis/ai/batch_send.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/uncached_equivalent.h"
@@ -53,6 +55,8 @@ public:
     // `models` and `consent` must outlive the panel. `settingsFile` empty = per-user default settings.
     ProviderStudio(ModelManager* models, qt::ConsentStore* consent, QString settingsFile, QWidget* parent = nullptr);
 
+    ~ProviderStudio() override;
+
     static QString modeName(Mode m);  // Offline | Mock (offline demo) | Local server | Claude
     Mode mode() const;
     void setMode(Mode m);
@@ -66,7 +70,7 @@ public:
     void setTranscriptDirectory(const QString& dir);
     QString transcriptDirectory() const { return transcriptDir_; }
 
-    // The only action that may contact a provider; never called by the panel itself.
+    // The only action that may contact a provider, beside the batch actions below; never called by the panel itself.
     Outcome checkStatus();
     int consentPrompts() const { return prompts_; }
     void revokeConsent();     // the current provider's destination and model
@@ -88,9 +92,15 @@ public:
     void setAllowUnpricedBillable(bool on);
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
     int deleteAllTranscripts();
-    // MG-1330: the batch route as this window offers it, checked for the status-check request: the first condition that is
-    // not met, or the amounts of the offer. It asks nothing and sends nothing; no live batch route exists yet.
-    QString batchOfferText() const;
+    // MG-1330, MG-3801: the batch route for the status-check request. offerBatch() returns the offer or the first condition
+    // that is not met and contacts nothing. sendBatch() is the person's acceptance of the offer on screen and sends it once;
+    // without one it sends nothing. collectBatches() asks once for the results of the open batches. Each returns what the
+    // window says. Any setting change withdraws the offer.
+    QString offerBatch();
+    QString sendBatch();
+    QString collectBatches();
+    // Where a batch record is kept. Without it nothing is sent.
+    void setBatchSave(mg::ai::BatchSave save) { batchSave_ = std::move(save); }
     const qt::StudioProviderPrefs& prefs() const { return prefs_; }
 
     QString statusText() const;
@@ -127,6 +137,9 @@ private:
     double usedCost_ = 0;
     int unknownCostAttempts_ = 0;
     mg::ai::UncachedEquivalent uncached_;  // MG-1330: the session's spend as if nothing were cached
+    struct Batch;                          // MG-3801: the session's batch route, sender and offer
+    std::unique_ptr<Batch> batch_;
+    mg::ai::BatchSave batchSave_;
 
     QComboBox* mode_ = nullptr;
     QLabel* status_ = nullptr;
@@ -160,6 +173,8 @@ private:
     QCheckBox* allowUnpriced_ = nullptr;   // RP-179 C12-R1
     QCheckBox* batchOptIn_ = nullptr;      // MG-1330
     QPushButton* batchOffer_ = nullptr;
+    QPushButton* batchSend_ = nullptr;     // MG-3801
+    QPushButton* batchCollect_ = nullptr;
     QLabel* batchNote_ = nullptr;
     QPushButton* deleteTranscripts_ = nullptr;
     QLabel* transcriptNote_ = nullptr;
@@ -172,6 +187,13 @@ private:
     bool ensureConsent(const qt::ConsentRequest& request);
     Outcome runMock();
     Outcome runProvider(Mode m);
+    InspectorDecision inspectPayload(const PayloadRenderer& render);
+    Batch& batch();
+    std::optional<qt::ClaudeConfig> batchConfig() const;  // MG-3801: empty while a condition of the window is not met
+    void withdrawBatchOffer();
+    QString batchStateText() const;
+    void bookBatches();                 // adds what the batch ledger booked since the last call to the session
+    mg::ai::BudgetTotals openBatchWorst() const;
     void recordTranscript(const QString& provider, const QString& model, const QString& request, const QString& response);
 };
 

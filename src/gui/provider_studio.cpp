@@ -1,5 +1,5 @@
-// MG-292 Provider studio (see provider_studio.h). No timers, no network objects; only checkStatus() may contact a
-// provider, and only after the gate and the consent prompt.
+// MG-292 Provider studio (see provider_studio.h). No timers, no network objects; only checkStatus(), and for an
+// accepted batch offer sendBatch() and collectBatches(), may contact a provider, and only after the gate and consent.
 #include "provider_studio.h"
 
 #include "payload_inspector.h"
@@ -25,6 +25,7 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 #include <memory>
+#include <utility>
 
 #include "consentdialog.h"
 #include "midigenesis/ai/batch_send.h"
@@ -32,6 +33,7 @@
 #include "panels.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude.h"
+#include "midigenesis/qt/claude_batch.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/key_ring_vault.h"
 #include "midigenesis/qt/llm.h"
@@ -236,10 +238,14 @@ void ProviderStudio::build() {
     batchOptIn_ = named(new QCheckBox(tr("Offer the batch route for Claude work with several independent requests"), batchBox), "studioBatchOptIn",
                         tr("Offer the batch route for Claude work with several independent requests"));
     batchOffer_ = named(new QPushButton(tr("Show the batch offer"), batchBox), "studioBatchOffer", tr("Show the batch offer; nothing is sent"));
+    batchSend_ = named(new QPushButton(tr("Accept and send this batch"), batchBox), "studioBatchSend", tr("Accept the batch offer and send the batch once"));
+    batchCollect_ = named(new QPushButton(tr("Get the batch results"), batchBox), "studioBatchCollect", tr("Ask once for the results of the open batch"));
     batchNote_ = named(new QLabel(batchBox), "studioBatchNote", tr("Batch route note"));
     batchNote_->setWordWrap(true);
     batchForm->addRow(batchOptIn_);
     batchForm->addRow(batchOffer_);
+    batchForm->addRow(batchSend_);
+    batchForm->addRow(batchCollect_);
     batchForm->addRow(batchNote_);
     root->addWidget(batchBox);
 
@@ -280,7 +286,9 @@ void ProviderStudio::build() {
         models_->setBatchOptIn(on);
         refresh();
     });
-    connect(batchOffer_, &QPushButton::clicked, this, [this] { batchNote_->setText(batchOfferText()); });
+    connect(batchOffer_, &QPushButton::clicked, this, [this] { batchNote_->setText(offerBatch()); });
+    connect(batchSend_, &QPushButton::clicked, this, [this] { batchNote_->setText(sendBatch()); });
+    connect(batchCollect_, &QPushButton::clicked, this, [this] { batchNote_->setText(collectBatches()); });
     auto applyBudget = [this] { setBudget(maxRequests_->value(), maxTokens_->value(), maxCost_->value()); };
     connect(maxRequests_, &QSpinBox::valueChanged, this, applyBudget);
     connect(maxTokens_, &QSpinBox::valueChanged, this, applyBudget);
@@ -386,6 +394,10 @@ QString ProviderStudio::costText() const {
              ? tr(" Counted as if nothing were cached: %1 %3 of %2 %3 allowed").arg(counted, QString::number(prefs_.budgetMaxCost, 'f', 4), prefs_.currency)
              : tr(" Counted as if nothing were cached: %1 %2 (no cost limit)").arg(counted, prefs_.currency);
     s += uncached_.notCounted > 0 ? tr(" (%1 requests not counted: no price).").arg(uncounted) : QStringLiteral(".");
+    if (const auto waiting = openBatchWorst(); waiting.requestsSent > 0)
+        s += tr(" An open batch counts as up to %1 requests and %2 %3 until its results are booked.")
+                 .arg(waiting.requestsSent)
+                 .arg(QString::number(waiting.knownCost, 'f', 6), prefs_.currency);
     s += tr(" Limits: %1 requests, %2 tokens, %3 %4 (0 = unlimited). Prices are yours; none are built in.")
              .arg(prefs_.budgetMaxRequests)
              .arg(prefs_.budgetMaxTotalTokens)
@@ -393,33 +405,81 @@ QString ProviderStudio::costText() const {
     return s;
 }
 
-QString ProviderStudio::batchOfferText() const {
-    const QString unavailable = tr("Batch sending is not available in this version yet; nothing was sent.");
-    if (mode() != Mode::Claude) return tr("The batch route is offered only for Claude.") + QLatin1Char(' ') + unavailable;
-    // The offer never reaches a route: there is none.
-    class NoRoute : public mg::ai::BatchRoute {
-        mg::ai::BatchSubmitReply submit(const std::vector<mg::ai::BatchItem>&) override {
-            return {mg::ai::BatchSubmitReply::Outcome::Refused, "", "no batch route exists"};
-        }
-        mg::ai::BatchResultsReply results(const std::string&) override { return {}; }
-        void cancel(const std::string&) override {}
-    } route;
-    const auto conditions = [this](const std::string&) {
-        const auto& ps = models_->providerSettings();
-        mg::ai::BatchConditions c;
-        c.optedIn = ps.batchOptIn;
-        const auto consent = currentConsentRequest();
-        c.consentRecorded = consent && qt::consentCheckFor(*consent_, *consent)();
-        c.limits = qt::budgetLimitsFor(prefs_);
-        c.spent.requestsSent = usedRequests_;
-        c.spent.inputTokens = usedTokens_;  // the session keeps one token total; only the total limit is set here
-        c.spent.knownCost = usedCost_;
-        c.spent.unknownCostAttempts = unknownCostAttempts_;
-        c.uncached = uncached_;
-        return c;
-    };
+// ---------------- batch route (MG-1330, MG-3801) ----------------
+struct ProviderStudio::Batch {
+    Batch(mg::ai::BatchConditionSource conditions, mg::ai::BatchSave save)
+        : sender(route, std::move(conditions), {}, qt::defaultPrivacyPolicy(), std::move(save), ledger) {}
+    qt::ClaudeBatchRoute route;
     mg::ai::BudgetLedger ledger;
-    mg::ai::BatchSender sender(route, conditions, qt::priceTableFor(prefs_), qt::defaultPrivacyPolicy(), nullptr, ledger);
+    mg::ai::BatchSender sender;
+    std::vector<mg::ai::BatchItem> items;  // of the offer on screen
+    std::string destination;
+    int offerId = 0;                       // 0: no offer on screen
+    std::size_t bookedAttempts = 0;        // of `ledger`, already part of the session totals
+};
+
+ProviderStudio::~ProviderStudio() = default;
+
+ProviderStudio::Batch& ProviderStudio::batch() {
+    if (!batch_)
+        batch_ = std::make_unique<Batch>(
+            [this](const std::string&) {
+                mg::ai::BatchConditions c;
+                c.optedIn = models_->providerSettings().batchOptIn;
+                const auto consent = currentConsentRequest();
+                c.consentRecorded = consent && qt::consentCheckFor(*consent_, *consent)();
+                c.limits = qt::budgetLimitsFor(prefs_);
+                c.spent.requestsSent = usedRequests_;
+                c.spent.inputTokens = usedTokens_;  // the session keeps one token total; only the total limit is set here
+                c.spent.knownCost = usedCost_;
+                c.spent.unknownCostAttempts = unknownCostAttempts_;
+                c.uncached = uncached_;
+                return c;
+            },
+            [this](const mg::ai::BatchRecord& r) { return batchSave_ ? batchSave_(r) : Status::fail("batch.no_place", "no place to keep the batch record"); });
+    batch_->sender.setRules(qt::priceTableFor(prefs_), qt::defaultPrivacyPolicy());
+    return *batch_;
+}
+
+std::optional<qt::ClaudeConfig> ProviderStudio::batchConfig() const {
+    if (mode() != Mode::Claude) return std::nullopt;
+    return models_->claudeConfig(qt::consentCheckFor(*consent_, *currentConsentRequest()));
+}
+
+QString ProviderStudio::batchStateText() const {
+    if (batch_ && !batch_->sender.openBatches().empty()) return tr("A batch is with the provider. Ask for its results; it is not sent again.");
+    return tr("Nothing is sent until you have seen the offer and sent it.");
+}
+
+mg::ai::BudgetTotals ProviderStudio::openBatchWorst() const { return batch_ ? batch_->sender.openWorst() : mg::ai::BudgetTotals{}; }
+
+void ProviderStudio::withdrawBatchOffer() {
+    if (batch_) batch_->offerId = 0;
+    batchSend_->setEnabled(false);
+    batchCollect_->setEnabled(batch_ && !batch_->sender.openBatches().empty());
+}
+
+void ProviderStudio::bookBatches() {
+    const auto& attempts = batch_->ledger.attempts();
+    mg::ai::BudgetLedger added;
+    for (; batch_->bookedAttempts < attempts.size(); ++batch_->bookedAttempts) added.record(attempts[batch_->bookedAttempts]);
+    const mg::ai::BudgetTotals& t = added.totals();
+    usedRequests_ += t.requestsSent;
+    usedTokens_ += t.inputTokens + t.outputTokens;
+    usedCost_ += t.knownCost;
+    unknownCostAttempts_ += t.unknownCostAttempts;
+    const auto uncached = mg::ai::uncachedEquivalentOf(added, qt::priceTableFor(prefs_));
+    uncached_.amount += uncached.amount;
+    uncached_.notCounted += uncached.notCounted;
+}
+
+QString ProviderStudio::offerBatch() {
+    withdrawBatchOffer();
+    if (mode() != Mode::Claude) return tr("The batch route is offered only for Claude. Nothing was sent.");
+    const auto cfg = batchConfig();
+    if (!cfg) return tr("There is no offer: %1. Nothing was sent.").arg(models_->providerGateReason());
+    Batch& b = batch();
+    b.route.setConfig(*cfg);
     mg::ai::BatchItem item;
     item.name = "status-check";
     item.request.model = currentModel().toStdString();
@@ -427,7 +487,68 @@ QString ProviderStudio::batchOfferText() const {
     item.request.turns = {{"user", kCheckUser, {}, {}}};
     item.request.maxTokens = kCheckMaxTokens;
     item.request.cachePrefix = models_->providerSettings().cachePrompts;
-    return QString::fromStdString(sender.offer({item}).text()) + QLatin1Char(' ') + unavailable;
+    b.items = {item};
+    b.destination = b.route.destination();
+    const mg::ai::BatchOffer o = b.sender.offer(b.items);
+    b.offerId = o.id;
+    batchSend_->setEnabled(o.allowed);
+    return QString::fromStdString(o.text()) + (o.allowed ? tr(" Nothing is sent until you press \"Accept and send this batch\".") : QString());
+}
+
+QString ProviderStudio::sendBatch() {
+    if (!batch_ || batch_->offerId == 0) return tr("Nothing was sent: show the batch offer first.");
+    Batch& b = *batch_;
+    const int offer = std::exchange(b.offerId, 0);  // whatever happens now, this offer is over
+    auto say = [this](const QString& text) {
+        refresh();
+        return text;
+    };
+    if (!batchSave_) return say(tr("Nothing was sent: there is no place to keep the batch record. Open a song workspace first."));
+    auto cfg = batchConfig();
+    if (!cfg || qt::addressOrigin(cfg->baseUrl).toStdString() != b.destination)
+        return say(tr("Nothing was sent: the provider settings changed. Show a new offer."));
+    if (prefs_.inspectPayload) {  // MG-487: only the approved bytes leave
+        const PayloadRenderer render = [&](bool, bool) { return qt::previewClaudeBatchPayload(*cfg, b.items, qt::defaultPrivacyPolicy()); };
+        const InspectorDecision d = inspectPayload(render);
+        if (!d.send) return say(tr("Nothing was sent: the payload was not approved."));
+        auto approval = std::make_shared<qt::PayloadApproval>();
+        if (auto a = approval->approve(render(d.shareTitle, d.shareTrackNames)); !a)
+            return say(tr("Nothing was sent: %1.").arg(QString::fromStdString(a.error().message)));
+        cfg->payloadGate = qt::payloadGateFor(approval);
+    }
+    b.route.setConfig(*cfg);
+    b.sender.accept(offer);
+    const mg::ai::BatchSendResult r = runOffUiThread<mg::ai::BatchSendResult>([&b, offer] { return b.sender.send(offer, b.items); });
+    bookBatches();
+    const QString message = QString::fromStdString(r.message);
+    if (r.ok) return say(tr("Sent once: %1. Provider's name for it: %2.").arg(message, QString::fromStdString(r.record.batchId)));
+    if (r.record.state == mg::ai::BatchState::Uncertain) return say(tr("Uncertain: %1.").arg(message));
+    return say(tr("Not sent or not taken: %1.").arg(message));
+}
+
+QString ProviderStudio::collectBatches() {
+    if (!batch_ || batch_->sender.openBatches().empty()) return tr("There is no open batch.");
+    Batch& b = batch();
+    const auto cfg = batchConfig();
+    if (!cfg) return tr("The results were not read: choose Claude again first. The batch stays open.");
+    b.route.setConfig(*cfg);
+    QStringList said;
+    for (const std::string& id : b.sender.openBatches()) {
+        const mg::ai::BatchCollected c = runOffUiThread<mg::ai::BatchCollected>([&b, &id] { return b.sender.collect(id); });
+        const QString name = QString::fromStdString(id), message = QString::fromStdString(c.message);
+        if (!c.ok || c.pending) {
+            said << tr("Batch %1 is still open: %2.").arg(name, message);
+            continue;
+        }
+        for (const auto& i : c.items) {
+            if (i.missing) said << tr("Batch %1 is finished, without a result.").arg(name);
+            else if (!i.response.ok) said << tr("Batch %1 is finished. The request failed: %2.").arg(name, QString::fromStdString(i.response.failure.message));
+            else said << tr("Batch %1 is finished. Claude answered \"%2\".").arg(name, QString::fromStdString(i.response.text).left(40));
+        }
+    }
+    bookBatches();
+    refresh();
+    return said.join(QLatin1Char(' '));
 }
 
 void ProviderStudio::showEvent(QShowEvent* e) {
@@ -498,7 +619,8 @@ void ProviderStudio::refresh() {
     }
     cost_->setText(costText());
     sendReport_->setText(QString::fromStdString(factory_->sendReport().text()));
-    batchNote_->setText(tr("Batch sending is not available in this version yet; nothing is sent."));
+    withdrawBatchOffer();
+    batchNote_->setText(batchStateText());
     if (!transcriptError_.isEmpty()) transcriptNote_->setText(transcriptError_);
     else transcriptNote_->setText(prefs_.transcriptRetentionDays == 0
                                  ? tr("Transcripts are off: nothing is written.")
@@ -678,15 +800,20 @@ ProviderStudio::Outcome ProviderStudio::runMock() {
 ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     const auto& ps = models_->providerSettings();
     // Session budget: a used-up dimension needs an explicit approval for this one attempt (fail closed without one).
+    // MG-3801: a batch that is not booked yet counts at its worst case.
+    const mg::ai::BudgetTotals waiting = openBatchWorst();
+    const int spentRequests = usedRequests_ + waiting.requestsSent;
+    const qint64 spentTokens = usedTokens_ + waiting.inputTokens + waiting.outputTokens;
+    const double spentCost = usedCost_ + waiting.knownCost;
     const mg::ai::BudgetLimits lim = qt::budgetLimitsFor(prefs_);
     std::optional<mg::ai::OverCapRequest> over;
-    if (lim.maxRequests > 0 && usedRequests_ >= lim.maxRequests)
-        over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Requests, double(lim.maxRequests), double(usedRequests_), 1, 0, "session request limit reached"};
-    else if (lim.maxTotalTokens > 0 && usedTokens_ >= lim.maxTotalTokens)
-        over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::TotalTokens, double(lim.maxTotalTokens), double(usedTokens_), kCheckMaxTokens, 0,
+    if (lim.maxRequests > 0 && spentRequests >= lim.maxRequests)
+        over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Requests, double(lim.maxRequests), double(spentRequests), 1, 0, "session request limit reached"};
+    else if (lim.maxTotalTokens > 0 && spentTokens >= lim.maxTotalTokens)
+        over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::TotalTokens, double(lim.maxTotalTokens), double(spentTokens), kCheckMaxTokens, 0,
                                       "session token limit reached"};
-    else if (lim.maxCost > 0 && usedCost_ >= lim.maxCost)
-        over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Cost, lim.maxCost, usedCost_, 0, 0, "session cost limit reached"};
+    else if (lim.maxCost > 0 && spentCost >= lim.maxCost)
+        over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Cost, lim.maxCost, spentCost, 0, 0, "session cost limit reached"};
     const bool approvedOver = over && approver_ && approver_(*over);
     if (over && !approvedOver) {
         setLastCheck(tr("Not sent: the session budget (%1) is used up; raise the limit or approve the request.")
@@ -696,9 +823,9 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     mg::ai::BudgetLimits call;
     call.maxRateLimitRetries = 0;  // a status check never waits and retries
     if (!approvedOver) {
-        call.maxRequests = lim.maxRequests > 0 ? lim.maxRequests - usedRequests_ : 0;
-        call.maxTotalTokens = lim.maxTotalTokens > 0 ? lim.maxTotalTokens - usedTokens_ : 0;
-        call.maxCost = lim.maxCost > 0 ? lim.maxCost - usedCost_ : 0;
+        call.maxRequests = lim.maxRequests > 0 ? lim.maxRequests - spentRequests : 0;
+        call.maxTotalTokens = lim.maxTotalTokens > 0 ? lim.maxTotalTokens - spentTokens : 0;
+        call.maxCost = lim.maxCost > 0 ? lim.maxCost - spentCost : 0;
     }
 
     auto policy = qt::defaultPrivacyPolicy();
@@ -757,13 +884,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         // The check request carries no song data, so the sharing choices do not change this payload; they are still
         // offered (and saved) so the musician sees what they govern.
         const PayloadRenderer render = [&chain, &req](bool, bool) { return chain.previewPayload(req); };
-        const InspectorDecision d = inspector_ ? inspector_(render, prefs_.shareTitle, prefs_.shareTrackNames) : [&] {
-            PayloadInspectorDialog dlg(this);
-            dlg.setRenderer(render);
-            dlg.setSharing(prefs_.shareTitle, prefs_.shareTrackNames);
-            dlg.exec();
-            return InspectorDecision{dlg.sendChosen(), dlg.shareTitle(), dlg.shareTrackNames()};
-        }();
+        const InspectorDecision d = inspectPayload(render);
         if (d.shareTitle != prefs_.shareTitle || d.shareTrackNames != prefs_.shareTrackNames) setSharing(d.shareTitle, d.shareTrackNames);
         if (!d.send) {
             setLastCheck(tr("Not sent: the payload was not approved."));
@@ -807,6 +928,15 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
                      .arg(reply));
     recordTranscript(name, currentModel(), QString("%1\n%2").arg(kCheckSystem, kCheckUser), QString::fromStdString(r.text));
     return Outcome::Done;
+}
+
+ProviderStudio::InspectorDecision ProviderStudio::inspectPayload(const PayloadRenderer& render) {
+    if (inspector_) return inspector_(render, prefs_.shareTitle, prefs_.shareTrackNames);
+    PayloadInspectorDialog dlg(this);
+    dlg.setRenderer(render);
+    dlg.setSharing(prefs_.shareTitle, prefs_.shareTrackNames);
+    dlg.exec();
+    return {dlg.sendChosen(), dlg.shareTitle(), dlg.shareTrackNames()};
 }
 
 void ProviderStudio::recordTranscript(const QString& provider, const QString& model, const QString& request, const QString& response) {
