@@ -8,3 +8,5 @@
   note. **Alternatives**: comparing sound of a real SoundFont (needs a file and a library the tests may not have).
 - **Decision**: for the built-in set compare the mix with the sum of the single-part renders with the limiter off.
   **Rationale**: the mix is linear without the limiter; a part played with another voice breaks the equality.
+- **Result (2026-12-21)**: the new check finds no wrong note, so `src/export/` is unchanged. MG-3544 already gave each part its own
+  program; this feature adds the note-by-note proof, which fails when parts share a channel again (quickstart.md).
