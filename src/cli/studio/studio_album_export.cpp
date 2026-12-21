@@ -29,6 +29,7 @@
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/theme_check.h"
 #include "midigenesis/composer/album.h"
+#include "midigenesis/composer/album_slots.h"
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -1069,6 +1070,11 @@ Result<Json> cmdAlbumCheck(Invocation& inv) {
             l["reason"] = links.error().code + ": " + links.error().message;
             j["links"] = l;
         }
+        // MG-3826: the stated slot fields against the songs; nothing is added when no slot states one.
+        auto slots = album::checkSlotFields(al, scores);
+        if (!slots.ok()) return Result<Json>(slots.error());
+        if (!slots->tracks.empty()) j["slot_fields"] = album::slotReportToJson(slots.value());
+        if (slots->outcome == "fail") j["outcome"] = "fail";
     }
     j["note"] = "guards and descriptors, not quality judgements";
     return j;
@@ -1523,6 +1529,12 @@ void addAlbumExportCommands(Registry& r) {
                       "pairs": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
                       "pairs_complete": {"type": "boolean"}, "figures": {"type": "array", "items": {"type": "object"}},
                       "not_measured": {"type": "array", "items": {"type": "string"}}}},
+                  "slot_fields": {"type": "object", "required": ["outcome", "tracks", "note"], "description": "only when a track states brightness, metre, form_template, bars, motif or transform; a fail here makes the outcome fail", "properties": {
+                      "outcome": {"type": "string", "enum": ["pass", "fail", "not_measured"]}, "note": {"type": "string"},
+                      "tracks": {"type": "array", "items": {"type": "object", "required": ["id", "fields"], "properties": {"id": {"type": "string"},
+                      "fields": {"type": "array", "items": {"type": "object", "required": ["field", "outcome", "wanted", "found", "reason"], "properties": {
+                          "field": {"type": "string"}, "outcome": {"type": "string", "enum": ["pass", "fail", "not_measured"]},
+                          "wanted": {"type": "string"}, "found": {"type": "string"}, "reason": {"type": "string"}}}}}}}}},
                   "note": {"type": "string"}}})js",
                            "read",
                            {{{"studio", "album", "check", "--project", "{project}", "--json"}, 7, "without an album there is nothing to check"}},
