@@ -25,6 +25,7 @@ using namespace mg::ws;
 namespace fs = std::filesystem;
 
 fs::path g_dir;
+constexpr std::uint64_t kNoCap = ~0ull;
 std::string u8(const fs::path& p) { return mg::pathToUtf8(p); }
 std::string readAll(const fs::path& p) {
     std::ifstream in(p, std::ios::binary);
@@ -64,7 +65,7 @@ int planted() {
 
     // Threshold 64: every entry after the first is past it by position, the 5000-byte entry by size as well.
     const fs::path z = g_dir / "zip64.zip";
-    CHECK(writeContainer(u8(z), src, ContainerWriteOptions{64}).ok());
+    CHECK(writeContainer(u8(z), src, ContainerWriteOptions{kNoCap, 64}).ok());
     const std::string zb = readAll(z);
     CHECK(zb.find(sig(0x06064b50u)) != std::string::npos && zb.find(sig(0x07064b50u)) != std::string::npos);
     auto dir = readContainerDirectory(u8(z));
@@ -86,9 +87,14 @@ int planted() {
         CHECK(readAll(out) == src[i].bytes);
     }
 
+    // The size cap refuses before anything is written, and exactly the cap is accepted.
+    CHECK(writeContainer(u8(g_dir / "fits.zip"), src, ContainerWriteOptions{plainBytes.size()}).ok());
+    const auto over = writeContainer(u8(g_dir / "over.zip"), src, ContainerWriteOptions{plainBytes.size() - 1});
+    CHECK(!over.ok() && over.error().code == "ws.archive.too_large" && !fs::exists(g_dir / "over.zip"));
+
     // Exactly at the threshold: the first entry (position 0) of size 25 with threshold 25 takes the large form.
     const fs::path at = g_dir / "at.zip";
-    CHECK(writeContainer(u8(at), {src[0]}, ContainerWriteOptions{src[0].bytes.size()}).ok());
+    CHECK(writeContainer(u8(at), {src[0]}, ContainerWriteOptions{kNoCap, src[0].bytes.size()}).ok());
     auto atDir = readContainerDirectory(u8(at));
     CHECK(atDir.ok() && atDir->front().versionNeeded == 45 && atDir->front().uncompressedSize == src[0].bytes.size());
 
@@ -157,7 +163,10 @@ int large() {
         CHECK(static_cast<bool>(o));
     }
     const fs::path archive = g_dir / "large.zip";
-    CHECK(writeContainer(u8(archive), {{"manifest.json", "", "{}"}, {"a.bin", u8(source), ""}, {"b.bin", u8(source), ""}}).ok());
+    CHECK(writeContainer(u8(archive), {{"manifest.json", "", "{}"}, {"a.bin", u8(source), ""}, {"b.bin", u8(source), ""}}, ContainerWriteOptions{8ull << 30}).ok());
+    // The product's writer still refuses it, before writing a byte (it could not be imported).
+    const auto capped = writeContainer(u8(g_dir / "capped.zip"), {{"a.bin", u8(source), ""}, {"b.bin", u8(source), ""}});
+    CHECK(!capped.ok() && capped.error().code == "ws.archive.too_large" && !fs::exists(g_dir / "capped.zip"));
     fs::remove(source, ec);
     CHECK(fs::file_size(archive) > (4ull << 30));
     ContainerLimits limits;

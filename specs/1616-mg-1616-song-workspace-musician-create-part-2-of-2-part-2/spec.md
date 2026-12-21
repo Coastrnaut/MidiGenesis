@@ -15,14 +15,17 @@ at 4 GiB, or import changes a version hash].
 
 ## Scope of this pass
 
-The first slice of AC-2: the archive file format holds entries and archives larger than 4 GiB. The writer no longer
-refuses (or truncates) at 4 GiB, and the reader accepts the large-archive records. The other parts are proposed to the
+The first slice of AC-2, a foundation only: the archive file format can hold entries and archives larger than 4 GiB, in
+the writer (when a caller raises its size cap) and the reader (when a caller raises its import limit). **Nothing changes
+for a musician yet**: export still refuses an archive over 4 GiB before writing it, because import would refuse it.
+The other parts are proposed to the
 lead as a split, and the ledger test name above stays unclaimed until they land:
 
 - Compression (the repository has no compression library; adding one is a dependency decision).
 - Optional encryption (algorithm and key handling need an owner decision under the credential rules).
 - Compact history (an archive of a long history smaller than the snapshot, with identical version hashes on import).
-- Raising the default import size limit above 4 GiB (a policy change once the parts above exist).
+- Raising the default export cap and import size limit above 4 GiB, together (a policy change; this is what makes large
+  archives available to a musician).
 
 ## Clarifications
 
@@ -42,10 +45,10 @@ Autonomous run; reversible lead defaults.
 
 ### User Story 1 - A large archive is written and read back intact (Priority: P1)
 
-A musician exports a song workspace whose archive would pass 4 GiB. The archive is written in full, any ZIP tool can
-list it, and MidiGenesis reads every entry back with the same bytes.
+An archive past 4 GiB is written in full when the caller allows that size, any ZIP tool can list it, and MidiGenesis
+reads every entry back with the same bytes. With the default sizes, export refuses it up front, as today.
 
-**Why this priority**: Without it a large workspace cannot be exported at all (today: "the archive would exceed 4 GiB").
+**Why this priority**: The format is what the other parts of AC-2 build on.
 
 **Independent Test**: `core.archive_container_zip64` (planted: the large-archive threshold is lowered for the test so
 the large-archive records are written for small files) and `core.archive_container_zip64_large` (one real 4.2 GiB
@@ -71,8 +74,9 @@ archive, `full` test set).
 
 ### Functional Requirements
 
-- **FR-001**: The writer MUST write archives and entries larger than 4 GiB without refusing or truncating them, using
-  the standard ZIP large-archive (ZIP64) records.
+- **FR-001**: When the caller's size cap allows it, the writer MUST write archives and entries larger than 4 GiB without
+  truncating them, using the standard ZIP large-archive (ZIP64) records. The default cap MUST stay the default import
+  limit (4 GiB - 1); a larger archive is refused with `ws.archive.too_large` before anything is written.
 - **FR-002**: Archives whose every size and position stays under the threshold MUST be byte-identical to today's.
 - **FR-003**: The reader MUST accept large-archive records in the archive end, the directory and the local headers,
   and report 64-bit sizes and positions.

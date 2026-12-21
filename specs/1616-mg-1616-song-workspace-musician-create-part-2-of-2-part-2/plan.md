@@ -29,7 +29,7 @@ inconsistent ones as `ws.archive.format`. The import limits (archive_import.cpp)
 ## Project Structure
 
 ```text
-include/midigenesis/workspace/archive_container.h   ContainerWriteOptions{zip64Threshold}; writeContainer overload; comment
+include/midigenesis/workspace/archive_container.h   ContainerWriteOptions{maxBytes, zip64Threshold}; writeContainer overload; comment
 src/workspace/archive_container.cpp                 ZIP64 writer and reader
 tests/core_standalone/archive_zip64_check.cpp      planted + large modes
 tests/workspace_saving.cmake                         two tests

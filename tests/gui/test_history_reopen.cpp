@@ -35,7 +35,7 @@ Composition seed(const char* title) {
 }
 bool contiguous(const QList<StudioDocument::HistoryEntry>& h) {
     for (int i = 1; i < h.size(); ++i)
-        if (h[i].sequence != h[i - 1].sequence - 1) return false;
+        if (h[i].number != h[i - 1].number - 1) return false;
     return true;
 }
 }  // namespace

@@ -26,9 +26,11 @@ struct ContainerSource {
 // Writes a new container file `target` (refused when it exists: ws.archive.exists). Streams file sources in 1 MiB
 // chunks. Errors: ws.archive.exists, ws.archive.io, ws.archive.too_large.
 Status writeContainer(const std::string& target, const std::vector<ContainerSource>& entries);
-// MG-1616: test-only parameter. An entry whose size or position, or a directory whose size or position, is at least
-// `zip64Threshold` is written in the ZIP64 form. The product always uses the default.
+// MG-1616: `maxBytes` is the largest archive written (ws.archive.too_large before anything is written). Its default is the
+// import limit (4 GiB - 1), so the product never writes an archive it would refuse to import; a larger value allows the
+// ZIP64 form. `zip64Threshold` is for tests: an entry or directory whose size or position reaches it gets that form.
 struct ContainerWriteOptions {
+    std::uint64_t maxBytes = 0xFFFFFFFFull;
     std::uint64_t zip64Threshold = 0xFFFFFFFFull;
 };
 Status writeContainer(const std::string& target, const std::vector<ContainerSource>& entries, const ContainerWriteOptions& options);

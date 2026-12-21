@@ -107,6 +107,7 @@ Status writeContainer(const std::string& target, const std::vector<ContainerSour
     // Pass 1: sizes and CRC-32 of every entry.
     std::vector<Prepared> prepared;
     std::vector<char> buf(kChunk);
+    std::uint64_t total = 22;  // without the ZIP64 records, which only larger archives need
     for (const auto& e : entries) {
         Prepared p;
         p.name = e.name;
@@ -125,8 +126,11 @@ Status writeContainer(const std::string& target, const std::vector<ContainerSour
             }
             if (in.bad()) return failStatus("ws.archive.io", "an archive source file could not be read completely");
         }
+        total += 30 + 46 + 2 * static_cast<std::uint64_t>(p.name.size()) + p.size;
         prepared.push_back(std::move(p));
     }
+    if (total > options.maxBytes)
+        return failStatus("ws.archive.too_large", options.maxBytes == kFull32 ? "the archive would exceed 4 GiB" : "the archive would exceed the size limit");
     std::ofstream o(out, std::ios::binary | std::ios::trunc);
     if (!o) return failStatus("ws.archive.io", "the archive file cannot be created");
     std::uint64_t pos = 0;
