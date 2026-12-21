@@ -1,0 +1,260 @@
+// MG-3449 (offscreen): the person confirms they may send an imported song before an AI verb sends it. Scripted mock
+// providers only; nothing reaches a real model or the network. Rows: an imported song and No sends nothing and records
+// send.rights_declined; Yes sends once through the Claude API route and leaves one mg.send_rights/1 line beside the
+// call records; a song made here asks nothing and writes no send-rights file; the model-provider and Claude API
+// transports refuse an imported request with no (or another request's) confirmation before any provider call.
+#include "mg_test_main.h"
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <optional>
+#include <sstream>
+
+#include "ai_verb_panel.h"
+#include "api_verb_transport.h"
+#include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/ai/send_rights.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+
+using namespace mg;
+using namespace mg::gui;
+namespace v = mg::ai::verbs;
+namespace ar = mg::ai::apiroute;
+namespace sr = mg::ai::sendrights;
+namespace cp = mg::ws::chartproj;
+namespace fs = std::filesystem;
+
+namespace {
+std::string fixture(const std::string& rel) {
+    std::ifstream f(std::string(MG_FIXTURE_DIR) + "/ai_verbs/" + rel, std::ios::binary);
+    std::ostringstream s;
+    s << f.rdbuf();
+    return s.str();
+}
+
+std::string readAll(const fs::path& p) {
+    std::ifstream f(p, std::ios::binary);
+    std::ostringstream s;
+    s << f.rdbuf();
+    return s.str();
+}
+
+std::shared_ptr<ai::ScriptedModelProvider> provider(const std::string& reply) {
+    ai::StructuredResponse r;
+    r.ok = true;
+    r.text = reply;
+    r.stopReason = ai::StopReason::EndTurn;
+    r.requestId = "req-mock-1";
+    r.usage.reported = true;
+    r.usage.inputTokens = 10;
+    r.usage.outputTokens = 20;
+    return std::make_shared<ai::ScriptedModelProvider>("rights-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+}
+
+std::shared_ptr<ar::ApiVerbRoute> route(std::shared_ptr<ai::ModelProvider> p, const QString& folder) {
+    ar::Options o;
+    o.model = "claude-test-model";
+    o.keyLabel = "studio";
+    o.capMicros = 5'000'000;
+    o.maxOutputTokens = 2000;
+    o.folder = fs::path(folder.toStdWString());
+    ai::ModelPrice price;
+    price.model = o.model;
+    price.inputPerMTok = 1.0;
+    price.outputPerMTok = 5.0;
+    (void)o.prices.set(price);
+    return ar::ApiVerbRoute::create(std::move(p), std::move(o)).value();
+}
+
+// A chart song; imported: then marked as read from a MIDI file (as the SMF import marks it).
+struct Song {
+    ws::MemoryWorkspaceStore store;
+    std::optional<ws::WorkspaceService> svc;
+    explicit Song(bool imported) {
+        svc.emplace(ws::WorkspaceService::create(store, "send-rights-gui").take());
+        ws::Actor person = ws::Actor::user();
+        person.fileImport = true;
+        (void)cp::importChart(*svc, "main", fixture("industrial-small.mgchart"), chart::Dialect::Industrial, "claude-test", person);
+        if (imported) {
+            auto head = svc->snapshot("main").value();
+            Composition c = head.envelope.score;
+            c.metadata[kSourceKey] = "smf-import";
+            ws::ChangeRequest req{"main", head.token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::ManualEdit, "mark", "mark", {}};
+            (void)svc->commit(req, ws::Actor::user());
+        }
+    }
+    Composition score() { return svc->snapshot("main").value().envelope.score; }
+};
+
+void ask(AiVerbPanel& panel) {
+    panel.setVerb(v::Verb::Ask);
+    v::VerbScope sc;
+    sc.occurrenceId = "s2";
+    panel.setSelection(sc);
+    panel.setSentence("why is the chorus weak?");
+}
+
+v::VerbRequest importedRequest(Song& s) {
+    const Composition base = s.score();
+    v::VerbInput in;
+    in.verb = v::Verb::Ask;
+    in.sentence = "why is the chorus weak?";
+    in.song = &base;
+    return *v::buildVerbRequest(in).value().request;
+}
+}  // namespace
+
+class TestSendRights : public QObject {
+    Q_OBJECT
+private slots:
+    void declinedSendsNothing() {
+        QTemporaryDir dir;
+        Song s(true);
+        QVERIFY(readFromFile(s.score()));
+        auto p = provider(fixture("replies/ask_answer.txt"));
+        int consentAsked = 0;
+        auto t = std::make_shared<ApiRouteVerbTransport>(route(p, dir.path()), [&](const ar::Preview&, const QString&) {
+            ++consentAsked;
+            return true;
+        });
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(t);
+        int asked = 0;
+        QString question;
+        panel.setRightsRunner([&](const QString& qn) {
+            ++asked;
+            question = qn;
+            return false;
+        });
+        ask(panel);
+        QVERIFY(panel.prepare());
+        QVERIFY(!panel.confirmSend());
+        QCOMPARE(asked, 1);
+        QVERIFY(question.contains("MIDI file") && question.contains("Claude API"));
+        QCOMPARE(consentAsked, 0);  // the rights question is its own question, before the route's consent
+        QCOMPARE(p->calls(), 0);
+        QVERIFY(!panel.busy());
+        QCOMPARE(panel.outcomes().back().kind, std::string("refused"));
+        QCOMPARE(panel.outcomes().back().code, std::string(sr::kDeclinedCode));
+        QVERIFY(panel.statusText().contains("Nothing was sent"));
+        QVERIFY(!panel.confirmSend());  // nothing prepared any more: no resend
+        QCOMPARE(p->calls(), 0);
+        bool anyRecord = false;
+        for (const auto& e : fs::recursive_directory_iterator(fs::path(dir.path().toStdWString())))
+            if (e.path().filename() == sr::kFileName) anyRecord = true;
+        QVERIFY(!anyRecord);
+    }
+
+    void confirmedSendsOnceAndRecords() {
+        QTemporaryDir dir;
+        Song s(true);
+        auto p = provider(fixture("replies/ask_answer.txt"));
+        auto t = std::make_shared<ApiRouteVerbTransport>(route(p, dir.path()), [](const ar::Preview&, const QString&) { return true; });
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(t);
+        int asked = 0;
+        panel.setRightsRunner([&](const QString&) {
+            ++asked;
+            return true;
+        });
+        ask(panel);
+        QVERIFY(panel.prepare());
+        const std::string sent = panel.outboundText().toStdString();
+        QVERIFY(panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && !panel.answerText().isEmpty(), 10000);
+        QCOMPARE(asked, 1);
+        QCOMPARE(p->calls(), 1);
+        QCOMPARE(p->lastRequest().turns.at(0).text, sent);  // the request text is unchanged by the confirmation
+        const fs::path file = fs::path(dir.path().toStdWString()) / "projects" / ar::projectKey(s.svc->info().id.str()) / sr::kFileName;
+        const std::string text = readAll(file);
+        QCOMPARE(std::count(text.begin(), text.end(), '\n'), std::ptrdiff_t{1});
+        auto line = Json::parse(text.substr(0, text.size() - 1));
+        QVERIFY(line.ok());
+        QCOMPARE(line.value()["schema"].asString(), std::string(sr::kSchema));
+        QCOMPARE(line.value()["origin"].asString(), std::string("smf-import"));
+        QCOMPARE(line.value()["request_sha256"].asString(), sha256Hex(sent));
+        QVERIFY(text.find(sent.substr(0, 40)) == std::string::npos);  // no request text in the record
+        // a second send asks again (a Yes covers one request)
+        ask(panel);
+        QVERIFY(panel.prepare());
+        auto p2calls = p->calls();
+        panel.setRightsRunner([&](const QString&) {
+            ++asked;
+            return false;
+        });
+        QVERIFY(!panel.confirmSend());
+        QCOMPARE(asked, 2);
+        QCOMPARE(p->calls(), p2calls);
+    }
+
+    void ownSongAsksNothing() {
+        QTemporaryDir dir;
+        Song s(false);
+        QVERIFY(!readFromFile(s.score()));
+        auto p = provider(fixture("replies/ask_answer.txt"));
+        auto t = std::make_shared<ApiRouteVerbTransport>(route(p, dir.path()), [](const ar::Preview&, const QString&) { return true; });
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(t);
+        int asked = 0;
+        panel.setRightsRunner([&](const QString&) {
+            ++asked;
+            return false;
+        });
+        ask(panel);
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && !panel.answerText().isEmpty(), 10000);
+        QCOMPARE(asked, 0);
+        QCOMPARE(p->calls(), 1);
+        for (const auto& e : fs::recursive_directory_iterator(fs::path(dir.path().toStdWString())))
+            QVERIFY(e.path().filename() != sr::kFileName);
+    }
+
+    void transportsRefuseUnconfirmed() {
+        QTemporaryDir dir;
+        Song s(true);
+        v::VerbRequest req = importedRequest(s);
+        QVERIFY(req.material.imported());
+        // model-provider adapter
+        auto p = provider("unused");
+        ModelProviderVerbTransport plain(p, QStringLiteral("Mock"), 256);
+        auto r = plain.send(req);
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failureCode, std::string(sr::kUnconfirmedCode));
+        QCOMPARE(p->calls(), 0);
+        // Claude API transport (consent would be given)
+        auto p2 = provider("unused");
+        int consentAsked = 0;
+        ApiRouteVerbTransport api(route(p2, dir.path()), [&](const ar::Preview&, const QString&) {
+            ++consentAsked;
+            return true;
+        });
+        api.setProject("p1");
+        auto r2 = api.send(req);
+        QCOMPARE(r2.failureCode, std::string(sr::kUnconfirmedCode));
+        QCOMPARE(p2->calls(), 0);
+        QCOMPARE(consentAsked, 0);
+        // a confirmation for another request is not this request's confirmation
+        sr::Confirmation other;
+        other.requestTextSha256 = sha256Hex(req.text + "x");
+        req.rights = other;
+        QCOMPARE(plain.send(req).failureCode, std::string(sr::kUnconfirmedCode));
+        QCOMPARE(api.send(req).failureCode, std::string(sr::kUnconfirmedCode));
+        QCOMPARE(p->calls() + p2->calls(), 0);
+        // with this request's confirmation the adapter sends once
+        sr::Confirmation mine;
+        mine.requestTextSha256 = req.textSha256;
+        req.rights = mine;
+        QVERIFY(plain.send(req).failureCode != sr::kUnconfirmedCode);
+        QCOMPARE(p->calls(), 1);
+    }
+};
+
+MG_QTEST_MAIN(test_send_rights, TestSendRights)
+#include "test_send_rights.moc"

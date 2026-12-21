@@ -10,6 +10,7 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -39,6 +40,10 @@ public:
     ~AiVerbPanel() override;
 
     void setTransport(std::shared_ptr<VerbTransport> transport);
+    // MG-3449: asks the person whether they may send imported material (the question text); true = Yes. Called on the
+    // GUI thread when Send is pressed for an imported song. Empty: the default modal box (No is the default and Escape).
+    using RightsRunner = std::function<bool(const QString& question)>;
+    void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
     void setVerb(ai::verbs::Verb verb);
     ai::verbs::Verb verb() const;
     void setSentence(const QString& sentence);
@@ -117,6 +122,7 @@ private:
     void selectionFromControls();
     bool filling_ = false;
     bool pinnedTransport_ = false;
+    RightsRunner rightsRunner_;
     QPlainTextEdit* sentence_ = nullptr;
     QLineEdit* fields_ = nullptr;
     QPushButton* prepare_ = nullptr;
