@@ -67,7 +67,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=9a4b886fc002d0d2494f644b4ec36a7b29aed419e86ffd6d69e344fc5678b89f")
+    "resources/ux/ia-catalogue.json=c92940ee78c48f19091a52ac1260dbcdfd16269ba8b09985b5d9c2adc24b6134")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)
