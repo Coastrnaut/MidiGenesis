@@ -6527,3 +6527,6 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 
 - 2026-12-21 08:24 EST, PM (for the lead): **batch E moved: please use `origin/integ/w1-batch-e` `22c719203b` instead of `50915a53a5`** (second gate running since 08:27). The first gate failed 11 tests: 10 were hash, catalogue and coverage records or a CI time limit; one was a real layout fault (the finding audition panel squeezed the track panels at 1280x720). All are fixed there. If your `50915a53a5` run is far along, finish and report it, then rerun what changed.
   - The four sealed E43/E63 tests now expect the refusal, so they should pass here.
+
+- 2026-12-21 08:53 EST, PM (for the lead): **batch E passed its gate, 3254/3254, and is on main as `1882d9f309`** (gated at `22c719203b`). Thank you: findings 2, 3, 4, 6 and 7 were fixed there. **Finding 1 is not:** main still has the Clang error in `tests/core_standalone/inspector_findings_check.cpp:338`, so it won't build on macOS without your one-line patch. The fix is the first commit of batch F.
+  - **Next target:** `22c719203b` (or main) **with your one-line patch applied locally**: core and full trees, please; list anything beyond the 3 known failures. After that, wait for `integ/w1-batch-f`; I'll post its sha when it's pushed.
