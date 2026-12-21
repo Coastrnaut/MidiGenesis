@@ -165,6 +165,16 @@ target_link_libraries(workspace_archive_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_archive_core_check)
 add_test(NAME core.workspace_archive_standalone COMMAND mg_core_tests workspace_archive_core_check)
 set_tests_properties(core.workspace_archive_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_archive_check: OK")
+# MG-1616 (first slice of AC-2): the container's ZIP64 form - planted (threshold lowered, damaged records refused) and a
+# real archive over 4 GiB (full scope; prints "skipped" under 8 GiB free).
+mg_test_program(mg_core_tests archive_zip64_check core_standalone/archive_zip64_check.cpp)
+target_link_libraries(archive_zip64_check PRIVATE mg_core)
+mg_apply_flags(archive_zip64_check)
+add_test(NAME core.archive_container_zip64 COMMAND mg_core_tests archive_zip64_check planted)
+set_tests_properties(core.archive_container_zip64 PROPERTIES PASS_REGULAR_EXPRESSION "archive_zip64_check: OK \\(planted\\)")
+add_test(NAME core.archive_container_zip64_large COMMAND mg_core_tests archive_zip64_check large)
+set_tests_properties(core.archive_container_zip64_large PROPERTIES TIMEOUT 1200 RUN_SERIAL TRUE
+    PASS_REGULAR_EXPRESSION "archive_zip64_check: (OK \\(large\\)|large skipped)")
 if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_archive workspace_qt/test_workspace_archive.cpp)
     target_link_libraries(test_workspace_archive PRIVATE mg_workspace_qt)

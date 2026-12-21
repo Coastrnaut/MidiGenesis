@@ -1,8 +1,9 @@
 #pragma once
 // Single-file container for portable archives (MG-353; import validation MG-354). Contract: specs/353-mg-353-portable-archive/contracts/archive.md. The container is the ZIP format
 // (PKWARE APPNOTE) restricted to what MidiGenesis writes: stored entries only (method 0, no compression), no
-// encryption, no data descriptors, no ZIP64, no extra fields, UTF-8 names (general purpose flag bit 11), at most 4 GiB
-// - 1 per entry and in total. Any ZIP tool can list and extract it. The reader parses the end of central directory, the
+// encryption, no data descriptors, UTF-8 names (general purpose flag bit 11). MG-1616: entries and archives past
+// 4 GiB - 1 use the ZIP64 records (APPNOTE 4.3.14-4.3.15, 4.5.3) - only where a size or position needs them, so smaller
+// archives keep their bytes; no other extra fields are written. Any ZIP tool can list and extract it. The reader parses the end of central directory, the
 // central directory and every local header and reports their raw fields so the importer (MG-354) can refuse anything
 // outside the subset before writing a byte. Part of mg_core: no Qt, no network.
 #include <cstddef>
@@ -25,6 +26,12 @@ struct ContainerSource {
 // Writes a new container file `target` (refused when it exists: ws.archive.exists). Streams file sources in 1 MiB
 // chunks. Errors: ws.archive.exists, ws.archive.io, ws.archive.too_large.
 Status writeContainer(const std::string& target, const std::vector<ContainerSource>& entries);
+// MG-1616: test-only parameter. An entry whose size or position, or a directory whose size or position, is at least
+// `zip64Threshold` is written in the ZIP64 form. The product always uses the default.
+struct ContainerWriteOptions {
+    std::uint64_t zip64Threshold = 0xFFFFFFFFull;
+};
+Status writeContainer(const std::string& target, const std::vector<ContainerSource>& entries, const ContainerWriteOptions& options);
 
 struct ContainerEntry {
     std::string name;
