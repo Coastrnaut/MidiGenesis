@@ -12,7 +12,7 @@ Added fields (all pre-existing fields unchanged):
 "sectionsAfter": [...],
 "outsideSectionsAfter": 0
 ```
-MCP output schema: the four properties are optional (`sections*` arrays of at most 256 items, `pairs` at most 64).
+MCP output schema: the four properties are optional (`sections*` arrays of at most 16384 items, more than a 262144-character source can declare, so nothing is truncated, `pairs` at most 64).
 
 ## Text (`midigenesis mgl registers PLAN`)
 Before the summary line, one line per section of the current plan:

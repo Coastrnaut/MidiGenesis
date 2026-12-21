@@ -39,3 +39,8 @@
 ## Dependencies
 
 T001 → T002/T003 → US1 (T004 → T005, T006 → T007 → T008); US2 (T009 → T010 → T011, T012 → T013) independent of US1; T014 after both.
+
+## Phase 6: Convergence
+
+- [ ] T016 Turn the `ranges` option on for a real planner path: only the test sets it today, so no planner is told the ranges and minimums yet; default-on changes the bytes of every v2/v3 request (factory approvals bind exact bytes), so the lead decides between default-on with a version note, a new prompt version, or an opt-in setting per ledger AC-2 (partial)
+- [ ] T017 Assert SC-005 on a pilot-size plan (8 sections, 9 tracks) in tests/mgl/lint_engine_preconditions_check.cpp per SC-005 (partial)

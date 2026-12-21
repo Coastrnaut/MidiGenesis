@@ -16,6 +16,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/preview.h"
 
 using namespace mg;
 namespace fs = std::filesystem;
@@ -104,7 +105,18 @@ MG_TEST_MAIN_ARGS(mgl_lint_engine_preconditions_check, int argc, char** argv) {
         strictFailed += d.code == "mgl.compile.engine_failed";
     LE_CHECK(strictFailed == 1 && cells(rep).size() >= 2);
     std::printf("mgl_lint_engine_preconditions_check: cells reported=%zu strict=%zu lint seconds=%.2f\n", cells(rep).size(), strictFailed, secs);
-    LE_CHECK(secs < 10.0);  // SC-005
+
+    // SC-005: a pilot-size plan (8 sections, 9 tracks) lints with the rule on in under 10 seconds.
+    {
+        const mgl::Document pilot = load(readFile(fs::path(argv[1]) / "lint" / "p0" / "final_01_ignition.mgl"));
+        LE_CHECK(pilot.sections.size() == 8 && pilot.tracks.size() == 9);
+        LE_CHECK(mgl::previewCompile(pilot).ok);  // so the engine-cell compile runs
+        const auto p0 = std::chrono::steady_clock::now();
+        (void)mgl::lintPlan(pilot, on);
+        const double ps = std::chrono::duration<double>(std::chrono::steady_clock::now() - p0).count();
+        std::printf("mgl_lint_engine_preconditions_check: pilot lint seconds=%.2f\n", ps);
+        LE_CHECK(ps < 10.0);
+    }
 
     // US1-3: a register refusal already reported as lint.register.engine_minimum (the diagnostic census's plant) is not
     // repeated as an engine cell.

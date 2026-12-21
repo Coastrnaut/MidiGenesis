@@ -17,7 +17,7 @@
 
 - [ ] T004 [US1] Add `sectionsBefore`, `sectionsAfter`, `outsideSectionsBefore`, `outsideSectionsAfter` to `RegisterPlan` in include/midigenesis/mgl/register_plan.h and fill them in `planRegisters` (src/mgl/register_plan.cpp) from the first seed's current composition and the chosen layout's composition
 - [ ] T005 [US1] Emit the four fields in `registerPlanJson` and the `section` / `section after` text lines (at most 3 pairs, after lines only when changed) in `formatRegisterPlan` in src/mgl/register_plan.cpp
-- [ ] T006 [US1] Add the four optional properties to `registersOutputSchema()` in src/mcp/tools/mgl_tools.cpp (sections arrays maxItems 256, pairs maxItems 64; not in `required`)
+- [ ] T006 [US1] Add the four optional properties to `registersOutputSchema()` in src/mcp/tools/mgl_tools.cpp (sections arrays maxItems 16384, above the most sections a 262144-character source can hold, pairs maxItems 64; not in `required`)
 - [ ] T007 [US1] Extend tests/core_standalone/register_planner_check.cpp: on every compiling fixture sums equal song totals before and after (SC-001); planted two-section plan with one pitched part in its second section reports 0 there and > 0 in the first (SC-002); pair sums per pair equal song pair totals; every pre-existing assertion of the file stays unchanged and passes, and when the layout is unchanged sectionsAfter equals sectionsBefore (SC-003, FR-004)
 - [ ] T008 [US1] Add `cli.mgl_registers_sections` in tests/register_planner.cmake (PASS regex on a `section VERSE notes=` line) and a sorted row in tests/governance/gate_core_step/core-step-dropped-tests.tsv if the gate core filter drops it
 - [ ] T009 [US1] Confirm `unit.mcp_mgl_registers_bounds` still passes (MCP output validates against the strict schema)
