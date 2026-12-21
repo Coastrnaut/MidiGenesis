@@ -19,8 +19,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T007 Build mg_core_tests and the CLI; run `^(backlog\.cap_0566\.ac01_name_unsupported_prompt_words|core\.prompt_key|core\.prompt_tempo)$` and the cli suite through the test token; run the planted mode and see it fail
-- [ ] T008 Regenerate/check the interface index and test honesty if needed (no new program, no new CLI command: expected no change); delete RESUME.md
+- [X] T007 Build mg_core_tests and the CLI; run `^(backlog\.cap_0566\.ac01_name_unsupported_prompt_words|core\.prompt_key|core\.prompt_tempo)$` and the cli suite through the test token; run the planted mode and see it fail
+- [X] T008 Regenerate/check the interface index and test honesty if needed (no new program, no new CLI command: expected no change); delete RESUME.md
 
 ## Dependencies
 
