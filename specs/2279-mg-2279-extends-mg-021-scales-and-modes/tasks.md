@@ -15,14 +15,14 @@
 **Independent test**: +5 on C, F, B names B flat; +5 on C, E, B names nothing.
 
 - [X] T003 [US1] Fill `RelationReport::warnings` in `answer` and print it in src/generators/motif_develop.cpp
-- [X] T004 [US1] Checks of FR-001, FR-004, FR-006 in tests/cli/studio/edit/test_mg2279_left_key.cpp
+- [ ] T004 [US1] Checks of FR-001, FR-004, FR-006 in tests/cli/studio/edit/test_mg2279_left_key.cpp
 
 ## Phase 4: User Story 2 - A transposing edit names notes outside the key (P1)
 
 **Independent test**: a transpose of 1 semitone on C warns; on E it does not.
 
 - [X] T005 [US2] One warning per transposing operation in src/cli/studio/studio_edit.cpp
-- [X] T006 [US2] Checks of FR-002, FR-003, FR-005 in tests/cli/studio/edit/test_mg2279_left_key.cpp
+- [ ] T006 [US2] Checks of FR-002, FR-003, FR-005 in tests/cli/studio/edit/test_mg2279_left_key.cpp
 
 ## Phase 5: Polish
 

@@ -124,7 +124,7 @@ private slots:
         const auto leaves = transposeOne(c, "leaves", c.tracks[0].notes[0].id, 1);
         QVERIFY2(leaves.code == 0, leaves.out.c_str());
         const Json w = leaves.json()["warnings"];
-        QVERIFY2(w.size() == 1 && w[0].asString().find("op 1: transposing moves 1 note out of the key: C#4") == 0, leaves.out.c_str());
+        QVERIFY2(w.size() == 1 && w.asArray()[0].asString().find("op 1: transposing moves 1 note out of the key: C#4") == 0, leaves.out.c_str());
         QCOMPARE(leaves.json()["result"]["changed"]["modified"].size(), std::size_t{1});
         const auto silent = [this](const Composition& song, const char* name, StableId note) {
             const Out r = transposeOne(song, name, note, 1);
