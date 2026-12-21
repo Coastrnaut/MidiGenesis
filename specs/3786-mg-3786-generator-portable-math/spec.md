@@ -18,6 +18,18 @@ then differ although plan and seed are the same. Sine, cosine, logarithm and squ
 portable functions (RP-179, MG-1246). Exponentials and powers were left out and are still taken from the system in the
 note generators, the performance shaping, the refinement search and one MIDI writer.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04).
+
+- Q: May notes on Windows change when a system function is replaced? → A: No row may change silently; a changed row goes into a new version of the table with its reason (FR-005).
+- Q: Is there one table for all systems or one per system? → A: One for all; a table per system would hide the fault.
+- Q: How close must the portable functions be to the true value? → A: 2.3e-16 for the exponential and 1e-14 for the power of two and the power, relative; notes are whole numbers far coarser than that.
+- Q: Which source files does the rule cover? → A: Generators, specialists, plan compiler, refinement search and MIDI files; sound, screen and measurements are left out.
+- Q: Does a run on one computer prove the other systems? → A: No; the automatic runs on the three systems do, and the report says which system was run here.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The same song everywhere (Priority: P1)
