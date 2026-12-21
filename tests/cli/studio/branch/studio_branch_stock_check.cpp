@@ -297,14 +297,16 @@ std::string show(const Facts& f) {
 }
 
 // Pinned after the first run on the stock song (a change is a deliberate version change, recorded with it).
+// 2026-12-21: re-pinned because MG-3792 made the stock song lint clean (FOLLOW HARMONY on LEAD and ECHO, a register on PAD);
+// with the song text before MG-3792 the program still gives the earlier values.
 // {envelope hash, score hash} of the heads after merge, promote and restore.
 const char* const kPinned[3][2] = {
-    {"c3840ea4b2d6b3e464bd516571c38e18a82160829c920a3cba5acea673fb3336",
-     "48403d5afad53b97a2129952951cc1eeb48daf648fc15e4f8c16920bbf9e7d9b"},
-    {"5fd03eacf5babd9149515a3672cbc26ced82f25218248e09fc00b7d81b4948d7",
-     "7565ec958675b3c5a2276a7900bfa7ca9a0e3b7000721d2a4704c3b881266795"},
-    {"dbfc67d061f18746975e2ceeddc431d0dc5495cb6e627c7ee5c5315764f7c7b4",
-     "9953009c098d8a25581ac07fbc0e432c1b1b447f69c5729c8161ab1e37a061cd"},
+    {"047c077f93bb9c19caab919e56b6f4277bd159192ad95340e58d81381d9f560c",
+     "4e6b0e8cf538ddbd1f12812f6d25ae7481c73568c7b228d34f6a2c787091c7b9"},
+    {"094826b4acc6555590eecb817b7c1b1f5e9de910ea56ac0ad01cef5a7f6b6de0",
+     "e6240d11218c51448baa4e39f2592ea29807f6ed41459e6fd385d554c03daa80"},
+    {"24d6f2e0076c64495784bd4518d743424d312192858801233f8d49eb83927ce3",
+     "be5275ca1e92a0b9872120e48ed433df94fd2e21313ce5ae17bfd4b6a0fd6be0"},
 };
 
 // The same setup on any copy: idea and main change different notes; a candidate on main's head.
