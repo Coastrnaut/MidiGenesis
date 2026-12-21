@@ -19,7 +19,7 @@ Documented defaults (autonomous run; each can be changed later).
 
 - Q: Where is the second opinion stored? → A: Beside the album in the same project, as its own record. It is never part of an album revision.
 - Q: What does the reply have to be? → A: One object with the single field `bible`, whose content is the bible as the album stores it. Any other field makes the reply invalid.
-- Q: What does an opinion have to be? → A: One object with the single field `opinion`, a text of 1 to 8000 characters. Any other field, a bible included, makes the reply invalid, and then nothing is stored.
+- Q: What does an opinion have to be? → A: One object with the single field `opinion`, a text of 1 to 6000 bytes. Any other field, a bible included, makes the reply invalid, and then nothing is stored.
 - Q: What does the text to be sent contain? → A: The album's title, concept and present bible and the person's own request. No notes, no file names and no song names.
 - Q: How often can one approval be used? → A: For one stored result: storing a bible or an opinion uses it up. After a failed call the person may approve the same announcement again; the program never does it alone.
 

@@ -6,7 +6,7 @@
 
 ## Reply of `album opinion`
 
-`{"opinion": "..."}`, 1 to 8000 bytes of valid UTF-8. No other field.
+`{"opinion": "..."}`, 1 to 6000 bytes of valid UTF-8. No other field.
 
 ## Stored opinion (event `album.opinion`, subject: the workspace)
 

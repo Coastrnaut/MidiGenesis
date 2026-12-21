@@ -37,7 +37,7 @@
 
 **Independent Test**: store an opinion whose text holds another bible.
 
-- [ ] T008 [US3] Opinion reply (`opinion`, 1 to 8000 bytes of valid UTF-8, no other field), event `album.opinion` and its reader in src/workspace/album_bible_call.cpp (FR-007, FR-008)
+- [ ] T008 [US3] Opinion reply (`opinion`, 1 to 6000 bytes of valid UTF-8, no other field), event `album.opinion` and its reader in src/workspace/album_bible_call.cpp (FR-007, FR-008)
 - [ ] T009 [US3] Command `album opinion`, with and without a receiver, in src/cli/studio/studio_album_bible.cpp (FR-007, FR-008)
 - [ ] T010 [US3] Test of stored opinions, their mark after a new bible, and the same album revisions in tests/cli/studio/reports/album_bible_call_check.cpp (SC-003)
 
