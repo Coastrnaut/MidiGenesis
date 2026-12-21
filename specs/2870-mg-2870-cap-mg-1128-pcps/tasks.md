@@ -24,4 +24,4 @@
 
 ## Phase 6: Convergence
 
-- [ ] T008 Add a `--fallback offline` case to tests/cli/studio/song/song_launch_check.cpp: the plan is refused, the flow continues offline with the fallback announced, and `studio song status` still shows the refused plan per Clarifications Q3 (partial)
+- [X] T008 Add a `--fallback offline` case to tests/cli/studio/song/song_launch_check.cpp: the plan is refused, the flow continues offline with the fallback announced, and `studio song status` still shows the refused plan per Clarifications Q3 (partial)
