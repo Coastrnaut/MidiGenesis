@@ -2072,10 +2072,13 @@ Status MainWindow::markSelectionAsHook() {
     if (!marked.ok()) return marked;
     if (!done) return Status::fail("ui.unchanged", why.toStdString());
     const auto hook = analysis::hookRecurrence(doc_->comp()).hook;
+    QString partName;
+    for (const auto& t : doc_->comp().tracks)
+        if (t.id == track) partName = QString::fromStdString(t.name);
     statusBar()->showMessage(tr("The hook is now bars %1 to %2 of %3. It plays %4 times, in %5 of %6 sections.")
                                  .arg(first + 1)
                                  .arg(last + 1)
-                                 .arg(QString::fromStdString(doc_->comp().findTrack(track)->name))
+                                 .arg(partName)
                                  .arg(hook.places.size())
                                  .arg(hook.sectionsWithHook)
                                  .arg(doc_->comp().sections.size()));
