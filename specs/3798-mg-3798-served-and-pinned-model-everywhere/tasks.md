@@ -42,8 +42,8 @@
 **Independent test**: `backlog.r8_347.ac04_two_models_per_draft_provenance`
 
 - [ ] T010 [US3] Scenarios 1 to 3 in tests/core_standalone/model_names_check.cpp
-- [ ] T011 [US3] The pinned name of a draft (added only when it differs; at most 128 bytes) in include/midigenesis/orchestration/candidate_store.h and src/orchestration/candidates/candidate_store.cpp, filled where drafts are stored (FR-005, FR-006)
-- [ ] T012 [US3] The pinned name in the data and text of src/orchestration/compare_metrics.cpp (FR-005)
+- [ ] T011 [US3] The served name of a draft (added only when it differs; at most 128 bytes) in include/midigenesis/orchestration/candidate_store.h and src/orchestration/candidates/candidate_store.cpp; handed on by the replies in include/midigenesis/orchestration/variant_jobs.h, contextual_actions.h and revision_request.h with their sources, and by src/gui/ai_connection.cpp (FR-005, FR-006)
+- [ ] T012 [US3] Both names in the data and text of src/orchestration/compare_metrics.cpp (FR-005)
 
 ## Phase 6: Polish
 

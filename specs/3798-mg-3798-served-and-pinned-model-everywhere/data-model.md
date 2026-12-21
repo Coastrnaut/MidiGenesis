@@ -7,8 +7,8 @@
 | Factory cell record | `model_served` | `model_pinned` | `model_pinned` added |
 | Factory run record, result | `served_model` | `requested_model` | none |
 | Direct call record, closing line | `model_served` | `model_pinned` | both added |
-| Draft provenance | `model` | `pinnedModel` | added, only when it differs; at most 128 bytes |
-| Comparison column | `model` | `pinnedModel` | added, only when it differs |
+| Draft provenance | `servedModel` | `model` | added, only when it differs; at most 128 bytes |
+| Comparison column | `servedModel` | `model` | added, only when it differs |
 
 An empty pinned name means that no model was pinned. An empty served name means that none was reported or nothing answered.
 

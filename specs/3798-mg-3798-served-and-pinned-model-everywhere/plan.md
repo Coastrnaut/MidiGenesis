@@ -9,7 +9,9 @@
 The session audit and the factory run record already carry both names. Three writers name only one of them: the table of
 calls (served only), the factory cell record (served only) and the direct call record (pinned only). Each gains the
 missing field. One Qt-free check reads any of the five outputs and reports an entry with only one name. The studio's
-connection check text names both. A draft keeps the pinned name when it differs, and the comparison shows it.
+connection check text names both. A draft records the pinned name today and the
+served one nowhere: the reply of a provider now hands it on, the draft keeps it when it differs, and the comparison shows
+it.
 
 ## Technical Context
 
@@ -30,7 +32,7 @@ connection check text names both. A draft keeps the pinned name when it differs,
 **Constraints**: older records stay readable; records whose names are equal keep their bytes where the spec says so; no
 provider contact
 
-**Scale/Scope**: 3 record writers, 1 check, 1 text, 1 provenance field
+**Scale/Scope**: 3 record writers, 1 check, 1 text, 1 provenance field, 3 reply types
 
 ## Constitution Check
 
@@ -56,8 +58,11 @@ include/midigenesis/ai/audit.h, src/ai/consent/audit.cpp               "not repo
 src/cli/studio/studio_audit.cpp                                        the table's published schema
 src/ai/factory/factory_run.cpp                                         cell record: pinned name
 src/ai/api_verb_route.cpp                                              direct call: both names on the closing line
-include/midigenesis/orchestration/candidate_store.h                    pinned name of a draft
+include/midigenesis/orchestration/candidate_store.h                    served name of a draft
 src/orchestration/candidates/candidate_store.cpp, src/orchestration/compare_metrics.cpp
+include/midigenesis/orchestration/{variant_jobs,contextual_actions,revision_request}.h   served name in a reply
+src/orchestration/{variants/variant_jobs,contextual_actions,revision_request}.cpp         handed to the stored draft
+src/gui/ai_connection.cpp                                              the studio's reply names the served model
 src/gui/provider_studio.cpp                                            connection check text
 tests/core_standalone/model_names_check.cpp                            backlog.r8_347.ac03, ac04
 tests/gui/test_served_model_text.cpp                                   backlog.r8_347.ac02

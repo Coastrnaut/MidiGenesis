@@ -88,8 +88,8 @@ draft, also when the provider answered both with the same model.
    comparison names A for one and B for the other.
 2. **Given** two drafts configured with A and B and both answered by C, **When** they are compared, **Then** the text and
    the data of the comparison differ for the two drafts: "C, pinned A" and "C, pinned B".
-3. **Given** a stored draft from before this feature, **When** it is compared, **Then** it shows its one recorded name and
-   nothing is invented for the pinned one.
+3. **Given** a stored draft from before this feature, **When** it is compared, **Then** it shows its one recorded name, the
+   pinned one, and nothing is invented for the served one.
 
 ### Edge Cases
 
@@ -114,7 +114,7 @@ draft, also when the provider answered both with the same model.
 - **FR-009**: The table of calls MUST total calls with different pinned models separately.
 - **FR-004**: One check MUST read an output and report every entry that names one of the two without the other. It MUST
   name the output and the entry.
-- **FR-005**: A draft MUST keep the pinned model beside the served one when they differ, and a comparison MUST show both.
+- **FR-005**: A draft MUST keep the served model beside the pinned one when they differ, and a comparison MUST show both.
 - **FR-006**: Records without the new names MUST stay readable by their readers. The check
   reports them as incomplete, because it cannot know the missing name. A stored draft whose two names are equal MUST be written
   byte for byte as before.
@@ -123,7 +123,8 @@ draft, also when the provider answered both with the same model.
 ### Key Entities
 
 - **Call entry**: served model, pinned model, and the existing fields of its output.
-- **Draft provenance**: role, provider profile, served model, pinned model (only when different), mock mark.
+- **Draft provenance**: role, provider profile, pinned model, served model (only when different), mock mark. One
+  name alone means that the served model was the same or was not reported.
 
 ## Success Criteria *(mandatory)*
 
@@ -133,8 +134,8 @@ draft, also when the provider answered both with the same model.
   differ makes `backlog.r8_347.ac02_studio_names_served_and_pinned` fail.
 - **SC-002**: The five outputs give 0 findings, and each of the planted faults gives exactly 1. A check that lets the
   missing served model pass makes `backlog.r8_347.ac03_every_output_carries_both` fail.
-- **SC-003**: Two drafts with two pinned models never show the same provenance in the comparison. Recording only the
-  served model makes `backlog.r8_347.ac04_two_models_per_draft_provenance` fail.
+- **SC-003**: Two drafts with two pinned models never show the same provenance in the comparison. Writing the served model
+  over the pinned one makes `backlog.r8_347.ac04_two_models_per_draft_provenance` fail.
 - **SC-004**: The existing audit, factory, direct call and draft tests still pass.
 
 ## Assumptions

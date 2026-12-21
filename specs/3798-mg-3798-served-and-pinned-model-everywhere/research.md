@@ -21,7 +21,8 @@ Sources are the product code at the branch head; nothing external was needed.
 - Decision: write `model_reported: false` in that case only, for answers that were accepted. Absent means reported.
 - Rationale: all existing audits keep their meaning, and all other records keep their bytes.
 
-## R4 The pinned name of a draft
+## R4 The served name of a draft
 
+- Finding: drafts are stored with the configured (pinned) name of the request. The served name of the answer is dropped.
 - Decision: a second name in the draft's provenance, written only when it differs.
 - Rationale: stored drafts are found by the hash of their bytes, so equal names must not change them.
