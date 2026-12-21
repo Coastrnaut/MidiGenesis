@@ -3,6 +3,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -18,6 +19,7 @@ struct NewPartRequest {
     std::string engine;                 // empty: the first engine the app uses for the role
     std::vector<std::string> sections;  // labels; empty: the whole song
     std::uint64_t seed = 1;
+    std::optional<bool> guardPadBass;   // MG-1544: the pad and bass guard (unset = the song's stored setting); each repair is a remark
 };
 struct NewPart {
     Composition song;  // the song with one track more
@@ -39,6 +41,7 @@ struct AlternativesRequest {
     std::string engine;            // empty: the engine the track was made with
     int count = 3;                 // 1 to kMostAlternatives
     std::uint64_t seed = 1;        // the first seed that is tried; the next ones follow
+    std::optional<bool> guardPadBass;  // MG-1544: edit::RegenSpec::guardPadBass (unset = the song's setting)
 };
 inline constexpr int kMostAlternatives = 5;
 

@@ -343,6 +343,7 @@ Status checkScopedResult(const Composition& before, const Composition& after, co
             if (old == before.metadata.end()) x.metadata.erase(engineRecordKey(id));
             else x.metadata[engineRecordKey(id)] = old->second;
         }
+        gen::storePadBassGuard(x, gen::padBassGuardOf(before));  // MG-1544: the guard setting may be stored with the song
         if (projectText(x) != projectText(before)) {
             // Name the first differing note of an unselected track when there is one.
             for (std::size_t i = 0; i < before.tracks.size(); ++i) {
@@ -590,6 +591,8 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
     const gen::Context ctx = gen::contextFromComposition(c, spec.startBar);  // MG-1663: the key of these bars
     RandomStream root(spec.seed);
     Composition next = c;  // FR-005: built on a copy, assigned only after the post-check
+    const gen::PadBassGuard guard = gen::padBassGuardFor(&c, spec.guardPadBass, spec.oneNoteRiff);  // MG-1544
+    if (spec.guardPadBass) gen::storePadBassGuard(next, guard);
     for (std::size_t k = 0; k < tracks.size(); ++k) {
         StableId id = tracks[k];
         Track& t = *next.findTrack(id);
@@ -681,7 +684,15 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         }
         if (spec.controls)  // MG-1496: range, busyness, density, polyphony on the fresh notes
             applyInfillControls(candidates, kept, *spec.controls, pitched, c.timeMap, spec.startBar, rep);
-        for (auto n : resolveFreshNotes(kept, std::move(candidates), a, b, rep)) {
+        std::vector<Note> written = resolveFreshNotes(kept, std::move(candidates), a, b, rep);
+        std::vector<gen::PadBassRepair> repairs;
+        if (guard.covers(t.role)) {  // MG-1544: the last step that may change a pitch; the kept notes are read, never changed
+            int low = in.low, high = in.high;
+            if (hasRegister) { low = std::max(low, *spec.registerLow); high = std::min(high, *spec.registerHigh); }
+            if (spec.controls && spec.controls->low && spec.controls->high) { low = std::max(low, *spec.controls->low); high = std::min(high, *spec.controls->high); }
+            written = gen::guardPadBassTrack(std::move(written), kept, ctx, {t.name, t.role, low, high, {{"region", strategy, in.startBar, in.bars}}}, reg, repairs);
+        }
+        for (auto n : written) {
             n.id = next.allocateId();
             kept.push_back(n);
             ++rep.notesAdded;
@@ -695,6 +706,10 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         rep.log.push_back((entry.changed() ? "regenerated " + where + " with " + rep.strategies[k].second.text()
                                            : "unchanged " + where + ": no note was removed or written") +
                           (entry.leftOutForLocks > 0 ? "; " + std::to_string(entry.leftOutForLocks) + " new notes were left out because of locks" : ""));
+        for (auto& repair : repairs) {
+            rep.log.back() += "; " + gen::padBassRepairText(repair);  // the report holds one line for each track
+            rep.padBassRepairs.push_back(std::move(repair));
+        }
         // MG-2232: the bars in which this engine could write, with a locked bar between them left out.
         if (entry.added > 0 || entry.removed > 0)
             for (int bar = spec.startBar; bar < spec.endBar; ++bar)

@@ -583,6 +583,9 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
             if (mgl::sameAst(*request.plan, cur->project.plan) && o.seed == cur->project.score.seed && request.constraintEdits.empty())
                 return refuse(fail("orch.state.empty_change", "the plan and seed are unchanged"));
             o.base = &cur->project.score;
+            const gen::PadBassGuard guard = gen::padBassGuardOf(cur->project.score);  // MG-1544: also when compiled fresh below
+            o.guardPadBass = guard.on;
+            o.oneNoteRiff = guard.oneNoteRiff;
             auto c = mgl::compile(*request.plan, o);
             // A plan that changes PPQ, tempo or meter cannot be compiled over the old time map (MG-157); it is compiled
             // fresh and the independent lock invariant below refuses it if any locked material would be lost.

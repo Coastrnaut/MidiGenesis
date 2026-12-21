@@ -284,6 +284,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     c.transactionJson = mgl::transactionToJson(tx).dump();
     c.replay = c.transactionJson;
     c.notes = receipt.diagnostics;
+    c.padBassRepairs = receipt.padBassRepairs;
     c.record = sessionCandidateRecord(before, c.project.score, c.baseRevision, "transaction",
                                       fromCandidate.empty() ? std::string() : s->candidates.at(fromCandidate).record.id);
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));

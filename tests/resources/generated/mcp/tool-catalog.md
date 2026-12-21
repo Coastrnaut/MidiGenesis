@@ -83,7 +83,7 @@ Counts are reported per kind and never summed.
 | `export.lanes` | Export a Standard MIDI File for a DAW lane layout | export | export.render, score.read | layout, project_id, session_id | assign, candidate_id, exclude_muted, keep_empty, keep_sounds |
 | `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id, keep_source_routes, ports |
 | `export.musicxml` | Export MusicXML | export | export.render, score.read | project_id, session_id | candidate_id |
-| `generator.apply` | Regenerate a track region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, from_bar, section, to_bar |
+| `generator.apply` | Regenerate a track region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, from_bar, guard_pad_bass, one_note_riff, section, to_bar |
 | `generator.arpeggio` | Generate an arpeggio | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
 | `generator.bass` | Generate a bass line | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
 | `generator.chords` | Generate a chord part | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |

@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/engine_coverage.h"
@@ -74,9 +75,13 @@ std::variant<MusicalTimeline, TxError> timelineFor(const Project& p) {
     return *tl.timeline;
 }
 
-std::variant<Composition, TxError> freshCompile(const Document& plan, std::uint64_t seed) {
+// `repairs` (MG-1544): what the pad and bass guard of `guard` repaired.
+std::variant<Composition, TxError> freshCompile(const Document& plan, std::uint64_t seed, const gen::PadBassGuard& guard = {},
+                                                std::vector<gen::PadBassRepair>* repairs = nullptr) {
     CompileOptions o;
     o.seed = seed;
+    o.guardPadBass = guard.on;
+    o.oneNoteRiff = guard.oneNoteRiff;
     auto r = compile(plan, o);
     if (!r.ok()) {
         std::string why;
@@ -84,6 +89,7 @@ std::variant<Composition, TxError> freshCompile(const Document& plan, std::uint6
             if (d.severity == Severity::Error) { why = "[" + d.code + "] " + d.message; break; }
         return err("mgl.tx.compile_failed", "the edited plan does not compile: " + why);
     }
+    if (repairs) *repairs = std::move(r.padBassRepairs);
     return std::move(*r.composition);
 }
 
@@ -268,7 +274,46 @@ bool namesVoicing(const Document& plan, const std::string& section) {
     return false;
 }
 
-OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::vector<Diagnostic>& notes) {
+// MG-1544: the pad and bass guard on the notes written by one regenerate_phrase (ids from `firstNew` on), heard with the
+// notes of the track that stay. A changed note keeps its place; a split one gets an id of its own.
+void guardWrittenNotes(Project& p, const TrackStmt& t, StableId firstNew, int fromBar, int toBar, const gen::PadBassGuard& guard,
+                       std::vector<gen::PadBassRepair>& repairs) {
+    Track& track = *scoreTrack(p.score, t.name);
+    if (!guard.covers(track.role)) return;
+    std::vector<Note> open, fixed;
+    for (const auto& n : track.notes) (n.id >= firstNew ? open : fixed).push_back(n);
+    auto named = theory::findInstrument(t.instrument.value_or(""));
+    const theory::InstrumentProfile range = named.ok() ? named.value() : theory::defaultInstrumentFor(track.role);
+    gen::PadBassTrack line{t.name, track.role, range.low, range.high, {}};
+    if (t.registerLow && t.registerHigh)
+        if (auto lo = pitchToMidi(*t.registerLow), hi = pitchToMidi(*t.registerHigh); lo.ok() && hi.ok()) { line.low = lo.value(); line.high = hi.value(); }
+    int start = 0;
+    for (const auto& s : sectionSpans(p.plan)) {
+        const int from = std::max(s.startBar, fromBar), to = std::min(s.startBar + s.bars - 1, toBar);
+        if (const auto engine = cellEngine(t, s.name); from <= to && engine)
+            line.spans.push_back({s.name, *engine, p.score.sections[static_cast<std::size_t>(start)].startBar + from - s.startBar, to - from + 1});
+        ++start;
+    }
+    std::vector<gen::PadBassRepair> found;
+    open = gen::guardPadBassTrack(std::move(open), fixed, gen::contextFromComposition(p.score), line, gen::GeneratorRegistry::builtin(), found);
+    if (found.empty()) return;
+    std::set<StableId> seen;
+    for (auto& n : open)
+        if (!seen.insert(n.id).second) n.id = p.score.allocateId();
+    track.notes = std::move(fixed);
+    track.notes.insert(track.notes.end(), open.begin(), open.end());
+    track.sortEvents();
+    for (auto& r : found) {
+        const auto same = std::find_if(repairs.begin(), repairs.end(), [&](const gen::PadBassRepair& x) { return x.track == r.track && x.section == r.section; });
+        if (same == repairs.end()) repairs.push_back(std::move(r));
+        else {
+            same->reasons.insert(same->reasons.end(), r.reasons.begin(), r.reasons.end());
+            same->left = std::move(r.left);
+        }
+    }
+}
+
+OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::vector<Diagnostic>& notes, std::vector<gen::PadBassRepair>* repairs) {
     auto ti = planTrack(p.plan, op.track);
     if (!ti || !scoreTrack(p.score, op.track)) return err("mgl.tx.unknown_track", "the project has no track '" + op.track + "'");
     if (!op.seed) return err("mgl.tx.argument", "regenerate_phrase needs an explicit seed");
@@ -305,11 +350,22 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::ve
         if (voicing) notes.push_back(voicingRegionNote(t.name));
         return replaceRegion(p.score, t.name, s0, s1, {}, dry, "regenerate", op.section ? *op.section : firstSection, firstEngine);
     }
-    auto fresh = freshCompile(p.plan, *op.seed);
+    const gen::PadBassGuard guard = gen::padBassGuardOf(p.score);  // MG-1544
+    std::vector<gen::PadBassRepair> made1;
+    auto fresh = freshCompile(p.plan, *op.seed, guard, &made1);
     if (auto* e = std::get_if<TxError>(&fresh)) return *e;
     const Composition& made = std::get<Composition>(fresh);
     if (voicing && made.metadata.count(kVoicingMetadataKey)) notes.push_back(voicingRegionNote(t.name));
+    const StableId firstNew = p.score.nextId;
     if (auto e = replaceRegion(p.score, t.name, s0, s1, notesOf(made, t.name))) return e;
+    if (guard.on) {
+        std::erase_if(made1, [&](const gen::PadBassRepair& r) {  // only the repairs of the bars that were written
+            const Tick a = p.score.timeMap.barToTick(r.startBar), b = p.score.timeMap.barToTick(r.startBar + r.bars);
+            return r.track != t.name || a >= s1 || b <= s0;
+        });
+        guardWrittenNotes(p, t, firstNew, fromBar, toBar, guard, made1);
+        if (repairs) repairs->insert(repairs->end(), made1.begin(), made1.end());
+    }
     // MG-2232: these bars now come from the engines of the plan.
     const Track& written = *scoreTrack(p.score, op.track);
     std::vector<EngineBars> now;
@@ -486,12 +542,13 @@ namespace {
 // Revision and size checks, then every operation in order on `work` (a copy). Returns the first error, if any.
 // With `changes` set, runs as a dry run (MG-160): no generation, regions recorded instead. What the person should know besides goes to `notes`.
 std::optional<Diagnostic> runOps(const std::string& currentRevision, Project& work, const Transaction& tx, std::vector<PlannedChange>* changes,
-                                 std::vector<Diagnostic>& notes) {
+                                 std::vector<Diagnostic>& notes, std::vector<gen::PadBassRepair>* repairs = nullptr) {
     if (tx.baseRevision != currentRevision)
         return diagOf(err("mgl.tx.stale_revision", "the patch was prepared against " + tx.baseRevision + " but the project is at " + currentRevision,
                           "reload the project and prepare the patch again"),
                       "");
     if (tx.ops.empty() || tx.ops.size() > kMaxTxOps) return diagOf(err("mgl.tx.argument", "a patch needs 1.." + std::to_string(kMaxTxOps) + " operations"), "/ops");
+    if (tx.guardPadBass) gen::storePadBassGuard(work.score, gen::padBassGuardFor(&work.score, tx.guardPadBass, tx.oneNoteRiff));  // MG-1544
     for (std::size_t i = 0; i < tx.ops.size(); ++i) {
         const TxOp& op = tx.ops[i];
         DryRun dry{changes, "/ops/" + std::to_string(i)};
@@ -500,7 +557,7 @@ std::optional<Diagnostic> runOps(const std::string& currentRevision, Project& wo
         switch (op.kind) {
         case TxOpKind::ReplaceMotif: res = replaceMotif(work, op, d); break;
         case TxOpKind::ReviseChord: res = reviseChord(work, op); break;
-        case TxOpKind::RegeneratePhrase: res = regeneratePhrase(work, op, d, notes); break;
+        case TxOpKind::RegeneratePhrase: res = regeneratePhrase(work, op, d, notes, repairs); break;
         case TxOpKind::AdjustTrack: res = adjustTrack(work, op); break;
         }
         if (res) {
@@ -518,8 +575,9 @@ static TxReceipt applyTransactionImpl(Project& p, const Transaction& tx) {
     TxReceipt r;
     r.beforeRevision = revisionOf(p);
     Project work = p;
-    if (auto e = runOps(r.beforeRevision, work, tx, nullptr, r.diagnostics)) {
+    if (auto e = runOps(r.beforeRevision, work, tx, nullptr, r.diagnostics, &r.padBassRepairs)) {
         r.diagnostics = {*e};
+        r.padBassRepairs.clear();
         return r;
     }
     r.diff = diffProjects(p, work);
@@ -618,11 +676,20 @@ static TxLoadResult loadTransactionJsonImpl(std::string_view text) {
         out.diagnostics = L.ds;
         return out;
     }
-    L.closed(root, {"mgl_patch", "base_revision", "ops"}, "");
+    L.closed(root, {"mgl_patch", "base_revision", "ops", "guard_pad_bass", "one_note_riff"}, "");
     if (!root.contains("mgl_patch") || !root["mgl_patch"].isInt() || root["mgl_patch"].asInt() != kPatchFormatVersion)
         L.fail("mgl.tx.schema.version", "mgl_patch must be " + std::to_string(kPatchFormatVersion), "/mgl_patch");
     Transaction tx;
     if (auto r = L.str(root, "base_revision", "", true)) tx.baseRevision = *r;
+    if (root.contains("guard_pad_bass")) {  // MG-1544
+        if (root["guard_pad_bass"].isBool()) tx.guardPadBass = root["guard_pad_bass"].asBool();
+        else L.fail("mgl.tx.schema.type", "'guard_pad_bass' must be a boolean", "/guard_pad_bass");
+    }
+    if (root.contains("one_note_riff"))
+        for (const auto& name : L.strings(root, "one_note_riff", "", false)) {
+            if (auto role = roleFromName(name); role.ok() && tx.guardPadBass.value_or(false)) tx.oneNoteRiff.push_back(role.value());
+            else L.fail("mgl.tx.schema.type", "'one_note_riff' is a list of roles and needs 'guard_pad_bass': true", "/one_note_riff");
+        }
     if (!root.contains("ops")) L.fail("mgl.tx.schema.missing_field", "missing field 'ops'", "");
     else if (!root["ops"].isArray()) L.fail("mgl.tx.schema.type", "'ops' must be an array", "/ops");
     else if (root["ops"].size() == 0) L.fail("mgl.tx.schema.empty", "'ops' must not be empty", "/ops");
@@ -712,6 +779,12 @@ Json transactionToJson(const Transaction& tx) {
     Json root = Json::object();
     root["mgl_patch"] = kPatchFormatVersion;
     root["base_revision"] = tx.baseRevision;
+    if (tx.guardPadBass) root["guard_pad_bass"] = *tx.guardPadBass;  // MG-1544: written only when set
+    if (!tx.oneNoteRiff.empty()) {
+        Json riff = Json::array();
+        for (auto role : tx.oneNoteRiff) riff.push(Json(roleName(role)));
+        root["one_note_riff"] = std::move(riff);
+    }
     Json ops = Json::array();
     for (const auto& op : tx.ops) {
         Json o = Json::object();

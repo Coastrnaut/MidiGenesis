@@ -1,0 +1,2 @@
+{"command":"snapshot"}
+{"command":"edit hook","params":{"track":"1","start_bar":"0","end_bar":"4"},"base_revision":{"$ref":"1.revision"}}

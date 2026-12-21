@@ -811,6 +811,11 @@ tool-result	mcp:export.musicxml:out/xml	data-only	mcp-results	-
 tool-result	mcp:generator.apply:out/base_revision	data-only	mcp-results	-
 tool-result	mcp:generator.apply:out/candidate_id	data-only	mcp-results	-
 tool-result	mcp:generator.apply:out/heard/*	data-only	mcp-results	-
+tool-result	mcp:generator.apply:out/pad_bass_repairs/*/engine	data-only	mcp-results	-
+tool-result	mcp:generator.apply:out/pad_bass_repairs/*/left/*	data-only	mcp-results	-
+tool-result	mcp:generator.apply:out/pad_bass_repairs/*/reasons/*	data-only	mcp-results	-
+tool-result	mcp:generator.apply:out/pad_bass_repairs/*/section	data-only	mcp-results	-
+tool-result	mcp:generator.apply:out/pad_bass_repairs/*/track	data-only	mcp-results	-
 tool-result	mcp:generator.apply:out/project_id	data-only	mcp-results	-
 tool-result	mcp:generator.apply:out/provenance/method_origin	data-only	mcp-results	-
 tool-result	mcp:generator.apply:out/provenance/section	data-only	mcp-results	-

@@ -1301,13 +1301,14 @@ void StudioShell::consolidateDocks() {
             });
             // MG-3603 (proof E): Brief and Write show the brief editor in the AI verbs panel; Write prepares its preview
             // (or, with no AI connected, the announced offline song). Nothing is sent from here.
-            composePage_->setProofEHandler([composer, verbsHost](const QString& sentence, bool write) -> QString {
+            composePage_->setProofEHandler([this, composer, verbsHost](const QString& sentence, bool write) -> QString {
                 QWidget* host = verbsHost->ensurePanel();
                 auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
                 if (!verbs || !verbs->proofE()) return tr("Open or start a song first: the brief needs a song workspace.");
                 if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
                 composer->setCurrentWidget(verbsHost);
                 auto* pe = verbs->proofE();
+                pe->setPadBassGuard([this] { return w_->document()->padBassGuard(); });  // MG-1544
                 pe->setSentence(sentence);
                 if (!pe->editor()->hasBrief() || !write) (void)pe->localBrief();
                 if (write) (void)pe->write();

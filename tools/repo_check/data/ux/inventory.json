@@ -51,7 +51,9 @@
         "action:actionPromoteCandidate",
         "action:actionCandidateDecisions",
         "action:actionSearchHistory",
-        "action:actionSongTuning"
+        "action:actionSongTuning",
+        "action:actionMarkHook",
+        "action:actionRemoveHookMark"
       ]
     },
     {
@@ -61,7 +63,8 @@
       "actions": [
         "action:actionCompose",
         "action:actionRegenerate",
-        "action:actionMakeVariations"
+        "action:actionMakeVariations",
+        "action:actionPadBassGuard"
       ]
     },
     {
@@ -485,6 +488,30 @@
       "shows_dock": ""
     },
     {
+      "id": "action:actionMarkHook",
+      "menu": "menu:Edit",
+      "text": "Mark selection as hook",
+      "objectName": "actionMarkHook",
+      "mnemonic": "K",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "The selected bars of the selected track become the hook of this song; no note changes",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionRemoveHookMark",
+      "menu": "menu:Edit",
+      "text": "Remove hook mark",
+      "objectName": "actionRemoveHookMark",
+      "mnemonic": "E",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Forget which bars are the hook of this song; no note changes",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionCompose",
       "menu": "menu:Generate",
       "text": "Compose...",
@@ -518,6 +545,18 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionPadBassGuard",
+      "menu": "menu:Generate",
+      "text": "Pad and bass guard",
+      "objectName": "actionPadBassGuard",
+      "mnemonic": "P",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "Repair a pad or bass line that stays on one pitch or one held note, and say what was repaired",
       "shows_dock": ""
     },
     {
@@ -1553,6 +1592,8 @@
         "control:dockProviderStudio/studioAllowUnpriced",
         "control:dockProviderStudio/studioBatchOptIn",
         "control:dockProviderStudio/studioBatchOffer",
+        "control:dockProviderStudio/studioBatchSend",
+        "control:dockProviderStudio/studioBatchCollect",
         "control:dockProviderStudio/studioRetention",
         "control:dockProviderStudio/studioShareTitle",
         "control:dockProviderStudio/studioShareTracks",
@@ -4842,6 +4883,36 @@
       "focusable": true
     },
     {
+      "id": "control:dockProviderStudio/studioBatchSend",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Accept and send this batch",
+      "tool_tip": "",
+      "accessible_name": "Accept the batch offer and send the batch once",
+      "spoken_name": "Accept the batch offer and send the batch once",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockProviderStudio/studioBatchCollect",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Get the batch results",
+      "tool_tip": "",
+      "accessible_name": "Ask once for the results of the open batch",
+      "spoken_name": "Ask once for the results of the open batch",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockProviderStudio/studioRetention",
       "owner": "dock:dockProviderStudio",
       "type": "QSpinBox",
@@ -6918,7 +6989,10 @@
       "action:actionPromoteCandidate",
       "action:actionCandidateDecisions",
       "action:actionSongTuning",
+      "action:actionMarkHook",
+      "action:actionRemoveHookMark",
       "action:actionMakeVariations",
+      "action:actionPadBassGuard",
       "action:actionExtensions",
       "action:actionTranscriptControls",
       "action:actionGenerateExtension",
@@ -7062,9 +7136,9 @@
   },
   "counts": {
     "menus": 10,
-    "actions": 86,
+    "actions": 89,
     "docks": 16,
-    "controls": 253,
+    "controls": 255,
     "dialogs": 68
   }
 }

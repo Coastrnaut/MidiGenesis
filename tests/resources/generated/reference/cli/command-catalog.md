@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 182
+Catalog version: mg.studio.catalog/1 minor 183
 
-Commands: 182. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 183. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -3773,16 +3773,6 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
-    },
-    "sources": {
-      "description": "add the measured fact, its value and its bars behind each label",
-      "type": "boolean"
-    },
-    "tool_results": {
-      "description": "a JSON list of recorded tool-result ids; adds the counts of cited, uncited and unknown statements",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
     }
   },
   "type": "object"
@@ -3796,9 +3786,6 @@ Output schema (`result`):
   "properties": {
     "basis": {
       "type": "string"
-    },
-    "citations": {
-      "type": "object"
     },
     "counts": {
       "properties": {
@@ -3864,9 +3851,6 @@ Output schema (`result`):
       ],
       "type": "string"
     },
-    "sources": {
-      "type": "object"
-    },
     "statements": {
       "items": {
         "type": "object"
@@ -3882,94 +3866,6 @@ Output schema (`result`):
     "matches",
     "marked",
     "facts_source",
-    "basis"
-  ],
-  "type": "object"
-}
-```
-
-## studio critique rates
-
-how often the critique check is wrong on labelled statements (--labelled FILE, --facts FILE): false accept, false reject and abstain, each as count, total, rate and statement ids; offline
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio critique rates --labelled {outdir}/statements.jsonl --facts {outdir}/facts.json --json` -> exit 3: a labelled file that does not exist is studio.io.labelled
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "args": {
-      "description": "no positional words",
-      "items": {
-        "type": "string"
-      },
-      "maxItems": 0,
-      "type": "array"
-    },
-    "facts": {
-      "description": "the facts file with a songs list",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    },
-    "labelled": {
-      "description": "one statement per line: {id, song, text, label}",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "abstain": {
-      "type": "object"
-    },
-    "basis": {
-      "type": "string"
-    },
-    "false_accept": {
-      "type": "object"
-    },
-    "false_reject": {
-      "type": "object"
-    },
-    "labels": {
-      "type": "object"
-    },
-    "schema": {
-      "enum": [
-        "mg.critique.rates/1"
-      ],
-      "type": "string"
-    },
-    "statements": {
-      "minimum": 0,
-      "type": "integer"
-    }
-  },
-  "required": [
-    "schema",
-    "statements",
-    "false_accept",
-    "false_reject",
-    "abstain",
-    "labels",
     "basis"
   ],
   "type": "object"
@@ -10675,6 +10571,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "guard_pad_bass": {
+      "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it (--guard-pad-bass)",
+      "type": "boolean"
+    },
     "mgl": {
       "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
       "maxLength": 4096,
@@ -10812,6 +10712,12 @@ Output schema (`result`):
     },
     "music_hash": {
       "type": "string"
+    },
+    "pad_bass_repairs": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "plan_audit_id": {
       "type": "integer"
@@ -11054,6 +10960,95 @@ Output schema (`result`):
   },
   "required": [
     "tuning",
+    "revision",
+    "token",
+    "sequence",
+    "content_hash",
+    "score_hash"
+  ],
+  "type": "object"
+}
+```
+
+## studio edit hook
+
+mark bars of one part as the hook of the song (--track ID --start-bar N --end-bar N, bars from 0, end not included) or remove the mark (--clear) as one version; no note changes (needs --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio edit hook --clear --input {song} --dry-run --json` -> exit 5: a song without a hook mark has nothing to remove (studio.validation.hook); nothing is written
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "clear": {
+      "description": "remove the mark; given alone",
+      "type": "boolean"
+    },
+    "end_bar": {
+      "description": "bar after the last one",
+      "maxLength": 10,
+      "minLength": 1,
+      "type": "string"
+    },
+    "start_bar": {
+      "description": "first bar, from 0",
+      "maxLength": 10,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "id of the part",
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "content_hash": {
+      "type": "string"
+    },
+    "declared_hook": {
+      "description": "the hook the song has now, as in studio melody recurrence",
+      "type": "object"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "token": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "declared_hook",
     "revision",
     "token",
     "sequence",
@@ -11777,7 +11772,7 @@ Output schema (`result`):
 
 ## studio reproduce
 
-re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid and/or --expect-sha256 per track
+re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid and/or --expect-sha256 per track; names what the seed covers, what was done to the material and, with --archive, whether the history is the archived one
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -11790,6 +11785,8 @@ Examples:
 - `studio reproduce --mgl {song} --expect-sha256 zz --json` -> exit 2: an expected sha256 that is not 64 hex characters is a usage error
 - `studio reproduce --mgl {song} --seed 20261203 --engine-family primary --json` -> exit 0: re-realise the plan with the primary engine family (MG-897) and print its cell counts
 - `studio reproduce --mgl {song} --engine-family nope --json` -> exit 2: an unknown engine family is a usage error (studio.usage.engine_family)
+- `studio reproduce --mgl {song} --other-plan {song} --seeds 2 --json` -> exit 0: compare another recorded plan under the same seed and give the distribution over two seeds (MG-3832)
+- `studio reproduce --mgl {song} --seeds 65 --json` -> exit 2: a number of seeds outside 1 to 64 is a usage error (studio.usage.seeds)
 
 Parameter schema:
 
@@ -11797,6 +11794,12 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "archive": {
+      "description": "MG-3832: the archive of this song; every archived version is checked against the song (--archive FILE.mgarchive)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "branch": {
       "description": "branch name or id, default main",
       "maxLength": 256,
@@ -11827,6 +11830,16 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "other_plan": {
+      "description": "MG-3832: another recorded plan for the same request, compared under the same seed, settings and build (--other-plan FILE, at most 16)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 64,
+      "type": "array"
+    },
     "recorded": {
       "description": "the recorded SMF to compare with, per track",
       "maxLength": 4096,
@@ -11836,6 +11849,12 @@ Parameter schema:
     "revision": {
       "description": "revision id whose attached plan is replayed",
       "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "seeds": {
+      "description": "MG-3832: number of seeds of the seed distribution, 1 to 64, default 8 (--seeds N)",
+      "maxLength": 8,
       "minLength": 1,
       "type": "string"
     }
@@ -11871,6 +11890,29 @@ Output schema (`result`):
         "engineVersion"
       ],
       "type": "object"
+    },
+    "build_differences": {
+      "description": "MG-3832: each value in which the recorded build differs from this one",
+      "items": {
+        "properties": {
+          "recorded": {
+            "type": "string"
+          },
+          "this_build": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "recorded",
+          "this_build"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "build_match": {
       "enum": [
@@ -11946,6 +11988,256 @@ Output schema (`result`):
     "file": {
       "type": "string"
     },
+    "hosted_variability": {
+      "description": "MG-3832: other recorded plans beside the replayed one, under the same seed, settings and build",
+      "properties": {
+        "held_equal": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "label": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "plans": {
+          "items": {
+            "properties": {
+              "comparable": {
+                "type": "boolean"
+              },
+              "plan_sha256": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "smf_sha256": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "plan_sha256",
+              "comparable"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "state": {
+          "enum": [
+            "measured",
+            "not_measured"
+          ],
+          "type": "string"
+        },
+        "varies": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "state",
+        "held_equal",
+        "varies",
+        "plans",
+        "note"
+      ],
+      "type": "object"
+    },
+    "identities": {
+      "description": "MG-3832: three separate answers",
+      "properties": {
+        "invocation": {
+          "properties": {
+            "note": {
+              "type": "string"
+            },
+            "runs": {
+              "type": "integer"
+            },
+            "sha256": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "state": {
+              "enum": [
+                "repeated",
+                "not_repeated"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "runs",
+            "sha256",
+            "note"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "properties": {
+            "recorded_sha256": {
+              "type": "string"
+            },
+            "replayed_sha256": {
+              "type": "string"
+            },
+            "state": {
+              "enum": [
+                "identical",
+                "different",
+                "not_compared"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "replayed_sha256"
+          ],
+          "type": "object"
+        },
+        "replay": {
+          "properties": {
+            "checks": {
+              "items": {
+                "properties": {
+                  "check": {
+                    "enum": [
+                      "plan",
+                      "seed",
+                      "settings",
+                      "build",
+                      "lineage"
+                    ],
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "met",
+                      "failed",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "check",
+                  "state",
+                  "reason"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "state": {
+              "enum": [
+                "valid",
+                "limited",
+                "invalid"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "checks"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "output",
+        "replay",
+        "invocation"
+      ],
+      "type": "object"
+    },
+    "lineage": {
+      "description": "MG-3832 (workspace source): the chain of versions and, with --archive, every archived version",
+      "properties": {
+        "archive": {
+          "properties": {
+            "added_since": {
+              "type": "integer"
+            },
+            "removed_since": {
+              "type": "integer"
+            },
+            "state": {
+              "enum": [
+                "not_checked",
+                "verified",
+                "changed"
+              ],
+              "type": "string"
+            },
+            "versions": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        "builds": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "chain": {
+          "type": "object"
+        },
+        "difference_count": {
+          "type": "integer"
+        },
+        "differences": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "verified",
+            "changed"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "chain",
+        "archive",
+        "difference_count",
+        "differences",
+        "builds"
+      ],
+      "type": "object"
+    },
     "mismatches": {
       "items": {
         "properties": {
@@ -11981,6 +12273,31 @@ Output schema (`result`):
       },
       "type": "array"
     },
+    "model_request": {
+      "description": "MG-3832: the request to the model that wrote the plan, apart from the plan",
+      "properties": {
+        "audit_id": {
+          "type": "integer"
+        },
+        "model": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "recorded",
+            "not_recorded"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "type": "object"
+    },
     "outcome": {
       "enum": [
         "reproduced",
@@ -11988,6 +12305,23 @@ Output schema (`result`):
         "not_compared"
       ],
       "type": "string"
+    },
+    "plan_record": {
+      "properties": {
+        "revision": {
+          "type": "string"
+        },
+        "saved_by": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sha256"
+      ],
+      "type": "object"
     },
     "plan_saved_by": {
       "description": "MG-2635 (workspace source): the version that saved the replayed plan",
@@ -12055,11 +12389,144 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "recorded_plan_reproduction": {
+      "description": "MG-3832: one plan, replayed",
+      "properties": {
+        "held_equal": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "label": {
+          "type": "string"
+        },
+        "output": {
+          "type": "string"
+        },
+        "varies": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "held_equal",
+        "varies",
+        "output"
+      ],
+      "type": "object"
+    },
     "revision": {
       "type": "string"
     },
     "seed": {
       "type": "integer"
+    },
+    "seed_distribution": {
+      "description": "MG-3832: how far the notes of this one plan vary with the seed; it does not estimate the sampling spread of a model",
+      "properties": {
+        "conditioned_on_plan_sha256": {
+          "type": "string"
+        },
+        "distinct_results": {
+          "type": "integer"
+        },
+        "failed": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "note": {
+          "type": "string"
+        },
+        "notes_max": {
+          "type": "integer"
+        },
+        "notes_min": {
+          "type": "integer"
+        },
+        "sampling_spread": {
+          "enum": [
+            "not estimated"
+          ],
+          "type": "string"
+        },
+        "seeds": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "tracks": {
+          "items": {
+            "properties": {
+              "distinct_results": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "distinct_results"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "conditioned_on_plan_sha256",
+        "seeds",
+        "failed",
+        "distinct_results",
+        "notes_min",
+        "notes_max",
+        "tracks",
+        "sampling_spread",
+        "note"
+      ],
+      "type": "object"
+    },
+    "seed_scope": {
+      "description": "MG-3832: what the seed covers and what it does not",
+      "properties": {
+        "does_not_govern": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "governs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "source": {
+          "enum": [
+            "stored",
+            "given",
+            "default"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "seed",
+        "source",
+        "governs",
+        "does_not_govern"
+      ],
+      "type": "object"
     },
     "smf_sha256": {
       "type": "string"
@@ -12103,6 +12570,68 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "transform_trace": {
+      "description": "MG-3832: where the notes of each part and section come from and what was done to them",
+      "properties": {
+        "notes": {
+          "type": "integer"
+        },
+        "steps": {
+          "items": {
+            "properties": {
+              "bar": {
+                "type": "integer"
+              },
+              "fallback": {
+                "type": "object"
+              },
+              "notes": {
+                "type": "integer"
+              },
+              "operation": {
+                "type": "string"
+              },
+              "origin": {
+                "type": "string"
+              },
+              "repairs": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "section": {
+                "type": "string"
+              },
+              "statements": {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "track": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "track",
+              "section",
+              "bar",
+              "origin",
+              "operation",
+              "notes"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "steps",
+        "notes"
+      ],
+      "type": "object"
     }
   },
   "required": [
@@ -12116,7 +12645,16 @@ Output schema (`result`):
     "build_match",
     "expected",
     "outcome",
-    "mismatches"
+    "mismatches",
+    "identities",
+    "build_differences",
+    "transform_trace",
+    "seed_scope",
+    "model_request",
+    "plan_record",
+    "recorded_plan_reproduction",
+    "hosted_variability",
+    "seed_distribution"
   ],
   "type": "object"
 }
@@ -13306,7 +13844,6 @@ Examples:
 
 - `studio theory check --input {song} --rules all --json` -> exit 0: every theory checker's report for the song (voice, metric, cadence)
 - `studio theory check --input {song} --rules vl.parallel_fifths,cad.type --json` -> exit 0: only the parallel-fifths rule and the cadence checker
-- `studio theory check --input {song} --details --style power_chords --json` -> exit 0: the reports and the details view; parallels between one part's power chords are listed as intended
 - `studio theory check --input {song} --rules vl.no_such_rule --json` -> exit 2: an unknown rule id is refused with studio.usage.rules
 - `studio theory check --notes {outdir}/missing.notes.json --rules vl.range --json` -> exit 3: a note list (mg.theory.notes/1) is checked with its declared ranges; a missing file is studio.io.notes
 
@@ -13321,10 +13858,6 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
-    },
-    "details": {
-      "description": "adds the details view of a song: lines inside polyphonic parts, intended parallels, part pairs, leading tones by key",
-      "type": "boolean"
     },
     "humanize": {
       "description": "require the unhumanised realisation (an MGL plan input); a recorded input is refused",
@@ -13344,14 +13877,6 @@ Parameter schema:
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
-    },
-    "style": {
-      "description": "with --details: power_chords lists the parallels between one part's power chords as intended, apart from the findings (default none)",
-      "enum": [
-        "none",
-        "power_chords"
-      ],
-      "type": "string"
     }
   },
   "type": "object"
@@ -13363,10 +13888,6 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "details": {
-      "description": "only with --details: mg.theory.voice_details/1 (split_parts, voice, intended, pairs, leading_tone), or {error} when the song cannot be read as voices; the outcome does not depend on it",
-      "type": "object"
-    },
     "families": {
       "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes); a family is {error: {code, message}} when its checker refuses and {not_applicable: {reason}} when it cannot read the input; families with no selected rule are omitted",
       "type": "object"
@@ -13447,8 +13968,6 @@ key estimate with a chosen mode, profile and bass weight (MG-736 key module)
 Examples:
 
 - `studio theory key --input {song} --mode notes_only --profile temperley --json` -> exit 0: the key estimated from the notes only with the Temperley profile
-- `studio theory key --input {song} --bars 1-2 --json` -> exit 0: the key of two bars with its evidence, its closest rival and the state of its mode
-- `studio theory key --input {song} --sections --json` -> exit 0: the key of each section, with its chords named in that key
 - `studio theory key --input {song} --profile as --json` -> exit 2: the as profile is not verified (MG-876) and is refused with key.unknown_option
 - `studio theory key --input {song} --bass-weight 0 --json` -> exit 2: a bass weight that is not a number > 0 is refused with key.invalid_option
 - `studio theory key --batch --inputs {outdir}/list.json --estimator as --json` -> exit 2: the batch refuses the as estimator with key.unknown_option before reading the list
@@ -13460,12 +13979,6 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
-    "bars": {
-      "description": "adds the key of these bars from their notes alone, with its evidence: a bar or a range such as 5-8",
-      "maxLength": 16,
-      "minLength": 1,
-      "type": "string"
-    },
     "bass_weight": {
       "description": "multiplier of bass-role notes, a number > 0 (default 2)",
       "maxLength": 32,
@@ -13505,10 +14018,6 @@ Parameter schema:
       "maxLength": 32,
       "minLength": 1,
       "type": "string"
-    },
-    "sections": {
-      "description": "adds the key of each section from its notes alone, with the section's chords named in that key",
-      "type": "boolean"
     }
   },
   "type": "object"
@@ -13544,10 +14053,6 @@ Output schema (`result`):
       ],
       "type": "string"
     },
-    "phrase": {
-      "description": "with --bars: mg.key_phrase/1 (first_bar, last_bar, key, best, major_third, minor_third, mode major | minor | unresolved | undefined, mode_reason, declared, accuracy not_measured, text)",
-      "type": "object"
-    },
     "rows": {
       "description": "with --batch: per input id, file, exit, outcome, key, tied, tied_keys, acceptable_hit, error",
       "items": {
@@ -13560,13 +14065,6 @@ Output schema (`result`):
         "mg.studio.theory_key/1"
       ],
       "type": "string"
-    },
-    "sections": {
-      "description": "with --sections: the same fields per section, plus section and chords (bar, symbol, name)",
-      "items": {
-        "type": "object"
-      },
-      "type": "array"
     }
   },
   "required": [
@@ -13961,6 +14459,103 @@ Output schema (`result`):
     "note",
     "shared",
     "shared_truncated"
+  ],
+  "type": "object"
+}
+```
+
+## studio melody recurrence
+
+how often the themes and the hook come back, read from the notes and not from tags (MG-3831)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `repeated`, `not_repeated`, `unknown`
+
+Examples:
+
+- `studio melody recurrence --input {song} --json` -> exit 0: where the themes and the hook come back, read from the notes, and whether any figure repeats
+- `studio melody recurrence --input {song} --params {"min_notes":2} --json` -> exit 2: an unknown parameter is refused (studio.usage.params)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "declared_hook": {
+      "description": "source (marked, theme_named_hook, first_theme, none), state (measured, not_declared, mark_empty, not_played), theme or mark, places, sections_with_hook, recurrence, return_match, distinctiveness (null when it cannot be measured)",
+      "type": "object"
+    },
+    "figures": {
+      "items": {
+        "description": "track, track_name, notes (5 to 16), places (two or more); at most 32",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "figures_total": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "repeated",
+        "not_repeated",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.hook_recurrence/1"
+      ],
+      "type": "string"
+    },
+    "sections": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "themes": {
+      "items": {
+        "description": "every recorded theme: theme, theme_notes, checkable, reason, places [{track, track_name, bar, position, start, end, section, semitones or moved_in_scale, tagged, note_ids}], sections_with_theme, realised_interval_recurrence (share of sections that play it, tagged or not)",
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "sections",
+    "themes",
+    "declared_hook",
+    "outcome",
+    "figures",
+    "figures_total",
+    "note"
   ],
   "type": "object"
 }
@@ -15206,6 +15801,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "guard_pad_bass": {
+      "description": "--guard-pad-bass: repair a stuck pad or bass line of the finished song and list each repair; stored with the song (give it with the call that reaches generate)",
+      "type": "boolean"
+    },
     "lane": {
       "description": "--lane offline: run the offline stages only and list the skipped provider stages; a provider other than offline, or another value, exits 2 (studio.usage.lane)",
       "maxLength": 16,
@@ -15383,6 +15982,13 @@ Output schema (`result`):
     },
     "output": {
       "type": "object"
+    },
+    "pad_bass_repairs": {
+      "description": "with --guard-pad-bass, once the song is made: track, section, engine, start_bar, bars, reasons and what is left",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "plan": {
       "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...; no flag is no proof of a good song) and repair (failed checks, changed and dropped statements) when there are any",
@@ -17470,10 +18076,6 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
-    "counterexamples": {
-      "description": "also send every problem as a typed counterexample, hard or soft, and the statements to keep",
-      "type": "boolean"
-    },
     "info": {
       "description": "information level: code, locator, hint or fix (default fix)",
       "maxLength": 16,
@@ -17502,17 +18104,8 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "changed_kept": {
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
-    },
     "cost_usd": {
       "type": "number"
-    },
-    "counterexamples": {
-      "type": "object"
     },
     "errors_after": {
       "type": "integer"

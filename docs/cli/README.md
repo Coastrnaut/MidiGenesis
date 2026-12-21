@@ -35,9 +35,9 @@ rule. `--help` may be given more than once. Only these options are repeatable, a
 - `midigenesis factory parity`: `--catalogue` starts a group, and `--status`, `--profile`, `--overrides`, `--reason-map`
   and `--prints` belong to the group they follow.
 
-## Read-only song measures (MG-1647, MG-1648, MG-1649)
+## Read-only song measures (MG-1647, MG-1648, MG-1649, MG-3831)
 
-Three studio commands describe a song's notes and change nothing (`--project DIR [--branch B]` or `--input SONG.mid`):
+Four studio commands describe a song's notes and change nothing (`--project DIR [--branch B]` or `--input SONG.mid`):
 
 - `studio melody expectancy [--track N]`: the MG-225 expectancy of every melody note (the highest note at each start of
   the lead track, or of track N). Each note lists exactly the inputs the model reads (`pitch_before_previous`,
@@ -46,6 +46,11 @@ Three studio commands describe a song's notes and change nothing (`--project DIR
   not a perceptual measurement.
 - `studio melody motifs [--track N]`: literal repeats (same pitches and timing) of 4 to 8 melody notes in each pitched
   part, tagged or not. A figure played three or more times back to back is listed under `ostinatos` and never as a motif.
+- `studio melody recurrence`: where the recorded themes and the hook come back, read from the notes; a tag is named but
+  never counted. A return in another place of the scale or moved by any number of semitones counts, and so does one at
+  half or double speed. The hook is the one marked with `studio edit hook`, else the theme with "hook" in its name, else
+  the first theme. A song without themes, for example an imported file, is `repeated`, `not_repeated` or (fewer than ten
+  notes in every part) `unknown`. The metrics that feed scores do not change.
 - `studio song dead-sections`: whole bars where no unmuted part sounds, as advisory `song.dead_section` findings in the
   shared findings form. A lead rest while the band plays is not dead.
 
@@ -2295,7 +2300,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `harmonize FILE.mgproj\|FILE.mid --melody NAME [--grammar pop\|classical\|jazz\|trance\|ambient\|modal] [--name TRACK] [--no-split] --out FILE.mgproj\|FILE.mid` | Writes chords under a melody track, from its first bar to its last only: every chord outside those bars, every locked chord, the chords of locked sections and of chord region locks stay (a chord crossing the range keeps its part outside). Adds a Chords-role track (default `Harmony`) playing the new chords. Each bar (or half bar) gets the grammar chord holding most strong-beat notes; a played note within a 32nd note of a strong beat counts. Prints the bars, the strong-beat share (`none_found` when no note falls on a strong beat), the tolerance, the chords replaced and the progression; notes name an assumed key (a file without a key signature) and tracks still playing the old chords. Refused: an empty or drum melody, a taken name, no free melodic channel, an unknown grammar (exit 5). Key changes are not followed yet. |
 | `restyle FILE.mgproj\|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj\|FILE.mid` | Restyles bars A-B (from 1) of one pitched track with seeded ornament, passing-tone, neighbour, syncopation and octave amounts (0..1). Only those bars change, and the motif relations between them stay: a bar that repeated or sequenced the bar before it (same rhythm, every pitch by the same scale steps) is rebuilt from the restyled bar before it, keeping its own velocities. With every amount 0 the notes come back exactly; held notes keep their length; a note the variation would push out of its bar is kept as it was. Prints the relations kept; a note names an assumed key. Refused: bars before 1, reversed or past the end of the song, a locked section in the bars, an amount outside 0..1, a drum track, a locked track or note, an unknown track (exit 5); malformed numbers (exit 2). |
 | `shape FILE.mgproj\|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj\|FILE.mid` | Shapes one track with an expression strategy (`ex_*`): velocity, timing, duration and articulation change, pitches never do. Opt-in: `--tempo-map` adds the strategy's tempo map (ritardando and rubato only), `--pedal` a sustain-pedal change at every chord, `--expression` a CC11 (controller 11, expression) curve from the shaped velocities. The input file is not changed; `--out` naming it is refused (exit 2). |
-| `song-from-source SOURCE.mgproj\|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj\|FILE.mid` | Builds a song from an 8-bar source and a section plan (JSON `sections` with label, type, bars, energy, roles, carries_source and transition_in `none`, `fill` or `pickup`; `"channels": "repeat"` allows more than 15 melodic tracks, which then share channels, for a DAW). `--no-transitions` leaves out every planned fill and pickup and changes no other note. `--out` naming the source or the plan is refused (exit 2). For an x/8 source the plan may give `"additive_groups": [3, 2, 2]` (the drum grouping) and `"hats_per_unit": 1..4` (hats per eighth; another metre refuses it). The new song does not carry over the locks of its source: it has other sections and bars. |
+| `song-from-source SOURCE.mgproj\|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] [--guard-pad-bass [--one-note-riff ROLE,ROLE]] --out FILE.mgproj\|FILE.mid` | Builds a song from an 8-bar source and a section plan (JSON `sections` with label, type, bars, energy, roles, carries_source and transition_in `none`, `fill` or `pickup`; `"channels": "repeat"` allows more than 15 melodic tracks, which then share channels, for a DAW). `--no-transitions` leaves out every planned fill and pickup and changes no other note. `--out` naming the source or the plan is refused (exit 2). For an x/8 source the plan may give `"additive_groups": [3, 2, 2]` (the drum grouping) and `"hats_per_unit": 1..4` (hats per eighth; another metre refuses it). The new song does not carry over the locks of its source: it has other sections and bars. |
 | `validate FILE.mid\|FILE.musicxml [--lenient]` | Checks a MIDI file or a score; it does not list mistakes in the notation of a score, `score-check` does. Warnings describe the material and do not fail the command |
 | `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones; `--brief` compares the genre an MGL plan states with the genre of the brief |
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
@@ -2314,7 +2319,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `presets [--search TEXT] [--meter N/D]` | Genre profiles accepted by `generate --preset`; the last line is the total. `--search` looks in ids, names and prompt words, whatever the spelling ("Lo-Fi", "lo fi" and "lofi" are the same); `--meter 3/4` lists only profiles in that metre |
 | `aliases [--resolve TEXT]` | Prompt words that select a preset; the last line is the total |
 | `strategies ...`, `preview ID ...` | Browse and try generator strategies ([below](#generator-strategies)) |
-| `pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]` | Runs a generator pipeline |
+| `pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--guard-pad-bass [--one-note-riff ROLE,ROLE]] [--json]` | Runs a generator pipeline. `--guard-pad-bass` (or `"guardPadBass": true` in the file) repairs a stuck pad or bass line and names each repair |
 | `mgl validate\|format\|compile\|inspect\|revision\|patch\|decompile\|registers\|fix-preview ...` | MGL tools; run `midigenesis mgl` for their usage ([MGL](../mgl/README.md)) |
 | `judge flip ...` | Run `midigenesis judge` for its usage |
 | `listen package\|rank ...` | Blind A/B listening loop; run `midigenesis listen` for its usage |
@@ -2978,7 +2983,8 @@ person's explicit action (`branch promote --branch NAME --promote ...`); `branch
 the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). `plan apply --mgl FILE [--seed N]` checks the
 plan (parse 4, validation or lint error 5, located diagnostics in `result`), compiles it through the studio compile
 path and commits it against `--base-revision`; music that did not come from the current plan is replaced only with
-`--replace` (`ws.plan.replace`, exit 7); `--plan-audit-id N` names the provider audit row of the exchange that wrote
+`--replace` (`ws.plan.replace`, exit 7); `--guard-pad-bass` repairs a stuck pad or bass line, lists each repair in
+`pad_bass_repairs` and is stored with the song, so later versions keep it; `--plan-audit-id N` names the provider audit row of the exchange that wrote
 the plan, and the version then records its model label and id (`plan_model`, `plan_audit_id` in `revision show` and
 `history search`; an unknown, failed or model-less row is refused with `ws.plan.audit`). `plan lint` needs no song; `plan diff` prints the change by track and section
 without writing. `edit apply --ops FILE` applies up to 512 note operations (add, remove, modify, move, quantize,
@@ -2987,7 +2993,16 @@ lists the changed note ids; `lock add|remove --kind track|section|region|note|ch
 `lock_change` version, and a command line clears a lock only with `--allow-lock-override`; when two sections share a name, `--section "Chorus, bar 13"` names one of them (bars from 1) and the bare name is refused with a list of both. A change that would let locked bars be heard with another tempo, metre, key or controller value is refused in every workspace command; undo, redo and restore never are. `reproduce --mgl FILE --seed N`
 re-realises a recorded plan as `midigenesis mgl compile --out` does and compares the SMF with `--recorded FILE.mid` (per
 track) and/or `--expect-sha256 H` (`result.outcome` reproduced, not_reproduced or not_compared); without `--mgl` it
-replays the song's attached plan with its stored seed against the stored music and labels the recording build. For provider state the groups are `provider list|show|select|send`, `consent show|record` and `budget show|check|set` (offline by default;
+replays the song's attached plan with its stored seed against the stored music and labels the recording build. Its report gives
+three separate answers under `identities`: `output` (are the notes the same), `replay` (was it a fair replay: plan, seed,
+settings, build and lineage, each met, failed or unknown) and `invocation` (does this program give the same bytes twice).
+`build_differences` names every value in which another build differs; `transform_trace` lists for each part and section where
+the notes come from and what was done to them; `seed_scope` says what the seed covers and what it does not. `model_request` (the request to the
+model that wrote the plan, or not recorded) and `plan_record` are two records. `--other-plan FILE` (up to 16 times) compares other recorded
+plans under the same seed, settings and build as `hosted_variability`, apart from `recorded_plan_reproduction`; the files are taken as
+given and nothing is sent. `--seeds N` (1 to 64, default 8) gives `seed_distribution`: how far this one plan varies with the seed, which
+does not estimate how far a model varies. `--archive FILE.mgarchive` checks every archived version against the song and names each
+difference under `lineage`; without it only the song's own chain is checked. For provider state the groups are `provider list|show|select|send`, `consent show|record` and `budget show|check|set` (offline by default;
 only the in-process mock and replay providers; see [provider state](#reference-provider-state-from-the-command-line)); for tool safety they are
 `toolsafety audit` (census of every tool an agent can reach and of the role subsets), `toolsafety limits`
 (loop, per-turn, invalid-input, quota and budget limit probes over scripted mock models) and `toolsafety inject --arm
@@ -3259,6 +3274,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio plan apply` | check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not from the current plan) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-apply) |
 | `studio edit apply` | apply the note edit operations of --ops FILE (add, remove, modify, move, quantize, transpose by note id; at most 512) as one version with the piano roll's rules (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-edit-apply) |
 | `studio edit tuning` | set how low the bass and the guitars of the song may play (--tuning drop_d, drop_c_sharp, drop_c or standard) as one version; no note changes (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-edit-tuning) |
+| `studio edit hook` | mark bars of one part as the hook of the song (--track ID --start-bar N --end-bar N, bars from 0, end not included) or remove the mark (--clear) as one version; no note changes (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-edit-hook) |
 | `studio lock list` | locked tracks, sections, notes, chords and region locks of the head or --revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-list) |
 | `studio lock add` | lock a track (--track ID), section (--section LABEL), region (--kind region [--scope section, track, chord, note or range] with --section LABEL or --start-bar A --end-bar B [--tracks IDS], --reason TEXT, as the Region Lock panel), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-add) |
 | `studio lock remove` | unlock a track, section, region lock (--lock ID), notes or chord as one lock_change version; a command line clears a lock only with --allow-lock-override | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-remove) |
@@ -3295,6 +3311,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio song status` | the step a headless song flow reached, its plan and draft head (read-only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-status) |
 | `studio melody expectancy` | the MG-225 expectancy of every melody note with exactly the inputs the model reads (MG-1647) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-melody-expectancy) |
 | `studio melody motifs` | literal repeats of 4 to 8 melody notes per pitched part; ostinatos listed apart (MG-1648) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-melody-motifs) |
+| `studio melody recurrence` | where the themes and the hook come back, read from the notes and not from tags; whether an untagged song repeats a figure (MG-3831) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-melody-recurrence) |
 | `studio song dead-sections` | whole bars where no unmuted part sounds, as advisory song.dead_section findings (MG-1649) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-dead-sections) |
 | `studio song completeness` | every planned part and section has notes, a planned rest, or a gap with the reason (MG-3039) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-completeness) |
 | `studio song sections` | each section with its label and the bar where the notes really change, or unknown (MG-2992) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-sections) |

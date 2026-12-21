@@ -36,6 +36,13 @@ namespace mg::gui {
 
 namespace {
 
+// MG-1544: what the pad and bass guard repaired, one sentence each; empty without the guard.
+QString repairedLines(const std::vector<gen::PadBassRepair>& repairs) {
+    QString text;
+    for (const auto& r : repairs) text += QStringLiteral(" ") + QString::fromStdString(gen::padBassRepairText(r)) + QStringLiteral(".");
+    return text;
+}
+
 // MG-3546 amendment 001: a sentence when instruments share a channel of the MIDI file, else "".
 QString sharedChannels(const Composition& song) {
     const std::string text = exporter::channelConflictText(song);
@@ -534,13 +541,17 @@ bool MglEditorPanel::applyPlan() {
         std::size_t notes = 0;
         for (const auto& t : doc_->comp().tracks) notes += t.notes.size();
         setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s); the plan is attached. Edit > Undo reverts.")
-                      .arg(seed()).arg(doc_->comp().tracks.size()).arg(notes) + sharedChannels(doc_->comp()));
+                      .arg(seed()).arg(doc_->comp().tracks.size()).arg(notes) + sharedChannels(doc_->comp()) +
+                  repairedLines(doc_->padBassRepairs()));
         emit applied();
         return true;
     }
     mgl::CompileOptions o;
     o.seed = seed();
     o.base = base;  // locks present: the compiler keeps them exactly or refuses
+    const gen::PadBassGuard guard = gen::padBassGuardFor(&doc_->comp(), doc_->padBassGuard(), {});  // MG-1544
+    o.guardPadBass = guard.on;
+    o.oneNoteRiff = guard.oneNoteRiff;
     auto res = mgl::compile(*c.document, o);
     if (!res.ok()) {
         showDiagnostics(res.diagnostics);
@@ -555,7 +566,7 @@ bool MglEditorPanel::applyPlan() {
     }
     std::size_t notes = 0;
     for (const auto& t : next.tracks) notes += t.notes.size();
-    setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s). Edit > Undo reverts.").arg(seed()).arg(next.tracks.size()).arg(notes) + sharedChannels(next));
+    setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s). Edit > Undo reverts.").arg(seed()).arg(next.tracks.size()).arg(notes) + sharedChannels(next) + repairedLines(res.padBassRepairs));
     emit applied();
     return true;
 }
