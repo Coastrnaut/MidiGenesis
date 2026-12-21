@@ -578,6 +578,8 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     ctx.timeMap = c.timeMap;
     ctx.key = c.key;
     ctx.chords = c.chords;
+    ctx.arpMajorThird = options.soundRules < 2;  // MG-3487
+    bool newSoundRules = false;                   // MG-3487: a rule of sound rules 2 was at work
     std::vector<Cell> cells;
     std::vector<bool> hasMaterial(doc.tracks.size(), false);
     const std::vector<CadencePoint> cadences = cadencePoints(doc, harm.spans);  // research mismatch item 14
@@ -721,6 +723,14 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                                                       run.fallback->stage});  // MG-2605
             } else if (familyPick || options.engineFamily == gen::EngineFamily::Declared) {
                 ++out.familyCounts.ownEngine;
+            }
+            // MG-3487: name each arpeggio cell that plays the minor third of the key where no chord sounds.
+            if (auto wrote = reg.info(out1.origin); wrote.ok() && wrote.value().category == "arpeggio" && gen::arpFallbackThird(ctx) == 3 &&
+                std::any_of(run.notes.begin(), run.notes.end(), [&](const Note& n) { return ctx.chordAt(n.start) == nullptr; })) {
+                newSoundRules = true;
+                note(ds, "mgl.compile.sound_rules",
+                     "track " + at.name + " in section " + sec.name + ": no chord sounds under part of the arpeggio, so it plays the minor third of the key (sound rules 1 played the major third)",
+                     tpath, ts.loc, "add a HARMONY to choose the chords, or compile with --sound-rules 1 for the earlier notes");
             }
             for (Note n : run.notes) {
                 if (n.start < s0 || n.start >= s1) { ++clipped; continue; }
@@ -1218,6 +1228,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
     // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
+    if (newSoundRules) c.metadata[kSoundRulesMetadata] = "2";  // MG-3487
     if (options.songTheme) c.metadata["mgl.theme_stream"] = "song";  // MG-1474
     if (voicingHeard) c.metadata[kVoicingMetadataKey] = "heard";  // MG-1518
     else c.metadata.erase(kVoicingMetadataKey);
