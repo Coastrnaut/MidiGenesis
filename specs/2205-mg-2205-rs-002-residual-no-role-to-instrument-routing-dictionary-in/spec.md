@@ -62,7 +62,9 @@ the report says which tracks changed.
 - The file has a role the song does not have: kept and ignored (one template serves many songs).
 - A channel outside 1..16, a program outside 1..128, an unknown role, a duplicate role, a wrong schema, or a file over
   256 KiB: refused with the entry named; nothing written.
-- Drums: the generated entry is channel 10; the musician may change it.
+- Drums: the generated entry takes the drum track's channel (channel 10 in generated songs); the musician may change it.
+- More than one port (`--ports`): the dictionary's channel applies on whichever port the plan puts the lane; only a
+  changed channel counts as a move.
 - Two roles on one channel with different programs: refused (see Clarifications).
 
 ## Requirements *(mandatory)*
