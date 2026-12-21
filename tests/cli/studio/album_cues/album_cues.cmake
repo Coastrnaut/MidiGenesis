@@ -188,6 +188,13 @@ endforeach()
 run("${WS}" _t 2 studio album transition --project "${P}" --from 1 --tail 0 --out "${WORK}/tr2" --overwrite --json)
 expect("${_t}" "studio.usage.window" "--tail 0" error code)
 
+# An output folder inside the project is refused by both commands.
+file(MAKE_DIRECTORY "${P}/inside")
+run("${WS}" _r 7 studio album cue-sheet --project "${P}" --out "${P}/inside" --json)
+expect("${_r}" "studio.output.inside_project" "cue sheet inside the project" error code)
+run("${WS}" _r 7 studio album transition --project "${P}" --from 1 --out "${P}/inside" --json)
+expect("${_r}" "studio.output.inside_project" "transition inside the project" error code)
+
 # Both commands only read: the album revision is the same.
 file(MAKE_DIRECTORY "${WORK}/cues4")
 run("${WS}" _r 0 studio album cue-sheet --project "${P}" --out "${WORK}/cues4" --json)

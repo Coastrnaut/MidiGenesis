@@ -19,3 +19,5 @@ start_seconds, length_seconds, gap_seconds}], "total_seconds", "length_rule": "l
 "second_part_starts_at", "notes": {"from", "to"}, "channels": [{track, channel, program, program_resent}], "files": [...]}`.
 
 Validation: tail and head in (0, 600], gap in [0, 600], `--from` in 1..tracks-1, every track has a song version.
+
+Muted tracks and tracks with no note inside their window are not part of the transition preview.

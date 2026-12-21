@@ -16,3 +16,4 @@
   (5), and the output and album refusals above.
 
 Both are read-only toward the workspace, offline, deterministic, and listed in the studio catalogue.
+- The transition preview leaves out muted tracks: it plays what the song plays. Tracks with no note in their window are left out too.
