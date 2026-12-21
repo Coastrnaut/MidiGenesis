@@ -317,7 +317,7 @@ void TestFsdSameCall::planFeedback() {
         QCOMPARE(run(mock(out, "plan_feedback", "window_ok", QString::fromStdString("keys:" + w_.first.key), 1) +
                      QStringList{"--tool-turns", "3", "--dry-run", "yes"}),
                  0);
-        const Json dry = readJson(out + "/dry_run.json");
+        const Json dry = readJson(out + "/dry-run.json");
         QCOMPARE(dry["iteration_bound"].asInt(), std::int64_t(3));
         QCOMPARE(dry["cells"].asArray().size(), std::size_t(1));
         QCOMPARE(dry["cells"].asArray().front()["requests"].asInt(), std::int64_t(6));
