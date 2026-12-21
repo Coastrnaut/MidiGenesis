@@ -108,7 +108,7 @@ Counts are reported per kind and never summed.
 | `memory.check` | Check a question against the title memory (9A) | read_only | catalog.read | parent_midi_sha256, parent_source_sha256, question | attempt, evidence_sha256, follow_up, observation, title |
 | `metrics.catalog` | Browse the metric catalog | read_only | catalog.read | - | family, kind, limit, offset |
 | `metrics.styles` | List interpretation styles | read_only | catalog.read | - | - |
-| `mgl.compile_candidate` | Compile MGL text into a candidate | candidate_write | candidate.write, score.read | source | base_revision, project_id, reason, seed, session_id |
+| `mgl.compile_candidate` | Compile MGL text into a candidate | candidate_write | candidate.write, score.read | source | base_revision, guard_pad_bass, project_id, reason, seed, session_id |
 | `mgl.format` | Format an MGL plan canonically | read_only | mgl.read | source | form |
 | `mgl.grammar` | MGL grammar and diagnostic codes | read_only | mgl.read | - | code |
 | `mgl.lint` | Lint an MGL plan before compiling | read_only | mgl.read | source | - |
@@ -133,7 +133,7 @@ Counts are reported per kind and never summed.
 | `score.summary` | Summarize a score | read_only | score.read, workspace.session | project_id, session_id | candidate_id |
 | `workspace.close_session` | Close a workspace session | candidate_write | workspace.session | session_id | - |
 | `workspace.commit_song` | Commit a proposed revision | candidate_write | workspace.session, candidate.write | base_revision, proposal_id, session_id, song_id | - |
-| `workspace.create_song` | Create a song from an MGL plan | candidate_write | workspace.session, candidate.write | mgl, session_id, title | - |
+| `workspace.create_song` | Create a song from an MGL plan | candidate_write | workspace.session, candidate.write | mgl, session_id, title | guard_pad_bass |
 | `workspace.list_projects` | List workspace projects | read_only | workspace.session | session_id | - |
 | `workspace.open_project` | Open a project read-only | read_only | workspace.session, score.read | project_id, session_id | - |
 | `workspace.open_session` | Open a workspace session | candidate_write | workspace.session | - | - |

@@ -34,7 +34,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Arrange:  | 15 |
 | In Create:  | 26 |
 | In Edit:  | 12 |
-| In Header:  | 68 |
+| In Header:  | 71 |
 | In Review:  | 42 |
 | In Start:  | 21 |
 | Panels > AI roles | 7 |
