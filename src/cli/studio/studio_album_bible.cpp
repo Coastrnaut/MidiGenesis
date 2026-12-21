@@ -10,7 +10,9 @@
 #include "studio_core.h"
 #include "studio_provider.h"
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/workspace/album_bible_call.h"
+#include "midigenesis/workspace/commands.h"
 
 namespace mg::studio {
 
