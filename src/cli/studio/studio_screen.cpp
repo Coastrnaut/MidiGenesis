@@ -120,7 +120,7 @@ Result<Json> cmdScreen(Invocation& inv) {
     analysis::ScreenOptions options;
     if (!inv.params["mode"].isNull()) {  // MG-1241
         const auto mode = analysis::screenModeFromName(inv.params["mode"].asString());
-        if (!mode) return Result<Json>::fail("studio.usage.mode", "--mode must be top or all_voice");
+        if (!mode) return Result<Json>::fail("studio.usage.mode", "--mode must be top, all_voice or combined");
         options.mode = *mode;
     }
     auto loaded = loadManifest(refs.asString());
@@ -153,12 +153,16 @@ CatalogInfo screenCatalog() {
         "threshold": {"type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[0-9.]+$",
                       "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)"},
         "mode": {"type": "string", "minLength": 1, "maxLength": 16,
-                 "description": "top (default: the top-line screen) or all_voice (also interval and contour over every voice line)"}}})js");
+                 "description": "top (default: the top-line screen), all_voice (also interval and contour over every voice line) or combined (all tracks read together; a hit needs a passage of the stated minimum span)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "kind", "statement", "disclaimer", "detector", "threshold",
         "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode", "weighting", "run_rule"], "properties": {
         "run_rule": {"type": "object", "description": "absolute shared-run rule: min_notes, min_beats, exact, rule, version; every match carries shared_run {notes, beats} and run_hit, and passage {located, song and reference spans: track, start_tick, end_tick, bars [first, last]} or {located false, reason}"},
         "weighting": {"type": "object", "description": "status (weighted | absent), rule, pieces, background, or reason when absent"},
-        "mode": {"type": "string", "enum": ["top", "all_voice"]},
+        "mode": {"type": "string", "enum": ["top", "all_voice", "combined"]},
+        "outcome_rule": {"type": "string", "description": "combined: when the outcome is a hit"},
+        "spans": {"type": "object", "description": "combined: version, lines, minimum {notes, beats, pitches}, tolerance, entries [{source, song and reference places: tracks, voice, start_tick, end_tick, bars [first, last]; notes_equal, notes_changed, transposition, beats}], dropped, short_matches, longest_short"},
+        "within_song_reuse": {"type": "object", "description": "combined: note, entries [{first, again: places; notes_equal, notes_changed, transposition, beats}], dropped; never a hit"},
+        "baseline": {"type": "object", "description": "combined: piano-roll similarity for comparison: name, version, rule, status, entries [{source, similarity, transposition, offset_beats}]; never changes the outcome"},
         "representations": {"type": "array", "items": {"type": "object", "description": "all_voice: source, representation, rhythm, transposition, n, version, voices, known, reference_size, shared, containment, hit"}},
         "representation_hits": {"type": "array", "items": {"type": "string"}},
         "schema": {"type": "string", "enum": ["midigenesis.originality_screen/1"]},
@@ -190,7 +194,7 @@ Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::stri
 }
 
 void addScreenCommand(Registry& r) {
-    CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice] --score FILE)",
+    CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice|combined] --score FILE)",
                    nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdScreen};
     row.catalog = screenCatalog();
     r.add(std::move(row));

@@ -13,6 +13,7 @@
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/motif_search.h"
+#include "midigenesis/analysis/originality_spans.h"
 #include "midigenesis/analysis/similarity_representations.h"
 
 namespace mg::analysis {
@@ -59,7 +60,7 @@ Json detectorJson() {
     return d;
 }
 
-// MG-1241: the reference song the all_voice mode screens: the source's song when known, else one track per line.
+// MG-1241: the reference song the all_voice and combined modes screen: the source's song when known, else one track per line.
 Composition referenceSong(const ScreenSource& s) {
     if (s.score) return *s.score;
     Composition c;
@@ -200,11 +201,14 @@ VoiceLoc longestIntervalRun(const std::vector<Note>& song, const std::vector<Not
 }
 }  // namespace
 
-const char* screenModeName(ScreenMode m) { return m == ScreenMode::AllVoice ? "all_voice" : "top"; }
+const char* screenModeName(ScreenMode m) {
+    return m == ScreenMode::AllVoice ? "all_voice" : m == ScreenMode::Combined ? "combined" : "top";
+}
 
 std::optional<ScreenMode> screenModeFromName(std::string_view name) {
     if (name == "top") return ScreenMode::Top;
     if (name == "all_voice") return ScreenMode::AllVoice;
+    if (name == "combined") return ScreenMode::Combined;
     return std::nullopt;
 }
 
@@ -383,6 +387,16 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         if (a.overlap != b.overlap) return a.overlap > b.overlap;
         return std::tie(a.source, a.refTrack, a.track) < std::tie(b.source, b.refTrack, b.track);
     });
+    // MG-3806: the combined mode and the baseline read whole songs.
+    const bool combined = options.mode == ScreenMode::Combined;
+    std::vector<Composition> wholeSongs;
+    std::vector<SpanReference> spanRefs;
+    if (combined || options.baseline) {
+        for (const auto& s : sources) wholeSongs.push_back(referenceSong(s));
+        for (std::size_t i = 0; i < sources.size(); ++i) spanRefs.push_back({sources[i].label, &wholeSongs[i]});
+    }
+    SpanReport spans;
+    if (combined) spans = findSpans(candidate, spanRefs);
     Json matches = Json::array();
     for (const auto& row : rows) {
         Json m = Json::object();
@@ -412,6 +426,11 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
             passage["reason"] = "no exact shared run";
         }
         m["passage"] = std::move(passage);
+        if (combined && (m["hit"].asBool() || m["run_hit"].asBool()) && !spans.hits.count({row.sourceIndex, row.track})) {
+            m["hit"] = false;
+            m["run_hit"] = false;
+            m["below_minimum_span"] = true;
+        }
         matches.push(std::move(m));
     }
     r["matches"] = std::move(matches);
@@ -556,6 +575,13 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         r["representation_hits"] = std::move(names);
         hit = hit || !hitNames.empty();
     }
+    if (combined) {
+        hit = spans.hit();
+        r["outcome_rule"] = "hit only when a passage of a reference reaches the minimum span (spans.minimum)";
+        r["spans"] = std::move(spans.spans);
+        r["within_song_reuse"] = std::move(spans.reuse);
+    }
+    if (combined || options.baseline) r["baseline"] = pianoRollBaseline(candidate, spanRefs);
     r["outcome"] = sources.empty() ? "not_screened" : (hit ? "hit" : "clear");
     return r;
 }

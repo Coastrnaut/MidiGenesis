@@ -56,8 +56,10 @@ struct ScreenSource {
 // MG-1241: screen mode. top (default) = the MG-669 top-line screen unchanged; all_voice = also the MG-743 interval
 // and contour representations over every MG-687 voice line of candidate and reference, one entry per representation.
 // Contract: specs/1241-mg-1241-all-voice-rhythm-invariant-screen-mode/contracts/screen-all-voice.md.
-enum class ScreenMode { Top, AllVoice };
-const char* screenModeName(ScreenMode m);  // top | all_voice
+// MG-3806: combined = all tracks read together, a hit only when a passage reaches the stated minimum span
+// (originality_spans.h). Contract: specs/3806-mg-3806-originality-screen-all-voices-and-spans/contracts/combined-screen.md.
+enum class ScreenMode { Top, AllVoice, Combined };
+const char* screenModeName(ScreenMode m);  // top | all_voice | combined
 std::optional<ScreenMode> screenModeFromName(std::string_view name);
 
 struct ScreenOptions {
@@ -67,6 +69,9 @@ struct ScreenOptions {
     // weighting block says status absent. Contract:
     // specs/1242-mg-1242-commonness-weighted-overlap-in-the-screen-report/contracts/screen-weighting.md.
     std::vector<ScreenSource> background;
+    // MG-3806: add the piano-roll similarity `baseline` to the report (the bundle's originality_screen.json sets it; the
+    // combined mode always has it).
+    bool baseline = false;
 };
 
 // The lines the screen compares: the top line of every pitched track, in track order (tracks without notes skipped).

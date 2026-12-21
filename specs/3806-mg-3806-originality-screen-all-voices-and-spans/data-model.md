@@ -12,7 +12,8 @@
 - **Tolerance**: `changed_in_a_row` 2, `changed_share` 0.25, `seed_notes` 4, `rhythm` "not compared", `added_or_removed`
   "end the passage".
 - **Baseline**: `name` `piano_roll_cosine`, `version` `mg-3806/1`, `rule`, `status` (`computed`, `absent`), `reason` when
-  absent, `entries` [{`source`, `similarity` or `reason`, `transposition`, `song_beat`}].
+  absent, `entries` [{`source`, `similarity` or `reason`, `transposition`, `offset_beats` (from the start of the
+  song to the start of the reference)}].
 
 Rules:
 
