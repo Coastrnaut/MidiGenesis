@@ -27,6 +27,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/workspace/store.h"
 
@@ -74,12 +75,14 @@ std::vector<std::string> feedbackLines(const std::string& request) {
     if (end == std::string::npos || end < from) return {};
     return splitLines(request.substr(from, end - from));
 }
-// The draft of the assistant turn just before the feedback turn.
-std::string feedbackDraft(const std::string& request) {
+// The draft of the assistant turn just before the feedback turn, as the workflow checked it: the recorded request is the
+// one the transport saw, where the privacy layer (MG-611) withholds the song's track names behind aliases, so the names
+// are restored first.
+std::string feedbackDraft(const std::string& request, const Composition& song) {
     const auto fb = request.rfind(std::string("user: ") + kFeedbackHead);
     const auto as = request.rfind("assistant: ", fb);
     if (fb == std::string::npos || as == std::string::npos) return {};
-    return request.substr(as + 11, fb - as - 12);
+    return ai::replaceTrackNames(request.substr(as + 11, fb - as - 12), ai::effectiveTrackAliases(ai::songTrackAliases(song)), true);
 }
 struct Windows {
     Composition reference;
@@ -215,12 +218,20 @@ void TestFsdSameCall::sameCall() {
             // version and scope (the first harmony window runs against the skeleton draft).
             for (const auto& q : r.requests) {
                 if (q.find(std::string("\"task\":\"") + w_.first.key + "\"") == std::string::npos || q.find(kFeedbackHead) == std::string::npos) continue;
-                const auto check = orch::checkWindowDraft(orch::studySkeleton(w_.reference), orch::windowScope(w_.reference, w_.first), feedbackDraft(q));
+                const auto check = orch::checkWindowDraft(orch::studySkeleton(w_.reference), orch::windowScope(w_.reference, w_.first), feedbackDraft(q, orch::studySkeleton(w_.reference)));
                 QVERIFY(!check.accepted);
-                QVERIFY(feedbackLines(q) == check.lines);
+                // the recorded turn is what the transport saw: the same privacy layer (MG-611) every arm's turns pass
+                // through, which withholds track names and replaces path-like text; the workflow's own turn is the
+                // shared check's lines, so the recorded turn equals that turn after the same sanitising
+                ai::StructuredRequest expected;
+                expected.turns = {{"user", orch::planFeedbackTurn(check.lines), {}, {}}};
+                expected.songTracks = ai::songTrackAliases(orch::studySkeleton(w_.reference));
+                const std::string sent = ai::sanitizeRequest(expected, ai::PrivacyPolicy{}).turns.front().text;
+                const auto at = q.rfind(std::string("user: ") + kFeedbackHead);
+                QCOMPARE(QString::fromStdString(q.substr(at + 6, sent.size())), QString::fromStdString(sent));
                 // ... and to the window_check_draft tool's issues for the same draft (the T arm's check tool)
                 const auto probe = mgrv::testing::windowCheckDraftProbe(orch::studySkeleton(w_.reference), w_.first,
-                                                                        orch::windowScope(w_.reference, w_.first), true, feedbackDraft(q));
+                                                                        orch::windowScope(w_.reference, w_.first), true, feedbackDraft(q, orch::studySkeleton(w_.reference)));
                 std::vector<std::string> toolLines;
                 for (const auto& l : Json::parse(probe.output).value()["issues"].asArray()) toolLines.push_back(l.asString());
                 QVERIFY(toolLines == check.lines);
