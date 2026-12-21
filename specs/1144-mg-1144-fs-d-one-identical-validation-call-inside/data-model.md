@@ -4,7 +4,7 @@
 `code` (ingest.*), `path`, `message` (fixed text, never model text).
 
 ## IssueLine (new rendering, FR-003, FR-005)
-- Text: `<code> <path>: <message>[ (<place>)]` (place: contracts/issue-text.md); unparsable draft: the single fixed line `ingest.json: the draft is not valid JSON`.
+- Text: `<code> <path>: <message>`; unparsable draft: the single fixed line `ingest.json: the draft is not valid JSON`.
 - Order: stable byte-order sort by code, then path, then message; cut to `kIssueLineLimit` = 20.
 - Produced only by `formatIngestIssueLines` / `formatUnparsableDraftLine`.
 

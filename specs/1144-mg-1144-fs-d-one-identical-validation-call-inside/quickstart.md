@@ -30,10 +30,8 @@ Cases the test checks (each must hold; each planted negative must fail):
    and P+ feedback turns (SC-004).
 8. Planted negatives (SC-003): arm-specific `draftValidator` for T → fails naming the arm; changed line format →
    hash mismatch; changed feedback sentence → constant mismatch.
-8a. `fullsong.fsd_location`: the request really sent in P+ and T's check result as sent name the place of both wrong notes;
-   P+ also holds the rejected draft (SC-007).
-8b. `fullsong.fsd_record`: outcome and issue lines per draft, equal in the 3 arms, also for an answer that is not JSON; the
-   final song hash does not depend on the rejected drafts (SC-008).
+8a. `fullsong.fsd_record`: outcome and issue lines per draft, equal in the 3 arms, also for an answer that is not JSON; the
+   final song hash does not depend on the rejected drafts (SC-007).
 9. `--variant maybe` and `--check-draft-metric maybe` exit 2 with 0 sends (SC-005); `--check-draft-metric no` gives a
    tool result with only `accepted`, `outcome`, `issues`.
 10. Default run (no new options, P and T): requests and `result.json` equal the recorded pre-feature constants (SC-006).

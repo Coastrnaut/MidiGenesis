@@ -66,10 +66,8 @@ full-song window loop, so the tools study's arms T and P+ see the same validator
    `core.full_song_standalone` (`tests/core_standalone/full_song_check.cpp`) gains the core-only cases of the
    formatter and the P+ loop (gate-built; agents do not build core presets, B6).
 
-**Amendment 2026-12-21 (FR-014, FR-015)**: `formatIngestIssueLines(base, draft, issues)` adds `issueLocation(...)` to each line; it
-reads the entry the path names from the draft, so ingestion and its issues do not change. The route, the P+ turn and
-`window_check_draft` all call it, so the arms cannot differ. `DraftRecord {outcome, lines}` per draft goes from the window's
-own record to `fsd.windows[].checks`. Two new slots: `fullsong.fsd_location`, `fullsong.fsd_record`.
+**Amendment 2026-12-21 (FR-014)**: `DraftRecord {outcome, lines}` per draft goes from the window's own record to
+`fsd.windows[].checks`. New slot: `fullsong.fsd_record`. The musical position in the text is MG-3820, not this feature.
 
 ## Technical Context
 
