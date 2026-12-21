@@ -87,7 +87,9 @@ std::string engineRepairHint(const Json& plan, const EngineCatalog& catalog);
 // using <key> (default of preset <id>)" when the prompt names none (never a silent default).
 // MG-064 tempo fix (RP-164 X8): tempoNote likewise announces the tempo: the stated tempo, or "tempo not stated; using
 // <n> BPM (default of preset <id>)".
-struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; std::string presetNote; std::string keyNote; std::string tempoNote; };
+// MG-2207: unsupportedNote names the prompt words the algorithmic planner ignored (unsupportedWordsNotice below); empty
+// when every word was read or common, and when a model made the plan.
+struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; std::string presetNote; std::string keyNote; std::string tempoNote; std::string unsupportedNote; };
 struct ConstraintSet;
 Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& prompt, int maxAttempts, std::uint64_t seed, FallbackReport* report = nullptr);
 
@@ -179,6 +181,20 @@ std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, co
 // "prompt tempo: accelerando 120 to 128 BPM (stated "120 to 128 bpm")" (MG-2550: tempoEnd is the plan's end tempo) or
 // "notice: tempo not stated; using 128 BPM (default of preset progressive_trance)".
 std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::string& preset, std::optional<double> tempoEnd = std::nullopt);
+// MG-2207: the prompt's words that the compiler above does not support, each once (ASCII case ignored), as first written,
+// in prompt order. A word is a run of letters, digits and bytes >= 0x80, joined by '-', '\'', '.' or '/' between two
+// of them, with a '#' after a letter kept ("F#"). It is unsupported when the compile result reads the same without it
+// (the word blanked with 'x', so its neighbours keep their places) and the word alone reads the same as an empty
+// prompt, unless it is a common word ("a", "the", "with", "song", "bpm", ...) or a word of the matched genre phrase.
+// The reading compared is everything the planner uses: genre and its resolution, tempo with its resolution, key,
+// length, metre, instruments, mood, creativity, complexity and the conflicts. Prompts over kUnsupportedWordLimit words
+// are not checked (empty list; the notice says so).
+inline constexpr std::size_t kUnsupportedWordLimit = 2000;
+std::vector<std::string> unsupportedPromptWords(const std::string& prompt);
+// The notice beside the plan: "" when no word is unsupported, otherwise
+// "notice: unsupported words ignored: \"fast\", \"808\"", or for an over-long prompt
+// "notice: prompt too long to check for unsupported words".
+std::string unsupportedWordsNotice(const std::string& prompt);
 
 // ---------------- MG-065 hierarchical planner ----------------
 // The instrument words that a prompt and `generate --instruments` know, with their parts ("flute" -> Winds).

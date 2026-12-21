@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 #include <optional>
 #include <set>
 #include <sstream>
@@ -597,7 +598,7 @@ Result<Composition> generateRealArm(const std::string& arm, const Prompt& p, std
                 req.turns.push_back({"assistant", text.empty() ? std::string("(no answer text)") : text, {}, {}});
         }
         const std::string mgl = extractMgl(text);
-        PlanCheck pc = checkPlan(mgl, seed, kMaxTurnDiagnostics);
+        PlanCheck pc = checkPlan(mgl, seed, std::numeric_limits<std::size_t>::max());  // MG-3103: the full list
         {  // MG-1255: every checked answer is one turn of the cell record, with its own errors
             TurnRecord t;
             t.turn = attempt + 1;
@@ -618,7 +619,7 @@ Result<Composition> generateRealArm(const std::string& arm, const Prompt& p, std
         lastDiagnostics = pc.diagnostics;
         if (attempt == b.maxRepairs) break;
         std::string msg = "The plan was not accepted by the MGL compiler. Diagnostics:\n";
-        // The repair text is unchanged: it lists the first 20 errors (the turn record keeps up to 100).
+        // The repair text is unchanged: it lists the first 20 errors (the turn record keeps all of them, MG-3103).
         const std::vector<std::string> shown(pc.diagnostics.begin(), pc.diagnostics.begin() + static_cast<std::ptrdiff_t>(std::min<std::size_t>(20, pc.diagnostics.size())));
         for (const auto& d : shown) msg += "- " + d + "\n";
         msg += "Answer again with the complete corrected MGL 1 document only.";
@@ -1045,6 +1046,22 @@ Json timingToJson(const BenchReport& r) {
     return j;
 }
 
+std::vector<std::string> turnRecordDefects(const Cell& c) {
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < c.turns.size(); ++i) {
+        const TurnRecord& t = c.turns[i];
+        const std::string at = "cell " + c.arm + " " + c.promptId + " seed " + std::to_string(c.seed) + " turn " + std::to_string(i + 1) + ": ";
+        if (t.diagnostics.size() != static_cast<std::size_t>(std::max(t.diagnosticCount, 0)) || t.diagnosticCount < 0)
+            out.push_back(at + std::to_string(t.diagnostics.size()) + " diagnostics listed, " + std::to_string(t.diagnosticCount) + " counted");
+        if (t.turn != static_cast<int>(i + 1)) out.push_back(at + "numbered " + std::to_string(t.turn));
+        if (t.kind != (i == 0 ? "first" : "repair")) out.push_back(at + "kind '" + t.kind + "', want '" + (i == 0 ? "first" : "repair") + "'");
+        if (t.accepted && i + 1 != c.turns.size()) out.push_back(at + "accepted, but a later turn follows");
+        if (t.accepted && t.diagnosticCount != 0) out.push_back(at + "accepted with diagnostics");
+        if (!t.accepted && t.diagnosticCount < 1) out.push_back(at + "not accepted and no diagnostics");
+    }
+    return out;
+}
+
 Result<BenchReport> reportFromJson(const Json& j) {
     using R = Result<BenchReport>;
     auto bad = [](const std::string& m) { return R::fail("bench.bad_report", m); };
@@ -1112,6 +1129,8 @@ Result<BenchReport> reportFromJson(const Json& j) {
                 c.turns.push_back(std::move(t));
             }
         }
+        if (const auto defects = turnRecordDefects(c); !defects.empty())  // MG-3103: a cut or broken turn list is refused
+            return R::fail("bench.turns_incomplete", defects.front());
         r.cells.push_back(c);
     }
     if (j["real_run"].isObject()) r.realRun = j["real_run"];
