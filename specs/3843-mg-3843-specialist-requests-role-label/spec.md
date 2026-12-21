@@ -8,6 +8,13 @@
 
 **Input**: User description: "MG-3843: the form, melody, bass, rhythm and orchestrator specialists, run as generation specialists in the AI song session (MG-614), send provider requests with an empty MG-833 role label. Fill the label so the song's provider records and the role run summary (MG-2826) can name the role. AC-1: each specialist's mock request carries its role label; records and the role summary find the request by label; a planted empty label is caught. Mock providers only."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Where does the role run summary read the role from, and may the session's saved outcomes change? → A: The summary keeps reading the session's role outcomes, which already fill an empty role from the step's role; only the request label and the provider record gain the role, so session outcomes, logs and summaries stay byte-identical (lead default, autonomous run).
+- Q: How is "the role summary finds the request by label" proven? → A: A mock that recognises the cut role by the request label alone (no prompt clue) cuts the bass specialist's first request; the summary must then say "bass: truncated, fallback used".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every specialist request names its role (Priority: P1)
