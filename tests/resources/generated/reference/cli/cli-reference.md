@@ -774,7 +774,7 @@ re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) 
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `build`, `build_match`, `engine_family`, `engine_mode`, `expected`, `file`, `mismatches`, `outcome`, `plan_saved_by`, `plan_sha256`, `recorded_build`, `revision`, `seed`, `smf_sha256`, `source`, `tracks`
+- Answer fields: `build`, `build_match`, `engine_family`, `engine_mode`, `expected`, `file`, `mismatches`, `outcome`, `plan_saved_by`, `plan_sha256`, `recorded_build`, `revision`, `seed`, `smf_sha256`, `sound_rules`, `source`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
 ### studio lab arm
@@ -806,11 +806,11 @@ experimental research command: run the R6-019 all-voices motif finder or the R6-
 
 ### studio lab rank
 
-experimental research command: rank a pool of candidate songs with an R6-010 ranker (--ranker pareto|composite|chebyshev|sweep): the .mgl files of --pool DIR at one --compile-seed, or one seed per file (repeated --compile-seed), or a plan at each seed (--plan FILE --seeds LIST, or pool.json in DIR); a candidate that does not compile is reported and excluded; ties go to the lowest seed
+experimental research command: rank a pool of candidate songs with an R6-010 ranker (--ranker pareto|composite|chebyshev|sweep): the .mgl files of --pool DIR at one --compile-seed, or one seed per file (repeated --compile-seed), or a plan at each seed (--plan FILE --seeds LIST, or pool.json in DIR); a candidate that does not compile is reported and excluded; ties go to the lowest seed; --resolve FILE checks each rank of a saved answer against the pool instead and marks stale ranks
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `candidates`, `current_order`, `missing_objectives`, `objectives`, `pool`, `previous`, `rank_reversals`, `ranker`, `ranking`, `summary`, `weight_profile`
+- Answer fields: `candidates`, `current_order`, `missing_objectives`, `objectives`, `pool`, `previous`, `rank_reversals`, `ranker`, `ranking`, `resolved`, `stale`, `summary`, `weight_profile`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation
 
 ### studio lab critic-ablation

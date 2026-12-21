@@ -1166,10 +1166,10 @@
    "frequency": "sometimes",
    "task": "edit",
    "primary": false,
-   "current": "Shown on the Edit page (professional level) (MG-3794)",
+   "current": "Panels tab > Edit (Ctrl+Tab); View > Panels mirror and Ctrl+Alt+F; no page shows it by default (MG-3794)",
    "home": {
-    "type": "contextual",
-    "target": "edit/right"
+    "type": "panels",
+    "target": "edit"
    },
    "panels_group": "edit",
    "routes": [
@@ -5861,6 +5861,35 @@
    "routes": [],
    "keys": "Alt+F, R",
    "help": "Pick the backup folder to restore from.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:ImportPreviewDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Import preview",
+   "purpose": "See the role of each part and choose the lead before the import.",
+   "users": [
+    "composer",
+    "new_user"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": false,
+   "current": "File > Import MIDI...",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, P",
+   "help": "Check what each part is and choose the lead. Nothing changes until you accept.",
    "moved_by": "MG-586",
    "covers": [],
    "reachable_today": true

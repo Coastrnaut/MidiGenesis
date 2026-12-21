@@ -30,7 +30,7 @@
 ## Phase 5: Polish
 
 - [X] T010 Regenerate the catalogue fixtures and generated references; list every changed golden below (FR-003)
-- [ ] T011 Run the feature tests, the catalogue, benchmark, MGL and reproduce suites, `governance.interface_index` and `governance.r6_test_honesty`; confirm with git that no file of FR-009 changed
+- [X] T011 Run the feature tests, the catalogue, benchmark, MGL and reproduce suites, `governance.interface_index` and `governance.r6_test_honesty`; confirm with git that no file of FR-009 changed
 
 ## Dependencies
 

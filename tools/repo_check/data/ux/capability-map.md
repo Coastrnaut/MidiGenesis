@@ -892,6 +892,13 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `providerStreaming` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerStudio` | control | Provider studio dock content | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 2 |  |
 | `providerStudioInspectPayload` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-487: off by default |
+| `studioCacheWritePrice` | control | Provider studio dock: cost, cache-write price | Global | Both | Header provider status > Provider studio | 3 | MG-1330: price per million tokens written to the provider cache |
+| `studioCacheReadPrice` | control | Provider studio dock: cost, cache-read price | Global | Both | Header provider status > Provider studio | 3 | MG-1330: price per million tokens read from the provider cache |
+| `studioSendReport` | control | Provider studio dock: outbound content, what was replaced, cut and sent | Global | Both | Header provider status > Provider studio | 3 | For each route; shown before a send |
+| `studioBatchOptIn` | control | Provider studio dock: Offer the batch route | Global | Both | Header provider status > Provider studio | 3 | Off by default; the batch route is never used without it |
+| `studioBatchOffer` | control | Provider studio dock: Show the batch offer | Global | Both | Header provider status > Provider studio | 3 | Shows the offer only; nothing is sent |
+| `studioBatchNote` | control | Provider studio dock: batch route note | Global | Both | Header provider status > Provider studio | 3 | Text only |
+| `providerCachePrompts` | control | Provider panel: prompt caching | Global | Both | View menu > Provider | 3 | MG-1330: the provider may reuse a repeated prompt start |
 | `studioClaudeKeys` | control | Provider studio dock: Claude keys... button | Global | Both | Header provider status > Provider studio > Claude keys... | 2 | Opens the Claude keys panel; sends nothing (MG-872) |
 | `keysPanel` | control | Claude keys panel | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: labels, caps and spend only; key text never shown |
 | `keysTable` | control | Claude keys panel: key list | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: label, active (by text), spent, remaining, cap, state |
