@@ -57,6 +57,7 @@ std::unique_ptr<mg::qt::ProviderChain> chain(std::vector<mg::ai::StructuredReque
         c.baseUrl = "http://127.0.0.1:1/v1";
         c.model = "claude-test-model";
         c.network.mode = mg::qt::NetworkMode::LocalOnly;
+        c.consent = [] { return true; };
         o.local = c;
     } else {
         mg::qt::ProviderSettings s;

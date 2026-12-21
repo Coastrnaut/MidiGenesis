@@ -121,13 +121,13 @@ private slots:
     void allowance() {
         Bench b;
         b.connectClaude();
-        QVERIFY(b.studio->setBudget(0, 0, 0.0105));
+        QVERIFY(b.studio->setBudget(0, 0, 0.0103));
         b.window->models()->setBatchOptIn(true);
         b.studio->refresh();
         b.server.body = reply(kCachedUsage);
         QCOMPARE(b.studio->checkStatus(), Outcome::Done);
         const QString text = b.studio->costText();
-        QVERIFY2(text.contains("Counted as if nothing were cached: 0.010050 USD of 0.0105 USD allowed"), qPrintable(text));
+        QVERIFY2(text.contains("Counted as if nothing were cached: 0.010050 USD of 0.0103 USD allowed"), qPrintable(text));
         // The cost itself (0.0054) leaves room; the counter does not.
         const QString refused = b.offer();
         QVERIFY2(refused.contains("counted as if nothing were cached, the requests would exceed the cost limit"), qPrintable(refused));
