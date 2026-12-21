@@ -162,5 +162,8 @@ A person opens Tools > Register planner on a crowded song, reviews it, applies i
   `autosaveMs=0`, as the other window tests do.
 - `mg_headless.h` (used by the test runners) sets the Windows error mode, which a child program inherits, so a missing
   DLL ends the child with a loader error instead of a dialog.
-- The test programs are new files in tests/gui; no other agent's test is changed. No RUN_SERIAL is needed: temporary
-  folders only and no real settings store.
+- The test programs are new files in tests/gui; no other agent's test is changed. The window tests use temporary
+  folders only (never the person's settings store) and need no RUN_SERIAL. The W7-118 test starts the real program only
+  with `--smoke-test`, as studio.startup does (it may read the platform settings store and never prompts); in two of
+  its three cases the program ends before any settings are read. It keeps RESOURCE_LOCK qt-offscreen like
+  studio.startup_workspace, so it never runs beside another real-program start.
