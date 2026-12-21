@@ -12,6 +12,7 @@
 #include "pyvalue.h"
 #include "run_preflight.h"
 #include "runner_checks.h"
+#include "status_guard.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -334,6 +335,15 @@ Outcome runEntryCommand(const Args& a) {
     const bool dryRun = a.flag("dry-run"), mock = a.flag("mock"), useFallback = a.flag("use-fallback");
     const std::string mode = (binRootArg && !binRootArg->empty() && !dryRun && !mock) ? "registered" : "dry";
     const bool registered = mode == "registered";
+    // MG-2084: a single-entry run is refused only when the entry itself is sealed or paid; its dependencies are never
+    // re-run (only their stored records are read), so their state does not refuse it. Nothing is written before this.
+    {
+        std::optional<fs::path> named;
+        if (auto v = a.value("status-records")) named = resolvePath(pathFromUtf8(*v));
+        std::optional<fs::path> sealedList;
+        if (auto v = a.value("sealed-list")) sealedList = resolvePath(pathFromUtf8(*v));
+        guard::refuseSealedOrPaid(guard::loadGuardInputs(root, named, sealedList), {eid}, "entry " + eid);
+    }
     const FreezeLoad loaded = loadFreezeEntries(root);
     const FreezeEntry* e = loaded.find(eid);
     if (!e)
@@ -789,11 +799,11 @@ std::vector<Command> runCommands() {
     run.schema = kRunSchema;
     run.usage = "--entry Exx [--bin-root DIR [--cleanroom-record FILE] | --evidence-record FILE [--bin-root DIR] | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST] "
                 "[--out DIR] [--evidence-dir DIR] [--root DIR] [--clock T] [--python EXE] [--runner FILE] "
-                "[--revision REV] [--profile FILE] [--spend-journal FILE] | "
+                "[--revision REV] [--profile FILE] [--spend-journal FILE] [--status-records FILE] [--sealed-list FILE] | "
                 "--entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR] [--python EXE]";
     run.valueOptions = {"entry", "bin-root", "dev-bin", "seeds", "out", "evidence-dir", "root", "clock", "python", "runner", "bin",
                         "revision", "profile", "spend-journal",
-                        "cleanroom-record", "evidence-record"};
+                        "cleanroom-record", "evidence-record", "status-records", "sealed-list"};
     run.flagOptions = {"dry-run", "mock", "use-fallback"};
     run.run = runEntryCommand;
     Command step;

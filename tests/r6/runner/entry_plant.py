@@ -56,7 +56,8 @@ class EntryRoot:
         head = "# Planted experiments file\n\n## Index\n\n| Entry | Title | Weight | Family | Moves | Features | Cost | sha256 |\n" \
                "|---|---|---|---|---|---|---|---|\n"
         self.write(EXPERIMENTS, (head + row + "\n\n" + body + "\n").encode("utf-8"))
-        for rel in ("docs/lab/engineering/rounds/round6/claim-table-rules.md", "tests/fixtures/r6/manifest.json"):
+        for rel in ("docs/lab/engineering/rounds/round6/claim-table-rules.md", "tests/fixtures/r6/manifest.json",
+                    "docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json"):  # MG-2084: the guard fails closed without the sealed list
             self.copy(rel)
         if analysis:
             src = REPO / "scripts" / "experiments" / f"e{self.nn}"

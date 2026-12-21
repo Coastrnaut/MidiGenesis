@@ -512,6 +512,26 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0237.ac01_audio_level_per_bar COMMAND mg_studio_tests test_audio_level levelsPerBar viewBesideEnergyCurve refusesWithoutSoundFont)
     set_tests_properties(backlog.cap_0237.ac01_audio_level_per_bar PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1684 (CAP-0243 AC-2, AC-4 merged): the composer view's next action matches the song state at 1280x720, no clipping.
+    add_test(NAME backlog.cap_0243.ac02_composer_next_action_matches_state COMMAND mg_studio_tests test_composer_next_action nextActionMatchesState)
+    set_tests_properties(backlog.cap_0243.ac02_composer_next_action_matches_state PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3775 (MG-1412 AC-1/AC-4): a reopened song shows its approved plan with section states; the window's per-field plan
+    # value choice equals the CLI's accept-plan-value rule (offscreen, scripted mock provider).
+    add_test(NAME gui.ai_song_flow.reopen_shows_plan COMMAND mg_studio_tests test_plan_reopen_parity reopenShowsPlan)
+    set_tests_properties(gui.ai_song_flow.reopen_shows_plan PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    add_test(NAME gui.ai_song_flow.accept_plan_value_parity COMMAND mg_studio_tests test_plan_reopen_parity acceptPlanValueParity)
+    set_tests_properties(gui.ai_song_flow.accept_plan_value_parity PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3776 (MG-1412 AC-6/AC-8): the plan card labels a tempo reset apart from an override, and names a metre conflict at
+    # plan review before generation (offscreen, scripted mock provider).
+    add_test(NAME gui.plan.tempo_reset_vs_override COMMAND mg_studio_tests test_plan_tempo_metre tempoResetVsOverride)
+    set_tests_properties(gui.plan.tempo_reset_vs_override PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    add_test(NAME gui.plan_preview.metre_conflict_before_generation COMMAND mg_studio_tests test_plan_tempo_metre metreConflictBeforeGeneration)
+    set_tests_properties(gui.plan_preview.metre_conflict_before_generation PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1650 (CAP-0234 AC-3/AC-4): music synonyms list their command with its keys; keyboard selection names the target.
     add_test(NAME backlog.cap_0234.ac03_palette_music_term_synonyms COMMAND mg_studio_tests test_command_palette musicSynonymsListKeysAndTarget)
     set_tests_properties(backlog.cap_0234.ac03_palette_music_term_synonyms PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -544,6 +564,13 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1558 (CAP-0192 AC-3): the layered roll draws in the system high-contrast colour pairs (offscreen, simulated system).
     add_test(NAME backlog.cap_0192.ac03_roll_uses_system_contrast_palette COMMAND mg_studio_tests test_theme_tokens systemContrastPairs)
     set_tests_properties(backlog.cap_0192.ac03_roll_uses_system_contrast_palette PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1565 (CAP-0198 AC-1/AC-2): Enter on a voice-leading finding selects its two notes; Shift+F10 opens the note menu
+    # at the note and focus returns to it (offscreen).
+    add_test(NAME backlog.cap_0198.ac01_enter_selects_finding_note_pair COMMAND mg_studio_tests test_layered_roll_interact enterSelectsFindingPair)
+    add_test(NAME backlog.cap_0198.ac02_shift_f10_note_menu COMMAND mg_studio_tests test_layered_roll_interact shiftF10NoteMenu)
+    set_tests_properties(backlog.cap_0198.ac01_enter_selects_finding_note_pair backlog.cap_0198.ac02_shift_f10_note_menu
+        PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1604: the Studio asks before it opens a damaged MIDI file (offscreen).
     add_test(NAME backlog.mg_1604.studio_asks_before_opening_damaged_file COMMAND mg_studio_tests test_import_damaged asksBeforeOpening refusesWithoutNotes)

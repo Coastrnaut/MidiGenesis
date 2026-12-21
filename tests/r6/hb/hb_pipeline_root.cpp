@@ -253,6 +253,8 @@ void PipelineRoot::plant() {
     mgh::writeBytes(r / kExperiments, text);
     copyFile(bins_.source / "docs/lab/engineering/rounds/round6/claim-table-rules.md",
              r / "docs/lab/engineering/rounds/round6/claim-table-rules.md");
+    // MG-2084: the guard of run and run-all fails closed without the dated sealed list
+    copyFile(bins_.source / "docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json", r / "docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json");
     mgh::writeBytes(r / "scripts/experiments/validated_methods.json",
                     "{\n  \"methods\": {\n"
                     "    \"percentile_bootstrap_ci\": {\n      \"evidence\": \"planted\",\n      \"status\": \"validated\"\n    },\n"

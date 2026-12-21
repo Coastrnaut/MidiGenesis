@@ -1,9 +1,10 @@
 // MG-1056 (the refactor plan G3, POP-01) hook checks: generation from the three slot engines (count, bars, seeds, refusals),
 // the checks on hand fixtures with hand values, rejection of invalid and identical candidates, the keep decision and
 // deterministic JSON without any score. Qt-free, offline.
-// Usage: hook_checks_check [generate|checks|reject|json] (no argument: all).
+// Usage: hook_checks_check [generate|checks|reject|pop|json] (no argument: all).
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
@@ -200,6 +201,15 @@ int caseReject() {
     CHECK(!copy.valid && copy.rejectionCode == "hook.identical" && copy.identicalTo == 0 && find(copy, "hook.identical")->extra["identical_to"].asInt() == 0);
     const HookCandidate moved = checkHook(fixture(2), r, earlier);
     CHECK(!moved.valid && moved.identicalTo == 0);
+    CHECK(find(copy, "hook.identical")->extra["identity"].asString() == "notes" && !find(copy, "hook.identical")->extra["velocity_differs"].asBool());
+    // Amendment 001 (CX012-0150): an accent-only variant (same notes, other velocities) is still a duplicate under the
+    // notes-only identity, and the finding says the velocities differ; the plain copy above says they do not.
+    auto accents = fixture();
+    for (std::size_t i = 0; i < accents.size(); ++i) accents[i].velocity = i % 2 == 0 ? 112 : 64;
+    const HookCandidate accent = checkHook(accents, r, earlier);
+    const Finding* ai = find(accent, "hook.identical");
+    CHECK(!accent.valid && accent.identicalTo == 0 && ai && ai->extra["identity"].asString() == "notes" && ai->extra["velocity_differs"].asBool());
+    CHECK(ai->message.find("velocities differ") != std::string::npos && find(copy, "hook.identical")->message.find("velocities differ") == std::string::npos);
     // A different rhythm is not identical.
     auto other = fixture();
     other[7].duration = 240;
@@ -218,6 +228,42 @@ int caseReject() {
     CHECK(!badKeep.ok() && badKeep.error().code == "hooks.keep");
     CHECK(!keepHook(s, -2).ok());
     if (!s.candidates.empty()) CHECK(keepHook(s, 0).ok() && toJson(s)["kept"].asInt() == 0 && !toJson(s)["kept_none"].asBool());
+    return 0;
+}
+
+// Amendment 001 (RR15-0025): pop hooks in C major. Three different 2-bar candidates, each with its findings; a
+// strong-beat F over the C chord is reported (located) and not changed, the same F on a weak beat is not; keeping #2
+// records index 1 and leaves its notes exactly as produced. Placing the kept notes in a lead track is a workspace write,
+// outside this analysis feature (FR-007).
+int casePop() {
+    const HookRequest r = request();
+    auto made = generateHooks(r);
+    CHECK(made.ok());
+    HookSet s = made.value();
+    CHECK(s.produced == 3 && s.candidates.size() == 3);
+    for (std::size_t i = 0; i < s.candidates.size(); ++i) {
+        const auto& c = s.candidates[i];
+        CHECK(c.valid && !c.findings.empty() && find(c, "hook.phrase") && find(c, "hook.strong_beat_chord_tones"));
+        for (const auto& n : c.notes) CHECK(n.start >= 0 && n.end() <= 2 * 1920);
+        for (std::size_t j = 0; j < i; ++j) CHECK(c.notes.size() != s.candidates[j].notes.size() || !find(checkHook(c.notes, r, {s.candidates[j]}), "hook.identical"));
+    }
+    // F (65) on beat 1 of bar 1 over C: one non-chord tone, located, pitch unchanged.
+    auto f = fixture();
+    f[0].pitch = 65;
+    const HookCandidate hf = checkHook(f, r, {});
+    const Finding* sb = find(hf, "hook.strong_beat_chord_tones");
+    CHECK(hf.valid && sb && sb->actual == "2/4" && sb->location.position == "1.1.0" && sb->location.noteIds.front() == 1);
+    CHECK(hf.notes[0].pitch == 65);
+    // Planted: the fixture's F sits on a weak beat (480), so it is not reported.
+    const Finding* sw = find(checkHook(fixture(), r, {}), "hook.strong_beat_chord_tones");
+    CHECK(sw && std::find(sw->location.noteIds.begin(), sw->location.noteIds.end(), StableId{2}) == sw->location.noteIds.end());
+    // Keep #2.
+    const std::vector<Note> before = s.candidates[1].notes;
+    CHECK(keepHook(s, 1).ok() && s.kept == 1 && toJson(s)["kept"].asInt() == 1);
+    CHECK(s.candidates[1].notes.size() == before.size());
+    for (std::size_t i = 0; i < before.size(); ++i)
+        CHECK(s.candidates[1].notes[i].pitch == before[i].pitch && s.candidates[1].notes[i].start == before[i].start &&
+              s.candidates[1].notes[i].duration == before[i].duration && s.candidates[1].notes[i].velocity == before[i].velocity);
     return 0;
 }
 
@@ -244,7 +290,7 @@ int caseJson() {
 MG_TEST_MAIN_ARGS(hook_checks_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
     struct Case { const char* name; int (*fn)(); };
-    const Case cases[] = {{"generate", caseGenerate}, {"checks", caseChecks}, {"reject", caseReject}, {"json", caseJson}};
+    const Case cases[] = {{"generate", caseGenerate}, {"checks", caseChecks}, {"reject", caseReject}, {"pop", casePop}, {"json", caseJson}};
     bool any = false;
     for (const auto& c : cases) {
         if (!which.empty() && which != c.name) continue;

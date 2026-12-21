@@ -7,6 +7,7 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QListWidget>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
@@ -15,6 +16,7 @@
 #include "composer_session.h"
 #include "document.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "refused_plan_dialog.h"
 
@@ -152,6 +154,7 @@ bool AiSongFlow::begin() {
             setStatus(tr("Step 5 of 5: approve or reject each generated change in the Session tab."));
             break;
     }
+    refreshAdoptedPlan(true);  // MG-3775: the adopted plan and its sections, also after a reopen
     return true;
 }
 
@@ -466,6 +469,7 @@ bool AiSongFlow::approvePlan() {
                                            : tr("%1 %2: the brief's value (kept).").arg(qs(d.field), qs(d.brief)));
     acceptPlanValue_.clear();
     setStep(composer::AiFlowStep::Generate);
+    refreshAdoptedPlan(false);  // MG-3775
     setStatus(tr("Step 4 of 5: generating the song through the roles from the approved plan (session %1, %2 task(s) ready, %3)...%4")
                   .arg(qs(adopted.value().start.session.record.id.str()))
                   .arg(qulonglong(adopted.value().readied.size()))
@@ -494,7 +498,52 @@ void AiSongFlow::setRoleChosen(const std::string& role, bool on) {
     chosenRoles_ = std::move(v);
 }
 
+// MG-3775: the adopted plan's sections and their states, read from the stored records (nothing is sent).
+void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
+    planSections_.clear();
+    planSectionsNote_.clear();
+    ws::WorkspaceService* svc = song();
+    if (svc && (step_ == composer::AiFlowStep::Generate || step_ == composer::AiFlowStep::Approve)) {
+        auto snap = composer::flowSnapshot(*svc, branch());
+        if (snap.ok() && snap.value().latest && snap.value().latest->adoptedPlan) {
+            const orch::PlanAttemptView& v = *snap.value().latest;
+            orch::PlanEditor editor(*svc);
+            auto loaded = editor.load(*v.adoptedPlan);
+            if (!loaded.ok()) {
+                planSectionsNote_ = tr("The approved plan could not be read (%1).").arg(qs(loaded.error().code));
+            } else {
+                const orch::PlanDraft& draft = loaded.value().draft;
+                std::optional<orch::SessionView> session;
+                bool approved = true;
+                if (v.session) {
+                    std::unique_ptr<orch::SessionService> own;
+                    orch::SessionService* sessions = sessions_ ? sessions_() : nullptr;
+                    if (!sessions) {
+                        own = std::make_unique<orch::SessionService>(svc->store());
+                        sessions = own.get();
+                    }
+                    auto l = sessions->load(*v.session);
+                    if (!l.ok()) {
+                        planSectionsNote_ = tr("The session of the approved plan could not be read (%1).").arg(qs(l.error().code));
+                    } else {
+                        session = std::move(l).take();
+                        orch::GuidedMode guided(*svc, *sessions);
+                        auto st = guided.status(*v.session);
+                        approved = st.ok() && st.value().planApproved;
+                    }
+                }
+                if (planSectionsNote_.isEmpty()) planSections_ = composer::planSectionStates(draft, session ? &*session : nullptr, approved);
+                if (showPlan)
+                    if (auto text = composer::generationPlanText(v.mgl, draft); text.ok())
+                        emit adoptedPlanReady(qs(text.value()), tr("the approved plan"));
+            }
+        }
+    }
+    emit planSectionsChanged();
+}
+
 void AiSongFlow::composerUpdated() {
+    if (!composer_ || !composer_->isRunning()) refreshAdoptedPlan(false);  // MG-3775: a decision or a finished run changes the states
     if (!generating_ || !composer_ || composer_->isRunning()) return;
     generating_ = false;
     int open = 0;
@@ -601,6 +650,15 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     lay->addWidget(roles_);
     connect(flow_, &AiSongFlow::stepChanged, this, [this] { refreshRoles(); });
     connect(flow_, &AiSongFlow::planValueChoicesChanged, this, [this] { refreshRoles(); });
+    // MG-3775: the adopted plan's sections and where each stands (generate and approve only).
+    sections_ = new QListWidget(this);
+    sections_->setObjectName(QStringLiteral("aiSongPlanSections"));
+    sections_->setAccessibleName(tr("Plan sections"));
+    sections_->setAccessibleDescription(tr("Each section of the approved plan with its bars and where it stands."));
+    sections_->setSelectionMode(QAbstractItemView::NoSelection);
+    sections_->setMaximumHeight(140);
+    lay->addWidget(sections_);
+    connect(flow_, &AiSongFlow::planSectionsChanged, this, [this] { refreshSections(); });
     auto* row = new QHBoxLayout;
     primary_ = new QPushButton(this);
     primary_->setObjectName(QStringLiteral("aiSongPrimary"));
@@ -637,6 +695,16 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     refresh();
     refreshChoices();
     refreshRoles();
+    refreshSections();
+}
+
+// MG-3775: one row per section, "<label>: bars <from>-<to> - <state>"; the reason when the records cannot be read.
+void AiSongFlowPanel::refreshSections() {
+    sections_->clear();
+    for (const auto& r : flow_->planSections())
+        sections_->addItem(tr("%1: bars %2-%3 - %4").arg(qs(r.label)).arg(r.fromBar).arg(r.toBar).arg(qs(r.state)));
+    if (!flow_->planSectionsNote().isEmpty()) sections_->addItem(flow_->planSectionsNote());
+    sections_->setVisible(sections_->count() > 0);
 }
 
 void AiSongFlowPanel::refreshRoles() {

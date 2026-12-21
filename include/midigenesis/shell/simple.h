@@ -65,6 +65,9 @@ public:
     // in words. Cleared by start() and listened().
     void playbackUnavailable(std::string_view reason = {});
     bool playbackIsUnavailable() const { return noPlayback_; }
+    // MG-1684: the song has no notes any more (a new empty song, undo to empty). Created and Listened, whose actions need
+    // notes, go back to Ready (a brief is typed) or Empty; the playback note is cleared. Every other state is unchanged.
+    void songEmptied();
 
     FlowState state() const { return state_; }
     int jobId() const { return job_; }

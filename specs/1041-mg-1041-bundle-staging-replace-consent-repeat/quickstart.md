@@ -37,3 +37,16 @@ Compiled 2026-12-12 at b66d32146, warnings as errors, 548 steps, exit 0: the tar
 
 - `export.bundle_safety`: passed, 18 hand-typed outcomes.
 - Combined targeted run of the group (MG-1038..1041 code at 15508e7e0, `ctest --preset agent-ninja-release -j 4 --timeout 900 -R "smf|midi|golden|regression|mgl|import|decompile|production|export|bundle|album|parity|drop_report|gate_reasons|studio|^(governance|docs|oracle|cli)\." -E journal_kill_points`, test token, below normal): 884 of 887 passed. The 3 failures are not from this group: `governance.r6_evidence_build_record` (EBR-007, known), `governance.r8_dispositions` (16 r8 governance tests of other Round 8 features missing from tests/governance/dispositions.json), `governance.r8_loc_census` (no class-table row for resources/*, 20 paths, including files this group did not touch).
+
+## Results (slot-3, feat/g-unblock-1 at main 452e22879c, 2026-12-20)
+
+T032, through the test token (`ctest --preset agent-ninja-release -j 8 --timeout 900`, normal priority):
+- `export.bundle_safety`, `core.r6_export_drop_report` and `core.shell_recovery` passed.
+- Bundle, CLI export, parity, album and Studio recovery tests passed: `oracle.export_bundle`, `oracle.cli_bundle`,
+  `governance.r6_bundle_canonical`, `governance.r6_bundle_verify`, `governance.r6_bundle_volatile_split`, `cli.export`
+  and the other `cli.export_*` tests, `cli.r6_parity_golden`, `cli.r6_parity_execute`, `core.album`, `cli.lanes.album`,
+  `test_export`, `test_shell_parity`, `test_recovery_messages`, `test_studio_recovery`, `test_recovery_journal_kept`,
+  `core.revision_store_recovery`, `core.workspace_recovery_standalone`, the `export.smf_*` tests. 30 of 30 passed;
+  `export.musicxml_xsd` reported skipped (its own skip rule).
+- Amendment 002's dry-run test `core.r6_studio_export_manifest` passed (1 of 1).
+- `^(governance|docs)\.` is not run by agents since owner decision 96 (cycle-time rule 2); the gate and CI run it.

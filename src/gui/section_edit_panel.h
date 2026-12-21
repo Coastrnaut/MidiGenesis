@@ -10,6 +10,7 @@
 
 #include "document.h"
 #include "midigenesis/arrange/section_edit.h"
+#include "midigenesis/arrange/shorten.h"
 
 class QComboBox;
 class QLabel;
@@ -31,6 +32,13 @@ public:
     QString summaryText() const;
     QString statusText() const;
     arrange::SectionEditRequest request() const;
+    // MG-3778: shorten the song to a number of bars, keeping the peak section. The preview lists the removed bars,
+    // sections and the tracks (with roles) that lose notes; Accept is enabled only while that preview is current.
+    void setShortenTarget(int bars);
+    void setShortenPeak(int section);  // -1 = the most energetic section
+    bool previewShorten();
+    bool acceptShorten();
+    bool hasShortenPreview() const { return pendingShorten_.has_value(); }
 
 private:
     void rebuildSections();
@@ -46,6 +54,10 @@ private:
     QComboBox* harmony_ = nullptr;
     QPushButton* preview_ = nullptr;
     QPushButton* commit_ = nullptr;
+    QSpinBox* shortenTarget_ = nullptr;  // MG-3778
+    QComboBox* shortenPeak_ = nullptr;
+    QPushButton* shortenPreview_ = nullptr;
+    QPushButton* shortenAccept_ = nullptr;
     QPlainTextEdit* summary_ = nullptr;
     QLabel* status_ = nullptr;
     struct Pending {
@@ -54,6 +66,12 @@ private:
         QString label;
     };
     std::optional<Pending> pending_;
+    struct PendingShorten {
+        arrange::ShortenRequest request;
+        std::string fingerprint;
+        QString label;
+    };
+    std::optional<PendingShorten> pendingShorten_;  // MG-3778
     bool committing_ = false;
 };
 
