@@ -6405,7 +6405,7 @@ private:
             }
             take = 2;
         }
-        patch.add.push_back({w.track, 60, from, 61, 33});
+        patch.add.push_back({w.track, 36, from, 61, 33});  // below the generator and the lead, so no note doubles it
         out.text = orch::roleResultDocument("scripted mock window", {}, patch).dump();
         return out;
     }

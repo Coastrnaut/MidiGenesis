@@ -48,7 +48,7 @@ namespace {
 // Frozen copies (spec Assumptions: any change is a new MG id).
 const char* kFrozenIssueTextSha256 = "f3e8ba12483a6b170b75f6e3168dacf2eac455d62be4ab7e68e24bb287aee37b";
 const char* kFrozenPositionsSha256 = "b0053d7eac830b6c59b158b35e689a64165ad6426d155cf914097f0d6ab9b396";  // MG-3820
-const char* kFrozenRepairTextSha256 = "not frozen yet";  // MG-3817
+const char* kFrozenRepairTextSha256 = "22d11c57c4ee51eb2459a3bc8266d43927d6ee70a53cbe21d6a33c7687660284";  // MG-3817
 const char* kFrozenFeedbackSentence = "The draft was checked and has these issues: <issue lines>. Fix them and answer again.";
 const char* kFeedbackHead = "The draft was checked and has these issues: ";
 
@@ -690,6 +690,9 @@ void TestFsdSameCall::recordToolSelections() {
     QCOMPARE(t.rc, 0);
     QCOMPARE(p.rc, 0);
     QVERIFY(noTransport());
+    const Json accepted = windowRecord(t.result, window->key)["checks"];
+    QVERIFY2(accepted.asArray().size() == 1 && accepted.asArray().front()["outcome"].asString() == "accepted",
+             qPrintable(QString::fromStdString(accepted.dump() + "\n" + (t.requests.empty() ? std::string() : t.requests.back().substr(0, 6000)))));
     QCOMPARE(QString::fromStdString(windowRecord(t.result, window->key)["note_origins"].dump()),
              QString("{\"all_tool_calls_seen\":true,\"answer\":[5],\"generator\":[0,1,2],\"generator_tools\":[\"generator_melody\"],"
                      "\"selection_tools\":[\"score_notes\"],\"tool_selection\":[3,4]}"));
