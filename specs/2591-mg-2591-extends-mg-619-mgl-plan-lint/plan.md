@@ -62,7 +62,7 @@ src/mgl/register_plan.cpp                        # fill, JSON, text lines
 src/mcp/tools/mgl_tools.cpp                      # mgl.registers output schema: optional properties
 tests/core_standalone/register_planner_check.cpp # extended
 tests/register_planner.cmake                     # cli.mgl_registers_sections
-tests/mgl/lint_purity_check.cpp + tests/core/CMakeLists.txt  # core.mgl_lint_purity
+tests/mgl/lint_purity_check.cpp + tests/mgl/CMakeLists.txt   # core.mgl_lint_purity
 tests/governance/gate_core_step/core-step-dropped-tests.tsv  # row for the new cli test if the core filter drops it
 ```
 
