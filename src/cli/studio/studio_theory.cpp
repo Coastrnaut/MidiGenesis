@@ -22,6 +22,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/analysis/key_estimate.h"
+#include "midigenesis/analysis/key_phrase.h"
 #include "midigenesis/analysis/plan_fields.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/theory/theory.h"
@@ -453,7 +454,48 @@ Result<Json> cmdTheoryKeyBatch(Invocation& inv) {
     return j;
 }
 
+// MG-2696: "5-8" or "5", bars from 1.
+struct BarRange {
+    int first = 0, last = 0;
+};
+
+std::optional<int> barNumber(const std::string& text) {
+    if (text.empty() || text.size() > 6) return std::nullopt;
+    for (char c : text)
+        if (c < '0' || c > '9') return std::nullopt;
+    return std::stoi(text);
+}
+
+Result<BarRange> barRange(const std::string& text, int songBars) {
+    const std::size_t dash = text.find('-');
+    const auto first = barNumber(text.substr(0, dash));
+    const auto last = dash == std::string::npos ? first : barNumber(text.substr(dash + 1));
+    if (!first || !last || *first < 1 || *last < *first || *last > songBars)
+        return Result<BarRange>::fail("studio.usage.bars", "--bars must be a bar or a range such as 5-8; this song has bars 1-" + std::to_string(songBars) + " (got '" + text + "')");
+    return BarRange{*first, *last};
+}
+
+// Adds the phrase of --bars or the rows of --sections to the result of `theory key`.
+Status addKeyEvidence(const Invocation& inv, const Composition& song, const analysis::KeyOptions& options, Json& result) {
+    if (inv.params["bars"].isString()) {
+        const auto range = barRange(inv.params["bars"].asString(), song.totalBars());
+        if (!range.ok()) return Status(range.error());
+        const auto phrase = analysis::keyOfBars(song, range->first - 1, range->last - range->first + 1, options);
+        if (!phrase.ok()) return Status(phrase.error());
+        result["phrase"] = analysis::keyPhraseJson(phrase.value());
+    }
+    if (inv.params["sections"].asBool()) {
+        const auto sections = analysis::keyOfSections(song, options);
+        if (!sections.ok()) return Status(sections.error());
+        result["sections"] = analysis::sectionKeysJson(sections.value());
+    }
+    return okStatus();
+}
+
 Result<Json> cmdTheoryKey(Invocation& inv) {
+    const bool bars = inv.params["bars"].isString(), sections = inv.params["sections"].asBool();
+    if ((bars && sections) || ((bars || sections) && inv.params["batch"].asBool()))
+        return Result<Json>::fail("studio.usage.bars", "give one of --bars, --sections and --batch");
     if (inv.params["batch"].asBool()) return cmdTheoryKeyBatch(inv);
     // MG-928: the row is song-optional for --batch; without --batch a song is still required (unchanged message).
     if (inv.inputPath.empty() && inv.projectDir.empty())
@@ -480,6 +522,7 @@ Result<Json> cmdTheoryKey(Invocation& inv) {
     j["options"] = opts;
     j["key"] = analysis::toJson(r.value());
     j["outcome"] = r->defined ? "defined" : "undefined";
+    if (const Status added = addKeyEvidence(inv, song.value(), o.value(), j); !added.ok()) return Result<Json>(added.error());
     return j;
 }
 
@@ -723,7 +766,9 @@ CatalogInfo keyCatalog() {
         "bass_weight": {"type": "string", "minLength": 1, "maxLength": 32, "description": "multiplier of bass-role notes, a number > 0 (default 2)"},
         "batch": {"type": "boolean", "description": "MG-928: estimate every file of --inputs (no --input or --project)"},
         "inputs": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "with --batch: {inputs: [{id, file (relative to the list), acceptable?: [{tonic_pc, mode}]}]}"},
-        "estimator": {"type": "string", "minLength": 1, "maxLength": 32, "description": "with --batch: kk | temperley (as is refused until MG-876)"}}})json");
+        "estimator": {"type": "string", "minLength": 1, "maxLength": 32, "description": "with --batch: kk | temperley (as is refused until MG-876)"},
+        "bars": {"type": "string", "minLength": 1, "maxLength": 16, "description": "adds the key of these bars from their notes alone, with its evidence: a bar or a range such as 5-8"},
+        "sections": {"type": "boolean", "description": "adds the key of each section from its notes alone, with the section's chords named in that key"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome"], "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.theory_key/1"]},
         "options": {"type": "object", "description": "the options as given (mode, profile, bass_weight)"},
@@ -731,12 +776,18 @@ CatalogInfo keyCatalog() {
         "outcome": {"type": "string", "enum": ["defined", "undefined", "scored"]},
         "estimator": {"type": "string", "description": "with --batch"},
         "rows": {"type": "array", "items": {"type": "object"}, "description": "with --batch: per input id, file, exit, outcome, key, tied, tied_keys, acceptable_hit, error"},
-        "counts": {"type": "object", "description": "with --batch: inputs, defined, undefined, error, hits, misses"}}})json");
+        "counts": {"type": "object", "description": "with --batch: inputs, defined, undefined, error, hits, misses"},
+        "phrase": {"type": "object", "description": "with --bars: mg.key_phrase/1 (first_bar, last_bar, key, best, major_third, minor_third, mode major | minor | unresolved | undefined, mode_reason, declared, accuracy not_measured, text)"},
+        "sections": {"type": "array", "items": {"type": "object"}, "description": "with --sections: the same fields per section, plus section and chords (bar, symbol, name)"}}})json");
     c.outcomes = {"defined", "undefined", "scored"};
     c.sideEffect = "read";
     c.baseRevision = "none";
     c.examples = {{{"studio", "theory", "key", "--input", "{song}", "--mode", "notes_only", "--profile", "temperley", "--json"}, 0,
                    "the key estimated from the notes only with the Temperley profile"},
+                  {{"studio", "theory", "key", "--input", "{song}", "--bars", "1-2", "--json"}, 0,
+                   "the key of two bars with its evidence, its closest rival and the state of its mode"},
+                  {{"studio", "theory", "key", "--input", "{song}", "--sections", "--json"}, 0,
+                   "the key of each section, with its chords named in that key"},
                   {{"studio", "theory", "key", "--input", "{song}", "--profile", "as", "--json"}, 2,
                    "the as profile is not verified (MG-876) and is refused with key.unknown_option"},
                   {{"studio", "theory", "key", "--input", "{song}", "--bass-weight", "0", "--json"}, 2,
@@ -797,6 +848,8 @@ void addTheoryCommands(Registry& r) {
                    {0, 1, 2, 3, 4, 5, 7}, cmdTheoryKey};
     key.catalog = keyCatalog();
     key.songOptional = true;  // MG-928: --batch reads its files from --inputs; without --batch the handler requires a song
+    key.flags = {"sections"};
+    key.valueOptions = {"bars"};
     r.add(std::move(key));
     CommandRow ex{"theory export-notes", "the song as the plain note list mg.theory.notes/1 (--passage-id, --out FILE)", nullptr, false,
                   {0, 1, 2, 3, 4, 5, 7}, cmdTheoryExportNotes};

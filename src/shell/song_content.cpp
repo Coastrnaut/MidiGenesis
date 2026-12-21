@@ -4,7 +4,7 @@
 #include <algorithm>
 
 #include "midigenesis/analysis/brief_adherence.h"
-#include "midigenesis/analysis/key_estimate.h"
+#include "midigenesis/analysis/key_phrase.h"
 
 namespace mg::shell {
 
@@ -19,8 +19,6 @@ bool minorScale(const std::string& scale) {
 }
 
 namespace {
-
-bool pitched(const Track& t) { return t.role != TrackRole::Drums && t.role != TrackRole::Percussion && t.channel != 9; }
 
 KeySignature declaredAt(const Composition& song, int bar) {
     KeySignature k = song.key;
@@ -40,26 +38,17 @@ KeyRow rowFor(const Composition& song, std::string span, bool section, int start
     r.startBar = startBar;
     r.bars = bars;
     r.declared = declaredAt(song, startBar);
-    const Tick a = song.timeMap.barToTick(startBar);
-    const bool toEnd = bars <= 0;
-    const Tick b = toEnd ? a : song.timeMap.barToTick(startBar + bars);
-    Composition cut;  // only the span's pitched notes: the notes-only estimate never reads chords or the declared key
-    cut.timeMap = song.timeMap;
-    for (const auto& t : song.tracks) {
-        if (!pitched(t)) continue;
-        Track c;
-        c.role = t.role;
-        c.channel = t.channel;
-        for (const auto& n : t.notes)
-            if (n.start >= a && (toEnd || n.start < b)) c.notes.push_back(n);
-        if (!c.notes.empty()) cut.tracks.push_back(std::move(c));
-    }
+    // Only the span's pitched notes: the notes-only estimate never reads chords or the declared key.
+    const Composition cut = analysis::notesInBars(song, startBar, bars);
     analysis::KeyOptions o;
     o.mode = analysis::KeyMode::NotesOnly;
     auto est = analysis::estimateKeyWith(cut, o);
     if (est.ok() && est.value().defined && est.value().key) {
         r.estimated = *est.value().key;
-        r.mismatch = r.estimated->tonic != r.declared.tonic || minorScale(r.estimated->scale) != minorScale(r.declared.scale);
+        r.tiedKeys = est.value().tiedKeys;
+        r.mismatch = std::none_of(r.tiedKeys.begin(), r.tiedKeys.end(), [&](const KeySignature& k) {
+            return k.tonic == r.declared.tonic && minorScale(k.scale) == minorScale(r.declared.scale);
+        });
     } else {
         r.reason = est.ok() && !est.value().reason.empty() ? est.value().reason : std::string("empty");
     }
@@ -82,7 +71,7 @@ std::string keyRowText(const KeyRow& row) {
     s += ": declared " + analysis::adherenceKeyText(row.declared) + ", estimated ";
     if (!row.estimated)
         return s + (row.reason == "flat_distribution" ? "undefined (flat pitch-class distribution)" : "undefined (no pitched note)");
-    s += analysis::adherenceKeyText(*row.estimated);
+    s += analysis::keyChoiceText(row.tiedKeys);
     if (row.mismatch) s += " - MISMATCH";
     return s;
 }

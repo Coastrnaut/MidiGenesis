@@ -21,8 +21,8 @@ The existing estimate does not change.
 
 Answered with documented defaults (all reversible lead decisions; no person was asked).
 
-- Q: When is a mode unresolved? → A: When tied best keys include a major and a minor one, or when the notes hold neither or equally much of the
-  major and the minor third above the estimated tonic.
+- Q: When is a mode unresolved? → A: When tied best keys include a major and a minor one, or when no third sounds above
+  the estimated tonic, or when the third of the estimated mode does not outweigh the other third.
 - Q: Which reading is used for bars and sections? → A: Notes only, so that a chord map never decides it; profile and bass weight as chosen.
 - Q: Which error is stated? → A: The accuracy on real songs is not measured (the experiment E52, MG-809, is pending), so the text says so and shows the
   distance to the next key. No percentage is made up.
