@@ -6,15 +6,15 @@
 
 **Goal**: chords of the key that holds in each bar. **Independent test**: `core.harmony.harmonize_key_change`.
 
-- [ ] T001 [US1] Write `tests/core_standalone/harmonize_key_change_check.cpp` and register `core.harmony.harmonize_key_change` in `tests/generators/CMakeLists.txt`: change at bar N, chords of each key, nothing across the change, 80% strong-beat share on each side, change before the melody, several changes, two at one bar, mode-only change, first key not declared, unknown later scale refused with the song unchanged, planted "first key for the whole song" (FR-001, FR-002, FR-006, FR-007, SC-001, SC-002, SC-004)
-- [ ] T002 [US1] Key stretches and one harmonizer run per stretch in `include/midigenesis/generators/harmonize.h` and `src/generators/harmonize.cpp` (FR-001, FR-002, FR-006, FR-007)
-- [ ] T003 [US1] The line `keys:` in `src/cli/main.cpp` and the sentence `Keys used:` in `src/mcp/tools/melody_tools.cpp`; checks in `tests/cli/harmonize.cmake` and `tests/core_standalone/mcp_melody_harmonize_check.cpp` (FR-004, FR-005)
+- [x] T001 [US1] Write `tests/core_standalone/harmonize_key_change_check.cpp` and register `core.harmony.harmonize_key_change` in `tests/generators/CMakeLists.txt`: change at bar N, chords of each key, nothing across the change, 80% strong-beat share on each side, change before the melody, several changes, two at one bar, mode-only change, first key not declared, unknown later scale refused with the song unchanged, planted "first key for the whole song" (FR-001, FR-002, FR-006, FR-007, SC-001, SC-002, SC-004)
+- [x] T002 [US1] Key stretches and one harmonizer run per stretch in `include/midigenesis/generators/harmonize.h` and `src/generators/harmonize.cpp` (FR-001, FR-002, FR-006, FR-007)
+- [x] T003 [US1] The line `keys:` in `src/cli/main.cpp` and the sentence `Keys used:` in `src/mcp/tools/melody_tools.cpp`; checks in `tests/cli/harmonize.cmake` and `tests/core_standalone/mcp_melody_harmonize_check.cpp` (FR-004, FR-005)
 
 ## Phase 2: User Story 2 (P1), songs without a key change stay as they were
 
 **Goal**: no difference for one key. **Independent test**: the same test, compared with the one-key harmonizer.
 
-- [ ] T004 [US2] Cases in `tests/core_standalone/harmonize_key_change_check.cpp`: no change, a change that names the same key, a change after the last melody bar; chords, notes and report equal the one-key result (FR-003, SC-003)
+- [x] T004 [US2] Cases in `tests/core_standalone/harmonize_key_change_check.cpp`: no change, a change that names the same key, a change after the last melody bar; chords, notes and report equal the one-key result (FR-003, SC-003)
 
 ## Phase 3: Proof
 
