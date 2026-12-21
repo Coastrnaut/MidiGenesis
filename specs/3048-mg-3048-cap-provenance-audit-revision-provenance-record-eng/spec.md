@@ -8,6 +8,17 @@
 
 **Input**: Ledger MG-3048: "New capability provenance-audit: revision-provenance-record. AC-1: selected phrase shows lineage and declared references through export. AC-2: transformation history kept; closure verified. Oracle of each: planted run where it does not hold (test must reject)."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Decided with documented defaults under the standing rule for autonomous work.
+
+- Q: What is a phrase that the musician can select? â†’ A: One track and a range of bars, given as `--track` and `--bars FROM-TO`, the way the merge command names them; no new object is stored (Assumptions).
+- Q: Against what are a merge version's note counts taken? â†’ A: Against its first parent, the branch it was merged into; it is a step only when the phrase differs from every parent (FR-001, FR-002).
+- Q: What happens to the export when the history is open or the record fails its own check? â†’ A: An open history is exported and says "open"; a record that fails its check is not written and the export is refused before any file is written (FR-006).
+- Q: Which formats take the option? â†’ A: MIDI, MusicXML and package. The project file and the archive are the musician's own working files; the production folder is meant for a DAW (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the history of one phrase and take it along with an export (Priority: P1)
@@ -62,11 +73,11 @@ version that does not exist, or change the stored song: the record is rejected a
 ### Functional Requirements
 
 - **FR-001** (AC-1): For one track and a range of bars the record MUST list every version, on the way from the first version to the shown one, in which the notes of the phrase differ from those of its parent version (for a version with two parents: from both parents), oldest first.
-- **FR-002** (AC-1): Each step MUST give the version, its author and kind of author, the role and model when a model made it, the kind of change, the reason, the time, its parents, and the notes added and removed in the phrase.
+- **FR-002** (AC-1): Each step MUST give the version, its author and kind of author, the role and model when a model made it, the kind of change, the reason, the time, its parents, and the notes added and removed in the phrase (for a merge, against the version it was merged into).
 - **FR-003** (AC-1): The record MUST list the references declared for the song in the shown version, or say "none declared" together with the sentence that a declaration is made by a person and is not detected.
 - **FR-004** (AC-1): `studio export` MUST, when a phrase is named, write the record of the exported version as one more file and list it in the manifest. Without the option the export MUST stay byte-identical.
 - **FR-005** (AC-2): The record MUST say whether its history is closed: every parent that a version names can be read and its content matches its recorded hash, back to a version without a parent. When it is not, the record says "open" and names the version and what is missing.
-- **FR-006** (AC-2): The record MUST be checkable against the workspace: a missing, added or altered step, a wrong note count, a wrong reference list or a false "closed" is rejected with the step named. The command and the export check their own record this way before they show or write it.
+- **FR-006** (AC-2): The record MUST be checkable against the workspace: a missing, added or altered step, a wrong note count, a wrong reference list or a false "closed" is rejected with the step named. The command and the export check their own record this way before they show or write it; a record that fails is not shown, and the export then writes no file.
 - **FR-007** (AC-2): Undone and restored versions and the two sides of a merge MUST stay in the walk; the feature deletes and rewrites no version.
 - **FR-008**: The record MUST be available as the studio command `studio song lineage`, read-only, and as an option of `studio export` for the formats MIDI, MusicXML and package.
 - **FR-009** (privacy): The record MUST NOT hold prompts, transcripts, keys or file paths of the person's computer.
