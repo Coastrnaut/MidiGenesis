@@ -954,6 +954,256 @@
           "type": "string"
         }
       }
+    },
+    "part": {
+      "type": "string",
+      "enum": [
+        "all",
+        "grid",
+        "large",
+        "fixtures",
+        "render"
+      ]
+    },
+    "fixture_latency": {
+      "type": "object",
+      "description": "MG-3805 AC-2: edit and export latency of each fixture",
+      "additionalProperties": false,
+      "required": [
+        "fixtures",
+        "edit",
+        "export",
+        "rule"
+      ],
+      "properties": {
+        "fixtures": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 257,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fixture",
+              "bars",
+              "tracks",
+              "notes",
+              "edit",
+              "export"
+            ],
+            "properties": {
+              "fixture": {
+                "type": "string"
+              },
+              "bars": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tracks": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "notes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "edit": {
+                "type": "object",
+                "required": [
+                  "ok",
+                  "samples",
+                  "median_ms",
+                  "p95_ms"
+                ],
+                "properties": {
+                  "ok": {
+                    "type": "boolean"
+                  },
+                  "samples": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "median_ms": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "p95_ms": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "export": {
+                "type": "object",
+                "required": [
+                  "ok",
+                  "samples",
+                  "median_ms",
+                  "p95_ms"
+                ],
+                "properties": {
+                  "ok": {
+                    "type": "boolean"
+                  },
+                  "samples": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "median_ms": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "p95_ms": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "edit": {
+          "type": "string"
+        },
+        "export": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
+    "render_latency": {
+      "type": "object",
+      "description": "MG-3805 AC-1: the release heard after the last note and the time a preview needs to give way",
+      "additionalProperties": false,
+      "required": [
+        "tail",
+        "preemption",
+        "rule",
+        "device"
+      ],
+      "properties": {
+        "tail": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ok"
+          ],
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "what": {
+              "type": "string"
+            },
+            "audible_above_dbfs": {
+              "type": "number"
+            },
+            "audible_ms": {
+              "type": "number",
+              "minimum": 0
+            },
+            "rendered_ms": {
+              "type": "number",
+              "minimum": 0
+            },
+            "error": {
+              "type": "string"
+            }
+          }
+        },
+        "preemption": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ok"
+          ],
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "what": {
+              "type": "string"
+            },
+            "samples": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "render_already_finished": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "old_frames_after_claim": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "old_silent": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "what",
+                "p50_ms",
+                "p95_ms",
+                "max_ms"
+              ],
+              "properties": {
+                "what": {
+                  "type": "string"
+                },
+                "p50_ms": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "p95_ms": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "max_ms": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "new_audible": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "what",
+                "p50_ms",
+                "p95_ms",
+                "max_ms"
+              ],
+              "properties": {
+                "what": {
+                  "type": "string"
+                },
+                "p50_ms": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "p95_ms": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "max_ms": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "error": {
+              "type": "string"
+            }
+          }
+        },
+        "rule": {
+          "type": "string"
+        },
+        "device": {
+          "type": "string"
+        }
+      }
     }
   }
 }

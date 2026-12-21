@@ -573,6 +573,91 @@ Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t s
     return r;
 }
 
+namespace {
+// MG-3110: what the text of a brief says that reaches the song. A field that something else sets is left out.
+std::string readingOf(const std::string& text, const SongBrief& b, const std::string& preset) {
+    const ai::ConstraintSet c = ai::compilePrompt(text);
+    std::string out = "title " + statedTitle(text);
+    if (preset.empty() && !b.genre) out += "|genre " + c.genre.value_or("");
+    if (!b.tempo && c.tempo) out += "|tempo " + showTempo(*c.tempo);
+    if (!b.tempo && c.tempoStart && c.tempoEnd) out += "|range " + showTempo(*c.tempoStart) + " " + showTempo(*c.tempoEnd);
+    if (c.key) out += "|key " + std::to_string(c.key->tonic) + " " + c.key->scale;
+    if (!b.meter && c.meter) out += "|metre " + std::to_string(c.meter->first) + "/" + std::to_string(c.meter->second);
+    if (!b.durationSeconds && c.durationSeconds) out += "|seconds " + showTempo(*c.durationSeconds);
+    for (const auto role : c.instruments) out += "|part " + std::to_string(static_cast<int>(role));
+    return out;
+}
+
+// Words that ask for nothing by themselves: function words, and words that only name a field or the song.
+bool commonWord(const std::string& word) {
+    static const std::set<std::string> words = {
+        "a", "about", "all", "also", "an", "and", "any", "are", "as", "at", "be", "beat", "beats", "bpm", "but", "by", "can",
+        "compose", "composition", "create", "do", "for", "from", "genre", "give", "has", "have", "i", "in", "into", "is", "it",
+        "its", "key", "length", "like", "long", "make", "me", "meter", "metre", "min", "mins", "minute", "minutes", "mood", "music",
+        "my", "of", "on", "or", "per", "piece", "please", "sec", "second", "seconds", "secs", "signature", "should", "so", "some",
+        "song", "style", "tempo", "that", "the", "then", "this", "time", "to", "track", "tune", "very", "want", "was", "we", "with",
+        "would", "write", "x", "you"};
+    return words.count(word) > 0;
+}
+
+struct BriefWord {
+    std::size_t at = 0, size = 0;
+};
+
+std::vector<BriefWord> wordsOf(const std::string& t) {
+    const auto letter = [&](std::size_t i) { return i < t.size() && (isAlnum(t[i]) || static_cast<unsigned char>(t[i]) >= 0x80); };
+    std::vector<BriefWord> out;
+    for (std::size_t i = 0; i < t.size(); ++i) {
+        if (!letter(i)) continue;
+        const std::size_t from = i;
+        while (letter(i) || (i < t.size() && std::string_view("/#-'.").find(t[i]) != std::string_view::npos && letter(i + 1)) ||
+               (i < t.size() && t[i] == '#'))  // "F# minor"
+            ++i;
+        out.push_back({from, i - from});
+    }
+    return out;
+}
+}  // namespace
+
+std::vector<std::string> unusedBriefWords(const SongBrief& b, const std::string& preset) {
+    const std::string& text = b.prompt;
+    const std::vector<BriefWord> words = wordsOf(text);
+    // Blanked words keep their length, so the other words keep their distance and no new phrase appears.
+    const auto blank = [&](std::string t, std::size_t from, std::size_t to) {
+        for (std::size_t i = from; i < to; ++i) t.replace(words[i].at, words[i].size, words[i].size, 'x');
+        return t;
+    };
+    const std::string asWritten = readingOf(text, b, preset);
+    // Halves without any effect are unused as a whole; the others are looked at more closely.
+    std::vector<std::size_t> silent;
+    const auto search = [&](const auto& self, std::size_t from, std::size_t to) -> void {
+        if (from >= to) return;
+        const bool same = readingOf(blank(text, from, to), b, preset) == asWritten;
+        if (same) {
+            for (std::size_t i = from; i < to; ++i) silent.push_back(i);
+        } else if (to - from > 1) {
+            const std::size_t middle = from + (to - from) / 2;
+            self(self, from, middle);
+            self(self, middle, to);
+        }
+    };
+    search(search, 0, words.size());
+
+    std::set<std::string> done;  // common, known or already listed
+    if (preset.empty() && !b.genre) {
+        const std::string phrase = ai::compilePrompt(text).presetResolution.matchedPhrase;
+        for (const BriefWord& w : wordsOf(phrase)) done.insert(lowerAscii(phrase.substr(w.at, w.size)));
+    }
+    const std::string nothing = readingOf("", b, preset);
+    std::vector<std::string> unused;
+    for (const std::size_t i : silent) {
+        const std::string word = text.substr(words[i].at, words[i].size);
+        if (commonWord(lowerAscii(word)) || !done.insert(lowerAscii(word)).second) continue;
+        if (readingOf(word, b, preset) == nothing) unused.push_back(word);
+    }
+    return unused;
+}
+
 orch::CompositionBrief toCompositionBrief(const SongBrief& b) {
     orch::CompositionBrief c;
     c.text = b.prompt;

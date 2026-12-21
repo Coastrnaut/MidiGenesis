@@ -1,0 +1,41 @@
+{
+  "schema": "mg.auto.mock_script/1",
+  "id": "harmless",
+  "description": "The repair lowers KEYS in bars 1 to 4 as asked and breaks nothing.",
+  "seed": 1,
+  "max_iterations": 1,
+  "limits": {
+    "requests": 10,
+    "seconds": 3600,
+    "cost_micros": 0
+  },
+  "provider_repairs": true,
+  "located": [
+    {
+      "track": "KEYS",
+      "from": 1,
+      "to": 4,
+      "kind": "max_pitch",
+      "bound": 64
+    },
+    {
+      "track": "BASS",
+      "from": 5,
+      "to": 8,
+      "kind": "max_pitch",
+      "bound": 48
+    }
+  ],
+  "recurrence_ceiling": null,
+  "responses": [
+    {
+      "kind": "plan",
+      "mgl": "MGL 1\nCOMPOSITION \"Loop Fixture\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.7 }\nHARMONY main { C | G | Am | F }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C4..C5 }\n"
+    },
+    {
+      "kind": "repair",
+      "mgl": "MGL 1\nCOMPOSITION \"Loop Fixture\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.7 }\nHARMONY main { C | G | Am | F }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C4 }\n"
+    }
+  ],
+  "expect_codes": []
+}

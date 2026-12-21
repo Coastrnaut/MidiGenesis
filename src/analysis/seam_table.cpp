@@ -86,6 +86,9 @@ Json boundaryRows(const Json& seams, const std::string& smfBytes, std::vector<st
         row["subtype"] = sub;
         row["hit"] = Json(static_cast<std::int64_t>(hit ? 1 : 0));
         row["defined"] = Json(!sub.isNull());
+        // MG-3083: what a reader sees at the section end. Study E17 reads "subtype", so its "none" and null stay there.
+        row["bar"] = b["bar"];
+        row["cadence"] = sub.isString() && sub.asString() != "none" ? sub : Json("undefined");
         row["pitch_jump_semitones"] = values["seam.pitch_jump"];
         row["harmonic_continuity"] = values["seam.harmonic_continuity"];
         row["density_step_signed"] = Json();

@@ -65,25 +65,10 @@ inline Json trackSourcesJson(const std::vector<album::TrackReadings>& readings) 
     return arr;
 }
 
-// A bible motif as notes at `ppq`: onsets from the resolved MGL motif (whole notes), each note lasting until the next
-// pitched onset; the last note keeps the length of its own rhythm value when known, else a quarter.
 inline Result<analysis::AlbumMotifInput> motifInput(const album::Motif& m, int ppq) {
     auto shape = album::motifShape(m);
     if (!shape.ok()) return Result<analysis::AlbumMotifInput>(shape.error());
-    analysis::AlbumMotifInput in;
-    in.name = m.name;
-    const auto toTick = [ppq](const Rational& whole) {
-        return static_cast<Tick>(whole.num * 4 * ppq / whole.den);
-    };
-    for (std::size_t i = 0; i < shape->pitches.size(); ++i) {
-        Note n;
-        n.start = toTick(shape->onsets[i]);
-        n.duration = i + 1 < shape->pitches.size() ? toTick(shape->onsets[i + 1]) - n.start : static_cast<Tick>(ppq);
-        if (n.duration <= 0) n.duration = 1;
-        n.pitch = shape->pitches[i];
-        in.notes.push_back(n);
-    }
-    return in;
+    return analysis::AlbumMotifInput{m.name, album::motifNotes(shape.value(), ppq)};
 }
 
 inline constexpr const char* kAlbumNote = "guards and descriptors, not quality judgements";

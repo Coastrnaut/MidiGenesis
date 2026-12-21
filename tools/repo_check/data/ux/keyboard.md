@@ -48,7 +48,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionRetrySave` | Edit > Retry save | window | none | Alt+E, V |
 | `actionSaveRecoveryCopy` | Edit > Save Recovery Copy... | window | none | Alt+E, Y |
 | `actionSwitchBranch` | Edit > Switch branch... | window | Ctrl+Alt+B | Ctrl+Alt+B or Alt+E, B |
-| `actionRestoreVersion` | Edit > Restore version... | window | none | Alt+E, T |
+| `actionRestoreVersion` | Edit > Restore version... | window | Ctrl+Alt+R | Ctrl+Alt+R or Alt+E, T |
 | `actionMergeFromBranch` | Edit > Merge from branch... | window | none | Alt+E, M |
 | `actionPromoteCandidate` | Edit > Promote candidate... | window | none | Alt+E, P |
 | `actionCandidateDecisions` | Edit > Candidate decisions... | window | none | Alt+E, D |

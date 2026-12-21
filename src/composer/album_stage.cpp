@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <set>
 
+#include "midigenesis/analysis/album_hook_links.h"
+#include "midigenesis/analysis/album_relations.h"
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -11,9 +13,20 @@
 namespace mg::album {
 namespace {
 
+const char* const kNames[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
+
 std::string keyName(const KeySignature& k) {
-    static const char* const kNames[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
     return std::string(kNames[((k.tonic % 12) + 12) % 12]) + " " + k.scale;
+}
+
+// The key of a name written by keyName.
+KeySignature keyOf(const std::string& name) {
+    const auto space = name.find(' ');
+    KeySignature k;
+    for (int i = 0; i < 12; ++i)
+        if (name.substr(0, space) == kNames[i]) k.tonic = i;
+    k.scale = space == std::string::npos ? "" : name.substr(space + 1);
+    return k;
 }
 
 Json bibleToJson(const Bible& b) {
@@ -39,10 +52,11 @@ Json strings(const std::vector<std::string>& v) {
     return out;
 }
 
-Json songToJson(const SongReceipt& s, std::size_t position) {
+Json songToJson(const SongReceipt& s, std::size_t position, int version) {
     Json declared = Json::object();
     declared["tempo"] = s.tempo;
     declared["key"] = s.key;
+    if (version > 1) declared["title"] = s.title;
     Json j = Json::object();
     j["id"] = s.id;
     j["position"] = static_cast<std::int64_t>(position);
@@ -60,6 +74,10 @@ Json songToJson(const SongReceipt& s, std::size_t position) {
     realised["keys"] = strings(s.realised->keys);
     realised["programs"] = programs;
     realised["motifs"] = strings(s.realised->motifs);
+    if (version > 1) {
+        realised["title"] = s.realised->title;
+        realised["hooks"] = strings(s.realised->hooks);
+    }
     j["realised"] = realised;
     return j;
 }
@@ -84,13 +102,14 @@ Json seamToJson(const StageRecord& r, std::size_t i) {
     j["to"] = to.id;
     j["tempo"] = tempo;
     j["key"] = i < r.keyRelations.size() ? r.keyRelations[i] : std::string("undeclared");
+    if (r.version > 1) j["key_outcome"] = seamKeyOutcome(r, i);
     return j;
 }
 
 // The record without its sha256.
 Json body(const StageRecord& r) {
     Json j = Json::object();
-    j["schema"] = kAlbumStageSchema;
+    j["schema"] = r.version > 1 ? kAlbumStageSchema2 : kAlbumStageSchema;
     j["album_revision"] = r.albumRevision;
     j["binary_sha256"] = r.binarySha256;
     j["bible"] = bibleToJson(r.bible);
@@ -101,7 +120,7 @@ Json body(const StageRecord& r) {
     j["not_declared"] = strings(notDeclared);
     j["seam_tempo_rule"] = "album tempo band";
     Json songs = Json::array(), seams = Json::array();
-    for (std::size_t i = 0; i < r.songs.size(); ++i) songs.push(songToJson(r.songs[i], i + 1));
+    for (std::size_t i = 0; i < r.songs.size(); ++i) songs.push(songToJson(r.songs[i], i + 1, r.version));
     for (std::size_t i = 0; i + 1 < r.songs.size(); ++i) seams.push(seamToJson(r, i));
     j["songs"] = songs;
     j["seams"] = seams;
@@ -121,7 +140,7 @@ Result<std::vector<std::string>> readStrings(const Json& j, const std::string& f
     return out;
 }
 
-Result<SongReceipt> readSong(const Json& j) {
+Result<SongReceipt> readSong(const Json& j, int version) {
     if (!j.isObject()) return lacks("songs");
     if (j.contains("bible")) return refuse("duplicate_bible", "a song receipt holds a second bible");
     const Json &declared = j["declared"], &realised = j["realised"];
@@ -131,6 +150,10 @@ Result<SongReceipt> readSong(const Json& j) {
     s.bibleSha256 = j["bible_sha256"].asString();
     s.tempo = static_cast<int>(declared["tempo"].asInt());
     s.key = declared["key"].asString();
+    if (version > 1) {
+        if (!declared["title"].isString()) return lacks("title");
+        s.title = declared["title"].asString();
+    }
     if (realised.isString() && realised.asString() == "missing") return s;
     if (!realised["tempo_start"].isNumber() || !realised["tempo_end"].isNumber() || !realised["programs"].isArray()) return lacks("realised");
     RealisedSong x;
@@ -145,6 +168,13 @@ Result<SongReceipt> readSong(const Json& j) {
     if (!motifs.ok()) return motifs.error();
     x.keys = keys.value();
     x.motifs = motifs.value();
+    if (version > 1) {
+        auto hooks = readStrings(realised["hooks"], "hooks");
+        if (!hooks.ok()) return hooks.error();
+        if (!realised["title"].isString()) return lacks("title");
+        x.hooks = hooks.value();
+        x.title = realised["title"].asString();
+    }
     s.realised = std::move(x);
     return s;
 }
@@ -194,6 +224,86 @@ Result<StageRecord> buildStageRecord(const Album& a, std::string albumRevision, 
     return r;
 }
 
+Status addStageFacts(StageRecord& r, const Album& a, const std::vector<const Composition*>& scores) {
+    if (r.songs.size() != a.tracks.size() || scores.size() != a.tracks.size())
+        return Status::fail("ws.album.metrics", "the record, the album and the songs do not have the same number of songs");
+    analysis::AlbumMotifOptions options;
+    options.chanceDraws = 1;  // only the hooks are read, not their links to other songs
+    for (std::size_t i = 0; i < scores.size(); ++i) {
+        r.songs[i].title = a.tracks[i].title;
+        if (!scores[i] || !r.songs[i].realised) continue;
+        std::vector<analysis::AlbumMotifInput> motifs;
+        for (const auto& m : a.bible.motifs) {
+            auto shape = motifShape(m);
+            if (!shape.ok()) return Status(shape.error());
+            motifs.push_back({m.name, motifNotes(shape.value(), scores[i]->timeMap.ppq())});
+        }
+        RealisedSong& x = *r.songs[i].realised;
+        x.title = scores[i]->title;
+        x.hooks.clear();
+        for (const auto& h : analysis::albumHookLinks({{r.songs[i].id, scores[i]}}, motifs, options).hooks) {
+            if (h.heldOut) continue;  // a figure of an album motif
+            Json steps = Json::array();
+            for (const auto& s : h.figure) {
+                steps.push(s.interval);
+                steps.push(s.rhythm);
+            }
+            x.hooks.push_back(sha256Hex(steps.dump()));
+        }
+    }
+    r.version = 2;
+    return okStatus();
+}
+
+std::string seamKeyOutcome(const StageRecord& r, std::size_t i) {
+    const std::string relation = i < r.keyRelations.size() ? r.keyRelations[i] : "undeclared";
+    if (relation == "undeclared" || relation == "free") return "undeclared";
+    const auto &from = r.songs[i].realised, &to = r.songs[i + 1].realised;
+    if (!from || !to || from->keys.empty() || to->keys.empty()) return "missing";
+    return analysis::keyRelationHolds(relation, keyOf(from->keys.back()), keyOf(to->keys.front())) ? "holds" : "violated";
+}
+
+const std::vector<StageField>& stageRecordFields() {
+    static const std::vector<StageField> fields = {
+        {"schema", "name and version of this record format"},
+        {"album_revision", "the album revision the record describes"},
+        {"binary_sha256", "SHA-256 of the program that wrote the record"},
+        {"bible", "what the whole album declares; the record holds it once"},
+        {"bible.motifs[].name", "name of an album motif"},
+        {"bible.motifs[].mgl", "the motif's notes and rhythm in MGL"},
+        {"bible.harmonic_signature", "the chord sequence the album declares, as roman numerals; empty if none"},
+        {"bible.palette[].part", "name of a part in the instrument palette"},
+        {"bible.palette[].program", "General MIDI program of that part, 0 to 127"},
+        {"bible.tempo_band.min", "slowest tempo the album allows, in beats per minute"},
+        {"bible.tempo_band.max", "fastest tempo the album allows, in beats per minute"},
+        {"bible.keys[]", "the keys the album allows"},
+        {"not_declared[]", "the parts of the bible that are empty; they are never counted as kept"},
+        {"seam_tempo_rule", "what the tempo at a join is compared with"},
+        {"songs[].id", "id of the song in the album"},
+        {"songs[].position", "place of the song in the album, from 1"},
+        {"songs[].bible_sha256", "SHA-256 of the bible the song was made under"},
+        {"songs[].declared.title", "title the album gives the song"},
+        {"songs[].declared.tempo", "tempo the album plans for the song, in beats per minute"},
+        {"songs[].declared.key", "key the album plans for the song"},
+        {"songs[].realised", "what the stored song really holds, or the word missing when the song has no version yet"},
+        {"songs[].realised.title", "title stored in the song"},
+        {"songs[].realised.tempo_start", "tempo at the first note position, in beats per minute"},
+        {"songs[].realised.tempo_end", "tempo at the end of the song, in beats per minute"},
+        {"songs[].realised.keys[]", "key at the start of the song, then every later key change"},
+        {"songs[].realised.programs[]", "General MIDI programs of the pitched parts, each once"},
+        {"songs[].realised.motifs[]", "the album motifs found in the song"},
+        {"songs[].realised.hooks[]", "fingerprints of the song's hooks: figures of six notes the song states at least twice and that are no album motif; the same in every key and tempo"},
+        {"seams[].from", "id of the song before the join"},
+        {"seams[].to", "id of the song after the join"},
+        {"seams[].tempo.end", "tempo at the end of the song before the join; absent when a song is missing"},
+        {"seams[].tempo.start", "tempo at the start of the song after the join; absent when a song is missing"},
+        {"seams[].tempo.outcome", "within_band, outside_band, or missing when a song has no version yet"},
+        {"seams[].key", "the key relation the album declares for this join, or undeclared"},
+        {"seams[].key_outcome", "holds, violated, undeclared (nothing is demanded) or missing (a song has no version yet)"},
+        {"sha256", "SHA-256 of the record without this field; it shows damage"}};
+    return fields;
+}
+
 std::string stageRecordText(const StageRecord& r) {
     Json j = body(r);
     j["sha256"] = sha256Hex(j.dump());
@@ -209,23 +319,26 @@ Result<StageRecord> readStageRecord(std::string_view text) {
     }
     const Json& j = parsed.value();
     if (!j["schema"].isString()) return lacks("schema");
-    if (j["schema"].asString() != kAlbumStageSchema)
-        return refuse("unknown_version", "unknown record version '" + j["schema"].asString() + "' (this build reads " + kAlbumStageSchema + ")");
+    const std::string schema = j["schema"].asString();
+    if (schema != kAlbumStageSchema && schema != kAlbumStageSchema2)
+        return refuse("unknown_version", "unknown record version '" + schema + "' (this build reads " + kAlbumStageSchema + " and " + kAlbumStageSchema2 + ")");
     if (!j.contains("bible")) return refuse("missing_bible", "the record holds no bible");
     for (const char* field : {"album_revision", "binary_sha256", "sha256", "seam_tempo_rule"})
         if (!j[field].isString()) return lacks(field);
     for (const char* field : {"songs", "seams", "not_declared"})
         if (!j[field].isArray()) return lacks(field);
     StageRecord r;
+    r.version = schema == kAlbumStageSchema2 ? 2 : 1;
     r.albumRevision = j["album_revision"].asString();
     r.binarySha256 = j["binary_sha256"].asString();
     for (const auto& x : j["songs"].asArray()) {
-        auto song = readSong(x);
+        auto song = readSong(x, r.version);
         if (!song.ok()) return song.error();
         r.songs.push_back(song.value());
     }
     for (const auto& x : j["seams"].asArray()) {
         if (!x["key"].isString()) return lacks("seams");
+        if (r.version > 1 && !x["key_outcome"].isString()) return lacks("key_outcome");
         r.keyRelations.push_back(x["key"].asString());
     }
     JsonObject unsignedBody = j.asObject();

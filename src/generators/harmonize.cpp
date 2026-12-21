@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <limits>
 #include <set>
+#include <string>
 
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/theory/theory.h"
@@ -191,6 +192,66 @@ Result<std::vector<ChordEvent>> harmonizeMelody(const std::vector<Note>& melody,
     return out;
 }
 
+// ---------------- MG-3828 key changes ----------------
+std::vector<KeyStretch> keyStretches(const Composition& song, int firstBar, int lastBar) {
+    std::vector<KeyStretch> out;
+    if (lastBar < firstBar) return out;
+    std::vector<KeyChange> changes = song.keyChanges;
+    std::stable_sort(changes.begin(), changes.end(), [](const KeyChange& a, const KeyChange& b) { return a.bar < b.bar; });
+    out.push_back({firstBar, lastBar, song.key});
+    for (const auto& change : changes) {
+        if (change.bar > lastBar) break;
+        if (change.bar <= out.back().firstBar) {
+            out.back().key = change.key;  // holds from the start of this stretch
+            if (out.size() > 1 && out[out.size() - 2].key == change.key) {
+                out.pop_back();
+                out.back().lastBar = lastBar;
+            }
+        } else if (!(change.key == out.back().key)) {
+            out.back().lastBar = change.bar - 1;
+            out.push_back({change.bar, lastBar, change.key});
+        }
+    }
+    return out;
+}
+
+std::string keyStretchText(const std::vector<KeyStretch>& stretches) {
+    static const char* const kNames[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
+    std::string text;
+    for (const auto& s : stretches)
+        text += (text.empty() ? "" : ", ") + std::string(kNames[theory::pc(s.key.tonic)]) + " " + s.key.scale + " from bar " + std::to_string(s.firstBar + 1);
+    return text;
+}
+
+Result<std::vector<ChordEvent>> harmonizeStretches(const std::vector<Note>& melody, const TimeMap& tm, const std::vector<KeyStretch>& stretches,
+                                                   const HarmonizeOptions& options, HarmonizeReport* report) {
+    using R = Result<std::vector<ChordEvent>>;
+    if (stretches.empty() || stretches.back().lastBar - stretches.front().firstBar >= 4096)
+        return R::fail("harmonize.bad_span", "harmonize needs 1..4096 bars from bar 1 or later");
+    HarmonizeReport sum;
+    std::vector<ChordEvent> out;
+    for (const auto& s : stretches) {
+        HarmonizeReport one;
+        auto chords = harmonizeMelody(melody, tm, s.key, s.firstBar, s.lastBar - s.firstBar + 1, options, &one);
+        if (!chords) return chords.error();
+        if (stretches.size() == 1) {
+            if (report) *report = one;
+            return chords;
+        }
+        out.insert(out.end(), chords.value().begin(), chords.value().end());
+        sum.spans += one.spans;
+        sum.strongNotes += one.strongNotes;
+        sum.strongChordTones += one.strongChordTones;
+        sum.romans.insert(sum.romans.end(), one.romans.begin(), one.romans.end());
+    }
+    std::set<std::string> distinct;
+    for (const auto& c : out) distinct.insert(c.symbol);
+    sum.distinctChords = static_cast<int>(distinct.size());
+    sum.strongShare = sum.strongNotes > 0 ? static_cast<double>(sum.strongChordTones) / sum.strongNotes : 0.0;
+    if (report) *report = sum;
+    return out;
+}
+
 namespace {
 // [s, e) minus the sorted, disjoint `cuts`.
 std::vector<std::pair<Tick, Tick>> minus(Tick s, Tick e, const std::vector<std::pair<Tick, Tick>>& cuts) {
@@ -298,7 +359,9 @@ Status harmonizeSong(Composition& song, std::size_t melodyTrack, const Harmonize
     const auto [firstBar, lastBar] = melodyBarRange(mel.notes, song.timeMap, o.strongTolerance);
     rep.firstBar = firstBar;
     rep.lastBar = lastBar;
-    auto chords = harmonizeMelody(mel.notes, song.timeMap, song.key, firstBar, lastBar - firstBar + 1, o, &rep.chords);
+    rep.keys = keyStretches(song, firstBar, lastBar);
+    rep.keysDiffer = rep.keys.size() > 1 || (rep.keys.size() == 1 && !(rep.keys.front().key == song.key));
+    auto chords = harmonizeStretches(mel.notes, song.timeMap, rep.keys, o, &rep.chords);
     if (!chords) return chords.error();
 
     // Protected: locked chords, locked sections and region locks that cover chords keep what they have.

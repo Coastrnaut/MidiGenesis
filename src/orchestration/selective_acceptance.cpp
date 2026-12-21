@@ -42,6 +42,7 @@ std::string_view dependencyKindName(DependencyKind k) {
         case DependencyKind::MovedOutside: return "moved_outside";
         case DependencyKind::ChordDependency: return "chord_dependency";
         case DependencyKind::Nothing: return "nothing";
+        case DependencyKind::HeldNote: return "held_note";
     }
     return "conflict";
 }
@@ -49,6 +50,10 @@ std::string_view dependencyKindName(DependencyKind k) {
 std::string SelectivePreview::summary() const {
     std::string s = "Taking " + std::to_string(staged.merge.applied.size()) + " change(s) from candidate " + staged.candidate.str() + " (" +
                     selectionText(selection) + ") into " + target + ". Result: " + diff.summary();
+    for (const HeldNote& h : held)
+        if (!h.taken)
+            s += " Not taken: note " + std::to_string(h.note) + ", held from bar " + std::to_string(h.fromBar) + " into bar " +
+                 std::to_string(h.toBar) + ".";
     if (problems.empty()) return s + " Safe to accept.";
     s += " Not safe to accept:";
     for (const auto& p : problems) s += " [" + std::string(dependencyKindName(p.kind)) + " " + p.identity + "] " + p.reason;
@@ -69,6 +74,54 @@ void rememberCandidate(ws::StagedMerge& merge) {
     auto numbers = ws::rememberedNumbers(merge.proposed.score);
     numbers.emplace(merge.numbersOf, ws::ItemNumbers{});
     ws::rememberNumbers(merge.proposed.score, numbers);
+}
+
+// MG-2802: what a selection of bars does to notes that are held over its first or last bar line.
+void addHeldNotes(SelectivePreview& out, Tick begin, Tick end) {
+    const ws::StagedMerge& m = out.staged.merge;
+    const auto base = notesOf(m.base.score), incoming = notesOf(m.incoming.score), current = notesOf(m.current.score),
+               result = notesOf(m.proposed.score);
+    std::set<StableId> taken;
+    for (const auto& a : m.applied)
+        if (a.rfind("note:", 0) == 0) taken.insert(static_cast<StableId>(std::stoull(a.substr(5))));
+    const auto selected = [&](StableId track) {
+        return m.scope.tracks.empty() || std::find(m.scope.tracks.begin(), m.scope.tracks.end(), track) != m.scope.tracks.end();
+    };
+    const auto crosses = [&](const Note& n) { return (n.start < begin && n.end() > begin) || (n.start < end && n.end() > end); };
+    const auto find = [](const std::map<StableId, NoteAt>& notes, StableId id) {
+        const auto it = notes.find(id);
+        return it == notes.end() ? nullptr : &it->second;
+    };
+    std::set<StableId> ids;
+    for (const auto& [id, n] : base) ids.insert(id);
+    for (const auto& [id, n] : incoming) ids.insert(id);
+    for (const StableId id : ids) {
+        const NoteAt* before = find(base, id);
+        const NoteAt* after = find(incoming, id);
+        if (before && after && before->track == after->track && before->note == after->note) continue;
+        const NoteAt* held = after && crosses(after->note) ? after : before && crosses(before->note) ? before : nullptr;
+        if (!held || !selected(held->track)) continue;
+        const TimeMap& bars = (held == after ? m.incoming : m.base).score.timeMap;
+        out.held.push_back({id, held->track, bars.tickToBar(held->note.start).bar + 1, bars.tickToBar(held->note.end() - 1).bar + 1,
+                            taken.count(id) > 0});
+    }
+    // Two notes of one pitch that sound together on one track, although neither the song nor the candidate has that.
+    const auto together = [&](const std::map<StableId, NoteAt>& notes, StableId a, StableId b) {
+        const NoteAt* x = find(notes, a);
+        const NoteAt* y = find(notes, b);
+        return x && y && x->track == y->track && x->note.pitch == y->note.pitch && x->note.start < y->note.end() && y->note.start < x->note.end();
+    };
+    for (const StableId id : taken) {
+        for (const auto& [other, n] : result) {
+            if (other == id || (taken.count(other) && other < id)) continue;
+            if (!together(result, id, other) || together(current, id, other) || together(incoming, id, other)) continue;
+            const TimeMap& bars = m.proposed.score.timeMap;
+            out.problems.push_back({DependencyKind::HeldNote, "note:" + std::to_string(id),
+                                    "this note would sound together with note " + std::to_string(other) + " of the same pitch, held from bar " +
+                                        std::to_string(bars.tickToBar(n.note.start).bar + 1) + " into bar " +
+                                        std::to_string(bars.tickToBar(n.note.end() - 1).bar + 1) + "; widen the selection"});
+        }
+    }
 }
 }  // namespace
 
@@ -148,6 +201,7 @@ Result<SelectivePreview> previewSelection(ws::WorkspaceService& service, std::st
                                     "the candidate's notes were written against a chord it changed in these bars; include chords"});
         }
     }
+    if (!whole) addHeldNotes(out, *scope.begin, *scope.end);
     out.previewHash = ws::envelopeHash(m.proposed);
     out.diff = ws::diffEnvelopes(m.current, m.proposed);
     return out;

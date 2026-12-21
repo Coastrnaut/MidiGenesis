@@ -49,12 +49,18 @@ public:
     // Plans and loads the audition of the selected finding. Errors: finding.none (nothing selected), finding.no_location,
     // repair.* (the repair's refusal) - the controller is untouched; transport/render errors of the load.
     Status auditionSelected();
+    // MG-3113: Enter or a double-click on a row opens the finding: openRequested names its place, the host shows it. The
+    // audition is not touched. Errors: finding.none, finding.no_location (stated in words; nothing is requested).
+    Status openSelected();
     QString resultText() const;
     QListWidget* findingsList() const { return list_; }
     QPushButton* auditionButton() const { return audition_; }
     AbAuditionPanel* abPanel() const { return abPanel_; }
     int loopFromBar() const { return loopFrom_; }
     int loopToBar() const { return loopTo_; }
+
+signals:
+    void openRequested(int track, qint64 startTick, int pitch);  // place in Composition::tracks (-1 = none), first tick, pitch or -1
 
 protected:
     void showEvent(QShowEvent* event) override;

@@ -61,8 +61,11 @@ struct ImportReport {
 };
 // Errors: ws.import.exists (target exists), ws.import.target (parent missing / empty name), ws.import.io, the gate
 // errors, ws.archive.crc / ws.archive.hash, ws.backup.*, ws.restore.*, ws.store.*. Messages carry no absolute paths.
+// MG-3814: `observer` (optional) hears every step of import_progress.h in order; when it answers false in any of them the
+// import stops, everything it made is removed and the error is ws.import.cancelled.
 Result<ImportReport> importArchiveAsNewWorkspace(const std::string& archive, const std::string& targetDirectory,
                                                  const std::string& databaseFileName, const StoreOpener& open,
-                                                 const ImportLimits& limits = {}, std::optional<UtcTime> now = std::nullopt);
+                                                 const ImportLimits& limits = {}, std::optional<UtcTime> now = std::nullopt,
+                                                 const ImportObserver& observer = {});
 
 }  // namespace mg::ws
