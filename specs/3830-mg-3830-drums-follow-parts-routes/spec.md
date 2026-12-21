@@ -8,6 +8,17 @@
 
 **Input**: MG-3830, follow-up of MG-2073. AC-1: when a person asks for drums that follow the parts in a tool that makes a song or in the window, `drumsFollowParts` is set and the notes equal `generate --drums-follow-parts` for the same request; without it the output is unchanged.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Decided with documented defaults (all reversible); no question went to the owner.
+
+- Q: Which comparison counts as "the notes equal" for the tool, which stores its draft window by window and may cut a note at a section's end? → A: Track, start and pitch of every note, before any revision round. The cut only shortens a note and also happens without the rule. In the window it is the whole note.
+- Q: What happens when the dialog plans with a model? → A: The rule is applied to the song made from the plan. The model is not told and the text sent does not change.
+- Q: Does the dialog remember the switch? → A: No. It is off each time, so nobody gets changed drums without asking.
+- Q: Where can a person see afterwards that the rule was used? → A: In the window, in the song's stored request; in the tool, in the result's note.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask for it in the window (Priority: P1)
@@ -51,8 +62,8 @@ A person asks an assistant that works through the musical tools for a song whose
 
 ### Functional Requirements
 
-- **FR-001**: The composition dialog MUST offer a switch for drums that follow the other parts. It is off when the dialog opens, has a spoken name, and can be reached and changed with the keyboard.
-- **FR-002**: With the switch on, the request the dialog makes MUST have the rule on, on every way the dialog can create a song (offline, with a local model, with the cloud model).
+- **FR-001**: The composition dialog MUST offer a switch for drums that follow the other parts. It is off when the dialog opens, has a spoken name, can be reached and changed with the keyboard, and is not remembered.
+- **FR-002**: With the switch on, the request the dialog makes MUST have the rule on, on every way the dialog can create a song (offline, with a local model, with the cloud model). The text sent to a model MUST NOT change.
 - **FR-003**: The song composition tool `song.compose_draft` MUST accept an optional true/false field `drums_follow_parts`, default false, and pass it to the request it composes.
 - **FR-004**: With the rule on, the notes MUST equal those of `generate --drums-follow-parts` for the same request. In the tool, whose drafts are stored window by window, this holds for the starts and pitches of every track before any revision round.
 - **FR-005**: Without the rule, requests, songs and tool results MUST be the same as before.
