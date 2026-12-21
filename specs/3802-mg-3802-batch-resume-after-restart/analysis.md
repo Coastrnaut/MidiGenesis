@@ -37,3 +37,8 @@ Each change was made, built and tested with all 13 `backlog.cap_0044` tests, the
 | A saved record is submitted at opening | `ac11` failed |
 
 A document opens one song only, so the test of US1 scenario 6 tells the provider window about the other song directly.
+
+## Converge (2026-12-21)
+
+All 12 requirements, 5 success criteria, the scenarios of the 3 stories and 15 tasks were checked against the code. No
+remaining work.

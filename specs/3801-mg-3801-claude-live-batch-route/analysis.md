@@ -17,3 +17,8 @@ Each change was made, built and tested with all 13 `backlog.cap_0044` tests, the
 | The results address of the answer is followed | `ac07` failed |
 | No retention rule | `ac08` failed |
 | The window sends without an acceptance | `ac09` failed |
+
+## Converge (2026-12-21)
+
+All 13 requirements, 5 success criteria, the scenarios of the 5 stories and 19 tasks were checked against the code. No
+remaining work. No real batch was sent: how the real provider behaves is not tested.
