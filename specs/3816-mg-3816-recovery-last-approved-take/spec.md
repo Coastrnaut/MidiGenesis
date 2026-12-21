@@ -16,6 +16,19 @@ When a session did not close normally the studio asks what to do with the song. 
 counts waiting tasks. It does not say which music the person last approved, nor what was played in or changed after that,
 although that is what the person needs to judge the stored song.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run; reversible lead defaults.
+
+- Q: Which versions count as approved? → A: Those stored by the person's Approve, by promoting a candidate and by accepting
+  part of one. Manual edits, merges and restores do not count.
+- Q: On which branch is the take looked for? → A: On the branch that is opened, among its latest 1000 versions.
+- Q: Where are the single notes shown? → A: Behind the question's "Show Details..." button; the counts are always visible.
+- Q: How is a moved note counted? → A: As one changed note, never as one removed and one added.
+- Q: Is the comparison made at every start? → A: Only when the recovery question is due.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Judge the recovered song by its music (Priority: P1)
