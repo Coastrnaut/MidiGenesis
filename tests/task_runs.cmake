@@ -54,3 +54,17 @@ foreach(entry ac01_proposal_windows:windows ac02_invalid_proposals:invalid ac03_
     add_test(NAME backlog.mg_2975.${name} COMMAND mg_core_tests coordinator_limits_check ${mode})
     set_tests_properties(backlog.mg_2975.${name} PROPERTIES PASS_REGULAR_EXPRESSION "coordinator_limits_check: ${mode} OK" TIMEOUT 300)
 endforeach()
+
+# MG-3110: a song from a brief names the words of the brief that had no effect.
+mg_test_program(mg_core_tests unused_brief_words_check core_standalone/unused_brief_words_check.cpp)
+target_link_libraries(unused_brief_words_check PRIVATE mg_core)
+mg_apply_flags(unused_brief_words_check)
+add_test(NAME backlog.mg_3110.ac01_unused_words COMMAND mg_core_tests unused_brief_words_check)
+set_tests_properties(backlog.mg_3110.ac01_unused_words PROPERTIES PASS_REGULAR_EXPRESSION "unused_brief_words_check: OK" TIMEOUT 300)
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.compose_unused_words
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/compose_unused_words"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/compose_unused_words.cmake")
+    set_tests_properties(cli.compose_unused_words PROPERTIES PASS_REGULAR_EXPRESSION "compose_unused_words: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

@@ -67,7 +67,7 @@ can say it another way or choose an option.
 
 - **FR-001**: After a compose from a brief, the text output MUST hold one line that names the unused words in the order of
   the brief, and the data output MUST list them; without unused words both MUST stay as they are today.
-- **FR-002**: A word MUST be called unused only if the song's plan and title are the same without it and it is not known by
+- **FR-002**: A word MUST be called unused only if the song's plan and stated title are the same without it and it is not known by
   itself or as part of a phrase that was read.
 - **FR-003**: Common words MUST NOT be named.
 - **FR-004**: The structured fields and options that win over the text MUST count: a word they replaced is unused.

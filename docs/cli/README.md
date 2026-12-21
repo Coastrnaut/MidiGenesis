@@ -4177,6 +4177,8 @@ the options above win over it. What to expect:
 - `--tempo` together with a stated length changes the number of bars, so that the song keeps the length.
 - The composer works from 40 to 200 BPM. A brief that asks for more or less gets a song at the limit and a line that says
   so ("the brief asks for 220 BPM, the composer's limit is 200; ..."); `--tempo` outside these limits is refused.
+- Words of the brief that had no effect are named in a note ("note: no effect on this song: bagpipes, dark"; `unused_words`
+  with `--json`). Mood words are among them: the offline composer writes no other notes for them.
 
 Without `--title` the song is named after the brief, else after its preset. `compose`
 needs an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and

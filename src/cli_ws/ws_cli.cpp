@@ -1844,6 +1844,15 @@ Json progressJson(const std::vector<orch::StageProgress>& stages) {
     return out;
 }
 
+// MG-3110: "note: no effect on this song: bagpipes, dark"; at most 12 words, then the number of the others.
+std::string unusedWordsLine(const std::vector<std::string>& words) {
+    constexpr std::size_t kShown = 12;
+    std::string line = "note: no effect on this song: ";
+    for (std::size_t i = 0; i < words.size() && i < kShown; ++i) line += (i ? ", " : "") + words[i];
+    if (words.size() > kShown) line += " and " + std::to_string(words.size() - kShown) + " more";
+    return line;
+}
+
 int cmdCompose(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     orch::FullSongOptions o;
@@ -1861,6 +1870,7 @@ int cmdCompose(Ctx& c, const Args& a) {
     const bool custom = a.has("preset") || a.has("seed") || a.has("tempo") || a.has("key") || a.has("form") || a.has("title") || a.has("brief");
     // MG-1399: a song written from a brief has its own title; only the reference study itself keeps the reference title.
     std::string title = req.title, tempoNote;
+    std::vector<std::string> unusedWords;  // MG-3110: words of the brief without effect on the song
     if (a.has("preset") && !gen::findPreset(a.get("preset")))
         return refuse(c, {"ws.cli.usage", "unknown preset '" + a.get("preset") + "' (see: midigenesis presets)"}, kExitUsage);
     if (a.has("brief")) {
@@ -1873,6 +1883,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         if (!request.ok()) return refuse(c, request.error(), kExitUsage);
         req = std::move(request).take();
         title = req.title;
+        unusedWords = composer::unusedBriefWords(brief.value(), a.has("preset") ? a.get("preset") : std::string());
     } else if (custom) {
         if (auto p = gen::findPreset(a.has("preset") ? a.get("preset") : req.preset); p.ok()) title = p.value().name + " song";
     }
@@ -1955,6 +1966,10 @@ int cmdCompose(Ctx& c, const Args& a) {
         j["main_unchanged"] = mainUnchanged;
         j["provider_calls"] = rep.calls;
         if (!tempoNote.empty()) j["tempo_note"] = tempoNote;
+        if (!unusedWords.empty()) {
+            j["unused_words"] = Json::array();
+            for (const auto& w : unusedWords) j["unused_words"].push(Json(w));
+        }
         j["next"] = "listen with: midigenesis_ws export DIR --branch " + review + " --out FILE.mid; approve the draft in the studio to make it main";
         if (a.has("progress")) j["progress"] = progressJson(progress);
         if (rep.timeStop) j["time_stop"] = true;  // MG-1631: the record itself is report.time_stop
@@ -1977,6 +1992,7 @@ int cmdCompose(Ctx& c, const Args& a) {
             c.out << "; " << rep.roundsRun << " of " << o.critiqueRounds << " rounds ran; " << rep.critiqueDetail;
         c.out << ")\n";
         if (!tempoNote.empty()) c.out << "note: " << tempoNote << "\n";
+        if (!unusedWords.empty()) c.out << unusedWordsLine(unusedWords) << "\n";
         c.out << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
               << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";
