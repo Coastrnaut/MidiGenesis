@@ -17,7 +17,19 @@ Words used here:
   program.
 - **Prepared request**: a request that passed through the privacy step. It may still be refused before it is sent.
 - **Cut**: text of a prepared request that was longer than the limit and lost its end.
-- **Bind check**: the check that a local model server's address is on this computer only.
+- **Bind check**: the check that the address used for a local model server is on this computer only. It does not say where
+  that server listens.
+
+## Clarifications
+
+### Session 2026-12-21
+
+Answered with documented defaults, as the runbook allows for reversible choices.
+
+- Q: Is "truncation" the cut input or an answer that stopped at its length limit? → A: The cut input. Answers that stop early are already recorded with each call.
+- Q: Against which number are cut requests counted? → A: Prepared requests of the same model, because the cut happens there, also when the request is refused afterwards.
+- Q: What does the bind check show when a route used two servers? → A: The worse finding: one server that is not on this computer only makes the route "not this computer only".
+- Q: Does "this computer only" say where the server listens? → A: No, only which address this program used. The window's wording says "address used".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -98,6 +110,7 @@ found, and how many network requests were really started. A figure that cannot b
 - An answer from a stand-in inside the program counts 0 network requests, because none was started.
 - A request refused before the privacy step is not a prepared request and changes only the count of network requests,
   by 0.
+- A local route that used one server on this computer and one elsewhere shows the worse finding.
 - The report is kept in memory only and is empty after a restart.
 
 ## Requirements *(mandatory)*
