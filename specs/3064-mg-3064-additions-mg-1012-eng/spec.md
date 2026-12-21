@@ -112,6 +112,8 @@ manifest each and one compare.
 - A named file is missing (no windows-ci.yml, no flag file): the check stops with an input error (exit code 2 style
   FATAL message), never a pass.
 - Several faults in one copy: every broken rule is listed in one run.
+- The job block cannot be found (renamed job or other indentation): the check fails with reason `job-missing` and skips
+  the job rules (FR-002, FR-007), so a reformatted workflow is never a silent pass.
 - Comment lines in the workflow that mention `push` or `schedule` are ignored; only YAML keys and the job's `if:` value
   count.
 - The planted-folder test `tests/cmake/repro_manifest_test.cmake` and its registration in `tests/build.cmake` run the
@@ -138,7 +140,7 @@ manifest each and one compare.
 - **FR-008**: `cmake/MidiGenesisCompilerFlags.cmake` MUST keep `/Brepro` in the MSVC compile options (`brepro-compile`)
   and in the MSVC link and static-library options (`brepro-link`), and the MG-1012 path block MUST keep `/d1trimfile`
   and `-ffile-prefix-map` (`path-flags`).
-- **FR-009**: The check MUST print `repro_policy: OK (<n> rules)` on success, and one `repro_policy: FAIL <reason>: <text>`
+- **FR-009**: The check MUST print `repro_policy: OK (11 rules)` on success (the 11 reasons other than `job-missing`), and one `repro_policy: FAIL <reason>: <text>`
   line per broken rule followed by a fatal message otherwise.
 - **FR-010**: CTest `build.repro_dispatch_policy` MUST run the check on the real tree and on one planted copy per fault
   of US1-US3 under its scratch folder, and MUST pass only when the real tree passes and every planted copy fails with
