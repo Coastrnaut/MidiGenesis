@@ -5,25 +5,25 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add src/export/routing.cpp to the mg_core sources (src/CMakeLists.txt) and declare the API in include/midigenesis/export/routing.h
+- [X] T001 Add src/export/routing.cpp to the mg_core sources (src/CMakeLists.txt) and declare the API in include/midigenesis/export/routing.h
 
 ## Phase 2: Foundational
 
-- [ ] T002 Implement in src/export/routing.cpp: `routingFromSong` (one entry per role, first track's channel and program, GM name or "Drum kit"), `routingToJson`, `routingFromJson` ("channel: integer 1..16", "program: integer 1..128", "instrument: 1..80 characters, no control characters", unique known roles, no unknown keys; errors export.routing.invalid), `applyRouting` (export.routing.missing_role; list of changed tracks), `routingMoves` (lanes the plan moved off their dictionary channel)
+- [X] T002 Implement in src/export/routing.cpp: `routingFromSong` (one entry per role, first track's channel and program, GM name or "Drum kit"), `routingToJson`, `routingFromJson` ("channel: integer 1..16", "program: integer 1..128", "instrument: 1..80 characters, no control characters", unique known roles, no unknown keys; errors export.routing.invalid), `applyRouting` (export.routing.missing_role; list of changed tracks), `routingMoves` (lanes the plan moved off their dictionary channel)
 
 ## Phase 3: User Story 1 - Get a routing map and export through it (P1)
 
 **Independent test**: `backlog.cap_0564.ac01_role_to_instrument_routing_dictionary`.
 
-- [ ] T003 [P] [US1] Core test case `routing_dictionary` in tests/core (generated map, edits applied to every track of a role, each refusal, untouched song)
-- [ ] T004 [US1] `--routing FILE` on `export FILE --out` in src/cli/main.cpp: write when missing (never rewrite), read when present, apply, refuse export.routing.moved, report lines; option list and usage line
-- [ ] T005 [US1] CLI acceptance driver tests/cli/routing/routing_dictionary.cmake and its registration: export without the option equals export with a fresh file (byte compare), an edited role lands in the MIDI file (read back with `midigenesis inspect` or the core reader), refusals leave the folder and file unchanged, bytes without the option match a plain export
-- [ ] T006 [P] [US1] Document the option in docs/cli/README.md
+- [X] T003 [P] [US1] Core test case `routing_dictionary` in tests/core (generated map, edits applied to every track of a role, each refusal, untouched song)
+- [X] T004 [US1] `--routing FILE` on `export FILE --out` in src/cli/main.cpp: write when missing (never rewrite), read when present, apply, refuse export.routing.moved, report lines; option list and usage line
+- [X] T005 [US1] CLI acceptance driver tests/cli/routing/routing_dictionary.cmake and its registration: export without the option equals export with a fresh file (byte compare), an edited role lands in the MIDI file (read back with `midigenesis inspect` or the core reader), refusals leave the folder and file unchanged, bytes without the option match a plain export
+- [X] T006 [P] [US1] Document the option in docs/cli/README.md
 
 ## Phase 4: Polish
 
-- [ ] T007 Regenerate the interface index; honesty reasons for a new PASS_REGULAR_EXPRESSION driver; run governance.interface_index and governance.r6_test_honesty and the CLI help goldens
-- [ ] T008 Planted fail checks of quickstart.md, recorded there
+- [X] T007 Regenerate the interface index; honesty reasons for a new PASS_REGULAR_EXPRESSION driver; run governance.interface_index and governance.r6_test_honesty and the CLI help goldens
+- [X] T008 Planted fail checks of quickstart.md, recorded there
 
 ## Dependencies
 
@@ -32,3 +32,14 @@ T001 → T002 → T003, T004 → T005 → T007, T008. T006 any time.
 ## Implementation strategy
 
 One story; the whole feature is the MVP.
+
+## Implementation notes (2026-12-21)
+
+- T001: src modules are collected by a glob (CONFIGURE_DEPENDS), so no src/CMakeLists.txt edit was needed; a reconfigure
+  picks routing.cpp up.
+- T002: the reader is `routingFromText` (text in, the same rules as listed).
+- T003: the core check lives in tests/core_standalone/routing_dictionary_check.cpp (test `core.routing_dictionary`,
+  registered in tests/arrangement.cmake beside the other export checks).
+- T005: the driver is tests/cli/routing_dictionary.cmake (test
+  `backlog.cap_0564.ac01_role_to_instrument_routing_dictionary`, registered after cli.export_ports); MIDI is read back
+  with `mg_core_tests routing_dictionary_check --dump-midi`.
