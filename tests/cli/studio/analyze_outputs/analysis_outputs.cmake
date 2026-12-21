@@ -53,6 +53,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 
+# ---- MG-3083: the seam table shows the bar and the cadence of each section end ----
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.seam_table_section_ends
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DPLAN=${_r7g4_dir}/section_ends.mgl"
+                -P "${_r7g4_dir}/seam_section_ends.cmake")
+    set_tests_properties(cli.seam_table_section_ends PROPERTIES TIMEOUT 120)
+endif()
+
 # ---- MG-922: studio lab lock-cases and studio auto log --trace ----
 mg_test_program(mg_core_tests r7_lock_cases_check "${_r7g4_dir}/lock_cases_check.cpp")
 target_link_libraries(r7_lock_cases_check PRIVATE mg_core)
