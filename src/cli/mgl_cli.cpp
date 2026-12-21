@@ -723,7 +723,7 @@ int cmdFixPreview(const Args& a) {
     if (!plan) return ec;
     std::optional<Composition> base;
     if (a.has("base")) {
-        base = loadBase(a.get("base"), ec);
+        base = loadComposition(a.get("base"), ec);
         if (!base) return ec;
         options.base = &*base;
     }
