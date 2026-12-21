@@ -25,3 +25,20 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.compose_progress PROPERTIES PASS_REGULAR_EXPRESSION "compose_progress: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-2538: an interrupted session names its drafts; a failed run is traced to step and role; the two retry rules.
+mg_test_program(mg_core_tests run_trace_check core_standalone/run_trace_check.cpp)
+target_link_libraries(run_trace_check PRIVATE mg_core)
+mg_apply_flags(run_trace_check)
+add_test(NAME backlog.r8_265.ac02_retry_rules COMMAND mg_core_tests run_trace_check retry "${PROJECT_SOURCE_DIR}/docs/guides/ai-composer.md")
+set_tests_properties(backlog.r8_265.ac02_retry_rules PROPERTIES PASS_REGULAR_EXPRESSION "run_trace_check: retry OK")
+# criteria 3, 4 and 5, and the trace and first-copy parts of criterion 1
+add_test(NAME backlog.r8_265.ac03_run_trace COMMAND mg_core_tests run_trace_check trace "${CMAKE_CURRENT_BINARY_DIR}/run_trace")
+set_tests_properties(backlog.r8_265.ac03_run_trace PROPERTIES PASS_REGULAR_EXPRESSION "run_trace_check: trace OK")
+if(TARGET midigenesis_ws)
+    add_test(NAME backlog.r8_265.ac01_interrupted_info
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/interrupted_info" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/interrupted_info.cmake")
+    set_tests_properties(backlog.r8_265.ac01_interrupted_info PROPERTIES PASS_REGULAR_EXPRESSION "interrupted_info: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

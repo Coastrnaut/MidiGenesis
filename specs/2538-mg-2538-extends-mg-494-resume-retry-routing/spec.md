@@ -107,7 +107,7 @@ A person reads which failures are repeated without asking.
   the recorded state.
 - **FR-004**: A step MUST be marked as a duplicate only when an earlier step of the same task with the same content was sent too.
 - **FR-005**: The trace MUST name the earliest unfinished step: the last step of the first task that has no applied version and was not
-  cancelled, rejected, skipped or abandoned.
+  approved, cancelled, rejected, skipped or abandoned.
 - **FR-006**: A run MUST count as recovered only when no such step exists. A finished tool loop alone MUST NOT make it recovered.
 - **FR-007**: Asking MUST NOT write, send, retry or decide anything, and MUST NOT show request or answer text.
 - **FR-008**: The guide MUST hold one table of the failure kinds with both retry rules, and a check MUST compare it with the behaviour.

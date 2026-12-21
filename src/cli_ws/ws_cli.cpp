@@ -31,6 +31,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/orchestration/run_trace.h"
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/archive.h"
@@ -42,6 +43,7 @@
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/library_index.h"
 #include "midigenesis/workspace/merge_action.h"
@@ -51,6 +53,7 @@
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "option_table.h"
@@ -88,7 +91,7 @@ using OptionTable = mg::cli::OptionTable;
 
 const OptionTable* optionTableFor(const std::string& sub, const std::string& verb) {
     static const std::map<std::string, OptionTable> commands = {
-        {"info", {{}, {"json"}}},
+        {"info", {{}, {"trace", "json"}}},
         {"history", {{"branch", "limit"}, {"json"}}},
         {"validate", {{}, {"json"}}},
         {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json"}}},
@@ -167,7 +170,7 @@ int usage(std::ostream& o) {
          "usage:\n"
          "  midigenesis_ws --version\n"
          "  midigenesis_ws create DIR --title TEXT [--json]\n"
-         "  midigenesis_ws info DIR [--json]\n"
+         "  midigenesis_ws info DIR [--trace] [--json]\n"
          "  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
@@ -232,6 +235,31 @@ Json holderJson(const std::optional<LockHolder>& h) {
 }
 
 // ---------------- info ----------------
+// MG-2538: the last session ended without closing the song (its record says so and no process holds the lock) or it left
+// unfinished composer tasks. `drafts`: the active drafts written since the session that ended early started.
+struct EndedEarly {
+    bool interrupted = false;
+    std::string reason;
+    std::vector<std::string> drafts;
+};
+
+Result<EndedEarly> endedEarly(WorkspaceService& svc, const LockProbe& probe) {
+    EndedEarly out;
+    if (probe.held) return out;
+    if (probe.holder && !probe.holder->released) {
+        out.reason = "the previous session ended without closing the workspace";
+        auto written = orch::draftsSince(svc, probe.holder->startedAt);
+        if (!written.ok()) return written.error();
+        out.drafts = std::move(written).take();
+    }
+    if (auto saved = latestDrafts(svc, "main"); saved.ok())
+        if (auto text = saved->get(kSessionDraftKey))
+            if (auto rec = parseSessionRecord(*text); rec.ok())
+                if (const auto a = sessionAttention(rec.value()); a.needed) out.reason += (out.reason.empty() ? "" : "; ") + a.reason;
+    out.interrupted = !out.reason.empty();
+    return out;
+}
+
 int cmdInfo(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     const std::string dir = a.positional[0];
@@ -254,6 +282,14 @@ int cmdInfo(Ctx& c, const Args& a) {
             latest = snap->revision;
             latestBranch = b.name;
         }
+    }
+    auto early = endedEarly(svc.value(), probe.value());
+    if (!early.ok()) return refuse(c, early.error());
+    std::optional<orch::RunTrace> trace;
+    if (a.has("trace")) {
+        auto t = orch::runTrace(*store.value());
+        if (!t.ok()) return refuse(c, t.error());
+        trace = std::move(t).take();
     }
     const WorkspaceRecord& w = svc->info();
     if (c.json) {
@@ -282,6 +318,12 @@ int cmdInfo(Ctx& c, const Args& a) {
         }
         j["inUse"] = probe->held;
         j["holder"] = probe->held ? holderJson(probe->holder) : Json();
+        j["interrupted"] = early->interrupted;
+        j["interrupted_reason"] = early->reason;
+        Json drafts = Json::array();
+        for (const auto& d : early->drafts) drafts.push(Json(d));
+        j["incomplete_branches"] = drafts;
+        if (trace) j["trace"] = orch::runTraceJson(*trace);
         c.out << j.dump(1) << "\n";
         return kExitOk;
     }
@@ -300,6 +342,11 @@ int cmdInfo(Ctx& c, const Args& a) {
               << " is editing; this command only read it\n";
     else
         c.out << "in use    no\n";
+    if (early->interrupted) {
+        c.out << "stopped   " << early->reason << "\n";
+        for (const auto& d : early->drafts) c.out << "  unfinished draft " << d << "\n";
+    }
+    if (trace) c.out << orch::runTraceText(*trace);
     return kExitOk;
 }
 

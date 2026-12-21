@@ -2860,7 +2860,7 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | Command | What it does | Changes the workspace? |
 |---|---|---|
 | `create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
-| `info DIR` | Identity, title, schema, branches and heads, newest version, whether another session is editing | no |
+| `info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on | no |
 | `history DIR [--branch B] [--limit N]` | Versions of a branch, newest first | no |
 | `validate DIR` | Integrity, stored-object hashes, every version decodes | no |
 | `export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
@@ -4000,7 +4000,7 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | Command | What it does | Changes the workspace? |
 |---|---|---|
 | `midigenesis_ws create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
-| `midigenesis_ws info DIR` | Identity, title, schema, branches and heads, newest version, whether another session is editing | no |
+| `midigenesis_ws info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on | no |
 | `midigenesis_ws history DIR [--branch B] [--limit N]` | Versions of a branch, newest first (N 1..1000, default 20) | no |
 | `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
