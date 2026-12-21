@@ -1,0 +1,44 @@
+# Tasks: brass, guitar and winds have strategies of their own (MG-1546)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/family-strategies.md, quickstart.md
+
+## Phase 1: Foundation
+
+- [ ] T001 Give the list of guitar shapes a public name in include/midigenesis/generators/instrument_idioms.h and src/generators/textures/instrument_idioms.cpp
+
+## Phase 2: User Story 1 - each family names its own strategies (P1)
+
+**Independent test**: the profile part of tests/core_standalone/family_strategies_check.cpp
+
+- [ ] T002 [US1] Family profiles and `familyProfileGaps` in include/midigenesis/generators/family_strategies.h and src/generators/textures/family_strategies.cpp (FR-001, FR-002)
+- [ ] T003 [US1] Register the strategies after the existing ones in src/generators/catalog.cpp (FR-004)
+- [ ] T004 [US1] Test: three profiles in order, three planted faulty profiles, the lab brief per role, in tests/core_standalone/family_strategies_check.cpp and tests/generators/CMakeLists.txt
+
+## Phase 3: User Story 2 - the strategies play like their family (P1)
+
+**Independent test**: the property part of the same check
+
+- [ ] T005 [US2] `ii_brass_chorale` and `ii_brass_section_hits` in src/generators/textures/family_strategies.cpp (FR-003)
+- [ ] T006 [US2] `ii_picked_guitar` and `ii_strummed_guitar` in src/generators/textures/family_strategies.cpp (FR-003)
+- [ ] T007 [US2] `ii_wind_runs` and `ii_wind_thirds` in src/generators/textures/family_strategies.cpp (FR-003)
+- [ ] T008 [US2] Test: the six properties in four settings and five seeds, and their refusal of a generic pattern, in tests/core_standalone/family_strategies_check.cpp
+
+## Phase 4: User Story 3 - a song asks for them by family (P2)
+
+**Independent test**: `cli.generate_strategy_own`
+
+- [ ] T009 [US3] `--strategy ROLE=own` in src/cli/main.cpp (FR-005)
+- [ ] T010 [US3] Test in tests/cli/generate_strategy_own.cmake and tests/cli/CMakeLists.txt; a composed song per family in tests/core_standalone/family_strategies_check.cpp
+- [ ] T011 [P] [US3] Guide text in docs/guides/engines.md
+
+## Phase 5: Catalog and records
+
+- [ ] T012 [P] Second contrast pick of the three roles in tests/r6/engine_family/engine_family_check.cpp and docs/lab/engineering/rounds/round6/contracts/engine-families.md
+- [ ] T013 [P] Count 293 to 299 in README.md, docs/README.md, docs/guides/engines.md, docs/guides/quickstart.md, tests/cli/CMakeLists.txt; both tests in tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [ ] T014 Build, write the catalog snapshots again as in quickstart.md, and check that every older fingerprint in tests/catalog/fixtures.json is unchanged (FR-004, SC-003)
+- [ ] T015 Run both feature tests and the catalog, engine-family, CLI and MCP tests (SC-001, SC-002)
+
+## Order
+
+T001, then T005 to T007 with T002 and T003, then the tests; T014 needs a build, T015 follows it. T011 to T013 are independent.
+First useful step: Phases 1 to 3.
