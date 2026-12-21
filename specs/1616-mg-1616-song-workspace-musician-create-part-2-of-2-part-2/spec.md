@@ -24,6 +24,20 @@ lead as a split, and the ledger test name above stays unclaimed until they land:
 - Compact history (an archive of a long history smaller than the snapshot, with identical version hashes on import).
 - Raising the default import size limit above 4 GiB (a policy change once the parts above exist).
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run; reversible lead defaults.
+
+- Q: When an entry needs the large form, which of its fields move to the large record? → A: All three (size, stored
+  size and position) in the directory and both sizes in the local header, each 32-bit field set to "see the large
+  record"; the entry declares format version 4.5. Simple and valid under APPNOTE 4.5.3.
+- Q: What does the real over-4-GiB test do on a machine without the disk space? → A: It runs only in the `full` set and
+  reports a skip (passes with the word "skipped") when under 6 GiB is free in the temporary folder.
+- Q: Is "the threshold" an option of the product? → A: No. It is a test-only parameter of the writer with the default
+  4 GiB - 1; no command, setting or file exposes it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A large archive is written and read back intact (Priority: P1)
@@ -64,7 +78,11 @@ the large-archive records are written for small files; plus one real archive ove
 - **FR-004**: The reader MUST refuse inconsistent large-archive records (wrong pointer, wrong signature, missing record
   when a field says "see the large record", sizes differing between directory and local header) as `ws.archive.format`.
 - **FR-005**: The default import limit and every other import check stay as they are.
-- **FR-006**: The writer threshold can be lowered for tests only; the product always uses 4 GiB - 1.
+- **FR-006**: The writer threshold can be lowered for tests only (a writer parameter, default 4 GiB - 1); no
+  command, setting or file exposes it.
+- **FR-007**: An entry in the large form carries all three of its sizes and position in the large record and declares
+  format version 4.5; the archive end gets the large end record and its locator when any entry is in the large form
+  or the directory position or size passes the threshold.
 
 ### Key Entities
 
