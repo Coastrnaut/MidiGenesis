@@ -10,7 +10,7 @@
 
 **Goal**: corrected texts and versions 5 to 7. **Independent test**: `core.prompt_voicing_text`, part "corrected".
 
-- [ ] T002 [US1] Write tests/core_standalone/prompt_voicing_text_check.cpp: the newest version of every registered text and the composed versions 5, 6, 7 hold no sentence of the contract's list; the reference names VOICING with its five values; each new text equals its older one but for the VOICING words; a planted old sentence is found
+- [ ] T002 [US1] Write tests/core_standalone/prompt_voicing_text_check.cpp: the newest version of every registered text and the composed versions 5, 6, 7 hold no sentence of the contract's list; the reference names VOICING with its five values; each new text equals its older one but for the VOICING words; a planted old sentence is found; the longest composed text (version 6) stays within 13,600 bytes (FR-006)
 - [ ] T003 [US1] Add the five new texts and their composition to src/orchestration/prompt_kit.cpp and versions 5, 6, 7 to include/midigenesis/orchestration/llm_song_plan.h
 - [ ] T004 [US1] Correct the sentence in src/mgl/examples.cpp and the two hashes with their history in include/midigenesis/mgl/examples.h; regenerate tests/resources/generated/reference/mgl/model-reference.md
 - [ ] T005 [US1] Range 1 to 7 of `--plan-prompt` in src/cli/studio/studio_song.cpp, docs/cli/README.md and the generated CLI reference
