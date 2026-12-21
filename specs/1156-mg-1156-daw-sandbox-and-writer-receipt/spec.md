@@ -25,18 +25,6 @@ automated with REAPER scripts); the REAPER install, any licence purchase and the
 
 ## Clarifications
 
-### Session 2026-12-20
-
-- Q: How exactly must a host report agree with the input file? → A: Exactly: every note and control event at the file's own
-  tick. One note that starts or ends one tick away fails; there is no tolerance.
-- Q: Which origins may an output have? → A: Two, `host` and `writer`; any other word is refused by name.
-- Q: What proves that the settings were left alone? → A: The sha256 of every copied template file before and after the run,
-  and the names, sizes and times of the files in the user's own REAPER folder before and after it (no file there is opened).
-- Q: What proves which REAPER ran? → A: The run folder's name and whether REAPER used that run's settings folder, both
-  written by the script inside REAPER into each report and copied to the receipt.
-- Q: What happens to receipts written before these fields existed? → A: They are reported as incomplete. The receipt format
-  becomes version 2; the old version is not accepted as a proof.
-
 ### Session 2026-12-10
 
 Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
@@ -55,6 +43,18 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: Does CTest ever start REAPER? → A: No. `daw.sandbox_receipt` validates the latest receipt in an operator evidence
   folder when one is named (otherwise NOT RUN, exit 77); a separate always-running test `daw.sandbox_receipt_planted`
   checks the planted good and bad receipts with no host.
+
+### Session 2026-12-20
+
+- Q: How exactly must a host report agree with the input file? → A: Exactly: every note and control event at the file's own
+  tick. One note that starts or ends one tick away fails; there is no tolerance.
+- Q: Which origins may an output have? → A: Two, `host` and `writer`; any other word is refused by name.
+- Q: What proves that the settings were left alone? → A: The sha256 of every copied template file before and after the run,
+  and the names, sizes and times of the files in the user's own REAPER folder before and after it (no file there is opened).
+- Q: What proves which REAPER ran? → A: The run folder's name and whether REAPER used that run's settings folder, both
+  written by the script inside REAPER into each report and copied to the receipt.
+- Q: What happens to receipts written before these fields existed? → A: They are reported as incomplete. The receipt format
+  becomes version 2; the old version is not accepted as a proof.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -209,8 +209,8 @@ defined event class.
 - **SC-002**: 100% of planted bad receipts are rejected with the right reason.
 - **SC-003**: On machines without a sandbox the check is reported skipped in 100% of runs, never passed.
 - **SC-004**: 0 files changed outside the sandbox folder per run (listing before and after).
-- **SC-006**: 100% of the planted changes of FR-016 to FR-021 are rejected, each with its own message.
 - **SC-005**: 12 of 12 fixtures written or each missing one listed with a reason.
+- **SC-006**: 100% of the planted changes of FR-016 to FR-021 are rejected, each with its own message.
 
 ## Assumptions
 
