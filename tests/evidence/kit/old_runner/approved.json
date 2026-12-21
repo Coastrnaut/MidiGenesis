@@ -171,6 +171,78 @@
       "reason": "the kit result field (mg.kit.result/1); the old runner had no such field"
     },
     {
+      "field": "environment.actual.toolchain",
+      "old": "absent",
+      "new": "object",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
+      "field": "environment.actual.toolchain.buildType",
+      "old": "absent",
+      "new": "string",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
+      "field": "environment.actual.toolchain.cmake",
+      "old": "absent",
+      "new": "string",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
+      "field": "environment.actual.toolchain.compiler",
+      "old": "absent",
+      "new": "string",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
+      "field": "environment.actual.toolchain.engineVersion",
+      "old": "absent",
+      "new": "string",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
+      "field": "environment.actual.toolchain.fpMode",
+      "old": "absent",
+      "new": "string",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
+      "field": "environment.actual.toolchain.missing",
+      "old": "absent",
+      "new": "array",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
+      "field": "environment.actual.toolchain.missing[]",
+      "old": "absent",
+      "new": "string",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
+      "field": "environment.actual.toolchain.platformSdk",
+      "old": "absent",
+      "new": "string",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
+      "field": "environment.actual.toolchain.python",
+      "old": "absent",
+      "new": "string",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
+      "field": "environment.actual.toolchain.qt",
+      "old": "absent",
+      "new": "string",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
+      "field": "environment.actual.toolchain.sourceCommit",
+      "old": "absent",
+      "new": "string",
+      "reason": "MG-2609: the exact tool versions of the program that ran; recorded, not compared with a pin"
+    },
+    {
       "field": "environment.mismatch",
       "old": "absent",
       "new": "null",
