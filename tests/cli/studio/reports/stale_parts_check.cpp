@@ -118,6 +118,8 @@ void proposals(bool accept) {
         const std::string base = state == "current" ? head : reviewed;
         const Answer a = song.studio({"proposals", "accept", proposal, "--base", base, "--merge-stale", "--dry-run"});
         if (state == "current" || state == "fits") EXPECT(a.code == 0, state + " would be accepted: " + a.text());
+        else if (state == "conflict" || state == "locked")  // a dry run lists the conflicts; `accept` below shows the refusal and its code
+            EXPECT(!a.result()["applied"].asBool() && a.result()["report"]["conflicts"].size() > 0, state + " would not be accepted: " + a.text());
         else EXPECT(a.code != 0 && a.error() == (*row)["code"].asString(), state + " would be refused with the same code: " + a.text());
     }
     for (const Json& p : r.result()["proposals"].asArray())
@@ -133,7 +135,8 @@ Json mergeReport(Song& song, const std::string& from, const std::string& bars = 
     return r.result();
 }
 
-void mergeFlags() {
+// The song and four drafts. In this test's host a dry run works on the store itself, so every report gets its own copy.
+Song withDrafts(bool newChords) {
     Song song(bandSong());
     {
         auto svc = song.service();
@@ -144,10 +147,16 @@ void mergeFlags() {
     song.edit("another name", [](Composition& c) { c.chords[4].symbol = "Cmaj"; }, "spelling");
     song.edit("bass", [](Composition& c) { noteAt(c, 0, 5).pitch += 2; }, "bass");
     song.edit("a bass note", [](Composition& c) { noteAt(c, 0, 1).pitch += 2; });
+    if (newChords) song.edit("new chords", [](Composition& c) { otherChords(c, 5, 6); });
+    return song;
+}
+
+void mergeFlags() {
+    Song song = withDrafts(false), one = withDrafts(false), other = withDrafts(false);
 
     // Nothing that the draft changed touches another part: no flag, and the report has no new field.
-    EXPECT(!mergeReport(song, "lead").contains("stale_parts"), "an unrelated merge names no part");
-    EXPECT(!mergeReport(song, "spelling", "5-6").contains("stale_parts"), "a chord written another way is no change");
+    EXPECT(!mergeReport(one, "lead").contains("stale_parts"), "an unrelated merge names no part");
+    EXPECT(!mergeReport(other, "spelling", "5-6").contains("stale_parts"), "a chord written another way is no change");
     // New chords under the parts the song already has: both pitched parts, bars 5-6; the drums follow no chord.
     const std::string flagged = mergeReport(song, "chords", "5-6")["stale_parts"].dump();
     const auto part = [&](std::size_t i, const char* name, const char* from, const char* bars) {
@@ -157,12 +166,12 @@ void mergeFlags() {
     const auto same = [](const std::string& got, const std::string& want) { return Json::parse(got).value().dump() == Json::parse(want).value().dump(); };
     EXPECT(same(flagged, "[" + part(0, "Bass", "song", "[5,6]") + "," + part(1, "Lead", "song", "[5,6]") + "]"), "the two parts over the new chords: " + flagged);
     // The song has other chords now: the bass of the older draft was written for the old ones.
-    song.edit("new chords", [](Composition& c) { otherChords(c, 5, 6); });
-    const std::string bass = mergeReport(song, "bass")["stale_parts"].dump();
+    Song moved = withDrafts(true), again = withDrafts(true);
+    const std::string bass = mergeReport(moved, "bass")["stale_parts"].dump();
     EXPECT(same(bass, "[" + part(0, "Bass", "draft", "[5]") + "]"), "the draft's bass in the changed bar: " + bass);
 
     // A warning blocks nothing: the merge is still done.
-    const Answer done = song.studio({"branch", "merge", "--branch", "main", "--from", "bass", "--base-revision", song.head().revision.id.str()});
+    const Answer done = again.studio({"branch", "merge", "--branch", "main", "--from", "bass", "--base-revision", again.head().revision.id.str()});
     EXPECT(done.code == 0 && done.result()["applied"].asBool(), "the flagged merge is possible: " + done.text());
     EXPECT(ws::describeStaleParts({{1, "Bass", "song", {"chords"}, {5, 6, 9}}, {2, "Lead", "draft", {"chords", "key"}, {3}}}) ==
                "Bass, bars 5-6, 9 (chords); Lead, bar 3 (chords, key)",
