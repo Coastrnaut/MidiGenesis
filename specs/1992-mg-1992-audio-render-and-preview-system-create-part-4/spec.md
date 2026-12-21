@@ -43,6 +43,7 @@ that starts, which instrument is active where that note is played.
 
 ### Edge Cases
 
+- A part that changes its instrument at the moment one of its notes starts: the note has the new instrument.
 - Parts with the same instrument on one channel stay together; nothing changes for them.
 - A part without notes does not give its instrument to a part that plays.
 - A muted part does not influence the instrument of the parts that are heard.

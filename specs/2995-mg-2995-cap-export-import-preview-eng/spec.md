@@ -65,6 +65,9 @@ role of each part.
 - No part was read as lead: the choice stands on "No lead", with a suggestion beside it; nothing changes unless picked.
 - Two parts with the same name are told apart by their number.
 - A damaged file asks its own question first; a song text (.txt) has no such preview.
+- Names come from a foreign file: they are shown as plain text, never as markup, and a long name is cut only on screen
+  with the whole name in the tool tip.
+- Many parts: the list scrolls; no part is left out.
 - A part without notes is listed with 0 notes and cannot be the lead.
 
 ## Requirements *(mandatory)*

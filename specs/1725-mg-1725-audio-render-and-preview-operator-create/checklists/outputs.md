@@ -10,25 +10,26 @@
 
 ## Completeness
 
-- [ ] CHK001 Is it stated which version is rendered with a version id, with a branch name and with neither? [Completeness, Spec §FR-002]
-- [ ] CHK002 Are the contents of result and manifest listed? [Completeness, Spec §FR-004]
-- [ ] CHK003 Is it stated what happens when the sound is written and the manifest is not? [Gap, Exception Flow]
+- [x] CHK001 Is it stated which version is rendered with a version id, with a branch name and with neither? [Completeness, Spec §FR-002]
+- [x] CHK002 Are the contents of result and manifest listed? [Completeness, Spec §FR-004]
+- [x] CHK003 Is it stated what happens when the sound is written and the manifest is not? [Gap, Exception Flow]
 
 ## Clarity
 
-- [ ] CHK004 Is the comparison for "the sound of that version" exact and limited to one build? [Clarity, Spec §FR-003]
-- [ ] CHK005 Is it stated which instruments sound, and that a SoundFont is out of scope? [Clarity, Spec §Assumptions]
+- [x] CHK004 Is the comparison for "the sound of that version" exact and limited to one build? [Clarity, Spec §FR-003]
+- [x] CHK005 Is it stated which instruments sound, and that a SoundFont is out of scope? [Clarity, Spec §Assumptions]
 
 ## Consistency
 
-- [ ] CHK006 Do the refusals for options of other formats agree between edge cases, clarifications and contract? [Consistency]
-- [ ] CHK007 Is "nothing is written on refusal" the same in stories and requirements? [Consistency, Spec §FR-005]
+- [x] CHK006 Do the refusals for options of other formats agree between edge cases, clarifications and contract? [Consistency]
+- [x] CHK007 Is "nothing is written on refusal" the same in stories and requirements? [Consistency, Spec §FR-005]
 
 ## Measurability and coverage
 
-- [ ] CHK008 Does the acceptance name a test and the wrong behaviour that it must reject? [Measurability, Spec §SC-002]
-- [ ] CHK009 Is the effect on the other formats bounded? [Coverage, Spec §FR-006]
-- [ ] CHK010 Are muted and soloed parts covered? [Edge Case]
+- [x] CHK008 Does the acceptance name a test and the wrong behaviour that it must reject? [Measurability, Spec §SC-002]
+- [x] CHK009 Is the effect on the other formats bounded? [Coverage, Spec §FR-006]
+- [x] CHK010 Are muted and soloed parts covered? [Edge Case]
 
 ## Notes
 
+- Reviewed 2026-12-20. CHK003 was open: the manifest case was missing and is now an edge case of the spec.

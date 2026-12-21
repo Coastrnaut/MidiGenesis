@@ -10,26 +10,27 @@
 
 ## Completeness
 
-- [ ] CHK001 Are the columns of the list and the starting choice stated? [Completeness, Spec §FR-002, §FR-003]
-- [ ] CHK002 Is it stated which commands show the preview? [Completeness, Spec §FR-001]
-- [ ] CHK003 Is it stated how names from a foreign file are shown, also long or odd ones? [Gap, Security]
+- [x] CHK001 Are the columns of the list and the starting choice stated? [Completeness, Spec §FR-002, §FR-003]
+- [x] CHK002 Is it stated which commands show the preview? [Completeness, Spec §FR-001]
+- [x] CHK003 Is it stated how names from a foreign file are shown, also long or odd ones? [Gap, Security]
 
 ## Clarity
 
-- [ ] CHK004 Is it clear what becomes of parts that were lead before? [Clarity, Spec §Edge Cases]
-- [ ] CHK005 Is the suggestion's rule named and marked as a suggestion? [Clarity, Spec §FR-007]
+- [x] CHK004 Is it clear what becomes of parts that were lead before? [Clarity, Spec §Edge Cases]
+- [x] CHK005 Is the suggestion's rule named and marked as a suggestion? [Clarity, Spec §FR-007]
 
 ## Consistency
 
-- [ ] CHK006 Do FR-004, FR-006 and the edge cases agree on which roles change? [Consistency]
-- [ ] CHK007 Is the order of the questions (damaged file, unsaved song, preview) stated once and without conflict? [Consistency]
+- [x] CHK006 Do FR-004, FR-006 and the edge cases agree on which roles change? [Consistency]
+- [x] CHK007 Is the order of the questions (damaged file, unsaved song, preview) stated once and without conflict? [Consistency]
 
 ## Measurability and coverage
 
-- [ ] CHK008 Is the oracle stated with its two planted runs? [Measurability, Spec §SC-002]
-- [ ] CHK009 Is an import without a choice bound to the former result? [Measurability, Spec §FR-005]
-- [ ] CHK010 Are keyboard and screen-reader needs stated? [Coverage, Spec §FR-009]
-- [ ] CHK011 Is Cancel's effect on song, undo and file stated? [Coverage, Spec §FR-008]
+- [x] CHK008 Is the oracle stated with its two planted runs? [Measurability, Spec §SC-002]
+- [x] CHK009 Is an import without a choice bound to the former result? [Measurability, Spec §FR-005]
+- [x] CHK010 Are keyboard and screen-reader needs stated? [Coverage, Spec §FR-009]
+- [x] CHK011 Is Cancel's effect on song, undo and file stated? [Coverage, Spec §FR-008]
 
 ## Notes
 
+- Reviewed 2026-12-20. CHK003 was open: names of a foreign file are now covered. CHK007: damaged-file question, unsaved-song question, preview (Clarifications, last answer; edge cases).

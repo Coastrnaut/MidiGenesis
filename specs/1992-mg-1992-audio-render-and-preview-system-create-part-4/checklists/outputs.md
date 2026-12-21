@@ -10,24 +10,25 @@
 
 ## Completeness
 
-- [ ] CHK001 Are both renderers named? [Completeness, Spec §FR-002]
-- [ ] CHK002 Are drum kits, silent parts and muted parts covered? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK003 Is it stated which program counts when a part changes it at the moment a note starts? [Gap, Edge Case]
+- [x] CHK001 Are both renderers named? [Completeness, Spec §FR-002]
+- [x] CHK002 Are drum kits, silent parts and muted parts covered? [Completeness, Spec §FR-003, §FR-004]
+- [x] CHK003 Is it stated which program counts when a part changes it at the moment a note starts? [Gap, Edge Case]
 
 ## Clarity
 
-- [ ] CHK004 Is "own instrument" defined at the time of each note? [Clarity, Spec §FR-001]
-- [ ] CHK005 Is the exported MIDI file clearly in or out of scope? [Clarity, Spec §Assumptions]
+- [x] CHK004 Is "own instrument" defined at the time of each note? [Clarity, Spec §FR-001]
+- [x] CHK005 Is the exported MIDI file clearly in or out of scope? [Clarity, Spec §Assumptions]
 
 ## Consistency
 
-- [ ] CHK006 Is the relation to MG-3544 stated without claiming its work for this id? [Consistency, Spec §Assumptions]
+- [x] CHK006 Is the relation to MG-3544 stated without claiming its work for this id? [Consistency, Spec §Assumptions]
 
 ## Measurability
 
-- [ ] CHK007 Can the promise be checked per note without a SoundFont? [Measurability, Spec §SC-001]
-- [ ] CHK008 Is the rejected behaviour named? [Measurability, Spec §SC-002]
-- [ ] CHK009 Is "exactly as before" bounded to songs that the change must not touch? [Measurability, Spec §FR-005]
+- [x] CHK007 Can the promise be checked per note without a SoundFont? [Measurability, Spec §SC-001]
+- [x] CHK008 Is the rejected behaviour named? [Measurability, Spec §SC-002]
+- [x] CHK009 Is "exactly as before" bounded to songs that the change must not touch? [Measurability, Spec §FR-005]
 
 ## Notes
 
+- Reviewed 2026-12-20. CHK003 was open: the note at the moment of a change was undefined and is now an edge case.

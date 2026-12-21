@@ -61,6 +61,8 @@ The operator gets a refusal and no file when the request cannot be met.
 ### Edge Cases
 
 - A version longer than the renderer's time limit is refused with the renderer's own reason and nothing is written.
+- The sound file is written and the manifest cannot be: the command fails, says so, and removes an old manifest that would
+  describe the replaced file, as for the other formats.
 - Muted and soloed tracks: the sound follows the version's mute and solo marks, as every render does.
 - Options that belong to other formats (licence, AI mark, song marks, muted-track export and so on) keep their existing
   refusals; none of them is accepted silently for audio, so the

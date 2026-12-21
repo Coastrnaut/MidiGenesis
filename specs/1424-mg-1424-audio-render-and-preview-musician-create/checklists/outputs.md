@@ -10,28 +10,29 @@
 
 ## Completeness
 
-- [ ] CHK001 Are number of entries, first entry, order and limits of a table all stated? [Completeness, Spec §FR-002, §FR-003]
-- [ ] CHK002 Is it stated what notes between two degrees play? [Completeness, Spec §Edge Cases]
-- [ ] CHK003 Is the behaviour stated when a song has more parts than channels and says that channels may repeat? [Gap]
-- [ ] CHK004 Is it stated which exports follow the tuning and which do not, the written score included? [Gap]
+- [x] CHK001 Are number of entries, first entry, order and limits of a table all stated? [Completeness, Spec §FR-002, §FR-003]
+- [x] CHK002 Is it stated what notes between two degrees play? [Completeness, Spec §Edge Cases]
+- [x] CHK003 Is the behaviour stated when a song has more parts than channels and says that channels may repeat? [Gap]
+- [x] CHK004 Is it stated which exports follow the tuning and which do not, the written score included? [Gap]
 
 ## Clarity
 
-- [ ] CHK005 Is the pitch error measured from the file alone, with a number? [Clarity, Spec §SC-001]
-- [ ] CHK006 Is it clear which tonic counts after a key change? [Clarity, Spec §Edge Cases]
-- [ ] CHK007 Is the difference to the low guitar tunings stated? [Clarity, Spec §Assumptions]
+- [x] CHK005 Is the pitch error measured from the file alone, with a number? [Clarity, Spec §SC-001]
+- [x] CHK006 Is it clear which tonic counts after a key change? [Clarity, Spec §Edge Cases]
+- [x] CHK007 Is the difference to the low guitar tunings stated? [Clarity, Spec §Assumptions]
 
 ## Consistency
 
-- [ ] CHK008 Do a part's own bends and bend range agree between requirement, clarification and contract? [Consistency, Spec §FR-004]
-- [ ] CHK009 Is the overflow handled the same way in FR-006, edge cases and clarifications? [Consistency]
+- [x] CHK008 Do a part's own bends and bend range agree between requirement, clarification and contract? [Consistency, Spec §FR-004]
+- [x] CHK009 Is the overflow handled the same way in FR-006, edge cases and clarifications? [Consistency]
 
 ## Refusal and compatibility
 
-- [ ] CHK010 Does every wrong table lead to a located refusal, and is ignoring one ruled out? [Coverage, Spec §FR-003]
-- [ ] CHK011 Is "unchanged without a tuning line" tied to a named body of plans? [Measurability, Spec §FR-008]
-- [ ] CHK012 Are revision numbers, additivity and the decision behind them recorded? [Traceability, Spec §FR-009, §Assumptions]
-- [ ] CHK013 Is the limit of the built-in sound stated where a musician meets it? [Completeness, Spec §FR-007]
+- [x] CHK010 Does every wrong table lead to a located refusal, and is ignoring one ruled out? [Coverage, Spec §FR-003]
+- [x] CHK011 Is "unchanged without a tuning line" tied to a named body of plans? [Measurability, Spec §FR-008]
+- [x] CHK012 Are revision numbers, additivity and the decision behind them recorded? [Traceability, Spec §FR-009, §Assumptions]
+- [x] CHK013 Is the limit of the built-in sound stated where a musician meets it? [Completeness, Spec §FR-007]
 
 ## Notes
 
+- Reviewed 2026-12-20. CHK003 and CHK004 were open: CHANNELS REPEAT and the exports that do not follow the tuning are now edge cases.

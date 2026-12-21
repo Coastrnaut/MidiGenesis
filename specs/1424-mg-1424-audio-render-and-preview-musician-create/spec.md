@@ -66,6 +66,10 @@ A musician who mistypes a table learns which entry is wrong, instead of getting 
 
 ### Edge Cases
 
+- `CHANNELS REPEAT` does not lift the limit: a tuned song whose parts need more than 15 melodic channels is refused with it
+  too, because a repeated channel would bend another part's notes.
+- Every MIDI file the product writes from the song follows the tuning (song, stems, production, planned files, bundle).
+  The written score (MusicXML, ABC), the built-in sound and the studio's piano roll show and play the ordinary notes.
 - Drum parts are not tuned and keep the drum channel.
 - A note between two degrees of the scale takes the pitch in proportion between its neighbours, and the plan gets one
   warning that names how many notes this touched.
