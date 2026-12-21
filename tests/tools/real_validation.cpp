@@ -5462,7 +5462,9 @@ int cmdFullSong(const Args& a) {
         const bool toolUse = variant == orch::WorkflowVariant::ToolUse;
         // MG-1216: on the CLI backend each request (plan_only) or tool loop (tool_use) is one CLI process of max_turns turns.
         // MG-1133: the API default per T attempt is --tool-turns (iterationBound); --loop-turn-budget or the CLI sets the loop budget.
-        const int processes = (1 + repairs) * (1 + critique);
+        // MG-1144: a plan_feedback attempt sends up to the same bound of single requests (each its own process on the CLI).
+        const bool planFeedback = variant == orch::WorkflowVariant::PlanFeedback;
+        const int processes = (1 + repairs) * (1 + critique) * (planFeedback ? iterationBound : 1);
         const int loopBudget = std::clamp(g_loopBudget.value_or(g_cli && gen ? gen->caps.turnBound : iterationBound), 1, 32);
         const int maxTurns = toolUse ? loopBudget : 1;
         const int requests = processes * (toolUse ? (g_loopBudget || g_cli ? loopBudget : iterationBound) : 1);
@@ -5518,7 +5520,7 @@ int cmdFullSong(const Args& a) {
         j["max_tokens"] = maxTokens;
         j["repairs"] = repairs;
         j["critique"] = critique;
-        j["iteration_bound"] = toolUse ? iterationBound : 1;
+        j["iteration_bound"] = toolUse || planFeedback ? iterationBound : 1;
         j["song_cap_usd"] = fo.songCapMicros ? Json(static_cast<double>(*fo.songCapMicros) / 1e6) : Json();
         if (study) {  // MG-1133 FR-007
             j["brief"] = studyBriefRecord(*study);

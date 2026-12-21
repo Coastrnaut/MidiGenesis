@@ -235,6 +235,15 @@ void TestFsdSameCall::sameCall() {
                 std::vector<std::string> toolLines;
                 for (const auto& l : Json::parse(probe.output).value()["issues"].asArray()) toolLines.push_back(l.asString());
                 QVERIFY(toolLines == check.lines);
+                // ... and what the model sees is the same in both arms: the tool result passes the same privacy layer
+                ai::StructuredRequest toolTurn;
+                toolTurn.turns = {{"user", "", {}, {{"call-1", probe.output, false}}}};
+                toolTurn.songTracks = expected.songTracks;
+                const auto seen = Json::parse(ai::sanitizeRequest(toolTurn, ai::PrivacyPolicy{}).turns.front().toolResults.front().content);
+                QVERIFY(seen.ok());
+                std::vector<std::string> seenLines;
+                for (const auto& l : seen.value()["issues"].asArray()) seenLines.push_back(l.asString());
+                QCOMPARE(QString::fromStdString(orch::planFeedbackTurn(seenLines)), QString::fromStdString(sent));
                 QCOMPARE(check.lines.size(), std::size_t(3));
                 QVERIFY(check.lines[0] < check.lines[1]);                                 // sorted
                 QVERIFY(check.codes.front() > check.codes.back() || check.codes.size() == 1);  // validator order differs
@@ -302,6 +311,17 @@ void TestFsdSameCall::planFeedback() {
                 QCOMPARE(win["validation_calls"].asInt(), std::int64_t(6));
             }
         QCOMPARE(r.result["fsd"]["check_draft_metric"].asString(), std::string("yes"));
+    }
+    {  // the dry run prices each attempt at its bound: 2 attempts x N = 3, as the run above sends
+        const QString out = fresh("pf-dry");
+        QCOMPARE(run(mock(out, "plan_feedback", "window_ok", QString::fromStdString("keys:" + w_.first.key), 1) +
+                     QStringList{"--tool-turns", "3", "--dry-run", "yes"}),
+                 0);
+        const Json dry = readJson(out + "/dry_run.json");
+        QCOMPARE(dry["iteration_bound"].asInt(), std::int64_t(3));
+        QCOMPARE(dry["cells"].asArray().size(), std::size_t(1));
+        QCOMPARE(dry["cells"].asArray().front()["requests"].asInt(), std::int64_t(6));
+        QVERIFY(noTransport());
     }
     {  // an accepted first draft: one request, no feedback turn
         const QString out = fresh("pf-ok");
@@ -394,6 +414,19 @@ void TestFsdSameCall::matched() {
         std::sort(sorted.begin(), sorted.end());
         if (base.empty()) base = sorted;
         QVERIFY2(sorted == base, qPrintable(variant));
+    }
+    // every attempt: with every draft invalid and one repair, each arm's attempts start with the same two requests
+    std::vector<std::string> attempts;
+    for (const QString& variant : QStringList{"plan_only", "plan_feedback", "tool_use"}) {
+        const QString out = fresh("matched-repair-" + variant);
+        const Run r = recorded(mock(out, variant, "fsd_all_invalid", QString::fromStdString("keys:" + w_.first.key), 1), out);
+        std::vector<std::string> firsts;
+        for (const auto& q : r.requests)
+            if (q.find(kFeedbackHead) == std::string::npos) firsts.push_back(q);  // without P+'s feedback requests
+        QCOMPARE(firsts.size(), std::size_t(2));
+        QVERIFY(firsts[1].find("\"repair\":1") != std::string::npos);
+        if (attempts.empty()) attempts = firsts;
+        QVERIFY2(firsts == attempts, qPrintable(variant));
     }
 }
 
