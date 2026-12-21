@@ -10,6 +10,16 @@
 (R-B-0005, CX007-0033, CX012-0046, CX012-0248, CX013-0272, CX014-0218, CX016-0248, CX016-0335, CX017-0042,
 codex-wave-019:31): "alert shows both passages, feature, reference set, threshold and stage".
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered by the agent with the recommended option under the owner's standing rule for routine, reversible choices.
+
+- Q: Which callers name a stage in this feature? → A: `studio screen` ("studio screen"); the core builder takes any stage name of 1..64 bytes so the MCP tool, the bundle export and the studio panel can use it later without a contract change. Wiring them is out of scope here.
+- Q: Does `--alerts` work in every screen mode? → A: Yes; every mode lists matches, and alerts are built from them; all_voice representation entries and combined spans are not matches and give no alert of their own.
+- Q: Where do the alerts go in the command result? → A: Under one new top-level key `alerts` (schema `mg.screen.alerts/1`), added only with `--alerts`.
+
 ## Scope of this feature
 
 The near-literal originality screen (MG-669, with MG-1243 shared runs and MG-1244 located passages) is the product's
@@ -59,7 +69,7 @@ reference alone gives no alert. A planted alert missing any of the five items is
 - **FR-003**: Each alert MUST name the feature or features that fired: "top-line 6-note sequence overlap" with its value, and/or "shared exact run" with its notes and beats against the run rule's minimum.
 - **FR-004**: Each alert and the alert set MUST name the reference set: every screened source label with its provenance, and their count.
 - **FR-005**: Each alert MUST name the threshold value and its status (uncalibrated or caller_set).
-- **FR-006**: Each alert MUST name the stage that ran the screen, given by the caller (`studio screen` for the command).
+- **FR-006**: Each alert MUST name the stage that ran the screen, given by the caller as 1..64 bytes without control characters (`studio screen` for the command); an empty or longer stage is refused.
 - **FR-007**: Each alert MUST carry one plain-English line with all five items.
 - **FR-008**: `studio screen` MUST add the alert set to its result only when `--alerts` is given; without it the output stays byte-identical.
 - **FR-009**: The alerts MUST be read-only, deterministic and offline, and MUST NOT claim overlap risk or merit (the screen's own statement is kept).
