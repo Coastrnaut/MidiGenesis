@@ -112,3 +112,9 @@ Abbreviations: `fsw` = src/orchestration/full_song_workflow.cpp, `fswh` = includ
 
 MVP = Phases 1-3 (one shared formatter and one counted call per draft). Then US2 (P+), US3 (drift guards), US4
 (metric switch), then polish. Commit after every task group; no product code before T001's predecessor check.
+
+## Phase 8: Convergence
+
+- [ ] T026 Price every P+ attempt at its bound of N requests in the fullsong dry run (`requests`, `processes`, `iteration_bound`, worst cost) per FR-006 (partial)
+- [ ] T027 Compare the issue text the model sees in arms P+ and T for one draft, after the privacy layer both pass through, per SC-002 (partial)
+- [ ] T028 Extend the matched-request case to the first request of every attempt with a script that needs a repair attempt per SC-004 (partial)
