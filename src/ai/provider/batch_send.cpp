@@ -105,7 +105,9 @@ std::string BatchOffer::text() const {
                     " at your prices, with no batch discount assumed. Counted as if nothing were cached: " +
                     (uncached.known ? money(uncached.amount, uncached.currency) : std::string("unknown")) + ".";
     if (allowanceLeft) s += " Left of the allowance after it: " + money(*allowanceLeft, cost.currency) + ".";
-    return s + " Results may take up to 24 hours.";
+    s += " Results may take up to 24 hours. " + retention.summary;
+    for (const auto& f : retention.facts) s += " " + f;
+    return s + " Source: " + retention.sourceUrl + ", checked " + retention.checkedOn + ".";
 }
 
 BatchSender::BatchSender(BatchRoute& route, BatchConditionSource conditions, PriceTable prices, PrivacyPolicy policy, BatchSave save, BudgetLedger& ledger)
@@ -135,15 +137,37 @@ BatchRouteInput BatchSender::inputFor(const std::vector<BatchItem>& items) const
     }
     in.uncachedAdds = uncachedEquivalentCost(in.estimate.inputTokens, in.estimate.outputTokens, prices_, model);
     // Submitted batches that are not booked yet count at their worst case.
-    for (const auto& [id, o] : open_) {
-        in.spent.requestsSent += o.worst.requests;
-        in.spent.inputTokens += o.worst.estimate.inputTokens;
-        in.spent.outputTokens += o.worst.estimate.outputTokens;
-        if (o.worst.estimate.cost.known) in.spent.knownCost += o.worst.estimate.cost.amount;
-        else ++in.spent.unknownCostAttempts;
-        addUncachedEquivalent(in.uncachedBooked, o.worst.uncachedAdds);
-    }
+    const BudgetTotals waiting = openWorst();
+    in.spent.requestsSent += waiting.requestsSent;
+    in.spent.inputTokens += waiting.inputTokens;
+    in.spent.outputTokens += waiting.outputTokens;
+    in.spent.knownCost += waiting.knownCost;
+    in.spent.unknownCostAttempts += waiting.unknownCostAttempts;
+    for (const auto& [id, o] : open_) addUncachedEquivalent(in.uncachedBooked, o.worst.uncachedAdds);
     return in;
+}
+
+BudgetTotals BatchSender::openWorst() const {
+    BudgetTotals t;
+    for (const auto& [id, o] : open_) {
+        t.requestsSent += o.worst.requests;
+        t.inputTokens += o.worst.estimate.inputTokens;
+        t.outputTokens += o.worst.estimate.outputTokens;
+        if (o.worst.estimate.cost.known) t.knownCost += o.worst.estimate.cost.amount;
+        else ++t.unknownCostAttempts;
+    }
+    return t;
+}
+
+std::vector<std::string> BatchSender::openBatches() const {
+    std::vector<std::string> out;
+    for (const auto& [id, o] : open_) out.push_back(id);
+    return out;
+}
+
+void BatchSender::setRules(PriceTable prices, PrivacyPolicy policy) {
+    prices_ = std::move(prices);
+    policy_ = std::move(policy);
 }
 
 BatchOffer BatchSender::offer(const std::vector<BatchItem>& items) {
@@ -158,6 +182,12 @@ BatchOffer BatchSender::offer(const std::vector<BatchItem>& items) {
     if (!d.allowed) {
         o.code = d.code;
         o.message = d.message;
+        return o;
+    }
+    o.retention = route_.retention();
+    if (o.retention.summary.empty() || o.retention.sourceUrl.empty() || o.retention.checkedOn.empty()) {
+        o.code = kBatchRetentionMissingCode;
+        o.message = "it is not known how long the provider keeps a batch, so it is not offered; nothing was sent";
         return o;
     }
     o.allowed = true;
@@ -201,6 +231,7 @@ BatchSendResult BatchSender::send(int offerId, const std::vector<BatchItem>& ite
         filtered.push_back({i.name, *holder.filtered});
     }
     open.record.requests = offered.fingerprints;
+    open.destination = route_.destination();
     if (!save_ || !save_(open.record).ok()) return refuse(kBatchNotSavedCode, "the batch record could not be saved; nothing was sent");
     offered.used = true;  // from here this offer never leads to another submission
     BatchSubmitReply reply = route_.submit(filtered);
@@ -214,11 +245,12 @@ BatchSendResult BatchSender::send(int offerId, const std::vector<BatchItem>& ite
     // When this second save fails the stored record still says "saved", which a reader treats as an unknown outcome.
     const bool updated = save_(open.record).ok();
     out.record = open.record;
-    if (open.record.state == BatchState::Refused) return refuse(kBatchRefusedCode, "the provider refused the batch: " + reply.message);
+    if (open.record.state == BatchState::Refused) return refuse(kBatchRefusedCode, "the batch was refused: " + reply.message);
     if (open.record.state == BatchState::Uncertain) {
         offered.uncertain = true;
         for (const auto& i : items) book(i, nullptr);
-        return refuse(kBatchUncertainCode, "it is not known whether the provider took the batch; it is booked at its worst case and will not be sent again");
+        return refuse(kBatchUncertainCode, "it is not known whether the provider took the batch; it is booked at its worst case and will not be sent again" +
+                                              (reply.message.empty() ? std::string() : ". Reason: " + reply.message));
     }
     open.items = items;
     open_[reply.batchId] = std::move(open);
@@ -255,7 +287,7 @@ void BatchSender::book(const BatchItem& item, const StructuredResponse* response
 BatchCollected BatchSender::collect(const std::string& batchId) { return close(batchId, false); }
 
 BatchCollected BatchSender::cancel(const std::string& batchId) {
-    if (open_.count(batchId) != 0) route_.cancel(batchId);
+    if (const auto it = open_.find(batchId); it != open_.end() && it->second.destination == route_.destination()) route_.cancel(batchId);
     return close(batchId, true);
 }
 
@@ -268,6 +300,12 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         return out;
     }
     Open& open = it->second;
+    if (open.destination != route_.destination()) {
+        out.pending = true;
+        out.code = kBatchOtherDestinationCode;
+        out.message = "the batch was sent to " + open.destination + ", but the provider address is now " + route_.destination() + "; nothing was contacted";
+        return out;
+    }
     const BatchResultsReply reply = route_.results(batchId);
     if (!cancelled && (!reply.ok || !reply.finished)) {
         out.ok = reply.ok;

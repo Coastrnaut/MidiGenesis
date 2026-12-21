@@ -5,8 +5,8 @@
 //   send    checks again, applies the privacy filter, saves the record, then submits at most once per offer
 //   collect matches the results by name, checks each reply like a normal one and books it
 // A submitted batch that is not booked yet counts at its worst case in every later check. An unknown submission outcome is
-// booked at the worst case and never sent again. No refusal picks another route. No live route exists yet: tests use mock
-// and replay routes. Pure C++20, Qt-free; the route is the only thing that could reach a provider.
+// booked at the worst case and never sent again. No refusal picks another route. The live route is qt::ClaudeBatchRoute
+// (MG-3801). Pure C++20, Qt-free; the route is the only thing that can reach a provider.
 #include <functional>
 #include <map>
 #include <optional>
@@ -30,6 +30,8 @@ inline constexpr const char* kBatchRefusedCode = "batch.refused";
 inline constexpr const char* kBatchUncertainCode = "batch.uncertain";
 inline constexpr const char* kBatchResultsMismatchCode = "batch.results_mismatch";
 inline constexpr const char* kBatchUnknownCode = "batch.unknown";
+inline constexpr const char* kBatchRetentionMissingCode = "batch.retention_missing";    // MG-3801
+inline constexpr const char* kBatchOtherDestinationCode = "batch.other_destination";  // MG-3801
 inline constexpr const char* kBatchRecordSchema = "mg.ai.batch/1";
 
 struct BatchItem {
@@ -53,6 +55,7 @@ struct BatchOffer {
     std::string code, message;  // of the refusal
     BatchRouteInput checked;    // the amounts the decision saw
     std::optional<double> allowanceLeft;  // after this batch; empty without a cost limit
+    RetentionDisclosure retention;        // MG-3801: how long the provider keeps the batch, the source and the check date
     std::string text() const;             // what the person is asked to accept
 };
 
@@ -74,6 +77,10 @@ struct BatchResultsReply {
 class BatchRoute {
 public:
     virtual ~BatchRoute() = default;
+    // MG-3801: where a batch goes (scheme://host:port), and how long the provider keeps it. An offer needs the summary, the
+    // source and the check date; a route that states none gets no offer accepted.
+    virtual std::string destination() const { return {}; }
+    virtual RetentionDisclosure retention() const { return {}; }
     virtual BatchSubmitReply submit(const std::vector<BatchItem>& items) = 0;
     virtual BatchResultsReply results(const std::string& batchId) = 0;
     virtual void cancel(const std::string& batchId) = 0;
@@ -118,6 +125,11 @@ public:
     BatchCollected collect(const std::string& batchId);
     // Asks the route to stop and closes the batch: finished results are kept, the rest is booked at the worst case.
     BatchCollected cancel(const std::string& batchId);
+    // MG-3801: the batches that are submitted and not booked, and what they count at their worst case.
+    std::vector<std::string> openBatches() const;
+    BudgetTotals openWorst() const;
+    // MG-3801: later offers, checks and bookings use these. What an open batch counts was fixed when it was sent.
+    void setRules(PriceTable prices, PrivacyPolicy policy);
 
 private:
     struct Offered {
@@ -128,6 +140,7 @@ private:
         BatchRecord record;
         std::vector<BatchItem> items;
         BatchRouteInput worst;
+        std::string destination;  // MG-3801: a batch is collected only where it was sent
     };
     BatchRouteInput inputFor(const std::vector<BatchItem>& items) const;
     BatchCollected close(const std::string& batchId, bool cancelled);
