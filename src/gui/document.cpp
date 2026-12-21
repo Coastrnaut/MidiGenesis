@@ -13,6 +13,7 @@
 #include "midigenesis/timeline/selection_carry.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/revision_restore.h"
+#include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/journal_maintenance.h"
@@ -1188,7 +1189,11 @@ Status StudioDocument::refreshBackups() {
 
 QString StudioDocument::backupStatusText() const {
     if (!ws_ || !ws_->backups) return {};
-    return qs(ws::describeBackupStatus(ws_->backups->status(), ws::utcNow()));
+    QString text = qs(ws::describeBackupStatus(ws_->backups->status(), ws::utcNow()));
+    // MG-1394: copies made before a file upgrade are kept beside the backups.
+    if (auto copies = ws::listMigrationCopies(ws_->dir.toStdString()); copies.ok() && !copies->empty())
+        text += QLatin1Char(' ') + qs(ws::describeMigrationCopies(copies.value()));
+    return text;
 }
 
 Result<ws::ArchiveReport> StudioDocument::exportArchive(const QString& target) {

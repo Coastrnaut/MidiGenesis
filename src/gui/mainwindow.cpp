@@ -86,6 +86,7 @@
 #include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/lineage_check.h"
 #include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -865,7 +866,9 @@ void MainWindow::buildMenus() {
     // MG-349: restore a verified backup into a NEW song workspace folder (the open song is never touched).
     act(file, tr("&Restore Backup as New Workspace..."), "actionRestoreBackup", QKeySequence(), [this] {
         const QString start = doc_->attached() ? QDir(doc_->workspaceFolder()).filePath(QStringLiteral("backups")) : QString();
-        const QString backup = QFileDialog::getExistingDirectory(this, tr("Choose a backup folder"), start);
+        QString backup;
+        if (!chooseUpgradeCopy(&backup)) return;
+        if (backup.isEmpty()) backup = QFileDialog::getExistingDirectory(this, tr("Choose a backup folder"), start);
         if (backup.isEmpty()) return;
         const QString target = QFileDialog::getSaveFileName(this, tr("New song workspace folder"), QString(), QString(), nullptr,
                                                             QFileDialog::DontConfirmOverwrite);
@@ -2405,8 +2408,34 @@ QString MainWindow::exportArchive(const QString& target) {
 // MG-3814: with a progress window and Cancel.
 QString MainWindow::importArchive(const QString& archive, const QString& target) { return importArchiveWithProgress(this, archive, target); }
 
+// MG-1394: when the open song has copies from before a file upgrade, a list offers them next to choosing a backup folder.
+bool MainWindow::chooseUpgradeCopy(QString* folder) {
+    folder->clear();
+    if (!doc_->attached()) return true;
+    const auto copies = ws::listMigrationCopies(doc_->workspaceFolder().toStdString());
+    if (!copies.ok() || copies->empty()) return true;
+    QStringList rows{tr("A backup folder that I choose")};
+    for (const auto& c : copies.value()) {
+        if (c.manifest)
+            rows << tr("Copy from before the upgrade of %1 (file version %2)")
+                        .arg(QLocale().toString(QDateTime::fromMSecsSinceEpoch(c.manifest->createdAt.ms), QLocale::ShortFormat))
+                        .arg(c.manifest->fromVersion);
+        else
+            rows << tr("Copy %1 - damaged").arg(QDir(QString::fromStdString(c.directory)).dirName());
+    }
+    // Two upgrades can fall in the same minute: a repeated row gets its number, so each row names one copy.
+    for (int i = 1; i < rows.size(); ++i)
+        if (rows.indexOf(rows[i]) < i) rows[i] += QStringLiteral(" #%1").arg(i);
+    bool ok = false;
+    const QString picked = QInputDialog::getItem(this, tr("Restore backup"), tr("Restore from:"), rows, 0, false, &ok);
+    if (!ok) return false;
+    const qsizetype row = rows.indexOf(picked);
+    if (row > 0) *folder = QString::fromStdString(copies->at(static_cast<std::size_t>(row - 1)).directory);
+    return true;
+}
+
 QString MainWindow::restoreBackup(const QString& backupDir, const QString& target) {
-    auto r = ws::restoreBackupAsNewWorkspace(backupDir.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());
+    auto r = ws::restoreCopyAsNewWorkspace(backupDir.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());
     if (!r.ok())
         return tr("The backup was not restored (%1): %2 Nothing was created and the open song is unchanged.")
             .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
