@@ -11,6 +11,24 @@ the results are there. MG-3801 keeps an open batch only while the program runs. 
 song workspace and picks them up when the song is opened again. It never sends anything by itself. It is built and tested
 only against a stand-in server on this computer.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered with documented defaults (no blocking questions, project rule); each default is the cautious choice.
+
+- Q: Are the results of an open batch read automatically when the song is opened? → A: No. Opening contacts nothing; the
+  person asks for the results. This keeps the rule that reopening never contacts a provider.
+- Q: Does an uncertain batch count again in every later session? → A: No. It counts in the session that marked it uncertain.
+  Session totals start at zero after a restart, as for every other uncertain request, but it stays shown.
+- Q: Can the person remove an uncertain or damaged record in the window? → A: No, not in this feature. The text names the
+  file of a damaged record, so the person can move it away.
+- Q: What may be done with an answer to a request whose text is no longer known? → A: It is shown when it passes the checks
+  that need no request text (size, hidden characters, instruction-override text, well-formed structure where the record says
+  that structure was asked for). An answer with a tool call is not used.
+- Q: Are records kept with the song's versions, archives and backup copies? → A: No, only in the song's folder on this
+  computer.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A submitted batch survives a restart (Priority: P1)
@@ -94,14 +112,14 @@ A record file that cannot be read is named to the person. The other records stil
 - **FR-001**: Before a batch is sent, its record MUST be kept in the folder of the open song, and it MUST be updated after
   the answer and after the results. Without a writable song folder nothing is sent.
 - **FR-002**: A record MUST hold: its own name, the time it was made, the state, the provider's name of the batch, the
-  provider address, the model, and for each request its name, its fingerprint and its highest amounts. It MUST NOT hold
+  provider address, the model, and for each request its name, its fingerprint, its highest amounts and whether a structured answer was asked for. It MUST NOT hold
   request text, answer text, a key or a file path.
 - **FR-003**: Opening a song MUST read its records without contacting anything and without sending anything.
 - **FR-004**: A record in the state "submitted" MUST become an open batch again, with the amounts of the record. It counts
   against every limit for batches and for normal requests until its results are booked.
 - **FR-005**: The results of a resumed batch MUST be collected under the rules of MG-3801 (same address, size limits,
-  matching by name, redaction, no resend), checked like other answers as far as that is possible without the request text,
-  and booked once, at the highest amounts of the record where the provider reports no use.
+  matching by name, redaction, no resend), checked for size, hidden characters, instruction-override text and, where the
+  record says so, well-formed structure; an answer with a tool call MUST NOT be used. Each result MUST be booked once, at the highest amounts of the record where the provider reports no use.
 - **FR-006**: A record in the state "saved" MUST be shown as uncertain, counted in this session at its highest amounts,
   marked "uncertain" in the song folder when that is writable, and never sent.
 - **FR-007**: A record in the state "uncertain" MUST be shown each time the song is opened. It is not counted again, because
