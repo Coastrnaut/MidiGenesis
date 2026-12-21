@@ -17,6 +17,19 @@ MG-1492 gave the AI route a drum fill in the last bar before a section (`rhythm.
 gave the command line `mgl fill`. A person at the studio window can only regenerate a whole selected range with the
 track's own engine, so there is no way to ask for a fill at a section boundary.
 
+## Clarifications
+
+### Session 2026-12-21 (autonomous defaults, recorded as reversible lead decisions)
+
+- Q: Where does the control live? → A: in the section inspector (the place that already previews a section change before
+  it is kept), so "the selected section" is the inspector's section; the timeline selects it there.
+- Q: Does Keep replace or add to the bar? → A: it replaces the part's unlocked notes that start in the bar, as
+  regenerating that bar does; locked notes stay.
+- Q: Which part is preselected with several drum parts? → A: the first unlocked drum part in song order, or the first
+  drum part when all are locked.
+- Q: What does the fill do to a section edit or shorten preview that is shown in the same inspector? → A: only one
+  preview exists at a time; making one drops the others.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear about a fill before it is in the song (Priority: P1)
@@ -81,6 +94,7 @@ stored song before and after the preview; then keep, undo, preview again and dis
 - A drum note that starts before the fill bar and sounds into it is kept unchanged.
 - The engine writes the same notes the bar already has: refused, there is nothing to keep.
 - The musician moves to another section while a preview is shown: the preview is dropped.
+- A section edit preview or a shorten preview is shown: making a fill preview replaces it, and the other way round.
 - A song without sections: the fill controls are off, as the other section controls are.
 - A song workspace that was opened read-only, or a failed save: Keep reports the reason and the song stays as it was.
 
