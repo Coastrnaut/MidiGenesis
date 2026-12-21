@@ -1,7 +1,7 @@
 # Run of 2026-12-21 13:11 EST
 
 `ctest --preset agent-ninja-release -V -R backlog.cap_0315.ac02_input_to_frame_latency`: passed, 12.5 s. Release, offscreen
-platform, Windows x64, machine at 100% load with builds of other agents. All samples count; none was dropped.
+platform, Windows x64, builds of other agents running (100% CPU load read shortly after). All samples count; none was dropped.
 
 Without a known wait, ms:
 

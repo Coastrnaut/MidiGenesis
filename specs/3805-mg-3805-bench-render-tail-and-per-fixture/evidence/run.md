@@ -1,7 +1,7 @@
 # Run of 2026-12-21 13:10 EST
 
 `ctest --preset agent-ninja-release -V -R "backlog.cap_0315.ac0[67]_"`: both passed (2.0 s and 0.6 s). Release, Windows x64,
-machine at 100% load with builds of other agents. All runs count; no time is judged.
+builds of other agents running (100% CPU load read shortly after). All runs count; no time is judged.
 
 | number | run 1 | run 2 |
 |---|---|---|

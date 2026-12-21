@@ -32,7 +32,7 @@ Neither target was met in any of these gates.
 
 Run 2 has the same counts and the same census reports as run 1 (compared line by line; the only new line is the time).
 
-Run 3 is the same code as run 2 on a machine at 100% load (32 compilers and 3 builds of other agents); shard 3 and the
+Run 3 is the same code as run 2 with builds of other agents (read shortly after the run: 100% CPU load, 32 compilers, 3 builds); shard 3 and the
 catalog miss their targets in it. The catalog's 983 child programs took 609 s together, so 4 at a time need at least 152 s
 at that load. The longest: `bench run` with default parameters 83.6 s, `validity levels` 67.4 s, `critique counterfactual`
 31.1 s, `validity metamorphic` 28.6 s. They now start first, so none of them is left alone at the end.

@@ -7,6 +7,6 @@
 - Stand-in with known delays of 4, 6, ... 24 ms: p50, p95, max and jitter come out as calculated by hand, under `stand_in`,
   with `measured` false. With 3 notes lost, 3 lost and 6 back are reported.
 
-**No round trip was measured on a real device.** This machine has no loopback cable or loopback driver that the bench may
-use; nothing was installed for it. A person with one runs the program with `--output NAME --input NAME`
+**No round trip was measured on a real device.** No device was named to the program, its devices were not
+listed, and nothing was installed for it. A person with one runs the program with `--output NAME --input NAME`
 ([quickstart](../quickstart.md)).
