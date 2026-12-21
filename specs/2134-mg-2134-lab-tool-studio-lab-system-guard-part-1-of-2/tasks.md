@@ -57,4 +57,4 @@ One program; the three stories ship together.
 
 ## Phase 6: Convergence
 
-- [X] T011 Test that two differing answers give no score, in tests/oracles/q1q8/planted.cpp, per FR-005 (partial)
+- [ ] T011 Test that two differing answers give no score, in tests/oracles/q1q8/planted.cpp, per FR-005 (partial)
