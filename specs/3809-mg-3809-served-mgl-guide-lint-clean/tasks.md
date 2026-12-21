@@ -36,3 +36,7 @@ files than the rest and can be done side by side with it.
 ## Implementation strategy
 
 User Story 1 is the smallest useful step; User Story 2 guards it and is delivered with it.
+
+## Phase 6: Convergence
+
+- [ ] T011 Say on docs/mcp/README.md that plan prompt versions 1 to 3, 5 and 6 keep the older reference per FR-007 (partial)
