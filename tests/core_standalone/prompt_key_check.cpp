@@ -158,7 +158,7 @@ std::string planShape(const std::string& prompt) {
     std::string s = v.genre + "|" + ai::formatBpm(v.tempo) + "|" + ai::describeKey(v.key) + "|" + std::to_string(v.meterNumerator) + "/" +
                     std::to_string(v.meterDenominator) + "|" + v.mood;
     for (const auto& sec : v.sections) s += "|" + sec.label + ":" + std::to_string(sec.bars);
-    for (const auto& t : v.tracks) s += "|" + roleName(t.role) + ":" + t.strategy;
+    for (const auto& t : v.tracks) s += "|" + roleName(t.role) + ":" + t.engine + ":" + t.instrument;
     return s;
 }
 
