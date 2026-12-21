@@ -25,7 +25,7 @@ Autonomous run; reversible lead defaults.
 - Q: Does a restore replace the open song or make a new song folder? → A: A new folder, like every other restore; the open
   song may hold later work.
 - Q: Is there a new menu action or window? → A: No. The existing restore action first lists the song's safety copies.
-- Q: Which copies are listed? → A: Those in the open song's own folder. A damaged one is listed as damaged and refused.
+- Q: Which copies are listed? → A: Those in the open song's own folder. One whose parts or size are wrong is listed as damaged; changed content is found and refused at the restore.
 - Q: How is "the same notes" checked? → A: The newest version's stored score bytes and every version id, compared by a
   reader that does not use the restore code.
 - Q: What does "file version" mean to the musician? → A: The number of the song file format; shown as "file version 10".
