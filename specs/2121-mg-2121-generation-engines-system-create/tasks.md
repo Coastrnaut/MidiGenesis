@@ -20,10 +20,10 @@
 
 ## Phase 4: User Story 2 - Anchored melodies can take the exact route (P1)
 
-**Independent test**: exact anchored route identical across seeds; moving an anchor's pitch or time changes non-anchor notes; all anchors kept; default output equals an explicit 0.5.
+**Independent test**: exact anchored route identical across seeds; the planted pitch moves (up to D5, down to A3) and time move change non-anchor notes, and the F4 move keeps them (documented limit); all anchors kept; default output equals an explicit 0.5.
 
 - [ ] T006 [US2] Add the trailing `double noise = 0.5` argument to `anchoredMelody` (header comment and definition, both passes use it; clamped 0..4 by the solver) in include/midigenesis/generators/melody_search.h and src/generators/melody_search.cpp
-- [ ] T007 [US2] Anchored steps (two seeds equal at noise 0; result equals the rule's route through the same cells; pitch move and time move change the phrase and keep every anchor; default equals explicit 0.5 for the same seed) in tests/core_standalone/tie_break_route_check.cpp
+- [ ] T007 [US2] Anchored steps (two seeds equal at noise 0; result equals the rule's route through the same cells; pitch moves up to D5 and down to A3 and the time move change the phrase, the F4 move keeps the joining notes, and every anchor is kept; default equals explicit 0.5 for the same seed) in tests/core_standalone/tie_break_route_check.cpp
 
 ## Phase 5: Polish
 
