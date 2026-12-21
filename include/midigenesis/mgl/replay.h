@@ -37,7 +37,7 @@ struct Replay {
     FamilyCounts familyCounts;  // MG-897
     bool voicingHeard = false;  // MG-1518: a chord follows VOICING (the mark mgl.voicing of the song)
     TransformTrace trace;       // MG-3832: what was done to the material of the plan
-    bool soundRules2 = false;   // MG-3487: a rule of sound rules 2 was at work (the mark kSoundRulesMetadata of the song)
+    bool soundRules2 = false;   // MG-3487: a rule of sound rules 2 or 3 was at work (the mark kSoundRulesMetadata of the song)
     bool ok() const { return !smf.empty(); }
 };
 

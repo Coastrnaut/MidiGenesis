@@ -34,7 +34,9 @@
     "cli midigenesis mgl registers": "MG-638",
     "cli midigenesis occurrences join": "MG-3677",
     "cli midigenesis tension-rank": "MG-1439",
+    "cli midigenesis_ws album check": "MG-630",
     "cli midigenesis_ws album history": "MG-629",
+    "cli midigenesis_ws album set": "MG-640",
     "cli midigenesis_ws library forget": "MG-334",
     "cli midigenesis_ws library list": "MG-334",
     "cli midigenesis_ws library opened": "MG-334",
@@ -43,11 +45,13 @@
     "mcp main chart.headroom": "MG-3642",
     "mcp main melody.harmonize": "MG-3827",
     "mcp main mgl.grammar": "MG-751",
+    "schema mg.album.stage/2": "MG-3823",
     "schema mg.chart.replace.result/1": "MG-3644",
     "schema mg.chart.suggest/1": "MG-3606",
     "schema mg.suggest.batch/1": "MG-3606",
     "schema mg.suggest.bound/1": "MG-3624",
-    "schema mg.v2.anchor/1": "MG-3683"
+    "schema mg.v2.anchor/1": "MG-3683",
+    "studio album stage": "MG-3823"
   },
   "support": {
     "schema mg.memory.event/1": {

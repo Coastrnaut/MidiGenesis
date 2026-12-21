@@ -82,6 +82,14 @@ struct Track {
     double energy = 0.5;  // planned, 0..1
     std::string slot = "unassigned";
     std::optional<std::string> branch;  // "brn_..." id of the song branch holding the music
+    // MG-3826: what the slot wants of its song beside key, tempo and energy. Written only when stated, so albums without
+    // them keep their canonical bytes. Values and check: midigenesis/composer/album_slots.h.
+    std::optional<std::string> brightness;    // dark | middle | bright
+    std::optional<std::string> metre;         // "4/4"
+    std::optional<std::string> formTemplate;  // JSON "form_template": id of a form template
+    std::optional<int> bars;                  // 1..2048
+    std::optional<std::string> motif;         // name of a bible motif
+    std::optional<std::string> transform;     // form of that motif: prime, inversion, ...
     bool operator==(const Track&) const = default;
 };
 

@@ -96,10 +96,18 @@ RoleContext offline(const RoleContext& ctx) {
     return c;
 }
 
-// Budget left for a second provider-using sub-review of the same role.
+// Budget left for a second provider-using sub-review of the same role: calls, and output tokens of the session (MG-2975).
 RoleContext remainder(const RoleContext& ctx, const Provenance& used) {
     RoleContext c = ctx;
     c.budget.maxCalls = std::max(0, ctx.budget.maxCalls - used.calls);
+    if (c.budget.maxLoopOutputTokens > 0) {
+        const std::int64_t left = ctx.budget.maxLoopOutputTokens - used.usage.outputTokens;
+        if (left <= 0) c.provider = nullptr;
+        else {
+            c.budget.maxLoopOutputTokens = left;
+            c.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(c.budget.maxOutputTokens, left));
+        }
+    }
     if (c.budget.maxCalls == 0) c.provider = nullptr;
     return c;
 }
@@ -481,18 +489,22 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     const int calls = std::min({b.providerCallsPerRole, b.providerCallsPerSession - usage_.providerCalls, std::max(1, fairCallShare())});
     const std::int64_t tokens = b.outputTokensPerSession - usage_.outputTokens;
     if (calls <= 0 || tokens <= 0) {
-        if (!providerSpentLogged_) {
-            log_.add(role, sessionStageName(*coordinatorStage(role)), "budget",
-                     "provider budget spent (" + std::to_string(usage_.providerCalls) + " calls, " + std::to_string(usage_.outputTokens) +
-                         " output tokens); later roles run offline");
-            providerSpentLogged_ = true;
-        }
+        logProviderSpent(role, *coordinatorStage(role));
         return ctx;
     }
     ctx.provider = config_.provider;
     ctx.budget.maxCalls = calls;
     ctx.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(ctx.budget.maxOutputTokens, tokens));
+    ctx.budget.maxLoopOutputTokens = tokens;  // MG-2975: what a second review of the same role may still use
     return ctx;
+}
+
+void Coordinator::logProviderSpent(const std::string& role, SessionStage stage) {
+    if (providerSpentLogged_) return;
+    log_.add(role, sessionStageName(stage), "budget",
+             "provider budget spent (" + std::to_string(usage_.providerCalls) + " calls, " + std::to_string(usage_.outputTokens) +
+                 " output tokens); later roles run offline");
+    providerSpentLogged_ = true;
 }
 
 int Coordinator::fairCallShare() const {
@@ -589,6 +601,8 @@ void Coordinator::account(const std::string& role, SessionStage stage, const std
     usage_.providerCalls += calls;
     if (calls > 0)
         log_.add(role, sessionStageName(stage), "provider", std::to_string(calls) + " provider call(s), " + std::to_string(out) + " output tokens; " + label);
+    // MG-2975: said at once, because the rest of this role may already run offline
+    if (calls > 0 && usage_.outputTokens >= config_.budget.outputTokensPerSession) logProviderSpent(role, stage);
 }
 
 void Coordinator::collect(const std::string& role, SessionStage stage, StepOutput&& out) {

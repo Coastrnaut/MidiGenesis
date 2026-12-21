@@ -164,6 +164,69 @@ const char* kPlanRangesV1 =
     "{{ENGINE_MINIMUMS}}\n"
     "These are limits, not musical advice: the song stays original.";
 
+// MG-3790: first a song spec in words and numbers, then the plan from it (research kit K3 and K4,
+// 4dfaf356b:docs/lab/prompt-kit/03-s0-song-spec.md and 04-s1-mgl-plan.md). Checked by orchestration/song_spec.h.
+const char* kSongSpecSystemV1 =
+    "You write the song spec for one original song in MidiGenesis. A spec is words and numbers, not notes and not MGL. Answer with "
+    "one JSON object as described below and nothing else. Never imitate an artist or an existing song.\n"
+    "\n"
+    "Rules (all are checked):\n"
+    "- Sections play in order from bar 1. Every section has 8, 12 or 16 bars; only an INTRO or OUTRO may have 4. The song has 32 to 160 bars.\n"
+    "- Every section type has one harmony loop of 4 bars, written as chords with | between the bars.\n"
+    "- Contrast between sections comes from harmony, register and density: texture_change says which part changes in the section "
+    "(only the INTRO may leave it out). Every chorus has more energy than every verse.\n"
+    "- Plan the registers for the whole mix and inside the role ranges given. Accompaniment engines need at least 24 semitones, bi_* bass "
+    "engines at least 15.\n"
+    "- Never use an engine of the avoid list. A lead may have the engine THEME: then the plan writes its melody.\n"
+    "- The hook is described in words: contour, rhythm feel, where its peak is. The chorus peak is higher than the verse peak.\n"
+    "\n"
+    "The object:\n"
+    "{ \"schema\": \"mg.song_spec/1\", \"title\": text of at most 64 characters, \"preset\": genre preset, \"mood\": [1 to 4 words],\n"
+    "  \"tempo\": whole number 40 to 240, \"key\": \"D_MINOR\", \"meter\": \"4/4\" or \"3/4\" or \"6/8\",\n"
+    "  \"form\": [ { \"name\": \"VERSE1\", \"type\": \"VERSE\", \"bars\": 8, \"energy\": 0 to 1, \"texture_change\": at most 100 characters } ],\n"
+    "  \"harmony\": [ { \"section_type\": \"VERSE\", \"loop\": \"i | bVI | III | bVII\", \"bars\": 4 } ],\n"
+    "  \"hook_words\": at most 200 characters,\n"
+    "  \"parts\": [ { \"part\": \"BASS\", \"role\": \"BASS\", \"engine\": engine id, \"register\": \"E1..G2\", \"program\": 0 to 127, may be left out } ] }\n"
+    "Drums and percussion have no register. No links, paths or code in any text.";
+const char* kSongSpecUserV1 =
+    "Brief: {{BRIEF}}\n"
+    "Role ranges:\n"
+    "{{ROLE_RANGES}}\n"
+    "Engine avoid list: {{AVOID}}\n"
+    "The song is original. Reply with the song spec JSON only.";
+const char* kSongSpecRepairV1 =
+    "The song spec was rejected. Each line gives the check, where, what was found and what is required:\n"
+    "{{FAILED_CHECKS}}\n"
+    "Fix only these fields and return the complete JSON object. The song stays original.";
+const char* kPlanFromSpecSystemV1 =
+    "You turn an approved song spec into one MGL 1 plan for MidiGenesis. Reply with the plan only, as plain text starting with the "
+    "line MGL 1, no prose, no code fences. Write original music; never imitate an artist or an existing song.\n"
+    "\n"
+    "Plan rules (all are checked):\n"
+    "1. Follow the spec exactly: the same title, key, tempo, meter, and the same sections in the same order with their names, types, "
+    "lengths and energies.\n"
+    "2. One HARMONY per section type, 4 bars, with the chords of the spec, named in its sections (SECTION VERSE1 8 BARS { TYPE VERSE; "
+    "ENERGY 0.5; HARMONY verse }).\n"
+    "3. One TRACK for each part of the spec, with its name, ROLE, REGISTER (not for drums), PROGRAM if given, and ENGINE. Use only engines "
+    "of the spec and keep to their limits.\n"
+    "4. A lead plays the engine of the spec. If the spec says THEME, write a THEME that lasts exactly one harmony loop or a whole multiple "
+    "of it, with chord tones on strong beats and a chorus peak above every verse note.\n"
+    "5. Contrast: make the texture changes of the spec with IN <SECTION> { ENGINE ...; DENSITY ...; MUTE }. Mute the drums in the intro.\n"
+    "6. Do not use FOLLOW, VARIATION, DEVELOPMENT or ENERGY ... TO; contrast comes from rule 5.\n"
+    "7. No links, paths, code or copied music.\n"
+    "\n"
+    "{{MODEL_REFERENCE}}";
+const char* kPlanFromSpecUserV1 =
+    "Song spec (approved, original music):\n"
+    "{{SPEC_JSON}}\n"
+    "Engine limits (measured in this build; a shorter section or a narrower register is refused):\n"
+    "{{ENGINE_LIMITS}}\n"
+    "Reply with the MGL plan only.";
+const char* kPlanFromSpecRepairV1 =
+    "Your plan was rejected. Each line gives the check, where, what was found and what is required:\n"
+    "{{FAILED_CHECKS}}\n"
+    "Fix exactly these problems and change nothing else. The music stays original. Reply with the complete corrected MGL plan only.";
+
 // MG-1974: a long plan in pieces: the outline first (every section names its harmony), then each harmony alone.
 const char* kPlanOutlineV1 =
     "This song is long, so write the plan in two steps. Now write only the outline: the complete MGL plan without any "
@@ -455,6 +518,12 @@ std::vector<PromptEntry> buildCatalogue() {
         {"plan.lessons", 1, "advisory songs2 register and texture lessons, added only when opted in", "MG-1975", kPlanLessonsV1},
         {"plan.names.user", 1, "added to the plan request: a harmony name is declared before it is used", "MG-3553", kPlanNamesV1},
         {"plan.ranges", 1, "role ranges and measured engine minimums, sent by plan prompt version 4 only", "MG-3793", kPlanRangesV1},
+        {"plan.from_spec.repair", 1, "repair turn of a plan written from a song spec", "MG-3790", kPlanFromSpecRepairV1},
+        {"plan.from_spec.system", 1, "plan from an approved song spec: the 7 plan rules", "MG-3790", kPlanFromSpecSystemV1},
+        {"plan.from_spec.user", 1, "plan from a song spec: the spec and the limits of its engines", "MG-3790", kPlanFromSpecUserV1},
+        {"song.spec.repair", 1, "repair turn of a song spec", "MG-3790", kSongSpecRepairV1},
+        {"song.spec.system", 1, "song spec before the plan: form, harmony, parts (JSON)", "MG-3790", kSongSpecSystemV1},
+        {"song.spec.user", 1, "song spec user turn: brief, role ranges, avoid list", "MG-3790", kSongSpecUserV1},
         {"plan.outline", 1, "long plan: the outline without harmony statements, asked first", "MG-1974", kPlanOutlineV1},
         {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},

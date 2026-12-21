@@ -63,6 +63,14 @@ mg_test_stamp_command(core.mcp_authoring_standalone _mg_stamped_cmd mg_core_test
 add_test(NAME core.mcp_authoring_standalone COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.mcp_authoring_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_authoring_check: OK")
 
+# MG-3791: every motif and phrase engine with chord_snap over the real McpServer: compiled into a candidate, gated, refusals store nothing.
+mg_test_program(mg_core_tests mcp_chord_snap_gate_check core_standalone/mcp_chord_snap_gate_check.cpp)
+target_link_libraries(mcp_chord_snap_gate_check PRIVATE mg_mcp)
+mg_apply_flags(mcp_chord_snap_gate_check)
+mg_test_stamp_command(mcp.chord_snap_candidate_gate _mg_stamped_cmd mg_core_tests mcp_chord_snap_gate_check)
+add_test(NAME mcp.chord_snap_candidate_gate COMMAND ${_mg_stamped_cmd})
+set_tests_properties(mcp.chord_snap_candidate_gate PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mcp_chord_snap_gate_check: OK")
+
 # MG-627: MCP usability - the real McpServer over a temporary session root: one contract check per output change (section
 # activity map, styles list, diagnose track names, per-track metric scope, compact outputs, score labels, named failing
 # gene, roman numerals, degenerate calibrated bands) and the research EP-19 journey by a SCRIPTED primed agent (fixed

@@ -212,7 +212,8 @@ Result<ArchiveManifest> archiveManifestFromJson(std::string_view text) {
     return m;
 }
 
-Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::string& scratch, const StoreOpener& open) {
+Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::string& scratch, const StoreOpener& open,
+                                         const ImportObserver& observer) {
     using R = Result<ArchiveInspection>;
     std::error_code ec;
     const fs::path root = pathFromUtf8(scratch);
@@ -251,6 +252,12 @@ Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::
     if (ec) return R::fail("ws.archive.scratch", "the inspection folder cannot be created");
     const fs::path renderDir = root / "renders";
     bool anyAsset = false, anyRender = false;
+    std::uint64_t total = 0, before = 0;  // MG-3814: progress by bytes over every entry
+    for (std::size_t i = 1; i < entries.size(); ++i) total += entries[i].uncompressedSize;
+    const auto unpacked = [&](std::uint64_t bytes) {
+        return reportImport(observer, ImportStep::Unpack, total ? static_cast<double>(before + bytes) / static_cast<double>(total) : 0.0);
+    };
+    if (auto s = unpacked(0); !s.ok()) return s.error();
     for (std::size_t i = 1; i < entries.size(); ++i) {
         const auto& e = entries[i];
         fs::path target;
@@ -271,13 +278,15 @@ Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::
             }
             target = assetDir / pathFromUtf8(e.name.substr(std::string(kArchiveAssetPrefix).size()));
         }
-        if (auto s = extractContainerEntry(archive, e, pathToUtf8(target)); !s.ok()) return s.error();
+        if (auto s = extractContainerEntry(archive, e, pathToUtf8(target), unpacked); !s.ok()) return s.error();
+        before += e.uncompressedSize;
         auto hashed = sha256File(pathToUtf8(target));
         if (!hashed.ok()) return R::fail("ws.archive.io", "an extracted file cannot be read");
         const auto* rec = listed[e.name];
         if (hashed.value().first != rec->sha256 || hashed.value().second != rec->bytes)
             return R::fail("ws.archive.hash", "an archive entry does not match the size or hash in its manifest");
     }
+    if (auto s = reportImport(observer, ImportStep::Verify); !s.ok()) return s.error();
     auto snapshot = verifyBackupFolder(pathToUtf8(backupDir), open);
     if (!snapshot.ok()) return snapshot.error();
     if (snapshot->snapshot.workspaceId != manifest->workspaceId || snapshot->snapshot.schemaVersion != manifest->schemaVersion)

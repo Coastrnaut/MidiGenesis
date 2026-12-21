@@ -4,7 +4,8 @@
 //  - MG-2992 `studio song sections`: each section with its label and the bar where the notes change, or "unknown"
 //    (contract specs/2992-mg-2992-cap-arrangement-structure-form-analysis-eng/contracts/song-sections.md).
 //  - MG-3048 `studio song lineage --track N --bars FROM-TO`: where a phrase came from
-//    (contract specs/3048-mg-3048-cap-provenance-audit-revision-provenance-record-eng/contracts/phrase-lineage.md).
+//    (contract specs/3048-mg-3048-cap-provenance-audit-revision-provenance-record-eng/contracts/phrase-lineage.md); MG-2802 `--notes`:
+//    the candidate that each accepted note came from (contract specs/2802-mg-2802-additions-mg-508-eng/contracts/note-origins.md).
 // Nothing is written to the workspace. Qt-free, offline.
 #include <algorithm>
 #include <cctype>
@@ -15,6 +16,7 @@
 #include "midigenesis/analysis/plan_completeness.h"
 #include "midigenesis/analysis/section_boundaries.h"
 #include "midigenesis/workspace/merge_action.h"
+#include "midigenesis/workspace/note_origin.h"
 #include "midigenesis/workspace/phrase_lineage.h"
 
 namespace mg::studio {
@@ -102,7 +104,14 @@ Result<Json> cmdSongLineage(Invocation& inv) {
     auto snap = inv.params["revision"].isString() ? inv.service.snapshotAt(inv.params["revision"].asString()) : inv.service.snapshot(inv.branch());
     if (!snap.ok() && snap.error().code.rfind("ws.id.", 0) == 0) return Result<Json>::fail("ws.service.revision", "malformed version id: " + snap.error().message);
     if (!snap.ok()) return Result<Json>(snap.error());
-    return phraseRecord(inv, snap.value(), static_cast<StableId>(std::stoull(track)), bars->first, bars->second);
+    const auto id = static_cast<StableId>(std::stoull(track));
+    auto record = phraseRecord(inv, snap.value(), id, bars->first, bars->second);
+    if (!record.ok() || !inv.params["notes"].asBool()) return record;
+    const auto origins = ws::noteOrigins(inv.service, snap.value(), id, bars->first, bars->second);
+    if (!origins.ok()) return Result<Json>(origins.error());
+    Json out = std::move(record).take();
+    out["note_origins"] = ws::noteOriginsJson(origins.value());
+    return out;
 }
 
 CatalogInfo lineageCatalog() {
@@ -111,14 +120,16 @@ CatalogInfo lineageCatalog() {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is read (--project)"},
         "revision": {"type": "string", "minLength": 1, "maxLength": 256, "description": "version id (default: the head of --branch)"},
         "track": {"type": "string", "minLength": 1, "maxLength": 9, "description": "number of the track in the song"},
-        "bars": {"type": "string", "minLength": 3, "maxLength": 32, "description": "the phrase: bars FROM-TO, from 1, both included"}}})json");
+        "bars": {"type": "string", "minLength": 3, "maxLength": 32, "description": "the phrase: bars FROM-TO, from 1, both included"},
+        "notes": {"type": "boolean", "description": "also say for every note which version wrote it and which candidate it was accepted from"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "revision", "token", "phrase", "steps", "references", "history"], "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.phrase_lineage/1"]},
         "revision": {"type": "string"}, "token": {"type": "string"},
         "phrase": {"type": "object", "description": "track, track_name, first_bar, last_bar, notes"},
         "steps": {"type": "array", "items": {"type": "object", "description": "every version that changed the phrase, oldest first: revision, sequence, author, author_type, role, model, operation, reason, created_at, parents, notes_added, notes_removed"}},
         "references": {"type": "object", "description": "declared (reference, licence, declared_by, url, date), status (declared, none_declared), note"},
-        "history": {"type": "object", "description": "walked (versions read), status (closed: every one could be read; open), open_at, problem"}}})json");
+        "history": {"type": "object", "description": "walked (versions read), status (closed: every one could be read; open), open_at, problem"},
+        "note_origins": {"type": "array", "items": {"type": "object", "description": "--notes only, one per note: note, start, bar, pitch, version and author that last wrote it, candidate, candidate_hash and accepted_in (empty: not accepted from a candidate), changed_since, unknown"}}}})json");
     c.sideEffect = "read";
     c.baseRevision = "none";
     c.examples = {{{"studio", "song", "lineage", "--track", "1", "--bars", "none", "--input", "{song}", "--json"}, 2, "bars that are not FROM-TO are refused (studio.usage.bars)"}};

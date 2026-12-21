@@ -173,7 +173,7 @@ Result<ArchiveManifest> readArchiveManifest(const std::string& archive, const st
 
 Result<ImportReport> importArchiveAsNewWorkspace(const std::string& archive, const std::string& targetDirectory,
                                                  const std::string& databaseFileName, const StoreOpener& open,
-                                                 const ImportLimits& limits, std::optional<UtcTime> now) {
+                                                 const ImportLimits& limits, std::optional<UtcTime> now, const ImportObserver& observer) {
     using R = Result<ImportReport>;
     std::error_code ec;
     const fs::path target = pathFromUtf8(targetDirectory);
@@ -182,6 +182,7 @@ Result<ImportReport> importArchiveAsNewWorkspace(const std::string& archive, con
     const fs::path parent = target.has_parent_path() ? target.parent_path() : fs::current_path(ec);
     if (!fs::is_directory(parent, ec)) return R::fail("ws.import.target", "the folder for the new workspace does not exist");
     // Gates 1 and 2: nothing is written yet.
+    if (auto s = reportImport(observer, ImportStep::Check); !s.ok()) return s.error();
     auto entries = validateArchiveEntries(archive, limits);
     if (!entries.ok()) return entries.error();
     auto manifest = readArchiveManifest(archive, entries.value(), limits);
@@ -199,13 +200,14 @@ Result<ImportReport> importArchiveAsNewWorkspace(const std::string& archive, con
         }
     } cleanup{staging};
     if (fs::exists(staging, ec) || !fs::create_directory(staging, ec) || ec) return R::fail("ws.import.io", "the import staging folder cannot be created");
-    auto inspected = inspectArchive(archive, pathToUtf8(staging / "x"), open);
+    auto inspected = inspectArchive(archive, pathToUtf8(staging / "x"), open, observer);
     if (!inspected.ok()) return inspected.error();
     if (!(inspected->manifest == manifest.value())) return R::fail("ws.archive.manifest", "the archive manifest changed while it was read");
-    auto restored = restoreBackupAsNewWorkspace(inspected->backupDirectory, targetDirectory, databaseFileName, open, now);
+    auto restored = restoreBackupAsNewWorkspace(inspected->backupDirectory, targetDirectory, databaseFileName, open, now, observer);
     if (!restored.ok()) return restored.error();
     // From here the new folder is ours: any failure removes it again.
     const auto finish = [&]() -> Status {
+        if (auto s = reportImport(observer, ImportStep::Finish); !s.ok()) return s;
         {
             auto store = open(pathToUtf8(target / pathFromUtf8(databaseFileName)), false);
             if (!store.ok()) return store.error();
@@ -254,6 +256,7 @@ Result<ImportReport> importArchiveAsNewWorkspace(const std::string& archive, con
     report.manifest = std::move(manifest).take();
     report.restore = std::move(restored).take();
     report.assets = report.manifest.assets.size();
+    (void)reportImport(observer, ImportStep::Done, 1.0);
     return report;
 }
 
