@@ -8,6 +8,17 @@
 
 **Input**: Ledger MG-3791: "chord_snap and MCP compile_candidate/evaluate.gate". Moved from MG-2605 AC-6; rests on MG-621 (`chord_snap`), MG-626 (`mgl.compile_candidate`) and the tool `evaluate.gate`.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Does the ledger ask for a new tool or parameter? → A: No. All three parts were found delivered; the proof of the whole journey is missing.
+- Q: Which engines count as motif and phrase engines? → A: Those of the categories motif and phrase, the scope of MG-621.
+- Q: Must the gate also take a candidate on a draft branch of an open song? → A: Not here. The person checks and approves that one in the studio; it is reported as follow-up.
+- Q: Which share of chord tones is enough? → A: 85% over all engines together, the floor of MG-621, and more than with the parameter off.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Write, compile, gate (Priority: P1)
