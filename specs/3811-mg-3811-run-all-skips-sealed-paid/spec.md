@@ -15,6 +15,29 @@ Source: ledger MG-3811, with research's ruling of 2026-12-21. Predecessor: MG-20
 the refusal of MG-2084 AC-1; everything else of MG-2084 stays. The entry registry and the registered entries do not
 change, and no E26 rerun is started for this: a rerun on a set with skipped entries needs a deviation record.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each question was answered with the recommended default, recorded as a reversible agent decision within
+research's ruling.
+
+- Q: What is the outcome of a full run that skipped entries and had no failure? → A: `complete`, as for the entries a run
+  has always left out for their cost class. The word speaks of the run's own work; beside it stands the coverage with the
+  skipped list, and no text calls the set full. A new outcome word would break every reader of the old ones.
+- Q: When do the reports carry the coverage? → A: When a full run holds at least one sealed or paid entry. Then the list
+  also names entries left out for their cost class and what depends on them, so the numbers add up. Without a sealed or
+  paid entry nothing is added, and the `counts` of the summary stay as they were (FR-009).
+- Q: What does a dependent of a skipped entry look like? → A: Status `not_run`, reason `depends on skipped <ids>`, with
+  its direct skipped dependencies named. The older status `blocked_by` stays for a failure, a changed entry text and an
+  entry left out for its cost class only.
+- Q: Which committed results does a reproduction hold against skipped entries? → A: None. Their files are not compared
+  and they are listed as skipped, never as reproduced. A rendered table is still compared; its lines that name a skipped
+  entry are left out and counted. A line that names no skipped entry but rests on one still shows as a difference: that
+  is the truth about a partial rerun.
+- Q: What does the release show for a skipped entry? → A: `not_run` with the reason, and no outcome and no p values,
+  also when an older committed result exists.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A full run works beside sealed and paid entries (Priority: P1)
