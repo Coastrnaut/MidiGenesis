@@ -75,10 +75,10 @@ bool listsAll(const DirectionReport& r, const std::vector<Inert>& inert) {
     });
 }
 int ac02() {
-    // One plan: drums and bass only, so the voicing and the unused theme shape nothing; the values 0.5, 1 and 0 are neutral.
+    // One plan: lead and bass only, so the voicing and the unused theme shape nothing; the values 0.5, 1 and 0 are neutral.
     const std::string plan = head("SECTION A 4 BARS { ENERGY 0.5 }", "HARMONY main { C | F | G | C; VOICING DROP2 }") +
                              "THEME T { MOTIF C5 E5 G5 C5; RHYTHM 1/4 1/4 1/4 1/4; DEVELOPMENT SEQUENTIAL }\n"
-                             "TRACK DRUMS { ENGINE drums_rock; ROLE DRUMS; DENSITY 1.0 }\n"
+                             "TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER G3..C6; DENSITY 1.0 }\n"
                              "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER G1..G3; VARIATION 0.0 }\n";
     const Made m = make(plan);
     CHECK_MSG(m.song.ok() && m.report.ok, m.error);
@@ -86,6 +86,9 @@ int ac02() {
                                       {"/themes/0/development", "theme that no track plays"}, {"/tracks/0/density", "full density"}, {"/tracks/1/variation", "variation 0"}};
     std::fputs(directionText(m.report).c_str(), stdout);
     CHECK(listsAll(m.report, inert));
+    // the same ENERGY 0.5 is no neutral value for drums that take the energy as a parameter: then it is an effect, not listed as inert
+    const Made drums = make(head("SECTION A 4 BARS { ENERGY 0.5 }", kHarmony) + kDrums);
+    CHECK(drums.report.ok && at(drums.report, "/sections/0/energy") && at(drums.report, "/sections/0/energy")->state == EffectState::Acts);
     // nothing else stands in this plan
     CHECK(m.report.directions.size() == inert.size());
     DirectionReport planted = m.report;  // planted: an inert construct is not listed

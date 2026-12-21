@@ -76,7 +76,7 @@ A musician wants a quiet, tense bridge: TENSION goes up, the loudness that ENERG
 
 - A plan that does not compile: the report gives the errors of the compile and nothing else.
 - A plan that does not compile without one direction: that direction is listed as not measured, with the reason.
-- A direction at its neutral value (ENERGY 0.5, TENSION 0.5): no effect, with the word "neutral".
+- A direction at its neutral value (ENERGY 0.5, TENSION 0.5): no effect, with the word "neutral". An engine that takes the energy as a parameter of its own, such as a drum engine, can have another default; there ENERGY 0.5 changes notes and is reported as an effect.
 - A direction that is already named by a warning of the compile: the report repeats that warning's reason instead of a second one.
 - A song without pitched notes at the cadence: not realised.
 - Notes that form no known chord: the notes are listed by name and the cadence is not confirmed.
