@@ -10,7 +10,7 @@
 
 - [ ] T002 [US1] Implement tempoWordsInPrompt (whole word; first used, later ones named) and applyTempoWords (slow = tempoMin, fast = tempoMax, moderate = tempoDefault of the chosen preset) in src/ai/ai.cpp
 - [ ] T003 [US1] Announce the tempo word with the preset band in tempoAnnouncement in src/ai/ai.cpp
-- [ ] T004 [US1] Read tempo words in requestFrom before planFromConstraints and print the "not used" notice in src/cli/main.cpp
+- [ ] T004 [US1] Read tempo words in requestFrom before planFromConstraints and print the "not used" notice in src/cli/main.cpp, and mirror requestFrom in generateLikeCli in src/evolution/lab_commands.cpp
 
 ## Phase 3: User Story 2 - Every field announced (P1)
 
@@ -25,7 +25,7 @@
 
 - [ ] T008 Add cli.prompt_fields.* (tempo slow/fast/moderate, stated wins, flag wins, whole words, all fields, defaults, lowercase key, unknown genre, flags win) in tests/cli/CMakeLists.txt
 - [ ] T009 Add key cases X22-X25 and three controls in tests/core_standalone/prompt_key_check.cpp
-- [ ] T010 Build midigenesis and mg_core_tests; run `ctest -R "^(cli\.prompt_|cli\.aliases|cli\.generate|core\.prompt_|core\.ai)"`; record results in research.md
+- [ ] T010 Build midigenesis and mg_core_tests; run `ctest -R "^(cli\.prompt_|cli\.aliases|cli\.generate|cli\.r6_studio_lab_commands|regression\.x1_census|core\.prompt_|core\.ai)"`; record results in research.md
 
 ## Dependencies
 

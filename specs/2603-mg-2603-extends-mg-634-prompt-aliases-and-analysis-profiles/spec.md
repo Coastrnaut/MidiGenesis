@@ -105,8 +105,10 @@ A person types "a slow lofi hip hop beat". The song uses the slow end of the lof
   line and before the preset line.
 - **FR-004**: The key reader accepts a lowercase note letter with a joined accidental ('#', '♯', '♭', or "-flat"/"-sharp")
   after "in", "key" or "key of" as a bare-tonic major key; every key read before is read identically.
-- **FR-005**: The tempo words apply only to `generate --prompt` in this part; every other reader of prompts (the brief
-  compiler, analysis adherence, the studio and the lab) is unchanged, so no other output, golden or evidence changes.
+- **FR-005**: The tempo words apply only to `generate --prompt` in this part, and to the lab's P-text and P-hint arms,
+  whose contract is to build exactly the request `generate --prompt` builds (cli.r6_studio_lab_commands checks the MIDI
+  bytes are equal); every other reader of prompts (the brief compiler, analysis adherence, the studio, the other lab arms)
+  is unchanged. The X1 census briefs hold no tempo word, so its pinned hashes do not change.
 - **FR-006**: CTest `cli.prompt_fields.*` covers US1-US3, including the planted-negative cases of US3-AS2 and the
   whole-word edge case; `core.ai_prompt_keys` style checks are extended only by new cases.
 

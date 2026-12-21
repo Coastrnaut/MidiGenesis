@@ -35,6 +35,7 @@ include/midigenesis/ai/ai.h            # TempoWord, tempoWordsInPrompt, applyTem
                                        # ConstraintSet durationText/meterText, key grammar comment
 src/ai/ai.cpp                          # implementation; currentKeys lowercase joined-accidental rule
 src/cli/main.cpp                       # requestFrom reads tempo words; cmdGenerate prints metre/length/unused-word lines
+src/evolution/lab_commands.cpp         # generateLikeCli mirrors requestFrom (P-text, P-hint)
 tests/cli/CMakeLists.txt               # cli.prompt_fields.*
 tests/core_standalone/prompt_key_check.cpp  # new key cases
 ```
