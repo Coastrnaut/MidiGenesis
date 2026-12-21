@@ -10619,3 +10619,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3794 — Finding audition panel docked in the studio (MG-3779 follow-up)
 
 **Dependency:** MG-3779. **Spec slug:** mg-3794-finding-audition-panel-docked. **Scope:** Make the finding audition panel reachable in the studio window; refresh its published song and findings on each revision. **Acceptance:** AC-1: The finding audition panel opens from the studio window by menu and keyboard, and shows the current song's findings. Test gui.critique.finding_audition_docked [fail: the panel is only built in tests and no studio action opens it.] | AC-2: After a new revision the panel refreshes its song and findings, and never auditions a finding from an older revision. Test gui.critique.finding_audition_refreshes_on_revision [fail: a stale finding is auditioned after an edit.].
+
+#### MG-3795 — AI edit change summary lists changes outside the requested part (MG-3781 AC-5)
+
+**Dependency:** MG-3781. **Spec slug:** mg-3795-ai-edit-summary-outside-part. **Scope:** Lead ruling 2026-12-20 (reversible): the change summary is the one shown with an AI edit proposal, before the person accepts it. It lists changes outside the part the person asked to edit. **Acceptance:** AC-1: The change summary lists changes outside the part the person asked to edit. Test backlog.cap_0247.ac05_changes_outside_part_listed [fail: The summary shows only the requested part.].

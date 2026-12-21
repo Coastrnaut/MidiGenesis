@@ -196239,7 +196239,7 @@
       "slug": "mg-3781-studio-unverified-edit-diff",
       "spec_path": "specs/3781-mg-3781-studio-unverified-edit-diff",
       "scope": "Studio shows the difference of an accepted but unverified edit for its section, and the change summary lists changes outside the requested part",
-      "acceptance": "AC-3: An accepted but unverified edit shows its difference for the section. Test backlog.cap_0247.ac03_unverified_edit_difference [fail: No difference is shown.] | AC-5: The change summary lists changes outside the part the person asked to edit. Test backlog.cap_0247.ac05_changes_outside_part_listed [fail: The summary shows only the requested part.]",
+      "acceptance": "AC-3: An accepted but unverified edit shows its difference for the section. Test backlog.cap_0247.ac03_unverified_edit_difference [fail: No difference is shown.] (AC-5 moved to MG-3795: lead split 2026-12-20)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -196620,9 +196620,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3795",
+      "name": "AI edit change summary lists changes outside the requested part (MG-3781 AC-5)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3781"
+      ],
+      "slug": "mg-3795-ai-edit-summary-outside-part",
+      "spec_path": "specs/3795-mg-3795-ai-edit-summary-outside-part",
+      "scope": "Lead ruling 2026-12-20 (reversible): the change summary is the one shown with an AI edit proposal, before the person accepts it. It lists changes outside the part the person asked to edit",
+      "acceptance": "AC-1: The change summary lists changes outside the part the person asked to edit. Test backlog.cap_0247.ac05_changes_outside_part_listed [fail: The summary shows only the requested part.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T02:00:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the slot agent estimated MG-3781 over 3 h. Moved from MG-3781 AC-5."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T01:57:15+00:00",
+  "updated_utc": "2026-12-21T02:00:31+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -196850,7 +196878,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2508,
+    "count": 2509,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
