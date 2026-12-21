@@ -16,7 +16,7 @@
 
 **Goal**: FR-001, FR-002. **Independent test**: `evidence.sealed_equiv_run_refused`.
 
-- [ ] T003 [US1] Add mode `sealed` to tests/evidence/equiv/refuses.cmake (E43, e63, an id only the planted list holds, a runner argument, a missing list; no marker, no folder; control: E90 runs both sides) and register `evidence.sealed_equiv_run_refused` in tests/evidence/CMakeLists.txt
+- [ ] T003 [US1] Add mode `sealed` to tests/evidence/equiv/refuses.cmake (E43, e63, an id only the planted list holds, a runner argument, a missing list; no marker, no folder; control: E90, recorded as paid, runs both sides, FR-008) and register `evidence.sealed_equiv_run_refused` in tests/evidence/CMakeLists.txt
 - [ ] T004 [US1] Call the guard in tools/evidence/equiv_run.cpp after the argument checks and before the first folder or process
 
 ## Phase 4: User Story 2 - a prereg cannot stand in for a sealed entry (P1)
