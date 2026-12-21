@@ -685,9 +685,10 @@ Command runAllCommand() {
                 throw EvidenceError(kExitUsage, "evidence.usage.argument", "--only " + *o + ": not a registered entry");
             a.only = upperId(*o);
         }
-        if (!args.flag("dry-run")) {
+        if (!args.flag("dry-run") && (a.binRoot || a.devBin)) {
             // MG-2084: refuse a closure holding a sealed or paid entry before anything is written or started (new runs
-            // and --resume alike), reading only the status records; no option overrides it.
+            // and --resume alike), reading only the status records; no option overrides it. Without --dev-bin or
+            // --bin-root nothing can start, so the usage error below (exit 2) comes first, as before the guard.
             std::optional<fs::path> named;
             if (auto v = args.value("status-records")) named = fs::absolute(pathFromUtf8(*v)).lexically_normal();
             std::optional<fs::path> sealedList;
