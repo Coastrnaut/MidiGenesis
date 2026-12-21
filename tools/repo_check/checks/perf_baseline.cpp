@@ -23,6 +23,8 @@ const std::vector<std::string> kMetaStr = {"cpu", "os", "compiler", "qt", "build
 constexpr const char* kSchema = "mg.studio.baseline.v1";
 constexpr const char* kSchemaV2 = "mg.studio.baseline.v2";  // MG-2561
 
+bool isHex64(const Value& v);
+
 // MG-2561: the edit_growth record (contracts/baseline-v2.md).
 void checkGrowth(const Value& j, std::vector<std::string>& errs) {
     const std::string p = "journey edit_growth: ";
