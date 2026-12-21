@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 186
+Catalog version: mg.studio.catalog/1 minor 187
 
-Commands: 186. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 187. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -8548,6 +8548,10 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "alerts": {
+      "description": "MG-3348: add alerts (mg.screen.alerts/1): one per hit, naming both passages, the feature, the reference set, the threshold and the stage",
+      "type": "boolean"
+    },
     "branch": {
       "description": "branch whose head is screened (--project)",
       "maxLength": 256,
@@ -8586,6 +8590,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "alerts": {
+      "description": "with --alerts (MG-3348): schema mg.screen.alerts/1, stage, reference_set {count, sources [{label, provenance}]}, threshold {value, status}, statement, count, alerts [{source, song_passage, reference_passage, passage_reason, features, reference_set, threshold, stage, text}]",
+      "type": "object"
+    },
     "baseline": {
       "description": "combined: piano-roll similarity for comparison: name, version, rule, status, entries [{source, similarity, transposition, offset_beats}]; never changes the outcome",
       "type": "object"

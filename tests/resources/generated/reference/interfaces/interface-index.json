@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 377,
+    "schema": 382,
     "sidecar": 1,
-    "studio": 186,
+    "studio": 187,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -6282,6 +6282,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.screen.alerts/1",
+      "owner": "MG-3348",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3348-mg-3348-full-review-group-draft-07a",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.seam_report/2",
       "owner": "MG-756",
       "owner_source": "source-header",
@@ -6305,6 +6314,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1985-mg-1985-album-system-measure",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.section_contrast_parts/1",
+      "owner": "MG-3040",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3040-mg-3040-cap-evaluation-metrics-section-contrast-report-eng",
       "support": "supported"
     },
     {
