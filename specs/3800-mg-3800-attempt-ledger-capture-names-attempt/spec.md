@@ -10,6 +10,19 @@
 attempt it observed, and the append is refused when any of them differs from the attempt being recorded. Ledger AC-2: a
 capture whose hash is already in the ledger for another attempt is refused.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered with documented defaults (no blocking questions, project rule); each default is the cautious choice.
+
+- Q: Does the capture keep its format name now that it must name the attempt? → A: No. It gets the next version number, and the
+  earlier version is refused with a message that says it names no attempt. A changed meaning must be visible.
+- Q: May two events of one attempt, such as "started" and "ok", use the same capture? → A: Yes. The rule is about another
+  attempt.
+- Q: Which reason is given when a capture is both used by another attempt and names another attempt? → A: "Already used", with
+  the attempt it backs. That tells the operator where the file belongs.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A capture backs only the attempt it watched (Priority: P1)
@@ -54,6 +67,7 @@ The ledger refuses a capture file that already backs another attempt, whatever t
 
 - The capture shows network use and also names another attempt: refused; the network use is reported first, because it is
   the more serious finding.
+- The capture is used by another attempt and names another attempt: "already used" is reported.
 - The run folder is given with a trailing slash, as "." or through a relative path: its real folder name counts.
 - A name in the capture is missing, empty or of the wrong kind: the capture is unusable.
 - Names are compared exactly, upper and lower case included.
@@ -67,7 +81,8 @@ The ledger refuses a capture file that already backs another attempt, whatever t
 - **FR-001**: An egress capture MUST name the run folder, stage, cell and attempt number it observed.
 - **FR-002**: An append MUST be refused when any of the four names in the capture differs from the attempt being recorded. The
   message MUST name the first difference in the order run folder, stage, cell, attempt, with both values.
-- **FR-003**: A capture that lacks one of the four names, the earlier form included, MUST be refused as unusable.
+- **FR-003**: A capture that lacks one of the four names, the earlier version included, MUST be refused as unusable. The new
+  form MUST have its own version number.
 - **FR-004**: An append MUST be refused when the capture's hash is on a line of another attempt of the same ledger. An attempt is
   the same only when stage, cell and attempt number are all equal.
 - **FR-005**: A refused append MUST leave the ledger file byte for byte as it was.
