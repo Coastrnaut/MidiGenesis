@@ -253,6 +253,21 @@ private:
         return std::nullopt;
     }
 
+    // The length of a written duration in whole notes: 1/8. = 3/16, 1/8t = 1/12 (other forms count as written N/D).
+    static Rational written(const std::string& s) {
+        Rational r = fraction(s.substr(0, s.find_first_of(".t")));
+        const auto dot = s.find('.');
+        if (dot != std::string::npos) {
+            Rational add = r;
+            for (std::size_t i = dot; i < s.size() && s[i] == '.'; ++i) {
+                add = add * Rational(1, 2);
+                r = r + add;
+            }
+        }
+        if (s.find('t') != std::string::npos) r = r * Rational(2, 3);
+        return r;
+    }
+
     Rational beatLength(int bar) const {
         std::string written;
         int best = 0;
@@ -270,10 +285,25 @@ private:
 
     std::vector<std::string> durations() const {
         const bool pickup = key(at_ - 1, "PICKUP");
-        Rational limit = meter_;
-        if (pickup && !blocks_.empty())  // a theme may have a metre of its own
-            for (std::size_t i = blocks_.back().open; i < t_.size() && !is(i, TokenKind::RBrace); ++i)
-                if (key(i, "METER") && is(i + 1, TokenKind::Fraction)) limit = fraction(t_[i + 1].text);
+        const Rational limit = meter_;
+        // A theme's upbeat is its first notes and rests, not all of them, and a theme with its own METER has none.
+        std::optional<std::set<std::pair<std::int64_t, std::int64_t>>> upbeats;
+        if (pickup && !blocks_.empty()) {
+            std::vector<Rational> rhythm;
+            for (std::size_t i = blocks_.back().open + 1; i < t_.size() && !is(i, TokenKind::RBrace); ++i) {
+                if (key(i, "METER")) return {};
+                if (key(i, "RHYTHM"))
+                    for (std::size_t j = i + 1; is(j, TokenKind::Fraction); ++j) rhythm.push_back(written(t_[j].text));
+            }
+            if (!rhythm.empty()) {
+                upbeats.emplace();
+                Rational sum{0};
+                for (std::size_t k = 0; k + 1 < rhythm.size(); ++k) {
+                    sum = sum + rhythm[k];
+                    upbeats->insert({sum.num, sum.den});
+                }
+            }
+        }
         const auto room = roomForNote();
         std::vector<std::pair<Rational, std::string>> out;  // from long to short
         for (const int d : {1, 2, 4, 8, 16, 32}) {
@@ -282,6 +312,7 @@ private:
                 const Rational length = Rational(1, d) * form.factor;
                 if ((length * Rational(4 * ppq_)).den != 1) continue;
                 if (pickup && (*form.suffix == 't' || !(length < limit))) continue;
+                if (upbeats && !upbeats->count({length.num, length.den})) continue;
                 if (room && *room < length) continue;
                 out.push_back({length, "1/" + std::to_string(d) + form.suffix});
             }

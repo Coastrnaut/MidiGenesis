@@ -6,13 +6,37 @@
       "offered": 24,
       "seeded": 24
     },
+    "mgl.arr.duplicate_override": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
     "mgl.arr.unknown_instrument": {
       "applied_clean": 24,
       "new_errors": 0,
       "offered": 24,
       "seeded": 24
     },
+    "mgl.harm.duplicate_modulation": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.motif.duplicate_name": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
     "mgl.parse.bad_enum": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.parse.duplicate_item": {
       "applied_clean": 24,
       "new_errors": 0,
       "offered": 24,

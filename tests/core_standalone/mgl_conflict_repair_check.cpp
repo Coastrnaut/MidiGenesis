@@ -57,8 +57,8 @@ MG_TEST_MAIN(mgl_conflict_repair_check) {
     const std::vector<Case> cases = {
         {"mgl.parse.duplicate_item", head + "THEME HOOK { MOTIF C4 D4; RHYTHM 1/4 1/4; RHYTHM 1/8 1/8 }\n", "RHYTHM", "RHYTHM 1/4 1/4", "1/8 1/8"},
         {"mgl.parse.duplicate_item", head + "TRACK T { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY main\n  ROLE lead\n}\n", "ROLE", "ROLE bass", "ROLE lead"},
-        {"mgl.parse.duplicate_item", head + "TRACK T { ENGINE bass_octave; FOLLOW HARMONY main; IN A { DENSITY 0.5 PARAM octave = 1; PARAM octave = 2 } }\n",
-         "octave", "octave = 1", "octave = 2"},
+        {"mgl.parse.duplicate_item", head + "TRACK T { ENGINE contour_arch; ROLE lead; REGISTER C5..C6; IN A { DENSITY 0.5 PARAM rest = 0.1; PARAM rest = 0.2 } }\n",
+         "rest", "rest = 0.1", "rest = 0.2"},
         {"mgl.arr.duplicate_override", head + "TRACK T { ENGINE bass_octave; FOLLOW HARMONY main; IN A { DENSITY 0.4 }; IN A { MUTE } }\n", "A", "DENSITY 0.4",
          "MUTE"},
         {"mgl.arr.duplicate_override", head + "TRACK T { ENGINE bass_octave; FOLLOW HARMONY main; IN B { CC 11 = 0 TO 100; CC 11 = 20 } }\n", "11", "CC 11 = 0 TO 100",
@@ -67,19 +67,22 @@ MG_TEST_MAIN(mgl_conflict_repair_check) {
         {"mgl.harm.duplicate_modulation", "MGL 1\nKEY C_MAJOR\nSECTION A 4 BARS\nHARMONY main { C | F | G | C; MODULATE A_MINOR AT BAR 3; MODULATE E_MINOR AT BAR 3 }\n",
          "bar 3", "A_MINOR", "E_MINOR"},
         {"mgl.sem.duplicate_name", head + "SECTION A 8 BARS\n", "A", "SECTION A 4", "SECTION A 8"},
-        {"mgl.parse.duplicate_statement", head + "TEMPO 120\n", "TEMPO", "TEMPO 100", "TEMPO 120"},
-        {"mgl.arr.channel_conflict", head + "TRACK T { ENGINE bass_octave; CHANNEL 2; PROGRAM 33 }\nTRACK U { ENGINE bass_octave; CHANNEL 2; PROGRAM 1 }\n", "U",
-         "CHANNEL 2; PROGRAM 33", "CHANNEL 2; PROGRAM 1"},
+        {"mgl.parse.duplicate_statement", "MGL 1\nPPQ 480\nSECTION A 4 BARS\nPPQ 960\n", "PPQ", "PPQ 480", "PPQ 960"},
+        {"mgl.arr.channel_conflict", "MGL 1\nSECTION A 4 BARS\nTRACK T { ROLE pad; CHANNEL 2; PROGRAM 1 }\nTRACK U { ROLE pad; CHANNEL 2; PROGRAM 5 }\n", "U",
+         "CHANNEL 2; PROGRAM 1 }", "CHANNEL 2; PROGRAM 5"},
     };
     int kinds = 0;
     std::string last;
     for (const auto& k : cases) {
-        CHECK(errors(k.plan) > 0, k.code + ": the plan has the conflict");
+        CHECK(find(mgl::checkPlan(k.plan), k.code), k.code + ": the plan has the conflict");
         std::string message;
         const std::string out = repaired(k.code, k.plan, &message);
         CHECK(!out.empty(), k.code + ": one repair is offered");
         CHECK(message.find(k.named) != std::string::npos, k.code + ": the message names " + k.named + " (" + message + ")");
-        CHECK(!out.empty() && errors(out) == 0, k.code + ": the repaired plan validates:\n" + out);
+        std::string left;
+        for (const auto& d : mgl::checkPlan(out).diagnostics)
+            if (d.severity == mgl::Severity::Error) left += " " + d.code;
+        CHECK(!out.empty() && left.empty(), k.code + ": the repaired plan validates (left:" + left + ")\n" + out);
         CHECK(out.find(k.kept) != std::string::npos, k.code + ": the first place stays");
         CHECK(out.find(k.removed) == std::string::npos, k.code + ": the later place is repaired");
         if (k.code != last) ++kinds;

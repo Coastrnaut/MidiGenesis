@@ -463,15 +463,15 @@ void TestMglEditor::contextCompletion() {
     // @n marks a place; the plan is valid with any offered value there.
     const std::string marked =
         "MGL 1\nPPQ 480\nTEMPO 100\nMETER 4/4\nKEY C_MAJOR\n"
-        "SECTION A 4 BARS { BAR @1 ENERGY 0.5 }\n"
-        "SECTION B 8 BARS { BARS 2..@2 ENERGY 0.4 }\n"
+        "SECTION A 4 BARS { BAR @1 INTENSITY 0.5 }\n"
+        "SECTION B 8 BARS { BARS 2..@2 POLYPHONY 1 }\n"
         "HARMONY main { C | F | G | C ; MODULATE A_MINOR AT BAR @3 }\n"
         "THEME HOOK { MOTIF C4 D4 E4; RHYTHM 1/4 1/8 @4 }\n"
-        "THEME CALL { PICKUP @5; MOTIF G4 C5; RHYTHM 1/4 1/4 }\n"
+        "THEME CALL { PICKUP @5; MOTIF G4 C5 E5 G5; RHYTHM 1/8 1/8 1/4 1/2 }\n"
         "TRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY main; REGISTER C2..C3; IN A { ANCHOR C3 AT BAR @6 LENGTH 1/4 } }\n"
         "TRACK KEYS { ENGINE bass_octave; ROLE @7; FOLLOW HARMONY main; REGISTER C3..C4 }\n"
         "TEMPO 120 AT BAR @8\n"
-        "PATCH TRACK BASS BARS 2..@9 { NOTE C3 AT BAR 2 BEAT 4 LENGTH @10 }\n";
+        "PATCH TRACK BASS BARS 2..@9 { CLEAR NOTES; NOTE C3 AT BAR 2 BEAT 4 LENGTH @10 }\n";
     // The plan with `fill` at marker n and a valid default at the others; returns the offset of marker n.
     const auto place = [&](int n, const std::string& fill, std::string* text) {
         static const char* defaults[] = {"", "2", "3", "2", "1/8", "1/4", "2", "pad", "2", "3", "1/4"};
@@ -516,8 +516,7 @@ void TestMglEditor::contextCompletion() {
     QCOMPARE(offered(3, &t), (QStringList{"1", "2", "3", "4"}));  // harmony bars
     const QStringList durations = offered(4, &t);
     QVERIFY(durations.contains("1/4") && durations.contains("1/8.") && durations.contains("1/16t") && durations.size() == 18);
-    const QStringList pickups = offered(5, &t);
-    QVERIFY(!pickups.contains("1/1") && !pickups.contains("1/8t") && pickups.contains("1/2.") && pickups.contains("1/32"));
+    QCOMPARE(offered(5, &t), (QStringList{"1/2", "1/4", "1/8"}));  // the theme's upbeat: its first notes, not all of them
     QCOMPARE(offered(6, &t), (QStringList{"1", "2", "3", "4"}));  // bars of A, counted inside the section
     const QStringList roles = offered(7, &t);
     QCOMPARE(roles.first(), QString("bass"));  // the role the plan uses comes first
@@ -525,8 +524,8 @@ void TestMglEditor::contextCompletion() {
     QCOMPARE(offered(8, &t).size(), 11);  // song bars 2..12: bar 1 has TEMPO 100
     QVERIFY(!offered(8, &t).contains("1"));
     QCOMPARE(offered(9, &t), (QStringList{"2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"}));
-    QCOMPARE(offered(10, &t), (QStringList{"1/1", "1/2.", "1/2", "1/2t", "1/4.", "1/4", "1/4t", "1/8.", "1/8", "1/8t", "1/16.", "1/16", "1/16t",
-                                           "1/32.", "1/32", "1/32t"}));  // beat 4 of bar 2 up to the end of bar 3
+    QCOMPARE(offered(10, &t), (QStringList{"1/1", "1/2.", "1/1t", "1/2", "1/4.", "1/2t", "1/4", "1/8.", "1/4t", "1/8", "1/16.", "1/8t",
+                                           "1/16", "1/32.", "1/16t", "1/32", "1/32t"}));  // beat 4 of bar 2 up to the end of bar 3
     int places = 0;
     for (int n = 1; n <= 10; ++n)
         for (const QString& v : offered(n, &t)) {
