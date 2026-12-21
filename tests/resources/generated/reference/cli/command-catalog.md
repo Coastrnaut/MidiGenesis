@@ -14894,6 +14894,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "notes": {
+      "description": "also say for every note which version wrote it and which candidate it was accepted from",
+      "type": "boolean"
+    },
     "revision": {
       "description": "version id (default: the head of --branch)",
       "maxLength": 256,
@@ -14923,6 +14927,13 @@ Output schema (`result`):
     "history": {
       "description": "walked (versions read), status (closed: every one could be read; open), open_at, problem",
       "type": "object"
+    },
+    "note_origins": {
+      "items": {
+        "description": "--notes only, one per note: note, start, bar, pitch, version and author that last wrote it, candidate, candidate_hash and accepted_in (empty: not accepted from a candidate), changed_since, unknown",
+        "type": "object"
+      },
+      "type": "array"
     },
     "phrase": {
       "description": "track, track_name, first_bar, last_bar, notes",
