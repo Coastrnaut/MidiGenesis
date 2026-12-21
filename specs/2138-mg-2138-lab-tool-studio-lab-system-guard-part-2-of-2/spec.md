@@ -21,6 +21,8 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: What makes a rank stale? → A: The candidate's song file changed (another sha256), its compile seed changed, the candidate
   left the pool, or it no longer compiles.
 - Q: Does the normal output of `lab rank` change? → A: No. Resolving is a separate option, so saved outputs stay the same.
+- Q: Which ranker is given with a saved result? → A: The one that made it; the option stays required. Another one is refused,
+  because its ranks would mean something else.
 - Q: What is "identical across seeds" in a lab cycle? → A: Two valid candidates with the same strategy, role and parameter
   values, different seeds and the same fingerprint of the notes. The seed had no effect.
 - Q: Does a skipped duplicate use up the budget? → A: Yes. It must be generated before its fingerprint is known. This keeps
@@ -100,7 +102,8 @@ A lab cycle runs a strategy with four seeds and the notes are the same each time
   answer MUST count the stale rows.
 - **FR-003**: A saved result with a repeated candidate, a rank without a candidate in its pool list, or no ranking MUST be
   refused with a validation error and no rows.
-- **FR-004**: Without `--resolve` the output of `lab rank` MUST NOT change. `--resolve` together with a ranker MUST be refused.
+- **FR-004**: Without `--resolve` the output of `lab rank` MUST NOT change. `--resolve` with
+  another `--ranker` than the saved result has MUST be refused.
 - **FR-005**: In a lab cycle a valid candidate that differs from an earlier valid one only in its seed, and has the same
   fingerprint, MUST NOT be measured, ranked, shortlisted or listed. The earlier one MUST list the skipped seeds, and the
   counts MUST hold the number skipped.
