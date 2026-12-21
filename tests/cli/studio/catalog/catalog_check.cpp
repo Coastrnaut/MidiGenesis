@@ -13,7 +13,9 @@
 // (help_json, sufficiency); no network, no provider, 0 USD. Paths are never written into reports.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -29,6 +31,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "studio_catalog.h"
+#include "../case_tally.h"
 #include "studio_core.h"
 
 namespace fs = std::filesystem;
@@ -827,7 +830,25 @@ std::string fill(const std::string& a, const std::map<std::string, std::string>&
     return s;
 }
 
+// The cases the catalog requires, counted from the catalog alone (MG-3821), apart from the loop that plans them.
+struct RequiredCases {
+    long long examples = 0, invalidInputs = 0, ablations = 0;
+};
+RequiredCases requiredCases(const Json& catalog) {
+    RequiredCases r;
+    for (const auto& e : catalog["commands"].asArray()) {
+        r.examples += static_cast<long long>(e["examples"].size());
+        const Json& schema = e["params_schema"];
+        if (!schema.isObject()) continue;
+        if (schema["required"].size() > 0) ++r.invalidInputs;                                           // one missing
+        if (schema["properties"].isObject() && !schema["properties"].asObject().empty()) ++r.invalidInputs;  // one wrong type
+        if (!e["needs"]["persistent_store"].asBool()) ++r.ablations;
+    }
+    return r;
+}
+
 int modeSufficiency(const std::string& ws, const std::string& core, const std::string& song, const fs::path& work) {
+    const auto started = std::chrono::steady_clock::now();
     std::error_code ec;
     fs::remove_all(work, ec);
     fs::create_directories(work, ec);
@@ -848,8 +869,9 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
     // workers, with every `keys` example on worker 0 in catalog order (they share the test key ring and its ledger);
     // results are judged afterwards in catalog order, so the counts and EXPECT lines keep their order. A `{project}`
     // project is created once from the catalog recipe into project-template and copied per example. Jobs whose
-    // arguments the platform runner can quote start through mg::platform::runCommand; the rest ("shell examples",
-    // arguments with % ^ & | < > ! ") keep the old _popen path.
+    // arguments hold nothing special to a shell start directly through mg::platform::runBounded (MG-3821: no shell between);
+    // the rest ("shell examples", arguments with % ^ & | < > ! ") keep the old _popen path. Every job counts itself when it
+    // has run; the counts are compared with a recount from the catalog, so a skipped case fails (case_tally.h).
     enum class Kind { Example, Invalid, Ablation };
     struct Job {
         Kind kind = Kind::Example;
@@ -862,6 +884,8 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
         bool persistentHost = true;
         std::string label;  // invalid-input EXPECT text
         Proc result;
+        int runs = 0;  // must be 1 at the end
+        double seconds = 0;  // a reading: where the time goes
     };
     int exRun = 0, exOk = 0, invRun = 0, invOk = 0, ablRun = 0, ablOk = 0, coreRun = 0, coreOk = 0, coreSkipped = 0, counter = 0;
     std::vector<Job> jobs;
@@ -954,6 +978,7 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
     for (const auto& j : jobs)
         if (needsShell(j)) shellNames.push_back(j.entry ? (*j.entry)["id"].asString() : j.args[2]);
     auto runJob = [&](Job& j) {
+        ++j.runs;  // one worker per job
         if (j.needsProject) {
             std::error_code e2;
             fs::copy(tmpl, j.projectDir, fs::copy_options::recursive, e2);
@@ -962,10 +987,10 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
             j.result = runProc(j.exe, j.args);
             return;
         }
-        mg::platform::CommandOptions o;
-        o.captureStderr = false;
-        const auto r = mg::platform::runCommand(j.exe, j.args, o);
-        j.result.exit = r.exitCode;
+        mg::platform::BoundedOptions o;
+        o.timeoutSeconds = 600.0;  // a child that hangs is stopped and its case fails
+        const auto r = mg::platform::runBounded(j.exe, j.args, o);
+        j.result.exit = r.kind == mg::platform::RunKind::Exited ? r.exitCode.value_or(-1) : -1;
         j.result.out = r.out;
         if (auto parsed = Json::parse(r.out); parsed.ok()) {
             j.result.env = parsed.value();
@@ -974,11 +999,19 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
     };
     std::vector<std::size_t> lane0, rest;
     for (std::size_t i = 0; i < jobs.size(); ++i) (jobs[i].lane0 ? lane0 : rest).push_back(i);
+    // The requests with default parameters run whole commands and are the longest children: they start first, so that no
+    // worker is left alone with one at the end. The order changes nothing else; results are judged in catalog order.
+    std::stable_partition(rest.begin(), rest.end(), [&](std::size_t i) { return jobs[i].kind == Kind::Ablation; });
     std::atomic<std::size_t> next{0};
+    auto timeJob = [&](Job& j) {
+        const auto t0 = std::chrono::steady_clock::now();
+        runJob(j);
+        j.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    };
     auto worker = [&](bool first) {
         if (first)
-            for (std::size_t i : lane0) runJob(jobs[i]);
-        for (std::size_t k; (k = next++) < rest.size();) runJob(jobs[rest[k]]);
+            for (std::size_t i : lane0) timeJob(jobs[i]);
+        for (std::size_t k; (k = next++) < rest.size();) timeJob(jobs[rest[k]]);
     };
     {
         std::vector<std::thread> pool;
@@ -1028,6 +1061,30 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
     EXPECT(invRun > 0 && invOk == invRun, "100% of invalid inputs");
     EXPECT(exRun == static_cast<int>(cat["command_count"].asInt()) || exRun >= static_cast<int>(cat["command_count"].asInt()),
            "every command has a run example");
+    long long ran = 0;
+    for (const auto& j : jobs) ran += j.runs == 1 ? 1 : 0;
+    const RequiredCases required = requiredCases(cat);
+    mg::testing::CaseTally tally;
+    tally.add("examples on midigenesis_ws", required.examples, exRun);
+    tally.add("examples on midigenesis_studio_core, run or skipped", required.examples, coreRun + coreSkipped);
+    tally.add("invalid inputs", required.invalidInputs, invRun);
+    tally.add("schema-only requests", required.ablations, ablRun);
+    tally.add("child programs started once", 2 * required.examples - coreSkipped + required.invalidInputs + required.ablations, ran);
+    for (const auto& p : tally.problems()) EXPECT(false, "tally: " + p);
+    EXPECT(tally.noticesSkippedCase(), "tally: a skipped case would be noticed");
+    const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - started).count();
+    std::printf("time: %lld s (target in a gate 90 s, a reading)\n", static_cast<long long>(seconds));
+    std::vector<const Job*> slow;
+    double total = 0;
+    for (const Job& j : jobs) {
+        slow.push_back(&j);
+        total += j.seconds;
+    }
+    std::sort(slow.begin(), slow.end(), [](const Job* a, const Job* b) { return a->seconds > b->seconds; });
+    std::printf("child programs: %d, %.0f s together; the slowest:", static_cast<int>(jobs.size()), total);
+    for (std::size_t i = 0; i < slow.size() && i < 8; ++i)
+        std::printf(" %s %.1f s;", slow[i]->entry ? (*slow[i]->entry)["id"].asString().c_str() : slow[i]->args[2].substr(slow[i]->args[2].find_last_of('/') + 1).c_str(), slow[i]->seconds);
+    std::printf("\n");
     return 0;
 }
 

@@ -882,7 +882,7 @@ class api:
 
     @staticmethod
     def bench_run(client, *words, grid: str = None, iterations: int = None, large_only: bool = None, merge: list = None,
-                  out: str = None, overwrite: bool = None, warmup: int = None, **host) -> Result:
+                  out: str = None, overwrite: bool = None, part: str = None, warmup: int = None, **host) -> Result:
         return client.call("bench run", *words, **given(locals()))
 
     @staticmethod
