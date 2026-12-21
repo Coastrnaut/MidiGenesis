@@ -71,8 +71,8 @@ reported as zero, usage not reported) and read `wire.jsonl` back.
 - **FR-002**: Each `wire.jsonl` row MUST carry `usage.reported` (true or false). When true, `usage.input_tokens` and
   `usage.output_tokens` are the reported whole numbers (zero allowed). When false, both are null.
 - **FR-003**: A request record built without a usage report MUST default to usage not reported (never a silent zero).
-- **FR-004**: The other files of the records folder (manifest, answers, lineage, usage.tsv) MUST keep their bytes for
-  the same inputs; only the `usage` object of `wire.jsonl` rows changes.
+- **FR-004**: Usage MUST change only the `usage` object of `wire.jsonl` rows (and so the hash of `wire.jsonl` in
+  `manifest.json`); every other file of the records folder has the same bytes whether usage is reported or not.
 - **FR-005**: A named test MUST pass on the real writer for the three cases of User Story 1 and MUST reject a planted
   row set where an unknown request carries 0.
 
@@ -86,8 +86,9 @@ reported as zero, usage not reported) and read `wire.jsonl` back.
 
 - **SC-001**: In the planted run, 3 of 3 rows match their case exactly (reported counts, reported zero, unknown null).
 - **SC-002**: The planted zero-for-unknown row set is refused by the oracle 1 time out of 1.
-- **SC-003**: No other file of the records folder changes for the same planted inputs (byte compare of the existing
-  records test stays green).
+- **SC-003**: Writing the planted run once with every request's usage reported and once with every request's usage
+  not reported gives byte-equal files except `wire.jsonl` and `manifest.json` (which holds the hash of `wire.jsonl`);
+  the existing checks of `core.fullsong_records` stay green.
 
 ## Assumptions
 
