@@ -76,16 +76,23 @@ void makeSparser(Events& e, std::size_t target, const TimeMap& tm) {
     for (std::size_t i = target; i < starts.size(); ++i) e.erase(starts[i]);
 }
 
-// Repeats an onset in the middle of the longest gap until `target` onsets, or until no gap holds two sixteenths.
-void makeDenser(Events& e, std::size_t target, const TimeMap& tm, Tick end) {
+// Repeats an onset in the middle of the longest gap until `target` onsets, or until no gap holds two sixteenths. A gap
+// whose middle would sound the same pitch as a kept note (a locked one, for example) is passed over.
+void makeDenser(Events& e, std::size_t target, const TimeMap& tm, Tick end, const std::vector<Note>& keptNotes) {
     const Tick six = std::max<Tick>(1, static_cast<Tick>(tm.ppq()) / 4);
+    const auto taken = [&](const std::vector<Note>& at, Tick t) {
+        return std::any_of(at.begin(), at.end(), [&](const Note& n) {
+            return std::any_of(keptNotes.begin(), keptNotes.end(), [&](const Note& k) { return k.pitch == n.pitch && k.start < t + six && t < k.end(); });
+        });
+    };
     while (!e.empty() && e.size() < target) {
         auto longest = e.end();
         Tick gap = 0;
         for (auto it = e.begin(); it != e.end(); ++it) {
             const Tick until = std::next(it) == e.end() ? end : std::next(it)->first;
-            if (until - it->first > gap) {
-                gap = until - it->first;
+            const Tick length = until - it->first;
+            if (length > gap && !taken(it->second, it->first + length / 2 / six * six)) {
+                gap = length;
                 longest = it;
             }
         }
@@ -242,9 +249,9 @@ void applySteering(std::vector<Note>& fresh, const std::vector<Note>& replaced, 
     if (s.density == SteerDensity::Sparser) makeSparser(e, std::max<std::size_t>(1, onsets * 6 / 10), tm);
     if (s.density == SteerDensity::Same) {
         makeSparser(e, onsets, tm);
-        makeDenser(e, onsets, tm, place.end);
+        makeDenser(e, onsets, tm, place.end, place.kept);
     }
-    if (s.density == SteerDensity::Denser) makeDenser(e, (onsets * 3 + 1) / 2, tm, place.end);
+    if (s.density == SteerDensity::Denser) makeDenser(e, (onsets * 3 + 1) / 2, tm, place.end, place.kept);
     if (place.pitched) {
         if (s.reg != SteerRegister::Free && !(old.empty() && s.reg == SteerRegister::Same))
             moveOctaves(e, s.reg, averagePitch(replaced.empty() ? fresh : replaced), place.low, place.high);

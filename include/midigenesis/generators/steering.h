@@ -38,6 +38,7 @@ struct SteeringPlace {
     bool pitched = true;                // drums and percussion: only density applies
     Tick begin = 0, end = 0;            // the region
     int low = 0, high = 127;            // the part's playable range
+    std::vector<Note> kept;             // the track's notes that stay (locked, or outside the region)
 };
 // Reshapes `fresh` (one track) in the order density, register, contour. An onset is one start tick with all its notes.
 // Density: sparser keeps 60 percent of the replaced onsets (at least one; strong positions first), same their number,

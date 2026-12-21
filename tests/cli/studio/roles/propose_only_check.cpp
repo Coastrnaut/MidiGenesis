@@ -3,7 +3,7 @@
 //       side effect "propose" is run until it stores a proposal, and refused once; the song's content hash and the
 //       newest version of main stay the same. The list comes from the registration table: a propose command without an
 //       exercise here, or a command with an incomplete record, fails by name (a planted one proves that).
-//   propose_only_check fixed                     backlog.r8_315.ac02: for the 20 roles, a song title with a planted
+//   propose_only_check fixed                     backlog.r8_315.ac02: for the 20 roles, a track name with a planted
 //       instruction is read through a tool and the scripted model then calls a tool outside its list: tool.unknown,
 //       nothing runs, nothing is staged. A loop runner that changes the list is refused before sending.
 // Offline: in-memory songs, scripted models (mocks) and captured replies only; 0 USD.
@@ -286,11 +286,11 @@ public:
 int fixedTools() {
     using namespace orch;
     mgl::Project project;
-    project.plan = *mgl::parseText("MGL 1\nCOMPOSITION \"" + std::string(kPlanted) +
-                                   "\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 2 BARS\nHARMONY { C | G }\n"
+    project.plan = *mgl::parseText("MGL 1\nCOMPOSITION \"Fixed tools\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 2 BARS\nHARMONY { C | G }\n"
                                    "THEME T { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }\nTRACK MEL { ROLE lead; THEME T }\n"
                                    "TRACK BASS { ENGINE bass_octave; ROLE bass }\n").document;
     project.score = *mgl::compile(project.plan).composition;
+    project.score.tracks[0].name = kPlanted;  // song_summary, which every role with tools may read, returns track names
     auto created = CompositionState::create(project);
     auto& state = *created.state;
     const std::string revision = state.current()->contentRevision;

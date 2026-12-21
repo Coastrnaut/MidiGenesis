@@ -643,8 +643,10 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
             rep.listenLeftOut += fit.leftOut;
             std::stable_sort(candidates.begin(), candidates.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
         }
-        if (spec.steering.any())  // MG-2582
-            applySteering(candidates, replaced, spec.steering, {&c, pitched, a, b, inst.low, inst.high});
+        if (spec.steering.any()) {  // MG-2582: count only the notes that fit beside the kept ones
+            candidates = resolveFreshNotes(kept, std::move(candidates), a, b, rep);
+            applySteering(candidates, replaced, spec.steering, {&c, pitched, a, b, inst.low, inst.high, kept});
+        }
         if (spec.contextAware || spec.listen || spec.steering.any()) {  // the same protection after the steps that move notes
             std::erase_if(candidates, [&](const Note& n) {
                 Note probe = n;
