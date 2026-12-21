@@ -34,6 +34,7 @@ constexpr const char* kClone = "raised by the clone-a-theme-for-one-cell call (M
 constexpr const char* kSchemaAuthor = "raised only for a malformed schema; the published MGL JSON Schema has none";
 constexpr const char* kFill = "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it";
 constexpr const char* kBrief = "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it";
+constexpr const char* kEngineCells = "raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it";
 constexpr const char* kScaffold = "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it";
 
 // clang-format off
@@ -41,6 +42,7 @@ const Row kRows[] = {
     {"lint.band.sustained_overlap", 'w', 'a', "", ""},
     {"lint.channels.budget", 'e', 'a', "", ""},
     {"lint.directive.no_effect", 'w', 'a', "", ""},
+    {"lint.engine.precondition", 'e', 'a', "before compile: engine {x} failed for track {x} in section {x} ([{x}] {x}); {x}", kEngineCells},
     {"lint.names.duplicate", 'e', 'a', "", ""},
     {"lint.range.role_gate", 'e', 'a', "", ""},
     {"lint.register.engine_minimum", 'e', 'a', "", ""},

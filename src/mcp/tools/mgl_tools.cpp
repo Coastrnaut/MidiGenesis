@@ -179,7 +179,9 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
         o.structured["rulesSkipped"] = Json(JsonArray{});
         return o;
     }
-    const auto report = mgl::lintPlan(*parsed.document);
+    mgl::LintOptions lintOptions;
+    lintOptions.engineCells = true;  // MG-3793: every refusing engine cell, with track, section and the engine's limits
+    const auto report = mgl::lintPlan(*parsed.document, lintOptions);
     const Json j = mgl::lintReportJson(report);
     // MG-1258: the engine stage of validation (engine preconditions, patch overlaps) as error findings, run only when
     // the generator-free stages pass within the limits, so a plan the strict compile refuses never lints ok.
@@ -190,6 +192,16 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
         engine = std::move(stage.errors);
         flags = std::move(stage.flags);
     }
+    // MG-3793: an engine_failed error for a cell a lint.engine.precondition finding already reports (same track line) is
+    // not repeated; other engine-stage errors (patch overlaps, for example) stay.
+    engine.erase(std::remove_if(engine.begin(), engine.end(),
+                                [&](const mgl::Diagnostic& d) {
+                                    return d.code == "mgl.compile.engine_failed" && d.location.known() &&
+                                           std::any_of(report.findings.begin(), report.findings.end(), [&](const mgl::LintFinding& f) {
+                                               return f.rule == "lint.engine.precondition" && f.location.line == d.location.line;
+                                           });
+                                }),
+                 engine.end());
     mgl::boundDiagnostics(engine, kMaxDiagnostics);
     Json findings = j["findings"];
     for (const auto& d : engine) {

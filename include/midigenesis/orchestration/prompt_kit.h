@@ -192,4 +192,17 @@ struct PlanLesson {
 };
 const std::vector<PlanLesson>& planLessons();
 
+// MG-3793: role ranges and measured engine minimums for planners, rendered as plan.ranges v1 and added to plan and repair
+// requests only when PlanPromptOptions::ranges is on. Role lines: the role default instrument's range (the gate range when
+// no PROGRAM or INSTRUMENT is given). Engine lines: gen::measureCatalogLimits on the builtin registry, engines whose
+// minimum section bars exceed 1 or minimum register span exceeds 12 semitones, by id; measured once per process.
+struct PlanEngineMinimum {
+    std::string engine;
+    int minBars = 0;
+    int minSpan = 0;
+};
+const std::vector<PlanEngineMinimum>& planEngineMinimums();
+std::string planRoleRangesText();
+std::string planRangesText();
+
 }  // namespace mg::orch

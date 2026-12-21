@@ -108,6 +108,7 @@ struct PlanPromptOptions {
     bool enforceKit = false;               // plan.kit.* findings send the reply back (default: advisories only)
     std::string reasoning = kDefaultPlanReasoning;  // ai::StructuredRequest::reasoning ("" = model default)
     bool lessons = false;  // MG-1975: add the advisory plan.lessons v1 block to the system text (v2/v3 only)
+    bool ranges = false;   // MG-3793: add the plan.ranges v1 block (role ranges, engine minimums) after it (v2/v3 only)
 };
 struct PlanCheckOptions {
     bool lintErrorsRefuse = false;  // MG-619 lint errors become refusal reasons (the planner sets this for model replies)

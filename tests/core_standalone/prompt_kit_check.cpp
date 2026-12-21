@@ -54,6 +54,8 @@ const Pin kPins[] = {
     {"plan.layers", 1, "f0721d871bedec8a371fc389d0b33fb03bba6f5bb6dbffb0396b456441a01bda"},
     {"plan.lessons", 1, "961d606b33a1262d5549d8d2af2dfe033a4df7ba75b892bc759fedeb001363eb"},
     {"plan.names.user", 1, "9e7bd0b8bd7c72b8fe9785a3775d549c7f75ab4f3cb7c33de47341040b451f5b"},
+    // MG-3793: role ranges and engine minimums, opt-in (new; no earlier pin changed).
+    {"plan.ranges", 1, "5d31add42befd04c9944cb73bb26fe29cc12daacb443eda102844af701c570e2"},
     {"plan.outline", 1, "69a91ff61032c555a0a606ce133b464182017616768f213b6416379ffc925081"},
     {"plan.repair", 1, "31d64cba3b4c771aed5dc704e213185de5c58856656b486c00c1e955f5ef1edf"},
     {"plan.repair", 2, "dec69b6852861a8af1d4af58bad63cc710cca98c041a7f39d7c166013334980c"},

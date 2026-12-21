@@ -269,6 +269,15 @@ target_link_libraries(mgl_lint_purity_check PRIVATE mg_core)
 mg_apply_flags(mgl_lint_purity_check)
 add_test(NAME core.mgl_lint_purity COMMAND mg_core_tests mgl_lint_purity_check "${MG_FIXTURE_DIR}/mgl")
 set_tests_properties(core.mgl_lint_purity PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_purity_check: OK" TIMEOUT 300)
+# MG-3793: core.mgl_lint_engine_preconditions. The lint, asked for engine cells (CLI validate --lint, MCP mgl.lint),
+# reports every refusing engine cell before compile; the default lint is unchanged. Planted fixture; offline.
+mg_test_program(mg_core_tests mgl_lint_engine_preconditions_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/lint_engine_preconditions_check.cpp")
+target_link_libraries(mgl_lint_engine_preconditions_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(mgl_lint_engine_preconditions_check)
+add_test(NAME core.mgl_lint_engine_preconditions COMMAND mg_core_tests mgl_lint_engine_preconditions_check "${MG_FIXTURE_DIR}/mgl")
+set_tests_properties(core.mgl_lint_engine_preconditions PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_engine_preconditions_check: OK" TIMEOUT 300)
+add_test(NAME cli.mgl_lint_engine_cells COMMAND midigenesis mgl validate "${MG_FIXTURE_DIR}/mgl/engine_cells/planted.mgl" --lint)
+set_tests_properties(cli.mgl_lint_engine_cells PROPERTIES PASS_REGULAR_EXPRESSION "error lint\\.engine\\.precondition: before compile: engine vl_contrary_outer" TIMEOUT 300)
 # MG-1258: core.mgl_validate_engine_preconditions. Validation and MCP mgl.lint run the strict compile's engine stage:
 # a bass register under an octave and a patch-overlap plan are refused with the compile's code; a widened register and
 # every guide example stay ok and compile strictly. Development plans only; Qt-free, offline, every preset.
@@ -328,6 +337,12 @@ target_link_libraries(prompt_kit_lessons_check PRIVATE mg_core)
 mg_apply_flags(prompt_kit_lessons_check)
 add_test(NAME ai.prompt_kit_lessons COMMAND mg_core_tests prompt_kit_lessons_check)
 set_tests_properties(ai.prompt_kit_lessons PROPERTIES PASS_REGULAR_EXPRESSION "prompt_kit_lessons_check: OK" TIMEOUT 300)
+# MG-3793: the opt-in plan.ranges v1 block (role ranges, measured engine minimums) in plan and repair requests.
+mg_test_program(mg_core_tests prompt_kit_ranges_check "${CMAKE_CURRENT_LIST_DIR}/prompt_kit_ranges_check.cpp")
+target_link_libraries(prompt_kit_ranges_check PRIVATE mg_core)
+mg_apply_flags(prompt_kit_ranges_check)
+add_test(NAME ai.prompt_kit_ranges COMMAND mg_core_tests prompt_kit_ranges_check)
+set_tests_properties(ai.prompt_kit_ranges PROPERTIES PASS_REGULAR_EXPRESSION "prompt_kit_ranges_check: OK" TIMEOUT 300)
 # MG-1974: a long plan by outline first, then one request per harmony (planted provider with a reply allowance).
 mg_test_program(mg_core_tests long_plan_outline_check "${CMAKE_CURRENT_LIST_DIR}/long_plan_outline_check.cpp")
 target_link_libraries(long_plan_outline_check PRIVATE mg_core)

@@ -10,6 +10,7 @@ ai.long_plan_outline	same test, same sources, runs in test-release	yes
 ai.plan_artist_scan	same test, same sources, runs in test-release	yes
 ai.plan_value_nobody_chose	same test, same sources, runs in test-release	yes
 ai.prompt_kit_lessons	same test, same sources, runs in test-release	yes
+ai.prompt_kit_ranges	same test, same sources, runs in test-release	yes
 ai.repair_dropped_material	same test, same sources, runs in test-release	yes
 ai.repair_turn_payload	same test, same sources, runs in test-release	yes
 ai.song_layers	same test, same sources, runs in test-release	yes
@@ -526,6 +527,7 @@ cli.mgl_import	same test, same sources, runs in test-release	yes
 cli.mgl_inspect	same test, same sources, runs in test-release	yes
 cli.mgl_inspect_semantic_error	same test, same sources, runs in test-release	yes
 cli.mgl_inspect_with_base	same test, same sources, runs in test-release	yes
+cli.mgl_lint_engine_cells	same test, same sources, runs in test-release	yes
 cli.mgl_lint_invalid_plan	same test, same sources, runs in test-release	yes
 cli.mgl_lint_json	same test, same sources, runs in test-release	yes
 cli.mgl_lint_off_unchanged	same test, same sources, runs in test-release	yes
