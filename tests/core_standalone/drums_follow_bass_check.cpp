@@ -25,6 +25,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/generators/song.h"
@@ -92,14 +93,14 @@ double beatSync(const TimeMap& tm, const std::vector<Note>& drums, const std::ve
     low.role = TrackRole::Bass;
     low.notes = bass;
     c.tracks = {kicks, low};
-    for (const auto& m : computeSymbolicMetrics(c))
+    for (const auto& m : analysis::computeSymbolicMetrics(c))
         if (m.id == "rhythm.cross_track_beat_sync" && !m.unknown) return m.raw;
     return -1.0;
 }
 constexpr double kSyncLow = 0.3;  // the start of the metric's documented range
 
 int partParts() {
-    CHECK(findMetricSpec("rhythm.cross_track_beat_sync")->targetLow == kSyncLow);
+    CHECK(analysis::findMetricSpec("rhythm.cross_track_beat_sync")->targetLow == kSyncLow);
     const TimeMap tm(480);  // 4/4
     const Tick beat = 480, bar = 1920;
     // Bars 1 to 4: bass on beats 1 and 2, kicks written without reading it on beats 3 and 4. Bar 5: no bass, two chords.
@@ -138,8 +139,8 @@ int partParts() {
     std::printf("kick-bass beat sync %.3f with drumsFollowParts, %.3f without\n", with, without);
     CHECK(with >= kSyncLow && with >= without);
 
-    CHECK(!requestToJson(request(false)).contains("drumsFollowParts"));
-    CHECK(requestFromJson(requestToJson(partsRequest())).drumsFollowParts);
+    CHECK(!exporter::requestToJson(request(false)).contains("drumsFollowParts"));
+    CHECK(exporter::requestFromJson(exporter::requestToJson(partsRequest())).drumsFollowParts);
     return 0;
 }
 
