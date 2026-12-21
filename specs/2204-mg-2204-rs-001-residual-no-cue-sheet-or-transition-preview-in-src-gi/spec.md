@@ -31,8 +31,8 @@ Autonomous run: each answer is the recommended, reversible default.
   is put in double quotes and its quotes are doubled; lines end with LF.
 - Q: What happens when both songs use the drum channel? → A: Drums stay on the drum channel; when the two drum kits differ, the second
   part's kit is sent again where that part starts.
-- Q: Which exit codes do the refusals use? → A: The existing ones: usage errors (`studio.usage.*`) exit 2, album errors (`ws.album.*`)
-  exit 7, output errors as the other export commands.
+- Q: Which exit codes do the refusals use? → A: The existing ones: usage errors (`studio.usage.*`) exit 2, no album (`ws.album.none`) exits 7,
+  a track without a song (`ws.album.cue_track`) exits 5 like other album validation errors, output errors as the other export commands.
 - Q: Is the transition shown in the album check or the album export? → A: No. Both are separate commands; existing commands keep their
   output.
 
@@ -128,7 +128,7 @@ Exporting a cue sheet or a transition never changes the album, the songs or any 
 - **FR-005**: The cue sheet MUST be written as `album.cues.json` (schema `mg.album.cue_sheet/1`) and `album.cues.csv` (header row, one row per
   song, standard CSV quoting, LF line ends), with an export manifest that names both files with size and SHA-256 and no time stamp or
   path. Each song's version is the one `studio album export` writes for that track.
-- **FR-006**: A track without a song version MUST make the cue sheet refuse with code `ws.album.cue_track` (exit 7), naming the track; no
+- **FR-006**: A track without a song version MUST make the cue sheet refuse with code `ws.album.cue_track` (exit 5), naming the track; no
   file is written.
 - **FR-007**: The studio command `studio album transition --from N` MUST write one MIDI file holding the notes of song N in its last T seconds
   (`--tail`, default 15), then a silence of the gap (`--gap`, default 2), then the notes of song N+1 in its first H seconds (`--head`,
@@ -145,7 +145,7 @@ Exporting a cue sheet or a transition never changes the album, the songs or any 
 - **FR-011**: The transition report MUST name both tracks, the time range taken from each song, the time at which song N+1 starts in the
   file, the gap and the start tempo of each part, and the files written with size and SHA-256.
 - **FR-012**: `--from` MUST be a position from 1 to the number of tracks minus 1; otherwise the command is refused with `studio.usage.from`.
-  A missing song version is refused with `ws.album.cue_track`. Usage refusals exit 2 and album refusals exit 7, as in the other album
+  A missing song version is refused with `ws.album.cue_track`. Usage refusals exit 2, `ws.album.cue_track` exits 5 and `ws.album.none` exits 7, as in the other album
   commands.
 - **FR-013**: Both commands MUST read only; they MUST NOT change the album, any song or any existing file unless `--overwrite` is given, and
   MUST refuse an output folder inside the project.

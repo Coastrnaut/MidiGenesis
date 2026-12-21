@@ -47,8 +47,8 @@ on a temporary project); `governance.interface_index`, `governance.r6_test_hones
   5. Channels: A tracks keep theirs. A B track keeps its channel when no A track uses it, or when the A track on it has the same program;
      else the lowest free melodic channel; else its channel with the program sent again at part B start. Drums stay on channel 9 with the
      kit sent again when it differs. Track names are prefixed `1: ` / `2: ` with the album position.
-- Studio commands (`studio_album_cues.cpp`): `album cue-sheet --out DIR [--gap S | --gaps LIST] [--album-revision T] [--overwrite]` and
-  `album transition --from N --out DIR [--tail S] [--head S] [--gap S] [--wav] [--album-revision T] [--overwrite]`. They use the same
+- Studio commands (`studio_album_cues.cpp`): `album cue-sheet --out DIR [--gap S | --gaps LIST] [--album TOKEN] [--overwrite]` and
+  `album transition --from N --out DIR [--tail S] [--head S] [--gap S] [--wav] [--album TOKEN] [--overwrite]`. They use the same
   revision choice, output folder and manifest rules as `album export` (copied helpers, existing file unchanged). The manifest is
   `album.cues.manifest.json` / `transition-NN-MM.manifest.json` (schema `mg.studio.export_manifest/1`).
 
