@@ -169,7 +169,7 @@ int refused() {
         {"ANCHOR G4 AT BAR 1 LENGTH 1/4 VELOCITY 0", "mgl.sem.range"},
         {"ANCHOR G4 AT BAR 1 LENGTH 1/4 VELOCITY 128", "mgl.sem.range"},
         {"ANCHOR G4 AT BAR 1 BEAT 8/7 LENGTH 1/4", "mgl.time.inexact"},
-        {"ANCHOR G4 AT BAR 1 LENGTH 1/7", "mgl.time.inexact"},
+        {"ANCHOR G4 AT BAR 1 LENGTH 1/256", "mgl.time.inexact"},
         {"ANCHOR G4 AT BAR 1 BEAT 5 LENGTH 1/4", "mgl.time.beat_out_of_bar"},
         {good + ";\nANCHOR A4 AT BAR 1 BEAT 3/2 LENGTH 1/4", "mgl.sem.contradiction", 1, 8},
         {good, "mgl.sem.contradiction", 0, 7, false, "ENGINE drums_rock; ROLE DRUMS"},

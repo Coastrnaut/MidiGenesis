@@ -49,7 +49,9 @@ std::string modelReference();
 // (MG-3793) embeds it.
 // MG-1424: schema revision 9 and its SHA-256 (rules unchanged); replaced
 // 82248c03aac312f630594df9556119ec5d1de2f79db469cb803ec835c6b082ea (schema revision 8 text).
-inline constexpr const char* kModelReferenceLintCleanSha256 = "5fa423172e4aa064cc4fbe2a51f348aa4bab0f9e3b37634c85137211bbada8be";
+// MG-3812 and MG-3829: as for kModelReferenceSha256; replaced
+// 5fa423172e4aa064cc4fbe2a51f348aa4bab0f9e3b37634c85137211bbada8be (schema revision 9 text).
+inline constexpr const char* kModelReferenceLintCleanSha256 = "4cebaa33a049cfa38f1d740e4ff8f909472e1479aff5c28df2dcfd4b5cf8a78f";
 const std::vector<ModelExample>& modelExamplesLintClean();
 std::string modelReferenceLintClean();
 
