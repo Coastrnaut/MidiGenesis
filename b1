@@ -1,8 +1,13 @@
--- build_token: all 5 tokens are taken; waiting (0 s so far)
--- build_token: token 2/5 taken
-[1/4] Building CXX object tests\CMakeFiles\r6_archive_sqlite_check.dir\Release\core\r6_archive\r6_archive_sqlite_check.cpp.obj
-[2/4] Building CXX object tests\CMakeFiles\archive_replace_check.dir\Release\core\r6_archive\archive_replace_check.cpp.obj
-[3/4] Building CXX object tests\CMakeFiles\archive_check_check.dir\Release\core\r6_archive\archive_check_check.cpp.obj
-[4/4] Linking CXX executable Release\mg_qt_tests.exe
--- build_token: token 2/5 released (exit 0)
-BUILD_RC=0
+-- build_token: token 1/5 taken
+[1/14] Building CXX object src\CMakeFiles\mg_core_core.dir\Release\core\build_provenance.cpp.obj
+[2/14] Linking CXX static library src\Release\mg_core.lib
+[3/14] Automatic MOC and UIC for target mg_ws_cli
+[4/13] Building CXX object tests\CMakeFiles\archive_check_check.dir\Release\core\r6_archive\archive_check_check.cpp.obj
+[5/13] Linking CXX executable Release\midigenesis_ws_mcp.exe
+[6/13] Linking CXX executable Release\midigenesis.exe
+[7/13] Building CXX object src\cli_ws\CMakeFiles\mg_ws_cli.dir\Release\ws_cli.cpp.obj
+[8/13] Linking CXX static library src\cli_ws\Release\mg_ws_cli.lib
+[9/13] Linking CXX executable Release\midigenesis_studio_core.exe
+[10/13] Linking CXX executable Release\mg_repo_check.exe
+[11/13] Linking CXX executable Release\midigenesis_ws.exe
+[12/13] Linking CXX executable Release\mg_core_tests.exe
