@@ -23,6 +23,19 @@ the ledger and are not specified here.
 The studio's version list (Edit > Restore version) shows the newest versions of the active branch, at most 200, so a song
 with a longer history cannot show, or restore, its older versions once it is reopened.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run; reversible lead defaults.
+
+- Q: Is the service's 1,000-version cap per read kept? → A: Yes. The service gains a read that continues from a given
+  version, and the list pages through it 1,000 at a time; no single read returns more than 1,000.
+- Q: Does "after reopen" mean a new studio session on the same workspace folder? → A: Yes: the document is closed and
+  the same folder is opened again (a new store connection), as on the next start.
+- Q: Does the list include versions reachable only through a merge's second parent? → A: No. As today it follows the
+  branch's line of versions (first parents), which is what Restore offers.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - After reopening, every version is listed and can be restored (Priority: P1)
@@ -57,6 +70,8 @@ newest first, and restoring the oldest adds one new version while every earlier 
 - **FR-002**: A caller that asks for N versions MUST get the newest N (N >= 1), as today.
 - **FR-003**: The list MUST be the same before and after closing and reopening the workspace.
 - **FR-004**: Restoring a listed version MUST append exactly one new version and leave every earlier version listed.
+- **FR-006**: The workspace service MUST offer a history read that starts at a given version of the branch, with the
+  same 1..1000 limit, so the list can page without a single unbounded read.
 - **FR-005**: Reading the history stays read only and goes through the one workspace service.
 
 ### Key Entities
