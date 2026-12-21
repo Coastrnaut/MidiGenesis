@@ -1,0 +1,5 @@
+# Research: what exists for MG-3791
+
+- **Decision**: no new parameter or tool. **Rationale**: `core.chord_aware_engines` checks that every engine of the categories motif and phrase (29) declares `chord_snap`; `mcp.authoring` checks `mgl.compile_candidate` with and without the permission `candidate.write`; `evaluate.gate` takes a session candidate. No test runs `evaluate.gate` on a compiled candidate, and none compiles `chord_snap` over the server. **Alternatives considered**: closing the id on the existing tests: the journey itself would stay unproven.
+- **Decision**: all engines run, each in a new session. **Rationale**: a session holds at most 32 candidates, and each engine makes two. **Alternatives considered**: a sample of engines: a parameter that one engine drops would stay unseen.
+- **Decision**: the chord-tone share is measured on the notes that the server returns (`score.notes`), against the plan's known chords. **Rationale**: it measures what the assistant can see. **Alternatives considered**: reading the session's memory in the test: it would pass by the tool.
