@@ -11,4 +11,4 @@ Expected: `tuning_table_check realised: OK` with the largest error in cents, `tu
 
 ## Fail check
 
-To be recorded after implementation: the record is stored but the writer ignores it.
+2026-12-21, on c5ab6b5efd with the record stored but ignored by the writer: `mgl.tuning_table.realised` failed ("track 1 key 76 tick 480: 10.526 cents off"). `.refused` and `.no_table_same_bytes` passed, as they should: they do not depend on the writer. Code restored; all three pass.
