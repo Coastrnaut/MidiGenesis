@@ -158,7 +158,7 @@ int markedHook() {
     CHECK(markHook(c, c.tracks[0].id, 3, 3).error().code == "hook.mark_range");
     CHECK(markHook(c, c.tracks[0].id, 0, 17).error().code == "hook.mark_range");
     CHECK(markHook(c, c.tracks[0].id, 1, 3).error().code == "hook.mark_notes");
-    CHECK(c == marked);
+    CHECK(toJson(c).dump() == toJson(marked).dump());
 
     // Bars that lost their notes: said, not replaced by another hook.
     Composition emptied = c;
@@ -167,7 +167,7 @@ int markedHook() {
     CHECK(hook.state == HookState::MarkEmpty && hook.places.empty() && !hook.recurrence);
 
     clearHookMark(c);
-    CHECK(c == before && text(c) == first);
+    CHECK(toJson(c).dump() == toJson(before).dump() && text(c) == first);
     return 0;
 }
 
