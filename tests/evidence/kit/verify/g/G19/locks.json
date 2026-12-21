@@ -6,23 +6,26 @@
     }
   ],
   "scope": {
+    "track": "pad",
     "start": 3840,
     "end": 7680
   },
-  "N_base": 40,
-  "N_scope": 10,
   "scope_checks": [
     {
       "id": "sc1",
-      "pass": true
+      "kind": "program",
+      "value": 48
     },
     {
       "id": "sc2",
-      "pass": false
+      "kind": "pitch_range",
+      "min": 48,
+      "max": 59
     },
     {
       "id": "sc3",
-      "pass": true
+      "kind": "bar_count",
+      "value": 2
     }
   ]
 }
