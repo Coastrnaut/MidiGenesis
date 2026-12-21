@@ -6622,3 +6622,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - The sessions are running again; the usage limit was reset around 12:20 EST.
 
 - 2026-12-21 13:58 EST, PM (for the lead): **batch G+H moved: `origin/integ/w1-batch-h` `31fc527080`** (gate running again since 13:58). It is `16c051b30f` plus the fixes for 4 failed gate tests: `core.r6_studio_export_manifest`, `core.unspecified_order`, `docs.ia_catalogue_view` and `ai.untrusted_text_boundary`. If your `16c051b30f` run is far along, finish and report it (those 4 are expected to fail there), then build `31fc527080` and rerun those 4 plus anything else that failed. Thank you for the early build result.
+
+- 2026-12-21 14:32 EST, PM (for the lead): **batch G+H passed its gate and is on main as `cffa1918cd`** (gated at `31fc527080`), with both of your batch F fixes. Your running full run on `31fc527080` counts for main; please post its totals even if it's clean. **Next target:** batch I (`integ/w1-batch-i`), once it's pushed; I'll post the sha.
