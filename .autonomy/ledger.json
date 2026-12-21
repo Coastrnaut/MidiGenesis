@@ -196592,9 +196592,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3794",
+      "name": "Finding audition panel docked in the studio (MG-3779 follow-up)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3779"
+      ],
+      "slug": "mg-3794-finding-audition-panel-docked",
+      "spec_path": "specs/3794-mg-3794-finding-audition-panel-docked",
+      "scope": "Make the finding audition panel reachable in the studio window; refresh its published song and findings on each revision",
+      "acceptance": "AC-1: The finding audition panel opens from the studio window by menu and keyboard, and shows the current song's findings. Test gui.critique.finding_audition_docked [fail: the panel is only built in tests and no studio action opens it.] | AC-2: After a new revision the panel refreshes its song and findings, and never auditions a finding from an older revision. Test gui.critique.finding_audition_refreshes_on_revision [fail: a stale finding is auditioned after an edit.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T01:56:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead allocation under owner decision 322 (2026-12-20): finding reported by the MG-3779 slot agent; its spec excludes docking."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T00:19:38+00:00",
+  "updated_utc": "2026-12-21T01:57:15+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -196822,7 +196850,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2507,
+    "count": 2508,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

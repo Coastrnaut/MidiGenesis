@@ -10615,3 +10615,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3793 — Engine compile preconditions in plan lint and planner prompts (MG-2591 AC-1 part 3, AC-3)
 
 **Dependency:** MG-2591. **Spec slug:** mg-3793-mgl-engine-preconditions-lint-prompts. **Scope:** Plan lint checks engine compile preconditions beyond register span; planner prompts state role ranges and engine minimums. **Acceptance:** AC-1: Engine compile preconditions beyond register span are linted before compile (residual after MG-619). | AC-2: Planners are told the role ranges and engine minimums in prompts; not specified or tested in MG-619 or MG-625. [r8_covered R-IDEA-44318].
+
+#### MG-3794 — Finding audition panel docked in the studio (MG-3779 follow-up)
+
+**Dependency:** MG-3779. **Spec slug:** mg-3794-finding-audition-panel-docked. **Scope:** Make the finding audition panel reachable in the studio window; refresh its published song and findings on each revision. **Acceptance:** AC-1: The finding audition panel opens from the studio window by menu and keyboard, and shows the current song's findings. Test gui.critique.finding_audition_docked [fail: the panel is only built in tests and no studio action opens it.] | AC-2: After a new revision the panel refreshes its song and findings, and never auditions a finding from an older revision. Test gui.critique.finding_audition_refreshes_on_revision [fail: a stale finding is auditioned after an edit.].
