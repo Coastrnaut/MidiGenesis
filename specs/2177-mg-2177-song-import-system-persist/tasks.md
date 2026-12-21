@@ -38,7 +38,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T010 Build `mg_core_tests` (and the touched libraries) through the build token; run the quickstart regex plus
+- [x] T010 Build `mg_core_tests` (and the touched libraries) through the build token; run the quickstart regex plus
   the import tests (`smf|import`) and fix any golden that changed only because imported songs gain `source_track`
 - [x] T011 Check the interface index and test honesty governance tests (`^governance\.(interface_index|r6_test_honesty)$`)
 
