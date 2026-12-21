@@ -20,6 +20,7 @@ Autonomous run: each answer is the recommended, reversible default.
 - Q: When does a raised note count as "under a chord that asks for it"? → A: When a chord of the realised song that contains the note's pitch class sounds at the note's onset (the song's own chord map, compiled from the plan's harmony).
 - Q: Is the refinement arm (A1) covered too? → A: No. A2 only, the plain plan-to-MGL realisation; A1 adds a fitness search that may move notes and is listed as a follow-up.
 - Q: How large is the seed pool? → A: Seeds 1..6 for every plan, ranked by the offline fitness the benchmark already uses.
+- Q: A diatonic plan i VI III VII sounds only natural-minor notes but the notes-only estimate reads the relative major (measured: Eb major for C minor on all six seeds). Is that a realisation failure to fix here? → A: No. The notes keep the declared pitch-class set; the reading is the estimator's relative-major case (FB-029 scope, as MG-1108 decided). That plan stays in the fixture as a recorded limitation under its own rule `diatonic_pitch_set` and is reported to the lead; the diatonic plan of User Story 1 is the tonic-framed i iv v i.
 - Q: Which product entry point realises a plan? → A: The A2 realisation itself, made callable for a plan (today it is reachable only from a prompt); its behaviour does not change.
 
 ## What already exists (MG-1108, MG-1054)
@@ -49,8 +50,10 @@ raised degree outside the chords that contain it.
    key.
 2. **Given** a minor plan whose sections use i IV bVII i (borrowed major subdominant), **When** it is realised, **Then** the
    raised sixth sounds and its share outside IV chords is below 1%; the notes-only verdict is `met`.
-3. **Given** a minor plan whose chords are all diatonic (i VI III VII), **When** it is realised, **Then** the raised third,
-   sixth and seventh each have a share below 1% and the verdict is `met`.
+3. **Given** a minor plan whose chords are all diatonic and tonic-framed (i iv v i), **When** it is realised, **Then** the
+   raised third, sixth and seventh each have a share below 1% and the verdict is `met`.
+4. **Given** the diatonic plan i VI III VII (recorded limitation), **When** it is realised, **Then** every raised share is
+   below 1% and the verdict is `met` or reads the relative major; any other reading fails.
 
 ---
 
@@ -96,7 +99,8 @@ range gives the same pool, the same ranking and the same songs.
 
 ### Functional Requirements
 
-- **FR-001**: A committed fixture lists at least four synthetic minor plans (harmonic, borrowed, diatonic, drone), each with
+- **FR-001**: A committed fixture lists at least five synthetic minor plans (harmonic, borrowed, diatonic, the recorded
+  relative-major limitation, drone), each with
   key, tempo, sections with harmony (none for the drone), tracks with engines, the expected rule and a seed range; none
   is a tuning or holdout prompt.
 - **FR-002**: Each plan is realised through the product's plan-to-MGL path (the A2 realisation), never a copy of it.
@@ -104,11 +108,12 @@ range gives the same pool, the same ranking and the same songs.
   outside the chords that contain them, and the notes-only key verdict.
 - **FR-004**: Rules: `raised_where_asked` (named degree present, outside share < 0.01, verdict met), `diatonic_minor` (every
   raised share < 0.01, verdict met), `tonic_only_allowed` (raised third share < 0.01; verdict met, or ambiguous with reason
-  third_poor and the declared tonic).
+  third_poor and the declared tonic), `diatonic_pitch_set` (every raised share < 0.01; verdict met, or violated reading the
+  relative major, tonic + 3 major).
 - **FR-005**: The seed pool ranks seeds by offline fitness (descending, ties by seed); two builds over one range must be
   identical; a build over another range must differ.
 - **FR-006**: Planted runs are rejected: a raised seventh added outside V, a major third added to the drone song, a verdict
-  reading the other mode, a reordered pool.
+  reading the other mode, a reordered pool (and, for `diatonic_pitch_set`, a reading other than the relative major).
 - **FR-007**: The check runs as CTest `core.r6_minor_mode_unseen`, Qt-free, offline, under two minutes; no generated song or
   golden changes.
 
@@ -119,7 +124,7 @@ range gives the same pool, the same ranking and the same songs.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 100% of the songs of the four plans over their seed ranges satisfy their rule.
+- **SC-001**: 100% of the songs of the five plans over their seed ranges satisfy their rule.
 - **SC-002**: All four planted runs are rejected.
 - **SC-003**: Two pool builds over one seed range agree on 100% of their entries.
 - **SC-004**: No existing golden or generated song changes (byte-identical files).

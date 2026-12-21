@@ -5,7 +5,7 @@
 | Field | Meaning | Rule |
 |-------|---------|------|
 | id | plan name | unique |
-| rule | `raised_where_asked`, `diatonic_minor` or `tonic_only_allowed` | one of three |
+| rule | `raised_where_asked`, `diatonic_minor`, `tonic_only_allowed` or `diatonic_pitch_set` | one of four |
 | raised | `third`, `sixth` or `seventh` | required for raised_where_asked only |
 | seeds | [first, last] | 1 <= first <= last, at most 12 seeds |
 | plan | song plan JSON (ai::planFromJson schema) | key scale `minor`; harmony per section except the drone |

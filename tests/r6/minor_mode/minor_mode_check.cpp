@@ -4,7 +4,8 @@
 // third, sixth and seventh of the declared tonic, overall and outside every chord containing them at the note onset, and
 // the MG-1054 notes-only key verdict. Rules: raised_where_asked (the named degree sounds, outside share < 0.01, verdict met),
 // diatonic_minor (every raised share < 0.01, verdict met), tonic_only_allowed (raised third share < 0.01; verdict met, or
-// ambiguous / third_poor with the declared tonic). The fitness-ranked seed pool is built twice (equal) and over the next
+// ambiguous / third_poor with the declared tonic), diatonic_pitch_set (a recorded limitation: every raised share < 0.01;
+// verdict met or the relative major). The fitness-ranked seed pool is built twice (equal) and over the next
 // seed range (different). Four planted runs must be rejected. Qt-free, offline.
 #include "mg_test_main.h"
 
@@ -95,6 +96,16 @@ std::string ruleViolation(const PlanCase& pc, const Measure& m, const KeySignatu
         if (v.status != "met") return "verdict " + v.status + " " + v.reason + " (" + v.realisedText + ")";
         return {};
     }
+    if (pc.rule == "diatonic_pitch_set") {
+        // Recorded limitation (relative_c_minor): every note diatonic; the notes-only reading may be the relative major,
+        // whose pitch-class set equals the declared key's. Any other reading, or a raised degree, still fails.
+        for (int i = 0; i < 3; ++i)
+            if (m.share[i] >= kShareMax) return "raised degree " + std::to_string(kRaised[i]) + " share " + std::to_string(m.share[i]);
+        if (v.status == "met") return {};
+        if (v.status == "violated" && v.realised && v.realised->tonic == (declared.tonic + 3) % 12 && v.realised->scale == "major")
+            return {};
+        return "verdict " + v.status + " " + v.reason + " (" + v.realisedText + ")";
+    }
     if (pc.rule == "diatonic_minor") {
         for (int i = 0; i < 3; ++i)
             if (m.share[i] >= kShareMax) return "raised degree " + std::to_string(kRaised[i]) + " share " + std::to_string(m.share[i]);
@@ -158,7 +169,8 @@ Result<std::vector<PlanCase>> readPlans(const std::string& path) {
         PlanCase p;
         p.id = e["id"].asString();
         p.rule = e["rule"].asString();
-        if (p.rule != "raised_where_asked" && p.rule != "diatonic_minor" && p.rule != "tonic_only_allowed")
+        if (p.rule != "raised_where_asked" && p.rule != "diatonic_minor" && p.rule != "tonic_only_allowed" &&
+            p.rule != "diatonic_pitch_set")
             return R::fail("plans.rule", p.id + ": unknown rule '" + p.rule + "'");
         p.raised = e["raised"].asString();
         if (p.rule == "raised_where_asked" && degreeIndex(p.raised) < 0) return R::fail("plans.raised", p.id + ": raised must be third, sixth or seventh");
@@ -238,6 +250,12 @@ void planted(const std::vector<PlanCase>& plans, const std::vector<std::pair<con
         amb.verdict.reason = "third_poor";
         amb.verdict.realised = KeySignature{(key.tonic + 7) % 12, "minor"};
         check(!ruleViolation(*d->first, amb, key).empty(), "planted: an undecided reading on another tonic is rejected");
+        PlanCase rel = *d->first;
+        rel.rule = "diatonic_pitch_set";
+        Measure dom = measure(d->second, key);
+        dom.verdict.status = "violated";
+        dom.verdict.realised = KeySignature{(key.tonic + 7) % 12, "major"};
+        check(!ruleViolation(rel, dom, key).empty(), "planted: diatonic_pitch_set rejects a reading other than the relative major");
     } else {
         check(false, "planted: no drone plan");
     }

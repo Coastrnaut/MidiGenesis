@@ -10,7 +10,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T003 Write four original minor plans (harmonic i iv V i, borrowed i IV bVII i, diatonic i VI III VII, drone without harmony) with rule, raised degree and seeds [1, 6] (schema `midigenesis.r6.minor_mode_plans.v1`; "key scale `minor`") in tests/r6/minor_mode/plans.json
+- [ ] T003 Write five original minor plans (harmonic i iv V i, borrowed i IV bVII i, diatonic i iv v i, relative-major limitation i VI III VII, drone without harmony) with rule, raised degree and seeds [1, 6] (schema `midigenesis.r6.minor_mode_plans.v1`; "key scale `minor`") in tests/r6/minor_mode/plans.json
 - [ ] T004 Read and validate the fixture (`plans.bad_json`, `plans.rule`, `plans.raised`, `plans.seeds`, `plans.plan`) in tests/r6/minor_mode/minor_mode_check.cpp
 
 ## Phase 3: User Story 1 - Raised degrees only where asked (P1)

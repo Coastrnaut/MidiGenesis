@@ -22,4 +22,10 @@
   to 6 places, SHA-256 of the SMF bytes). Second build over 1..6 must be equal; a build over 7..12 must differ.
 
 ## Implementation notes
-(Filled after the first measured run.)
+First run (Release): 30 songs in about 1 s. harmonic_e_minor: raised seventh 5.04% of pitched duration, 0% outside V,
+verdict E minor met on all 6 seeds. borrowed_g_minor: raised sixth 5.04%, 0% outside IV, G minor met. diatonic_c_minor
+(i iv v i): every raised share 0, C minor met. relative_c_minor (i VI III VII): every raised share 0, but the notes-only
+reading is Eb major on all 6 seeds - the relative-major case, recorded as a limitation (rule diatonic_pitch_set) and
+reported to the lead for FB-029; nothing was tuned. drone_d_minor: no third at all, verdict ambiguous / third_poor
+"D undecided" on all 6 seeds (the allowed tonic-only reading). Pools: identical on rebuild, different over seeds 7..12;
+the drone pool ties at fitness 1.0 and ranks by seed. Every planted run is rejected.
