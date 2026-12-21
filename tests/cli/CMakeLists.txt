@@ -2012,6 +2012,13 @@ if(TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_melody_motifs_shared.cmake")
     set_tests_properties(cli.studio_melody_motifs_shared PROPERTIES TIMEOUT 300)  # judged by its exit code (FATAL_ERROR on any failure)
 endif()
+# MG-3831: `studio melody recurrence` and `studio edit hook` (themes and the hook read from the notes, the mark, refusals).
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_hook_recurrence
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_hook_recurrence"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_hook_recurrence.cmake")
+    set_tests_properties(cli.studio_hook_recurrence PROPERTIES TIMEOUT 300)  # judged by its exit code (FATAL_ERROR on any failure)
+endif()
 # MG-3743: the 57 presets that existed before industrial_metal and metal generate byte-identical seed-1 MIDI.
 add_test(NAME cli.presets_unchanged_mg3743
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DHASHES=${CMAKE_CURRENT_SOURCE_DIR}/cli/expected/presets_unchanged_mg3743/hashes.txt"

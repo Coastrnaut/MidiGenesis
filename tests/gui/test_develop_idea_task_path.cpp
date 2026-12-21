@@ -43,6 +43,7 @@
 #include "develop_idea_panel.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/analysis/hook_recurrence.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 #include "studio_shell.h"
@@ -457,6 +458,32 @@ void TestDevelopIdeaTaskPath::songTextOpened() {
     QVERIFY(!w.setSongTuning("drop_c"));
     doc->undo();
     QCOMPARE(doc->comp().metadata.count("mgl.low_tuned"), std::size_t(0));
+
+    // MG-3831: the bars selected in the timeline become the hook, one undo step each way; without a selection nothing changes.
+    auto* mark = w.findChild<QAction*>("actionMarkHook");
+    auto* unmark = w.findChild<QAction*>("actionRemoveHookMark");
+    QVERIFY(mark && unmark);
+    w.timeline()->setSelection(0, 0);
+    mark->trigger();
+    QCOMPARE(doc->comp().metadata.count(analysis::kHookMarkMetadata), std::size_t(0));
+    const auto part = std::find_if(doc->comp().tracks.begin(), doc->comp().tracks.end(), [](const Track& t) { return t.role != TrackRole::Drums && t.notes.size() >= 3; });
+    QVERIFY(part != doc->comp().tracks.end());
+    const StableId hookPart = part->id;
+    w.pianoRoll()->setTrack(hookPart);
+    w.timeline()->setSelection(0, doc->comp().endTick());
+    const std::string notes = edit::canonicalEventHash(doc->comp());
+    mark->trigger();
+    const auto stored = analysis::hookMarkOf(doc->comp());
+    QVERIFY2(stored && stored->track == hookPart && stored->startBar == 0, qPrintable(w.statusBar()->currentMessage()));
+    QVERIFY(w.statusBar()->currentMessage().contains("hook"));
+    QCOMPARE(edit::canonicalEventHash(doc->comp()), notes);
+    QVERIFY(analysis::hookRecurrence(doc->comp()).hook.source == analysis::HookSource::Marked);
+    unmark->trigger();
+    QVERIFY(!analysis::hookMarkOf(doc->comp()));
+    doc->undo();
+    QVERIFY(analysis::hookMarkOf(doc->comp()).has_value());
+    doc->undo();
+    QVERIFY(!analysis::hookMarkOf(doc->comp()));
 
     // Save never writes an opened song text, or an imported MIDI file, over the project that was open before.
     const QString project = files.filePath("a.mgproj"), hook = files.filePath("idea.mid");
