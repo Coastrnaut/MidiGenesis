@@ -29,6 +29,9 @@ inline constexpr std::size_t kMaxScreenSources = 64;
 inline constexpr int kScreenRunMinNotes = 6;
 inline constexpr int kScreenRunMinBeats = 8;
 inline constexpr const char* kScreenRunVersion = "mg-1243/1";
+// MG-2633: the all_voice mode locates copied voice runs (song track and voice, reference track and voice, both spans)
+// and keeps at most this many located voice pairs (the rest are counted as dropped).
+inline constexpr std::size_t kScreenMaxVoiceLocations = 64;
 inline constexpr std::size_t kMaxScreenLabelBytes = 128;
 inline constexpr const char* kScreenStatement =
     "Near-literal screen: it finds melodic n-grams that the song shares with the given reference sources only. It is "
