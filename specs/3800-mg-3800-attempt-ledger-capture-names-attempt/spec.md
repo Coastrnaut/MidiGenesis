@@ -69,6 +69,7 @@ The ledger refuses a capture file that already backs another attempt, whatever t
   the more serious finding.
 - The capture is used by another attempt and names another attempt: "already used" is reported.
 - The run folder is given with a trailing slash, as "." or through a relative path: its real folder name counts.
+- The run folder is the root of a drive and so has no name: every capture is refused as naming another run folder.
 - A name in the capture is missing, empty or of the wrong kind: the capture is unusable.
 - Names are compared exactly, upper and lower case included.
 - The same cell and attempt number in another stage is another attempt.
