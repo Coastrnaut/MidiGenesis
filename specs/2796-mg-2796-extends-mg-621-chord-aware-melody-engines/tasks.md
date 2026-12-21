@@ -26,7 +26,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 List every changed golden below (FR-008); run the theme, lint, corpus and reproduce suites
+- [X] T007 List every changed golden below (FR-008); run the theme, lint, corpus and reproduce suites
 
 ## Dependencies
 

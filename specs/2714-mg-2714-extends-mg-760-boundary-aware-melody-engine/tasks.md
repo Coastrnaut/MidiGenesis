@@ -25,7 +25,7 @@ None.
 ## Phase 5: Polish
 
 - [X] T004 Verify and cite the covered parts, state E17, write the parked split (FR-006, FR-007) in research.md
-- [ ] T005 Run both tests and the MG-760 tests
+- [X] T005 Run both tests and the MG-760 tests
 
 ## Dependencies
 

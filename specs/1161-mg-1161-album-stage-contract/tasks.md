@@ -20,7 +20,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T006 Run the album tests; report the split
+- [X] T006 Run the album tests; report the split
 
 ## Dependencies
 
