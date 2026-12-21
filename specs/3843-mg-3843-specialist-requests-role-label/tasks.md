@@ -18,7 +18,7 @@
 - [ ] T003 [US1] Write the label case: each of the five specialists through `runSpecialist` with a recording mock; every request has `role == R`, 0 empty labels, in tests/core_standalone/specialist_role_label_check.cpp
 - [ ] T004 [US1] Write the record case: the same through `ws::PersistentBudgetProvider` on an in-memory song; an attempt record with role R exists for each R, in tests/core_standalone/specialist_role_label_check.cpp
 - [ ] T005 [US1] Write the summary case: a session with a label-only cutting mock on `bass_specialist`; the role run summary says "bass: truncated, fallback used", in tests/core_standalone/specialist_role_label_check.cpp
-- [ ] T006 [US1] Write the byte-identity case: with and without the fix the requests' system, turns and limits are equal to a second run, and the offline run sends nothing, in tests/core_standalone/specialist_role_label_check.cpp
+- [ ] T006 [US1] Write the byte-identity case: `ai::requestHash` of each labelled request equals the hash of the same request with its label cleared, and the offline run (no provider) sends nothing, in tests/core_standalone/specialist_role_label_check.cpp
 
 ## Phase 4: User Story 2 - A missing label is caught (P2)
 
