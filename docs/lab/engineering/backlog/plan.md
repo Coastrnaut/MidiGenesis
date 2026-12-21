@@ -10779,3 +10779,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3834 — The studio window inserts a drum fill before the selected section
 
 **Dependency:** MG-1492. **Spec slug:** mg-3834-insert-fill-in-the-window. **Scope:** A window control for the fill that MCP rhythm.apply with fill_before already makes (MG-1492). Offline; the engine is unchanged. **Acceptance:** AC-1: with a section selected, the musician can insert a drum fill before it: the fill is shown as a preview first, Keep stores one revision, Discard leaves the song unchanged, and Undo restores the exact revision. Test gui.insert_fill_preview_keep_undo [fail: planted: the fill is written before Keep].
+
+#### MG-3835 — DAW sandbox: a real REAPER run of the receipt fixtures
+
+**Dependency:** MG-1156. **Spec slug:** mg-3835-daw-sandbox-real-reaper-run. **Scope:** Run the sandbox script on fixtures F01 to F12 with the owner's installed REAPER, unattended and in its own profile. No REAPER in the build, tests or gates. **Acceptance:** AC-1: a version 2 receipt of a real run over fixtures F01 to F12 passes daw.sandbox_receipt; findings REAPER causes are kept, not waived. Test daw.sandbox_receipt [fail: planted: a receipt with a changed output hash passes].

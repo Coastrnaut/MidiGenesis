@@ -201604,9 +201604,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3835",
+      "name": "DAW sandbox: a real REAPER run of the receipt fixtures",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1156"
+      ],
+      "slug": "mg-3835-daw-sandbox-real-reaper-run",
+      "spec_path": "specs/3835-mg-3835-daw-sandbox-real-reaper-run",
+      "scope": "Run the sandbox script on fixtures F01 to F12 with the owner's installed REAPER, unattended and in its own profile. No REAPER in the build, tests or gates",
+      "acceptance": "AC-1: a version 2 receipt of a real run over fixtures F01 to F12 passes daw.sandbox_receipt; findings REAPER causes are kept, not waived. Test daw.sandbox_receipt [fail: planted: a receipt with a changed output hash passes]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T12:32:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (decision 322, reversible): the unbuilt part of the named predecessor."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T10:56:03+00:00",
+  "updated_utc": "2026-12-21T12:34:57+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -201834,7 +201862,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2548,
+    "count": 2549,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
