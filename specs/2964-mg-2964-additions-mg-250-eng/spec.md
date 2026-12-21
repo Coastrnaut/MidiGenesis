@@ -10,6 +10,17 @@
 popular profiles, exact total 57, energy-threshold role entry; 5 popular profiles (MG-635) and energy-threshold role entry
 (not MG-250) not covered by this MG".
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: The ask says exactly 57, the catalogue holds 59. Which is checked? → A: Both: 59 today, made of named blocks, and the first 57 equal the catalogue after MG-635 (MG-3743, passed, appended the last two). No profile is removed.
+- Q: Which song shows the role entry? → A: Each profile's default request with seed 1 (the request MG-635 calibrated with); humanization on, as composed by default.
+- Q: How early may a humanized note start before its section? → A: Up to 1/8 of a beat (60 ticks at 480 per quarter); it counts for the section that follows.
+- Q: Where is the check registered? → A: Next to core.genre_presets, as a Qt-free core test; the MG-250 Qt test is not changed.
+
 ## What already exists
 
 - MG-250's Qt test (`test_genre_profiles`) asserts at least 50 profiles, at least 40 new ones, four per family and the
