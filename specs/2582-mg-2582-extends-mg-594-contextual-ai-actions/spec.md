@@ -85,7 +85,7 @@ A command that is not available says why, also in its tooltip, and creating cand
 
 - **FR-001**: Regenerate and Vary MUST offer density (free, sparser, same, denser), register (free, lower, same, higher) and contour (free, same, rising, falling, arch) beside the words; free is the default and keeps today's result exactly.
 - **FR-002**: On the offline route each choice MUST change the new notes: sparser gives at most 70 percent of the replaced onsets (at least one), same gives the same number, denser gives at least 130 percent, each when the region has room; register moves the average pitch lower, near (within 6 semitones) or higher; contour makes the top line follow the replaced line, rise, fall, or rise then fall.
-- **FR-003**: Steering MUST only write notes in the song's scale at their place and inside the part's playable range; tracks, notes, chords and bars that are locked, and notes outside the region, stay unchanged.
+- **FR-003**: A note whose pitch class steering changes MUST be in the sounding chord or in the scale at its place, and every steered note inside the part's playable range; tracks, notes, chords and bars that are locked, and notes outside the region, stay unchanged.
 - **FR-004**: The preview MUST name the choices and, for every alternative with a change, the measured onsets, average pitch and contour against the replaced notes, and say when a choice was not reached or does not apply.
 - **FR-005**: The choices MUST be part of the stored request, of the preview's fingerprint, of the stored variant job and of the outbound content of the connected-model route. A request without choices MUST be stored byte for byte as before.
 - **FR-006**: Steering with Revise MUST be refused (`ctx.steering`) before anything is stored.
