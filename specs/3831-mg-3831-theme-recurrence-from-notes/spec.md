@@ -15,6 +15,7 @@
 (Answered with documented defaults under the standing rule to resolve reversible choices without asking.)
 
 - Q: How exact must the rhythm of a return be? → A: The distances between note starts keep the theme's proportions, each within a sixteenth of a quarter note after scaling to the played length; one scale factor (as recorded, half or double) for the whole place. Note lengths are not compared.
+- Q: A recorded theme does not keep its rests. Is a longer gap between two starts a mismatch? → A: No, when the note before the gap stops where the theme's note stops; otherwise yes.
 - Q: What does a place at the end of a section that is cut off count as? → A: It is not a place; only whole statements count, so an untagged coincidence of three notes is never a return.
 - Q: Which recorded theme is "named as hook"? → A: The first recorded theme whose name holds the word "hook" in any case; else the first recorded theme of two or more notes.
 - Q: May a mark use one part only? → A: Yes, one part and one bar range; marking again replaces the mark.
@@ -101,9 +102,9 @@ A person imports a MIDI file. It has no themes and no tags. The report says whet
 
 - **FR-001**: The system MUST offer a read-only report of theme and hook recurrence, read from the played notes of every pitched part and independent of theme tags.
 - **FR-002**: For every recorded theme the report MUST list each place where a part plays it: part, first bar, section, the shift in semitones when it is constant, whether the match is exact in semitones or in scale steps, and whether the notes carry the theme's tag.
-- **FR-003**: A place MUST count as a return when its intervals, as played, equal the theme's intervals and the distances between its note starts keep the theme's proportions (each within a sixteenth of a quarter note, at the recorded speed, half or double speed); a constant shift of all pitches MUST NOT change the result.
+- **FR-003**: A place MUST count as a return when its intervals, as played, equal the theme's intervals and the distances between its note starts keep the theme's proportions (each within a sixteenth of a quarter note, at the recorded speed, half or double speed; a longer distance is allowed only as a rest, when the note before it stops in time); a constant shift of all pitches MUST NOT change the result.
 - **FR-004**: For every theme the report MUST give the number of places, the number of sections with a place, and the realised-interval recurrence (sections with a place divided by sections); a tag alone MUST NOT count.
-- **FR-005**: A writer MUST be able to mark the hook by hand as a bar range of one part, to see the mark and to remove it, in the studio window and on the command line. The mark MUST be stored with the song and MUST NOT change any note.
+- **FR-005**: A writer MUST be able to mark the hook by hand as a bar range of one part, to see the mark and to remove it, in the studio window and on the command line. In the window both actions MUST be menu commands, so they work from the keyboard. The mark MUST be stored with the song and MUST NOT change any note.
 - **FR-006**: A mark that names no part, a drum part, an empty range or fewer than three starts MUST be refused with a reason, and nothing MUST change.
 - **FR-007**: The declared hook MUST be the marked notes when a mark exists, else the recorded theme named as hook, else the first recorded theme that is long enough to compare. The report MUST name which of these it used.
 - **FR-008**: For the declared hook the report MUST give: places, sections with a place, recurrence (share of sections), return match (how exactly the best place in each later section repeats it, 0 to 1, mean) and distinctiveness (1 minus the best match in the melody outside the hook's own places). Only the declared hook MUST be counted.
