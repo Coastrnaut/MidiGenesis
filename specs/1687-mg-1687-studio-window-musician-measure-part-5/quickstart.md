@@ -8,3 +8,6 @@
    - P1: the v2 rule ignores the declaration (always 35/36).
    - P2: kick-named tracks are not recognised.
 3. Regenerated goldens: one appended row; v1 values unchanged (composite pin note, seam oracle note).
+
+Results (2026-12-21, slot-3): P1 caught (kick_rule_check: 5 failures, the declared pitch-24 kit and the v2 check
+differed from the twin); P2 caught (2 failures, the kick-named lane was not found); both reverted, the check passes.
