@@ -8,44 +8,45 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all states of each of the three answers listed? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK002 Is it specified for each check of replay validity when it is met, failed and unknown? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the contents of a trace step defined, including fallbacks and repairs? [Completeness, Spec §FR-004]
-- [ ] CHK004 Is it specified which values of an archived version are compared? [Completeness, Spec §US6, §FR-009]
-- [ ] CHK005 Are requirements defined for the manifest when no model request is known? [Completeness, Spec §FR-008]
+- [x] CHK001 Are all states of each of the three answers listed? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK002 Is it specified for each check of replay validity when it is met, failed and unknown? [Completeness, Spec §FR-002]
+- [x] CHK003 Are the contents of a trace step defined, including fallbacks and repairs? [Completeness, Spec §FR-004]
+- [x] CHK004 Is it specified which values of an archived version are compared? [Completeness, Spec §US6, §FR-009]
+- [x] CHK005 Are requirements defined for the manifest when no model request is known? [Completeness, Spec §FR-008]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "invocation reproducibility" limited to what a repeated run can show? [Clarity, Spec §FR-003]
-- [ ] CHK007 Is it said what the seed governs and what it does not, in words a reader can check? [Clarity, Spec §FR-006]
-- [ ] CHK008 Are "different plans" and "different results" defined? [Clarity, Spec §Clarifications]
-- [ ] CHK009 Is "comparable inputs" defined by the values that are held equal? [Clarity, Spec §FR-005]
-- [ ] CHK010 Is the number of seeds of the distribution given with its limits? [Clarity, Spec §FR-010]
+- [x] CHK006 Is "invocation reproducibility" limited to what a repeated run can show? [Clarity, Spec §FR-003]
+- [x] CHK007 Is it said what the seed governs and what it does not, in words a reader can check? [Clarity, Spec §FR-006]
+- [x] CHK008 Are "different plans" and "different results" defined? [Clarity, Spec §Clarifications]
+- [x] CHK009 Is "comparable inputs" defined by the values that are held equal? [Clarity, Spec §FR-005]
+- [x] CHK010 Is the number of seeds of the distribution given with its limits? [Clarity, Spec §FR-010]
 
 ## Requirement Consistency
 
-- [ ] CHK011 Do the output answer and the existing outcome word agree without two meanings? [Consistency, Spec §Clarifications]
-- [ ] CHK012 Is the treatment of a changed build the same in the stories, the checks and the build match? [Consistency, Spec §US1, §FR-002, §FR-011]
-- [ ] CHK013 Do the plan's limits and errors agree with the edge cases of the spec? [Consistency, Contract §New options]
+- [x] CHK011 Do the output answer and the existing outcome word agree without two meanings? [Consistency, Spec §Clarifications]
+- [x] CHK012 Is the treatment of a changed build the same in the stories, the checks and the build match? [Consistency, Spec §US1, §FR-002, §FR-011]
+- [x] CHK013 Do the plan's limits and errors agree with the edge cases of the spec? [Consistency, Contract §New options]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK014 Can each success criterion be decided by one named test? [Measurability, Spec §SC-001..SC-007]
-- [ ] CHK015 Is the completeness of the trace measurable? [Measurability, Spec §SC-002]
+- [x] CHK014 Can each success criterion be decided by one named test? [Measurability, Spec §SC-001..SC-007]
+- [x] CHK015 Is the completeness of the trace measurable? [Measurability, Spec §SC-002]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK016 Are a plan without a song, a version without a recorded build and a foreign archive addressed? [Coverage, Spec §Edge Cases]
-- [ ] CHK017 Is it specified what happens when another plan does not compile? [Coverage, Spec §US4]
-- [ ] CHK018 Are versions that were made after the archive addressed? [Coverage, Spec §Edge Cases]
-- [ ] CHK019 Is it specified what happens when a seed of the distribution does not compile? [Edge Case, Gap]
+- [x] CHK016 Are a plan without a song, a version without a recorded build and a foreign archive addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK017 Is it specified what happens when another plan does not compile? [Coverage, Spec §US4]
+- [x] CHK018 Are versions that were made after the archive addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK019 Is it specified what happens when a seed of the distribution does not compile? [Edge Case, Gap]
 
 ## Non-Functional Requirements and Assumptions
 
-- [ ] CHK020 Are the offline, read-only and unchanged-entry rules stated with an outcome? [Completeness, Spec §FR-012, §SC-007]
-- [ ] CHK021 Is it stated that no prompt text, key or folder path appears in the report? [Privacy, Gap]
-- [ ] CHK022 Is the meaning of "the studio" and the absence of a window view stated? [Assumption, Spec §Assumptions]
+- [x] CHK020 Are the offline, read-only and unchanged-entry rules stated with an outcome? [Completeness, Spec §FR-012, §SC-007]
+- [x] CHK021 Is it stated that no prompt text, key or folder path appears in the report? [Privacy, Gap]
+- [x] CHK022 Is the meaning of "the studio" and the absence of a window view stated? [Assumption, Spec §Assumptions]
 
 ## Notes
 
 - `/speckit-implement` reads the state of this checklist and does not change it.
+- Review 2026-12-21 (implementing agent, asked by the lead's brief to review each item): CHK006, CHK007, CHK011, CHK013, CHK019 and CHK021 failed at first. The spec was changed (FR-003, FR-006, FR-012, edge cases, clarifications) and the contract; they were read again and hold. The other sixteen held as written.

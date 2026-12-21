@@ -23,7 +23,7 @@ Errors: `studio.usage.seeds` (2), `studio.usage.other_plan` (2, too many or too 
 - `seed_distribution`: {conditioned_on_plan_sha256, seeds, distinct_results, notes_min, notes_max, tracks, failed, sampling_spread: "not estimated", note}.
 - `lineage`: see [data-model.md](../data-model.md).
 
-The state of `identities.output` equals the existing `outcome`. The existing `mismatches` list is not repeated.
+The state of `identities.output` follows the existing `outcome`: reproduced = identical, not_reproduced = different, not_compared = not_compared. The existing `mismatches` list is not repeated.
 
 ## Export manifest (`generation_settings.json`)
 
