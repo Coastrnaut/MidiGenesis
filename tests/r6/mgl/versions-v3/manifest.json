@@ -532,6 +532,27 @@
       },
       "revision": "9",
       "seed": 1
+    },
+    {
+      "expect": {
+        "errors": [],
+        "from_version": null,
+        "migrations": [],
+        "notes": {},
+        "outcome": "accepted",
+        "smf_sha256": "0ca79ba3bb80583aad009f95c7418843d16a64496a343a07bfa3f2de9eef847a"
+      },
+      "file": "../versions/docs/r10-example-anchor.mgl",
+      "file_sha256": "b12cc0289f2106c235aeec3d7bf025a3d9789e57c3a7586bbccfb9d0dfe07bc5",
+      "form": "text",
+      "id": "r10-example-anchor",
+      "origin": {
+        "commit": "PENDING",
+        "kind": "example",
+        "path": "docs/mgl/grammar.md"
+      },
+      "revision": "10",
+      "seed": 1
     }
   ],
   "grammar": [
@@ -590,14 +611,22 @@
       "revision": 7,
       "snapshot": "../versions/grammar/mgl-1.r7.grammar.json",
       "snapshot_sha256": "019882a171768e5613094a313329f623967f05b83e908d3520e5dd2bff8f0611"
+    },
+    {
+      "classification": "additive",
+      "commit": "PENDING",
+      "language": "MGL 1",
+      "revision": 8,
+      "snapshot": "../versions/grammar/mgl-1.r8.grammar.json",
+      "snapshot_sha256": "481b61a70b6fe6903729b97dc88f7bd56760e1bfb63a235be0951d6cb28de022"
     }
   ],
-  "grammar_revision": 7,
+  "grammar_revision": 8,
   "major": 1,
   "note": "MG-727 (R6-171) frozen MGL version corpus; contract docs/mgl/grammar/versioning.md. expect blocks are written by `r6_mgl_versions record` and reviewed by hand.",
   "previous": "tests/r6/mgl/versions/manifest.json",
   "reason": "MG-894: section ENERGY scales note velocities, so the recorded smf_sha256 of documents that declare a section ENERGY other than 0.5 changed. Version 1 (tests/r6/mgl/versions/manifest.json) is kept; documents and grammar snapshots are shared with version 1. expect blocks written by `r6_mgl_versions record tests/r6/mgl/versions-v2`.",
   "schema": "mg.mgl.versions/1",
-  "schema_revision": 9,
+  "schema_revision": 10,
   "version": 2
 }
