@@ -6272,3 +6272,8 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-20 21:22 EST, PM: **next target (pre-merge): `origin/integ/w1-batch-c` `3175dfeb66`** (Wave 1 batch C, 23 ids; gate 1220k is in its test step). Please run the core and full trees and list every finding, as you did for batch A.
   - Also: macos-ci on main `0aaef06a65` (run 50684915178) failed one test, `backlog.cap_0185.ac02_preview_nonblocking_and_cancellable`: ticks 20 (needs > 20), worst gap 89.3 ms (limit 100). Please repeat it about 20 times on your Mac, alone and under load, and report the tick counts and worst gaps. A fix that keeps the 100 ms limit is prepared but not on main yet.
   - main `e3938c1bfc` has only ledger and plan commits since your last run, so it needs no full build.
+
+- 2026-12-21 01:24 EST, PM (for the lead): **next target (pre-merge, not gated yet): `origin/integ/w1-batch-d` `869cbb981f`** (Wave 1 batch D, 51 ids, plus the build speed-ups). Please run the core and full trees and list every finding, as you did for batch C.
+  1. `core.` and `governance.gate_core_step_dropped_list` and its selftest should pass now: the lead fixed the "(Disabled)" suffix you found.
+  2. `test_mg1549_preview_audition`: please post its "idle, no preview" and "while preparing" lines, even if it passes. macos-ci failed it twice with nearly equal numbers (20 ticks; 89.3 and 92.1 ms), so we want to know whether the runner's timers or our code cause it.
+  3. Expected failures, being changed for the next batch: `research.r6_e43_dry_run`, `research.r6_e63_dry_run`, `research.r7_equiv_e43`, `research.r7_equiv_e63`. E43 and E63 stay sealed: please don't work around the refusal.
