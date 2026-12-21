@@ -354,7 +354,7 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(fsd_same_call PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
     set_target_properties(fsd_same_call PROPERTIES AUTOMOC ON)
     mg_apply_flags(fsd_same_call)
-    foreach(_fsd IN ITEMS same_call_both_arms:sameCall formatter:formatter plan_feedback:planFeedback strict_options:strictOptions
+    foreach(_fsd IN ITEMS same_call_both_arms:sameCall location:location record:record formatter:formatter plan_feedback:planFeedback strict_options:strictOptions
                           matched_requests:matched planted_negatives:negatives defaults:defaults)
         string(REPLACE ":" ";" _fsd_pair "${_fsd}")
         list(GET _fsd_pair 0 _fsd_name)

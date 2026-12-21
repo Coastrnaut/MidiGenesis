@@ -133,15 +133,15 @@ int checkIssueFormatter() {
     const std::vector<IngestIssue> issues = {{"ingest.track", "/patch/add/1/track", "unknown track"},
                                              {"ingest.pitch", "/patch/add/0/pitch", "pitch outside 0..127"},
                                              {"ingest.pitch", "/patch/add/0/pitch", "a pitch outside the track range"}};
-    const auto lines = formatIngestIssueLines(issues);
+    const auto lines = formatIngestIssueLines(Composition{}, Json(), issues);  // no such entry in the draft: no location
     CHECK(lines.size() == 3 && lines[0] == "ingest.pitch /patch/add/0/pitch: a pitch outside the track range" &&
           lines[1] == "ingest.pitch /patch/add/0/pitch: pitch outside 0..127" && lines[2] == "ingest.track /patch/add/1/track: unknown track");
     std::vector<IngestIssue> many;
     for (int i = 24; i >= 0; --i) many.push_back({"ingest.pitch", "/patch/add/" + std::to_string(100 + i) + "/pitch", "pitch outside 0..127"});
-    const auto cut = formatIngestIssueLines(many);
+    const auto cut = formatIngestIssueLines(Composition{}, Json(), many);
     CHECK(cut.size() == kIssueLineLimit && kIssueLineLimit == 20 && std::is_sorted(cut.begin(), cut.end()));
     CHECK(formatUnparsableDraftLine() == "ingest.json: the draft is not valid JSON");
-    CHECK(issueTextFormatSha256() == "f3e8ba12483a6b170b75f6e3168dacf2eac455d62be4ab7e68e24bb287aee37b");  // frozen
+    CHECK(issueTextFormatSha256() == "87532f2e9ff149623ebb878f73dd3fae1551c0748589a15f4e4200c1ac359ae4");  // frozen
     return 0;
 }
 

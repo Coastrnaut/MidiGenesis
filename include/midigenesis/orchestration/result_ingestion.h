@@ -140,12 +140,19 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
 ai::SemanticValidator roleResultValidator(Composition base, IngestScope scope);
 
 // MG-1144 (FS-D, D1): the one shared issue-text formatter of the fullsong window check, its P+ feedback turn and the
-// window_check_draft tool. Each line is `<code> <path>: <message>`; the lines are stably sorted by code, then path,
-// then message (byte order) and cut to the first kIssueLineLimit. A draft that is not JSON has the single line
+// window_check_draft tool. Each line is `<code> <path>: <message>`, followed by ` (<musical location>)` when the issue is
+// about one note or finding of the draft; the lines are stably sorted by code, then path, then message (byte order) and
+// cut to the first kIssueLineLimit. A draft that is not JSON has the single line
 // formatUnparsableDraftLine(). issueTextFormatSha256() is the lower-case SHA-256 of the formatter's lines for a fixed
 // built-in canonical issue set joined with '\n' (its expected value is frozen in fullsong.fsd_same_call_both_arms).
 inline constexpr std::size_t kIssueLineLimit = 20;
-std::vector<std::string> formatIngestIssueLines(const std::vector<IngestIssue>& issues);
+std::vector<std::string> formatIngestIssueLines(const Composition& base, const Json& draft, const std::vector<IngestIssue>& issues);
+// Where an issue is in the music, e.g. "added note 2: section 0, track Piano, bar 3 beat 2 tick 120" (section as in the
+// window request; bar, beat and note number from 1; tick only off the beat). The privacy layer replaces the line's JSON
+// path with [path] before anything is sent, so this is what tells the model which note is wrong. Parts that are not known
+// are left out and no text of the draft is copied: the track is the song's own name for it. Empty when the issue is not
+// about one entry of the draft.
+std::string issueLocation(const Composition& base, const Json& draft, const IngestIssue& issue);
 std::string formatUnparsableDraftLine();
 std::string issueTextFormatSha256();
 

@@ -3704,7 +3704,7 @@ constexpr int kScoreSectionsBehaviourVersion = 1;
 constexpr int kScoreNotesBehaviourVersion = 1;
 constexpr int kScoreHarmonyBehaviourVersion = 1;
 constexpr int kScoreMotifsBehaviourVersion = 1;
-constexpr int kWindowCheckDraftBehaviourVersion = 2;  // MG-1144: issue lines in the shared sorted order (FR-011 exception)
+constexpr int kWindowCheckDraftBehaviourVersion = 2;  // MG-1144: shared issue lines, sorted and with the musical location (FR-011 exception)
 // MG-1144 (FR-008): `metric` false = window_check_draft without its metric part (`--check-draft-metric no`).
 std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::shared_ptr<const Composition> base, const orch::StudyWindow& w,
                                         const orch::IngestScope& scope, bool metric = true) {
@@ -3878,7 +3878,7 @@ std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::
                          j["accepted"] = r.ok();
                          j["outcome"] = std::string(orch::ingestOutcomeName(r.outcome));
                          Json is = Json::array();
-                         for (const auto& line : orch::formatIngestIssueLines(r.issues)) is.push(Json(line));  // MG-1144 D1: shared order
+                         for (const auto& line : orch::formatIngestIssueLines(*base, parsed.value(), r.issues)) is.push(Json(line));  // MG-1144 D1: shared order
                          j["issues"] = is;
                          if (!metric) return toolJson(j);  // MG-1144: accepted, outcome and issues only
                          j["notes_added"] = static_cast<std::int64_t>(r.patch.add.size());
@@ -4906,7 +4906,7 @@ Json studyBriefRecord(const StudyBrief& b) {
     return j;
 }
 
-// MG-1144 (contracts/result-fsd.md): the fsd block of result.json, study mode only. Fixed validator text, codes, counts,
+// MG-1144 (contracts/result-fsd.md): the fsd block of result.json, study mode only. Validator lines, codes, counts,
 // hashes and the quoted constants only (FR-013).
 Json fsdRecord(const FullsongOptions& fo, const orch::FullSongReport* rep) {
     Json f = Json::object();
@@ -4927,6 +4927,16 @@ Json fsdRecord(const FullsongOptions& fo, const orch::FullSongReport* rep) {
             j["drafts"] = w.drafts;
             j["validation_calls"] = w.validationCalls;
             j["issues_total"] = static_cast<std::int64_t>(w.issuesTotal);
+            Json checks = Json::array();
+            for (const auto& c : w.checks) {
+                Json x = Json::object();
+                x["outcome"] = c.outcome;
+                Json is = Json::array();
+                for (const auto& line : c.lines) is.push(Json(line));
+                x["issues"] = is;
+                checks.push(x);
+            }
+            j["checks"] = checks;
             ws.push(j);
         }
     f["windows"] = ws;

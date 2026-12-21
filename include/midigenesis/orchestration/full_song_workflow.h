@@ -87,11 +87,17 @@ struct DraftCheck {
 // The shared check: parse, then ingestRoleResultJson on the window's base snapshot and scope.
 DraftCheck checkWindowDraft(const Composition& base, const IngestScope& scope, const std::string& text);
 // MG-1144: per window, drafts received and validation calls made (always equal); native windows have 0/0.
+// One validation call as the run record keeps it: accepted, summarized or quarantined, and the shared issue lines.
+struct DraftRecord {
+    std::string outcome;
+    std::vector<std::string> lines;
+};
 struct FsdWindowCounts {
     std::string key;
     bool native = true;
     int drafts = 0, validationCalls = 0;
     std::size_t issuesTotal = 0;  // summed full issue counts of the window's drafts
+    std::vector<DraftRecord> checks;  // one per draft, in order
 };
 
 struct FullSongOptions {
@@ -161,6 +167,7 @@ struct WindowReport {
     NotePatch patch;  // of the answer (or engine result) that passed the checks
     int drafts = 0, validationCalls = 0;  // MG-1144: each job writes only its own record
     std::size_t issuesTotal = 0;
+    std::vector<DraftRecord> checks;
     JobOutcome outcome = JobOutcome::Failed;
     std::string errorCode;
 };

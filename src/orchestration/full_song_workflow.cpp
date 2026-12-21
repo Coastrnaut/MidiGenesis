@@ -54,7 +54,7 @@ DraftCheck checkWindowDraft(const Composition& base, const IngestScope& scope, c
     const IngestResult r = ingestRoleResultJson(base, scope, c.value);
     c.accepted = r.ok();
     c.outcome = r.outcome;
-    c.lines = formatIngestIssueLines(r.issues);
+    c.lines = formatIngestIssueLines(base, c.value, r.issues);
     c.issuesTotal = r.issues.size();
     for (const auto& i : r.issues) c.codes.push_back(i.code);
     if (c.accepted) c.patch = r.patch;
@@ -533,6 +533,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 ++record->drafts;
                                 ++record->validationCalls;
                                 record->issuesTotal += c.issuesTotal;
+                                record->checks.push_back({std::string(ingestOutcomeName(c.outcome)), c.lines});
                                 if (options.onDraftChecked) options.onDraftChecked(w, c);
                                 return c;
                             };
@@ -728,7 +729,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     report.repairTurns = repairs.load();
     for (const auto& w : windows) {
         const WindowReport& r = records[w.key];
-        report.fsdWindows.push_back({w.key, !r.provider, r.drafts, r.validationCalls, r.issuesTotal});  // MG-1144
+        report.fsdWindows.push_back({w.key, !r.provider, r.drafts, r.validationCalls, r.issuesTotal, r.checks});  // MG-1144
         report.windows.push_back(std::move(records[w.key]));
     }
     return report;
