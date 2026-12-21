@@ -109,8 +109,9 @@ fail.
 - Create sends no song notes (only the sentence and the brief): no question.
 - The confirmation record cannot be written (disk full, folder read-only): the send is refused with
   `send.rights_record_failed` and nothing is sent.
-- The route is stopped or busy: the existing refusals come first; the rights question is not shown for a send that
-  cannot happen.
+- The panel is busy (a send is running) or has no prepared request: Send is not available, so no question is shown. A
+  route that is stopped refuses after the question with its own existing code; nothing is sent and the route writes no
+  confirmation record (the record is written only once the transport check passed, FR-004).
 - The rights question is answered Yes but the route's cloud consent question is then declined, or the Claude Code
   preview is closed: nothing is sent and no call record is opened; on the Claude API route no confirmation record is
   written either (it is written after consent); on the Claude Code route the confirmation record stays, naming the
