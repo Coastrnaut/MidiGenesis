@@ -72,6 +72,7 @@ struct LabBrief {
     std::vector<LabTarget> targets;  // expanded (calibrated entries become one target per metric)
     LabSpace space;
     int budget = 64;
+    std::string factor;  // MG-2138 (optional): the strategy parameter that the hypothesis is about
 };
 
 enum class CandidateStatus { Valid, Refused, Invalid, Unstable };
@@ -99,6 +100,10 @@ struct LabCandidate {
     // class, rank and front then within the class); empty otherwise (one ranking).
     std::string rankClass;
     bool insideAll = false;
+    // MG-2138: later valid candidates that differ only in the seed and have the same fingerprint. They are not measured,
+    // ranked or listed; this candidate stands for them.
+    struct SkippedSeed { std::string id; std::uint64_t seed = 0; };
+    std::vector<SkippedSeed> sameNotes;
 };
 
 struct LabReport {
@@ -125,6 +130,16 @@ struct LabReport {
     std::map<std::string, std::optional<bool>> seedSensitivity;  // MG-1262: per strategy; nullopt = unknown
     struct ScopeWarning { std::string metric, origin, scope; TrackRole role = TrackRole::Lead; };
     std::vector<ScopeWarning> scopeWarnings;  // MG-1272
+    // MG-2138: skipped seed duplicates. combinations = evaluated + duplicates + notEvaluated.
+    std::size_t duplicates = 0;
+    // MG-2138: a band that gives every valid candidate with a known value (two or more) the same score.
+    struct BandWarning { std::string metric; double low = 0.0, high = 1.0; std::size_t candidates = 0; double score = 0.0; };
+    std::vector<BandWarning> bandWarnings;
+    // MG-2138: set when the brief names a factor that no strategy has ("not_a_parameter") or that has one value only in
+    // the valid candidates of every strategy ("unvaried").
+    struct FactorWarning { std::string factor, reason; };
+    std::optional<FactorWarning> factorWarning;
+    // The candidate with this id; the id of a skipped duplicate gives the candidate that stands for it. Null if unknown.
     const LabCandidate* candidate(const std::string& id) const;
 };
 

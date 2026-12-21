@@ -23,7 +23,12 @@ Warning: `rhythm.onset_entropy` uses a whole-piece band (calibrated:electronic, 
 
 | Strategies | Combinations | Evaluated | Not evaluated (budget) | Valid | Refused | Invalid | Unstable |
 |---|---|---|---|---|---|---|---|
-| 13 | 40 | 40 | 0 | 40 | 0 | 0 | 0 |
+| 13 | 40 | 38 | 0 | 38 | 0 | 0 | 0 |
+
+Skipped duplicates: 2 (same strategy and values, another seed, the same notes; listed once)
+
+- c03_drums_electronic-024 `euclid_drum_layers` seed 1 stands for seed 2
+- c03_drums_electronic-026 `euclid_drum_layers` seed 1 stands for seed 2
 
 Seed-insensitive strategies (seeds 1 and 2 give the same notes with default parameters): `euclid_drum_layers`
 

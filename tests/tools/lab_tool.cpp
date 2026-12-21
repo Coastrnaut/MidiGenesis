@@ -9,6 +9,9 @@
 //   lab_tool raw-semitones ROOT               CTest catalog.lab_raw_semitones: raw semitones beside the band (MG-1265)
 //   lab_tool band-scope ROOT                  CTest catalog.lab_band_scope: whole-piece band scope warning (MG-1272)
 //   lab_tool role-guard ROOT                  CTest backlog.cap_0510b.ac01_role_guarded_diverse_shortlist (MG-2132)
+//   lab_tool seed-duplicates ROOT             CTest backlog.cap_0512.ac02_skip_duplicate_fingerprint_lab_candi (MG-2138)
+//   lab_tool band-warning                     CTest backlog.cap_0512.ac03_warn_when_band_do_not_separate_candi (MG-2138)
+//   lab_tool factor-warning                   CTest backlog.cap_0512.ac04_warn_when_hypothesis_factor_not_vari (MG-2138)
 // Exit 0 ok, 1 check failure, 2 usage, 3 I/O.
 #include "mg_test_main.h"
 #include <algorithm>
@@ -481,7 +484,8 @@ std::vector<std::string> noEffectProblems(const LabReport& r) {
     const std::string pre = r.brief + "-";
     auto flag = [&](const std::string& id) { const LabCandidate* c = r.candidate(pre + id); return c ? c->noEffectOf : std::string("(missing)"); };
     if (flag("002") != pre + "000") p.push_back(pre + "002 not flagged no_effect against " + pre + "000");
-    if (flag("003") != pre + "001") p.push_back(pre + "003 not flagged no_effect against " + pre + "001");
+    const LabCandidate* second = r.candidate(pre + "001");  // MG-2138: the listed candidate when seed 2 gave the same notes
+    if (!second || flag("003") != second->id) p.push_back(pre + "003 not flagged no_effect against " + pre + "001");
     std::size_t n = 0;
     for (const auto& c : r.candidates) {
         if (c.noEffectOf.empty()) continue;
@@ -796,6 +800,118 @@ int cmdRoleGuard(int argc, char** argv) {
     }
     return finish("role-guard", problems, std::to_string(cycles) + " cycles checked, " + std::to_string(refused) + "/3 planted reports refused, 0 problems");
 }
+
+// ---------------- MG-2138: seed duplicates, band and factor warnings ----------------
+// Three small strategies: one that ignores its seed, one that uses it, one whose notes follow a parameter.
+GeneratorRegistry guardRegistry() {
+    GeneratorRegistry reg;
+    StrategyInfo base;
+    base.name = "lab guard"; base.category = "labguard"; base.roles = {TrackRole::Lead}; base.description = "guard"; base.provenance = "guard fixture (MG-2138)";
+    const auto note = [](int start, int pitch) { Note n; n.start = start; n.duration = 480; n.pitch = pitch; n.velocity = 90; return n; };
+    StrategyInfo fixed = base, seeded = base, shaped = base;
+    fixed.id = "guard_fixed"; seeded.id = "guard_seeded"; shaped.id = "guard_shaped";
+    ParamSpec width;
+    width.name = "width"; width.min = 0; width.max = 24; width.def = 12;
+    shaped.params = {width};
+    reg.add(fixed, [note](const StrategyInput&, RandomStream&) { return Result<std::vector<Note>>(std::vector<Note>{note(0, 62), note(480, 69)}); });
+    reg.add(seeded, [note](const StrategyInput&, RandomStream& rs) {
+        std::vector<Note> notes{note(0, 62)};
+        for (int i = 1; i < 6; ++i) notes.push_back(note(i * 480, 60 + static_cast<int>(rs.next() % 12)));
+        return Result<std::vector<Note>>(notes);
+    });
+    reg.add(shaped, [note](const StrategyInput& in, RandomStream&) {
+        return Result<std::vector<Note>>(std::vector<Note>{note(0, 60), note(480, 60 + static_cast<int>(in.params.at("width")))});
+    });
+    return reg;
+}
+Result<LabReport> guardCycle(const std::string& strategies, const std::string& band, const std::string& rest) {
+    static const GeneratorRegistry reg = guardRegistry();
+    auto b = parseLabBriefText(R"({"schema":"midigenesis.lab.brief","version":1,"id":"t","question":"q","hypothesis":"h","author":"a","seed":1,"targets":[{"metric":"pitch.range_semitones",)" +
+                               band + R"(}],"space":{"strategies":[)" + strategies + "]," + rest + "}");
+    if (!b) return Result<LabReport>(b.error());
+    return runLabCycle(b.value(), reg);
+}
+
+// Independent reading of the report text: two listed valid candidates that differ only in the seed with one fingerprint.
+std::vector<std::string> duplicatePairs(const Json& report) {
+    std::vector<std::string> p;
+    std::map<std::string, std::string> seen;
+    for (const auto& c : report["candidates"].asArray()) {
+        if (c["status"].asString() != "valid") continue;
+        const std::string key = c["strategy"].asString() + " " + c["role"].asString() + " " + c["params"].dump() + " " + c["fingerprint"].asString();
+        if (!seen.emplace(key, c["id"].asString()).second) p.push_back(c["id"].asString() + " repeats " + seen[key]);
+    }
+    return p;
+}
+int cmdSeedDuplicates(int argc, char** argv) {
+    if (argc != 3) return 2;
+    std::vector<std::string> problems;
+    auto r = guardCycle(R"("guard_fixed","guard_seeded")", R"("low":0.1,"high":0.6)", R"("seeds":[1,2,3]},"budget":8)");
+    if (!r) { std::printf("FAIL guard cycle: %s\n", r.error().message.c_str()); return 1; }
+    const LabReport& rep = r.value();
+    const Json report = labReportJson(rep);
+    for (const auto& d : duplicatePairs(report)) problems.push_back("listed per seed: " + d);
+    if (rep.combinations != 6 || rep.evaluated != 4 || rep.duplicates != 2 || rep.valid != 4 || rep.candidates.size() != 4)
+        problems.push_back("the counts are not 6 combinations, 4 evaluated, 2 duplicates");
+    if (report["candidates"].asArray().front()["sameNotesSeeds"].dump() != "[2,3]") problems.push_back("the listed candidate does not name seeds 2 and 3");
+    if (rep.candidate("t-001") != &rep.candidates.front() || rep.candidate("t-002") != &rep.candidates.front())
+        problems.push_back("the id of a skipped duplicate does not lead to the listed candidate");
+    if (!rep.candidate("t-003") || rep.candidate("t-003")->strategy != "guard_seeded" || rep.candidate("t-003")->id != "t-003")
+        problems.push_back("the ids after a skipped duplicate changed");
+    if (labReportMarkdown(rep).find("Skipped duplicates: 2 ") == std::string::npos) problems.push_back("the readable report does not count the duplicates");
+    // Planted: the duplicate listed once more must be found.
+    LabReport planted = rep;
+    planted.candidates.push_back(planted.candidates.front());
+    planted.candidates.back().id = "t-001";
+    planted.candidates.back().seed = 2;
+    if (duplicatePairs(labReportJson(planted)).size() != 1) problems.push_back("a planted duplicate per seed was not refused");
+    std::size_t cycles = 0;
+    for (const auto& [name, j] : committedReports(pathFromUtf8(argv[2]))) {
+        ++cycles;
+        for (const auto& d : duplicatePairs(j)) problems.push_back(name + ": listed per seed: " + d);
+    }
+    if (cycles == 0) problems.push_back("no recorded cycle was read");
+    return finish("seed-duplicates", problems, std::to_string(cycles) + " recorded cycles without a duplicate per seed, planted duplicate refused");
+}
+
+int cmdBandWarning() {
+    std::vector<std::string> problems;
+    const std::string space = R"("seeds":[1],"samples":4},"budget":8)", text = "does not separate the candidates";
+    auto blunt = guardCycle(R"("guard_shaped","guard_seeded")", R"("low":0.0,"high":1.0)", space);
+    if (!blunt || blunt.value().bandWarnings.size() != 1 || blunt.value().bandWarnings.front().metric != "pitch.range_semitones" ||
+        blunt.value().bandWarnings.front().candidates != blunt.value().valid || labReportMarkdown(blunt.value()).find(text) == std::string::npos ||
+        labReportJson(blunt.value())["bandWarnings"].size() != 1)
+        problems.push_back("no warning for a band that holds every candidate");
+    auto sharp = guardCycle(R"("guard_shaped","guard_seeded")", R"("low":0.1,"high":0.15)", space);
+    if (!sharp || !sharp.value().bandWarnings.empty() || labReportMarkdown(sharp.value()).find(text) != std::string::npos ||
+        labReportJson(sharp.value()).contains("bandWarnings"))
+        problems.push_back("a warning for a band that separates the candidates");
+    auto single = guardCycle(R"("guard_fixed")", R"("low":0.0,"high":1.0)", R"("seeds":[1]},"budget":8)");
+    if (!single || single.value().valid != 1 || !single.value().bandWarnings.empty()) problems.push_back("a warning for one candidate");
+    return finish("band-warning", problems, "shown for the band that holds all, silent for a separating band and for one candidate");
+}
+
+int cmdFactorWarning() {
+    std::vector<std::string> problems;
+    const std::string band = R"("low":0.1,"high":0.6)", factor = R"(,"factor":"width")", text = "the factor of the hypothesis, `width`,";
+    const auto reasonOf = [](const Result<LabReport>& r) {
+        if (!r) return "error " + r.error().message;
+        return r.value().factorWarning ? r.value().factorWarning->reason : std::string("none");
+    };
+    auto unvaried = guardCycle(R"("guard_shaped")", band, R"("seeds":[1,2]},"budget":8)" + factor);
+    if (reasonOf(unvaried) != "unvaried" || labReportMarkdown(unvaried.value()).find(text) == std::string::npos ||
+        labReportJson(unvaried.value())["factorWarning"]["factor"].asString() != "width")
+        problems.push_back("no warning for a factor with one value: " + reasonOf(unvaried));
+    auto unknown = guardCycle(R"("guard_fixed")", band, R"("seeds":[1]},"budget":8)" + factor);
+    if (reasonOf(unknown) != "not_a_parameter") problems.push_back("no warning for a factor that no strategy has: " + reasonOf(unknown));
+    auto varied = guardCycle(R"("guard_shaped")", band, R"("seeds":[1],"samples":4},"budget":8)" + factor);
+    if (reasonOf(varied) != "none" || labReportMarkdown(varied.value()).find(text) != std::string::npos) problems.push_back("a warning for a varied factor: " + reasonOf(varied));
+    auto unnamed = guardCycle(R"("guard_shaped")", band, R"("seeds":[1]},"budget":8)");
+    if (reasonOf(unnamed) != "none") problems.push_back("a warning without a named factor: " + reasonOf(unnamed));
+    auto bad = guardCycle(R"("guard_shaped")", band, R"("seeds":[1]},"budget":8,"factor":"Not a name")");
+    if (bad || bad.error().code != "lab.bad_brief") problems.push_back("a malformed factor is accepted");
+    return finish("factor-warning", problems, "shown for an unvaried and an unknown factor, silent for a varied one and without a factor");
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(lab_tool, int argc, char** argv) {
@@ -812,6 +928,9 @@ MG_TEST_MAIN_ARGS(lab_tool, int argc, char** argv) {
         if (cmd == "raw-semitones") return cmdRawSemitones(argc, argv);
         if (cmd == "band-scope") return cmdBandScope(argc, argv);
         if (cmd == "role-guard") return cmdRoleGuard(argc, argv);
+        if (cmd == "seed-duplicates") return cmdSeedDuplicates(argc, argv);
+        if (cmd == "band-warning") return cmdBandWarning();
+        if (cmd == "factor-warning") return cmdFactorWarning();
     } catch (const std::exception& e) {
         std::fprintf(stderr, "error: %s\n", e.what());
         return 1;

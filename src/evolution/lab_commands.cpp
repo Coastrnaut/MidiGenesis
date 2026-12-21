@@ -490,6 +490,54 @@ Result<Json> rank(const std::vector<std::pair<std::string, Composition>>& candid
     return rank(candidates, ranker, objectives, RankPresentation{});
 }
 
+Result<Json> resolveRanks(const Json& saved, const std::string& ranker, const Json& members, const Json& excluded) {
+    const auto refuse = [](const std::string& why) { return Result<Json>::fail("lab.rank_result", "the saved ranking cannot be resolved: " + why); };
+    const Json& result = saved.contains("result") ? saved["result"] : saved;
+    const Json& order = result["ranking"]["order"];
+    const Json& pool = result["pool"]["members"];
+    if (!order.isArray() || order.size() == 0 || !pool.isArray()) return refuse("it is not an answer of lab rank (no ranking.order or pool.members)");
+    if (result["ranker"].asString() != ranker)
+        return refuse("it was made with --ranker " + result["ranker"].asString() + ", not " + ranker);
+    const auto find = [](const Json& rows, const std::string& id) -> const Json* {
+        for (const auto& row : rows.asArray())
+            if (row["id"].asString() == id) return &row;
+        return nullptr;
+    };
+    std::set<std::string> ids;
+    std::set<std::int64_t> ranks;
+    Json rows = Json::array();
+    std::int64_t stale = 0;
+    for (const auto& ranked : order.asArray()) {
+        const std::string id = ranked["id"].asString();
+        if (id.empty() || !ranked["rank"].isInt()) return refuse("a row has no id or no rank");
+        if (!ids.insert(id).second) return refuse("candidate '" + id + "' has two ranks");
+        if (!ranks.insert(ranked["rank"].asInt()).second) return refuse("rank " + std::to_string(ranked["rank"].asInt()) + " is given twice");
+        const Json* then = find(pool, id);
+        if (!then) return refuse("candidate '" + id + "' is not in its pool list");
+        const Json* now = find(members, id);
+        std::string reason;
+        if (!now) reason = find(excluded, id) ? "does_not_compile" : "not_in_pool";
+        else if ((*now)["sha256"] != (*then)["sha256"]) reason = "song_changed";
+        else if ((*now)["seed"] != (*then)["seed"]) reason = "seed_changed";
+        Json row = Json::object();
+        row["rank"] = ranked["rank"];
+        row["id"] = id;
+        row["state"] = std::string(reason.empty() ? "current" : "stale");
+        if (reason.empty()) {
+            for (const char* key : {"file", "seed", "sha256"}) row[key] = (*now)[key];
+        } else {
+            row["reason"] = reason;
+            ++stale;
+        }
+        rows.push(row);
+    }
+    Json j = Json::object();
+    j["ranker"] = ranker;
+    j["resolved"] = rows;
+    j["stale"] = stale;
+    return j;
+}
+
 Result<Json> rank(const std::vector<std::pair<std::string, Composition>>& candidates, const std::string& ranker, const std::string& objectives,
                   const RankPresentation& presentation) {
     auto kind = analysis::rankerFromName(ranker);

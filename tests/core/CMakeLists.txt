@@ -961,6 +961,22 @@ add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_chec
 add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/README.md")
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
+# MG-2137: a renamed field in a lab output fails the contract of the analysis that reads it (in process, Qt-free).
+mg_test_program(mg_core_tests lab_output_contract_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_output_contract_check.cpp)
+target_link_libraries(lab_output_contract_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(lab_output_contract_check)
+add_test(NAME backlog.cap_0511d.ac01_contract_test_refuses_renamed_field
+         COMMAND mg_core_tests lab_output_contract_check "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/lab_output_contract")
+set_tests_properties(backlog.cap_0511d.ac01_contract_test_refuses_renamed_field PROPERTIES
+    PASS_REGULAR_EXPRESSION "lab_output_contract_check: OK" TIMEOUT 300)
+# MG-2138 (CAP-0512 AC-1): each rank of a saved lab ranking resolves to one validated candidate; stale ranks are flagged.
+mg_test_program(mg_core_tests lab_rank_resolve_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_rank_resolve_check.cpp)
+target_link_libraries(lab_rank_resolve_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(lab_rank_resolve_check)
+add_test(NAME backlog.cap_0512.ac01_resolve_ranked_item_unique_candidate
+         COMMAND mg_core_tests lab_rank_resolve_check "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/lab_rank_resolve")
+set_tests_properties(backlog.cap_0512.ac01_resolve_ranked_item_unique_candidate PROPERTIES
+    PASS_REGULAR_EXPRESSION "lab_rank_resolve_check: OK" TIMEOUT 300)
 # MG-691: `studio export` (byte identity with the studio export of a revision, export manifest) and `studio
 # album ...` (album store, palette and order results, album export) in process on an in-memory persistent host (Qt-free,
 # every preset; sources and README in tests/cli/studio/album_export).

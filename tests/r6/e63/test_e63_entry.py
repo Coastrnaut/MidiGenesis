@@ -7,9 +7,12 @@ committed held-out and tuning prompts and a synthetic stand-in folder of 30 brie
 oracle analysis and the step list on two runner contexts with the same simulated studio (tests/r6/runner/entry_sim.py)
 and must give the same result, run files, exclusions, checks and call log. Planted recorded failure paths (the five
 MG-909 refusals, a missing required key), describe census, override refusals, result check and the source check. S: the
-bounded dry run of the old test (two prompts per source, one seed, a synthetic stand-in holdout unsealed in the MG-776
-layout) through the repository's runner with the slot's binaries, old (oracle text with the old line edits, the oracle
-E57 beside it) vs new (test overrides), compared with `mg_evidence equiv compare` and byte for byte. Condition 9: the
+repository's runner with the slot's binaries on two planted roots (a synthetic stand-in holdout unsealed in the MG-776
+layout), old (oracle text with the old line edits, the oracle E57 beside it) and new (test overrides): E63 is sealed in
+mg_evidence itself (MG-2084 amendment 001), so both sides must be refused with exit 7, evidence.refused.sealed, and
+nothing written, while an entry that is not sealed passes the guard in the same root. No test runs E43 or E63 end to end
+any more; if the owner ever unseals them, the full dry runs and the old-versus-new comparison of S (in Git at 33cdfd01a0)
+must be restored and must pass before any registered run. Condition 9: the
 keys the analysis reads, on real captures (tests/evidence/entries/e63/real). Never registered, never a sealed brief.
 """
 import importlib.util
@@ -194,7 +197,13 @@ def describe_cases(c, dev_bin, oracle, work):
              "result check: a registered result with overrides rejected")
 
 
-def s_equivalence(c, dev_bin, oracle_text, oracle_e57_text, work):
+def refused_as_sealed(r) -> bool:
+    """The exact refusal of a sealed entry (MG-2084): exit 7 and evidence.refused.sealed, not just any failure."""
+    env = json.loads(r.stdout) if r.stdout.strip().startswith("{") else {}
+    return r.returncode == 7 and (env.get("error") or {}).get("code") == "evidence.refused.sealed"
+
+
+def s_refused(c, dev_bin, oracle_text, oracle_e57_text):
     import freeze
     import standin as SI
     text = oracle_text
@@ -208,37 +217,23 @@ def s_equivalence(c, dev_bin, oracle_text, oracle_e57_text, work):
                                        "claim_table_rules": {"path": freeze.RULES, "sha256": None}})}
     base.update({rel: None for rel in OLD.FILES})
     standin = {rel: t.encode("utf-8") for rel, t in OLD.brief_files().items() if re.search(r"brief-0[12]\.", rel)}
-    runs = {}
+    sealed_list = "docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json"
     for side, extra in (("old", {E63: text, "scripts/experiments/e57/analysis.py": oracle_e57_text}),
                         ("new", {"scripts/experiments/e63/test-overrides.json": json.dumps(BOUND)})):
         with EP.EntryRoot("E63", dict(base, **extra)) as p:
             SI.plant_unsealed(p.root, standin)
-            r, res = p.run(dev_bin=dev_bin)
-            c.expect(res is not None and res.get("outcome") in ("support", "null", "contrary"),
-                     f"S {side}: an outcome on the stand-in holdout {res and res.get('outcome')} "
-                     f"{res and res.get('reason')} {r.stderr[-600:]}")
-            shutil.copytree(p.out, work / side)
-            evidence = "".join(f.read_text(encoding="utf-8", errors="replace") for f in (work / side).rglob("*")
-                               if f.is_file() and f.suffix in (".json", ".jsonl"))
-            c.expect(OLD.MARKER not in "".join((work / side / n).read_text(encoding="utf-8") for n in
-                                               ("result.json", "prompts.json", "derangement.json")) and
-                     str(p.tmp) not in evidence,
-                     f"S {side}: briefs by id only in the analysis' files; no absolute path in the evidence")
-            if side == "new":
-                c.expect(OLD.MARKER not in (work / side / "steps.json").read_text(encoding="utf-8"),
-                         "S new: steps.json holds no sealed brief text")
-            runs[side] = res or {}
-    old, new = work / "old", work / "new"
-    code, env = tool(dev_bin, "equiv", "compare", old, new, "--class", "S", "--exclude", "overrides",
-                     "--exclude", "scripts_r6_sha256", "--out", work / "comparison.json")
-    res = (env or {}).get("result") or {}
-    c.expect(code == 0 and res.get("verdict") == "identical" and res["counts"]["different"] == 0,
-             f"S: equiv compare identical, 0 different fields: exit {code} {json.dumps(res)[:1500]}")
-    for name in ("prompts.json", "derangement.json"):
-        c.expect((old / name).read_bytes() == (new / name).read_bytes(), f"S: {name} byte-identical")
-    diff = RX.call_log_difference(RX.read_listing(old / RX.RECORDED_INDEX), RX.read_listing(new / RX.RECORDED_INDEX))
-    c.expect(diff is None, f"S: the same studio calls in the same order: {diff}")
-    c.expect(runs["new"].get("overrides") == BOUND and "overrides" not in runs["old"], "S: overrides in the new result only")
+            c.expect((p.root / sealed_list).read_bytes() == (EP.REPO / sealed_list).read_bytes(),
+                     f"S {side}: the planted root holds the committed sealed list")
+            r, res = p.run("--json", dev_bin=dev_bin)
+            c.expect(refused_as_sealed(r), f"S {side}: refused with exit 7 and evidence.refused.sealed: exit "
+                                           f"{r.returncode} {r.stdout[-600:]} {r.stderr[-600:]}")
+            c.expect(res is None and not p.out.exists() and not (p.root / "out").exists(),
+                     f"S {side}: nothing written: no E-63 output folder and no out folder")
+            p.eid = "E01"  # control: an entry that is not sealed passes the guard and stops at the next step
+            r, _ = p.run("--json", dev_bin=dev_bin)
+            c.expect(not refused_as_sealed(r) and r.returncode == 2 and
+                     json.loads(r.stdout)["error"]["code"] == "evidence.usage.entry",
+                     f"S {side}: E01 is not refused in the same root: exit {r.returncode} {r.stdout[-600:]}")
 
 
 def real_checks(c):
@@ -278,14 +273,13 @@ def main(argv=None) -> int:
     oracle, new = load(oracle_path, "e63_oracle"), load(EP.REPO / E63, "e63_steps")
     with tempfile.TemporaryDirectory(prefix="r7-e63-") as tmp:
         work = Path(tmp)
-        for sub in ("d", "p", "s"):
+        for sub in ("d", "p"):
             (work / sub).mkdir()
         describe_cases(c, a.dev_bin, oracle, work / "d")
         keep = p_cases(c, oracle, new, a.dev_bin, work / "p")
         if keep is not None:
             planted_failures(c, a.dev_bin, keep)
-        s_equivalence(c, a.dev_bin, oracle_text, (oracle_path.parents[1] / "e57" / "analysis.py").read_text(
-            encoding="utf-8"), work / "s")
+        s_refused(c, a.dev_bin, oracle_text, (oracle_path.parents[1] / "e57" / "analysis.py").read_text(encoding="utf-8"))
     return c.done()
 
 
