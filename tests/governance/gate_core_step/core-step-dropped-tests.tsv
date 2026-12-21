@@ -301,6 +301,7 @@ backlog.r8_332.ac01_validation_and_compiler_codes_separate	same test, same sourc
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac02	same test, same sources, runs in test-release	yes
+backlog.r8_523.ac01	same test, same sources, runs in test-release	yes
 benchmark.comparative_reduced	same test, same sources, runs in test-release	yes
 benchmark.comparative_report	same test, same sources, runs in test-release	yes
 benchmark.round1_baseline	same test, same sources, runs in test-release	yes
