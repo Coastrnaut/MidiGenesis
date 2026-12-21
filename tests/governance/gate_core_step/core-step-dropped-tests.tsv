@@ -597,6 +597,7 @@ cli.midi_export_reserved_lane	same test, same sources, runs in test-release	yes
 cli.midi_export_usage	same test, same sources, runs in test-release	yes
 cli.missing_file	same test, same sources, runs in test-release	yes
 cli.morph_score_batch	same test, same sources, runs in test-release	yes
+cli.morph_score_deep	same test, same sources, runs in test-release	yes
 cli.nollm	same test, same sources, runs in test-release	yes
 cli.occurrence_lock	same test, same sources, runs in test-release	yes
 cli.occurrence_lock_review	same test, same sources, runs in test-release	yes

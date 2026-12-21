@@ -51,7 +51,7 @@ if(NOT WIN32 OR MG_EXPERIMENT_PYTHON)
         TESTS core.experiment_contract core.experiment_entry_points core.review_stdio_parity cli.score_audit cli.term_explanation core.experiment_card
               core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register cli.chart_accept cli.events
               cli.industrial_profile cli.occurrence_lock_review cli.chart_velocity_official cli.chart_score_batch
-              cli.morph_score_batch cli.sound_parity cli.industrial_keymap)
+              cli.morph_score_batch cli.morph_score_deep cli.sound_parity cli.industrial_keymap)
 endif()
 # cli.experiment_atomic_bundles is the same kind of test, but tests/cli/regress_cases.txt names it as a product regression
 # guard ("windows: cli.experiment_atomic_bundles", MG-3681), and a guard carries no windows_only label. So it is listed
