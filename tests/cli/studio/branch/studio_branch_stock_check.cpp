@@ -299,9 +299,12 @@ std::string show(const Facts& f) {
 // Pinned after the first run on the stock song (a change is a deliberate version change, recorded with it).
 // {envelope hash, score hash} of the heads after merge, promote and restore.
 const char* const kPinned[3][2] = {
-    {"", ""},
-    {"", ""},
-    {"", ""},
+    {"c3840ea4b2d6b3e464bd516571c38e18a82160829c920a3cba5acea673fb3336",
+     "48403d5afad53b97a2129952951cc1eeb48daf648fc15e4f8c16920bbf9e7d9b"},
+    {"5fd03eacf5babd9149515a3672cbc26ced82f25218248e09fc00b7d81b4948d7",
+     "7565ec958675b3c5a2276a7900bfa7ca9a0e3b7000721d2a4704c3b881266795"},
+    {"dbfc67d061f18746975e2ceeddc431d0dc5495cb6e627c7ee5c5315764f7c7b4",
+     "9953009c098d8a25581ac07fbc0e432c1b1b447f69c5729c8161ab1e37a061cd"},
 };
 
 // The same setup on any copy: idea and main change different notes; a candidate on main's head.
@@ -445,7 +448,7 @@ void replay() {
         R"({"command":"branch create","params":{"name":"idea","from":"main"}})",
         R"({"command":"edit apply","params":{"branch":"idea","ops":")" + ideaOps + R"("},"base_revision":{"$ref":"3.revision"}})",
         R"({"command":"branch merge","params":{"branch":"main","from":"idea"},"base_revision":{"$ref":"2.revision"}})",
-        R"({"command":"revision show","params":{"target":{"$ref":"5.revision"}}})",
+        R"({"command":"revision show","params":{"revision":{"$ref":"5.revision"}}})",
         R"({"command":"revision restore","params":{"branch":"main","target":{"$ref":"1.revision"}},"base_revision":{"$ref":"5.revision"}})",
         R"({"command":"history list","params":{"branch":"main","limit":"10"}})",
         R"({"command":"history search","params":{"branch":"main"}})",
