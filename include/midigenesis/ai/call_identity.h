@@ -23,7 +23,11 @@
 
 namespace mg::ai {
 
-inline constexpr const char* kCallIdentitySchema = "mg.provider_call_identity/1";
+// MG-1693: schema 2 adds the runtime field context_length; writers write 2, readers accept 1 and 2.
+inline constexpr const char* kCallIdentitySchema = "mg.provider_call_identity/2";
+inline constexpr const char* kCallIdentitySchemaV1 = "mg.provider_call_identity/1";
+inline constexpr const char* kContextNotReportedReason = "the runtime did not report a context length";
+inline constexpr const char* kSchema1ContextReason = "not recorded by schema 1";
 inline constexpr const char* kCloudRuntimeReason = "cloud provider: weights and runtime are not reported";
 inline constexpr const char* kServerHashReason = "server hash is not a SHA-256";
 inline constexpr const char* kRuntimeNotGivenReason = "the runtime identity was not given for this route";
@@ -60,9 +64,14 @@ struct RuntimeIdentity {
     RuntimeField weightsSha256 = RuntimeField::unavailable(kRuntimeNotGivenReason);
     RuntimeField runtimeName = RuntimeField::unavailable(kRuntimeNotGivenReason);
     RuntimeField runtimeVersion = RuntimeField::unavailable(kRuntimeNotGivenReason);
+    // MG-1693: known = decimal digits > 0 with source "settings" (the route's connection settings at send time).
+    RuntimeField contextLength = RuntimeField::unavailable(kRuntimeNotGivenReason);
 };
-// All three unavailable with kCloudRuntimeReason.
+// All runtime fields unavailable with kCloudRuntimeReason.
 RuntimeIdentity cloudRuntime();
+// MG-1693: the local compatible route. Weights, name and version are not given; the context length is the one its
+// settings hold (known, source settings) when > 0, else unavailable with kContextNotReportedReason.
+RuntimeIdentity localRuntime(int contextTokens);
 // SHA-256 of the file's bytes (source file); a read failure gives unavailable with the error code. The path is not kept.
 RuntimeField weightsFromFile(const std::filesystem::path& path);
 // A server-reported hash: 64 hex characters (stored lower case, source server), else unavailable (kServerHashReason).
@@ -74,6 +83,7 @@ struct CallIdentityRecord {
     std::string model;
     SamplerField temperature, topP, topK, seed, maxTokens;
     RuntimeField weightsSha256, runtimeName, runtimeVersion;
+    RuntimeField contextLength = RuntimeField::unavailable(kRuntimeNotGivenReason);  // MG-1693
     bool operator==(const CallIdentityRecord&) const = default;
 };
 Json callIdentityToJson(const CallIdentityRecord& r);

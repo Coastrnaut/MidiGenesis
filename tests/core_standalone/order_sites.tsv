@@ -131,6 +131,8 @@ src/generators/catalog_metadata.cpp	1	values	names or ids (text)	std::sort(c.dis
 src/generators/counterpoint_expansion.cpp	2	values	pairs compared by both members	std::sort(cands.begin(), cands.end());
 src/generators/discovery_lab.cpp	1	total	a strategy id enters the list once	std::sort(out.begin(), out.end(), [](const Pick& x, const Pick& y) { return x.strategy < y.strategy; });
 src/generators/discovery_lab.cpp	1	total	every valid candidate has its own rank	std::sort(ranked.begin(), ranked.end(), [](const LabCandidate* a, const LabCandidate* b) { return a->rank < b->rank; });
+src/generators/edit.cpp	1	values	whole numbers	std::sort(entry.crossingKept.begin(), entry.crossingKept.end());
+src/generators/edit.cpp	1	values	strings: equal names are the same value	std::sort(ids.begin(), ids.end());
 src/generators/edit.cpp	1	values	whole numbers	std::sort(now.begin(), now.end());
 src/generators/edit.cpp	1	values	whole numbers	std::sort(old.begin(), old.end());
 src/generators/edit.cpp	1	values	every field of the note: start, duration, pitch, velocity	std::sort(r.begin(), r.end());

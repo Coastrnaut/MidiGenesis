@@ -78,6 +78,30 @@ SectionEditPanel::SectionEditPanel(StudioDocument* doc, QWidget* parent) : QWidg
     buttons->addWidget(commit_);
     root->addLayout(buttons);
 
+    // MG-3778: shorten the song with a preview that keeps the peak section.
+    auto* shorten = new QFormLayout();
+    root->addLayout(shorten);
+    shortenTarget_ = new QSpinBox(this);
+    shortenTarget_->setObjectName("sectionEditShortenTarget");
+    shortenTarget_->setAccessibleName(tr("Shorten the song to this many bars"));
+    shortenTarget_->setRange(1, 9999);
+    shortenTarget_->setKeyboardTracking(false);
+    shorten->addRow(tr("Shorten &to bars"), shortenTarget_);
+    shortenPeak_ = new QComboBox(this);
+    shortenPeak_->setObjectName("sectionEditShortenPeak");
+    shortenPeak_->setAccessibleName(tr("Peak section to keep"));
+    shorten->addRow(tr("&Keep peak"), shortenPeak_);
+    auto* shortenButtons = new QHBoxLayout();
+    shortenPreview_ = new QPushButton(tr("Preview &shorten"), this);
+    shortenPreview_->setObjectName("sectionEditShortenPreview");
+    shortenPreview_->setAccessibleName(tr("Preview shortening the song"));
+    shortenAccept_ = new QPushButton(tr("&Accept shorten"), this);
+    shortenAccept_->setObjectName("sectionEditShortenAccept");
+    shortenAccept_->setAccessibleName(tr("Accept the previewed shortening"));
+    shortenButtons->addWidget(shortenPreview_);
+    shortenButtons->addWidget(shortenAccept_);
+    root->addLayout(shortenButtons);
+
     summary_ = new QPlainTextEdit(this);
     summary_->setObjectName("sectionEditSummary");
     summary_->setAccessibleName(tr("Section edit preview summary"));
@@ -98,6 +122,10 @@ SectionEditPanel::SectionEditPanel(StudioDocument* doc, QWidget* parent) : QWidg
     connect(value_, &QSpinBox::valueChanged, this, changedInput);
     connect(notes_, &QComboBox::currentIndexChanged, this, changedInput);
     connect(harmony_, &QComboBox::currentIndexChanged, this, changedInput);
+    connect(shortenTarget_, &QSpinBox::valueChanged, this, changedInput);
+    connect(shortenPeak_, &QComboBox::currentIndexChanged, this, changedInput);
+    connect(shortenPreview_, &QPushButton::clicked, this, [this] { previewShorten(); });
+    connect(shortenAccept_, &QPushButton::clicked, this, [this] { acceptShorten(); });
     connect(preview_, &QPushButton::clicked, this, [this] { preview(); });
     connect(commit_, &QPushButton::clicked, this, [this] { commit(); });
     connect(doc_, &StudioDocument::changed, this, [this] {
@@ -112,15 +140,22 @@ void SectionEditPanel::rebuildSections() {
     const auto& secs = doc_->comp().sections;
     const int keepSection = section_->currentIndex();
     const int keepTarget = target_->currentIndex();
-    const QSignalBlocker b1(section_), b2(target_);
+    const int keepPeak = shortenPeak_->currentIndex();
+    const QSignalBlocker b1(section_), b2(target_), b3(shortenPeak_), b4(shortenTarget_);
     section_->clear();
     target_->clear();
+    shortenPeak_->clear();
+    shortenPeak_->addItem(tr("The most energetic section"), -1);
     for (std::size_t i = 0; i < secs.size(); ++i) {
         const auto& s = secs[i];
         const QString text = tr("%1 (bars %2-%3)").arg(QString::fromStdString(s.label)).arg(s.startBar + 1).arg(s.startBar + s.bars);
         section_->addItem(text, int(i));
         target_->addItem(tr("Before %1").arg(text), int(i));
+        shortenPeak_->addItem(text, int(i));
     }
+    if (keepPeak >= 0 && keepPeak < shortenPeak_->count()) shortenPeak_->setCurrentIndex(keepPeak);
+    const int length = arrange::songLengthBars(doc_->comp());
+    if (shortenTarget_->value() >= length || shortenTarget_->value() == 1) shortenTarget_->setValue(std::max(1, length - 1));
     target_->addItem(tr("After the last section"), int(secs.size()));
     if (keepSection >= 0 && keepSection < section_->count()) section_->setCurrentIndex(keepSection);
     if (keepTarget >= 0 && keepTarget < target_->count()) target_->setCurrentIndex(keepTarget);
@@ -152,20 +187,31 @@ void SectionEditPanel::updateControls() {
     harmony_->setEnabled(any && content);
     preview_->setEnabled(any);
     commit_->setEnabled(pending_.has_value());
+    shortenTarget_->setEnabled(any);
+    shortenPeak_->setEnabled(any);
+    shortenPreview_->setEnabled(any);
+    shortenAccept_->setEnabled(pendingShorten_.has_value());
     if (!any) status_->setText(tr("The song has no sections to edit."));
 }
 
 void SectionEditPanel::invalidate(const QString& why) {
+    if (pendingShorten_) {  // MG-3778 FR-009: a shorten preview never outlives a change
+        pendingShorten_.reset();
+        summary_->setPlainText(tr("The shorten preview is out of date."));
+        status_->setText(why);
+    }
     if (pending_) {
         pending_.reset();
         summary_->clear();
         status_->setText(why);
     }
     commit_->setEnabled(false);
+    shortenAccept_->setEnabled(false);
 }
 
 bool SectionEditPanel::preview() {
     pending_.reset();
+    pendingShorten_.reset();
     if (section_->count() == 0) {
         updateControls();
         return false;
@@ -200,6 +246,50 @@ bool SectionEditPanel::commit() {
     summary_->clear();
     status_->setText(ok ? tr("%1 (one undo step).").arg(p.label) : tr("Not committed: %1").arg(err));
     updateControls();
+    return ok;
+}
+
+void SectionEditPanel::setShortenTarget(int bars) { shortenTarget_->setValue(bars); }
+
+void SectionEditPanel::setShortenPeak(int section) {
+    const int at = shortenPeak_->findData(section);
+    if (at >= 0) shortenPeak_->setCurrentIndex(at);
+}
+
+bool SectionEditPanel::previewShorten() {
+    pending_.reset();
+    pendingShorten_.reset();
+    arrange::ShortenRequest r;
+    r.targetBars = shortenTarget_->value();
+    if (const int peak = shortenPeak_->currentData().toInt(); peak >= 0) r.peak = std::size_t(peak);
+    auto pv = arrange::previewShorten(doc_->comp(), r);
+    if (!pv) {
+        summary_->setPlainText(tr("Refused (%1): %2").arg(QString::fromStdString(pv.error().code), QString::fromStdString(pv.error().message)));
+        status_->setText(tr("Shorten refused; nothing would change."));
+        updateControls();
+        return false;
+    }
+    pendingShorten_ = PendingShorten{r, pv->baseFingerprint, QString::fromStdString(pv->label())};
+    summary_->setPlainText(QString::fromStdString(pv->text()));
+    status_->setText(tr("Shorten preview ready; nothing has changed yet. Accept applies exactly this as one undo step."));
+    updateControls();
+    return true;
+}
+
+bool SectionEditPanel::acceptShorten() {
+    if (!pendingShorten_) {
+        status_->setText(tr("Preview the shortening first."));
+        return false;
+    }
+    const PendingShorten p = *pendingShorten_;
+    QString err;
+    committing_ = true;
+    const bool ok = doc_->apply(p.label, [&](Composition& c) { return arrange::commitShorten(c, p.request, p.fingerprint); }, &err);
+    committing_ = false;
+    pendingShorten_.reset();
+    summary_->clear();
+    status_->setText(ok ? tr("%1 (one undo step).").arg(p.label) : tr("Not shortened: %1").arg(err));
+    rebuildSections();
     return ok;
 }
 
