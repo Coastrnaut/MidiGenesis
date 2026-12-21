@@ -38,6 +38,8 @@
 #include "midigenesis/analysis/findings.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/qt/transport.h"
+#include "pianoroll_edit.h"
+#include "pianoroll_raster.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -109,17 +111,19 @@ MainWindow::Options studio(QTemporaryDir& d) {
 }
 
 // One track, 480 ticks per quarter: note 72 on at tick 0 and never off, note 60 on every beat, note 72 again at tick
-// 1920 to 2400. The import closes the first 72 at the end of the track and reports it.
-QString hangingFile(QTemporaryDir& d) {
+// 1920 to 2400. The import closes the first 72 at the end of the track and reports it. `bar`: where the held 72 starts.
+QString hangingFile(QTemporaryDir& d, int bar = 1, int beats = 16) {
     QByteArray t;
     auto ev = [&t](int delta, int status, int a, int b) {
         if (delta >= 128) t.append(char(0x80 | (delta >> 7)));
         t.append(char(delta & 0x7f));
         t.append(char(status)).append(char(a)).append(char(b));
     };
-    ev(0, 0x90, 72, 90);  // never ended
-    for (int beat = 0; beat < 16; ++beat) {
-        ev(beat == 0 ? 0 : 80, 0x90, 60, 90);
+    for (int beat = 0; beat < beats; ++beat) {
+        const bool held = beat == 4 * (bar - 1);
+        const int gap = beat == 0 ? 0 : 80;
+        if (held) ev(gap, 0x90, 72, 90);  // never ended
+        ev(held ? 0 : gap, 0x90, 60, 90);
         ev(400, 0x80, 60, 0);
     }
     t.append('\0').append('\xff').append('\x2f').append('\0');  // end of track
@@ -287,6 +291,98 @@ private slots:
 
         QCOMPARE(toJson(w.document()->comp()).dump(), before);
         qInfo().noquote() << "[LOGICAL]" << panel->resultText();
+    }
+
+    // MG-3113: from bar 2 at zoom 1/4 on another track, Enter on the finding shows bar 40; Alt+Left brings the first view
+    // back exactly; the song, the next undo step, the redo state and the selection are the same.
+    void opensInRollAndReturns() {
+        QTemporaryDir d;
+        MainWindow w(studio(d));
+        w.resize(1600, 1000);
+        w.show();
+        w.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        StudioShell* s = w.studioShell();
+        QVERIFY(s->setLevel(shell::Level::Professional));
+        QVERIFY(s->switchTo(shell::Workspace::Edit));
+        QVERIFY(w.importMidiFile(hangingFile(d, 40, 44 * 4)).ok());
+        StudioDocument* doc = w.document();
+        const std::string imported = toJson(doc->comp()).dump();
+        QVERIFY(doc->apply("Add a part", [](Composition& c) {  // the step to undo, and the part being worked on
+            Track t;
+            t.id = c.allocateId();
+            t.name = "Work";
+            t.notes.push_back({c.allocateId(), 1920, 480, 64, 90});
+            c.tracks.push_back(t);
+            return okStatus();
+        }));
+        const StableId found = doc->comp().tracks[0].id, work = doc->comp().tracks[1].id;
+        auto* roll = w.findChild<LayeredRollWidget*>();
+        QVERIFY(roll);
+        auto* panel = s->findingAudition();
+        w.showPanel("dockFindingAudition");
+        QTRY_VERIFY(panel->isVisible());
+        const int row = hangingRow(*panel);
+        QVERIFY(row >= 0);
+
+        const auto lookAtBar2 = [&] {
+            emit w.trackPanel()->trackActivated(work);
+            roll::Viewport vp = roll->unfoldedViewport();
+            vp.zoom = roll::Zoom{1, 4};
+            vp.scrollX = vp.absX(1920);
+            roll->restoreUnfoldedViewport(vp);
+        };
+        const auto barAtLeft = [&] { return doc->comp().timeMap.tickToPosition(roll->unfoldedViewport().firstTickAtX(0)).bar + 1; };
+        lookAtBar2();
+        const auto first = s->captureViewSession();
+        QCOMPARE(barAtLeft(), 2);
+        QCOMPARE(first.activeTrack, work);
+        const std::string music = toJson(doc->comp()).dump();
+        const auto selection = s->selection().tracks();
+        QVERIFY(doc->canUndo() && !doc->canRedo());
+
+        // Enter, with no rest before it; then Alt+Left from the list.
+        panel->findingsList()->setFocus();
+        panel->selectFinding(row);
+        QCOMPARE(barAtLeft(), 2);  // choosing a finding does not move the view
+        QTest::keyClick(panel->findingsList(), Qt::Key_Return);
+        QCOMPARE(barAtLeft(), 40);
+        const auto shown = s->captureViewSession();
+        QCOMPARE(shown.activeTrack, found);
+        QVERIFY(shown.zoomNum == 1 && shown.zoomDen == 4);
+        const std::int64_t y = roll->unfoldedViewport().yOfPitch(72);
+        QVERIFY(y >= 0 && y < roll->unfoldedViewport().height);  // the finding's note is in sight
+        const auto back = [&] {
+            const auto v = s->captureViewSession();
+            return v.activeTrack == first.activeTrack && v.zoomNum == 1 && v.zoomDen == 4 && v.scrollX == first.scrollX && v.scrollY == first.scrollY;
+        };
+        QTest::keyClick(panel->findingsList(), Qt::Key_Left, Qt::AltModifier);
+        QVERIFY2(back(), qPrintable(QString("Alt+Left shows bar %1").arg(barAtLeft())));
+
+        // The same with the mouse.
+        QListWidget* list = panel->findingsList();
+        const QPoint at = list->visualItemRect(list->item(row)).center();
+        QTest::mouseClick(list->viewport(), Qt::LeftButton, {}, at);
+        QTest::mouseDClick(list->viewport(), Qt::LeftButton, {}, at);
+        QCOMPARE(barAtLeft(), 40);
+        QTest::keyClick(roll, Qt::Key_Left, Qt::AltModifier);
+        QVERIFY(back());
+
+        QCOMPARE(toJson(doc->comp()).dump(), music);
+        QCOMPARE(s->selection().tracks(), selection);
+        QVERIFY(doc->canUndo() && !doc->canRedo());
+
+        // A finding without a place: said in words, the view stays.
+        analysis::Finding nowhere;
+        nowhere.code = "song.any";
+        panel->setSong(doc->comp(), {nowhere});
+        panel->selectFinding(0);
+        QCOMPARE(panel->openSelected().error().code, std::string("finding.no_location"));
+        QVERIFY(panel->resultText().contains("no place in the song"));
+        QVERIFY(back());
+
+        doc->undo();  // still the step from before
+        QCOMPARE(toJson(doc->comp()).dump(), imported);
     }
 
     // MG-3794 AC-2.
