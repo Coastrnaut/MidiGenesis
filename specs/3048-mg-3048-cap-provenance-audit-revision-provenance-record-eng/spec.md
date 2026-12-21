@@ -64,6 +64,7 @@ version that does not exist, or change the stored song: the record is rejected a
 - The phrase has no notes now, but earlier versions had notes there: the steps are listed, and the record says that the phrase is empty now.
 - The track did not exist in an early version: that version adds nothing to the phrase and is not listed as a step.
 - A step made the same phrase as its parent (it changed something else): it is not listed.
+- The phrase's track came from a draft and got another number in the merge: it is followed by its name, so the draft's steps are listed.
 - The bars are outside the song, or the track does not exist: a usage error, nothing is written.
 - A version made by a model names the role and the model; its prompt text is never part of the record.
 - Export without the phrase option: every exported file and the manifest are the same as before this feature.
