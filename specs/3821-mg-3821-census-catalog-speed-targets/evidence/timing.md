@@ -48,6 +48,6 @@ The run with the planted faults (13:45 EST, one case fewer in two tests, longest
 - Catalog: over 90 s in **every** slot run (102.4, 175.6, 121.3 s). Target not shown to be met.
 - Measured floor of the catalog: the time of its 983 child programs divided by 4, because at most 4 helpers may run at once
   (owner rule) and no case may be left out. In run 4 that is 466 s / 4 = 116 s, on a loaded machine. A single request, `bench run`
-  with default parameters, took 58 to 84 s alone.
+  with default parameters, took 57 to 84 s alone.
 - **No gate has run this code yet**, and the acceptance is about a gate. The first gate that holds it gives the numbers of
   record; every slot number here was taken with other builds or a gate running.
