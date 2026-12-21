@@ -289,7 +289,7 @@ std::map<std::string, std::string> stateOfSections(const Composition& c) {
             KeySignature key = c.key;
             for (const auto& k : c.keyChanges)
                 if (k.bar <= b) key = k.key;
-            text += std::to_string(c.timeMap.microsAt(at)) + "/" + std::to_string(c.timeMap.microsAt(next - 1)) + "/" + std::to_string(next - at) + "/" + std::to_string(key.tonic) + key.mode + " ";
+            text += std::to_string(c.timeMap.microsAt(at)) + "/" + std::to_string(c.timeMap.microsAt(next - 1)) + "/" + std::to_string(next - at) + "/" + std::to_string(key.tonic) + key.scale + " ";
         }
         out[s.label] = text;
     }

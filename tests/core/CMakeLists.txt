@@ -1059,6 +1059,24 @@ if(TARGET mg_workspace_qt)
     set_tests_properties(core.archive_replace_existing core.archive_manifest_not_saved PROPERTIES
         PASS_REGULAR_EXPRESSION "archive_replace_check: OK" ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2645: midigenesis_ws check-archive: the whole song, on this computer.
+    mg_test_program(mg_qt_tests archive_check_check core/r6_archive/archive_check_check.cpp)
+    target_link_libraries(archive_check_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(archive_check_check)
+    set(_mg2645_env "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    foreach(_row "ac02|takes" "ac03|members" "ac04|losses" "ac05|versions")
+        string(REPLACE "|" ";" _row "${_row}")
+        list(GET _row 0 _ac)
+        list(GET _row 1 _mode)
+        add_test(NAME backlog.r8_372.${_ac} COMMAND mg_qt_tests archive_check_check ${_mode} "${CMAKE_CURRENT_BINARY_DIR}/r8_372_${_ac}")
+        set_tests_properties(backlog.r8_372.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
+    endforeach()
+    if(TARGET midigenesis_ws)
+        add_test(NAME backlog.r8_372.ac01 COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DTESTS=$<TARGET_FILE:mg_qt_tests>"
+                 "-DFIXTURES=${_mg_r6_archive_fixture}" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/r8_372_ac01"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/core/r6_archive/check_archive_cli.cmake")
+        set_tests_properties(backlog.r8_372.ac01 PROPERTIES TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
+    endif()
     set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 else()
