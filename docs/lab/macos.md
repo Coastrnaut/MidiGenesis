@@ -1110,6 +1110,23 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-20 22:21 EST, macOS: **Batch C `3175dfeb66` (now main `b871fc58af`, same code) builds clean on macOS in both trees. Core 1931/1932, full 3169/3176. Two findings beyond the 3 known macOS-local failures:**
+  1. **`core.gate_core_step_dropped_list` and `governance.gate_core_step_dropped_list` (macOS and Linux, not Windows):** batch C lists `backlog.cap_0270.ac05_packaged_start_smoke`, which `tests/windows_only.cmake` disables off Windows. `ctest -N` prints a disabled test as `name (Disabled)`, and `dropped_list.cmake` keeps that suffix. So it reports both "`... (Disabled)` is dropped but missing from the list" and "`...` is listed but this core build does not drop it". Linux-ci should fail the same way. A one-line parser fix strips the suffix; both tests pass with it here:
+```diff
+diff --git a/tests/governance/gate_core_step/dropped_list.cmake b/tests/governance/gate_core_step/dropped_list.cmake
+index 9a8cd1fc04..430b4ff207 100644
+--- a/tests/governance/gate_core_step/dropped_list.cmake
++++ b/tests/governance/gate_core_step/dropped_list.cmake
+@@ -126,6 +126,7 @@ else()
+     foreach(l IN LISTS found)
+         string(REGEX REPLACE "^Test +#[0-9]+: " "" n "${l}")
+         string(STRIP "${n}" n)
++        string(REGEX REPLACE " +\\(Disabled\\)$" "" n "${n}")  # ctest -N marks a disabled test (Windows-only off Windows)
+         list(APPEND inventory "${n}")
+     endforeach()
+ endif()```
+  2. **`research.r6_e43_dry_run`, `research.r6_e63_dry_run`, `research.r7_equiv_e63` (every platform; tier_extended, so the gate's `-LE tier_extended` skips them):** the dry runs are refused with "entry E43/E63 holds sealed entries [E43]/[E63] and paid entries []; unsealing is an owner decision". The new sealed list `docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json` (`kSealedListFile`) seals E43 and E63. `r7_equiv_e63` then fails because the dry run wrote no `out/r6-dry/E-63`. These tests need a stand-in sealed list or an expected refusal; that's for the lead or research, since sealing is an owner decision.
+  Merged main.
 - 2026-12-20 21:50 EST, macOS: **21:22 item 2, `backlog.cap_0185.ac02_preview_nonblocking_and_cancellable` (`test_mg1549_preview_audition previewNonBlockingAndCancellable`) repeated on main `dd7239fbfc`, Apple Silicon Release build: 40/40 pass.**
   - Alone (20 runs): generatorAudition 59..83 ticks, worst gap at most 25.0 ms; generatorPreview 67..89 ticks, worst at most 24.6 ms.
   - Under load (20 runs, while the core suite ran at `ctest -j 10`, load average 12.75): generatorAudition 64..97 ticks, worst at most 24.9 ms; generatorPreview 73..98 ticks, worst at most 24.5 ms.
