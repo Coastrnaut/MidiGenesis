@@ -18,7 +18,7 @@ Autonomous run: each answer is a documented, reversible default, not an owner ap
 
 - Q: Do the oracles compare velocities of leader and follower? → A: No. A pair is matched on start, pitch and duration only; the strategies lower the follower's velocity, but velocity is not part of the canon relationship and the catalogue run may change it.
 - Q: In which order are notes paired, so that a leader note is never taken as a follower? → A: Octave and inversion canons: in onset order (a leader always comes before its follower); an unpaired note whose image starts before the span end fails the oracle. Crab canon: every note must find its retrograde among the remaining notes, a note and its image being two distinct notes.
-- Q: Which contexts are used? → A: The four valid contexts of MG-230 (D minor 4/4 with the catalogue fixture harmony, E major 3/4, D minor 6/8, G major without harmony), register 48..84 as in MG-230's valid inputs, 8 bars from bar 0, seeds 1..5.
+- Q: Which contexts are used? → A: The four valid contexts of MG-230 (D minor 4/4 with the catalogue fixture harmony, E major 3/4, D minor 6/8, G major without harmony), with the registers of MG-230's valid inputs (48..84, 50..86, 45..81, 48..84), 8 bars from bar 0, seeds 1..5.
 
 ## Background
 
