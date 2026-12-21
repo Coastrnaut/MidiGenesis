@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 373,
+    "schema": 374,
     "sidecar": 1,
     "studio": 183,
     "trace": 2
@@ -6349,6 +6349,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/917-mg-917-studio-smf-dump-and-diff",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.song_spec/1",
+      "owner": "MG-3790",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3790-mg-3790-engine-register-plan-rules",
       "support": "supported"
     },
     {

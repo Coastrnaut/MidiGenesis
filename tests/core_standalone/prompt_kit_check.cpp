@@ -81,6 +81,13 @@ const Pin kPins[] = {
     {"plan.system", 5, "9d4c3d4ac8d073120e21a807b9c27827a4be31863a49813f88ebad5e3f9cc40e"},
     {"songwriter.guide", 2, "9c0a21129326046efc85f800d08cea1f811cbcefdda9e8ee62759b6fbe68e790"},
     {"songwriter.role.form_specialist", 2, "f8b8a1e0831dc66a3e8c6f062bb175c829ee608b2b36c2a33af5415813dce0f9"},
+    // MG-3790: a song spec before the plan, and the plan from it (new; no earlier pin changed).
+    {"plan.from_spec.repair", 1, "becc29b85a039fb37d3ecc140806dbc469ca3d3661c85e231a73bb6b7559bf5f"},
+    {"plan.from_spec.system", 1, "5d86c59adaea2f048262e36cde942d3386f3110ae3470fb2ab25ffd22d8c6b3e"},
+    {"plan.from_spec.user", 1, "34e19ebb8e105183bece0cc13f9dcf14dc83b2e2deef296daa04c2ace5f8626a"},
+    {"song.spec.repair", 1, "ed892ed25030a063bee6c01fe6e4b73d3359349fdd15b6521093da175980778d"},
+    {"song.spec.system", 1, "90463627c1726ed7d921edbceb6755a7b42067acff62bb0e6536309ca54e0ae0"},
+    {"song.spec.user", 1, "e412f5b8009561ca3991363e5544632f30a2722b5b1917ea84e944f1de71be6a"},
 };
 
 bool contains(const std::string& s, const std::string& x) { return s.find(x) != std::string::npos; }

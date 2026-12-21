@@ -549,6 +549,7 @@ ToolOutcome harmonizeTool(const Json& a, ToolContext& ctx) {
         note += std::string(" The song declares no key; ") + kNames[((start.score.key.tonic % 12) + 12) % 12] + " " + start.score.key.scale + " was assumed.";
     }
     if (rep.chords.strongNotes == 0) note += " No melody note falls on a strong beat, so no share of chord tones was measured.";
+    if (rep.keysDiffer) note += " Keys used: " + clip(gen::keyStretchText(rep.keys)) + ".";
     JsonArray players;
     for (std::size_t i = 0; i < rep.oldPlayers.size() && i < 64; ++i) players.push_back(Json(clip(shown.at(rep.oldPlayers[i]))));
     JsonArray progression;

@@ -354,6 +354,8 @@ backlog.r8_316.ac06	same test, same sources, runs in test-release	yes
 backlog.r8_326.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_326.ac04	same test, same sources, runs in test-release	yes
 backlog.r8_332.ac01_validation_and_compiler_codes_separate	same test, same sources, runs in test-release	yes
+backlog.r8_332.ac04_register_refused_before_compile	same test, same sources, runs in test-release	yes
+backlog.r8_332.ac05	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac03_every_output_carries_both	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac04_two_models_per_draft_provenance	same test, same sources, runs in test-release	yes
@@ -371,6 +373,12 @@ backlog.r8_362.ac04	same test, same sources, runs in test-release	yes
 backlog.r8_362.ac05	same test, same sources, runs in test-release	yes
 backlog.r8_362.ac07	same test, same sources, runs in test-release	yes
 backlog.r8_362.ac08	same test, same sources, runs in test-release	yes
+backlog.r8_366.ac02	same test, same sources, runs in test-release	yes
+backlog.r8_366.ac03	same test, same sources, runs in test-release	yes
+backlog.r8_366.ac04	same test, same sources, runs in test-release	yes
+backlog.r8_366.ac06	same test, same sources, runs in test-release	yes
+backlog.r8_366.ac07	same test, same sources, runs in test-release	yes
+backlog.r8_366.ac08	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
@@ -597,6 +605,9 @@ cli.mgl_decompile_project	same test, same sources, runs in test-release	yes
 cli.mgl_directive_no_effect	same test, same sources, runs in test-release	yes
 cli.mgl_directive_no_effect_lint	same test, same sources, runs in test-release	yes
 cli.mgl_drum_feel_flag	same test, same sources, runs in test-release	yes
+cli.mgl_effects_json	same test, same sources, runs in test-release	yes
+cli.mgl_effects_rules	same test, same sources, runs in test-release	yes
+cli.mgl_effects_text	same test, same sources, runs in test-release	yes
 cli.mgl_examples_drift	same test, same sources, runs in test-release	yes
 cli.mgl_examples_flag_usage	same test, same sources, runs in test-release	yes
 cli.mgl_examples_out	same test, same sources, runs in test-release	yes
@@ -641,6 +652,10 @@ cli.mgl_schema_drift	same test, same sources, runs in test-release	yes
 cli.mgl_schema_out	same test, same sources, runs in test-release	yes
 cli.mgl_schema_stdout	same test, same sources, runs in test-release	yes
 cli.mgl_schema_usage	same test, same sources, runs in test-release	yes
+cli.mgl_spec_ok	same test, same sources, runs in test-release	yes
+cli.mgl_spec_other_plan	same test, same sources, runs in test-release	yes
+cli.mgl_spec_prompt	same test, same sources, runs in test-release	yes
+cli.mgl_spec_usage	same test, same sources, runs in test-release	yes
 cli.mgl_usage_no_subcommand	same test, same sources, runs in test-release	yes
 cli.mgl_usage_unknown_option	same test, same sources, runs in test-release	yes
 cli.mgl_usage_unknown_subcommand	same test, same sources, runs in test-release	yes
@@ -1011,6 +1026,7 @@ mcp.chart_headroom	same test, same sources, runs in test-release	yes
 mcp.chart_identity	same test, same sources, runs in test-release	yes
 mcp.chart_patch	same test, same sources, runs in test-release	yes
 mcp.chart_write	same test, same sources, runs in test-release	yes
+mcp.chord_snap_candidate_gate	same test, same sources, runs in test-release	yes
 mcp.end_to_end	same test, same sources, runs in test-release	yes
 mcp.export_musicxml_xsd	same test, same sources, runs in test-release	yes
 mcp.lane_id_fields	same test, same sources, runs in test-release	yes

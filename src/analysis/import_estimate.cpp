@@ -267,4 +267,17 @@ ImportEstimate estimateImportedForm(Composition& song) {
     return made;
 }
 
+SoundingChord soundingChord(const Composition& song, Tick from, Tick to) {
+    SoundingChord heard;
+    if (to <= from) return heard;
+    const Half sounds = whatSounds(song, {from, to}).front();
+    for (int pc = 0; pc < 12; ++pc)
+        if (sounds.time[static_cast<std::size_t>(pc)] > 0) heard.sounding.push_back(pc);
+    Composition named;
+    named.key = song.key;
+    addChord(named, guessChord(sounds), from, to);
+    if (!named.chords.empty()) heard.chord = named.chords.front();
+    return heard;
+}
+
 }  // namespace mg::analysis

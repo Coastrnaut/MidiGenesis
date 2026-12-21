@@ -30,6 +30,17 @@ struct EngineLimits {
 };
 
 EngineLimits measureEngineLimits(const GeneratorRegistry& reg, const StrategyInfo& s);
+
+// MG-3789: the same measurement in two situations. Catalogue = catalogFixtureInput (the engine alone, from bar 1), the one
+// that measureEngineLimits(reg, s), the replacement hint and the planner prompt use. Song = a section inside a song: C major,
+// 100 BPM, 4/4, I-V-vi-IV, starting at bar 9 of 16, with the register, role and seed of the catalogue fixture.
+enum class LimitSituation { Catalogue, Song };
+const char* limitSituationName(LimitSituation situation);  // catalogue | song
+StrategyInput limitProbeInput(const StrategyInfo& s, LimitSituation situation);
+EngineLimits measureEngineLimits(const GeneratorRegistry& reg, const StrategyInfo& s, LimitSituation situation);
+// Where a measurement comes from, read from the input that is used: "D minor, 128 BPM, 4/4, chords i VI III VII, from bar 1,
+// role lead, register 60..91, seed 2026, engine version 1".
+std::string limitProvenance(const StrategyInfo& s, LimitSituation situation);
 std::vector<EngineLimits> measureCatalogLimits(const GeneratorRegistry& reg);  // reg.list(true) order
 
 // Ordered fallback engines per role (documented on tests/resources/generated/reference/catalog/engine-limits.md). Each is measured at 1 bar.

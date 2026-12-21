@@ -140,6 +140,29 @@ MG_TEST_MAIN_ARGS(mcp_melody_harmonize_check, int argc, char** argv) {
     }
     CHECK(s->candidates.size() == sets.size());
 
+    // MG-3828: with a key change the tool still gives the command's chords and names the same keys.
+    {
+        mcp::OpenProject& open = s->open.at(o.project);
+        const mcp::OpenProject kept = open;
+        open.project.score.keyChanges = {KeyChange{4, KeySignature{4, "minor"}}};
+        open.revision = mgl::revisionOf(open.project);
+        const std::string changed = (work / "changed.mgproj").string(), out = (work / "changed-command.mgproj").string();
+        CHECK(saveProject(changed, open.project.score).ok());
+        const auto run = platform::runCommand(exe, {"harmonize", changed, "--melody", "MEL", "--out", out});
+        const auto written = loadProject(out);
+        CHECK(run.exitCode == 0 && written.ok());
+        const auto r = call(open.revision, "MEL", {});
+        CHECK(!r.isError);
+        const std::string id = r.structured["candidate_id"].asString();
+        const std::string keys = "D minor from bar 1, E minor from bar 5";
+        CHECK(sameHarmony(s->candidates.at(id).project.score, written.value(), "Harmony"));
+        CHECK(written.value().chords != commands[0].chords);
+        CHECK(run.out.find("keys: " + keys) != std::string::npos);
+        CHECK(r.structured["note"].asString().find("Keys used: " + keys + ".") != std::string::npos);
+        s->candidates.erase(id);
+        open = kept;
+    }
+
     // Planted: a tool with other chords, and a tool that writes the song at once. Both checks must see it.
     CHECK(commands[0].chords != commands[1].chords || commands[0].chords != commands[2].chords);
     Composition planted = s->candidates.at(firstCandidate).project.score;
