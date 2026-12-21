@@ -210,6 +210,7 @@ class TestDevelopIdeaTaskPath : public QObject {
     Q_OBJECT
 private slots:
     void songTextOpened();
+    void hookMarkedInWindow();
     void staleAcceptRefused();  // first: its measured facts go into the developIdea task log
     void developIdea();
     void importRefusals();
@@ -460,7 +461,28 @@ void TestDevelopIdeaTaskPath::songTextOpened() {
     doc->undo();
     QCOMPARE(doc->comp().metadata.count("mgl.low_tuned"), std::size_t(0));
 
-    // MG-3831: the bars selected in the timeline become the hook, one undo step each way; without a selection nothing changes.
+    // Save never writes an opened song text, or an imported MIDI file, over the project that was open before.
+    const QString project = files.filePath("a.mgproj"), hook = files.filePath("idea.mid");
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(hookComposition()));
+    QFile f(hook);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size()));
+    f.close();
+    for (const QString& other : {path, hook}) {
+        QVERIFY(doc->save(project).ok());
+        QCOMPARE(doc->path(), project);
+        QVERIFY(w.importMidiFile(other).ok());
+        QVERIFY(doc->path().isEmpty());
+    }
+}
+
+// MG-3831: the bars selected in the timeline become the hook, one undo step each way; without a selection nothing changes.
+void TestDevelopIdeaTaskPath::hookMarkedInWindow() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    showActive(w);
+    StudioDocument* doc = w.document();
+    QVERIFY(doc->apply(QStringLiteral("song"), [](Composition& c) { c = hookComposition(); return okStatus(); }));
     auto* mark = w.findChild<QAction*>("actionMarkHook");
     auto* unmark = w.findChild<QAction*>("actionRemoveHookMark");
     QVERIFY(mark && unmark);
@@ -494,20 +516,6 @@ void TestDevelopIdeaTaskPath::songTextOpened() {
     QVERIFY(analysis::hookMarkOf(doc->comp()).has_value());
     doc->undo();
     QVERIFY(!analysis::hookMarkOf(doc->comp()));
-
-    // Save never writes an opened song text, or an imported MIDI file, over the project that was open before.
-    const QString project = files.filePath("a.mgproj"), hook = files.filePath("idea.mid");
-    const auto bytes = midi::writeSmf(midi::compositionToSmf(hookComposition()));
-    QFile f(hook);
-    QVERIFY(f.open(QIODevice::WriteOnly));
-    f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size()));
-    f.close();
-    for (const QString& other : {path, hook}) {
-        QVERIFY(doc->save(project).ok());
-        QCOMPARE(doc->path(), project);
-        QVERIFY(w.importMidiFile(other).ok());
-        QVERIFY(doc->path().isEmpty());
-    }
 }
 
 void TestDevelopIdeaTaskPath::staleAcceptRefused() {

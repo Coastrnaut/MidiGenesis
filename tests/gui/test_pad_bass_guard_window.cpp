@@ -85,7 +85,7 @@ void TestPadBassGuardWindow::switchRepairsAndSays() {
         auto* hub = w.findChild<NotificationHub*>();
         QVERIFY(hub);
         for (const QString& line : w.padBassRepairs()) {
-            QVERIFY2(line.contains("Bass"), qPrintable(line));
+            QVERIFY2(line.contains("track=bass"), qPrintable(line));
             QVERIFY2(hub->center().find("status:" + line.toStdString()), qPrintable(line));
         }
         QVERIFY2(w.statusText().contains(QStringLiteral("by the guard")), qPrintable(w.statusText()));
