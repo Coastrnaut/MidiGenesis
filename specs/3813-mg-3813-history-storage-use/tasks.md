@@ -29,7 +29,7 @@
 
 - [X] T008 Build `mg_studio_tests` and run the quickstart regex plus `test_accessibility_review`, `test_contrast_audit` and `gui.` users of the window
 - [X] T009 Fail check: with the list and the statement left out of src/gui/storage_dialog.cpp the test fails; record it in specs/3813-mg-3813-history-storage-use/quickstart.md
-- [ ] T010 Run `^governance\.(interface_index|r6_test_honesty)$` and the ux checks of `mg_repo_check`; regenerate tests/resources/generated files they name
+- [X] T010 Run `^governance\.(interface_index|r6_test_honesty)$` and the ux checks of `mg_repo_check`; regenerate tests/resources/generated files they name (2026-12-21: interface_index 0 defects, inventory, catalogue and panel checks pass; r6_test_honesty and ux.capability_map fail only for names already on main: backlog.cap_0039.ac03/ac04 and studioBatchSend/studioBatchCollect)
 
 ## Dependencies
 

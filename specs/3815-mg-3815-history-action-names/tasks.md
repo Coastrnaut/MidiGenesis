@@ -24,7 +24,7 @@
 
 - [X] T006 Build and run the quickstart regex of specs/3815-mg-3815-history-action-names/quickstart.md
 - [X] T007 Fail check: without the keys of T003 the test fails; record it in specs/3815-mg-3815-history-action-names/quickstart.md
-- [ ] T008 Run the ux checks of `mg_repo_check` and `^governance\.(interface_index|r6_test_honesty)$`; regenerate the tests/resources/generated files they name
+- [X] T008 Run the ux checks of `mg_repo_check` and `^governance\.(interface_index|r6_test_honesty)$`; regenerate the tests/resources/generated files they name (2026-12-21: interface_index 0 defects, inventory, catalogue and panel checks pass; r6_test_honesty and ux.capability_map fail only for names already on main: backlog.cap_0039.ac03/ac04 and studioBatchSend/studioBatchCollect)
 
 ## Dependencies
 
