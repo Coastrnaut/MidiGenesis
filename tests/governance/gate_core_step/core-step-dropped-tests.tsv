@@ -310,6 +310,8 @@ backlog.r8_316.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_332.ac01_validation_and_compiler_codes_separate	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_315.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_315.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac02	same test, same sources, runs in test-release	yes

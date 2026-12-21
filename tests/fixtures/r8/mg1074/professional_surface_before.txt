@@ -67,6 +67,7 @@ action	actionShowChords
 action	actionShowCompare
 action	actionShowComposerSession
 action	actionShowEnergyCurve
+action	actionShowFindingAudition
 action	actionShowEvaluation
 action	actionShowGenerators
 action	actionShowHarmonyLane
@@ -132,6 +133,7 @@ dock	dockComposerSession
 dock	dockComposerWorkbench
 dock	dockEnergyCurve
 dock	dockEvaluation
+dock	dockFindingAudition
 dock	dockGenerators
 dock	dockHarmonyLane
 dock	dockInspector

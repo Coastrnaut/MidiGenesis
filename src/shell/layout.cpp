@@ -23,6 +23,7 @@ const std::vector<PanelInfo>& panelCatalog() {
         {"dockEnergyCurve", "Energy curve", PanelArea::Bottom, true},
         {"dockAlbum", "Album", PanelArea::Bottom, true},  // MG-1414
         {"dockInspector", "Inspector", PanelArea::Right, true},  // MG-398
+        {"dockFindingAudition", "Finding audition", PanelArea::Right, true},  // MG-3794
         {"dockProviders", "AI providers", PanelArea::Right, true},  // MG-399 Models + Provider studio
         {"dockComposer", "AI composer", PanelArea::Right, true},    // MG-399 Composer session + workbench
         {"dockNotifications", "Notifications", PanelArea::Bottom, true},  // MG-400
@@ -64,7 +65,7 @@ std::vector<std::string_view> defaultPanels(Workspace w, Level l) {
             return {"dockComposer", "dockJobs", "dockNotifications"};
         case Workspace::Edit:
             if (!pro) return {"dockTracks"};
-            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit", "dockInspector", "dockRegionLocks"};
+            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit", "dockInspector", "dockFindingAudition", "dockRegionLocks"};
         case Workspace::Arrange:
             if (!pro) return {"dockTracks", "instrumentPreviewDock"};
             return {"dockTracks", "dockTrackManager", "dockSectionEdit", "dockInspector", "dockArrangementTemplates", "dockHarmonyLane",

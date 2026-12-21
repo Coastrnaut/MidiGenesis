@@ -73,6 +73,24 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     words_->setAccessibleName(tr("What you want, in words"));
     form->addRow(tr("&Words:"), words_);
 
+    // MG-2582: steering of a regeneration, each choice compared with the notes there now. Items in the order of the core's enums.
+    auto choice = [&](QComboBox* box, const QString& label, const QString& accessible, const QStringList& items, int current) {
+        box->addItems(items);
+        box->setCurrentIndex(current);
+        box->setAccessibleName(accessible);
+        box->setEnabled(!revise);
+        form->addRow(label, box);
+    };
+    density_ = new QComboBox(this);
+    density_->setObjectName(QStringLiteral("contextActionDensity"));
+    choice(density_, tr("&Density:"), tr("Density"), {tr("Free"), tr("Sparser"), tr("Same"), tr("Denser")}, int(base_.steering.density));
+    register_ = new QComboBox(this);
+    register_->setObjectName(QStringLiteral("contextActionRegister"));
+    choice(register_, tr("Re&gister:"), tr("Register"), {tr("Free"), tr("Lower"), tr("Same"), tr("Higher")}, int(base_.steering.reg));
+    contour_ = new QComboBox(this);
+    contour_->setObjectName(QStringLiteral("contextActionContour"));
+    choice(contour_, tr("Conto&ur:"), tr("Contour"), {tr("Free"), tr("Same"), tr("Rising"), tr("Falling"), tr("Arch")}, int(base_.steering.contour));
+
     route_ = new QComboBox(this);
     route_->setObjectName(QStringLiteral("contextActionRoute"));
     route_->addItem(tr("Offline engine (no model)"), int(ContextRoute::Offline));
@@ -119,6 +137,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     connect(seed_, &QSpinBox::valueChanged, this, again);
     connect(editKind_, &QComboBox::currentIndexChanged, this, again);
     connect(amount_, &QSpinBox::valueChanged, this, again);
+    for (auto* box : {density_, register_, contour_}) connect(box, &QComboBox::currentIndexChanged, this, again);
     // MG-3551 FR-006 (amendment 001): with no words of the person, the provider route starts from the default instruction
     // in the words box; the person reads it and sends it. Nothing is sent here.
     auto prefill = [this] {
@@ -142,6 +161,9 @@ ContextActionRequest ContextActionDialog::request() const {
     r.seed = static_cast<std::uint64_t>(seed_->value());
     r.text = words_->toPlainText().toStdString();
     r.route = route_->currentData().toInt() == int(ContextRoute::Provider) ? ContextRoute::Provider : ContextRoute::Offline;
+    r.steering = {};
+    if (r.action != ContextActionKind::Revise)
+        r.steering = {edit::SteerDensity(density_->currentIndex()), edit::SteerRegister(register_->currentIndex()), edit::SteerContour(contour_->currentIndex())};
     r.edit.reset();
     if (r.action == ContextActionKind::Revise && r.route == ContextRoute::Offline)
         r.edit = NativeCorrection{static_cast<NativeCorrectionKind>(editKind_->currentData().toInt()), amount_->value()};
