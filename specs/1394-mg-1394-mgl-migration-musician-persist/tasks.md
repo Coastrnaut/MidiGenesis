@@ -27,9 +27,9 @@
 
 ## Phase 5: Polish
 
-- [ ] T008 Build `mg_studio_tests`, `mg_core_tests` and `mg_qt_tests` and run the quickstart regex and the command-line restore tests
+- [X] T008 Build `mg_studio_tests`, `mg_core_tests` and `mg_qt_tests` and run the quickstart regex and the command-line restore tests
 - [X] T009 Fail check: with the restore step skipped in src/workspace/restore.cpp, and separately with the list skipped in src/gui/mainwindow.cpp, the test fails; record both in specs/1394-mg-1394-mgl-migration-musician-persist/quickstart.md
-- [ ] T010 Run `^governance\.(interface_index|r6_test_honesty)$` and the ux checks of `mg_repo_check`; regenerate the tests/resources/generated files they name
+- [X] T010 Run `^governance\.(interface_index|r6_test_honesty)$` and the ux checks of `mg_repo_check`; regenerate the tests/resources/generated files they name
 
 ## Dependencies
 
