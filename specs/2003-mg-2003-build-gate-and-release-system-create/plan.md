@@ -6,7 +6,7 @@
 
 ## Summary
 
-Two broad lines near the top of `.gitattributes` pin the scope to LF; every more exact line below them still wins. A
+Three broad lines near the top of `.gitattributes` pin the scope to LF; every more exact line below them still wins. A
 CMake script makes a Windows-style checkout of the scope into the build folder and compares each file with its blob.
 
 ## Technical Context
@@ -23,11 +23,11 @@ CMake script makes a Windows-style checkout of the scope into the build folder a
 
 **Project Type**: repository rule and check
 
-**Performance Goals**: under the default test limit of 300 s for about 1,650 files and 35 MB
+**Performance Goals**: under the default test limit of 300 s for 644 files (14 s measured)
 
 **Constraints**: no stored content changes; the person's Git index and settings are not written; tracked files only
 
-**Scale/Scope**: `docs/lab` and `scripts/experiments/**/*.json`
+**Scale/Scope**: `docs/lab`, `scripts/experiments/**/*.json` and `specs/*/evidence/**/*.json` (644 files on 2026-12-21)
 
 ## Constitution Check
 
@@ -46,7 +46,7 @@ CMake script makes a Windows-style checkout of the scope into the build folder a
 ## Project Structure
 
 ```text
-.gitattributes                                  two pins
+.gitattributes                                  three pins
 tests/governance/hashed_files_lf.cmake          the check
 tests/governance/CMakeLists.txt                 registration
 tests/gate_scope.cmake                          the name in the product gate's list

@@ -10,7 +10,7 @@ foreach(v GIT ROOT WORK)
         message(FATAL_ERROR "hashed files: -D${v}= is missing")
     endif()
 endforeach()
-set(scope "docs/lab" ":(glob)scripts/experiments/**/*.json")
+set(scope "docs/lab" ":(glob)scripts/experiments/**/*.json" ":(glob)specs/*/evidence/**/*.json")
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 

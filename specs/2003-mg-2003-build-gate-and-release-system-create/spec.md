@@ -17,7 +17,7 @@ recorded one].
 
 Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04), open to the lead's review.
 
-- Q: Which files are "hashed research design files and hashed evidence JSON"? → A: Every tracked file under `docs/lab` and every tracked JSON file under `scripts/experiments` (FR-001). A list of single names would miss the next design file; the design files of the source idea live on the research branch and will arrive under `docs/lab`.
+- Q: Which files are "hashed research design files and hashed evidence JSON"? → A: Every tracked file under `docs/lab` every tracked JSON file under `scripts/experiments` and every JSON file in an `evidence` folder of `specs` (FR-001). A list of single names would miss the next design file; the design files of the source idea live on the research branch and will arrive under `docs/lab`.
 - Q: What about records that hold the hash of the converted (CRLF) form of a file? → A: They stay as written. The live checks of these files ignore the line-end form; the other records are dated text about a past run (FR-005).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -68,8 +68,8 @@ hash changed.
 
 ### Functional Requirements
 
-- **FR-001**: The repository MUST pin the text files under `docs/lab` and the JSON files under `scripts/experiments` to LF
-  line ends in every checkout.
+- **FR-001**: The repository MUST pin the text files under `docs/lab`, the JSON files under `scripts/experiments` and the
+  JSON files in the `evidence` folders under `specs` to LF line ends in every checkout.
 - **FR-002**: The pin MUST NOT convert a binary file, and MUST NOT override a more exact rule that exists.
 - **FR-003**: A check MUST make a Windows-style checkout of the scope in a scratch folder and MUST fail, naming each
   file, when a file's bytes differ from the stored content.
@@ -81,7 +81,7 @@ hash changed.
 
 ### Key Entities
 
-- **Scope**: the tracked files under the two path rules of FR-001.
+- **Scope**: the tracked files under the three path rules of FR-001.
 - **Frozen-path table**: the existing list of paths with recorded hashes.
 
 ## Success Criteria *(mandatory)*
@@ -97,6 +97,8 @@ hash changed.
 
 - "Windows setting" is Git's `core.autocrlf=true`, the default of the Windows installer.
 - Files that Git already has on disk change to LF only when they are checked out again; the quickstart says how.
+- Test fixtures and oracles with recorded hashes have rules of their own or stay as they are; they are not research
+  design files. A few source files named in old records are not pinned either.
 - Python scripts stay outside the scope: the criterion names design files and JSON, and one expected-output record
   still holds the converted form of a script.
 - The check reads tracked files only, sends nothing and needs no network.

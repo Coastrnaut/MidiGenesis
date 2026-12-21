@@ -20,7 +20,7 @@
 
 Each item was read against spec.md before the analysis.
 
-- CHK001: two path rules in FR-001. CHK002: FR-002 and two edge cases. CHK003: first assumption names the Git setting.
+- CHK001: three path rules in FR-001. CHK002: FR-002 and two edge cases. CHK003: first assumption names the Git setting.
 - CHK004: FR-003 "naming each file"; the contract gives the line. CHK005: the same tree identifier (SC-002).
 - CHK006: second clarification. CHK007: FR-001 names JSON only; the third assumption says why scripts stay out.
 - CHK008: US1-3 is the refusing scenario; US2 has two. CHK009: last edge case and last assumption.

@@ -19,7 +19,7 @@
 - [ ] T001 [US1] Write tests/governance/hashed_files_lf.cmake: planted repository without the pin (refused), with the pin (passes), then the scope of this repository and the recorded hashes
 - [ ] T002 [US1] Register governance.hashed_files_lf in tests/governance/CMakeLists.txt when Git and a Git checkout are there; list it in tests/gate_scope.cmake (FR-007)
 - [ ] T003 [US1] Run the check before the pins and record the failure in quickstart.md (SC-003)
-- [ ] T004 [US1] Add the two pins above the exact rules in .gitattributes
+- [ ] T004 [US1] Add the pins above the exact rules in .gitattributes
 
 ## Phase 4: User Story 2 - Nothing stored changes (P1)
 
