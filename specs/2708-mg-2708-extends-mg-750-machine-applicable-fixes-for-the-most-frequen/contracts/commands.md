@@ -23,7 +23,7 @@ Off by default. On, the repair turn of plan prompt versions 2 to 7 ends with a b
 
 ```text
 Counterexamples (fix every hard one; a soft one only when it does not break a hard one):
-1. hard | name | mgl.sem.unknown_engine | line 7 column 21 in TRACK BASS | found: ... | required: ...
+1. hard | semantic | mgl.sem.unknown_engine | line 7 column 21 in TRACK BASS | found: ... | required: ...
 Keep these statements exactly as they are: SECTION A, HARMONY main
 ```
 
