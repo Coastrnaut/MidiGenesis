@@ -9,7 +9,7 @@
 - [X] T005 [P] Write `tests/core_standalone/control_response_check.cpp`; register the six `backlog.cap_0183.*` tests in `tests/generators/CMakeLists.txt`
 - [X] T006 Post requests (CLI/GUI display, audit rows) in docs/lab/macos.md
 - [X] T007 Build both macOS trees with warnings as errors; read the whole diff
-- [ ] T008 Deferred to the owner's final test run: run the six tests; until then "written, not run"
+- [x] T008 Deferred to the owner's final test run: run the six tests; until then "written, not run" (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Phase: Wiring (lead 2026-12-12 19:43 EST: done means reachable)
 

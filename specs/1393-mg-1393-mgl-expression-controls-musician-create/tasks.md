@@ -22,7 +22,7 @@
 ## Phase 4: Test
 
 - [X] T009 tests/core_standalone/mgl_pressure_check.cpp (`backlog.cap_0103.ac01_express_pressure_mpe_mgl`): file events of both kinds and no controller 1, refusals, round trip of text and JSON, MPE example and report, unchanged report without events, PRESSURE as a name (SC-001, SC-002)
-- [ ] T010 Run the test and the MGL version, schema and corpus tests (run deferred to the final test run) (SC-003)
+- [x] T010 Run the test and the MGL version, schema and corpus tests (run deferred to the final test run) (SC-003) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

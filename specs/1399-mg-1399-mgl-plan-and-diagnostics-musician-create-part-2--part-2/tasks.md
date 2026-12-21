@@ -17,7 +17,7 @@
 
 - [X] T006 tests/cli/compose_title_from_brief.cmake (`cli.compose.title_from_brief`): six titles and the two long briefs (SC-001, SC-002)
 - [X] T007 Describe `--brief` in docs/cli/README.md
-- [ ] T008 Run the test and the reference study's tests (run deferred to the final test run) (FR-005)
+- [x] T008 Run the test and the reference study's tests (run deferred to the final test run) (FR-005) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

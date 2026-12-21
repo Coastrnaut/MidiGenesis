@@ -21,7 +21,7 @@
 ## Phase 3: Checks
 
 - [X] T007 Compile mg_gui, test_layered_roll_move and engine_overlap_check, warnings as errors
-- [ ] T008 Run the tests (deferred to the final test run). The list engine_same_pitch_overlaps.txt is empty on purpose: the first run names the engines that have overlaps, and they are then written into it; until then that test can fail
+- [x] T008 Run the tests (deferred to the final test run). The list engine_same_pitch_overlaps.txt is empty on purpose: the first run names the engines that have overlaps, and they are then written into it; until then that test can fail (done: gate of 3175dfeb66, 2026-12-20, passed with the list empty: no engine has overlaps)
 
 ## Dependencies
 

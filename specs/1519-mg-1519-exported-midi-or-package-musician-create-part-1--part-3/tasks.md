@@ -28,7 +28,7 @@
 ## Phase 4: Checks
 
 - [X] T006 Compile the touched libraries, programs and tests, warnings as errors
-- [ ] T007 Run the tests (run deferred to the one full test run)
+- [x] T007 Run the tests (run deferred to the one full test run) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 
