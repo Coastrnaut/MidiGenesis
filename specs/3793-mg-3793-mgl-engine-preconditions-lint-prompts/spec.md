@@ -127,6 +127,10 @@ before writing the plan.
 - **FR-008**: With the planner option `ranges` on, plan and repair requests of prompt versions 2 and 3 MUST end their system
   text with the rendered block; with it off (default) or for version 1 they MUST be byte-identical to before.
 - **FR-009**: The new catalogue entry MUST be pinned by hash; no other prompt pin changes.
+- **FR-011**: The prompt block MUST carry only catalogue facts (role ranges, measured engine limits), no user data, and MUST
+  change no consent, budget, resend or provider rule: it only adds bytes to requests the planner was already going to send,
+  and only when the caller opted in. Requests built without the option (including every recorded or approved request, such
+  as factory plan approvals that bind exact bytes) are byte-identical, so no existing approval or pin is invalidated.
 - **FR-010**: The lint rule and the block MUST be computed in the Qt-free core, deterministically, offline.
 
 ### Key Entities
