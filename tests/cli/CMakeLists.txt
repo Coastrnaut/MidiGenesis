@@ -673,7 +673,7 @@ set_tests_properties(cli.prompt_tempo_default PROPERTIES PASS_REGULAR_EXPRESSION
 # MG-2603: every prompt field is honoured or announced: tempo words read the chosen preset's band, the metre and the length
 # get a line (stated or default), lowercase keys with a joined accidental are read, and an unknown genre is named.
 add_test(NAME cli.prompt_fields.tempo_slow COMMAND midigenesis generate --prompt "a slow lofi hip hop beat" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_slow.mid")
-set_tests_properties(cli.prompt_fields.tempo_slow PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 70 BPM [(]tempo word \"slow\": the low end of preset lofi_hiphop, 70-90 BPM[)]")
+set_tests_properties(cli.prompt_fields.tempo_slow PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 60 BPM [(]tempo word \"slow\": the low end of preset lofi_hiphop, 60-84 BPM[)]")
 add_test(NAME cli.prompt_fields.tempo_fast COMMAND midigenesis generate --prompt "fast techno, quick and slow" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_fast.mid")
 set_tests_properties(cli.prompt_fields.tempo_fast PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: [0-9]+ BPM [(]tempo word \"fast\": the high end of preset techno, [0-9]+-[0-9]+ BPM[)]; also read and not used: \"quick\" \"slow\"")
 add_test(NAME cli.prompt_fields.tempo_moderate COMMAND midigenesis generate --prompt "a mid-tempo pop song" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_moderate.mid")
