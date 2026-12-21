@@ -516,6 +516,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                         job.model = "native";
                         job.work = [&reference, w, record](const ws::Snapshot&, SharedBudget&) -> Result<Json> {
                             record->patch = windowPatch(reference, w);
+                            record->origins = nativeOrigins(record->patch.add.size());
                             return roleResultDocument("native engine window", {}, record->patch);
                         };
                     } else {
@@ -531,15 +532,31 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                             SharedBudgetProvider guarded(scopedProvider, shared, options.inputTokenEstimate);
                             std::vector<std::string> issues, issueLines;  // of the last rejected draft, for the repair turn
                             Json last;
+                            std::optional<std::pair<std::size_t, DraftCheck>> rejected;  // MG-3818: the last readable rejected draft
+                            WindowToolNotes toolNotes;  // MG-3819: over all attempts of the window
+                            int toolCallsRun = 0;
                             // MG-1144 (FR-001, FR-002): exactly one validation call per received draft, the same in every arm;
                             // drafts and calls are counted together in this window's own record.
-                            const auto checkDraft = [&options, &b, &w, &scope, record](const std::string& draft) {
+                            const auto checkDraft = [&options, &b, &w, &scope, &rejected, record](const std::string& draft) {
                                 DraftCheck c = options.draftValidator ? options.draftValidator(b.envelope.score, scope, draft)
                                                                       : checkWindowDraft(b.envelope.score, scope, draft);
                                 ++record->drafts;
                                 ++record->validationCalls;
                                 record->issuesTotal += c.issuesTotal;
                                 record->checks.push_back({std::string(ingestOutcomeName(c.outcome)), c.lines});
+                                record->baseRevisions.push_back(b.revision.envelopeHash);
+                                if (c.parsed) {
+                                    const std::size_t number = record->checks.size() - 1;
+                                    if (rejected) {
+                                        RepairComparison change = compareRepair(b.envelope.score, rejected->second.value, rejected->second.issues, c.value);
+                                        change.fromCheck = rejected->first;
+                                        change.toCheck = number;
+                                        change.baseRevisionKept = record->baseRevisions[change.fromCheck] == record->baseRevisions[number];
+                                        record->repairs.push_back(std::move(change));
+                                    }
+                                    if (c.accepted) rejected.reset();
+                                    else rejected.emplace(number, c);
+                                }
                                 if (options.onDraftChecked) options.onDraftChecked(w, c);
                                 return c;
                             };
@@ -584,10 +601,18 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                         auto more = options.extraWindowTools(b, w, scope);
                                         tools.insert(tools.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
                                     }
+                                    for (auto& tool : tools)
+                                        tool.handler = [run = std::move(tool.handler), name = tool.definition.name, &toolNotes](const Json& input) {
+                                            ai::ToolOutcome result = run(input);
+                                            toolNotes.call(name, input, result);
+                                            return result;
+                                        };
                                     auto lr = options.toolLoopRunner ? options.toolLoopRunner(guarded, req, tools, options.toolLoop)
                                                                       : ai::runToolLoop(guarded, req, tools, options.toolLoop);
                                     toolCalls += lr.toolCallsExecuted;
                                     att.toolCalls = lr.toolCallsExecuted;
+                                    toolCallsRun += lr.toolCallsExecuted;
+                                    record->origins.allToolCallsSeen = toolNotes.calls() == toolCallsRun;
                                     att.stoppedAtToolLimit = lr.limitReached || lr.failure.code == "cli.max_turns";  // MG-3518
                                     att.text = lr.text;
                                     if (!lr.ok) failed(lr.failure);
@@ -606,6 +631,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 if (check.accepted) {
                                     att.passed = true;
                                     record->patch = check.patch;
+                                    record->origins = toolNotes.originsOf(check.patch.add, toolNotes.calls() == toolCallsRun);
                                     return last;
                                 }
                                 issues = check.codes;  // validator order: the repair turn's text is unchanged
@@ -737,7 +763,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     report.repairTurns = repairs.load();
     for (const auto& w : windows) {
         const WindowReport& r = records[w.key];
-        report.fsdWindows.push_back({w.key, !r.provider, r.drafts, r.validationCalls, r.issuesTotal, r.checks});  // MG-1144
+        report.fsdWindows.push_back({w.key, !r.provider, r.drafts, r.validationCalls, r.issuesTotal, r.checks, r.baseRevisions, r.repairs, r.origins});  // MG-1144
         report.windows.push_back(std::move(records[w.key]));
     }
     return report;

@@ -3707,6 +3707,20 @@ constexpr int kScoreHarmonyBehaviourVersion = 1;
 constexpr int kScoreMotifsBehaviourVersion = 1;
 constexpr int kWindowCheckDraftBehaviourVersion = 3;  // MG-1144: issue lines in the shared sorted order; MG-3820: with positions
 // MG-1144 (FR-008): `metric` false = window_check_draft without its metric part (`--check-draft-metric no`).
+// MG-3819: the registry's melody generator as a window tool. Offered by the mock script fsd_generator_and_tool only; no
+// study route offers a generator.
+std::optional<ai::ClientTool> melodyGeneratorTool(const mcp::ToolRegistry& registry) {
+    const mcp::ToolSpec* spec = registry.find("generator.melody");
+    if (!spec) return std::nullopt;
+    auto schema = mcp::strictProjection(spec->inputSchema, {"start_bar", "bars"});
+    if (!schema.ok()) return std::nullopt;
+    return ai::ClientTool{{"generator_melody", spec->description, schema.value(), true}, [&registry](const Json& in) {
+                              mcp::ToolContext ctx;
+                              auto out = registry.call("generator.melody", in, ctx);
+                              if (!out) return toolError("unknown tool");
+                              return ai::ToolOutcome{!out->isError, out->structured.dump()};
+                          }, {}};
+}
 std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::shared_ptr<const Composition> base, const orch::StudyWindow& w,
                                         const orch::IngestScope& scope, bool metric = true) {
     std::vector<ai::ClientTool> tools;
@@ -4688,7 +4702,8 @@ const std::set<std::string>& fullsongMockScripts() {
     static const std::set<std::string> k = {"ok", "local_fail", "gen_f16", "gen_f16_fail_window", "window_ok", "window_repair", "window_tools", "window_loop",
                                             "window_uncertain", "comparison_planted",
                                             "fsd_invalid_then_valid", "fsd_25_issues", "fsd_all_invalid",  // MG-1144
-                                            "fsd_check_tool"};  // MG-3820
+                                            "fsd_check_tool",  // MG-3820
+                                            "fsd_repair_changes_note", "fsd_generator_and_tool"};  // MG-3818, MG-3819
     return k;
 }
 std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string& provider) {
@@ -4927,6 +4942,57 @@ Json issueTextRecord() {
     return f;
 }
 
+// MG-3818 (contracts/repair-record.md): what each repaired answer did to the notes no issue named; numbers and field names only.
+Json repairRecords(const std::vector<orch::RepairComparison>& repairs) {
+    const auto entries = [](const std::vector<orch::AnswerEntry>& list, bool withFields) {
+        Json out = Json::array();
+        for (const auto& e : list) {
+            Json j = Json::object();
+            j["kind"] = e.kind;
+            j["number"] = static_cast<std::int64_t>(e.number);
+            if (withFields) {
+                j["fields"] = Json::array();
+                for (const auto& f : e.fields) j["fields"].push(Json(f));
+            }
+            out.push(j);
+        }
+        return out;
+    };
+    Json out = Json::array();
+    for (const auto& r : repairs) {
+        Json j = Json::object();
+        j["from_check"] = static_cast<std::int64_t>(r.fromCheck);
+        j["to_check"] = static_cast<std::int64_t>(r.toCheck);
+        j["base_revision_kept"] = r.baseRevisionKept;
+        j["issues_cut"] = r.issuesCut;
+        j["unchanged"] = entries(r.unchanged, false);
+        j["changed"] = entries(r.changed, true);
+        j["removed"] = entries(r.removed, false);
+        out.push(j);
+    }
+    return out;
+}
+
+// MG-3819 (contracts/note-origins.md): the origin of each note the accepted answer adds; numbers and tool names only.
+Json originRecord(const orch::NoteOrigins& o) {
+    const auto list = [](const auto& items) {
+        Json out = Json::array();
+        for (const auto& i : items) {
+            if constexpr (std::is_same_v<std::decay_t<decltype(i)>, std::string>) out.push(Json(i));
+            else out.push(Json(static_cast<std::int64_t>(i)));
+        }
+        return out;
+    };
+    Json j = Json::object();
+    j["generator"] = list(o.generator);
+    j["generator_tools"] = list(o.generatorTools);
+    j["tool_selection"] = list(o.toolSelection);
+    j["selection_tools"] = list(o.selectionTools);
+    j["answer"] = list(o.answer);
+    j["all_tool_calls_seen"] = o.allToolCallsSeen;
+    return j;
+}
+
 // MG-1144 (contracts/result-fsd.md): the fsd block of result.json, study mode only. Validator lines, codes, counts,
 // hashes and the quoted constants only (FR-013).
 Json fsdRecord(const FullsongOptions& fo, const orch::FullSongReport* rep) {
@@ -4961,6 +5027,10 @@ Json fsdRecord(const FullsongOptions& fo, const orch::FullSongReport* rep) {
                 checks.push(x);
             }
             j["checks"] = checks;
+            j["base_revisions"] = Json::array();  // MG-3818: one per check
+            for (const auto& hash : w.baseRevisions) j["base_revisions"].push(Json(hash));
+            j["repairs"] = repairRecords(w.repairs);
+            j["note_origins"] = originRecord(w.origins);  // MG-3819
             ws.push(j);
         }
     f["windows"] = ws;
@@ -5765,8 +5835,12 @@ int cmdFullSong(const Args& a) {
         o.providerWindows = [keys](const orch::StudyWindow& w) { return keys->count(w.key) > 0; };
     }
     if (richTools || gen)
-        o.extraWindowTools = [metric = fo.checkDraftMetric](const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
-            return windowTools(registry, std::make_shared<const Composition>(b.envelope.score), w, scope, metric);
+        o.extraWindowTools = [metric = fo.checkDraftMetric, generator = mock && mockScript == "fsd_generator_and_tool"](
+                                 const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
+            auto tools = windowTools(registry, std::make_shared<const Composition>(b.envelope.score), w, scope, metric);
+            if (generator)  // MG-3819: this scripted model alone is offered a generator
+                if (auto tool = melodyGeneratorTool(registry)) tools.push_back(std::move(*tool));
+            return tools;
         };
     // MG-1147 (G7): receipts of the GEN route (run folder, per-window call counts in window order).
     struct GenRouteReceipts {
@@ -6264,6 +6338,12 @@ private:
                     // fsd_25_issues plants 25 out-of-range pitches. MG-3820: fsd_check_tool is fsd_invalid_then_valid, but
                     // where window_check_draft is offered the first draft goes to that tool instead of being the answer.
                     const bool firstDraft = !task.contains("repair") && r.turns.size() == 1;
+                    if (s_->script == "fsd_generator_and_tool") return generatorAndTool(r, w, std::move(out));
+                    // MG-3818: the repaired answer also changes the first note's pitch and leaves the last note out
+                    if (s_->script == "fsd_repair_changes_note" && !firstDraft && patch.add.size() >= 2) {
+                        patch.add.front().pitch += patch.add.front().pitch < 127 ? 1 : -1;
+                        patch.add.pop_back();
+                    }
                     if (s_->script.rfind("fsd_", 0) == 0 && (firstDraft || s_->script == "fsd_all_invalid")) {
                         const Tick at = s_->reference->timeMap.barToTick(w.fromBar - 1);
                         if (s_->script == "fsd_25_issues") {
@@ -6286,6 +6366,47 @@ private:
                     return out;
                 }
         out.text = R"({"commentary":"scripted mock, not a window request"})";
+        return out;
+    }
+
+    // MG-3819: runs the melody generator, reads the lead's notes with score_notes, then answers with three generator notes, two
+    // notes of the lead and one note of its own, in this order. Without tools it answers with its own note only.
+    ai::StructuredResponse generatorAndTool(const ai::StructuredRequest& r, const orch::StudyWindow& w, ai::StructuredResponse out) const {
+        const bool offered = std::any_of(r.tools.begin(), r.tools.end(), [](const auto& t) { return t.name == "generator_melody"; });
+        const Tick from = s_->reference->timeMap.barToTick(w.fromBar - 1), to = s_->reference->timeMap.barToTick(w.toBar);
+        if (offered && r.turns.size() == 1) {
+            std::string lead;
+            for (const auto& other : orch::studyWindows(*s_->reference))
+                if (other.kind == orch::TaskKind::Motif && other.fromBar == w.fromBar) lead = other.track;
+            Json compose = Json::object(), read = Json::object();
+            compose["seed"] = 7;
+            compose["start_bar"] = w.fromBar;
+            compose["bars"] = w.toBar - w.fromBar + 1;
+            read["track"] = lead;
+            read["from_bar"] = w.fromBar;
+            read["to_bar"] = w.toBar;
+            const std::string id = "call-" + std::to_string(s_->calls.load());
+            out.toolCalls = {ai::ToolCall{id + "-a", "generator_melody", compose}, ai::ToolCall{id + "-b", "score_notes", read}};
+            out.stopReason = ai::StopReason::ToolUse;
+            out.stopReasonRaw = "tool_use";
+            return out;
+        }
+        orch::NotePatch patch;
+        std::size_t take = 3;  // of the generator, then 2 of the lead
+        for (const auto& result : r.turns.back().toolResults) {
+            const auto parsed = Json::parse(result.content);
+            if (!parsed.ok()) continue;
+            std::size_t taken = 0;
+            for (const Json& n : parsed.value()["notes"].asArray()) {
+                const Tick start = n["start"].asInt(), duration = n["duration"].asInt();
+                if (taken == take || start < from || start + duration > to) continue;
+                patch.add.push_back({w.track, static_cast<int>(n["pitch"].asInt()), start, duration, static_cast<int>(n["velocity"].asInt())});
+                ++taken;
+            }
+            take = 2;
+        }
+        patch.add.push_back({w.track, 60, from, 61, 33});
+        out.text = orch::roleResultDocument("scripted mock window", {}, patch).dump();
         return out;
     }
 

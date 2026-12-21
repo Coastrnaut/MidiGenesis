@@ -28,6 +28,7 @@
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/task_dag.h"
+#include "midigenesis/orchestration/window_answers.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::orch {
@@ -101,6 +102,9 @@ struct FsdWindowCounts {
     int drafts = 0, validationCalls = 0;
     std::size_t issuesTotal = 0;  // summed full issue counts of the window's drafts
     std::vector<DraftRecord> checks;  // one per draft, in order
+    std::vector<std::string> baseRevisions;  // MG-3818: per check, the hash of the song version the draft was checked against
+    std::vector<RepairComparison> repairs;   // MG-3818: each readable answer after a rejected one, compared with that one
+    NoteOrigins origins;                     // MG-3819: of the notes the accepted answer adds
 };
 
 struct FullSongOptions {
@@ -173,6 +177,9 @@ struct WindowReport {
     int drafts = 0, validationCalls = 0;  // MG-1144: each job writes only its own record
     std::size_t issuesTotal = 0;
     std::vector<DraftRecord> checks;
+    std::vector<std::string> baseRevisions;  // MG-3818, MG-3819: as in FsdWindowCounts
+    std::vector<RepairComparison> repairs;
+    NoteOrigins origins;
     JobOutcome outcome = JobOutcome::Failed;
     std::string errorCode;
 };
