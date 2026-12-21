@@ -27,8 +27,8 @@ file gets `MG_DOCS_DIR` (the source docs folder) as a compile definition to read
 ## Project Structure
 
 ```text
-include/midigenesis/shell/studio_glossary.h   # StudioWord, studioGlossary(), glossaryDefinition(), glossaryTooltip()
-src/shell/studio_glossary.cpp
+include/midigenesis/shell/word_glossary.h   # StudioWord, studioGlossary(), glossaryDefinition(), glossaryTooltip()
+src/shell/word_glossary.cpp
 src/gui/studio_shell.cpp                      # tooltips of workspaceTabs, the top tabs, levelToggle
 docs/guides/quickstart.md                     # ## Studio words
 tests/gui/test_glossary_tooltips.cpp          # new offscreen test

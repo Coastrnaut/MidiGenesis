@@ -1,5 +1,5 @@
 // MG-1707: the studio words (see the header).
-#include "midigenesis/shell/studio_glossary.h"
+#include "midigenesis/shell/word_glossary.h"
 
 namespace mg::shell {
 

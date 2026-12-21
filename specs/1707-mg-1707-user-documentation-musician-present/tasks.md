@@ -4,7 +4,7 @@
 
 ## Phase 1: Foundational
 
-- [X] T001 Add `shell::StudioWord`, `studioGlossary()` (the eight words of the contract table, in order; each definition "one sentence, ends with a full stop, no line break"), `glossaryDefinition(term)` and `glossaryTooltip(term, hint)` in include/midigenesis/shell/studio_glossary.h and src/shell/studio_glossary.cpp (Qt-free)
+- [X] T001 Add `shell::StudioWord`, `studioGlossary()` (the eight words of the contract table, in order; each definition "one sentence, ends with a full stop, no line break"), `glossaryDefinition(term)` and `glossaryTooltip(term, hint)` in include/midigenesis/shell/word_glossary.h and src/shell/word_glossary.cpp (Qt-free)
 
 ## Phase 2: User Story 1 - The word on a label means what the guide says (P1)
 

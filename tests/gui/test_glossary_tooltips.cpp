@@ -12,7 +12,7 @@
 
 #include "mainwindow.h"
 #include "midigenesis/shell/pages.h"
-#include "midigenesis/shell/studio_glossary.h"
+#include "midigenesis/shell/word_glossary.h"
 
 using namespace mg;
 using namespace mg::gui;

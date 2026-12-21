@@ -10,7 +10,7 @@
 #include "panel_help.h"
 #include "start_screen.h"
 #include "midigenesis/shell/start_screen.h"
-#include "midigenesis/shell/studio_glossary.h"
+#include "midigenesis/shell/word_glossary.h"
 #include <QPlainTextEdit>
 #include "role_views_host.h"
 #include "studio_pages.h"
