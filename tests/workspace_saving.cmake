@@ -174,7 +174,7 @@ add_test(NAME core.archive_container_zip64 COMMAND mg_core_tests archive_zip64_c
 set_tests_properties(core.archive_container_zip64 PROPERTIES PASS_REGULAR_EXPRESSION "archive_zip64_check: OK \\(planted\\)")
 add_test(NAME core.archive_container_zip64_large COMMAND mg_core_tests archive_zip64_check large)
 set_tests_properties(core.archive_container_zip64_large PROPERTIES TIMEOUT 1200 RUN_SERIAL TRUE
-    PASS_REGULAR_EXPRESSION "archive_zip64_check: (OK \\(large\\)|large skipped)")
+    PASS_REGULAR_EXPRESSION "archive_zip64_check: OK \\(large\\)")
 if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_archive workspace_qt/test_workspace_archive.cpp)
     target_link_libraries(test_workspace_archive PRIVATE mg_workspace_qt)
