@@ -33,8 +33,8 @@ research's ruling.
   entry left out for its cost class only.
 - Q: Which committed results does a reproduction hold against skipped entries? → A: None. Their files are not compared
   and they are listed as skipped, never as reproduced. A rendered table is still compared; its lines that name a skipped
-  entry, and the line with the hash over such a table, are left out and counted. A line that names no skipped entry but rests on one still shows as a difference: that
-  is the truth about a partial rerun.
+  entry, and the line with the hash over such a table, are left out and counted. A line that names no skipped entry but
+  rests on one still shows as a difference: that is the truth about a partial rerun.
 - Q: What does the release show for a skipped entry? → A: `not_run` with the reason, and no outcome and no p values,
   also when an older committed result exists.
 
