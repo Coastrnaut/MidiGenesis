@@ -568,6 +568,13 @@ target_link_libraries(theme_search_check PRIVATE mg_core)
 mg_apply_flags(theme_search_check)
 add_test(NAME core.theme_search.transforms_and_roles COMMAND mg_core_tests theme_search_check)
 set_tests_properties(core.theme_search.transforms_and_roles PROPERTIES PASS_REGULAR_EXPRESSION "theme_search_check: OK" TIMEOUT 300)
+# MG-3046: the motif report finds the transposed, inverted and rhythm-altered returns among six look-alike distractors;
+# its oracle rejects three planted runs.
+mg_test_program(mg_core_tests theme_search_distractors_check core_standalone/theme_search_distractors_check.cpp)
+target_link_libraries(theme_search_distractors_check PRIVATE mg_core)
+mg_apply_flags(theme_search_distractors_check)
+add_test(NAME core.theme_search.returns_and_distractors COMMAND mg_core_tests theme_search_distractors_check)
+set_tests_properties(core.theme_search.returns_and_distractors PROPERTIES PASS_REGULAR_EXPRESSION "theme_search_distractors_check: OK" TIMEOUT 300)
 # MG-1498: phase step length of the phasing process (step_bars): the upper voice moves one slot per step; the setting
 # survives save and reopen.
 mg_test_program(mg_core_tests phase_step_check core_standalone/phase_step_check.cpp)

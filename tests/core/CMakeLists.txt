@@ -614,6 +614,13 @@ target_compile_definitions(genre_presets_check PRIVATE MG_FIXTURE_DIR="${MG_FIXT
 mg_apply_flags(genre_presets_check)
 add_test(NAME core.genre_presets COMMAND mg_core_tests genre_presets_check)
 set_tests_properties(core.genre_presets PROPERTIES PASS_REGULAR_EXPRESSION "genre_presets_check: OK")
+# MG-2964: the genre catalogue is exactly four named blocks (10 + 42 + 5 + 2) and every role with a minimum energy rests
+# below it and enters at or above it in its profile's default song; planted lists and notes are rejected.
+mg_test_program(mg_core_tests genre_blocks_energy_check core_standalone/genre_blocks_energy_check.cpp)
+target_link_libraries(genre_blocks_energy_check PRIVATE mg_core)
+mg_apply_flags(genre_blocks_energy_check)
+add_test(NAME core.genre_profiles.blocks_and_energy_entry COMMAND mg_core_tests genre_blocks_energy_check)
+set_tests_properties(core.genre_profiles.blocks_and_energy_entry PROPERTIES PASS_REGULAR_EXPRESSION "genre_blocks_energy_check: OK" TIMEOUT 600)
 # MG-634: Qt-free prompt alias resolver and weights for every preset (acceptance words, announced fallback, negative
 # cases, table invariants, reachability and weight coverage; every preset incl. core-only).
 mg_test_program(mg_core_tests preset_aliases_check core_standalone/preset_aliases_check.cpp)
@@ -1496,6 +1503,19 @@ target_link_libraries(r6_mt_export_check PRIVATE mg_core)
 mg_apply_flags(r6_mt_export_check)
 add_test(NAME core.r6_mt_export COMMAND mg_core_tests r6_mt_export_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/export/verdicts.json")
 set_tests_properties(core.r6_mt_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_mt_export_check: OK" TIMEOUT 600)
+# MG-2683: a whole composed song in two keys (paired fixtures, guitar range in both keys, whole verdict matrix).
+mg_test_program(mg_core_tests r6_mt_song_check r6/metamorphic/song/song_check.cpp)
+target_link_libraries(r6_mt_song_check PRIVATE mg_core)
+mg_apply_flags(r6_mt_song_check)
+add_test(NAME core.r6_mt_song COMMAND mg_core_tests r6_mt_song_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/song/pairs.json" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/song/verdicts.json")
+set_tests_properties(core.r6_mt_song PROPERTIES PASS_REGULAR_EXPRESSION "r6_mt_song_check: OK" TIMEOUT 600)
+# MG-2939: minor mode on unseen minor plans through the A2 plan-to-MGL realisation (raised degrees only under the chords
+# that ask for them, drones may read tonic-only, a reproducible seed-ranked pool, planted runs rejected).
+mg_test_program(mg_core_tests r6_minor_mode_unseen_check r6/minor_mode/minor_mode_check.cpp)
+target_link_libraries(r6_minor_mode_unseen_check PRIVATE mg_core)
+mg_apply_flags(r6_minor_mode_unseen_check)
+add_test(NAME core.r6_minor_mode_unseen COMMAND mg_core_tests r6_minor_mode_unseen_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/minor_mode/plans.json")
+set_tests_properties(core.r6_minor_mode_unseen PROPERTIES PASS_REGULAR_EXPRESSION "r6_minor_mode_unseen_check: OK" TIMEOUT 600)
 # MG-717: graded construct planting classes of the one planting library (level set reproducible, level 0
 # byte-identical, regenerated manifest equals tests/r6/metamorphic/levels/manifest.json; labels equal an independent
 # recount; MG-287 degradation is the pitch_order level-5 preset).

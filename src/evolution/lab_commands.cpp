@@ -130,7 +130,10 @@ const std::vector<std::string>& armNames() {
 Result<Composition> generateLikeCli(const std::string& prompt, std::uint64_t seed, std::optional<double> tempo, std::optional<std::string> preset) {
     // The request `midigenesis generate --prompt T --seed S [--preset P] [--tempo B]` builds (src/cli/main.cpp
     // requestFrom), in the same order: plan from the prompt (no model), preset override, tempo override, seed.
-    auto plan = ai::planWithFallback(nullptr, prompt, 1, seed);
+    // MG-2603: requestFrom reads the prompt's tempo words before the plan, so this does too.
+    auto pc = ai::compilePrompt(prompt);
+    ai::applyTempoWords(pc, prompt);
+    auto plan = ai::planFromConstraints(pc, seed);
     if (!plan) return plan.error();
     gen::ComposeRequest r = ai::requestFromPlan(plan.value(), seed);
     if (preset) {

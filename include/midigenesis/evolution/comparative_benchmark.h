@@ -149,6 +149,9 @@ struct BenchReport {
     Json realRun;                                      // metadata of a real-model run (null for offline-only reports)
 };
 
+// MG-2939: the A2 realisation of a plan (ai::planToJson, mgl::migrateJson, mgl::fromJson, mgl::compile with the seed and
+// no engine fallback), the exact path arms A1 and A2 take after planning. Error: bench.generation_failed.
+Result<Composition> realisePlanThroughMgl(const ai::SongPlan& plan, std::uint64_t seed);
 // Generates one arm for one prompt and seed and fills the cell (no comparison). bench.unknown_arm for other arms.
 Result<Composition> generateArm(const std::string& arm, const Prompt& p, std::uint64_t seed, const BenchConfig& c, Cell* cell = nullptr);
 // Errors: bench.bad_config, bench.cancelled. Failed generations are recorded as failed cells, not errors.

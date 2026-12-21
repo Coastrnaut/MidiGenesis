@@ -437,7 +437,11 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
         seed = static_cast<std::uint64_t>(std::floor(*v));
     }
     if (a.has("prompt")) {
-        auto plan = ai::planWithFallback(nullptr, a.get("prompt"), 1, seed);  // CLI never contacts a model
+        // CLI never contacts a model: the algorithmic planner of planWithFallback(nullptr, ...), plus the MG-2603 tempo
+        // words, read before the plan so a stated length is counted in bars at that tempo.
+        auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::applyTempoWords(pc, a.get("prompt"));
+        auto plan = ai::planFromConstraints(pc, seed);
         if (!plan) return plan.error();
         r = ai::requestFromPlan(plan.value(), seed);
     }
@@ -733,7 +737,8 @@ int cmdGenerate(const Args& a) {
     // MG-064 fix (research RP-164 X8): the key is the one the prompt states, or an announced default (never silent).
     std::string keyLine, tempoLine;
     if (a.has("prompt")) {
-        const auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::applyTempoWords(pc, a.get("prompt"));  // MG-2603: as requestFrom read it
         // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
         if (a.has("tempo"))
             tempoLine = "prompt tempo: " + (pc.tempoResolution.stated ? ai::formatBpm(*pc.tempo) + " BPM" : std::string("not stated;")) + " overridden by --tempo " + a.get("tempo");
@@ -757,8 +762,53 @@ int cmdGenerate(const Args& a) {
     }
     if (!keyLine.empty()) std::cout << keyLine << "\n";
     if (!tempoLine.empty()) std::cout << tempoLine << "\n";
-    if (a.has("prompt"))  // MG-2207: the words the prompt compiler ignored are named (never silently dropped); not stored
-        if (const auto note = ai::unsupportedWordsNotice(a.get("prompt")); !note.empty()) std::cout << note << "\n";
+    if (a.has("prompt")) {  // MG-2207: the words the prompt compiler ignored are named (never silently dropped); not stored.
+        // The MG-2603 tempo words below are read by this command, so they are not named as ignored here.
+        auto words = ai::unsupportedPromptWords(a.get("prompt"));
+        if (words.empty()) {
+            if (const auto note = ai::unsupportedWordsNotice(a.get("prompt")); !note.empty()) std::cout << note << "\n";  // over the word limit
+        } else {
+            const auto lower = [](std::string w) { for (auto& ch : w) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch))); return w; };
+            std::vector<std::string> used;
+            for (const auto& t : ai::tempoWordsInPrompt(a.get("prompt"))) {
+                std::string part, all = lower(t.word) + " ";
+                for (const char ch : all) { if (ch == ' ') { if (!part.empty()) used.push_back(part); part.clear(); } else part += ch; }
+            }
+            std::string listed;
+            for (const auto& w : words) {
+                if (std::find(used.begin(), used.end(), lower(w)) != used.end()) continue;
+                listed += (listed.empty() ? "" : ", ") + std::string("\"") + w + "\"";
+            }
+            if (!listed.empty()) std::cout << "notice: unsupported words ignored: " << listed << "\n";
+        }
+    }
+    if (a.has("prompt")) {  // MG-2603: every field is honoured or announced: the metre and the length too
+        const auto pc = ai::compilePrompt(a.get("prompt"));
+        auto tw = pc;
+        ai::applyTempoWords(tw, a.get("prompt"));
+        if (!tw.tempoResolution.unusedWord.empty() && !a.has("tempo"))
+            std::cout << "notice: tempo word \"" << tw.tempoResolution.unusedWord << "\" not used: the stated tempo wins\n";
+        const auto& song = c.value();
+        const auto meter = song.timeMap.meterAtBar(0);
+        const std::string made = std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator);
+        if (a.has("meter"))
+            std::cout << "prompt meter: " << (pc.meter ? "\"" + pc.meterText + "\"" : std::string("not stated;")) << " overridden by --meter " << a.get("meter") << "\n";
+        else if (pc.meter)
+            std::cout << "prompt meter: " << made << " (stated \"" << pc.meterText << "\")\n";
+        else
+            std::cout << "notice: meter not stated; using " << made << "\n";
+        const int bars = song.totalBars();
+        char secs[32];
+        std::snprintf(secs, sizeof secs, "%.1f", song.timeMap.tickToSeconds(song.timeMap.barToTick(bars)));
+        if (a.has("duration") || a.has("bars"))
+            std::cout << "prompt length: " << (pc.durationSeconds ? "\"" + pc.durationText + "\"" : std::string("not stated;")) << " overridden by "
+                      << (a.has("duration") ? "--duration " + a.get("duration") : "--bars " + a.get("bars")) << "\n";
+        else if (pc.durationSeconds)
+            std::cout << "prompt length: " << ai::formatBpm(*pc.durationSeconds) << " seconds (stated \"" << pc.durationText << "\"); made " << bars << " bars, " << secs
+                      << " seconds\n";
+        else
+            std::cout << "notice: length not stated; using the form of preset " << req.value().preset << " (" << bars << " bars, " << secs << " seconds)\n";
+    }
     if (a.has("prompt")) {  // MG-634: say which words chose the preset, or announce the fallback (never silent)
         const auto res = gen::resolvePromptPreset(a.get("prompt"));
         if (a.has("preset"))
