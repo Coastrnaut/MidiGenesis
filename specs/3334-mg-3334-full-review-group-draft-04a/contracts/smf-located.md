@@ -13,5 +13,5 @@ counts: {overlap_shortened, overlap_moved, key_approximated, tuning_gap}, text}.
 
 ## Core (Qt-free)
 
-`Json mg::midi::smfdoc::noteEventsJson(const Doc& a, const Doc& b)` and `Json mg::midi::exportRisksJson(const Composition&)`,
+`Json mg::midi::doc::noteEventsJson(const Doc& a, const Doc& b)` and `Json mg::midi::exportRisksJson(const Composition&)`,
 backed by `std::vector<NoteEvent> noteEvents(...)` and `std::vector<ExportRisk> exportRisks(...)`.

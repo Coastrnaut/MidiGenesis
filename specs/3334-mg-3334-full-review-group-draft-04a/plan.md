@@ -4,7 +4,7 @@
 
 ## Summary
 
-Two Qt-free core functions and their studio surfaces: `midi::smfdoc::noteEvents(a, b)` lists each differing note by
+Two Qt-free core functions and their studio surfaces: `midi::doc::noteEvents(a, b)` lists each differing note by
 track, bar, beat and diagnostic id (shown by `studio smf diff --what notes --events`); `midi::exportRisks(song)` runs the
 current SMF writer with its report and lists every overlap rewrite, key approximation and tuning gap by bar and beat
 (new read-only command `studio smf risks`, schema mg.smf.risks/1). MusicXML drops are already listed (MG-2117) and are
