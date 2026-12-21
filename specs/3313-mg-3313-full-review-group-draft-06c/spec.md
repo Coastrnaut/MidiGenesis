@@ -18,6 +18,19 @@ provenance keeps `usageReported`. **The gap**: the raw request rows of a fullson
 `records/` folder, MG-1134) hold plain token counts that start at zero, so a request whose provider reported no usage
 is written as `input_tokens 0, output_tokens 0`, the same bytes as a request that really used nothing.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run (group-agent rules): documented reversible defaults, no owner questions.
+
+- Q: Should an unknown count be left out of the row or written as null? → A: Written as null, with `usage.reported`
+  false, so every row has the same keys and a reader that looks for the number finds "no value", not a missing key.
+- Q: Does a provider usage report with only one of the two counts count as reported? → A: No; the request path's
+  usage flag is all-or-nothing (`reported`), so such a request is recorded as usage not reported.
+- Q: Is the usage table (`usage.tsv`) or the provider audit changed? → A: No; both already write unknown usage as
+  unknown (`-` and `usage_known 0`). Only `wire.jsonl` changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader of the run records can tell unknown usage from zero (Priority: P1)
