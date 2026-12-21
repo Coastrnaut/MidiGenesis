@@ -14,6 +14,22 @@ equal MG-1102's oracle on every product-leg case (0 divergences), with planted f
 'Not compared' list loses those fields; no study claim cites S11-8 before this passes." Research positions a6
 (rulings-2026-12-10.md section 23), started under owner decision 323.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, a reversible lead decision.
+
+- Q: In what form does the result report the verdicts? → A: `scope_checks` stays a list, now `{id, kind, pass}` per
+  check (computed, so the 0 USD controls compare keeps reading `pass`), plus a `checks` object `{id: "pass"|"fail"}` in
+  the oracle's naming so the product leg compares it id by id.
+- Q: Where does the key check's target come from in the oracle comparison, since the oracle's key check has no target?
+  → A: From the case's research golden (`expect.key`, tonic and mode). The leg compares the product's key label and
+  pitch-class counts with the oracle's counts and the golden label, and the planted key value must not be the product's.
+- Q: What counts as "planted failing scope checks detected"? → A: The product's verdict is fail wherever the oracle's
+  is fail (G01-G20 hold three failing checks each), and the kit's own test adds one lock file per kind whose target the
+  output misses and one it meets; a product that passed a failing check would fail the test.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The product scores the scope by itself (Priority: P1)
