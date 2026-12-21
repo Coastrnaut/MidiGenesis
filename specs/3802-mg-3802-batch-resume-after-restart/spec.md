@@ -134,7 +134,7 @@ A record file that cannot be read is named to the person. The other records stil
 - **FR-011**: Batch records MUST NOT be part of a portable archive or a backup copy, so that a copied song does not count or
   collect the batch a second time and restoring an older copy does not forget it.
 - **FR-012**: When the results of a resumed or open batch cannot be read, the window MUST name the file of its record. The
-  person can move that file away and open the song again; the batch then no longer counts.
+  person can move that file away; after a restart the batch then no longer counts.
 
 ### Key Entities
 

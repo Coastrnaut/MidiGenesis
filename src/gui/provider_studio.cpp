@@ -24,7 +24,11 @@
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QVBoxLayout>
+#include <algorithm>
+#include <filesystem>
+#include <map>
 #include <memory>
+#include <set>
 #include <utility>
 
 #include "consentdialog.h"
@@ -40,6 +44,7 @@
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transcripts.h"
+#include "midigenesis/workspace/batch_store.h"
 
 namespace mg::gui {
 namespace {
@@ -416,6 +421,19 @@ struct ProviderStudio::Batch {
     std::string destination;
     int offerId = 0;                       // 0: no offer on screen
     std::size_t bookedAttempts = 0;        // of `ledger`, already part of the session totals
+    // What the window shows, read after each use of the sender: a request may be running on another thread meanwhile.
+    std::vector<std::string> open;
+    mg::ai::BudgetTotals openWorst;
+    bool busy = false;
+    // MG-3802: the songs of this session. A record stays with the song it came from.
+    using Store = std::shared_ptr<mg::ws::BatchStore>;
+    std::map<QString, Store> stores;
+    Store song;                            // of the open song
+    QString shownFolder;
+    bool shownReadOnly = false;
+    std::map<std::string, Store> places;   // record -> its song
+    std::set<std::string> uncertain;       // records
+    QStringList damaged;                   // files of the open song
 };
 
 ProviderStudio::~ProviderStudio() = default;
@@ -436,7 +454,7 @@ ProviderStudio::Batch& ProviderStudio::batch() {
                 c.uncached = uncached_;
                 return c;
             },
-            [this](const mg::ai::BatchRecord& r) { return batchSave_ ? batchSave_(r) : Status::fail("batch.no_place", "no place to keep the batch record"); });
+            [this](const mg::ai::BatchRecord& r) { return keepBatch(r); });
     batch_->sender.setRules(qt::priceTableFor(prefs_), qt::defaultPrivacyPolicy());
     return *batch_;
 }
@@ -447,16 +465,68 @@ std::optional<qt::ClaudeConfig> ProviderStudio::batchConfig() const {
 }
 
 QString ProviderStudio::batchStateText() const {
-    if (batch_ && !batch_->sender.openBatches().empty()) return tr("A batch is with the provider. Ask for its results; it is not sent again.");
-    return tr("Nothing is sent until you have seen the offer and sent it.");
+    QStringList said;
+    if (batch_) {
+        if (!batch_->open.empty()) said << tr("A batch is with the provider. Ask for its results; it is not sent again.");
+        const auto unclear = std::count_if(batch_->uncertain.begin(), batch_->uncertain.end(), [this](const std::string& key) {
+            const auto at = batch_->places.find(key);
+            return at == batch_->places.end() || at->second == batch_->song;
+        });
+        if (unclear > 0)
+            said << tr("Uncertain: it is not known whether the provider took %1 batch(es) of this song. They are not sent again.").arg(unclear);
+        if (!batch_->damaged.isEmpty())
+            said << tr("These batch records in the song's folder \"batches\" cannot be read: %1. No batch is offered while they are there.").arg(batch_->damaged.join(", "));
+    }
+    return said.isEmpty() ? tr("Nothing is sent until you have seen the offer and sent it.") : said.join(QLatin1Char(' '));
 }
 
-mg::ai::BudgetTotals ProviderStudio::openBatchWorst() const { return batch_ ? batch_->sender.openWorst() : mg::ai::BudgetTotals{}; }
+mg::ai::BudgetTotals ProviderStudio::openBatchWorst() const { return batch_ ? batch_->openWorst : mg::ai::BudgetTotals{}; }
+
+bool ProviderStudio::canKeepBatch() const { return batchSave_ || (batch_ && batch_->song && batch_->song->writable()); }
+
+Status ProviderStudio::keepBatch(const mg::ai::BatchRecord& record) {
+    if (batchSave_) return batchSave_(record);
+    if (const auto at = batch_->places.find(record.key); at != batch_->places.end()) return at->second->update(record);
+    if (!batch_->song) return Status::fail("batch.no_place", "no place to keep the batch record");
+    const Status kept = batch_->song->add(record);
+    if (kept.ok()) batch_->places[record.key] = batch_->song;
+    return kept;
+}
+
+void ProviderStudio::setSongFolder(const QString& folder, bool readOnly) {
+    songFolder_ = folder;
+    songReadOnly_ = readOnly;
+    readSongBatches();
+}
+
+void ProviderStudio::readSongBatches() {
+    if (!batch_ && songFolder_.isEmpty()) return;
+    Batch& b = batch();
+    if (b.busy || (b.shownFolder == songFolder_ && b.shownReadOnly == songReadOnly_)) return;  // busy: called again after the run
+    b.shownFolder = songFolder_;
+    b.shownReadOnly = songReadOnly_;
+    b.song.reset();
+    b.damaged.clear();
+    if (!songFolder_.isEmpty()) {
+        auto& store = b.stores[songFolder_];
+        if (!store) store = std::make_shared<mg::ws::BatchStore>(std::filesystem::path(songFolder_.toStdU16String()), !songReadOnly_);
+        store->setWritable(!songReadOnly_);
+        b.song = store;
+        const auto found = store->load();
+        for (const std::string& name : found.damaged) b.damaged << QString::fromStdString(name);
+        for (const auto& record : found.records) {
+            b.places.emplace(record.key, store);
+            if (b.sender.resume(record) == mg::ai::BatchState::Uncertain) b.uncertain.insert(record.key);
+        }
+        bookBatches();
+    }
+    refresh();
+}
 
 void ProviderStudio::withdrawBatchOffer() {
     if (batch_) batch_->offerId = 0;
     batchSend_->setEnabled(false);
-    batchCollect_->setEnabled(batch_ && !batch_->sender.openBatches().empty());
+    batchCollect_->setEnabled(batch_ && !batch_->busy && !batch_->open.empty());
 }
 
 void ProviderStudio::bookBatches() {
@@ -471,6 +541,8 @@ void ProviderStudio::bookBatches() {
     const auto uncached = mg::ai::uncachedEquivalentOf(added, qt::priceTableFor(prefs_));
     uncached_.amount += uncached.amount;
     uncached_.notCounted += uncached.notCounted;
+    batch_->open = batch_->sender.openBatches();
+    batch_->openWorst = batch_->sender.openWorst();
 }
 
 QString ProviderStudio::offerBatch() {
@@ -479,6 +551,8 @@ QString ProviderStudio::offerBatch() {
     const auto cfg = batchConfig();
     if (!cfg) return tr("There is no offer: %1. Nothing was sent.").arg(models_->providerGateReason());
     Batch& b = batch();
+    if (!b.damaged.isEmpty())
+        return tr("There is no offer: the batch record %1 cannot be read, so what it cost is unknown. Nothing was sent.").arg(b.damaged.join(", "));
     b.route.setConfig(*cfg);
     mg::ai::BatchItem item;
     item.name = "status-check";
@@ -503,7 +577,7 @@ QString ProviderStudio::sendBatch() {
         refresh();
         return text;
     };
-    if (!batchSave_) return say(tr("Nothing was sent: there is no place to keep the batch record. Open a song workspace first."));
+    if (!canKeepBatch()) return say(tr("Nothing was sent: there is no place to keep the batch record. Open a song workspace first."));
     auto cfg = batchConfig();
     if (!cfg || qt::addressOrigin(cfg->baseUrl).toStdString() != b.destination)
         return say(tr("Nothing was sent: the provider settings changed. Show a new offer."));
@@ -518,8 +592,12 @@ QString ProviderStudio::sendBatch() {
     }
     b.route.setConfig(*cfg);
     b.sender.accept(offer);
+    b.busy = true;
     const mg::ai::BatchSendResult r = runOffUiThread<mg::ai::BatchSendResult>([&b, offer] { return b.sender.send(offer, b.items); });
+    b.busy = false;
     bookBatches();
+    if (r.record.state == mg::ai::BatchState::Uncertain) b.uncertain.insert(r.record.key);
+    readSongBatches();  // when another song was opened meanwhile
     const QString message = QString::fromStdString(r.message);
     if (r.ok) return say(tr("Sent once: %1. Provider's name for it: %2.").arg(message, QString::fromStdString(r.record.batchId)));
     if (r.record.state == mg::ai::BatchState::Uncertain) return say(tr("Uncertain: %1.").arg(message));
@@ -527,17 +605,22 @@ QString ProviderStudio::sendBatch() {
 }
 
 QString ProviderStudio::collectBatches() {
-    if (!batch_ || batch_->sender.openBatches().empty()) return tr("There is no open batch.");
+    if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
     const auto cfg = batchConfig();
     if (!cfg) return tr("The results were not read: choose Claude again first. The batch stays open.");
     b.route.setConfig(*cfg);
     QStringList said;
-    for (const std::string& id : b.sender.openBatches()) {
+    const auto open = b.open;
+    b.busy = true;
+    for (const std::string& id : open) {
         const mg::ai::BatchCollected c = runOffUiThread<mg::ai::BatchCollected>([&b, &id] { return b.sender.collect(id); });
         const QString name = QString::fromStdString(id), message = QString::fromStdString(c.message);
         if (!c.ok || c.pending) {
             said << tr("Batch %1 is still open: %2.").arg(name, message);
+            if (!c.ok)  // MG-3802 FR-012: a way out when the provider no longer has it
+                said << tr("Its record is batches/%1.json in the song's folder. Without that file it no longer counts after a restart.")
+                            .arg(QString::fromStdString(b.sender.recordKey(id)));
             continue;
         }
         for (const auto& i : c.items) {
@@ -546,8 +629,10 @@ QString ProviderStudio::collectBatches() {
             else said << tr("Batch %1 is finished. Claude answered \"%2\".").arg(name, QString::fromStdString(i.response.text).left(40));
         }
     }
+    b.busy = false;
     bookBatches();
     refresh();
+    readSongBatches();
     return said.join(QLatin1Char(' '));
 }
 

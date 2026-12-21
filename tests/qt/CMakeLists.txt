@@ -481,6 +481,15 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0044.ac09_studio_control_uses_live_route COMMAND mg_studio_tests test_batch_control)
     set_tests_properties(backlog.cap_0044.ac09_studio_control_uses_live_route PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3802 (CAP-0044): batch records of a song after a restart (offscreen, loopback stand-in).
+    foreach(_mg3802 IN ITEMS "ac10_batch_resumes_without_resend|submittedBatchIsCollected|amountsAndChecksWithoutTheText|recordsStayWithTheirSong|recordsStayOnThisComputer"
+                             "ac11_saved_only_batch_is_uncertain|savedOnlyIsUncertain|damagedRecordIsNamed")
+        string(REPLACE "|" ";" _mg3802 "${_mg3802}")
+        list(POP_FRONT _mg3802 _name)
+        add_test(NAME backlog.cap_0044.${_name} COMMAND mg_studio_tests test_batch_resume ${_mg3802})
+        set_tests_properties(backlog.cap_0044.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2107: the Region Lock panel and `studio lock add|remove --kind region` give the same lock state (offscreen).
     add_test(NAME backlog.cap_0492c.ac01_region_lock_panel_cli_golden COMMAND mg_studio_tests test_region_lock_cli_golden)
     set_tests_properties(backlog.cap_0492c.ac01_region_lock_panel_cli_golden PROPERTIES TIMEOUT 300 ENVIRONMENT

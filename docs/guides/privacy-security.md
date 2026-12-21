@@ -60,6 +60,10 @@ made ([batch page](https://platform.claude.com/docs/en/build-with-claude/batch-p
 MidiGenesis does not delete the batch there. An accepted offer is sent once, to the address in your settings. If the
 answer is lost, the batch is shown as uncertain, counted at its highest cost and never sent again. "Get the batch
 results" reads the results from the same address only.
+A record of each batch is kept in the folder "batches" of the open song: names, hashes, highest amounts, the provider's
+address and its name for the batch, never text or keys. Archives and backup copies do not hold it. When you open the song
+again, an open batch still counts against your limits and you can get its results; nothing is contacted until you ask. A
+batch whose answer never came is shown as uncertain and is not sent again.
 
 ## What is sent and what is not
 

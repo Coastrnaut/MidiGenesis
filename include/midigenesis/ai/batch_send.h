@@ -5,11 +5,13 @@
 //   send    checks again, applies the privacy filter, saves the record, then submits at most once per offer
 //   collect matches the results by name, checks each reply like a normal one and books it
 // A submitted batch that is not booked yet counts at its worst case in every later check. An unknown submission outcome is
-// booked at the worst case and never sent again. No refusal picks another route. The live route is qt::ClaudeBatchRoute
+// booked at the worst case and never sent again. A record from an earlier session can be taken back (MG-3802): it is
+// counted and collected, never sent. No refusal picks another route. The live route is qt::ClaudeBatchRoute
 // (MG-3801). Pure C++20, Qt-free; the route is the only thing that can reach a provider.
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -32,7 +34,8 @@ inline constexpr const char* kBatchResultsMismatchCode = "batch.results_mismatch
 inline constexpr const char* kBatchUnknownCode = "batch.unknown";
 inline constexpr const char* kBatchRetentionMissingCode = "batch.retention_missing";    // MG-3801
 inline constexpr const char* kBatchOtherDestinationCode = "batch.other_destination";  // MG-3801
-inline constexpr const char* kBatchRecordSchema = "mg.ai.batch/1";
+inline constexpr const char* kBatchRecordSchema = "mg.ai.batch/2";
+inline constexpr const char* kBatchRecordInvalidCode = "batch.record_invalid";  // MG-3802
 
 struct BatchItem {
     std::string name;  // 1 to 64 letters, digits, '-', '_'; unique in the batch
@@ -88,11 +91,25 @@ public:
 
 enum class BatchState { Saved, Submitted, Refused, Uncertain, Finished, Cancelled };
 std::string batchStateName(BatchState s);
+// MG-3802: one request of a kept batch: never its text or its reply. The amounts are the worst case at the time of sending.
+struct BatchRequestRecord {
+    std::string name, fingerprint;
+    std::int64_t inputTokens = 0, outputTokens = 0;
+    CostEstimate cost, uncached;
+    bool structured = false;  // a structured answer was asked for
+};
+// Everything a later session needs to count and collect the batch
+// (specs/3802-mg-3802-batch-resume-after-restart/data-model.md).
 struct BatchRecord {
+    std::string key;      // the record's own name: 32 hex digits
+    std::string created;  // UTC, YYYY-MM-DDTHH:MM:SSZ
     BatchState state = BatchState::Saved;
-    std::string batchId;
-    std::vector<std::pair<std::string, std::string>> requests;  // name, fingerprint; never request or reply text
+    std::string batchId;      // the provider's name; empty until it answered
+    std::string destination;  // MG-3801: a batch is collected only where it was sent
+    std::string model;
+    std::vector<BatchRequestRecord> requests;
     Json toJson() const;
+    static Result<BatchRecord> fromJson(const Json& j);  // batch.record_invalid when a rule of the data model is broken
 };
 using BatchSave = std::function<Status(const BatchRecord&)>;
 
@@ -128,6 +145,11 @@ public:
     // MG-3801: the batches that are submitted and not booked, and what they count at their worst case.
     std::vector<std::string> openBatches() const;
     BudgetTotals openWorst() const;
+    // MG-3802: takes back a record of an earlier session and returns its state now. Submitted: open again. Saved: whether
+    // it was sent is not known, so it is booked at its worst case, marked uncertain and saved. Other states and records
+    // that are already known: nothing. Contacts nothing and never sends.
+    BatchState resume(const BatchRecord& record);
+    std::string recordKey(const std::string& batchId) const;  // of an open batch; "" when unknown
     // MG-3801: later offers, checks and bookings use these. What an open batch counts was fixed when it was sent.
     void setRules(PriceTable prices, PrivacyPolicy policy);
 
@@ -137,14 +159,13 @@ private:
         bool accepted = false, used = false, uncertain = false;
     };
     struct Open {
-        BatchRecord record;
-        std::vector<BatchItem> items;
-        BatchRouteInput worst;
-        std::string destination;  // MG-3801: a batch is collected only where it was sent
+        BatchRecord record;            // every counted and booked amount comes from here
+        std::vector<BatchItem> items;  // empty after resume: the text is not kept
     };
     BatchRouteInput inputFor(const std::vector<BatchItem>& items) const;
     BatchCollected close(const std::string& batchId, bool cancelled);
-    void book(const BatchItem& item, const StructuredResponse* response);
+    std::vector<BatchRequestRecord> requestsFor(const std::vector<BatchItem>& items) const;
+    void book(const std::string& model, const BatchRequestRecord& request, const StructuredResponse* response);
 
     BatchRoute& route_;
     BatchConditionSource conditions_;
@@ -154,6 +175,7 @@ private:
     BudgetLedger& ledger_;
     std::map<int, Offered> offers_;
     std::map<std::string, Open> open_;
+    std::set<std::string> keys_;  // every record of this session and every one taken back
     int lastOffer_ = 0;
 };
 

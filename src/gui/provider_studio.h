@@ -99,7 +99,11 @@ public:
     QString offerBatch();
     QString sendBatch();
     QString collectBatches();
-    // Where a batch record is kept. Without it nothing is sent.
+    // MG-3802: the folder of the open song ("" = none). Its batch records are read without contacting anything: a batch that
+    // was sent is open again, one whose answer never came is uncertain. New records are kept there; without a writable
+    // folder nothing is sent.
+    void setSongFolder(const QString& folder, bool readOnly);
+    // Another place for the records, for tests.
     void setBatchSave(mg::ai::BatchSave save) { batchSave_ = std::move(save); }
     const qt::StudioProviderPrefs& prefs() const { return prefs_; }
 
@@ -140,6 +144,8 @@ private:
     struct Batch;                          // MG-3801: the session's batch route, sender and offer
     std::unique_ptr<Batch> batch_;
     mg::ai::BatchSave batchSave_;
+    QString songFolder_;  // MG-3802
+    bool songReadOnly_ = false;
 
     QComboBox* mode_ = nullptr;
     QLabel* status_ = nullptr;
@@ -189,10 +195,13 @@ private:
     Outcome runProvider(Mode m);
     InspectorDecision inspectPayload(const PayloadRenderer& render);
     Batch& batch();
+    void readSongBatches();
+    bool canKeepBatch() const;
+    Status keepBatch(const mg::ai::BatchRecord& record);
     std::optional<qt::ClaudeConfig> batchConfig() const;  // MG-3801: empty while a condition of the window is not met
     void withdrawBatchOffer();
     QString batchStateText() const;
-    void bookBatches();                 // adds what the batch ledger booked since the last call to the session
+    void bookBatches();                 // after each use of the sender: adds what it booked and reads what is open
     mg::ai::BudgetTotals openBatchWorst() const;
     void recordTranscript(const QString& provider, const QString& model, const QString& request, const QString& response);
 };
