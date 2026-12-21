@@ -115,7 +115,8 @@ draft, also when the provider answered both with the same model.
 - **FR-004**: One check MUST read an output and report every entry that names one of the two without the other. It MUST
   name the output and the entry.
 - **FR-005**: A draft MUST keep the pinned model beside the served one when they differ, and a comparison MUST show both.
-- **FR-006**: Records without the new names MUST stay readable. A stored draft whose two names are equal MUST be written
+- **FR-006**: Records without the new names MUST stay readable by their readers. The check
+  reports them as incomplete, because it cannot know the missing name. A stored draft whose two names are equal MUST be written
   byte for byte as before.
 - **FR-007**: No request text, key or key hint may be added to any output by this feature.
 
