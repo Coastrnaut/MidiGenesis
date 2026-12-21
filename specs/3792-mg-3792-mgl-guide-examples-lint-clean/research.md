@@ -16,5 +16,6 @@
 - Alternative: a hand-written plan (rejected: the ask is a planted guide example).
 
 ## R4 Reference changes
-- Decision: change the reference only when one of its examples is not clean; re-pin with a note in examples.h (the pin
-  history lists every change), regenerate the copy; composed prompt pins mask the reference (MG-651), so they stay.
+- Decision (lead, reversible): the reference of prompt versions 1 to 3 stays byte-identical and its warnings are listed; a second,
+  corrected reference with its own pin goes with prompt version 4 only.
+- Alternative: re-pin the one reference (rejected: changes the bytes of every planner request).

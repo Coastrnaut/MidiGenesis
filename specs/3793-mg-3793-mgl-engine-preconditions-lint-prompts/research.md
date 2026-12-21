@@ -19,6 +19,8 @@
 - Alternatives: reading engine-limits.md (rejected: product must not read test resources); listing all 293 engines
   (rejected: about 15 KB).
 
-## R4 Opt-in
-- Decision: `PlanPromptOptions::ranges = false`; appended after the lessons block for v2/v3 only.
-- Rationale: default prompts are pinned and factory approvals bind exact bytes; benefit unmeasured.
+## R4 A new prompt version
+- Decision (lead, reversible): plan prompt version 4 = kit rules, lint-clean reference, block; default stays 2.
+- Rationale: default prompts are pinned and factory approvals bind exact bytes; benefit unmeasured. Built on version 2, so a
+  comparison with the default differs only in the reference and the block.
+- Alternatives: a boolean option (rejected: nothing in the product set it); default-on (rejected: changes every request).
