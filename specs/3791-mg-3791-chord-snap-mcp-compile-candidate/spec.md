@@ -72,7 +72,7 @@ hard gate on that candidate, without a file or path. The person's song does not 
 ### Measurable Outcomes
 
 - **SC-001**: 100% of the motif and phrase engines complete the journey (compile, gate passes, same revision).
-- **SC-002**: Over all these engines at least 85% of the strong-beat lead notes are chord tones with `chord_snap` on, and the share is higher than with it off.
+- **SC-002**: Over all these engines at least 85% of the strong-beat lead notes are chord tones with `chord_snap` on, and the share is higher than with it off. A strong beat is beat 1 or 3 of a 4/4 bar; a chord tone is a note of the chord that sounds at that moment, in any octave.
 - **SC-003**: 0 candidates exist after a refused call.
 - **SC-004**: The check fails when `chord_snap` is not passed on to the engine (planted fault).
 
