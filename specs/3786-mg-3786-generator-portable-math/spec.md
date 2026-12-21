@@ -27,7 +27,7 @@ Autonomous run: each answer is the recommended reversible default (owner rule 20
 - Q: May notes on Windows change when a system function is replaced? → A: No row may change silently; a changed row goes into a new version of the table with its reason (FR-005).
 - Q: Is there one table for all systems or one per system? → A: One for all; a table per system would hide the fault.
 - Q: How close must the portable functions be to the true value? → A: 2.3e-16 for the exponential and 1e-14 for the power of two and the power, relative; notes are whole numbers far coarser than that.
-- Q: Which source files does the rule cover? → A: Generators, specialists, plan compiler, refinement search and MIDI files; sound, screen and measurements are left out.
+- Q: Which source files does the rule cover? → A: Generators, specialists, plan compiler, song text reader, refinement search and MIDI files; sound, screen and measurements are left out.
 - Q: Does a run on one computer prove the other systems? → A: No; the automatic runs on the three systems do, and the report says which system was run here.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -98,17 +98,19 @@ A musician makes a song again that was made before this change. On Windows the n
 ### Functional Requirements
 
 - **FR-001**: Every exponential, power, sine, cosine, tangent, logarithm, hyperbolic or arc function used by the code that generates,
-  compiles, performs, refines or writes notes MUST be the program's own portable function.
+  compiles, performs, refines or writes notes MUST be the program's own portable function. Functions that the arithmetic standard makes
+  exact (square root, remainder, rounding, scaling by a power of two) are free; the source check still sends square roots through the helper.
 - **FR-002**: The portable exponential, power of two and power MUST give the same bits on every supported system. Their relative error MUST
   be at most 2.3e-16 for the exponential and 1e-14 for the other two over the inputs of the kept reference values. The power of
   two of a whole number and a whole-number power whose products are exact MUST be exact.
 - **FR-003**: The existing check of the source files MUST cover the functions of FR-001 in all files of the generators, the
-  specialists, the plan compiler, the refinement search and the MIDI files, and name file, line and function.
+  specialists, the plan compiler, the song text reader, the refinement search and the MIDI files, and name file, line and function.
 - **FR-004**: One table MUST keep the notes' checksum of every registered generator at three seeds, of the performance shaping
   and of the refinement search, and the MIDI checksum of three whole songs. It MUST be compared on every supported system, without
   a version per system.
 - **FR-005**: The table MUST be written first by the build before the change. A row that the change moves MUST go into a new version of the
   table with its reason; no kept song or table of another test may change without a note.
+  A generator that refuses the fixed input has a row with its refusal, so it is not skipped unseen.
 - **FR-006**: A missing, extra or repeated row MUST fail the comparison.
 
 ### Key Entities

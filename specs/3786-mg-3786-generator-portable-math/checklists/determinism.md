@@ -8,28 +8,33 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all functions whose last digit may differ named, or is there a rule to tell them? [Completeness, Spec FR-001]
-- [ ] CHK002 Are the folders under the rule named? [Completeness, Spec FR-003]
-- [ ] CHK003 Is it required what the table contains beside the generators? [Completeness, Spec FR-004]
-- [ ] CHK004 Is the evidence for systems that are not on this computer required and named? [Completeness, Spec Assumptions]
+- [x] CHK001 Are all functions whose last digit may differ named, or is there a rule to tell them? [Completeness, Spec FR-001]
+- [x] CHK002 Are the folders under the rule named? [Completeness, Spec FR-003]
+- [x] CHK003 Is it required what the table contains beside the generators? [Completeness, Spec FR-004]
+- [x] CHK004 Is the evidence for systems that are not on this computer required and named? [Completeness, Spec Assumptions]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Are the accuracy bounds numbers, with the range of inputs they hold for? [Clarity, Spec FR-002]
-- [ ] CHK006 Is "every registered generator" defined for one that refuses the fixed input? [Ambiguity, Spec FR-004]
-- [ ] CHK007 Is it clear what happens to a changed row? [Clarity, Spec FR-005]
+- [x] CHK005 Are the accuracy bounds numbers, with the range of inputs they hold for? [Clarity, Spec FR-002]
+- [x] CHK006 Is "every registered generator" defined for one that refuses the fixed input? [Ambiguity, Spec FR-004]
+- [x] CHK007 Is it clear what happens to a changed row? [Clarity, Spec FR-005]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do "one table for all systems" and the existing tables per system agree? [Consistency, Spec Clarifications]
-- [ ] CHK009 Is the list of covered code the same in FR-001, FR-003 and the clarifications? [Consistency]
+- [x] CHK008 Do "one table for all systems" and the existing tables per system agree? [Consistency, Spec Clarifications]
+- [x] CHK009 Is the list of covered code the same in FR-001, FR-003 and the clarifications? [Consistency]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK010 Are overflow, underflow and undefined inputs described? [Edge Case]
-- [ ] CHK011 Is a new or removed generator covered? [Coverage, Spec US1]
-- [ ] CHK012 Is the limit about searches that compare measurements stated? [Coverage, Spec Edge Cases]
+- [x] CHK010 Are overflow, underflow and undefined inputs described? [Edge Case]
+- [x] CHK011 Is a new or removed generator covered? [Coverage, Spec US1]
+- [x] CHK012 Is the limit about searches that compare measurements stated? [Coverage, Spec Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Can "no change of old songs" be measured, with a baseline that was made before the change? [Measurability, Spec SC-003]
+- [x] CHK013 Can "no change of old songs" be measured, with a baseline that was made before the change? [Measurability, Spec SC-003]
+
+## Notes
+
+- Review 2026-12-21. Failed first and corrected in the spec: CHK001 (FR-001 now gives the rule for the free functions), CHK006 (FR-004: a
+  refusal is a row), CHK009 (the song text reader was in the plan only). The other ten held as written.
