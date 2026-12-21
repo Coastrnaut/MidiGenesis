@@ -426,8 +426,16 @@ std::vector<mg::Json> postflight(const fs::path& root, const fs::path& run, cons
         stray.push_back(name + (dir ? "/" : ""));
     }
     std::sort(stray.begin(), stray.end());
+    std::string complete = std::to_string(entries.size()) + " entries complete";
+    if (std::any_of(entries.begin(), entries.end(), [](const mg::Json& s) { return truthy(get(s, "skipped")); })) {
+        const auto n = std::count_if(entries.begin(), entries.end(), [](const mg::Json& s) {  // MG-3811
+            return s["status"].asString() == "ran" || s["status"].asString() == "reused";
+        });
+        complete = std::to_string(n) + " of " + std::to_string(entries.size()) + " entries complete, " +
+                   std::to_string(static_cast<std::ptrdiff_t>(entries.size()) - n) + " not run";
+    }
     return {line("post", "results_complete", incomplete.empty(),
-                 incomplete.empty() ? std::to_string(entries.size()) + " entries complete" : join(incomplete, "; ")),
+                 incomplete.empty() ? complete : join(incomplete, "; ")),
             line("post", "attempt_logs", logs.empty(),
                  logs.empty() ? "attempt logs complete, exclusions counted" : join(logs, "; ")),
             line("post", "deviations_listed", devs.empty(), devs.empty() ? "deviations listed" : join(devs, "; ")),

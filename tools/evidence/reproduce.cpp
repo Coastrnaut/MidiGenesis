@@ -10,6 +10,7 @@
 #include "canonjson.h"
 #include "claims.h"
 #include "cli.h"
+#include "coverage.h"
 #include "experiments.h"
 #include "files.h"
 #include "proc.h"
@@ -18,6 +19,7 @@
 #include "reproduce.h"
 #include "reproduce_track.h"
 #include "runner_checks.h"
+#include "status_guard.h"
 #include "tables.h"
 
 #include <algorithm>
@@ -176,14 +178,25 @@ struct Compare {
         if (!pyEqual(oldV, newV) || pyTypeName(oldV) != pyTypeName(newV)) note(where, path, oldV, newV, isTiming);
     }
 
-    void text(const std::string& where, const std::string& oldT, const std::string& newT) {
-        auto split = [](const std::string& s) {
+    // `leftOut` names the skipped entries (MG-3811): a line that names one is not compared, only counted. Returns that
+    // count of the committed and rebuilt lines.
+    std::int64_t text(const std::string& where, const std::string& oldT, const std::string& newT,
+                      const std::set<std::string>& leftOut) {
+        std::int64_t dropped = 0;
+        auto named = [&](const std::string& l) {
+            return std::any_of(leftOut.begin(), leftOut.end(), [&](const std::string& id) {
+                return guard::holdsId(l, id) || guard::holdsId(l, "E-" + id.substr(1));
+            });
+        };
+        auto split = [&](const std::string& s) {
             const std::string t = crlfToLf(s);
-            std::vector<std::string> out;
+            std::vector<std::pair<std::size_t, std::string>> out;  // the line number and the line
             std::size_t start = 0;
-            for (;;) {
+            for (std::size_t number = 1;; ++number) {
                 const std::size_t nl = t.find('\n', start);
-                out.push_back(t.substr(start, nl == std::string::npos ? std::string::npos : nl - start));
+                const std::string l = t.substr(start, nl == std::string::npos ? std::string::npos : nl - start);
+                if (named(l)) ++dropped;
+                else out.emplace_back(number, l);
                 if (nl == std::string::npos) break;
                 start = nl + 1;
             }
@@ -192,15 +205,16 @@ struct Compare {
         const auto a = split(oldT), b = split(newT);
         static const std::regex e46(R"(^\| E46 \||r6:num E-46/)");
         for (std::size_t i = 0; i < std::max(a.size(), b.size()); ++i) {
-            const std::string x = i < a.size() ? a[i] : "<absent>", y = i < b.size() ? b[i] : "<absent>";
+            const std::string x = i < a.size() ? a[i].second : "<absent>", y = i < b.size() ? b[i].second : "<absent>";
             ++values;
             if (x != y) {
                 bool isE46 = true;
                 for (const auto* s : {&x, &y})
                     if (*s != "<absent>" && !std::regex_search(*s, e46)) isE46 = false;
-                note(where, "line " + std::to_string(i + 1), Json(x), Json(y), isE46);
+                note(where, "line " + std::to_string(i < a.size() ? a[i].first : b[i].first), Json(x), Json(y), isE46);
             }
         }
+        return dropped;
     }
 };
 
@@ -309,7 +323,12 @@ Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& o
                             "run-all could not re-run the entries (exit " + std::to_string(child.rc) + "): " + tail(child.err, 400));
     if (!summary->contains("outcome"))
         throw EvidenceError(kExitValidation, "evidence.validation.missing_key", "missing_key: outcome in the run-all summary");
-    const std::vector<std::string> ids = reproduceEntryOrder(root);
+    // MG-3811: an entry the re-run skipped is not compared with anything and is listed apart
+    const std::set<std::string> skipped = coverage::skippedIds(*summary);
+    std::vector<std::string> ids;
+    for (const auto& id : reproduceEntryOrder(root))
+        if (!skipped.count(id)) ids.push_back(id);
+    std::int64_t linesLeftOut = 0;
     Compare cmp;
     std::int64_t entries = 0, files = 0;
     Json notCommitted = Json::array(), environments = Json::array();
@@ -359,7 +378,7 @@ Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& o
             continue;
         }
         ++files;
-        cmp.text(rel, readBytes(committed).value_or(""), rendered[rel]);
+        linesLeftOut += cmp.text(rel, readBytes(committed).value_or(""), rendered[rel], skipped);
     }
     const bool differs = !cmp.diffs.asArray().empty();
     doc["outcome"] = Json(differs ? "differs" : "reproduced");
@@ -369,6 +388,10 @@ Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& o
     compared["entries"] = Json(entries);
     compared["files"] = Json(files);
     compared["values"] = Json(cmp.values);
+    if (coverage::has(*summary)) {
+        compared["lines_left_out"] = Json(linesLeftOut);
+        doc["coverage"] = (*summary)["coverage"];
+    }
     doc["compared"] = compared;
     doc["first_difference"] = differs ? cmp.diffs.asArray().front() : Json();
     doc["differences"] = cmp.diffs;

@@ -139,6 +139,26 @@ void refuseSealedOrPaid(const StatusRecords& records, const std::vector<std::str
     throw EvidenceError(kExitRefused, sealed.empty() ? "evidence.refused.paid" : "evidence.refused.sealed", message);
 }
 
+std::map<std::string, Skip> skipsOfFullSet(const StatusRecords& records,
+                                           const std::vector<std::pair<std::string, std::vector<std::string>>>& order) {
+    std::map<std::string, Skip> skips;
+    for (const auto& [id, dependencies] : order) {
+        const auto it = records.find(id);
+        if (it != records.end() && (it->second.sealed || it->second.paid)) {
+            skips[id].reason = it->second.sealed ? "holdout_sealed" : "paid_run_of_record";
+            continue;
+        }
+        Skip s;
+        for (const auto& d : dependencies) {
+            if (!skips.count(d)) continue;
+            s.reason += (s.dependencies.empty() ? "depends on skipped " : ", ") + d;
+            s.dependencies.push_back(d);
+        }
+        if (!s.dependencies.empty()) skips[id] = s;
+    }
+    return skips;
+}
+
 std::vector<std::string> sealedIds(const StatusRecords& records) {
     std::vector<std::string> out;
     for (const auto& [id, r] : records)
