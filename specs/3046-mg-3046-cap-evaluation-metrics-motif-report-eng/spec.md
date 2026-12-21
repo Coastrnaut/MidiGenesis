@@ -10,6 +10,17 @@
 with one oracle: "transposed, inverted and rhythm-altered returns found; distractors not matched"; a planted run where it
 does not hold must be rejected.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Where do the distractors sit? → A: In the same song, on two tracks of their own (keys and guitar), each in its own two bars, never overlapping a real return or the source.
+- Q: Which rhythm alteration is the real rhythm-altered return? → A: The theme's pitches in order with other durations (dotted quarter, eighth, half, quarter, quarter), as in MG-1480's bass return.
+- Q: How far is the transposed return moved? → A: Up a fifth (+7 semitones), in the lead after the source.
+- Q: What counts as a hit "inside a distractor span"? → A: Any hit whose start tick lies in [distractor start, distractor end).
+
 ## What already exists (MG-1480, MG-680, MG-687)
 
 - The theme search (`midigenesis.theme_search_report.v1`) finds a theme in every track and voice, directly (the MG-680
