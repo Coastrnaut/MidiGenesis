@@ -3,7 +3,7 @@
 Prerequisite: a Release build of `mg_studio_tests`. All windows are offscreen; the key store is in memory.
 
 ```text
-ctest --preset agent-ninja-release -R "^backlog\.r8_301\.ac0[23]_|^test_(guided_tour|start_screen|declined_consent_offline)$"
+ctest --preset agent-ninja-release -R "^backlog\.r8_301\.ac0[23]_|^test_(guided_tour|start_screen|declined_consent_offline|level_presenter|levels.*)$"
 ```
 
 Expected: all pass.

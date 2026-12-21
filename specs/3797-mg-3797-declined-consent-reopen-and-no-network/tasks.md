@@ -34,7 +34,7 @@ None: both stories need only Phase 1.
 
 ## Phase 5: Polish
 
-- [ ] T006 Tour rule for closing the studio in docs/guides, where the guided tour is described
+- [ ] T006 Tour rule for closing the studio in docs/guides/quickstart.md
 - [ ] T007 Build and run both tests and the existing tour, start screen, level and MG-2574 tests (FR-008, SC-003)
 - [ ] T008 The four fail checks of quickstart.md; results in specs/3797-mg-3797-declined-consent-reopen-and-no-network/analysis.md (SC-001, SC-002)
 

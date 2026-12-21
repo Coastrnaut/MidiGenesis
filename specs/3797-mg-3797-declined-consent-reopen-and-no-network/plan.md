@@ -53,6 +53,7 @@ specs/3797-mg-3797-declined-consent-reopen-and-no-network/
 src/gui/mainwindow.cpp                         end an open tour when the window closes
 tests/gui/test_declined_offer_reopen.cpp       both tests
 tests/qt/CMakeLists.txt                        two named registrations
+docs/guides/quickstart.md                      closing the studio ends the tour
 ```
 
 **Structure Decision**: one test file, because both tests share the window set-up and the counting key store.
