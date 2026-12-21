@@ -74,7 +74,7 @@ anyway gives the same reason and changes nothing.
 - **FR-003**: Using the command then MUST be refused with the code `extension.worker_unavailable` and the same reason,
   and MUST change nothing.
 - **FR-004**: An extension whose worker could not be started MUST show the reason in its row of the Extensions window.
-- **FR-005**: The studio MUST NOT restart a worker or repeat a request by itself.
+- **FR-005**: The studio MUST NOT restart a worker, repeat a request, or use another extension, process or provider instead, by itself.
 - **FR-006**: The remark MUST be text (not colour only) and be read by assistive technology.
 
 ### Key Entities
