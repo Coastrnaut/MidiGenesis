@@ -19,8 +19,8 @@
 
 ## Phase 3: Polish
 
-- [ ] T007 Regenerate tests/resources/generated/reference/interfaces/interface-index.json if the schema change is indexed; honesty entry if required
-- [ ] T008 Build the test target; run `^(backlog\.r8_362\.ac01|cli\.r6_studio_reproduce_mgl)$`
+- [x] T007 Regenerate tests/resources/generated/reference/interfaces/interface-index.json if the schema change is indexed; honesty entry if required
+- [x] T008 Build the test target; run `^(backlog\.r8_362\.ac01|cli\.r6_studio_reproduce_mgl)$`
 
 ## Dependencies
 
