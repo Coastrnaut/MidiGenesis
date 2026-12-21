@@ -319,8 +319,14 @@ backlog.cap_0543.ac02_verify_checkpoint_origin	same test, same sources, runs in 
 backlog.cap_0543.ac03_exact_restore_and_draft_isolation	same test, same sources, runs in test-release	yes
 backlog.cap_0543.ac04_report_cross_role_harmony_clashes	same test, same sources, runs in test-release	yes
 backlog.cap_0593.ac01_infer_bass_role_from_register	same test, same sources, runs in test-release	yes
+backlog.cx016_0216.ac01_stage_progress_and_time	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
 backlog.mg_2599.ac05_energy_inputs	same test, same sources, runs in test-release	yes
+backlog.mg_2802.ac01_note_origin	same test, same sources, runs in test-release	yes
+backlog.mg_2802.ac02_held_note_at_the_edge	same test, same sources, runs in test-release	yes
+backlog.mg_2975.ac01_proposal_windows	same test, same sources, runs in test-release	yes
+backlog.mg_2975.ac02_invalid_proposals	same test, same sources, runs in test-release	yes
+backlog.mg_2975.ac03_limits_and_stop	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_false_report_refused	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_label_and_boundary	same test, same sources, runs in test-release	yes
 backlog.mg_3038.ac01_other_album_id_refused	same test, same sources, runs in test-release	yes
@@ -334,6 +340,7 @@ backlog.mg_3048.ac02_history_closed	same test, same sources, runs in test-releas
 backlog.mg_3050.ac01_proposal_states	same test, same sources, runs in test-release	yes
 backlog.mg_3050.ac02_conflicting_stale_refused	same test, same sources, runs in test-release	yes
 backlog.mg_3050.ac03_merge_flags_dependent_parts	same test, same sources, runs in test-release	yes
+backlog.mg_3110.ac01_unused_words	same test, same sources, runs in test-release	yes
 backlog.mg_3487.ac01_arpeggio_minor_third	same test, same sources, runs in test-release	yes
 backlog.mg_3525.ac01_reader_refuses_each_limit	same test, same sources, runs in test-release	yes
 backlog.mg_3550.ac01_near_event_limit	same test, same sources, runs in test-release	yes
@@ -343,6 +350,8 @@ backlog.mg_3551.ac02_sent_requests_are_plain	same test, same sources, runs in te
 backlog.mg_3551.ac03_mcp_names_are_plain	same test, same sources, runs in test-release	yes
 backlog.r8_026.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_121.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_265.ac02_retry_rules	same test, same sources, runs in test-release	yes
+backlog.r8_265.ac03_run_trace	same test, same sources, runs in test-release	yes
 backlog.r8_315.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_315.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_316.ac01	same test, same sources, runs in test-release	yes
