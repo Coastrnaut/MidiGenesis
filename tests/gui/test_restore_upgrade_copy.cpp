@@ -109,7 +109,7 @@ bool copyFolder(const QString& from, const QString& to) {
         if (!QFile::copy(QDir(from).filePath(n), QDir(to).filePath(n))) return false;
     return true;
 }
-Status addNote(StudioDocument& doc) {
+bool addNote(StudioDocument& doc) {
     return doc.apply(QStringLiteral("later edit"), [](Composition& c) {
         c.tracks.at(0).notes.at(0).velocity = c.tracks[0].notes[0].velocity == 33 ? 34 : 33;
         return okStatus();
@@ -136,7 +136,8 @@ void TestRestoreUpgradeCopy::restoresTheSongFromBeforeTheUpgrade() {
 
     MainWindow w(opts(d, song));
     QVERIFY(w.document()->attached());
-    QVERIFY(addNote(*w.document()).ok());
+    QVERIFY(addNote(*w.document()));
+    QTRY_COMPARE(versionsOf(songFile(song)).size(), old.size() + 1);
     const QString copy = onlyCopy(song);
     QVERIFY(!copy.isEmpty());
     const QByteArray copyHash = fileHash(copy + "/backup.sqlite"), manifestHash = fileHash(copy + "/manifest.json");
@@ -182,7 +183,6 @@ void TestRestoreUpgradeCopy::restoresTheSongFromBeforeTheUpgrade() {
     QCOMPARE(versionsOf(songFile(target)), old);
     QCOMPARE(fileVersion(songFile(target)), ws::kSchemaVersion);
     const QStringList now = versionsOf(songFile(song));
-    QCOMPARE(now.size(), old.size() + 1);
     QCOMPARE(now.mid(0, old.size()), old);
     QCOMPARE(w.document()->bridge()->head().revision.id.str(), head);
     QCOMPARE(fileHash(copy + "/backup.sqlite"), copyHash);
@@ -192,7 +192,7 @@ void TestRestoreUpgradeCopy::restoresTheSongFromBeforeTheUpgrade() {
     StudioDocument again;
     QVERIFY(again.attachWorkspace(target).ok());
     QVERIFY(!again.comp().tracks.empty());
-    QVERIFY(addNote(again).ok());  // a song to continue with
+    QVERIFY(addNote(again));  // a song to continue with
     QVERIFY(again.shutdown().ok());
 }
 
@@ -287,7 +287,7 @@ void TestRestoreUpgradeCopy::statusAndListOnlyWithCopies() {
     auto all = ws::listMigrationCopies(song.toStdString());
     QVERIFY(all.ok());
     QCOMPARE(all->size(), std::size_t(3));
-    QCOMPARE(QString::fromStdString(all->at(0).directory), QDir::toNativeSeparators(copy));
+    QCOMPARE(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(all->at(0).directory))), QDir::cleanPath(copy));
     QCOMPARE(all->at(1).manifest->fromVersion, 9);
     QVERIFY(all->at(2).problem && !all->at(2).manifest);
 
@@ -317,7 +317,7 @@ void TestRestoreUpgradeCopy::commandLineRestoresTheCopy() {
     {
         StudioDocument doc;
         QVERIFY(doc.attachWorkspace(song).ok());
-        QVERIFY(addNote(doc).ok());
+        QVERIFY(addNote(doc));
         QVERIFY(doc.shutdown().ok());
     }
     const QString copy = onlyCopy(song);
