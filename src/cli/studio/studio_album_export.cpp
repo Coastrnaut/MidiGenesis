@@ -43,6 +43,7 @@
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/merge_action.h"
 
 namespace mg::studio {
 
@@ -59,6 +60,7 @@ inline constexpr const char* kAnalyzeSchema = "mg.studio.analyze/1";
 inline constexpr const char* kMetricsSchema = "mg.studio.metrics/1";
 inline constexpr const char* kSmfRoundtripSchema = "mg.studio.smf_roundtrip_metrics/1";  // MG-1871
 inline constexpr const char* kSongStem = "song";
+inline constexpr const char* kPhraseLineageName = "song.phrase_lineage.json";  // MG-3048
 constexpr std::size_t kMaxSeeds = 100;
 constexpr std::size_t kMaxAlbumFileBytes = 64u * 1024u;
 constexpr std::size_t kMaxReadBackBytes = 1024u * 1024u * 1024u;
@@ -234,10 +236,30 @@ Result<Json> cmdExport(Invocation& inv) {
         return Result<Json>::fail("studio.usage.licence", "--licence is valid only with --format mid, musicxml or package");
     if (licenceGiven && (licence.empty() || licence.size() > exporter::kMaxLicenceBytes))
         return Result<Json>::fail("studio.usage.licence", "--licence must be 1 to 256 bytes of text");
+    // MG-3048: --phrase TRACK:FROM-TO also writes where that phrase came from.
+    const std::string phrase = str(inv.params, "phrase");
+    const auto colon = phrase.find(':');
+    std::optional<std::pair<int, int>> phraseBars;
+    if (inv.params["phrase"].isString()) {
+        if (format != "mid" && format != "musicxml" && format != "package")
+            return Result<Json>::fail("studio.usage.phrase", "--phrase is valid only with --format mid, musicxml or package");
+        const std::string track = phrase.substr(0, colon);
+        const auto bars = ws::parseMergeBars(colon == std::string::npos ? std::string() : phrase.substr(colon + 1));
+        if (!bars.ok() || track.empty() || track.size() > 9 || track.find_first_not_of("0123456789") != std::string::npos)
+            return Result<Json>::fail("studio.usage.phrase", "--phrase is TRACK:FROM-TO, the track's number and its bars, such as 3:5-8");
+        phraseBars = bars.value();
+    }
     auto dir = outFolder(inv);
     if (!dir.ok()) return Result<Json>(dir.error());
     auto snap = addressed(inv);
     if (!snap.ok()) return Result<Json>(snap.error());
+    std::string phraseText;  // the record, made and checked before anything is written
+    if (phraseBars) {
+        const auto record = phraseRecord(inv, snap.value(), static_cast<StableId>(std::stoull(phrase.substr(0, colon))), phraseBars->first, phraseBars->second);
+        if (!record.ok()) return record;
+        phraseText = record.value().dump(1) + "\n";
+        if (auto s = checkTargets(inv, dir.value(), {kPhraseLineageName}); !s.ok()) return Result<Json>(s.error());
+    }
     const Composition& whole = snap->envelope.score;
     std::optional<Composition> audible;  // MG-1529: the song without its muted tracks
     if (excludeMuted && (format == "mid" || format == "musicxml")) {
@@ -408,6 +430,12 @@ Result<Json> cmdExport(Invocation& inv) {
             if (!a->folderNotFlushed.empty()) inv.warnFolderNotFlushed(a->folderNotFlushed);
             files.push_back(fileEntry(name, a->bytes, a->sha256));
         }
+    }
+
+    if (!phraseText.empty()) {  // MG-3048
+        auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(kPhraseLineageName)), phraseText, "json");
+        if (!w.ok()) return manifestNotSaved(place, "export", w.error().code, w.error().message);
+        files.push_back(fileEntry(kPhraseLineageName, static_cast<std::uint64_t>(phraseText.size()), w.value()["sha256"].asString()));
     }
 
     Json manifest = Json::object();
@@ -1238,7 +1266,8 @@ CatalogInfo exportCatalog() {
         "overwrite": {"type": "boolean", "description": "replace existing outputs"},
         "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)"},
         "ai_provenance": {"type": "boolean", "description": "mid, musicxml and package: add the opt-in AI provenance mark when a version of the song was model-written (off by default)"},
-        "licence": {"type": "string", "description": "mid, musicxml and package: your licence text (1 to 256 bytes, else studio.usage.licence), written as the copyright of every MIDI file and the rights of the score; the AI mark names it too"}}})js",
+        "licence": {"type": "string", "description": "mid, musicxml and package: your licence text (1 to 256 bytes, else studio.usage.licence), written as the copyright of every MIDI file and the rights of the score; the AI mark names it too"},
+        "phrase": {"type": "string", "description": "mid, musicxml and package: TRACK:FROM-TO, the track's number and its bars (else studio.usage.phrase); also writes song.phrase_lineage.json, where that phrase came from"}}})js",
                              {{"@ADDR@", kAddressProps}})
                             .c_str());
     c.output = schemaOf(fill(R"js({"type": "object", "required": ["outcome", "format", "revision", "files", "manifest", "engine_version", "written"],

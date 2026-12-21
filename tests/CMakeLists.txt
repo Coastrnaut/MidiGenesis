@@ -78,6 +78,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/ai/grammar/grammar.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/ai/album/album.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/keys/keys.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/roles/roles.cmake")  # MG-688
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/reports/reports.cmake")  # MG-2992, 3038, 3039, 3048, 3050
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/critique/critique.cmake")  # MG-731
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/parity/parity.cmake")  # MG-732
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/docs/docs.cmake")  # MG-738

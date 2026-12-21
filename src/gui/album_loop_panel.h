@@ -51,6 +51,7 @@ signals:
 
 private:
     void refresh();
+    QString albumIdText() const;  // MG-3038
     void onDone(bool ok, int run, const QString& outcome, const QString& error);
     int highestAlbumRun();
 
