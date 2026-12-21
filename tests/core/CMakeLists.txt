@@ -1081,7 +1081,7 @@ if(TARGET mg_workspace_qt)
     endforeach()
     if(TARGET midigenesis_ws)
         add_test(NAME backlog.r8_372.ac01 COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DTESTS=$<TARGET_FILE:mg_qt_tests>"
-                 "-DFIXTURES=${_mg_r6_archive_fixture}" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/r8_372_ac01"
+                 "-DFIXTURES=${_mg_r6_archive_fixture}" "-DDIR=${CMAKE_BINARY_DIR}/ac372"  # short: SQLite refuses paths over 260 characters
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/core/r6_archive/check_archive_cli.cmake")
         set_tests_properties(backlog.r8_372.ac01 PROPERTIES TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
     endif()
