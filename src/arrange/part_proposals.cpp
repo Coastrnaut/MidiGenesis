@@ -110,6 +110,7 @@ Result<NewPart> composeNewPart(const Composition& song, const NewPartRequest& re
     edit::RegenReport collisions;  // only counts, not reported
     std::vector<Note> notes;
     std::vector<EngineBars> written;  // MG-2232
+    std::vector<gen::PadBassSpan> spans;  // MG-1544
     for (std::size_t i = 0; i < sections->size(); ++i) {
         const Section& section = sections.value()[i];
         gen::StrategyInput in;
@@ -134,7 +135,16 @@ Result<NewPart> composeNewPart(const Composition& song, const NewPartRequest& re
         for (const Note& n : edit::resolveFreshNotes(notes, std::move(fresh), begin, end, collisions)) notes.push_back(n);
         if (notes.size() == before) continue;
         part.sections.push_back(section.label);
+        spans.push_back({section.label, run.fallback ? run.fallback->used : engine, section.startBar, section.bars});
         appendEngineBars(written, {run.fallback ? run.fallback->used : engine, section.startBar + 1, section.startBar + section.bars});
+    }
+    const gen::PadBassGuard guard = gen::padBassGuardFor(&song, request.guardPadBass, {});  // MG-1544
+    if (request.guardPadBass) gen::storePadBassGuard(part.song, guard);
+    if (guard.covers(request.role)) {
+        std::vector<gen::PadBassRepair> repairs;
+        const std::string track = request.name.empty() ? roleName(request.role) : request.name;
+        notes = gen::guardPadBassTrack(std::move(notes), {}, gen::contextFromComposition(song), {track, request.role, range.low, range.high, spans}, engines, repairs);
+        for (const auto& repair : repairs) part.remarks.push_back(gen::padBassRepairText(repair));
     }
     if (notes.empty())
         return R::fail("part.nothing_written", part.leftOutForLocks > 0 ? "every note would sound in locked bars; unlock them or choose other sections"
@@ -157,6 +167,7 @@ Result<NewPart> composeNewPart(const Composition& song, const NewPartRequest& re
     rest.metadata.erase(engineRecordKey(part.track));
     rest.tracks.pop_back();
     rest.nextId = song.nextId;
+    gen::storePadBassGuard(rest, gen::padBassGuardOf(song));  // MG-1544: the setting may be stored with the song
     if (projectText(rest) != projectText(song)) return R::fail("part.other_changed", "something outside the new part changed; nothing was kept");
     return part;
 }
@@ -172,6 +183,7 @@ Result<Alternatives> composeAlternatives(const Composition& song, const Alternat
     spec.startBar = request.startBar;
     spec.endBar = request.endBar;
     spec.strategy = request.engine;
+    spec.guardPadBass = request.guardPadBass;  // MG-1544
     Alternatives out;
     std::vector<edit::ScopedProposal> found;
     const std::string now = edit::canonicalEventHash(song, {request.track});

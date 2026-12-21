@@ -35,7 +35,7 @@ std::string describe(const mgl::FuzzReport& r) {
                       " refused=" + std::to_string(r.refused) + " max_s=" + std::to_string(r.maxCaseSeconds) + "\n";
     for (std::size_t i = 0; i < r.findings.size() && i < 10; ++i) {
         const auto& f = r.findings[i];
-        out += f.kind + " in " + f.stage + " #" + std::to_string(f.index) + ": " + f.detail + "\n--- input ---\n" + f.input.substr(0, 400) + "\n";
+        out += f.kind + " in " + f.stage + " #" + std::to_string(f.index) + ": " + f.detail + "\n--- input ---\n" + f.input.substr(0, 4096) + "\n";
     }
     return out;
 }

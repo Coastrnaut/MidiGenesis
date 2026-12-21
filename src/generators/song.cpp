@@ -199,7 +199,7 @@ std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, cons
         const int bar = tm.tickToBar(v[i].start).bar;
         const bool chord = wholeChord && 4 * accompanied(v[i].pitch, v[i].start, end) >= 3 * (end - v[i].start);
         if (!chord && end - v[i].start > tm.barToTick(bar + 4) - tm.barToTick(bar))
-            out.push_back({"pad_bass.long_run", bar, v[i].pitch, tm.tickToBar(end - 1).bar + 1});
+            out.push_back({"pad_bass.long_run", bar, v[i].pitch, tm.tickToBar(end - 1).bar + 1, v[i].start, end});
         i = j + 1;
     }
     for (int k = startBar; k + 8 <= startBar + bars; ++k) {
@@ -214,7 +214,7 @@ std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, cons
                 pitches.insert(n.pitch);  // a chord held into the window counts with all its pitches
             }
         }
-        if (starts >= 2 && pitches.size() == 1) out.push_back({"pad_bass.single_pitch_window", k, *pitches.begin(), k + 8});
+        if (starts >= 2 && pitches.size() == 1) out.push_back({"pad_bass.single_pitch_window", k, *pitches.begin(), k + 8, a, b});
     }
     return out;
 }
@@ -246,21 +246,25 @@ std::vector<Note> repairPadBassOnce(const std::vector<Note>& notes, const Contex
     // MG-1544 follow-up (lead 2026-12-13 00:53): never the pitch `avoid` of the note that follows, so the repair does not
     // join the repaired bars to an untouched same-pitch line after them (38 x 8 bars then 41 x 4 must not end on 41).
     const Scale scale = ctx.scale();
-    auto otherPitch = [&](int pitch, Tick t, int avoid) {
-        const ChordEvent* ch = ctx.chordAt(t);
+    // Amendment 004: nor a pitch that another note of the line holds at the same time (one note would cut the other); a
+    // range without any other chord or scale pitch falls back to any other pitch in it.
+    std::vector<Note> v;
+    auto otherPitch = [&](const Note& note, int avoid) {
+        const int pitch = note.pitch;
+        const ChordEvent* ch = ctx.chordAt(note.start);
         int best = -1;
-        for (int pass = 0; pass < 2 && best < 0; ++pass)
+        for (int pass = 0; pass < 3 && best < 0; ++pass)
             for (int p = std::max(0, low); p <= std::min(127, high); ++p) {
                 if (p == pitch || p == avoid) continue;
-                const bool ok = pass == 0 ? (ch && std::any_of(ch->pitchClasses.begin(), ch->pitchClasses.end(), [&](int c) { return ((c % 12) + 12) % 12 == p % 12; }))
+                if (std::any_of(v.begin(), v.end(), [&](const Note& o) { return o.pitch == p && o.start < note.end() && o.end() > note.start; })) continue;
+                const bool ok = pass == 2 ? true : pass == 0 ? (ch && std::any_of(ch->pitchClasses.begin(), ch->pitchClasses.end(), [&](int c) { return ((c % 12) + 12) % 12 == p % 12; }))
                                           : theory::inScale(p, ctx.key.tonic, scale);
                 if (ok && (best < 0 || std::abs(p - pitch) < std::abs(best - pitch))) best = p;
             }
         return best < 0 ? pitch : best;
     };
-    std::vector<Note> v;
     for (const auto& n : notes) {
-        if (!inFound(n.start)) {
+        if (!inFound(n.start) || n.locked) {
             v.push_back(n);
             continue;
         }
@@ -295,8 +299,8 @@ std::vector<Note> repairPadBassOnce(const std::vector<Note>& notes, const Contex
             runStart = n.start;
             continue;
         }
-        if (n.start - runStart < twoBars(runStart) || !inFound(n.start)) continue;
-        n.pitch = otherPitch(n.pitch, n.start, nextPitch(n.start));
+        if (n.start - runStart < twoBars(runStart) || !inFound(n.start) || n.locked) continue;
+        n.pitch = otherPitch(n, nextPitch(n.start));
         runPitch = n.pitch;
         runStart = n.start;
     }
@@ -310,30 +314,187 @@ std::vector<Note> repairPadBassOnce(const std::vector<Note>& notes, const Contex
             if (n.start >= a && n.start < b) {
                 ++starts;
                 pitches.insert(n.pitch);
-                last = &n;
+                if (!n.locked) last = &n;
             } else if (wholeChord && n.start < b && n.end() > a) {
                 pitches.insert(n.pitch);  // lead 2026-12-12: a held note counts as in padBassFindings
             }
         }
-        if (starts >= 2 && pitches.size() == 1) {
-            const Tick at = last->start;
-            last->pitch = otherPitch(last->pitch, at, nextPitch(at));
+        if (starts >= 2 && pitches.size() == 1 && last) {
+            last->pitch = otherPitch(*last, nextPitch(last->start));
         }
     }
+    // Amendment 004: a short new part in front of kept notes of the same pitch is not reached by the steps above; its
+    // last note takes another pitch. The same step ends a line that only the check's stricter span still calls stuck.
+    auto changed = [&] {
+        if (v.size() != notes.size()) return true;
+        std::vector<int> x, y;
+        for (const auto& n : v) x.push_back(n.pitch);
+        for (const auto& n : notes) y.push_back(n.pitch);
+        std::stable_sort(x.begin(), x.end());
+        std::stable_sort(y.begin(), y.end());
+        return x != y;
+    };
+    if (!changed())
+        for (const auto& f : found) {
+            Note* last = nullptr;
+            for (auto& n : v)
+                if (!n.locked && n.pitch == f.pitch && n.start >= f.from && n.start < f.to) last = &n;
+            if (!last) continue;
+            last->pitch = otherPitch(*last, nextPitch(last->start));
+            break;
+        }
     return v;
 }
 }  // namespace
 
+// Amendment 004: the findings that hold at least one unlocked note of their pitch; the others are not the guard's.
+static std::vector<PadBassFinding> openFindings(const std::vector<Note>& notes, const TimeMap& tm, int startBar, int bars, bool wholeChord) {
+    auto found = padBassFindings(notes, tm, startBar, bars, wholeChord);
+    std::erase_if(found, [&](const PadBassFinding& f) {
+        return std::none_of(notes.begin(), notes.end(),
+                            [&](const Note& n) { return !n.locked && n.pitch == f.pitch && n.start >= f.from && n.start < f.to; });
+    });
+    return found;
+}
+
 std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high, bool wholeChord) {
-    // MG-1544 follow-up (lead 2026-12-13 00:53): look for findings again after each repair, at most 4 rounds, so a stuck
-    // line the repair left or made beside the repaired bars is repaired too. Without findings the notes come back as
-    // they were.
-    for (int round = 0; round < 4; ++round) {
-        const auto found = padBassFindings(notes, ctx.timeMap, startBar, bars, wholeChord);
+    // MG-1544 follow-up (lead 2026-12-13 00:53): look for findings again after each repair, so a stuck line the repair
+    // left or made beside the repaired bars is repaired too. Without findings the notes come back as they were.
+    // Amendment 004: until nothing is found or a round changes nothing (the bound only guards against a cycle).
+    for (int round = 0; round < 256; ++round) {
+        const auto found = openFindings(notes, ctx.timeMap, startBar, bars, wholeChord);
         if (found.empty()) break;
-        notes = repairPadBassOnce(notes, ctx, startBar, bars, low, high, wholeChord, found);
+        auto next = repairPadBassOnce(notes, ctx, startBar, bars, low, high, wholeChord, found);
+        const bool same = next == notes;
+        notes = std::move(next);
+        if (same) break;
     }
     return notes;
+}
+
+std::string padBassRepairText(const PadBassRepair& r) {
+    auto joined = [](const std::vector<std::string>& v) {
+        std::string s;
+        for (const auto& x : v) s += (s.empty() ? "" : "; ") + x;
+        return s;
+    };
+    return "pad_bass_repair: section=" + r.section + " track=" + r.track + " bars=" + std::to_string(r.startBar + 1) + "-" + std::to_string(r.startBar + r.bars) +
+           " engine=" + r.engine + " reasons=" + joined(r.reasons) + (r.left.empty() ? "" : " left=" + joined(r.left));
+}
+
+Json padBassRepairsJson(const std::vector<PadBassRepair>& repairs) {
+    auto texts = [](const std::vector<std::string>& v) {
+        Json a = Json::array();
+        for (const auto& x : v) a.push(Json(x));
+        return a;
+    };
+    Json out = Json::array();
+    for (const auto& r : repairs) {
+        Json o = Json::object();
+        o["track"] = Json(r.track);
+        o["section"] = Json(r.section);
+        o["engine"] = Json(r.engine);
+        o["start_bar"] = Json(r.startBar + 1);
+        o["bars"] = Json(r.bars);
+        o["reasons"] = texts(r.reasons);
+        if (!r.left.empty()) o["left"] = texts(r.left);
+        out.push(std::move(o));
+    }
+    return out;
+}
+
+bool PadBassGuard::covers(TrackRole role) const {
+    return on && (role == TrackRole::Pad || role == TrackRole::Bass) && std::find(oneNoteRiff.begin(), oneNoteRiff.end(), role) == oneNoteRiff.end();
+}
+
+PadBassGuard padBassGuardOf(const Composition& c) {
+    PadBassGuard g;
+    const auto on = c.metadata.find(kPadBassGuardMetadata);
+    g.on = on != c.metadata.end() && on->second == "on";
+    if (const auto riff = c.metadata.find(kPadBassRiffMetadata); g.on && riff != c.metadata.end()) {
+        std::stringstream in(riff->second);
+        for (std::string name; std::getline(in, name, ',');)
+            if (auto role = roleFromName(name); role.ok()) g.oneNoteRiff.push_back(role.value());
+    }
+    return g;
+}
+
+void storePadBassGuard(Composition& c, const PadBassGuard& g) {
+    c.metadata.erase(kPadBassGuardMetadata);
+    c.metadata.erase(kPadBassRiffMetadata);
+    if (!g.on) return;
+    c.metadata[kPadBassGuardMetadata] = "on";
+    std::string riff;
+    for (auto role : g.oneNoteRiff) riff += (riff.empty() ? "" : ",") + roleName(role);
+    if (!riff.empty()) c.metadata[kPadBassRiffMetadata] = riff;
+}
+
+PadBassGuard padBassGuardFor(const Composition* song, const std::optional<bool>& asked, const std::vector<TrackRole>& oneNoteRiff) {
+    PadBassGuard stored = song ? padBassGuardOf(*song) : PadBassGuard{};
+    if (!asked) return stored;
+    if (!*asked) return PadBassGuard{};
+    stored.on = true;
+    if (!oneNoteRiff.empty()) stored.oneNoteRiff = oneNoteRiff;
+    return stored;
+}
+
+std::vector<Note> guardPadBassTrack(std::vector<Note> open, const std::vector<Note>& fixed, const Context& ctx, const PadBassTrack& track,
+                                    const GeneratorRegistry& reg, std::vector<PadBassRepair>& out) {
+    const TimeMap& tm = ctx.timeMap;
+    const bool wholeChord = track.role == TrackRole::Pad;
+    auto spanAt = [&](Tick t) -> const PadBassSpan* {
+        for (const auto& s : track.spans)
+            if (t >= tm.barToTick(s.startBar) && t < tm.barToTick(s.startBar + s.bars)) return &s;
+        return nullptr;
+    };
+    auto sustained = [&](const PadBassSpan& s) {
+        const auto info = reg.info(s.engine);
+        return s.engine.empty() || (info.ok() && info.value().sustained);
+    };
+    std::vector<Note> line, untouched;
+    Tick end = 0;
+    for (const auto& n : open) {
+        const PadBassSpan* s = spanAt(n.start);
+        const bool leave = !s || sustained(*s) || n.locked;
+        if (leave) untouched.push_back(n);
+        line.push_back(n);
+        line.back().locked = leave;
+        end = std::max(end, n.end());
+    }
+    for (const auto& n : fixed) {
+        line.push_back(n);
+        line.back().locked = true;
+        end = std::max(end, n.end());
+    }
+    if (line.empty()) return open;
+    const int bars = tm.tickToBar(std::max<Tick>(end - 1, 0)).bar + 1;
+    const auto found = openFindings(line, tm, 0, bars, wholeChord);
+    if (found.empty()) return open;
+    const std::vector<Note> repaired = guardPadBassLine(line, ctx, 0, bars, track.low, track.high, wholeChord);
+    const auto left = openFindings(repaired, tm, 0, bars, wholeChord);
+    std::vector<Note> result = untouched;
+    for (const auto& n : repaired)
+        if (!n.locked) result.push_back(n);
+    std::stable_sort(result.begin(), result.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+    for (const auto& s : track.spans) {
+        const Tick a = tm.barToTick(s.startBar), b = tm.barToTick(s.startBar + s.bars);
+        auto inSpan = [&](const std::vector<Note>& v) {
+            std::vector<Note> x;
+            for (const auto& n : v)
+                if (n.start >= a && n.start < b && !n.locked) x.push_back(n);
+            std::stable_sort(x.begin(), x.end(), [](const Note& p, const Note& q) { return p.start != q.start ? p.start < q.start : p.pitch < q.pitch; });
+            return x;
+        };
+        auto touches = [&](const PadBassFinding& f) { return f.from < b && f.to > a; };
+        PadBassRepair r{track.name, s.section, s.engine, s.startBar, s.bars, {}, {}};
+        for (const auto& f : found)
+            if (touches(f)) r.reasons.push_back(padBassReason(f));
+        if (!sustained(s))
+            for (const auto& f : left)
+                if (touches(f)) r.left.push_back(padBassReason(f));
+        if (inSpan(line) != inSpan(repaired) || !r.left.empty()) out.push_back(std::move(r));
+    }
+    return result;
 }
 
 std::vector<Note> kicksFollowBass(std::vector<Note> drums, const std::vector<Note>& bass, const TimeMap& tm, int startBar, int bars, int* changed) {
@@ -817,6 +978,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     if (req.coordinatedKickBass) rep.notes.push_back("coordinated kick-bass route");
     std::map<std::size_t, std::vector<Note>> drumsBySection;  // coordinated route only: section index -> drum notes
     std::vector<std::optional<Track>> built(roles.size());
+    std::map<std::size_t, std::vector<PadBassSpan>> playedBy;  // MG-1544, only with the guard: role index -> engine per section
     for (std::size_t ri : genOrder) {
         const RoleSpec& rs = roles[ri];
         RoleLane lane = roleLane(rs);
@@ -927,11 +1089,12 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                 const auto playedInfo = reg.info(played);
                 const bool sustained = playedInfo.ok() && playedInfo.value().sustained;
                 const bool wholeChord = rs.role == TrackRole::Pad;
+                playedBy[ri].push_back({s.label, played, s.startBar, s.bars});
                 if (!played.empty() && !sustained) {
                     const auto found = padBassFindings(sectionNotes, c.timeMap, s.startBar, s.bars, wholeChord);
                     if (!found.empty()) {
                         sectionNotes = guardPadBassLine(std::move(sectionNotes), ctx, s.startBar, s.bars, low, high, wholeChord);
-                        ComposeReport::PadBassRepair pr{t.name, s.label, played, s.startBar, s.bars, {}};
+                        PadBassRepair pr{t.name, s.label, played, s.startBar, s.bars, {}, {}};
                         for (const auto& f : found) pr.reasons.push_back(padBassReason(f));
                         rep.padBassRepairs.push_back(pr);
                         rep.notes.push_back("section " + s.label + ": " + t.name + " degenerate line repaired (pad and bass guard)");
@@ -1111,6 +1274,32 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     if (auto st = assignChannels(c); !st) return st.error();
     if (finalChorus)
         if (auto st = applyFinalChorusLift(c, *finalChorus, req.finalChorusLift, rep); !st) return st.error();
+    // MG-1544 amendment 004: the guard once more over each finished Pad and Bass track, because a line can be stuck only
+    // across a section boundary, and later steps (range moves, shared sections, the lift) can join two good lines.
+    if (req.guardPadBass) {
+        Context whole = ctx;
+        whole.chords = c.chords;
+        for (const auto& [ri, spans] : playedBy) {
+            Track& t = c.tracks[ri];
+            RoleLane lane = roleLane(roles[ri]);
+            if (roles[ri].low >= 0 && roles[ri].high >= 0) { lane.low = roles[ri].low; lane.high = roles[ri].high; }
+            std::vector<PadBassRepair> more;
+            t.notes = guardPadBassTrack(std::move(t.notes), {}, whole, {t.name, t.role, lane.low, lane.high, spans}, reg, more);
+            for (auto& m : more) {
+                const auto it = std::find_if(rep.padBassRepairs.begin(), rep.padBassRepairs.end(),
+                                             [&](const PadBassRepair& p) { return p.track == m.track && p.section == m.section && p.startBar == m.startBar; });
+                if (it == rep.padBassRepairs.end()) {
+                    rep.notes.push_back("section " + m.section + ": " + m.track + " degenerate line repaired (pad and bass guard)");
+                    rep.padBassRepairs.push_back(std::move(m));
+                    continue;
+                }
+                for (auto& x : m.reasons)
+                    if (std::find(it->reasons.begin(), it->reasons.end(), x) == it->reasons.end()) it->reasons.push_back(std::move(x));
+                it->left = std::move(m.left);
+            }
+        }
+        storePadBassGuard(c, {true, req.oneNoteRiff});
+    }
     for (auto& t : c.tracks) {
         t.id = c.allocateId();
         for (auto& n : t.notes) n.id = c.allocateId();

@@ -1,0 +1,97 @@
+#pragma once
+// MG-3831: how often a theme or the hook comes back, read from the played notes and not from their tags. A place is one
+// statement of a recorded theme, of the declared hook or of an unnamed figure in the melody line of a part (the highest
+// note at each start): the same intervals, in place, moved by a constant number of semitones or moved along the scale, in
+// the same rhythm at the recorded, half or double speed. The hook is the one marked by hand (song metadata `hook.mark`),
+// else a recorded theme named as hook, else the first recorded theme. The metrics longform.theme_recurrence,
+// song.hook_recurrence and song.hook_distinctiveness are unchanged (they feed scores). Not a quality judgement.
+// Read-only apart from the mark, deterministic, offline, Qt-free. Contract:
+// specs/3831-mg-3831-theme-recurrence-from-notes/contracts/hook-recurrence.md.
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+
+namespace mg::analysis {
+
+inline constexpr const char* kHookRecurrenceSchema = "mg.hook_recurrence/1";
+inline constexpr const char* kHookMarkMetadata = "hook.mark";  // "<track id>:<first bar>:<end bar>", bars from 0
+inline constexpr int kHookMarkMinNotes = 3;
+inline constexpr int kFigureMinNotes = 5;
+inline constexpr int kFigureMaxNotes = 16;
+inline constexpr std::size_t kFiguresShown = 32;
+
+struct HookMark {
+    StableId track = 0;
+    int startBar = 0;  // from 0
+    int endBar = 0;    // not included
+    bool operator==(const HookMark&) const = default;
+};
+
+struct HookPlace {
+    int track = -1;  // index into Composition::tracks
+    Tick start = 0;
+    Tick end = 0;     // end of the last note
+    int section = -1;  // section holding the start; -1 without one
+    std::vector<StableId> noteIds;
+    std::optional<int> semitones;  // constant shift from the reference; empty when moved along the scale
+    bool tagged = false;           // every note carries the theme's tag (for a mark or a figure: any tag)
+};
+
+struct ThemeRecurrence {
+    std::string theme;
+    int themeNotes = 0;
+    bool checkable = false;
+    std::string reason;  // why it is not checkable
+    std::vector<HookPlace> places;
+    int sectionsWithTheme = 0;
+    std::optional<double> realisedIntervalRecurrence;  // sections with a place / sections; empty without sections
+};
+
+enum class HookSource { Marked, ThemeNamedHook, FirstTheme, None };
+enum class HookState { Measured, NotDeclared, MarkEmpty, NotPlayed };
+
+struct DeclaredHook {
+    HookSource source = HookSource::None;
+    HookState state = HookState::NotDeclared;
+    std::string theme;             // when the hook is a recorded theme
+    std::optional<HookMark> mark;  // when the hook is marked
+    std::vector<HookPlace> places;
+    int sectionsWithHook = 0;
+    std::optional<double> recurrence;       // sections with a place / sections
+    std::optional<double> returnMatch;      // mean best interval match in the later sections of the same type, 0..1
+    std::optional<double> distinctiveness;  // 1 - best interval match in the rest of the same part, 0..1
+};
+
+struct RepeatedFigure {
+    int track = -1;
+    int notes = 0;
+    std::vector<HookPlace> places;  // two or more
+};
+
+enum class FigureOutcome { Repeated, NotRepeated, Unknown };
+
+struct HookRecurrenceReport {
+    int sectionCount = 0;
+    std::vector<ThemeRecurrence> themes;  // recorded order
+    DeclaredHook hook;
+    FigureOutcome outcome = FigureOutcome::Unknown;
+    std::string reason;                   // why the outcome is unknown
+    std::vector<RepeatedFigure> figures;  // at most kFiguresShown
+    int figuresTotal = 0;
+};
+
+HookRecurrenceReport hookRecurrence(const Composition& c);
+Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report);
+
+// The stored mark; empty when there is none or its text cannot be read.
+std::optional<HookMark> hookMarkOf(const Composition& c);
+// Marks bars [startBar, endBar) of one pitched part as the hook; replaces an earlier mark and changes no note. Errors,
+// nothing changed: hook.mark_track, hook.mark_range, hook.mark_notes.
+Status markHook(Composition& c, StableId track, int startBar, int endBar);
+void clearHookMark(Composition& c);
+
+}  // namespace mg::analysis

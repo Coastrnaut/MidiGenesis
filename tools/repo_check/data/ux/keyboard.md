@@ -43,6 +43,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionUndo` | Edit > Undo | window | Ctrl+Z | Ctrl+Z or Alt+E, U |
 | `actionRedo` | Edit > Redo | window | Ctrl+Y | Ctrl+Y or Alt+E, R |
 | `actionSongTuning` | Edit > Tuning... (MG-3549) | window | none | Alt+E, G |
+| `actionMarkHook` | Edit > Mark selection as hook (MG-3831) | window | none | Alt+E, K |
+| `actionRemoveHookMark` | Edit > Remove hook mark (MG-3831) | window | none | Alt+E, E |
 | `actionRetrySave` | Edit > Retry save | window | none | Alt+E, V |
 | `actionSaveRecoveryCopy` | Edit > Save Recovery Copy... | window | none | Alt+E, Y |
 | `actionSwitchBranch` | Edit > Switch branch... | window | Ctrl+Alt+B | Ctrl+Alt+B or Alt+E, B |
@@ -53,6 +55,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionSearchHistory` | Edit > Search history... | window | Ctrl+Alt+H | Ctrl+Alt+H or Alt+E, H |
 | `actionCompose` | Generate > Compose... | window | Ctrl+G | Ctrl+G or Alt+G, C |
 | `actionRegenerate` | Generate > Regenerate selection | window | Ctrl+R | Ctrl+R or Alt+G, R |
+| `actionPadBassGuard` | Generate > Pad and bass guard (MG-1544) | window | none | Alt+G, P |
 | `actionMakeVariations` | Generate > Make variations | window | none | Alt+G, V |
 | `actionExtensions` | Tools > Extensions... | window | none | Alt+T, E |
 | `actionGenerateExtension` | Tools > Generate into selected track (extension) | window | none | Alt+T, G |

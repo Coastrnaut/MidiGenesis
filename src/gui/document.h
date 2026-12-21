@@ -297,6 +297,12 @@ public:
     std::uint64_t historyBytes() const { return history_.bytes(); }  // legacy history, estimated
     // Plain sentence when the cap dropped undo steps ("Undo keeps the last N steps ..."), else empty.
     QString memoryNotice() const;
+    // MG-1544: the window's pad and bass guard switch, read by every panel that makes notes. Unset: the setting stored
+    // with the song holds (off for a song that never switched it on). True or false: used, and stored with the next song.
+    std::optional<bool> padBassGuard() const { return padBassGuard_; }
+    void setPadBassGuard(std::optional<bool> on) { padBassGuard_ = on; }
+    // One line for every repair of the last plan this document compiled (empty without the guard).
+    const std::vector<gen::PadBassRepair>& padBassRepairs() const { return padBassRepairs_; }
     bool retrySave(QString* error = nullptr);
     // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
     // changes, never a version.
@@ -343,6 +349,8 @@ signals:
     void backupStatusChanged();       // MG-348
 
 private:
+    std::optional<bool> padBassGuard_;  // MG-1544
+    std::vector<gen::PadBassRepair> padBassRepairs_;
     struct WorkspaceLink;
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();

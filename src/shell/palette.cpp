@@ -177,6 +177,8 @@ const std::map<std::string, std::vector<std::string>, std::less<>>& paletteAlias
         {"actionShowSectionEdit", {"verse", "chorus", "bridge", "form", "song structure"}},
         {"actionImportMidi", {"import midi", "load midi", "smf"}},
         {"actionSongTuning", {"temperament", "concert pitch", "a440"}},
+        {"actionMarkHook", {"catchy part", "main riff"}},
+        {"actionPadBassGuard", {"stuck note", "held note repair"}},
     };
     return k;
 }

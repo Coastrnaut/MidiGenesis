@@ -236,6 +236,9 @@ public:
     // `preview` (MG-2995): shows the parts with their roles first; the person may name the lead track, or cancel.
     Status importMidiFile(const QString& path, midi::OpenOptions options = {}, bool preview = false);
     bool setSongTuning(const std::string& id);  // MG-3549: drop_d | drop_c_sharp | drop_c | standard; one undo step
+    // MG-3831: the bars selected in the timeline become the hook of the song (selected part); one undo step, no note changes.
+    Status markSelectionAsHook();
+    Status removeHookMark();
     // MG-3545: opens a song text as one undoable change; lines that could not be read are listed in songTextReport.
     Status importSongText(const QString& path);
     Status importMidiFileCommand(midi::OpenOptions options = {});  // chooses the file (the provider or the dialog), then importMidiFile
@@ -345,7 +348,11 @@ public:
     // test can end a job with a chosen failure code. MG-1696: `fallbacks`, when given, is filled by `fn` with the
     // compose report's fallback lines; the window announces them when the job completes.
     using FallbackLines = std::shared_ptr<std::vector<std::string>>;
-    int startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks = {});
+    using PadBassRepairs = std::shared_ptr<std::vector<gen::PadBassRepair>>;  // MG-1544, filled the same way
+    int startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks = {},
+                        PadBassRepairs repairs = {});
+    // MG-1544: what the pad and bass guard repaired in the last composed song, one line each.
+    QStringList padBassRepairs() const { return padBassRepairs_; }
 
 signals:
     void providerJobsChanged();  // MG-397: a provider-backed job was started or finished
@@ -362,6 +369,10 @@ private:
     void showSongTextReport(const QString& name, const QString& lines, int leftOut);
 
     void applyMemoryBudget();                 // MG-548
+    bool padBassGuardSetting() const;         // MG-1544
+    void setPadBassGuard(bool on);
+    static gen::ComposeRequest withPadBassGuard(gen::ComposeRequest req, std::optional<bool> guard);
+    QStringList padBassRepairs_;
     void postMemoryNotice(const QString& text);
     QStringList memoryNotices_;
     QStringList fallbackNotices_;
@@ -472,7 +483,8 @@ private:
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
     void indexInLibrary(const QString& path, const QString& status);
     // MG-397: startComposeJob for a provider-backed job; the id is tracked for the header's provider job count.
-    int startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks = {});
+    int startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks = {},
+                                PadBassRepairs repairs = {});
     std::set<int> providerJobs_;
     std::function<bool(const QString&)> panelRedirect_;  // MG-399
     class CommandPalette* palette_ = nullptr;             // MG-401 (created on first use)

@@ -108,13 +108,13 @@ SectionEditPanel::SectionEditPanel(StudioDocument* doc, QWidget* parent) : QWidg
     fillPart_ = new QComboBox(this);
     fillPart_->setObjectName("sectionEditFillPart");
     fillPart_->setAccessibleName(tr("Drum part for the fill"));
-    fill->addRow(tr("Drum &fill in"), fillPart_);
+    fill->addRow(tr("Dru&m fill in"), fillPart_);
     fillVariation_ = new QSpinBox(this);
     fillVariation_->setObjectName("sectionEditFillVariation");
     fillVariation_->setAccessibleName(tr("Fill variation number"));
     fillVariation_->setRange(1, 9999);
     fillVariation_->setKeyboardTracking(false);
-    fill->addRow(tr("&Variation"), fillVariation_);
+    fill->addRow(tr("Variation"), fillVariation_);
     auto* fillButtons = new QHBoxLayout();
     fillPreview_ = new QPushButton(tr("Preview fill"), this);
     fillPreview_->setObjectName("sectionEditFillPreview");

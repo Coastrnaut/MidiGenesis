@@ -14,5 +14,15 @@ Ownership: `[x]` = requirement text judged adequate by the feature author (auton
 - [x] CHK008 - Are edge cases (empty, single note, no chord) covered? [Spec §Edge Cases]
 - [x] CHK009 - Is "written, not run" recorded? [Spec §Assumptions]
 
+## Every route (amendment 004, reviewed 2026-12-21 against the amendment text)
+
+- [x] CHK010 - Is every route of AC-2 listed with its switch and the place where repairs are named? [Amendment 004 table]
+- [x] CHK011 - Is the default stated, with the reason why it stays off and who may change it? [Amendment 004 Decisions]
+- [x] CHK012 - Is it defined which value wins when a step asks for one and the song stores another? [Amendment 004 Decisions]
+- [x] CHK013 - Are the exceptions to "never" listed (engines that hold, intended one-note parts, repairs that are not possible)? [R-002]
+- [x] CHK014 - Is the treatment of locked notes and of notes outside the changed bars defined? [Amendment 004 Decisions]
+- [x] CHK015 - Are the entry points without a switch of their own named instead of left out? [Amendment 004 "What stays open"]
+- [x] CHK016 - Can R-001 to R-005 each be measured (a finding count, equal bytes, a refusal, an identical replay)? [Amendment 004 Tests]
+
 ## Notes
 - All met as written.

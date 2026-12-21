@@ -86,6 +86,8 @@ public:
     // The backend for the next run. Null or unset: currentVerbTransport(); none there = Write goes offline, announced.
     void setTransport(std::shared_ptr<VerbTransport> transport);
     void setSentence(const QString& sentence);
+    // MG-1544: the window's pad and bass guard for the offline Write (unset: off).
+    void setPadBassGuard(std::function<std::optional<bool>()> guard) { padBassGuard_ = std::move(guard); }
     // Each repair send's preview and the person's answer. Unset: a dialog showing the outbound text.
     void setRepairConfirm(std::function<bool(const QString& request)> confirm) { repairConfirm_ = std::move(confirm); }
 
@@ -127,6 +129,7 @@ private:
     std::shared_ptr<VerbTransport> transport_;
     bool pinned_ = false;
     std::function<bool(const QString&)> repairConfirm_;
+    std::function<std::optional<bool>()> padBassGuard_;  // MG-1544
     std::shared_ptr<orch::sentence::Run> run_;  // M2: a running send holds its own reference
     std::shared_ptr<VerbTransport> runTransport_;
     std::optional<orch::sentence::PreparedSend> pending_;
