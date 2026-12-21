@@ -13,6 +13,14 @@ AC-2 "rerun provider halt same cell": attempt 1 kept, one rerun made, double hal
 third attempt); test `backlog.cap_0039.ac02_rerun_provider_halt_same_cell`. The research finding behind AC-1: a run's
 "network: none" and zero provider calls were declared, not observed.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: How does the operator make the no-network claim on the command line? → A: `--network none`, with an optional `--egress-capture FILE`; the tool, never the operator, writes the label (`observed_none` or `declared_none`) (FR-001).
+- Q: Is the double-halt refusal also applied to attempt 2 after a single halt, or only to attempt 3 and higher? → A: Only to attempt 3 and higher; attempt 2 after one halt is the one allowed rerun (FR-005).
+- Q: Does the capture file's content go into the ledger? → A: No; only its SHA-256 (64 lowercase hex), so a reader can match the line to the kept capture (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A "no network" claim says how it is known (Priority: P1)
