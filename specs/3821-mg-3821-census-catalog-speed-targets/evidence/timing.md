@@ -29,6 +29,7 @@ Neither target was met in any of these gates.
 | 1, 2026-12-21 10:50 EST | before (42f462578f) | 141.1 | 143.1 | 138.1 | 133.2 | 166.3 |
 | 2, 2026-12-21 12:26 EST | after (a3761ced8a) | 18.5 | 17.6 | 41.1 | 48.1 | 102.4 |
 | 3, 2026-12-21 13:06 EST | after, with the four new bench tests | 60.8 | 61.7 | 97.5 | 63.9 | 175.6 |
+| 4, 2026-12-21 13:53 EST | final code, in a run of 72 tests while a gate ran | 39.9 | 56.0 | 36.6 | 31.2 | 121.3 |
 
 Run 2 has the same counts and the same census reports as run 1 (compared line by line; the only new line is the time).
 
@@ -40,3 +41,13 @@ at that load. The longest: `bench run` with default parameters 83.6 s, `validity
 The run with the planted faults (13:45 EST, one case fewer in two tests, longest children first): 36, 35.6, 37.4, 33.2 s and
 112 s. Its 982 catalog children took 434 s together, so 4 at a time need at least 108.5 s: starting the longest first leaves
 3 to 4 s of waiting at the end.
+
+## Result
+
+- Kill census: under 70 s in slot runs 2 and 4, over it in run 3 (97.5 s).
+- Catalog: over 90 s in **every** slot run (102.4, 175.6, 121.3 s). Target not shown to be met.
+- Measured floor of the catalog: the time of its 983 child programs divided by 4, because at most 4 helpers may run at once
+  (owner rule) and no case may be left out. In run 4 that is 466 s / 4 = 116 s, on a loaded machine. A single request, `bench run`
+  with default parameters, took 58 to 84 s alone.
+- **No gate has run this code yet**, and the acceptance is about a gate. The first gate that holds it gives the numbers of
+  record; every slot number here was taken with other builds or a gate running.

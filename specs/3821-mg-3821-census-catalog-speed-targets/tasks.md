@@ -8,35 +8,35 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the times before the change from the gate logs of 2026-12-20 and 2026-12-21, and one run on this slot, in specs/3821-mg-3821-census-catalog-speed-targets/evidence/timing.md (FR-009)
+- [X] T001 Record the times before the change from the gate logs of 2026-12-20 and 2026-12-21, and one run on this slot, in specs/3821-mg-3821-census-catalog-speed-targets/evidence/timing.md (FR-009)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write the tally in tests/cli/studio/case_tally.h: rows of kind, required and run; "<kind>: ran <run> of <required>"; "an empty tally is a problem too"; the self check with one case taken away (FR-005, FR-007)
+- [X] T002 Write the tally in tests/cli/studio/case_tally.h: rows of kind, required and run; "<kind>: ran <run> of <required>"; "an empty tally is a problem too"; the self check with one case taken away (FR-005, FR-007)
 
 ## Phase 3: User Story 2 - A skipped case fails the test (P1)
 
 **Goal**: both tests fail when a case is left out.
 **Independent Test**: leave one case out of each in a temporary build.
 
-- [ ] T003 [US2] Compare the census with 5 line kills, 2 commit kills, 2 planted failures, 1 per-line run and 1 reference run for each song in tests/cli/studio/script/kill_census.cpp (FR-005)
-- [ ] T004 [US2] Recount the catalog's requirement apart from the planning loop, count each case as it runs, and compare, in tests/cli/studio/catalog/catalog_check.cpp (FR-006)
+- [X] T003 [US2] Compare the census with 5 line kills, 2 commit kills, 2 planted failures, 1 per-line run and 1 reference run for each song in tests/cli/studio/script/kill_census.cpp (FR-005)
+- [X] T004 [US2] Recount the catalog's requirement apart from the planning loop, count each case as it runs, and compare, in tests/cli/studio/catalog/catalog_check.cpp (FR-006)
 
 ## Phase 4: User Story 1 - The two slowest checks end within their targets (P1)
 
 **Goal**: same cases, less time.
 **Independent Test**: run the five tests together and compare their counts with those before.
 
-- [ ] T005 [US1] Start children through `runBounded` in tests/cli/studio/script/kill_census.cpp and tests/cli/studio/catalog/catalog_check.cpp; shell examples keep their shell (FR-002)
-- [ ] T006 [US1] Run 3 songs side by side with report, failures and counters kept per song and joined in song order in tests/cli/studio/script/kill_census.cpp (FR-003)
-- [ ] T007 [US1] Declare PROCESSORS 3 in tests/cli/CMakeLists.txt and 4 in tests/cli/studio/catalog/catalog.cmake (FR-004)
-- [ ] T008 [US1] Print the duration beside the target as a reading in both programs (FR-008)
+- [X] T005 [US1] Start children through `runBounded` in tests/cli/studio/script/kill_census.cpp and tests/cli/studio/catalog/catalog_check.cpp; shell examples keep their shell (FR-002)
+- [X] T006 [US1] Run 3 songs side by side with report, failures and counters kept per song and joined in song order in tests/cli/studio/script/kill_census.cpp (FR-003)
+- [X] T007 [US1] Declare PROCESSORS 3 in tests/cli/CMakeLists.txt and 4 in tests/cli/studio/catalog/catalog.cmake (FR-004)
+- [X] T008 [US1] Print the duration beside the target as a reading in both programs (FR-008)
 
 ## Phase 5: Polish and proof
 
-- [ ] T009 Build `mg_core_tests` and `mg_qt_tests`; run the five tests together; compare the counts with those before (SC-002); add the times and the load to evidence/timing.md (FR-009)
-- [ ] T010 Planted faults: one census case and one catalog example left out in a temporary build; record the failing lines in specs/3821-mg-3821-census-catalog-speed-targets/evidence/planted.md (SC-003)
-- [ ] T011 Remove the plants, rebuild and rerun
+- [X] T009 Build `mg_core_tests` and `mg_qt_tests`; run the five tests together; compare the counts with those before (SC-002); add the times and the load to evidence/timing.md (FR-009)
+- [X] T010 Planted faults: one census case and one catalog example left out in a temporary build; record the failing lines in specs/3821-mg-3821-census-catalog-speed-targets/evidence/planted.md (SC-003)
+- [X] T011 Remove the plants, rebuild and rerun
 
 ## Dependencies
 
