@@ -89,8 +89,8 @@ that of the new song; a finding that no longer exists is not in the list and can
 
 - **SC-001**: The panel opens with 1 key press or 3 menu choices, and has the focus (`gui.critique.finding_audition_docked`).
 - **SC-002**: After each of an edit, an undo and a new song, 0 auditions of the older revision can be played (`gui.critique.finding_audition_refreshes_on_revision`).
-- **SC-003**: The song is byte-identical before and after opening the panel and auditioning.
-- **SC-004**: With the Compare A/B and the finding audition used in turn, at most 1 of them holds a pair at any time.
+- **SC-003**: The song is byte-identical before and after opening the panel and auditioning (`gui.critique.finding_audition_docked`).
+- **SC-004**: With the Compare A/B and the finding audition used in turn, at most 1 of them holds a pair at any time (`gui.critique.finding_audition_docked`).
 
 ## Assumptions
 
