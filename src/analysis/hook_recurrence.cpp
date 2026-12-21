@@ -9,6 +9,7 @@
 #include <iterator>
 #include <map>
 #include <set>
+#include <tuple>
 #include <utility>
 
 #include "midigenesis/analysis/expectancy_explain.h"
@@ -211,7 +212,7 @@ Found findPlaces(const Composition& c, const std::vector<Line>& lines, const Sha
         }
     }
     auto startOf = [&](const auto& p) { return lines[static_cast<std::size_t>(p.first)][p.second].start; };
-    std::sort(at.begin(), at.end(), [&](const auto& a, const auto& b) { return std::pair(startOf(a), a.first) < std::pair(startOf(b), b.first); });
+    std::sort(at.begin(), at.end(), [&](const auto& a, const auto& b) { return std::tuple(startOf(a), a.first, a.second) < std::tuple(startOf(b), b.first, b.second); });
     if (at.empty()) return out;
     const auto first = marked ? *marked : at.front();
     const Line& home = lines[static_cast<std::size_t>(first.first)];
