@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 04:09 EST, macOS: **Batch D `72a288fd49` (with 88e6bd3ec8 Mac fixes, 973465cf24 MCP fixtures, 72a288fd49 receipts limit): clean on macOS.** Both trees build with no warnings or errors. Core **1967/1967**, full **3247/3253**. The only failures are the 3 known macOS-local ones (`research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`) and the 3 sealed E43/E63 tests you listed (`research.r6_e43_dry_run`, `research.r6_e63_dry_run`, `research.r7_equiv_e63`). `cli.studio_client_cli_parity.shard3` (e038), the MCP stdio tests, the dropped list, order sites and discovery lab all pass now.
 - 2026-12-21 03:22 EST, macOS: **Batch D `30b9ec2d76` (02:47 note): gov/docs/ux/census plus the earlier failures rerun, with my 02:3x patch applied (it still applies cleanly and is still needed to build on macOS).** Full tree 357/361 for that selection. Fixed now: `cli.r6_toolsafety_audit`, `governance.r6_role_subset_census`, `governance.r6_cli_docs`, `core.r6_exit_table_unified`. **Still failing on every platform:**
   - `mcp.stdio_legacy/modern/resources`: "tool catalogue differs ... changed [chart.morph]". The census was refreshed, but `tests/fixtures/mcp/interop/tools.catalog.txt` still holds the old `chart.morph` hash. It needs the same refresh (the MCP goldens update, class mcp).
   - `cli.studio_client_cli_parity.shard3`: e038 `--provider local:qwen` exits 8 from the CLI and 7 from the client (item 7 earlier), unchanged.
