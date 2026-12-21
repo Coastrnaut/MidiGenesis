@@ -33,12 +33,14 @@ bundle writer sets. The code paths of `top` and `all_voice` stay as they are.
 
 *GATE: passed before Phase 0 and again after Phase 1.*
 
-- **I. Platform and language**: C++ in mg_core, no Qt. PASS.
-- **II. Offline**: no connection, reads only its inputs. PASS.
-- **III-IV. Tested, deterministic**: four tests on planted cases, each failing with its rule removed; reruns are equal. PASS.
-- **V-VI. Honest wording, no copied music**: synthetic material only; the report keeps its statement that it is a
-  near-literal screen and no judgement of rights. PASS.
-- **VII. A passed feature is not changed**: MG-669, MG-1241 to MG-1245 and MG-2633 keep their outputs. PASS.
+- **I. Native toolchains**: C++20, CMake, the same code on every platform. PASS.
+- **II. Local-first, offline, deterministic core**: mg_core without Qt or network; reruns are equal. PASS.
+- **III. Modular engines**: the locator is a module of its own; the MG-085 engine is called unchanged. PASS.
+- **IV. Verified MIDI correctness**: no note or file of a song is changed. PASS.
+- **V. Proportionate, honest verification**: four tests on planted cases, each failing with its rule removed. PASS.
+- **VI. Honest quality, no unsupported claims**: the report keeps its statement that it is a near-literal screen and no
+  judgement of rights or merit; the limits are stated. PASS.
+- **VII. Provenance, privacy and licence**: synthetic material only; no note of a reference is written to the report. PASS.
 
 ## Project Structure
 
