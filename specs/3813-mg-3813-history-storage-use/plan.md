@@ -19,7 +19,7 @@ statement above the candidates that a removal cannot be undone. The report, budg
 **Target Platform**: Windows x64 (record), Linux and macOS dev
 **Performance Goals**: window opens on 1,005 edits in under 5 s
 **Constraints**: mainwindow.cpp untouched; no new window; the CLI is unchanged
-**Scale/Scope**: 4 source files, 1 test file, 1 CMake block
+**Scale/Scope**: 6 source files, 1 test file, 1 CMake block
 
 ## Constitution Check
 
@@ -33,6 +33,7 @@ statement above the candidates that a removal cannot be undone. The report, budg
 ```text
 include/midigenesis/workspace/storage_budget.h, src/workspace/storage_budget.cpp   storageConsumers, largestVersions
 src/gui/storage_dialog.h, src/gui/storage_dialog.cpp                               list, statement, wording
+src/gui/document.h, src/gui/document.cpp                                           refreshBackups (reads only)
 tests/gui/test_storage_use.cpp                                                     new Qt test
 tests/qt/CMakeLists.txt                                                            registration
 ```

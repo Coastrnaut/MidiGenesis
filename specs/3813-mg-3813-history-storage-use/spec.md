@@ -81,7 +81,7 @@ that Undo and Restore version cannot bring the candidate back.
 ### Functional Requirements
 
 - **FR-001**: The storage window MUST list every kind of stored content in musician words with its size, its share of the
-  stored total in percent and its number of items, largest first; the sizes MUST add up to the stored total.
+  stored total in percent (one decimal) and its number of items, largest first; the sizes MUST add up to the stored total.
 - **FR-002**: It MUST name the versions that added the most (at most five, only versions that added something), largest
   first, by version number.
 - **FR-003**: It MUST show the size on disk of the song file (with its companion files) and of the song's backups, with
