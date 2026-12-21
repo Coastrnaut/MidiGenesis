@@ -876,8 +876,8 @@ class api:
         return client.call("auto stop", *words, **given(locals()))
 
     @staticmethod
-    def bench_run(client, *words, grid: str = None, iterations: int = None, merge: list = None, out: str = None,
-                  overwrite: bool = None, warmup: int = None, **host) -> Result:
+    def bench_run(client, *words, grid: str = None, iterations: int = None, large_only: bool = None, merge: list = None,
+                  out: str = None, overwrite: bool = None, warmup: int = None, **host) -> Result:
         return client.call("bench run", *words, **given(locals()))
 
     @staticmethod
