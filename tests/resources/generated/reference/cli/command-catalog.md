@@ -10572,7 +10572,7 @@ Parameter schema:
       "type": "string"
     },
     "guard_pad_bass": {
-      "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it (--guard-pad-bass)",
+      "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it. On for a song that has no note yet, else the stored setting (--guard-pad-bass, or --guard-pad-bass false)",
       "type": "boolean"
     },
     "mgl": {
@@ -15802,7 +15802,7 @@ Parameter schema:
       "type": "string"
     },
     "guard_pad_bass": {
-      "description": "--guard-pad-bass: repair a stuck pad or bass line of the finished song and list each repair; stored with the song (give it with the call that reaches generate)",
+      "description": "--guard-pad-bass true|false: repair a stuck pad or bass line of the finished song and list each repair; stored with the song (default true for a new song; give it with the call that reaches generate)",
       "type": "boolean"
     },
     "lane": {
@@ -18718,6 +18718,10 @@ Parameter schema:
       "description": "run again on the session of run N (refused after the person's stop)",
       "type": "integer"
     },
+    "guard_pad_bass": {
+      "description": "MG-1544: repair a stuck pad or bass line of the song; stored with it (default true for a new run, --guard-pad-bass false turns it off; a continued run keeps the setting of its song)",
+      "type": "boolean"
+    },
     "mock_script": {
       "description": "mg.auto.mock_script/1 file (provider mock)",
       "maxLength": 4096,
@@ -18893,6 +18897,10 @@ Parameter schema:
         "on"
       ],
       "type": "string"
+    },
+    "guard_pad_bass": {
+      "description": "MG-1544: repair a stuck pad or bass line of each track; stored with it (default true, --guard-pad-bass false turns it off)",
+      "type": "boolean"
     },
     "passes": {
       "description": "album repair passes 1..10 (default 3)",
