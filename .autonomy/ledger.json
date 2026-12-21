@@ -106124,7 +106124,7 @@
       "slug": "mg-1144-fs-d-one-identical-validation-call-inside",
       "spec_path": "specs/1144-mg-1144-fs-d-one-identical-validation-call-inside",
       "scope": "D1 shared validator with frozen issue-text hash; D2 strict P+ flag (full issue code/path/message, deterministic 20-line order); D3 negatives. One call after every draft in both arms; not a GEN tool, not a second route",
-      "acceptance": "`fullsong.fsd_same_call_both_arms`: mock adapter, spy = 0 sends; both arms call the validator once per draft with byte-equal issue text; planted arm-specific validator and hash mismatch fail | While repairing a window show previous answer and specific failing location, preserve unchanged notes and base-snapshot identity, and differentiate generator output, explicit tool selections, determin | A mock window returning invalid MGL: the record shows the validation outcome for that window in both arms; oracle: Both arms expose same per-window validation and malformed fixture reason | the harness validation turn -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | whole promise: no task done (tasks.md 0 of 25 ticked), no code or test on main -- covered by a test assertion that fails when the behaviour is planted out",
+      "acceptance": "`fullsong.fsd_same_call_both_arms`: mock adapter, spy = 0 sends; both arms call the validator once per draft with byte-equal issue text; planted arm-specific validator and hash mismatch fail | While repairing a window show previous answer and specific failing location, preserve unchanged notes and base-snapshot identity, and differentiate generator output, explicit tool selections, determin (location in the feedback moved to MG-3820; repair-turn location, correct-note check and generator/tool record moved to MG-3817..MG-3819: lead split 2026-12-21) | A mock window returning invalid MGL: the record shows the validation outcome for that window in both arms; oracle: Both arms expose same per-window validation and malformed fixture reason | the harness validation turn -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | whole promise: no task done (tasks.md 0 of 25 ticked), no code or test on main -- covered by a test assertion that fails when the behaviour is planted out",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -106956,7 +106956,7 @@
       ],
       "slug": "mg-1161-album-stage-contract",
       "spec_path": "specs/1161-mg-1161-album-stage-contract",
-      "scope": "Versioned compact album-stage contract with fixtures (row 31; before the OPP-26 ablation)",
+      "scope": "Versioned compact album-stage contract with fixtures (row 31; before the OPP-26 ablation) Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible): the released command, hook fingerprints, holdout path rule and judged key relation are MG-3823, the 14 planted cases MG-3824.",
       "acceptance": "`album.stage_contract`: schema version refusal, fixtures round-trip; planted truncated stage refused | one bible, per-song receipts; oracle: missing or duplicated bible",
       "state": "pending",
       "attempts": 0,
@@ -108579,8 +108579,8 @@
       ],
       "slug": "mg-1200-slowest-default-tier-tests-journal-census-catalog",
       "spec_path": "specs/1200-mg-1200-slowest-default-tier-tests-journal-census-catalog",
-      "scope": "Gate-time plan step 7, scoped by the build engineer review of mg1200-slowest10.md: rows #1/#3/#4/#10 (governance.r6_journal_kill_points 1-4 and r6_journal_atomic via a FIXTURES_SETUP/REQUIRED shared reference fixture, per-shard unique copy dirs, KPT-005 independent planting kept exactly, 8 shards with fallback to 4), #2 (cli.r6_studio_script_kill_census: import once and copy, 4 song shards; helper exe swap left out) and #5 (cli.r6_studio_catalog_sufficiency: runCommand and a 4-worker pool, _popen kept for cmd.exe-quoting examples). Rows #6-#9 deferred. Old test names kept or an old-to-new map shipped in the same commit",
-      "acceptance": "Per test: same case ids, seeds, point lists and assertions; a planted failure per case still fails; 8 shards green with --repeat until-fail:20 -j 24 while a build runs (else 4 shards); before/after time from two gates; old-to-new map and OD-R8-15 audit row per split",
+      "scope": "Gate-time plan step 7, scoped by the build engineer review of mg1200-slowest10.md: rows #1/#3/#4/#10 (governance.r6_journal_kill_points 1-4 and r6_journal_atomic via a FIXTURES_SETUP/REQUIRED shared reference fixture, per-shard unique copy dirs, KPT-005 independent planting kept exactly, 8 shards with fallback to 4), #2 (cli.r6_studio_script_kill_census: import once and copy, 4 song shards; helper exe swap left out) and #5 (cli.r6_studio_catalog_sufficiency: runCommand and a 4-worker pool, _popen kept for cmd.exe-quoting examples). Rows #6-#9 deferred. Old test names kept or an old-to-new map shipped in the same commit Lead decision 2026-12-21 (decision 322, reversible), made after the results were in: rows #1/#3/#4/#10, the journal kill-point family, are out of scope because cf1b87619f retired those tests.",
+      "acceptance": "Kill census and catalog sufficiency: same case ids, seeds, songs, examples and assertions; a planted failure per assertion family still fails (4 census, 1 catalog); before/after times from gates, with missed bounds reported (census 68-120 s against 70, catalog 108 s against 90); old-to-new map and OD-R8-15 audit row per split. Journal kill-point family out of scope: retired by cf1b87619f (lead decision 2026-12-21)",
       "state": "pending",
       "attempts": 1,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
@@ -155371,8 +155371,8 @@
       ],
       "slug": "mg-2599-extends-mg-629-album-layer",
       "spec_path": "specs/2599-mg-2599-extends-mg-629-album-layer",
-      "scope": "Rule-8 addition to the passed MG-629 (a change to a passed feature gets a new id). Class rule-8. Source R8-326; source units: CX008-0140; R-IDEA-31328; R-IDEA-31331; NA-0054. Start: owner-start",
-      "acceptance": "AC-1: AC1 user metre kept; AC2 owner-approved album-bible call with Qwen second opinion; AC3 ENERGY a TO b changes notes; AC4 2-3 motifs and per-track reuse (residual after MG-629) | AC-2: new_r8_needed (uncovered part): the rule that every track states an album motif is not in the MG-629 arc check (motif recurrence is MG-630, spec.md:233, and is a reported metric, not an arc rule). [r8_covered R-IDEA-30105] | AC-3: cross-track motif recurrence and curve metrics (MG-630 scope); cross-track motif and curve metrics (MG-630); temp-folder export not specified or tested [r8_covered R-IDEA-6299] | AC-4: album metrics command (MG-630 scope) [r8_covered R-IDEA-6337] | AC-5: Current output declares measured inputs including velocity. Exact historical two-input formula needs reconciliation. [r8_covered NA-0062] | AC-6: per-slot brightness, metre, form template, length, album motif and transform are not asserted; bible-to-tracklist prompt only pinned as text [research_a R-IDEA-31330]",
+      "scope": "Rule-8 addition to the passed MG-629 (a change to a passed feature gets a new id). Class rule-8. Source R8-326; source units: CX008-0140; R-IDEA-31328; R-IDEA-31331; NA-0054. Start: owner-start Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible): the album-bible call is MG-3825, the slot fields are MG-3826.",
+      "acceptance": "AC-1: AC1 user metre kept; (album-bible call: moved to MG-3825); AC3 ENERGY a TO b changes notes; AC4 2-3 motifs and per-track reuse (residual after MG-629) | AC-2: new_r8_needed (uncovered part): the rule that every track states an album motif is not in the MG-629 arc check (motif recurrence is MG-630, spec.md:233, and is a reported metric, not an arc rule). [r8_covered R-IDEA-30105] | AC-3: cross-track motif recurrence and curve metrics (MG-630 scope); cross-track motif and curve metrics (MG-630); temp-folder export not specified or tested [r8_covered R-IDEA-6299] | AC-4: album metrics command (MG-630 scope) [r8_covered R-IDEA-6337] | AC-5: Current output declares measured inputs including velocity. Exact historical two-input formula needs reconciliation. [r8_covered NA-0062] | AC-6: moved to MG-3826 [research_a R-IDEA-31330]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -158753,8 +158753,8 @@
       ],
       "slug": "mg-2714-extends-mg-760-boundary-aware-melody-engine",
       "spec_path": "specs/2714-mg-2714-extends-mg-760-boundary-aware-melody-engine",
-      "scope": "Rule-8 addition to the passed MG-760 (a change to a passed feature gets a new id). Class rule-8. Source R8-441; source units: R-IDEA-32254:res1; R-IDEA-4118; R-IDEA-7412:res1. Start: owner-start",
-      "acceptance": "AC-1: AC1 boundary-aware as default (opposite in FR-001); AC2 phrase ends to engines and realised-melody seam check; AC3 phrase-end and general position-response check (residual after MG-760) | AC-2: Boundary duration assertion is not pitch membership. [covered RR10-0037] | AC-3: Deterministic mode checks present; direct linkage of no-oracle dependency assertion remains. [covered eng-e1-remainder-receipts:179]",
+      "scope": "Rule-8 addition to the passed MG-760 (a change to a passed feature gets a new id). Class rule-8. Source R8-441; source units: R-IDEA-32254:res1; R-IDEA-4118; R-IDEA-7412:res1. Start: owner-start Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible): the default flip is MG-3822.",
+      "acceptance": "AC-1: (boundary-aware as default: moved to MG-3822); AC2 phrase ends to engines and realised-melody seam check; AC3 phrase-end and general position-response check (residual after MG-760) | AC-2: Boundary duration assertion is not pitch membership. [covered RR10-0037] | AC-3: Deterministic mode checks present; direct linkage of no-oracle dependency assertion remains. [covered eng-e1-remainder-receipts:179]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -197831,9 +197831,401 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3817",
+      "name": "Full-song repair turn names the failing place",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1144"
+      ],
+      "slug": "mg-3817-fullsong-repair-turn-location",
+      "spec_path": "specs/3817-mg-3817-fullsong-repair-turn-location",
+      "scope": "Moved from MG-1144: the repair turn between attempts carries only codes, in every arm",
+      "acceptance": "AC-1: with a setting that is off by default, recorded in result.json and the same for every arm of a run (research ruling 2026-12-21), the repair turn between two attempts of a window names the failing place (section, track alias, bar, beat) of every issue, identical in every arm, under the unchanged privacy rule; a mock window with a malformed reply proves it. Test fullsong.repair_turn_location [fail: planted: the turn carries codes only]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T07:35:33+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-1144 criterion 2. Research rules on the arms before the text changes."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3818",
+      "name": "Full-song repair reports changes to notes that were correct",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1144"
+      ],
+      "slug": "mg-3818-fullsong-repair-preserves-notes",
+      "spec_path": "specs/3818-mg-3818-fullsong-repair-preserves-notes",
+      "scope": "Moved from MG-1144: nothing notices when a repaired answer changes notes that were correct",
+      "acceptance": "AC-1: a repaired window answer is compared with the rejected draft: notes no issue named are listed as unchanged, changed or removed in the run record, and the base snapshot identity is kept; a planted repair that changes a correct note is reported. Test fullsong.repair_preserves_notes [fail: planted: the changed note is not reported]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T07:37:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-1144 criterion 2."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3819",
+      "name": "Full-song record separates generator output from explicit tool selections",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1144"
+      ],
+      "slug": "mg-3819-fullsong-record-tool-selections",
+      "spec_path": "specs/3819-mg-3819-fullsong-record-tool-selections",
+      "scope": "Moved from MG-1144: the record separates native windows from model windows only",
+      "acceptance": "AC-1: the run record of each window says which notes came from a generator run and which from an explicit tool selection of the model; a mock window using both is told apart. Test fullsong.record_tool_selections [fail: planted: both are recorded as model output]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T07:37:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-1144 criterion 2."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3820",
+      "name": "Full-song validation feedback names the musical position of each issue",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1144"
+      ],
+      "slug": "mg-3820-fullsong-issue-text-positions",
+      "spec_path": "specs/3820-mg-3820-fullsong-issue-text-positions",
+      "scope": "Moved from MG-1144 criterion 2 after research's ruling of 2026-12-21 (a change of the issue text is a new id, never an edit)",
+      "acceptance": "AC-1: each issue line sent to the model in arms P+ and T, and by window_check_draft, ends with the position in the draft just checked (note number, section, track alias, bar, beat), counted as the draft JSON counts, base stated for each; the text as sent, after the unchanged privacy layer, is byte-equal in both arms. Test fullsong.issue_text_positions [fail: planted: the suffix is missing, or one count is off by one] | AC-2: sort and the 20-line cut happen before the suffix; no position gives no suffix; the unparsable-draft line is unchanged; no advice and no hint at the right note. Test fullsong.issue_text_positions_limits [fail: planted: a guessed position for an issue without one] | AC-3: the record keeps the new issue-text hash beside the old one, so runs with different text are never pooled. Test fullsong.issue_text_hash [fail: planted: old hash written for the new text]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T07:39:31+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Research ruling 2026-12-21; exception to MG-1144 FR-011 and extension of FR-013 go in this id's spec."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3821",
+      "name": "Reach the speed targets of the kill census and the catalog sufficiency check",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1200"
+      ],
+      "slug": "mg-3821-census-catalog-speed-targets",
+      "spec_path": "specs/3821-mg-3821-census-catalog-speed-targets",
+      "scope": "The two time targets MG-1200 missed (its SC-002)",
+      "acceptance": "AC-1: in a gate, the longest kill census shard takes at most 70 s (68-120 s after MG-1200) and catalog sufficiency at most 90 s (108 s after MG-1200), with the same cases, assertions and planted failures; if a target can't be reached without dropping checks, the measured floor and the reason are recorded instead. Tests cli.r6_studio_script_kill_census, _2, _3, _4 and cli.r6_studio_catalog_sufficiency [fail: planted: a case is skipped to save time]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T07:49:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead follow-up 2026-12-21 at the PM's request; MG-1200's pass does not claim these targets."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3822",
+      "name": "Boundary-aware melody as the default mode",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2714"
+      ],
+      "slug": "mg-3822-boundary-aware-default",
+      "spec_path": "specs/3822-mg-3822-boundary-aware-default",
+      "scope": "The default flip of MG-2714 AC-1. MG-760 FR-001 keeps the current default until this is decided",
+      "acceptance": "AC-1: with new evidence for it, or by owner decision, plain generate uses the boundary-aware melody mode and ends each section on a closing tone. Test backlog.r8_441.ac01 [fail: planted: the old default is put back]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T08:29:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible), from slot 7's spec. PARKED: E17 was null (0 of 24 songs differed); needs new evidence or an owner decision."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3823",
+      "name": "Album stage command",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1161"
+      ],
+      "slug": "mg-3823-album-stage-command",
+      "spec_path": "specs/3823-mg-3823-album-stage-command",
+      "scope": "The released command for the album-stage record of MG-1161, with the hook fingerprints, the holdout path rule and the judged key relation",
+      "acceptance": "AC-1: a released command writes the album-stage record of an album revision; its help lists every record field in plain words; it records the hook fingerprints and the judged key relation; it refuses paths inside the sealed holdout folder (tested with a planted folder name only). Test backlog.mg_3823.ac01_album_stage_command [fail: planted: a field missing from the help; a holdout path accepted]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T08:30:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible), from slot 7's spec."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3824",
+      "name": "Album stage planted cases",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1161"
+      ],
+      "slug": "mg-3824-album-stage-planted-cases",
+      "spec_path": "specs/3824-mg-3824-album-stage-planted-cases",
+      "scope": "RP-220's 14 planted cases (a pass and a fail case for each of A1-A6 and H1) as versioned synthetic fixture albums",
+      "acceptance": "AC-1: the 14 cases exist as fixtures with expected labels and sha256 values; a simple checker that applies each declared constraint gives the expected label; a case that cannot be expressed is listed with its reason. Test backlog.mg_3824.ac01_album_stage_planted_cases [fail: planted: one label swapped]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T08:30:55+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible), from slot 7's spec."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3825",
+      "name": "Album bible call",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2599"
+      ],
+      "slug": "mg-3825-album-bible-call",
+      "spec_path": "specs/3825-mg-3825-album-bible-call",
+      "scope": "The album-bible part of MG-2599 AC-1, on mock providers only",
+      "acceptance": "AC-1: one announced and approved call returns an album bible that the album schema accepts; a second model's opinion is stored beside it and changes nothing; a refused, invalid or cancelled reply leaves the album unchanged; tests use a mock provider. Test backlog.r8_326.ac02 [fail: planted: the second opinion changes the bible; a refused reply changes the album]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T08:31:22+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible), from slot 7's spec. A real call needs the owner's approval."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3826",
+      "name": "Album slot fields",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2599"
+      ],
+      "slug": "mg-3826-album-slot-fields",
+      "spec_path": "specs/3826-mg-3826-album-slot-fields",
+      "scope": "MG-2599 AC-6: per-slot brightness, metre, form template, length, album motif and transform",
+      "acceptance": "AC-1: each album slot can state brightness, metre, form template, length, album motif and transform; each stated field is checked on the song and reported as pass, fail or not measured; an album without these fields is stored and read back byte for byte. Test backlog.mg_3826.ac01_album_slot_fields [fail: planted: a stated field that the song misses is reported as pass]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T08:31:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible), from slot 7's spec."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3827",
+      "name": "Harmonize tool for AI sessions",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1469"
+      ],
+      "slug": "mg-3827-harmonize-tool",
+      "spec_path": "specs/3827-mg-3827-harmonize-tool",
+      "scope": "A tool melody.harmonize over the existing harmonize command, proposals only",
+      "acceptance": "AC-1: given a melody and an open session, melody.harmonize called with the melody track proposes the same chords and chord track as midigenesis harmonize, and changes nothing until the proposal is accepted. Test mcp.melody_harmonize [fail: planted: the tool writes the track at once; its chords differ from the command's]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T09:05:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead follow-up 2026-12-21 (decision 322, reversible), from slot 4's report."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3828",
+      "name": "Harmonize a melody whose key changes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1469"
+      ],
+      "slug": "mg-3828-harmonize-key-change",
+      "spec_path": "specs/3828-mg-3828-harmonize-key-change",
+      "scope": "The harmonize command on a song with a key change",
+      "acceptance": "AC-1: given a song whose key changes at bar N, midigenesis harmonize takes the chords from bar N on from the vocabulary of the new key; a song without a key change keeps its output. Test core.harmony.harmonize_key_change [fail: planted: the first key is used for the whole song]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T09:05:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead follow-up 2026-12-21 (decision 322, reversible), from slot 4's report."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3829",
+      "name": "AI texts say that VOICING changes the notes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1518"
+      ],
+      "slug": "mg-3829-voicing-prompt-texts",
+      "spec_path": "specs/3829-mg-3829-voicing-prompt-texts",
+      "scope": "New versions of the prompt texts that still say VOICING changes nothing",
+      "acceptance": "AC-1: none of the texts the AI reads before it writes a plan, in their new version, says that VOICING changes nothing, and every registered older version keeps its hash. Test core.prompt_voicing_text [fail: planted: the old sentence is put back in the new version]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T09:05:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead follow-up 2026-12-21 (decision 322, reversible), from slot 4's report."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3830",
+      "name": "Drums that follow the parts in the tools and the window",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2073"
+      ],
+      "slug": "mg-3830-drums-follow-parts-routes",
+      "spec_path": "specs/3830-mg-3830-drums-follow-parts-routes",
+      "scope": "The tool and window routes of generate --drums-follow-parts",
+      "acceptance": "AC-1: when a person asks for drums that follow the parts in a tool that makes a song or in the window, drumsFollowParts is set and the notes equal generate --drums-follow-parts for the same request; without it the output is unchanged. Test backlog.cap_0477c.drums_follow_parts_routes [fail: planted: the switch is ignored on one route]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T09:05:59+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead follow-up 2026-12-21 (decision 322, reversible), from slot 4's report."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T06:50:01+00:00",
+  "updated_utc": "2026-12-21T09:06:09+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -198061,7 +198453,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2530,
+    "count": 2544,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
