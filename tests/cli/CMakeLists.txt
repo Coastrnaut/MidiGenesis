@@ -1807,6 +1807,17 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.studio_album_links PROPERTIES PASS_REGULAR_EXPRESSION "studio_album_links: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-2204: `studio album cue-sheet` and `studio album transition` (cue rows and gaps, CSV, transition window and files,
+# byte-identical reruns, refusals, the album unchanged); midigenesis_ws only, like the other album commands.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME backlog.cap_0563.ac01_album_cue_sheet_and_transition_preview
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DALBUM=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/fixtures/album-empty-bible.json"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_cues"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_cues/album_cues.cmake")
+    set_tests_properties(backlog.cap_0563.ac01_album_cue_sheet_and_transition_preview PROPERTIES PASS_REGULAR_EXPRESSION "album_cues: OK"
+        TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-746: `studio album duplicates` (flagged copy pair, clear with masked motif uses, too_few_songs, refusals,
 # byte-identical rerun, source check of the guard files); midigenesis_ws only.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
