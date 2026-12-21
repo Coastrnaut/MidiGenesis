@@ -5117,7 +5117,7 @@
    ],
    "keys": "Alt+V, U",
    "help": "Switch the short sounds of the piano roll on or off. Step with N and Shift+N.",
-   "moved_by": "MG-2218",
+   "moved_by": "MG-596",
    "covers": [],
    "reachable_today": true
   },
