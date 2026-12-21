@@ -50,3 +50,8 @@ T006 and T011 can be written beside the implementation tasks.
 ## Strategy
 
 MVP: US1 (the cue sheet). Then US2, then the end-to-end test and registries.
+
+## Phase 7: Convergence
+
+- [ ] T016 Add a case to tests/cli/studio/album_cues/album_cues.cmake where --out names a folder inside the project and both commands refuse with studio.output.inside_project per FR-013 (partial)
+- [ ] T017 State in contracts/studio-album-cues.md and data-model.md that muted tracks are left out of the transition preview (the preview plays what the song plays) per FR-007 (unrequested)
