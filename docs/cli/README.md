@@ -4073,7 +4073,7 @@ is a 4-track example.
 | `midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT]` | Saves the whole album as a new revision (`--base` is required once an album exists) | yes |
 | `midigenesis_ws album add-track DIR --mgl FILE --id ID --base TOKEN [--title T] [--slot S] [--seed N]` | Compiles the plan into the new branch `album-ID` and adds or completes the track; key, tempo and energy come from the plan | yes |
 | `midigenesis_ws album sequence DIR [--apply --base TOKEN]` | Orders the tracks by the arc template; a preview unless `--apply` | only with `--apply` |
-| `midigenesis_ws album check DIR` | Arc report: readings per track and every template rule with the numbers that decided it | no |
+| `midigenesis_ws album check DIR` | Arc report: readings per track and every template rule with the numbers that decided it; `--motifs` adds whether each song states an album motif | no |
 | `midigenesis_ws album metrics DIR` | Album motif recurrence across tracks and the energy, tempo and density curves (guards and descriptors, not quality scores) | no |
 | `midigenesis_ws album history DIR` | Every album revision, oldest first | no |
 | `midigenesis_ws album export DIR --out FOLDER [--overwrite]` | Writes `NN-title.mid` and `NN-title.mgl` per track plus `manifest.json` | no |

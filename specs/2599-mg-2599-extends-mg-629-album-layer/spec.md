@@ -88,6 +88,7 @@ A producer wants the album arc judged from the compiled songs, because the decla
 | AC-1 user metre kept | MG-1279, `core.studio_song_accept_plan_value` (the brief's metre wins over the plan's) |
 | AC-1 `ENERGY a TO b` changes notes | MG-637, `core.mgl_directives` |
 | AC-3, AC-4 cross-track motifs, curves, metrics command | MG-630, `core.album_metrics` and the `album metrics` command |
+| AC-3 export into a fresh folder | MG-629, the album command check `cli.album` (exact folder content; a folder inside the project is refused) |
 
 ## Proposed split (ids are allocated by the lead)
 
@@ -101,9 +102,6 @@ A producer wants the album arc judged from the compiled songs, because the decla
 3. **Album energy formula** (AC-5). Acceptance: "The documentation states the historical two-input energy formula and
    the current three-input one, and which applies to which stored result; a fixture shows both values for one song."
    Test `backlog.mg_<id>.ac01_album_energy_formula`. The exact historical formula was not found in the repository.
-4. **Album export to a new folder** (AC-3, last part). Acceptance: "An album export into a fresh temporary folder holds
-   every song and the arc report, and a failed export leaves no partial folder." Test
-   `backlog.mg_<id>.ac01_album_export_folder`.
 
 ## Assumptions
 

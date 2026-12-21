@@ -394,6 +394,11 @@ int body(const std::string& exe, const fs::path& fixtures, const fs::path& work)
         }
         check(need(arc, "rules", kField).items.size() == 8, "ALB-016", "8 rules");
     }
+    check(truthy(j.doc) && !j.doc.find("motif_rule"), "ALB-MR1", "without --motifs the check shows no motif rule");
+    j = runJson(exe, {"album", "check", ws, "--motifs"});
+    check(j.code == 0 && truthy(j.doc) && isString(need(need(j.doc, "motif_rule", kField), "outcome", kField), "pass") &&
+              strings(need(need(j.doc, "motif_rule", kField), "tracks", kField), "track", kField) == order4,
+          "ALB-MR2", "--motifs shows the motif rule per song: " + shown(j.doc, j.err));
 
     j = runJson(exe, {"album", "history", ws});
     {
