@@ -267,7 +267,8 @@ private slots:
             QVERIFY(tl);
             panel->setSection(0);
             tl->resize(900, 300);
-            QTest::keyClick(tl, Qt::Key_End);  // the last section marker
+            QTest::keyClick(tl, Qt::Key_Right);  // the first section marker, then the second
+            QTest::keyClick(tl, Qt::Key_Right);
             QCOMPARE(section->currentIndex(), 1);
         }
     }
