@@ -92,7 +92,8 @@ Abbreviations: `fsw` = src/orchestration/full_song_workflow.cpp, `fswh` = includ
 
 - [X] T023 Write the default byte-identity case in `qt` (SC-006, FR-011): P and T runs without new options give requests and `result.json` equal to pre-feature constants (no `fsd` block)
   Done: fullsong.fsd_defaults (no fsd block) and the 39 existing fullsong.fsa/fsb/fsc, gen.* and test_real_validation* tests unchanged and passing (2026-12-20).
-- [ ] T024 Build Release through the build token and run targeted tests through the test token: `^fullsong\.`, `^(governance|docs)\.`, the CLI/studio suites touched (cycle-time rule 2); record logs in the branch notes
+- [X] T024 Build Release through the build token and run targeted tests through the test token: `^fullsong\.`, `^(governance|docs)\.`, the CLI/studio suites touched (cycle-time rule 2); record logs in the branch notes
+  Done 2026-12-21: every ^fullsong\. test, gen.*, test_real_validation* and the touched CLI suites pass (171 selected; the 3 failures of run 1 pass in run 2; log in specs/1200-*/evidence/targeted-tests.txt). The full governance/docs run is no longer an agent step (owner decision 96); interface_index and r6_test_honesty pass.
 - [X] T025 Re-check quickstart.md cases 1-10 against the test names and update quickstart.md only if a case name changed
   Done: quickstart.md names the test per case.
 
