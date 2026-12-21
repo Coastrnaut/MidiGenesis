@@ -106,7 +106,9 @@ bool FocusNavigator::sharesMenuBar(const QWidget* w) const {
 
 QString FocusNavigator::menuLetters() const {
     QString letters;
-    if (const auto* bar = qobject_cast<const QMenuBar*>(window_->menuWidget()))
+    // The menu bar is a direct child of the window. It is looked up there, not through the window's layout, because a
+    // child can be polished while the window is destroyed and its layout is already gone.
+    if (const auto* bar = window_->findChild<QMenuBar*>(QString(), Qt::FindDirectChildrenOnly))
         for (const QAction* a : bar->actions())
             if (const qsizetype at = accessMark(a->text()); at >= 0) letters += a->text()[at + 1].toUpper();
     return letters;
