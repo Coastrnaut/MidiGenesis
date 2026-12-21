@@ -1000,7 +1000,7 @@ void StudioShell::buildShellDocks() {
     d = shellDock(w_, new NotificationsPanel(notifications_, w_, w_), tr("Notifications"), "dockNotifications", Qt::BottomDockWidgetArea);
     if (auto* jobs = w_->findChild<QDockWidget*>(QStringLiteral("dockJobs"))) w_->tabifyDockWidget(jobs, d);
     // MG-481: the Roles dock (role views of the open song workspace), opened from View > Roles.
-    roleViews_ = new RoleViewsHost(w_->document(), w_->providerProfiles(), w_);
+    roleViews_ = new RoleViewsHost(w_->document(), w_->providerProfiles(), w_, w_->transport(), w_->midiOutput());
     d = shellDock(w_, roleViews_, tr("Roles"), "dockRoles", Qt::RightDockWidgetArea);
     if (chords) w_->tabifyDockWidget(chords, d);
     // MG-596: the four built panels that no menu reached are hosted on their catalogue pages (Edit: region locks;
@@ -1779,6 +1779,7 @@ void StudioShell::installMenus() {
     connect(shellAction(roles, "actionShowRoleSettings", tr("Role &settings")), &QAction::triggered, this, [openRoleView] { openRoleView("settings"); });
     connect(shellAction(roles, "actionShowReviewCoverage", tr("Review &coverage")), &QAction::triggered, this, [openRoleView] { openRoleView("coverage"); });
     connect(shellAction(roles, "actionShowRoleFindings", tr("Fi&ndings")), &QAction::triggered, this, [openRoleView] { openRoleView("findings"); });
+    connect(shellAction(roles, "actionShowFindingAudition", tr("Finding a&udition")), &QAction::triggered, this, [openRoleView] { openRoleView("finding_audition"); });
     connect(shellAction(roles, "actionShowRoleHandoffs", tr("&Hand-offs")), &QAction::triggered, this, [openRoleView] { openRoleView("handoffs"); });
     connect(shellAction(roles, "actionShowRoleConflicts", tr("C&onflicts")), &QAction::triggered, this, [openRoleView] { openRoleView("conflicts"); });
     connect(shellAction(roles, "actionShowRoleResults", tr("&Results")), &QAction::triggered, this, [openRoleView] { openRoleView("results"); });

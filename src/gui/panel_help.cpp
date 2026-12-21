@@ -270,6 +270,7 @@ const std::vector<EmptyRule>& emptyRules() {
         {"tab:dockRoles/results", K::NoWorkspace, nullptr},
         {"tab:dockRoles/stages", K::NoWorkspace, nullptr},
         {"tab:dockRoles/album_loop", K::NoWorkspace, nullptr},  // MG-1596
+        {"tab:dockRoles/finding_audition", K::NoNotes, nullptr},  // MG-3779: any song with notes, no workspace needed
         {"panel:RegionLockPanel", K::NoNotes, nullptr},
         {"panel:ArrangementTemplatePanel", K::Never, kCatalogue},
         {"panel:TimelineComparePanel", K::NoWorkspace, nullptr},

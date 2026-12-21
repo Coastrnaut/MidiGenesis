@@ -7,6 +7,7 @@
 #include <map>
 
 #include "midigenesis/export/package.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/timeline/selection_carry.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/revision_restore.h"
@@ -392,12 +393,18 @@ void StudioDocument::setComposition(const Composition& c, const QString& label) 
     emit changed();
 }
 
-void StudioDocument::loadSong(const Composition& c, const QString& label) {
+void StudioDocument::loadSong(const Composition& c, const QString& label, const midi::ImportReport* report) {
     const std::uint64_t before = versionKey(comp());
     setComposition(c, label);
     if (versionKey(comp()) == before && versionKey(c) != before) return;  // refused: the song shown is still the same one
     startSong();
+    if (report) importReports_[song_] = std::make_shared<const midi::ImportReport>(*report);
     emit songLoaded();
+}
+
+const midi::ImportReport* StudioDocument::importReport() const {
+    const auto it = importReports_.find(song_);
+    return it == importReports_.end() ? nullptr : it->second.get();
 }
 
 void StudioDocument::startSong() {
