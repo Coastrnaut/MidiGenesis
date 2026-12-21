@@ -101,6 +101,12 @@ target_link_libraries(export_planned_check PRIVATE mg_core)
 mg_apply_flags(export_planned_check)
 add_test(NAME core.export_planned COMMAND mg_core_tests export_planned_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.export_planned PROPERTIES PASS_REGULAR_EXPRESSION "export_planned_check: OK" TIMEOUT 300)
+# MG-2205: the role-to-instrument routing dictionary (made, read, applied, refused); Qt-free.
+mg_test_program(mg_core_tests routing_dictionary_check core_standalone/routing_dictionary_check.cpp)
+target_link_libraries(routing_dictionary_check PRIVATE mg_core)
+mg_apply_flags(routing_dictionary_check)
+add_test(NAME core.routing_dictionary COMMAND mg_core_tests routing_dictionary_check)
+set_tests_properties(core.routing_dictionary PROPERTIES PASS_REGULAR_EXPRESSION "routing_dictionary_check: OK" TIMEOUT 300)
 
 # MG-444: agent overlay - per-cell counts and items from real stored candidates and a session record, ids resolve,
 # task coverage by role, stale/missing/unreadable states, no percentages, reading writes nothing.
