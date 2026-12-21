@@ -1,2 +1,2 @@
 # RESUME MG-3320
-Done: specify. Next: clarify..converge.
+Done: specify, clarify, plan, checklist, tasks. Next: analyze, implement.
