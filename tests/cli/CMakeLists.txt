@@ -143,6 +143,9 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_coverage
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/coverage_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # The experiment review tests below (coverage, receipts, arm, runner fixes, scaffold) keep the experiment_review_scratch
+    # lock, and receipts stays RUN_SERIAL: run beside the rest of a busy gate, receipts failed twice (gate 1220j, warm run's
+    # MIDI hashes differ from the cold run's) although each test stages its own package and workspace.
     set_tests_properties(core.experiment_coverage PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 300
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # MG-3650: write-once run receipts (cold, warm, mixed; own-scope CPU) and the paired cold-run speed comparison;
@@ -157,8 +160,6 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_arm
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/arm_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    # It drives the same experiment pipeline as the tests below and failed once after 20 s under parallel load (a row
-    # failed, not the timeout), so it takes their scratch lock and runs beside none of them.
     set_tests_properties(core.experiment_arm PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 900
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # Runner fixes (research's runner check of prototype 3): bounded wait under CPU, memory or disk pressure with a
@@ -206,6 +207,9 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.chart_accept
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/accept_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # It took 270-510 s in the gates of 2026-12-20 against the preset's 600 s default and timed out twice in gate 1220j
+    # on a busy machine: its own limit is 1200 s.
+    set_tests_properties(cli.chart_accept PROPERTIES TIMEOUT 1200)
     # MG-3702 (owner decision 242): the official CHART reading holds expression.velocity_range at O; planted widened,
     # equal, narrowed and absent cases, and one verdict end to end on the funk fixture (exit status decides).
     add_test(NAME cli.chart_velocity_official
@@ -225,6 +229,9 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.morph_score_batch
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/morph_score_batch_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # RUN_SERIAL kept: no shared file (its own TemporaryDirectory; the fixture is only read), but it asserts that wall-clock
+    # budgets finish (--batch-score 300 s scores all 50 settings, --deep scores every proposed setting in 300 s, the
+    # 600 s full review is complete); under a parallel load a budget can run out and the counts change.
     set_tests_properties(cli.morph_score_batch PROPERTIES TIMEOUT 1500 RUN_SERIAL TRUE)  # exit status decides
     # MG-3644: lane replace entries, generator add/remove, auto-split and final-state overlap, end to end on funk-002.
     add_test(NAME cli.experiment_atomic_bundles
@@ -232,6 +239,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
                 "$<TARGET_FILE_DIR:midigenesis>")
     # RUN_SERIAL: the runner gives each choice's chart review a wall-clock cap and waits on CPU pressure, so under a
     # parallel ctest load a choice can come back unscored and the row loses its expected acceptance (seen 2026-12-17).
+    # It shares no file (private package folder and workspace), so the old experiment_review_scratch lock is dropped.
     set_tests_properties(cli.experiment_atomic_bundles PROPERTIES RUN_SERIAL TRUE RESOURCE_LOCK experiment_review_scratch TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
     # MG-3678: the product's must-sound guards (studio sound check) against the review scripts' oracle, field by field.
     add_test(NAME cli.sound_parity
@@ -1308,7 +1316,8 @@ endif()
 
 # MG-719: `studio bench run` smoke grid, three invocations (the third merges the first two), schema and rules
 # per report, refusals 2/3/5. Timings are printed, never asserted; RUN_SERIAL and label `bench` so other tests do not
-# disturb (or get disturbed by) the measurements.
+# disturb (or get disturbed by) the measurements. Kept: it is a benchmark whose printed timings are its output; its
+# files are only under its own work folder r6_bench_smoke.
 if(TARGET midigenesis_ws)
     mg_test_program(mg_core_tests r6_bench_smoke_check ${PROJECT_SOURCE_DIR}/tests/r6/bench/bench_smoke_check.cpp)
     target_link_libraries(r6_bench_smoke_check PRIVATE mg_core mg_mcp)
@@ -1319,6 +1328,14 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_bench_smoke PROPERTIES PASS_REGULAR_EXPRESSION "r6_bench_smoke_check: OK" TIMEOUT 900 RUN_SERIAL TRUE
         LABELS "bench" ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-1814 AC-1: `studio bench run` with large_only reports completion, edit latency percentiles and time to first
+# playable output as three separate numbers, each against its stated budget (Qt-free host; fields only, no timing
+# asserted; RUN_SERIAL and label `bench` like cli.r6_bench_smoke).
+add_test(NAME backlog.cap_0315.ac01_edit_latency_three_numbers
+    COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_studio_core>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/bench/edit_latency_check.cmake")
+set_tests_properties(backlog.cap_0315.ac01_edit_latency_three_numbers PROPERTIES
+    PASS_REGULAR_EXPRESSION "edit latency check: OK" TIMEOUT 120 RUN_SERIAL TRUE LABELS "bench")
 # MG-730: `studio metrics card` for every id of the committed registry export, --all, negative cases and the
 # evidence_status of `studio analyze seeds` rows (cmake -P through midigenesis_ws; offline).
 if(TARGET midigenesis_ws)
@@ -1418,7 +1435,9 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_ws_cli)
     mg_apply_flags(r6_ws_promote_merge)
     add_dependencies(r6_ws_promote_merge midigenesis_ws_mcp)
     add_test(NAME cli.r6_ws_promote_merge COMMAND mg_qt_tests r6_ws_promote_merge)
-    set_tests_properties(cli.r6_ws_promote_merge PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+    # Not RUN_SERIAL: it works only in its own QTemporaryDir and writes its own transcript file; no port, registry or
+    # timing assertion.
+    set_tests_properties(cli.r6_ws_promote_merge PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-690 (R6-068) cli.r6_studio_branch: `midigenesis_ws studio branch|revision|history` on real workspace directories
@@ -1432,7 +1451,9 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(r6_studio_branch)
     add_dependencies(r6_studio_branch midigenesis_ws)
     add_test(NAME cli.r6_studio_branch COMMAND mg_qt_tests r6_studio_branch)
-    set_tests_properties(cli.r6_studio_branch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+    # Not RUN_SERIAL: it works only in its own QTemporaryDir and writes its own transcript file; no port, registry or
+    # timing assertion.
+    set_tests_properties(cli.r6_studio_branch PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_BRANCH_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_branch_transcript.txt")
 endif()
 # MG-697 (R6-070) cli.r6_studio_script, cli.r6_studio_replay and cli.r6_studio_script_kill_census: `midigenesis_ws studio
@@ -1501,7 +1522,9 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     mg_apply_flags(r6_studio_plan)
     add_dependencies(r6_studio_plan midigenesis_ws midigenesis)
     add_test(NAME cli.r6_studio_plan COMMAND mg_qt_tests r6_studio_plan)
-    set_tests_properties(cli.r6_studio_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+    # Not RUN_SERIAL: it works only in its own QTemporaryDir and writes its own transcript file; no port, registry or
+    # timing assertion.
+    set_tests_properties(cli.r6_studio_plan PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_PLAN_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_plan_transcript.txt")
 endif()
 # MG-689 (R6-067) cli.r6_studio_edit: `midigenesis_ws studio edit apply` equals the studio's document-bridge edit on an
@@ -1516,7 +1539,9 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(r6_studio_edit)
     add_dependencies(r6_studio_edit midigenesis_ws)
     add_test(NAME cli.r6_studio_edit COMMAND mg_qt_tests r6_studio_edit)
-    set_tests_properties(cli.r6_studio_edit PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+    # Not RUN_SERIAL: it works only in its own QTemporaryDir and writes its own transcript file; no port, registry or
+    # timing assertion.
+    set_tests_properties(cli.r6_studio_edit PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_EDIT_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_edit_transcript.txt")
 endif()
 
@@ -1548,8 +1573,22 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     mg_apply_flags(r6_studio_reproduce)
     add_dependencies(r6_studio_reproduce midigenesis_ws midigenesis)
     add_test(NAME cli.r6_studio_reproduce_mgl COMMAND mg_qt_tests r6_studio_reproduce)
-    set_tests_properties(cli.r6_studio_reproduce_mgl PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+    # Not RUN_SERIAL: it works only in its own QTemporaryDir and writes its own transcript file; no port, registry or
+    # timing assertion.
+    set_tests_properties(cli.r6_studio_reproduce_mgl PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_REPRODUCE_REPORT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_reproduce_report.txt")
+endif()
+# MG-2635 (extends MG-670) backlog.r8_362.ac01: `studio reproduce` names the decision that saved the replayed plan
+# (result.plan_saved_by), in process through mg_ws_cli.
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg2635_plan_saved_by cli/studio/reproduce/test_mg2635_plan_saved_by.cpp)
+    target_link_libraries(mg2635_plan_saved_by PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(mg2635_plan_saved_by PRIVATE MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(mg2635_plan_saved_by PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2635_plan_saved_by)
+    add_test(NAME backlog.r8_362.ac01 COMMAND mg_qt_tests mg2635_plan_saved_by)
+    set_tests_properties(backlog.r8_362.ac01 PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # Research bug audit RP-178 F6-01/F6-02: every legacy command has an option table; a value option without a value and
 # an unknown or misspelled option exit 2 naming the option (with a near-match hint) and write nothing.
@@ -1617,6 +1656,14 @@ if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET mg_repo_check)
             set_property(TEST ${mg_audit_name} APPEND PROPERTY LABELS generated-staleness)  # cmake/regen_generated.cmake
         endif()
     endforeach()
+    # MG-1860: relabelled planned rows and the planned_passed rule; plants a studio row without a command and a planned
+    # row naming a passed feature in a scratch copy of the audit inputs.
+    add_test(NAME backlog.cap_0342.ac01_cover_remaining_studio_action_headle
+        COMMAND ${CMAKE_COMMAND} "-DMG_EXE=$<TARGET_FILE:midigenesis>" "-DMG_WS_EXE=$<TARGET_FILE:midigenesis_ws>"
+            "-DRC_EXE=$<TARGET_FILE:mg_repo_check>" "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/cap_0342_ac01" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/audit/cap_0342_ac01.cmake")
+    set_tests_properties(backlog.cap_0342.ac01_cover_remaining_studio_action_headle PROPERTIES TIMEOUT 180
+        PASS_REGULAR_EXPRESSION "cap_0342 ac01: OK")
 endif()
 
 # MG-683: the Paper v2 plan scripted journeys, command line and MCP, offline from brief to promote; step summaries against

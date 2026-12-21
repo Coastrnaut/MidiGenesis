@@ -621,32 +621,40 @@ void applyCadence(std::vector<Note>& notes, const CadencePoint& cp, TrackRole ro
     }
 }
 
-CadenceCheck cadenceMet(const std::vector<Note>& notes, const CadencePoint& cp, TrackRole role, Tick cellEnd) {
-    if (!pitched(role) || cp.end <= cp.start) return CadenceCheck::Met;
-    const std::vector<int> targets = cadenceTargets(cp);
+const Note* cadenceDecidingNote(const std::vector<Note>& notes, const CadencePoint& cp, TrackRole role) {  // MG-2639
+    if (!pitched(role) || cp.end <= cp.start) return nullptr;
     const auto inChord = [&](const Note& n) { return n.start >= cp.start && n.start < cp.end; };
     if (role == TrackRole::Lead || role == TrackRole::Winds || role == TrackRole::Brass) {
         const Note* last = nullptr;
         for (const auto& n : notes)
             if (inChord(n) && (!last || n.start > last->start || (n.start == last->start && n.pitch > last->pitch))) last = &n;
-        if (!last) return CadenceCheck::NoNote;
-        return has(targets, pcOf(last->pitch)) && last->end() >= std::min(cp.end, cellEnd) ? CadenceCheck::Met : CadenceCheck::Missed;
+        return last;
     }
     if (role == TrackRole::Bass) {
         const Note* first = nullptr;
         for (const auto& n : notes)
             if (inChord(n) && (!first || n.start < first->start || (n.start == first->start && n.pitch < first->pitch))) first = &n;
-        if (!first) return CadenceCheck::NoNote;
-        return pcOf(first->pitch) == cp.root ? CadenceCheck::Met : CadenceCheck::Missed;
+        return first;
     }
     Tick onset = -1;
     for (const auto& n : notes)
         if (inChord(n) && (onset < 0 || n.start < onset)) onset = n.start;
-    if (onset < 0) return CadenceCheck::NoNote;
-    int top = -1;
+    if (onset < 0) return nullptr;
+    const Note* top = nullptr;
     for (const auto& n : notes)
-        if (n.start == onset) top = std::max(top, n.pitch);
-    return has(targets, pcOf(top)) ? CadenceCheck::Met : CadenceCheck::Missed;
+        if (n.start == onset && (!top || n.pitch > top->pitch)) top = &n;
+    return top;
+}
+
+CadenceCheck cadenceMet(const std::vector<Note>& notes, const CadencePoint& cp, TrackRole role, Tick cellEnd) {
+    if (!pitched(role) || cp.end <= cp.start) return CadenceCheck::Met;
+    const std::vector<int> targets = cadenceTargets(cp);
+    const Note* n = cadenceDecidingNote(notes, cp, role);  // MG-2639: the same note as before
+    if (!n) return CadenceCheck::NoNote;
+    if (role == TrackRole::Lead || role == TrackRole::Winds || role == TrackRole::Brass)
+        return has(targets, pcOf(n->pitch)) && n->end() >= std::min(cp.end, cellEnd) ? CadenceCheck::Met : CadenceCheck::Missed;
+    if (role == TrackRole::Bass) return pcOf(n->pitch) == cp.root ? CadenceCheck::Met : CadenceCheck::Missed;
+    return has(targets, pcOf(n->pitch)) ? CadenceCheck::Met : CadenceCheck::Missed;
 }
 
 std::vector<Diagnostic> tensionRealisationDiagnostics(const Document& doc, const Arrangement& a) {

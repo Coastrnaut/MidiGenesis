@@ -1,5 +1,5 @@
 // MG-527 keyboard action map: conflict analysis, keyboard reachability of every critical command, panel reopening,
-// editable bindings with refusals and persistence (offscreen; studio window: qt-offscreen lock).
+// editable bindings with refusals and persistence (offscreen; studio window).
 // Automation only: this shows the key paths exist and work in Qt, not that any person finds them usable.
 #include "mg_test_main.h"
 #include <QAction>

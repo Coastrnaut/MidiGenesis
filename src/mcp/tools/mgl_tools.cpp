@@ -179,7 +179,9 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
         o.structured["rulesSkipped"] = Json(JsonArray{});
         return o;
     }
-    const auto report = mgl::lintPlan(*parsed.document);
+    mgl::LintOptions lintOptions;
+    lintOptions.engineCells = true;  // MG-3793: every refusing engine cell, with track, section and the engine's limits
+    const auto report = mgl::lintPlan(*parsed.document, lintOptions);
     const Json j = mgl::lintReportJson(report);
     // MG-1258: the engine stage of validation (engine preconditions, patch overlaps) as error findings, run only when
     // the generator-free stages pass within the limits, so a plan the strict compile refuses never lints ok.
@@ -190,6 +192,8 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
         engine = std::move(stage.errors);
         flags = std::move(stage.flags);
     }
+    // MG-3793: the engine-stage errors stay as MG-1258 defined them (the first refusing cell); the lint's
+    // lint.engine.precondition findings add every refusing cell with its track, section and the engine's limits.
     mgl::boundDiagnostics(engine, kMaxDiagnostics);
     Json findings = j["findings"];
     for (const auto& d : engine) {
@@ -261,6 +265,17 @@ Json registersOutputSchema() {
             "a":{"type":"string"},"b":{"type":"string"},"bandA":{"type":"string"},"bandB":{"type":"string"},
             "overlap":{"type":"integer","minimum":0},"sections":{"type":"array","maxItems":256,"items":{"type":"string"}},
             "collidingNotes":{"type":"integer","minimum":0},"hint":{"type":"string"}}}},
+        "sectionsBefore":{"type":"array","maxItems":16384,"items":{"type":"object","additionalProperties":false,
+            "required":["section","pitchedNotes","collidingNotes","rate","pairs"],"properties":{
+            "section":{"type":"string"},"pitchedNotes":{"type":"integer","minimum":0},"collidingNotes":{"type":"integer","minimum":0},
+            "rate":{"type":"number"},"pairs":{"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,
+                "required":["a","b","notes"],"properties":{"a":{"type":"string"},"b":{"type":"string"},"notes":{"type":"integer","minimum":1}}}}}}},
+        "sectionsAfter":{"type":"array","maxItems":16384,"items":{"type":"object","additionalProperties":false,
+            "required":["section","pitchedNotes","collidingNotes","rate","pairs"],"properties":{
+            "section":{"type":"string"},"pitchedNotes":{"type":"integer","minimum":0},"collidingNotes":{"type":"integer","minimum":0},
+            "rate":{"type":"number"},"pairs":{"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,
+                "required":["a","b","notes"],"properties":{"a":{"type":"string"},"b":{"type":"string"},"notes":{"type":"integer","minimum":1}}}}}}},
+        "outsideSectionsBefore":{"type":"integer","minimum":0},"outsideSectionsAfter":{"type":"integer","minimum":0},
         "proposedText":{"type":"string","description":"the plan with the proposed REGISTERs (the input's canonical text when unchanged)"},
         "diagnostics":{"type":"array","maxItems":101,"items":{"type":"object","additionalProperties":false,
             "required":["severity","code","message","path","line","column"],"properties":{

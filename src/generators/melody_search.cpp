@@ -133,12 +133,15 @@ RL solveMinCost(const MelodyProblem& p, RandomStream& rng, double noise) {
             for (std::size_t k = 0; k < b.size(); ++k) {
                 if (cost[i + 1][k] == inf || !transitionOk(p, i, a[j], b[k])) continue;
                 double c = jitter[i][j] + std::abs(b[k] - a[j]) + cost[i + 1][k];
-                if (c < cost[i][j]) { cost[i][j] = c; next[i][j] = k; }
+                // MG-2121 tie-break: on an exactly equal cost the lower next pitch wins (values, not list order).
+                if (c < cost[i][j] || (c == cost[i][j] && b[k] < b[next[i][j]])) { cost[i][j] = c; next[i][j] = k; }
             }
         }
     }
     std::size_t best = 0;
-    for (std::size_t j = 0; j < cost[0].size(); ++j) if (cost[0][j] < cost[0][best]) best = j;
+    const auto& first = p.cells[0].allowed;
+    for (std::size_t j = 0; j < cost[0].size(); ++j)
+        if (cost[0][j] < cost[0][best] || (cost[0][j] == cost[0][best] && first[j] < first[best])) best = j;  // MG-2121: lower start on a tie
     if (cost[0].empty() || cost[0][best] == inf) return infeasible("dynamic programming found no path");
     Line out;
     for (std::size_t i = 0, j = best; i < n; ++i) { out.push_back(p.cells[i].allowed[j]); j = next[i][j]; }
@@ -650,7 +653,7 @@ R rhythmConditioned(const StrategyInput& in, RandomStream& rng) {
 }  // namespace
 
 // MG-1537: the beat grid with fixed anchors (new entry point; the search_* strategies below are unchanged).
-Result<std::vector<Note>> anchoredMelody(const StrategyInput& in, const std::vector<MelodyAnchor>& anchors, int maxLeap, RandomStream& rng) {
+Result<std::vector<Note>> anchoredMelody(const StrategyInput& in, const std::vector<MelodyAnchor>& anchors, int maxLeap, RandomStream& rng, double noise) {
     using RV = Result<std::vector<Note>>;
     if (maxLeap < 0) return RV::fail("melody.anchor_invalid", "the leap limit must not be negative");
     if (in.bars < 1) return RV::fail("melody.anchor_invalid", "an anchored melody needs at least one bar");
@@ -699,7 +702,7 @@ Result<std::vector<Note>> anchoredMelody(const StrategyInput& in, const std::vec
     for (bool strong : {true, false}) {
         const MelodyProblem p = build(strong);
         if (!feasible(p)) continue;
-        auto solved = solveMinCost(p, rng, 0.5);
+        auto solved = solveMinCost(p, rng, noise);  // MG-2121: the caller's noise (default 0.5); 0 = the exact route
         if (!solved) return solved.error();
         return realize(p, solved.value());
     }

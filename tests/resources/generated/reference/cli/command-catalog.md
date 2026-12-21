@@ -3160,17 +3160,18 @@ Output schema (`result`):
 
 ## studio critique run
 
-the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider (a staged critique); diagnostic, not quality; never commits
+the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider or, with --provider local:qwen, on a loopback LM Studio model (consent recorded first; unreachable is refused with exit 7 and never sent elsewhere) (a staged critique); diagnostic, not quality; never commits
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 10 (provider_failure)
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 8 (consent_required) 10 (provider_failure)
 - Outcomes (`result.outcome`): none (no verdict field)
 
 Examples:
 
 - `studio critique run --input {song} --json` -> exit 0: the independent critic's report of the head of main
 - `studio critique run --critic role --input {song} --json` -> exit 7: a role critic without --provider is refused (offline default, studio.critique.provider_required)
+- `studio critique run --critic role --provider claude --input {song} --json` -> exit 7: a cloud provider is refused before anything is sent (studio.provider.unavailable_in_cli); local:qwen also needs the consent recorded in the studio window (exit 8 without it)
 
 Parameter schema:
 
@@ -3191,8 +3192,20 @@ Parameter schema:
       ],
       "type": "string"
     },
+    "endpoint": {
+      "description": "local:qwen only: the loopback server (default http://127.0.0.1:1234)",
+      "maxLength": 2048,
+      "minLength": 1,
+      "type": "string"
+    },
+    "model": {
+      "description": "local:qwen only: the local model (default qwen/qwen3.8-27b)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
     "provider": {
-      "description": "role critic: mock:<mock script> or replay:<session audit>",
+      "description": "role critic: mock:<mock script>, replay:<session audit> or local:qwen",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -3207,6 +3220,12 @@ Parameter schema:
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
+    },
+    "timeout_s": {
+      "description": "local:qwen only: default 300",
+      "maximum": 900,
+      "minimum": 1,
+      "type": "integer"
     }
   },
   "type": "object"
@@ -7076,6 +7095,10 @@ Parameter schema:
       "minimum": 2,
       "type": "integer"
     },
+    "large_only": {
+      "description": "MG-1814: skip the grid cells and engines; time only the large project's edit_latency block",
+      "type": "boolean"
+    },
     "merge": {
       "description": "report files of earlier invocations (same grid, counts and build) for invocation-level medians",
       "items": {
@@ -7133,6 +7156,10 @@ Output schema (`result`):
     "comparable": {
       "type": "boolean"
     },
+    "edit_latency": {
+      "description": "MG-1814: project (128 bars x 8 tracks), completion, edit (p50/p90/p95/p99, edits) and first_playable, each with what, statistic, budget_ms and within_budget; rule; budget_note",
+      "type": "object"
+    },
     "engines": {
       "items": {
         "description": "id plus a timing",
@@ -7167,6 +7194,9 @@ Output schema (`result`):
     },
     "iterations": {
       "type": "integer"
+    },
+    "large_only": {
+      "type": "boolean"
     },
     "load": {
       "type": "object"
@@ -11529,6 +11559,46 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "plan_saved_by": {
+      "description": "MG-2635 (workspace source): the version that saved the replayed plan",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "carried_forward": {
+          "type": "boolean"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "plan_hash": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision",
+        "sequence",
+        "author",
+        "reason",
+        "operation",
+        "plan_hash",
+        "carried_forward",
+        "complete"
+      ],
+      "type": "object"
+    },
     "plan_sha256": {
       "type": "string"
     },
@@ -14273,6 +14343,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "plan_prompt": {
+      "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 4 (default 2; 4 adds the role ranges and engine minimums); needs --provider and a flow without a plan (studio.usage.plan_prompt)",
+      "type": "integer"
+    },
     "provider": {
       "description": "offline (default), mock:<mock script file> or replay:<session audit file>",
       "maxLength": 4100,
@@ -14413,6 +14487,10 @@ Output schema (`result`):
     },
     "plan_output": {
       "type": "object"
+    },
+    "plan_prompt": {
+      "description": "with --plan-prompt: the prompt version of the plan request",
+      "type": "integer"
     },
     "provider": {
       "description": "class, name, is_mock (absent offline)",
@@ -22840,7 +22918,7 @@ Output schema (`result`):
 
 ```json
 {
-  "description": "Keys outside the schema subset: p_two_sided, p_greater, p_less, p (always present; each a number, or null when not estimable; p_greater and p_less are null for the permutation test).",
+  "description": "Keys outside the schema subset: p_two_sided, p_greater, p_less, p (always present; each a number, or null when not estimable; p_greater and p_less are null for the permutation test), rank_biserial (MG-1919: zero_method other than pratt, and the permutation test; the rank-biserial correlation [W+ - W-] / [W+ + W-] over the non-zero differences with mid-ranks; a number, or null when W+ + W- = 0), rank_biserial_pratt (zero_method pratt; exactly one of the two keys is present).",
   "properties": {
     "alternative": {
       "type": "string"

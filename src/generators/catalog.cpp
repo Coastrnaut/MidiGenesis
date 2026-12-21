@@ -726,8 +726,25 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         [](const StrategyInput& in, RandomStream& rng) -> R { std::vector<int> d = {0}; for (int i = 0; i < 63; ++i) { int x = d.back() + static_cast<int>(std::lround(rng.gaussian(0, 1.3))); if (x > 8 || x < -6) x = d.back() - (x - d.back()); d.push_back(std::clamp(x, -6, 8)); } return fromDegrees(in, d, {240, 240, 480}); });
     add(r, S("pink_noise_melody", "1/f melody", "stochastic", kLead, "Voss-McCartney 1/f (pink) noise mapped onto scale pitches.", "Voss & Clarke (1978), 1/f music"),
         [](const StrategyInput& in, RandomStream& rng) -> R { auto v = pinkNoise(64, 6, rng); v.push_back(0.0); v.push_back(1.0); auto p = mapToPitches(v, in.low, in.high, in.ctx); p.resize(64); return fromPitches(in, p, 240); });
-    add(r, S("zipf_melody", "Zipf melody", "stochastic", kLead, "Scale degrees drawn by Zipf's law over a rank ordering (tonic, fifth, third, ...).", "Zipf's law in music (Manaris et al.); original implementation"),
-        [](const StrategyInput& in, RandomStream& rng) -> R { const int rank[] = {0, 4, 2, 5, 1, 3, 6, 7}; std::vector<int> d; for (int i = 0; i < 64; ++i) d.push_back(rank[zipf(8, 1.0, rng) - 1]); return fromDegrees(in, d, {240}); });
+    // MG-3787: opt-in rhythm choice (0 = the steady eighths every stored song was made with, so the default output is
+    // unchanged; 1 = Zipf note values; 2 = long-short). Durations are drawn after the degrees, so the pitches stay the same.
+    add(r, S("zipf_melody", "Zipf melody", "stochastic", kLead, "Scale degrees drawn by Zipf's law over a rank ordering (tonic, fifth, third, ...).", "Zipf's law in music (Manaris et al.); original implementation",
+             {{"rhythm", 0, 2, 0,
+               "rhythm choice: 0 = steady eighths (the default), 1 = note values drawn by Zipf's law (eighth, quarter, sixteenth, "
+               "dotted quarter, half, most to least frequent), 2 = long-short (quarter, eighth)", true, true}}),
+        [](const StrategyInput& in, RandomStream& rng) -> R {
+            const int rank[] = {0, 4, 2, 5, 1, 3, 6, 7};
+            std::vector<int> d;
+            for (int i = 0; i < 64; ++i) d.push_back(rank[zipf(8, 1.0, rng) - 1]);
+            const int rhythm = static_cast<int>(in.param("rhythm"));
+            if (rhythm == 0) return fromDegrees(in, d, {240});
+            const Tick beat = beatOf(in);
+            if (rhythm == 2) return fromDegrees(in, d, {beat, beat / 2});
+            const Tick values[] = {beat / 2, beat, beat / 4, 3 * beat / 2, 2 * beat};
+            std::vector<Tick> durs;
+            for (int i = 0; i < 64; ++i) durs.push_back(values[zipf(5, 1.0, rng) - 1]);
+            return fromDegrees(in, d, durs);
+        });
     add(r, S("poisson_onsets", "Poisson onsets", "stochastic", kLead, "Exponential inter-onset times (Poisson process) quantized to sixteenths, on chord tones; quantizing caps the rate near four onsets per beat.", "Poisson process (stochastic music, Xenakis); original implementation",
              {{"rate", 1.0, 8.0, 3.0, "mean onsets per beat"}}),
         [](const StrategyInput& in, RandomStream& rng) -> R {

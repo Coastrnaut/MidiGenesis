@@ -216,6 +216,9 @@ public:
     const mg::roll::PlayheadView& playhead() const { return playhead_; }
     mg::roll::FollowController& followController() { return follow_; }
     QString playheadText() const;
+    // MG-2211: true while the view moves because it follows the playhead (viewportChanged is emitted then too).
+    bool followScrolling() const { return followScrolling_; }
+    void manualHorizontalNavigation();  // MG-428: suspends follow while playing
     void setPlaybackStatus(const QString& text);  // transport refusals ("Nothing to play.") shown in the status text
     // MG-429 render path. Software (raster QPainter) is the default and the fallback; the optional accelerated path is a
     // child OpenGL surface painting the same draw list, chosen by decideBackend(preference, probe). The preference
@@ -402,7 +405,8 @@ private:
     mg::roll::PlayheadView playhead_;       // MG-428
     mg::roll::FollowController follow_;     // MG-428
     QString playbackStatus_;
-    void manualHorizontalNavigation();      // MG-428: suspends follow while playing
+    void followPlayhead();
+    bool followScrolling_ = false;
     void requestSeek(mg::Tick tick);
     mg::roll::LanePresentation lanes_;      // MG-426: last published presentation
     void refreshLanes();                    // recompute; emits lanePresentationChanged when it differs

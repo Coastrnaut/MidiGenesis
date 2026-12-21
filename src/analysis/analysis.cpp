@@ -833,13 +833,40 @@ Result<WeightProfile> scoringProfileFor(const std::string& genre) {
     return weightProfileFor(genre);
 }
 
+namespace {
+// MG-2159: a declaration selects only a catalogue profile (authored genre, preset or extra catalogue profile), never a
+// range-... profile or industrial-v2 (CHART work, decision 325). Exact match after trimming surrounding spaces.
+bool catalogueProfile(const std::string& name) {
+    for (const auto* list : {&genreWeightProfiles(), &presetWeightProfiles(), &extraWeightProfiles()})
+        for (const auto& p : *list) if (p.name == name) return true;
+    return false;
+}
+std::string trimmedMeta(const Composition& c, const char* key) {
+    const auto it = c.metadata.find(key);
+    if (it == c.metadata.end()) return {};
+    const auto b = it->second.find_first_not_of(" \t");
+    if (b == std::string::npos) return {};
+    return it->second.substr(b, it->second.find_last_not_of(" \t") - b + 1);
+}
+}  // namespace
+
 CompositeChoice chooseCompositeProfile(const Composition& c, const std::optional<std::string>& explicitWeights) {
     if (explicitWeights) return {*explicitWeights, "explicit", {}};
     const auto p = c.metadata.find("preset");
     if (p != c.metadata.end() && weightProfileFor(p->second)) return {p->second, "project", {}};
+    // MG-2159: the declared style (mgl.style, MG-1959), then the declared genre (mgl.genre, MG-1396).
+    const std::string style = trimmedMeta(c, "mgl.style"), genre = trimmedMeta(c, "mgl.genre");
+    const std::string styleMiss = style.empty() ? std::string() : "the declared style '" + style + "' has no weight profile";
+    if (!style.empty() && catalogueProfile(style))
+        return {style, "declared_style", "profile chosen from the declared style '" + style + "' (mgl.style)"};
+    if (!genre.empty() && catalogueProfile(genre))
+        return {genre, "declared_style",
+                "profile chosen from the declared genre '" + genre + "' (mgl.genre)" + (styleMiss.empty() ? "" : "; " + styleMiss)};
     std::string note = p == c.metadata.end()
                            ? std::string("no preset recorded in the file; scored with the default profile ") + gen::kPromptFallbackPreset
                            : "the recorded preset '" + p->second + "' has no weight profile; scored with the default profile " + gen::kPromptFallbackPreset;
+    if (!styleMiss.empty()) note += "; " + styleMiss;
+    if (!genre.empty()) note += "; the declared genre '" + genre + "' has no weight profile";
     return {gen::kPromptFallbackPreset, "default", std::move(note)};
 }
 

@@ -137,7 +137,8 @@ void TestAiConnectionWiring::retryRunsOneCheckOfTheSameProvider() {
     failed.finished = true;
     failed.failure = makeFailure(FailureKind::Network, "net.unreachable", "scripted");
     wiring->apply(failed);
-    QCOMPARE(wiring->indicator()->text(), QString("AI: error (not reachable), working offline"));
+    // MG-2299: a local network failure is named "local model unavailable" (was "not reachable").
+    QCOMPARE(wiring->indicator()->text(), QString("AI: error (local model unavailable), working offline"));
     QTest::mouseClick(wiring->indicator()->retryButton(), Qt::LeftButton);
     QTRY_COMPARE(wiring->indicator()->text(), QString("AI: connected, Local model, qwen/qwen3.8-27b"));
     QCOMPARE(localChecks.load(), 1);

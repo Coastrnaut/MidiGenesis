@@ -98,16 +98,20 @@ struct PlanReason {
 inline constexpr int kPlanPromptVersionMg593 = 1;  // the MG-593 plan prompt and repair wording (historical)
 inline constexpr int kPlanPromptVersionKit = 2;    // the lab prompt kit K4 rules and repair wording
 inline constexpr int kPlanPromptVersionGuide = 3;  // MG-628: kit rules + songwriter guide (A/B arm B, opt-in; default stays 2)
+// MG-3793: the kit rules (version 2) with the lint-clean model reference (MG-3792) and the plan.ranges v1 block (role ranges, engine
+// minimums). Chosen with setPromptOptions or `studio song create --plan-prompt 4`; the default stays 2 until it is measured.
+inline constexpr int kPlanPromptVersionRanges = 4;
+inline constexpr bool isPlanPromptVersion(std::int64_t v) { return v >= kPlanPromptVersionMg593 && v <= kPlanPromptVersionRanges; }
 inline constexpr std::size_t kMaxPlanLintFindingsInRepair = 20;
 inline constexpr std::size_t kMaxPlanLintTextBytes = 12288;
 // Local reasoning default of the plan stage: low effort (research R4: pilot P1a F-P1-3 measured 94% of local output as
 // reasoning; register S1126 documents low as a supported level and `reasoning_effort` is the OpenAI-compatible field).
 inline constexpr const char* kDefaultPlanReasoning = "low";
 struct PlanPromptOptions {
-    int version = kPlanPromptVersionKit;   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628)
+    int version = kPlanPromptVersionKit;   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628), 4 = kit + ranges (MG-3793)
     bool enforceKit = false;               // plan.kit.* findings send the reply back (default: advisories only)
     std::string reasoning = kDefaultPlanReasoning;  // ai::StructuredRequest::reasoning ("" = model default)
-    bool lessons = false;  // MG-1975: add the advisory plan.lessons v1 block to the system text (v2/v3 only)
+    bool lessons = false;  // MG-1975: add the advisory plan.lessons v1 block to the system text (not v1)
 };
 struct PlanCheckOptions {
     bool lintErrorsRefuse = false;  // MG-619 lint errors become refusal reasons (the planner sets this for model replies)
@@ -187,7 +191,7 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
 ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const std::vector<PlanReason>& repairReasons,
                                      const PlanPromptOptions& options, const std::string& lintText = {});
 // MG-1964 (contract specs/1964-mg-1964-mgl-plan-and-diagnostics-system-create-part-2-of-part-3/contracts/repair-turn.md):
-// the full payload of a repair turn. For prompt versions 2 and 3 the turn renders `plan.repair` v3: the failed checks
+// the full payload of a repair turn. For prompt versions 2 to 4 the turn renders `plan.repair` v3: the failed checks
 // (code | where | message | required), the minimal conflict set (distinct code and location pairs: the reasons
 // labelled hard, then the advisories not already listed labelled soft, at most kMaxPlanConflictLines per label), the
 // rejected plan as the model wrote it (at most kMaxPlanRejectedQuoteBytes, cut at a UTF-8 boundary) and the lint

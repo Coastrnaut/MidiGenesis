@@ -23,7 +23,7 @@ Configure finds Qt in this order:
 
 ## 2. Get the source and configure
 
-```powershell
+```powershell host=windows
 git clone <repository-url> MidiGenesis
 cd MidiGenesis
 cmake --preset windows-msvc            # Visual Studio 2026
@@ -35,7 +35,7 @@ Configure should print `MidiGenesis: using Qt <version> at <path>`. If it does n
 
 ## 3. Build and test
 
-```powershell
+```powershell host=windows
 cmake --build --preset windows-msvc-debug
 ctest --preset windows-msvc-debug
 cmake --build --preset windows-msvc-release -j 24
@@ -72,7 +72,7 @@ Build speed options (parallel compile, an opt-in compiler cache) are described i
 
 ## 4. Qt-free core proof (optional)
 
-```powershell
+```powershell host=windows
 cmake --preset windows-msvc-core
 cmake --build --preset windows-msvc-core-debug
 ctest --preset windows-msvc-core-debug
@@ -91,7 +91,7 @@ sample extension and the notices under one prefix. The last install step generat
 `share\midigenesis\licenses\Qt-third-party-attributions.html`. A Qt DLL or plugin that the tool cannot map stops the
 install, so a new module always gets a license review:
 
-```powershell
+```powershell host=windows
 cmake --build --preset windows-msvc-release
 cmake --install build/windows-msvc --config Release --prefix C:\MidiGenesis   # use an absolute path
 C:\MidiGenesis\bin\midigenesis.exe --version                                  # midigenesis 0.1.0
@@ -102,14 +102,14 @@ Layout: `bin\` (executables, DLLs, `qt.conf`, `extensions\sample_extension\`), `
 
 ZIP package (no installer and no code signing):
 
-```powershell
+```powershell host=windows
 cpack --config build/windows-msvc/CPackConfig.cmake -C Release
 # -> build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
 ```
 
 To check an install tree or a ZIP:
 
-```powershell
+```powershell host=windows
 cmake -DMG_PKG_PREFIX=C:\MidiGenesis -P cmake/check_package.cmake
 cmake -DMG_PKG_ZIP=build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip -P cmake/check_package.cmake
 ```
@@ -137,7 +137,7 @@ fixtures only, and the run of record stays on Windows. Linux builds are unverifi
 Configure finds Qt through `CMAKE_PREFIX_PATH` or `Qt6_DIR`, the `QTDIR` or `MIDIGENESIS_QT_DIR` environment variable,
 or a system Qt. Nothing is downloaded.
 
-```sh
+```sh host=linux
 cmake --preset linux-gcc                       # or linux-clang
 cmake --build --preset linux-gcc-release
 QT_QPA_PLATFORM=offscreen ctest --preset linux-gcc-release
@@ -181,7 +181,7 @@ Configure finds Qt in this order ([cmake/MidiGenesisQt.cmake](../../cmake/MidiGe
 
 ### 2. Get the source and configure
 
-```powershell
+```powershell host=windows
 git clone <repository-url> MidiGenesis
 cd MidiGenesis
 cmake --preset windows-msvc            # Visual Studio 2026
@@ -193,7 +193,7 @@ Configure should print `MidiGenesis: using Qt <version> at <path>`. If it does n
 
 ### 3. Build and test
 
-```powershell
+```powershell host=windows
 cmake --build --preset windows-msvc-debug
 ctest --preset windows-msvc-debug
 cmake --build --preset windows-msvc-release -j 24
@@ -308,7 +308,7 @@ the programs inherit the caller's priority, so start it at below-normal priority
 
 ### 4. Qt-free core proof (optional)
 
-```powershell
+```powershell host=windows
 cmake --preset windows-msvc-core
 cmake --build --preset windows-msvc-core-debug
 ctest --preset windows-msvc-core-debug
@@ -341,7 +341,7 @@ module and plugin, with copyright notices and full license texts (`mg_repo_check
 `cmake/qt_attribution.cmake`; no Python needed). A Qt DLL or plugin that the tool cannot map stops the install, so a
 new module always gets a license review:
 
-```powershell
+```powershell host=windows
 cmake --build --preset windows-msvc-release
 cmake --install build/windows-msvc --config Release --prefix C:\MidiGenesis   # use an absolute path
 C:\MidiGenesis\bin\midigenesis.exe --version                                  # midigenesis 0.1.0
@@ -352,14 +352,14 @@ plugins), `share\midigenesis\` (LICENSE, README, THIRD_PARTY_NOTICES, `licenses\
 
 ZIP package (no installer and no code signing):
 
-```powershell
+```powershell host=windows
 cpack --config build/windows-msvc/CPackConfig.cmake -C Release
 # -> build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
 ```
 
 To check an install tree or a ZIP (CMake and the Release build of `mg_repo_check`; no Python):
 
-```powershell
+```powershell host=windows
 cmake -DMG_PKG_PREFIX=C:\MidiGenesis -P cmake/check_package.cmake
 cmake -DMG_PKG_ZIP=build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip -P cmake/check_package.cmake
 # add -DMG_PKG_LAUNCH=ON to smoke-start the CLI, midigenesis_ws, midigenesis_mcp, midigenesis_ws_mcp,
@@ -415,7 +415,7 @@ test steps through the runner too, without a token. While a gate runs, agents ge
 The lead runs this after each merge to main, once the Release build of that commit is done, so research sessions
 use one known, hashed build instead of probing worktrees:
 
-```powershell
+```powershell host=windows
 cmake -P cmake/lab_bin_drop.cmake           # add -DDRY_RUN=ON to see the plan without writing anything
 ```
 
@@ -527,7 +527,7 @@ run (`determinism-check.json`).
 - **Externally** (`cmake/campaign.cmake`): the wall time of the whole CLI run, measured by the runner, plus the
   engine's own report (status, jobs and CPU totals) copied into the summary.
 
-```powershell
+```powershell host=windows
 cmake -DCONFIG=campaign.json -DDIR=build/camp -DMAX_JOBS=3 -DOUT_DIR=meas -DLABEL=phase1 -P cmake/campaign.cmake
 cmake -DRESUME=ON -DDIR=build/camp -DOUT_DIR=meas -DLABEL=phase2 -P cmake/campaign.cmake
 ```
@@ -561,7 +561,7 @@ One fully busy core on this machine is about 3.1 % of the machine. The best-cand
 Use a clean checkout at the candidate commit. The checkout supplies the gate definitions even when a separate
 worktree builds the code. Run the gate from a Developer PowerShell with the project's Qt and Ninja on PATH.
 
-```powershell
+```powershell host=windows
 $revision = git rev-parse HEAD
 cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-1000 -DGATE_PRESET_FAMILY=windows-msvc-ninja -DGATE_WORKTREE=ON -DGATE_COMMIT=$revision -P cmake/gate.cmake
 ```

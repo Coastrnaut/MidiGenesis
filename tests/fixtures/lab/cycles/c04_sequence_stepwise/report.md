@@ -31,7 +31,7 @@ Seed-insensitive strategies (seeds 1 and 2 give the same notes with default para
 | c04_sequence_stepwise-039 | `rudin_shapiro_accents` (v1) | - | 2 | 2 | 0 | yes | 1.0000 | 0.2000 (12 semitones) |
 | c04_sequence_stepwise-013 | `is_golomb_staircase` (v1) | - | 2 | 3 | 0 | yes | 1.0000 | 0.4000 (24 semitones) |
 | c04_sequence_stepwise-016 | `is_rudin_shapiro_walk` (v1) | - | 1 | 4 | 0 | yes | 0.9365 | 0.5167 (31 semitones) |
-| c04_sequence_stepwise-017 | `is_rudin_shapiro_walk` (v1) | - | 2 | 5 | 0 | yes | 0.9365 | 0.5167 (31 semitones) |
+| c04_sequence_stepwise-030 | `padovan_rhythm` (v1) | - | 1 | 6 | 0 | yes | 1.0000 | 0.2333 (14 semitones) |
 
 ## Top ranked candidates (up to 10)
 

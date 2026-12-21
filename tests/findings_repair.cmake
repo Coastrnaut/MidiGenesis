@@ -6,3 +6,6 @@ target_link_libraries(findings_repair_check PRIVATE mg_core)
 mg_apply_flags(findings_repair_check)
 add_test(NAME core.findings_repair COMMAND mg_core_tests findings_repair_check)
 set_tests_properties(core.findings_repair PROPERTIES PASS_REGULAR_EXPRESSION "findings_repair_check: OK" TIMEOUT 300)
+# MG-3779: the audition plan of one finding (repaired copy, start and last bar, refusals), the same driver's audition case.
+add_test(NAME core.finding_audition_plan COMMAND mg_core_tests findings_repair_check audition)
+set_tests_properties(core.finding_audition_plan PROPERTIES PASS_REGULAR_EXPRESSION "findings_repair_check: OK" TIMEOUT 300)

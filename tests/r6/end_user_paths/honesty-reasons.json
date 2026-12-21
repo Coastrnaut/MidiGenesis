@@ -753,6 +753,13 @@
       "reason": "MG-2112 backlog.cap_0497 ac01 (MODE=locked) and ac03 (MODE=bend) driver on midigenesis midi-export. Every check (exit codes, the refusal code and message, no file written, the bend back to centre read back through the product import) is a ps_check of tests/cmake/production_song.cmake, which stops at once with message(FATAL_ERROR) on the first failure, and an unknown MODE is a FATAL_ERROR too; the OK line is the script's last line, printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "mg-1860-studio-action-audit-relabel",
+      "programs": [
+        "cap_0342_ac01.cmake"
+      ],
+      "reason": "MG-1860 backlog.cap_0342.ac01 driver on mg_repo_check studio-action-audit. It checks the real audit's exit code and summary and the committed audit's rows, then the planted scratch copy's exit code and both defect lines; every failed check stops at once with message(FATAL_ERROR), and the OK line is the script's last line, printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "batch-1220-export-album-drivers",
       "programs": [
         "export_studio_production.cmake",
@@ -843,9 +850,11 @@
       "programs": [
         "composite.cmake",
         "ledger.cmake",
-        "cells.cmake"
+        "cells.cmake",
+        "network_claim.cmake",
+        "double_halt.cmake"
       ],
-      "reason": "MG-1900 composite rank on planted pools, MG-1764 attempt ledger and MG-2092 fresh isolated cell workspaces (evidence.composite_resists_hack, backlog.cap_0488.ac01, backlog.cap_0290.ac01): each check appends to a failure list (a JSON read that fails is itself a CMake error), and a non-empty list ends in message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
+      "reason": "MG-1900 composite rank on planted pools, MG-1764 attempt ledger and MG-2092 fresh isolated cell workspaces (evidence.composite_resists_hack, backlog.cap_0488.ac01, backlog.cap_0290.ac01) and MG-1325 network claim and double halt (backlog.cap_0039.ac01, backlog.cap_0039.ac02): each check appends to a failure list (a JSON read that fails is itself a CMake error), and a non-empty list ends in message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
     },
     {
       "id": "mg-1959-1723-mgl-cli",
@@ -875,6 +884,27 @@
         "tension_rank.cmake"
       ],
       "reason": "MG-1439 tension rank driver (backlog.cap_0126.ac01): a failed core check calls message(FATAL_ERROR); every other check counts a failure, and a non-zero count calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-b)."
+    },
+    {
+      "id": "evidence-backup-mg1807",
+      "programs": [
+        "backup.cmake"
+      ],
+      "reason": "MG-1807 copy-only backup driver (backlog.cap_0310.ac01): every failed check calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
+    },
+    {
+      "id": "bench-edit-latency-mg1814",
+      "programs": [
+        "edit_latency_check.cmake"
+      ],
+      "reason": "MG-1814 bench edit latency driver (backlog.cap_0315.ac01): every failed check calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
+    },
+    {
+      "id": "perf-edit-growth-mg2561",
+      "programs": [
+        "edit_growth_check.cmake"
+      ],
+      "reason": "MG-2561 edit growth and claim driver (backlog.r8_288.ac01 and ac02): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
     }
   ]
 }

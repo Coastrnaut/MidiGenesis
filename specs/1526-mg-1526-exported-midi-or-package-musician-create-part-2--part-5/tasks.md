@@ -22,7 +22,7 @@ None.
 - [x] T003 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/round-trip.md`
 - [x] T004 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [x] T005 Compile the core tests and the command lines without warnings
-- [ ] T006 Run the new tests (left to the final test run)
+- [x] T006 Run the new tests (left to the final test run) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

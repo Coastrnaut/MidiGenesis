@@ -43,6 +43,7 @@ endif()
 mg_apply_flags(profile_tool)
 add_test(NAME perf.selftest COMMAND mg_core_tests profile_tool selftest)
 set_tests_properties(perf.selftest PROPERTIES PASS_REGULAR_EXPRESSION "selftest: OK")
+# perf.ceiling and perf.budget_tight stay RUN_SERIAL: they time workloads against the recorded performance budgets.
 add_test(NAME perf.ceiling COMMAND mg_core_tests profile_tool check "${PROJECT_SOURCE_DIR}" --tier ceiling)
 set_tests_properties(perf.ceiling PROPERTIES TIMEOUT 3600 PASS_REGULAR_EXPRESSION "perf: OK tier=ceiling" RUN_SERIAL TRUE)
 function(mg_perf_expect name expect args)

@@ -152,7 +152,8 @@ JsonArray stringList(const std::vector<std::string>& v) {
 }
 
 // Describes the guard table and the switches of this request (also when guards are off).
-Json guardsBlock(const GuardSettings& g) {
+// MG-2122: bassStep (evolve.search) adds the bass guard to the note when guards are on.
+Json guardsBlock(const GuardSettings& g, bool bassStep = false) {
     JsonArray bands;
     for (const auto& b : evo::defaultGuardBands()) {
         Json e = Json::object();
@@ -183,8 +184,13 @@ Json guardsBlock(const GuardSettings& g) {
     out["require_gate"] = Json(g.requireGate);
     out["bands"] = Json(std::move(bands));
     out["objectives"] = Json(std::move(objs));
-    out["note"] = Json(g.on ? "melody guards on symbolic metrics (heuristic bands, not calibrated), not judgements of musical quality; set guards false to turn them off"
-                            : "melody guards are off for this request (guards: false)");
+    std::string note = g.on ? "melody guards on symbolic metrics (heuristic bands, not calibrated), not judgements of musical quality; set guards false to turn them off"
+                            : "melody guards are off for this request (guards: false)";
+    if (g.on && bassStep)
+        note += std::string("; bass guard ") + evo::kBassGuardsVersion +
+                " on bass gene regions: a region keeping under half its notes is rejected (evolve.guard.bass_note_ratio), and a collapse "
+                "(under half the notes, or one repeated pitch) raises evolve.guard_alarm.bass_collapse";
+    out["note"] = Json(note);
     return out;
 }
 
@@ -383,7 +389,9 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
             ind.metrics = analysis::computeSymbolicMetrics(copy.score);
             std::string reject;
             if (gs.on) {
-                const auto rep = evo::checkRegionGuards(copy.score, base.score, regions);
+                // MG-2122: the bass guard joins the region step (reject codes reject, alarms go to guard_alarms).
+                const auto rep = evo::mergeReports(evo::checkRegionGuards(copy.score, base.score, regions),
+                                                   evo::checkBassRegionGuards(copy.score, base.score, regions));
                 if (!rep.passed) {
                     reject = rep.rejectCodes().front();
                     for (const auto& f : rep.findings)
@@ -642,7 +650,7 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
     r["report"] = std::move(rep);
     r["diversity"] = std::move(div);
     r["replay"] = std::move(replay);
-    r["guards"] = guardsBlock(gs);
+    r["guards"] = guardsBlock(gs, true);
     r["note"] = Json("individuals are ordered on the stated objectives only; this is not a judgement of musical quality");
     return ok(std::move(r));
 }

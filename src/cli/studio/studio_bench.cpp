@@ -251,6 +251,110 @@ Json cellJson(int bars, int tracks, int warmup, int iterations) {
     return cell;
 }
 
+
+// ---------------- MG-1814 AC-1: three separate numbers on a large project ----------------
+
+constexpr int kLargeBars = 128;
+constexpr int kLargeTracks = 8;
+constexpr int kEditsPerIteration = 20;
+constexpr double kCompletionBudgetMs = 20000.0;
+constexpr double kEditBudgetMs = 250.0;
+constexpr double kFirstPlayableBudgetMs = 5000.0;
+
+double nearestRank(const std::vector<double>& sorted, double q) {
+    if (sorted.empty()) return 0;
+    const std::size_t rank = static_cast<std::size_t>(std::ceil(q * static_cast<double>(sorted.size())));
+    return sorted[std::max<std::size_t>(rank, 1) - 1];
+}
+
+void withBudget(Json& entry, const char* what, const char* statistic, double budget) {
+    entry["what"] = what;
+    entry["statistic"] = statistic;
+    entry["budget_ms"] = budget;
+    entry["within_budget"] = entry["ok"].asBool() && entry[statistic].asDouble() <= budget;
+}
+
+// One note edit (velocity of note i mod n of the first track with notes) followed by the SMF bytes, the playable output.
+std::string applyEdit(Composition& c, int i) {
+    for (auto& t : c.tracks) {
+        if (t.notes.empty()) continue;
+        t.notes[static_cast<std::size_t>(i) % t.notes.size()].velocity = 20 + (i % 100);
+        return midi::writeSmf(midi::compositionToSmf(c)).empty() ? std::string("bench.export.smf") : std::string();
+    }
+    return "bench.edit.no_notes";
+}
+
+Json editLatencyJson(int warmup, int iterations) {
+    Json out = Json::object();
+    const std::string text = syntheticMgl(kLargeBars, kLargeTracks);
+    auto song = compileText(text);
+    Json project = Json::object();
+    project["bars"] = Json(static_cast<std::int64_t>(kLargeBars));
+    project["tracks"] = Json(static_cast<std::int64_t>(kLargeTracks));
+    project["notes"] = Json(static_cast<std::int64_t>(song.ok() ? noteCount(song.value()) : 0));
+    project["source"] = "the bench's own synthetic MGL song (no user file)";
+    out["project"] = std::move(project);
+
+    Json completion = timeStage("large/completion", warmup, iterations, [&] {
+        auto c = compileText(text);
+        if (!c.ok()) return c.error().code;
+        const auto r = analysis::registryReport(c.value());
+        (void)r;
+        if (midi::writeSmf(midi::compositionToSmf(c.value())).empty()) return std::string("bench.export.smf");
+        auto x = exporter::toMusicXml(c.value());
+        return x.ok() ? std::string() : x.error().code;
+    });
+    withBudget(completion, "compile, analyze-all and both exports of the whole project", "median_ms", kCompletionBudgetMs);
+
+    Json edit = Json::object();
+    if (!song.ok()) {
+        edit = failedTiming(song.error().code);
+    } else {
+        Composition work = song.value();
+        std::vector<double> samples;
+        std::string err;
+        int edit_i = 0;
+        for (int it = 0; it < warmup + iterations && err.empty(); ++it)
+            for (int e = 0; e < kEditsPerIteration && err.empty(); ++e) {
+                const auto t0 = std::chrono::steady_clock::now();
+                err = applyEdit(work, edit_i++);
+                const auto t1 = std::chrono::steady_clock::now();
+                if (it >= warmup) samples.push_back(std::chrono::duration<double, std::milli>(t1 - t0).count());
+            }
+        if (!err.empty()) {
+            edit = failedTiming(err);
+        } else {
+            edit = timingJson(samples, "large/edit");
+            std::sort(samples.begin(), samples.end());
+            edit["p50_ms"] = nearestRank(samples, 0.50);
+            edit["p90_ms"] = nearestRank(samples, 0.90);
+            edit["p95_ms"] = nearestRank(samples, 0.95);
+            edit["p99_ms"] = nearestRank(samples, 0.99);
+        }
+        edit["edits"] = Json(static_cast<std::int64_t>(edit["ok"].asBool() ? samples.size() : 0));
+    }
+    if (!edit.contains("p50_ms"))
+        for (const char* k : {"p50_ms", "p90_ms", "p99_ms"}) edit[k] = 0.0;
+    if (!edit.contains("edits")) edit["edits"] = Json(static_cast<std::int64_t>(0));
+    withBudget(edit, "one note edit to playable SMF bytes", "p95_ms", kEditBudgetMs);
+
+    Json first = timeStage("large/first_playable", warmup, iterations, [&] {
+        auto c = compileText(text);
+        if (!c.ok()) return c.error().code;
+        return midi::writeSmf(midi::compositionToSmf(c.value())).empty() ? std::string("bench.export.smf") : std::string();
+    });
+    withBudget(first, "MGL text to the first playable SMF bytes", "median_ms", kFirstPlayableBudgetMs);
+
+    out["completion"] = std::move(completion);
+    out["edit"] = std::move(edit);
+    out["first_playable"] = std::move(first);
+    out["rule"] = "completion, edit latency and time to first playable output are separate numbers; none is a sum or "
+                  "combination of the others";
+    out["budget_note"] = "budgets are stated, uncalibrated engineering targets; within_budget is a reading, not a pass "
+                         "or fail of the run";
+    return out;
+}
+
 Json enginesJson(int warmup, int iterations) {
     Json out = Json::array();
     const auto& reg = gen::GeneratorRegistry::builtin();
@@ -506,9 +610,11 @@ Result<Json> cmdBenchRun(Invocation& inv) {
     load["note"] = "no load figure is recorded (Windows has no load average); the bench never refuses to run on load";
     r["load"] = std::move(load);
 
+    const bool largeOnly = inv.params["large_only"].asBool(false);
     Json cells = Json::array();
     Json failed = Json::array();
-    for (int b : grid.bars)
+    const std::vector<int> cellBars = largeOnly ? std::vector<int>{} : grid.bars;
+    for (int b : cellBars)
         for (int t : grid.tracks) {
             Json cell = cellJson(b, t, warmup, iterations);
             for (const auto& s : kStages)
@@ -517,7 +623,11 @@ Result<Json> cmdBenchRun(Invocation& inv) {
             cells.push(std::move(cell));
         }
     r["cells"] = std::move(cells);
-    r["engines"] = enginesJson(warmup, iterations);
+    r["engines"] = largeOnly ? Json::array() : enginesJson(warmup, iterations);
+    r["large_only"] = largeOnly;
+    r["edit_latency"] = editLatencyJson(warmup, iterations);
+    for (const char* k : {"completion", "edit", "first_playable"})
+        if (!r["edit_latency"][k]["ok"].asBool()) failed.push(std::string("edit_latency/") + k);
     for (const auto& e : r["engines"].asArray())
         if (!e["ok"].asBool()) failed.push("engine/" + e["id"].asString());
     r["peak_working_set_bytes"] = Json(peakWorkingSet());
@@ -555,7 +665,8 @@ CatalogInfo benchCatalog() {
         "merge": {"type": "array", "minItems": 1, "maxItems": 9, "items": {"type": "string", "minLength": 1, "maxLength": 4096},
                   "description": "report files of earlier invocations (same grid, counts and build) for invocation-level medians"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the report (JSON) to this file"},
-        "overwrite": {"type": "boolean", "description": "replace an existing output file"}}})js");
+        "overwrite": {"type": "boolean", "description": "replace an existing output file"},
+        "large_only": {"type": "boolean", "description": "MG-1814: skip the grid cells and engines; time only the large project's edit_latency block"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "grid", "bars", "tracks", "warmup", "iterations", "seed", "build",
         "host", "comparable", "load", "cells", "engines", "peak_working_set_bytes", "invocation", "invocations", "outcome",
         "failed_stages", "warnings"], "properties": {
@@ -571,6 +682,8 @@ CatalogInfo benchCatalog() {
         "peak_working_set_bytes": {"type": "integer", "minimum": 0},
         "invocation": {"type": "integer", "minimum": 1}, "invocations": {"type": "integer", "minimum": 1},
         "summary": {"type": "object", "description": "invocation-level medians (with merge)"},
+        "large_only": {"type": "boolean"},
+        "edit_latency": {"type": "object", "description": "MG-1814: project (128 bars x 8 tracks), completion, edit (p50/p90/p95/p99, edits) and first_playable, each with what, statistic, budget_ms and within_budget; rule; budget_note"},
         "outcome": {"type": "string", "enum": ["ok", "stage_failed"]},
         "failed_stages": {"type": "array", "items": {"type": "string"}},
         "warnings": {"type": "array", "items": {"type": "string"}},

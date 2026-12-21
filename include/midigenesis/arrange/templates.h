@@ -61,6 +61,15 @@ struct SectionMapping {
     std::vector<std::string> silentTracks;
 };
 
+// MG-2394 (extends MG-244): what the alternative keeps from the song, as the preview's second line states it.
+struct KeptFeatures {
+    std::string preset = "none";  // song metadata "preset"; "none" when absent or empty
+    std::string key;              // key at bar 1: sharp tonic name + " " + scale name ("D minor")
+    int tempoBpm = 120;           // nearest whole BPM of the tempo at tick 0
+    int meterNumerator = 4, meterDenominator = 4;
+    int tracks = 0;               // tracks of the song; each keeps its instrument
+};
+
 struct TemplateAdaptation {
     std::string templateId, templateName;
     std::string baseFingerprint;  // tl::songFingerprint of the input song
@@ -70,6 +79,7 @@ struct TemplateAdaptation {
     int notesPlaced = 0, controlsPlaced = 0, chordsPlaced = 0;
     std::vector<std::string> notices;
     std::vector<std::string> lockViolations;  // "track:X", "note:N", "chord:I", "section:L"
+    KeptFeatures kept;                        // MG-2394
     Composition result;
     std::string text() const;        // readable multi-line preview for the panel and screen readers
     std::string branchStem() const;  // "template/<id>"

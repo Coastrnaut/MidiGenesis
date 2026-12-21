@@ -6,15 +6,21 @@
 // nothing; Apply after the song moved is refused and nothing is overwritten; Ask after a manual edit sends the current
 // notes as MGL with the out-of-date line while edit verbs are refused before sending; Create applies a new chart song.
 #include "mg_test_main.h"
+#include <QLabel>
 #include <QSignalSpy>
 #include <QFutureWatcher>
 #include <QtTest>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <fstream>
+#include <iterator>
+#include <set>
 #include <sstream>
 #include <thread>
+#include <tuple>
+#include <vector>
 
 #include "accessible_naming.h"
 #include "ai_verb_panel.h"
@@ -317,6 +323,111 @@ private slots:
         QCOMPARE(created.count(), 1);
         QCOMPARE(s.score().sections.size(), std::size_t{2});
         QCOMPARE(s.score().metadata.at(cp::kWriterKey), std::string("claude-code"));
+    }
+
+    // MG-3781 (CAP-0247 AC-3): an applied edit whose request the studio could not check keeps its difference on show: the
+    // section, its bars, the counts per lane (equal to a comparison of the song before and after) and the open clause.
+    void unverifiedEditDifference() {
+        Song s;
+        const Composition before = s.score();
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(mock(sectionReply(s, "section_valid.txt")));
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        auto* label = panel.findChild<QLabel*>("aiVerbDifference");
+        QVERIFY(label && label->isHidden());
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && panel.preview()->applyEnabled(), 10000);
+        QVERIFY(panel.differenceText().isEmpty());  // not accepted yet
+        QVERIFY(panel.applyResult());
+        const std::string applied = s.hash();
+        QVERIFY(label->isVisibleTo(&panel));
+        const QStringList lines = panel.differenceText().split('\n');
+        QCOMPARE(lines.front(), QStringLiteral("Applied, not verified: section s2 \"Chorus\", bars 5-8."));
+        const Composition after = s.score();
+        int lanes = 0;
+        for (std::size_t i = 0; i < before.tracks.size(); ++i) {
+            auto rows = [](const Track& t) {
+                std::multiset<std::tuple<Tick, Tick, int, int>> r;
+                for (const auto& n : t.notes) r.insert({n.start, n.duration, n.pitch, n.velocity});
+                return r;
+            };
+            const auto x = rows(before.tracks[i]), y = rows(after.tracks[i]);
+            std::vector<std::tuple<Tick, Tick, int, int>> removed, added;
+            std::set_difference(x.begin(), x.end(), y.begin(), y.end(), std::back_inserter(removed));
+            std::set_difference(y.begin(), y.end(), x.begin(), x.end(), std::back_inserter(added));
+            const QString lane = QString::fromStdString(before.tracks[i].name);
+            if (added.empty() && removed.empty()) {
+                QVERIFY2(!panel.differenceText().contains(lane + ": 0"), qPrintable(panel.differenceText()));
+                continue;
+            }
+            ++lanes;
+            QVERIFY2(lines.contains(QStringLiteral("%1: %2 added, %3 removed, 0 changed").arg(lane).arg(added.size()).arg(removed.size())),
+                     qPrintable(panel.differenceText()));
+        }
+        QVERIFY(lanes > 0);
+        QVERIFY(panel.differenceText().contains("Not checked by the studio:") && panel.differenceText().contains("half-time here"));
+        const auto defects = namingDefects(&panel);
+        for (const auto& d : defects) qWarning() << d.rule << d.path << d.name << d.detail;
+        QVERIFY(defects.isEmpty());
+        // another request keeps it; reading it wrote nothing
+        panel.setSentence("make the drums busier here");
+        (void)panel.prepare();
+        panel.refreshSong();
+        QCOMPARE(panel.differenceText().split('\n'), lines);
+        QCOMPARE(s.hash(), applied);
+        // undo: the song is no longer the version this edit made
+        auto head = s.svc->snapshot("main").value();
+        ws::ChangeRequest back{"main", head.token.str(), ws::envelopeFromScore(before).value(), ws::ChangeKind::ManualEdit, "undo", "undo", {}};
+        QVERIFY(s.svc->commit(back, ws::Actor::user()).ok());
+        panel.refreshSong();
+        QCOMPARE(panel.differenceText(), lines.join('\n') + "\nThe song has changed since this edit.");
+    }
+
+    // MG-3795 (CAP-0247 AC-5): the summary shown before Apply names the part the sentence asked for and lists the changes
+    // outside it; nothing is applied by showing it.
+    void changesOutsidePartListed() {
+        Song s;
+        const std::string before = s.hash();
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(mock(fixture("replies/global_pitch.txt")));
+        panel.setVerb(v::Verb::GlobalChange);
+        v::VerbScope whole;
+        whole.permittedFields = {v::Field::Pitch};
+        panel.setSelection(whole);
+        panel.setSentence("raise the chorus bass by a whole step");
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && panel.preview()->applyEnabled(), 10000);
+        const QStringList lines = panel.preview()->text().split('\n');
+        const auto at = lines.indexOf(QStringLiteral("Requested part: chorus; bass."));
+        QVERIFY2(at > 0 && lines.at(at + 1) == QStringLiteral("Outside the requested part:"), qPrintable(lines.join('\n')));
+        QStringList affected, outside;
+        for (const auto& l : lines)
+            if (l.startsWith("  affected: ")) affected << l.mid(12);
+        for (auto i = at + 2; i < lines.size() && lines.at(i).startsWith("  "); ++i) outside << lines.at(i).mid(2);
+        QStringList want;
+        for (const auto& r : affected)
+            if (!r.contains("Chorus") || !r.contains("Picked bass")) want << r;
+        QVERIFY(!want.isEmpty() && want.size() < affected.size());
+        QCOMPARE(outside, want);
+        QCOMPARE(s.hash(), before);  // the person has not applied it
+    }
+
+    void verifiedEditShowsNoDifference() {
+        Song s;
+        v::VerbCheck c;
+        c.kind = v::ReplyKind::Fragment;
+        c.scope.begin = s.bar(5);
+        c.scope.end = s.bar(9);
+        c.changes = {{"02 Snare", 1, 2, 0}};
+        QVERIFY(appliedDifferenceText(c, s.score()).isEmpty());  // every clause verified
+        c.unmet = {"lane 01 Kick: no note changed in the selection"};
+        QVERIFY(appliedDifferenceText(c, s.score()).contains("Not met: lane 01 Kick"));
+        c.kind = v::ReplyKind::ChartSong;  // a new song is not an edit
+        QVERIFY(appliedDifferenceText(c, s.score()).isEmpty());
     }
 };
 

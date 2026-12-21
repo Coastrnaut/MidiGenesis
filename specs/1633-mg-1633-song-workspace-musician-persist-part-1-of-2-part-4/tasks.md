@@ -40,7 +40,7 @@
 ## Phase 5: Polish
 
 - [X] T008 Compile the touched targets, warnings as errors
-- [ ] T009 Run the new and extended tests (run deferred to the final test run)
+- [x] T009 Run the new and extended tests (run deferred to the final test run) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

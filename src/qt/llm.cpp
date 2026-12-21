@@ -564,8 +564,10 @@ mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
 // latency timers outside the adapter can leave the lookup out.
 mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::StructuredRequest& req) {
     keyReadMs_ = 0;
+    handedOver_ = false;
     auto r = sendOnce(req);
     r.credentialReadMs = keyReadMs_;
+    r.sentEffort = handedOver_ ? req.reasoning : std::string();  // MG-2620: the reasoning value the body carried
     return r;
 }
 
@@ -629,6 +631,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
         }
     const auto res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
+    handedOver_ = true;  // MG-2620
     if (cfg_.onTransport) cfg_.onTransport(hr.body, requestLeft(res));  // MG-1196
     last_.elapsedMs = res.elapsedMs;
     last_.httpStatus = res.status;

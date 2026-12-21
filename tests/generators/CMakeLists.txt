@@ -75,7 +75,12 @@ mg_test_program(mg_core_tests production_midi_check core_standalone/production_m
 target_link_libraries(production_midi_check PRIVATE mg_core)
 mg_apply_flags(production_midi_check)
 add_test(NAME core.production_midi COMMAND mg_core_tests production_midi_check)
-set_tests_properties(core.production_midi PROPERTIES PASS_REGULAR_EXPRESSION "production_midi_check: OK" RUN_SERIAL TRUE)
+# Not RUN_SERIAL: its only shared thing was the fixed folder %TEMP%/mg_production_midi_check; TEMP, TMP and TMPDIR now
+# point at its own folder in the build tree. The export time is printed, never asserted.
+set(MG_PROD_TEMP "${CMAKE_CURRENT_BINARY_DIR}/production_midi_temp")
+file(MAKE_DIRECTORY "${MG_PROD_TEMP}")
+set_tests_properties(core.production_midi PROPERTIES PASS_REGULAR_EXPRESSION "production_midi_check: OK"
+                     ENVIRONMENT "TEMP=${MG_PROD_TEMP};TMP=${MG_PROD_TEMP};TMPDIR=${MG_PROD_TEMP}")
 # Research mismatch item 10 (C08): SMF v2 same-key overlap rewrites are reported to the caller (every preset).
 mg_test_program(mg_core_tests smf_overlap_report_check core_standalone/smf_overlap_report_check.cpp)
 target_link_libraries(smf_overlap_report_check PRIVATE mg_core)
@@ -256,6 +261,24 @@ target_link_libraries(melody_anchor_check PRIVATE mg_core)
 mg_apply_flags(melody_anchor_check)
 add_test(NAME backlog.cap_0180.ac03_melody_keeps_anchor_notes COMMAND mg_core_tests melody_anchor_check)
 set_tests_properties(backlog.cap_0180.ac03_melody_keeps_anchor_notes PROPERTIES PASS_REGULAR_EXPRESSION "melody_anchor_check: OK" TIMEOUT 300)
+# MG-2121: equal-cost melody routes settled by the documented tie-break; moving an anchor changes the phrase.
+mg_test_program(mg_core_tests tie_break_route_check core_standalone/tie_break_route_check.cpp)
+target_link_libraries(tie_break_route_check PRIVATE mg_core)
+mg_apply_flags(tie_break_route_check)
+add_test(NAME backlog.cap_0504.ac01_documented_tie_break_route COMMAND mg_core_tests tie_break_route_check)
+set_tests_properties(backlog.cap_0504.ac01_documented_tie_break_route PROPERTIES PASS_REGULAR_EXPRESSION "tie_break_route_check: OK" TIMEOUT 300)
+# MG-3787: the Zipf melody rhythm choice gives different onset-interval histograms.
+mg_test_program(mg_core_tests zipf_rhythm_check core_standalone/zipf_rhythm_check.cpp)
+target_link_libraries(zipf_rhythm_check PRIVATE mg_core)
+mg_apply_flags(zipf_rhythm_check)
+add_test(NAME backlog.cap_0504.ac03_zipf_melody_rhythm_choice COMMAND mg_core_tests zipf_rhythm_check)
+set_tests_properties(backlog.cap_0504.ac03_zipf_melody_rhythm_choice PROPERTIES PASS_REGULAR_EXPRESSION "zipf_rhythm_check: OK" TIMEOUT 300)
+# MG-3788: with exact_retrograde 1 the palindrome engine's second half is the exact retrograde of its first half.
+mg_test_program(mg_core_tests palindrome_retrograde_check core_standalone/palindrome_retrograde_check.cpp)
+target_link_libraries(palindrome_retrograde_check PRIVATE mg_core)
+mg_apply_flags(palindrome_retrograde_check)
+add_test(NAME backlog.cap_0504.ac04_exact_retrograde_palindrome COMMAND mg_core_tests palindrome_retrograde_check)
+set_tests_properties(backlog.cap_0504.ac04_exact_retrograde_palindrome PROPERTIES PASS_REGULAR_EXPRESSION "palindrome_retrograde_check: OK" TIMEOUT 300)
 
 # MG-1539: every built-in lead engine follows the chords in chord-following mode (strong beats on chord tones).
 # Runs every lead engine three times; written and compiled; run in the owner's final test run.
@@ -439,6 +462,18 @@ target_link_libraries(harmonize_check PRIVATE mg_core)
 mg_apply_flags(harmonize_check)
 add_test(NAME core.harmony.harmonize_melody COMMAND mg_core_tests harmonize_check)
 set_tests_properties(core.harmony.harmonize_melody PROPERTIES PASS_REGULAR_EXPRESSION "harmonize_check: OK" TIMEOUT 300)
+# MG-1535: an accompaniment for a played part follows its tempo map and harmony.
+mg_test_program(mg_core_tests accompany_check core_standalone/accompany_check.cpp)
+target_link_libraries(accompany_check PRIVATE mg_core)
+mg_apply_flags(accompany_check)
+add_test(NAME backlog.cap_0180.ac01_accompaniment_follows_played_tempo COMMAND mg_core_tests accompany_check)
+set_tests_properties(backlog.cap_0180.ac01_accompaniment_follows_played_tempo PROPERTIES PASS_REGULAR_EXPRESSION "accompany_check: OK" TIMEOUT 300)
+# MG-2128: the engine rule report (labelled rules, per-rule violation counts and rates per render).
+mg_test_program(mg_core_tests engine_rules_check core_standalone/engine_rules_check.cpp)
+target_link_libraries(engine_rules_check PRIVATE mg_core)
+mg_apply_flags(engine_rules_check)
+add_test(NAME backlog.cap_0509b.ac01_rule_labels_and_violation_rates COMMAND mg_core_tests engine_rules_check)
+set_tests_properties(backlog.cap_0509b.ac01_rule_labels_and_violation_rates PROPERTIES PASS_REGULAR_EXPRESSION "engine_rules_check: OK" TIMEOUT 600)
 # MG-1473: restyle selected bars keeping motif relations. Written, not run.
 mg_test_program(mg_core_tests restyle_check core_standalone/restyle_check.cpp)
 target_link_libraries(restyle_check PRIVATE mg_core)
@@ -487,6 +522,15 @@ target_link_libraries(protect_writes_refusal_core_check PRIVATE mg_mcp)
 mg_apply_flags(protect_writes_refusal_core_check)
 add_test(NAME core.protect_writes_refusals COMMAND mg_core_tests protect_writes_refusal_core_check)
 set_tests_properties(core.protect_writes_refusals PROPERTIES PASS_REGULAR_EXPRESSION "protect_writes_refusal_check: OK" TIMEOUT 300)
+
+# MG-2135 (CAP-0511 AC-3): a new song starts with zero notes and only its brief's structure; its hash matches the
+# recorded empty-start hash; planted prior-song notes, chords and another brief's structure are refused.
+mg_test_program(mg_core_tests song_start_core_check core_standalone/song_start_check.cpp)
+target_link_libraries(song_start_core_check PRIVATE mg_core)
+mg_apply_flags(song_start_core_check)
+add_test(NAME backlog.cap_0511b.ac01_empty_song_start_state COMMAND mg_core_tests song_start_core_check
+         ${PROJECT_SOURCE_DIR}/tests/fixtures/song_start/empty-start.json)
+set_tests_properties(backlog.cap_0511b.ac01_empty_song_start_state PROPERTIES PASS_REGULAR_EXPRESSION "song_start_check: OK" TIMEOUT 300)
 
 # MG-1474: the song-level theme stream of MGL compile and its phrase-structure report.
 mg_test_program(mg_core_tests song_theme_stream_check core_standalone/song_theme_stream_check.cpp)

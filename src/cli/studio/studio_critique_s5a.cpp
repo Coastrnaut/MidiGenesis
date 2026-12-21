@@ -18,6 +18,7 @@
 #include <string>
 
 #include "studio_core.h"
+#include "studio_local_endpoint.h"
 
 #include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/core/build_provenance.h"
@@ -97,46 +98,7 @@ R cmdCritiqueFacts(Invocation& inv) {
 }
 
 // ---------------- critique s5a ----------------
-struct Endpoint {
-    std::string scheme, host, port, authority, origin;
-};
-
-// http://HOST[:PORT][/path]; HOST may be a bracketed IPv6 literal. Errors: studio.usage.endpoint.
-Result<Endpoint> parseEndpoint(const std::string& url) {
-    using RE = Result<Endpoint>;
-    const auto sep = url.find("://");
-    if (sep == std::string::npos) return RE::fail("studio.usage.endpoint", "--endpoint must be an http:// URL such as http://127.0.0.1:1234");
-    Endpoint e;
-    e.scheme = lower(url.substr(0, sep));
-    if (e.scheme != "http") return RE::fail("studio.usage.endpoint", "--endpoint must use http:// (a loopback LM Studio server); got '" + e.scheme + "'");
-    std::string rest = url.substr(sep + 3);
-    rest = rest.substr(0, rest.find_first_of("/?#"));
-    if (rest.find('@') != std::string::npos) return RE::fail("studio.usage.endpoint", "--endpoint must not carry user information");
-    if (!rest.empty() && rest.front() == '[') {
-        const auto close = rest.find(']');
-        if (close == std::string::npos) return RE::fail("studio.usage.endpoint", "--endpoint has an unclosed [ in its host");
-        e.host = lower(rest.substr(1, close - 1));
-        rest = rest.substr(close + 1);
-        if (!rest.empty() && rest.front() != ':') return RE::fail("studio.usage.endpoint", "--endpoint has text after its host");
-        e.port = rest.empty() ? std::string() : rest.substr(1);
-    } else {
-        const auto colon = rest.rfind(':');
-        e.host = lower(colon == std::string::npos ? rest : rest.substr(0, colon));
-        e.port = colon == std::string::npos ? std::string() : rest.substr(colon + 1);
-    }
-    if (e.host.empty()) return RE::fail("studio.usage.endpoint", "--endpoint has no host");
-    if (e.port.empty()) e.port = "80";
-    if (e.port.size() > 5 || !std::all_of(e.port.begin(), e.port.end(), [](char c) { return c >= '0' && c <= '9'; }) || std::stoi(e.port) < 1 ||
-        std::stoi(e.port) > 65535)
-        return RE::fail("studio.usage.endpoint", "--endpoint has an invalid port");
-    const std::string hostText = e.host.find(':') != std::string::npos ? "[" + e.host + "]" : e.host;
-    e.authority = hostText + ":" + e.port;
-    e.origin = e.scheme + "://" + e.authority;  // the studio window's consent destination (scheme://host:port)
-    return e;
-}
-
-bool loopbackName(const std::string& host) { return host == "127.0.0.1" || host == "::1" || host == "localhost"; }
-
+// The endpoint rule is shared with `critique run --provider local:qwen` (studio_local_endpoint.h, MG-1459).
 R cmdCritiqueS5a(Invocation& inv) {
     // ---- usage: provider, limits, output folder ----
     const std::string provider = inv.params["provider"].isString() ? inv.params["provider"].asString() : std::string(kS5aProvider);
@@ -158,7 +120,7 @@ R cmdCritiqueS5a(Invocation& inv) {
 
     // ---- consent, then loopback (FR-004) ----
     const std::string endpointText = inv.params["endpoint"].isString() ? inv.params["endpoint"].asString() : std::string(kS5aDefaultEndpoint);
-    auto ep = parseEndpoint(endpointText);
+    auto ep = parseLocalEndpoint(endpointText);
     if (!ep.ok()) return ep.error();
     {
         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
@@ -170,7 +132,7 @@ R cmdCritiqueS5a(Invocation& inv) {
                              " that covers sending the whole plan (allow this local server and model in the studio window and choose \"Always allow\": "
                              "\"Allow for this session only\" counts only inside the window, and a consent given before its text named the plan does not count); the command line never asks; nothing was sent");
     }
-    if (!loopbackName(ep->host))
+    if (!loopbackHostName(ep->host))
         return failJ("studio.provider.not_loopback", "critique s5a reaches only a loopback server (127.0.0.1, ::1 or localhost); '" + ep->host +
                                                          "' was refused before any connection; nothing was sent");
     if (!inv.host || !inv.host->localModel)

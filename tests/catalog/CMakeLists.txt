@@ -114,6 +114,11 @@ add_test(NAME catalog.lab_raw_semitones COMMAND mg_core_tests lab_tool raw-semit
 set_tests_properties(catalog.lab_raw_semitones PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab raw-semitones: c04 band and -002 \\(18 semitones beside 0.3000\\) ok, planted raw-free report refused")
 add_test(NAME catalog.lab_band_scope COMMAND mg_core_tests lab_tool band-scope "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.lab_band_scope PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "lab band-scope: c01 lead, c02 bass, c03 drums warned; c04 and whole song silent; 2 planted defects detected")
+# MG-2132 (CAP-0510 AC-2): drum fills ranked only against fills, a parameter dead zone reported, at most one shortlist
+# entry per strategy unless their values differ; three planted reports refused.
+add_test(NAME backlog.cap_0510b.ac01_role_guarded_diverse_shortlist COMMAND mg_core_tests lab_tool role-guard "${PROJECT_SOURCE_DIR}")
+set_tests_properties(backlog.cap_0510b.ac01_role_guarded_diverse_shortlist PROPERTIES TIMEOUT 900
+    PASS_REGULAR_EXPRESSION "lab role-guard: [0-9]+ cycles checked, 3/3 planted reports refused, 0 problems")
 # MG-3611 (F04 registration census), MG-3617 (F10 versioned capability metadata) and MG-3616 (F09 matrix): one native
 # metadata authority (src/generators/catalog_metadata.cpp) and its committed snapshot tests/catalog/metadata.json.
 mg_test_program(mg_core_tests catalog_metadata_tool tools/catalog_metadata_tool.cpp)

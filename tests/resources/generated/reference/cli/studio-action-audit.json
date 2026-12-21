@@ -220,12 +220,12 @@
       "value": "song create"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "action:actionConnectAi",
       "kind": "action",
       "name": "Connect AI",
       "task": "ai_setup",
-      "value": "MG-685"
+      "value": "provider select"
     },
     {
       "coverage": "none",
@@ -236,12 +236,12 @@
       "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "action:actionExportAssistant",
       "kind": "action",
       "name": "Guided export",
       "task": "song",
-      "value": "MG-691"
+      "value": "export"
     },
     {
       "coverage": "studio",
@@ -260,12 +260,12 @@
       "value": "export"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "action:actionExportProductionMidi",
       "kind": "action",
       "name": "Export production MIDI",
       "task": "song",
-      "value": "MG-691"
+      "value": "export"
     },
     {
       "coverage": "none",
@@ -733,6 +733,22 @@
     },
     {
       "coverage": "none",
+      "id": "action:actionViewBack",
+      "kind": "action",
+      "name": "Previous view",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionViewForward",
+      "kind": "action",
+      "name": "Next view",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:CliSendPreviewDialog",
       "kind": "dialog",
       "name": "Send to Claude Code (subscription)",
@@ -756,20 +772,20 @@
       "value": "song create"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:ConsentDialog",
       "kind": "dialog",
       "name": "Consent",
       "task": "ai_setup",
-      "value": "MG-685"
+      "value": "consent record"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:ExportAssistantDialog",
       "kind": "dialog",
       "name": "Guided export",
       "task": "song",
-      "value": "MG-691"
+      "value": "export"
     },
     {
       "coverage": "none",
@@ -836,20 +852,20 @@
       "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:PayloadInspectorDialog",
       "kind": "dialog",
       "name": "Payload inspector",
       "task": "ai_setup",
-      "value": "MG-685"
+      "value": "provider send"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:ProviderHandoffDialog",
       "kind": "dialog",
       "name": "Provider hand-off",
       "task": "create",
-      "value": "MG-685"
+      "value": "provider select"
     },
     {
       "coverage": "studio",
@@ -884,20 +900,20 @@
       "value": "export"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:QFileDialog:Export evaluation",
       "kind": "dialog",
       "name": "Export evaluation",
       "task": "review",
-      "value": "MG-691"
+      "value": "analyze"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:QFileDialog:Export into",
       "kind": "dialog",
       "name": "Export into",
       "task": "song",
-      "value": "MG-691"
+      "value": "export"
     },
     {
       "coverage": "none",
@@ -908,20 +924,20 @@
       "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:QFileDialog:Export preview as MIDI",
       "kind": "dialog",
       "name": "Export preview as MIDI",
       "task": "create",
-      "value": "MG-691"
+      "value": "export"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:QFileDialog:Export production MIDI into",
       "kind": "dialog",
       "name": "Export production MIDI into",
       "task": "song",
-      "value": "MG-691"
+      "value": "export"
     },
     {
       "coverage": "studio",
@@ -932,12 +948,12 @@
       "value": "export"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:QFileDialog:Export song",
       "kind": "dialog",
       "name": "Export song",
       "task": "song",
-      "value": "MG-691"
+      "value": "export"
     },
     {
       "coverage": "none",
@@ -972,12 +988,12 @@
       "value": "studio commands open a song with --project DIR or --input FILE"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:QFileDialog:Load key file",
       "kind": "dialog",
       "name": "Load key file",
       "task": "ai_setup",
-      "value": "MG-685"
+      "value": "keys import"
     },
     {
       "coverage": "none",
@@ -1132,12 +1148,12 @@
       "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:QMessageBox:Consent needed",
       "kind": "dialog",
       "name": "Consent needed",
       "task": "ai_setup",
-      "value": "MG-685"
+      "value": "consent record"
     },
     {
       "coverage": "none",
@@ -1244,12 +1260,12 @@
       "value": "revision restore"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:QMessageBox:Send again",
       "kind": "dialog",
       "name": "Send again",
       "task": "review",
-      "value": "MG-685"
+      "value": "provider send"
     },
     {
       "coverage": "none",
@@ -1337,9 +1353,9 @@
     },
     {
       "command": "analyze",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis",
-      "value": "MG-691"
+      "value": "analyze"
     },
     {
       "command": "av",
@@ -1487,9 +1503,9 @@
     },
     {
       "command": "export",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis",
-      "value": "MG-691"
+      "value": "export"
     },
     {
       "command": "factory binding-check",
@@ -1763,9 +1779,9 @@
     },
     {
       "command": "midi-export",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis",
-      "value": "MG-691"
+      "value": "export"
     },
     {
       "command": "occurrences join",
@@ -1813,7 +1829,7 @@
       "command": "render",
       "coverage": "planned",
       "program": "midigenesis",
-      "value": "MG-691"
+      "value": "MG-3783"
     },
     {
       "command": "reproduce",
@@ -1895,51 +1911,51 @@
     },
     {
       "command": "album add-track",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis_ws",
-      "value": "MG-691"
+      "value": "album add-track"
     },
     {
       "command": "album check",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis_ws",
-      "value": "MG-691"
+      "value": "album check"
     },
     {
       "command": "album export",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis_ws",
-      "value": "MG-691"
+      "value": "album export"
     },
     {
       "command": "album history",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "MG-691"
+      "value": "MG-3783"
     },
     {
       "command": "album metrics",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "MG-691"
+      "value": "MG-3783"
     },
     {
       "command": "album sequence",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis_ws",
-      "value": "MG-691"
+      "value": "album sequence"
     },
     {
       "command": "album set",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "MG-691"
+      "value": "MG-3783"
     },
     {
       "command": "album show",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "MG-691"
+      "value": "MG-3783"
     },
     {
       "command": "backup",
@@ -1967,9 +1983,9 @@
     },
     {
       "command": "export",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis_ws",
-      "value": "MG-691"
+      "value": "export"
     },
     {
       "command": "health",
@@ -2256,10 +2272,10 @@
       "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "matched": "evaluate.metrics",
       "tool": "evaluate.metrics",
-      "value": "MG-691"
+      "value": "metrics"
     },
     {
       "coverage": "mcp",
@@ -2311,27 +2327,27 @@
     },
     {
       "coverage": "planned",
-      "matched": "export.*",
+      "matched": "export.audio_preview",
       "tool": "export.audio_preview",
-      "value": "MG-691"
+      "value": "MG-3783"
     },
     {
       "coverage": "planned",
-      "matched": "export.*",
+      "matched": "export.lanes",
       "tool": "export.lanes",
-      "value": "MG-691"
+      "value": "MG-3783"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "matched": "export.*",
       "tool": "export.midi",
-      "value": "MG-691"
+      "value": "export"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "matched": "export.*",
       "tool": "export.musicxml",
-      "value": "MG-691"
+      "value": "export"
     },
     {
       "coverage": "mcp",
@@ -2466,16 +2482,16 @@
       "value": "reads the server's own title memory (MG-3609); the person uses midigenesis memory"
     },
     {
-      "coverage": "planned",
-      "matched": "metrics.*",
+      "coverage": "studio",
+      "matched": "metrics.catalog",
       "tool": "metrics.catalog",
-      "value": "MG-691"
+      "value": "metrics card"
     },
     {
       "coverage": "planned",
-      "matched": "metrics.*",
+      "matched": "metrics.styles",
       "tool": "metrics.styles",
-      "value": "MG-691"
+      "value": "MG-3783"
     },
     {
       "coverage": "studio",
@@ -2678,23 +2694,22 @@
         "studio": 17
       },
       "ia": {
-        "none": 100,
-        "planned": 15,
-        "studio": 31
+        "none": 102,
+        "studio": 46
       },
       "legacy": {
         "legacy": 99,
-        "planned": 13,
-        "studio": 12
+        "planned": 5,
+        "studio": 20
       },
       "mcp": {
         "mcp": 78,
-        "planned": 7,
-        "studio": 16
+        "planned": 3,
+        "studio": 20
       }
     },
     "experiments": 18,
-    "ia": 146,
+    "ia": 148,
     "legacy": 124,
     "mcp": 101,
     "unmapped": 0,

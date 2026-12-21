@@ -83,6 +83,19 @@ MG_TEST_MAIN_ARGS(r6_mcp_registers_bounds_check, int argc, char** argv) {
     RB_CHECK("fixture", atLimit.size() == kMaxSource);
     const std::string overLimit = atLimit + "x";
 
+    // MG-2591: the per-section arrays hold every section of a legal plan (no section count limit exists in MGL; the source
+    // bound is the only one), so a plan with many sections still returns schema-conforming output, one row per section.
+    {
+        std::string many = "MGL 1\nKEY D_MINOR\nTEMPO 120\nMETER 4/4\n";
+        for (int i = 0; i < 300; ++i) many += "SECTION S" + std::to_string(i) + " 1 BARS\n";
+        many += "HARMONY main { Dm | Bb | F | C }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..E2 }\n";
+        const std::string ws = accepted(reg, *spec, args(many, {1}));
+        RB_CHECK("300 sections", ws.empty() || (std::printf("  %s\n", ws.c_str()), false));
+        mcp::ToolContext ctx;
+        const auto r = reg.call("mgl.registers", args(many, {1}), ctx);
+        RB_CHECK("300 sections", r && r->structured["sectionsBefore"].asArray().size() == 300 && r->structured["sectionsAfter"].asArray().size() == 300);
+    }
+
     // refused one past each bound (source length 0 and 262145; 0 and 4 seeds; seed -1 and 2147483648)
     std::string why;
     RB_CHECK("source empty", (why = refusal(reg, args("", {1}), "source")).empty() || (std::printf("  %s\n", why.c_str()), false));

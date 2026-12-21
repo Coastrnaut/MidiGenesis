@@ -147,6 +147,10 @@ std::vector<int> cadenceTargets(const CadencePoint& cp);
 // the first onset in the chord) has a target pitch class. NoNote: no note starts in the cadence chord.
 enum class CadenceCheck { Met, Missed, NoNote };
 CadenceCheck cadenceMet(const std::vector<Note>& notes, const CadencePoint& cp, TrackRole role, Tick cellEnd);
+// MG-2639: the note cadenceMet judges (Lead, Winds, Brass: the last note starting in the cadence chord, the higher on a
+// tie; Bass: the first, the lower on a tie; other pitched roles: the highest note of the first onset in the chord). Null
+// when no note starts in the cadence chord, the role is not pitched or the chord is empty.
+const Note* cadenceDecidingNote(const std::vector<Note>& notes, const CadencePoint& cp, TrackRole role);
 
 // MG-673: kNoEffectCode warnings for declared section TENSION (finite, != 0.5) that the arrangement cannot realise:
 // no unmuted ENGINE cell in the section (declared but not realised), or only Drums/Percussion ENGINE cells (realised as

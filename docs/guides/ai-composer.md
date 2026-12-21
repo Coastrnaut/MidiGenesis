@@ -1352,7 +1352,7 @@ can open it with **Show refused plan**, repair it and choose **Check again**. No
 Without the studio, write or paste the plan into a `.mgl` file and validate it. The examples use the sample plan of
 `examples/` in the source tree, copied to a folder `examples/` next to where you run the commands:
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis mgl validate examples/morning_canon.mgl
 ok examples/morning_canon.mgl warnings=0 notes=0
 ```
@@ -1369,7 +1369,7 @@ exit 0; the lint never changes the plan. Each problem is listed once, and the ru
 counts cover the validation and lint lines above it. A directive that cannot change the notes (for example
 `ENERGY a TO a`) is reported as `lint.directive.no_effect`.
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis mgl validate examples/morning_canon.mgl --lint
 ...
 lint examples/morning_canon.mgl errors=... warnings=... notes=...
@@ -1386,7 +1386,7 @@ every seed, so spend variants on hook and engine options rather than seeds. When
 `midigenesis catalog ID` lists each engine's `min_section_bars=` and `min_register_span=`. Motif and phrase engines accept
 `PARAM chord_snap = 1` to move off-chord strong-beat notes to chord tones (see the [MGL guide](../mgl/README.md)).
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis mgl compile examples/morning_canon.mgl --seed 303 --out song.mid --project song.mgproj
 wrote song.mid ...
 ```

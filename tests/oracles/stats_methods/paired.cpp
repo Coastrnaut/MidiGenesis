@@ -131,6 +131,31 @@ Result wilcoxonSignedRankExact(const std::vector<double>& diffs, ZeroRule rule, 
     return r;
 }
 
+Result rankBiserial(const std::vector<double>& diffs, ZeroRule rule) {
+    // Separate from the test above: its own pass over the doubled ranks, positive and negative sums kept apart.
+    std::vector<double> kept;
+    for (double x : diffs)
+        if (rule == ZeroRule::Pratt || x != 0.0) kept.push_back(x);
+    std::vector<double> absValues;
+    for (double x : kept) absValues.push_back(std::fabs(x));
+    const std::vector<std::int64_t> ranks2 = doubledRanks(absValues, false);
+    std::int64_t plus2 = 0, minus2 = 0;
+    for (std::size_t i = 0; i < kept.size(); ++i) {
+        if (kept[i] > 0.0) plus2 += ranks2[i];
+        if (kept[i] < 0.0) minus2 += ranks2[i];
+    }
+    Result r;
+    r["w_plus"] = num(static_cast<double>(plus2) / 2.0);
+    r["w_minus"] = num(static_cast<double>(minus2) / 2.0);
+    if (plus2 + minus2 == 0) {
+        r["rank_biserial"] = null();
+        r["reason"] = text("no non-zero differences");
+    } else {
+        r["rank_biserial"] = num(static_cast<double>(plus2 - minus2) / static_cast<double>(plus2 + minus2));
+    }
+    return r;
+}
+
 Result signTest(const std::vector<double>& diffs) {
     int pos = 0, neg = 0, zeros = 0;
     for (double x : diffs) {

@@ -14,15 +14,18 @@ mg_apply_flags(stress_fixtures_check)
 add_test(NAME core.stress_fixtures COMMAND mg_core_tests stress_fixtures_check)
 set_tests_properties(core.stress_fixtures PROPERTIES PASS_REGULAR_EXPRESSION "stress_fixtures_check: OK" TIMEOUT 1200)
 # MG-551 follow-up: a 1,000,000-note .mgproj imports (optimized builds) within the documented project JSON bounds,
-# and hostile project files (element bomb, nesting bomb, oversized file) are still refused. Large temp files: serial,
-# in a temp folder of its own per run (chore 2026-12-05: concurrent runs shared one folder).
+# and hostile project files (element bomb, nesting bomb, oversized file) are still refused. Its large temp files go in
+# a temp folder of its own per run (chore 2026-12-05; project_large_import_check.cpp makes a unique name), and it has
+# no time limit, so it runs beside other tests (RUN_SERIAL removed 2026-12-20).
 mg_test_program(mg_core_tests project_large_import_check core_standalone/project_large_import_check.cpp)
 target_link_libraries(project_large_import_check PRIVATE mg_core)
 mg_apply_flags(project_large_import_check)
 add_test(NAME core.project_large_import COMMAND mg_core_tests project_large_import_check)
-set_tests_properties(core.project_large_import PROPERTIES PASS_REGULAR_EXPRESSION "project_large_import_check: OK" TIMEOUT 1200 RUN_SERIAL TRUE)
+set_tests_properties(core.project_large_import PROPERTIES PASS_REGULAR_EXPRESSION "project_large_import_check: OK" TIMEOUT 1200)
 # MG-551 follow-up ("Optimize 1M-note path"): the faster validation, envelope id check and in-place score reading give
-# the same results as before; notes1m timing smoke bounds in optimized builds only (serial: timing).
+# the same results as before; notes1m timing smoke bounds in optimized builds only. Kept RUN_SERIAL: it fails when
+# validating 1M notes takes over 1.5 s or a one-note rebuild over 250 ms (large_song_path_check.cpp), and other tests
+# running beside it take the CPU it is timing.
 mg_test_program(mg_core_tests large_song_path_check core_standalone/large_song_path_check.cpp)
 target_link_libraries(large_song_path_check PRIVATE mg_core)
 mg_apply_flags(large_song_path_check)
@@ -42,6 +45,11 @@ endif()
 
 # MG-542: studio journeys baseline tool (paint, edit, save, open, generate, playback); smoke pass with 1 warm-up and
 # 3 repetitions on the offscreen platform, then the checker on its report.
+# The six perf.*_smoke tests below stay RUN_SERIAL: each one times the studio or the workspace database on this
+# machine and writes those times into its report (studio_baseline also records how busy the machine was), so other
+# tests running beside it would distort what it measures. Their own files are separate (one report per test, a fresh
+# QTemporaryDir per run) and the --smoke checks have no speed limit; if noisy smoke numbers are acceptable, the
+# studio-window ones could take RESOURCE_LOCK qt-offscreen instead.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_test_program(mg_studio_tests studio_baseline tools/studio_baseline.cpp)
     target_link_libraries(studio_baseline PRIVATE mg_gui Qt6::Widgets)  # memory counters through mg_platform (chore C47a)
@@ -55,6 +63,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     set_tests_properties(perf.studio_baseline_smoke PROPERTIES PASS_REGULAR_EXPRESSION "studio_baseline smoke: OK" TIMEOUT 900
         RUN_SERIAL TRUE
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2561 (schema v2): edit_growth memory samples (ac01, a bounded real run plus planted reports) and the withheld claim
+    # on a loaded host (ac02, planted reports). Structure only, no timing.
+    foreach(_mg_2561_ac ac01 ac02)
+        add_test(NAME backlog.r8_288.${_mg_2561_ac}
+                 COMMAND ${CMAKE_COMMAND} -DMODE=${_mg_2561_ac} "-DEXE=$<TARGET_FILE:mg_studio_tests>"
+                         "-DCHECK=$<TARGET_FILE:mg_repo_check>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                         "-DFIX=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/edit_growth_${_mg_2561_ac}"
+                         -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/edit_growth_check.cmake")
+        set_tests_properties(backlog.r8_288.${_mg_2561_ac} PROPERTIES PASS_REGULAR_EXPRESSION "edit_growth_check ${_mg_2561_ac}: OK"
+            TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-544: frame budget under scroll/zoom/overlay (raster and, where a context exists, OpenGL); smoke on song160.
     mg_test_program(mg_studio_tests frame_budget_bench tools/frame_budget_bench.cpp)
     target_link_libraries(frame_budget_bench PRIVATE mg_gui Qt6::Widgets)

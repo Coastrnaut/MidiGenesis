@@ -32,7 +32,7 @@ build phase.
 - [X] T009 [P] Describe the options in `docs/cli/README.md`
 - [X] T010 Add a row to `tests/test-audit.tsv`
 - [X] T011 Compile `midigenesis` and `mg_core_tests` without warnings
-- [ ] T012 Run `core.loop_region.lead_in_first_pass_and_transpose` and `core.loop_region` (left to the final test run)
+- [x] T012 Run `core.loop_region.lead_in_first_pass_and_transpose` and `core.loop_region` (left to the final test run) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

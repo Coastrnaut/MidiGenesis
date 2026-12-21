@@ -95,7 +95,46 @@ void MidiDevicesDialog::attachOutput(qt::MidiOutputService* output, RememberedFn
     connect(outputCombo_, &QComboBox::activated, this, choose);
     connect(output_, &qt::MidiOutputService::stateChanged, this, &MidiDevicesDialog::syncOutput);
     connect(output_, &qt::MidiOutputService::playingChanged, this, &MidiDevicesDialog::syncOutput);
+    // MG-2554: Check loopback pairs the chosen output and input; it never opens a device or touches the song.
+    check_ = new qt::MidiLoopbackCheck(input_, output_, this);
+    checkButton_ = new QPushButton(tr("Check &loopback"), this);
+    checkButton_->setObjectName("midiCheckLoopback");
+    checkButton_->setToolTip(tr("Send test notes to the output and count what comes back on the input"));
+    checkReport_ = new QLabel(this);
+    checkReport_->setObjectName("midiLoopbackReport");
+    checkReport_->setAccessibleDescription(tr("MIDI loopback check report"));
+    checkReport_->setFocusPolicy(Qt::NoFocus);
+    checkReport_->setWordWrap(true);
+    checkReport_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    root_->insertWidget(root_->indexOf(outputStatus_) + 1, checkButton_);
+    root_->insertWidget(root_->indexOf(checkButton_) + 1, checkReport_);
+    connect(checkButton_, &QPushButton::clicked, this, [this] {
+        auto st = check_->start();
+        checkReport_->setText(st ? tr("Checking the loopback...") : QString::fromStdString(st.error().message));
+        updateCheckButton();
+    });
+    connect(check_, &qt::MidiLoopbackCheck::finished, this, [this](const midi::loopback::Report& r) {
+        checkReport_->setText(QString::fromStdString(midi::loopback::reportText(r)).trimmed());
+        if (QAccessible::isActive()) {
+            QAccessibleEvent ev(checkReport_, QAccessible::NameChanged);
+            QAccessible::updateAccessibility(&ev);
+        }
+        updateCheckButton();
+    });
+    connect(output_, &qt::MidiOutputService::stateChanged, this, &MidiDevicesDialog::updateCheckButton);
+    connect(input_, &qt::MidiInputService::stateChanged, this, &MidiDevicesDialog::updateCheckButton);
+    updateCheckButton();
     refresh();
+}
+
+void MidiDevicesDialog::setRecordingActive(std::function<bool()> fn) {
+    if (check_) check_->setRecordingActive(std::move(fn));
+}
+
+void MidiDevicesDialog::updateCheckButton() {
+    if (!checkButton_) return;
+    checkButton_->setEnabled(!check_->running() && output_->state() == qt::MidiOutputService::State::Connected &&
+                             input_->state() == qt::MidiInputService::State::Connected);
 }
 
 void MidiDevicesDialog::syncOutput() {

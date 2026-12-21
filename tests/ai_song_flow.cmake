@@ -1,5 +1,5 @@
 # AI song flow (MG-592, MG-593). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in
-# every preset including core-only; the Qt flow test lives in tests/gui (globbed) and takes RESOURCE_LOCK qt-offscreen here (MG-1197).
+# every preset including core-only; the Qt flow test lives in tests/gui (globbed) and gets its timeout here.
 
 # MG-593: LLM planning in song sessions (write-ahead request, one repair turn, refusal reasons, provenance, visible
 # offline fallback, person-only adoption that starts the session's tasks; scripted mock providers only).
@@ -25,12 +25,12 @@ add_test(NAME core.ai_song_flow COMMAND mg_core_tests ai_song_flow_check)
 set_tests_properties(core.ai_song_flow PROPERTIES PASS_REGULAR_EXPRESSION "ai_song_flow_check: OK" TIMEOUT 300)
 
 if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow)
-    # The flow test opens on-disk song workspaces in temporary folders and runs the composer roles in a studio window: RESOURCE_LOCK qt-offscreen (MG-1197).
-    set_tests_properties(test_ai_song_flow PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    # The flow test opens on-disk song workspaces in temporary folders and runs the composer roles in a studio window.
+    set_tests_properties(test_ai_song_flow PROPERTIES TIMEOUT 300)
 endif()
 # MG-1280: per-field plan value choices in the AI song flow (offscreen studio window on temporary song folders).
 if(MIDIGENESIS_BUILD_QT AND TEST test_plan_value_choice)
-    set_tests_properties(test_plan_value_choice PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    set_tests_properties(test_plan_value_choice PROPERTIES TIMEOUT 300)
 endif()
 # MG-621 owner amendment 2026-12-03 (second): chord_snap on for AI- and template-written leads (engine default off).
 mg_test_program(mg_core_tests authored_leads_check core_standalone/authored_leads_check.cpp)
@@ -61,5 +61,5 @@ mg_apply_flags(all_roles_song_flow_check)
 add_test(NAME backlog.cap_0214.ac02_all_20_roles_in_song_flow COMMAND mg_core_tests all_roles_song_flow_check)
 set_tests_properties(backlog.cap_0214.ac02_all_20_roles_in_song_flow PROPERTIES PASS_REGULAR_EXPRESSION "all_roles_song_flow_check: OK" TIMEOUT 300)
 if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow_roles)
-    set_tests_properties(test_ai_song_flow_roles PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    set_tests_properties(test_ai_song_flow_roles PROPERTIES TIMEOUT 300)
 endif()

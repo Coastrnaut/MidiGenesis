@@ -53,6 +53,9 @@ struct ComposeRequest {
     std::string title = "Untitled";
     std::string preset = "progressive_trance";
     std::optional<double> tempo;
+    // MG-2550: accelerando end tempo (40..200, else song.bad_tempo): one tempo event at every bar start, rising linearly
+    // from tempo at the first bar to tempoEnd at the last. Unset or equal to tempo = one steady tempo (unchanged).
+    std::optional<double> tempoEnd;
     std::optional<KeySignature> key;
     int meterNumerator = 4, meterDenominator = 4;
     std::string form;                        // template id or "label:bars,..."; empty = preset form
