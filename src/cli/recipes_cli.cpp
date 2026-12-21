@@ -9,6 +9,7 @@
 #include <map>
 #include <stdexcept>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -187,6 +188,16 @@ int cmdCompose(const cli::ParsedOptions& p) {
             return recipesFail(exitcode::kUsage, "--tempo needs a number (BPM)");
         }
     }
+    o.guardPadBass = p.flags.count("guard-pad-bass") > 0;  // MG-1544
+    if (p.values.count("one-note-riff")) {
+        if (!o.guardPadBass) return recipesFail(exitcode::kUsage, "--one-note-riff needs --guard-pad-bass");
+        std::stringstream roles(p.values.at("one-note-riff"));
+        for (std::string name; std::getline(roles, name, ',');) {
+            auto role = roleFromName(name);
+            if (!role.ok()) return recipesFail(exitcode::kUsage, "--one-note-riff names an unknown role '" + name + "'");
+            o.oneNoteRiff.push_back(role.value());
+        }
+    }
     if (p.values.count("title")) o.title = p.values.at("title");
     if (p.values.count("manifest") && !p.values.count("out")) return recipesFail(exitcode::kUsage, "--manifest needs --out");
     auto res = gen::composeRecipe(*l.recipe, o);
@@ -208,6 +219,7 @@ int cmdCompose(const cli::ParsedOptions& p) {
         std::cout << "\n";
     }
     for (const auto& f : manifest["fallbacks"].asArray()) std::cout << "fallback: " << f.asString() << "\n";
+    for (const auto& repair : res.value().report.padBassRepairs) std::cout << gen::padBassRepairText(repair) << "\n";
     if (p.values.count("out")) {
         if (auto st = midi::writeFileAtomic(p.values.at("out"), bytes); !st) return recipesFail(exitcode::kIo, st.error().message);
         std::cout << "wrote " << p.values.at("out") << "\n";
@@ -264,7 +276,7 @@ int runRecipesCommand(int argc, char** argv) {
         {"list", {{}, {"json"}}},
         {"show", {{}, {"json"}}},
         {"validate", {{"file"}, {"json"}}},
-        {"compose", {{"file", "seed", "tempo", "title", "out", "manifest"}, {}}},
+        {"compose", {{"file", "seed", "tempo", "title", "out", "manifest", "one-note-riff"}, {"guard-pad-bass"}}},
         {"status", {{"table", "use-case"}, {"json"}}},
     };
     const auto t = tables.find(sub);

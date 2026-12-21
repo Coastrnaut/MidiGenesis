@@ -967,6 +967,15 @@ void MainWindow::buildMenus() {
         auto st = makeVariations(static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch()));
         if (!st) statusBar()->showMessage(QString::fromStdString(st.error().message));
     });
+    // MG-1544: the pad and bass guard for everything the studio makes (off by default; kept in the settings).
+    auto* guard = act(gen, tr("&Pad and bass guard"), "actionPadBassGuard", QKeySequence(), [] {});
+    guard->setCheckable(true);
+    guard->setStatusTip(tr("Repair a pad or bass line that stays on one pitch or one held note, and say what was repaired"));
+    if (padBassGuardSetting()) {
+        guard->setChecked(true);
+        doc_->setPadBassGuard(true);
+    }
+    connect(guard, &QAction::toggled, this, [this](bool on) { setPadBassGuard(on); });
     auto* tools = menuBar()->addMenu(tr("&Tools"));
     // MG-601: the one Settings window (installed after the menus); the other menu entries stay as shortcuts into it.
     act(tools, tr("Sett&ings..."), "actionSettings", QKeySequence(Qt::CTRL | Qt::Key_Comma), [this] {
@@ -1446,7 +1455,7 @@ Status MainWindow::openProject(const QString& path) {
 
 QString MainWindow::statusText() const { return statusBar()->currentMessage(); }
 
-int MainWindow::startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks) {
+int MainWindow::startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
     auto result = std::make_shared<Composition>();
     auto failCode = std::make_shared<std::string>();  // MG-3780: the failed job's stable code (written before the job ends)
     int id = jobs_->start(name, [fn = std::move(fn), result, failCode](JobContext ctx) -> QString {
@@ -1461,7 +1470,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         ctx.progress->store(100);
         return QString();
     });
-    connect(jobs_, &JobManager::jobFinished, this, [this, id, result, failCode, fallbacks](int jid, const QString& state) {
+    connect(jobs_, &JobManager::jobFinished, this, [this, id, result, failCode, fallbacks, repairs](int jid, const QString& state) {
         if (jid != id) return;
         if (state == "done") doc_->loadSong(*result, tr("Compose"));  // only a completed job touches the document
         QString msg = tr("Compose %1").arg(state);
@@ -1487,13 +1496,22 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
                 for (const QString& line : fallbackNotices_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
             msg += tr(" - %n section(s) fell back to another engine (see notices)", nullptr, static_cast<int>(fallbackNotices_.size()));
         }
+        // MG-1544: each repair of the pad and bass guard is a notice of its own.
+        padBassRepairs_.clear();
+        if (state == "done" && repairs)
+            for (const auto& r : *repairs) padBassRepairs_ << QString::fromStdString(gen::padBassRepairText(r));
+        if (!padBassRepairs_.isEmpty()) {
+            if (auto* hub = findChild<NotificationHub*>())
+                for (const QString& line : padBassRepairs_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
+            msg += tr(" - %n pad or bass repair(s) by the guard (see notices)", nullptr, static_cast<int>(padBassRepairs_.size()));
+        }
         statusBar()->showMessage(msg);
     });
     return id;
 }
 
-int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks) {
-    const int id = startComposeJob(name, std::move(fn), std::move(fallbacks));
+int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
+    const int id = startComposeJob(name, std::move(fn), std::move(fallbacks), std::move(repairs));
     providerJobs_.insert(id);
     connect(jobs_, &JobManager::jobFinished, this, [this, id](int jid, const QString&) {
         if (jid != id) return;
@@ -1502,6 +1520,26 @@ int MainWindow::startProviderComposeJob(const QString& name, std::function<Resul
     });
     emit providerJobsChanged();
     return id;
+}
+
+// ---- MG-1544 pad and bass guard ----
+bool MainWindow::padBassGuardSetting() const {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    return s->value(QStringLiteral("generate/padBassGuard"), false).toBool();
+}
+
+void MainWindow::setPadBassGuard(bool on) {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    s->setValue(QStringLiteral("generate/padBassGuard"), on);
+    doc_->setPadBassGuard(on);  // off after on: said, so a song that stored the guard is made without it next time
+    statusBar()->showMessage(on ? tr("Pad and bass guard on: stuck pad and bass lines are repaired in new music, and each repair is named.")
+                                : tr("Pad and bass guard off."));
+}
+
+// The guard for a whole new song, added to the request of every compose route (offline, Claude, local model).
+gen::ComposeRequest MainWindow::withPadBassGuard(gen::ComposeRequest req, std::optional<bool> guard) {
+    if (guard) req.guardPadBass = *guard;
+    return req;
 }
 
 // ---- MG-548 memory budget ----
@@ -1559,17 +1597,20 @@ int MainWindow::providerJobsActive() const {
     return n;
 }
 
-int MainWindow::composeAsync(const gen::ComposeRequest& req) {
+int MainWindow::composeAsync(const gen::ComposeRequest& asked) {
+    const gen::ComposeRequest req = withPadBassGuard(asked, doc_->padBassGuard());  // MG-1544
     auto lines = std::make_shared<std::vector<std::string>>();
-    return startComposeJob(tr("Compose %1").arg(QString::fromStdString(req.preset)), [req, lines](JobContext) -> Result<Composition> {
+    auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
+    return startComposeJob(tr("Compose %1").arg(QString::fromStdString(req.preset)), [req, lines, repairs](JobContext) -> Result<Composition> {
         gen::ComposeReport report;
         auto c = gen::composeSong(req, &report);
         if (!c) return c;
         *lines = shell::fallbackNoticeLines(report);  // MG-1696
+        *repairs = report.padBassRepairs;  // MG-1544
         Composition out = c.value();
         out.metadata["request"] = exporter::requestToJson(req).dump();  // like `midigenesis generate --project`
         return out;
-    }, lines);
+    }, lines, repairs);
 }
 
 void MainWindow::configureWizard(CompositionWizard& w) const {
@@ -1620,7 +1661,8 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     qt::ProviderChainOptions pricing;
     applyStudioPricing(pricing);
     auto lines = std::make_shared<std::vector<std::string>>();
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pricing, pool = models_->accountPool(), sink, lines,
+    auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pricing, pool = models_->accountPool(), sink, lines, repairs, guard = doc_->padBassGuard(),
                                                                  factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -1641,20 +1683,21 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep);
         if (!plan) return plan.error();
         ctx.progress->store(40);
-        auto req = ai::requestFromPlan(plan.value(), seed);
+        auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
         if (!t.empty()) req.title = t;
         if (req.title.empty()) req.title = "Untitled";
         gen::ComposeReport report;
         auto comp = gen::composeSong(req, &report);
         if (!comp) return comp;
         *lines = shell::fallbackNoticeLines(report);  // MG-1696
+        *repairs = report.padBassRepairs;  // MG-1544
         Composition out = comp.value();
         out.metadata["request"] = exporter::requestToJson(req).dump();
         // Provider output is nondeterministic and labelled as such; a fallback is labelled algorithmic.
         out.metadata["planProvenance"] = rep.usedProvider ? plan.value().provenance : std::string("algorithmic");
         out.metadata["planNote"] = rep.note;
         return out;
-    }, lines);
+    }, lines, repairs);
 }
 
 bool MainWindow::ensureConsent(const qt::ConsentRequest& request) {
@@ -1696,7 +1739,8 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     qt::ProviderChainOptions pricing;
     applyStudioPricing(pricing);
     auto lines = std::make_shared<std::vector<std::string>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, pricing, lines, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, pricing, lines, repairs, guard = doc_->padBassGuard(), factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
@@ -1709,20 +1753,21 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
         if (!plan) return plan.error();
         ctx.progress->store(40);
-        auto req = ai::requestFromPlan(plan.value(), seed);
+        auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
         if (!t.empty()) req.title = t;
         if (req.title.empty()) req.title = "Untitled";
         gen::ComposeReport report;
         auto comp = gen::composeSong(req, &report);
         if (!comp) return comp;
         *lines = shell::fallbackNoticeLines(report);  // MG-1696
+        *repairs = report.padBassRepairs;  // MG-1544
         Composition out = comp.value();
         out.metadata["request"] = exporter::requestToJson(req).dump();
         // Provenance label: an LLM plan is never presented as algorithmic output and vice versa.
         out.metadata["planProvenance"] = rep.usedProvider ? (plan.value().provenance.empty() ? "llm:" + provider.name() : plan.value().provenance) : std::string("algorithmic");
         out.metadata["planNote"] = rep.note;
         return out;
-    }, lines);
+    }, lines, repairs);
 }
 
 Status MainWindow::makeVariations(std::uint64_t seed) {
@@ -2172,7 +2217,7 @@ Status MainWindow::regenerateSelection(std::uint64_t seed) {
     if (!roll_->track()) return Status::fail("ui.no_track", "select a track first");
     // MG-3575: the engine works on a copy; only notes that start inside the exact selection may change.
     const QString token = doc_->revisionToken();  // first: a waiting edit becomes part of the base
-    auto p = edit::proposeSelectionRegeneration(doc_->comp(), token.toStdString(), roll_->track(), a, b, seed);
+    auto p = edit::proposeSelectionRegeneration(doc_->comp(), token.toStdString(), roll_->track(), a, b, seed, doc_->padBassGuard());
     QString label;
     if (p) label = tr("Regenerate selection (bars %1-%2 read)").arg(p.value().readStartBar + 1).arg(p.value().readEndBar);
     return keepSelectionProposal(std::move(p), label);

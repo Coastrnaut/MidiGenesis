@@ -741,6 +741,8 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                 repairStep.action = "resample";
                 mgl::CompileOptions co;
                 co.seed = seed;
+                co.guardPadBass = gen::padBassGuardOf(current.project.score).on;  // MG-1544: the guard of the song
+                co.oneNoteRiff = gen::padBassGuardOf(current.project.score).oneNoteRiff;
                 auto res = mgl::compile(current.project.plan, co);
                 if (res.ok()) cand = mgl::Project{current.project.plan, *res.composition};
                 else repairStep.code = "repair_refused:" + firstErrorCode(res.diagnostics);

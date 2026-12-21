@@ -161,6 +161,7 @@ bool DevelopIdeaPanel::accompany() {
     spec.startBar = hook.value().startBar;
     spec.endBar = hook.value().endBar;
     spec.seed = seed_++;
+    spec.guardPadBass = doc_->padBassGuard();  // MG-1544
     auto p = edit::proposeRegeneration(base, token.toStdString(), spec);
     if (!p) {
         status_->setText(tr("No proposal: %1").arg(QString::fromStdString(p.error().message)));

@@ -189,6 +189,7 @@ std::string selectionProposalText(const Composition& base, const SelectionPropos
                        ", the engine read bars " + std::to_string(p.readStartBar + 1) + "-" + std::to_string(p.readEndBar) + "; " +
                        std::to_string(p.added) + " notes added, " + std::to_string(p.removed) + " removed";
     if (p.leftOutProtected > 0) text += ", " + std::to_string(p.leftOutProtected) + " left out because of locks";
+    for (const auto& r : p.padBassRepairs) text += "; " + gen::padBassRepairText(r);  // MG-1544
     return text + ". Nothing is changed until you accept it.";
 }
 

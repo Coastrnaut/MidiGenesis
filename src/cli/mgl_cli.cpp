@@ -70,6 +70,7 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
                  "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme]\n"
+                 "      [--guard-pad-bass [--one-note-riff ROLE,ROLE]]\n"
                  "      --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure\n"
                  "      --drum-feel (0..100, default 0) moves each drum a little and changes its loudness, by its place in the bar;\n"
                  "      the same seed gives the same feel. Its values are a convention, not measured\n"
@@ -455,6 +456,16 @@ int cmdCompile(const Args& a) {
         o.engineMode = *m;
     }
     o.followChords = a.has("follow-chords");  // MG-1539: lead engines follow the chords (off by default)
+    if (a.has("guard-pad-bass")) o.guardPadBass = true;  // MG-1544 (off by default; without it the setting stored in --base holds)
+    if (a.has("one-note-riff")) {
+        if (!o.guardPadBass) return usage("--one-note-riff needs --guard-pad-bass");
+        std::stringstream roles(a.get("one-note-riff"));
+        for (std::string name; std::getline(roles, name, ',');) {
+            auto role = roleFromName(name);
+            if (!role.ok()) return usage("--one-note-riff names an unknown role '" + name + "'");
+            o.oneNoteRiff.push_back(role.value());
+        }
+    }
     o.songTheme = a.has("song-theme");  // MG-1474: one song-level stream per lead track (off by default)
     if (a.has("drum-feel")) {  // MG-2072
         const auto percent = parseSeed(a.get("drum-feel"));
@@ -478,6 +489,7 @@ int cmdCompile(const Args& a) {
         std::cerr << "\n";
     }
     if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
+    for (const auto& repair : r.padBassRepairs) std::cout << gen::padBassRepairText(repair) << "\n";  // MG-1544
     const Composition& c = *r.composition;
     if (base)
         if (int rc = refuseLocked(*base, c, orch::ControllerSource::PlanOnly); rc != 0) return rc;  // MG-3558: before the first file
@@ -652,6 +664,7 @@ int cmdPatch(const Args& a) {
     Json paths = Json::array();
     for (const auto& s : r.diff.planPaths) paths.push(Json(s));
     receipt["planPaths"] = paths;
+    if (gen::padBassGuardOf(p->score).on) receipt["padBassRepairs"] = gen::padBassRepairsJson(r.padBassRepairs);  // MG-1544
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }
@@ -954,7 +967,7 @@ int runMglCommand(int argc, char** argv) {
         if (!t.error.empty()) return usage(t.error);
         return cmdScaffold(t);
     }
-    const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel"};
+    const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel", "one-note-riff"};
     const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
