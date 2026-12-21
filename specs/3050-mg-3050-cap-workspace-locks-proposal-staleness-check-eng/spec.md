@@ -94,4 +94,5 @@ before applying: the bass is listed under stale parts with those bars, and a par
 ## Assumptions
 
 - "Dependent" is measured from the song: chords, key and metre in the bars where the part plays. Whether the part still sounds good over the new chords is the musician's judgement; the report says "look at it again", not "wrong".
+- Taking over a whole candidate version (promote) is not a merge of two edited songs; its report does not list stale parts, and a waiting proposal is covered by the check.
 - The rules for proposals are those of the merge option that already exists for accepting a proposal onto a newer song; this feature adds no new way to accept.
