@@ -52,7 +52,7 @@ with both and one note more; read the record.
 
 ### Functional Requirements
 
-- **FR-001**: The record of every window MUST put each note of the accepted answer in exactly one group: generator, tool
+- **FR-001**: The record of every window MUST put each note the accepted answer adds in exactly one group: generator, tool
   selection or answer.
 - **FR-002**: A note belongs to the generator group when its first appearance in the window's tool calls is in the result of a
   generator run, or when the native engine composed the window.
@@ -88,5 +88,7 @@ with both and one note more; read the record.
   no generator had composed it before.
 - The tool sets offered in the study today hold no generator, so in those runs only native windows have generator output. The test
   offers the real generator tool to a scripted model.
+- The groups cover the notes an answer adds. The study tells the model to add notes only; a changed or removed note of the song is
+  not listed.
 - Equality is exact. A generator note that the model moved or changed counts as the model's.
 - Depends on MG-1144 (the per-window record). Out of scope: offering generators in the study, MG-3817, MG-3818.
