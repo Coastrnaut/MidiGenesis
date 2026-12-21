@@ -121,7 +121,7 @@ skipped, which ones and why.
 - **FR-002**: Such an entry MUST be recorded `not_run` with reason `holdout_sealed`, or else `paid_run_of_record`.
 - **FR-003**: When an entry is named, a sealed or paid entry in it or its dependencies MUST still refuse the run (exit 7,
   the codes of MG-2084) before anything is written.
-- **FR-004**: An entry that depends, directly or through others, on a skipped entry MUST be recorded `not_run` with a
+- **FR-004**: An entry that depends, directly or through others, on a sealed or paid entry MUST be recorded `not_run` with a
   reason that names the dependency, whatever older results exist.
 - **FR-005**: A resumed run whose folder holds a record of an entry that is skipped now MUST be refused (exit 7,
   `evidence.refused.skipped_record`) with the folder unchanged.
