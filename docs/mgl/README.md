@@ -8,7 +8,7 @@ below.
 MGL (MidiGenesis Language) is a small, deterministic plan language: a plan states the form, harmony, themes and
 tracks of a piece, and the compiler turns it into notes with the product's own engines. Plans are what language
 models and the MCP tools exchange with MidiGenesis; they never contain URLs, paths or code. MGL 1 has
-<!--count:mgl-constructs-->155 constructs (aliases not counted).
+<!--count:mgl-constructs-->159 constructs (aliases not counted).
 
 ## A minimal plan
 
@@ -109,7 +109,7 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The last three pages are generated; the documentation checker regenerates them with the built tool and fails when a
-committed copy is stale. MGL 1 has <!--count:mgl-constructs-->155 constructs (aliases not counted).
+committed copy is stale. MGL 1 has <!--count:mgl-constructs-->159 constructs (aliases not counted).
 
 model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
 not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each.
