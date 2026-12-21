@@ -12,6 +12,18 @@ anchor notes compiles to a melody that keeps every anchor at its time and pitch,
 the section or the track's range is refused with its line number." Test `backlog.cap_0180.mgl_anchor_notes_kept` [fail: an anchor is moved,
 dropped or ignored, a bad anchor is accepted, or a song without anchors changes].
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Are the bars of an anchor counted in the song or in the section? → A: In the section, bar 1 is its first bar, so that a section can be moved without rewriting its anchors.
+- Q: What plays between the anchors when the track also has an engine or theme? → A: The anchored melody of MG-1537. It replaces the engine or theme in that section only; a second source of notes in the same section block is refused.
+- Q: Do DENSITY and VARIATION of the track, TENSION and CADENCE change an anchored section? → A: No. It is treated like a written theme: only the loudness statements (ENERGY, VELOCITY, bar levels, a closing fade) act on it. A closing hit would cut notes, so it is refused together with anchors in that section.
+- Q: Which leap limit holds? → A: The track's MAX_LEAP, otherwise 7 semitones, as in MG-1537.
+- Q: Is an earlier plan that uses the new word as a name still valid? → A: Yes; the word is no reserved word.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Keep my notes, fill the rest (Priority: P1)
