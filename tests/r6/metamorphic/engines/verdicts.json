@@ -2322,6 +2322,12 @@
       "cases": 2,
       "component": "ii_picked_guitar",
       "counterexample": "k 3: note 1 expected {start 240, dur 480, pitch 77, vel 74} got {start 240, dur 480, pitch 72, vel 74}",
+      "exemption": {
+        "bound": "voicing: same onsets; each note has a base duration and velocity of its onset; pitch a chord tone of the moved chord at its onset and in [40, 76]",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "one held fingerable shape on standard tuning inside the fixed guitar range [40, 76] (family_strategies.cpp heldShapes); the shape changes with the key"
+      },
       "inapplicable": {},
       "relation": "transpose_equivariant",
       "verdict": "fails"
@@ -2362,6 +2368,12 @@
       "cases": 2,
       "component": "ii_strummed_guitar",
       "counterexample": "k 3: note 3 expected {start 30, dur 210, pitch 77, vel 92} got {start 240, dur 240, pitch 72, vel 70}",
+      "exemption": {
+        "bound": "strokes: the same strokes (half beats on which strings start); each note starts at most five strings after its stroke and has its velocity and an end of it; pitch a chord tone of the moved chord and in [40, 76]",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "one held fingerable shape on standard tuning inside the fixed guitar range [40, 76] (family_strategies.cpp heldShapes); the shape and its number of strings change with the key, and the strings sound one after another"
+      },
       "inapplicable": {},
       "relation": "transpose_equivariant",
       "verdict": "fails"

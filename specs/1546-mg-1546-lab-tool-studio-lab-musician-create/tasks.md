@@ -35,7 +35,7 @@
 
 - [x] T012 [P] Second contrast pick of the three roles in tests/r6/engine_family/engine_family_check.cpp and docs/lab/engineering/rounds/round6/contracts/engine-families.md
 - [x] T013 [P] Count 293 to 299 in README.md, docs/README.md, docs/guides/engines.md, docs/guides/quickstart.md, tests/cli/CMakeLists.txt; both tests in tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T014 Build, write the catalog snapshots again as in quickstart.md, and check that every older fingerprint in tests/catalog/fixtures.json is unchanged (FR-004, SC-003)
+- [x] T014 Build, write the catalog snapshots again as in quickstart.md, and check that every older fingerprint in tests/catalog/fixtures.json is unchanged (FR-004, SC-003) Done 2026-12-21: the 293 older fingerprints are unchanged, 6 were added.
 - [ ] T015 Run both feature tests and the catalog, engine-family, CLI and MCP tests (SC-001, SC-002)
 
 ## Phase 6: Old picks stay (lead, 2026-12-21)
@@ -43,7 +43,11 @@
 - [x] T016 Test first, in tests/core_standalone/family_strategies_check.cpp: form contrast proposals and `--engine-family contrast` for the three roles (FR-007, SC-004), with a planted pick from the grown list
 - [x] T017 `pickedOnlyByName` in family_strategies.h and .cpp, read in src/orchestration/specialists/form_specialist.cpp and src/generators/engine_limits.cpp (FR-007)
 - [x] T018 Undo T012: old second contrast picks in tests/r6/engine_family/engine_family_check.cpp and the contract table (FR-007)
-- [ ] T019 After the build: old songs. Replay the recorded songs of the existing replay and golden tests, and compare the form and contrast results with a build from before MG-1546 (FR-007, SC-004)
+- [x] T019 After the build: old songs. Replay the recorded songs of the existing replay and golden tests, and compare the form and contrast results with a build from before MG-1546 (FR-007, SC-004) Done 2026-12-21: `generate` for 59 presets at 2 seeds, `studio reproduce` for 5 plans in 4 engine families and 12 composed songs with the critique rounds give the same hashes as the build of 72a288fd49, which has no MG-1546 code.
+
+## Phase 7: Found by the first test run
+
+- [ ] T020 `core.r6_mt_engines`: the two guitar strategies do not move exactly with a transposed key. Declare them in tests/r6/metamorphic/engines/engines_check.cpp like `ii_guitar_voicing`, each with a bound that is checked on every shifted case and planted refusals for the new bound (FR-004)
 
 ## Order
 

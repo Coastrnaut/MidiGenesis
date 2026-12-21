@@ -18,6 +18,6 @@
 
 ## Phase 3: Records
 
-- [ ] T011 Build and run `backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords`, `backlog.cap_0477c.ac02_drum_fill_at_section_edges` and `cli.beat_feel` (SC-001, SC-002)
+- [x] T011 Build and run `backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords`, `backlog.cap_0477c.ac02_drum_fill_at_section_edges` and `cli.beat_feel` (SC-001, SC-002) Done 2026-12-21: all three pass on the first run. Measured before any change: kick-bass alignment 1.000 with `--drums-follow-bass`, 0.881 without (threshold 0.6); beat sync of kicks and bass 1.000 with `--drums-follow-parts`, 0.925 without (threshold 0.3). The planted kicks are refused.
 
 The tool and window routes that were task T005 before 2026-12-21 are a proposed follow-up; its acceptance text is in plan.md.

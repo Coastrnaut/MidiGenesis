@@ -5,7 +5,7 @@
  "files": [
   {
    "path": "tests/r6/metamorphic/engines/verdicts.json",
-   "sha256": "0c2d5cdd781686f1cacc48bfc25ddc386a221a03cc91f22a717acf0ab7e0af55",
+   "sha256": "7f4f3628acb08c7c46bdf0315b5fdf52fac3b3127737f7e63b6b6b9c86166f0f",
    "class": "D",
    "origin": "repository: the MG-715 suite's recorded verdict table (read in place, never copied into fixtures)",
    "serves": "test_e41.py:105-107 bounded dry run SUITES files (E41-019..023)"

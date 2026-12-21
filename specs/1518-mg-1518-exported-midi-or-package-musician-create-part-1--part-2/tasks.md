@@ -15,7 +15,7 @@
 
 - [X] T006 Change src/mgl/coverage.cpp and docs/mgl/grammar.md
 - [X] T007 Compile mg_core and mg_core_tests without warnings
-- [ ] T008 Run the new and the changed tests (later, in the one full test run)
+- [x] T008 Run the new and the changed tests (later, in the one full test run) Done 2026-12-21: both feature tests pass.
 
 ## Phase 4: Convergence
 
