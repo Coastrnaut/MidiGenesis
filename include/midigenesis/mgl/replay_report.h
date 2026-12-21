@@ -23,6 +23,7 @@ struct ReplaySettings {
     int drumFeelPercent = 0;
     bool songTheme = false;
     gen::PadBassGuard guard;
+    int soundRules = 2;  // MG-3487
 };
 Replay replayPlan(std::string_view source, const ReplaySettings& settings);
 

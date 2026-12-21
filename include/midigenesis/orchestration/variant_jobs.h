@@ -185,6 +185,7 @@ struct VariantProduct {
     // lastSeq), if any. A stored candidate gets that row linked and its MG-455 rationale recorded (traceStoredResult).
     std::optional<std::int64_t> auditSeq;
     std::map<std::string, std::string> engineRecords;  // MG-2232: metadata entries of the regenerated tracks (core/engine_record.h)
+    std::string servedModel;  // MG-3798: the model name of the answer; empty = not reported or offline
 };
 // Pure computation over `work` (no store access); may run on any thread.
 using VariantGenerator = std::function<Result<VariantProduct>(const VariantWork& work)>;

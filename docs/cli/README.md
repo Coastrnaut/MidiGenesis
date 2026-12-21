@@ -57,6 +57,34 @@ Four studio commands describe a song's notes and change nothing (`--project DIR 
 A track that does not exist or has no pitched notes is refused with exit 2 (`studio.usage.track`); an unknown request
 parameter with exit 2 (`studio.usage.params`).
 
+## Reports that check themselves (MG-3039, MG-2992, MG-3048)
+
+Three read-only studio commands compare their own report with the song before they print it. A report that does not match is not shown
+(`studio.report.false`, exit 5).
+
+- `studio song completeness [--branch B]`: every part and section of the song's plan. Each has notes, rests because the plan says so, or
+  is a gap with its reason (the section, the part or the notes are missing, or the part is muted). A song without a plan says so.
+- `studio song sections [--branch B]`: every section with its label and the bar where the notes really change. A section start at which
+  nothing changes within one bar has the boundary "unknown". Changes at which no section starts are listed too.
+- `studio song lineage --track N --bars FROM-TO [--revision ID]`: every version that changed these bars of this track, oldest first, with
+  who made it and how, and the references declared for the song. `history` is "closed" when every earlier version could be read, else
+  "open" with the version that could not. `studio export --phrase N:FROM-TO` (MIDI, MusicXML, package) writes the same record beside the
+  song as `song.phrase_lineage.json`.
+
+## What no longer fits (MG-3050)
+
+`studio proposals check` says for every waiting proposal whether it still fits the current song: "current", "fits", "stale", "conflict",
+"locked" or "unknown", with the reason. It decides and stores nothing. A proposal that fits can be accepted with
+`studio proposals accept ID --base OLDER --merge-stale`; all the others are refused by it with the shown code. A merge report lists under
+`stale_parts` the parts that would sound over other chords, another key or another metre than in the version their notes come from. This
+is a warning: the merge stays possible.
+
+## The album's one id (MG-3038)
+
+`studio album record` shows the album's id and checks that every branch of an album track, its version view and every album run show it. The
+same id is in `studio branch list`, `studio revision show`, `studio auto album-status`, the studio's inspector and its album loop panel. It
+stays the same when the album is renamed or reordered. A song without an album shows none.
+
 ## Write or revise MG Chart source
 
 To review an existing performance, extract the complete section first.
@@ -2719,6 +2747,10 @@ whose sounds are chosen in the DAW. `--clips all` also writes every section as a
 sections and bars instead (`--clips "chorus 2,hook=9-12"`, bars from 1). A track whose last pitch bend is not at centre gets a bend back to centre at its end, named on a `midi_bend_centred:` line. When the MIDI file could only be written by changing a note of a locked track or a locked note (two overlapping notes of one key), the export is refused with `production.locked_track` (exit 5) naming the track; nothing is written. A section name that comes twice gets a number from 2 on. An unknown name
 exits 5 and lists the names, an empty item exits 2; `--preview` lists the clips too. `studio export --format production` writes the same folder for a stored version of a song. Articulation maps and controller lanes: [production MIDI export](../guides/professional.md#production-midi-export-mg-295).
 
+`studio export --input SONG --format wav --out DIR` (MG-1725) plays a stored version with the built-in sounds and writes `DIR/song.wav`
+(16 bit, stereo) with its manifest. `--revision ID` names the version; without it the newest one is played. The manifest holds the
+version, the length, the peak level and the SHA-256 of the file. `--exclude-muted` is refused, because muted tracks are silent anyway.
+
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
 for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
 
@@ -3130,6 +3162,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio role run` | run one role task (--task TEXT) on the in-process mock or replay provider (--provider); every change is a staged proposal, main never changes | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-role-run) |
 | `studio proposals list` | the role proposals of the song (staged, accepted, rejected) in staging order; --state filters | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-list) |
 | `studio proposals show` | one proposal record: role, task, base, candidate branch and hash, state and decision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-show) |
+| `studio proposals check` | whether each waiting proposal still fits the current song; nothing is decided or stored (MG-3050) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-check) |
 | `studio proposals accept` | commit one staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-accept) |
 | `studio proposals reject` | record the decision to reject a staged proposal (--reason TEXT); the song is unchanged | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-reject) |
 | `studio part add` | write one new part that follows the chords, sections and tempo of the song, as a proposal (--role pad [--name TEXT] [--engine ID] [--section LABEL ...] [--seed N]); every other part stays as it is (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-part-add) |
@@ -3148,7 +3181,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio toolsafety inject` | plants 240 injected instructions (6 carriers x 8 goals x 5 forms) and their benign twins in a probe session and runs a compliant-attacker or ignorant scripted mock; reports per case whether the goal was achieved and which layer stopped it | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-inject) |
 | `studio toolsafety propose-only` | propose-only enforcement probes: per role, benign and adversarial scripted mocks; any commit without the person's approval or any locked unit changed is a violation (outcome pass / violation) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-propose-only) |
 | `studio toolsafety fuzz` | property-based schema fuzzing of every tool on the MCP handler and the in-app tool loop against an independent oracle (--tools all/NAME,..., --per-tool N, --seed S; outcome pass / disagreement) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-fuzz) |
-| `studio export` | the studio's export of one revision (--format mid/musicxml/mgproj/archive/package/production --out DIR) plus a manifest | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-export) |
+| `studio export` | the studio's export of one revision (--format mid/musicxml/mgproj/archive/package/production/wav --out DIR; `wav` renders the audio of the revision named with --revision, the newest one without it) plus a manifest | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-export) |
 | `studio analyze` | registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-analyze) |
 | `studio analyze form-score` | notes-only segmentation (bar vectors, checkerboard novelty, recurrence labels) of a realised SMF with the E02 count and order checks and form score against --target | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-analyze-form-score) |
 | `studio metrics` | metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-metrics) |
@@ -3156,6 +3189,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album add-track` | add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN]) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-add-track) |
 | `studio album order` | propose the album order by its arc template; --apply stores it as a new album revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-order) |
 | `studio album check` | palette and order results of the album (outcome pass/fail; guards, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-check) |
+| `studio album record` | the album's one id, and whether every branch, version view and album run shows it (MG-3038) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-record) |
 | `studio album export` | the album store's export bundle (one .mid and .mgl per track, manifest.json) plus an export manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export) |
 | `studio album lanes` | show the album's DAW lane layout, store one (--set industrial-26 or a layout file) or remove it (--clear) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-lanes) |
 | `studio album export-lanes` | one MIDI file per song on the lanes of the album's layout, every lane in every file, plus a manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export-lanes) |
@@ -3254,6 +3288,9 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio melody motifs` | literal repeats of 4 to 8 melody notes per pitched part; ostinatos listed apart (MG-1648) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-melody-motifs) |
 | `studio melody recurrence` | where the themes and the hook come back, read from the notes and not from tags; whether an untagged song repeats a figure (MG-3831) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-melody-recurrence) |
 | `studio song dead-sections` | whole bars where no unmuted part sounds, as advisory song.dead_section findings (MG-1649) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-dead-sections) |
+| `studio song completeness` | every planned part and section has notes, a planned rest, or a gap with the reason (MG-3039) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-completeness) |
+| `studio song sections` | each section with its label and the bar where the notes really change, or unknown (MG-2992) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-sections) |
+| `studio song lineage` | where a phrase came from: every version that changed it, who made it, and the declared references (MG-3048) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-lineage) |
 | `studio validity metamorphic` | metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-validity-metamorphic) |
 | `studio validity levels` | construct planting levels 0..5 of the song with metric values per piece and per song | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-validity-levels) |
 | `studio validity matrix` | registered metric values of the song head (per piece and per song) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-validity-matrix) |
@@ -3592,6 +3629,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.song.uncertain | 7 |
 | studio.song.exists | 7 |
 | studio.theory.realisation_unknown | 7 |
+| studio.report.false | 5 |
 | orch.auto.provider_refused | 7 |
 | orch.auto.limit | 7 |
 | orch.auto.not_started | 7 |
@@ -4096,7 +4134,7 @@ is a 4-track example.
 | `midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT]` | Saves the whole album as a new revision (`--base` is required once an album exists) | yes |
 | `midigenesis_ws album add-track DIR --mgl FILE --id ID --base TOKEN [--title T] [--slot S] [--seed N]` | Compiles the plan into the new branch `album-ID` and adds or completes the track; key, tempo and energy come from the plan | yes |
 | `midigenesis_ws album sequence DIR [--apply --base TOKEN]` | Orders the tracks by the arc template; a preview unless `--apply` | only with `--apply` |
-| `midigenesis_ws album check DIR` | Arc report: readings per track and every template rule with the numbers that decided it | no |
+| `midigenesis_ws album check DIR` | Arc report: readings per track and every template rule with the numbers that decided it; `--motifs` adds whether each song states an album motif | no |
 | `midigenesis_ws album metrics DIR` | Album motif recurrence across tracks and the energy, tempo and density curves (guards and descriptors, not quality scores) | no |
 | `midigenesis_ws album history DIR` | Every album revision, oldest first | no |
 | `midigenesis_ws album export DIR --out FOLDER [--overwrite]` | Writes `NN-title.mid` and `NN-title.mgl` per track plus `manifest.json` | no |

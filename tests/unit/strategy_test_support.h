@@ -133,7 +133,9 @@ inline void verifyBaselineFingerprints() {
         // energies changed) while their default-parameter fingerprints above stay frozen.
         // MG-1108 (FB-028): ambient_texture is version 2 (the swell third follows chord and mode); its fixture context
         // is minor, so its fingerprint was regenerated with the version change (listed in specs/1108-.../tasks.md).
-        const bool v2 = s.id.rfind("drums_", 0) == 0 || s.id == "ambient_texture";
+        // MG-3487: the arp_* strategies are version 2 (without a chord they take the third of the key); the fixture context has
+        // chords, so their fingerprints did not change.
+        const bool v2 = s.id.rfind("drums_", 0) == 0 || s.id == "ambient_texture" || s.id.rfind("arp_", 0) == 0;
         QCOMPARE(s.version, v2 ? 2 : 1);
         ++checked;
     }

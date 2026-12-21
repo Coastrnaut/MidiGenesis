@@ -115,7 +115,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"set", {{"file", "base", "reason", "min-free-mb"}, {"json"}}},
         {"add-track", {{"mgl", "id", "title", "slot", "seed", "base", "min-free-mb"}, {"json"}}},
         {"sequence", {{"base", "reason", "min-free-mb"}, {"apply", "json"}}},
-        {"check", {{}, {"json"}}},
+        {"check", {{}, {"json", "motifs"}}},
         {"metrics", {{}, {"json"}}},
         {"history", {{}, {"json"}}},
         {"export", {{"out"}, {"overwrite", "json"}}},
@@ -1428,7 +1428,7 @@ int albumUsage(std::ostream& o) {
          "  midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT] [--json]\n"
          "  midigenesis_ws album add-track DIR --mgl FILE --id ID [--title T] [--slot S] [--seed N] --base TOKEN [--json]\n"
          "  midigenesis_ws album sequence DIR [--apply --base TOKEN] [--json]\n"
-         "  midigenesis_ws album check DIR [--json]\n"
+         "  midigenesis_ws album check DIR [--motifs] [--json]\n"
          "  midigenesis_ws album metrics DIR [--json]\n"
          "  midigenesis_ws album history DIR [--json]\n"
          "  midigenesis_ws album export DIR --out FOLDER [--overwrite] [--json]\n";
@@ -1668,14 +1668,33 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     }
     const album::ArcReport report = album::checkArc(al, readings.value());
     if (verb == "check") {
+        std::optional<album::MotifRule> motifs;  // MG-2599: --motifs adds the album motif rule; without it nothing changes
+        if (a.has("motifs")) {
+            auto inputs = albums.exportInputs(al);
+            if (!inputs.ok()) return refuse(c, inputs.error());
+            std::vector<const Composition*> scores;
+            for (const auto& in : inputs.value()) scores.push_back(in.score ? &*in.score : nullptr);
+            auto metrics = album::measureAlbum(al, readings.value(), scores);
+            if (!metrics.ok()) return refuse(c, metrics.error());
+            motifs = album::checkMotifRule(metrics.value());
+        }
         if (c.json) {
             Json j = Json::object();
             j["ok"] = true;
             j["revision"] = albumRevisionJson(*current);
             j["arc"] = album::arcReportToJson(report);
+            if (motifs) j["motif_rule"] = album::motifRuleToJson(*motifs);
             c.out << j.dump(1) << "\n";
         } else {
             printArc(c.out, report);
+            if (motifs) {
+                c.out << "album motif rule: " << motifs->outcome << " (" << motifs->motifs << " motif(s) in the bible)\n";
+                for (const auto& t : motifs->tracks) {
+                    c.out << "  " << t.track << ": " << t.outcome;
+                    for (const auto& n : t.motifs) c.out << " " << n;
+                    c.out << "\n";
+                }
+            }
         }
         return kExitOk;
     }

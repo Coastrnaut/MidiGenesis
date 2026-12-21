@@ -32,8 +32,9 @@
 
 namespace mg::orch {
 
-enum class WorkflowVariant { Offline, PlanOnly, ToolUse };
-std::string_view workflowVariantName(WorkflowVariant v);  // offline | plan_only | tool_use
+// MG-1144: PlanFeedback (P+) sends no tools; after a rejected draft it sends the issue lines back as one plain user turn.
+enum class WorkflowVariant { Offline, PlanOnly, ToolUse, PlanFeedback };
+std::string_view workflowVariantName(WorkflowVariant v);  // offline | plan_only | tool_use | plan_feedback
 
 inline constexpr int kStudyWindowBars = 8;
 inline constexpr int kMaxWorkflowRepairs = 4;
@@ -41,6 +42,10 @@ inline constexpr int kMaxWorkflowCritiqueRounds = 3;
 inline constexpr const char* kRealRunStatus = "pending owner approval (MG-375 real gate)";
 inline constexpr const char* kMockStatement =
     "Scripted mock providers: the numbers describe the scripts and the harness, not the behaviour of any real model.";
+// MG-1144 (b19 section 2.2, verbatim): the P+ feedback turn; <issue lines> is the shared issue lines joined with '\n'.
+inline constexpr const char* kPlanFeedbackSentence =
+    "The draft was checked and has these issues: <issue lines>. Fix them and answer again.";
+std::string planFeedbackTurn(const std::vector<std::string>& issueLines);
 inline constexpr const char* kCostBasis = "illustrative estimate: 1 micro-unit per reported token (no real price list)";
 
 gen::ComposeRequest referenceStudyRequest();
@@ -67,6 +72,33 @@ IngestScope windowScope(const Composition& reference, const StudyWindow& w);
 std::string windowRequestText(const StudyWindow& w, int repair = 0, const std::vector<std::string>& issues = {});
 
 using ProviderFactory = std::function<std::unique_ptr<ai::ModelProvider>()>;
+
+// MG-1144 (FS-D): the one validation call made on every draft of a provider window, in every arm.
+struct DraftCheck {
+    bool parsed = false;    // the draft is one JSON value
+    bool accepted = false;  // the role-result checks passed
+    IngestOutcome outcome = IngestOutcome::Quarantined;
+    std::vector<std::string> lines;  // shared issue text (formatIssueLinesWithPositions / formatUnparsableDraftLine)
+    std::size_t issuesTotal = 0;     // the full issue count before the cut
+    std::vector<std::string> codes;  // issue codes in validator order (the repair turn's text)
+    Json value;                      // the parsed draft (parsed only)
+    NotePatch patch;                 // accepted only
+};
+// The shared check: parse, then ingestRoleResultJson on the window's base snapshot and scope.
+DraftCheck checkWindowDraft(const Composition& base, const IngestScope& scope, const std::string& text);
+// MG-1144: one validation call as the run record keeps it: accepted, summarized or quarantined, and the shared issue lines.
+struct DraftRecord {
+    std::string outcome;
+    std::vector<std::string> lines;
+};
+// MG-1144: per window, drafts received and validation calls made (always equal); native windows have 0/0.
+struct FsdWindowCounts {
+    std::string key;
+    bool native = true;
+    int drafts = 0, validationCalls = 0;
+    std::size_t issuesTotal = 0;  // summed full issue counts of the window's drafts
+    std::vector<DraftRecord> checks;  // one per draft, in order
+};
 
 struct FullSongOptions {
     WorkflowVariant variant = WorkflowVariant::Offline;
@@ -104,6 +136,10 @@ struct FullSongOptions {
     // MG-1631 test seam: the clock of the shared budget (milliseconds). Empty = the steady clock. budget.maxWallMs is
     // counted from the start of runFullSongWorkflow and checked before every window starts.
     std::function<std::int64_t()> clock;
+    // MG-1144 test seams (never set by any CLI option): the per-draft check (empty = checkWindowDraft, the same for every
+    // arm) and an observer called after every check.
+    std::function<DraftCheck(const Composition& base, const IngestScope& scope, const std::string& text)> draftValidator;
+    std::function<void(const StudyWindow& w, const DraftCheck& check)> onDraftChecked;
 };
 
 struct StageReport {
@@ -129,6 +165,9 @@ struct WindowReport {
     bool provider = false;  // false: composed by the native engine
     std::vector<WindowAttempt> attempts;
     NotePatch patch;  // of the answer (or engine result) that passed the checks
+    int drafts = 0, validationCalls = 0;  // MG-1144: each job writes only its own record
+    std::size_t issuesTotal = 0;
+    std::vector<DraftRecord> checks;
     JobOutcome outcome = JobOutcome::Failed;
     std::string errorCode;
 };
@@ -171,6 +210,7 @@ struct FullSongReport {
     std::int64_t calls = 0, toolCalls = 0, repairTurns = 0, tokens = 0, costEstimateMicros = 0;
     std::map<std::string, double> metrics;  // known symbolic metrics of the final draft
     std::vector<WindowReport> windows;      // MG-1134: plan order; not in toJson
+    std::vector<FsdWindowCounts> fsdWindows;  // MG-1144: window order; not in toJson
     // MG-1631: set when the time limit stopped the stages (JSON time_stop only then); the review stage did not run.
     std::optional<TimeStop> timeStop;
     Json toJson() const;

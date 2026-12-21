@@ -233,7 +233,8 @@ public:
     // Discard / Cancel). Refusals, in words with the file name only: import.cancelled (no file chosen or the question
     // cancelled), import.not_midi, import.empty, import.over_limit (with the actual value and the limit, MG-1601).
     // A song text (.txt, MG-3545) is read by importSongText.
-    Status importMidiFile(const QString& path, midi::OpenOptions options = {});
+    // `preview` (MG-2995): shows the parts with their roles first; the person may name the lead track, or cancel.
+    Status importMidiFile(const QString& path, midi::OpenOptions options = {}, bool preview = false);
     bool setSongTuning(const std::string& id);  // MG-3549: drop_d | drop_c_sharp | drop_c | standard; one undo step
     // MG-3831: the bars selected in the timeline become the hook of the song (selected part); one undo step, no note changes.
     Status markSelectionAsHook();
@@ -242,6 +243,7 @@ public:
     Status importSongText(const QString& path);
     Status importMidiFileCommand(midi::OpenOptions options = {});  // chooses the file (the provider or the dialog), then importMidiFile
     void setImportPathProvider(std::function<QString()> f) { importPathProvider_ = std::move(f); }
+    void setImportPreviewShown(bool shown) { importPreviewShown_ = shown; }  // tests: also for a path from the provider
     // File > Save: attached song workspace = store pending edits now and report the committed version; unattached =
     // the document's file, or the path chosen in the save dialog. False when nothing was saved.
     bool saveCommand();
@@ -460,6 +462,7 @@ private:
     std::function<QString()> savePathProvider_;  // MG-539
     std::function<QString()> exportFolderProvider_;  // MG-1074
     std::function<QString()> importPathProvider_;  // MG-1075
+    bool importPreviewShown_ = false;  // MG-2995
     QString askSavePath();
     qt::ExtensionHost extHost_;
     std::optional<edit::SelectionProposal> selectionProposal_;  // MG-3575

@@ -1367,6 +1367,7 @@
         "control:dockModels/providerMaxRequests",
         "control:dockModels/claudeWorkspaceId",
         "control:dockModels/providerStreaming",
+        "control:dockModels/providerCachePrompts",
         "control:dockModels/loopbackConsentRequired",
         "control:dockModels/apiKeyField",
         "control:dockModels/saveApiKey",
@@ -1570,12 +1571,16 @@
         "control:dockProviderStudio/studioPriceModel",
         "control:dockProviderStudio/studioInputPrice",
         "control:dockProviderStudio/studioOutputPrice",
+        "control:dockProviderStudio/studioCacheWritePrice",
+        "control:dockProviderStudio/studioCacheReadPrice",
         "control:dockProviderStudio/studioCurrency",
         "control:dockProviderStudio/studioApplyPrices",
         "control:dockProviderStudio/studioMaxRequests",
         "control:dockProviderStudio/studioMaxTokens",
         "control:dockProviderStudio/studioMaxCost",
         "control:dockProviderStudio/studioAllowUnpriced",
+        "control:dockProviderStudio/studioBatchOptIn",
+        "control:dockProviderStudio/studioBatchOffer",
         "control:dockProviderStudio/studioRetention",
         "control:dockProviderStudio/studioShareTitle",
         "control:dockProviderStudio/studioShareTracks",
@@ -1905,6 +1910,20 @@
       "modal": true,
       "entries": [
         "action:actionSearchHistory"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:ImportPreviewDialog",
+      "kind": "source-scan",
+      "class": "ImportPreviewDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::importMidiFile"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -3179,6 +3198,21 @@
       "tool_tip": "",
       "accessible_name": "Stream Claude answers",
       "spoken_name": "Stream Claude answers",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockModels/providerCachePrompts",
+      "owner": "dock:dockModels",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Cache the repeated part of Claude requests",
+      "tool_tip": "Asks the provider to keep the instructions and tools of a request for a short time. With a cost limit, also enter the two cache prices in the Provider studio.",
+      "accessible_name": "Cache the repeated part of Claude requests",
+      "spoken_name": "Cache the repeated part of Claude requests",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": false,
@@ -4506,6 +4540,36 @@
       "focusable": true
     },
     {
+      "id": "control:dockProviderStudio/studioCacheWritePrice",
+      "owner": "dock:dockProviderStudio",
+      "type": "QLineEdit",
+      "kind": "line",
+      "text": "blank = unknown",
+      "tool_tip": "",
+      "accessible_name": "Cache-write price per million tokens",
+      "spoken_name": "Cache-write price per million tokens",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockProviderStudio/studioCacheReadPrice",
+      "owner": "dock:dockProviderStudio",
+      "type": "QLineEdit",
+      "kind": "line",
+      "text": "blank = unknown",
+      "tool_tip": "",
+      "accessible_name": "Cache-read price per million tokens",
+      "spoken_name": "Cache-read price per million tokens",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockProviderStudio/studioCurrency",
       "owner": "dock:dockProviderStudio",
       "type": "QLineEdit",
@@ -4589,6 +4653,36 @@
       "tool_tip": "",
       "accessible_name": "Allow requests to a billable model that has no price; their cost is recorded as unknown",
       "spoken_name": "Allow requests to a billable model that has no price; their cost is recorded as unknown",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockProviderStudio/studioBatchOptIn",
+      "owner": "dock:dockProviderStudio",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Offer the batch route for Claude work with several independent requests",
+      "tool_tip": "",
+      "accessible_name": "Offer the batch route for Claude work with several independent requests",
+      "spoken_name": "Offer the batch route for Claude work with several independent requests",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockProviderStudio/studioBatchOffer",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Show the batch offer",
+      "tool_tip": "",
+      "accessible_name": "Show the batch offer; nothing is sent",
+      "spoken_name": "Show the batch offer; nothing is sent",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -6756,6 +6850,7 @@
       "dialog:CliSendPreviewDialog",
       "dialog:ConsentDialog",
       "dialog:HistorySearchDialog",
+      "dialog:ImportPreviewDialog",
       "dialog:MergeDialog",
       "dialog:PayloadInspectorDialog",
       "dialog:QDialog",
@@ -6804,7 +6899,7 @@
     "menus": 10,
     "actions": 89,
     "docks": 16,
-    "controls": 237,
-    "dialogs": 66
+    "controls": 242,
+    "dialogs": 67
   }
 }

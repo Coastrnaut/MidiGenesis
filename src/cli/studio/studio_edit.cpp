@@ -22,6 +22,7 @@
 
 #include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/generators/motif_develop.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/section_place.h"
@@ -238,6 +239,33 @@ Status applyOp(Composition& c, std::size_t i, const Json& op, std::vector<std::s
     return applyRoll(c, i, e, summary);
 }
 
+// MG-2279: where the notes named by an op sound (tick, pitch); drums and percussion have no key and are left out.
+std::map<StableId, std::pair<Tick, int>> pitchedPlaces(const Composition& c, const Json& ids) {
+    std::set<StableId> wanted;
+    for (const auto& id : ids.asArray()) wanted.insert(static_cast<StableId>(id.asInt()));
+    std::map<StableId, std::pair<Tick, int>> out;
+    for (const auto& t : c.tracks) {
+        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion || t.channel == kPercussionChannel) continue;
+        for (const auto& n : t.notes)
+            if (wanted.count(n.id)) out[n.id] = {n.start, n.pitch};
+    }
+    return out;
+}
+
+// Applies one op; a transpose or move that takes notes out of the key adds one warning (MG-2279). The notes stay as asked.
+Status applyOpWithReport(Composition& c, std::size_t i, const Json& op, std::vector<std::string>& summary, std::vector<std::string>& warnings) {
+    const bool moves = (op["op"].asString() == "transpose" || op["op"].asString() == "move") && op["notes"].isArray();
+    const auto before = moves ? pitchedPlaces(c, op["notes"]) : std::map<StableId, std::pair<Tick, int>>{};
+    if (auto st = applyOp(c, i, op, summary); !st.ok()) return st;
+    if (before.empty()) return okStatus();
+    std::vector<gen::motif::MovedNote> moved;
+    for (const auto& [id, place] : pitchedPlaces(c, op["notes"]))
+        if (const auto was = before.find(id); was != before.end() && was->second.second != place.second)
+            moved.push_back({was->second.first, was->second.second, place.first, place.second});
+    if (const std::string text = gen::motif::leftKeyWarning(c, moved); !text.empty()) warnings.push_back(opText(i) + ": " + text);
+    return okStatus();
+}
+
 // Added, removed and modified note ids between two scores (ascending).
 Json changedIds(const Composition& before, const Composition& after) {
     std::map<StableId, const Note*> a, b;
@@ -317,7 +345,7 @@ Result<Json> cmdEditApply(Invocation& inv) {
     Composition work = head->envelope.score;
     std::vector<std::string> summary;
     for (std::size_t i = 0; i < ops.size(); ++i)
-        if (auto st = applyOp(work, i, ops.asArray()[i], summary); !st.ok()) return Result<Json>(st.error());
+        if (auto st = applyOpWithReport(work, i, ops.asArray()[i], summary, inv.warnings); !st.ok()) return Result<Json>(st.error());
     Json changed = changedIds(head->envelope.score, work);
     auto committed = commitScore(inv, head.value(), std::move(work), std::nullopt, "edit apply --ops " + name + " (studio cli)");
     if (!committed.ok()) return committed;

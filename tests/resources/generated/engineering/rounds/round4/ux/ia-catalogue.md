@@ -36,9 +36,10 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Edit:  | 13 |
 | In Header:  | 71 |
 | In Review:  | 41 |
-| In Start:  | 20 |
+| In Start:  | 21 |
 | Panels > AI roles | 7 |
 | Panels > Create and AI composer | 3 |
+| Panels > Edit | 1 |
 | Retire | 2 |
 | Settings > AI | 10 |
 | Settings > Advanced | 5 |
@@ -98,7 +99,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Motif lane (`dock:dockMotifLane`) | Where motifs return, aligned to the timeline. | composer, producer | rare | arrange | no | Shown on the Arrange page (professional level) (MG-596) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | See where melodic ideas come back in the song. |
 | Album (`dock:dockAlbum`) | The album's tracks in order, with create, add track, order, check and export (the studio album commands). | composer, producer | rare | arrange | no | Shown on the Arrange page (professional level) (MG-1414) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | Plan an album, add songs as tracks, order and check it, and export the album bundle. |
 | Context inspector (`dock:dockInspector`) | Properties of the selected track, bars, notes or chord. | composer, producer | sometimes | edit | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Edit: right | Edit | Ctrl+2, then F6 | MG-596 | Shows and edits the properties of what you selected: track, bars, notes or chord. |
-| Finding audition (`dock:dockFindingAudition`) | The findings of the song shown now, each heard before and after its repair at its place. | composer, reviewer | sometimes | edit | no | Shown on the Edit page (professional level) (MG-3794) | In Edit: right | Edit | Ctrl+Alt+F | MG-596 | Choose a finding, such as a note that never ends, and hear its place before and after the repair. The song is not changed. |
+| Finding audition (`dock:dockFindingAudition`) | The findings of the song shown now, each heard before and after its repair at its place. | composer, reviewer | sometimes | edit | no | Panels tab > Edit (Ctrl+Tab); View > Panels mirror and Ctrl+Alt+F; no page shows it by default (MG-3794) | Panels > Edit | Edit | Ctrl+Alt+F | MG-596 | Choose a finding, such as a note that never ends, and hear its place before and after the repair. The song is not changed. |
 | Notifications (`dock:dockNotifications`) | Messages about saves, tasks and providers, newest first. | new_user, composer, reviewer | sometimes | status | no | Shown on the Create page (professional level); Review > History page (professional level) (MG-596) | In Header: notifications | Status and tasks | Click the bell in the header | MG-595 | Messages from the studio: saves, finished tasks, problems. Read them later; nothing is lost. |
 | AI providers (`dock:dockProviders`) | Provider setup and provider studio (MG-399). | new_user, composer, developer | rare | ai_setup | no | No page shows it by default; View > Panels mirror and the AI settings page (MG-596); Panels tab anchor (MG-597) | Settings > AI | AI setup and cost | Click the connection status in the header | MG-601 | Connect Claude or a local model, see consent, budgets and limits. Opening this never contacts a provider. |
 | Roles (`dock:dockRoles`) | The 20 AI role views: catalogue, task cards, progress, queue, findings and more (MG-481). | composer, reviewer, developer | sometimes | review | no | Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597) | Panels > AI roles | AI roles | Ctrl+Tab, then the AI roles group | MG-597 | What each AI role does and did in this song: tasks, findings, hand-offs and results. Nothing here sends a request. |
@@ -265,7 +266,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (73)
+## Dialogs (74)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -283,6 +284,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | MIDI devices (`dialog:MidiDevicesDialog`) | MIDI inputs and outputs. | producer | rare | settings | no | Transport > MIDI devices | Settings > Audio and MIDI | - | Alt+N, D | MG-601 | Choose MIDI keyboards and outputs. |
 | Payload inspector (`dialog:PayloadInspectorDialog`) | Shows exactly what a provider request would contain. | reviewer, developer | rare | ai_setup | no | Provider studio > Inspect | Settings > AI | - | Settings > AI, then Inspect | MG-601 | See exactly what would be sent to the AI provider, before anything is sent. |
 | Choose a backup folder (`dialog:QFileDialog:Choose a backup folder`) | Pick the backup to restore. | composer | rare | song | no | File > Restore Backup | In Start: open | - | Alt+F, R | MG-586 | Pick the backup folder to restore from. |
+| Import preview (`dialog:ImportPreviewDialog`) | See the role of each part and choose the lead before the import. | composer, new_user | sometimes | song | no | File > Import MIDI... | In Start: open | - | Alt+F, P | MG-586 | Check what each part is and choose the lead. Nothing changes until you accept. |
 | Import MIDI file (`dialog:QFileDialog:Import MIDI`) | Pick the MIDI file to import. | composer, new_user | sometimes | song | no | File > Import MIDI... | In Start: open | - | Alt+F, P | MG-586 | Pick the MIDI file to bring in. |
 | Choose a portable archive (`dialog:QFileDialog:Choose a portable archive`) | Pick an archive to import. | composer | rare | song | no | File > Import Portable Archive | In Start: open | - | Alt+F, I | MG-586 | Pick the archive file to import. |
 | Export evaluation (`dialog:QFileDialog:Export evaluation`) | Where to save evaluation tables. | reviewer, developer | rare | review | no | Evaluation > Export | In Review: evaluation | - | Ctrl+4, then Export | MG-600 | Choose where to save the evaluation figures. |

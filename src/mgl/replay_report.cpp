@@ -22,7 +22,7 @@ Json count(std::size_t n) { return Json(static_cast<std::uint64_t>(n)); }
 }  // namespace
 
 Replay replayPlan(std::string_view source, const ReplaySettings& s) {
-    return replayPlan(source, s.seed, s.engineMode, s.engineFamily, s.followChords, s.drumFeelPercent, s.songTheme, s.guard);
+    return replayPlan(source, s.seed, s.engineMode, s.engineFamily, s.followChords, s.drumFeelPercent, s.songTheme, s.soundRules, s.guard);
 }
 
 SeedDistribution seedDistribution(std::string_view source, ReplaySettings settings, int wanted) {

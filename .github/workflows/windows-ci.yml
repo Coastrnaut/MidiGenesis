@@ -46,7 +46,7 @@ jobs:
   # Release build for the test shards (critical path; about 10 min warm with sccache).
   build-release:
     runs-on: windows-2022
-    timeout-minutes: 120
+    timeout-minutes: 180  # a build with few cache hits takes over 120 (run 50768785789: 38 % hits after a large batch)
     env:
       MIDIGENESIS_SCCACHE: 'ON'
       SCCACHE_GHA_ENABLED: 'true'

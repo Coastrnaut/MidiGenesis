@@ -154,8 +154,37 @@ Result<NoteFigure> figureFromNotes(const Composition& c, const SourceSelection& 
     return f;
 }
 
+std::string leftKeyWarning(const Composition& c, const std::vector<MovedNote>& moved) {
+    if (!c.keyDeclared) return {};
+    const auto inKey = [&](Tick at, int pitch) {
+        const KeySignature k = keyAt(c, at);
+        const auto s = theory::findScale(k.scale);
+        return !s.ok() || theory::inScale(pitch, k.tonic, s.value());
+    };
+    const MovedNote* first = nullptr;
+    std::vector<int> pitches;
+    int count = 0;
+    for (const auto& n : moved) {
+        if (!inKey(n.before, n.pitchBefore) || inKey(n.after, n.pitchAfter)) continue;
+        ++count;
+        if (!first || n.after < first->after) first = &n;
+        if (std::find(pitches.begin(), pitches.end(), n.pitchAfter) == pitches.end()) pitches.push_back(n.pitchAfter);
+    }
+    if (!first) return {};
+    constexpr std::size_t kNamed = 8;
+    const KeySignature key = keyAt(c, first->after);
+    const bool flats = theory::keyPrefersFlats(key.tonic, key.scale);
+    std::string text = "transposing moves " + std::to_string(count) + (count == 1 ? " note" : " notes") + " out of the key: ";
+    for (std::size_t i = 0; i < pitches.size() && i < kNamed; ++i)
+        text += (i ? ", " : "") + theory::spellPitchClass(((pitches[i] % 12) + 12) % 12, flats) + std::to_string(pitches[i] / 12 - 1);
+    if (pitches.size() > kNamed) text += " and " + std::to_string(pitches.size() - kNamed) + " more";
+    std::string scale = key.scale;
+    std::replace(scale.begin(), scale.end(), '_', ' ');
+    return text + ", first at bar " + std::to_string(c.timeMap.tickToBar(first->after).bar + 1) + ", outside " + theory::spellPitchClass(key.tonic, flats) + " " +
+           scale + "; move by scale steps to stay in the key, or keep the notes if they are meant";
+}
+
 Dev answer(const Composition& c, const NoteFigure& f, const AnswerSpec& a) {
-    (void)c;
     std::vector<Note> out;
     RelationReport rep;
     rep.relation = a.mode == AnswerMode::Real ? "real " + signedText(a.semitones) : "diatonic " + signedText(a.steps);
@@ -198,6 +227,9 @@ Dev answer(const Composition& c, const NoteFigure& f, const AnswerSpec& a) {
         }
         rep.pairs.push_back(p);
     }
+    std::vector<MovedNote> moved;
+    for (const auto& p : rep.pairs) moved.push_back({p.sourceOnset, p.sourcePitch, p.resultOnset, p.resultPitch});
+    if (std::string w = leftKeyWarning(c, moved); !w.empty()) rep.warnings.push_back(std::move(w));  // MG-2279
     if (rep.octaveShift != 0) rep.relation += " (octave " + signedText(rep.octaveShift) + ")";
     finish(rep);
     return std::pair{std::move(out), std::move(rep)};
@@ -481,6 +513,7 @@ std::string relationReportText(const RelationReport& r) {
     if (r.landing)
         o += "landing: " + analysis::findingStatusName(r.landing->status) + " " + analysis::findingSeverityName(r.landing->severity) +
              " requested " + r.landing->requested + " actual " + r.landing->actual + " at " + analysis::locationText(r.landing->location) + "\n";
+    for (const auto& w : r.warnings) o += "warning: " + w + "\n";
     return o;
 }
 

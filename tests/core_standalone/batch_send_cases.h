@@ -1,0 +1,82 @@
+#pragma once
+// MG-1330: the mock route and the planted batch shared by the batch tests. Nothing here can reach a provider.
+#include <map>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/batch_send.h"
+
+namespace mg::test::batch {
+
+// Answers as told and counts what it received.
+class MockRoute : public ai::BatchRoute {
+public:
+    ai::BatchSubmitReply submit(const std::vector<ai::BatchItem>& items) override {
+        ++submissions;
+        received = items;
+        return reply;
+    }
+    ai::BatchResultsReply results(const std::string&) override { return answer; }
+    void cancel(const std::string&) override { ++cancels; }
+
+    ai::BatchSubmitReply reply{ai::BatchSubmitReply::Outcome::Accepted, "batch-1", ""};
+    ai::BatchResultsReply answer{true, false, {}, "working"};
+    std::vector<ai::BatchItem> received;
+    int submissions = 0, cancels = 0;
+};
+
+// Gives back replies recorded earlier, by request fingerprint. A request without a recording gets no result.
+class ReplayRoute : public ai::BatchRoute {
+public:
+    ai::BatchSubmitReply submit(const std::vector<ai::BatchItem>& items) override {
+        for (auto i = items.rbegin(); i != items.rend(); ++i)
+            if (auto r = recorded.find(ai::batchFingerprint(i->request)); r != recorded.end()) found.push_back({i->name, r->second});
+        return {ai::BatchSubmitReply::Outcome::Accepted, "replay-1", ""};
+    }
+    ai::BatchResultsReply results(const std::string&) override { return {true, true, found, ""}; }
+    void cancel(const std::string&) override {}
+
+    std::map<std::string, ai::StructuredResponse> recorded;
+    std::vector<ai::BatchResult> found;
+};
+
+inline ai::BatchItem item(const std::string& name, const std::string& text) {
+    ai::BatchItem i;
+    i.name = name;
+    i.request.model = "m";
+    i.request.system = "Stable instructions.";
+    i.request.turns = {{"user", text, {}, {}, {}}};
+    i.request.maxTokens = 100;
+    return i;
+}
+
+inline ai::StructuredResponse answer(const std::string& text, std::int64_t in = 40, std::int64_t out = 20) {
+    ai::StructuredResponse r;
+    r.ok = true;
+    r.text = text;
+    r.model = "m";
+    r.stopReason = ai::StopReason::EndTurn;
+    r.usage.inputTokens = in;
+    r.usage.outputTokens = out;
+    r.usage.reported = true;
+    return r;
+}
+
+inline ai::PriceTable prices() {
+    ai::PriceTable t;
+    (void)t.set({"m", 3.0, 15.0, 3.75, 0.30, "USD"});
+    return t;
+}
+
+inline ai::BatchConditions ready() {
+    ai::BatchConditions c;
+    c.optedIn = c.consentRecorded = true;
+    c.limits.maxRequests = 10;
+    c.limits.maxInputTokens = 10000;
+    c.limits.maxOutputTokens = 1000;
+    c.limits.maxTotalTokens = 11000;
+    c.limits.maxCost = 1.0;
+    return c;
+}
+
+}  // namespace mg::test::batch

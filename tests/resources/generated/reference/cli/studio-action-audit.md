@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 151 | none 103, studio 48 |
+| ia | 149 | none 103, studio 46 |
 | legacy | 124 | legacy 99, planned 5, studio 20 |
 | mcp | 101 | mcp 78, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
@@ -51,7 +51,6 @@ None.
 | action:actionKeyboardReference | action | Keyboard reference | none | help or about content; the same text is in docs/ |
 | action:actionKeyboardShortcuts | action | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
 | action:actionMakeVariations | action | Make variations | studio | role run |
-| action:actionMarkHook | action | Mark selection as hook | studio | edit hook |
 | action:actionMergeFromBranch | action | Merge from branch | studio | branch merge |
 | action:actionMidiDevices | action | MIDI devices | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionMidiPanic | action | MIDI panic | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
@@ -62,7 +61,6 @@ None.
 | action:actionOpen | action | Open | none | studio commands open a song with --project DIR or --input FILE |
 | action:actionOpenAnalysisWindow | action | Analysis window | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionOpenEditorWindow | action | Editor window | none | visual, layout, theme or navigation action of the window; no musical state to script |
-| action:actionPadBassGuard | action | Pad and bass guard | none | studio setting; headless commands take their options per call |
 | action:actionPlay | action | Play/Pause | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionPlayExternal | action | Play on external MIDI device | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionPreviousBar | action | Previous bar | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
@@ -75,7 +73,6 @@ None.
 | action:actionReducedMotion | action | Reduce motion | none | studio setting; headless commands take their options per call |
 | action:actionRegenerate | action | Regenerate selection | studio | role run |
 | action:actionRegisterPlanner | action | Register planner | none | proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply |
-| action:actionRemoveHookMark | action | Remove hook mark | studio | edit hook |
 | action:actionResetLayout | action | Reset layout | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionRestoreBackup | action | Restore backup as new workspace | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionRestoreVersion | action | Restore version | studio | revision restore |
@@ -110,6 +107,7 @@ None.
 | dialog:FactoryAskView | dialog | Make a batch of songs | none | the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records |
 | dialog:GuidedTourDialog | dialog | Guided tour | none | help or about content; the same text is in docs/ |
 | dialog:HistorySearchDialog | dialog | Search history | studio | history search |
+| dialog:ImportPreviewDialog | dialog | Import preview | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:KeyboardReferenceDialog | dialog | Keyboard reference | none | help or about content; the same text is in docs/ |
 | dialog:KeyboardShortcutsDialog | dialog | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
 | dialog:MergeDialog | dialog | Merge from branch | studio | branch merge |

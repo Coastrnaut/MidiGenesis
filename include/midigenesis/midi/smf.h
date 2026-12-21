@@ -120,9 +120,16 @@ struct SmfKeyApprox {
     int sharpsFlats = 0;       // the written signature (negative: flats)
     bool modeText = false;     // V3: the exact key is kept in an "mg:key" text event at the same tick
 };
+// MG-1424: notes of a tuned song that found no free channel for their bend; track -1: the song's tuning record cannot be read.
+struct SmfTuningGap {
+    int track = 0;
+    std::string trackName;
+    int notes = 0;
+};
 struct SmfExportReport {
     std::vector<SmfOverlapRewrite> rewrites;  // in track order, then in note order
     std::vector<SmfKeyApprox> keyApprox;      // MG-648: in conductor-track order (song key first, then key changes)
+    std::vector<SmfTuningGap> tuningGaps;     // MG-1424: in track order; describe() names them after the rewrites
     // One line per rewrite, 1-based track number: "track 1 'strings' key 60: note 1 at tick 0 ends at tick 239
     // instead of 480 before note 2 at tick 240" (", which restarts at tick T instead of S" for a moved unison double).
     std::vector<std::string> describe() const;

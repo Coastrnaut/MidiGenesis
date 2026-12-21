@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <cstdlib>
-#include <map>
 #include <set>
 #include <string>
 
@@ -107,10 +106,46 @@ void followHarmony(std::vector<Note>& notes, const std::vector<ChordEvent>& chor
     }
 }
 
+std::optional<ThemeLoop> themeLoopOf(const Document& doc, const ArrangementSection& sec, const std::string& theme, const std::vector<MotifNote>& notes,
+                                     const MusicalTimeline& tl) {
+    const std::string name = sec.harmony.value_or("main");
+    const auto h = std::find_if(doc.harmonies.begin(), doc.harmonies.end(), [&](const HarmonyStmt& x) { return x.name == name; });
+    if (h == doc.harmonies.end()) return std::nullopt;
+    const auto loopBars = static_cast<std::int64_t>(expandHarmonyBars(*h).size());
+    const auto perBar = tl.ticksPerBar(sec.startBar);
+    if (loopBars <= 0 || !perBar.ok()) return std::nullopt;
+    ThemeLoop out;
+    out.loop = tl.ticksToWholeNotes(perBar.value() * loopBars);
+    out.theme = placedThemeLength(doc, theme, totalLength(notes), tl.ticksToWholeNotes(perBar.value()));
+    out.fits = themeFitsLoop(out.theme, out.loop);
+    return out;
+}
+
+bool repeatsLoopBlindly(const Document& doc, const TrackStmt& track, const ArrangementTrack& arranged, const ArrangementSection& sec,
+                        const std::string& theme, const std::vector<MotifNote>& notes, const MusicalTimeline& tl) {
+    if (followsHarmony(track) || arranged.role == TrackRole::Drums || arranged.role == TrackRole::Percussion ||
+        arranged.channel == kPercussionChannel + 1)
+        return false;
+    const auto loop = themeLoopOf(doc, sec, theme, notes, tl);
+    return loop && !loop->fits;
+}
+
+std::vector<std::size_t> repeatsFollowHarmony(std::vector<Note>& notes, std::size_t repeatsFrom, const std::vector<ChordEvent>& chords,
+                                              const MusicalTimeline& tl, const KeySignature& key) {
+    std::vector<std::size_t> changed;
+    if (repeatsFrom >= notes.size()) return changed;
+    std::vector<Note> repeats(notes.begin() + static_cast<std::ptrdiff_t>(repeatsFrom), notes.end());
+    followHarmony(repeats, chords, tl, key, FollowMode::Snap);
+    for (std::size_t i = 0; i < repeats.size(); ++i)
+        if (repeats[i].pitch != notes[repeatsFrom + i].pitch) {
+            notes[repeatsFrom + i].pitch = repeats[i].pitch;
+            changed.push_back(repeatsFrom + i);
+        }
+    return changed;
+}
+
 std::vector<Diagnostic> themeLoopDiagnostics(const Document& doc, const Arrangement& a, const MotifResolution& motifs, const MusicalTimeline& tl) {
     std::vector<Diagnostic> out;
-    std::map<std::string, std::size_t> harmonyIndex;
-    for (std::size_t i = 0; i < doc.harmonies.size(); ++i) harmonyIndex.emplace(doc.harmonies[i].name, i);
     std::set<std::string> seen;
     for (const auto& cell : a.cells) {
         if (cell.muted || !cell.engine.empty() || cell.track >= doc.tracks.size() || cell.section >= a.sections.size()) continue;
@@ -130,14 +165,10 @@ std::vector<Diagnostic> themeLoopDiagnostics(const Document& doc, const Arrangem
             if (doc.phrases[i].name == *theme) { loc = doc.phrases[i].loc; path = "/phrases/" + std::to_string(i); }
         const auto& sec = a.sections[cell.section];
         const std::string hname = sec.harmony.value_or("main");
-        const auto h = harmonyIndex.find(hname);
-        if (h == harmonyIndex.end()) continue;
-        const auto loopBars = static_cast<std::int64_t>(expandHarmonyBars(doc.harmonies[h->second]).size());
-        auto perBar = tl.ticksPerBar(sec.startBar);
-        if (loopBars <= 0 || !perBar.ok()) continue;
-        const Rational loop = tl.ticksToWholeNotes(perBar.value() * loopBars);
-        const Rational themeLen = placedThemeLength(doc, *theme, totalLength(*notes), tl.ticksToWholeNotes(perBar.value()));
-        if (themeFitsLoop(themeLen, loop) || !seen.insert(*theme + "|" + hname).second) continue;
+        const auto lengths = themeLoopOf(doc, sec, *theme, *notes, tl);
+        if (!lengths) continue;
+        const Rational loop = lengths->loop, themeLen = lengths->theme;
+        if (lengths->fits || !seen.insert(*theme + "|" + hname).second) continue;
         Diagnostic d;
         d.severity = Severity::Warning;
         d.code = "mgl.compile.theme_loop";

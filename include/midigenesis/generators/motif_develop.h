@@ -82,7 +82,19 @@ struct RelationReport {
     bool holds = false;               // every pair holds
     int octaveShift = 0;              // whole octaves applied (answer with allowOctave)
     std::optional<analysis::Finding> landing;
+    std::vector<std::string> warnings;  // MG-2279: notes the move took out of the key
 };
+
+// MG-2279: one note before and after a transposing move. leftKeyWarning names the different pitches that were in the key
+// where they sounded and are outside the key where they sound now; empty when there is none, the song declares no key or
+// its scale is unknown.
+struct MovedNote {
+    Tick before = 0;
+    int pitchBefore = 0;
+    Tick after = 0;
+    int pitchAfter = 0;
+};
+std::string leftKeyWarning(const Composition& c, const std::vector<MovedNote>& moved);
 
 // motif.invalid: unknown track, begin >= end, no note selected. motif.selection_ambiguous (MG-1071): Unset voice and
 // several notes at one onset; the message lists "highest: <low>-<high> (<n> notes); lowest: <low>-<high> (<n> notes)".

@@ -11,7 +11,7 @@ measurement (`mg::analysis::albumLinks`, one draw: only its figures, link count 
 produced songs with the bible motifs as declared motifs, and adds the undeclared figures with their songs, the linked
 song pairs and the MG-630 declared-motif recurrence count. The result (`AlbumLinks`) and its JSON (`albumLinksToJson`) are
 new; nothing existing changes. The `studio album check` wiring (a `links` section beside `palette` and `order`), its
-catalog schema and the CLI test are requested from the CLI lane. One core test is written and compiled, not run.
+catalog schema and the CLI test are part of the feature (tasks T020-T022).
 
 ## Technical Context
 
@@ -22,7 +22,7 @@ catalog schema and the CLI test are requested from the CLI lane. One core test i
 **Storage**: N/A (reads the album and its song versions given by the caller)
 
 **Testing**: one `mg_core_tests` program `album_undeclared_links_check` (tests/album/checks), CTest `core.album_links_undeclared`
-in `tests/composer.cmake`; written and compiled, not run (owner 2026-12-12)
+in `tests/composer.cmake`; and `cli.studio.album_check_undeclared_links` in `tests/core/CMakeLists.txt`
 
 **Target Platform**: every preset, including the Qt-free core presets
 
@@ -43,7 +43,7 @@ byte-identical; exact counts (SC-005)
 | II. Local-first, deterministic core | Pass: no provider, network, clock or randomness; ordered containers only |
 | III. Modular engines | Pass: a new function beside the MG-695 checks; callers opt in |
 | IV. MIDI correctness | Pass: reads notes only; writes nothing |
-| V. Test-first, evidence-backed | Deviation by owner direction: the test is written and compiled first, and runs in the owner's final test run (recorded as "written, not run") |
+| V. Test-first, evidence-backed | Pass: a core test and a command test; the fail check is in quickstart.md |
 | VI. Honest quality claims | Pass: a descriptor, explicitly "not a judgement"; no pass/fail item |
 | VII. Provenance and license | Pass: no external data |
 
@@ -77,7 +77,7 @@ tests/composer.cmake                           registers core.album_links_undecl
 **Structure Decision**: extend the existing album metrics unit, which owns the declared-motif recurrence, and take the
 figures from MG-1234 so `studio album links` and `studio album check` agree.
 
-## Requests to other lanes
+## Wiring (first written as requests; done in T020-T022)
 
 - CLI lane: in `src/cli/studio/studio_album_export.cpp` `cmdAlbumCheck`, add `j["links"] = album::albumLinksToJson(...)`
   from the same song versions (`inputs[i].score`), add `links` to the command's output schema (not required, so old

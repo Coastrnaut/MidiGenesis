@@ -337,6 +337,7 @@ private:
             if (kw == "CC" || kw == "=") return intText(rng_.range(0, 127));
             if (kw == "BEND") return intText(rng_.range(-512, 512));
             if (kw == "TRANSPOSE") return intText(pick<long long>({-7, -5, -2, 2, 5, 7}));
+            if (kw == "TUNING") return "0";  // MG-1424
             if (kw == "DRUM_MAP") return intText(pick<long long>({36, 38, 42, 46}));
             if (kw == "FRAGMENT") return intText(rng_.range(1, 2));
             return intText(rng_.range(1, 4));
@@ -362,6 +363,7 @@ private:
         if (prod == "pitch") return pick<std::string>({"C4", "D4", "E4", "G4", "A4", "C5", "E5", "G3", "A3", "C3"});
         if (prod == "word" && kw == "GENRE") return pick<std::string>({"pop", "jazz", "house"});
         if (prod == "word" && kw == "STYLE") return pick<std::string>({"LOFI", "DREAMY", "DUB"});  // MG-1959
+        if (prod == "word" && kw == "TUNING") return pick<std::string>({"EDO19", "JUST"});  // MG-1424
         if (prod == "word" && kw == "SCALE") return pick<std::string>({"BLUES", "DORIAN", "MAJOR_PENTATONIC"});
         if (prod == "word") return pick<std::string>({"VERSE", "CHORUS", "INTRO", "OUTRO", "BASS", "PIANO", "LEAD", "PAD"});
         if (prod == "param") return pick<std::string>({"density", "length", "rate", "octave_jump"});

@@ -2,6 +2,7 @@
 
 - **Settings**: `cachePrompts` (stored as `providers/claude/cachePrompts`) and `batchOptIn` (`providers/claude/batchOptIn`);
   yes/no, absent or unreadable = no.
+- **Prices**: cache-write and cache-read price per million tokens beside the input and output price; blank = unknown.
 - **BatchItem**: name (1 to 64 letters, digits, `-`, `_`; unique in the batch) and one request.
 - **BatchConditions**, read fresh at the offer and at the send: opt-in, consent recorded, limits, spent totals,
   uncached-equivalent booked so far.

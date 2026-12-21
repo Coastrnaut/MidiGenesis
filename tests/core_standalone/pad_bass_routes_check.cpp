@@ -146,7 +146,7 @@ MG_TEST_MAIN_ARGS(pad_bass_routes_check, int argc, char** argv) {
     CHECK(asked.ok() && stuck(*asked.composition) == 0);
     const auto turnedOff = orch::wb::loadPlan(source, 5, &*on.composition, false);
     CHECK(turnedOff.ok() && stuck(*turnedOff.composition) > 0 && !gen::padBassGuardOf(*turnedOff.composition).on);
-    const auto replay = mgl::replayPlan(source, 5, gen::EngineMode::Default, gen::EngineFamily::Declared, false, 0, false, gen::padBassGuardOf(*on.composition));
+    const auto replay = mgl::replayPlan(source, 5, gen::EngineMode::Default, gen::EngineFamily::Declared, false, 0, false, 2, gen::padBassGuardOf(*on.composition));
     CHECK(replay.ok() && replay.smf == midi::writeSmf(midi::compositionToSmf(*on.composition, midi::SmfExportVersion::V3)));
 
     // 3. Transactions (generator.apply uses the same path).

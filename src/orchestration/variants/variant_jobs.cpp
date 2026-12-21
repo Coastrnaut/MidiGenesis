@@ -665,7 +665,7 @@ Result<VariantResult> VariantJobService::finish(const VariantWork& work, const R
         } else {
             CandidateStoreOptions opts;
             opts.requireTaskRow = true;
-            auto stored = storeIngestedCandidate(*song_, *ids_, spec.task, CandidateProvenance{work.role, spec.providerProfile, spec.model, spec.mock},
+            auto stored = storeIngestedCandidate(*song_, *ids_, spec.task, withServedModel({work.role, spec.providerProfile, spec.model, spec.mock}, p.servedModel),
                                                  work.base, ir, now(), opts);
             if (!stored.ok()) return stored.error();
             // MG-455 links in the provider result path: the stated summary and the audit row of the request.

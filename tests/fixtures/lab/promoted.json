@@ -27,7 +27,7 @@
    "role": "arpeggio",
    "seed": 1,
    "strategy": "arp_converge",
-   "version": 1
+   "version": 2
   },
   {
    "bars": 8,

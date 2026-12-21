@@ -793,6 +793,10 @@ class api:
         return client.call("album order", *words, **given(locals()))
 
     @staticmethod
+    def album_record(client, *words, **host) -> Result:
+        return client.call("album record", *words, **given(locals()))
+
+    @staticmethod
     def album_relations(client, *words, album_revision: str = None, plan: str = None, **host) -> Result:
         return client.call("album relations", *words, **given(locals()))
 
@@ -1069,8 +1073,8 @@ class api:
     def export(client, *words, ai_provenance: bool = None, articulations: str = None, branch: str = None,
                chord_symbols: bool = None, clips: str = None, exclude_muted: bool = None, export_report: bool = None,
                format: str = None, licence: str = None, no_program_changes: bool = None,
-               originality_screen: bool = None, out: str = None, overwrite: bool = None, revision: str = None,
-               song_marks: bool = None, **host) -> Result:
+               originality_screen: bool = None, out: str = None, overwrite: bool = None, phrase: str = None,
+               revision: str = None, song_marks: bool = None, **host) -> Result:
         return client.call("export", *words, **given(locals()))
 
     @staticmethod
@@ -1317,6 +1321,10 @@ class api:
         return client.call("proposals accept", *words, **given(locals()))
 
     @staticmethod
+    def proposals_check(client, *words, **host) -> Result:
+        return client.call("proposals check", *words, **given(locals()))
+
+    @staticmethod
     def proposals_list(client, *words, state: str = None, **host) -> Result:
         return client.call("proposals list", *words, **given(locals()))
 
@@ -1433,6 +1441,10 @@ class api:
         return client.call("snapshot", *words, **given(locals()))
 
     @staticmethod
+    def song_completeness(client, *words, branch: str = None, **host) -> Result:
+        return client.call("song completeness", *words, **given(locals()))
+
+    @staticmethod
     def song_create(client, *words, abandon_uncertain: bool = None, accept_plan_value: list = None,
                     approve: bool = None, attempts: int = None, branch: str = None, brief: str = None,
                     fallback: str = None, guard_pad_bass: bool = None, lane: str = None, layers: int = None,
@@ -1444,6 +1456,15 @@ class api:
     @staticmethod
     def song_dead_sections(client, *words, branch: str = None, **host) -> Result:
         return client.call("song dead-sections", *words, **given(locals()))
+
+    @staticmethod
+    def song_lineage(client, *words, bars: str = None, branch: str = None, revision: str = None, track: str = None,
+                     **host) -> Result:
+        return client.call("song lineage", *words, **given(locals()))
+
+    @staticmethod
+    def song_sections(client, *words, branch: str = None, **host) -> Result:
+        return client.call("song sections", *words, **given(locals()))
 
     @staticmethod
     def song_status(client, *words, branch: str = None, brief: str = None, layers: int = None, tuning: str = None,

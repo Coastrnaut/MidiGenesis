@@ -118,6 +118,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
         {"studio.song.exists", kExitRefused},      // MG-696: the brief's draft flow exists; add --resume
         {"studio.theory.realisation_unknown", kExitRefused},  // MG-757: --humanize off on a recorded song
+        {"studio.report.false", kExitValidation},  // MG-3039, MG-2992, MG-3048: a report that does not match the song is not shown
         {"orch.auto.provider_refused", kExitRefused},  // MG-767: auto group, offline and mock only
         {"orch.auto.limit", kExitRefused},             // MG-767: the run's session is stopped or at a limit
         {"orch.auto.not_started", kExitRefused},       // MG-767
@@ -165,7 +166,7 @@ int exitCodeFor(std::string_view codeView) {
             code == "studio.host.no_local_model" || code == "studio.provider.not_loopback" ||
             code == "studio.provider.unavailable")  // MG-1459
             return kExitRefused;
-        if (code == "studio.song.plan") return kExitValidation;  // MG-696
+        if (code == "studio.song.plan" || code == "studio.report.false") return kExitValidation;  // MG-696; MG-3039
         if (code == "studio.critique.reply_not_json") return kExitProvider;  // MG-1196
         if (code == "studio.keys.key_on_command_line") return kExitUsage;  // MG-872
         if (startsWith(code, "studio.refused.")) return kExitRefused;  // MG-913: studio.refused.corpus.holdout_path

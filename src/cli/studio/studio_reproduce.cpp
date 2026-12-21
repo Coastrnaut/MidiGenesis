@@ -244,6 +244,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     int drumFeelPercent = 0;                                 // MG-2072: from the stored song (mgl.drum_feel)
     bool songTheme = false;                                  // MG-1474: from the stored song (mgl.theme_stream)
     gen::PadBassGuard guard;                                 // MG-1544: from the stored song (pad_bass_guard)
+    int soundRules = 2;                                      // MG-3487: a stored song without the mark was made under rules 1
     if (params["engine_mode"].isString()) {
         auto m = gen::engineModeFromName(params["engine_mode"].asString());
         if (!m) return Result<Json>::fail("studio.usage.engine_mode", std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
@@ -293,6 +294,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
             const auto& md = snap->envelope.score.metadata;
             guard = gen::padBassGuardOf(snap->envelope.score);
             if (auto it = md.find("mgl.follow_chords"); it != md.end()) followChords = it->second == "on";
+            soundRules = md.count(mgl::kSoundRulesMetadata) ? 2 : 1;
             if (auto it = md.find("mgl.theme_stream"); it != md.end()) songTheme = it->second == "song";
             if (auto it = md.find("mgl.drum_feel"); it != md.end())
                 for (int percent = 1; percent <= 100; ++percent)
@@ -368,8 +370,28 @@ Result<Json> cmdReproduce(Invocation& inv) {
         rec.recordedName = fileName(path);
     }
 
-    const mgl::ReplaySettings settings{seed, engineMode, engineFamily.value_or(gen::EngineFamily::Declared), followChords, drumFeelPercent, songTheme, guard};
-    const mgl::Replay r = mgl::replayPlan(source, settings);
+    mgl::ReplaySettings settings{seed, engineMode, engineFamily.value_or(gen::EngineFamily::Declared), followChords, drumFeelPercent, songTheme, guard, soundRules};
+    const auto replay = [&](int rules) {
+        mgl::ReplaySettings s = settings;
+        s.soundRules = rules;
+        return mgl::replayPlan(source, s);
+    };
+    mgl::Replay r = replay(soundRules);
+    // MG-3487: a plan file carries no mark, so when rules 2 changed notes and miss the recording, rules 1 are tried.
+    bool earlierRules = false;
+    if (r.ok() && soundRules == 2 && r.soundRules2 && !recordedWith && (rec.expectSha || rec.smf)) {
+        const auto matches = [&](const mgl::Replay& x) {
+            return (!rec.expectSha || *rec.expectSha == x.smfSha256) && (!rec.smf || sha256Hex(*rec.smf) == x.smfSha256);
+        };
+        if (!matches(r))
+            if (mgl::Replay earlier = replay(1); earlier.ok() && matches(earlier)) {
+                r = std::move(earlier);
+                earlierRules = true;
+                settings.soundRules = 1;  // every other replay of this report follows the same rules
+            }
+    } else if (r.ok() && soundRules == 1) {
+        earlierRules = replay(2).soundRules2;  // named only when the rules matter for this song
+    }
     if (!r.ok()) {
         Json report = Json::object();
         report["plan_sha256"] = r.planSha256;
@@ -387,6 +409,11 @@ Result<Json> cmdReproduce(Invocation& inv) {
     out["engine_mode"] = gen::engineModeName(engineMode);
     if (followChords) out["follow_chords"] = true;  // MG-1539: named only when the stored song asks for it
     if (drumFeelPercent > 0) out["drum_feel"] = drumFeelPercent;  // MG-2072: the same
+    if (earlierRules) {  // MG-3487
+        out["sound_rules"] = 1;
+        inv.warnings.push_back("replayed with sound rules 1, as the song was made; a new compile uses sound rules 2 and gives other notes "
+                               "(see mgl.compile.sound_rules)");
+    }
     if (songTheme) out["theme_stream"] = "song";  // MG-1474: the same
     if (guard.on) out["guard_pad_bass"] = true;   // MG-1544: the same
     if (engineFamily) {  // MG-897: named, with its cell counts, only when the option is given (otherwise unchanged)
@@ -512,6 +539,7 @@ void addReproduceCommand(Registry& r) {
         "build_match", "expected", "outcome", "mismatches", "identities", "build_differences", "transform_trace", "seed_scope", "model_request", "plan_record", "recorded_plan_reproduction", "hosted_variability", "seed_distribution"], "properties": {"source": {"type": "string", "enum": ["file", "workspace"]},
         "file": {"type": "string"}, "revision": {"type": "string"}, "plan_saved_by": {"type": "object", "description": "MG-2635 (workspace source): the version that saved the replayed plan", "required": ["revision", "sequence", "author", "reason", "operation", "plan_hash", "carried_forward", "complete"], "properties": {"revision": {"type": "string"}, "sequence": {"type": "integer"}, "author": {"type": "string"}, "reason": {"type": "string"}, "operation": {"type": "string"}, "plan_hash": {"type": "string"}, "carried_forward": {"type": "boolean"}, "complete": {"type": "boolean"}}}, "plan_sha256": {"type": "string"}, "seed": {"type": "integer"},
         "smf_sha256": {"type": "string"}, "engine_mode": {"type": "string", "enum": ["default", "boundary-aware"]},
+        "sound_rules": {"type": "integer", "enum": [1], "description": "MG-3487: 1 when the song was replayed with the sound rules of earlier builds; absent otherwise"},
         "engine_family": {"type": "object", "required": ["name", "engine_cells", "substituted", "kept_declared", "fallback", "authored_cells"], "properties": {"name": {"type": "string", "enum": ["declared", "primary", "alternate", "contrast"]}, "engine_cells": {"type": "integer", "minimum": 0}, "substituted": {"type": "integer", "minimum": 0}, "kept_declared": {"type": "integer", "minimum": 0}, "fallback": {"type": "integer", "minimum": 0}, "authored_cells": {"type": "integer", "minimum": 0}}}, "tracks": {"type": "array", "items": {"type": "object", "required": ["index", "name", "sha256", "bytes"],
         "properties": {"index": {"type": "integer"}, "name": {"type": "string"}, "sha256": {"type": "string"}, "bytes": {"type": "integer"}}}},
         "build": )js") + build + R"js(, "recorded_build": )js" + build +

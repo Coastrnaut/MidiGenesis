@@ -1406,8 +1406,38 @@ std::vector<std::string> reaperLoadGuard(const std::string& midBytes, const fs::
     if (!rep) return {"cannot read the report"};
     return loadGuard(midBytes, *rep);
 }
+// MG-1156: every note and control event of the file, tick by tick, with no tolerance (reaperExact).
+std::vector<std::string> reaperExactGuard(const std::string& midBytes, const fs::path& reportPath) {
+    const auto rep = loadJson(reportPath);
+    if (!rep) return {"cannot read the report"};
+    if (!rep->has("schema_version") || toInt(rep->get("schema_version"), -1) != 2)
+        return {"the report lists no single notes (report schema 2 is needed)"};
+    try {
+        const ReaperExpected exp = reaperExpected(midBytes);
+        if (exp.ppq > kMaxExactDivision) return {"the file's ticks are too fine for the exact comparison"};
+        std::vector<std::string> out;
+        for (const auto& [check, lines] : reaperExact(midBytes, exp, *rep).items)
+            for (const auto& line : lines) out.push_back(line);
+        return out;
+    } catch (const std::exception& ex) {
+        return {std::string("fixture unreadable: ") + ex.what()};
+    }
+}
 std::string reaperPlantedSmf() { return plantedSmf(); }
-std::string reaperPlantedReport() { return plantedReaperReport(); }
+// Schema 2, agrees with plantedSmf() when the second note ends at tick 720.
+std::string reaperPlantedReport(int secondNoteEnd) {
+    const auto qn = [](int tick) { return fixed(tick / 480.0, 6); };
+    const auto note = [&](int ch, int pitch, int vel, int start, int end) {
+        return R"({"channel": )" + std::to_string(ch) + R"(, "pitch": )" + std::to_string(pitch) + R"(, "velocity": )" +
+               std::to_string(vel) + R"(, "start_qn": )" + qn(start) + R"(, "end_qn": )" + qn(end) + R"(, "muted": false})";
+    };
+    std::string s = replaced(plantedReaperReport(), R"("track_count": 2)", R"("schema_version": 2, "track_count": 2)");
+    s = replaced(s, R"("notes": 2,)",
+                 R"("notes": 2, "note_list": [)" + note(0, 60, 90, 0, 480) + ", " + note(0, 64, 70, 480, secondNoteEnd) +
+                     R"(], "event_list": [{"kind": "program", "channel": 0, "value": 5, "qn": 0.0},
+   {"kind": "cc", "channel": 0, "number": 7, "value": 100, "qn": 0.0}, {"kind": "cc", "channel": 0, "number": 7, "value": 80, "qn": 1.0}],)");
+    return replaced(s, R"("notes": 1,)", R"("notes": 1, "note_list": [)" + note(9, 36, 100, 0, 120) + R"(], "event_list": [],)");
+}
 
 MG_REPO_CHECK(daw_reaper_reports, "daw-reaper-reports",
               "stored REAPER import reports agree with the independent SMF reader (was scripts/daw/reaper_report_compare.py)",

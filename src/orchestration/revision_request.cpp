@@ -412,7 +412,7 @@ Result<RevisionRequestView> finishRevisionDispatch(ws::WorkspaceService& song, w
         return recordResult(song, ids, st, "refused", "", code, at, dispatch.dispatch);
     }
     auto child = storeCorrectionCandidate(song, ids, st.view.correction, ingested.patch,
-                                          CandidateProvenance{dispatch.role, dispatch.providerProfile, dispatch.model, dispatch.mock}, at);
+                                          withServedModel({dispatch.role, dispatch.providerProfile, dispatch.model, dispatch.mock}, reply.value().servedModel), at);
     if (!child.ok()) {
         if (child.error().code.rfind("ws.", 0) == 0) return child.error();
         return recordResult(song, ids, st, "refused", "", child.error().code, at, dispatch.dispatch);

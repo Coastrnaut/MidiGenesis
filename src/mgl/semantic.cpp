@@ -19,6 +19,7 @@
 #include "midigenesis/mgl/patch.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/midi/tuning_table.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::mgl {
@@ -60,6 +61,7 @@ public:
         genre();
         style();
         key();
+        tuning();
         symbols();
         sections();
         harmonies();
@@ -204,6 +206,34 @@ private:
         if (!theory::pitchClassFromName(d_.key->tonic).ok())
             err("mgl.sem.unknown_pitch_class", "unknown key tonic '" + d_.key->tonic + "'", "/key/tonic", d_.key->loc, "use A-G with optional # or b");
         if (!theory::findScale(d_.key->mode).ok()) unknownScale(d_.key->mode, "/key/mode", d_.key->loc);
+    }
+
+    void tuning() {  // MG-1424
+        if (!d_.tuning) return;
+        const TuningStmt& t = *d_.tuning;
+        if (t.name.empty() || t.name.size() > 32)
+            err("mgl.sem.bad_tuning_name", "invalid tuning name '" + t.name + "'", "/tuning/name", d_.loc, "use one word of 1 to 32 letters, digits or underscores, such as EDO19");
+        const std::string scaleName = d_.scale ? *d_.scale : d_.key ? d_.key->mode : KeySignature{}.scale;
+        const auto scale = theory::findScale(scaleName);
+        if (!scale.ok()) return;  // reported by key()
+        const std::size_t degrees = scale->intervals.size(), n = t.cents.size();
+        if (n != degrees && n != 12) {
+            err("mgl.sem.tuning_length", "TUNING " + t.name + " has " + std::to_string(n) + " values, but the scale " + scaleName + " has " + std::to_string(degrees) + " degrees", "/tuning",
+                d_.loc, "write " + std::to_string(degrees) + " values, one for each degree, or 12, one for each semitone above the tonic");
+            return;
+        }
+        for (std::size_t i = 0; i < n; ++i) {
+            const double v = t.cents[i], place = 100.0 * (n == degrees ? scale->intervals[i] : static_cast<int>(i));
+            std::string rule;
+            if (!std::isfinite(v) || v < 0 || v >= 1200) rule = "must be from 0 to less than 1200 cents";
+            else if (i == 0 && v != 0) rule = "must be 0, the tonic";
+            else if (i > 0 && v <= t.cents[i - 1]) rule = "must be higher than the value before it, " + fmt(t.cents[i - 1]);
+            else if (std::abs(v - place) > midi::kLargestTuningShift) rule = "is more than 200 cents from " + fmt(place) + ", the usual place of this degree";
+            else continue;
+            err("mgl.sem.tuning_value", "TUNING " + t.name + " value " + std::to_string(i + 1) + ", " + fmt(v) + " cents, " + rule, "/tuning/cents/" + std::to_string(i), d_.loc,
+                "give the cents above the tonic in rising order, first 0");
+            return;
+        }
     }
 
     // ---------------- symbol tables ----------------

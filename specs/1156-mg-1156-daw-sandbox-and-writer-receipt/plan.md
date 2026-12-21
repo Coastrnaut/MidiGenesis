@@ -23,7 +23,8 @@ MG-861 independent SMF reader (`tests/oracles/fileformat/smf.cpp`)
 
 **Storage**: run folders under an operator-named sandbox root (never in git); receipts `receipt.json`
 
-**Testing**: `daw.sandbox_receipt` (operator root or NOT RUN), `daw.sandbox_receipt_planted`, `daw.rp218_fixtures`
+**Testing**: `daw.sandbox_receipt` (operator root or NOT RUN), `daw.sandbox_receipt_planted`, `daw.sandbox_runner_planted`
+(stand-in program, no REAPER), `daw.rp218_fixtures`
 
 **Target Platform**: Windows x64 host of record for the REAPER run; the checks run on every CI platform
 
@@ -32,7 +33,7 @@ MG-861 independent SMF reader (`tests/oracles/fileformat/smf.cpp`)
 **Performance Goals**: receipt check under 2 s; fixture step under 5 s
 
 **Constraints**: no REAPER search or install; no network; nothing written outside the run folder; the user's REAPER
-settings are never read or written (`-cfgfile` names a scratch file in the run folder); no project is saved
+settings are never opened or written; only names, sizes and times are listed (`-cfgfile` names a scratch file in the run folder); no project is saved
 
 **Scale/Scope**: one run folder per run; 12 fixtures
 

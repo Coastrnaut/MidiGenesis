@@ -346,6 +346,12 @@ local function finish_import(j, st)
                                        or 'reaper.InsertMedia(file, 1) into an emptied project, edit cursor at 0') ..
                ', then one load check per reaper.defer tick until it is loaded'
   if j.sha and j.sha ~= '' then rep.input_sha256 = j.sha end
+  local run = os.getenv('MG_REAPER_RUN')
+  if run and run ~= '' then  -- MG-1156: which run, and whether this REAPER uses the run's own settings folder (no paths)
+    local function plain(p) return ((p or ''):gsub('\\', '/'):gsub('/+$', ''):lower()) end
+    local own = plain(reaper.GetResourcePath()) == plain(os.getenv('MG_REAPER_CONFIG_DIR'))
+    rep.instance = { run = run, settings = own and 'sandbox' or 'other' }
+  end
   if reaper.get_config_var_string then  -- MG-1156: the MIDI import answers REAPER used
     local ok, v = reaper.get_config_var_string('midiimport')
     if ok then rep.midiimport_config = v end

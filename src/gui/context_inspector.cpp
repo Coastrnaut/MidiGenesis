@@ -14,6 +14,8 @@
 #include "document.h"
 #include "midigenesis/shell/song_content.h"
 #include "midigenesis/timeline/selection.h"
+#include "midigenesis/workspace/album_record.h"
+#include "midigenesis/workspace/document_bridge.h"
 
 namespace mg::gui {
 
@@ -138,8 +140,8 @@ ContextInspectorPanel::ContextInspectorPanel(StudioDocument* doc, mg::tl::Shared
     connect(unlockTrack_, &QPushButton::clicked, this, [this] { trackEdit(K::UnlockTrack, 0); });
 
     if (selection_) token_ = selection_->subscribe([this](const mg::tl::SharedSelection&) { refresh(); });
-    connect(doc_, &StudioDocument::changed, this, &ContextInspectorPanel::refresh);
-    refresh();
+    connect(doc_, &StudioDocument::changed, this, &ContextInspectorPanel::songChanged);
+    songChanged();
 }
 
 ContextInspectorPanel::~ContextInspectorPanel() { detachSelection(); }
@@ -159,8 +161,33 @@ mg::shell::InspectorSelection ContextInspectorPanel::currentSelection() const {
     return s;
 }
 
+// MG-3038: which album track the open branch is. Read when the song changes or the inspector is shown, not on every selection.
+void ContextInspectorPanel::readAlbum() {
+    albumRows_.clear();
+    auto* service = doc_->workspaceService();
+    auto* bridge = doc_->bridge();
+    if (!service || !bridge) return;
+    const auto album = ws::albumRecord(*service);
+    if (!album.ok() || !album.value()) return;
+    if (const auto* t = album.value()->trackOf(bridge->head().branch.id.str())) {
+        albumRows_.push_back({"album", tr("Album").toStdString(), album.value()->title + " (" + album.value()->albumId + ")", false});
+        albumRows_.push_back({"album_track", tr("Album track").toStdString(), std::to_string(t->position) + ". " + t->title, false});
+    }
+}
+
+void ContextInspectorPanel::showEvent(QShowEvent* event) {
+    QWidget::showEvent(event);
+    songChanged();
+}
+
+void ContextInspectorPanel::songChanged() {
+    readAlbum();
+    refresh();
+}
+
 void ContextInspectorPanel::refresh() {
     inspection_ = mg::shell::inspect(doc_->comp(), currentSelection());
+    inspection_.rows.insert(inspection_.rows.end(), albumRows_.begin(), albumRows_.end());
     QStringList keyLines;
     for (const auto& r : mg::shell::keyRows(doc_->comp())) keyLines << QString::fromStdString(mg::shell::keyRowText(r));
     keyCheck_->setText(keyLines.join(QLatin1Char('\n')));

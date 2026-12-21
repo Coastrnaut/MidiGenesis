@@ -890,6 +890,13 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `providerStreaming` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerStudio` | control | Provider studio dock content | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 2 |  |
 | `providerStudioInspectPayload` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-487: off by default |
+| `studioCacheWritePrice` | control | Provider studio dock: cost, cache-write price | Global | Both | Header provider status > Provider studio | 3 | MG-1330: price per million tokens written to the provider cache |
+| `studioCacheReadPrice` | control | Provider studio dock: cost, cache-read price | Global | Both | Header provider status > Provider studio | 3 | MG-1330: price per million tokens read from the provider cache |
+| `studioSendReport` | control | Provider studio dock: outbound content, what was replaced, cut and sent | Global | Both | Header provider status > Provider studio | 3 | For each route; shown before a send |
+| `studioBatchOptIn` | control | Provider studio dock: Offer the batch route | Global | Both | Header provider status > Provider studio | 3 | Off by default; the batch route is never used without it |
+| `studioBatchOffer` | control | Provider studio dock: Show the batch offer | Global | Both | Header provider status > Provider studio | 3 | Shows the offer only; nothing is sent |
+| `studioBatchNote` | control | Provider studio dock: batch route note | Global | Both | Header provider status > Provider studio | 3 | Text only |
+| `providerCachePrompts` | control | Provider panel: prompt caching | Global | Both | View menu > Provider | 3 | MG-1330: the provider may reuse a repeated prompt start |
 | `studioClaudeKeys` | control | Provider studio dock: Claude keys... button | Global | Both | Header provider status > Provider studio > Claude keys... | 2 | Opens the Claude keys panel; sends nothing (MG-872) |
 | `keysPanel` | control | Claude keys panel | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: labels, caps and spend only; key text never shown |
 | `keysTable` | control | Claude keys panel: key list | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: label, active (by text), spent, remaining, cap, state |
@@ -1421,6 +1428,11 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `closeRecoveryCopyButton` | control | Save a recovery copy... button of the failed-save close prompt | Global | Both | Shown in the failed-save close prompt | 0 | RP-178 F2-01: same as Edit > Save Recovery Copy...; the prompt is shown again afterwards |
 | `closeDiscardButton` | control | Close anyway (discard) button of the failed-save close prompt | Global | Both | Shown in the failed-save close prompt | 0 | RP-178 F2-01: the only answer that closes while saving fails |
 | `newSongInWorkspaceBox` | control | Message box of File > New in a song workspace | Global | Both | Shown by File > New (Ctrl+N) when a song workspace is open | 1 | RP-178 F7-03: New song... / Empty this song / Cancel; nothing changes without an answer |
+| `importPreviewDialog` | control | Import preview dialog of File > Import MIDI | Global | Both | Shown by File > Import MIDI after the file is read | 1 | MG-2995: lists the parts and their roles; nothing changes before Import |
+| `importPreviewTable` | control | Import preview dialog | Global | Both | File > Import MIDI (table) | 1 | MG-2995: track, name, notes and role of each part |
+| `importPreviewLead` | control | Import preview dialog | Global | Both | File > Import MIDI > Lead track | 1 | MG-2995: choose the lead part; the shown roles follow |
+| `importPreviewSuggestion` | control | Import preview dialog | Global | Both | File > Import MIDI (hint line) | 1 | MG-2995: suggests a lead when the file marks none |
+| `importPreviewImport` | control | Import button of the import preview dialog | Global | Both | File > Import MIDI > Import | 1 | MG-2995: opens the song with the shown roles |
 | `importUnsavedBox` | control | Message box of File > Import MIDI when the song has unsaved changes | Global | Both | Shown by File > Import MIDI on an unsaved legacy song | 1 | MG-1075: Save / Discard / Cancel; nothing changes without an answer |
 | `newSongUnsavedBox` | control | Message box of File > New when the song has unsaved changes | Global | Both | Shown by File > New on an unsaved song outside a song workspace | 1 | MG-1672: Save / Discard / Cancel; Save default, Escape cancels; nothing changes without an answer |
 | `importDamagedBox` | control | Message box of File > Import MIDI when the file is damaged | Global | Both | Shown by File > Import MIDI on a damaged file with readable notes | 1 | MG-1604: lists the losses; Open what can be read / Cancel (default); nothing changes without an answer |

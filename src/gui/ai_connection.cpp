@@ -428,6 +428,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         auto j = Json::parse(resp.text);
         if (!j.ok() || !j.value().isObject()) return Error{"ctx.reply_malformed", "the AI answer was not one role result object"};
         reply.roleResults.push_back(j.value());
+        reply.servedModels.push_back(resp.model);  // MG-3798
     }
     if (tokensKnown) reply.tokens = tokens;
     return reply;

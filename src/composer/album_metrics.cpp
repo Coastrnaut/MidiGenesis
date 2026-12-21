@@ -293,6 +293,51 @@ Result<AlbumMetrics> measureAlbum(const Album& a, const std::vector<TrackReading
     return m;
 }
 
+MotifRule checkMotifRule(const AlbumMetrics& m) {
+    MotifRule r;
+    r.motifs = m.motifs.size();
+    r.motifCount = r.motifs == 2 || r.motifs == 3 ? "pass" : "fail";
+    bool failed = false, unmeasured = m.order.empty();
+    for (std::size_t i = 0; i < m.order.size(); ++i) {
+        MotifRuleTrack t{m.order[i], "not_measured", {}};
+        for (const auto& motif : m.motifs) {
+            if (i >= motif.tracks.size() || !motif.tracks[i].searched) continue;
+            if (t.outcome == "not_measured") t.outcome = "fail";
+            if (motif.tracks[i].hits == 0) continue;
+            t.outcome = "pass";
+            t.motifs.push_back(motif.name);
+        }
+        failed = failed || t.outcome == "fail";
+        unmeasured = unmeasured || t.outcome == "not_measured";
+        r.tracks.push_back(std::move(t));
+    }
+    if (r.motifs == 0) r.outcome = "not_applicable";
+    else if (failed || r.motifCount == "fail") r.outcome = "fail";
+    else r.outcome = unmeasured ? "not_measured" : "pass";
+    return r;
+}
+
+Json motifRuleToJson(const MotifRule& r) {
+    Json j = Json::object();
+    j["rule"] = "states_album_motif";
+    j["outcome"] = r.outcome;
+    j["motifs"] = static_cast<std::int64_t>(r.motifs);
+    j["motif_count"] = r.motifCount;
+    Json tracks = Json::array();
+    for (const auto& t : r.tracks) {
+        Json x = Json::object();
+        x["track"] = t.track;
+        x["outcome"] = t.outcome;
+        Json names = Json::array();
+        for (const auto& n : t.motifs) names.push(Json(n));
+        x["motifs"] = names;
+        tracks.push(x);
+    }
+    j["tracks"] = tracks;
+    j["note"] = "says whether each song states a bible motif, not how good the song is";
+    return j;
+}
+
 Json albumMetricsToJson(const AlbumMetrics& m) {
     auto optJson = [](const std::optional<double>& v) { return v ? Json(*v) : Json(); };
     Json j = Json::object();

@@ -72,6 +72,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** File > Restore Backup
 - **Moved by:** MG-586
 
+<a id="ref-dialog-importpreviewdialog"></a>
+### Import preview
+
+- **Id:** `dialog:ImportPreviewDialog` (window or dialog)
+- **What it does:** See the role of each part and choose the lead before the import.
+- **When you need it:** Sometimes; task: song; for composer, new user
+- **On the Studio tab:** The start screen; region: open
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+F, P
+- **Help line:** Check what each part is and choose the lead. Nothing changes until you accept.
+- **Today:** File > Import MIDI...
+- **Moved by:** MG-586
+
 <a id="ref-dialog-qfiledialog-import-midi"></a>
 ### Import MIDI file
 
@@ -633,19 +646,6 @@ Every panel has one anchor group in the Panels tab.
 - **Keys:** Ctrl+2, then F6
 - **Help line:** Shows and edits the properties of what you selected: track, bars, notes or chord.
 - **Today:** Shown on the Edit page (professional level); Arrange page (professional level) (MG-596)
-- **Moved by:** MG-596
-
-<a id="ref-dock-dockfindingaudition"></a>
-### Finding audition
-
-- **Id:** `dock:dockFindingAudition` (panel (dock))
-- **What it does:** The findings of the song shown now, each heard before and after its repair at its place.
-- **When you need it:** Sometimes; task: edit; for composer, reviewer
-- **On the Studio tab:** The Edit page (Ctrl+2); region: right
-- **In the Panels tab:** Group Edit
-- **Keys:** Ctrl+Alt+F
-- **Help line:** Choose a finding, such as a note that never ends, and hear its place before and after the repair. The song is not changed.
-- **Today:** Shown on the Edit page (professional level) (MG-3794)
 - **Moved by:** MG-596
 
 <a id="ref-tab-dockcomposer-regions"></a>
@@ -1799,6 +1799,19 @@ Every panel has one anchor group in the Panels tab.
 - **Help line:** Browse the composition strategies, preview one on a track and apply it as one change.
 - **Today:** Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror (MG-597)
 - **Moved by:** MG-597
+
+<a id="ref-dock-dockfindingaudition"></a>
+### Finding audition
+
+- **Id:** `dock:dockFindingAudition` (panel (dock))
+- **What it does:** The findings of the song shown now, each heard before and after its repair at its place.
+- **When you need it:** Sometimes; task: edit; for composer, reviewer
+- **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group Edit
+- **In the Panels tab:** Group Edit
+- **Keys:** Ctrl+Alt+F
+- **Help line:** Choose a finding, such as a note that never ends, and hear its place before and after the repair. The song is not changed.
+- **Today:** Panels tab > Edit (Ctrl+Tab); View > Panels mirror and Ctrl+Alt+F; no page shows it by default (MG-3794)
+- **Moved by:** MG-596
 
 <a id="ref-dock-dockroles"></a>
 ### Roles

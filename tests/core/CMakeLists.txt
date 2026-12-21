@@ -93,11 +93,26 @@ mg_apply_flags(album_check)
 add_test(NAME core.album COMMAND mg_core_tests album_check "${MG_FIXTURE_DIR}/album")
 set_tests_properties(core.album PROPERTIES PASS_REGULAR_EXPRESSION "album_check: OK")
 # MG-630: cross-track album metrics (motif recurrence in four forms, energy/tempo/density curves; every preset).
+# MG-2599: every song states an album motif (ac04); the album arc is rechecked on the compiled songs (ac03).
+mg_test_program(mg_core_tests album_motif_rule_check core_standalone/album_motif_rule_check.cpp)
+target_link_libraries(album_motif_rule_check PRIVATE mg_core)
+mg_apply_flags(album_motif_rule_check)
+add_test(NAME backlog.r8_326.ac03 COMMAND mg_core_tests album_motif_rule_check arc "${MG_FIXTURE_DIR}/album")
+add_test(NAME backlog.r8_326.ac04 COMMAND mg_core_tests album_motif_rule_check motifs "${MG_FIXTURE_DIR}/album")
+add_test(NAME backlog.mg_2599.ac05_energy_inputs COMMAND mg_core_tests album_motif_rule_check energy "${MG_FIXTURE_DIR}/album")
+set_tests_properties(backlog.r8_326.ac03 backlog.r8_326.ac04 backlog.mg_2599.ac05_energy_inputs PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_rule_check: OK")
+
 mg_test_program(mg_core_tests album_metrics_check core_standalone/album_metrics_check.cpp)
 target_link_libraries(album_metrics_check PRIVATE mg_core)
 mg_apply_flags(album_metrics_check)
 add_test(NAME core.album_metrics COMMAND mg_core_tests album_metrics_check "${MG_FIXTURE_DIR}/album")
 set_tests_properties(core.album_metrics PROPERTIES PASS_REGULAR_EXPRESSION "album_metrics_check: OK")
+# MG-1161: the album stage record (round trip, one bible, per-song receipts, planted bad records).
+mg_test_program(mg_core_tests album_stage_check core_standalone/album_stage_check.cpp)
+target_link_libraries(album_stage_check PRIVATE mg_core)
+mg_apply_flags(album_stage_check)
+add_test(NAME album.stage_contract COMMAND mg_core_tests album_stage_check "${MG_FIXTURE_DIR}/album" "${MG_FIXTURE_DIR}/album_stage/lantern-hours.json")
+set_tests_properties(album.stage_contract PROPERTIES PASS_REGULAR_EXPRESSION "album_stage_check: OK")
 # MG-623: Qt-free song-level metrics (known-answer fixtures for fit, contrast, hook, energy; registry kinds; every preset).
 mg_test_program(mg_core_tests song_metrics_check core_standalone/song_metrics_check.cpp)
 target_link_libraries(song_metrics_check PRIVATE mg_core)
@@ -1009,6 +1024,11 @@ add_test(NAME cli.studio.album_sequence_user_profile COMMAND mg_core_tests r6_st
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_sequence_user_profile")
 set_tests_properties(cli.studio.album_sequence_user_profile PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK profile" TIMEOUT 600)
+# MG-1725: `studio export --format wav` renders the version that is asked for (in process, offline, built-in sounds).
+add_test(NAME backlog.cap_0266.ac01_render_revision_audio_headless COMMAND mg_core_tests r6_studio_album_export_check render_revision
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_render_revision")
+set_tests_properties(backlog.cap_0266.ac01_render_revision_audio_headless PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK render_revision" TIMEOUT 600)
 # MG-676: data-only renders of portable archives (an SMF and a JSON note list per branch head, read from the
 # archive file without the project database, checked by an independent SMF reader) and the committed cross-version
 # fixture archive tests/fixtures/r6/archive. Full builds run the program with the SQLite project store (real exports

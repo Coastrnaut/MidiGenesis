@@ -6,6 +6,7 @@
 // every request so no caller can forget it. Retention disclosures state what the provider keeps, quoting facts
 // verified on the provider's documentation with the source and the check date.
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -88,12 +89,15 @@ public:
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
     const RedactionReport& lastReport() const { return last_; }
+    // MG-3799: requests that passed this step; lastReport() belongs to the last of them.
+    std::int64_t preparedCount() const { return prepared_; }
     const PrivacyPolicy& policy() const { return policy_; }
 
 private:
     ModelProvider& inner_;
     PrivacyPolicy policy_;
     RedactionReport last_;
+    std::int64_t prepared_ = 0;
 };
 
 // MG-611/MG-179: attaches the song's tracks to every request (StructuredRequest::songTracks) so the privacy layer

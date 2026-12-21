@@ -75,7 +75,11 @@ struct CompileOptions {
     // byte-identical. On is stored with the song (gen::kPadBassGuardMetadata); CompileResult::padBassRepairs names every repair.
     std::optional<bool> guardPadBass;
     std::vector<TrackRole> oneNoteRiff;
+    // MG-3487 sound rules: 2 = an arpeggio step without a chord plays the third of the key's scale; 1 = the notes of the
+    // builds before (always the major third). A song in which rule 2 could change a note stores kSoundRulesMetadata = "2".
+    int soundRules = 2;
 };
+inline constexpr const char* kSoundRulesMetadata = "mgl.sound_rules";
 
 // MG-1474: the phrase labels of one lead section (two-bar phrases from the section start; `-` for an empty phrase).
 struct PhraseStructureEntry {

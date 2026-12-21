@@ -87,6 +87,7 @@ src/analysis/reference_guard.cpp	2	values	whole (start, pitch) pairs	std::sort(k
 src/analysis/reference_guard.cpp	1	values	the hashed block holds pitch, start and duration, all compared	std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
 src/analysis/reference_guard.cpp	1	not-output	membership test only, never walked	std::unordered_set<std::string> windows;                 // 16-note window keys over every non-drum track
 src/analysis/rhythm_relationship.cpp	1	total	the note id decides last and is unique in a song	std::sort(list.begin(), list.end(), [](const Note* a, const Note* b) { return a->start != b->start ? a->start < b->start : a->id < b->id; });
+src/analysis/section_boundaries.cpp	1	values	compares every member of the pair	std::sort(pairs.begin(), pairs.end(), [](const Pair& a, const Pair& b) { return std::tie(a.distance, a.section, a.bar) < std::tie(b.distance, b.section, b.bar); });
 src/analysis/smf_view.cpp	1	values	compares every member of the metre	std::sort(ms.begin(), ms.end());
 src/analysis/smf_view.cpp	1	values	compares every member of the note	std::sort(v.notes.begin(), v.notes.end());
 src/analysis/stats/experiment_stats_association.cpp	2	values	names or ids (text)	std::sort(merged.begin(), merged.end());
@@ -223,6 +224,7 @@ src/mgl/timeline.cpp	1	values	pairs compared by both members	std::sort(tempos.be
 src/midi/loopback_check.cpp	1	values	whole numbers	std::sort(delays.begin(), delays.end());
 src/midi/smf_doc.cpp	1	values	compares every member of the event	std::sort(ev.begin(), ev.end(), [](const Ev& x, const Ev& y) { return std::tie(x.tick, x.order, x.data) < std::tie(y.tick, y.order, y.data); });
 src/midi/smf_doc.cpp	1	values	compares every member of the note	std::sort(out.begin(), out.end());
+src/midi/tuning_table.cpp	1	values	whole numbers	std::sort(channels.begin(), channels.end());
 src/theory/checkers_harmony.cpp	1	values	names or ids (text)	std::sort(flags.begin(), flags.end());
 src/theory/checkers_harmony.cpp	1	values	pairs compared by both members	std::sort(iv.begin(), iv.end());
 src/theory/checkers_harmony.cpp	1	values	pairs compared by both members	std::sort(l.tied.begin(), l.tied.end());

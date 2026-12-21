@@ -55,8 +55,8 @@ std::string_view centralPage(Workspace w) {
 
 std::vector<std::string_view> defaultPanels(Workspace w, Level l) {
     // MG-596 page table (resources/ux/ia-catalogue.json homes; specs/596-mg-596-main-window-layout-redesign/data-model.md).
-    // Compose = Create, Analyze = Review (hub sections), History = Review > History. The MGL plan, Generators, Roles and AI
-    // providers are anchored only in the Panels tab (pages.h panelsTabOnlyDock); the docks whose content the Review hub
+    // Compose = Create, Analyze = Review (hub sections), History = Review > History. The MGL plan, Generators, Roles, AI
+    // providers and Finding audition (on the Edit page it squeezed the track docks at 1280x720) are anchored only in the Panels tab (pages.h panelsTabOnlyDock); the docks whose content the Review hub
     // adopts are shown in Review, not by a layout (reviewHubDock); a panel may show on several pages.
     const bool pro = l == Level::Professional;
     switch (w) {
@@ -65,7 +65,7 @@ std::vector<std::string_view> defaultPanels(Workspace w, Level l) {
             return {"dockComposer", "dockJobs", "dockNotifications"};
         case Workspace::Edit:
             if (!pro) return {"dockTracks"};
-            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit", "dockInspector", "dockFindingAudition", "dockRegionLocks"};
+            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit", "dockInspector", "dockRegionLocks"};
         case Workspace::Arrange:
             if (!pro) return {"dockTracks", "instrumentPreviewDock"};
             return {"dockTracks", "dockTrackManager", "dockSectionEdit", "dockInspector", "dockArrangementTemplates", "dockHarmonyLane",
