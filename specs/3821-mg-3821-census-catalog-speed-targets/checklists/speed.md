@@ -9,23 +9,23 @@ work is done.
 
 ## Honest timing
 
-- [ ] CHK001 Are both targets given as numbers with the place they are read from? [Measurability, Spec §SC-001]
-- [ ] CHK002 Is it stated that repeated runs, best-of values and time verdicts are not allowed? [Clarity, Spec §FR-008]
-- [ ] CHK003 Is it defined what is recorded when a target is missed? [Coverage, Spec §FR-009]
-- [ ] CHK004 Is it said who can produce the gate's times and what is claimed before that? [Assumption, Spec §Assumptions]
+- [x] CHK001 Are both targets given as numbers with the place they are read from? [Measurability, Spec §SC-001]
+- [x] CHK002 Is it stated that repeated runs, best-of values and time verdicts are not allowed? [Clarity, Spec §FR-008]
+- [x] CHK003 Is it defined what is recorded when a target is missed? [Coverage, Spec §FR-009]
+- [x] CHK004 Is it said who can produce the gate's times and what is claimed before that? [Assumption, Spec §Assumptions]
 
 ## Completeness of cases
 
-- [ ] CHK005 Are the required counts given for each kind of census case? [Completeness, Spec §FR-005]
-- [ ] CHK006 Is the source of the catalog's required counts named, apart from the plan that is being checked? [Clarity, Spec §FR-006]
-- [ ] CHK007 Is the tally check itself required to be shown working? [Coverage, Spec §FR-007]
+- [x] CHK005 Are the required counts given for each kind of census case? [Completeness, Spec §FR-005]
+- [x] CHK006 Is the source of the catalog's required counts named, apart from the plan that is being checked? [Clarity, Spec §FR-006]
+- [x] CHK007 Is the tally check itself required to be shown working? [Coverage, Spec §FR-007]
 
 ## Load and failures
 
-- [ ] CHK008 Is the number of child programs at once bounded and declared? [Clarity, Spec §FR-004]
-- [ ] CHK009 Are hanging, failing and not starting child programs covered? [Edge Cases, Spec §Edge Cases]
-- [ ] CHK010 Is the order of results fixed although songs run side by side? [Consistency, Spec §FR-003]
-- [ ] CHK011 Is it consistent which child programs keep their shell? [Consistency, Spec §FR-002, Clarifications]
+- [x] CHK008 Is the number of child programs at once bounded and declared? [Clarity, Spec §FR-004]
+- [x] CHK009 Are hanging, failing and not starting child programs covered? [Edge Cases, Spec §Edge Cases]
+- [x] CHK010 Is the order of results fixed although songs run side by side? [Consistency, Spec §FR-003]
+- [x] CHK011 Is it consistent which child programs keep their shell? [Consistency, Spec §FR-002, Clarifications]
 
 ## Notes
 
