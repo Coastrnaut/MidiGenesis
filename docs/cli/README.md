@@ -3123,8 +3123,8 @@ recorded. A statement about sound production (reverb, mix, loudness) is marked a
 `--tool-results FILE` the ids a critique cites are looked up in the recorded tool results, and an id that is not there is listed. The labels and
 every other field stay as without the options.
 
-`studio critique rates --labelled FILE --facts FILE` compares the checker's labels with a labelled set and reports, per class, the counts and the
-error rates. A rate without any case is shown as not available, never as 0.
+`studio critique rates --labelled FILE --facts FILE` compares the checker's labels with a labelled set and reports false accepts, false rejects
+and abstentions, each as count, total, rate and statement ids. A rate without any case is shown as not available, never as 0.
 
 ### Voice-leading details
 
@@ -3180,7 +3180,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio critique list` | the critiques recorded in the song, oldest first (--critic independent/role filters) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-list) |
 | `studio critique show` | one recorded critique by id, with its report | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-show) |
 | `studio critique check` | labels each statement of a critique supported, contradicted, unsupported or not checkable against measured facts (--facts, or --input for a song's own facts); marks, never removes; support by facts, not quality | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-check) |
-| `studio critique rates` | how often the critique check is wrong on labelled statements (--labelled FILE, --facts FILE): false accept, false  | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-rates) |
+| `studio critique rates` | how often the critique check is wrong on labelled statements (--labelled FILE, --facts FILE): false accept, false reject and abstain, each as count, total, rate and statement ids; offline | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-rates) |
 | `studio critique counterfactual` | plants the R6-161 fault classes in a song and scores whether each offline arm (critic thresholds, guard facts, diagnosis, mock) names the planted place; offline, 0 USD | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-counterfactual) |
 | `studio critique consistency` | compares the critic's located findings across seeds: flips on slices whose local facts did not change, repeat identity and mock map stability; read only | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-consistency) |
 | `studio critique facts` | the S5a fact lines of one MGL plan (compiled with --seed, default 1, and measured as the full-song runner does), printed byte for byte as the runner gives them to its first-pass critic; offline | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-facts) |
