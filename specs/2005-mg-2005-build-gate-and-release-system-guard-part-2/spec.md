@@ -97,7 +97,7 @@ it. The maintainer must be able to see what the exception really lets in.
 ### Functional Requirements
 
 - **FR-001**: The architecture check MUST follow the includes of every file of a checked layer through repository files
-  outside that layer and MUST fail when a header forbidden for the layer is reached.
+  outside that layer, any number of them, and MUST fail when a header forbidden for the layer is reached.
 - **FR-002**: Each indirect finding MUST name the rule, the first file of the layer and its line, the forbidden header,
   and each intermediate file in order, the last with its line. One forbidden include in one intermediate file gives one
   finding per rule: the shortest chain, and the first file in path order among chains of the same length.
