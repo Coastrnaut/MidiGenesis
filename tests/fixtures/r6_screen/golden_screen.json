@@ -10,6 +10,32 @@
     "version" : "mg-085/1"
   },
   "disclaimer" : "Similarity screening against the approved reference corpus only; not a legal determination of originality or noninfringement.",
+  "error_rates" : 
+  {
+    "adjudication" : "known by construction: a pair has a copy when the song was built from a passage of the reference of at least 8 notes and 8 beats, at any transposition, in any voice or track, with any rhythm, with at most a quarter of the notes changed or added; every other pair has none",
+    "basis" : "measured on planted synthetic pairs made for this test; these are not error rates for real music",
+    "detector" : 
+    {
+      "name" : "near_literal_ngram",
+      "outcome_rules" : [ "mg-085/1", "mg-1243/1" ],
+      "version" : "mg-085/1"
+    },
+    "false_hits" : 
+    {
+      "count" : 10,
+      "meaning" : "pairs without a copy that the screen called a hit, of all pairs without a copy",
+      "of" : 100
+    },
+    "misses" : 
+    {
+      "count" : 100,
+      "meaning" : "pairs with a copy that the screen called clear, of all pairs with a copy",
+      "of" : 160
+    },
+    "mode" : "top",
+    "threshold" : 0.34999999999999998,
+    "threshold_matches" : true
+  },
   "inputs" : 
   {
     "references" : 
@@ -109,6 +135,8 @@
   "sources" : 
   [
     {
+      "approval" : "own_work",
+      "approved_by" : "not needed: own work",
       "file" : "song.mgl",
       "label" : "self",
       "lines" : 
@@ -120,9 +148,13 @@
         }
       ],
       "provenance" : "original",
-      "sha256" : "<sha256:song.mgl>"
+      "sha256" : "<sha256:song.mgl>",
+      "version" : "sha256:72c12ef30c0c5de316310e11fa044233c8e1faa490d21de2986161be3e96ca10",
+      "version_source" : "content"
     },
     {
+      "approval" : "approved",
+      "approved_by" : "not named",
       "file" : "transposed.mgl",
       "label" : "transposed",
       "lines" : 
@@ -134,9 +166,13 @@
         }
       ],
       "provenance" : "approved:r6-screen-fixture",
-      "sha256" : "<sha256:transposed.mgl>"
+      "sha256" : "<sha256:transposed.mgl>",
+      "version" : "sha256:af4fa9d4a0c612e944753b4f89d9e97ee2be4c1104466fb63526ae3949af29a3",
+      "version_source" : "content"
     },
     {
+      "approval" : "own_work",
+      "approved_by" : "not needed: own work",
       "file" : "unrelated.mgl",
       "label" : "unrelated",
       "lines" : 
@@ -148,7 +184,9 @@
         }
       ],
       "provenance" : "original",
-      "sha256" : "<sha256:unrelated.mgl>"
+      "sha256" : "<sha256:unrelated.mgl>",
+      "version" : "sha256:03ad3ea756782d5cd4b0d33edeb24803bc61054c578b65669e926b0702672f6c",
+      "version_source" : "content"
     }
   ],
   "statement" : "Near-literal screen: it finds melodic n-grams that the song shares with the given reference sources only. It is not a judgement of overlap risk or merit.",
