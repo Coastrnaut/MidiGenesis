@@ -387,6 +387,35 @@ private slots:
         QCOMPARE(panel.differenceText(), lines.join('\n') + "\nThe song has changed since this edit.");
     }
 
+    // MG-3795 (CAP-0247 AC-5): the summary shown before Apply names the part the sentence asked for and lists the changes
+    // outside it; nothing is applied by showing it.
+    void changesOutsidePartListed() {
+        Song s;
+        const std::string before = s.hash();
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(mock(fixture("replies/global_pitch.txt")));
+        panel.setVerb(v::Verb::GlobalChange);
+        v::VerbScope whole;
+        whole.permittedFields = {v::Field::Pitch};
+        panel.setSelection(whole);
+        panel.setSentence("raise the chorus bass by a whole step");
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && panel.preview()->applyEnabled(), 10000);
+        const QStringList lines = panel.preview()->text().split('\n');
+        const auto at = lines.indexOf(QStringLiteral("Requested part: chorus; bass."));
+        QVERIFY2(at > 0 && lines.at(at + 1) == QStringLiteral("Outside the requested part:"), qPrintable(lines.join('\n')));
+        QStringList affected, outside;
+        for (const auto& l : lines)
+            if (l.startsWith("  affected: ")) affected << l.mid(12);
+        for (auto i = at + 2; i < lines.size() && lines.at(i).startsWith("  "); ++i) outside << lines.at(i).mid(2);
+        QStringList want;
+        for (const auto& r : affected)
+            if (!r.contains("Chorus") || !r.contains("Picked bass")) want << r;
+        QVERIFY(!want.isEmpty() && want.size() < affected.size());
+        QCOMPARE(outside, want);
+        QCOMPARE(s.hash(), before);  // the person has not applied it
+    }
+
     void verifiedEditShowsNoDifference() {
         Song s;
         v::VerbCheck c;

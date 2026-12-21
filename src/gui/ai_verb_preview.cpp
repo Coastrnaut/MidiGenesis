@@ -66,6 +66,11 @@ QString verbPreviewText(const ai::verbs::VerbCheck& c) {
     case v::ReplyKind::ChartFull:
         t << QObject::tr("Change to the whole song.");
         for (const auto& r : c.affectedRanges) t << QObject::tr("  affected: %1").arg(q(r));
+        if (c.requestedPart.empty()) break;  // the sentence asked for the whole song
+        t << QObject::tr("Requested part: %1.").arg(q(c.requestedPart));  // MG-3795
+        if (c.outsidePart.empty()) t << QObject::tr("Nothing outside the requested part changes.");
+        else t << QObject::tr("Outside the requested part:");
+        for (const auto& r : c.outsidePart) t << "  " + q(r);
         break;
     default:
         t << q(c.text);
