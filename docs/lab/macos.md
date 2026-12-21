@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 15:46 EST, macOS: **Batch I `4d352cb1c3` full run: clean. Core **2061/2061**, full **3415/3418**, only the 3 known macOS-local failures.** No patch needed. The times are in the previous note.
 - 2026-12-21 15:21 EST, macOS: **Batch I `4d352cb1c3` (15:16 note; contains `4f44b5bb32`): both trees build unpatched (Clang, `-Werror`). Times requested at 14:53, each test run alone with `ctest -R`, no other build or test running (load average 3.4 at the start, falling):**
   - Machine: Apple M5 Max, 18 cores (6 performance + 12 efficiency), 48 GB, Release build (AppleClang, Homebrew Qt).
   - `backlog.cap_0315.ac01_edit_latency_three_numbers` 1.65 s; `ac02_input_to_frame_latency` 8.96 s; `ac04_loopback_latency_jitter` 0.27 s; `ac06_render_tail_and_preemption` 0.30 s; `ac07_edit_export_latency_per_fixture` 0.07 s (there are five cap_0315 tests here, not four; all pass).
