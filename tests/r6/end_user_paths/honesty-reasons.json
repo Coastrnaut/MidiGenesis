@@ -912,6 +912,14 @@
         "edit_growth_check.cmake"
       ],
       "reason": "MG-2561 edit growth and claim driver (backlog.r8_288.ac01 and ac02): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
+    },
+    {
+      "id": "capture-names-attempt-mg3800",
+      "programs": [
+        "capture_names.cmake",
+        "capture_once.cmake"
+      ],
+      "reason": "MG-3800 capture checks (backlog.cap_0039.ac03 and ac04): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-privacy-2)."
     }
   ]
 }
