@@ -5492,11 +5492,8 @@ Output schema (`result`):
           "type": "string"
         },
         "peak_dbfs": {
-          "description": "null when the song is silent",
-          "type": [
-            "number",
-            "null"
-          ]
+          "description": "left out when the song is silent",
+          "type": "number"
         },
         "sample_rate": {
           "type": "integer"
@@ -5509,7 +5506,6 @@ Output schema (`result`):
         "instrument_set",
         "sample_rate",
         "seconds",
-        "peak_dbfs",
         "clipped_samples"
       ],
       "type": "object"
