@@ -17,19 +17,19 @@
 **Goal**: `studio export --format wav --revision ID` writes that version's sound. **Independent test**:
 `backlog.cap_0266.ac01_render_revision_audio_headless`.
 
-- [ ] T001 [US1] Add case `render_revision` to tests/cli/studio/album_export/studio_album_export_check.cpp: a project with two versions of different notes; export wav of the first by id, without an id, and compare the bytes with direct renders of both scores; check `render`, `revision.id`, size and SHA-256 in result and manifest
-- [ ] T002 [US1] Register `backlog.cap_0266.ac01_render_revision_audio_headless` beside the other cases of studio_album_export_check in its CMake list under tests/
-- [ ] T003 [US1] Add format `wav` to `exportFormats`, `cmdExport` and the usage text in src/cli/studio/studio_album_export.cpp: render the addressed score in memory, write `song.wav` through `writeOutput`, put the `render` object into result and manifest
+- [X] T001 [US1] Add case `render_revision` to tests/cli/studio/album_export/studio_album_export_check.cpp: a project with two versions of different notes; export wav of the first by id, without an id, and compare the bytes with direct renders of both scores; check `render`, `revision.id`, size and SHA-256 in result and manifest
+- [X] T002 [US1] Register `backlog.cap_0266.ac01_render_revision_audio_headless` beside the other cases of studio_album_export_check in its CMake list under tests/
+- [X] T003 [US1] Add format `wav` to `exportFormats`, `cmdExport` and the usage text in src/cli/studio/studio_album_export.cpp: render the addressed score in memory, write `song.wav` through `writeOutput`, put the `render` object into result and manifest
 
 ## Phase 4: User Story 2 - clear refusals (P2)
 
-- [ ] T004 [US2] Extend case `render_revision`: unknown and malformed id, existing `song.wav` without and with `--overwrite`, dry run, `--exclude-muted`, a song beyond the time limit; each writes nothing or only what it should
-- [ ] T005 [US2] Refuse `--exclude-muted` for `wav`, and map a renderer refusal to `studio.export.wav`, in src/cli/studio/studio_album_export.cpp
+- [X] T004 [US2] Extend case `render_revision`: unknown and malformed id, existing `song.wav` without and with `--overwrite`, dry run, `--exclude-muted`, a song beyond the time limit; each writes nothing or only what it should
+- [X] T005 [US2] Refuse `--exclude-muted` for `wav`, and map a renderer refusal to `studio.export.wav`, in src/cli/studio/studio_album_export.cpp
 
 ## Phase 5: Polish
 
-- [ ] T006 Extend `exportCatalog` (format enum, description, `render`, example) in src/cli/studio/studio_album_export.cpp; regenerate the command references with cmake/goldens_update.cmake class catalogs and the interface index; add a paragraph to docs/cli/README.md
-- [ ] T007 Build, run the studio and cli suites of the export, and record the fail check (the version choice replaced by the head) in quickstart.md
+- [X] T006 Extend `exportCatalog` (format enum, description, `render`, example) in src/cli/studio/studio_album_export.cpp; regenerate the command references with cmake/goldens_update.cmake class catalogs and the interface index; add a paragraph to docs/cli/README.md
+- [X] T007 Build, run the studio and cli suites of the export, and record the fail check (the version choice replaced by the head) in quickstart.md
 
 ## Dependencies
 

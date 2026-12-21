@@ -43,10 +43,10 @@
 
 ## Phase 8: Receipt parts of the ledger acceptance (2026-12-20)
 
-- [ ] T010 [US1] In `cmake/owner/reaper_sandbox.cmake` and `cmake/owner/owner_common.cmake` write receipt version 2: `config.template[].sha256_after` (`""` when the file is gone), `config.template_added`, `user_profile {checked, changed}`, `instance {run, settings}` (`sandbox` | `other` | `unknown`), `songs [{input, status}]` (`loaded` | `load_timeout` | `no_report`); pass the run name through `cmake/owner/reaper_import.cmake`, and let `tools/daw/reaper_import_check.lua` write `instance` into each report (FR-018 to FR-021)
-- [ ] T011 [US2] In `tools/repo_check/checks/daw_sandbox.cpp` check the new fields, origins and paths, and compare every note and control event through `reaperExactGuard` in `tools/repo_check/checks/daw_reports.cpp`; one planted case for each finding, among them a note that ends one tick late (FR-016 to FR-021)
-- [ ] T012 [US1] Add `tests/daw/fake_reaper.cpp` and `tests/daw/SandboxRunner.cmake` (`daw.sandbox_runner_planted`): the runner with a stand-in program and a planted user folder (FR-022)
-- [ ] T013 Build and run `ctest -R "^daw\."`; put the old behaviour back (no exact comparison, no template hash after the run), see the tests fail, restore, and record it in `quickstart.md`
+- [X] T010 [US1] In `cmake/owner/reaper_sandbox.cmake` and `cmake/owner/owner_common.cmake` write receipt version 2: `config.template[].sha256_after` (`""` when the file is gone), `config.template_added`, `user_profile {checked, changed}`, `instance {run, settings}` (`sandbox` | `other` | `unknown`), `songs [{input, status}]` (`loaded` | `load_timeout` | `no_report`); pass the run name through `cmake/owner/reaper_import.cmake`, and let `tools/daw/reaper_import_check.lua` write `instance` into each report (FR-018 to FR-021)
+- [X] T011 [US2] In `tools/repo_check/checks/daw_sandbox.cpp` check the new fields, origins and paths, and compare every note and control event through `reaperExactGuard` in `tools/repo_check/checks/daw_reports.cpp`; one planted case for each finding, among them a note that ends one tick late (FR-016 to FR-021)
+- [X] T012 [US1] Add `tests/daw/fake_reaper.cpp` and `tests/daw/SandboxRunner.cmake` (`daw.sandbox_runner_planted`): the runner with a stand-in program and a planted user folder (FR-022)
+- [X] T013 Build and run `ctest -R "^daw\."`; put the old behaviour back (no exact comparison, no template hash after the run), see the tests fail, restore, and record it in `quickstart.md`
 
 ## Dependencies
 

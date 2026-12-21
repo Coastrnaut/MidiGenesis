@@ -9,4 +9,4 @@ compare the roles in the track list.
 
 ## Fail check
 
-To be recorded after implementation: the choice ignored; other roles shown than imported.
+2026-12-21, on c5ab6b5efd with the choice ignored in `MainWindow`: `gui.import_preview_lead` failed (chosen part not the lead of the opened song). `midi.import_preview_lead` passed, as it should: it tests the library function. A first attempt passed only because `mg_studio_tests` had not been rebuilt; it does not count. Code restored; both pass.

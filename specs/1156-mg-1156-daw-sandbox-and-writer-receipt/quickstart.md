@@ -10,4 +10,4 @@
 
 ## Fail check
 
-To be recorded after implementation.
+2026-12-21, on c5ab6b5efd without the exact comparison and without the template hash after the run: `daw.sandbox_receipt_planted` failed (4 of 24 cases: one-tick, no-note-list, config-changed, config-gone) and `daw.sandbox_runner_planted` failed (the changed template was accepted). Code restored; both pass. `daw.sandbox_receipt` is skipped: no sandbox run exists on this machine (T009).

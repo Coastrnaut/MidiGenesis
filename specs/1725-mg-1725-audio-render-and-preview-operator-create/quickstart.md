@@ -16,4 +16,4 @@ See [contracts/export-wav.md](contracts/export-wav.md) for the answers.
 
 ## Fail check
 
-To be recorded after implementation: the version choice replaced by the head.
+2026-12-21, on c5ab6b5efd with the version choice replaced by the head: `backlog.cap_0266.ac01_render_revision_audio_headless` failed ("the sound is the older version's", "the version is named", and the refusal of an unknown version). Code restored; the test passes.
