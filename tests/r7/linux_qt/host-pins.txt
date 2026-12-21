@@ -32,5 +32,5 @@ mgl-grammar-json windows 019882a171768e5613094a313329f623967f05b83e908d3520e5dd2
 mgl-grammar-ebnf windows b7e7dfc861dff9d73435e347ebb3eda4147e98b290825eb47c2611ee60ce70b3 midigenesis mgl grammar
 # MG-3812 grammar revision 8 (ANCHOR; snapshot mgl-1.r8.grammar.json in the MGL grammar versions manifests): both grammar
 # forms are pinned anew; the earlier lines stay as records.
-mgl-grammar-json windows 481b61a70b6fe6903729b97dc88f7bd56760e1bfb63a235be0951d6cb28de022 midigenesis mgl grammar --json
-mgl-grammar-ebnf windows 3ab6cf216a5450dbc0e3d8905068a8da6a99322b1056a2b44a565d3fae894dca midigenesis mgl grammar
+mgl-grammar-json windows 18a83ff05e5679207327f7ad0f5b5121d4c2486a5bf7eb05b601a60b387aa197 midigenesis mgl grammar --json
+mgl-grammar-ebnf windows eccfc5aeecec57b5a07d720a04b2cc7e4db49a4f9e26524e13fbe1980cfa2137 midigenesis mgl grammar

@@ -450,7 +450,7 @@
       "language": "MGL 1",
       "revision": 8,
       "snapshot": "grammar/mgl-1.r8.grammar.json",
-      "snapshot_sha256": "481b61a70b6fe6903729b97dc88f7bd56760e1bfb63a235be0951d6cb28de022"
+      "snapshot_sha256": "18a83ff05e5679207327f7ad0f5b5121d4c2486a5bf7eb05b601a60b387aa197"
     }
   ],
   "grammar_revision": 8,

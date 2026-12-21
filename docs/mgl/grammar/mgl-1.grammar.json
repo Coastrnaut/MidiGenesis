@@ -1397,8 +1397,7 @@
         "mgl.sem.range",
         "mgl.sem.contradiction",
         "mgl.time.inexact",
-        "mgl.time.beat_out_of_bar",
-        "mgl.compile.engine_failed"
+        "mgl.time.beat_out_of_bar"
       ],
       "kind": "item",
       "limits": {
@@ -1528,7 +1527,7 @@
     "document",
     "patch"
   ],
-  "table_sha256": "6b78773fdde9f31e885afe200aff23d07e8dfc32fbc8e7dc53a5e81fc9a5ade5",
+  "table_sha256": "27f9326a407a82c408b54c0994bda4c3d1572e6330a108fa5b5da48461e13eb3",
   "terminals": [
     {
       "codes": [

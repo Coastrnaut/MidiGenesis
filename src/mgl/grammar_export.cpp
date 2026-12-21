@@ -239,7 +239,7 @@ std::vector<GrammarProduction> buildProductions() {
          {"CC 74 = 20 TO 110", "CC 1 = 64"}, "Moves a controller (0..119) from a value to another over the section; each controller once."});
     add({"override_anchor", "item", R"('ANCHOR' , pitch , "AT" , position , "LENGTH" , duration , [ "VELOCITY" , Integer ])", "AnchorStmt",
          {"mgl.parse.expected", "mgl.parse.bad_pitch", "mgl.parse.bad_duration"},
-         {"mgl.sem.range", "mgl.sem.contradiction", "mgl.time.inexact", "mgl.time.beat_out_of_bar", "mgl.compile.engine_failed"}, {{"ANCHOR", kRepeatable}},
+         {"mgl.sem.range", "mgl.sem.contradiction", "mgl.time.inexact", "mgl.time.beat_out_of_bar"}, {{"ANCHOR", kRepeatable}},
          "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { %s } }\n", {"ANCHOR G4 AT BAR 1 LENGTH 1/4", "ANCHOR D5 AT BAR 3 BEAT 2 LENGTH 1/8 VELOCITY 110"},
          "A note the melody of that section keeps; bar 1 is the first bar of the section; 1 to 64 in a block, instead of ENGINE, THEME, PARAM, DENSITY, VARIATION and MUTE."});
 
