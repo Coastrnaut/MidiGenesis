@@ -22,8 +22,9 @@
 
 ## Phase 4: Polish
 
-- [ ] T006 Run the album tests; report the proposed splits
+- [ ] T006 Energy inputs (FR-007), test `backlog.mg_2599.ac05_energy_inputs`, in tests/core_standalone/album_motif_rule_check.cpp
+- [ ] T007 Run the album tests; report the proposed splits
 
 ## Dependencies
 
-T001 to T006 in order; T004 and T005 share one file.
+T001 to T007 in order; T004 and T005 share one file.

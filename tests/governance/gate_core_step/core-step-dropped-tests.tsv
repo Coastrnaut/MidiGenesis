@@ -289,6 +289,7 @@ backlog.cap_0543.ac03_exact_restore_and_draft_isolation	same test, same sources,
 backlog.cap_0543.ac04_report_cross_role_harmony_clashes	same test, same sources, runs in test-release	yes
 backlog.cap_0593.ac01_infer_bass_role_from_register	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
+backlog.mg_2599.ac05_energy_inputs	same test, same sources, runs in test-release	yes
 backlog.mg_3487.ac01_arpeggio_minor_third	same test, same sources, runs in test-release	yes
 backlog.mg_3525.ac01_reader_refuses_each_limit	same test, same sources, runs in test-release	yes
 backlog.mg_3550.ac01_near_event_limit	same test, same sources, runs in test-release	yes

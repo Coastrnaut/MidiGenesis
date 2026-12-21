@@ -12,7 +12,7 @@
 
 ### Session 2026-12-20 (reversible defaults, no question asked)
 
-- Q: Which part is built here? → A: the uncovered rule of AC-2 (every song states an album motif) with the motif count
+- Q: Which part is built here? → A: the energy inputs of AC-5, the uncovered rule of AC-2 (every song states an album motif) with the motif count
   of the draft test ac04, and a check for the arc on compiled songs (draft test ac03).
 - Q: Where is the rule shown? → A: only when asked for, in the existing album check. Without the request the output is
   the same as before.
@@ -69,6 +69,8 @@ A producer wants the album arc judged from the compiled songs, because the decla
 - **FR-004**: The album check MUST show the rule when it is asked for, and MUST give unchanged output otherwise.
 - **FR-005**: The arc check MUST use the measured energy, density and tempo of songs that have a version (behaviour of
   MG-629, checked here).
+- **FR-007**: The album energy MUST be the mean of the readings that exist: plan energy, note density divided by 32 (at
+  most 1) and mean velocity divided by 127. Without velocity this is the mean of the pilot's two readings.
 - **FR-006**: The rule MUST NOT be called a quality score, and MUST work without a network connection.
 
 ### Key Entities
@@ -81,14 +83,22 @@ A producer wants the album arc judged from the compiled songs, because the decla
 - **SC-002**: The planted quiet opener is noticed on the compiled songs and not on the declared energies.
 - **SC-003**: The album check without the request gives the same bytes as before.
 
+- **SC-004**: For each fixture song the two-reading and the three-reading energy equal the values computed by hand.
+
+## The two-input energy (AC-5)
+
+The album pilot (docs/lab/ep-pilot/REPORT.md) had two readings, plan energy and notes per second, and compared each on
+its own; it had no combined value. MG-629 added the mean velocity and the combined value. Both are now stated in FR-007
+and checked by `backlog.mg_2599.ac05_energy_inputs`.
+
 ## Parts already covered
 
 | Part of the acceptance | Covered by |
 |---|---|
 | AC-1 user metre kept | MG-1279, `core.studio_song_accept_plan_value` (the brief's metre wins over the plan's) |
 | AC-1 `ENERGY a TO b` changes notes | MG-637, `core.mgl_directives` |
-| AC-3, AC-4 cross-track motifs, curves, metrics command | MG-630, `core.album_metrics` and the `album metrics` command |
-| AC-3 export into a fresh folder | MG-629, the album command check `cli.album` (exact folder content; a folder inside the project is refused) |
+| AC-3, AC-4 cross-track motifs, curves, metrics command | MG-630, `core.album_metrics` and the `album metrics` command in `workspace.album_cli` |
+| AC-3 export into a fresh folder | MG-629, `workspace.album_cli` (exact folder content; a folder inside the project is refused) |
 
 ## Proposed split (ids are allocated by the lead)
 
@@ -96,12 +106,9 @@ A producer wants the album arc judged from the compiled songs, because the decla
    the album schema accepts; a second model's opinion is stored beside it and changes nothing; a refused, invalid or
    cancelled reply leaves the album unchanged; tests use a mock provider." Test `backlog.r8_326.ac02`. A real call
    needs the owner's approval.
-2. **Album slot fields** (AC-6). Acceptance: "Each album slot can state brightness, metre, form template, length, album
+2. **Album slot fields** (AC-6; no existing test checks these fields). Acceptance: "Each album slot can state brightness, metre, form template, length, album
    motif and transform; each stated field is checked on the song and reported as pass, fail or not measured; an album
    without these fields is stored and read back byte for byte." Test `backlog.mg_<id>.ac01_album_slot_fields`.
-3. **Album energy formula** (AC-5). Acceptance: "The documentation states the historical two-input energy formula and
-   the current three-input one, and which applies to which stored result; a fixture shows both values for one song."
-   Test `backlog.mg_<id>.ac01_album_energy_formula`. The exact historical formula was not found in the repository.
 
 ## Assumptions
 

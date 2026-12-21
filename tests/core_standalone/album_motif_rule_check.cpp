@@ -2,7 +2,9 @@
 // break it: a song that states none, one motif, four motifs, no motif, and a song without a version.
 // Mode `arc`: the album arc is rechecked on the compiled songs. The declared energies keep the arc; the same songs with
 // the opener's notes made quiet break it, although the declared energies did not change.
-// Usage: album_motif_rule_check motifs|arc <tests/fixtures/album>. Prints "album_motif_rule_check: OK".
+// Mode `energy`: the album energy with the pilot's two readings (plan energy and note density, no velocity) and with the
+// current three, against values computed here by hand.
+// Usage: album_motif_rule_check motifs|arc|energy <tests/fixtures/album>. Prints "album_motif_rule_check: OK".
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -144,15 +146,33 @@ int checkArcAfterCompile(const Songs& s) {
     return 0;
 }
 
+bool near(double a, double b) { return a - b < 1e-9 && b - a < 1e-9; }
+
+int checkEnergy(const Songs& s) {
+    const std::map<std::string, double> pilot = {{"ignition", 0.82}, {"long-watch", 0.47}, {"squall-line", 0.78}, {"first-light", 0.52}};
+    for (const auto& r : measured(s)) {
+        CHECK(r.planEnergy && r.notesPerSecond && r.meanVelocity);
+        CHECK(*r.planEnergy - pilot.at(r.trackId) < 0.006 && pilot.at(r.trackId) - *r.planEnergy < 0.006);
+        const double density = *r.notesPerSecond / 32.0 < 1.0 ? *r.notesPerSecond / 32.0 : 1.0;
+        CHECK(near(r.energy, (*r.planEnergy + density + *r.meanVelocity / 127.0) / 3.0));
+        TrackReadings two = r;
+        two.meanVelocity.reset();
+        CHECK(near(combinedEnergy(two), (*r.planEnergy + density) / 2.0));
+        CHECK(!near(combinedEnergy(two), r.energy));
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(album_motif_rule_check, int argc, char** argv) {
     Songs s;
     if (argc != 3 || !load(argv[2], s)) {
-        std::fprintf(stderr, "usage: album_motif_rule_check motifs|arc <tests/fixtures/album>\n");
+        std::fprintf(stderr, "usage: album_motif_rule_check motifs|arc|energy <tests/fixtures/album>\n");
         return 2;
     }
-    const int rc = std::string(argv[1]) == "arc" ? checkArcAfterCompile(s) : checkMotifs(s);
+    const std::string mode = argv[1];
+    const int rc = mode == "arc" ? checkArcAfterCompile(s) : mode == "energy" ? checkEnergy(s) : checkMotifs(s);
     if (rc == 0) std::puts("album_motif_rule_check: OK");
     return rc;
 }
