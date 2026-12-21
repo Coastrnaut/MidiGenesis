@@ -368,6 +368,13 @@ mg_apply_flags(mgl_repeat_channels_check)
 add_test(NAME core.mgl_repeat_channels COMMAND mg_core_tests mgl_repeat_channels_check)
 set_tests_properties(core.mgl_repeat_channels PROPERTIES PASS_REGULAR_EXPRESSION "mgl_repeat_channels_check: OK" TIMEOUT 300)
 
+# MG-3812: ANCHOR in an IN block; the melody of that section keeps the notes (Qt-free).
+mg_test_program(mg_core_tests mgl_anchor_notes_check core_standalone/mgl_anchor_notes_check.cpp)
+target_link_libraries(mgl_anchor_notes_check PRIVATE mg_core)
+mg_apply_flags(mgl_anchor_notes_check)
+add_test(NAME backlog.cap_0180.mgl_anchor_notes_kept COMMAND mg_core_tests mgl_anchor_notes_check "${MG_MGL_FX}/mg3812/anchors.mgl"
+         "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions-v3/manifest.json")
+set_tests_properties(backlog.cap_0180.mgl_anchor_notes_kept PROPERTIES PASS_REGULAR_EXPRESSION "mgl_anchor_notes_check: OK" TIMEOUT 300)
 # MG-3547: the functions that change, plan and check notes know the low tuning of the song. Written and compiled, not run.
 mg_test_program(mg_core_tests low_tuning_everywhere_check core_standalone/low_tuning_everywhere_check.cpp)
 target_link_libraries(low_tuning_everywhere_check PRIVATE mg_core)

@@ -212,6 +212,11 @@ std::map<std::string, Case> cases() {
     m["override.controller"] = {sweep("CC 74 = 20"), sweep("CC 1 = 20")};
     m["override.controller_from"] = {sweep("CC 74 = 20"), sweep("CC 74 = 30")};
     m["override.controller_to"] = {sweep("CC 74 = 20 TO 110"), sweep("CC 74 = 20")};
+    const auto anchored = [&](const std::string& anchor) { return P(S1 + "TRACK T { ENGINE bass_octave; ROLE LEAD; REGISTER C4..C6; IN S { ANCHOR " + anchor + " } }\n"); };  // MG-3812
+    m["override.anchor"] = {anchored("G4 AT BAR 1 LENGTH 1/4"), anchored("A4 AT BAR 1 LENGTH 1/4")};
+    m["override.anchor_at"] = {anchored("G4 AT BAR 1 BEAT 2 LENGTH 1/4"), anchored("G4 AT BAR 1 LENGTH 1/4")};
+    m["override.anchor_length"] = {anchored("G4 AT BAR 1 LENGTH 1/8"), anchored("G4 AT BAR 1 LENGTH 1/4")};
+    m["override.anchor_velocity"] = {anchored("G4 AT BAR 1 LENGTH 1/4 VELOCITY 110"), anchored("G4 AT BAR 1 LENGTH 1/4")};
     m["override.mute"] = {P(S1 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { MUTE } }\n"), P(S1 + kEngineTrack)};
     // patches
     m["patch.region"] = {P(S1 + patchTrack("NOTE C5 AT BAR 1 LENGTH 1/4")), P(S1 + "TRACK T { ROLE LEAD }\n")};

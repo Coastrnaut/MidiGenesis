@@ -23,6 +23,7 @@
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/melody_search.h"
 #include "midigenesis/generators/transition_generation.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/directives.h"
@@ -499,7 +500,7 @@ std::optional<Document> applyGenreDefaults(const Document& doc, std::vector<Diag
         const std::string p = idx("tracks", i);
         const SourceLocation at = tokenSpan(doc, p, t.loc);
         const bool hasMaterial = t.engine || t.theme ||
-                                 std::any_of(t.overrides.begin(), t.overrides.end(), [](const SectionOverride& o) { return o.engine || o.theme; }) ||
+                                 std::any_of(t.overrides.begin(), t.overrides.end(), [](const SectionOverride& o) { return o.engine || o.theme || !o.anchors.empty(); }) ||
                                  std::any_of(doc.patches.begin(), doc.patches.end(), [&](const PatchStmt& x) { return x.track == t.name; });
         if (!hasMaterial && !spec->strategy.empty()) {
             t.engine = spec->strategy;
@@ -642,7 +643,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         const TrackStmt& ts = doc.tracks[cell.track];
         const std::string tpath = idx("tracks", cell.track);
         if (!cell.engine.empty()) hasMaterial[cell.track] = true;
-        else if (!cell.theme.empty()) hasMaterial[cell.track] = true;
+        else if (!cell.theme.empty() || !cell.anchors.empty()) hasMaterial[cell.track] = true;
         if (cell.muted) continue;
         Cell out1;
         out1.track = cell.track;
@@ -985,6 +986,32 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                              std::to_string(changed.size()) + " strong-beat note(s) of its repeats moved to the chords (sound rules 1 repeated it unchanged)",
                          tpath, ts.loc, "make the theme as long as the harmony loop to keep every repeat as written, or compile with --sound-rules 1");
                 }
+        } else if (!cell.anchors.empty()) {
+            // MG-3812: a melody around the anchors of the plan. Later steps change its loudness only.
+            ++out.familyCounts.authoredCells;
+            gen::StrategyInput in;
+            in.ctx = ctx;
+            in.role = at.role;
+            in.startBar = tl.scoreBar(sec.startBar);
+            in.bars = sec.bars;
+            std::tie(in.low, in.high) = trackRange(ts);
+            std::vector<gen::search::MelodyAnchor> anchors;
+            for (const CellAnchor& n : cell.anchors) anchors.push_back({n.start, n.duration, n.pitch, n.velocity});
+            RandomStream stream = root.substream(cellKey(cell) + "/anchors");
+            const int maxLeap = ts.maxLeap.value_or(7);
+            const auto melody = gen::search::anchoredMelody(in, anchors, maxLeap, stream);
+            if (!melody.ok()) {
+                std::size_t k = 0;
+                while (k < ts.overrides.size() && ts.overrides[k].section != sec.name) ++k;
+                const std::string ap = tpath + "/overrides/" + std::to_string(k) + "/anchors/0";
+                error(ds, "mgl.compile.engine_failed", "anchors of track " + at.name + " in section " + sec.name + ": no melody joins them with steps of at most " +
+                                                           std::to_string(maxLeap) + " semitones: [" + melody.error().code + "] " + melody.error().message,
+                      ap, tokenSpan(doc, ap, ts.loc), "raise MAX_LEAP, widen REGISTER, or move the anchors closer together");
+                return fail();
+            }
+            out1.notes = melody.value();
+            for (Note& n : out1.notes) n.id = 0;
+            out1.origin = "anchored_melody";
         } else {
             continue;
         }

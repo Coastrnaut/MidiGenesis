@@ -576,7 +576,7 @@ public:
             for (std::size_t k = 0; k < ov->size(); ++k) {
                 const std::string op = at(at(p, "overrides"), k);
                 const Json& o = (*ov)[k];
-                if (!object(o, op, "override", {"controllers", "density", "engine", "mute", "params", "section", "theme", "variation"}, {"section"})) continue;
+                if (!object(o, op, "override", {"anchors", "controllers", "density", "engine", "mute", "params", "section", "theme", "variation"}, {"section"})) continue;
                 SectionOverride so;
                 if (auto v = identifier(o, "section", op)) so.section = *v;
                 so.engine = identifier(o, "engine", op);
@@ -597,6 +597,20 @@ public:
                         if (auto v = integer((*cs)[c], "from", cp)) curve.from = *v;
                         curve.to = integer((*cs)[c], "to", cp);
                         so.controllers.push_back(curve);
+                    }
+                if (const JsonArray* as = array(o, "anchors", op, true))  // MG-3812
+                    for (std::size_t n = 0; n < as->size(); ++n) {
+                        const std::string ap = at(at(op, "anchors"), n);
+                        const Json& item = (*as)[n];
+                        if (!object(item, ap, "anchor", {"at", "length", "pitch", "velocity"}, {"at", "length", "pitch"})) continue;
+                        AnchorStmt anchor;
+                        if (auto v = pitch(item, "pitch", ap)) anchor.pitch = *v;
+                        if (const Json* v = field(item, "at", ap))
+                            if (auto place = position(*v, at(ap, "at"))) anchor.at = *place;
+                        if (const Json* v = field(item, "length", ap))
+                            if (auto length = duration(*v, at(ap, "length"))) anchor.length = *length;
+                        anchor.velocity = integer(item, "velocity", ap);
+                        so.anchors.push_back(std::move(anchor));
                     }
                 t.overrides.push_back(std::move(so));
             }
@@ -1022,6 +1036,18 @@ Json toJson(const Document& d) {
                             cs.emplace_back(std::move(co));
                         }
                         oo["controllers"] = Json(std::move(cs));
+                    }
+                    if (!so.anchors.empty()) {  // MG-3812
+                        JsonArray as;
+                        for (const auto& anchor : so.anchors) {
+                            JsonObject item;
+                            item["pitch"] = Json(anchor.pitch);
+                            item["at"] = positionJson(anchor.at);
+                            item["length"] = Json(anchor.length.toString());
+                            if (anchor.velocity) item["velocity"] = Json(*anchor.velocity);
+                            as.emplace_back(std::move(item));
+                        }
+                        oo["anchors"] = Json(std::move(as));
                     }
                     ov.emplace_back(std::move(oo));
                 }

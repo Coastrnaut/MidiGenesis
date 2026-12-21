@@ -209,6 +209,14 @@ struct ControllerCurve {
     std::optional<int> to;
 };
 
+// MG-3812: a note that the melody of a section keeps.
+struct AnchorStmt {
+    std::string pitch;             // inside the range of the track
+    BeatPosition at;               // bar 1 = the first bar of the section
+    Duration length;
+    std::optional<int> velocity;   // 1..127; 96 without it
+};
+
 // MG-154 section-specific strategy of a track (applies only to `section`).
 struct SectionOverride {
     std::string section;
@@ -219,6 +227,7 @@ struct SectionOverride {
     bool mute = false;
     std::optional<std::string> theme;   // MG-617: THEME or PHRASE played in this section (replaces the track's material)
     std::vector<ControllerCurve> controllers;  // MG-1465: each controller at most once
+    std::vector<AnchorStmt> anchors;    // MG-3812: 1..64 notes that a melody made around them keeps (replaces the track's material)
 };
 
 struct TrackStmt {

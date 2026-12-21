@@ -179,6 +179,7 @@ backlog.cap_0180.ac02_expression_shapes_existing_notes	same test, same sources, 
 backlog.cap_0180.ac03_melody_keeps_anchor_notes	same test, same sources, runs in test-release	yes
 backlog.cap_0180.ac05_every_lead_engine_follows_chords	same test, same sources, runs in test-release	yes
 backlog.cap_0180.ac07_cantus_backtracking_shows_rejects	same test, same sources, runs in test-release	yes
+backlog.cap_0180.mgl_anchor_notes_kept	same test, same sources, runs in test-release	yes
 backlog.cap_0181.ac01_engine_seed_sensitivity_reported	same test, same sources, runs in test-release	yes
 backlog.cap_0181.ac02_verse_theme_restated_and_refit	same test, same sources, runs in test-release	yes
 backlog.cap_0181.ac04_independent_bass_differs_in_pitch_only	same test, same sources, runs in test-release	yes

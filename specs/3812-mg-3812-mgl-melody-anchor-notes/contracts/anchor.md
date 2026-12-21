@@ -22,6 +22,7 @@ The song holds, for each anchor, a note of the track with that start, length and
 | velocity outside 1 to 127 | `mgl.sem.range` | the anchor |
 | more than 64 anchors in a block | `mgl.sem.range` | the 65th anchor |
 | start or length is no whole number of ticks | `mgl.time.inexact` | the anchor |
+| beat outside its bar | `mgl.time.beat_out_of_bar` | the anchor |
 | overlaps another anchor | `mgl.sem.contradiction` | the later anchor |
 | ENGINE, THEME, PARAM, DENSITY, VARIATION or MUTE in the same block | `mgl.sem.contradiction` | the first anchor |
 | drum or percussion track; section with ENDING HIT | `mgl.sem.contradiction` | the first anchor |
