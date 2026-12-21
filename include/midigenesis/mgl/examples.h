@@ -32,7 +32,10 @@ struct ModelExample {
 // MG-1959 (STYLE in the statement order and one STYLE rule line, schema revision 8) trimmed in integ/batch-1220d so the composed
 // plan prompt v3 stays within its 13,600-byte budget (the STYLE line says only that it changes no note); replaced
 // 9514885827ad69351f8afe79078f54c280f3a12c81ae356b59c31a6f3dc99ea9 (the branch text, 8 bytes over the budget).
-inline constexpr const char* kModelReferenceSha256 = "8523eaa4f1088fa3c736dbe69e4154921a6103d810a4e1e2039a06d70dca6bc5";
+// MG-1424: the reference states schema revision 9 and its SHA-256 (rules unchanged; TUNING is in the full grammar page, not in the
+// prompt text); replaced
+// 8523eaa4f1088fa3c736dbe69e4154921a6103d810a4e1e2039a06d70dca6bc5 (schema revision 8 text).
+inline constexpr const char* kModelReferenceSha256 = "0754d6c2b61fcc17e33ab0293bfecca5a1f11c7388b01a9a018c877e38d37dce";
 
 const std::vector<ModelExample>& modelExamples();
 std::string modelReference();
