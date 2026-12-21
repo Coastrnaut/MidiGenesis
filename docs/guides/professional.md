@@ -987,6 +987,16 @@ branch, instrument, section, decision and a time window. Searching never changes
 
 Tested by `test_studio_history_search` and `core.workspace_history_search_standalone`.
 
+#### Make every version again
+
+`midigenesis studio song replay --input SONG --json` makes every version of a branch again from the plan kept with it
+and compares the notes. It names the first version that differs, with the part and the first event, and for each version
+its author, the model that answered and the build that saved it. A version without its own kept plan, for example a hand
+edit, is listed as not replayable. The command only reads. An exported song carries the same build data in
+`generation_settings.json`, and `midigenesis reproduce` checks the listed files of the export before it plays the song again.
+
+Tested by `backlog.mg_2609.ac01_history_replayed` and `backlog.mg_2609.ac01_first_difference_named`.
+
 #### Promote a candidate
 
 **Edit > Promote candidate...** takes a stored candidate either as a named alternative (a new branch you name) or
