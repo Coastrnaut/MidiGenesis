@@ -103,8 +103,9 @@ together equal the 60 points of T002; KPT/JAT ids unchanged.
 - [X] T017 [US2] Build; run the 4 shards at `-j 24`; sum their counts against T002 in EVD/census-counts.md; append the
   census rows to EVD/test-name-map.md and EVD/od-r8-15-rows.md in the same commit
   Done: census-counts.md (summed counts equal the old run).
-- [ ] T018 [US2] Planted mutations: integrity error, lost version, partial state in an atomic run, copy-differs; record
+- [X] T018 [US2] Planted mutations: integrity error, lost version, partial state in an atomic run, copy-differs; record
   in EVD/planted.md
+  Done 2026-12-20: 4 of 4 detected, after commit 506dc36046 repaired the lost-version check (it had compared an empty set).
 
 ## Phase 6: User Story 3 - Catalog sufficiency pool (P2)
 
