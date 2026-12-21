@@ -29,7 +29,7 @@
 
 ## Phase 5: Command and proof
 
-- [ ] T008 `mgl effects` with text and JSON in `src/cli/mgl_cli.cpp`; test `tests/cli/mgl_effects.cmake` (FR-009)
+- [ ] T008 `mgl effects` with text and JSON in `src/cli/mgl_cli.cpp`; tests `cli.mgl_effects_*` in `tests/mgl/CMakeLists.txt` (FR-009)
 - [ ] T009 Documentation in `docs/mgl/README.md`; interface index, honesty list and dropped-test list
 - [ ] T010 Build; run the seven tests, the MGL, CLI, tension, cadence, replay and corpus tests; record results here
 

@@ -16,7 +16,7 @@ loudness of a section that has an ENERGY.
 
 **Storage**: none; the song mark `mgl.sound_rules` gets the value `3`
 
-**Testing**: CTest `backlog.r8_366.ac02`, `.ac03`, `.ac04`, `.ac06`, `.ac07`, `.ac08`, `cli.mgl_effects`; the existing tension, cadence, directive, corpus and replay tests
+**Testing**: CTest `backlog.r8_366.ac02`, `.ac03`, `.ac04`, `.ac06`, `.ac07`, `.ac08`, `cli.mgl_effects_*`; the existing tension, cadence, directive, corpus and replay tests
 
 **Target Platform**: Windows x64 first; Linux and macOS as they are
 
@@ -53,7 +53,7 @@ include/midigenesis/analysis/import_estimate.h, src/analysis/import_estimate.cpp
 src/mgl/compiler.cpp, include/midigenesis/mgl/compiler.h, src/mgl/replay.cpp   sound rules 3 and their mark
 src/cli/mgl_cli.cpp                  `mgl effects`, `--sound-rules 3`
 src/cli/studio/studio_reproduce.cpp  a stored song is replayed with the rules of its mark
-tests/core_standalone/direction_effects_check.cpp, tests/cli/mgl_effects.cmake
+tests/core_standalone/direction_effects_check.cpp, tests/mgl/CMakeLists.txt
 docs/mgl/README.md
 ```
 
