@@ -44,7 +44,8 @@ and settings, and look for dialogs, the tour, contact and the song.
 1. **Given** a declined consent and a song made offline, **When** the studio is closed and opened again on that song,
    **Then** no window asks for a key or for consent, before or after the studio has been idle.
 2. **Given** the guided tour was offered and not taken before the restart, **When** the studio opens again with no song,
-   **Then** the tour is neither opened nor offered on the start screen; it stays available from the Help menu.
+   **Then** the tour is neither opened nor offered on the start screen; it stays available from the Help menu. The same holds when
+   the studio was closed with the tour open.
 3. **Given** the restart, **Then** the song has the same notes, tracks and name as before, and the same stored version.
 4. **Given** the restart, **Then** no provider is contacted and the AI status says offline.
 5. **Given** the restart, **When** the musician asks for AI again, **Then** consent is asked, because a decline is not a
@@ -79,6 +80,8 @@ the musician accepts.
 - The studio is closed while the consent question is open: nothing was granted, so the next start behaves as after a
   decline.
 - A key was stored earlier and the musician then declined: the key stays stored; the restart uses it for nothing.
+- The studio is closed while the guided tour is open: the tour counts as skipped, so it is not offered again. (Before this
+  feature nothing was recorded in this case, and the tour came back.)
 - The settings hold an unknown tour state: the tour is not offered (existing rule of MG-603).
 - Counts are compared per action, so an action that contacts something cannot be hidden by a quiet one.
 
@@ -87,7 +90,8 @@ the musician accepts.
 ### Functional Requirements
 
 - **FR-001**: After a declined consent, reopening the studio MUST open no key dialog and no consent dialog by itself.
-- **FR-002**: A guided tour that was offered once MUST NOT open or be offered again by itself after a restart.
+- **FR-002**: A guided tour that was offered once MUST NOT open or be offered again by itself after a restart. Closing the studio
+  while the tour is open MUST count as skipping it.
 - **FR-003**: The song that was open when the studio closed MUST reopen with the same content and stored version.
 - **FR-004**: A restart after a decline MUST contact no provider and MUST show the AI status as offline.
 - **FR-005**: A decline MUST NOT be stored as a permanent refusal: the next request for AI asks again.
