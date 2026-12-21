@@ -205,6 +205,7 @@ schema	mcp:evaluate.critique_support:in/facts/sections/*/name	data-only	mcp-args
 schema	mcp:evaluate.critique_support:in/facts/song	data-only	mcp-args	-
 schema	mcp:evaluate.critique_support:in/project_id	data-only	mcp-args	-
 schema	mcp:evaluate.critique_support:in/session_id	data-only	mcp-args	-
+schema	mcp:evaluate.critique_support:in/tool_results/*	data-only	mcp-args	-
 schema	mcp:evaluate.diagnose:in/candidate_id	data-only	mcp-args	-
 schema	mcp:evaluate.diagnose:in/metric	data-only	mcp-args	-
 schema	mcp:evaluate.diagnose:in/project_id	data-only	mcp-args	-

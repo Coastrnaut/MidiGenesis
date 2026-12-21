@@ -65,6 +65,12 @@ void typedAndLocated() {
     expect(set.keepChecked, "a plan that loads was checked");
     expect(std::any_of(set.list.begin(), set.list.end(), [](const auto& c) { return !c.hard && c.type == "lint" && !c.required.empty(); }),
            "a lint finding is soft");
+    Diagnostic warning;
+    warning.severity = Severity::Warning;
+    warning.code = "mgl.compile.no_effect";
+    Diagnostic problem = warning;
+    problem.severity = Severity::Error;
+    expect(!counterexampleOf(warning).hard && counterexampleOf(problem).hard, "a warning is soft, an error is hard");
     expect(counterexampleType("plan.kit.no_bass") == "rule" && counterexampleType("mgl.parse.unclosed_block") == "parse", "a planner rule and a parse problem");
 
     const auto open = planCounterexamples("MGL 1\nTEMPO 120\nSECTION A 4 BARS\nTRACK BASS { ENGINE bass_octave\n");
