@@ -12,6 +12,17 @@ bare-tonic keys; AC5 weight profiles shown"; AC-2 alias page generated and detec
 inspects the whole prompt-to-announcement for all attributes; AC-4 derived and neutral profiles with independent
 calibration examples; AC-5 a requested but unknown genre is named in the fallback notice.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: In which order are the field lines printed? → A: The existing order is kept (key, tempo, then the preset line); the new metre and length lines go between the tempo line and the preset line: key, tempo, metre, length, preset. No existing line moves.
+- Q: Do tempo words change every prompt reader? → A: No. Only `generate --prompt` reads them in this part (FR-005), so the brief compiler, analysis adherence, studio and lab outputs (and the frozen evidence that used them) stay byte-identical; extending the other readers is part of the follow-up.
+- Q: What does a song made without a prompt print? → A: Nothing new; the lines appear only with `--prompt`.
+- Q: Which words are tempo words? → A: slow: slow, slowly, laid-back, laid back, largo, adagio; fast: fast, quick, uptempo, up-tempo, upbeat, allegro, presto; moderate: moderate, mid-tempo, midtempo, medium tempo, moderato, andante. Whole words, any case.
+
 ## Scope split (cycle-time rule 7)
 
 The id is larger than one slot's 3 hours. This part covers the offline prompt reader on `midigenesis generate --prompt`:
@@ -61,7 +72,7 @@ A person types "a slow lofi hip hop beat". The song uses the slow end of the lof
    `prompt length: <s> seconds (stated "<text>"); made <bars> bars, <made> seconds` is printed; with no length, `notice:
    length not stated; using the form of preset <id> (<bars> bars)`.
 3. **Given** a full prompt "upbeat pop song in D minor at 3/4, 100 seconds", **Then** one test reads every announcement
-   line: preset, key, tempo, metre and length, in that order, before the `wrote` line.
+   line: key, tempo, metre, length and preset, in that order, before the `wrote` line.
 4. **Given** a prompt with an unknown genre word ("a shoegaze song in E"), **Then** the fallback notice names the unknown
    genre and its suggestion (AC-5).
 
@@ -91,7 +102,7 @@ A person types "a slow lofi hip hop beat". The song uses the slow end of the lof
 - **FR-002**: The tempo line names the word, the preset and its band; a tempo word not used because a tempo is stated is
   announced; other tempo words are named.
 - **FR-003**: The command prints one metre line and one length line for every prompt (stated or default), after the tempo
-  line and before the preset line's successors as listed in US2-AS3.
+  line and before the preset line.
 - **FR-004**: The key reader accepts a lowercase note letter with a joined accidental ('#', '♯', '♭', or "-flat"/"-sharp")
   after "in", "key" or "key of" as a bare-tonic major key; every key read before is read identically.
 - **FR-005**: The tempo words apply only to `generate --prompt` in this part; every other reader of prompts (the brief
