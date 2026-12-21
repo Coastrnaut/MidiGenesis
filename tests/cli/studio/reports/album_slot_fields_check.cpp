@@ -53,7 +53,7 @@ album::Album albumWithFields() {
     album::Album a;
     a.title = "Slots";
     a.bible.keys = {"C major"};
-    a.bible.motifs = {{"SIGNAL", "MOTIF C4 E4 G4 F4; RHYTHM 1/4 1/4 1/4 1/4"}, {"PAIR", "MOTIF C4 E4; RHYTHM 1/4 1/4"}};
+    a.bible.motifs = {{"SIGNAL", "MOTIF C5 E5 G5 F5; RHYTHM 1/4 1/4 1/4 1/4"}, {"PAIR", "MOTIF C4 E4; RHYTHM 1/4 1/4"}};
     album::Track t;
     t.id = "one";
     t.title = "One";
@@ -96,7 +96,12 @@ void fields() {
     EXPECT(album::checkSlotFields(a, {&fits})->outcome == "pass", "a fitting song passes");
 
     Composition low = fits;
-    for (Note& n : low.tracks[0].notes) n.pitch -= 36;
+    addTrack(low, "Bass", TrackRole::Bass);
+    Note deep;
+    deep.id = low.allocateId();
+    deep.duration = low.timeMap.ppq() * 32;
+    deep.pitch = 36;
+    low.tracks[1].notes.push_back(deep);
     onlyThisFails("brightness", a, low);
     Composition waltz = fits;
     waltz.timeMap.setMeter(20, 3, 4);
@@ -200,7 +205,12 @@ void command() {
     added.key = "C major";
     added.tempo = 120;
     Composition low = fittingSong();
-    for (Note& n : low.tracks[0].notes) n.pitch -= 36;
+    addTrack(low, "Bass", TrackRole::Bass);
+    Note deep;
+    deep.id = low.allocateId();
+    deep.duration = low.timeMap.ppq() * 32;
+    deep.pitch = 36;
+    low.tracks[1].notes.push_back(deep);
     const auto stored = albums.addTrack(token, added, ws::envelopeFromScore(low).value(), "song", ws::Actor::user());
     EXPECT(stored.ok(), "a song is added" + (stored.ok() ? std::string() : ": " + stored.error().message));
     if (!stored.ok()) return;

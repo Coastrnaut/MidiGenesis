@@ -74,7 +74,9 @@ Verdict judge(const std::string& measure, const std::string& recordText) {
         for (const Json& song : songs)
             for (const Json& hook : song["realised"]["hooks"].asArray()) {
                 const auto [at, added] = firstSong.emplace(hook.asString(), song["id"].asString());
-                if (!added && at->second != song["id"].asString()) where.push_back(at->second + "=" + song["id"].asString());
+                const std::string pair = at->second + "=" + song["id"].asString();
+                // Two songs can share several hooks; the pair is named once.
+                if (!added && at->second != song["id"].asString() && std::find(where.begin(), where.end(), pair) == where.end()) where.push_back(pair);
             }
     } else {
         std::set<int> palette;
