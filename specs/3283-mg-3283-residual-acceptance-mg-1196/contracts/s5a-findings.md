@@ -7,5 +7,7 @@ A finding is accepted when all hold:
 - facts: `facts` is a non-empty array of strings, every one an id of `sent`;
 - uncertainty: non-empty string `uncertainty`, or number `confidence` in [0, 1].
 
-`studio critique s5a` result, added keys: `facts_text` (string, criticFactsText of the facts, whenever the facts were measured),
+`studio critique s5a` result, added keys: `facts_text` (string, criticFactsText of the facts, in the dry run, success, provider-failure and not-JSON results),
 `accepted_findings` (integer) and `rejected_findings` ([{index, reasons: [string]}]) when the reply is one JSON object.
+
+When some findings are rejected, one warning names their count.

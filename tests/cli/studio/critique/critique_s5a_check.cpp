@@ -297,6 +297,24 @@ int modeS5a(const fs::path& dir, const fs::path& scratch) {
         EXPECT(h["segment"].asString().find("new segment") != std::string::npos, "new-segment note");
     }
     EXPECT(ok.result()["findings"].asInt() == 1 && ok.result()["sent"].asBool(), "summary");
+    // MG-3283: the facts sent are printed; a finding in the frozen form (no bar, no uncertainty) is not presented as advice.
+    EXPECT(ok.result()["facts_text"].asString() == mg::orch::criticFactsText(mg::orch::s5aFactsOfPlan(readFile(songPath), 1)) &&
+               !ok.result()["facts_text"].asString().empty(),
+           "facts_text is the facts command's text");
+    EXPECT(ok.result()["accepted_findings"].asInt(-1) == 0 && ok.result()["rejected_findings"].size() == 1 &&
+               ok.result()["rejected_findings"].asArray()[0]["reasons"].dump() == R"(["no bar or note","no uncertainty"])",
+           "frozen-form finding rejected with its reasons " + ok.result().dump());
+    {
+        // A located, grounded finding is accepted; a planted one citing a fact this run did not send is rejected.
+        sd->replies.push_back(reply(R"({"findings":[{"facts":["F1"],"bar":2,"problem":"p","change":"c","uncertainty":"low"},)"
+                                    R"({"facts":["F99"],"bar":2,"problem":"p","change":"c","uncertainty":"low"}]})"));
+        auto located = runStudio({"studio", "critique", "s5a", "--song", song, "--out", outDir()}, host);
+        EXPECT(located.code == 0 && located.result()["accepted_findings"].asInt(-1) == 1 && located.result()["rejected_findings"].size() == 1 &&
+                   located.result()["rejected_findings"].asArray()[0]["reasons"].dump() == R"(["unknown fact F99"])",
+               "located finding accepted, unknown fact rejected " + describe(located));
+        EXPECT(sd->calls.size() == 2, "one more call, no resend");
+        sd->calls.pop_back();
+    }
     EXPECT(ok.result()["redacted"].isBool() && !ok.result()["redacted"].asBool() && ok.result()["request_sha256"].asString() == kRequestSha,
            "summary: not redacted, request hash");
     // The privacy filter changed the text: recorded in the result, in hashes.json and as a warning.

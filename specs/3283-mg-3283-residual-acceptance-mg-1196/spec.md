@@ -27,7 +27,7 @@ and is not changed; the check is done by MidiGenesis on the reply.
 ### Session 2026-12-21
 
 - Q: Does the check change what is sent or the frozen S5a text? → A: No; it reads the reply only, after it is written with its hash (research owns the prompt; a prompt asking for bars and uncertainty is a research ruling, reported as an open point).
-- Q: Where does facts_text appear? → A: in every s5a result that measured facts, success or refusal after the facts step, so the person always sees what was or would be sent.
+- Q: Where does facts_text appear? → A: in every result object the run returns after the facts are measured: the dry run, a success, a provider failure and a reply that is not JSON; a refusal before sending returns only its error.
 - Q: What counts as a cited bar in free text? → A: the word "bar" or "bars" (any letter case) followed by optional spaces and a number of at least 1, in the problem or change text.
 - Q: Does an AC-1 real LM Studio run belong to this id? → A: No; the loopback request path is proved by cli.studio_critique_s5a_loopback against a loopback stand-in server; a run on the owner's LM Studio is reported as an owner step, not done here.
 
@@ -70,7 +70,7 @@ fact; no uncertainty) gives exactly one accepted finding and four rejected ones 
 - A finding may fail several rules; every reason is listed, in the order location, fact, uncertainty.
 - A reply that is not one JSON object keeps the existing studio.critique.reply_not_json refusal; no check is made.
 - The frozen S5a prompt does not ask for a bar or an uncertainty, so a reply that follows it exactly has its findings
-  rejected; the result says so rather than presenting them (recorded as an open point for research).
+  rejected; the result says so rather than presenting them (a warning names the count; recorded as an open point for research).
 
 ## Requirements *(mandatory)*
 
