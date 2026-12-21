@@ -47,11 +47,10 @@ std::string shortLabel(const std::string& s) {
 Result<RecoveryTake> lastApprovedTake(ws::WorkspaceService& service, const ws::Snapshot& head) {
     auto promoted = promotedVersions(service);
     if (!promoted.ok()) return promoted.error();
-    auto versions = service.history(head.branch.id.str(), kRecoveryTakeSearch + 1);
+    auto versions = service.history(head.branch.id.str(), kRecoveryTakeSearch);
     if (!versions.ok()) return versions.error();
     RecoveryTake out;
-    out.searchedAll = versions->size() <= kRecoveryTakeSearch;
-    if (!out.searchedAll) versions->resize(kRecoveryTakeSearch);
+    out.searchedAll = versions->empty() || versions->back().record.parents.empty();
     for (const auto& v : versions.value()) {
         if (!promoted->contains(v.record.id)) {
             auto meta = service.revisionMetadata(v.record.id.str());
