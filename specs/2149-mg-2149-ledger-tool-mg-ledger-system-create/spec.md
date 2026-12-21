@@ -97,7 +97,7 @@ A researcher writes a status such as `done (partial)` or `Done`. The check fails
   lower-case hex digits with at least one letter and one digit).
 - **FR-004**: A pointer MUST fail when it starts with `/` or with one letter and a colon (`absolute`; a web address is not), holds a backslash
   (`written with a backslash`), has a `..` segment (`outside the repository`) or names line 0 (`line 0`).
-- **FR-005**: The check MUST print one evidence line before its result:
+- **FR-005**: When it passes, the check MUST print one evidence line directly before its OK line:
   `research ledger evidence: <n> entries, <p> with a pointer (<f> paths, <c> commits), <t> text only`.
 - **FR-006**: CTest `backlog.cap_0517.ac01_add_checker_research_ledger` MUST run the planted cases of the command
   (`--self-test`) and pass only when every planted case gives its expected output; it MUST NOT read
