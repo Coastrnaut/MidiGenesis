@@ -8,23 +8,24 @@
 
 ## Clarity
 
-- [ ] CHK001 Is it stated when a session counts as interrupted? [Clarity, Spec FR-001, Assumptions]
-- [ ] CHK002 Is an unfinished draft defined? [Clarity, Spec FR-002]
-- [ ] CHK003 Are all labels of a step separate fields? [Clarity, Spec FR-003]
-- [ ] CHK004 Is a duplicate defined so that an unsent request cannot be one? [Clarity, Spec FR-004, Edge Cases]
-- [ ] CHK005 Is the place to go on defined for several unfinished steps? [Clarity, Spec FR-005]
+- [x] CHK001 Is it stated when a session counts as interrupted? [Clarity, Spec FR-001, Assumptions]
+- [x] CHK002 Is an unfinished draft defined? [Clarity, Spec FR-002]
+- [x] CHK003 Are all labels of a step separate fields? [Clarity, Spec FR-003]
+- [x] CHK004 Is a duplicate defined so that an unsent request cannot be one? [Clarity, Spec FR-004, Edge Cases]
+- [x] CHK005 Is the place to go on defined for several unfinished steps? [Clarity, Spec FR-005]
 
 ## Coverage
 
-- [ ] CHK006 Are a running session, a closed one and an interrupted one covered? [Coverage, Spec US1]
-- [ ] CHK007 Is it stated that a finished loop is not recovery? [Coverage, Spec FR-006]
-- [ ] CHK008 Is the existing behaviour named that only gets a check? [Coverage, Spec FR-009]
+- [x] CHK006 Are a running session, a closed one and an interrupted one covered? [Coverage, Spec US1]
+- [x] CHK007 Is it stated that a finished loop is not recovery? [Coverage, Spec FR-006]
+- [x] CHK008 Is the existing behaviour named that only gets a check? [Coverage, Spec FR-009]
 
 ## Safety and privacy
 
-- [ ] CHK009 Is "nothing sent, written or decided" required? [Safety, Spec FR-007]
-- [ ] CHK010 Is it stated that request and answer text is not shown? [Privacy, Spec FR-007]
+- [x] CHK009 Is "nothing sent, written or decided" required? [Safety, Spec FR-007]
+- [x] CHK010 Is it stated that request and answer text is not shown? [Privacy, Spec FR-007]
 
 ## Notes
 
 - `/speckit-implement` reads the state of this list and does not change it.
+- Reviewed 2026-12-21 against spec, plan and contracts/run-trace.md: 10 of 10 met.
