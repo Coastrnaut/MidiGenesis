@@ -112,9 +112,8 @@ A record file that cannot be read is named to the person. The other records stil
 - **FR-001**: Before a batch is sent, its record MUST be kept in the folder of the open song, and it MUST be updated after
   the answer and after the results. Without a writable song folder nothing is sent.
 - **FR-002**: A record MUST hold: its own name, the time it was made, the state, the provider's name of the batch, the
-  provider address, the model, and for each request its name, its
-  fingerprint, its highest amounts and whether a structured answer was asked for. It MUST NOT hold request text, answer
-  text, a key or a file path.
+  provider address, the model, and for each request its name, its fingerprint, its highest amounts and whether a structured
+  answer was asked for. It MUST NOT hold request text, answer text, a key or a file path.
 - **FR-003**: Opening a song MUST read its records without contacting anything and without sending anything.
 - **FR-004**: A record in the state "submitted" MUST become an open batch again, with the amounts of the record. It counts
   against every limit for batches and for normal requests until its results are booked.
@@ -152,8 +151,8 @@ A record file that cannot be read is named to the person. The other records stil
 - **SC-002**: Opening a song with records leads to 0 connections in every tested state.
 - **SC-003**: The amounts an open batch counts for are the same before and after the restart, to the last digit.
 - **SC-004**: No record contains a word of the planted request text, answer text or key.
-- **SC-005**: Two planted faults (a restart that drops the batch; a saved record that is sent at opening) each make the
-  test of that point fail.
+- **SC-005**: Three planted faults (a restart that drops the batch; a resumed batch that is submitted again; a saved record
+  that is sent at opening) each make the test of that point fail.
 
 ## Assumptions
 

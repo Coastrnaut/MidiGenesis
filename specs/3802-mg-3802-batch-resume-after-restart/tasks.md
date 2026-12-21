@@ -34,7 +34,7 @@ description: "Task list for MG-3802"
 **Independent Test**: `backlog.cap_0044.ac10_batch_resumes_without_resend`
 
 - [ ] T005 [US1] Write the AC-1 slots in `tests/gui/test_batch_resume.cpp`: scenarios 1 to 6, one submission in total, equal
-  amounts, no planted text in the files
+  amounts, no planted text in the files, and no batch record in a portable archive (FR-011)
 - [ ] T006 [US1] Add `resume` for submitted records, and the check of an answer without its request, in
   `src/ai/provider/batch_send.cpp` (FR-003, FR-004, FR-005)
 - [ ] T007 [US1] Let the window follow the song in `src/gui/provider_studio.h`, `src/gui/provider_studio.cpp` and

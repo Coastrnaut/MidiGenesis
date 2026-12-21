@@ -37,8 +37,8 @@ batch, a saved one becomes uncertain. The provider window follows the song that 
 | I Native toolchains | Pass: C++ and CMake only |
 | II Offline, deterministic core | Pass: the store and the sender have no network; opening a song contacts nothing |
 | III Optional integrations | Pass: consent, key, limits and address are checked again before results are read |
-| IV Musical data and workspace | Pass: no table, version or migration of the song database changes |
-| V Honest verification | Pass: a stand-in is named as such; both points have a planted fault |
+| IV Verified MIDI correctness | Not touched: no music, table, version or migration of the song database changes |
+| V Honest verification | Pass: a stand-in is named as such; both points have planted faults |
 | VII Provenance and privacy | Pass: records hold names, hashes and amounts, never text, keys or paths |
 
 After Phase 1: unchanged.
