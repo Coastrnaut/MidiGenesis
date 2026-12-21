@@ -31,7 +31,7 @@ int tones(const audio::Buffer& b) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_sound_cues_check) {
     Composition c;
     Track lead;
     lead.id = c.allocateId();
