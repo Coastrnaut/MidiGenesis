@@ -17,6 +17,18 @@ are not the same: Undo steps back and offers Redo; Restore version copies any ea
 The Edit menu names both, but only Undo has keys, so the keyboard reference does not list Restore version, and nothing in
 the menu says how they differ.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run; reversible lead defaults.
+
+- Q: Are Undo and Redo renamed? → A: No. The platform names are kept; Restore version gets its missing keys.
+- Q: Which keys does Restore version get? → A: Ctrl+Alt+R, beside Ctrl+Alt+B (Switch branch) and Ctrl+Alt+H (Search
+  history).
+- Q: Does Restore version ask before it changes anything? → A: Yes, as today: choose the version, read the summary, confirm.
+- Q: Where is the one-line description shown? → A: In the status bar and the tooltip of the menu entry.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Tell the two actions apart (Priority: P1)
@@ -66,7 +78,7 @@ A musician gets the version before the last change back with either action, by k
 
 - **FR-001**: Undo and Restore version MUST have different names in the menu, in the command palette and in the keyboard
   reference.
-- **FR-002**: Restore version MUST have its own keys, used by no other command of the studio, and opening it by keys MUST
+- **FR-002**: Restore version MUST have its own keys (Ctrl+Alt+R), used by no other command of the studio, and opening it by keys MUST
   show the same version list as the menu.
 - **FR-003**: Undo, Redo and Restore version MUST each have a different one-line description that says what happens to the
   versions.
