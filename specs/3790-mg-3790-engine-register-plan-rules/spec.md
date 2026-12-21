@@ -19,6 +19,14 @@ recovery is distinct. AC-2: split into K3 spec and K4 plan, with the 7 plan rule
 
 ## Clarifications
 
+### Session 2026-12-21 (autonomous defaults, reversible)
+
+- Q: Does compiling now refuse a register that does not fit? → A: No. The replacement by another engine stays, with its warning; only validation refuses.
+- Q: Is the spec step added to the studio's plan request? → A: No. It would double the paid requests of each song; it is offered as prompts and checks on the command line first.
+- Q: Which engines may a spec use? → A: Any engine of the catalogue that is not on the avoid list and accepts the role; there is no shortlist per genre in the product.
+- Q: Which statements does rule 6 forbid? → A: FOLLOW, VARIATION, DEVELOPMENT and ENERGY ... TO, as the plan prompt of today. The text says that contrast comes from rule 5, not that the statements do nothing.
+- Q: How exact must a register be? → A: The plan's register is the one of the spec, to the semitone.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Know before compiling that a register does not fit (Priority: P1)
