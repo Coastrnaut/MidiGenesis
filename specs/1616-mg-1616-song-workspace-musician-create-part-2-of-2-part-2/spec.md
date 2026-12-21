@@ -34,7 +34,7 @@ Autonomous run; reversible lead defaults.
   size and position) in the directory and both sizes in the local header, each 32-bit field set to "see the large
   record"; the entry declares format version 4.5. Simple and valid under APPNOTE 4.5.3.
 - Q: What does the real over-4-GiB test do on a machine without the disk space? → A: It runs only in the `full` set and
-  reports a skip (passes with the word "skipped") when under 6 GiB is free in the temporary folder.
+  reports a skip (passes with the word "skipped") when under 8 GiB is free in the temporary folder.
 - Q: Is "the threshold" an option of the product? → A: No. It is a test-only parameter of the writer with the default
   4 GiB - 1; no command, setting or file exposes it.
 
@@ -48,7 +48,8 @@ list it, and MidiGenesis reads every entry back with the same bytes.
 **Why this priority**: Without it a large workspace cannot be exported at all (today: "the archive would exceed 4 GiB").
 
 **Independent Test**: `core.archive_container_zip64` (planted: the large-archive threshold is lowered for the test so
-the large-archive records are written for small files; plus one real archive over 4 GiB in the `full` test set).
+the large-archive records are written for small files) and `core.archive_container_zip64_large` (one real 4.2 GiB
+archive, `full` test set).
 
 **Acceptance Scenarios**:
 
@@ -57,7 +58,7 @@ the large-archive records are written for small files; plus one real archive ove
 2. **Given** an archive under the threshold, **When** it is written, **Then** its bytes are identical to what the
    current writer produces (no large-archive records).
 3. **Given** a damaged large-archive record (the pointer to it is wrong, or its sizes disagree with the entry), **When**
-   it is read, **Then** it is refused as a malformed archive and nothing is extracted.
+   it is read, **Then** it is refused as a malformed archive (`ws.archive.format`) and nothing is extracted.
 
 ### Edge Cases
 
@@ -98,5 +99,6 @@ the large-archive records are written for small files; plus one real archive ove
 
 ## Assumptions
 
-- The real over-4-GiB test needs about 4.1 GiB of temporary disk and runs only in the `full` set.
+- The real over-4-GiB test needs about 6.3 GiB of temporary disk (a 2.1 GiB source and the 4.2 GiB archive) and runs
+  only in the `full` set.
 - The format follows PKWARE APPNOTE 4.3.14-4.3.15 and 4.5.3.
