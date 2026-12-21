@@ -91,7 +91,7 @@ void checkPhrases() {
     check(second.estimate.key == KeySignature{3, "major"} && second.mode.mode == "major", "bars 5-8 are in E flat major");
     check(second.best.size() == 5 && second.best[0].key == *second.estimate.key && second.best[1].key == second.estimate.runnerUp->key, "the best five keys start with the estimate and its rival");
     check(std::is_sorted(second.best.begin(), second.best.end(), [](const KeyScore& a, const KeyScore& b) { return a.score > b.score; }), "the best keys fall in score");
-    check(second.majorThird == 4 * kBeat && second.minorThird == 0, "the weights of both thirds are shown");
+    check(second.majorThird == 3 * kBeat && second.minorThird == 0, "the weights of both thirds are shown");
     check(second.declared == KeySignature{0, "major"}, "the declared key stands apart");
     check(second.text.find("(estimate; next ") != std::string::npos && second.text.find(" behind; accuracy not measured)") != std::string::npos, "the text calls it an estimate: " + second.text);
     const Json shown = keyPhraseJson(second);

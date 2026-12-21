@@ -1,0 +1,32 @@
+augmented shipped/kk/duration: C major or E major or Ab major (tie) score=0.407178535 margin=0.000000000
+augmented shipped/kk/count: C major or E major or Ab major (tie) score=0.407178535 margin=0.000000000
+augmented shipped/temperley/duration: C# minor or F minor or A minor (tie) score=0.550104711 margin=0.000000000
+augmented shipped/temperley/count: C# minor or F minor or A minor (tie) score=0.550104711 margin=0.000000000
+augmented notes_only/kk/duration: C major or E major or Ab major (tie) score=0.407178535 margin=0.000000000
+augmented notes_only/kk/count: C major or E major or Ab major (tie) score=0.407178535 margin=0.000000000
+augmented notes_only/temperley/duration: C# minor or F minor or A minor (tie) score=0.550104711 margin=0.000000000
+augmented notes_only/temperley/count: C# minor or F minor or A minor (tie) score=0.550104711 margin=0.000000000
+minor_with_bass shipped/kk/duration: A major score=0.766288604 margin=0.066537293
+minor_with_bass shipped/kk/count: A major score=0.833058428 margin=0.040596839
+minor_with_bass shipped/temperley/duration: A minor score=0.640462112 margin=0.049987287
+minor_with_bass shipped/temperley/count: A minor score=0.702079917 margin=0.068635104
+minor_with_bass notes_only/kk/duration: A major score=0.801515144 margin=0.067886828
+minor_with_bass notes_only/kk/count: A major score=0.834897000 margin=0.023963586
+minor_with_bass notes_only/temperley/duration: A minor score=0.672102646 margin=0.057691214
+minor_with_bass notes_only/temperley/count: A minor score=0.705597961 margin=0.073627613
+silent shipped/kk/duration: undefined empty
+silent shipped/kk/count: undefined empty
+silent shipped/temperley/duration: undefined empty
+silent shipped/temperley/count: undefined empty
+silent notes_only/kk/duration: undefined empty
+silent notes_only/kk/count: undefined empty
+silent notes_only/temperley/duration: undefined empty
+silent notes_only/temperley/count: undefined empty
+two_keys shipped/kk/duration: G minor score=0.741612964 margin=0.051175530
+two_keys shipped/kk/count: G minor score=0.741612964 margin=0.051175530
+two_keys shipped/temperley/duration: Eb major score=0.748346924 margin=0.253676923
+two_keys shipped/temperley/count: Eb major score=0.748346924 margin=0.253676923
+two_keys notes_only/kk/duration: C minor score=0.728631183 margin=0.020063930
+two_keys notes_only/kk/count: C minor score=0.728631183 margin=0.020063930
+two_keys notes_only/temperley/duration: Eb major score=0.730139440 margin=0.175233465
+two_keys notes_only/temperley/count: Eb major score=0.730139440 margin=0.175233465
