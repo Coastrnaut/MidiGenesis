@@ -5,7 +5,8 @@
 // Scanned: .cpp and .h files under the folders of kFolders. sqrt is exact everywhere, so only src/generators/ and
 // src/orchestration/specialists/ must send it through mg::pmath. Comments and string literals are
 // ignored. A direct call is one of the names followed by optional spaces and `(`, where the name is not part of a
-// longer identifier or a member access (`x.log(`) and is not qualified by `pmath::`.
+// longer identifier or a member access (`x.log(`), is not qualified by `pmath::` and does not follow a type name
+// (`DecisionLog log(store)` declares a variable).
 // Defects (`DEFECT <file>:<line> direct <name>( call; use mg::pmath::<name>`, exit 1); exit 2 for an unreadable file.
 #include <cctype>
 #include <iostream>
@@ -82,6 +83,16 @@ void scanLine(const std::string& line, const std::string& rel, int lineNo, Repor
             if (after < line.size() && identChar(line[after])) continue;
             while (after < line.size() && (line[after] == ' ' || line[after] == '\t')) ++after;
             if (after >= line.size() || line[after] != '(') continue;
+            {  // MG-3786: `Type log(args)` declares a variable named like a function; it calls nothing
+                std::size_t w = at;
+                while (w > 0 && (line[w - 1] == ' ' || line[w - 1] == '\t')) --w;
+                std::size_t s = w;
+                while (s > 0 && identChar(line[s - 1])) --s;
+                const std::string word = line.substr(s, w - s);
+                if (w < at && !word.empty() && !std::isdigit(static_cast<unsigned char>(word[0])) && word != "return" && word != "else" &&
+                    word != "case" && word != "throw" && word != "co_return" && word != "co_yield" && word != "and" && word != "or" && word != "not")
+                    continue;
+            }
             if (at >= 2 && line.compare(at - 2, 2, "::") == 0) {
                 std::size_t q = at - 2;
                 while (q > 0 && identChar(line[q - 1])) --q;
@@ -151,6 +162,10 @@ void selfTest(Cases& c, const Context&) {
     for (const char* folder : {"src/mgl/", "src/composer/", "src/evolution/", "src/midi/", "src/theory/"}) {
         const auto o = runTree(std::string(folder) + "a.cpp", "auto a = std::sqrt(x);\nauto b = std::log(x);\n");
         c.expect(std::string("folder-") + folder, o.exit == kExitDefects && o.contains("a.cpp:2 direct log( call") && !o.contains("sqrt"));
+    }
+    {
+        const auto o = runTree("src/composer/d.cpp", "orch::DecisionLog log(store, ids, now);\nreturn log(x);\n");
+        c.expect("declaration-is-no-call", o.exit == kExitDefects && o.contains("d.cpp:2 direct log( call") && !o.contains("d.cpp:1"));
     }
     {
         const auto o = runTree("src/core/other.cpp", "auto a = std::sin(x);\n");
