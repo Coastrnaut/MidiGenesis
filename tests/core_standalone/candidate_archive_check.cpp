@@ -90,7 +90,8 @@ MG_TEST_MAIN(candidate_archive_check) {
     b2.push_back(b.back() + 2);
     std::vector<std::string> h;
     int at = 0;
-    for (const auto* l : {&a, &a2, &b, &b2, &c, &d}) {
+    const std::vector<const std::vector<int>*> lines{&a, &a2, &b, &b2, &c, &d};
+    for (const auto* l : lines) {
         auto r = store(song, ids, *l, at++);
         CHECK(r.ok());
         h.push_back(r.value());
