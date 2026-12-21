@@ -17,6 +17,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/archive_check.h"
 #include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/archive_renders.h"
 #include "midigenesis/workspace/schema.h"
@@ -158,6 +159,8 @@ std::string archiveManifestToJson(const ArchiveManifest& m) {
         assets.push(o);
     }
     j["assets"] = assets;
+    if (!m.writtenBy.isNull()) j["writtenBy"] = m.writtenBy;
+    if (!m.takes.isNull()) j["takes"] = m.takes;
     return j.dump(2) + "\n";
 }
 
@@ -168,7 +171,15 @@ Result<ArchiveManifest> archiveManifestFromJson(std::string_view text) {
     auto j = Json::parse(text);
     if (!j.ok() || !j.value().isObject()) return bad("is not a JSON object");
     const Json& o = j.value();
-    if (!o["schema"].isString() || o["schema"].asString() != kArchiveManifestSchema) return bad("has an unknown schema");
+    const std::string format = o["schema"].isString() ? o["schema"].asString() : std::string();
+    if (format != kArchiveManifestSchema) {
+        // MG-2645: too new is not the same as damaged.
+        const std::string known = kArchiveManifestSchema, family = known.substr(0, known.find('/') + 1);
+        const std::string number = format.rfind(family, 0) == 0 ? format.substr(family.size()) : std::string();
+        if (number.empty() || number.size() > 9 || number.find_first_not_of("0123456789") != std::string::npos) return bad("has an unknown schema");
+        return R::fail("ws.archive.version", "the archive has format " + number + "; this program reads format " + known.substr(family.size()) +
+                                                 "; a newer MidiGenesis is needed");
+    }
     if (!o["archiveId"].isString() || !o["createdAt"].isString() || !o["workspaceId"].isString() || !o["schemaVersion"].isInt() ||
         !o["transcripts"].isString() || !o["entries"].isArray() || !o["assets"].isArray())
         return bad("is incomplete");
@@ -209,6 +220,8 @@ Result<ArchiveManifest> archiveManifestFromJson(std::string_view text) {
     for (const auto& e : m.entries)
         if (e.name.rfind(kArchiveAssetPrefix, 0) == 0) ++assetEntries;
     if (assetEntries != m.assets.size()) return bad("has asset files without licence statements");
+    m.writtenBy = o["writtenBy"];
+    m.takes = o["takes"];
     return m;
 }
 
@@ -271,12 +284,15 @@ Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::
             }
             target = assetDir / pathFromUtf8(e.name.substr(std::string(kArchiveAssetPrefix).size()));
         }
-        if (auto s = extractContainerEntry(archive, e, pathToUtf8(target)); !s.ok()) return s.error();
+        if (auto s = extractContainerEntry(archive, e, pathToUtf8(target)); !s.ok()) {
+            if (s.error().code == "ws.archive.crc") return R::fail("ws.archive.crc", "the file " + e.name + " in the archive does not match its checksum");
+            return s.error();
+        }
         auto hashed = sha256File(pathToUtf8(target));
         if (!hashed.ok()) return R::fail("ws.archive.io", "an extracted file cannot be read");
         const auto* rec = listed[e.name];
         if (hashed.value().first != rec->sha256 || hashed.value().second != rec->bytes)
-            return R::fail("ws.archive.hash", "an archive entry does not match the size or hash in its manifest");
+            return R::fail("ws.archive.hash", "the file " + e.name + " in the archive does not match the size or checksum in the list of contents");
     }
     auto snapshot = verifyBackupFolder(pathToUtf8(backupDir), open);
     if (!snapshot.ok()) return snapshot.error();
@@ -405,7 +421,9 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
             sources.push_back({f.name, {}, std::move(f.bytes)});
         }
         renderedHeads = renders.renderedHeads;
+        m.takes = renders.takes;  // MG-2645
     }
+    m.writtenBy = archiveOrigin();  // MG-2645
     std::sort(m.entries.begin(), m.entries.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
     sources.insert(sources.begin(), ContainerSource{kArchiveManifestEntry, {}, archiveManifestToJson(m)});
     if (auto s = writeContainer(pathToUtf8(partial), sources); !s.ok()) return s.error();

@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -77,10 +78,13 @@ struct ArchiveManifest {
     ArchiveTranscripts transcripts = ArchiveTranscripts::Excluded;
     std::vector<ArchiveEntryRecord> entries;  // every entry except mgarchive.json, sorted by name
     std::vector<std::pair<std::string, std::string>> assets;  // (name, licence), sorted by name
+    // MG-2645, null when the archive does not have them: who wrote it ({"system", "toolchain"}) and what each take file carries,
+    // changes or leaves out (archive_check.h). Programs from before MG-2645 pass over them.
+    Json writtenBy, takes;
     bool operator==(const ArchiveManifest&) const = default;
 };
 std::string archiveManifestToJson(const ArchiveManifest& m);
-Result<ArchiveManifest> archiveManifestFromJson(std::string_view text);  // ws.archive.manifest
+Result<ArchiveManifest> archiveManifestFromJson(std::string_view text);  // ws.archive.manifest, ws.archive.version
 
 struct ArchiveRequest {
     std::string target;  // ends with .mgarchive; must not exist unless `replace`; its folder must exist
