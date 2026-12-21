@@ -5,6 +5,7 @@
 
 #include "canonjson.h"
 #include "cli.h"
+#include "coverage.h"
 #include "experiments.h"
 #include "pyfmt.h"
 #include "refusals.h"
@@ -575,6 +576,9 @@ Json bundleWrite(const fs::path& run, const fs::path& out) {
     man["files"] = rows;
     man["content_root"] = Json(partRoot(rows.asArray(), "content"));
     man["environment_root"] = Json(partRoot(rows.asArray(), "environment"));
+    const auto summary = readJson(run / "summary.json");  // MG-3811: which entries the run skipped, and why
+    const bool partial = summary && coverage::has(*summary);
+    if (partial) man["coverage"] = (*summary)["coverage"];
     entries["bundle-manifest.json"] = dumps(man, Form::Pretty);
     ZipEntries zipped;
     for (const auto& n : sortedNames(entries)) zipped.emplace_back(n, entries[n]);
@@ -590,6 +594,7 @@ Json bundleWrite(const fs::path& run, const fs::path& out) {
     r["files"] = Json(static_cast<std::int64_t>(rows.asArray().size()));
     r["content_root"] = man["content_root"];
     r["environment_root"] = man["environment_root"];
+    if (partial) r["coverage"] = man["coverage"];
     return r;
 }
 

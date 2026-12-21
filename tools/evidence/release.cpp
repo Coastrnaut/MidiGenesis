@@ -14,6 +14,7 @@
 #include "canonjson.h"
 #include "claims.h"
 #include "cli.h"
+#include "coverage.h"
 #include "experiments.h"
 #include "files.h"
 #include "licences.h"
@@ -397,6 +398,7 @@ Json releaseRows(const fs::path& root, const Json& reg, const Json& summary, con
         const auto it = mp.find(k);
         return it == mp.end() ? Json::object() : it->second;
     };
+    const std::set<std::string> skipped = coverage::skippedIds(summary);
     Json rows = Json::array();
     for (const auto& e : listOf(at(reg, "entries")).asArray()) {
         const std::string eid = pyStr(at(e, "id"));
@@ -427,6 +429,10 @@ Json releaseRows(const fs::path& root, const Json& reg, const Json& summary, con
         row["adjusted_p"] = at(get(fam, eid), "adjusted_p");
         row["round_adjusted_p"] = at(get(level, eid), "adjusted_p");
         row["outcome"] = result != "not_run" || pyTruthy(at(r, "outcome")) ? at(r, "outcome") : Json();
+        if (skipped.count(eid)) {  // MG-3811: an older committed result is not this run's
+            for (const char* k : {"p_raw", "adjusted_p", "round_adjusted_p", "outcome"}) row[k] = Json();
+            reason = Json(coverage::reasonOf(summary, eid));
+        }
         row["result"] = Json(result);
         row["reason"] = reason;
         rows.push(row);
@@ -461,6 +467,16 @@ std::string readmeMd(const Json& m) {
         "- Drift: " + pyStr(at(m["drift"], "outcome")) + "; citations: " + pyStr(at(m["citations"], "outcome")) +
             "; reproduce: " + pyStr(at(m["reproduce"], "outcome")) + "; E26: " + pyStr(at(m["e26"], "outcome")),
         "- Self-check: " + pyStr(at(m["selfcheck"], "outcome")), ""};
+    if (coverage::has(m["run"])) {  // MG-3811: a partial set says so and promises no more than it holds
+        for (auto& l : lines) {
+            if (l.rfind("- Bundle content root: ", 0) == 0) l += "\n- Entries: " + coverage::line(m["run"]["coverage"]);
+            if (l.rfind("- Reproduce every number: ", 0) == 0)
+                l = std::string("- Reproduce the entries that ran (the skipped ones are not reproduced): `") +
+                    kReproduceCommand + "` (MG-823)";
+        }
+        if (coverage::has(m["reproduce"]))
+            lines.insert(lines.end() - 1, "- Reproduction covered: " + coverage::line(m["reproduce"]["coverage"]));
+    }
     // MG-1247 (declared C++-only difference): the licence classes section after "## Contents".
     const auto at2 = std::find(lines.begin(), lines.end(), std::string("## Findings for the research lead"));
     std::vector<std::string> lic = licenceReadmeLines();
@@ -620,6 +636,7 @@ Json releaseAssemble(const Options& a) {
         const Json fd = at(rep, "first_difference");
         const std::string lastErr = steps.asArray().back()["error"].asString();
         reproduce["reason"] = pyTruthy(fd) ? fd : !lastErr.empty() ? Json(lastErr) : Json();
+        if (coverage::has(rep)) reproduce["coverage"] = rep["coverage"];  // MG-3811
     } else {
         reproduce["outcome"] = Json("not_run");
         reproduce["reason"] = Json("no build given (--reproduce-build or --bin-root)");
@@ -712,6 +729,7 @@ Json releaseAssemble(const Options& a) {
     while (!sha.empty() && std::isspace(static_cast<unsigned char>(sha.back()))) sha.pop_back();
     rn["source_commit"] = sha.empty() ? Json() : Json(sha);
     rn["counts"] = at(summary, "counts");
+    if (coverage::has(summary)) rn["coverage"] = summary["coverage"];  // MG-3811
     m["run"] = rn;
     Json bundle = Json::object();
     bundle["path"] = Json(relTo(root, zip));
@@ -750,6 +768,10 @@ Json releaseAssemble(const Options& a) {
     Json e = Json::object();
     e["outcome"] = pyTruthy(at(e26, "outcome")) ? at(e26, "outcome") : Json("not_run");
     e["reason"] = at(e26, "reason");
+    if (coverage::skippedIds(summary).count("E26")) {  // MG-3811: the committed E26 is not this run's
+        e["outcome"] = Json("not_run");
+        e["reason"] = Json(coverage::reasonOf(summary, "E26"));
+    }
     m["e26"] = e;
     m["drift"] = drift;
     m["citations"] = citations;
@@ -787,6 +809,7 @@ Json releaseAssemble(const Options& a) {
         brief.push(x);
     }
     d["steps"] = brief;
+    if (coverage::has(m["run"])) d["coverage"] = m["run"]["coverage"];
     return d;
 }
 
@@ -954,6 +977,7 @@ Json releaseCheck(const Options& a) {
     doc["licences"] = orEmpty(at(m, "licences"));  // MG-1247
     Json findings = Json::object();
     for (const char* k : {"drift", "citations", "e26", "claim_statuses"}) findings[k] = at(m, k);
+    if (coverage::has(orEmpty(at(m, "run")))) findings["coverage"] = m["run"]["coverage"];  // MG-3811
     doc["findings"] = findings;
     return doc;
 }

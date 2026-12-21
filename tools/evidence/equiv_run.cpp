@@ -7,6 +7,7 @@
 #include "canonjson.h"
 #include "proc.h"
 #include "refusals.h"
+#include "status_guard.h"
 #include "midigenesis/core/platform.h"
 
 #include <algorithm>
@@ -138,6 +139,19 @@ Command equivRunCommand() {
                 if (std::find(registered.begin(), registered.end(), seeds[i]) != registered.end())
                     throw EvidenceError(kExitRefused, "evidence.refused.registered_seed",
                                         "--seeds value " + std::to_string(i + 1) + " is a registered run seed (fixture manifest run_seeds)");
+        // MG-3810: neither side may start a sealed entry; the old side's scripts know no guard. The list is the current
+        // tree's, never the old revision's.
+        {
+            const auto sealed = guard::sealedIds(guard::loadGuardInputs(root, std::nullopt, std::nullopt));
+            std::vector<std::string> asEntry, asArg;
+            for (const auto& id : sealed) {
+                if (id == entry) asEntry.push_back(id);
+                if (std::any_of(runnerArgs.begin(), runnerArgs.end(), [&](const std::string& ra) { return guard::holdsId(ra, id); }))
+                    asArg.push_back(id);
+            }
+            guard::refuseSealed(asEntry, "equiv run names sealed entries");
+            guard::refuseSealed(asArg, "--runner-arg names sealed entries");
+        }
         if (folderNonEmpty(work))
             throw EvidenceError(kExitRefused, "evidence.refused.not_empty",
                                 "--out is not empty (a crashed run may have left worktrees: run `git worktree prune`)");
