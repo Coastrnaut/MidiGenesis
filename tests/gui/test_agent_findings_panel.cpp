@@ -78,6 +78,9 @@ private slots:
         table->setFocus();
         table->setCurrentCell(0, 0);
         QVERIFY(panel.caveatText().contains(QString::fromStdString(kMeasurementBasis)));
+        QVERIFY2(panel.caveatText().startsWith("Source: ") && panel.caveatText().section('\n', 0, 0).contains(" measured ") &&
+                     panel.caveatText().section('\n', 0, 0).endsWith("bars 6-6 (verse)."),  // MG-2705: the source comes first
+                 qPrintable(panel.caveatText()));
         QTest::keyClick(table, Qt::Key_Return);
         QCOMPARE(spy.count(), 1);
         auto args = spy.takeFirst();
@@ -88,7 +91,7 @@ private slots:
         QVERIFY(panel.lastTarget() && panel.lastTarget()->fromBar == 6);
 
         table->setCurrentCell(1, 0);
-        QCOMPARE(panel.caveatText(), QString::fromStdString(kStatedFindingCaveat));
+        QCOMPARE(panel.caveatText(), QString("Source: no measured value was recorded; bars 14-14.\n") + QString::fromStdString(kStatedFindingCaveat));
         const QRect r = table->visualItemRect(table->item(1, 1));
         QTest::mouseClick(table->viewport(), Qt::LeftButton, Qt::NoModifier, r.center());  // the press a real double-click begins with
         QCOMPARE(spy.count(), 0);

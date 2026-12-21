@@ -1017,6 +1017,13 @@ if(TARGET midigenesis_ws)
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/check/r6_critique_check.cmake")
     set_tests_properties(cli.r6_critique_check PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_critique_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2705: the sources, citations and rates of the critique check through midigenesis_ws; the exit code is the result.
+    add_test(NAME cli.studio_critique_sources
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/critique_sources"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/check/critique_sources.cmake")
+    set_tests_properties(cli.studio_critique_sources PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-748: `studio critique counterfactual` (cmake -P, offline): scored and incomplete outcomes, frozen
     # mapping hash, byte-identical stdout, usage exits 2, changed mapping exit 5, missing mapping file exit 3.
     add_test(NAME cli.r6_critique_counterfactual
@@ -1573,6 +1580,14 @@ target_link_libraries(r6_critique_check_mcp_check PRIVATE mg_mcp)
 mg_apply_flags(r6_critique_check_mcp_check)
 add_test(NAME mcp.r6_critique_check COMMAND mg_core_tests r6_critique_check_mcp_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mcp.r6_critique_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_check_mcp_check: OK" TIMEOUT 300)
+# MG-2705: what stands behind a critique check: source facts, cited results, error rates; the exit code is the result.
+mg_test_program(mg_core_tests critique_evidence_check r6/critique/check/critique_evidence_check.cpp)
+target_link_libraries(critique_evidence_check PRIVATE mg_mcp)
+mg_apply_flags(critique_evidence_check)
+add_test(NAME core.critique_evidence COMMAND mg_core_tests critique_evidence_check evidence "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.critique_rates COMMAND mg_core_tests critique_evidence_check rates "${PROJECT_SOURCE_DIR}")
+add_test(NAME mcp.critique_sources COMMAND mg_core_tests critique_evidence_check mcp "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.critique_evidence core.critique_rates mcp.critique_sources PROPERTIES TIMEOUT 300)
 
 # MG-670 (R6-009) mcp.r6_plan_replay: Qt-free check (mg_mcp, mg_core) of the read-only MCP tool plan.replay against the
 # core replay for the plan item 004 songs, with compareTracks and buildMatch units; runs in every preset including core-only.
