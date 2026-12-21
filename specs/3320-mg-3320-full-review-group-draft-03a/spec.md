@@ -19,6 +19,14 @@ whole song from its notes alone: a declared chord map can say C while the notes 
 says which notes fall outside the harmony that actually sounds. The siblings MG-3321, MG-3375 and MG-3380 stay separate
 features (owner decision 297) and are out of scope here.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: When do a heard chord and a declared chord agree? → A: when they have the same root and the same set of pitch classes (a C triad and a C7 differ).
+- Q: Which declared chord belongs to a bar? → A: the declared chord sounding at the bar's first tick; none when no declared chord covers it.
+- Q: Where is a song read from? → A: the project branch head, as the other theory commands read it (--project, --branch); no new file input.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the harmony the notes really make (Priority: P1)
@@ -35,7 +43,7 @@ names A minor in every bar, marks each bar as differing, and is the same when th
    whatever chord is declared there.
 2. **Given** the same notes with the declared chord changed from C to G or removed, **When** the map is made again,
    **Then** every heard chord and every non-chord tone is identical (only the declared column changes).
-3. **Given** a bar whose declared chord has the same root and quality as the heard one, **When** the map is made,
+3. **Given** a bar whose declared chord has the same root and pitch classes as the heard one, **When** the map is made,
    **Then** that bar is marked as agreeing.
 4. **Given** a bar where only drums or no notes sound, **When** the map is made, **Then** that bar has no heard chord and
    says so, and is neither agreeing nor differing.
@@ -78,7 +86,7 @@ mg.studio.harmony_notes/1) or as text.
 - **FR-001**: The heard chord of each bar MUST be judged only from the pitched notes sounding in that bar (drums and
   percussion excluded), by the same guess MG-3833 uses; the declared chord map, the plan and the section names MUST NOT be read for it.
 - **FR-002**: Each bar row MUST give: the bar number (from 1), the heard chord (root, quality, symbol) or none, the declared
-  chord in force at the bar's start or none, and agreement: "agree" (same root and quality), "differ", or "unknown" (no heard chord or no declared chord).
+  chord sounding at the bar's first tick or none, and agreement: "agree" (same root and the same set of pitch classes), "differ", or "unknown" (no heard chord or no declared chord).
 - **FR-003**: A non-chord tone is a pitched note whose pitch class is not among the heard chord's tones in the bar where it
   starts. Each MUST be listed with track name, track index, bar, beat (from 1), offset in ticks from that beat, and pitch.
 - **FR-004**: Changing or removing the declared chords MUST NOT change any heard chord or non-chord tone.
@@ -104,5 +112,5 @@ mg.studio.harmony_notes/1) or as text.
 ## Assumptions
 
 - One segment per bar is the map's grain (the review asks for a whole map; a finer grain is a later feature).
-- Chord tones are the pitch classes of the heard chord's root and quality, as the core chord tables give them.
+- Chord tones are the pitch classes the heard chord carries.
 - Dependencies: MG-637, MG-1602 and MG-3833 passed.
