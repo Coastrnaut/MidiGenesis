@@ -179,7 +179,7 @@ std::vector<std::string> labelEventProblems(const Composition& before, const Com
     for (const auto& o : label["occurrences"].asArray())
         for (const auto& n : o["notes"].asArray()) ++come[keyOf(n, o["track_id"].asInt())];
     std::set<NoteKey> keys;
-    for (const Bag* b : {&was, &is, &gone, &come})
+    for (const Bag* b : std::initializer_list<const Bag*>{&was, &is, &gone, &come})
         for (const auto& [k, n] : *b) keys.insert(k);
     for (const NoteKey& k : keys) {
         if (countIn(gone, k) > countIn(was, k)) out.push_back("named more often as removed than it was there: " + text(k));

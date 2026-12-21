@@ -13,6 +13,14 @@ target_link_libraries(portable_math_check PRIVATE mg_core)
 mg_apply_flags(portable_math_check)
 add_test(NAME core.portable_math COMMAND mg_core_tests portable_math_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.portable_math PROPERTIES PASS_REGULAR_EXPRESSION "portable_math_check: OK")
+# MG-3786: the notes of every generator, editor and three songs equal one table on every system.
+mg_test_program(mg_core_tests note_table_check core_standalone/note_table_check.cpp)
+target_link_libraries(note_table_check PRIVATE mg_core)
+mg_apply_flags(note_table_check)
+add_test(NAME backlog.cap_0504.ac02_generator_output_identical_across_libm COMMAND mg_core_tests note_table_check
+         "${MG_FIXTURE_DIR}/portable_math/note_table_v1.tsv")
+set_tests_properties(backlog.cap_0504.ac02_generator_output_identical_across_libm PROPERTIES
+    PASS_REGULAR_EXPRESSION "note_table_check: OK" TIMEOUT 300)
 
 # MG-147+: Qt-free MGL check, built and run in every preset including the core-only one.
 mg_test_program(mg_core_tests mgl_core_check core_standalone/mgl_check.cpp)
