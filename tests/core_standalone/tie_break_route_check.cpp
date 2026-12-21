@@ -5,7 +5,7 @@
 //   1. C4 | {Bb3, D4} | C4: both orders give Bb3 (two routes of cost 4).
 //   2. a five-cell problem with several equal-cost lines, candidates ascending, descending and shuffled: the solver
 //      returns the brute-force lowest minimum-cost line every time, and the same line for two seeds.
-//   3. anchored melody, exact route (noise 0): two seeds give the same notes; the default equals an explicit 0.5.
+//   3. anchored melody, exact route (noise 0): two seeds give the same notes, the line an independent search names; the default equals an explicit 0.5.
 //   4. moving the middle anchor's pitch (A4 up to D5, down to A3), then its time, changes at least one free note; every
 //      anchor is kept. Documented limit: A4 to F4 keeps the joining notes (the smoothest line is the same up to the anchor).
 // Usage: tie_break_route_check.
@@ -20,6 +20,7 @@
 
 #include "midigenesis/core/random.h"
 #include "midigenesis/generators/melody_search.h"
+#include "midigenesis/theory/theory.h"
 
 using namespace mg;
 using namespace mg::gen;
@@ -137,6 +138,47 @@ void stepLongerTie() {
     }
 }
 
+// The rule's line for one-beat anchors in 4/4, worked out here without the solver: every cell and pitch keeps its cheapest
+// rest of the line as a whole, and equal costs are settled by comparing those whole lines.
+std::vector<int> ruleRoute(const StrategyInput& in, const std::vector<search::MelodyAnchor>& anchors, int maxLeap) {
+    const Tick beat = in.ctx.timeMap.ticksPerBeat(in.startBar), t0 = in.ctx.barTick(in.startBar);
+    const auto scale = in.ctx.scale();
+    std::vector<std::vector<int>> cells;
+    for (int i = 0; i < in.bars * 4; ++i) {
+        const Tick t = t0 + i * beat;
+        std::vector<int> allowed;
+        for (const auto& a : anchors) if (a.start == t) allowed = {a.pitch};
+        const ChordEvent* chord = in.ctx.chordAt(t);
+        for (int p = in.low; allowed.size() != 1 && p <= in.high; ++p) {
+            const bool tone = chord && std::find(chord->pitchClasses.begin(), chord->pitchClasses.end(), p % 12) != chord->pitchClasses.end();
+            if (theory::inScale(p, in.ctx.key.tonic, scale) && (i % 2 != 0 || tone)) allowed.push_back(p);
+        }
+        cells.push_back(allowed);
+    }
+    using Rest = std::pair<int, std::vector<int>>;  // cost, then the line: std::min settles both
+    std::vector<Rest> later;
+    for (std::size_t i = cells.size(); i-- > 0;) {
+        std::vector<Rest> here;
+        for (int p : cells[i]) {
+            Rest best{i + 1 == cells.size() ? 0 : 1 << 20, {}};
+            for (const auto& r : later)
+                if (std::abs(r.second.front() - p) <= maxLeap) best = best.second.empty() ? Rest{r.first + std::abs(r.second.front() - p), r.second}
+                                                                                         : std::min(best, Rest{r.first + std::abs(r.second.front() - p), r.second});
+            if (i + 1 < cells.size() && best.second.empty()) continue;  // no joining line from this pitch
+            best.second.insert(best.second.begin(), p);
+            here.push_back(best);
+        }
+        later = here;
+    }
+    return later.empty() ? std::vector<int>{} : std::min_element(later.begin(), later.end())->second;
+}
+
+std::vector<int> pitches(const std::vector<Note>& v) {
+    std::vector<int> p;
+    for (const auto& n : v) p.push_back(n.pitch);
+    return p;
+}
+
 void stepAnchored() {
     StrategyInput in;
     in.ctx = catalogFixtureContext();
@@ -154,6 +196,7 @@ void stepAnchored() {
     check(x.ok() && y.ok() && sameNotes(x.value(), y.value()), "exact route: two seeds give the same melody");
     if (!x.ok()) return;
     check(keepsAnchors(x.value(), anchors), "exact route keeps every anchor");
+    check(pitches(x.value()) == ruleRoute(in, anchors, 7), "exact route is the line the documented rule names");
 
     RandomStream d1(42), d2(42);
     auto def = search::anchoredMelody(in, anchors, 7, d1);
@@ -167,6 +210,7 @@ void stepAnchored() {
         auto m = search::anchoredMelody(in, pitchMoved, 7, c, 0.0);
         const std::string tag = "pitch move to " + std::to_string(pitch);
         check(m.ok() && keepsAnchors(m.value(), pitchMoved), tag + ": every anchor kept");
+        check(m.ok() && pitches(m.value()) == ruleRoute(in, pitchMoved, 7), tag + ": the line the documented rule names");
         check(m.ok() && freeNotesDiffer(m.value(), x.value(), pitchMoved) == changes,
               tag + (changes ? ": the joining phrase changes" : ": the joining notes stay (documented limit)"));
     }

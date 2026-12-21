@@ -9,8 +9,8 @@ The `zipf_melody` registration in src/generators/catalog.cpp gains the opt-in wh
 rhythm 0 passes the fixed `{240}` duration list (today's output), rhythm 1 then draws 64 note values with
 `zipf(5, 1.0, rng)` over the ranked values {beat/2, beat, beat/4, 3*beat/2, 2*beat} (beat of the start bar), rhythm 2
 passes {beat, beat/2}. `fromDegrees` plays them in turn. The unit ("choice (0 steady eighths, 1 Zipf values, 2
-long-short)") goes into `unitsByName` in src/generators/catalog_units.inc and the declared control effects (onset,
-duration) into `controlEffectsByParam` when the control-response check needs them. Catalogue snapshots are regenerated
+long-short)") goes into `unitsByName` in src/generators/catalog_units.inc and the declared control effects (count,
+duration, onset, pitch, velocity: longer values also mean fewer notes) into `controlEffectsByParam`. Catalogue snapshots are regenerated
 by their own tools: tests/catalog/metadata.json (`catalog_metadata_tool metadata-write`),
 tests/catalog/parameter-contracts.tsv (`catalog_verify_tool params - ROOT --write`),
 tests/catalog/verification-matrix.json (`catalog_verify_tool matrix ROOT --write`) and

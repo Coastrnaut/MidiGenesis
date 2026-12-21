@@ -118,7 +118,8 @@ compare it with the line the rule names for the same grid, then move one anchor'
 - **SC-001**: In 100% of planted tie cases the chosen route equals the rule's route in every candidate listing order
   tried (ascending, descending, shuffled).
 - **SC-002**: The exact anchored route is identical for two different seeds.
-- **SC-003**: Moving one anchor (pitch, then time) changes at least one non-anchor note while 100% of anchors are kept.
+- **SC-003**: Each planted anchor move (pitch up to D5, pitch down to A3, later time) changes at least one non-anchor note
+  while 100% of anchors are kept; the documented F4 case keeps the joining notes.
 - **SC-004**: The default anchored melody and every existing engine output are unchanged (existing goldens and
   fingerprint tests keep passing).
 
