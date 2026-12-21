@@ -119,6 +119,7 @@ int runTargetCommand(int argc, char** argv);  // src/cli/target_cli.cpp (MG-3715
 Json reviewReader(const chart::ChartDocument& doc);
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
 int runTensionRankCommand(int argc, char** argv);  // src/cli/tension_rank_cli.cpp (MG-1439)
+int runSeamPreviewCommand(int argc, char** argv);  // src/cli/seam_preview_cli.cpp (MG-3021)
 int runVersionCommand(int argc, char** argv);  // src/cli/version_cli.cpp (MG-645: --version [--json])
 int runRecipesCommand(int argc, char** argv);  // src/cli/recipes_cli.cpp (MG-1068)
 int runLanesCommand(int argc, char** argv);  // src/cli/lanes_cli.cpp (MG-3539, MG-3540)
@@ -299,7 +300,8 @@ const char* usageText() {
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] [--guard-pad-bass [--one-note-riff ROLE,ROLE]] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n"
-                 "  midigenesis tension-rank --curve V1,V2,... FILE.mid|FILE.mgproj [FILE...]   (rank candidates toward a drawn tension curve, JSON)\n";
+                 "  midigenesis tension-rank --curve V1,V2,... FILE.mid|FILE.mgproj [FILE...]   (rank candidates toward a drawn tension curve, JSON)\n"
+                 "  midigenesis seam-preview --seam N [--bars B] --out DIR FILE.mid|FILE.mgproj   (untouched, tension, texture and combined takes of one seam)\n";
 }
 
 // MG-3750: "usage:", every line of CMD (with the six-space continuation lines after it), then the exit-code line.
@@ -3348,6 +3350,13 @@ int main(int argc, char** argv) {
     if (cmd == "judge") {
         try {
             return runJudgeCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "seam-preview") {
+        try {
+            return runSeamPreviewCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }
