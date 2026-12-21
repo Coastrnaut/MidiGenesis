@@ -7,6 +7,7 @@
 // field, an unflagged silent segment) are rejected. song.section_contrast and its MG-2034 report are unchanged.
 #include "mg_test_main.h"
 
+#include <cmath>
 #include <cstdio>
 #include <string>
 
@@ -88,7 +89,7 @@ MG_TEST_MAIN(section_contrast_parts_check) {
     const auto after = sectionContrastReport(c);
     CHECK(before.value && after.value && *before.value == *after.value);
     for (const auto& m : computeSongDescriptors(c))
-        if (m.id == "song.section_contrast") CHECK(m.value == *after.value);
+        if (m.id == "song.section_contrast") CHECK(!m.unknown && std::fabs(m.raw - *after.value) < 1e-12);
 
     // Planted reports: a merged field and an unflagged silent segment are rejected.
     Json merged = j;
