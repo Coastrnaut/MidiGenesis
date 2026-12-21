@@ -17,6 +17,20 @@ Terms used below:
 - **Flush**: asking the system to put written bytes on the disk. On macOS the plain flush only hands the bytes to the drive, which may
   still hold them in its own cache; the **full flush** asks the drive to empty that cache as well.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Which answers of the full flush count as "refused"? → A: Any failure of the call; the plain flush then runs and decides the result
+  (the plain flush keeps its own handling as before).
+- Q: How is the "planted fsync-only build" made in a test that runs inside one build? → A: The flush routine takes the full-flush choice as
+  an argument; the planted case calls it with the full flush switched off, exactly what an fsync-only build does, and the same check that
+  passes for the real save must reject it.
+- Q: Does the durable append (journal lines, written with the device-sync open flag) change too? → A: No. The ledger names the atomic
+  save's flushes only; the append keeps its behaviour (a follow-up id can extend it).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song saved on a Mac survives a power cut (Priority: P1)
@@ -87,6 +101,7 @@ left.
 - **FR-007**: A cut-off write test MUST show, on Linux and macOS, that a save stopped by a file size limit fails, leaves the original
   byte-identical and leaves no partial or temporary file; on Windows it reports that it was skipped.
 - **FR-008**: Crash and kill behaviour MUST stay as it is; the existing atomic-save fault and kill tests pass unchanged.
+- **FR-009**: The durable append (journal lines) MUST keep its current behaviour on every platform.
 
 ## Success Criteria *(mandatory)*
 
