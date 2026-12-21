@@ -11,6 +11,8 @@
 namespace mg::arrange {
 namespace {
 
+const std::string kFillEngine = "pc_tom_fill";
+
 bool isDrums(const Track& t) { return t.role == TrackRole::Drums || t.role == TrackRole::Percussion; }
 
 const Track* trackOf(const Composition& c, StableId id) {
@@ -43,6 +45,24 @@ std::vector<Note> notesIn(const Track& t, Tick a, Tick b) {
         return std::tie(x.start, x.pitch, x.duration, x.velocity) < std::tie(y.start, y.pitch, y.duration, y.velocity);
     });
     return out;
+}
+
+// The tom fill as a one-bar engine. The catalogue engine plans at least two bars, each of them a complete fill, so it is asked
+// for the bar and the one after, and only what starts in the bar is used.
+gen::GeneratorRegistry oneBarFill() {
+    gen::GeneratorRegistry reg;
+    const auto& catalogue = gen::GeneratorRegistry::builtin();
+    if (auto info = catalogue.info(kFillEngine))
+        (void)reg.add(info.value(), [&catalogue](const gen::StrategyInput& in, RandomStream& rng) -> Result<std::vector<Note>> {
+            gen::StrategyInput two = in;
+            two.bars = 2;
+            auto notes = catalogue.run(kFillEngine, two, rng);
+            if (!notes) return notes.error();
+            const Tick end = in.ctx.barTick(in.startBar + 1);
+            std::erase_if(notes.value(), [end](const Note& n) { return n.start >= end; });
+            return notes;
+        });
+    return reg;
 }
 
 }  // namespace
@@ -98,8 +118,8 @@ Result<SectionFillPreview> previewSectionFill(const Composition& song, const Sec
     spec.startBar = sec.startBar - 1;
     spec.endBar = sec.startBar;
     spec.seed = request.seed;
-    spec.strategy = "pc_tom_fill";
-    auto report = edit::regenerateRegion(p.result, spec);
+    spec.strategy = kFillEngine;
+    auto report = edit::regenerateRegion(p.result, spec, oneBarFill());
     if (!report) return report.error();
     if (notesIn(*part, a, b) == notesIn(*trackOf(p.result, part->id), a, b))
         return R::fail("fill.unchanged", "bar " + std::to_string(sec.startBar) + " already has these notes; try another variation");

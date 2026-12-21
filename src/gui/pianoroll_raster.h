@@ -34,6 +34,7 @@
 #include "midigenesis/pianoroll/snap.h"
 #include "midigenesis/pianoroll/velocity.h"
 #include "pianoroll_accessible.h"
+#include "pixel_fill.h"
 
 class QPainter;
 class QListWidget;
@@ -45,7 +46,8 @@ namespace mg::gui {
 class QPainterRollBackend : public mg::roll::RenderBackend {
 public:
     // `tee`, when given, receives every call too (used by tests to compare with the recording oracle).
-    explicit QPainterRollBackend(QPainter& painter, mg::roll::RenderBackend* tee = nullptr);
+    // MG-3081: `pixels`, when given, is the picture `painter` is open on, untransformed.
+    explicit QPainterRollBackend(QPainter& painter, mg::roll::RenderBackend* tee = nullptr, PixelTarget* pixels = nullptr);
     void begin(int width, int height) override;
     void rects(mg::roll::DrawLayer layer, const mg::roll::DrawStyle& style, std::span<const mg::roll::RectCmd> cmds) override;
     void lines(mg::roll::DrawLayer layer, const mg::roll::DrawStyle& style, std::span<const mg::roll::LineCmd> cmds) override;
@@ -56,18 +58,14 @@ private:
     QPainter& p_;
     mg::roll::RenderBackend* tee_;
     int clipW_ = 0, clipH_ = 0;  // MG-551 follow-up: the clip set by begin()
-    // MG-3081: opaque rectangles of large batches are collected here, pixel by pixel in drawing order, and put on the
-    // painter as one picture before anything else is drawn over them (flushLayer).
-    static constexpr std::size_t kLayerMinRects = 1024;
-    bool collect(const mg::roll::DrawStyle& s, std::span<const mg::roll::RectCmd> cmds);
-    void flushLayer();
-    void drawRects(const mg::roll::DrawStyle& s, std::span<const mg::roll::RectCmd> cmds);  // straight onto the painter
-    QImage layer_;
-    int layerTop_ = 0, layerBottom_ = 0;  // rows in use, half-open
+    PixelTarget* pixels_;  // MG-3081: the picture the painter is open on; its notes are filled there directly
 };
 
 // Executes `list` on any QPaintDevice the painter is open on (widget, QImage, QPicture, QOpenGLWidget).
 void paintDrawList(QPainter& painter, const mg::roll::DrawList& list, mg::roll::RenderBackend* tee = nullptr);
+// MG-3081: the same picture on the painter of a widget. Everything below the first text is drawn into `frame` (kept by the
+// widget between frames) and copied, which is far cheaper for a song of many thousand notes.
+void paintDrawListFramed(QPainter& painter, const mg::roll::DrawList& list, QImage& frame);
 // MG-429 T012: the pixels an aliased QPainter::drawLine of pen `width` covers on the raster engine for a horizontal or
 // vertical line (both endpoints included); nullopt for a diagonal line. The backend fills this rectangle instead of
 // stroking, so the raster and OpenGL paint engines produce the same pixels.
@@ -398,6 +396,7 @@ private:
     QStringList proposalLines_;
     QString proposalNotice_;
     mutable std::optional<std::uint64_t> sceneFingerprint_;  // MG-551 follow-up: lazy (a full pass over every note)
+    QImage frame_;  // MG-3081: the last painted picture, reused for its memory
     mutable mg::roll::GridCache gridCache_;  // MG-430: bounded cache of background rows and grid lines
     mg::roll::RenderPreference renderPref_ = mg::roll::RenderPreference::Off;  // MG-429
     mg::roll::BackendDecision decision_;

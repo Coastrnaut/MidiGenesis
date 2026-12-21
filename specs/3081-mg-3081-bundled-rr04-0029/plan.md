@@ -21,7 +21,8 @@ C++20, Qt 6 Widgets, software drawing, offscreen; test program in `mg_studio_tes
   run alone (RUN_SERIAL). Window 1920x1080, Professional, Edit; roll with every pitch in view; Ctrl + wheel notches from
   zoom 1/4 out to the first level that holds all notes and back, 5 passes per run, one warm-up and 5 judged runs.
 - Optimisation: chosen from the measurement and recorded in [research.md](research.md); limited to the per-note style of
-  src/pianoroll/palette.cpp and the rectangle drawing of src/gui/pianoroll_raster.cpp. The draw list and its order do not change.
+  src/pianoroll/palette.cpp and the rectangle drawing: src/gui/pixel_fill.*, pianoroll_raster.cpp, velocity_lane.cpp and
+  timeline_view.cpp. The draw list and its order do not change.
 - Guards that must stay green with unchanged expected values: `core.pianoroll_*`, `test_layered_roll_raster`,
   `backlog.cap_0010.*`.
 - Planted failures: a skipped zoom step; a slow frame.
@@ -31,7 +32,7 @@ C++20, Qt 6 Widgets, software drawing, offscreen; test program in `mg_studio_tes
 ```text
 tests/tools/zoom_frame_budget_check.cpp   new
 tests/performance.cmake                   one test
-src/pianoroll/palette.cpp, src/gui/pianoroll_raster.cpp   drawing cost
+src/pianoroll/palette.cpp, src/gui/pixel_fill.*, pianoroll_raster.cpp, velocity_lane.cpp, timeline_view.cpp   drawing cost
 docs/lab/engineering/rounds/round3/performance/measured-results.md   the new measurement beside the old miss
 ```
 

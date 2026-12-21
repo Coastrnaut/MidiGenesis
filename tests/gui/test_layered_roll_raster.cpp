@@ -76,7 +76,7 @@ private slots:
     void widgetUsesLayerModel();    // MG-411
     void ghostOverlapOutlines();    // MG-412
     void outlineStripsMatchDrawRect();  // MG-551 follow-up
-    void largeBatchesMatchSingleRects();  // MG-3081
+    void framedPaintMatchesDirect();  // MG-3081
 };
 
 void TestLayeredRollRaster::sameCommandStream() {
@@ -394,53 +394,60 @@ void TestLayeredRollRaster::outlineStripsMatchDrawRect() {
     QCOMPARE(compared, 2 * 3 * 2 * 14 * 14 * 5);
 }
 
-// MG-3081: a large batch is collected into one picture; the pixels must be those of the same rectangles drawn one by one
-// (the path outlineStripsMatchDrawRect holds against drawRect), over any order of styles, with text and lines between.
-void TestLayeredRollRaster::largeBatchesMatchSingleRects() {
+// MG-3081: the picture made with direct pixel fills is the one QPainter draws, for every fill, see-through colour, pattern
+// and outline, on rectangles inside, across and outside the edges, with text and lines between them.
+void TestLayeredRollRaster::framedPaintMatchesDirect() {
     const int W = 300, H = 200;
     std::uint32_t seed = 3081;
     const auto next = [&](int n) { return int((seed = seed * 1664525u + 1013904223u) >> 8) % n; };
-    const auto rects = [&](int n, bool inside) {
+    const auto rects = [&](int n) {
         std::vector<RectCmd> v;
-        for (int i = 0; i < n; ++i) {
-            const int w = 1 + next(12), h = 1 + next(12);
-            v.push_back({inside ? next(W - w + 1) : next(W + 20) - 15, inside ? next(H - h + 1) : next(H + 20) - 15, w, h, StableId(i + 1)});
-        }
+        for (int i = 0; i < n; ++i) v.push_back({next(W + 20) - 15, next(H + 20) - 15, 1 + next(24), 1 + next(16), StableId(i + 1)});
         return v;
     };
-    struct Step { DrawStyle style; std::vector<RectCmd> cmds; };
-    const Rgba red{220, 40, 30, 255}, green{20, 160, 60, 255}, blue{40, 60, 210, 255}, faint{200, 200, 40, 96}, none{0, 0, 0, 0};
-    std::vector<Step> steps = {
-        {{none, red, FillPattern::Solid, Outline::Thin}, rects(1500, true)},      // starts the picture
-        {{none, green, FillPattern::Solid, Outline::Thin}, rects(40, true)},      // joins it, over the first
-        {{blue, blue, FillPattern::Solid, Outline::None}, rects(60, false)},      // opaque fills cut by the edges
-        {{faint, faint, FillPattern::Solid, Outline::None}, rects(1500, false)},  // see-through: drawn directly, over it
-        {{blue, red, FillPattern::Solid, Outline::Thin}, rects(1500, true)},
-        {{none, green, FillPattern::Solid, Outline::Thin}, rects(1500, false)},   // some outlines cut by the edges
-        {{none, blue, FillPattern::Solid, Outline::Thick}, rects(1500, false)},   // over them, sizes without strips too
-        {{green, blue, FillPattern::Diagonal, Outline::Thick}, rects(1100, true)},
-        {{blue, blue, FillPattern::Solid, Outline::None}, rects(1500, false)},
+    DrawList dl;
+    dl.width = W;
+    dl.height = H;
+    const auto add = [&](DrawStyle style, std::vector<RectCmd> r, std::vector<LineCmd> l = {}, std::vector<TextCmd> t = {}) {
+        DrawBatch b;
+        b.kind = !l.empty() ? CmdKind::Lines : !t.empty() ? CmdKind::Texts : CmdKind::Rects;
+        b.style = std::uint32_t(dl.styles.size());
+        b.rects = std::move(r);
+        b.lines = std::move(l);
+        b.texts = std::move(t);
+        dl.styles.push_back(style);
+        dl.batches.push_back(std::move(b));
     };
-    for (QImage::Format format : {QImage::Format_ARGB32_Premultiplied, QImage::Format_RGB32})
-        for (QPoint offset : {QPoint(0, 0), QPoint(7, -4)}) {
-            QImage want(W, H, format), got(W, H, format);
-            for (QImage* img : {&want, &got}) {
-                img->fill(QColor(90, 110, 130));
-                QPainter p(img);
-                p.translate(offset);
-                mg::gui::QPainterRollBackend backend(p);
-                backend.begin(W, H);
-                for (const Step& s : steps) {
-                    if (img == &got) backend.rects(DrawLayer::Ghost, s.style, s.cmds);
-                    else
-                        for (const RectCmd& c : s.cmds) backend.rects(DrawLayer::Ghost, s.style, std::span<const RectCmd>(&c, 1));
-                    const LineCmd line{10, 0, 10, H};
-                    if (&s == &steps[1]) backend.lines(DrawLayer::Grid, s.style, std::span<const LineCmd>(&line, 1));
-                }
-                backend.end();
-            }
-            QVERIFY2(want == got, qPrintable(QString("format %1 offset %2").arg(int(format)).arg(offset.x())));
+    add({{90, 110, 130, 255}, {}, FillPattern::Solid, Outline::None}, {{0, 0, W, H, 0}});
+    const Rgba fills[] = {{220, 40, 30, 255}, {40, 60, 210, 96}, {200, 200, 40, 3}, {0, 0, 0, 0}, {255, 255, 255, 254}};
+    const Rgba strokes[] = {{20, 160, 60, 255}, {10, 20, 30, 128}};
+    for (const Rgba& f : fills)
+        for (const Rgba& st : strokes)
+            for (FillPattern pattern : {FillPattern::Solid, FillPattern::Diagonal, FillPattern::Dots, FillPattern::CrossHatch})
+                for (Outline outline : {Outline::None, Outline::Thin, Outline::Thick, Outline::Dashed}) add({f, st, pattern, outline}, rects(60));
+    add({{}, {0, 0, 0, 255}, FillPattern::Solid, Outline::Thin}, {}, {{10, 0, 10, H}, {0, 50, W, 90}});
+    add({{}, {255, 255, 255, 255}, FillPattern::Solid, Outline::None}, {}, {}, {{20, 20, "Bar 4"}});
+    add({{40, 60, 210, 96}, {220, 40, 30, 255}, FillPattern::Solid, Outline::Thin}, rects(60));  // over the text
+    QImage frame;
+    for (QPoint offset : {QPoint(0, 0), QPoint(7, 4)}) {
+        QImage want(W + 20, H + 20, QImage::Format_RGB32), got(W + 20, H + 20, QImage::Format_RGB32);
+        for (QImage* img : {&want, &got}) {
+            img->fill(QColor(1, 2, 3));
+            QPainter p(img);
+            p.translate(offset);
+            p.setClipRect(0, 0, W, H);  // as a widget: nothing is drawn outside it
+            if (img == &want) paintDrawList(p, dl);
+            else mg::gui::paintDrawListFramed(p, dl, frame);
         }
+        QCOMPARE(frame.size(), QSize(W, H));  // the picture was used
+        int differ = 0;
+        QString first;
+        for (int y = 0; y < want.height(); ++y)
+            for (int x = 0; x < want.width(); ++x)
+                if (want.pixel(x, y) != got.pixel(x, y) && differ++ == 0)
+                    first = QString("%1,%2: %3 not %4").arg(x).arg(y).arg(got.pixel(x, y), 8, 16).arg(want.pixel(x, y), 8, 16);
+        QVERIFY2(differ == 0, qPrintable(QString("offset %1: %2 pixels differ, first %3").arg(offset.x()).arg(differ).arg(first)));
+    }
 }
 
 MG_QTEST_MAIN(test_layered_roll_raster, TestLayeredRollRaster)

@@ -10,8 +10,8 @@
 
 - [ ] T002 [US1] Measure before the change and record it in specs/3081-mg-3081-bundled-rr04-0029/research.md
 - [ ] T003 [US1] Look up a track's style once in src/pianoroll/palette.cpp (FR-001, FR-004)
-- [ ] T004 [US1] Draw large opaque batches as one picture in src/gui/pianoroll_raster.cpp (FR-001, FR-004)
-- [ ] T005 [US1] Pixel identity check `largeBatchesMatchSingleRects` in tests/gui/test_layered_roll_raster.cpp (FR-004, SC-003)
+- [ ] T004 [US1] Fill notes and velocity bars directly into a kept picture: src/gui/pixel_fill.*, pianoroll_raster.cpp, velocity_lane.cpp, timeline_view.cpp (FR-001, FR-004)
+- [ ] T005 [US1] Pixel identity check `framedPaintMatchesDirect` in tests/gui/test_layered_roll_raster.cpp (FR-004, SC-003)
 - [ ] T006 [US1] Measure after the change; record it in research.md and docs/lab/engineering/rounds/round3/performance/measured-results.md (SC-001)
 
 ## Phase 3: Close
