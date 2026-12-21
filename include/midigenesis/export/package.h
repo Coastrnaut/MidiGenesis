@@ -178,6 +178,7 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // MG-1524: also write score.abc and score.ly (toTextNotation of the song that is read as notes). Codes
                        // notation.empty and notation.meter (nothing written). Default off: bundles keep their bytes.
                        bool textNotation = false;
+                       std::optional<std::string> servedModel;  // MG-2609: creation.servedModel of generation_settings.json; empty = null
                        Json revision; };  // MG-1532: the version of the song, written as "revision" to export_report.json; null = not
 // musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
 // quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. midiRewritten: SmfExportReport::describe()
@@ -236,7 +237,11 @@ void printMidiExportReport(std::ostream& out, const std::string& target, const m
 // ---------------- MG-106 reproducibility ----------------
 Json requestToJson(const gen::ComposeRequest& r);
 gen::ComposeRequest requestFromJson(const Json& j);
-Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* request, const std::map<std::string, std::string>& environment = {});
+Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* request, const std::map<std::string, std::string>& environment = {},
+                             const std::optional<std::string>& servedModel = std::nullopt);
+// MG-2609: every file that the bundle's manifest.json in `folder` lists has the recorded hash. OK as well when there is no
+// manifest.json, or one of another kind. Code bundle.changed, with "<file>: <reason>" in the message.
+Status checkBundleFiles(const std::string& folder);
 struct ReproCheck { bool deterministic = false; bool identical = false; std::string reason; std::vector<std::string> missingAssets; };
 ReproCheck reproduce(const Json& manifest, const std::string& expectedMidiSha256);
 

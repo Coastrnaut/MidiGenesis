@@ -170,27 +170,13 @@ Result<Json> cmdReproduce(Invocation& inv) {
                                                                std::string(ws::planStateName(v.state)) + ")");
         source = v.planText;
         {  // MG-1539 / MG-760: the compile switches stored with the song (an explicit --engine-mode wins)
-            const auto& md = snap->envelope.score.metadata;
-            if (auto it = md.find("mgl.follow_chords"); it != md.end()) followChords = it->second == "on";
-            soundRules = md.count(mgl::kSoundRulesMetadata) ? 2 : 1;
-            if (auto it = md.find("mgl.theme_stream"); it != md.end()) songTheme = it->second == "song";
-            if (auto it = md.find("mgl.drum_feel"); it != md.end())
-                for (int percent = 1; percent <= 100; ++percent)
-                    if (it->second == std::to_string(percent)) drumFeelPercent = percent;
-            if (auto it = md.find("mgl.engine_mode"); it != md.end() && !params["engine_mode"].isString())
-                if (auto m = gen::engineModeFromName(it->second)) engineMode = *m;
-        }
-        if (!inv.seed) {
-            const auto& md = snap->envelope.score.metadata;
-            if (auto it = md.find("mgl.seed"); it != md.end()) {
-                std::uint64_t s = 0;
-                bool ok = !it->second.empty() && it->second.size() <= 20;
-                for (char c : it->second) {
-                    ok = ok && c >= '0' && c <= '9';
-                    if (ok) s = s * 10 + static_cast<std::uint64_t>(c - '0');
-                }
-                if (ok) seed = s;
-            }
+            const mgl::StoredCompile stored = mgl::storedCompile(snap->envelope.score.metadata);
+            followChords = stored.followChords;
+            soundRules = stored.soundRules;
+            songTheme = stored.songTheme;
+            drumFeelPercent = stored.drumFeelPercent;
+            if (!params["engine_mode"].isString()) engineMode = stored.engineMode;
+            if (!inv.seed) seed = stored.seed.value_or(seed);
         }
         if (!params["recorded"].isString())
             rec.smf = midi::writeSmf(midi::compositionToSmf(snap->envelope.score, midi::SmfExportVersion::V3));

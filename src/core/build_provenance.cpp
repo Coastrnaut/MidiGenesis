@@ -4,6 +4,8 @@
 // mg_core) was really compiled with is reported even when a tree adds /fp through a target option.
 #include "midigenesis/core/build_provenance.h"
 
+#include <algorithm>
+#include <iterator>
 #include <string_view>
 
 #include "midigenesis/build_provenance_config.h"
@@ -78,6 +80,91 @@ const BuildProvenance& thisBuild() {
         return p;
     }();
     return b;
+}
+
+namespace {
+
+struct ToolField {
+    const char* name;
+    std::string Toolchain::*value;
+    bool mayBeUnused;
+};
+constexpr ToolField kToolFields[] = {  // sorted by name
+    {"buildType", &Toolchain::buildType, false}, {"cmake", &Toolchain::cmake, false},
+    {"compiler", &Toolchain::compiler, false},   {"engineVersion", &Toolchain::engineVersion, false},
+    {"fpMode", &Toolchain::fpMode, false},       {"platformSdk", &Toolchain::platformSdk, true},
+    {"python", &Toolchain::python, false},       {"qt", &Toolchain::qt, true},
+    {"sourceCommit", &Toolchain::sourceCommit, false}};
+
+bool plainValue(const std::string& v) {  // no separator of a path, an address or a drive
+    return !v.empty() && v.size() <= 64 && std::all_of(v.begin(), v.end(), [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || std::string_view(" ._+-()").find(c) != std::string_view::npos;
+    });
+}
+
+}  // namespace
+
+Json Toolchain::toJson() const {
+    Json j = Json::object();
+    for (const ToolField& f : kToolFields) j[f.name] = this->*f.value;
+    return j;
+}
+
+std::vector<std::string> Toolchain::missing() const {
+    std::vector<std::string> out;
+    for (const ToolField& f : kToolFields)
+        if (this->*f.value == "unknown") out.push_back(f.name);
+    return out;
+}
+
+std::vector<std::string> Toolchain::differsFrom(const Toolchain& other) const {
+    std::vector<std::string> out;
+    for (const ToolField& f : kToolFields)
+        if (this->*f.value != other.*f.value) out.push_back(f.name);
+    return out;
+}
+
+bool Toolchain::valid() const {
+    return std::all_of(std::begin(kToolFields), std::end(kToolFields),
+                       [&](const ToolField& f) { return plainValue(this->*f.value) && (f.mayBeUnused || this->*f.value != "not_used"); });
+}
+
+const Toolchain& thisToolchain() {
+    static const Toolchain t = [] {
+        const BuildProvenance& b = thisBuild();
+        Toolchain x;
+        x.compiler = b.compiler;
+        x.fpMode = b.fpMode;
+        x.buildType = b.buildType;
+        x.engineVersion = b.engineVersion;
+        x.sourceCommit = b.sourceCommit;
+        x.qt = MG_BUILD_QT_VERSION;
+        x.python = MG_BUILD_PYTHON_VERSION;
+        x.cmake = MG_BUILD_CMAKE_VERSION;
+        x.platformSdk = MG_BUILD_PLATFORM_KIT_VERSION;
+        return x;
+    }();
+    return t;
+}
+
+Json toolchainReport(const Toolchain& t) {
+    Json j = t.toJson();
+    Json names = Json::array();
+    for (const std::string& n : t.missing()) names.push(Json(n));
+    j["missing"] = names;
+    return j;
+}
+
+bool toolchainFromJson(const Json& j, Toolchain& out) {
+    if (!j.isObject() || j.asObject().size() != std::size(kToolFields)) return false;
+    Toolchain t;
+    for (const ToolField& f : kToolFields) {
+        if (!j.contains(f.name) || !j[f.name].isString()) return false;
+        t.*f.value = j[f.name].asString();
+    }
+    if (!t.valid()) return false;
+    out = std::move(t);
+    return true;
 }
 
 }  // namespace mg

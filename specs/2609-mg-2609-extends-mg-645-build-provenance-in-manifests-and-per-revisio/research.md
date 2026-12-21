@@ -13,7 +13,8 @@
 
 ## R3 Exact versions
 - Qt: `Qt6_VERSION`; `not_used` when built without Qt. Python: the version printed by the interpreter that the
-  experiment scripts use. CMake: `CMAKE_VERSION`. Platform kit: the Windows SDK version; `not_used` elsewhere.
+  experiment scripts use. CMake: `CMAKE_VERSION`. Platform kit: the Windows or macOS SDK
+  version; `not_used` on Linux.
 - Text that is not of the form of a version becomes `unknown`, so no path can get in.
 
 ## R4 What is compared

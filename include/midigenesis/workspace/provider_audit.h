@@ -9,12 +9,14 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/store.h"
@@ -83,6 +85,15 @@ struct AuditChainReport {
 // Rows in seq order. Rows before the first chained row are unchained (not a problem); from the first chained row on
 // every row must carry a well-formed chain value equal to the recomputed one and a matching link value when linked.
 AuditChainReport verifyAuditChain(const std::vector<ProviderAuditRecord>& rows);
+
+// ---- MG-2609 the build that wrote a row ----
+// Kept in an event of this kind, written in the row's own transaction. The hash chain covers a fixed set of fields and not this.
+inline constexpr std::string_view kAuditBuildEvent = "provider.audit.build";
+struct AuditBuilds {
+    std::map<std::int64_t, Toolchain> byRow;  // rows without an entry were written before MG-2609
+    std::size_t damaged = 0;                  // build events that cannot be read
+};
+Result<AuditBuilds> auditBuilds(StoreReader& reader);
 
 class ProviderAuditPort {
 public:

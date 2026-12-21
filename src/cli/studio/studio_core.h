@@ -254,6 +254,7 @@ void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.c
 void addLabCommand(Registry& r);
 void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
 void addSongMeasureCommands(Registry& r);  // MG-1647..1649: melody expectancy, melody motifs, song dead-sections (studio_song_measure.cpp)
+void addSongReplayCommand(Registry& r);   // MG-2609: song replay (studio_song_replay.cpp)
 void addSongReportCommands(Registry& r);  // MG-3039, MG-2992, MG-3048: song completeness|sections|lineage (studio_song_reports.cpp)
 void addAlbumRecordCommand(Registry& r);  // MG-3038: album record (studio_album_record.cpp)
 void addTheoryFixturesCommands(Registry& r);  // MG-924..926: theory fixtures ... (studio_theory_fixtures.cpp)

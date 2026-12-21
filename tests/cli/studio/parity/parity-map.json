@@ -2267,6 +2267,17 @@
         }
       ]
     },
+    "song replay": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_replay.cpp",
+          "calls": [
+            "ws::replayHistory("
+          ]
+        }
+      ]
+    },
     "proposals check": {
       "kind": "cli_only",
       "cli": [

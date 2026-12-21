@@ -1326,6 +1326,8 @@ int cmdReproduce(const Args& a) {
     if (!text) return fail(3, text.error().message);
     auto m = Json::parse(text.value());
     if (!m) return fail(4, m.error().message);
+    if (auto s = exporter::checkBundleFiles(pathToUtf8(pathFromUtf8(a.positional[0]).parent_path())); !s.ok())  // MG-2609
+        return fail(4, "[" + s.error().code + "] " + s.error().message);
     auto r = exporter::reproduce(m.value(), m.value()["midiSha256"].asString());
     std::cout << (r.identical ? "identical" : "not reproduced") << ": " << r.reason << "\n";
     return r.identical ? 0 : 5;

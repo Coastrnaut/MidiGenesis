@@ -243,6 +243,7 @@ void addBuiltinCommands(Registry& r) {
     addTheoryCommands(r);    // MG-757
     addSongMeasureCommands(r);  // MG-1647..1649
     addSongReportCommands(r);   // MG-3039, MG-2992, MG-3048
+    addSongReplayCommand(r);    // MG-2609
     addAlbumRecordCommand(r);   // MG-3038
     addTheoryFixturesCommands(r);  // MG-924..926
     addScriptCommands(r);    // MG-697

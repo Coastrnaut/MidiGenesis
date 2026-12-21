@@ -369,9 +369,11 @@ int cmdValidate(Ctx& c, const Args& a) {
     else problems = integrity.value();
     // MG-1718: the provider audit hash chain (read-only; never repaired here).
     AuditChainReport chain;
+    Result<AuditBuilds> builds = AuditBuilds{};
     Result<std::vector<ProviderAuditRecord>> audits = std::vector<ProviderAuditRecord>{};
     {
         auto reader = store.value()->read();  // released at once: the checks after this one open their own transaction
+        if (reader.ok()) builds = auditBuilds(*reader.value());  // MG-2609
         audits = reader.ok() ? reader.value()->providerAuditEntries(static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()))
                              : Result<std::vector<ProviderAuditRecord>>(reader.error());
     }
@@ -382,6 +384,19 @@ int cmdValidate(Ctx& c, const Args& a) {
         chain = verifyAuditChain(audits.value());
         if (chain.status == "broken")
             problems.push_back("audit_chain_broken: provider audit row " + std::to_string(chain.brokenAt) + ": " + chain.reason);
+    }
+    std::map<std::string, std::uint64_t> rowsPerBuild;  // MG-2609
+    std::uint64_t rowsWithoutBuild = 0;
+    if (audits.ok()) {
+        if (!builds.ok()) problems.push_back(builds.error().code + ": " + builds.error().message);
+        else if (builds->damaged) problems.push_back("audit_build_damaged: " + std::to_string(builds->damaged) + " audit build record(s) cannot be read");
+        for (const auto& row : audits.value()) {
+            const Toolchain* t = nullptr;
+            if (builds.ok())
+                if (auto it = builds->byRow.find(row.seq); it != builds->byRow.end()) t = &it->second;
+            if (t) ++rowsPerBuild[t->engineVersion + " " + t->sourceCommit];
+            else ++rowsWithoutBuild;
+        }
     }
     std::size_t branchCount = 0, versions = 0;
     auto svc = WorkspaceService::open(*store.value());
@@ -423,6 +438,15 @@ int cmdValidate(Ctx& c, const Args& a) {
             ac["brokenAt"] = Json(static_cast<std::int64_t>(chain.brokenAt));
             ac["reason"] = chain.reason;
         }
+        Json perBuild = Json::array();
+        for (const auto& [name, rows] : rowsPerBuild) {
+            Json b = Json::object();
+            b["build"] = name;
+            b["rows"] = Json(rows);
+            perBuild.push(b);
+        }
+        ac["builds"] = perBuild;  // MG-2609
+        ac["withoutBuild"] = Json(rowsWithoutBuild);
         j["auditChain"] = ac;
         Json ps = Json::array();
         for (const auto& p : problems) ps.push(p);
@@ -436,6 +460,8 @@ int cmdValidate(Ctx& c, const Args& a) {
             c.out << "audit chain: intact, " << chain.chained << " chained rows, " << chain.unchained << " unchained rows\n";
         else
             c.out << "audit chain: " << chain.status << "\n";
+        for (const auto& [name, rows] : rowsPerBuild) c.out << "audit rows written by " << name << ": " << rows << "\n";
+        if (rowsWithoutBuild) c.out << "audit rows without a recorded build: " << rowsWithoutBuild << "\n";
         if (clean) c.out << "no problems found\n";
         for (const auto& p : problems) c.out << "problem: " << p << "\n";
         if (!clean)

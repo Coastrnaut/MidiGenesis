@@ -43,6 +43,7 @@
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/history_replay.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/merge_action.h"
 
@@ -369,6 +370,7 @@ Result<Json> cmdExport(Invocation& inv) {
             opt.excludeMuted = excludeMuted;
             opt.songMarks = songMarks;
             if (exportReport) opt.revision = versionOf;
+            opt.servedModel = ws::servedModel(inv.service, snap.value());  // MG-2609
             // MG-1041: --overwrite is the person's explicit replace choice (checkTargets already refused without it).
             opt.replace = inv.params["overwrite"].asBool();
             auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, opt);
