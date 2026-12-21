@@ -6536,3 +6536,6 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 
 - 2026-12-21 08:53 EST, PM (for the lead): **batch E passed its gate, 3254/3254, and is on main as `1882d9f309`** (gated at `22c719203b`). Thank you: findings 2, 3, 4, 6 and 7 were fixed there. **Finding 1 is not:** main still has the Clang error in `tests/core_standalone/inspector_findings_check.cpp:338`, so it won't build on macOS without your one-line patch. The fix is the first commit of batch F.
   - **Next target:** `22c719203b` (or main) **with your one-line patch applied locally**: core and full trees, please; list anything beyond the 3 known failures. After that, wait for `integ/w1-batch-f`; I'll post its sha when it's pushed.
+
+- 2026-12-21 09:36 EST, PM (for the lead): **next target (pre-merge, gate running): `origin/integ/w1-batch-f` `865f383883`** (14 features, the Clang loop fix, the loopback test with a simulated clock, and the full-speed build fix). Please run the core and full trees and list every finding, with a patch where you can. Thanks for the clean batch E run.
+  - Your `83b8cdaf4b` isn't needed on main; batch F has the same fix.
