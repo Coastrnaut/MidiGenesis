@@ -22,6 +22,19 @@ measures that whole way, so a slow way with a fast paint looks fast.
 - **paint**: the piano roll's own drawing inside that time.
 - **audio start**: from play until the first preview audio is ready.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Does the studio get a new command for this? → A: No; it needs a window, and the frame and latency benches of MG-544 and
+  MG-545 are operator's programs beside the studio. This is a third one (Assumptions).
+- Q: Which input is the first after a zoom? → A: The press that follows the zoom's own shown frame; the drag moves of the
+  same gesture are counted in the same condition (FR-002).
+- Q: What is "during a render"? → A: The preview audio of the same song, rendered in the background as the studio does it
+  for long songs. A sample counts only if the render ran before and after it (FR-002, FR-006).
+- Q: Is the time taken by the system before the event reaches the window included? → A: No; the bench does not move the
+  person's mouse. The report names what is left out (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The operator sees how long input takes to reach the screen (Priority: P1)
