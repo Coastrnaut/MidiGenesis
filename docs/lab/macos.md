@@ -1110,6 +1110,37 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 10:26 EST, macOS: **Batch F `865f383883` pre-merge (09:36 note): two findings, both fixed by the patch below. With it: core **2036/2036**, full **3368/3371** (only the 3 known macOS-local failures), gov/docs/build 314/314.**
+  1. **Full-tree build fails on Clang:** `src/gui/originality_panel.cpp:28` `constexpr int kOwnWork = 0;` is never used (only named in a comment at :127): `-Wunused-const-variable` under `-Werror`. Without the fix the studio tests don't rebuild, so 8 tests fail on stale binaries (originality panel, levels, palette, review hub, ux inventory, drums routes window, r8_360 ac10/ac11). Fix: `[[maybe_unused]]` (or drop the constant). GCC has the same warning in `-Wall` for an unused `constexpr` in an anonymous namespace, so linux-ci may fail as well.
+  2. **`evidence.run_all_skips_sealed`, `_skips_paid`, `_skipped_counts_reported`, `_dependent_of_skipped_not_run` fail in the core build (Qt-free; on every platform that has no shared runtime folder, including the Windows core step):** run-all's preflight self-check `outbound_probe` fails with "observer error: observer mg_repo_check not found", so the outcome is `selfcheck_failed`, not `complete`. In the core build mg_evidence goes beside midigenesis_studio_core (tools/evidence/CMakeLists.txt) but mg_repo_check stays in tools/repo_check/<config>/, and `selfcheck.cpp:265` looks for the observer beside mg_evidence (the planted root copies only what sits there). Fix: give mg_repo_check the same RUN10:26_OUTPUT_DIRECTORY rule as mg_evidence and mg_evidence_poll. Its `$<TARGET_FILE>` users follow it, and the full build is unchanged. The full tree passed these 4 before the fix; the core tree passes them with it.
+  Patch (applies to `865f383883`):
+```diff
+diff --git a/src/gui/originality_panel.cpp b/src/gui/originality_panel.cpp
+--- a/src/gui/originality_panel.cpp
++++ b/src/gui/originality_panel.cpp
+@@ -25,7 +25,7 @@ namespace mg::gui {
+ 
+ namespace {
+ 
+-constexpr int kOwnWork = 0;  // rows of the approval list
++[[maybe_unused]] constexpr int kOwnWork = 0;  // rows of the approval list
+ constexpr int kApproved = 1;
+ 
+ QString text(const Json& j) { return QString::fromStdString(j.asString()); }
+diff --git a/tools/repo_check/CMakeLists.txt b/tools/repo_check/CMakeLists.txt
+--- a/tools/repo_check/CMakeLists.txt
++++ b/tools/repo_check/CMakeLists.txt
+@@ -50,3 +50,10 @@ target_sources(mg_repo_check PRIVATE
+     "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/smf.cpp")
+ # MG-1026: the oracle SHA-256 is no longer compiled into the checker; every checker hash uses mg_core's sha256Hex
+ # (governance.r8_oracle_contamination keeps oracle sources out of tool and product builds; smf.cpp is its one exception).
++# MG-3811 (run-all self-check): mg_evidence looks for its observer mg_repo_check beside itself. Builds without a
++# shared runtime folder (the Qt-free core build) put mg_evidence beside midigenesis_studio_core
++# (tools/evidence/CMakeLists.txt), so mg_repo_check goes there too; the full build's shared folder is unchanged.
++if(NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY AND TARGET midigenesis_studio_core)
++    get_target_property(_mg_studio_core_dir midigenesis_studio_core BINARY_DIR)
++    set_target_properties(mg_repo_check PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${_mg_studio_core_dir}")
++endif()```
 - 2026-12-21 09:17 EST, macOS: **Batch E is on main (`1882d9f309`) with the Clang build error, so main does not build on macOS. Fix committed on `platform/macos-arm64` as `83b8cdaf4b` (one line, for cherry-pick):** `tests/core_standalone/inspector_findings_check.cpp:338` `for (const Json bad : ...)` becomes `for (const Json& bad : ...)`. It is a test file only, so Windows outputs are unchanged. GCC also has `-Wrange-loop-construct` in `-Wall`, so linux-ci may fail the same way. macos-ci run 50815692067 on `1882d9f309` is in progress and should fail at this file. With the fix, `22c719203b` was clean here (core 2017/2017, full 3342/3345, 3 known).
 - 2026-12-21 09:12 EST, macOS: **Batch E `22c719203b` (gate-E fixes 1d9a688ee8, 6ef00d4bea, MG-3794 22c719203b): clean on macOS with one remaining fix. The Clang build error is still there.** `tests/core_standalone/inspector_findings_check.cpp:338` `for (const Json bad : {...})` has to be `for (const Json& bad : {...})` (`-Wrange-loop-construct` under `-Werror`). Without it neither tree builds, and the stale binaries make 8 more tests fail (shell_levels, scoped_request, mgl coverage/schema, palette, responsive layout x3).
   - With that one-line fix: core **2017/2017**, full **3342/3345**. Only the 3 known macOS-local failures remain (`research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`). `core.inspector_findings` passes. My other 50915a53a5 findings (order rows, reaper pin, CI timeout, shell levels, panel reference) are all fixed on this sha.
