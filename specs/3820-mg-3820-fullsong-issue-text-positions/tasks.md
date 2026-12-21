@@ -41,7 +41,8 @@ A task is ticked only after its code was built and its test ran.
 
 - [X] T010 Run `^fullsong\.`, `core.full_song_standalone`, `^gen\.` and `test_real_validation`; fix what fails
   Done: built and run 2026-12-21 on c91ffb61d0 (main 343fd9281c merged in), Release; 57 of 57 targeted tests passed.
-- [ ] T011 Plant each fault of SC-004 alone, build, see the named test fail, revert; record in evidence/planted.md
+- [X] T011 Plant each fault of SC-004 alone, see the named test fail, remove it; record in evidence/planted.md
+  Done: 4 of 4 detected, the off-by-one for each of the four counts; one temporary build with one fault switched on at a time.
 - [ ] T012 Converge: compare the code with spec.md and contracts/issue-text-positions.md
 
 ## Dependencies
@@ -55,3 +56,7 @@ T005, T006 and T008 share one file, so nothing here runs in parallel.
 ## Implementation Strategy
 
 User Story 1 is the smallest useful step, but all three stories land together: text without its hash must not be sent.
+
+## Phase 7: Convergence
+
+- [ ] T013 Test that a run whose checkpoint names another issue text is refused with nothing written, in `textHash` of tests/qt/fs/fsd_same_call.cpp, per FR-008 (partial)
