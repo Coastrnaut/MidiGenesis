@@ -9,6 +9,16 @@ cards; frozen records keep version 1 values. The pitch-24 kit fixture tests the 
 groove.kick_bass_alignment, so the new version goes under a new `_v2` id (owner decision 325); lock-r2 and Music's folders
 are never touched.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
+
+- Q: How is a drum track recognised as "the kick" by its name or group? → A: when one of the lower-case words (letters and digits) of its name or group is "kick" or "kicks" ("01 Kick", "Kick In", group "kick"); "kickdrum" as one word does not count.
+- Q: Does the version 2 relationship check use the declared keys only on the kick track it is given? → A: yes; it is given one kick track, as version 1 is, and finds that track's kicks with the v2 rule (every note when the track is kick-named, else the declared keys, else 35/36).
+- Q: Does the v2 metric get genre advisory ranges like v1? → A: no; it is a catalogue descriptor with the v1 target range 0.4..0.9 and no genre ranges, so nothing that scores genres reads it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A kit whose kick is not on key 36 is still measured (Priority: P1)
@@ -84,7 +94,7 @@ the catalogue lists that enumerate every metric, which gain the v2 row); the CHA
 - **FR-001**: A new metric `groove.kick_bass_alignment_v2` (version 2, groove family rules, same formula as v1 apart
   from the kick set) MUST be added beside the unchanged `groove.kick_bass_alignment`.
 - **FR-002**: The v2 kick set MUST be, on drum tracks only (role drums or percussion, or channel 10): (a) every note of a
-  drum track whose name or group contains the word "kick"; (b) on the other drum tracks, notes on the declared kick keys
+  drum track whose name or group has the word "kick" or "kicks" (lower-case words of letters and digits); (b) on the other drum tracks, notes on the declared kick keys
   when the song declares them; (c) otherwise notes on GM keys 35 and 36.
 - **FR-003**: The kick keys MUST be declared in the song metadata `analysis.kick_keys` as a comma-separated list of
   whole numbers 0..127 (for example `24` or `24,25`); an invalid list is treated as not declared and the explanation
