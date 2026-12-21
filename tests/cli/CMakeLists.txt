@@ -1353,6 +1353,18 @@ add_test(NAME backlog.cap_0315.ac01_edit_latency_three_numbers
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/bench/edit_latency_check.cmake")
 set_tests_properties(backlog.cap_0315.ac01_edit_latency_three_numbers PROPERTIES
     PASS_REGULAR_EXPRESSION "edit latency check: OK" TIMEOUT 120 RUN_SERIAL TRUE LABELS "bench")
+# MG-3805: render tail and preemption, and edit and export latency of each fixture, as separate numbers. No time is
+# judged; reports that hide one number in another are planted and must be refused.
+add_test(NAME backlog.cap_0315.ac06_render_tail_and_preemption
+    COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_studio_core>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/bench/render_latency_check.cmake")
+set_tests_properties(backlog.cap_0315.ac06_render_tail_and_preemption PROPERTIES
+    PASS_REGULAR_EXPRESSION "render latency check: OK" TIMEOUT 600 RUN_SERIAL TRUE LABELS "bench")
+add_test(NAME backlog.cap_0315.ac07_edit_export_latency_per_fixture
+    COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_studio_core>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/bench/fixture_latency_check.cmake")
+set_tests_properties(backlog.cap_0315.ac07_edit_export_latency_per_fixture PROPERTIES
+    PASS_REGULAR_EXPRESSION "fixture latency check: OK" TIMEOUT 300 RUN_SERIAL TRUE LABELS "bench")
 # MG-730: `studio metrics card` for every id of the committed registry export, --all, negative cases and the
 # evidence_status of `studio analyze seeds` rows (cmake -P through midigenesis_ws; offline).
 if(TARGET midigenesis_ws)
