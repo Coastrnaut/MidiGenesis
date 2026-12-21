@@ -17,6 +17,18 @@ while the reference text of plan prompt versions 1 to 3 stays byte-identical. Te
   older text. Its examples have 10 known warnings (nine missing registers or bar sums and one note outside the key). People and MCP
   clients copy these examples, so they start with a plan the lint complains about.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Resolved autonomously (owner rule: routine, reversible decisions use documented defaults).
+
+- Q: Is the served text the corrected reference of plan prompt version 4, or a third text? → A: The same text, byte for byte. A third
+  text would need its own hash and could drift from what the planner reads.
+- Q: Does the guide keep its address `midigenesis://guide/mgl/v1`? → A: Yes. `v1` names the language version; the description carries the
+  SHA-256, which is how a client notices a new text.
+- Q: Must the older text still be shown to people? → A: No. It stays inside the requests of plan prompt versions 1 to 3, 5 and 6 only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The examples people and MCP clients copy are clean (Priority: P1)
