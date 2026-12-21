@@ -17,7 +17,7 @@ With `--json`, `mg.archive.check/1`:
 - `problems[]`: `code`, `take`, `file`, `kind`, `message`
 - `not_established[]`: sentences
 
-Codes in `problems`: `take.missing`, `take.version`, `take.unreadable`, `take.notes`, `take.losses`, `version.missing`,
+Codes in `problems`: `take.missing`, `take.unreadable`, `take.notes`, `take.losses`, `version.missing`,
 `version.music`, `replay.stopped`.
 
 ## Refusals (check and restore)
