@@ -6,13 +6,13 @@
 
 Ownership: `[x]` means the reviewer judged the requirement-quality criterion met; it does not mean the work is done.
 
-- [ ] CHK001 - Is the asserted result (ok and problems) required, not only that the call runs? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Are the tally categories defined so every problem falls in one? [Clarity, data-model.md]
-- [ ] CHK003 - Is the reason AC-2 is not met stated with the facts (keywords, optional count) and the decision owner? [Completeness, Clarifications]
-- [ ] CHK004 - Is it stated that neither the checker nor the schema changes, consistently with SC-003? [Consistency, Spec §FR-004]
-- [ ] CHK005 - Is the planted-keyword case defined on an otherwise accepted schema? [Coverage, Spec §FR-003]
-- [ ] CHK006 - Is the missing or broken schema file case covered? [Exception Flow, US1-3]
-- [ ] CHK007 - Is a proposed follow-up named for the owner or research? [Dependencies, research.md]
+- [x] CHK001 - Is the asserted result (ok and problems) required, not only that the call runs? [Completeness, Spec §FR-001]
+- [x] CHK002 - Are the tally categories defined so every problem falls in one? [Clarity, data-model.md]
+- [x] CHK003 - Is the reason AC-2 is not met stated with the facts (keywords, optional count) and the decision owner? [Completeness, Clarifications]
+- [x] CHK004 - Is it stated that neither the checker nor the schema changes, consistently with SC-003? [Consistency, Spec §FR-004]
+- [x] CHK005 - Is the planted-keyword case defined on an otherwise accepted schema? [Coverage, Spec §FR-003]
+- [x] CHK006 - Is the missing or broken schema file case covered? [Exception Flow, US1-3]
+- [x] CHK007 - Is a proposed follow-up named for the owner or research? [Dependencies, research.md]
 
 ## Notes
 
