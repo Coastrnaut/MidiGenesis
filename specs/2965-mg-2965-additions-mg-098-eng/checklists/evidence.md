@@ -10,7 +10,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met.
 
 - [x] CHK001 - Are all fields of the report (backend, SoundFont record, two fingerprints, reproducible, reason) specified? [Completeness, Spec §FR-001..FR-003]
 - [x] CHK002 - Is each AC-1 part and each name item given a proving test in the proof table? [Completeness, Spec §FR-008, research R3]
-- [x] CHK003 - Is the JSON form's key order and schema id stated? [Completeness, Spec §FR-005, contracts/render-evidence.md]
+- [x] CHK003 - Are the JSON form's keys and schema id stated? [Completeness, Spec §FR-005, contracts/render-evidence.md]
 
 ## Requirement Clarity
 

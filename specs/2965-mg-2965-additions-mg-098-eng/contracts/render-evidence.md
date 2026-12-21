@@ -16,7 +16,7 @@ Result<RenderEvidence> renderEvidence(const SynthBackend& backend, const Composi
 }
 ```
 
-JSON, keys in this order: schema "mg.render_evidence/1", backend, soundfont (null, or {name, sha256, licence}),
+JSON (the core writer orders keys by name): schema "mg.render_evidence/1", backend, soundfont (null, or {name, sha256, licence}),
 renders [{sha256, sample_rate, channels, frames} x 2], reproducible, reason. No paths, no time stamps.
 Errors: the backend's own render error, unchanged.
 
