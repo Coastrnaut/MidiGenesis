@@ -10,6 +10,19 @@
 filters of the checkout it was started from. Gate G-R8-10c therefore ran another commit's core test filter than the one it
 was judging. The gate must hand over to the pinned commit's own gate script, once, and every manifest must say which script ran.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered with documented defaults (no blocking questions, project rule).
+
+- Q: What happens when the pinned commit is older than this feature? → A: The gate is refused before any step. Running the
+  caller's steps instead would repeat the fault this feature removes; that commit's own checkout still has a working gate.
+- Q: Which runs are new for the evidence check? → A: Runs whose id is a time at or after 2026-12-24 00:00 UTC.
+- Q: Must the hash equal that of the committed file on every platform? → A: Yes; line ends are normalised before hashing.
+- Q: Does the workflow form hand over as well? → A: Yes, each action does. If the pinned commit's default steps differ from
+  the registered ones, the existing refusal of prepare applies and names both lists.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The candidate's own steps are run (Priority: P1)
