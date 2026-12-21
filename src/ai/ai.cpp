@@ -8,6 +8,7 @@
 #include <regex>
 #include <set>
 #include <sstream>
+#include <string_view>
 
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/sent_names.h"
@@ -318,6 +319,7 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
     auto plan = planFromConstraints(c, seed);
     if (plan) rep.keyNote = keyAnnouncement(c, plan.value().key, plan.value().genre);  // MG-064 fix: the key is announced, never a silent default
     if (plan) rep.tempoNote = tempoAnnouncement(c, plan.value().tempo, plan.value().genre, plan.value().tempoEnd);  // MG-064 tempo fix: likewise the tempo
+    if (plan) rep.unsupportedNote = unsupportedWordsNotice(prompt);  // MG-2207: words the planner ignored are named, never silently dropped
     return plan;
 }
 
@@ -647,6 +649,96 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (c.mood && *c.mood == "calm" && c.tempo && *c.tempo > 150) c.conflicts.push_back("calm mood requested with a fast tempo");
     if (c.tempo && (*c.tempo < 40 || *c.tempo > 200)) c.conflicts.push_back("tempo outside 40-200 BPM");
     return c;
+}
+
+// ---------------- MG-2207 ----------------
+namespace {
+struct PromptWord { std::size_t at = 0, size = 0; };
+
+bool promptWordByte(const std::string& s, std::size_t i) {
+    return i < s.size() && (std::isalnum(static_cast<unsigned char>(s[i])) || static_cast<unsigned char>(s[i]) >= 0x80);
+}
+
+std::vector<PromptWord> promptWords(const std::string& s) {
+    std::vector<PromptWord> out;
+    for (std::size_t i = 0; i < s.size();) {
+        if (!promptWordByte(s, i)) { ++i; continue; }
+        const std::size_t from = i;
+        while (true) {
+            if (promptWordByte(s, i)) { ++i; continue; }
+            if (i < s.size() && std::string_view("-'./").find(s[i]) != std::string_view::npos && i > from && promptWordByte(s, i + 1)) { ++i; continue; }
+            if (i < s.size() && s[i] == '#' && i > from && std::isalpha(static_cast<unsigned char>(s[i - 1]))) { ++i; continue; }
+            break;
+        }
+        out.push_back({from, i - from});
+    }
+    return out;
+}
+
+// Words that ask for nothing by themselves: function words and words that only name a field or the song.
+bool commonPromptWord(const std::string& w) {
+    static const std::set<std::string> words = {
+        "a", "about", "all", "also", "an", "and", "any", "are", "as", "at", "be", "beat", "beats", "bpm", "but", "by", "can",
+        "compose", "composition", "create", "do", "for", "from", "generate", "genre", "give", "has", "have", "i", "in", "into",
+        "is", "it", "its", "key", "length", "let", "like", "long", "make", "me", "meter", "metre", "min", "mins", "minute",
+        "minutes", "mood", "music", "my", "of", "on", "or", "per", "piece", "please", "sec", "second", "seconds", "secs",
+        "signature", "should", "so", "some", "song", "style", "tempo", "that", "the", "then", "this", "time", "to", "track",
+        "tune", "very", "want", "was", "we", "with", "would", "write", "you"};
+    return words.count(w) > 0;
+}
+
+std::string optText(const std::optional<double>& v) { return v ? formatBpm(*v) : std::string("-"); }
+
+// Everything of a compile result that the planner or the announcements use; quoted matched text is left out, because
+// blanking a neighbour may change a quote without changing the plan.
+std::string promptReading(const ConstraintSet& c) {
+    std::ostringstream o;
+    o << "g=" << c.genre.value_or("-") << ";p=" << c.presetResolution.preset << "/" << c.presetResolution.fallback << "/"
+      << c.presetResolution.unmatchedGenre;
+    for (const auto& x : c.presetResolution.alsoMatched) o << "+" << x;
+    for (const auto& x : c.presetResolution.otherUnmatched) o << "~" << x;
+    o << ";t=" << optText(c.tempo) << "/" << optText(c.tempoStart) << "/" << optText(c.tempoEnd) << "/" << c.tempoResolution.stated << "/"
+      << c.tempoResolution.range << "/" << c.tempoResolution.quartersPerBeat;
+    o << ";k=" << (c.key ? describeKey(*c.key) : std::string("-")) << ";d=" << optText(c.durationSeconds);
+    o << ";m=" << (c.meter ? std::to_string(c.meter->first) + "/" + std::to_string(c.meter->second) : std::string("-"));
+    o << ";i=";
+    for (auto r : c.instruments) o << static_cast<int>(r) << ",";
+    o << ";mood=" << c.mood.value_or("-") << ";cr=" << c.creativity << ";cx=" << c.complexity << ";c=";
+    for (const auto& x : c.conflicts) o << x << "|";
+    return o.str();
+}
+}  // namespace
+
+std::vector<std::string> unsupportedPromptWords(const std::string& prompt) {
+    const std::vector<PromptWord> words = promptWords(prompt);
+    if (words.empty() || words.size() > kUnsupportedWordLimit) return {};
+    const ConstraintSet whole = compilePrompt(prompt);
+    const std::string asWritten = promptReading(whole);
+    const std::string nothing = promptReading(compilePrompt(""));
+    std::set<std::string> done;  // common, genre-phrase or already listed words (lower case)
+    for (const auto& w : promptWords(whole.presetResolution.matchedPhrase)) done.insert(lower(whole.presetResolution.matchedPhrase.substr(w.at, w.size)));
+    std::vector<std::string> out;
+    for (const auto& w : words) {
+        const std::string word = prompt.substr(w.at, w.size);
+        const std::string key = lower(word);
+        if (commonPromptWord(key) || done.count(key)) continue;
+        std::string blanked = prompt;
+        blanked.replace(w.at, w.size, w.size, 'x');
+        if (promptReading(compilePrompt(blanked)) != asWritten) continue;  // the word has an effect here
+        if (promptReading(compilePrompt(word)) != nothing) continue;        // the word is read on its own (also elsewhere)
+        done.insert(key);
+        out.push_back(word);
+    }
+    return out;
+}
+
+std::string unsupportedWordsNotice(const std::string& prompt) {
+    if (promptWords(prompt).size() > kUnsupportedWordLimit) return "notice: prompt too long to check for unsupported words";
+    const auto words = unsupportedPromptWords(prompt);
+    if (words.empty()) return "";
+    std::string line = "notice: unsupported words ignored: ";
+    for (std::size_t i = 0; i < words.size(); ++i) line += (i ? ", \"" : "\"") + words[i] + "\"";
+    return line;
 }
 
 // ---------------- MG-065 ----------------

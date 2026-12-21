@@ -757,6 +757,8 @@ int cmdGenerate(const Args& a) {
     }
     if (!keyLine.empty()) std::cout << keyLine << "\n";
     if (!tempoLine.empty()) std::cout << tempoLine << "\n";
+    if (a.has("prompt"))  // MG-2207: the words the prompt compiler ignored are named (never silently dropped); not stored
+        if (const auto note = ai::unsupportedWordsNotice(a.get("prompt")); !note.empty()) std::cout << note << "\n";
     if (a.has("prompt")) {  // MG-634: say which words chose the preset, or announce the fallback (never silent)
         const auto res = gen::resolvePromptPreset(a.get("prompt"));
         if (a.has("preset"))
