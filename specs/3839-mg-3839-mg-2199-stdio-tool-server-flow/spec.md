@@ -10,6 +10,19 @@
 
 **Input**: User description: "The W7-106 row of tests/docs/user_flows/user-flows.tsv: the song-workspace stdio tool server is started, lists its tools, runs one read tool and one propose tool and exits cleanly, as an end-to-end CTest. AC-1: an end-to-end test starts the stdio server, runs a read and a propose tool, and checks the replies and a clean exit; a planted wrong reply and a planted hang are caught."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run (lead brief): each question was resolved with the recommended default and recorded here.
+
+- Q: Do the planted runs live in the same CTest as the real-server run, or in separate tests? → A: The same CTest
+  `mcp.ws_stdio_flow`; one test function per mode, so one registered name covers the flow and its planted faults.
+- Q: Is the test registered in the Qt-free core build? → A: No. It needs the Qt workspace store and the
+  `midigenesis_ws_mcp` program, so it is registered only in Qt builds; the gate's core step never sees it.
+- Q: What counts as a wrong `song.read` reply? → A: Any reply that is an error, lacks a `revision_token`, names a branch
+  other than `main`, or reports a note count other than 4; an empty structured content fails on the missing token.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An MCP host drives the song workspace tool server end to end (Priority: P1)
@@ -64,7 +77,9 @@ in planted modes and expects each run to fail with a named reason.
    it fails at the first reply with a reply timeout, within the per-reply bound.
 4. **Given** the stand-in in `relay-hang` mode (keeps running after input closes), **When** the checker runs,
    **Then** it fails at the exit step with an exit timeout, and the planted process is stopped.
-5. **Given** the stand-in in `relay` mode (faithful relay), **When**
+5. **Given** the stand-in in `relay-noise` mode (one notification line after input closes), **When** the checker runs,
+   **Then** it fails at the exit step with an extra stdout line.
+6. **Given** the stand-in in `relay` mode (faithful relay), **When**
    the checker runs, **Then** it passes (the stand-in itself is not the cause of the planted failures).
 
 ### Edge Cases
@@ -84,12 +99,12 @@ in planted modes and expects each run to fail with a named reason.
   input stays open; the per-reply bound is 20 seconds.
 - **FR-003**: The test MUST check the replies of `initialize`, `tools/list`, `song.read` and `song.propose` as in
   User Story 1, scenarios 1-4.
-- **FR-004**: After closing the input, the test MUST require exit code 0 within 20 seconds and no stdout line beyond the
+- **FR-004**: After closing the input, the test MUST require exit code 0 within 15 seconds (below the stand-in's 25-second planted hang) and no stdout line beyond the
   four replies.
 - **FR-005**: After exit, the test MUST reopen the workspace and check that `main` is unchanged and the candidate is a
   draft revision authored by the assistant.
 - **FR-006**: The same checker MUST be run against the stand-in in the modes `relay`, `relay-empty=song.read`,
-  `relay-error=song.propose`, `eof` and `relay-hang`; it MUST pass on `relay` and fail on every planted mode at the
+  `relay-error=song.propose`, `eof`, `relay-hang` and `relay-noise`; it MUST pass on `relay` and fail on every planted mode at the
   step named in User Story 2.
 - **FR-007**: The test MUST make no network connection and contact no provider; it runs with `QT_QPA_PLATFORM=offscreen`
   and a CTest timeout of 300 seconds.
@@ -101,7 +116,7 @@ in planted modes and expects each run to fail with a named reason.
 
 - **Flow step**: one of start, initialize, tools/list, song.read, song.propose, exit, reopen; the checker reports the
   first failing step and its reason.
-- **Planted mode**: a stand-in behaviour (`relay-empty=T`, `relay-error=T`, `eof`, `relay-hang`) with the step it must
+- **Planted mode**: a stand-in behaviour (`relay-empty=T`, `relay-error=T`, `eof`, `relay-hang`, `relay-noise`) with the step it must
   fail at.
 
 ## Success Criteria *(mandatory)*
@@ -109,7 +124,7 @@ in planted modes and expects each run to fail with a named reason.
 ### Measurable Outcomes
 
 - **SC-001**: On the real program the flow passes all 7 steps, in under 60 seconds.
-- **SC-002**: 4 of 4 planted modes are caught, each at its named step; the faithful relay passes.
+- **SC-002**: 5 of 5 planted modes are caught, each at its named step; the faithful relay passes.
 - **SC-003**: The user-flows table shows W7-106 covered by a registered test (docs.user_flows passes).
 - **SC-004**: 0 outbound connections and 0 provider calls during the test.
 
