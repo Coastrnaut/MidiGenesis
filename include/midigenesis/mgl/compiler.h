@@ -86,6 +86,7 @@ struct FamilyFallback {
     std::string used;           // the fallback engine that wrote the section; empty = left silent
     std::string code;           // the refusing engine's diagnostic code
     bool familyPick = false;    // the refusing engine was the family's own engine (a substitute, or any Declared cell)
+    std::string stage;          // MG-2605: "validation" or "engine" (gen::refusalStage of code); the announcement keeps its own code
 };
 
 // MG-897: how the engine family touched the plan's cells (unmuted cells; reported, never hidden).

@@ -263,6 +263,9 @@ backlog.cap_0503.ac01_mark_ai_involvement_exported_file	same test, same sources,
 backlog.cap_0503.ac02_show_losse_midi_export	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac03_show_midi_carrie_no_timbre	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac04_show_polymeter_known_limit	same test, same sources, runs in test-release	yes
+backlog.cap_0504.ac01_documented_tie_break_route	same test, same sources, runs in test-release	yes
+backlog.cap_0504.ac03_zipf_melody_rhythm_choice	same test, same sources, runs in test-release	yes
+backlog.cap_0504.ac04_exact_retrograde_palindrome	same test, same sources, runs in test-release	yes
 backlog.cap_0505.ac01_guard_evolve_search_against_degenera	same test, same sources, runs in test-release	yes
 backlog.cap_0509b.ac01_rule_labels_and_violation_rates	same test, same sources, runs in test-release	yes
 backlog.cap_0510b.ac01_role_guarded_diverse_shortlist	same test, same sources, runs in test-release	yes
@@ -293,6 +296,7 @@ backlog.mg_3551.ac02_sent_requests_are_plain	same test, same sources, runs in te
 backlog.mg_3551.ac03_mcp_names_are_plain	same test, same sources, runs in test-release	yes
 backlog.r8_121.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_316.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_332.ac01_validation_and_compiler_codes_separate	same test, same sources, runs in test-release	yes
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac02	same test, same sources, runs in test-release	yes
