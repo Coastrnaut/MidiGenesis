@@ -6,6 +6,14 @@
 **Input**: MG-3113 (review unit R-G-0003): "Open finding at bar 40 from bar 2 at zoom 4, press Alt+Left: the roll shows bar 2 at zoom 4
 again and the undo stack is unchanged."
 
+## Clarifications
+
+### Session 2026-12-21 (documented defaults, no question to the owner)
+
+- Q: Where does the finding's bar appear in the roll? → A: At the left edge of the notes, so the bars after it are visible too.
+- Q: Does opening move the playback position or start the audition? → A: No. It only changes what is shown.
+- Q: Does opening select the finding's notes? → A: No. The selection belongs to the person's work and stays.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Look at a finding and come back (Priority: P1)
@@ -37,7 +45,8 @@ the way back.
 ### Functional Requirements
 
 - **FR-001**: A person MUST be able to open a chosen finding of the song with the keyboard (Enter) and the mouse (double-click).
-- **FR-002**: Opening MUST show the first bar of the finding in the piano roll on the finding's track, at the zoom in use.
+- **FR-002**: Opening MUST show the first bar of the finding in the piano roll, at the left edge, on the finding's track, at the zoom in use.
+  The playback position MUST stay.
 - **FR-003**: The view shown just before the opening MUST be the one Alt+Left returns to: bar, zoom and active track.
 - **FR-004**: Opening and returning MUST NOT change the song, the undo and redo steps, or the selection.
 - **FR-005**: A finding without a place in the song MUST leave the view as it is and say so.
