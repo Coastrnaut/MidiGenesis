@@ -2233,6 +2233,61 @@
           ]
         }
       ]
+    },
+    "song completeness": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_reports.cpp",
+          "calls": [
+            "analysis::checkCompleteness("
+          ]
+        }
+      ]
+    },
+    "song sections": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_reports.cpp",
+          "calls": [
+            "analysis::sectionBoundaries("
+          ]
+        }
+      ]
+    },
+    "song lineage": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_reports.cpp",
+          "calls": [
+            "ws::phraseLineage("
+          ]
+        }
+      ]
+    },
+    "proposals check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_proposals.cpp",
+          "calls": [
+            "ws::checkProposal("
+          ]
+        }
+      ]
+    },
+    "album record": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_record.cpp",
+          "calls": [
+            "ws::checkAlbumPlaces("
+          ]
+        }
+      ]
     }
   },
   "ia": {
