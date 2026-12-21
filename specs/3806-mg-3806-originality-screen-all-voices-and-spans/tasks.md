@@ -14,7 +14,7 @@
 
 **Independent test**: `backlog.r8_360.ac09_all_voices_combined_fingerprint`
 
-- [ ] T003 [US1] Write case `combined` in tests/core_standalone/screen_modes_check.cpp: a line split over two tracks with a bass on other beats is clear in `top` and `all_voice` and a hit in `combined` that names both tracks; an unrelated reference is clear in all three; the `top` and `all_voice` reports have no new field
+- [ ] T003 [US1] Write case `combined` in tests/core_standalone/screen_modes_check.cpp: a line split over two tracks with a bass on other beats is clear in `top`, has no place and no equal intervals in `all_voice` (its contour share alone also hits an unrelated reference) and is a hit in `combined` that names both tracks; an unrelated reference is clear in `combined`; the `top` and `all_voice` reports have no new field
 - [ ] T004 [US1] Write the seeded locator in src/analysis/originality_spans.cpp: constant transposition, seeds of 4 equal notes, growth over changed notes within the tolerance
 - [ ] T005 [US1] Add the combined block and the outcome rule ("`hit` only when `spans.entries` is not empty") to src/analysis/originality_screen.cpp
 - [ ] T006 [US1] Accept `--mode combined` in src/cli/studio/studio_screen.cpp and describe the new fields in its output schema

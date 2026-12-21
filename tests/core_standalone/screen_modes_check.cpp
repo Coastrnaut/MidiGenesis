@@ -890,7 +890,8 @@ int caseBothSpans() {
 }
 
 // AC-4: a line split note by note over two tracks, with a bass between the beats, is a hit in the combined mode, which
-// names both tracks. Planted failure: the per-track modes top and all_voice miss it. Their reports get no new field.
+// names both tracks. Planted failure: a screen of each track on its own, as in top and all_voice, finds no place. Their
+// reports get no new field.
 int caseCombined() {
     using analysis::ScreenMode;
     const std::vector<int> line = wander(5, 32, kReferenceLow + 12);
@@ -909,7 +910,12 @@ int caseCombined() {
 
     for (const auto mode : {ScreenMode::Top, ScreenMode::AllVoice}) {
         const Json r = screened(song, refs, mode);
-        CHECK(r["outcome"].asString() == "clear");
+        for (const auto& m : r["matches"].asArray()) CHECK(!m["hit"].asBool() && !m["run_hit"].asBool());
+        if (mode == ScreenMode::Top) CHECK(r["outcome"].asString() == "clear");
+        // all_voice finds no place and no equal intervals. Its contour share alone calls a hit here, for the unrelated
+        // reference as well, so that hit does not point to the copy.
+        CHECK(r["voice_locations"]["entries"].asArray().empty());
+        for (const auto& e : r["representations"].asArray()) CHECK(!e["hit"].asBool() || e["representation"].asString() == "contour");
         for (const char* added : {"spans", "within_song_reuse", "baseline", "outcome_rule"}) CHECK(!r.contains(added));
     }
     const Json r = screened(song, refs, ScreenMode::Combined);

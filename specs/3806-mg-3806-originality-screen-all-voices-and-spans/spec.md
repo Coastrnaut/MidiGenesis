@@ -38,7 +38,8 @@ looks like the reference. In the combined mode the screen reads all tracks toget
 
 **Why this priority**: the present modes read each track alone and miss this copy.
 
-**Independent Test**: a synthetic melody split between two tracks is clear in the modes `top` and `all_voice` and a hit
+**Independent Test**: a synthetic melody split between two tracks is clear in the mode `top`, has no place in the mode
+`all_voice` (whose contour share alone also hits an unrelated song) and is a hit
 in the mode `combined`; an unrelated reference is clear in all three.
 
 **Acceptance Scenarios**:
