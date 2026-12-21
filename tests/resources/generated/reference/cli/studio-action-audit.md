@@ -8,9 +8,9 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 148 | none 102, planned 15, studio 31 |
-| legacy | 124 | legacy 99, planned 13, studio 12 |
-| mcp | 101 | mcp 78, planned 7, studio 16 |
+| ia | 148 | none 102, studio 46 |
+| legacy | 124 | legacy 99, planned 5, studio 20 |
+| mcp | 101 | mcp 78, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
