@@ -43,7 +43,8 @@ specs/1285-mg-1285-gate-runs-pinned-commit-gate-cmake/   spec, plan, research, d
 cmake/gate.cmake                                         pin, hand over, guard, hash
 tools/repo_check/checks/gate_evidence.cpp                the evidence rule and its self-test cases
 tests/governance/gate_pinned_script_test.cmake           planted repositories
-tests/governance/CMakeLists.txt                          registration
+tests/governance/CMakeLists.txt, tests/gate_scope.cmake   registration and gate scope
+tests/r6/end_user_paths/honesty-reasons.json             reviewed reason for the new driver
 docs/guides/build.md                                     how a pinned gate runs
 ```
 

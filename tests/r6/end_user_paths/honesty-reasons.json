@@ -709,6 +709,13 @@
       "reason": "MG-3465 gate quiet-marker driver. It counts its failed checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any check failed; only a run where every check passed prints its summary line last (`gate_quiet: OK`), which is the pass pattern, and it also has the FAIL_REGULAR_EXPRESSION \"FAIL \"."
     },
     {
+      "id": "gate-pinned-script-mg1285",
+      "programs": [
+        "gate_pinned_script_test.cmake"
+      ],
+      "reason": "MG-1285 hand-over of the gate to the pinned commit's script, in planted miniature repositories. The driver counts its failed checks, prints each as \"FAIL <check>\" (the test's FAIL_REGULAR_EXPRESSION), prints the OK line only when none failed and otherwise ends with a fatal error. Two planted faults (no hand-over, ignored guard) must be caught by the same checks. Reviewed 2026-12-21."
+    },
+    {
       "id": "mg-3693-gate-build-manifest",
       "programs": [
         "gate_build_manifest_test.cmake"
