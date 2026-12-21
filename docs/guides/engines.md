@@ -128,7 +128,7 @@ change of locked material is refused: a locked track, section or region lock. Lo
 
 Metrics are explained estimates of measurable properties of a score: pitch and interval statistics, harmony, voice
 leading, tension, rhythm, groove, texture, form, development, expression, originality and prompt adherence. They are
-not judgements of taste or quality. The registry holds <!--count:metrics-->152 metrics. `midigenesis analyze FILE`
+not judgements of taste or quality. The registry holds <!--count:metrics-->153 metrics. `midigenesis analyze FILE`
 reports the baseline metrics with an explanation each, a composite score against a genre weight profile and a
 structural validity check; `--all` reports every metric. Unknown metrics are left out of the composite, never counted
 as zero. In the studio, the Evaluation view shows self-similarity, tension and energy curves. More detail:
@@ -1353,7 +1353,7 @@ preset; that is a follow-up if research measures a need. No listening or human e
 
 Metrics are explained estimates of measurable properties of a score: pitch and interval statistics, harmony,
 voice leading, tension, rhythm, groove, texture, form, development, expression, audio preview, originality and
-prompt adherence. They are not judgements of taste or quality. The registry holds <!--count:metrics-->152 metrics
+prompt adherence. They are not judgements of taste or quality. The registry holds <!--count:metrics-->153 metrics
 (compared with the built `metric_tool` by the documentation checker); 39 of them form the frozen baseline.
 
 | Page | Contents |
