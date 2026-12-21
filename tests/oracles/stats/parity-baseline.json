@@ -1,7 +1,7 @@
 {
- "_note": "MG-863 (R6-287) parity baseline of governance.r6_oracle_stats_parity: case counts recorded from the Python oracles on the same tree (parity.md), planted defects, and the reference text of the former math, Euclid and xoshiro oracles. MG-756: calibration 333 -> 351 targets (the six seam metrics, three targets each; registry 118 -> 124). MG-1248..MG-1252: calibration 351 -> 375 targets (eight literature metrics, three targets each; registry 124 -> 132). MG-1253: calibration 375 -> 378 targets (form.section_exact_repeat_share, three targets; registry 132 -> 133).",
+ "_note": "MG-863 (R6-287) parity baseline of governance.r6_oracle_stats_parity: case counts recorded from the Python oracles on the same tree (parity.md), planted defects, and the reference text of the former math, Euclid and xoshiro oracles. MG-756: calibration 333 -> 351 targets (the six seam metrics, three targets each; registry 118 -> 124). MG-1248..MG-1252: calibration 351 -> 375 targets (eight literature metrics, three targets each; registry 124 -> 132). MG-1253: calibration 375 -> 378 targets (form.section_exact_repeat_share, three targets; registry 132 -> 133). Wave 1 batch B (feat/w1-metrics-research MG-1485, MG-2051, MG-2063, MG-2074): calibration 378 -> 435 targets (19 new metrics, three targets each; registry 133 -> 152).",
  "calibration": {
-  "count": 378,
+  "count": 435,
   "summary": "(^|\n)<n> targets, 0 mismatches",
   "plant": "common_practice/harmony.scale_alignment:q50:1e-6",
   "plant_line": "MISMATCH common_practice/harmony.scale_alignment q50 ",
