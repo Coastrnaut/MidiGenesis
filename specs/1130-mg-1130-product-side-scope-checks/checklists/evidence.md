@@ -40,6 +40,12 @@ Ownership: `[x]` means the reviewer found the requirements-quality criterion met
 - [x] CHK015 - Are MG-1045, MG-1049 and MG-1102 named as the rules' sources and MG-1132 as out of scope? [Dependency, Spec §Assumptions]
 - [x] CHK016 - Is the "no study claim cites S11-8 before pass" condition placed in PROTOCOL.md? [Assumption, Spec §FR-007]
 
+## Ambiguities & Conflicts
+
+- [x] CHK017 - Is the refusal's diagnostic code named, so a stale writer's file fails visibly? [Clarity, contracts/kit-check.md]
+- [x] CHK018 - Are the three planted key values (relative minor, key-signature read, AS profile) named as values the product must not give? [Coverage, Spec §User Story 2]
+
 ## Notes
 
 - Review 2026-12-21 (slot 1): every item evaluated against spec, plan, data model and contract; all met as written.
+- Second pass (speckit-checklist run): CHK017-CHK018 appended and reviewed against the contract and spec; met.
