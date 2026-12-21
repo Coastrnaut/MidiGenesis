@@ -172,7 +172,8 @@ the short and the long cache lifetime. A usage file where a request lost them is
 - **FR-011**: The batch record MUST be saved before the submission; if saving fails nothing is sent.
 - **FR-012**: An accepted offer MUST lead to at most one submission. An unknown outcome is reported and never resent.
 - **FR-013**: Every request of a batch MUST pass the same personal-data filter as a normal request before submission.
-- **FR-014**: Results MUST be matched by name; unknown or repeated names refuse the whole result set.
+- **FR-014**: Results MUST be matched by name; unknown or repeated names refuse the whole result set. A
+  reply passes the same untrusted-reply check as a normal one before it is used.
 - **FR-015**: Each request of a batch MUST be booked: reported usage as reported, no reported usage, or an unknown submission outcome, at the worst case. A batch the provider refused is booked at 0.
 - **FR-016**: No refusal in this feature chooses another route or provider.
 - **FR-017**: The provider window MUST show the uncached-equivalent counter of the session and the number of requests it
@@ -196,8 +197,9 @@ the short and the long cache lifetime. A usage file where a request lost them is
 
 ### Measurable Outcomes
 
-- **SC-001**: `backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout` passes: the 7 scenarios of US1 and the 11 of
-  US2, and it fails when the opt-in or the cap check is skipped.
+- **SC-001**: `backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout` passes: the 11 scenarios of US2; it fails when
+  the opt-in or the cap check is skipped. The companion test `backlog.cap_0044.ac01_cache_setting` passes: the 7
+  scenarios of US1.
 - **SC-002**: `backlog.cap_0044.ac02_an_uncached_equivalent_booked_counte` passes: US3 scenarios 1 to 3, and it fails when
   the window skips the counter.
 - **SC-003**: `backlog.cap_0044.ac03_uncached_equivalent_allowance_is_a_d` passes: US3 scenarios 4 to 6, and it fails when
