@@ -1,1 +1,1 @@
-Next: speckit-analyze, implement T001..T004.
+T001..T003 written, not built. Next: build, T004.
