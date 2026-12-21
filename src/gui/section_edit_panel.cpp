@@ -102,6 +102,34 @@ SectionEditPanel::SectionEditPanel(StudioDocument* doc, QWidget* parent) : QWidg
     shortenButtons->addWidget(shortenAccept_);
     root->addLayout(shortenButtons);
 
+    // MG-3834: a drum fill in the bar before the chosen section, previewed first.
+    auto* fill = new QFormLayout();
+    root->addLayout(fill);
+    fillPart_ = new QComboBox(this);
+    fillPart_->setObjectName("sectionEditFillPart");
+    fillPart_->setAccessibleName(tr("Drum part for the fill"));
+    fill->addRow(tr("Dru&m fill in"), fillPart_);
+    fillVariation_ = new QSpinBox(this);
+    fillVariation_->setObjectName("sectionEditFillVariation");
+    fillVariation_->setAccessibleName(tr("Fill variation number"));
+    fillVariation_->setRange(1, 9999);
+    fillVariation_->setKeyboardTracking(false);
+    fill->addRow(tr("Variation"), fillVariation_);
+    auto* fillButtons = new QHBoxLayout();
+    fillPreview_ = new QPushButton(tr("Preview fill"), this);
+    fillPreview_->setObjectName("sectionEditFillPreview");
+    fillPreview_->setAccessibleName(tr("Preview a drum fill before the section"));
+    fillKeep_ = new QPushButton(tr("Keep fill"), this);
+    fillKeep_->setObjectName("sectionEditFillKeep");
+    fillKeep_->setAccessibleName(tr("Keep the previewed drum fill"));
+    fillDiscard_ = new QPushButton(tr("Discard fill"), this);
+    fillDiscard_->setObjectName("sectionEditFillDiscard");
+    fillDiscard_->setAccessibleName(tr("Discard the previewed drum fill"));
+    fillButtons->addWidget(fillPreview_);
+    fillButtons->addWidget(fillKeep_);
+    fillButtons->addWidget(fillDiscard_);
+    root->addLayout(fillButtons);
+
     summary_ = new QPlainTextEdit(this);
     summary_->setObjectName("sectionEditSummary");
     summary_->setAccessibleName(tr("Section edit preview summary"));
@@ -126,6 +154,11 @@ SectionEditPanel::SectionEditPanel(StudioDocument* doc, QWidget* parent) : QWidg
     connect(shortenPeak_, &QComboBox::currentIndexChanged, this, changedInput);
     connect(shortenPreview_, &QPushButton::clicked, this, [this] { previewShorten(); });
     connect(shortenAccept_, &QPushButton::clicked, this, [this] { acceptShorten(); });
+    connect(fillPart_, &QComboBox::currentIndexChanged, this, changedInput);
+    connect(fillVariation_, &QSpinBox::valueChanged, this, changedInput);
+    connect(fillPreview_, &QPushButton::clicked, this, [this] { previewFill(); });
+    connect(fillKeep_, &QPushButton::clicked, this, [this] { keepFill(); });
+    connect(fillDiscard_, &QPushButton::clicked, this, [this] { discardFill(); });
     connect(preview_, &QPushButton::clicked, this, [this] { preview(); });
     connect(commit_, &QPushButton::clicked, this, [this] { commit(); });
     connect(doc_, &StudioDocument::changed, this, [this] {
@@ -156,10 +189,23 @@ void SectionEditPanel::rebuildSections() {
     if (keepPeak >= 0 && keepPeak < shortenPeak_->count()) shortenPeak_->setCurrentIndex(keepPeak);
     const int length = arrange::songLengthBars(doc_->comp());
     if (shortenTarget_->value() >= length || shortenTarget_->value() == 1) shortenTarget_->setValue(std::max(1, length - 1));
+    rebuildFillParts();
     target_->addItem(tr("After the last section"), int(secs.size()));
     if (keepSection >= 0 && keepSection < section_->count()) section_->setCurrentIndex(keepSection);
     if (keepTarget >= 0 && keepTarget < target_->count()) target_->setCurrentIndex(keepTarget);
     updateControls();
+}
+
+void SectionEditPanel::rebuildFillParts() {
+    const QSignalBlocker blocker(fillPart_);
+    const auto keep = StableId(fillPart_->currentData().toULongLong());
+    fillPart_->clear();
+    for (StableId id : arrange::drumParts(doc_->comp()))
+        for (const auto& t : doc_->comp().tracks)
+            if (t.id == id) fillPart_->addItem(QString::fromStdString(t.name), qulonglong(id));
+    int at = keep ? fillPart_->findData(qulonglong(keep)) : -1;
+    if (at < 0) at = fillPart_->findData(qulonglong(arrange::defaultDrumPart(doc_->comp())));
+    if (at >= 0) fillPart_->setCurrentIndex(at);
 }
 
 void SectionEditPanel::setSection(int index) {
@@ -191,6 +237,14 @@ void SectionEditPanel::updateControls() {
     shortenPeak_->setEnabled(any);
     shortenPreview_->setEnabled(any);
     shortenAccept_->setEnabled(pendingShorten_.has_value());
+    const bool drums = any && fillPart_->count() > 0;
+    fillPart_->setEnabled(drums);
+    fillVariation_->setEnabled(drums);
+    fillPreview_->setEnabled(drums);
+    fillPreview_->setToolTip(any && !drums ? tr("The song has no drum part to write a fill in.") : QString());
+    fillPreview_->setAccessibleDescription(fillPreview_->toolTip());
+    fillKeep_->setEnabled(pendingFill_.has_value());
+    fillDiscard_->setEnabled(pendingFill_.has_value());
     if (!any) status_->setText(tr("The song has no sections to edit."));
 }
 
@@ -205,13 +259,21 @@ void SectionEditPanel::invalidate(const QString& why) {
         summary_->clear();
         status_->setText(why);
     }
+    if (pendingFill_) {  // MG-3834 FR-009
+        dropFill();
+        summary_->setPlainText(tr("The fill preview is out of date."));
+        status_->setText(why);
+    }
     commit_->setEnabled(false);
     shortenAccept_->setEnabled(false);
+    fillKeep_->setEnabled(false);
+    fillDiscard_->setEnabled(false);
 }
 
 bool SectionEditPanel::preview() {
     pending_.reset();
     pendingShorten_.reset();
+    dropFill();
     if (section_->count() == 0) {
         updateControls();
         return false;
@@ -259,6 +321,7 @@ void SectionEditPanel::setShortenPeak(int section) {
 bool SectionEditPanel::previewShorten() {
     pending_.reset();
     pendingShorten_.reset();
+    dropFill();
     arrange::ShortenRequest r;
     r.targetBars = shortenTarget_->value();
     if (const int peak = shortenPeak_->currentData().toInt(); peak >= 0) r.peak = std::size_t(peak);
@@ -291,6 +354,68 @@ bool SectionEditPanel::acceptShorten() {
     status_->setText(ok ? tr("%1 (one undo step).").arg(p.label) : tr("Not shortened: %1").arg(err));
     rebuildSections();
     return ok;
+}
+
+void SectionEditPanel::setFillPart(StableId track) {
+    const int at = fillPart_->findData(qulonglong(track));
+    if (at >= 0) fillPart_->setCurrentIndex(at);
+}
+
+void SectionEditPanel::setFillVariation(int number) { fillVariation_->setValue(number); }
+
+void SectionEditPanel::dropFill() {
+    if (!pendingFill_) return;
+    pendingFill_.reset();
+    emit fillPreviewChanged();
+}
+
+bool SectionEditPanel::previewFill() {
+    pending_.reset();
+    pendingShorten_.reset();
+    dropFill();
+    arrange::SectionFillRequest r;
+    r.section = std::size_t(std::max(0, section_->currentIndex()));
+    r.track = StableId(fillPart_->currentData().toULongLong());
+    r.seed = std::uint64_t(fillVariation_->value());
+    auto pv = arrange::previewSectionFill(doc_->comp(), r);
+    if (!pv) {
+        summary_->setPlainText(tr("Refused (%1): %2").arg(QString::fromStdString(pv.error().code), QString::fromStdString(pv.error().message)));
+        status_->setText(tr("Fill refused; nothing would change."));
+        updateControls();
+        return false;
+    }
+    pendingFill_ = std::move(pv.value());
+    summary_->setPlainText(QString::fromStdString(pendingFill_->text()));
+    status_->setText(tr("Fill preview ready; nothing has changed yet. Keep applies exactly this as one undo step."));
+    updateControls();
+    emit fillPreviewChanged();
+    return true;
+}
+
+bool SectionEditPanel::keepFill() {
+    if (!pendingFill_) {
+        status_->setText(tr("Preview the fill first."));
+        return false;
+    }
+    const arrange::SectionFillPreview p = *pendingFill_;
+    const QString label = QString::fromStdString(p.label());
+    QString err;
+    committing_ = true;
+    const bool ok = doc_->apply(label, [&](Composition& c) { return arrange::commitSectionFill(c, p); }, &err);
+    committing_ = false;
+    dropFill();
+    summary_->clear();
+    status_->setText(ok ? tr("%1 (one undo step).").arg(label) : tr("Fill not kept: %1").arg(err));
+    updateControls();
+    return ok;
+}
+
+void SectionEditPanel::discardFill() {
+    if (!pendingFill_) return;
+    dropFill();
+    summary_->clear();
+    status_->setText(tr("Fill discarded; the song is unchanged."));
+    updateControls();
 }
 
 QString SectionEditPanel::summaryText() const { return summary_->toPlainText(); }

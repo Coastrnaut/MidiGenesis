@@ -5,6 +5,8 @@
 // change and restore the selection; a Shift ramp line sets time-linear values; Up/Down/R keys; the dragged note sounds
 // at each previewed velocity (note-off before each re-trigger) and is silent at the end.
 #include "mg_test_main.h"
+#include <QPainter>
+#include <QPicture>
 #include <QSignalSpy>
 #include <QtTest>
 #include <algorithm>
@@ -88,6 +90,7 @@ private slots:
     void escapeAndFocusLossCancel();
     void rampLine();
     void keys();
+    void pictureMatchesPainter();  // MG-3081
 };
 
 void TestVelocityLane::dragToTopIsOneEditAndAuditions() {
@@ -195,6 +198,34 @@ void TestVelocityLane::keys() {
     QTest::keyClick(&r.lane, Qt::Key_End);
     QCOMPARE(r.view.gesture().selectedIds(), std::vector<StableId>{r.n1});
     QVERIFY(r.lane.accessibleDescription().contains(QStringLiteral("1 selected with velocity 31 to 31")));
+}
+
+// MG-3081: the lane's picture (bars filled directly) is the one QPainter draws: editable, context and selected bars.
+void TestVelocityLane::pictureMatchesPainter() {
+    Rig r;
+    Composition many = r.doc.comp();
+    for (Track& t : many.tracks)
+        for (int i = 0; i < 400; ++i) {  // many bars on the same few columns, in both tracks
+            t.notes.push_back(mtf::fxNote(many, (i * 37 % 160) * 8, 60, 50 + i % 24));
+            t.notes.back().velocity = 1 + i * 53 % 127;
+        }
+    for (Track& t : many.tracks) t.sortEvents();
+    r.doc.setComposition(many, QStringLiteral("many"));
+    (void)r.editor->setActiveTrack(r.A);
+    r.view.setViewport(mtf::multiTrackView());
+    QVERIFY(r.lane.bars().size() > 500);
+    QTest::mouseClick(&r.lane, Qt::LeftButton, {}, r.bar(r.n0, 80));  // selects a note
+    QPicture recorded;  // not the software engine, so the lane draws with QPainter alone
+    r.lane.render(&recorded, QPoint(), QRegion(), QWidget::RenderFlags());
+    QImage want(r.lane.size(), QImage::Format_RGB32), got(r.lane.size(), QImage::Format_RGB32);
+    for (QImage* img : {&want, &got}) img->fill(QColor(1, 2, 3));
+    {
+        QPainter p(&want);
+        p.drawPicture(0, 0, recorded);
+    }
+    r.lane.render(&got, QPoint(), QRegion(), QWidget::RenderFlags());
+    QCOMPARE(got, want);
+    QVERIFY(got.pixel(2, 2) != QColor(1, 2, 3).rgb());
 }
 
 MG_QTEST_MAIN(test_velocity_lane, TestVelocityLane)

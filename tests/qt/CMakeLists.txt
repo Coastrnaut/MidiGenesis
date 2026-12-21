@@ -66,6 +66,16 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0044.ac01_cache_setting COMMAND mg_qt_tests test_cache_prefix_body)
     set_tests_properties(backlog.cap_0044.ac01_cache_setting PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3801 (CAP-0044): the live batch route against stand-in servers on 127.0.0.1.
+    foreach(_mg3801 IN ITEMS "ac05_live_batch_one_guarded_submission|oneSubmission|redirectIsNotFollowed|requestErrorIsRefused|refusedBeforeConnecting"
+                             "ac06_live_batch_uncertain_not_resent|uncertainIsNotResent"
+                             "ac07_live_batch_results_same_host|resultsByName|damagedResults|otherAddress|changedAddress")
+        string(REPLACE "|" ";" _mg3801 "${_mg3801}")
+        list(POP_FRONT _mg3801 _name)
+        add_test(NAME backlog.cap_0044.${_name} COMMAND mg_qt_tests test_claude_batch_route ${_mg3801})
+        set_tests_properties(backlog.cap_0044.${_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-1425: loop playback that takes a change at the next loop start (preview PCM, logical) and loops a region to an
     # external MIDI output (mock port, mock clock).
     foreach(_mg1425 IN ITEMS "gui.transport.swap_at_next_loop_start|swapAtNextLoopStart" "gui.transport.external_midi_loop|externalMidiLoop")
@@ -499,6 +509,19 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.cap_0044.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-3801 (CAP-0044): the provider window sends an accepted batch offer (offscreen, loopback stand-in).
+    add_test(NAME backlog.cap_0044.ac09_studio_control_uses_live_route COMMAND mg_studio_tests test_batch_control)
+    set_tests_properties(backlog.cap_0044.ac09_studio_control_uses_live_route PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3802 (CAP-0044): batch records of a song after a restart (offscreen, loopback stand-in).
+    foreach(_mg3802 IN ITEMS "ac10_batch_resumes_without_resend|submittedBatchIsCollected|amountsAndChecksWithoutTheText|recordsStayWithTheirSong|recordsStayOnThisComputer"
+                             "ac11_saved_only_batch_is_uncertain|savedOnlyIsUncertain|savedOnlyIsNeverSubmitted|damagedRecordIsNamed")
+        string(REPLACE "|" ";" _mg3802 "${_mg3802}")
+        list(POP_FRONT _mg3802 _name)
+        add_test(NAME backlog.cap_0044.${_name} COMMAND mg_studio_tests test_batch_resume ${_mg3802})
+        set_tests_properties(backlog.cap_0044.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2107: the Region Lock panel and `studio lock add|remove --kind region` give the same lock state (offscreen).
     add_test(NAME backlog.cap_0492c.ac01_region_lock_panel_cli_golden COMMAND mg_studio_tests test_region_lock_cli_golden)
     set_tests_properties(backlog.cap_0492c.ac01_region_lock_panel_cli_golden PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -631,6 +654,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0247.ac01_fallback_engine_announced_per_section COMMAND mg_studio_tests test_fallback_announced announcedPerSection noFallbackNoLine)
     set_tests_properties(backlog.cap_0247.ac01_fallback_engine_announced_per_section PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1544 amendment 004 (CAP-0182 AC-2): the pad and bass guard of the studio window (menu switch, setting, notices).
+    add_test(NAME backlog.cap_0182.ac02_window_guard COMMAND mg_studio_tests test_pad_bass_guard_window switchRepairsAndSays)
+    set_tests_properties(backlog.cap_0182.ac02_window_guard PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1707 (CAP-0253 AC-1): the guide lists the studio words with the glossary wording; main label tooltips begin with it.
     add_test(NAME backlog.cap_0253.ac01_tooltips_match_glossary COMMAND mg_studio_tests test_glossary_tooltips tooltipsMatchGlossary)
     set_tests_properties(backlog.cap_0253.ac01_tooltips_match_glossary PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
@@ -650,6 +677,18 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-3795 (CAP-0247 AC-5): the summary before Apply lists changes outside the part the sentence names (mock provider).
     add_test(NAME backlog.cap_0247.ac05_changes_outside_part_listed COMMAND mg_studio_tests test_ai_verbs_gui changesOutsidePartListed)
     set_tests_properties(backlog.cap_0247.ac05_changes_outside_part_listed PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3834: a drum fill before the selected section: previewed first, Keep is one revision, Undo is exact (offscreen).
+    add_test(NAME gui.insert_fill_preview_keep_undo COMMAND mg_studio_tests test_insert_fill)
+    set_tests_properties(gui.insert_fill_preview_keep_undo PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2966: the nine additions to the multi-track roll in the roll of the studio window, one slot each (offscreen).
+    add_test(NAME gui.roll_additions COMMAND mg_studio_tests test_roll_additions)
+    set_tests_properties(gui.roll_additions PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2967: section inspector, track manager, harmony and motif lanes and energy curve in the studio window (offscreen).
+    add_test(NAME gui.arrangement_additions COMMAND mg_studio_tests test_arrangement_additions)
+    set_tests_properties(gui.arrangement_additions PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2211 (CAP-0570 AC-1): Alt+Left and Alt+Right go back and forward through the piano-roll views.
     add_test(NAME backlog.cap_0570.ac01_back_forward_view_history COMMAND mg_studio_tests test_view_history)

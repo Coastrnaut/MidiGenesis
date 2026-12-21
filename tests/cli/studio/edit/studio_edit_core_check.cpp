@@ -610,7 +610,7 @@ void locks() {
 }
 
 void catalog() {
-    for (const char* name : {"edit apply", "edit tuning", "lock add", "lock remove", "lock list"})
+    for (const char* name : {"edit apply", "edit tuning", "edit hook", "lock add", "lock remove", "lock list"})
         EXPECT(st::builtinRegistry().find(name) != nullptr, std::string("registered: ") + name);
     EXPECT(st::builtinRegistry().validate().ok(), "registry valid");
 }

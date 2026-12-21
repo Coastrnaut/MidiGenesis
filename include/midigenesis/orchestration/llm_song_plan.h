@@ -101,14 +101,19 @@ inline constexpr int kPlanPromptVersionGuide = 3;  // MG-628: kit rules + songwr
 // MG-3793: the kit rules (version 2) with the lint-clean model reference (MG-3792) and the plan.ranges v1 block (role ranges, engine
 // minimums). Chosen with setPromptOptions or `studio song create --plan-prompt 4`; the default stays 2 until it is measured.
 inline constexpr int kPlanPromptVersionRanges = 4;
-inline constexpr bool isPlanPromptVersion(std::int64_t v) { return v >= kPlanPromptVersionMg593 && v <= kPlanPromptVersionRanges; }
+// MG-3829: versions 2, 3 and 4 with the texts that no longer call VOICING without effect. Opt-in; the default stays 2.
+inline constexpr int kPlanPromptVersionKitVoicing = 5;
+inline constexpr int kPlanPromptVersionGuideVoicing = 6;
+inline constexpr int kPlanPromptVersionRangesVoicing = 7;
+inline constexpr int kPlanPromptVersionLast = kPlanPromptVersionRangesVoicing;
+inline constexpr bool isPlanPromptVersion(std::int64_t v) { return v >= kPlanPromptVersionMg593 && v <= kPlanPromptVersionLast; }
 inline constexpr std::size_t kMaxPlanLintFindingsInRepair = 20;
 inline constexpr std::size_t kMaxPlanLintTextBytes = 12288;
 // Local reasoning default of the plan stage: low effort (research R4: pilot P1a F-P1-3 measured 94% of local output as
 // reasoning; register S1126 documents low as a supported level and `reasoning_effort` is the OpenAI-compatible field).
 inline constexpr const char* kDefaultPlanReasoning = "low";
 struct PlanPromptOptions {
-    int version = kPlanPromptVersionKit;   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628), 4 = kit + ranges (MG-3793)
+    int version = kPlanPromptVersionKit;   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628), 4 = kit + ranges (MG-3793), 5 to 7 = 2 to 4 with VOICING right (MG-3829)
     bool enforceKit = false;               // plan.kit.* findings send the reply back (default: advisories only)
     std::string reasoning = kDefaultPlanReasoning;  // ai::StructuredRequest::reasoning ("" = model default)
     bool lessons = false;  // MG-1975: add the advisory plan.lessons v1 block to the system text (not v1)

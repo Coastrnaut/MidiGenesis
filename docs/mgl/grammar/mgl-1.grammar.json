@@ -1351,7 +1351,7 @@
       },
       "name": "override_item",
       "note": "MUTE silences the track in that section.",
-      "rhs": "\"ENGINE\" , Identifier | \"THEME\" , name | \"DENSITY\" , number | \"VARIATION\" , number | \"PARAM\" , param | \"MUTE\" | override_controller",
+      "rhs": "\"ENGINE\" , Identifier | \"THEME\" , name | \"DENSITY\" , number | \"VARIATION\" , number | \"PARAM\" , param | \"MUTE\" | override_controller | override_anchor",
       "sentences": [
         "ENGINE arp_up",
         "THEME HOOK",
@@ -1359,6 +1359,7 @@
         "VARIATION 0.2",
         "PARAM rate = 2",
         "CC 74 = 20 TO 110",
+        "ANCHOR G4 AT BAR 1 LENGTH 1/4",
         "MUTE"
       ]
     },
@@ -1382,6 +1383,32 @@
       "sentences": [
         "CC 74 = 20 TO 110",
         "CC 1 = 64"
+      ]
+    },
+    {
+      "ast": "AnchorStmt",
+      "codes": [
+        "mgl.parse.expected",
+        "mgl.parse.bad_pitch",
+        "mgl.parse.bad_duration"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { %s } }\n",
+      "follow": [
+        "mgl.sem.range",
+        "mgl.sem.contradiction",
+        "mgl.time.inexact",
+        "mgl.time.beat_out_of_bar"
+      ],
+      "kind": "item",
+      "limits": {
+        "ANCHOR": "repeatable"
+      },
+      "name": "override_anchor",
+      "note": "A note the melody of that section keeps; bar 1 is the first bar of the section; 1 to 64 in a block, instead of ENGINE, THEME, PARAM, DENSITY, VARIATION and MUTE.",
+      "rhs": "'ANCHOR' , pitch , \"AT\" , position , \"LENGTH\" , duration , [ \"VELOCITY\" , Integer ]",
+      "sentences": [
+        "ANCHOR G4 AT BAR 1 LENGTH 1/4",
+        "ANCHOR D5 AT BAR 3 BEAT 2 LENGTH 1/8 VELOCITY 110"
       ]
     },
     {
@@ -1494,13 +1521,13 @@
     "=",
     ".."
   ],
-  "revision": 7,
+  "revision": 8,
   "semantics": "docs/mgl/README.md",
   "start": [
     "document",
     "patch"
   ],
-  "table_sha256": "c5a44f65442029321a13cb27d8e5d555ea9e5eeff0efefc0a70c4e6e003dc09f",
+  "table_sha256": "27f9326a407a82c408b54c0994bda4c3d1572e6330a108fa5b5da48461e13eb3",
   "terminals": [
     {
       "codes": [

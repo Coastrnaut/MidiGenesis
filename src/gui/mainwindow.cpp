@@ -84,6 +84,8 @@
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/workspace/archive_import.h"
+#include "midigenesis/workspace/lineage_check.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -96,6 +98,7 @@
 #include "semantic_icons.h"
 #include "midigenesis/shell/integration.h"
 #include "midigenesis/shell/theme.h"
+#include "midigenesis/analysis/hook_recurrence.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/opened_song.h"
 #include <QActionGroup>
@@ -711,6 +714,8 @@ void MainWindow::build() {
                                      .arg(bytes / (1024 * 1024)));
     });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
+    // MG-3802: the batches of the open song (read from its folder; nothing is contacted).
+    connect(doc_, &StudioDocument::changed, providerStudio_, [this] { providerStudio_->setSongFolder(doc_->workspaceFolder(), doc_->workspaceReadOnly()); });
     updateSaveBadge();
     // MG-348: backup status and the scheduled backup check (only with an attached song workspace).
     backupLabel_ = new QLabel(this);
@@ -950,6 +955,24 @@ void MainWindow::buildMenus() {
         const QString picked = QInputDialog::getItem(this, tr("Tuning"), tr("Tuning of bass and guitars in this song:"), titles, now, false, &ok);
         if (ok) (void)setSongTuning(ids[static_cast<std::size_t>(titles.indexOf(picked))]);
     })->setStatusTip(tr("Choose how low the bass and the guitars of this song may play; no note changes"));
+    // MG-3831: only the person knows where the hook is; without a mark the first recorded theme is taken.
+    auto answer = [this](const Status& st) {
+        if (!st.ok()) statusBar()->showMessage(tr("The hook mark is unchanged: %1").arg(QString::fromStdString(st.error().message)));
+    };
+    act(edit, tr("Mar&k selection as hook"), "actionMarkHook", QKeySequence(), [this, answer] { answer(markSelectionAsHook()); })
+        ->setStatusTip(tr("The selected bars of the selected track become the hook of this song; no note changes"));
+    auto* unmark = act(edit, tr("R&emove hook mark"), "actionRemoveHookMark", QKeySequence(), [this, answer] { answer(removeHookMark()); });
+    unmark->setStatusTip(tr("Forget which bars are the hook of this song; no note changes"));
+    connect(edit, &QMenu::aboutToShow, unmark, [this, unmark] {  // the menu shows which bars are marked, also in a song opened later
+        QString text = tr("R&emove hook mark");
+        if (const auto mark = analysis::hookMarkOf(doc_->comp())) {
+            QString part = tr("a deleted part");
+            for (const auto& t : doc_->comp().tracks)
+                if (t.id == mark->track) part = QString::fromStdString(t.name).replace("&", "&&");
+            text += tr(" (bars %1 to %2 of %3)").arg(QString::number(mark->startBar + 1), QString::number(mark->endBar), part);
+        }
+        unmark->setText(text);
+    });
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
@@ -965,6 +988,15 @@ void MainWindow::buildMenus() {
         auto st = makeVariations(static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch()));
         if (!st) statusBar()->showMessage(QString::fromStdString(st.error().message));
     });
+    // MG-1544: the pad and bass guard for everything the studio makes (off by default; kept in the settings).
+    auto* guard = act(gen, tr("&Pad and bass guard"), "actionPadBassGuard", QKeySequence(), [] {});
+    guard->setCheckable(true);
+    guard->setStatusTip(tr("Repair a pad or bass line that stays on one pitch or one held note, and say what was repaired"));
+    if (padBassGuardSetting()) {
+        guard->setChecked(true);
+        doc_->setPadBassGuard(true);
+    }
+    connect(guard, &QAction::toggled, this, [this](bool on) { setPadBassGuard(on); });
     auto* tools = menuBar()->addMenu(tr("&Tools"));
     // MG-601: the one Settings window (installed after the menus); the other menu entries stay as shortcuts into it.
     act(tools, tr("Sett&ings..."), "actionSettings", QKeySequence(Qt::CTRL | Qt::Key_Comma), [this] {
@@ -1444,7 +1476,7 @@ Status MainWindow::openProject(const QString& path) {
 
 QString MainWindow::statusText() const { return statusBar()->currentMessage(); }
 
-int MainWindow::startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks) {
+int MainWindow::startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
     auto result = std::make_shared<Composition>();
     auto failCode = std::make_shared<std::string>();  // MG-3780: the failed job's stable code (written before the job ends)
     int id = jobs_->start(name, [fn = std::move(fn), result, failCode](JobContext ctx) -> QString {
@@ -1459,7 +1491,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         ctx.progress->store(100);
         return QString();
     });
-    connect(jobs_, &JobManager::jobFinished, this, [this, id, result, failCode, fallbacks](int jid, const QString& state) {
+    connect(jobs_, &JobManager::jobFinished, this, [this, id, result, failCode, fallbacks, repairs](int jid, const QString& state) {
         if (jid != id) return;
         if (state == "done") doc_->loadSong(*result, tr("Compose"));  // only a completed job touches the document
         QString msg = tr("Compose %1").arg(state);
@@ -1485,13 +1517,22 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
                 for (const QString& line : fallbackNotices_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
             msg += tr(" - %n section(s) fell back to another engine (see notices)", nullptr, static_cast<int>(fallbackNotices_.size()));
         }
+        // MG-1544: each repair of the pad and bass guard is a notice of its own.
+        padBassRepairs_.clear();
+        if (state == "done" && repairs)
+            for (const auto& r : *repairs) padBassRepairs_ << QString::fromStdString(gen::padBassRepairText(r));
+        if (!padBassRepairs_.isEmpty()) {
+            if (auto* hub = findChild<NotificationHub*>())
+                for (const QString& line : padBassRepairs_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
+            msg += tr(" - %n pad or bass repair(s) by the guard (see notices)", nullptr, static_cast<int>(padBassRepairs_.size()));
+        }
         statusBar()->showMessage(msg);
     });
     return id;
 }
 
-int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks) {
-    const int id = startComposeJob(name, std::move(fn), std::move(fallbacks));
+int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
+    const int id = startComposeJob(name, std::move(fn), std::move(fallbacks), std::move(repairs));
     providerJobs_.insert(id);
     connect(jobs_, &JobManager::jobFinished, this, [this, id](int jid, const QString&) {
         if (jid != id) return;
@@ -1500,6 +1541,26 @@ int MainWindow::startProviderComposeJob(const QString& name, std::function<Resul
     });
     emit providerJobsChanged();
     return id;
+}
+
+// ---- MG-1544 pad and bass guard ----
+bool MainWindow::padBassGuardSetting() const {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    return s->value(QStringLiteral("generate/padBassGuard"), false).toBool();
+}
+
+void MainWindow::setPadBassGuard(bool on) {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    s->setValue(QStringLiteral("generate/padBassGuard"), on);
+    doc_->setPadBassGuard(on);  // off after on: said, so a song that stored the guard is made without it next time
+    statusBar()->showMessage(on ? tr("Pad and bass guard on: stuck pad and bass lines are repaired in new music, and each repair is named.")
+                                : tr("Pad and bass guard off."));
+}
+
+// The guard for a whole new song, added to the request of every compose route (offline, Claude, local model).
+gen::ComposeRequest MainWindow::withPadBassGuard(gen::ComposeRequest req, std::optional<bool> guard) {
+    if (guard) req.guardPadBass = *guard;
+    return req;
 }
 
 // ---- MG-548 memory budget ----
@@ -1557,17 +1618,20 @@ int MainWindow::providerJobsActive() const {
     return n;
 }
 
-int MainWindow::composeAsync(const gen::ComposeRequest& req) {
+int MainWindow::composeAsync(const gen::ComposeRequest& asked) {
+    const gen::ComposeRequest req = withPadBassGuard(asked, doc_->padBassGuard());  // MG-1544
     auto lines = std::make_shared<std::vector<std::string>>();
-    return startComposeJob(tr("Compose %1").arg(QString::fromStdString(req.preset)), [req, lines](JobContext) -> Result<Composition> {
+    auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
+    return startComposeJob(tr("Compose %1").arg(QString::fromStdString(req.preset)), [req, lines, repairs](JobContext) -> Result<Composition> {
         gen::ComposeReport report;
         auto c = gen::composeSong(req, &report);
         if (!c) return c;
         *lines = shell::fallbackNoticeLines(report);  // MG-1696
+        *repairs = report.padBassRepairs;  // MG-1544
         Composition out = c.value();
         out.metadata["request"] = exporter::requestToJson(req).dump();  // like `midigenesis generate --project`
         return out;
-    }, lines);
+    }, lines, repairs);
 }
 
 void MainWindow::configureWizard(CompositionWizard& w) const {
@@ -1627,7 +1691,8 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     qt::ProviderChainOptions pricing;
     applyStudioPricing(pricing);
     auto lines = std::make_shared<std::vector<std::string>>();
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, pool = models_->accountPool(), sink, lines,
+    auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, pool = models_->accountPool(), sink, lines, repairs, guard = doc_->padBassGuard(),
                                                                  factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -1648,7 +1713,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep);
         if (!plan) return plan.error();
         ctx.progress->store(40);
-        auto req = ai::requestFromPlan(plan.value(), seed);
+        auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
         req.drumsFollowParts = drumsFollowParts;  // MG-3830: after planning, so nothing sent changes
         if (!t.empty()) req.title = t;
         if (req.title.empty()) req.title = "Untitled";
@@ -1656,13 +1721,14 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         auto comp = gen::composeSong(req, &report);
         if (!comp) return comp;
         *lines = shell::fallbackNoticeLines(report);  // MG-1696
+        *repairs = report.padBassRepairs;  // MG-1544
         Composition out = comp.value();
         out.metadata["request"] = exporter::requestToJson(req).dump();
         // Provider output is nondeterministic and labelled as such; a fallback is labelled algorithmic.
         out.metadata["planProvenance"] = rep.usedProvider ? plan.value().provenance : std::string("algorithmic");
         out.metadata["planNote"] = rep.note;
         return out;
-    }, lines);
+    }, lines, repairs);
 }
 
 bool MainWindow::ensureConsent(const qt::ConsentRequest& request) {
@@ -1704,7 +1770,8 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     qt::ProviderChainOptions pricing;
     applyStudioPricing(pricing);
     auto lines = std::make_shared<std::vector<std::string>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->padBassGuard(), factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
@@ -1717,7 +1784,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
         if (!plan) return plan.error();
         ctx.progress->store(40);
-        auto req = ai::requestFromPlan(plan.value(), seed);
+        auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
         req.drumsFollowParts = drumsFollowParts;  // MG-3830: after planning, so nothing sent changes
         if (!t.empty()) req.title = t;
         if (req.title.empty()) req.title = "Untitled";
@@ -1725,13 +1792,14 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         auto comp = gen::composeSong(req, &report);
         if (!comp) return comp;
         *lines = shell::fallbackNoticeLines(report);  // MG-1696
+        *repairs = report.padBassRepairs;  // MG-1544
         Composition out = comp.value();
         out.metadata["request"] = exporter::requestToJson(req).dump();
         // Provenance label: an LLM plan is never presented as algorithmic output and vice versa.
         out.metadata["planProvenance"] = rep.usedProvider ? (plan.value().provenance.empty() ? "llm:" + provider.name() : plan.value().provenance) : std::string("algorithmic");
         out.metadata["planNote"] = rep.note;
         return out;
-    }, lines);
+    }, lines, repairs);
 }
 
 Status MainWindow::makeVariations(std::uint64_t seed) {
@@ -1876,6 +1944,12 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     if (opt.screenSources.empty()) opt.screenSources = evaluation_->originality()->references();  // MG-3808: as chosen on the page
     auto backend = instrumentPreview_->backend();  // MG-294: keeps the loaded library alive during the export
     if (!opt.audioBackend && instrumentPreview_->resolution().usingFluidSynth) opt.audioBackend = backend.get();
+    if (ws::WorkspaceService* svc = doc_->workspaceService()) {  // MG-3832: the plan and the request that wrote it, while the window still shows that plan
+        const auto& md = doc_->comp().metadata;
+        const auto shown = md.find(ws::kPlanMirrorKey);
+        if (auto head = svc->snapshot(doc_->activeBranch().toStdString()); head.ok() && shown != md.end() && ws::planViewOf(head->envelope).planText == shown->second)
+            opt.recordedPlan = ws::recordedPlanOf(*svc, head.value());
+    }
     auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), opt);
     if (!r) { showExportFailure(r.error(), parentDir, name, putBack); return r.error(); }
     statusBar()->setToolTip(QString());
@@ -2005,6 +2079,44 @@ bool MainWindow::setSongTuning(const std::string& id) {
     statusBar()->showMessage(done ? tr("The song now has the tuning: %1.").arg(tuning ? QString::fromStdString(tuning->title) : tr("Standard"))
                                   : tr("The tuning is unchanged: %1").arg(why));
     return done;
+}
+
+Status MainWindow::markSelectionAsHook() {
+    const Tick from = timeline_->selectionStart(), to = timeline_->selectionEnd();
+    if (to <= from) return Status::fail("ui.no_selection", "select a bar range in the timeline first");
+    const StableId track = roll_->track();
+    if (!track) return Status::fail("ui.no_track", "select a track first");
+    const TimeMap& time = doc_->comp().timeMap;
+    const int first = time.tickToBar(from).bar, last = time.tickToBar(to - 1).bar;
+    Status marked = okStatus();
+    QString why;
+    const bool done = doc_->apply(tr("Mark hook"), [&](Composition& song) { return marked = analysis::markHook(song, track, first, last + 1); }, &why);
+    if (!marked.ok()) return marked;
+    if (!done) return Status::fail("ui.unchanged", why.toStdString());
+    const auto hook = analysis::hookRecurrence(doc_->comp()).hook;
+    QString partName;
+    for (const auto& t : doc_->comp().tracks)
+        if (t.id == track) partName = QString::fromStdString(t.name);
+    statusBar()->showMessage(tr("The hook is now bars %1 to %2 of %3. It plays %4 times, in %5 of %6 sections.")
+                                 .arg(first + 1)
+                                 .arg(last + 1)
+                                 .arg(partName)
+                                 .arg(hook.places.size())
+                                 .arg(hook.sectionsWithHook)
+                                 .arg(doc_->comp().sections.size()));
+    return okStatus();
+}
+
+Status MainWindow::removeHookMark() {
+    if (!doc_->comp().metadata.contains(analysis::kHookMarkMetadata)) return Status::fail("hook.no_mark", "this song has no hook mark");
+    QString why;
+    const auto clear = [](Composition& song) {
+        analysis::clearHookMark(song);
+        return okStatus();
+    };
+    if (!doc_->apply(tr("Remove hook mark"), clear, &why)) return Status::fail("ui.unchanged", why.toStdString());
+    statusBar()->showMessage(tr("The hook mark is removed."));
+    return okStatus();
 }
 
 Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options, bool preview) {
@@ -2190,7 +2302,7 @@ Status MainWindow::regenerateSelection(std::uint64_t seed) {
     if (!roll_->track()) return Status::fail("ui.no_track", "select a track first");
     // MG-3575: the engine works on a copy; only notes that start inside the exact selection may change.
     const QString token = doc_->revisionToken();  // first: a waiting edit becomes part of the base
-    auto p = edit::proposeSelectionRegeneration(doc_->comp(), token.toStdString(), roll_->track(), a, b, seed);
+    auto p = edit::proposeSelectionRegeneration(doc_->comp(), token.toStdString(), roll_->track(), a, b, seed, doc_->padBassGuard());
     QString label;
     if (p) label = tr("Regenerate selection (bars %1-%2 read)").arg(p.value().readStartBar + 1).arg(p.value().readEndBar);
     return keepSelectionProposal(std::move(p), label);

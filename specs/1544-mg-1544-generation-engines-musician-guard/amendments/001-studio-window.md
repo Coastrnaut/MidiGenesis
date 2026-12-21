@@ -50,4 +50,4 @@ interruption and the edits during a preview are stated. No requirement contradic
   tests/gui/test_generator_browser.cpp; wait for the result in `keyboardPreviewCompareApplyUndo` (W-006, W-007)
 - [X] W4 Register both in tests/qt/CMakeLists.txt, with rows in tests/test-audit.tsv
 - [X] W5 Compile the touched targets, warnings as errors
-- [ ] W6 Run the tests (run deferred to the final test run)
+- [X] W6 Run the tests (done: gate run at 72a288fd49, MG-1807/20261221T084856Z, 3161 of 3161 passed)

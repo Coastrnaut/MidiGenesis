@@ -50,6 +50,7 @@ CellMaterial cellOf(const TrackStmt& t, const std::string& section) {
     if (!t.sections.empty() && std::find(t.sections.begin(), t.sections.end(), section) == t.sections.end()) return c;
     const SectionOverride* o = overrideOf(t, section);
     c.sounds = !(o && o->mute);
+    if (o && !o->anchors.empty()) return c;  // MG-3812: a melody around the anchors plays, no engine and no theme
     c.engine = (o && o->engine) ? *o->engine : (o && o->theme) ? std::string() : t.engine.value_or("");
     c.material = (o && o->theme) ? *o->theme : t.theme.value_or("");
     return c;

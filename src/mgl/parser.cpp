@@ -143,6 +143,7 @@ private:
         if (ctx == Ctx::Track && t.kind == TokenKind::Identifier)  // MG-1404, MG-3760: not reserved words
             return t.text == "DRUM_MAP" || t.text == "MAX_LEAP" || t.text == "KEY_CHANGE";
         if (ctx == Ctx::Section && t.kind == TokenKind::Identifier) return t.text == "ENDING";  // MG-3759: not a reserved word
+        if (ctx == Ctx::Override && t.kind == TokenKind::Identifier) return t.text == "ANCHOR";  // MG-3812: not a reserved word
         if (t.kind != TokenKind::Keyword) return false;
         switch (ctx) {
             case Ctx::Section: return contains(kSectionItems, t.text);
@@ -486,7 +487,7 @@ private:
             case Ctx::Section: return "section items: TYPE, ENERGY, TENSION, VELOCITY, BAR, BARS, HARMONY, ENDING";
             case Ctx::Theme: return "theme items: MOTIF, INTERVALS, RHYTHM, METER, PICKUP, DEVELOPMENT, TRANSFORM";
             case Ctx::Track: return "track items: ENGINE, ROLE, FOLLOW, REGISTER, THEME, VARIATION, PARAM, SECTIONS, CHANNEL, PROGRAM, INSTRUMENT, DENSITY, DRUM_MAP, MAX_LEAP, KEY_CHANGE, IN";
-            case Ctx::Override: return "section override items: ENGINE, THEME, DENSITY, PARAM, VARIATION, CC, MUTE";
+            case Ctx::Override: return "section override items: ENGINE, THEME, DENSITY, PARAM, VARIATION, CC, ANCHOR, MUTE";
         }
         return {};
     }
@@ -1333,6 +1334,32 @@ private:
                             if (!curve.to) return false;
                         }
                         so.controllers.push_back(curve);
+                        return true;
+                    }
+                    if (ok2.text == "ANCHOR") {  // MG-3812
+                        const std::string ap = ovp + "/anchors/" + std::to_string(so.anchors.size());
+                        AnchorStmt anchor;
+                        mark(ap, ok2.loc);
+                        mark(ap + "/pitch", cur().loc);
+                        const auto note = pitch();
+                        if (!note) return false;
+                        anchor.pitch = *note;
+                        const auto start = atPosition(ap + "/at");
+                        if (!start) return false;
+                        anchor.at = *start;
+                        if (!isKw("LENGTH")) return expected("LENGTH <duration> after the anchor position");
+                        bump();
+                        mark(ap + "/length", cur().loc);
+                        const auto length = duration();
+                        if (!length) return false;
+                        anchor.length = *length;
+                        if (isKw("VELOCITY")) {
+                            bump();
+                            mark(ap + "/velocity", cur().loc);
+                            anchor.velocity = integer("a velocity 1..127");
+                            if (!anchor.velocity) return false;
+                        }
+                        so.anchors.push_back(std::move(anchor));
                         return true;
                     }
                     const bool d2 = ok2.text != "PARAM" && duplicateItem(seenOv, ok2);

@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/batch_send.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/llm.h"
@@ -71,6 +72,8 @@ private:
 PayloadGate payloadGateFor(std::shared_ptr<PayloadApproval> approval);
 
 PayloadPreview previewClaudePayload(const ClaudeConfig& c, const mg::ai::StructuredRequest& req, const mg::ai::PrivacyPolicy& p);
+// MG-3801: a batch as ClaudeBatchRoute submits it, with the retention of batches.
+PayloadPreview previewClaudeBatchPayload(const ClaudeConfig& c, const std::vector<mg::ai::BatchItem>& items, const mg::ai::PrivacyPolicy& p);
 PayloadPreview previewCompatiblePayload(const LlmEndpointConfig& c, const mg::ai::StructuredRequest& req, const mg::ai::PrivacyPolicy& p);
 
 }  // namespace mg::qt

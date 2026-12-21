@@ -137,6 +137,14 @@ and drawn). The software OpenGL path is slower than raster everywhere on this ho
 measures a hardware GPU. 1M notes misses every target. Run-to-run p95 spread is in the report (e.g. notes100k zoom
 software GL 400-657 ms).
 
+### Zoom in the studio window after MG-3081 (2026-12-21)
+
+`gui.zoom_frame_budget` zooms the notes100k song in the real window (roll 1414x578 with the velocity lane) out to the whole
+song and back. Same host, busy with a batch gate. p95 of five runs: 101.25, 100.51, 99.44, 130.01 and 134.72 ms before,
+28.36, 32.60, 28.55, 26.34 and 33.98 ms after; the target is 33 ms, so one of the five later runs missed it. The table above
+is the older bench of the roll widget alone and stays as it was measured. Details:
+`specs/3081-mg-3081-bundled-rr04-0029/research.md`.
+
 ### Limits
 
 - Work-only frame time: backing-store flush, compositor and display are excluded (S754: the presented frame needs

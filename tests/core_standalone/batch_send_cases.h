@@ -8,6 +8,15 @@
 
 namespace mg::test::batch {
 
+// A planted statement, not a provider's.
+inline ai::RetentionDisclosure retention() {
+    ai::RetentionDisclosure d;
+    d.summary = "The mock keeps a batch for 3 days.";
+    d.sourceUrl = "https://example.invalid/retention";
+    d.checkedOn = "2026-01-02";
+    return d;
+}
+
 // Answers as told and counts what it received.
 class MockRoute : public ai::BatchRoute {
 public:
@@ -18,10 +27,14 @@ public:
     }
     ai::BatchResultsReply results(const std::string&) override { return answer; }
     void cancel(const std::string&) override { ++cancels; }
+    ai::RetentionDisclosure retention() const override { return kept; }
+    std::string destination() const override { return address; }
 
     ai::BatchSubmitReply reply{ai::BatchSubmitReply::Outcome::Accepted, "batch-1", ""};
     ai::BatchResultsReply answer{true, false, {}, "working"};
     std::vector<ai::BatchItem> received;
+    ai::RetentionDisclosure kept = batch::retention();
+    std::string address = "mock://one";
     int submissions = 0, cancels = 0;
 };
 
@@ -35,6 +48,7 @@ public:
     }
     ai::BatchResultsReply results(const std::string&) override { return {true, true, found, ""}; }
     void cancel(const std::string&) override {}
+    ai::RetentionDisclosure retention() const override { return batch::retention(); }
 
     std::map<std::string, ai::StructuredResponse> recorded;
     std::vector<ai::BatchResult> found;

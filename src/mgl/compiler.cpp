@@ -23,6 +23,7 @@
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/melody_search.h"
 #include "midigenesis/generators/transition_generation.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/directives.h"
@@ -320,6 +321,8 @@ struct Cell {
     std::string astPath;
     SourceLocation loc;
     std::vector<Note> notes;
+    bool byEngine = false;     // MG-1544: an ENGINE cell, with the range its engine was given
+    int low = 0, high = 127;
 };
 
 // MG-615: diatonic degree of a pitch in the key (octave-aware; a chromatic pitch takes the scale degree below it).
@@ -499,7 +502,7 @@ std::optional<Document> applyGenreDefaults(const Document& doc, std::vector<Diag
         const std::string p = idx("tracks", i);
         const SourceLocation at = tokenSpan(doc, p, t.loc);
         const bool hasMaterial = t.engine || t.theme ||
-                                 std::any_of(t.overrides.begin(), t.overrides.end(), [](const SectionOverride& o) { return o.engine || o.theme; }) ||
+                                 std::any_of(t.overrides.begin(), t.overrides.end(), [](const SectionOverride& o) { return o.engine || o.theme || !o.anchors.empty(); }) ||
                                  std::any_of(doc.patches.begin(), doc.patches.end(), [&](const PatchStmt& x) { return x.track == t.name; });
         if (!hasMaterial && !spec->strategy.empty()) {
             t.engine = spec->strategy;
@@ -642,7 +645,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         const TrackStmt& ts = doc.tracks[cell.track];
         const std::string tpath = idx("tracks", cell.track);
         if (!cell.engine.empty()) hasMaterial[cell.track] = true;
-        else if (!cell.theme.empty()) hasMaterial[cell.track] = true;
+        else if (!cell.theme.empty() || !cell.anchors.empty()) hasMaterial[cell.track] = true;
         if (cell.muted) continue;
         Cell out1;
         out1.track = cell.track;
@@ -743,6 +746,9 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
             }
             if (followCell && !run.fallback) gen::snapStrongBeatsToChordTones(run.notes, in.ctx, in.low, in.high);  // MG-1539
             out1.origin = cellEngine;
+            out1.byEngine = true;
+            out1.low = in.low;
+            out1.high = in.high;
             if (run.fallback) {
                 note(ds, "mgl.compile.engine_fallback", gen::describeFallback(*run.fallback, at.name, sec.name), tpath, ts.loc,
                      gen::fallbackHint(reg, cellEngine, sec.bars, in.high - in.low));
@@ -985,6 +991,32 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                              std::to_string(changed.size()) + " strong-beat note(s) of its repeats moved to the chords (sound rules 1 repeated it unchanged)",
                          tpath, ts.loc, "make the theme as long as the harmony loop to keep every repeat as written, or compile with --sound-rules 1");
                 }
+        } else if (!cell.anchors.empty()) {
+            // MG-3812: a melody around the anchors of the plan. Later steps change its loudness only.
+            ++out.familyCounts.authoredCells;
+            gen::StrategyInput in;
+            in.ctx = ctx;
+            in.role = at.role;
+            in.startBar = tl.scoreBar(sec.startBar);
+            in.bars = sec.bars;
+            std::tie(in.low, in.high) = trackRange(ts);
+            std::vector<gen::search::MelodyAnchor> anchors;
+            for (const CellAnchor& n : cell.anchors) anchors.push_back({n.start, n.duration, n.pitch, n.velocity});
+            RandomStream stream = root.substream(cellKey(cell) + "/anchors");
+            const int maxLeap = ts.maxLeap.value_or(7);
+            const auto melody = gen::search::anchoredMelody(in, anchors, maxLeap, stream);
+            if (!melody.ok()) {
+                std::size_t k = 0;
+                while (k < ts.overrides.size() && ts.overrides[k].section != sec.name) ++k;
+                const std::string ap = tpath + "/overrides/" + std::to_string(k) + "/anchors/0";
+                error(ds, "mgl.compile.engine_failed", "anchors of track " + at.name + " in section " + sec.name + ": no melody joins them with steps of at most " +
+                                                           std::to_string(maxLeap) + " semitones: [" + melody.error().code + "] " + melody.error().message,
+                      ap, tokenSpan(doc, ap, ts.loc), "raise MAX_LEAP, widen REGISTER, or move the anchors closer together");
+                return fail();
+            }
+            out1.notes = melody.value();
+            for (Note& n : out1.notes) n.id = 0;
+            out1.origin = "anchored_melody";
         } else {
             continue;
         }
@@ -1171,6 +1203,36 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         }
     }
 
+    // 5e. MG-1544: the pad and bass guard, last, over each whole track, so that a line that is stuck only across a section
+    // boundary or beside a locked note is found too. Only the notes of engines may change.
+    const gen::PadBassGuard guard = gen::padBassGuardFor(base, options.guardPadBass, options.oneNoteRiff);
+    for (std::size_t ti = 0; ti < c.tracks.size() && guard.on; ++ti) {
+        if (!guard.covers(c.tracks[ti].role) || lockedTrack[ti]) continue;
+        gen::PadBassTrack line{c.tracks[ti].name, c.tracks[ti].role, 127, 0, {}};
+        std::vector<Note> open, fixed;
+        for (const auto& x : cells) {
+            if (x.track != ti) continue;
+            auto& to = x.byEngine ? open : fixed;
+            to.insert(to.end(), x.notes.begin(), x.notes.end());
+            if (!x.byEngine) continue;
+            line.low = std::min(line.low, x.low);
+            line.high = std::max(line.high, x.high);
+            const Section& s = c.sections[x.sectionIndex];
+            line.spans.push_back({x.section, x.origin, s.startBar, s.bars});
+        }
+        const std::size_t repairsBefore = out.padBassRepairs.size();
+        open = gen::guardPadBassTrack(std::move(open), fixed, ctx, line, reg, out.padBassRepairs);
+        if (out.padBassRepairs.size() == repairsBefore) continue;
+        for (auto& x : cells) {
+            if (x.track != ti || !x.byEngine) continue;
+            const Section& s = c.sections[x.sectionIndex];
+            const Tick s0 = c.timeMap.barToTick(s.startBar), s1 = c.timeMap.barToTick(s.startBar + s.bars);
+            x.notes.clear();
+            for (const auto& n : open)
+                if (n.start >= s0 && n.start < s1) x.notes.push_back(n);
+        }
+    }
+
     std::vector<RegionLock> lockedBars;  // MG-3558: locked sections and region locks of the base that protect notes
     if (base) {
         lockedBars = lockedSectionRegions(*base);
@@ -1282,6 +1344,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
     if (newSoundRules) c.metadata[kSoundRulesMetadata] = "2";  // MG-3487
     if (options.songTheme) c.metadata["mgl.theme_stream"] = "song";  // MG-1474
+    gen::storePadBassGuard(c, guard);  // MG-1544
     if (voicingHeard) c.metadata[kVoicingMetadataKey] = "heard";  // MG-1518
     else c.metadata.erase(kVoicingMetadataKey);
     if (const auto* tuning = planTuning(doc)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3538: for the range checks of the song

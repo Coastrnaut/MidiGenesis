@@ -138,6 +138,13 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
 std::vector<std::string> checkMusicXmlStructure(const std::string& xml);
 
 // ---------------- MG-103 production bundle ----------------
+// MG-3832: what a project records about the plan of an exported version: the plan itself and, apart from it, the request
+// to the model that wrote it (model empty: no version names one).
+struct RecordedPlan {
+    std::string planSha256;  // empty: the version has no plan
+    std::string model;
+    std::optional<std::int64_t> auditId;
+};
 struct BundleOptions { bool renderAudio = true; bool includeVariations = true; bool includeMusicXml = true; audio::RenderOptions audio; std::uint64_t variationSeed = 99;
                        std::string failAfterFile;  // test hook: simulate a failure after writing this file
                        // MG-1041: an existing target is refused with bundle.exists unless replace is set (explicit consent:
@@ -163,6 +170,7 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // MG-1225: opt-in AI provenance mark (default none: bytes unchanged). When set, every MIDI file and
                        // the score carry the mark and export_report.json lists its text as "aiProvenance".
                        std::optional<AiProvenanceMark> aiProvenance;
+                       std::optional<RecordedPlan> recordedPlan;  // MG-3832: named in generation_settings.json
                        // MG-1523: also write full_composition_format0.mid, one track for players that read no other file.
                        // Code midi.format0_overlap (nothing written) when one track cannot hold the notes.
                        bool format0Midi = false;
@@ -236,7 +244,10 @@ void printMidiExportReport(std::ostream& out, const std::string& target, const m
 // ---------------- MG-106 reproducibility ----------------
 Json requestToJson(const gen::ComposeRequest& r);
 gen::ComposeRequest requestFromJson(const Json& j);
-Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* request, const std::map<std::string, std::string>& environment = {});
+// MG-3832: the manifest names what the seed covers (`seedScope`), the model request (`modelRequest`: from `recorded`, else
+// from the model that the song itself names, else not_recorded) and the plan (`plan`) as three separate entries.
+Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* request, const std::map<std::string, std::string>& environment = {},
+                             const RecordedPlan* recorded = nullptr);
 struct ReproCheck { bool deterministic = false; bool identical = false; std::string reason; std::vector<std::string> missingAssets; };
 ReproCheck reproduce(const Json& manifest, const std::string& expectedMidiSha256);
 

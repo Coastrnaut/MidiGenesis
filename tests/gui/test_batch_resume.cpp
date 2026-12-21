@@ -1,0 +1,403 @@
+// MG-3802 (CAP-0044): batches of a song after a restart, in the provider window against a stand-in server on 127.0.0.1. The
+// key is planted and kept in memory; nothing here reaches a provider.
+#include "mg_test_main.h"
+#include <QDir>
+#include <QFile>
+#include <QLabel>
+#include <QPushButton>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <map>
+
+#include "../core_standalone/batch_send_cases.h"
+#include "../support/mock_http_server.h"
+#include "mainwindow.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/providersettings.h"
+#include "midigenesis/workspace/batch_store.h"
+#include "provider_studio.h"
+
+using namespace mg;
+using namespace mg::gui;
+using mgtest::MockHttpServer;
+
+namespace {
+class MemoryStore : public qt::CredentialStore {  // never the machine's credential store
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override { return items[t] = s, true; }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory"; }
+};
+
+const char* kKey = "test-key-not-real-0000-batch-resume";
+const QByteArray kReply =
+    R"({"id":"m","type":"message","role":"assistant","model":"test-model","content":[{"type":"text","text":"OK"}],"stop_reason":"end_turn","usage":{"input_tokens":1000,"output_tokens":100}})";
+const QByteArray kAccepted = R"({"id":"msgbatch_R1","type":"message_batch","processing_status":"in_progress","results_url":null})";
+
+// One start of the program: a new window, with or without a song.
+struct Session {
+    MockHttpServer& server;
+    QTemporaryDir settings;
+    std::unique_ptr<MainWindow> window;
+    ProviderStudio* studio = nullptr;
+
+    Session(MockHttpServer& s, const QString& song) : server(s) {
+        MainWindow::Options o;
+        o.settingsFile = settings.filePath("settings.ini");
+        o.journalPath = settings.filePath("recovery.mgj");
+        o.libraryPath = settings.filePath("library.sqlite");
+        o.workspaceDir = song;
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.credentialStore = std::make_shared<MemoryStore>();
+        o.credentialTarget = "MidiGenesis/test-mg3802-memory";
+        window = std::make_unique<MainWindow>(o);
+        studio = window->providerStudio();
+        studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    }
+    // Claude at the stand-in with consent from one status check (1000 + 100 tokens at the given input price and 15 USD).
+    void ready(const QString& inputPrice = "3") {
+        auto* m = window->models();
+        m->setProvider(qt::ProviderChoice::Claude);
+        QVERIFY(m->setProviderModel("test-model"));
+        m->setProviderEndpoint(QString("http://127.0.0.1:%1").arg(server.port()));
+        m->setNetworkMode(qt::NetworkMode::LocalOnly);
+        QVERIFY(m->saveApiKey(kKey));
+        QVERIFY(studio->setPrices("test-model", inputPrice, "15", "USD"));
+        server.script.clear();
+        server.body = kReply;
+        QCOMPARE(studio->checkStatus(), ProviderStudio::Outcome::Done);
+        m->setBatchOptIn(true);
+        studio->refresh();
+        server.requests.clear();
+        server.body = kAccepted;
+    }
+    QPushButton* button(const char* name) const { return studio->findChild<QPushButton*>(name); }
+    bool canCollect() const { return button("studioBatchCollect")->isEnabled(); }
+    QString note() const { return studio->findChild<QLabel*>("studioBatchNote")->text(); }
+    QString press(const char* name) const {
+        button(name)->click();
+        return note();
+    }
+    QString send() const {
+        press("studioBatchOffer");
+        return press("studioBatchSend");
+    }
+    // The part of the cost line about open batches.
+    QString openCost() const {
+        const QString text = studio->costText();
+        const auto at = text.indexOf(" An open batch");
+        return at < 0 ? QString() : text.mid(at, text.indexOf("booked.", at) - at);
+    }
+};
+
+void endBatch(MockHttpServer& server) {
+    server.script = {{200, "OK",
+                      R"({"id":"msgbatch_R1","type":"message_batch","processing_status":"ended","results_url":"http://127.0.0.1:)" + QByteArray::number(server.port()) +
+                          R"(/v1/messages/batches/msgbatch_R1/results"})",
+                      {}},
+                     {200, "OK", R"({"custom_id":"status-check","result":{"type":"succeeded","message":)" + kReply + "}}\n", {}}};
+}
+int posts(const MockHttpServer& s) {
+    int n = 0;
+    for (const auto& r : s.requests) n += r.startsWith("POST");
+    return n;
+}
+
+QDir batchFolder(const QString& song) { return QDir(song + "/batches"); }
+QByteArray bytesOf(const QString& file) {
+    QFile f(file);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+// The text of the only record of a song.
+QByteArray onlyRecord(const QString& song) {
+    const QStringList files = batchFolder(song).entryList({"*.json"}, QDir::Files);
+    return files.size() == 1 ? bytesOf(batchFolder(song).filePath(files.front())) : QByteArray();
+}
+QByteArray stateText(const char* state) { return QByteArray("\"state\":\"") + state + "\""; }
+
+ai::BatchRecord plantedRecord(ai::BatchState state, char digit) {
+    ai::BatchRecord r;
+    r.key = std::string(32, digit);
+    r.created = "2026-12-21T10:00:00Z";
+    r.state = state;
+    r.destination = "http://127.0.0.1:9";
+    r.model = "test-model";
+    ai::BatchRequestRecord q;
+    q.name = "status-check";
+    q.fingerprint = std::string(64, 'a');
+    q.inputTokens = 200;
+    q.outputTokens = 8;
+    q.cost = {true, 0.00072, "USD", {}};
+    q.uncached = q.cost;
+    r.requests = {q};
+    return r;
+}
+ws::BatchStore storeOf(const QString& song, bool writable = true) { return ws::BatchStore(std::filesystem::path(song.toStdU16String()), writable); }
+}  // namespace
+
+class TestBatchResume : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
+
+    // US1 scenarios 1 to 5; SC-001, SC-002, SC-004.
+    void submittedBatchIsCollected() {
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace");
+        MockHttpServer server;
+        QString counted;
+        {
+            Session first(server, song);
+            first.ready();
+            QVERIFY2(first.send().contains("Sent once"), qPrintable(first.note()));
+            counted = first.openCost();
+            QVERIFY(!counted.isEmpty());
+        }
+        QCOMPARE(posts(server), 1);
+        const QByteArray record = onlyRecord(song);
+        QVERIFY2(record.contains(stateText("submitted")) && record.contains("msgbatch_R1"), record.constData());
+        for (const char* text : {"connectivity check", "single word", kKey}) QVERIFY2(!record.contains(text), text);
+
+        server.requests.clear();
+        const int before = server.connections;
+        {
+            Session second(server, song);
+            QCOMPARE(server.connections, before);  // opening contacts nothing
+            QVERIFY2(second.note().contains("A batch is with the provider"), qPrintable(second.note()));
+            QVERIFY(second.canCollect());
+            QCOMPARE(second.openCost(), counted);
+            second.ready("30");  // ten times the price: the batch still counts what it did when it was sent
+            QCOMPARE(second.openCost(), counted);
+            // 1 request used, 1 open: with a limit of 2 neither a batch nor a normal request goes out.
+            QVERIFY(second.studio->setBudget(2, 0, 0));
+            QVERIFY2(second.press("studioBatchOffer").contains("requests cap"), qPrintable(second.note()));
+            QCOMPARE(second.studio->checkStatus(), ProviderStudio::Outcome::Failed);
+            QCOMPARE(server.requests.size(), 0);
+            // Another address: neither is contacted.
+            auto* m = second.window->models();
+            MockHttpServer other;
+            m->setProviderEndpoint(QString("http://127.0.0.1:%1").arg(other.port()));
+            second.press("studioBatchCollect");
+            QCOMPARE(server.requests.size() + other.connections, 0);
+            QVERIFY(second.canCollect());
+            m->setProviderEndpoint(QString("http://127.0.0.1:%1").arg(server.port()));
+            // The provider does not know it: it stays open, and the record's file is named.
+            server.script = {{404, "Not Found", R"({"type":"error","error":{"type":"not_found_error","message":"no such batch"}})", {}}};
+            const QString lost = second.press("studioBatchCollect");
+            QVERIFY2(lost.contains("still open") && lost.contains(batchFolder(song).entryList({"*.json"}, QDir::Files).front()), qPrintable(lost));
+
+            endBatch(server);
+            const QString done = second.press("studioBatchCollect");
+            QVERIFY2(done.contains("finished") && done.contains("\"OK\""), qPrintable(done));
+            QVERIFY(second.openCost().isEmpty() && !second.canCollect());
+            // Its own check (1000 x 30 + 100 x 15) and the batch, booked once with the same use: 0.0315 each.
+            QVERIFY2(second.studio->costText().contains("known cost 0.063000 USD"), qPrintable(second.studio->costText()));
+        }
+        QCOMPARE(posts(server), 0);  // one submission in all, from the first session
+        QVERIFY(onlyRecord(song).contains(stateText("finished")));
+        Session third(server, song);
+        QVERIFY(!third.canCollect() && third.openCost().isEmpty());
+        QVERIFY2(third.note().contains("Nothing is sent until"), qPrintable(third.note()));
+    }
+
+    // SC-003: the amounts are the same to the last digit. An answer that calls a tool is not used without the request.
+    void amountsAndChecksWithoutTheText() {
+        using namespace test::batch;
+        const ai::PriceTable odd = prices();
+        const std::vector<ai::BatchItem> items{item("a", "one"), item("b", "three words more"), item("c", "x")};
+        const auto conditions = [](const std::string&) { return test::batch::ready(); };
+        MockRoute route;
+        ai::BudgetLedger firstLedger, laterLedger;
+        ai::BatchRecord kept;
+        ai::BatchSender first(route, conditions, odd, ai::PrivacyPolicy{},
+                              [&](const ai::BatchRecord& r) {
+                                  kept = r;
+                                  return okStatus();
+                              },
+                              firstLedger);
+        const auto offer = first.offer(items);
+        QVERIFY(first.accept(offer.id) && first.send(offer.id, items).ok);
+        const auto text = Json::parse(kept.toJson().dump());
+        QVERIFY(text.ok());
+        auto read = ai::BatchRecord::fromJson(text.value());
+        QVERIFY2(read.ok(), read.ok() ? "" : read.error().message.c_str());
+        QCOMPARE(read.value().toJson().dump(), kept.toJson().dump());
+        ai::BatchSender later(route, conditions, ai::PriceTable{}, ai::PrivacyPolicy{}, [](const ai::BatchRecord&) { return okStatus(); }, laterLedger);
+        QVERIFY(later.resume(read.value()) == ai::BatchState::Submitted);
+        QVERIFY(later.resume(read.value()) == ai::BatchState::Submitted);  // known: counted once
+        const auto a = first.openWorst(), b = later.openWorst();
+        QCOMPARE(b.requestsSent, 3);
+        QVERIFY(a.knownCost == b.knownCost && a.knownCost > 0);  // exact on purpose
+        QCOMPARE(b.inputTokens, a.inputTokens);
+        QCOMPARE(b.outputTokens, a.outputTokens);
+        QCOMPARE(route.submissions, 1);
+
+        class Calls : public ai::BatchRoute {
+        public:
+            std::string where;
+            std::string destination() const override { return where; }
+            ai::BatchSubmitReply submit(const std::vector<ai::BatchItem>&) override { return {}; }
+            ai::BatchResultsReply results(const std::string&) override {
+                ai::BatchResultsReply r;
+                r.ok = r.finished = true;
+                for (const char* n : {"a", "b"}) {
+                    ai::BatchResult one;
+                    one.name = n;
+                    one.response.ok = true;
+                    one.response.text = "fine";
+                    r.results.push_back(one);
+                }
+                ai::ToolCall call;
+                call.id = "t1";
+                call.name = "anything";
+                call.input = Json::object();
+                r.results[1].response.toolCalls = {call};
+                return r;
+            }
+            void cancel(const std::string&) override {}
+        } calls;
+        calls.where = kept.destination;
+        ai::BudgetLedger ledger;
+        ai::BatchSender third(calls, conditions, ai::PriceTable{}, ai::PrivacyPolicy{}, [](const ai::BatchRecord&) { return okStatus(); }, ledger);
+        third.resume(read.value());
+        const auto c = third.collect(kept.batchId);
+        QVERIFY2(c.ok && c.items.size() == 3, c.message.c_str());
+        QVERIFY(c.items[0].response.ok);
+        QCOMPARE(c.items[1].response.failure.code, std::string("response.unexpected_tool"));
+        QVERIFY(c.items[2].missing);
+        QVERIFY(ledger.totals().knownCost > 0 && ledger.totals().requestsSent == 3);  // the kept amounts, without any price
+    }
+
+    // US1 scenario 6 and the same song opened twice. A document attaches to one song only, so the window is told directly.
+    void recordsStayWithTheirSong() {
+        QTemporaryDir dir;
+        const QString one = dir.filePath("one.mgworkspace"), two = dir.filePath("two.mgworkspace");
+        MockHttpServer server;
+        Session s(server, one);
+        s.ready();
+        QVERIFY(s.send().contains("Sent once"));
+        const QString counted = s.openCost();
+        s.studio->setSongFolder(two, false);
+        QCOMPARE(s.openCost(), counted);
+        s.studio->setSongFolder(one, false);
+        QCOMPARE(s.openCost(), counted);  // not twice
+        s.studio->setSongFolder(two, false);
+        endBatch(server);
+        QVERIFY2(s.press("studioBatchCollect").contains("finished"), qPrintable(s.note()));
+        QVERIFY(onlyRecord(one).contains(stateText("finished")));
+        QVERIFY(!batchFolder(two).exists());
+    }
+
+    // FR-011.
+    void recordsStayOnThisComputer() {
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace"), archive = dir.filePath("song.mgarchive");
+        MockHttpServer server;
+        Session s(server, song);
+        s.ready();
+        QVERIFY(s.send().contains("Sent once"));
+        const auto made = s.window->document()->exportArchive(archive);
+        QVERIFY2(made.ok(), made.ok() ? "" : made.error().message.c_str());
+        const QByteArray bytes = bytesOf(archive);
+        QVERIFY(bytes.contains("mgarchive.json"));
+        QVERIFY(!bytes.contains("msgbatch_R1") && !bytes.contains(ai::kBatchRecordSchema));
+    }
+
+    // US2; the planted record is what a stop between saving and the answer leaves behind.
+    void savedOnlyIsUncertain() {
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace");
+        QVERIFY(storeOf(song).add(plantedRecord(ai::BatchState::Saved, 'a')).ok());
+        MockHttpServer server;
+        {
+            Session s(server, song);
+            QVERIFY2(s.note().contains("not known whether the provider took 1") && s.note().contains("not sent again"), qPrintable(s.note()));
+            QVERIFY(!s.canCollect() && !s.button("studioBatchSend")->isEnabled());
+            QVERIFY(s.studio->collectBatches().contains("no open batch"));
+            QVERIFY(s.studio->sendBatch().contains("Nothing was sent"));
+            QCOMPARE(server.connections, 0);
+            QVERIFY2(s.studio->costText().contains("known cost 0.000720"), qPrintable(s.studio->costText()));
+            QVERIFY(onlyRecord(song).contains(stateText("uncertain")));
+        }
+        Session again(server, song);
+        QVERIFY(again.note().contains("not known whether the provider took 1"));
+        QVERIFY2(!again.studio->costText().contains("0.000720"), qPrintable(again.studio->costText()));  // booked by the session before
+        QCOMPARE(server.connections, 0);
+
+        // Read-only: shown and counted, the file unchanged, and nothing can be sent from it.
+        const QString locked = dir.filePath("locked.mgworkspace");
+        QVERIFY(storeOf(locked).add(plantedRecord(ai::BatchState::Saved, 'b')).ok());
+        const QByteArray before = onlyRecord(locked);
+        Session reader(server, QString());
+        reader.ready();
+        const int connections = server.connections;
+        reader.studio->setSongFolder(locked, true);
+        QVERIFY(reader.note().contains("not known whether the provider took 1"));
+        QVERIFY2(reader.send().contains("no place to keep the batch record"), qPrintable(reader.note()));
+        QCOMPARE(onlyRecord(locked), before);
+        QCOMPARE(server.connections, connections);
+    }
+
+    // The same with a route that would take a batch: the window above starts offline, which alone could hide a send.
+    void savedOnlyIsNeverSubmitted() {
+        test::batch::MockRoute route;
+        ai::BudgetLedger ledger;
+        std::vector<ai::BatchRecord> saved;
+        ai::BatchSender sender(route, [](const std::string&) { return test::batch::ready(); }, test::batch::prices(), ai::PrivacyPolicy{},
+                               [&saved](const ai::BatchRecord& r) {
+                                   saved.push_back(r);
+                                   return okStatus();
+                               },
+                               ledger);
+        const auto record = plantedRecord(ai::BatchState::Saved, 'e');
+        QVERIFY(sender.resume(record) == ai::BatchState::Uncertain);
+        QCOMPARE(route.submissions, 0);
+        QVERIFY(saved.size() == 1 && saved[0].state == ai::BatchState::Uncertain);
+        QCOMPARE(ledger.totals().requestsSent, 1);
+        QCOMPARE(ledger.totals().knownCost, 0.00072);
+        QVERIFY(sender.openBatches().empty());
+    }
+
+    // US3, and the store's own refusals (FR-009).
+    void damagedRecordIsNamed() {
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace");
+        const auto store = storeOf(song);
+        auto good = plantedRecord(ai::BatchState::Submitted, 'c');
+        good.batchId = "msgbatch_R1";
+        QVERIFY(store.add(good).ok());
+        QCOMPARE(store.add(good).error().code, std::string("ws.batch.exists"));
+        QCOMPARE(store.update(plantedRecord(ai::BatchState::Saved, 'd')).error().code, std::string("ws.batch.missing"));
+        QCOMPARE(storeOf(song, false).update(good).error().code, std::string("ws.batch.read_only"));
+        auto nameless = good;
+        nameless.batchId.clear();
+        QCOMPARE(store.update(nameless).error().code, std::string("ws.batch.invalid"));
+        QCOMPARE(store.load().records.size(), std::size_t(1));
+
+        const QByteArray half = onlyRecord(song).left(60);
+        const QString broken = batchFolder(song).filePath("broken.json"), leftover = batchFolder(song).filePath(".x.json.1-2.tmp");
+        for (const QString& name : {broken, leftover}) {
+            QFile f(name);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(half) == half.size());
+        }
+        MockHttpServer server;
+        Session s(server, song);
+        QVERIFY2(s.note().contains("broken.json") && !s.note().contains(".x.json") && s.note().contains("A batch is with the provider"), qPrintable(s.note()));
+        QVERIFY(s.canCollect());
+        QCOMPARE(server.connections, 0);
+        s.ready();
+        QVERIFY2(s.press("studioBatchOffer").contains("broken.json"), qPrintable(s.note()));
+        QVERIFY(!s.button("studioBatchSend")->isEnabled());
+        QCOMPARE(posts(server), 0);
+        QCOMPARE(bytesOf(broken), half);
+    }
+};
+
+MG_QTEST_MAIN(test_batch_resume, TestBatchResume)
+#include "test_batch_resume.moc"

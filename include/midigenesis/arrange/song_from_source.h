@@ -53,12 +53,17 @@ struct SongFromSourceRequest {
     bool transitions = true;
     // MG-3546: more than 15 melodic tracks are allowed and share the 15 melodic channels in turn (for a DAW).
     bool repeatChannels = false;
+    // MG-1544 pad and bass guard on the generated Pad and Bass tracks (the source's own notes are never changed). Off =
+    // unchanged; on is stored with the song, and the report names every repair.
+    bool guardPadBass = false;
+    std::vector<TrackRole> oneNoteRiff;
     std::function<void(int step)> onStep;  // test hook, called before every check point with its running index
 };
 
 struct SongFromSourceReport {
     std::vector<std::string> notes;
     std::vector<std::pair<std::string, std::vector<std::string>>> rolesPerSection;  // label -> role names with notes
+    std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: only with the guard
 };
 
 Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSourceReport* report = nullptr);
