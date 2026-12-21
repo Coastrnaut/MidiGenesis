@@ -130,6 +130,13 @@ foreach(_mg_analysis IN ITEMS lead_repetition theme_check groove_baseline album_
     set_tests_properties(core.${_mg_analysis} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_analysis}_check: OK" TIMEOUT 300)
 endforeach()
 
+# MG-2589 (backlog.r8_316.ac01): the theme check separates within-section repeats from cross-section returns (Qt-free).
+mg_test_program(mg_core_tests mg2589_theme_recurrence_split_check core_standalone/mg2589_theme_recurrence_split_check.cpp)
+target_link_libraries(mg2589_theme_recurrence_split_check PRIVATE mg_core)
+mg_apply_flags(mg2589_theme_recurrence_split_check)
+add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
+set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
+
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
 target_link_libraries(provider_routing_check PRIVATE mg_core)
@@ -641,6 +648,13 @@ target_link_libraries(r6_cadence_realised_check PRIVATE mg_core)
 mg_apply_flags(r6_cadence_realised_check)
 add_test(NAME core.r6_cadence_realised COMMAND mg_core_tests r6_cadence_realised_check)
 set_tests_properties(core.r6_cadence_realised PROPERTIES PASS_REGULAR_EXPRESSION "r6_cadence_realised_check: OK")
+
+# MG-2639 (extends MG-673, part 1): cadence evidence in the compile result, checked on the realised notes (Qt-free).
+mg_test_program(mg_core_tests mg2639_cadence_evidence_check core_standalone/mg2639_cadence_evidence_check.cpp)
+target_link_libraries(mg2639_cadence_evidence_check PRIVATE mg_core)
+mg_apply_flags(mg2639_cadence_evidence_check)
+add_test(NAME core.mg2639_cadence_evidence COMMAND mg_core_tests mg2639_cadence_evidence_check)
+set_tests_properties(core.mg2639_cadence_evidence PROPERTIES PASS_REGULAR_EXPRESSION "mg2639_cadence_evidence_check: OK" TIMEOUT 300)
 
 # MG-719: the published mg.bench.v1 report schema and the committed smoke report (schema plus the rules in
 # tests/r6/bench/bench_rules.h); doctored copies must fail. Deterministic, no timings measured.

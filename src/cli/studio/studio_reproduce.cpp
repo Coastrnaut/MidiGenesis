@@ -198,6 +198,35 @@ Result<Json> cmdReproduce(Invocation& inv) {
         marked = snap->envelope.score.metadata.count(mgl::kVoicingMetadataKey) > 0;
         out["source"] = std::string("workspace");
         out["revision"] = snap->revision.id.str();
+        // MG-2635: the decision that saved the replayed plan: the earliest version of the unbroken first-parent run that
+        // holds the same attached plan (same plan hash). Read only; bounded.
+        ws::RevisionRecord saver = snap->revision;
+        bool complete = true;
+        for (int step = 0;; ++step) {
+            if (saver.parents.empty()) break;
+            if (step >= 10000) {
+                complete = false;
+                break;
+            }
+            auto parent = inv.service.snapshotAt(saver.parents.front().str());
+            if (!parent.ok()) {
+                complete = false;
+                break;
+            }
+            if (parent->revision.planState != ws::PlanState::Attached || parent->revision.planHash != snap->revision.planHash) break;
+            saver = parent->revision;
+        }
+        Json savedBy = Json::object();
+        savedBy["revision"] = saver.id.str();
+        savedBy["sequence"] = Json(static_cast<std::int64_t>(saver.sequence));
+        savedBy["author"] = saver.author;
+        savedBy["reason"] = saver.reason;
+        auto meta = inv.service.revisionMetadata(saver.id.str());
+        savedBy["operation"] = meta.ok() && !meta->operation.empty() ? meta->operation : std::string("unknown");
+        savedBy["plan_hash"] = saver.planHash.value_or(std::string());
+        savedBy["carried_forward"] = Json(saver.id.str() != snap->revision.id.str());
+        savedBy["complete"] = Json(complete);
+        out["plan_saved_by"] = savedBy;
     }
 
     if (params["recorded"].isString()) {
@@ -288,7 +317,7 @@ void addReproduceCommand(Registry& r) {
         "compiler": {"type": "string"}, "fpMode": {"type": "string"}, "buildType": {"type": "string"}, "engineVersion": {"type": "string"}}})js";
     const std::string output = std::string(R"js({"type": "object", "required": ["source", "plan_sha256", "seed", "smf_sha256", "engine_mode", "tracks", "build",
         "build_match", "expected", "outcome", "mismatches"], "properties": {"source": {"type": "string", "enum": ["file", "workspace"]},
-        "file": {"type": "string"}, "revision": {"type": "string"}, "plan_sha256": {"type": "string"}, "seed": {"type": "integer"},
+        "file": {"type": "string"}, "revision": {"type": "string"}, "plan_saved_by": {"type": "object", "description": "MG-2635 (workspace source): the version that saved the replayed plan", "required": ["revision", "sequence", "author", "reason", "operation", "plan_hash", "carried_forward", "complete"], "properties": {"revision": {"type": "string"}, "sequence": {"type": "integer"}, "author": {"type": "string"}, "reason": {"type": "string"}, "operation": {"type": "string"}, "plan_hash": {"type": "string"}, "carried_forward": {"type": "boolean"}, "complete": {"type": "boolean"}}}, "plan_sha256": {"type": "string"}, "seed": {"type": "integer"},
         "smf_sha256": {"type": "string"}, "engine_mode": {"type": "string", "enum": ["default", "boundary-aware"]},
         "engine_family": {"type": "object", "required": ["name", "engine_cells", "substituted", "kept_declared", "fallback", "authored_cells"], "properties": {"name": {"type": "string", "enum": ["declared", "primary", "alternate", "contrast"]}, "engine_cells": {"type": "integer", "minimum": 0}, "substituted": {"type": "integer", "minimum": 0}, "kept_declared": {"type": "integer", "minimum": 0}, "fallback": {"type": "integer", "minimum": 0}, "authored_cells": {"type": "integer", "minimum": 0}}}, "tracks": {"type": "array", "items": {"type": "object", "required": ["index", "name", "sha256", "bytes"],
         "properties": {"index": {"type": "integer"}, "name": {"type": "string"}, "sha256": {"type": "string"}, "bytes": {"type": "integer"}}}},
