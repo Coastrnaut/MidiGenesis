@@ -4,6 +4,8 @@
 // kinds is exactly one stored version (independent read-only open) with the expected change; locked notes, locked
 // tracks and region locks are refused with a reason naming the lock and store nothing; undo reverts an inspector edit;
 // a second window (read-only) disables every edit; controls have spoken names; the classic window has no inspector.
+#include "midigenesis/workspace/album_store.h"  // before Qt: an album field is named `slots`
+
 #include "mg_test_main.h"
 #include <QDockWidget>
 #include <QLabel>
@@ -83,6 +85,7 @@ private slots:
     void editsAreOneVersionEach();
     void lockedMaterialRefused();
     void readOnlyAndClassic();
+    void albumIdShown();
 };
 
 void TestContextInspector::sharedSelectionAppears() {
@@ -225,6 +228,44 @@ void TestContextInspector::readOnlyAndClassic() {
     MainWindow classic(opts(d3, QString()));
     QVERIFY(!inspector(classic));
     QVERIFY(!classic.findChild<QDockWidget*>(QStringLiteral("dockInspector")));
+}
+
+// MG-3038: a song that is a track of the workspace's album shows the album's id, the one `studio album record` prints; a song that is
+// none shows no such row.
+void TestContextInspector::albumIdShown() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, QStringLiteral("studio2"), d.filePath("album.mgworkspace")));
+    w.document()->setComposition(seed(), "seed");
+    ContextInspectorPanel* p = inspector(w);
+    QVERIFY(p);
+    const auto value = [p](const std::string& id) {
+        for (const auto& r : p->inspection().rows)
+            if (r.id == id) return QString::fromStdString(r.value);
+        return QString();
+    };
+    QVERIFY(w.studioShell()->selection().selectTrack(w.document()->comp().tracks[0].id));
+    QCOMPARE(value("album"), QString());
+    auto* svc = w.document()->workspaceService();
+    album::Album a;
+    a.title = "Night Drive";
+    album::Track t;
+    t.id = "t1";
+    t.title = "First Song";
+    t.branch = w.document()->bridge()->head().branch.id.str();
+    a.tracks.push_back(t);
+    const auto stored = ws::AlbumService(*svc).commit(a, "", "album", ws::Actor::user());
+    QVERIFY2(stored.ok(), stored.ok() ? "" : stored.error().message.c_str());
+    QVERIFY(w.document()->apply("edit", [](Composition& c) { c.tracks[0].notes[0].velocity = 90; return okStatus(); }));
+    const QString id = QString::fromStdString(svc->info().id.str());
+    QCOMPARE(value("album"), QStringLiteral("Night Drive (%1)").arg(id));
+    QCOMPARE(value("album_track"), QStringLiteral("1. First Song"));
+    // The rows are in the table a person reads, and stay with another selection.
+    QVERIFY(w.studioShell()->selection().selectTrack(w.document()->comp().tracks[1].id));
+    bool shown = false;
+    for (int row = 0; row < p->properties()->rowCount(); ++row)
+        for (int col = 0; col < p->properties()->columnCount(); ++col)
+            if (const auto* cell = p->properties()->item(row, col)) shown = shown || cell->text().contains(id);
+    QVERIFY(shown);
 }
 
 MG_QTEST_MAIN(test_context_inspector, TestContextInspector)

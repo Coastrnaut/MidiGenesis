@@ -5,6 +5,7 @@
 // one undo step, and in a song workspace one compare-and-commit version re-checked by the workspace service. It keeps
 // no selection and no copy of the song, and contacts nothing.
 #include <QWidget>
+#include <vector>
 
 #include "midigenesis/shell/inspector.h"
 
@@ -29,6 +30,7 @@ public:
     ~ContextInspectorPanel() override;
 
     void refresh();
+    void songChanged();  // MG-3038: refresh, and read again which album track the open branch is
     // Stops reading the shared selection (its owner, the shell, is going away first).
     void detachSelection();
     const mg::shell::Inspection& inspection() const { return inspection_; }
@@ -54,7 +56,12 @@ public:
     QPushButton* lockTrackButton() const { return lockTrack_; }
     QPushButton* unlockTrackButton() const { return unlockTrack_; }
 
+protected:
+    void showEvent(QShowEvent* event) override;
+
 private:
+    void readAlbum();
+    std::vector<mg::shell::InspectorRow> albumRows_;  // empty unless the open branch is a track of the workspace's album
     StudioDocument* doc_;
     mg::tl::SharedSelection* selection_;
     std::size_t token_ = 0;

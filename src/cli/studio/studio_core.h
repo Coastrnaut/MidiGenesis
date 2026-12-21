@@ -254,6 +254,8 @@ void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.c
 void addLabCommand(Registry& r);
 void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
 void addSongMeasureCommands(Registry& r);  // MG-1647..1649: melody expectancy, melody motifs, song dead-sections (studio_song_measure.cpp)
+void addSongReportCommands(Registry& r);  // MG-3039, MG-2992, MG-3048: song completeness|sections|lineage (studio_song_reports.cpp)
+void addAlbumRecordCommand(Registry& r);  // MG-3038: album record (studio_album_record.cpp)
 void addTheoryFixturesCommands(Registry& r);  // MG-924..926: theory fixtures ... (studio_theory_fixtures.cpp)
 void addScriptCommands(Registry& r);    // MG-697: run, replay (studio_script.cpp)
 void addSongCommands(Registry& r);      // MG-696: song create, song status (studio_song.cpp)
@@ -345,6 +347,10 @@ public:
     // MG-1282: one warning per run that files are in place but their folder was not flushed.
     void warnFolderNotFlushed(const std::string& reason);
 };
+
+// MG-3048: the checked lineage record of a phrase, as `studio song lineage` prints it and `studio export --phrase` writes it.
+// Errors: studio.usage.track, studio.usage.bars, studio.report.false and the reads' own codes (studio_song_reports.cpp).
+Result<Json> phraseRecord(Invocation& inv, const ws::Snapshot& shown, StableId track, int firstBar, int lastBar);
 
 // MG-1022 (Round 8 F07-4): a research input the caller must name (no docs default). `key` is the params key
 // (`tuning_prompts` for --tuning-prompts), `what` its description in the refusal.

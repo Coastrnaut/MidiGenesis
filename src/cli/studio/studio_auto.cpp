@@ -37,6 +37,7 @@
 #include "midigenesis/orchestration/autonomy_stop.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/task_dag.h"
+#include "midigenesis/workspace/album_record.h"
 #include "midigenesis/workspace/request_journal.h"
 
 namespace mg::studio {
@@ -655,6 +656,9 @@ R cmdAutoAlbumStatus(Invocation& inv) {
     if (!recs.ok()) return R(recs.error());
     Json j = composer::albumLoopView(recs.value());
     j["run"] = n.value();
+    const auto album = ws::albumRecord(inv.service);  // MG-3038: only when the workspace has an album
+    if (!album.ok()) return R(album.error());
+    if (album.value()) j["album_id"] = Json(album.value()->albumId);
     return j;
 }
 
@@ -878,7 +882,8 @@ void addAutoCommands(Registry& r) {
               {0, 1, 2, 3, 4, 5, 7}, cmdAutoAlbumStatus, kAlbumStatusParams,
               R"js({"type": "object", "required": ["run", "curve", "decisions", "faults", "outcome"], "properties": {"run": {"type": "integer"},
                   "curve": {"type": "array", "items": {"type": "object"}}, "decisions": {"type": "array", "items": {"type": "object"}},
-                  "faults": {"type": "object"}, "outcome": {"type": "string"}}})js",
+                  "faults": {"type": "object"}, "outcome": {"type": "string"},
+                  "album_id": {"type": "string", "description": "MG-3038: the id of the workspace's album, when it has one"}}})js",
               {}, "read", {{{"studio", "auto", "album-status", "--project", "{project}", "--album-run", "1", "--json"}, 5, "an unknown album run number is refused"}}));
     r.add(row("auto stop", "record the person's stop on autonomous run N (later runs on it are refused)", true, {0, 1, 2, 3, 4, 5, 7}, cmdAutoStop,
               kRunOnlyParams,
