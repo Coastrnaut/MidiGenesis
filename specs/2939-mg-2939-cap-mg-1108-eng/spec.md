@@ -11,6 +11,17 @@ mode realisation on unseen minor plans with explicit borrowed/harmonic notes vs 
 mode-unknown when third weak. For a seed-ranked pool request same seed range and inspect." Oracle: pass when this holds;
 a planted run where it does not must be rejected.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: When does a raised note count as "under a chord that asks for it"? → A: When a chord of the realised song that contains the note's pitch class sounds at the note's onset (the song's own chord map, compiled from the plan's harmony).
+- Q: Is the refinement arm (A1) covered too? → A: No. A2 only, the plain plan-to-MGL realisation; A1 adds a fitness search that may move notes and is listed as a follow-up.
+- Q: How large is the seed pool? → A: Seeds 1..6 for every plan, ranked by the offline fitness the benchmark already uses.
+- Q: Which product entry point realises a plan? → A: The A2 realisation itself, made callable for a plan (today it is reachable only from a prompt); its behaviour does not change.
+
 ## What already exists (MG-1108, MG-1054)
 
 - `cli.r6_lab_arm_minor_mode` proves the plan-to-MGL arms A1 and A2 keep D minor for one tuning prompt (P001, seed 2026).
