@@ -260,8 +260,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `storageLevel` | control | Storage dialog: Budget level text (within budget, approaching, over) | History | Both | Tools menu > Storage and cleanup | 0 | MG-389: warning only |
 | `storagePreview` | control | Storage dialog: Preview removal button | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: reads only |
 | `storageRemove` | control | Storage dialog: Remove previewed button (confirmation) | History | Both | Tools menu > Storage and cleanup | 2 | MG-389: exactly the previewed plan; cannot be undone |
+| `storagePermanent` | control | Storage dialog: Statement that a removal is permanent | History | Both | Tools menu > Storage and cleanup | 0 | MG-3813: Undo and Restore version cannot bring a candidate back |
 | `storageReport` | control | Storage dialog: What the history stores (kinds, versions, candidates, shared content, growth) | History | Both | Tools menu > Storage and cleanup | 0 | MG-389 |
 | `storageStatus` | control | Storage dialog: Status text | History | Both | Tools menu > Storage and cleanup | 0 | MG-389 |
+| `storageUse` | control | Storage dialog: What uses the space, largest first | History | Both | Tools menu > Storage and cleanup | 0 | MG-3813: every kind with its size and share, reads only |
 | `storageWarnPercent` | control | Storage dialog: Warn from this percentage of the budget | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: default 80 |
 | `instrumentFallback` | control | Instrument preview dock | Global | Both | Shown automatically next to the instrument source when FluidSynth cannot be used | 0 | MG-514 visible fallback banner |
 | `instrumentFamily` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 GM family filter |
@@ -1752,3 +1754,4 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `sessionToolTurns` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 3 | MG-1593 provider turns per role while role tools are on; tools off makes one turn per role |
 | `recoveryConfirmDiscard` | control | Discard recovery journal confirmation > Discard | Global | Both | Recovery prompt > Discard... | 2 | MG-1632: the only control that deletes the journal |
 | `recoveryConfirmKeep` | control | Discard recovery journal confirmation > Keep | Global | Both | Recovery prompt > Discard...; Enter, Escape or the close button | 2 | MG-1632: the default; keeps the journal |
+| `archiveImportProgress` | control | Archive import progress window: step, percentage and Cancel | Global | Both | File > Import portable archive as new workspace | 2 | MG-3814: Cancel, Escape and the close button stop the import; nothing is created |

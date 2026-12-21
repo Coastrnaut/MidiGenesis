@@ -90,6 +90,8 @@ void TestHistoryActionNames::distinctNamesSameVersion() {
     QVERIFY(w.document()->attached());
     w.show();
     w.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&w));
+    w.setFocus();  // not a text field: there Ctrl+Z belongs to the text
 
     // US1: names, keys and descriptions.
     QSet<QString> names, keys, tips;

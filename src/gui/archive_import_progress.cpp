@@ -78,7 +78,7 @@ QString importArchiveWithProgress(QWidget* parent, const QString& archive, const
         done = true;
         QMetaObject::invokeMethod(&loop, &QEventLoop::quit, Qt::QueuedConnection);
     });
-    while (!done.load()) loop.exec();
+    while (!done.load()) loop.exec(QEventLoop::AllEvents);
     worker.join();
     window.hide();
     if (failure) std::rethrow_exception(failure);
