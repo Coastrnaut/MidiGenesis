@@ -106124,7 +106124,7 @@
       "slug": "mg-1144-fs-d-one-identical-validation-call-inside",
       "spec_path": "specs/1144-mg-1144-fs-d-one-identical-validation-call-inside",
       "scope": "D1 shared validator with frozen issue-text hash; D2 strict P+ flag (full issue code/path/message, deterministic 20-line order); D3 negatives. One call after every draft in both arms; not a GEN tool, not a second route",
-      "acceptance": "`fullsong.fsd_same_call_both_arms`: mock adapter, spy = 0 sends; both arms call the validator once per draft with byte-equal issue text; planted arm-specific validator and hash mismatch fail | While repairing a window show previous answer and specific failing location, preserve unchanged notes and base-snapshot identity, and differentiate generator output, explicit tool selections, determin | A mock window returning invalid MGL: the record shows the validation outcome for that window in both arms; oracle: Both arms expose same per-window validation and malformed fixture reason | the harness validation turn -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | whole promise: no task done (tasks.md 0 of 25 ticked), no code or test on main -- covered by a test assertion that fails when the behaviour is planted out",
+      "acceptance": "`fullsong.fsd_same_call_both_arms`: mock adapter, spy = 0 sends; both arms call the validator once per draft with byte-equal issue text; planted arm-specific validator and hash mismatch fail | While repairing a window show previous answer and specific failing location, preserve unchanged notes and base-snapshot identity, and differentiate generator output, explicit tool selections, determin (location in the feedback moved to MG-3820; repair-turn location, correct-note check and generator/tool record moved to MG-3817..MG-3819: lead split 2026-12-21) | A mock window returning invalid MGL: the record shows the validation outcome for that window in both arms; oracle: Both arms expose same per-window validation and malformed fixture reason | the harness validation turn -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | the whole feature -- covered by a test assertion that fails when the behaviour is planted out | whole promise: no task done (tasks.md 0 of 25 ticked), no code or test on main -- covered by a test assertion that fails when the behaviour is planted out",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -108580,7 +108580,7 @@
       "slug": "mg-1200-slowest-default-tier-tests-journal-census-catalog",
       "spec_path": "specs/1200-mg-1200-slowest-default-tier-tests-journal-census-catalog",
       "scope": "Gate-time plan step 7, scoped by the build engineer review of mg1200-slowest10.md: rows #1/#3/#4/#10 (governance.r6_journal_kill_points 1-4 and r6_journal_atomic via a FIXTURES_SETUP/REQUIRED shared reference fixture, per-shard unique copy dirs, KPT-005 independent planting kept exactly, 8 shards with fallback to 4), #2 (cli.r6_studio_script_kill_census: import once and copy, 4 song shards; helper exe swap left out) and #5 (cli.r6_studio_catalog_sufficiency: runCommand and a 4-worker pool, _popen kept for cmd.exe-quoting examples). Rows #6-#9 deferred. Old test names kept or an old-to-new map shipped in the same commit",
-      "acceptance": "Per test: same case ids, seeds, point lists and assertions; a planted failure per case still fails; 8 shards green with --repeat until-fail:20 -j 24 while a build runs (else 4 shards); before/after time from two gates; old-to-new map and OD-R8-15 audit row per split",
+      "acceptance": "Kill census and catalog sufficiency: same case ids, seeds, songs, examples and assertions; a planted failure per assertion family still fails (4 census, 1 catalog); before/after times from gates, with missed bounds reported (census 68-120 s against 70, catalog 108 s against 90); old-to-new map and OD-R8-15 audit row per split. Journal kill-point family out of scope: retired by cf1b87619f (lead decision 2026-12-21)",
       "state": "pending",
       "attempts": 1,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
@@ -145361,7 +145361,7 @@
       "slug": "mg-2255-song-workspace-musician-present-part-2-of-2-continued-2-of-2",
       "spec_path": "specs/2255-mg-2255-song-workspace-musician-present-part-2-of-2-continued-2-of-2",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact song workspace; class product; drafted by eng. Source CAP-0614; source units: RR06-0003; CX013-0184; CX014-0089; CX014-0154; CX014-0046. Nearest: MG-1076; MG-507; MG-341. Start: owner-start",
-      "acceptance": "AC-1: show revision across reopen: all revisions listed after reopen; restore makes new revision. Test backlog.cap_0614.ac01_show_revision_across_reopen [fail: planted: history-screen where the show revision across reopen step is skipped, so \"all revisions listed after reopen; restore makes new revision\" does not hold] | AC-2: show storage use large history: storage consumers shown; no implied undoable cleanup. Test backlog.cap_0614.ac02_show_storage_use_large_history [fail: planted: history-storage-screen where the show storage use large history step is skipped, so \"storage consumers shown; no implied undoable cleanup\" does not hold] | AC-3: show archive import progress cancel (rule-8 extension of passed MG-547): progress shown; cancel leaves no partial import. Test backlog.cap_0614.ac03_show_archive_import_progress_cancel [fail: planted: portable-archive where the show archive import progress cancel step is skipped, so \"progress shown; cancel leaves no partial import\" does not hold] | AC-4: show history action distinctly (rule-8 extension of passed MG-379): menu and keyboard names differ; previous head restored. Test backlog.cap_0614.ac04_show_history_action_distinctly [fail: planted: revision-history where the show history action distinctly step is skipped, so \"menu and keyboard names differ; previous head restored\" does not hold] | AC-5: show last approved take delta recovery (rule-8 extension of passed MG-498): last approved take and musical delta shown. Test backlog.cap_0614.ac05_show_last_approved_take_delta_recove [fail: planted: recovery-screen where the show last approved take delta recovery step is skipped, so \"last approved take and musical delta shown\" does not hold]",
+      "acceptance": "AC-1: show revision across reopen: all revisions listed after reopen; restore makes new revision. Test backlog.cap_0614.ac01_show_revision_across_reopen [fail: planted: history-screen where the show revision across reopen step is skipped, so \"all revisions listed after reopen; restore makes new revision\" does not hold] (AC-2..AC-5 moved to MG-3813..MG-3816: lead split 2026-12-21)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -197719,9 +197719,233 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3813",
+      "name": "Song workspace: show what uses storage in a large history",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2255"
+      ],
+      "slug": "mg-3813-history-storage-use",
+      "spec_path": "specs/3813-mg-3813-history-storage-use",
+      "scope": "Moved from MG-2255 (CAP-0614)",
+      "acceptance": "AC-1: show storage use large history: storage consumers shown; no implied undoable cleanup. Test backlog.cap_0614.ac02_show_storage_use_large_history [fail: planted: history-storage-screen where the show storage use large history step is skipped, so \"storage consumers shown; no implied undoable cleanup\" does not hold]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T06:41:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-2255; criterion and test name unchanged."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3814",
+      "name": "Song workspace: archive import shows progress and can be cancelled",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2255"
+      ],
+      "slug": "mg-3814-archive-import-progress-cancel",
+      "spec_path": "specs/3814-mg-3814-archive-import-progress-cancel",
+      "scope": "Moved from MG-2255 (CAP-0614)",
+      "acceptance": "AC-1: show archive import progress cancel (rule-8 extension of passed MG-547): progress shown; cancel leaves no partial import. Test backlog.cap_0614.ac03_show_archive_import_progress_cancel [fail: planted: portable-archive where the show archive import progress cancel step is skipped, so \"progress shown; cancel leaves no partial import\" does not hold]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T06:45:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-2255; criterion and test name unchanged."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3815",
+      "name": "Song workspace: undo and history actions have distinct names",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2255"
+      ],
+      "slug": "mg-3815-history-action-names",
+      "spec_path": "specs/3815-mg-3815-history-action-names",
+      "scope": "Moved from MG-2255 (CAP-0614)",
+      "acceptance": "AC-1: show history action distinctly (rule-8 extension of passed MG-379): menu and keyboard names differ; previous head restored. Test backlog.cap_0614.ac04_show_history_action_distinctly [fail: planted: revision-history where the show history action distinctly step is skipped, so \"menu and keyboard names differ; previous head restored\" does not hold]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T06:47:02+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-2255; criterion and test name unchanged."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3816",
+      "name": "Song workspace: recovery shows the last approved take and what changed since",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2255"
+      ],
+      "slug": "mg-3816-recovery-last-approved-take",
+      "spec_path": "specs/3816-mg-3816-recovery-last-approved-take",
+      "scope": "Moved from MG-2255 (CAP-0614)",
+      "acceptance": "AC-1: show last approved take delta recovery (rule-8 extension of passed MG-498): last approved take and musical delta shown. Test backlog.cap_0614.ac05_show_last_approved_take_delta_recove [fail: planted: recovery-screen where the show last approved take delta recovery step is skipped, so \"last approved take and musical delta shown\" does not hold]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T06:48:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-2255; criterion and test name unchanged."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3817",
+      "name": "Full-song repair turn names the failing place",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1144"
+      ],
+      "slug": "mg-3817-fullsong-repair-turn-location",
+      "spec_path": "specs/3817-mg-3817-fullsong-repair-turn-location",
+      "scope": "Moved from MG-1144: the repair turn between attempts carries only codes, in every arm",
+      "acceptance": "AC-1: with a setting that is off by default, recorded in result.json and the same for every arm of a run (research ruling 2026-12-21), the repair turn between two attempts of a window names the failing place (section, track alias, bar, beat) of every issue, identical in every arm, under the unchanged privacy rule; a mock window with a malformed reply proves it. Test fullsong.repair_turn_location [fail: planted: the turn carries codes only]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T07:35:33+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-1144 criterion 2. Research rules on the arms before the text changes."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3818",
+      "name": "Full-song repair reports changes to notes that were correct",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1144"
+      ],
+      "slug": "mg-3818-fullsong-repair-preserves-notes",
+      "spec_path": "specs/3818-mg-3818-fullsong-repair-preserves-notes",
+      "scope": "Moved from MG-1144: nothing notices when a repaired answer changes notes that were correct",
+      "acceptance": "AC-1: a repaired window answer is compared with the rejected draft: notes no issue named are listed as unchanged, changed or removed in the run record, and the base snapshot identity is kept; a planted repair that changes a correct note is reported. Test fullsong.repair_preserves_notes [fail: planted: the changed note is not reported]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T07:37:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-1144 criterion 2."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3819",
+      "name": "Full-song record separates generator output from explicit tool selections",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1144"
+      ],
+      "slug": "mg-3819-fullsong-record-tool-selections",
+      "spec_path": "specs/3819-mg-3819-fullsong-record-tool-selections",
+      "scope": "Moved from MG-1144: the record separates native windows from model windows only",
+      "acceptance": "AC-1: the run record of each window says which notes came from a generator run and which from an explicit tool selection of the model; a mock window using both is told apart. Test fullsong.record_tool_selections [fail: planted: both are recorded as model output]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T07:37:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-1144 criterion 2."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3820",
+      "name": "Full-song validation feedback names the musical position of each issue",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1144"
+      ],
+      "slug": "mg-3820-fullsong-issue-text-positions",
+      "spec_path": "specs/3820-mg-3820-fullsong-issue-text-positions",
+      "scope": "Moved from MG-1144 criterion 2 after research's ruling of 2026-12-21 (a change of the issue text is a new id, never an edit)",
+      "acceptance": "AC-1: each issue line sent to the model in arms P+ and T, and by window_check_draft, ends with the position in the draft just checked (note number, section, track alias, bar, beat), counted as the draft JSON counts, base stated for each; the text as sent, after the unchanged privacy layer, is byte-equal in both arms. Test fullsong.issue_text_positions [fail: planted: the suffix is missing, or one count is off by one] | AC-2: sort and the 20-line cut happen before the suffix; no position gives no suffix; the unparsable-draft line is unchanged; no advice and no hint at the right note. Test fullsong.issue_text_positions_limits [fail: planted: a guessed position for an issue without one] | AC-3: the record keeps the new issue-text hash beside the old one, so runs with different text are never pooled. Test fullsong.issue_text_hash [fail: planted: old hash written for the new text]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T07:39:31+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Research ruling 2026-12-21; exception to MG-1144 FR-011 and extension of FR-013 go in this id's spec."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T06:06:58+00:00",
+  "updated_utc": "2026-12-21T07:39:59+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -197949,7 +198173,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2526,
+    "count": 2534,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

@@ -10691,3 +10691,35 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3812 — MGL track sections can state fixed anchor notes for melody generation
 
 **Dependency:** MG-1537. **Spec slug:** mg-3812-mgl-melody-anchor-notes. **Scope:** MG-1537 built melody generation that keeps fixed anchor notes and offers it through the MCP tool melody.constrained. Its spec leaves MGL out. This id adds the anchor notes to an MGL track section; the grammar change is additive and songs without anchors compile to the same notes. **Acceptance:** AC-1: An MGL track section that states anchor notes compiles to a melody that keeps every anchor at its time and pitch, and a song without anchors keeps its hash. An anchor outside the section or the track's range is refused with its line number. Test backlog.cap_0180.mgl_anchor_notes_kept [fail: an anchor is moved, dropped or ignored, a bad anchor is accepted, or a song without anchors changes.].
+
+#### MG-3813 — Song workspace: show what uses storage in a large history
+
+**Dependency:** MG-2255. **Spec slug:** mg-3813-history-storage-use. **Scope:** Moved from MG-2255 (CAP-0614). **Acceptance:** AC-1: show storage use large history: storage consumers shown; no implied undoable cleanup. Test backlog.cap_0614.ac02_show_storage_use_large_history [fail: planted: history-storage-screen where the show storage use large history step is skipped, so "storage consumers shown; no implied undoable cleanup" does not hold].
+
+#### MG-3814 — Song workspace: archive import shows progress and can be cancelled
+
+**Dependency:** MG-2255. **Spec slug:** mg-3814-archive-import-progress-cancel. **Scope:** Moved from MG-2255 (CAP-0614). **Acceptance:** AC-1: show archive import progress cancel (rule-8 extension of passed MG-547): progress shown; cancel leaves no partial import. Test backlog.cap_0614.ac03_show_archive_import_progress_cancel [fail: planted: portable-archive where the show archive import progress cancel step is skipped, so "progress shown; cancel leaves no partial import" does not hold].
+
+#### MG-3815 — Song workspace: undo and history actions have distinct names
+
+**Dependency:** MG-2255. **Spec slug:** mg-3815-history-action-names. **Scope:** Moved from MG-2255 (CAP-0614). **Acceptance:** AC-1: show history action distinctly (rule-8 extension of passed MG-379): menu and keyboard names differ; previous head restored. Test backlog.cap_0614.ac04_show_history_action_distinctly [fail: planted: revision-history where the show history action distinctly step is skipped, so "menu and keyboard names differ; previous head restored" does not hold].
+
+#### MG-3816 — Song workspace: recovery shows the last approved take and what changed since
+
+**Dependency:** MG-2255. **Spec slug:** mg-3816-recovery-last-approved-take. **Scope:** Moved from MG-2255 (CAP-0614). **Acceptance:** AC-1: show last approved take delta recovery (rule-8 extension of passed MG-498): last approved take and musical delta shown. Test backlog.cap_0614.ac05_show_last_approved_take_delta_recove [fail: planted: recovery-screen where the show last approved take delta recovery step is skipped, so "last approved take and musical delta shown" does not hold].
+
+#### MG-3817 — Full-song repair turn names the failing place
+
+**Dependency:** MG-1144. **Spec slug:** mg-3817-fullsong-repair-turn-location. **Scope:** Moved from MG-1144: the repair turn between attempts carries only codes, in every arm. **Acceptance:** AC-1: with a setting that is off by default, recorded in result.json and the same for every arm of a run (research ruling 2026-12-21), the repair turn between two attempts of a window names the failing place (section, track alias, bar, beat) of every issue, identical in every arm, under the unchanged privacy rule; a mock window with a malformed reply proves it. Test fullsong.repair_turn_location [fail: planted: the turn carries codes only].
+
+#### MG-3818 — Full-song repair reports changes to notes that were correct
+
+**Dependency:** MG-1144. **Spec slug:** mg-3818-fullsong-repair-preserves-notes. **Scope:** Moved from MG-1144: nothing notices when a repaired answer changes notes that were correct. **Acceptance:** AC-1: a repaired window answer is compared with the rejected draft: notes no issue named are listed as unchanged, changed or removed in the run record, and the base snapshot identity is kept; a planted repair that changes a correct note is reported. Test fullsong.repair_preserves_notes [fail: planted: the changed note is not reported].
+
+#### MG-3819 — Full-song record separates generator output from explicit tool selections
+
+**Dependency:** MG-1144. **Spec slug:** mg-3819-fullsong-record-tool-selections. **Scope:** Moved from MG-1144: the record separates native windows from model windows only. **Acceptance:** AC-1: the run record of each window says which notes came from a generator run and which from an explicit tool selection of the model; a mock window using both is told apart. Test fullsong.record_tool_selections [fail: planted: both are recorded as model output].
+
+#### MG-3820 — Full-song validation feedback names the musical position of each issue
+
+**Dependency:** MG-1144. **Spec slug:** mg-3820-fullsong-issue-text-positions. **Scope:** Moved from MG-1144 criterion 2 after research's ruling of 2026-12-21 (a change of the issue text is a new id, never an edit). **Acceptance:** AC-1: each issue line sent to the model in arms P+ and T, and by window_check_draft, ends with the position in the draft just checked (note number, section, track alias, bar, beat), counted as the draft JSON counts, base stated for each; the text as sent, after the unchanged privacy layer, is byte-equal in both arms. Test fullsong.issue_text_positions [fail: planted: the suffix is missing, or one count is off by one] | AC-2: sort and the 20-line cut happen before the suffix; no position gives no suffix; the unparsable-draft line is unchanged; no advice and no hint at the right note. Test fullsong.issue_text_positions_limits [fail: planted: a guessed position for an issue without one] | AC-3: the record keeps the new issue-text hash beside the old one, so runs with different text are never pooled. Test fullsong.issue_text_hash [fail: planted: old hash written for the new text].
