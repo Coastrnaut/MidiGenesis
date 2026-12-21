@@ -113,6 +113,9 @@ backlog.cap_0010.ac03_forced_raster_click_identity	same test, same sources, runs
 backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch	same test, same sources, runs in test-release	yes
 backlog.cap_0014.ac02_wrong_value_zero_calls	same test, same sources, runs in test-release	yes
 backlog.cap_0014.ac03_statuses_apart	same test, same sources, runs in test-release	yes
+backlog.cap_0039.ac01_back_no_network_claim_egress_capture	same test, same sources, runs in test-release	yes
+backlog.cap_0039.ac02_rerun_provider_halt_same_cell	same test, same sources, runs in test-release	yes
+backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout	same test, same sources, runs in test-release	yes
 backlog.cap_0103.ac01_express_pressure_mpe_mgl	same test, same sources, runs in test-release	yes
 backlog.cap_0108.ac01_control_attribute_bar_level	same test, same sources, runs in test-release	yes
 backlog.cap_0108.ac02_declare_intended_range_drum_map_lock	same test, same sources, runs in test-release	yes
@@ -278,6 +281,8 @@ backlog.mg_3550.ac02_same_as_one_by_one	same test, same sources, runs in test-re
 backlog.mg_3551.ac01_names_are_plain_for_ai	same test, same sources, runs in test-release	yes
 backlog.mg_3551.ac02_sent_requests_are_plain	same test, same sources, runs in test-release	yes
 backlog.mg_3551.ac03_mcp_names_are_plain	same test, same sources, runs in test-release	yes
+backlog.r8_026.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_347.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac02	same test, same sources, runs in test-release	yes
