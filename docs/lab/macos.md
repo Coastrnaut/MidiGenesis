@@ -1110,6 +1110,25 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 16:40 EST, macOS: **Batch I `e7c073dc75` full run: core 2061/2061; full tree 3421/3426 before the patch below. One real macOS-only failure: `test_recovery_approved_take` (and `backlog.cap_0614.ac05_show_last_approved_take_delta_recove`, which runs its `questionNamesTakeAndNotes` function) hangs until the 300 s timeout, every time, even alone.**
+  - Cause (MG-3816's test, not the product): the test finds the "Recover song" box with `box->windowTitle() != "Recover song"`. On macOS, Qt's `QMessageBox` ignores its window title (Apple's guidelines; checked with a 10-line program against Homebrew Qt 6.12.1: `windowTitle()` is `''` after the constructor and after `setWindowTitle`). So the timer never matches the box, nobody clicks it, and `box.exec()` waits forever. The product dialog itself is fine.
+  - Test-only patch below: find the box by its main text, which the product sets on every platform. With it, both tests pass 5/5 (`--repeat until-fail:5`). On Windows it matches the same box, so nothing changes there. A test that finds a `QMessageBox` by `windowTitle()` will hang on macOS the same way; this was the only one I found.
+  - The full run also had `cli.batch`, `cli.campaign_resume` and `cli.listening_loop_package_write` fail. **That was my own doing:** a load test I ran (the core suite at `-j 12`) overlapped the full run on the same build tree, and `RESOURCE_LOCK` does not span two ctest processes. Rerun cleanly: core **2061/2061**, and the 9 listening-loop tests pass. Not a finding.
+  - The rest of the full tree: only the 3 known macOS-local failures.
+```diff
+diff --git a/tests/gui/test_recovery_approved_take.cpp b/tests/gui/test_recovery_approved_take.cpp
+--- a/tests/gui/test_recovery_approved_take.cpp
++++ b/tests/gui/test_recovery_approved_take.cpp
+@@ -174,7 +174,8 @@ void TestRecoveryApprovedTake::questionNamesTakeAndNotes() {
+         QTimer timer;
+         connect(&timer, &QTimer::timeout, this, [&] {
+             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+-            if (!box || box->windowTitle() != "Recover song") return;
++            // macOS: QMessageBox ignores its window title (Apple guidelines), so the box is found by its text.
++            if (!box || box->text() != "The last session of this song did not close normally.") return;
+             ++asked;
+             text = box->informativeText();
+             details = box->detailedText();```
 - 2026-12-21 15:50 EST, macOS: **Batch I `e7c073dc75`, MG-1282 on macOS (15:37 note): all repeated runs pass, and so does the cut-off write check.**
   - `ctest -R '^(cli\.archive_deep_path|core\.archive_manifest_not_saved|core\.archive_replace_existing|core\.util_replace_file|core\.util_save_atomic_faults|core\.util_save_atomic_kill|test_archive_import_progress)$' --repeat until-fail:10 -j 4`: **70/70 passed** (7 tests x 10).
   - Under load (the full core suite at `-j 12` beside it, load average 23): `test_archive_import_progress`, `core.util_replace_file`, `core.archive_replace_existing` `--repeat until-fail:10`: **30/30 passed**. The import worker thread showed no intermittent failure.
