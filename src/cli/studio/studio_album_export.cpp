@@ -1,5 +1,5 @@
 // MG-691 (R6-069): album, export, analyze and metrics commands on workspace revisions (studio family mg.studio.cli/1).
-//   studio export --format mid|musicxml|mgproj|archive|package|production [--revision ID | --branch B] --out DIR
+//   studio export --format mid|musicxml|mgproj|archive|package|production|wav [--revision ID | --branch B] --out DIR
 //   studio analyze [--all] [--seeds LIST] [--mgl FILE]      studio metrics [--seeds LIST] [--mgl FILE]
 //   studio album create|add-track|order|check|export|lanes|export-lanes        (persistent project only)
 // Every export calls the mg_core function the studio calls for the same revision (byte-identical outputs) and writes an
@@ -32,6 +32,7 @@
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/audio.h"
 #include "midigenesis/export/lane_export.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
@@ -196,14 +197,14 @@ Result<Json> writeManifest(Invocation& inv, const ManifestPlace& place, const st
 
 // ---------------- studio export ----------------
 const std::vector<std::string>& exportFormats() {
-    static const std::vector<std::string> f = {"archive", "mgproj", "mid", "musicxml", "package", "production"};
+    static const std::vector<std::string> f = {"archive", "mgproj", "mid", "musicxml", "package", "production", "wav"};
     return f;
 }
 
 Result<Json> cmdExport(Invocation& inv) {
     const std::string format = str(inv.params, "format");
     if (std::find(exportFormats().begin(), exportFormats().end(), format) == exportFormats().end())
-        return Result<Json>::fail("studio.usage.format", "give --format mid, musicxml, mgproj, archive, package or production");
+        return Result<Json>::fail("studio.usage.format", "give --format mid, musicxml, mgproj, archive, package, production or wav");
     // MG-893: the studio window's bundle option (BundleOptions.originalityScreen); it only means something for the bundle.
     const bool originalityScreen = inv.params["originality_screen"].isBool() && inv.params["originality_screen"].asBool();
     if (originalityScreen && format != "package")
@@ -221,7 +222,7 @@ Result<Json> cmdExport(Invocation& inv) {
     if (format != "production" && (given("no_program_changes") || !articulations.empty() || clipsGiven))
         return Result<Json>::fail("studio.usage.production_option", "--articulations, --no-program-changes and --clips are valid only with --format production");
     const bool excludeMuted = given("exclude_muted"), songMarks = given("song_marks"), exportReport = given("export_report");
-    if (excludeMuted && (format == "mgproj" || format == "archive"))  // MG-1529
+    if (excludeMuted && (format == "mgproj" || format == "archive" || format == "wav"))  // MG-1529
         return Result<Json>::fail("studio.usage.exclude_muted", "--exclude-muted is valid only with --format mid, musicxml, package or production");
     if (songMarks && format != "mid" && format != "package")  // MG-1532
         return Result<Json>::fail("studio.usage.song_marks", "--song-marks is valid only with --format mid or package");
@@ -261,8 +262,9 @@ Result<Json> cmdExport(Invocation& inv) {
             if (d.kind == "muted_track") bundleNotes.push("track " + std::to_string(d.track + 1) + " \"" + d.trackName + "\": " + d.detail);
     };
     bool written = !inv.dryRun;
+    Json render;  // MG-1725: how the sound file was made; wav only
 
-    if (format == "mid" || format == "musicxml" || format == "mgproj") {
+    if (format == "mid" || format == "musicxml" || format == "mgproj" || format == "wav") {
         std::string bytes;
         std::string ext;
         exporter::ExportDropReport report;  // MG-1532: written with --export-report only
@@ -286,6 +288,20 @@ Result<Json> cmdExport(Invocation& inv) {
             for (auto& d : mx->drops) d.target = "song.musicxml";
             report = exporter::makeExportDropReport(&mx.value(), {});
             ext = ".musicxml";
+        } else if (format == "wav") {  // MG-1725: the built-in sound of this version, not of the newest one
+            auto sound = audio::render(score);
+            if (!sound.ok()) return Result<Json>::fail("studio.export.wav", "[" + sound.error().code + "] " + sound.error().message);
+            const auto wav = audio::encodeWav16(sound.value());
+            bytes.assign(wav.begin(), wav.end());
+            const auto level = audio::describe(sound.value());
+            const bool silent = std::all_of(sound->samples.begin(), sound->samples.end(), [](float x) { return x == 0.0f; });
+            render = Json::object();
+            render["instrument_set"] = level.instrumentSet;
+            render["sample_rate"] = sound->sampleRate;
+            render["seconds"] = sound->seconds();
+            render["peak_dbfs"] = silent ? Json(nullptr) : Json(level.peakDbfs);
+            render["clipped_samples"] = static_cast<std::uint64_t>(level.clippedSamples);
+            ext = ".wav";
         } else {
             bytes = projectText(score);  // the studio's project save
             ext = ".mgproj";
@@ -415,6 +431,7 @@ Result<Json> cmdExport(Invocation& inv) {
     manifest["revision"] = revisionJson(snap.value());
     manifest["files"] = sortedFiles(files);
     manifest["reproducible"] = format != "archive";
+    if (format == "wav") manifest["render"] = render;
     if (aiRequested) {  // MG-1225: listed only when the setting was given, so default outputs are unchanged
         Json a = Json::object();
         a["requested"] = true;
@@ -436,6 +453,7 @@ Result<Json> cmdExport(Invocation& inv) {
     j["written"] = written;
     if (aiRequested) j["ai_provenance"] = manifest["ai_provenance"];
     if (licenceGiven) j["licence"] = licence;  // MG-2120
+    if (format == "wav") j["render"] = render;
     if (format == "mid" || format == "production") {  // MG-2120: what a MIDI file cannot carry
         Json n = Json::array();
         for (const auto& x : exporter::exportNotices()) {
@@ -1226,7 +1244,7 @@ CatalogInfo exportCatalog() {
     CatalogInfo c;
     c.params = schemaOf(fill(R"js({"type": "object", "additionalProperties": false, "required": ["format", "out"], "properties": {
         @ADDR@,
-        "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package", "production"], "description": "what to export; production: the MIDI folder for a DAW that midi-export writes"},
+        "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package", "production", "wav"], "description": "what to export; production: the MIDI folder for a DAW that midi-export writes; wav: the chosen version played by the built-in sounds"},
         "chord_symbols": {"type": "boolean", "description": "musicxml and package: write the song's chords above the first part that is not drums (off by default)"},
         "articulations": {"type": "string", "enum": ["none", "keyswitch-basic", "cc-basic"], "description": "production only: the articulation map (default none)"},
         "exclude_muted": {"type": "boolean", "description": "mid, musicxml, package and production: leave muted tracks out (off by default)"},
@@ -1251,6 +1269,9 @@ CatalogInfo exportCatalog() {
             "requested": {"type": "boolean"}, "marked": {"type": "boolean"},
             "text": {"type": "string", "description": "the mark text (present only when a mark was written)"},
             "reason": {"type": "string", "enum": ["no_model_written_version"], "description": "why no mark was written (present only when none was)"}}},
+        "render": {"type": "object", "description": "wav only: how the sound file was made", "required": ["instrument_set", "sample_rate", "seconds", "peak_dbfs", "clipped_samples"],
+            "properties": {"instrument_set": {"type": "string"}, "sample_rate": {"type": "integer"}, "seconds": {"type": "number"},
+            "peak_dbfs": {"type": ["number", "null"], "description": "null when the song is silent"}, "clipped_samples": {"type": "integer", "minimum": 0}}},
         "licence": {"type": "string", "description": "the licence written (present only with --licence)"},
         "notices": {"type": "array", "description": "mid and production: what a MIDI file cannot carry", "items": {"type": "object", "required": ["code", "text"],
             "properties": {"code": {"type": "string", "enum": ["midi_no_timbre", "polymeter"]}, "text": {"type": "string"}}}}}})js",
@@ -1262,7 +1283,9 @@ CatalogInfo exportCatalog() {
                    "the head as the studio's song MIDI plus song.mid.manifest.json"},
                   {{"studio", "export", "--project", "{project}", "--format", "archive", "--out", "{outdir}", "--json"}, 0,
                    "the portable archive of the song workspace (transcripts excluded) plus its manifest"},
-                  {{"studio", "export", "--input", "{song}", "--format", "wav", "--out", "{outdir}", "--json"}, 2,
+                  {{"studio", "export", "--input", "{song}", "--format", "wav", "--out", "{outdir}", "--json"}, 0,
+                   "the version played by the built-in sounds as song.wav (16 bit, stereo) plus song.wav.manifest.json"},
+                  {{"studio", "export", "--input", "{song}", "--format", "ogg", "--out", "{outdir}", "--json"}, 2,
                    "an unknown format is refused before anything runs"},
                   {{"studio", "export", "--input", "{song}", "--format", "mid", "--originality-screen", "--out", "{outdir}", "--json"}, 2,
                    "--originality-screen is for the package bundle only (studio.usage.originality_screen)"},
@@ -1387,7 +1410,7 @@ CommandRow row(std::string name, std::string summary, std::function<bool(const J
 }  // namespace
 
 void addAlbumExportCommands(Registry& r) {
-    r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production --out DIR) plus a manifest",
+    r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production|wav --out DIR) plus a manifest",
               nullptr, false, {0, 1, 2, 3, 4, 5, 6, 7}, cmdExport, exportCatalog()));
     r.add(row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality",
               nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog()));

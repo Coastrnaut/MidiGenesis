@@ -983,6 +983,11 @@ add_test(NAME cli.studio.album_sequence_user_profile COMMAND mg_core_tests r6_st
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_sequence_user_profile")
 set_tests_properties(cli.studio.album_sequence_user_profile PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK profile" TIMEOUT 600)
+# MG-1725: `studio export --format wav` renders the version that is asked for (in process, offline, built-in sounds).
+add_test(NAME backlog.cap_0266.ac01_render_revision_audio_headless COMMAND mg_core_tests r6_studio_album_export_check render_revision
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_render_revision")
+set_tests_properties(backlog.cap_0266.ac01_render_revision_audio_headless PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK render_revision" TIMEOUT 600)
 # MG-676: data-only renders of portable archives (an SMF and a JSON note list per branch head, read from the
 # archive file without the project database, checked by an independent SMF reader) and the committed cross-version
 # fixture archive tests/fixtures/r6/archive. Full builds run the program with the SQLite project store (real exports

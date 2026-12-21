@@ -472,6 +472,11 @@ std::vector<std::string> SmfExportReport::describe() const {
             s += " at tick " + std::to_string(r.laterStart);
         out.push_back(std::move(s));
     }
+    for (const auto& g : tuningGaps) {  // MG-1424
+        out.push_back(g.track < 0 ? "the song's tuning cannot be read, so the file has the ordinary tuning"
+                                  : "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
+                                        " notes could not be tuned, because the file's 15 melodic channels are used");
+    }
     return out;
 }
 
@@ -644,6 +649,7 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         tr.events.push_back(meta(std::max(trackEnd, end), 0x2F, {}));
         f.tracks.push_back(std::move(tr));
     }
+    applyTuning(f, c, report);  // MG-1424: nothing without a tuning
     return f;
 }
 

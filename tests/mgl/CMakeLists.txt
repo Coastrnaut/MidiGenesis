@@ -130,6 +130,16 @@ add_test(NAME mgl.genre.kept_and_checked COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGE
 add_test(NAME mgl.genre_style_field COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg1959"
          "-DDIR=${MG_MGL_OUT}/genre_style" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre_style.cmake")
 set_tests_properties(mgl.genre_style_field PROPERTIES PASS_REGULAR_EXPRESSION "mgl_genre_style: OK" TIMEOUT 300)
+# MG-1424: TUNING names a tuning table; the exported MIDI plays it with pitch bends (Qt-free).
+mg_test_program(mg_core_tests tuning_table_check core_standalone/tuning_table_check.cpp)
+target_link_libraries(tuning_table_check PRIVATE mg_core)
+mg_apply_flags(tuning_table_check)
+add_test(NAME mgl.tuning_table.realised COMMAND mg_core_tests tuning_table_check realised "${MG_MGL_FX}/mg1424/edo19.mgl")
+set_tests_properties(mgl.tuning_table.realised PROPERTIES PASS_REGULAR_EXPRESSION "tuning_table_check realised: OK")
+add_test(NAME mgl.tuning_table.refused COMMAND mg_core_tests tuning_table_check refused)
+set_tests_properties(mgl.tuning_table.refused PROPERTIES PASS_REGULAR_EXPRESSION "tuning_table_check refused: OK")
+add_test(NAME mgl.tuning_table.no_table_same_bytes COMMAND mg_core_tests tuning_table_check same_bytes "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions-v3/manifest.json")
+set_tests_properties(mgl.tuning_table.no_table_same_bytes PROPERTIES PASS_REGULAR_EXPRESSION "tuning_table_check same_bytes: OK")
 # MG-3763: GENRE fills the engine and instrument of open tracks, with one note per fill (Qt-free).
 mg_test_program(mg_core_tests mgl_genre_defaults_check core_standalone/mgl_genre_defaults_check.cpp)
 target_link_libraries(mgl_genre_defaults_check PRIVATE mg_core)
