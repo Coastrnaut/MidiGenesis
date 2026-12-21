@@ -100,6 +100,7 @@ struct Windows {
     Composition reference;
     std::vector<orch::StudyWindow> all;
     orch::StudyWindow first;   // the first harmony window: it runs against the skeleton draft
+    orch::StudyWindow withNotes;  // the first window whose valid answer adds notes (the harmony windows' is empty)
     QString twoKeys;           // keys:K1,K2 of two windows of different tracks
 };
 Windows windowsOfReference() {
@@ -109,6 +110,11 @@ Windows windowsOfReference() {
     for (const auto& x : w.all)
         if (x.kind == orch::TaskKind::Harmony && x.index == 0) {
             w.first = x;
+            break;
+        }
+    for (const auto& x : w.all)
+        if (!orch::windowPatch(w.reference, x).add.empty()) {
+            w.withNotes = x;
             break;
         }
     std::string second;
@@ -281,14 +287,17 @@ void TestFsdSameCall::sameCall() {
 // MG-3820 AC-1: the text the model is really sent (recorded at the adapter, after the privacy layer) ends each line with the
 // position of the wrong note, the same bytes in arm P+ and in arm T's window_check_draft result.
 void TestFsdSameCall::positions() {
-    // a late window, so that a wrong count of the section or the bar shows
-    const auto late = std::find_if(w_.all.rbegin(), w_.all.rend(), [](const orch::StudyWindow& w) { return w.kind == orch::TaskKind::Harmony; });
+    // a late window with notes of its own, so that a wrong count of the note, the section or the bar shows
+    const auto late = std::find_if(w_.all.rbegin(), w_.all.rend(), [&](const orch::StudyWindow& w) {
+        return w.section >= 1 && w.fromBar > 8 && !orch::windowPatch(w_.reference, w).add.empty();
+    });
     QVERIFY(late != w_.all.rend());
     QVERIFY(late->section >= 1 && late->fromBar > 8);
     const QString key = QString::fromStdString("keys:" + late->key);
     const auto aliases = ai::effectiveTrackAliases(ai::songTrackAliases(w_.reference));
     // the script appends its two wrong notes, both at the window's first tick, to the window's own notes
     const std::size_t firstWrong = orch::windowPatch(w_.reference, *late).add.size();
+    QVERIFY(firstWrong > 0);
     const std::string section = ", section " + std::to_string(late->section);
     const std::string place = "; counted from 1: bar " + std::to_string(late->fromBar) + ", beat 1)";
     const std::string noTrack = "ingest.track [path] the track does not exist in the base version (counted from 0: added note " +
@@ -392,7 +401,8 @@ void TestFsdSameCall::textHash() {
 // FR-010, FR-014: the run record shows each check's outcome and reason, the same in every arm, for wrong notes and for an
 // answer that is not JSON; a rejected draft leaves nothing in the song.
 void TestFsdSameCall::record() {
-    const QString key = QString::fromStdString("keys:" + w_.first.key);
+    QVERIFY(!w_.withNotes.key.empty());
+    const QString key = QString::fromStdString("keys:" + w_.withNotes.key);
     std::string first, malformed, finalHash;
     for (const QString& variant : QStringList{"plan_only", "plan_feedback", "tool_use"}) {
         const auto study = [&](const QString& script) {
@@ -403,7 +413,7 @@ void TestFsdSameCall::record() {
             return r.rc == 0 ? r.result : Json();
         };
         const Json clean = study("window_ok"), wrong = study("fsd_invalid_then_valid"), bad = study("window_repair");
-        const Json wrongWindow = windowRecord(wrong, w_.first.key), badWindow = windowRecord(bad, w_.first.key);
+        const Json wrongWindow = windowRecord(wrong, w_.withNotes.key), badWindow = windowRecord(bad, w_.withNotes.key);
         QCOMPARE(wrongWindow["checks"].asArray().size(), std::size_t(2));
         const Json rejected = wrongWindow["checks"].asArray().front(), accepted = wrongWindow["checks"].asArray().back();
         QCOMPARE(QString::fromStdString(rejected["outcome"].asString()), QString("quarantined"));
