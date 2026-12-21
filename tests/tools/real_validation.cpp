@@ -4937,11 +4937,11 @@ Json fsdRecord(const FullsongOptions& fo, const orch::FullSongReport* rep) {
             j["validation_calls"] = w.validationCalls;
             j["issues_total"] = static_cast<std::int64_t>(w.issuesTotal);
             Json checks = Json::array();
-            for (const auto& c : w.checks) {
+            for (const auto& check : w.checks) {
                 Json x = Json::object();
-                x["outcome"] = c.outcome;
+                x["outcome"] = check.outcome;
                 Json is = Json::array();
-                for (const auto& line : c.lines) is.push(Json(line));
+                for (const auto& line : check.lines) is.push(Json(line));
                 x["issues"] = is;
                 checks.push(x);
             }
