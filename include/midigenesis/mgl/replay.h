@@ -15,6 +15,7 @@
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/transform_trace.h"
 
 namespace mg::mgl {
 
@@ -35,6 +36,7 @@ struct Replay {
     std::vector<ReplayTrack> tracks;
     FamilyCounts familyCounts;  // MG-897
     bool voicingHeard = false;  // MG-1518: a chord follows VOICING (the mark mgl.voicing of the song)
+    TransformTrace trace;       // MG-3832: what was done to the material of the plan
     bool ok() const { return !smf.empty(); }
 };
 

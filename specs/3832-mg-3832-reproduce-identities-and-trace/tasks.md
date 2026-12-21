@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `replay_report` and `lineage_check` in `src/CMakeLists.txt` and the check program `reproduce_identities_check` in `tests/core/CMakeLists.txt`
+- [ ] T001 Add the new core sources (`src/CMakeLists.txt` finds them by itself) and register the check program `reproduce_identities_check` in `tests/core/CMakeLists.txt`
 
 ## Phase 2: Foundational
 
@@ -25,7 +25,7 @@
 **Goal**: the trace survives the replay. **Independent test**: `backlog.r8_362.ac03`.
 
 - [ ] T006 [US2] Test `backlog.r8_362.ac03` in `tests/core_standalone/reproduce_identities_check.cpp`: note counts add up, the development is named, two runs give equal traces, a fallback and a repair are named
-- [ ] T007 [US2] The transform trace in `src/mgl/replay_report.cpp`, kept by `src/mgl/replay.cpp`
+- [ ] T007 [US2] The transform trace in `src/mgl/transform_trace.cpp`, kept by `src/mgl/replay.cpp`
 
 ## Phase 5: User Story 3 - Know what the seed covers (P1)
 

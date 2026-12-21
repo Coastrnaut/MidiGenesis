@@ -26,7 +26,7 @@
 
 **Constraints**: Qt-free core, offline, deterministic, read only; no existing field, outcome or exit code changes
 
-**Scale/Scope**: two core modules (about 400 lines), one command with three new options, one manifest
+**Scale/Scope**: three core file pairs (about 500 lines), one command with three new options, one manifest
 
 ## Constitution Check
 
@@ -55,7 +55,8 @@ specs/3832-mg-3832-reproduce-identities-and-trace/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/mgl/replay_report.h, src/mgl/replay_report.cpp            # new: trace, seed scope, seed distribution, plan comparison
+include/midigenesis/mgl/transform_trace.h, src/mgl/transform_trace.cpp         # new: the transform trace
+include/midigenesis/mgl/replay_report.h, src/mgl/replay_report.cpp            # new: seed scope, seed distribution, plan comparison
 include/midigenesis/mgl/replay.h, src/mgl/replay.cpp                          # Replay keeps the trace
 include/midigenesis/workspace/lineage_check.h, src/workspace/lineage_check.cpp # new: chain and archive check
 src/cli/studio/studio_reproduce.cpp                                           # the new entries and options
@@ -66,7 +67,7 @@ tests/cli/studio/reproduce/test_mg3832_lineage.cpp                            # 
 docs/cli/README.md                                                            # the options and the entries
 ```
 
-**Structure Decision**: the existing single project; two new core modules.
+**Structure Decision**: the existing single project; three new core file pairs.
 
 ## Complexity Tracking
 

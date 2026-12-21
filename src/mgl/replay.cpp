@@ -91,6 +91,7 @@ Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode e
     r.smf = midi::writeSmf(midi::compositionToSmf(*c.composition, midi::SmfExportVersion::V3));
     r.smfSha256 = sha256Hex(r.smf);
     r.tracks = smfTrackHashes(r.smf);
+    r.trace = transformTrace(c);  // MG-3832
     return r;
 }
 
