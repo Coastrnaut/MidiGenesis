@@ -141,7 +141,7 @@ MG_TEST_MAIN(songwriter_guide_check) {
         bool ok = sha256Hex(mgl::modelReferenceLintClean()) == mgl::kModelReferenceLintCleanSha256;
         for (const auto& p : kComposedPins) {
             const std::string text = composedPlanSystemPrompt(p.version);
-            const std::string ref = p.version == kPlanPromptVersionRanges ? mgl::modelReferenceLintClean() : mgl::modelReference();
+            const std::string ref = p.version == kPlanPromptVersionRanges || p.version == kPlanPromptVersionRangesVoicing ? mgl::modelReferenceLintClean() : mgl::modelReference();
             SG_CHECK(text.find(ref) != std::string::npos);  // every version embeds its full reference
             const std::string h = sha256Hex(maskedComposed(text));
             if (h != p.hash) {
@@ -250,7 +250,7 @@ MG_TEST_MAIN(songwriter_guide_check) {
         const auto rb = planRequest(3, {reason});
         SG_CHECK(ra.turns[0].text == rb.turns[0].text && contains(rb.turns[0].text, "required: add a BASS track") &&
                  contains(rb.turns[0].text, "lint report text"));
-        for (int v : {0, 5, -1, 99}) SG_CHECK(planRequest(v).system == composedPlanSystemPrompt(2) && composedPlanSystemPrompt(v) == composedPlanSystemPrompt(2));
+        for (int v : {0, 8, -1, 99}) SG_CHECK(planRequest(v).system == composedPlanSystemPrompt(2) && composedPlanSystemPrompt(v) == composedPlanSystemPrompt(2));
         ++scenarios;
     }
 

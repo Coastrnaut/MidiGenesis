@@ -136,7 +136,7 @@ MG_TEST_MAIN(prompt_kit_check) {
             }
         }
         PK_CHECK(pinsMatch);
-        PK_CHECK(findPrompt("plan.system")->version == 3);  // newest (MG-628 v3; the planner default stays 2)
+        PK_CHECK(findPrompt("plan.system")->version == 5);  // newest (MG-3829; the planner default stays 2)
         PK_CHECK(findPrompt("plan.system", 1)->labSource == "MG-593");
         PK_CHECK(findPrompt("plan.system", 2)->labSource == "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/04-s1-mgl-plan.md");
         PK_CHECK(findPrompt("nope") == nullptr && findPrompt("plan.system", 9) == nullptr);

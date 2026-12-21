@@ -13,6 +13,7 @@
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/examples.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::orch {
@@ -410,6 +411,15 @@ std::string planSystemV3() {
     return at == std::string::npos ? t : t.insert(at, kPlanSystemV3Rule10);
 }
 
+// MG-3829: VOICING shapes the chords since MG-1518. The corrected text is the older one with the word taken out of the list of
+// statements without effect, so nothing else can differ (core.prompt_voicing_text).
+std::string withoutVoicing(std::string text) {
+    for (const auto& [from, to] : {std::pair<std::string, std::string>{"DEVELOPMENT, VOICING or ENERGY", "DEVELOPMENT or ENERGY"},
+                                   std::pair<std::string, std::string>{"DEVELOPMENT, VOICING and FOLLOW", "DEVELOPMENT and FOLLOW"}})
+        if (const auto at = text.find(from); at != std::string::npos) text.replace(at, from.size(), to);
+    return text;
+}
+
 constexpr const char* kLabGuide = "docs/lab/songwriter-guide.md";
 
 // The drafts left the tree in 5e6bbe296. These are Git object names for
@@ -455,6 +465,14 @@ std::vector<PromptEntry> buildCatalogue() {
         // MG-628 (research EP-18): songwriter guide, model-reference rules, part excerpts, role prompts, plan v3.
         {"mgl.reference.songwriting", 1, "model-reference additions: theme length, register layout, avoid list", kLabGuide, kMglReferenceSongwriting},
         {"plan.system", 3, "song session plan: kit rules plus the songwriter guide (A/B arm B, opt-in)", kLabGuide, planSystemV3()},
+        // MG-3829: the same texts without the claim that VOICING has no effect (plan prompt versions 5 to 7).
+        {"mgl.reference.songwriting", 2, "model-reference additions, VOICING no longer among the statements without effect", "MG-3829",
+         withoutVoicing(kMglReferenceSongwriting)},
+        {"plan.system", 4, "version 2, VOICING no longer among the statements without effect", "MG-3829", withoutVoicing(kPlanSystemV2)},
+        {"plan.system", 5, "version 3, VOICING no longer among the statements without effect", "MG-3829", withoutVoicing(planSystemV3())},
+        {"songwriter.guide", 2, "songwriter guide, VOICING no longer among the statements without effect", "MG-3829", withoutVoicing(kSongwriterGuide)},
+        {"songwriter.role.form_specialist", 2, "songwriter rules of the form part, VOICING no longer among the statements without effect", "MG-3829",
+         withoutVoicing(kRoleForm)},
         {"role.commentary.system", 1, "short role commentary on findings (historical inline text)", "MG-206", kRoleCommentaryV1},
         {"role.commentary.system", 2, "short role commentary with the songwriter rules of the part", kLabGuide, kRoleCommentaryV2},
         {"songwriter.guide", 1, "songwriter guide: form, harmony, melody, arrangement, avoid list", kLabGuide, kSongwriterGuide},
@@ -642,7 +660,7 @@ const std::vector<std::string>& planAvoidEngines() {
 }
 
 const std::vector<std::string>& planUnrealisedConstructs() {
-    static const std::vector<std::string> v = {"FOLLOW", "VARIATION", "DEVELOPMENT", "VOICING", "ENERGY ... TO"};
+    static const std::vector<std::string> v = {"FOLLOW", "VARIATION", "DEVELOPMENT", "ENERGY ... TO"};
     return v;
 }
 
@@ -668,12 +686,15 @@ std::string roleCommentarySystem(std::string_view roleTitle, std::string_view gu
 
 std::string composedPlanSystemPrompt(int version) {
     const std::string sep = "\n\n";
-    if (version == 3)
-        return findPrompt("plan.system", 3)->text + sep + findPrompt("songwriter.guide", 1)->text + sep + mgl::modelReference() + sep +
-               findPrompt("mgl.reference.songwriting", 1)->text;
-    if (version == 4)  // MG-3793
-        return findPrompt("plan.system", 2)->text + sep + mgl::modelReferenceLintClean() + sep + planRangesText();
-    const int v = version == 1 ? 1 : 2;
+    if (version == kPlanPromptVersionGuide || version == kPlanPromptVersionGuideVoicing) {
+        const bool corrected = version == kPlanPromptVersionGuideVoicing;  // MG-3829
+        return findPrompt("plan.system", corrected ? 5 : 3)->text + sep + findPrompt("songwriter.guide", corrected ? 2 : 1)->text + sep +
+               mgl::modelReference() + sep + findPrompt("mgl.reference.songwriting", corrected ? 2 : 1)->text;
+    }
+    if (version == kPlanPromptVersionRanges || version == kPlanPromptVersionRangesVoicing)  // MG-3793, MG-3829
+        return findPrompt("plan.system", version == kPlanPromptVersionRangesVoicing ? 4 : 2)->text + sep + mgl::modelReferenceLintClean() + sep +
+               planRangesText();
+    const int v = version == kPlanPromptVersionMg593 ? 1 : version == kPlanPromptVersionKitVoicing ? 4 : 2;
     return findPrompt("plan.system", v)->text + sep + mgl::modelReference();
 }
 
