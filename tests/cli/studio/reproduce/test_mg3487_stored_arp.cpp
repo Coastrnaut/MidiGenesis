@@ -6,6 +6,7 @@
 //      mentioned; with another recording it is not_reproduced.
 // In-process (mg_ws_cli), offline: no provider.
 #include "mg_test_main.h"
+#include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -13,10 +14,13 @@
 #include <sstream>
 
 #include "midigenesis/core/json.h"
-#include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "ws_cli.h"
 
 namespace {
@@ -24,7 +28,8 @@ constexpr const char* kPlan = "MGL 1\nKEY A_MINOR\nSECTION A 4 BARS\nTRACK ARP {
 
 struct Out {
     int code = -1;
-    std::string out;
+    std::string out;   // stdout: the JSON answer
+    std::string both;  // with stderr, for messages
     mg::Json result() const {
         auto j = mg::Json::parse(out);
         return j.ok() ? j.value()["result"] : mg::Json();
@@ -36,7 +41,8 @@ Out ws(std::vector<std::string> args) {
     std::istringstream in;
     Out r;
     r.code = mg::wscli::run(args, o, e, in);
-    r.out = o.str() + e.str();
+    r.out = o.str();
+    r.both = r.out + e.str();
     return r;
 }
 
@@ -63,12 +69,21 @@ class TestMg3487StoredArp : public QObject {
         QVERIFY(f.open(QIODevice::WriteOnly));
         QCOMPARE(f.write(bytes.data(), static_cast<qint64>(bytes.size())), static_cast<qint64>(bytes.size()));
     }
-    // Stores the song (project file, then import) and replays it.
+    // Stores the song with its plan, as `midigenesis_ws import` does, and replays it.
     Out storeAndReplay(const mg::Composition& p, const char* name) {
-        const std::string file = path(name) + ".mgproj", dir = path(name);
-        if (!mg::saveProject(file, p, kPlan).ok()) return {};
-        auto im = ws({"import", file, "--into", dir, "--json"});
-        if (im.code != 0) return im;
+        const std::string dir = path(name), file = dir + ".mgl";
+        write(file, kPlan);
+        auto read = mg::ws::readLegacy(file, mg::ws::LegacyFormat::Mgl);
+        if (!read.ok() || !QDir().mkpath(QString::fromStdString(dir))) return {};
+        read.value().envelope.score = p;  // the song as the build of its time made it
+        {
+            auto store = mg::ws::SqliteWorkspaceStore::open(dir + "/" + mg::ws::kDatabaseFileName);
+            if (!store.ok()) return {-1, {}, store.error().message};
+            auto svc = mg::ws::WorkspaceService::create(*store.value(), name);
+            if (!svc.ok()) return {-1, {}, svc.error().message};
+            auto im = mg::ws::importLegacy(svc.value(), read.value(), std::nullopt, mg::ws::hostActor(mg::ws::Host::Cli));
+            if (!im.ok()) return {-1, {}, im.error().message};
+        }
         return ws({"studio", "reproduce", "--project", dir, "--json"});
     }
 
@@ -78,13 +93,13 @@ private slots:
         const auto before = song(1), now = song(2);
         QVERIFY(smfHash(before) != smfHash(now));
         auto r1 = storeAndReplay(before, "before");
-        QVERIFY2(r1.code == 0, r1.out.c_str());
+        QVERIFY2(r1.code == 0, r1.both.c_str());
         QCOMPARE(r1.result()["outcome"].asString(), std::string("reproduced"));
         QCOMPARE(r1.result()["smf_sha256"].asString(), smfHash(before));
         QCOMPARE(r1.result()["sound_rules"].asInt(), std::int64_t{1});
         QVERIFY2(r1.out.find("sound rules 1") != std::string::npos, r1.out.c_str());
         auto r2 = storeAndReplay(now, "now");
-        QVERIFY2(r2.code == 0, r2.out.c_str());
+        QVERIFY2(r2.code == 0, r2.both.c_str());
         QCOMPARE(r2.result()["outcome"].asString(), std::string("reproduced"));
         QCOMPARE(r2.result()["smf_sha256"].asString(), smfHash(now));
         QVERIFY(r2.result()["sound_rules"].isNull());

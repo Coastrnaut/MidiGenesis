@@ -62,7 +62,8 @@ gen::motif::RelationReport answered(const Composition& c, int semitones) {
 
 struct Out {
     int code = -1;
-    std::string out;
+    std::string out;   // stdout: the JSON answer
+    std::string both;  // with stderr, for messages
     Json json() const {
         auto j = Json::parse(out);
         return j.ok() ? j.value() : Json();
@@ -74,7 +75,8 @@ Out ws(std::vector<std::string> args) {
     std::istringstream in;
     Out r;
     r.code = wscli::run(args, o, e, in);
-    r.out = o.str() + e.str();
+    r.out = o.str();
+    r.both = r.out + e.str();
     return r;
 }
 }  // namespace
@@ -124,12 +126,15 @@ private slots:
         const Json w = leaves.json()["warnings"];
         QVERIFY2(w.size() == 1 && w[0].asString().find("op 1: transposing moves 1 note out of the key: C#4") == 0, leaves.out.c_str());
         QCOMPARE(leaves.json()["result"]["changed"]["modified"].size(), std::size_t{1});
-        for (const auto& [name, r] : {std::pair<const char*, Out>{"stays", transposeOne(c, "stays", c.tracks[0].notes[1].id, 1)},
-                                      {"drum", transposeOne(c, "drum", c.tracks[1].notes[0].id, 1)},
-                                      {"no_key", transposeOne(song({60, 64, 67}, false), "no_key", c.tracks[0].notes[0].id, 1)}}) {
-            QVERIFY2(r.code == 0, (std::string(name) + ": " + r.out).c_str());
-            QVERIFY2(r.json()["warnings"].size() == 0, (std::string(name) + ": " + r.out).c_str());
-        }
+        const auto silent = [this](const Composition& song, const char* name, StableId note) {
+            const Out r = transposeOne(song, name, note, 1);
+            QVERIFY2(r.code == 0, (std::string(name) + ": " + r.both).c_str());
+            const Json answer = r.json();
+            QVERIFY2(answer["ok"].asBool() && answer["warnings"].size() == 0, (std::string(name) + ": " + r.both).c_str());
+        };
+        silent(c, "stays", c.tracks[0].notes[1].id);
+        silent(c, "drum", c.tracks[1].notes[0].id);
+        silent(song({60, 64, 67}, false), "no_key", c.tracks[0].notes[0].id);
     }
 };
 

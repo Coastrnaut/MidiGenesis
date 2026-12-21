@@ -25,7 +25,7 @@
 - [X] T006 [US2] Compile option, mark `mgl.sound_rules` and note `mgl.compile.sound_rules` in include/midigenesis/mgl/compiler.h, src/mgl/compiler.cpp, src/mgl/diagnostic_registry.cpp and src/mgl/diagnostic_census.cpp
 - [X] T007 [US2] Replay option in include/midigenesis/mgl/replay.h and src/mgl/replay.cpp; mark, second try, result field and warning in src/cli/studio/studio_reproduce.cpp
 - [X] T008 [US2] `--sound-rules 1|2` in src/cli/mgl_cli.cpp
-- [ ] T009 [US2] Checks of FR-005..FR-008 in tests/core_standalone/arp_minor_third_check.cpp and tests/cli/studio/reproduce/test_mg3487_stored_arp.cpp
+- [X] T009 [US2] Checks of FR-005..FR-008 in tests/core_standalone/arp_minor_third_check.cpp and tests/cli/studio/reproduce/test_mg3487_stored_arp.cpp
 
 ## Phase 5: Polish
 
