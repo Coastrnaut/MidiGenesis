@@ -24,7 +24,7 @@
 ## Phase 4: Checks
 
 - [X] T009 Compile the touched libraries and tests, warnings as errors
-- [ ] T010 Run the tests (run deferred to the final test run)
+- [x] T010 Run the tests (run deferred to the final test run) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

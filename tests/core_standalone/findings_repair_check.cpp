@@ -2,7 +2,9 @@
 // section, region and malformed region locks, chord locks on a caller copy), an edit outside the finding is caught,
 // and the refusal codes come in their order; the input song's hash never changes. The event diff below is written in
 // the test, independently of the product's scope check. Qt-free, offline.
-// Usage: findings_repair_check [locked|scope|codes] (no argument: all).
+// MG-3779: case audition checks planFindingAudition: the repaired copy, the 1-based start and last bar (a span ending on a
+// bar line keeps its bar), song-wide and locked refusals, and the input song unchanged (core.finding_audition_plan).
+// Usage: findings_repair_check [locked|scope|codes|audition] (no argument: all).
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -223,12 +225,51 @@ int caseCodes() {
     return 0;
 }
 
+
+int caseAudition() {
+    const Composition song = base();
+    const std::string before = songHash(song);
+    Finding f = hanging();
+    f.location.startTick = 0;
+    f.location.endTick = 3840;  // bars 1-2
+    FindingAudition a = planFindingAudition(song, f);
+    CHECK(a.status == "planned" && a.code.empty() && a.repaired && a.startBar == 1 && a.lastBar == 2);
+    CHECK(changes(song, *a.repaired) == std::vector<std::string>{"17:duration"});
+    CHECK(!a.diff.empty() && a.text.find("bars 1-2") != std::string::npos && a.text.find("note.hanging") != std::string::npos);
+    // A span that ends on a bar line keeps its own bar only.
+    f.location.endTick = 1920;
+    a = planFindingAudition(song, f);
+    CHECK(a.status == "planned" && a.startBar == 1 && a.lastBar == 1);
+    // A span in bar 2 only.
+    f.location.startTick = 1920;
+    f.location.endTick = 2400;
+    a = planFindingAudition(song, f);
+    CHECK(a.startBar == 2 && a.lastBar == 2);
+    // No tick span (song-wide): refused before any repair.
+    Finding wide = hanging();
+    a = planFindingAudition(song, wide);
+    CHECK(a.status == "refused" && a.code == "finding.no_location" && !a.repaired && a.text.find("Nothing was loaded") != std::string::npos);
+    // A locked note: the repair's refusal, no copy.
+    Composition locked = song;
+    locked.tracks[0].notes[0].locked = true;
+    f.location.startTick = 0;
+    f.location.endTick = 3840;
+    a = planFindingAudition(locked, f);
+    CHECK(a.status == "refused" && a.code == "repair.locked" && !a.repaired);
+    // No preview: repair.unavailable.
+    Finding bare = hanging(17, 1440, false);
+    bare.location = f.location;
+    a = planFindingAudition(song, bare);
+    CHECK(a.status == "refused" && a.code == "repair.unavailable");
+    CHECK(songHash(song) == before);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(findings_repair_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
     struct Case { const char* name; int (*fn)(); };
-    const Case cases[] = {{"locked", caseLocked}, {"scope", caseScope}, {"codes", caseCodes}};
+    const Case cases[] = {{"locked", caseLocked}, {"scope", caseScope}, {"codes", caseCodes}, {"audition", caseAudition}};
     bool any = false;
     for (const auto& c : cases) {
         if (!which.empty() && which != c.name) continue;

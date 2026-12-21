@@ -714,14 +714,23 @@ Result<ApplyReport> applyPipeline(Composition& c, const Pipeline& p, const Pipel
         }
         used.insert(t->id);
         out.track = t->id;
+        out.regionStart = S;
+        out.regionEnd = E;
+        out.layerNotes = layer->notes.size();
         std::vector<Note> kept;
         for (const auto& n : t->notes) {
             if (!n.locked && n.start >= S && n.start < E) { ++out.removed; continue; }
             kept.push_back(n);
         }
         for (auto n : layer->notes) {
-            if (n.start < S || n.start >= E) { ++out.dropped; continue; }
+            out.layerEnd = std::max(out.layerEnd, n.end());
+            if (n.start < S || n.start >= E) {
+                ++out.dropped;
+                out.droppedNotes.push_back({n.start, n.pitch, n.start >= E});  // MG-2543
+                continue;
+            }
             if (n.end() > E) { n.duration = E - n.start; ++out.clipped; }
+            out.writtenEnd = std::max(out.writtenEnd, n.end());
             n.id = w.allocateId();
             n.locked = false;
             kept.push_back(n);
@@ -764,6 +773,29 @@ Json pipelineResultJson(const PipelineResult& r) {
     }
     j["stages"] = stages;
     return j;
+}
+
+// MG-2543: the readable apply report of one output.
+std::string applyReportText(const ApplyOutputReport& o, const TimeMap& tm) {
+    auto at = [&](Tick t) { return formatPosition(tm.positionAt(std::max<Tick>(0, t))); };
+    const int firstBar = tm.tickToBar(o.regionStart).bar + 1;
+    const int lastBar = o.regionEnd > o.regionStart ? tm.tickToBar(o.regionEnd - 1).bar + 1 : firstBar;
+    const std::string region = std::to_string(firstBar) + "-" + std::to_string(lastBar);
+    std::string s = "lengths " + o.layer + ": layer " + std::to_string(o.layerNotes) + " notes to " +
+                    (o.layerNotes ? at(o.layerEnd) : std::string("empty")) + ", written " + std::to_string(o.added) + " notes to " +
+                    (o.added ? at(o.writtenEnd) : std::string("empty")) + ", region " + region + "\n";
+    const std::size_t shown = std::min(o.droppedNotes.size(), kApplyReportMaxDroppedLines);
+    for (std::size_t i = 0; i < shown; ++i) {
+        const auto& d = o.droppedNotes[i];
+        s += "dropped-addition " + o.layer + " at " + at(d.start) + " pitch " + theory::midiPitchName(d.pitch) + " (" + std::to_string(d.pitch) +
+             ") " + (d.after ? "after" : "before") + " the applied region\n";
+    }
+    if (o.droppedNotes.size() > shown)
+        s += "dropped-addition " + o.layer + " ... and " + std::to_string(o.droppedNotes.size() - shown) + " more\n";
+    if (o.layerNotes > 0 && o.added == 0)
+        s += "warning: output " + o.layer + ": none of its " + std::to_string(o.layerNotes) + " notes falls in the applied region (bars " + region +
+             "); nothing was written\n";
+    return s;
 }
 
 }  // namespace mg::gen

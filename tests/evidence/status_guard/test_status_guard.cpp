@@ -202,6 +202,30 @@ void list(const fs::path& work, const fs::path& committed) {
     check(r.code.rfind("evidence.refused.", 0) != 0, "run-all --only E01 is not refused (got " + r.code + ")");
     r = runWith(copy, "E01", "one-E01");
     check(r.code.rfind("evidence.refused.", 0) != 0, "run --entry E01 is not refused (got " + r.code + ")");
+    // a named list only adds: an empty one does not unseal E43 and E63, on this root (whose own list is empty too)
+    write(work / "empty.json", sealedList(""));
+    write(work / "adds-e03.json", sealedList(R"("E03")"));
+    for (const char* eid : {"E43", "E63"}) {
+        for (const char* named : {"empty.json", "adds-e03.json"}) {
+            const std::string tag = std::string(eid) + "-" + named;
+            r = runAllWith(work / named, eid, "add-all-" + tag);
+            check(r.exit == 7 && r.code == "evidence.refused.sealed", "run-all " + tag + " still refused (got " + r.code + ")");
+            r = runWith(work / named, eid, "add-one-" + tag);
+            check(r.exit == 7 && r.code == "evidence.refused.sealed", "run " + tag + " still refused (got " + r.code + ")");
+            check(absent(work / ("add-all-" + tag)) && absent(work / ("add-one-" + tag)), "nothing written: " + tag);
+        }
+        r = cli({"run", "--entry", eid, "--root", pathToUtf8(root), "--dry-run", "--out", pathToUtf8(work / (std::string("own-") + eid)),
+                 "--status-records", pathToUtf8(rec)});
+        check(r.exit == 7 && r.code == "evidence.refused.sealed",
+              std::string("a root with an empty list of its own does not unseal ") + eid + " (got " + r.code + ")");
+    }
+    r = runAllWith(work / "adds-e03.json", "E03", "add-e03");
+    check(r.exit == 7 && r.code == "evidence.refused.sealed", "a named list adds E03 (got " + r.code + ")");
+    // the root's own list still counts beside a named one
+    write(root / kSealedListPath, sealedList(R"("E02")"));
+    r = runWith(work / "empty.json", "E02", "own-e02");
+    check(r.exit == 7 && r.code == "evidence.refused.sealed", "an empty named list does not drop the root's E02 (got " + r.code + ")");
+    write(root / kSealedListPath, sealedList(""));
     // fails closed: missing, a folder in its place, not JSON, wrong reason or schema, ids not a list, a non-string id
     std::error_code ec;
     fs::create_directories(work / "a-folder.json", ec);
@@ -227,6 +251,11 @@ void list(const fs::path& work, const fs::path& committed) {
              pathToUtf8(root), "--out", pathToUtf8(work / "def-sealed"), "--status-records", pathToUtf8(rec), "--only", "E43"});
     check(r.exit == 7 && r.code == "evidence.refused.sealed", "the default list seals E43 (got " + r.code + ")");
     fs::remove(root / kSealedListPath, ec);
+    // an older revision without a list runs under a named one (clean-room), with E43 and E63 still sealed
+    r = runWith(work / "empty.json", "E01", "old-e01");
+    check(r.code.rfind("evidence.refused.", 0) != 0, "no root list, a named one: E01 is not refused (got " + r.code + ")");
+    r = runWith(work / "empty.json", "E43", "old-e43");
+    check(r.exit == 7 && r.code == "evidence.refused.sealed", "no root list, an empty named one: E43 refused (got " + r.code + ")");
     r = cli({"run-all", "--root", pathToUtf8(root), "--registry", pathToUtf8(root / "registry.json"), "--dev-bin",
              pathToUtf8(root), "--out", pathToUtf8(work / "def-missing"), "--status-records", pathToUtf8(rec), "--only", "E01"});
     check(r.exit == 7 && r.code == "evidence.refused.sealed_list", "no default list refuses (got " + r.code + ")");

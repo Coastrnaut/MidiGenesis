@@ -71,6 +71,7 @@ if(CMAKE_HOST_WIN32)
     string(REGEX REPLACE "-j [0-9]+" "-j N" txt "${txt}")
     set(_want "configure: cmake --preset windows-msvc -DMIDIGENESIS_SCCACHE_SHARED=OFF
 build-release: cmake --build --preset windows-msvc-release -j N
+test-governance: ctest --preset windows-msvc-product --repeat until-pass:2 -j N -R ^governance\\.
 test-product: ctest --preset windows-msvc-product --repeat until-pass:2 -j N
 ")
     set(ok OFF)
@@ -79,7 +80,7 @@ test-product: ctest --preset windows-msvc-product --repeat until-pass:2 -j N
     else()
         message("got:\n${txt}")
     endif()
-    _result(ok "gate windows host: default step commands (the fast gate, owner decision 96)")
+    _result(ok "gate windows host: default step commands (the fast gate, owner decision 96, with the early test-governance step)")
 else()
     set(ok ON)
     _result(ok "gate windows host: not a Windows host (skipped)")
@@ -132,8 +133,8 @@ if(NOT rc EQUAL 0 AND NOT rc EQUAL 2)
 endif()
 _result(ok "build_token posix: failing command keeps a non-zero exit code")
 
-# 12-15: chore C38, the gate's Ninja family. -DGATE_PRESET_FAMILY=windows-msvc-ninja resolves the default steps (three
-# since owner decision 96; six before) to
+# 12-15: chore C38, the gate's Ninja family. -DGATE_PRESET_FAMILY=windows-msvc-ninja resolves the default steps (four
+# since the fail-fast test-governance step of 2026-12-20, three since owner decision 96, six before) to
 # the Ninja presets, each wrapped in cmake/msvc_env.cmake (the developer environment); install and cpack stay on the
 # Visual Studio family; an explicit windows-msvc family lists exactly the default commands (no wrapper); the Ninja core
 # presets the gate calls exist in CMakePresets.json. Host independent (msvc_env is a pass-through off Windows).
@@ -142,6 +143,7 @@ _run(rc txt "${CMAKE_COMMAND}" -DGATE_ACTION=commands -DGATE_PRESET_FAMILY=windo
 string(REGEX REPLACE "-j [0-9]+" "-j N" txt "${txt}")
 set(_want "configure: cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF
 build-release: cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j N
+test-governance: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j N -R ^governance\\.
 test-product: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j N
 ")
 set(ok OFF)

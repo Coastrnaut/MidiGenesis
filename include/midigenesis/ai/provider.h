@@ -99,6 +99,10 @@ struct StructuredRequest {
         std::string sha256;  // 64 lowercase hex of text
     };
     std::optional<Grammar> grammar;
+    // MG-1330: ask for the stable prefix (system prompt and tool list) to be cached. Default off: nothing changes. The
+    // Claude adapter marks the system block and the last tool as a cache breakpoint; the local adapter sends nothing for
+    // it. Hashed only when true.
+    bool cachePrefix = false;
 };
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 
@@ -170,6 +174,10 @@ struct StructuredResponse {
     // more than once), 0 when no key was read. Latency timers subtract it; it is never serialised, hashed, logged,
     // written to a transcript or shown.
     std::int64_t credentialReadMs = 0;
+    // MG-2620: the provider-native effort value the request carried when it was handed to the transport (Claude
+    // output_config.effort; local reasoning_effort or "off"); empty when none was sent or nothing was handed over.
+    // Copied into the audit record; never serialised to a provider, hashed or shown as model text.
+    std::string sentEffort;
 };
 
 std::optional<ProviderFailure> validateRequest(const StructuredRequest& req, const ProviderCapabilities& caps);

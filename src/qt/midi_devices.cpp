@@ -419,6 +419,7 @@ Status MockMidiOutputPort::send(std::uint32_t packed) {
     ++log_->attempts;
     if (!open_ || lost_) return Status::fail("midi.device_lost", "the MIDI output device was disconnected");
     log_->sent.push_back({packed, clock_ ? clock_() : 0});
+    if (onSend_) onSend_(packed);  // MG-2554
     return okStatus();
 }
 
@@ -492,6 +493,14 @@ Status MidiOutputService::play(const Composition& c, double fromSeconds) {
     emit playingChanged(true);
     pump();  // time-zero messages (program changes, first notes) go out immediately
     if (playing_) timer_.start();
+    return okStatus();
+}
+
+Status MidiOutputService::sendNow(std::uint32_t packed) {  // MG-2554
+    if (state_ != State::Connected || !port_) return Status::fail("midi.no_output", "no MIDI output is connected");
+    if (playing_) return Status::fail("midi.output_busy", "the output is playing; stop it first");
+    if (!sendOrLose(packed)) return Status::fail("midi.device_lost", "the MIDI output device was disconnected");
+    track(packed);
     return okStatus();
 }
 

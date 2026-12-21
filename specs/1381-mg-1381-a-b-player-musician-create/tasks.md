@@ -30,7 +30,7 @@
 
 - [x] T008 Register `gui.ab_audition.alignment_mode_kept_on_return` in `tests/qt/CMakeLists.txt` and add its row to `tests/test-audit.tsv`
 - [x] T009 Compile the touched targets in Release without a warning
-- [ ] T010 Run the new tests and the existing A/B tests (SC-001..SC-003); run deferred to the final test run
+- [x] T010 Run the new tests and the existing A/B tests (SC-001..SC-003); run deferred to the final test run (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

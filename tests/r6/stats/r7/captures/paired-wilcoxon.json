@@ -44,6 +44,7 @@
   "p_less" : 0.986328125,
   "p_two_sided" : 0.0390625,
   "pairs" : 10,
+  "rank_biserial" : 0.77777777777777779,
   "schema" : "mg.stats.paired/1",
   "test" : "wilcoxon",
   "test_result" : 

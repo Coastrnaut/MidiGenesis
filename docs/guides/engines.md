@@ -18,7 +18,7 @@ energy, orchestration and expression.
 Pick a strategy for a role when composing with `generate --strategy ROLE=ID[,ROLE=ID]`, or preview one with
 `midigenesis preview ID`.
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset techno --form a:8 --seed 4 --strategy lead=contour_wave --out lead.mid
 wrote lead.mid bars=8 ...
 ...
@@ -31,7 +31,7 @@ track lead strategy=contour_wave notes=...
 default, `techno`, `ambient`, `classical` and `jazz`) and newer profiles, each with its family, metre, tempo range,
 form and the strategy for each role. `midigenesis presets` lists them (id, family, metre, default tempo, name).
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis presets
 progressive_trance	electronic	4/4	128	Progressive trance	historical
 ...
@@ -447,7 +447,7 @@ same random stream); the semantic-diversity check compares them across seeds and
 Pick a strategy for a role when composing with `generate --strategy ROLE=ID[,ROLE=ID]`, preview one with
 `midigenesis preview ID`, or chain several with a [generator pipeline](#generator-pipelines-mg-254).
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset techno --form a:8 --seed 4 --strategy lead=contour_wave --out lead.mid
 wrote lead.mid bars=8 ...
 ...
@@ -461,7 +461,7 @@ and the profiles added in MG-250 and MG-635, each with its family, metre, tempo 
 `midigenesis presets` lists them (id, family, metre, default tempo, name); [genre profiles](#genre-profiles-mg-250)
 documents every one. Profiles describe generic stylistic conventions; none names or imitates an artist or a work.
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis presets
 progressive_trance	electronic	4/4	128	Progressive trance	historical
 ...
@@ -618,7 +618,7 @@ their accessible description.
 
 #### Command line
 
-```
+```text mg-usage
 midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
 midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]
 ```
@@ -732,7 +732,7 @@ At most 32 stages, 16 outputs, 64 bars (start bar 0..1023), 4096 notes per layer
 
 #### CLI
 
-```
+```text mg-usage
 midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]
 ```
 
@@ -740,6 +740,13 @@ Without `--project` the catalog fixture context is used (D minor, 128 BPM, 4/4, 
 tracks; with `--project` outputs are applied to that project's tracks (the project file is not modified). `--out`
 writes the resulting composition as MIDI; `--json` prints the provenance. Exit codes: 4 parse, 5 validation, 6
 run/apply failure.
+
+After each `output ...` line the report states the lengths (`lengths <layer>: layer N notes to <bar.beat.tick>, written
+M notes to <bar.beat.tick>, region <first>-<last>`) and names every layer note that was not written because it starts
+outside the region (`dropped-addition <layer> at <bar.beat.tick> pitch <name> (<midi>) before|after the applied
+region`, at most 32 lines, then `... and N more`). When no note of a layer falls in the region, a `warning:` line says
+nothing was written. A stage whose note count rose (for example a `sequence` whose copies all start after the region)
+is visible this way (MG-2543).
 
 #### Sources
 
@@ -1008,7 +1015,7 @@ through one deterministic alias table (MG-634). This page is generated from the 
 
 Inspect a prompt without generating:
 
-```text
+```console mg-verify host=windows,linux,macos
 $ midigenesis aliases --resolve "jazz and rock fusion"
 {
  "alsoMatched": [
@@ -1049,6 +1056,11 @@ The prompt compiler also reads a stated tempo (MG-064, widened 2026-12-03 after 
   "tempo: 140", "a tempo of about 140", "bpm 92", "BPM: 128". Case does not matter.
 - A range is read as its midpoint: "90-100 bpm", "90 to 100 BPM", "tempo 150-170" give 95 and 160 ("90-95 bpm" gives
   92.5). The lower bound must come first, be at least 20, and the upper bound at most twice the lower.
+- A range in a prompt that also says "accelerando", "accel", "accelerating", "speeding up" or "speed up" (whole words)
+  is an accelerando on the offline plan path: the plan starts at the lower bound and keeps the upper one as
+  `tempo_end`, the song gets a tempo change at every bar rising evenly to it, and the announcement reads
+  `prompt tempo: accelerando 120 to 128 BPM (stated "120 to 128 bpm")`. Other readers of the prompt keep the
+  midpoint (MG-2550).
 - A number without a unit or tempo word is never a tempo ("808", "1990s", "track 12", "Opus 120"), nor is a number that
   continues a longer one ("1200 bpm") or a metre after "tempo" ("tempo 12/8").
 - Tempo words such as "slow", "fast" or "upbeat" are not read: there is no word-to-BPM mapping. Genre words such as
@@ -1346,7 +1358,7 @@ prompt adherence. They are not judgements of taste or quality. The registry hold
 weight profile and the hard gate (structural validity). Unknown metrics are left out of the composite, never counted
 as zero.
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset cool_jazz --form a1:8,a2:8 --seed 302 --title "Cool jazz sketch" --out cool_jazz_sketch.mid
 wrote cool_jazz_sketch.mid ...
 $ midigenesis analyze cool_jazz_sketch.mid --weights jazz
@@ -1628,7 +1640,7 @@ does not change the song: it creates no revision, candidate or proposal.
 
 #### Flip rate per provider
 
-```text
+```text mg-usage
 midigenesis judge flip --set SET.json (--mock KIND[,KIND...] | --verdicts FILE.jsonl)
                        [--policy tie|escalate] [--escalate-to NAME] [--threshold X] [--seed N] [--text]
 ```

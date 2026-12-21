@@ -132,6 +132,7 @@ ThemeCheckReport themeCheck(const Composition& c) {
         result.checkable = motif.degrees.size() >= 2;
         if (!result.checkable) result.reason = "a theme of fewer than two notes has no interval";
         int tagged = 0, realised = 0;  // sections
+        int stated = 0, repeating = 0, repeats = 0;  // MG-2589: sections with a statement, with two or more; extra statements
         for (std::size_t i = 0; i < c.sections.size(); ++i) {
             const Section& section = c.sections[i];
             if (section.bars <= 0) continue;
@@ -167,6 +168,10 @@ ThemeCheckReport themeCheck(const Composition& c) {
             if (s.taggedNotes == 0) continue;
             ++tagged;
             if (!result.checkable) continue;
+            s.withinRepeats = s.statements > 1 ? s.statements - 1 : 0;  // MG-2589
+            if (s.statements > 0) ++stated;
+            if (s.statements > 1) ++repeating;
+            repeats += s.withinRepeats;
             s.share = static_cast<double>(s.realisedNotes) / static_cast<double>(s.taggedNotes);
             s.realises = s.share >= kThemeRealisedShare;
             if (s.realises) ++realised;
@@ -174,12 +179,21 @@ ThemeCheckReport themeCheck(const Composition& c) {
             result.sections.push_back(std::move(s));
         }
         if (tagged == 0) continue;
+        if (result.checkable) {  // MG-2589
+            result.withinSectionRepeats = repeats;
+            result.sectionsWithRepeats = repeating;
+            result.crossSectionReturns = stated > 1 ? stated - 1 : 0;
+            if (c.sections.size() > 1)
+                result.crossSectionReturnShare = static_cast<double>(*result.crossSectionReturns) / static_cast<double>(c.sections.size() - 1);
+        }
         if (tagged > mostSections) {  // the main theme of longform.theme_recurrence: most sections, first recorded on a tie
             mostSections = tagged;
             report.mainTheme = motif.id;
             report.taggedRecurrence = static_cast<double>(tagged) / static_cast<double>(c.sections.size());
             report.realisedRecurrence.reset();
             if (result.checkable) report.realisedRecurrence = static_cast<double>(realised) / static_cast<double>(c.sections.size());
+            report.mainWithinSectionRepeats = result.withinSectionRepeats;
+            report.mainCrossSectionReturns = result.crossSectionReturns;
         }
         report.themes.push_back(std::move(result));
     }
@@ -190,6 +204,7 @@ ThemeCheckReport themeCheck(const Composition& c) {
 
 Json themeCheckJson(const ThemeCheckReport& report) {
     auto number = [](const std::optional<double>& v) { return v ? Json(*v) : Json(); };
+    auto count = [](const std::optional<int>& v) { return v ? Json(*v) : Json(); };
     Json j = Json::object();
     j["schema"] = kThemeCheckSchema;
     j["checked"] = Json(report.checked);
@@ -198,6 +213,8 @@ Json themeCheckJson(const ThemeCheckReport& report) {
     j["sections"] = Json(report.sectionCount);
     j["tagged_recurrence"] = number(report.taggedRecurrence);
     j["realised_recurrence"] = number(report.realisedRecurrence);
+    j["main_within_section_repeats"] = count(report.mainWithinSectionRepeats);  // MG-2589
+    j["main_cross_section_returns"] = count(report.mainCrossSectionReturns);
     Json themes = Json::array();
     for (const auto& t : report.themes) {
         Json theme = Json::object();
@@ -215,9 +232,14 @@ Json themeCheckJson(const ThemeCheckReport& report) {
             section["statements"] = Json(s.statements);
             section["realised_share"] = Json(s.share);
             section["realises_theme"] = Json(s.realises);
+            section["within_section_repeats"] = Json(s.withinRepeats);  // MG-2589
             sections.push(section);
         }
         theme["sections"] = sections;
+        theme["within_section_repeats"] = count(t.withinSectionRepeats);  // MG-2589
+        theme["sections_with_repeats"] = count(t.sectionsWithRepeats);
+        theme["cross_section_returns"] = count(t.crossSectionReturns);
+        theme["cross_section_return_share"] = number(t.crossSectionReturnShare);
         themes.push(theme);
     }
     j["themes"] = themes;

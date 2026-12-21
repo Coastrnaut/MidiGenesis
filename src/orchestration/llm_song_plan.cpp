@@ -384,8 +384,7 @@ ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::str
                                      const PlanPromptOptions& options) {
     const std::vector<PlanReason>& repairReasons = repair.reasons;
     const std::string& lintText = repair.lintText;
-    const int version =
-        options.version == kPlanPromptVersionMg593 || options.version == kPlanPromptVersionGuide ? options.version : kPlanPromptVersionKit;
+    const int version = isPlanPromptVersion(options.version) ? options.version : kPlanPromptVersionKit;
     ai::StructuredRequest r;
     r.model = model;
     r.system = systemPrompt(version);

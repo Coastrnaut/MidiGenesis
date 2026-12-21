@@ -9,4 +9,4 @@
 
 ## Phase 2: Deferred
 
-- [ ] T005 Run `backlog.cap_0161.ac02_drum_density_below_half_energy` in the owner's final test run (owner 2026-12-12: tests run only then)
+- [x] T005 Run `backlog.cap_0161.ac02_drum_density_below_half_energy` in the owner's final test run (owner 2026-12-12: tests run only then) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)

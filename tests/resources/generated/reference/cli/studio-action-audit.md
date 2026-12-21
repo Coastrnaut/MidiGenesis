@@ -8,9 +8,9 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 146 | none 100, planned 15, studio 31 |
-| legacy | 124 | legacy 99, planned 13, studio 12 |
-| mcp | 101 | mcp 78, planned 7, studio 16 |
+| ia | 148 | none 102, studio 46 |
+| legacy | 124 | legacy 99, planned 5, studio 20 |
+| mcp | 101 | mcp 78, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -32,12 +32,12 @@ None.
 | action:actionCommandPalette | action | Command palette | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionCompose | action | Compose (all options) | studio | song create |
 | action:actionComposeWithAi | action | Compose with AI | studio | song create |
-| action:actionConnectAi | action | Connect AI | planned | MG-685 |
+| action:actionConnectAi | action | Connect AI | studio | provider select |
 | action:actionExportArchive | action | Export portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
-| action:actionExportAssistant | action | Guided export | planned | MG-691 |
+| action:actionExportAssistant | action | Guided export | studio | export |
 | action:actionExportBundle | action | Export bundle | studio | export |
 | action:actionExportPlannedMidi | action | Export MIDI file | studio | export |
-| action:actionExportProductionMidi | action | Export production MIDI | planned | MG-691 |
+| action:actionExportProductionMidi | action | Export production MIDI | studio | export |
 | action:actionExtensions | action | Extensions | none | extensions run inside the studio host only |
 | action:actionFocusEditor | action | Focus on editor | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionFoldBottom | action | Fold bottom panels | none | visual, layout, theme or navigation action of the window; no musical state to script |
@@ -96,11 +96,13 @@ None.
 | action:actionTransportLoop | action | Loop | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionTransportToStart | action | Return to start (Studio 2.0 duplicate) | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionUndo | action | Undo | studio | revision restore |
+| action:actionViewBack | action | Previous view | none | visual, layout, theme or navigation action of the window; no musical state to script |
+| action:actionViewForward | action | Next view | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | dialog:CliSendPreviewDialog | dialog | Send to Claude Code (subscription) | none | the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records |
 | dialog:CommandPalette | dialog | Command palette | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | dialog:CompositionWizard | dialog | New composition | studio | song create |
-| dialog:ConsentDialog | dialog | Consent | planned | MG-685 |
-| dialog:ExportAssistantDialog | dialog | Guided export | planned | MG-691 |
+| dialog:ConsentDialog | dialog | Consent | studio | consent record |
+| dialog:ExportAssistantDialog | dialog | Guided export | studio | export |
 | dialog:ExtensionsDialog | dialog | Extensions | none | extensions run inside the studio host only |
 | dialog:FactoryAskView | dialog | Make a batch of songs | none | the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records |
 | dialog:GuidedTourDialog | dialog | Guided tour | none | help or about content; the same text is in docs/ |
@@ -109,24 +111,24 @@ None.
 | dialog:KeyboardShortcutsDialog | dialog | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
 | dialog:MergeDialog | dialog | Merge from branch | studio | branch merge |
 | dialog:MidiDevicesDialog | dialog | MIDI devices | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
-| dialog:PayloadInspectorDialog | dialog | Payload inspector | planned | MG-685 |
-| dialog:ProviderHandoffDialog | dialog | Provider hand-off | planned | MG-685 |
+| dialog:PayloadInspectorDialog | dialog | Payload inspector | studio | provider send |
+| dialog:ProviderHandoffDialog | dialog | Provider hand-off | studio | provider select |
 | dialog:QDialog | dialog | Export MIDI file (choices) | studio | export |
 | dialog:QFileDialog:Choose a backup folder | dialog | Choose a backup folder | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QFileDialog:Choose a portable archive | dialog | Choose a portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QFileDialog:Export MIDI file | dialog | Export MIDI file (file) | studio | export |
-| dialog:QFileDialog:Export evaluation | dialog | Export evaluation | planned | MG-691 |
-| dialog:QFileDialog:Export into | dialog | Export into | planned | MG-691 |
+| dialog:QFileDialog:Export evaluation | dialog | Export evaluation | studio | analyze |
+| dialog:QFileDialog:Export into | dialog | Export into | studio | export |
 | dialog:QFileDialog:Export portable archive | dialog | Export portable archive (file) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
-| dialog:QFileDialog:Export preview as MIDI | dialog | Export preview as MIDI | planned | MG-691 |
-| dialog:QFileDialog:Export production MIDI into | dialog | Export production MIDI into | planned | MG-691 |
+| dialog:QFileDialog:Export preview as MIDI | dialog | Export preview as MIDI | studio | export |
+| dialog:QFileDialog:Export production MIDI into | dialog | Export production MIDI into | studio | export |
 | dialog:QFileDialog:Export production bundle into | dialog | Export production bundle into | studio | export |
-| dialog:QFileDialog:Export song | dialog | Export song | planned | MG-691 |
+| dialog:QFileDialog:Export song | dialog | Export song | studio | export |
 | dialog:QFileDialog:FluidSynth library | dialog | FluidSynth library | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:QFileDialog:Folder for the new song | dialog | Folder for the new song | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Folder for the recovery copy | dialog | Folder for the recovery copy | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | dialog:QFileDialog:Import MIDI | dialog | Import MIDI file | none | studio commands open a song with --project DIR or --input FILE |
-| dialog:QFileDialog:Load key file | dialog | Load key file | planned | MG-685 |
+| dialog:QFileDialog:Load key file | dialog | Load key file | studio | keys import |
 | dialog:QFileDialog:New song workspace folder | dialog | New song workspace folder | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Open project | dialog | Open project | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Run folder | dialog | Run folder | none | studio commands open a song with --project DIR or --input FILE |
@@ -146,7 +148,7 @@ None.
 | dialog:QMessageBox:About MidiGenesis | dialog | About MidiGenesis | none | help or about content; the same text is in docs/ |
 | dialog:QMessageBox:Backup status | dialog | Backup status (message) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QMessageBox:Cancel run | dialog | Cancel run | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
-| dialog:QMessageBox:Consent needed | dialog | Consent needed | planned | MG-685 |
+| dialog:QMessageBox:Consent needed | dialog | Consent needed | studio | consent record |
 | dialog:QMessageBox:Delete composition | dialog | Delete composition | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:Delete this request? | dialog | Delete this request? | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:Delete transcripts | dialog | Delete transcripts | none | transcript privacy controls of the studio; headless runs keep transcripts off unless a command opts in |
@@ -160,7 +162,7 @@ None.
 | dialog:QMessageBox:Reset choices | dialog | Reset choices | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:Restore backup | dialog | Restore backup (result) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QMessageBox:Restore version | dialog | Restore version (confirm) | studio | revision restore |
-| dialog:QMessageBox:Send again | dialog | Send again | planned | MG-685 |
+| dialog:QMessageBox:Send again | dialog | Send again | studio | provider send |
 | dialog:QMessageBox:Start a new composer session | dialog | Start a new composer session | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:Unsaved changes | dialog | Unsaved changes | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | dialog:QuickStartWizard | dialog | New song wizard | studio | song create |
@@ -177,7 +179,7 @@ None.
 | midigenesis | additive-compare | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
 | midigenesis | adherence | studio | adherence |
 | midigenesis | aliases | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
-| midigenesis | analyze | planned | MG-691 |
+| midigenesis | analyze | studio | analyze |
 | midigenesis | av | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | bass-lag | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | batch | studio | run |
@@ -202,7 +204,7 @@ None.
 | midigenesis | experiment cancel | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | experiment resume | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | experiment status | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
-| midigenesis | export | planned | MG-691 |
+| midigenesis | export | studio | export |
 | midigenesis | factory binding-check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | factory brief | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | factory check-pool | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -248,7 +250,7 @@ None.
 | midigenesis | mgl registers | legacy | MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply |
 | midigenesis | mgl revision | legacy | MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply |
 | midigenesis | mgl validate | studio | plan lint |
-| midigenesis | midi-export | planned | MG-691 |
+| midigenesis | midi-export | studio | export |
 | midigenesis | occurrences join | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | occurrences list | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | occurrences lock | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -256,7 +258,7 @@ None.
 | midigenesis | pipeline | studio | run |
 | midigenesis | presets | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | preview | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
-| midigenesis | render | planned | MG-691 |
+| midigenesis | render | planned | MG-3783 |
 | midigenesis | reproduce | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | restyle | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | review-stdio check | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
@@ -270,19 +272,19 @@ None.
 | midigenesis | target check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | tension-rank | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | validate | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
-| midigenesis_ws | album add-track | planned | MG-691 |
-| midigenesis_ws | album check | planned | MG-691 |
-| midigenesis_ws | album export | planned | MG-691 |
-| midigenesis_ws | album history | planned | MG-691 |
-| midigenesis_ws | album metrics | planned | MG-691 |
-| midigenesis_ws | album sequence | planned | MG-691 |
-| midigenesis_ws | album set | planned | MG-691 |
-| midigenesis_ws | album show | planned | MG-691 |
+| midigenesis_ws | album add-track | studio | album add-track |
+| midigenesis_ws | album check | studio | album check |
+| midigenesis_ws | album export | studio | album export |
+| midigenesis_ws | album history | planned | MG-3783 |
+| midigenesis_ws | album metrics | planned | MG-3783 |
+| midigenesis_ws | album sequence | studio | album sequence |
+| midigenesis_ws | album set | planned | MG-3783 |
+| midigenesis_ws | album show | planned | MG-3783 |
 | midigenesis_ws | backup | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | command | studio | do |
 | midigenesis_ws | compose | studio | song create |
 | midigenesis_ws | create | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
-| midigenesis_ws | export | planned | MG-691 |
+| midigenesis_ws | export | studio | export |
 | midigenesis_ws | health | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | history | studio | history list |
 | midigenesis_ws | import | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
@@ -335,7 +337,7 @@ None.
 | evaluate.critique_support | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evaluate.diagnose | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evaluate.gate | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
-| evaluate.metrics | planned | MG-691 |
+| evaluate.metrics | studio | metrics |
 | evaluate.uncertainty | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evolve.mutate | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evolve.operators | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
@@ -344,10 +346,10 @@ None.
 | evolve.refine | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evolve.refine_keep | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evolve.search | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
-| export.audio_preview | planned | MG-691 |
-| export.lanes | planned | MG-691 |
-| export.midi | planned | MG-691 |
-| export.musicxml | planned | MG-691 |
+| export.audio_preview | planned | MG-3783 |
+| export.lanes | planned | MG-3783 |
+| export.midi | studio | export |
+| export.musicxml | studio | export |
 | generator.apply | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | generator.arpeggio | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | generator.bass | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
@@ -370,8 +372,8 @@ None.
 | melody.phrase | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.vary | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | memory.check | mcp | reads the server's own title memory (MG-3609); the person uses midigenesis memory |
-| metrics.catalog | planned | MG-691 |
-| metrics.styles | planned | MG-691 |
+| metrics.catalog | studio | metrics card |
+| metrics.styles | planned | MG-3783 |
 | mgl.compile_candidate | studio | plan diff |
 | mgl.format | mcp | MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form |
 | mgl.grammar | studio | mgl grammar |

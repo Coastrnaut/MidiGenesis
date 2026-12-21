@@ -24,6 +24,7 @@
 #include "midigenesis/shell/pages.h"
 #include "midigenesis/shell/presentation.h"
 #include "midigenesis/shell/responsive.h"
+#include "midigenesis/shell/view_history.h"
 #include "midigenesis/shell/view_session.h"
 #include "midigenesis/shell/aux_windows.h"
 #include "midigenesis/timeline/navigation.h"
@@ -328,6 +329,13 @@ private:
     bool viewReady_ = false;  // the project's view was restored (or there was none): from now on changes are saved
     QString viewMessage_;
     void scheduleViewSave();
+    // MG-2211: views the person rested on (0.6 s), for View > Go (Alt+Left, Alt+Right). Kept in this window only.
+    mg::shell::ViewHistory viewHistory_;
+    QTimer* viewRest_ = nullptr;
+    mg::shell::ViewPlace shownPlace() const;
+    void noteViewChange();
+    void restartViewHistory();
+    void stepView(bool back);
     void showAllTracks();  // MG-1562
     QString legacyViewKey() const;
     QPointer<TrackManagerPanel> trackManager_;        // MG-403

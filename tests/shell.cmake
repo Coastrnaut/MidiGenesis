@@ -1,5 +1,5 @@
 # Studio 2.0 Studio 2.0 shell (MG-392..MG-396). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
-# run in every preset including core-only; the Qt shell tests live in tests/gui (globbed) and take RESOURCE_LOCK qt-offscreen here (MG-1197).
+# run in every preset including core-only; the Qt shell tests live in tests/gui (globbed) and get their timeouts here.
 
 # MG-392: shared presentation model and command dispatcher (five-view revision oracle, refusal table, log bound).
 mg_test_program(mg_core_tests shell_presentation_check core_standalone/shell_presentation_check.cpp)
@@ -14,6 +14,13 @@ target_link_libraries(shell_switcher_check PRIVATE mg_core)
 mg_apply_flags(shell_switcher_check)
 add_test(NAME core.shell_switcher COMMAND mg_core_tests shell_switcher_check)
 set_tests_properties(core.shell_switcher PROPERTIES PASS_REGULAR_EXPRESSION "shell_switcher_check: OK" TIMEOUT 300)
+
+# MG-2211: back and forward view history (visited places, limit, drift, clear).
+mg_test_program(mg_core_tests view_history_check core_standalone/view_history_check.cpp)
+target_link_libraries(view_history_check PRIVATE mg_core)
+mg_apply_flags(view_history_check)
+add_test(NAME core.view_history COMMAND mg_core_tests view_history_check)
+set_tests_properties(core.view_history PROPERTIES PASS_REGULAR_EXPRESSION "view_history_check: OK" TIMEOUT 300)
 
 # MG-394: Simple mode brief compiler and first-song flow (refusals, overrides, offline compose, state table, journey).
 mg_test_program(mg_core_tests shell_simple_check core_standalone/shell_simple_check.cpp)
@@ -126,17 +133,18 @@ add_test(NAME core.shell_integration COMMAND mg_core_tests shell_integration_che
 set_tests_properties(core.shell_integration PROPERTIES PASS_REGULAR_EXPRESSION "shell_integration_check: OK" TIMEOUT 300)
 
 if(MIDIGENESIS_BUILD_QT)
-    # Suites that start the studio window (and its single transport) take RESOURCE_LOCK qt-offscreen (MG-1197, see tests/qt/CMakeLists.txt).
+    # Suites that start the studio window (and its single transport). They run side by side: each QtTest process has its
+    # own settings store and data folders (tests/support/mg_test_main.h; see tests/qt/CMakeLists.txt).
     foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode test_professional_mode
                                     test_global_transport test_project_header
                                     test_context_inspector test_dock_consolidation test_notifications test_command_palette
                                     test_theme_tokens test_session_view_restore
                                     test_aux_windows test_shell_parity)
         if(TEST ${_mg_shell_test})
-            set_tests_properties(${_mg_shell_test} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+            set_tests_properties(${_mg_shell_test} PROPERTIES TIMEOUT 300)
         endif()
     endforeach()
-    # test_professional_mode failed under parallel load and passed on the rerun (chore 2026-12-05): under the qt-offscreen lock (MG-1197), so
+    # test_professional_mode failed under parallel load and passed on the rerun (chore 2026-12-05), so
     # a wider bound for its several window starts under machine-wide load (other slots and gates).
     if(TEST test_professional_mode)
         set_tests_properties(test_professional_mode PROPERTIES TIMEOUT 600)
@@ -160,7 +168,7 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_theme_tokens)
         set_tests_properties(test_theme_tokens PROPERTIES ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
         add_test(NAME test_theme_tokens_200 COMMAND mg_studio_tests test_theme_tokens)
-        set_tests_properties(test_theme_tokens_200 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300
+        set_tests_properties(test_theme_tokens_200 PROPERTIES TIMEOUT 300
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
             ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:2")
     endif()
@@ -175,13 +183,13 @@ set_tests_properties(core.shell_palette_catalogue PROPERTIES PASS_REGULAR_EXPRES
 if(MIDIGENESIS_BUILD_QT AND TARGET test_palette_catalogue)
     # The oracle is the catalogue file in the source tree (not the embedded copy).
     target_compile_definitions(test_palette_catalogue PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    set_tests_properties(test_palette_catalogue PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    set_tests_properties(test_palette_catalogue PROPERTIES TIMEOUT 300)
 endif()
 
 # MG-599: panel help and guided empty states (catalogue file in the source tree is the oracle).
 if(MIDIGENESIS_BUILD_QT AND TARGET test_panel_help)
     target_compile_definitions(test_panel_help PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-    set_tests_properties(test_panel_help PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    set_tests_properties(test_panel_help PROPERTIES TIMEOUT 300)
 endif()
 
 # MG-1075: develop-idea helper (hook bars, accompaniment tracks, scope words, stale refusal).

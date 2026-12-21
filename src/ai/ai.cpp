@@ -69,6 +69,7 @@ Json planToJson(const SongPlan& p) {
     j["title"] = p.title;
     j["genre"] = p.genre;
     j["tempo"] = p.tempo;
+    if (p.tempoEnd) j["tempo_end"] = *p.tempoEnd;  // MG-2550: only for an accelerando, so other plans are unchanged
     Json key = Json::object(); key["tonic"] = p.key.tonic; key["scale"] = p.key.scale; j["key"] = key;
     j["meter"] = Json(JsonArray{Json(p.meterNumerator), Json(p.meterDenominator)});
     j["mood"] = p.mood;
@@ -107,6 +108,10 @@ Result<SongPlan> planFromJson(const Json& j) {
     p.genre = j["genre"].asString();
     if (!j["tempo"].isNumber() || j["tempo"].asDouble() < 40 || j["tempo"].asDouble() > 200) return R::fail("plan.tempo", "tempo must be 40..200");
     p.tempo = j["tempo"].asDouble();
+    if (j.contains("tempo_end")) {  // MG-2550
+        if (!j["tempo_end"].isNumber() || j["tempo_end"].asDouble() < 40 || j["tempo_end"].asDouble() > 200) return R::fail("plan.tempo_end", "tempo_end must be 40..200");
+        p.tempoEnd = j["tempo_end"].asDouble();
+    }
     const Json& key = j["key"];
     if (!key["tonic"].isInt() || key["tonic"].asInt() < 0 || key["tonic"].asInt() > 11 || !key["scale"].isString() || !theory::findScale(key["scale"].asString()))
         return R::fail("plan.key", "key needs tonic 0..11 and a known scale");
@@ -312,7 +317,7 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
     rep.presetNote = c.presetResolution.fallback ? "notice: " + c.presetResolution.announcement : "prompt preset: " + c.presetResolution.announcement;
     auto plan = planFromConstraints(c, seed);
     if (plan) rep.keyNote = keyAnnouncement(c, plan.value().key, plan.value().genre);  // MG-064 fix: the key is announced, never a silent default
-    if (plan) rep.tempoNote = tempoAnnouncement(c, plan.value().tempo, plan.value().genre);  // MG-064 tempo fix: likewise the tempo
+    if (plan) rep.tempoNote = tempoAnnouncement(c, plan.value().tempo, plan.value().genre, plan.value().tempoEnd);  // MG-064 tempo fix: likewise the tempo
     return plan;
 }
 
@@ -444,7 +449,7 @@ std::optional<TempoNumber> tempoNumberAt(const std::string& s, std::size_t i) {
     }
     return TempoNumber{std::stod(s.substr(i, j - i)), j};
 }
-struct TempoValue { double bpm = 0; std::size_t end = 0; bool range = false; };
+struct TempoValue { double bpm = 0; std::size_t end = 0; bool range = false; double low = 0, high = 0; };
 std::size_t tempoSpaces(const std::string& s, std::size_t i) {
     while (i < s.size() && (s[i] == ' ' || s[i] == '\t')) ++i;
     return i;
@@ -461,7 +466,7 @@ std::optional<TempoValue> tempoValueAt(const std::string& s, std::size_t i) {
     else if (keyStartsWith(s, j, "to") && keyWordEnd(s, j + 2)) k = j + 2;
     if (k != std::string::npos)
         if (const auto hi = tempoNumberAt(s, tempoSpaces(s, k)); hi && lo->value >= 20 && lo->value < hi->value && hi->value <= 2 * lo->value)
-            return TempoValue{(lo->value + hi->value) / 2.0, hi->end, true};
+            return TempoValue{(lo->value + hi->value) / 2.0, hi->end, true, lo->value, hi->value};
     return TempoValue{lo->value, lo->end, false};
 }
 // A tempo unit at i ("bpm", "beats per minute", "beats a minute"), after optional spaces or one hyphen; returns its end.
@@ -506,7 +511,7 @@ std::vector<StatedTempo> currentTempi(const std::string& s) {
                 std::size_t end = v->end;
                 if (const auto u = tempoUnitAt(s, end); u != std::string::npos) end = u;
                 else if (end < s.size() && (keyWordChar(s[end]) || s[end] == '/' || s[end] == '%')) continue;  // "tempo 12/8"
-                out.push_back({v->bpm, i, s.substr(i, end - i), v->range});
+                out.push_back({v->bpm, i, s.substr(i, end - i), v->range, 1, v->low, v->high});
                 i = end - 1;
                 continue;
             }
@@ -514,7 +519,7 @@ std::vector<StatedTempo> currentTempi(const std::string& s) {
         // unit after: "120 bpm", "120BPM", "120-bpm", "92 beats per minute", "90-100 bpm"
         if (const auto v = tempoValueAt(s, i)) {
             if (const auto u = tempoUnitAt(s, v->end); u != std::string::npos) {
-                out.push_back({v->bpm, i, s.substr(i, u - i), v->range});
+                out.push_back({v->bpm, i, s.substr(i, u - i), v->range, 1, v->low, v->high});
                 i = u - 1;
             } else if (const auto n = tempoNumberAt(s, i)) {
                 i = n->end - 1;  // a number without a unit is not a tempo ("808", "track 12")
@@ -537,8 +542,13 @@ std::string formatBpm(double bpm) {
     return o.str();
 }
 
-std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::string& preset) {
+std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::string& preset, std::optional<double> tempoEnd) {
     if (!c.tempoResolution.stated || !c.tempo) return "notice: tempo not stated; using " + formatBpm(used) + " BPM (default of preset " + preset + ")";
+    if (c.tempoStart && c.tempoEnd && tempoEnd && std::abs(*tempoEnd - used) > 1e-9) {  // MG-2550: an accelerando range
+        std::string line = "prompt tempo: accelerando " + formatBpm(used) + " to " + formatBpm(*tempoEnd) + " BPM (stated \"" + c.tempoResolution.matched + "\"";
+        if (std::abs(used - *c.tempoStart) > 1e-9 || std::abs(*tempoEnd - *c.tempoEnd) > 1e-9) line += ", clamped to 40-200 BPM";
+        return line + ")";
+    }
     std::string line = "prompt tempo: " + formatBpm(used) + " BPM (stated \"" + c.tempoResolution.matched + "\"";
     if (c.tempoResolution.range) line += ", midpoint of the range";
     if (c.tempoResolution.quartersPerBeat != 1) line += ", converted to quarter notes";
@@ -557,6 +567,18 @@ std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, co
     return "notice: key not stated; using " + describeKey(used) + " (default of preset " + preset + ")";
 }
 
+namespace {
+// MG-2550: whole-word accelerando words in the lower-cased prompt.
+bool hasAccelerandoWord(const std::string& s) {
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (i > 0 && keyWordChar(s[i - 1])) continue;
+        for (const char* w : {"accelerando", "accelerating", "accel", "speeding up", "speed up"})
+            if (keyStartsWith(s, i, w) && keyWordEnd(s, i + std::char_traits<char>::length(w))) return true;
+    }
+    return false;
+}
+}  // namespace
+
 ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar, PromptTempoGrammar tempoGrammar) {
     ConstraintSet c;
     std::string s = lower(prompt);
@@ -574,6 +596,12 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
         c.tempo = tempi.front().bpm;
         c.explicitChoices.push_back("tempo");
         c.tempoResolution = {true, tempi.front().text, tempi.front().range, tempi.front().quartersPerBeat};
+        // MG-2550: a range plus an accelerando word is a gradual change from the lower to the upper bound.
+        if (tempoGrammar == PromptTempoGrammar::Current && tempi.front().range && tempi.front().high > tempi.front().low &&
+            tempi.front().quartersPerBeat == 1 && hasAccelerandoWord(s)) {
+            c.tempoStart = tempi.front().low;
+            c.tempoEnd = tempi.front().high;
+        }
         if (tempoGrammar == PromptTempoGrammar::Current)
             for (std::size_t i = 1; i < tempi.size(); ++i)
                 if (std::abs(tempi[i].bpm - tempi.front().bpm) > 1e-9) {
@@ -652,6 +680,10 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
     p.title = "Untitled";
     p.genre = genre;
     p.tempo = std::clamp(c.tempo.value_or(preset.tempoDefault), 40.0, 200.0);
+    if (c.tempoStart && c.tempoEnd) {  // MG-2550: an accelerando range starts at its lower bound; equal clamped bounds stay steady
+        const double start = std::clamp(*c.tempoStart, 40.0, 200.0), end = std::clamp(*c.tempoEnd, 40.0, 200.0);
+        if (std::abs(end - start) > 1e-9) { p.tempo = start; p.tempoEnd = end; }
+    }
     p.key = c.key.value_or(preset.defaultKey);
     if (c.meter) { p.meterNumerator = c.meter->first; p.meterDenominator = c.meter->second; }
     p.mood = c.mood.value_or("");
@@ -682,6 +714,7 @@ gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed) {
     r.title = p.title;
     r.preset = p.genre;
     r.tempo = p.tempo;
+    r.tempoEnd = p.tempoEnd;  // MG-2550
     r.key = p.key;
     r.meterNumerator = p.meterNumerator;
     r.meterDenominator = p.meterDenominator;

@@ -28,7 +28,7 @@
 
 - [X] T012 Add the rows of the new tests to tests/test-audit.tsv
 - [X] T013 Compile mg_core, mg_gui and the touched test programs, warnings as errors
-- [ ] T014 Run the five tests (run deferred to the final test run)
+- [x] T014 Run the five tests (run deferred to the final test run) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

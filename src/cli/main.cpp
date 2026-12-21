@@ -3181,7 +3181,7 @@ int cmdPipeline(const Args& a) {
     if (!rep) return fail(6, "[" + rep.error().code + "] " + rep.error().message);
     for (const auto& o : rep.value().outputs)
         std::cout << "output " << o.layer << " track=" << o.track << (o.created ? " created" : "") << " removed=" << o.removed << " added=" << o.added
-                  << " dropped=" << o.dropped << " clipped=" << o.clipped << "\n";
+                  << " dropped=" << o.dropped << " clipped=" << o.clipped << "\n" << gen::applyReportText(o, c.timeMap);  // MG-2543
     if (a.has("out")) {
         if (int rc = refuseLocked(before, c); rc != 0) return rc;  // MG-3558
         auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));

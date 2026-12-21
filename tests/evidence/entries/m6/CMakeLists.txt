@@ -42,8 +42,10 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis)
                 set_tests_properties(research.r7_equiv_${_e}${_v} PROPERTIES LABELS research TIMEOUT 1800 PROCESSORS 2
                                      FIXTURES_REQUIRED r7_oracle_${_e}
                                      ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_${_e}};QT_QPA_PLATFORM=offscreen")
-                if(_e STREQUAL "e08")  # long E08 equivalence run: alone and with more time (gate CF timing)
-                    set_tests_properties(research.r7_equiv_${_e}${_v} PROPERTIES RUN_SERIAL TRUE TIMEOUT 3600)
+                # Long E08 equivalence run: more time (gate CF timing). Not RUN_SERIAL: it works in its own
+                # TemporaryDirectory and asserts no wall time; PROCESSORS 2 reserves its CPU.
+                if(_e STREQUAL "e08")
+                    set_tests_properties(research.r7_equiv_${_e}${_v} PROPERTIES TIMEOUT 3600)
                 endif()
                 if(_v)
                     set_tests_properties(research.r7_equiv_${_e}${_v} PROPERTIES WILL_FAIL TRUE)

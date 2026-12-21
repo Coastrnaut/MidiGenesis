@@ -9,8 +9,10 @@
 #include <map>
 #include <set>
 #include <tuple>
+#include <unordered_map>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/motif_search.h"
 #include "midigenesis/analysis/similarity_representations.h"
 
 namespace mg::analysis {
@@ -141,6 +143,61 @@ Json spanJson(const std::string& track, const std::vector<Note>& line, std::size
     return j;
 }
 
+
+// MG-2633: one located voice run between a song voice line and a reference voice line.
+struct VoiceLoc {
+    std::size_t source = 0;
+    std::string songTrack, songVoice, refTrack, refVoice;
+    const std::vector<Note>* songLine = nullptr;
+    const std::vector<Note>* refLine = nullptr;
+    std::size_t songFirst = 0, refFirst = 0;
+    int notes = 0;
+};
+
+struct NamedLine {
+    std::string track, voice;
+    std::vector<Note> notes;
+};
+
+std::vector<NamedLine> namedVoiceLines(const Composition& c) {
+    std::vector<NamedLine> out;
+    for (const auto& t : c.tracks) {
+        if (!pitchedTrack(t) || t.notes.empty()) continue;
+        for (auto& v : voiceLines(t)) out.push_back({t.name, v.label, std::move(v.notes)});
+    }
+    return out;
+}
+
+// The longest exact run of consecutive pitch intervals (transposition invariant, rhythm ignored) shared by two lines,
+// at least kScreenRunMinNotes notes; the earliest song position on ties. notes = 0 when there is none.
+VoiceLoc longestIntervalRun(const std::vector<Note>& song, const std::vector<Note>& ref) {
+    VoiceLoc best;
+    const std::size_t k = static_cast<std::size_t>(kScreenRunMinNotes) - 1;  // intervals in a minimum run
+    if (song.size() <= k || ref.size() <= k) return best;
+    auto iv = [](const std::vector<Note>& l, std::size_t i) { return l[i + 1].pitch - l[i].pitch; };
+    auto key = [&](const std::vector<Note>& l, std::size_t i) {
+        std::string s;
+        for (std::size_t j = i; j < i + k; ++j) s += std::to_string(iv(l, j)) + ",";
+        return s;
+    };
+    std::unordered_map<std::string, std::vector<std::size_t>> index;
+    for (std::size_t i = 0; i + k < ref.size(); ++i) index[key(ref, i)].push_back(i);
+    for (std::size_t i = 0; i + k < song.size(); ++i) {
+        auto hit = index.find(key(song, i));
+        if (hit == index.end()) continue;
+        for (std::size_t r : hit->second) {
+            std::size_t len = k;  // intervals matched
+            while (i + len + 1 < song.size() && r + len + 1 < ref.size() && iv(song, i + len) == iv(ref, r + len)) ++len;
+            const int notes = static_cast<int>(len + 1);
+            if (notes > best.notes) {
+                best.notes = notes;
+                best.songFirst = i;
+                best.refFirst = r;
+            }
+        }
+    }
+    return best;
+}
 }  // namespace
 
 const char* screenModeName(ScreenMode m) { return m == ScreenMode::AllVoice ? "all_voice" : "top"; }
@@ -406,10 +463,64 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
             if (!set.ok()) return Result<Json>::fail(set.error().code, set.error().message);
             cand.push_back(std::move(set).take());
         }
+        // MG-2633: locate copied voice runs per source before the representation entries, which say whether their
+        // source was located (a whole-piece containment hit alone is not a location).
+        const std::vector<NamedLine> songVoices = namedVoiceLines(candidate);
+        std::vector<Composition> refSongs;
+        for (const auto& source : sources) refSongs.push_back(referenceSong(source));
+        std::vector<std::vector<NamedLine>> refVoices;
+        for (const auto& rs : refSongs) refVoices.push_back(namedVoiceLines(rs));
+        std::vector<VoiceLoc> locs;
+        for (std::size_t si = 0; si < sources.size(); ++si)
+            for (const auto& sv : songVoices)
+                for (const auto& rv : refVoices[si]) {
+                    VoiceLoc l = longestIntervalRun(sv.notes, rv.notes);
+                    if (l.notes < kScreenRunMinNotes) continue;
+                    l.source = si;
+                    l.songTrack = sv.track;
+                    l.songVoice = sv.voice;
+                    l.refTrack = rv.track;
+                    l.refVoice = rv.voice;
+                    l.songLine = &sv.notes;
+                    l.refLine = &rv.notes;
+                    locs.push_back(std::move(l));
+                }
+        std::stable_sort(locs.begin(), locs.end(), [](const VoiceLoc& a, const VoiceLoc& b) {
+            return std::tie(a.source, b.notes, a.songTrack, a.songVoice, a.refTrack, a.refVoice) <
+                   std::tie(b.source, a.notes, b.songTrack, b.songVoice, b.refTrack, b.refVoice);
+        });
+        std::vector<int> locatedPerSource(sources.size(), 0);
+        for (const auto& l : locs) ++locatedPerSource[l.source];
+        Json voiceLoc = Json::object();
+        Json tolerance = Json::object();
+        tolerance["pitch"] = "exact consecutive intervals, transposition invariant";
+        tolerance["rhythm"] = "ignored";
+        tolerance["voices"] = "MG-687 pitch-rank voice lines (top1..top8, bottom1..bottom8) of every pitched track";
+        tolerance["min_notes"] = static_cast<std::int64_t>(kScreenRunMinNotes);
+        tolerance["mismatches"] = static_cast<std::int64_t>(0);
+        voiceLoc["tolerance"] = std::move(tolerance);
+        Json locEntries = Json::array();
+        for (std::size_t i = 0; i < locs.size() && i < kScreenMaxVoiceLocations; ++i) {
+            const VoiceLoc& l = locs[i];
+            Json e = Json::object();
+            e["source"] = sources[l.source].label;
+            Json song = spanJson(l.songTrack, *l.songLine, l.songFirst, l.notes, candidate.timeMap);
+            song["voice"] = l.songVoice;
+            Json refSpan = spanJson(l.refTrack, *l.refLine, l.refFirst, l.notes, refSongs[l.source].timeMap);
+            refSpan["voice"] = l.refVoice;
+            e["song"] = std::move(song);
+            e["reference"] = std::move(refSpan);
+            e["notes"] = static_cast<std::int64_t>(l.notes);
+            locEntries.push(std::move(e));
+        }
+        voiceLoc["entries"] = std::move(locEntries);
+        voiceLoc["dropped"] = static_cast<std::int64_t>(locs.size() > kScreenMaxVoiceLocations ? locs.size() - kScreenMaxVoiceLocations : 0);
+        r["voice_locations"] = std::move(voiceLoc);
         Json entries = Json::array();
         std::set<std::string> hitNames;
-        for (const auto& source : sources) {
-            const Composition ref = referenceSong(source);
+        for (std::size_t si = 0; si < sources.size(); ++si) {
+            const auto& source = sources[si];
+            const Composition& ref = refSongs[si];
             for (std::size_t k = 0; k < cand.size(); ++k) {
                 auto set = representation(ref, reprs[k], 0, all);
                 if (!set.ok()) return Result<Json>::fail(set.error().code, set.error().message);
@@ -431,6 +542,10 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
                 if (c.known) e["containment"] = containment;
                 const bool entryHit = c.known && containment >= threshold;
                 e["hit"] = entryHit;
+                e["located"] = locatedPerSource[si] > 0;
+                if (locatedPerSource[si] == 0)
+                    e["located_reason"] = "whole-piece containment only: no voice run of at least " +
+                                          std::to_string(kScreenRunMinNotes) + " notes was found for this source";
                 if (entryHit) hitNames.insert(simReprName(reprs[k]));
                 entries.push(std::move(e));
             }

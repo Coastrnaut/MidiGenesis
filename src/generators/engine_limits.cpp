@@ -78,6 +78,8 @@ const std::vector<std::string>& fallbackChain(TrackRole role) {
     return it == chains.end() ? none : it->second;
 }
 
+std::string refusalStage(const std::string& code) { return code.rfind("registry.", 0) == 0 ? "validation" : "engine"; }
+
 SectionRun runWithFallback(const GeneratorRegistry& reg, const std::string& engine, const StrategyInput& in, const RandomStream& stream) {
     SectionRun r;
     auto first = reg.run(engine, in, stream);
@@ -89,6 +91,7 @@ SectionRun runWithFallback(const GeneratorRegistry& reg, const std::string& engi
     f.requested = engine;
     f.code = first.error().code;
     f.message = first.error().message;
+    f.stage = refusalStage(f.code);  // MG-2605
     for (const auto& id : fallbackChain(in.role)) {
         if (id == engine || !reg.contains(id) || !reg.enabled(id)) continue;
         auto info = reg.info(id);

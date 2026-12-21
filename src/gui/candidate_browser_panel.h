@@ -1,6 +1,6 @@
 #pragma once
 // MG-497 candidate browser panel: every stored candidate of the song (any session, decided or not) in one table, with
-// five filters (task, branch, section, provider profile, status) whose values come from the stored candidates. Status
+// six filters (task, branch, section, provider profile, status, tag: MG-2542) whose values come from the stored candidates. Status
 // is a word in its own column and in the row's accessible text (never colour alone). Enter, double-click or "Open
 // detail" emits candidateChosen(recordHash) so the host can show the MG-455 proposal detail. Read only: listing and
 // filtering never write and never contact a provider. Not docked yet.
@@ -69,6 +69,7 @@ private:
     QComboBox* section_ = nullptr;
     QComboBox* provider_ = nullptr;
     QComboBox* status_ = nullptr;
+    QComboBox* tag_ = nullptr;
     QTableWidget* table_ = nullptr;
     QPushButton* open_ = nullptr;
     QPushButton* refresh_ = nullptr;

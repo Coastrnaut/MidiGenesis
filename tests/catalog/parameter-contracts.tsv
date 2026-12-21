@@ -162,6 +162,7 @@ polyrhythm_layers	a	count (pulses per cycle)	2	7	3	true	true	6303d0cba6e7	97a99c
 polyrhythm_layers	b	count (pulses per cycle)	2	7	2	true	true	97a99cc651ea	97a99cc651ea	fbbf1e3e054b	changes output
 question_answer	chord_snap	switch 0/1	0	1	0	true	true	35f04ad3077f	35f04ad3077f	807a49b2af7b	changes output
 question_answer	cadence_on_chord	switch 0/1	0	1	0	true	true	35f04ad3077f	35f04ad3077f	6bcac4113952	changes output
+ra_reversible_palindrome	exact_retrograde	switch (0 bar-order mirror, 1 exact note retrograde)	0	1	0	true	true	eda065e59e56	eda065e59e56	4cb9cbe77350	changes output; declares count,duration,onset,pitch,velocity
 random_walk_melody	max_step	scale degrees	1	4	2	true	true	39823982cc35	6ced25a4a541	95abbc32c6fc	changes output
 rg_additive_grouping	variant	variant index	0	2	0	false	true	03d5c0b0c3f8	03d5c0b0c3f8	aadf99e4bfbe	changes output
 rg_alternating_density	variant	variant index	0	2	0	false	true	1e693f997afa	1e693f997afa	e56527b048d7	changes output
@@ -211,3 +212,4 @@ vl_shortest_path	voices	count (voices)	3	5	4	true	true	32c87b2bc1a1	72360b57439f
 vl_shortest_path	in_place	mode	-	-	-	-	true	41622f45060c	f34822a93ae4	-	in-place: re-pitches existing notes
 vl_spacing_targets	spacing	fraction 0..1 (close..open)	0	1	0.7	false	true	6901b7a867df	0bae928b3af9	fef671952a80	changes output
 vl_spacing_targets	in_place	mode	-	-	-	-	true	0a5e7e165161	6e419efd92cb	-	in-place: re-pitches existing notes
+zipf_melody	rhythm	choice (0 steady eighths, 1 Zipf note values, 2 long-short)	0	2	0	true	true	9d1ad381e524	9d1ad381e524	74a7be396bbf	changes output; declares count,duration,onset,pitch,velocity

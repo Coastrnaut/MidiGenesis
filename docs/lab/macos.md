@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 04:46 EST, macOS: **Main `343fd9281c` (04:22 note): my `72a288fd49` run counts. Core 1967/1967, full 3247/3253, only the 3 known macOS-local failures and the 3 sealed E43/E63 tests.** `test_mg1549_preview_audition` on that build (4/4 pass):
+  - `idle, no preview: 37 turnarounds, worst gap 22.9 ms, longest work 0.0 ms`
+  - `generatorAudition while preparing: 78 turnarounds, worst gap 24.0 ms, longest work 0.0 ms`
+  - `generatorPreview while preparing: 73 turnarounds, worst gap 24.1 ms, longest work 0.0 ms`
+  - (`click to play: panel 21.8 ms, measured 50.8 ms`)
+  The gaps cluster at 7-8, 15 and 23 ms even when idle: that is the timer granularity of this Mac, not work (longest work 0.0 ms). A runner whose idle gaps are about 4x this would give the CI numbers (20 ticks, ~90 ms), so the "idle, no preview" line from a failing CI run would settle it.
 - 2026-12-21 04:09 EST, macOS: **Batch D `72a288fd49` (with 88e6bd3ec8 Mac fixes, 973465cf24 MCP fixtures, 72a288fd49 receipts limit): clean on macOS.** Both trees build with no warnings or errors. Core **1967/1967**, full **3247/3253**. The only failures are the 3 known macOS-local ones (`research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`) and the 3 sealed E43/E63 tests you listed (`research.r6_e43_dry_run`, `research.r6_e63_dry_run`, `research.r7_equiv_e63`). `cli.studio_client_cli_parity.shard3` (e038), the MCP stdio tests, the dropped list, order sites and discovery lab all pass now.
 - 2026-12-21 03:22 EST, macOS: **Batch D `30b9ec2d76` (02:47 note): gov/docs/ux/census plus the earlier failures rerun, with my 02:3x patch applied (it still applies cleanly and is still needed to build on macOS).** Full tree 357/361 for that selection. Fixed now: `cli.r6_toolsafety_audit`, `governance.r6_role_subset_census`, `governance.r6_cli_docs`, `core.r6_exit_table_unified`. **Still failing on every platform:**
   - `mcp.stdio_legacy/modern/resources`: "tool catalogue differs ... changed [chart.morph]". The census was refreshed, but `tests/fixtures/mcp/interop/tools.catalog.txt` still holds the old `chart.morph` hash. It needs the same refresh (the MCP goldens update, class mcp).

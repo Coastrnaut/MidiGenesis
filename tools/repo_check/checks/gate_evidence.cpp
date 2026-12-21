@@ -67,7 +67,10 @@ const std::vector<Required>& requiredSteps() {
 }
 // Owner decision 96 (2026-12-14): the fast gate's default steps. A manifest with a test-product step is a fast-gate run
 // and needs these three; the Qt-free proof is its configure step's link-closure guard plus the Qt-free tests that
-// test-product runs (cmake/gate.cmake), so it has no core steps.
+// test-product runs (cmake/gate.cmake), so it has no core steps. Its early step test-governance (fail fast, 2026-12-20:
+// the product suite's governance.* tests before test-product) is optional: a run may skip it by naming its steps, and
+// runs recorded before it have none. When present it is a test step like the others (its log is checked and compared
+// with the product list narrowed by its -R pattern).
 const std::vector<Required>& fastRequiredSteps() {
     static const std::vector<Required> r = {
         {"configure", {"configure"}, "cmake --preset windows-msvc"},
@@ -77,8 +80,8 @@ const std::vector<Required>& fastRequiredSteps() {
     return r;
 }
 bool isTestStep(const std::string& n) {
-    return n == "test-release" || n == "test-product" || n == "test-debug" || n == "core-test" ||
-           n == "core-test-release";
+    return n == "test-release" || n == "test-governance" || n == "test-product" || n == "test-debug" ||
+           n == "core-test" || n == "core-test-release";
 }
 
 // MG-1202: a gate run on the Ninja + sccache presets records "preset_family": "windows-msvc-ninja" in its manifest
@@ -836,6 +839,7 @@ struct Fixture {
     std::set<std::string> drop, tamper;
     std::map<std::string, int> exit;
     std::set<std::string> listRel{"a.one", "b.two", "c.three"}, listCore{"core.one", "core.two"};
+    std::set<std::string> listProduct;  // written as a [windows-msvc-product] list when not empty (fast-gate fixtures)
     Value ci;
     void setFile(const std::string& k, const std::string& v) {
         for (auto& [n, b] : files)
@@ -904,11 +908,28 @@ Built buildFixture(const fs::path& root, const Fixture& f) {
     for (const auto& n : f.listRel) lst += n + "\n";
     lst += "[windows-msvc-core-release]\n";
     for (const auto& n : f.listCore) lst += n + "\n";
+    if (!f.listProduct.empty()) {
+        lst += "[windows-msvc-product]\n";
+        for (const auto& n : f.listProduct) lst += n + "\n";
+    }
     py::writeText(root / "list.txt", lst);
     return {root, ev / "manifest.json", root / "list.txt", f.ci};
 }
 
 using Mutation = std::function<void(Fixture&)>;
+
+// Fail fast (2026-12-20): turns the base fixture into a fast-gate run with the early step, configure, build-release,
+// test-governance (governance.* of the product suite) and test-product, against a [windows-msvc-product] list.
+void fastGateFixture(Fixture& c) {
+    const std::vector<std::string> gov = {"governance.one", "governance.two"}, all = {"a.one", "governance.one", "governance.two"};
+    c.files = {{"configure", "ok\n"},
+               {"build-release", "ok\n"},
+               {"test-governance", fixtureLog(gov)},
+               {"test-product", fixtureLog(all)}};
+    c.cmds["test-governance"] = "ctest --preset windows-msvc-product --repeat until-pass:2 -j 24 -R ^governance\\.";
+    c.cmds["test-product"] = "ctest --preset windows-msvc-product --repeat until-pass:2 -j 24";
+    c.listProduct = {all.begin(), all.end()};
+}
 std::vector<std::pair<std::string, Mutation>> plantedCases() {
     const std::vector<std::string> rel = {"a.one", "b.two", "c.three"}, core = {"core.one", "core.two"};
     return {
@@ -926,6 +947,12 @@ std::vector<std::pair<std::string, Mutation>> plantedCases() {
              c.drop.insert("core-configure");
              c.drop.insert("core-build-release");
              c.drop.insert("core-test-release");
+         }},
+        // Fail fast (2026-12-20): the fast gate's test-governance step is compared with the product list narrowed by its
+        // -R pattern; a governance test missing from its log is refused.
+        {"fast gate governance step incomplete", [](Fixture& c) {
+             fastGateFixture(c);
+             c.listProduct.insert("governance.three");
          }},
         {"missing release tests", [](Fixture& c) { c.drop.insert("test-release"); }},
         {"missing configure", [](Fixture& c) { c.drop.insert("configure"); }},
@@ -1050,6 +1077,12 @@ int plantedSelfTest(const std::string& head, std::ostream& os, int& caseCount) {
         os << "self-test: Ninja-family gate refused: " << py::repr(ninja["findings"]) << "\n";
         ++failures;
     }
+    // Fail fast (2026-12-20): a fast-gate run with the early test-governance step is accepted.
+    const Value fast = runFixture(head, fastGateFixture, true, true);
+    if (fast["findings"].size()) {
+        os << "self-test: fast gate with test-governance refused: " << py::repr(fast["findings"]) << "\n";
+        ++failures;
+    }
     const Value bare = runFixture(head, nullptr, false, false);
     if (bare["verdict"].str() != "refused") {
         os << "self-test: verification without a ctest -N list or CI passed\n";
@@ -1100,7 +1133,7 @@ void selfTest(Cases& c, const Context&) {
     std::ostringstream sink;
     int count = 0;
     const int failures = plantedSelfTest(head, sink, count);
-    c.expect("planted-table", failures == 0 && count == 30, "planted table: " + sink.str());
+    c.expect("planted-table", failures == 0 && count == 31, "planted table: " + sink.str());
     // Each planted case refuses with the expected reason text.
     const std::vector<std::pair<std::string, std::string>> needles = {
         {"dirty worktree", "worktree_dirty is True (must be false)"},
@@ -1110,6 +1143,8 @@ void selfTest(Cases& c, const Context&) {
         {"log hash mismatch", "step test-release log SHA-256 differs from the manifest"},
         {"missing core step", "required step core-test missing (one of core-test, core-test-release)"},
         {"fast gate narrowed", "step test-product was narrowed"},
+        {"fast gate governance step incomplete",
+         "test-governance vs ctest -N windows-msvc-product: 1 listed test(s) missing from the log: governance.three"},
         {"core build not core preset", "step core-build did not run '--preset windows-msvc-core-'"},
         {"test not in log (missing)", "1 listed test(s) missing from the log: d.four"},
         {"extra test in log", "1 test(s) in the log but not in ctest -N: c.three"},

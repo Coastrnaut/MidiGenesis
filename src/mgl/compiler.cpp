@@ -510,6 +510,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         out.composition.reset();
         out.sourceMap.entries.clear();
         out.motifOccurrences.clear();
+        out.cadenceEvidence.clear();  // MG-2639
         return out;
     };
 
@@ -582,6 +583,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     const std::vector<CadencePoint> cadences = cadencePoints(doc, harm.spans);  // research mismatch item 14
     // MG-673 (R6-013): per cadence point, the check of every pitched ENGINE cell that plays it (track name, result).
     std::vector<std::vector<std::pair<std::string, CadenceCheck>>> cadenceChecks(cadences.size());
+    std::vector<std::vector<CadenceTrackEvidence>> cadenceTracks(cadences.size());  // MG-2639: the same checks with their notes
     std::map<std::size_t, std::size_t> voicedChords;  // MG-1518: per harmony with VOICING that a chord track plays
     std::size_t total = 0, clipped = 0;
     std::size_t energyRested = 0, energyThinned = 0, energyDoubled = 0;  // MG-3756 ARRANGE ENERGY
@@ -715,7 +717,8 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                 if (!run.fallback->used.empty()) out1.origin = run.fallback->used;
                 ++out.familyCounts.fallback;
                 out.familyCounts.fallbacks.push_back({at.name, sec.name, cellEngine, run.fallback->used, run.fallback->code,
-                                                      familyPick.has_value() || options.engineFamily == gen::EngineFamily::Declared});
+                                                      familyPick.has_value() || options.engineFamily == gen::EngineFamily::Declared,
+                                                      run.fallback->stage});  // MG-2605
             } else if (familyPick || options.engineFamily == gen::EngineFamily::Declared) {
                 ++out.familyCounts.ownEngine;
             }
@@ -782,7 +785,22 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                 CadencePoint local = cp;
                 if (local.prevStart < s0) local.prevStart = -1;  // the previous chord belongs to another section
                 applyCadence(out1.notes, local, at.role, in.low, in.high);
-                if (pitchedRole) cadenceChecks[ci].push_back({at.name, cadenceMet(out1.notes, local, at.role, s1)});  // MG-673
+                if (pitchedRole) {
+                    const CadenceCheck check = cadenceMet(out1.notes, local, at.role, s1);
+                    cadenceChecks[ci].push_back({at.name, check});  // MG-673
+                    CadenceTrackEvidence te;  // MG-2639
+                    te.track = at.name;
+                    te.trackIndex = cell.track;
+                    te.outcome = check == CadenceCheck::Met ? "met" : check == CadenceCheck::Missed ? "missed" : "no_note";
+                    if (const Note* n = cadenceDecidingNote(out1.notes, local, at.role); n && check != CadenceCheck::NoNote) {
+                        te.hasNote = true;
+                        te.pitch = n->pitch;
+                        te.tick = n->start;
+                        te.bar = c.timeMap.tickToBar(n->start).bar + 1;
+                        te.length = n->duration;
+                    }
+                    cadenceTracks[ci].push_back(std::move(te));
+                }
             }
             // MG-760 (R6-200): the boundary-aware melody mode closes the lead's cell after the cadence step (whose
             // check above is unchanged); it reads only the position-in-form cue and the key, and draws no random numbers.
@@ -1291,6 +1309,50 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         sm.push_back(std::move(e));
     }
     if (options.songTheme) out.phraseStructure = labelPhrases(std::move(pendingPhrases));  // MG-1474
+    // MG-2639: the evidence of every cadence point, from the same points and checks as the MG-673 warning.
+    for (std::size_t ci = 0; ci < cadences.size(); ++ci) {
+        const CadencePoint& cp = cadences[ci];
+        CadenceEvidence ev;
+        ev.type = cp.type;
+        ev.harmony = cp.harmony;
+        ev.startTick = cp.start;
+        ev.endTick = cp.end;
+        const int bar0 = c.timeMap.tickToBar(cp.start).bar;
+        ev.bar = bar0 + 1;
+        Tick sectionStart = 0;
+        for (const ArrangementSection& as : a.sections)
+            if (cp.start >= as.startTick && cp.start < as.endTick) {
+                ev.section = as.name;
+                sectionStart = as.startTick;
+                break;
+            }
+        ev.phrase = 0;
+        for (const CadencePoint& other : cadences)
+            if (other.harmony == cp.harmony && other.start >= sectionStart && other.start <= cp.start) ++ev.phrase;
+        KeySignature key = c.key;
+        int from = -1;
+        for (const KeyChange& kc : c.keyChanges)
+            if (kc.bar <= bar0 && kc.bar >= from) {
+                key = kc.key;
+                from = kc.bar;
+            }
+        static const char* const kNames[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+        ev.key = std::string(kNames[((key.tonic % 12) + 12) % 12]) + " " + key.scale;
+        for (const ChordSpan& sp : harm.spans) {
+            if (sp.start == cp.start) ev.arrival = {sp.text, sp.symbol, sp.root};
+            if (cp.prevStart >= sectionStart && sp.start == cp.prevStart) ev.approach = CadenceChordEvidence{sp.text, sp.symbol, sp.root};
+        }
+        ev.targets = cadenceTargets(cp);
+        ev.tracks = std::move(cadenceTracks[ci]);
+        std::stable_sort(ev.tracks.begin(), ev.tracks.end(), [](const CadenceTrackEvidence& x, const CadenceTrackEvidence& y) { return x.trackIndex < y.trackIndex; });
+        bool anyNote = false, missed = false;
+        for (const auto& t : ev.tracks) {
+            anyNote = anyNote || t.outcome != "no_note";
+            missed = missed || t.outcome == "missed";
+        }
+        ev.realised = anyNote && !missed;
+        out.cadenceEvidence.push_back(std::move(ev));
+    }
     out.composition = std::move(c);
     return out;
 }
@@ -1373,6 +1435,54 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
         if (t.follow) lossy(p + "/follow", "follow");
         if (t.variation) lossy(p + "/variation", "variation");
         if (t.density) lossy(p + "/density", "density");
+    }
+    return out;
+}
+
+Json cadenceEvidenceJson(const std::vector<CadenceEvidence>& evidence) {  // MG-2639
+    auto chord = [](const CadenceChordEvidence& ch) {
+        Json j = Json::object();
+        j["text"] = ch.text;
+        j["symbol"] = ch.symbol;
+        j["root"] = Json(ch.root);
+        return j;
+    };
+    Json out = Json::array();
+    for (const auto& e : evidence) {
+        Json j = Json::object();
+        j["type"] = e.type;
+        j["harmony"] = e.harmony;
+        j["section"] = e.section;
+        j["phrase"] = Json(e.phrase);
+        j["bar"] = Json(e.bar);
+        j["start_tick"] = Json(static_cast<std::int64_t>(e.startTick));
+        j["end_tick"] = Json(static_cast<std::int64_t>(e.endTick));
+        j["key"] = e.key;
+        j["approach"] = e.approach ? chord(*e.approach) : Json();
+        j["arrival"] = chord(e.arrival);
+        Json targets = Json::array();
+        for (int t : e.targets) targets.push(Json(t));
+        j["targets"] = targets;
+        j["realised"] = Json(e.realised);
+        Json tracks = Json::array();
+        for (const auto& t : e.tracks) {
+            Json tj = Json::object();
+            tj["track"] = t.track;
+            tj["outcome"] = t.outcome;
+            if (t.hasNote) {
+                Json n = Json::object();
+                n["pitch"] = Json(t.pitch);
+                n["tick"] = Json(static_cast<std::int64_t>(t.tick));
+                n["bar"] = Json(t.bar);
+                n["length"] = Json(static_cast<std::int64_t>(t.length));
+                tj["note"] = n;
+            } else {
+                tj["note"] = Json();
+            }
+            tracks.push(tj);
+        }
+        j["tracks"] = tracks;
+        out.push(j);
     }
     return out;
 }

@@ -14,7 +14,7 @@
 - [X] T005 Post the audit-row request in docs/lab/macos.md
 - [X] T006 Build both macOS trees with warnings as errors
 - [X] T007 Read the whole diff of the feature
-- [ ] T008 Deferred to the owner's final test run: run `core.recipes.differs_from_preset_stated`; until then "written, not run"
+- [x] T008 Deferred to the owner's final test run: run `core.recipes.differs_from_preset_stated`; until then "written, not run" (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 T001 before T002 and T004; T003 independent; T006 after T001-T004; T007 after T006.

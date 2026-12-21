@@ -275,12 +275,12 @@ record the decision to reject a staged proposal (--reason TEXT); the song is unc
 
 ### studio critique run
 
-the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider (a staged critique); diagnostic, not quality; never commits
+the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider or, with --provider local:qwen, on a loopback LM Studio model (consent recorded first; unreachable is refused with exit 7 and never sent elsewhere) (a staged critique); diagnostic, not quality; never commits
 
 - Side effect: write
 - Needs: base revision none
 - Answer fields: `at`, `basis`, `commentary_check`, `content_hash`, `critic`, `findings`, `id`, `main_head`, `main_unchanged`, `provenance`, `recorded`, `report`, `report_hash`, `revision`, `role`, `schema`, `state`, `thresholds`
-- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 10 provider_failure
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent_required, 10 provider_failure
 
 ### studio critique list
 
@@ -504,7 +504,7 @@ headless benchmark of engines, MGL compile, analyze-all, critic, exports and the
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `bars`, `build`, `cells`, `comparable`, `engines`, `failed_stages`, `grid`, `host`, `invocation`, `invocations`, `iterations`, `load`, `outcome`, `output`, `peak_working_set_bytes`, `schema`, `seed`, `summary`, `tracks`, `warmup`, `warnings`
+- Answer fields: `bars`, `build`, `cells`, `comparable`, `edit_latency`, `engines`, `failed_stages`, `grid`, `host`, `invocation`, `invocations`, `iterations`, `large_only`, `load`, `outcome`, `output`, `peak_working_set_bytes`, `schema`, `seed`, `summary`, `tracks`, `warmup`, `warnings`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation, 7 refused
 
 ### studio metrics card
@@ -765,7 +765,7 @@ re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) 
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `build`, `build_match`, `engine_family`, `engine_mode`, `expected`, `file`, `mismatches`, `outcome`, `plan_sha256`, `recorded_build`, `revision`, `seed`, `smf_sha256`, `source`, `tracks`
+- Answer fields: `build`, `build_match`, `engine_family`, `engine_mode`, `expected`, `file`, `mismatches`, `outcome`, `plan_saved_by`, `plan_sha256`, `recorded_build`, `revision`, `seed`, `smf_sha256`, `source`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
 ### studio lab arm
@@ -954,7 +954,7 @@ the studio's AI song flow headless (brief, plan, review, generate, approve) on t
 
 - Side effect: write
 - Needs: consent, budget, base revision none
-- Answer fields: `abandoned`, `attempts`, `brief_file`, `brief_sha256`, `calls`, `draft`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `lane`, `layers`, `outcome`, `output`, `plan`, `plan_output`, `provider`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`
+- Answer fields: `abandoned`, `attempts`, `brief_file`, `brief_sha256`, `calls`, `draft`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `lane`, `layers`, `outcome`, `output`, `plan`, `plan_output`, `plan_prompt`, `provider`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent_required, 9 budget, 10 provider_failure
 
 ### studio song status

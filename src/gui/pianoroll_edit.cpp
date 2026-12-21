@@ -119,13 +119,17 @@ void LayeredRollEditor::adoptShared(const mg::tl::SharedSelection& s) {
 }
 
 void LayeredRollEditor::setLayers(const TrackLayerModel& layers) {
+    const StableId before = layers_.active();
     layers_ = layers;
     refresh();
+    if (layers_.active() != before) emit activeTrackShown(layers_.active());
 }
 
 Status LayeredRollEditor::setActiveTrack(StableId trackId) {
+    const StableId before = layers_.active();
     Status st = layers_.setActive(trackId);
     if (st.ok()) refresh();
+    if (layers_.active() != before) emit activeTrackShown(layers_.active());
     return st;
 }
 

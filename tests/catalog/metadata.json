@@ -8034,7 +8034,25 @@
    "enabled": true,
    "id": "ra_reversible_palindrome",
    "name": "Reversible palindrome",
-   "params": [],
+   "params": [
+    {
+     "control_effects": [
+      "count",
+      "duration",
+      "onset",
+      "pitch",
+      "velocity"
+     ],
+     "default": 0.0,
+     "integer": true,
+     "max": 1.0,
+     "min": 0.0,
+     "name": "exact_retrograde",
+     "opt_in": true,
+     "truncated": false,
+     "unit": "switch (0 bar-order mirror, 1 exact note retrograde)"
+    }
+   ],
    "prefix": "ra",
    "roles": [
     "lead"
@@ -10114,7 +10132,25 @@
    "enabled": true,
    "id": "zipf_melody",
    "name": "Zipf melody",
-   "params": [],
+   "params": [
+    {
+     "control_effects": [
+      "count",
+      "duration",
+      "onset",
+      "pitch",
+      "velocity"
+     ],
+     "default": 0.0,
+     "integer": true,
+     "max": 2.0,
+     "min": 0.0,
+     "name": "rhythm",
+     "opt_in": true,
+     "truncated": false,
+     "unit": "choice (0 steady eighths, 1 Zipf note values, 2 long-short)"
+    }
+   ],
    "prefix": "zipf",
    "roles": [
     "lead"

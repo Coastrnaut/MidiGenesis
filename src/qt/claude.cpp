@@ -101,14 +101,26 @@ QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString
         messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", content}});
     }
     QJsonObject body{{"model", model}, {"max_tokens", req.maxTokens}, {"messages", messages}};
-    if (!req.system.empty()) body["system"] = QString::fromStdString(req.system);
+    // MG-1330: with cachePrefix the stable prefix (system, tools) carries an ephemeral cache breakpoint; without it the
+    // body keeps its earlier bytes.
+    const QJsonObject cacheMark{{"type", "ephemeral"}};
+    if (!req.system.empty()) {
+        if (req.cachePrefix)
+            body["system"] = QJsonArray{QJsonObject{{"type", "text"}, {"text", QString::fromStdString(req.system)}, {"cache_control", cacheMark}}};
+        else
+            body["system"] = QString::fromStdString(req.system);
+    }
     if (!req.tools.empty()) {
         QJsonArray tools;
-        for (const auto& t : req.tools)
-            tools.append(QJsonObject{{"name", QString::fromStdString(t.name)},
-                                     {"description", QString::fromStdString(t.description)},
-                                     {"input_schema", toQJson(t.inputSchema)},
-                                     {"strict", t.strict}});
+        for (std::size_t i = 0; i < req.tools.size(); ++i) {
+            const auto& t = req.tools[i];
+            QJsonObject o{{"name", QString::fromStdString(t.name)},
+                          {"description", QString::fromStdString(t.description)},
+                          {"input_schema", toQJson(t.inputSchema)},
+                          {"strict", t.strict}};
+            if (req.cachePrefix && i + 1 == req.tools.size()) o["cache_control"] = cacheMark;
+            tools.append(o);
+        }
         body["tools"] = tools;
     }
     QJsonObject outputConfig;
@@ -315,8 +327,10 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     // FR-008: whatever a server echoes back, the key never leaves this function inside a failure or request id.
     const std::string secret = key->trimmed().toStdString();
     key.reset();
-    auto scrub = [&secret, &afterKeyRead](StructuredResponse r) {
+    bool handedOver = false;
+    auto scrub = [&secret, &afterKeyRead, &handedOver, this](StructuredResponse r) {
         r = afterKeyRead(std::move(r));  // MG-1356: every result after the key read carries the lookup time
+        r.sentEffort = handedOver ? cfg_.effort.toStdString() : std::string();  // MG-2620
         auto wipe = [&secret](std::string& s) {  // MG-169: explicit key plus key-like tokens and auth header forms
             s = redactSecrets(QString::fromStdString(s), {QString::fromStdString(secret)}).toStdString();
         };
@@ -333,6 +347,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         }
     const auto res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
+    handedOver = true;  // MG-2620: from here every result reports the effort the body carried
     std::string headerRequestId;
     if (auto it = res.headers.find("request-id"); it != res.headers.end()) headerRequestId = it->second.toStdString();
     if (cfg_.stream && res.status >= 200 && res.status < 300 && (streamBroken || accumulator.complete())) {

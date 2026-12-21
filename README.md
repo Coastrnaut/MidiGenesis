@@ -77,7 +77,7 @@ five-minute progressive trance track, check the MIDI file, export the project as
 the saved settings rebuild exactly the same MIDI. Lines with `...` are shortened output. The documentation checker
 runs these commands against every build, so the output shown is what you should see:
 
-```console mg-verify
+```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out song.mid --project song.mgproj
 wrote song.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
 $ midigenesis validate song.mid
