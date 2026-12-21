@@ -714,11 +714,11 @@ void TestFsdSameCall::recordToolSelections() {
     QCOMPARE(notes.calls(), 7);
     QVERIFY(notes.originsOf({note(5, 65)}, true).toolSelection == std::vector<std::size_t>{0});
     QVERIFY(!notes.originsOf({}, false).allToolCallsSeen);
-    const auto origins = notes.originsOf({note(0, 60), note(1, 61), note(2, 62), note(3, 63), note(4, 64), note(1, 60)}, true);  // the last: a changed generator note
-    QVERIFY(origins.generator == (std::vector<std::size_t>{0, 1}));
-    QVERIFY(origins.toolSelection == (std::vector<std::size_t>{2}));
-    QVERIFY(origins.answer == (std::vector<std::size_t>{3, 4, 5}));
-    QVERIFY(origins.generatorTools == std::vector<std::string>{"generator_melody"} && origins.selectionTools == std::vector<std::string>{"melody_vary"});
+    const auto told = notes.originsOf({note(0, 60), note(1, 61), note(2, 62), note(3, 63), note(4, 64), note(1, 60)}, true);  // the last: a changed generator note
+    QVERIFY(told.generator == (std::vector<std::size_t>{0, 1}));
+    QVERIFY(told.toolSelection == (std::vector<std::size_t>{2}));
+    QVERIFY(told.answer == (std::vector<std::size_t>{3, 4, 5}));
+    QVERIFY(told.generatorTools == std::vector<std::string>{"generator_melody"} && told.selectionTools == std::vector<std::string>{"melody_vary"});
 
     // a scripted model that runs the real generator, reads the lead's notes and adds one note of its own
     const auto leadNotes = [&](int fromBar) {
