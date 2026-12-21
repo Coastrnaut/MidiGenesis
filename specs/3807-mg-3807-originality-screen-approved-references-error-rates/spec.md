@@ -9,6 +9,23 @@
 **Input**: MG-3807, the rest of MG-2633 (AC-3, AC-5 and AC-6 there), on top of MG-669. "Error rates come from planted
 synthetic pairs only."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each question was answered with the recommended default, recorded as a reversible agent decision.
+
+- Q: Is an unapproved reference skipped or is the run refused? → A: The run is refused, as before. A skipped reference
+  would leave a "clear" that looks complete.
+- Q: What counts as a copy in the planted pairs? → A: The song was built from a passage of the reference with at least 8
+  notes and 8 beats, at any transposition, in any voice or track, with any rhythm, with at most a quarter of the notes
+  changed or added. Anything else is no copy, also a shared figure below that size.
+- Q: Which decision of the detector is measured? → A: The outcome of the whole report (hit or clear) at the default
+  threshold, once per mode, one reference per pair.
+- Q: Are the rates measured during each run? → A: No. The counts are published with the detector version and a test
+  measures them again; a screen stays quick.
+- Q: How many pairs? → A: 20 of each kind: 8 kinds with a copy (160 pairs) and 5 kinds without (100 pairs).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Only approved references, each with its version (Priority: P1)
@@ -90,7 +107,9 @@ version ran and how often it erred when measured.
   tool and in the exported file.
 - **FR-008**: The published counts MUST equal a new measurement on the same pairs; a difference MUST fail a test.
 - **FR-009**: The pairs MUST be synthetic, made for this measurement, and the same on every run. They MUST include kinds
-  of copies that the screen is known to miss.
+  of copies that the screen is known to miss. Copies: exact, transposed, changed notes, other rhythm, inner voice, spread
+  over two tracks, one short passage in a long song, added notes. No copies: unrelated, same scale, same rhythm, a shared
+  passage below the minimum, a shared common figure. There MUST be 20 of each kind.
 - **FR-010**: Hits, overlaps and outcomes MUST NOT change.
 
 ### Key Entities
