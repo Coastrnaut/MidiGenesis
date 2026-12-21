@@ -658,6 +658,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0182.ac02_window_guard COMMAND mg_studio_tests test_pad_bass_guard_window switchRepairsAndSays)
     set_tests_properties(backlog.cap_0182.ac02_window_guard PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3837: Alt and a menu letter open the menu on every page and with every dock; a field without its letter stays usable.
+    add_test(NAME gui.menu_letters_free COMMAND mg_studio_tests test_menu_letters_free)
+    set_tests_properties(gui.menu_letters_free PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1707 (CAP-0253 AC-1): the guide lists the studio words with the glossary wording; main label tooltips begin with it.
     add_test(NAME backlog.cap_0253.ac01_tooltips_match_glossary COMMAND mg_studio_tests test_glossary_tooltips tooltipsMatchGlossary)
     set_tests_properties(backlog.cap_0253.ac01_tooltips_match_glossary PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

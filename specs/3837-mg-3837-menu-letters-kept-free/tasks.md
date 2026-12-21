@@ -16,7 +16,7 @@
 
 - [ ] T003 [US1] Press every menu letter on every page and with every dock shown; name the control that has the letter when a menu stays shut, in `tests/gui/test_menu_letters_free.cpp`
 - [ ] T004 [US1] Run the rule when a control of the window or a dock is first shown and before a menu letter is looked up, not for dialogs, in `src/gui/focus_traversal.cpp` (FR-001, FR-004, FR-005)
-- [ ] T005 [US1] Alt+D instead of Alt+G in `src/gui/candidate_browser_panel.cpp`, `tests/gui/test_candidate_browser_panel.cpp`, `resources/ux/ia-catalogue.json` and the generated panel lists (FR-006)
+- [ ] T005 [US1] Alt+D instead of Alt+G in `src/gui/candidate_browser_panel.cpp`, `tests/gui/test_candidate_browser_panel.cpp` (FR-006; the information architecture lists name Alt+G for the Generate menu only, so they stay)
 
 ## Phase 4: User Story 2 - the fields stay usable (P1)
 

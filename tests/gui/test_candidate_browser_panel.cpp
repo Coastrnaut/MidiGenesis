@@ -187,7 +187,7 @@ private slots:
     }
 
     // MG-1456 (CAP-0135) gui.candidate_browser.empty_starts_generation: with no stored candidates the panel offers
-    // "Generate candidates for the selection"; Alt+G asks for exactly the current selection (the whole song without
+    // "Generate candidates for the selection"; Alt+D asks for exactly the current selection (the whole song without
     // one); once a candidate is stored the action is not offered.
     void emptyStartsGeneration() {
         ws::MemoryWorkspaceStore store;
@@ -208,7 +208,7 @@ private slots:
         QVERIFY(panel.statusText().contains("the whole song"));
         QSignalSpy spy(&panel, &CandidateBrowserPanel::generationRequested);
         const std::size_t before = store.read().value()->events(100000).value().size();
-        QTest::keyClick(panel.findChild<QTableWidget*>("candidateBrowserTable"), Qt::Key_G, Qt::AltModifier);
+        QTest::keyClick(panel.findChild<QTableWidget*>("candidateBrowserTable"), Qt::Key_D, Qt::AltModifier);
         QCOMPARE(spy.count(), 1);
         QVERIFY(spy.at(0).at(0).toStringList().isEmpty());
         QCOMPARE(spy.at(0).at(1).toInt(), 0);

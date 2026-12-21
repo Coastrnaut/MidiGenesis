@@ -38,7 +38,7 @@ before the key is looked up, so later texts are covered. The candidate browser's
 - `src/gui/focus_traversal.h`, `src/gui/focus_traversal.cpp`: the rule
 - `src/gui/candidate_browser_panel.cpp`: Alt+D
 - `tests/gui/test_menu_letters_free.cpp`, `tests/qt/CMakeLists.txt`: the test
-- `tests/gui/test_candidate_browser_panel.cpp`, `resources/ux/ia-catalogue.json` and the generated panel lists: the new key
+- `tests/gui/test_candidate_browser_panel.cpp`: the new key
 
 **Structure Decision**: extend the existing window-wide helper; no new class.
 
