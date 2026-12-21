@@ -1,1 +1,1 @@
-Next: speckit-plan.
+Next: speckit-checklist, tasks, analyze.
