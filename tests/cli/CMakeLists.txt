@@ -1260,7 +1260,11 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
                 "-DFIXITS=${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_repair_offline"
                 -P "${_mgl751}/mgl_repair.cmake")
+    add_test(NAME cli.studio_mgl_repair_counterexamples  # MG-2708
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis_ws>" "-DPLAN=${MG_FIXTURE_DIR}/mgl/cli/fix_preview.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mgl_repair_counterexamples" -P "${PROJECT_SOURCE_DIR}/tests/mgl/repair_counterexamples_cli.cmake")
     set_tests_properties(cli.r6_mgl_grammar cli.r6_mgl_diagnostics_explain cli.r6_mgl_fuzz_modes cli.r6_mgl_repair_offline
+                         cli.studio_mgl_repair_counterexamples
         PROPERTIES TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 if(TARGET midigenesis_mcp)

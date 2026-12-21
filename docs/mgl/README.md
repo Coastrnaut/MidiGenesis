@@ -82,10 +82,13 @@ midigenesis_ws studio mgl diagnostics --explain CODE --json       # one code's e
 midigenesis_ws studio mgl fuzz --mode grammar|uniform|bytes ...   # grammar campaign or the byte fuzzer
 midigenesis_ws studio mgl roundtrip --mgl FILE --json             # the five round-trip properties
 midigenesis_ws studio mgl validate --mgl FILE [--fixes] --json    # diagnostics, with machine-applicable fixes
-midigenesis_ws studio mgl repair --provider mock --info code|locator|hint|fix --mgl FILE --json
+midigenesis_ws studio mgl repair --provider mock --info code|locator|hint|fix [--counterexamples] --mgl FILE --json
 ```
 
-`mgl repair` runs one offline repair turn on the mock provider only; any other provider is refused. The MCP server
+`mgl repair` runs one offline repair turn on the mock provider only; any other provider is refused. With `--counterexamples` it also
+sends every problem with its type (the stage of the check), whether it is hard (an error) or soft (a warning or lint finding), its
+statement, what was found and what is required, and it lists the statements to keep. The result then names the kept statements that
+the repair changed. The song planner has the same block as an option that is off; whether it helps a model is not measured. The MCP server
 offers the read-only tool `mgl.grammar` (clients see `mgl_grammar`): the grammar JSON, or the registry entry of one code.
 
 ## Where MGL is used
@@ -133,7 +136,15 @@ midigenesis mgl schema|examples|coverage [--out FILE]
 midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
 midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
 midigenesis mgl grammar [--json | --schema] [--out FILE]
+midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj] [--seed N] [--json]
 ```
+
+`mgl fix-preview` (MG-2708) shows what an offered fix would do and writes nothing: the changed lines, the metre, whether locked music
+stays, the notes before and after, and the problems that are left. `N` counts the problems as `mgl validate` lists them; without it
+the first problem with a fix is taken. The notes before come from the song given with `--base`, else from the plan when it can be
+played. `--bars 3..4` lists only the notes of these bars and counts the changes outside them. Exit 0 means safe to apply. Exit 5
+means that no fix is offered or that it is not safe: the problem stays, an error appears that was not reported before, the metre
+changes, or locked music changes. "Preview fix" in the plan editor shows the same text over the open song.
 
 `mgl grammar` (MG-724) prints the complete generated MGL 1 text grammar: ISO 14977 EBNF by default, the JSON grammar
 (`midigenesis.mgl.grammar.v1`) with `--json` and its JSON Schema with `--schema`. The committed copies are

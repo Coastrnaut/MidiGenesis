@@ -2315,7 +2315,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `aliases [--resolve TEXT]` | Prompt words that select a preset; the last line is the total |
 | `strategies ...`, `preview ID ...` | Browse and try generator strategies ([below](#generator-strategies)) |
 | `pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]` | Runs a generator pipeline |
-| `mgl validate\|format\|compile\|inspect\|revision\|patch\|decompile\|registers ...` | MGL tools; run `midigenesis mgl` for their usage ([MGL](../mgl/README.md)) |
+| `mgl validate\|format\|compile\|inspect\|revision\|patch\|decompile\|registers\|fix-preview ...` | MGL tools; run `midigenesis mgl` for their usage ([MGL](../mgl/README.md)) |
 | `judge flip ...` | Run `midigenesis judge` for its usage |
 | `listen package\|rank ...` | Blind A/B listening loop; run `midigenesis listen` for its usage |
 | `adherence ...` | Checks a piece against a brief ([below](#adherence)) |
@@ -3263,7 +3263,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio mgl fuzz` | grammar-coverage, uniform or byte fuzzing (--mode, --seed, --cases 1..5000; bytes on --mgl FILE, as legacy mgl fuzz) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-mgl-fuzz) |
 | `studio mgl roundtrip` | the five formatter round-trip properties P1..P5 of --mgl FILE (outcome holds/fails) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-mgl-roundtrip) |
 | `studio mgl validate` | validation diagnostics of --mgl FILE; --fixes adds the machine-applicable fixes (errors exit 4 or 5) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-mgl-validate) |
-| `studio mgl repair` | one offline repair turn on --mgl FILE at --info code, locator, hint or fix on the mock provider (any other provider exits 7) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-mgl-repair) |
+| `studio mgl repair` | one offline repair turn on --mgl FILE at --info code, locator, hint or fix on the mock provider (any other provider exits 7); --counterexamples adds typed counterexamples and the statements to keep | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-mgl-repair) |
 | `studio run` | run a JSON-lines script of studio requests (--script FILE --transcript FILE); --atomic: on a draft branch, one commit to --branch only when every line succeeds | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-run) |
 | `studio replay` | re-execute a script transcript (--transcript FILE) from its recorded start with its recorded --seed and --clock and report per-line identity (exit code, result hash, content hash); writes nothing | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-replay) |
 | `studio song create` | the studio's AI song flow headless (brief, plan, review, generate, approve) on the draft branch song-<brief sha12>; offline by default, --provider mock:/replay: through consent and budget, --approve for step 5 | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-create) |

@@ -72,6 +72,7 @@ std::vector<PlanStatement> planStatements(std::string_view plan) {
         const auto last = s.text.find_last_not_of(kSpace);
         s.text.resize(last == std::string::npos ? 0 : last + 1);
         s.end = s.start + s.text.size();
+        std::erase(s.text, '\r');  // so that the same words compare equal with either line ending
     }
     return out;
 }
