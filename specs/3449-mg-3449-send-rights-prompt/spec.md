@@ -12,6 +12,23 @@ confirms they may send it; the confirmation is recorded with the request and is 
 refusing stops the send with no outbound connection; a mock-provider test fails if imported material is sent without the
 confirmation." Owner decision 2026-12-12 ~13:03 EST (RP-743 A), started under owner decision 323.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: Which part writes the confirmation record, the panel that asks or the route that sends? → A: The route that sends
+  writes it, in its own per-song record folder, immediately before the provider call; the panel only asks and puts the
+  answer on the request. The model-provider adapter (tests, local model) keeps no record folder: it checks the
+  confirmation and writes nothing.
+- Q: Is the person asked before or after the cloud consent question when both are needed? → A: Before: the panel asks
+  the rights question when Send is pressed, before the route runs; the route then asks its own cloud consent question as
+  today. A No to either ends the send with nothing sent; the two answers are recorded apart.
+- Q: Does a Yes cover later sends of the same song? → A: No. A Yes covers one request (its text hash); every send of
+  imported material asks again.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Confirm before an imported song is sent (Priority: P1)
@@ -31,11 +48,11 @@ request's text hash, the song's score hash, the origin and the statement version
 
 **Acceptance Scenarios**:
 
-1. **Given** an imported song and a connected AI route whose cloud consent is already given, **When** the person sends
-   an Ask, Section edit or Global change request, **Then** the rights question is shown before the send, separately from
-   the cloud consent question.
-2. **Given** the rights question is shown, **When** the person answers Yes, **Then** exactly one send happens and one
-   confirmation record is written, before the send, beside that route's call records.
+1. **Given** an imported song and a connected AI route, **When** the person presses Send on an Ask, Section edit or
+   Global change request, **Then** the rights question is shown before anything is sent, separately from the route's
+   cloud consent question.
+2. **Given** the rights question is shown and cloud consent is given, **When** the person answers Yes, **Then** exactly
+   one send happens and one confirmation record is written, before the send, beside that route's call records.
 3. **Given** a song made in MidiGenesis (no import source), **When** the person sends any verb, **Then** no rights
    question is shown, no confirmation record is written, and the request text and call records are byte-identical to
    those written before this feature.
@@ -92,7 +109,8 @@ fail.
   `send.rights_record_failed` and nothing is sent.
 - The route is stopped or busy: the existing refusals come first; the rights question is not shown for a send that
   cannot happen.
-- The cloud consent question is declined: the rights question is not shown; nothing is sent.
+- The rights question is answered Yes but the route's cloud consent question is then declined: nothing is sent and no
+  confirmation record is written (the route writes it only immediately before the provider call).
 
 ## Requirements *(mandatory)*
 
@@ -107,8 +125,8 @@ fail.
   imported. Its default answer is No; closing it counts as No.
 - **FR-003**: The rights question MUST be separate from the cloud consent question: answering one never answers the
   other, and the consent record is unchanged by it.
-- **FR-004**: On Yes, the system MUST write one confirmation record (schema `mg.send_rights/1`) before the send, in the
-  same per-song folder as the route's call records, holding: the request text sha256, the song's score hash, the origin
+- **FR-004**: On Yes, the route that sends MUST write one confirmation record (schema `mg.send_rights/1`) immediately
+  before the provider call, in the same per-song folder as the route's call records, holding: the request text sha256, the song's score hash, the origin
   (`smf-import` or `song-text-import`), the statement version, the route label and the time. It holds no song notes, no
   request text and no key.
 - **FR-005**: On No, the send MUST be refused with `send.rights_declined`; no provider call and no call record happen.
