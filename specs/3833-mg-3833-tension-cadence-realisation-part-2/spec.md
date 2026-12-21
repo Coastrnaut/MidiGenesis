@@ -11,6 +11,18 @@
 A **direction** is a statement of a plan that is meant to shape the notes: ENERGY, ENERGY ... TO, TENSION, VELOCITY, bar levels, ENDING,
 DENSITY, VARIATION, PARAM, CC, FOLLOW, DEVELOPMENT, VOICING, CADENCE and ARRANGE ENERGY.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Do new warnings appear when a plan is compiled? → A: No. The report is asked for by its own command; the messages of compiling stay as they are.
+- Q: Is `ENERGY 0.2 TO 0.9` one direction or two? → A: Two places: the start value (removed together with its ramp) and the ramp end (removed alone). The same holds for VELOCITY.
+- Q: When does a heard chord count as the chord of the plan? → A: When it has the same root and one of the two chords holds all notes of the other (C and C7, D5 and Dm).
+- Q: Do the new sound rules become the default? → A: No. They are chosen by number; another default is the owner's choice, because stored and seeded songs must not change.
+- Q: Which report is given when a plan without a direction does not compile? → A: The direction is listed as "not measured" with the error; the report goes on.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which directions change the song (Priority: P1)
@@ -63,6 +75,7 @@ A musician wants a quiet, tense bridge: TENSION goes up, the loudness that ENERG
 ### Edge Cases
 
 - A plan that does not compile: the report gives the errors of the compile and nothing else.
+- A plan that does not compile without one direction: that direction is listed as not measured, with the reason.
 - A direction at its neutral value (ENERGY 0.5, TENSION 0.5): no effect, with the word "neutral".
 - A direction that is already named by a warning of the compile: the report repeats that warning's reason instead of a second one.
 - A song without pitched notes at the cadence: not realised.
@@ -80,7 +93,7 @@ A musician wants a quiet, tense bridge: TENSION goes up, the loudness that ENERG
 - **FR-003**: A direction whose removal changes nothing MUST be reported as a warning with the existing code for directions without effect and MUST name the direction and the reason if one is known.
 - **FR-004**: For each kind of direction the report MUST know what it is meant to change and MUST say whether that changed.
 - **FR-005**: For a ramp the report MUST give measured and planned energy at the first and last onset.
-- **FR-006**: For each cadence point the report MUST name the chords read from the notes, state whether each is the chord of the plan, and say "not realised" when the arrival chord is not heard.
+- **FR-006**: For each cadence point the report MUST name the chords read from the notes, state whether each is the chord of the plan (same root, and one of the two holds all notes of the other), and say "not realised" when the arrival chord is not heard.
 - **FR-007**: With sound rules 3, TENSION MUST leave the loudness alone in a section that has an ENERGY. Everything else MUST be as under rules 2, and rules 2 MUST stay the default.
 - **FR-008**: A song in which rules 3 changed a note MUST carry the mark "3", and repeating a stored song MUST use the rules of its mark.
 - **FR-009**: The report MUST be available as a command for a plan, as text and as data. It MUST NOT change files, use the network or change any output of compiling.
