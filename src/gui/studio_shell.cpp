@@ -985,6 +985,19 @@ void StudioShell::buildShellDocks() {
                            // MG-1414: the album panel (studio album commands on the open song workspace).
                            shellDock(w_, new AlbumPanel(w_->document(), QString(), w_), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
+    // MG-2967: an occurrence chosen in the motif lane becomes the active track and the shared range (view state only).
+    if (auto* motifs = w_->findChild<MotifLanePanel*>()) {
+        connect(motifs, &MotifLanePanel::occurrenceActivated, this, [this](quint64 track, qint64 begin, qint64 end) {
+            const Composition& song = w_->document()->comp();
+            auto timeline = tl::Timeline::build(song);
+            if (!timeline) return;
+            auto range = tl::selectTicks(timeline.value(), song, Tick(begin), Tick(end), {StableId(track)});
+            if (!range) return;
+            if (rollEditor_) (void)rollEditor_->setActiveTrack(StableId(track));
+            (void)selection_.selectTrack(StableId(track));
+            (void)selection_.setRange(std::move(range.value()));
+        });
+    }
     // MG-1679: the Energy curve panel's "Request generation" opens the Energy candidate box (offline candidate).
     if (auto* energy = w_->findChild<EnergyCurvePanel*>()) {
         QObject::connect(energy, &EnergyCurvePanel::generationRequested, w_, [this](const arrange::EnergyGenerationRequest& r) {

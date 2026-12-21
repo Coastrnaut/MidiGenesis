@@ -938,10 +938,12 @@ Tested by `test_track_manager_panel` and `core.track_ops`.
 #### Harmony, motif and energy lanes
 
 **View > Panels > Harmony lane** adds, changes, moves, resizes or deletes chords and sets the key, with Preview before
-Commit; locked chords stay as they are. **View > Panels > Motif lane** shows where each motif appears. **View >
-Panels > Energy curve** sets a target energy per section and can prepare a generation request for that section.
+Commit; locked chords stay as they are. **View > Panels > Motif lane** shows where each motif appears.
+Choosing an occurrence makes its track active and marks its time range on the timeline. **View > Panels > Energy
+curve** sets a target energy per section and can prepare a generation request for that section.
 
-Tested by `test_harmony_lane_panel`, `test_motif_lane_panel` and `test_energy_curve_panel`.
+Tested by `test_harmony_lane_panel`, `test_motif_lane_panel`, `test_energy_curve_panel` and
+`gui.arrangement_additions`.
 
 ### Versions and branches
 
