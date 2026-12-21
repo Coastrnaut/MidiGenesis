@@ -13,6 +13,17 @@ different configured models show different provenance when compared.
 Words used here: the **served** model is the one the provider says answered. The **pinned** model is the one the person
 or the run asked for by its exact name. They can differ, for example when a provider answers with a newer version.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Answered with documented defaults, as the runbook allows for reversible choices.
+
+- Q: The session audit writes the requested name when an answer names no model. How is that told apart from a served one? → A: Such a record says that the model was not reported, and the table of calls carries that mark on. All other records stay as they are.
+- Q: What does an entry of a call without an answer carry? → A: Its pinned name and the failure code. The served name is empty in the cell and direct call records; the audit keeps its rule of writing the requested name beside the failure.
+- Q: Which name is the pinned one in a factory cell or a direct call? → A: The exact model name of the arm or route settings, because those runs refuse anything that is not an exact name.
+- Q: Does the table of calls count calls of one served model apart when their pinned models differ? → A: Yes. Two pinned models are two configurations.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The studio says which model answered and which was asked for (Priority: P1)
@@ -84,8 +95,9 @@ draft, also when the provider answered both with the same model.
 
 - No model was pinned (the newest or the best available one was used): the pinned name is empty in the audit, and its
   selection field says why. The studio text then names the requested model as "requested", not as "pinned".
-- A call that got no answer: nothing was served. The entry has the pinned name and the failure, and no served name is
-  invented.
+- A call that got no answer: nothing was served. The entry has the pinned name and the failure code. The served name is
+  empty in the cell and direct call records. The audit and its table keep the requested name beside the failure code.
+- An answer that names no model: the audit record and the table of calls say that the model was not reported.
 - Offline, mock and replay: they use the names of their scripts and are marked as mock or replay as before.
 
 ## Requirements *(mandatory)*
@@ -98,6 +110,8 @@ draft, also when the provider answered both with the same model.
   served.
 - **FR-003**: Each entry about a call in the table of calls, the factory cell record and the direct call record MUST carry
   the served and the pinned model. The session audit and the factory run record already do and MUST keep doing so.
+- **FR-008**: An answer that names no model MUST be marked as not reported in the session audit and in the table of calls.
+- **FR-009**: The table of calls MUST total calls with different pinned models separately.
 - **FR-004**: One check MUST read an output and report every entry that names one of the two without the other. It MUST
   name the output and the entry.
 - **FR-005**: A draft MUST keep the pinned model beside the served one when they differ, and a comparison MUST show both.
