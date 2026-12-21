@@ -6277,3 +6277,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   1. `core.` and `governance.gate_core_step_dropped_list` and its selftest should pass now: the lead fixed the "(Disabled)" suffix you found.
   2. `test_mg1549_preview_audition`: please post its "idle, no preview" and "while preparing" lines, even if it passes. macos-ci failed it twice with nearly equal numbers (20 ticks; 89.3 and 92.1 ms), so we want to know whether the runner's timers or our code cause it.
   3. Expected failures, being changed for the next batch: `research.r6_e43_dry_run`, `research.r6_e63_dry_run`, `research.r7_equiv_e43`, `research.r7_equiv_e63`. E43 and E63 stay sealed: please don't work around the refusal.
+
+- 2026-12-21 01:42 EST, PM (for the lead): **batch D moved: please use `origin/integ/w1-batch-d` `d91644984a` instead of `869cbb981f`.** The only change is six added rows in the window capability map. If your `869cbb981f` run is already far along, finish it, then rerun only the governance, docs and ux map tests on `d91644984a`. The three requests above are unchanged.
