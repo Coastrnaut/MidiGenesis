@@ -49,6 +49,13 @@ Resolved autonomously (owner rule: routine reversible decisions use documented d
   is byte-identical before and after linting; linting the same plan twice gives equal reports; linting a list of plans in
   forward and reverse order gives the same report per plan; the check runs in the Qt-free core build with no file or
   network access during linting. Whether every caller lints before compiling ("universal caller ordering") is out of scope.
+- Q: Which sections get a text line, and is the "after" breakdown always printed? → A: Every section of the before
+  composition gets one `section` line (also with 0 notes), in song order; the after lines are printed only when the
+  planner changed the layout (otherwise after equals before and the JSON repeats it). Each line lists at most the 3 pairs
+  with the most colliding notes; the JSON lists every pair (bounded by 64 per section).
+- Q: How does the strict MCP output schema of `mgl.registers` change? → A: It gains the optional properties
+  `sectionsBefore`, `sectionsAfter`, `outsideSectionsBefore` and `outsideSectionsAfter` (not added to `required`, so an
+  error result keeps its shape); every existing property is unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -119,9 +126,11 @@ Already delivered by MG-625: a model's rejected plan gets a repair turn that car
 - **FR-002**: A note collides under exactly the definition of the song total (overlap in time with a note of another pitched
   track within 2 semitones, each note at most once), so the per-section colliding notes plus `outsideSections` equal the
   song's colliding notes of that composition.
-- **FR-003**: The text output of `midigenesis mgl registers` MUST print one line per section with colliding notes or notes,
-  marked before/after, ahead of the summary line; the JSON output (CLI and MCP `mgl.registers`) MUST carry
-  `sectionsBefore` and `sectionsAfter`.
+- **FR-003**: The text output of `midigenesis mgl registers` MUST print one `section` line per section of the current
+  plan (and, when the layout changed, one `section after` line per section of the chosen layout) ahead of the summary line,
+  each with notes, colliding notes, rate and at most 3 colliding pairs; the JSON output (CLI and MCP `mgl.registers`) MUST carry
+  `sectionsBefore`, `sectionsAfter`, `outsideSectionsBefore` and `outsideSectionsAfter` (the MCP output schema lists them
+  as optional properties; pairs bounded at 64 per section).
 - **FR-004**: The rates, chosen layout, proposed text, track report, overlap flags and every pre-existing JSON field MUST be
   unchanged; arrangement.register_collisions and every metric are unchanged.
 - **FR-005**: The breakdown MUST be computed in the Qt-free core with no file or network access, deterministically.
