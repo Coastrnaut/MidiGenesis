@@ -34,7 +34,7 @@ Every test runs dry_run or mock through the transport spy; no task makes a paid 
 ## Phase 7: Polish
 
 - [ ] T011 Register the seven tests in tests/evidence/CMakeLists.txt; run `evolution.scoped_request`, `evidence.r8_kit_.*`, `evidence.kit_.*` and `governance.(interface_index|r6_test_honesty)` through the test token; bench goldens unchanged (FR-011, SC-004)
-- [ ] T012 Write the slice layout and the T_S and T_W hashes into quickstart.md Evidence (FR-012), tick MG-1109's open tasks with a pointer to MG-3842 in an amendment note only if allowed (MG-1109 is gated: leave its tasks.md unchanged and name MG-3842 in the hand-back)
+- [ ] T012 Write the slice layout and the T_S and T_W hashes into quickstart.md Evidence (FR-012), tick MG-1109's open tasks T001-T002 kit part, T010-T021 and T023 in specs/1109-mg-1109-scoped-paid-request-builder/tasks.md with a pointer to MG-3842 (MG-1109 is pending, not gated)
 
 ## Dependencies
 
