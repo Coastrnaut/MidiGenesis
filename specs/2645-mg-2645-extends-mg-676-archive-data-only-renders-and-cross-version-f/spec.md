@@ -67,7 +67,7 @@ A person gets a clear reason: this file inside the archive was changed, or this 
 
 **Acceptance Scenarios**:
 
-1. **Given** an archive in which any one file was replaced, **When** it is checked or restored, **Then** the refusal names
+1. **Given** an archive in which any one file that its list of contents names was replaced, **When** it is checked or restored, **Then** the refusal names
    that file, and no take is reported as good.
 2. **Given** an archive of a later version, **When** it is checked or restored, **Then** the refusal names its version and
    the version this program reads, and says a newer program is needed.
@@ -116,6 +116,7 @@ versions with a kept plan again.
 
 ### Edge Cases
 
+- The list of contents itself was changed: refused as damaged, without a file name, unless the change is one of a count (story 3).
 - An archive without plain files (made with them switched off, or older) is checked without the third story; the report
   says that no take can be read without this program.
 - More branches than the archive renders: every take without plain files is listed as such.
@@ -160,7 +161,7 @@ versions with a kept plan again.
 ### Measurable Outcomes
 
 - **SC-001**: 100% of the takes and versions of the two archives in the repository are compared and agree.
-- **SC-002**: Replacing any one of the files in an archive, each in turn, is refused with that file's name in 100% of cases.
+- **SC-002**: Replacing any one of the files named in the list of contents, each in turn, is refused with that file's name in 100% of cases.
 - **SC-003**: Each of the three kinds of too new version is refused with both version numbers.
 - **SC-004**: Every count of the loss list equals the count of a reader that shares no code with the program; a changed
   count and a changed note are both reported.
