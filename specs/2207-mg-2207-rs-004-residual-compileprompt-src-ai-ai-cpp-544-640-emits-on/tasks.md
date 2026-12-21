@@ -8,7 +8,7 @@
 
 ## Phase 2: Tests first (FR-009)
 
-- [ ] T002 [US1] Add modes `unsupported` and `unsupported-planted` to tests/core_standalone/prompt_key_check.cpp: a fixed prompt list with expected words (unsupported words, none, repeats in other case, genre phrase words, combined words "120 bpm"/"E minor", substring reads "darkness"), the exact notice text, the empty notice, the 2,000-word limit, and the plan/key/tempo notes equal to the plan without the feature path; the planted mode replaces the notice with "" and must fail
+- [ ] T002 [US1] Add modes `unsupported` and `unsupported-planted` to tests/core_standalone/prompt_key_check.cpp: a fixed prompt list with expected words (unsupported words, none, repeats in other case, genre phrase words, combined words "120 bpm"/"E minor", substring reads "darkness"), the exact notice text, the empty notice, the 2,000-word limit, and the plan/key/tempo notes equal to the plan without the feature path; the same mode also runs the cases against the planted fault (notice replaced by "") and fails unless the planted run fails on every case with words; `unsupported-planted` runs only the planted side
 - [ ] T003 [US1] Register backlog.cap_0566.ac01_name_unsupported_prompt_words in tests/adherence.cmake (`mg_core_tests prompt_key_check unsupported`, PASS_REGULAR_EXPRESSION "prompt_key_check: OK")
 
 ## Phase 3: User Story 1 - the notice beside the plan (P1)

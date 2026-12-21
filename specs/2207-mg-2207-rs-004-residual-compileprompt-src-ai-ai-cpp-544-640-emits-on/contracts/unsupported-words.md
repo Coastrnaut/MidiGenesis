@@ -14,5 +14,6 @@
 
 ## Test
 - `backlog.cap_0566.ac01_name_unsupported_prompt_words`: `mg_core_tests prompt_key_check unsupported`, passes on
-  `prompt_key_check: OK`. `prompt_key_check unsupported-planted` runs the same cases with the notice replaced by an
-  empty one and must print failures (the test's self-check that the planted fault is caught).
+  `prompt_key_check: OK`. The same run also checks every case against the planted fault (the notice replaced by an empty one) and fails
+  unless the planted run reports each case that has words; `prompt_key_check unsupported-planted` runs only the planted
+  side and exits 1.
