@@ -68,7 +68,8 @@ Abbreviations: `fsw` = src/orchestration/full_song_workflow.cpp, `fswh` = includ
 
 - [X] T016 [P] [US3] Write failing `qt` cases: `--issue-text-sha256` with a wrong 64-hex value exits 7 with `fullsong: issue-text format hash mismatch (build <hex>, pinned <hex>)` and spy 0; a malformed value exits 2; the recorded `fsd.issue_text_sha256` equals the frozen constant
   Done: fullsong.fsd_strict_options.
-- [ ] T017 [US3] Write the planted negatives in `qt` (SC-003): arm-specific `draftValidator` for T fails naming arm T; a changed line format fails by hash mismatch; a changed feedback sentence fails by constant mismatch against the test's frozen copy
+- [X] T017 [US3] Write the planted negatives in `qt` (SC-003): arm-specific `draftValidator` for T fails naming arm T; a changed line format fails by hash mismatch; a changed feedback sentence fails by constant mismatch against the test's frozen copy
+  Done: fullsong.fsd_planted_negatives runs the workflow in-process with a T-only draftValidator (names arm T), a changed line format (hash mismatch) and a changed feedback sentence (constant mismatch).
 - [X] T018 [US3] Write the extended C7 case in `qt` (SC-004): after removing `tools`, the T-only sentence and P+ feedback turns, the first request of every attempt is byte-equal across P, P+ and T on the 2-window mock form
   Done: fullsong.fsd_matched_requests (window_ok, --check-draft no: first requests identical across the arms).
 - [X] T019 [US3] In `rv` add strict `--issue-text-sha256` (64 lower-case hex else exit 2), validated with the other strict options before any folder, input, key file or provider, then compared with `issueTextFormatSha256()`; a mismatch exits 7 with 0 sends (FR-004)
