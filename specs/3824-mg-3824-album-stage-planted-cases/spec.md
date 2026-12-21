@@ -58,7 +58,8 @@ The set is evidence. A file that was changed, a case that was dropped or a case 
 ### Edge Cases
 
 - A song in the wrong place also has another tempo and key than planned. Only the measure of the case is judged.
-- A constraint that the album does not declare is `not_applicable`, never `holds`.
+- A constraint that the album does not declare is `not_applicable`, never `holds`. For A4, tempo band and key relation count separately: the declared part
+  is judged, and only a join plan without both is `not_applicable`.
 - A song without a version is `not_run`, never `holds`.
 - The shared motif is no hook, so sharing it does not count as a copied hook.
 
