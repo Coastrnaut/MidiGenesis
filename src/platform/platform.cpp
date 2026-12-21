@@ -190,7 +190,23 @@ int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::pat
 // Appends bytes at the end of `path` (created when missing) and flushes to the device. 0 ok, 1 open failed, 2 write
 // failed or short, 3 flush or close failed, 4 disk full (MG-1079 amendment 003).
 int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys);
+
+// MG-3838: the durable flush counts (kind 0 full asked, 1 full refused, 2 plain) and the plant switch, read by
+// platform_posix.cpp; Windows never calls them.
+std::atomic<std::uint64_t> flushCounts[3] = {};
+void noteFlush(int kind) { flushCounts[kind].fetch_add(1, std::memory_order_relaxed); }
+std::atomic<bool> plainOnly{false};
+bool plainFlushOnly() { return plainOnly.load(std::memory_order_relaxed); }
 }  // namespace detail
+
+DurableFlushCounts durableFlushCounts() {
+    DurableFlushCounts c;
+    c.fullAsked = detail::flushCounts[0].load();
+    c.fullRefused = detail::flushCounts[1].load();
+    c.plain = detail::flushCounts[2].load();
+    return c;
+}
+void setPlainFlushOnlyForTest(bool on) { detail::plainOnly.store(on); }
 
 long long currentProcessId() { return static_cast<long long>(detail::currentProcessId()); }
 
