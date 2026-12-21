@@ -459,7 +459,7 @@ palette and order results of the album (outcome pass|fail; guards, not quality)
 
 - Side effect: read
 - Needs: song folder, base revision optional
-- Answer fields: `album`, `note`, `order`, `outcome`, `palette`
+- Answer fields: `album`, `links`, `note`, `order`, `outcome`, `palette`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio album export
