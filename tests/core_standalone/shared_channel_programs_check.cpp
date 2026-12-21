@@ -56,7 +56,7 @@ int programOf(const Track& t, Tick at) {
 
 bool rendered(const char* label, const Composition& c, std::size_t channels) {
     mgtest::resetMock();
-    const exporter::FluidSynthBackend synth(mgtest::mockApi(), {"C:/sf/test.sf2"}, std::string(64, 'a'));
+    const exporter::FluidSynthBackend synth(mgtest::mockApi(), {"C:/sf/libfluidsynth-3.dll", "C:/sf/test.sf2"}, std::string(64, 'a'));
     const auto sound = synth.render(c, {});
     if (!sound.ok()) std::fprintf(stderr, "%s: %s\n", label, sound.error().message.c_str());
     CHECK(sound.ok());

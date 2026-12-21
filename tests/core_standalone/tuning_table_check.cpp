@@ -54,7 +54,8 @@ struct Heard {
     int channel = 0, key = 0, program = -1, volume = -1, pedal = -1;
     Tick start = 0;
     double cents = 0;       // of the bend at the start of the note
-    bool bentWhileSounding = false;
+    bool bentWhileSounding = false;  // a bend after its start and before its end
+    Tick lastBend = -1;
 };
 struct Player {
     int program = -1, volume = -1, pedal = -1, bend = 8192, rpnHigh = 127, rpnLow = 127, semitones = 2, fine = 0;
@@ -101,13 +102,21 @@ std::vector<Heard> listen(const Bytes& file) {
             if (kind == 0xE0) {
                 s.bend = a + 128 * b;
                 for (const auto& [key, index] : sounding)
-                    if (key.first == ch && heard[index].start < now) heard[index].bentWhileSounding = true;
+                    if (key.first == ch) {
+                        Heard& n = heard[index];
+                        if (n.lastBend > n.start && n.lastBend < now) n.bentWhileSounding = true;
+                        n.lastBend = now;
+                    }
             }
             if (kind == 0x90 && b > 0) {
                 sounding[{ch, a}] = heard.size();
-                heard.push_back({track, ch, a, s.program, s.volume, s.pedal, now, s.cents(), false});
+                heard.push_back({track, ch, a, s.program, s.volume, s.pedal, now, s.cents(), false, -1});
             } else if (kind == 0x80 || kind == 0x90) {
-                sounding.erase({ch, a});
+                if (const auto it = sounding.find({ch, a}); it != sounding.end()) {
+                    Heard& n = heard[it->second];
+                    if (n.lastBend > n.start && n.lastBend < now) n.bentWhileSounding = true;
+                    sounding.erase(it);
+                }
             }
         }
         at = end;
