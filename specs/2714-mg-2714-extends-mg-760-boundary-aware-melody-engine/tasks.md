@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register both cases of `position_response_check` in tests/generators/CMakeLists.txt with rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [X] T001 Register both cases of `position_response_check` in tests/generators/CMakeLists.txt with rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
 
 ## Phase 2: Foundational
 
@@ -14,17 +14,17 @@ None.
 
 **Independent test**: `backlog.r8_441.ac02`.
 
-- [ ] T002 [US1] Recording engine and seam check (FR-002, FR-003) in tests/core_standalone/position_response_check.cpp
+- [X] T002 [US1] Recording engine and seam check (FR-002, FR-003) in tests/core_standalone/position_response_check.cpp
 
 ## Phase 4: User Story 2 - The content responds (P1)
 
 **Independent test**: `backlog.r8_441.ac03`.
 
-- [ ] T003 [US2] Response, moved phrase end, planted blind engine, unchanged default (FR-001, FR-004, FR-005) in tests/core_standalone/position_response_check.cpp
+- [X] T003 [US2] Response, moved phrase end, planted blind engine, unchanged default (FR-001, FR-004, FR-005) in tests/core_standalone/position_response_check.cpp
 
 ## Phase 5: Polish
 
-- [ ] T004 Verify and cite the covered parts, state E17, write the parked split (FR-006, FR-007) in research.md
+- [X] T004 Verify and cite the covered parts, state E17, write the parked split (FR-006, FR-007) in research.md
 - [ ] T005 Run both tests and the MG-760 tests
 
 ## Dependencies

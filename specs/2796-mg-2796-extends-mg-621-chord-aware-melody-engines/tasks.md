@@ -4,25 +4,25 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `theme_repeat_check` (CTest `backlog.r8_523.ac01`) in tests/generators/CMakeLists.txt with its row in tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [X] T001 Register `theme_repeat_check` (CTest `backlog.r8_523.ac01`) in tests/generators/CMakeLists.txt with its row in tests/governance/gate_core_step/core-step-dropped-tests.tsv
 
 ## Phase 2: Foundational
 
-- [ ] T002 One loop test per cell and `repeatsFollowHarmony` in include/midigenesis/mgl/theme_follow.h and src/mgl/theme_follow.cpp
+- [X] T002 One loop test per cell and `repeatsFollowHarmony` in include/midigenesis/mgl/theme_follow.h and src/mgl/theme_follow.cpp
 
 ## Phase 3: User Story 1 - Repeats of a theme agree with the chords (P1)
 
 **Independent test**: three-bar theme over a four-bar loop, twelve bars.
 
-- [ ] T003 [US1] Apply the rule, the mark, the note and the motif use text in src/mgl/compiler.cpp
-- [ ] T004 [US1] Judge the same pitches in src/mgl/lint.cpp
-- [ ] T005 [US1] Checks of FR-001, FR-002, FR-003, FR-005, FR-006, FR-007 in tests/core_standalone/theme_repeat_check.cpp
+- [X] T003 [US1] Apply the rule, the mark, the note and the motif use text in src/mgl/compiler.cpp
+- [X] T004 [US1] Judge the same pitches in src/mgl/lint.cpp
+- [X] T005 [US1] Checks of FR-001, FR-002, FR-003, FR-005, FR-006, FR-007 in tests/core_standalone/theme_repeat_check.cpp
 
 ## Phase 4: User Story 2 - Everything else keeps its notes (P1)
 
 **Independent test**: controls under both rules are byte-identical.
 
-- [ ] T006 [US2] Checks of FR-004 and of the replay in tests/core_standalone/theme_repeat_check.cpp
+- [X] T006 [US2] Checks of FR-004 and of the replay in tests/core_standalone/theme_repeat_check.cpp
 
 ## Phase 5: Polish
 
