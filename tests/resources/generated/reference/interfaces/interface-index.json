@@ -2,7 +2,7 @@
   "counts": {
     "binding": 1,
     "cli": 124,
-    "ia": 148,
+    "ia": 151,
     "matcher": 3,
     "mcp": 107,
     "mcp-route": 3,
@@ -1516,6 +1516,15 @@
     },
     {
       "kind": "ia",
+      "name": "action:actionMarkHook",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
       "name": "action:actionMergeFromBranch",
       "owner": "MG-584",
       "owner_source": "registry",
@@ -1598,6 +1607,15 @@
     {
       "kind": "ia",
       "name": "action:actionOpenEditorWindow",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "action:actionPadBassGuard",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",
@@ -1706,6 +1724,15 @@
     {
       "kind": "ia",
       "name": "action:actionRegisterPlanner",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "action:actionRemoveHookMark",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",
