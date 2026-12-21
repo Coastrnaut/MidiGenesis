@@ -1410,6 +1410,13 @@ int cmdCatalog(const Args& a) {
     const auto lim = gen::measureEngineLimits(reg, s);
     std::cout << "min_section_bars=" << (lim.minBars > 0 ? std::to_string(lim.minBars) : "none")
               << "\nmin_register_span=" << (lim.minSpan > 0 ? std::to_string(lim.minSpan) : "none") << "\n";
+    // MG-3789: the same limits in both situations, each with what it was measured on.
+    for (const auto situation : {gen::LimitSituation::Catalogue, gen::LimitSituation::Song}) {
+        const auto l = situation == gen::LimitSituation::Catalogue ? lim : gen::measureEngineLimits(reg, s, situation);
+        std::cout << "limits." << gen::limitSituationName(situation) << "=min_section_bars:" << (l.minBars > 0 ? std::to_string(l.minBars) : "none")
+                  << " min_register_span:" << (l.minSpan > 0 ? std::to_string(l.minSpan) : "none") << " measured_on:\"" << gen::limitProvenance(s, situation)
+                  << "\"\n";
+    }
     auto out = reg.run(s.id, gen::catalogFixtureInput(s), RandomStream(gen::kCatalogFixtureSeed));
     if (!out) return fail(6, out.error().message);
     std::cout << "fixture_sha256=" << gen::catalogFingerprint(out.value()) << "\nnotes=" << out.value().size() << "\n";

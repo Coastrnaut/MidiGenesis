@@ -691,7 +691,7 @@ set_tests_properties(cli.analyze_profile_default PROPERTIES FIXTURES_REQUIRED cl
 add_test(NAME cli.catalog_describe COMMAND midigenesis catalog arp_up)
 set_tests_properties(cli.catalog_describe PROPERTIES PASS_REGULAR_EXPRESSION "category=arpeggio.*fixture_sha256=[0-9a-f]+")
 add_test(NAME cli.catalog_describe_limits COMMAND midigenesis catalog af_rondo)  # MG-636
-set_tests_properties(cli.catalog_describe_limits PROPERTIES PASS_REGULAR_EXPRESSION "min_section_bars=[0-9]+.*min_register_span=[0-9]+.*fixture_sha256=")
+set_tests_properties(cli.catalog_describe_limits PROPERTIES PASS_REGULAR_EXPRESSION "min_section_bars=[0-9]+.*min_register_span=[0-9]+.*limits.catalogue=min_section_bars:[0-9]+ .*from bar 1, .*limits.song=min_section_bars:[0-9]+ .*C major, .*from bar 9, .*fixture_sha256="  # MG-3789: both situations)
 add_test(NAME cli.catalog_describe_unknown COMMAND midigenesis catalog no_such_strategy)
 set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
 # MG-3617 (F10, FR-6): the --metadata view equals the committed snapshot.
