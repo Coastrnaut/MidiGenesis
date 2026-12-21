@@ -1472,8 +1472,8 @@ class api:
         return client.call("song dead-sections", *words, **given(locals()))
 
     @staticmethod
-    def song_lineage(client, *words, bars: str = None, branch: str = None, revision: str = None, track: str = None,
-                     **host) -> Result:
+    def song_lineage(client, *words, bars: str = None, branch: str = None, notes: bool = None, revision: str = None,
+                     track: str = None, **host) -> Result:
         return client.call("song lineage", *words, **given(locals()))
 
     @staticmethod

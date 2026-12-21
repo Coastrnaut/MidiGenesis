@@ -945,7 +945,7 @@ where a phrase came from (--track N --bars FROM-TO): every version that changed 
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `history`, `phrase`, `references`, `revision`, `schema`, `steps`, `token`
+- Answer fields: `history`, `note_origins`, `phrase`, `references`, `revision`, `schema`, `steps`, `token`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio album record
