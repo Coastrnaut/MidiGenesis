@@ -465,6 +465,16 @@
       "unreachable": "raised only by the compose-request projection, not by compile"
     },
     {
+      "code": "mgl.compile.sound_rules",
+      "example": "MGL 1\\x0aKEY A_MINOR\\x0aSECTION A 2 BARS\\x0aTRACK ARP { ENGINE arp_up; ROLE ARPEGGIO; REGISTER C4..C6 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "compile checks",
+      "severity": "note",
+      "stage": "compile",
+      "template": "track ARP in section A: no chord sounds under part of the arpeggio, so it plays the minor third of the key (sound rules 1 played the major third)"
+    },
+    {
       "code": "mgl.compile.theme_loop",
       "example": "MGL 1\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5; RHYTHM 1/1 1/1 1/1 }\\x0aTRACK L { ROLE lead; THEME T; FOLLOW HARMONY h }",
       "example_kind": "plan",
@@ -2505,6 +2515,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 261,
+  "count": 262,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

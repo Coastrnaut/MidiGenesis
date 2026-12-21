@@ -65,49 +65,49 @@
    "notes": 128,
    "provenance": "Arpeggiator conventions; original implementation",
    "sha256": "fd853d11f16c33d6f5e1eb493f7a21bf195a16244524956d848ea2f3287d384e",
-   "version": 1
+   "version": 2
   },
   "arp_diverge": {
    "notes": 128,
    "provenance": "Arpeggiator conventions; original implementation",
    "sha256": "6c48e0d973c11f199331db09863b07dd86b1a57d33d181f473e321f558f8829e",
-   "version": 1
+   "version": 2
   },
   "arp_down": {
    "notes": 128,
    "provenance": "Arpeggiator conventions; original implementation",
    "sha256": "43c032d50b96b45d710a72963dd0749c661a057606f1cb5038e3e62bf4d0019c",
-   "version": 1
+   "version": 2
   },
   "arp_downup": {
    "notes": 128,
    "provenance": "Arpeggiator conventions; original implementation",
    "sha256": "279bcf6a4f17bfd74e1f968e03b1971d5a1fbc7cf7d6e6b4ec25ef103670b17f",
-   "version": 1
+   "version": 2
   },
   "arp_evolving": {
    "notes": 128,
    "provenance": "Arpeggiator conventions; original implementation",
    "sha256": "4fcaeab6d3a8fa72bd18c8e86cf187bb02d3c21b2515450f18affb4ae491c476",
-   "version": 1
+   "version": 2
   },
   "arp_random": {
    "notes": 128,
    "provenance": "Arpeggiator conventions; original implementation",
    "sha256": "b12bda9116eb9553773dfdf7c23571c13da8a402c85f681bd033956b37ca5dd1",
-   "version": 1
+   "version": 2
   },
   "arp_up": {
    "notes": 128,
    "provenance": "Arpeggiator conventions; original implementation",
    "sha256": "ff48477712bc1208e3292543e0cab060e884b6ce21dce4d50f37c4d374368903",
-   "version": 1
+   "version": 2
   },
   "arp_updown": {
    "notes": 128,
    "provenance": "Arpeggiator conventions; original implementation",
    "sha256": "02ff394b058f5d7f92baf1a601b1ac0b7c857858c73863620d907af56a0c5ef8",
-   "version": 1
+   "version": 2
   },
   "at_broken_contrary": {
    "notes": 64,

@@ -91,6 +91,7 @@ const Row kRows[] = {
     {"mgl.compile.no_sections", 'n', 'a', "", ""},
     {"mgl.compile.pickup_empty", 'w', 'a', "", ""},
     {"mgl.compile.request_lossy", 'n', 's', "{x} cannot be expressed in a compose request", "raised only by the compose-request projection, not by compile"},
+    {"mgl.compile.sound_rules", 'n', 'a', "", ""},  // MG-3487
     {"mgl.compile.theme_loop", 'w', 'a', "", ""},
     {"mgl.compile.timeline_mismatch", 'e', 's', "the plan's PPQ, tempo or meter map differs from the base composition's time map", kBase},
     {"mgl.compile.too_large", 'e', 's', "the plan would produce more than {n} notes", kLimit},
@@ -389,6 +390,7 @@ const std::vector<NonDiagnosticKey>& nonDiagnosticKeys() {
         {"mgl.seed", "composition metadata key written by compile (seed)"},
         {"mgl.follow_chords", "composition metadata key written by compile (chord-following switch, MG-1539; only when on)"},
         {"mgl.theme_stream", "composition metadata key written by compile (song-level theme stream, MG-1474; only when on)"},
+        {"mgl.sound_rules", "composition metadata key written by compile (\"2\" when a rule of sound rules 2 was at work, MG-3487; only then)"},
         {"mgl.drum_feel", "composition metadata key written by compile (drum feel in percent, MG-2072; only when not 0)"},
         {"mgl.voicing", "composition metadata key written by compile (\"heard\" when a chord follows VOICING, MG-1518; only then)"},
         {"mgl.low_tuned", "composition metadata key written by compile (id of the low tuning that a track names, MG-3538; only then)"},

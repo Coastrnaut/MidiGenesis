@@ -304,7 +304,7 @@ void registerReactionAutomataStrategies(GeneratorRegistry& r) {
          "Greenberg-Hastings excitable medium on a ring of scale pitches: waves spread both ways from a pacemaker note.",
          "Greenberg and Hastings (1978) excitable medium"},
         {"ra_reversible_palindrome", "Reversible palindrome",
-         "Second-order reversible elementary automaton: bar rhythms run forward, then the rule is run backward into an exact retrograde.",
+         "Second-order reversible elementary automaton: bar rhythms run forward, then the rule is run backward, so the same bars return in reverse order.",
          "Fredkin second-order reversible automata (Toffoli and Margolus 1990)"},
         {"ra_cyclic_waves", "Cyclic waves",
          "Cyclic cellular automaton across the bar: the first bar states every cell, later bars sound only the cells that advance.",

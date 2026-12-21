@@ -27,6 +27,8 @@ struct Context {
     // MG-1645: drums, bass, arpeggio and accompaniment patterns count three eighths as one beat in 6/8, 9/8 and 12/8
     // (bars with a multiple of 3 eighths, more than 3). false = every eighth is a beat, as in stored songs.
     bool compoundBeats = false;
+    // MG-3487: true = an arpeggio step without a chord always plays the major third (arpeggio version 1).
+    bool arpMajorThird = false;
     Scale scale() const;
     const ChordEvent* chordAt(Tick t) const;
     Tick barTick(int bar) const { return timeMap.barToTick(bar); }
@@ -152,6 +154,9 @@ Result<std::vector<Note>> generateBass(const BassSpec& s, const Context& ctx, Ra
 std::vector<std::string> bassStyles();
 
 struct ArpSpec { std::string pattern = "up"; int startBar = 0; int bars = 2; int notesPerBeat = 4; double gate = 0.8; int octaves = 1; int basePitch = 60; };
+// MG-3487: the third of an arpeggio step on which no chord sounds: 3 when the key's scale has a minor and no major third
+// over the tonic, else 4; always 4 with ctx.arpMajorThird.
+int arpFallbackThird(const Context& ctx);
 Result<std::vector<Note>> generateArpeggio(const ArpSpec& s, const Context& ctx, RandomStream& rng);
 std::vector<std::string> arpPatterns();
 
