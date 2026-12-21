@@ -80,6 +80,7 @@ A researcher writes a status such as `done (partial)` or `Done`. The check fails
 - An evidence text with several pointers (`validation-report.md, final-audit.md`): each is read; the text counts once
   as "with a pointer".
 - Brace and wildcard forms (`review-{a,b}.json`, `exp/posthoc_*.py`) are paths.
+- Branch names (`research/paper`, `origin/main`) and web addresses hold a `/` and are counted as paths.
 - Numbers with a slash (`16/16`, `4/11/5/0`) and capital-only forms (`A/B/C/D`) are not paths.
 - Trailing punctuation (`,`, `;`, `:`, `)`) is not part of a pointer.
 - Several mistakes in one run are all listed (MG-3444 behaviour unchanged).
