@@ -45,6 +45,8 @@ Autonomous run (lead brief): each question was resolved with the recommended def
   platform plugin from a copied program folder, which is the Windows loader path the troubleshooting guide describes.
 - Q: Does W7-118 also close the failure-paths row S-19? → A: Yes; S-19 is the same path, so it becomes covered by the
   same test with its guide section.
+- Q: What shows that "the window's song shows" an accepted candidate (W7-67)? → A: The window document's score,
+  serialised, equals the score of main's new head, and its track has one more note than before the accept.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -90,7 +92,7 @@ A person opens Tools > Register planner on a crowded song, reviews it, applies i
 
 1. **Given** a song workspace open in the window with one stored assistant candidate, **When** the person chooses
    Edit > Candidate decisions, previews a part of it and accepts it, **Then** main gets one new version with the
-   candidate's change and the window's song shows it.
+   candidate's change, and the window's song equals main's new head with one more note than before.
 2. **Given** the planted fault (the candidate's track locked on main before the accept), **When** the flow check runs,
    **Then** it reports that the accept was refused and main did not change.
 
