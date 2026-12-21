@@ -5,6 +5,18 @@
 **Status**: Draft
 **Input**: MG-3819 (split from MG-1144 criterion 2: the record separates native windows from model windows only)
 
+## Clarifications
+
+### Session 2026-12-21 (documented defaults, no question to the owner)
+
+- Q: Does a draft of the answer that the model gives to the draft check make its notes a tool selection? → A: No. A check selects
+  nothing; otherwise every note of a run with the check tool would count as a selection. A whole answer inside a tool call is
+  ignored when origins are read.
+- Q: Which tool calls of a window count when it needed several attempts? → A: All calls of the window up to the accepted answer.
+- Q: How is a generator run recognised? → A: By its result: notes together with the record of how the program composed them. A
+  list of tool names would miss new generator tools.
+- Q: What do two equal notes in one answer get? → A: The same group; each is listed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See where the notes of a window came from (Priority: P1)
@@ -14,12 +26,12 @@ a MidiGenesis generator, which the model picked through a tool call, and which i
 
 **Why this priority**: without it, notes composed by the program count as the model's own work in a comparison of the arms.
 
-**Independent Test**: run one window with a scripted model that runs a generator, puts other notes through a tool, and answers
+**Independent Test**: run one window with a scripted model that runs a generator, takes other notes from a tool, and answers
 with both and one note more; read the record.
 
 **Acceptance Scenarios**:
 
-1. **Given** a scripted window whose answer holds notes a generator returned and notes the model put through another tool,
+1. **Given** a scripted window whose answer holds notes a generator returned and notes the model took from another tool,
    **When** the run ends, **Then** the record lists the two groups apart and names the tools.
 2. **Given** a note that no tool call of the window contained, **When** the run ends, **Then** it is listed as written in the
    answer.
@@ -33,6 +45,7 @@ with both and one note more; read the record.
 - The model changed a generator note before answering: it is no longer the generator's note and is listed as written in the answer.
 - A window whose answer was never accepted has no notes and no groups.
 - An answer that was restored without running its tools: the record says that the tool calls are not all known.
+- The model gives its whole draft to the draft check: the notes keep the group they had before that call.
 - A failed tool call that repeats the notes it was given: the notes are still the model's selection.
 
 ## Requirements *(mandatory)*
@@ -44,7 +57,7 @@ with both and one note more; read the record.
 - **FR-002**: A note belongs to the generator group when its first appearance in the window's tool calls is in the result of a
   generator run, or when the native engine composed the window.
 - **FR-003**: A note belongs to the tool-selection group when its first appearance is in what the model gave to a tool, or in the
-  result of a tool that is not a generator run.
+  result of a tool that is not a generator run. A whole draft answer given to a tool does not count.
 - **FR-004**: Every other note belongs to the answer group.
 - **FR-005**: Two notes are the same when start, duration, pitch and velocity are equal.
 - **FR-006**: The record MUST name the tools behind the first two groups and list the notes by their number in the accepted answer.
