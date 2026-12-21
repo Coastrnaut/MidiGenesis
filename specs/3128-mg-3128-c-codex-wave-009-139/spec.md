@@ -6,6 +6,14 @@
 **Input**: MG-3128 (review unit codex-wave-009:139): "A modest control change with the same seed changes the intended track's symbolic
 features."
 
+## Clarifications
+
+### Session 2026-12-21 (documented defaults, no question to the owner)
+
+- Q: Which controls are checked? → A: Three that musicians use most and that act differently: how busy the generator plays, which share
+  of the notes is kept, and the register.
+- Q: Must the other tracks be the same or only similar? → A: The same, note for note.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Turn one control and hear only that track change (Priority: P1)
