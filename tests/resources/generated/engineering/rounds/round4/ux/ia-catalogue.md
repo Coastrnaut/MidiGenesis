@@ -35,7 +35,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Create:  | 26 |
 | In Edit:  | 13 |
 | In Header:  | 68 |
-| In Review:  | 41 |
+| In Review:  | 42 |
 | In Start:  | 21 |
 | Panels > AI roles | 7 |
 | Panels > Create and AI composer | 3 |
@@ -262,7 +262,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (74)
+## Dialogs (75)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -283,6 +283,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Import preview (`dialog:ImportPreviewDialog`) | See the role of each part and choose the lead before the import. | composer, new_user | sometimes | song | no | File > Import MIDI... | In Start: open | - | Alt+F, P | MG-586 | Check what each part is and choose the lead. Nothing changes until you accept. |
 | Import MIDI file (`dialog:QFileDialog:Import MIDI`) | Pick the MIDI file to import. | composer, new_user | sometimes | song | no | File > Import MIDI... | In Start: open | - | Alt+F, P | MG-586 | Pick the MIDI file to bring in. |
 | Choose a portable archive (`dialog:QFileDialog:Choose a portable archive`) | Pick an archive to import. | composer | rare | song | no | File > Import Portable Archive | In Start: open | - | Alt+F, I | MG-586 | Pick the archive file to import. |
+| Add reference file (`dialog:QFileDialog:Add reference file`) | Choose a reference song for the originality screen. | reviewer, developer | rare | review | no | Evaluation > Originality > Add reference file | In Review: evaluation | - | Ctrl+4, then Originality, then Add reference file | MG-600 | Choose the reference song that the originality screen compares with. |
 | Export evaluation (`dialog:QFileDialog:Export evaluation`) | Where to save evaluation tables. | reviewer, developer | rare | review | no | Evaluation > Export | In Review: evaluation | - | Ctrl+4, then Export | MG-600 | Choose where to save the evaluation figures. |
 | Export into (`dialog:QFileDialog:Export into`) | Folder for the guided export. | new_user, composer, producer | sometimes | song | no | Guided export > Folder | In Header: song menu | - | Alt+F, G, then Folder | MG-596 | Choose the folder for the exported files. |
 | Export MIDI file (file) (`dialog:QFileDialog:Export MIDI file`) | Where to save the MIDI file. | producer | rare | song | no | File > Export MIDI file... > Save as | In Header: song menu | - | Alt+F, F | MG-598 | Choose the file name for the MIDI export. |
