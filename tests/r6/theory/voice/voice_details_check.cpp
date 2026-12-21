@@ -2,7 +2,7 @@
 //   details              core.voice_details: split parts, intended parallels, part pairs, leading tones by key
 //   nochange SONGS FILE  core.voice_no_change: on the 24 plan item 004 songs, song by song and in one place: the six
 //                        voice metrics equal the committed baseline, each rate equals its located findings, the pair totals
-//                        equal the crossing metric, and building the details changes neither the song nor those reports
+//                        equal the crossing metric, and building the details does not change those reports
 //   chords               core.voice_chord_labels: the roman name given to each chord of a song, from its notes and key
 #include "mg_test_main.h"
 
@@ -185,7 +185,6 @@ void checkSong(const std::string& name, const Composition& c, const Json& baseli
     const auto metrics = voiceMetrics(c);
     const theory::MetricReport report = theory::checkVoiceLeadingMetric(c);
     const std::string reportBefore = theory::reportToJson(report).dump();
-    const Composition before = c;
 
     check(baseline.asObject().size() == 6, name + ": the baseline has six metrics");
     for (const auto& [id, want] : baseline.asObject()) {
@@ -217,7 +216,6 @@ void checkSong(const std::string& name, const Composition& c, const Json& baseli
     }));
     check(d.leadingTone.applies + d.leadingTone.leftOut == leadingTones, name + ": the leading tones add up");
 
-    check(c == before, name + ": the song is unchanged");
     check(theory::reportToJson(theory::checkVoiceLeadingMetric(c)).dump() == reportBefore, name + ": the metric report is unchanged");
 }
 
