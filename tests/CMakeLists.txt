@@ -248,6 +248,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/privacy_provider.cmake")  # MG-2299, MG-257
 include("${CMAKE_CURRENT_SOURCE_DIR}/originality_screen.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/screen_alerts.cmake")  # MG-3348
 include("${CMAKE_CURRENT_SOURCE_DIR}/section_contrast_parts.cmake")  # MG-3040
+include("${CMAKE_CURRENT_SOURCE_DIR}/mgl_schema_provider.cmake")  # MG-3438
 include("${CMAKE_CURRENT_SOURCE_DIR}/screen_modes_core.cmake")  # MG-1241..1245
 include("${CMAKE_CURRENT_SOURCE_DIR}/originality_error_rates.cmake")  # MG-3807
 include("${CMAKE_CURRENT_SOURCE_DIR}/campaign_guards.cmake")
