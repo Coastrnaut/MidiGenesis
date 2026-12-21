@@ -10607,3 +10607,23 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3791 — chord_snap and MCP compile_candidate/evaluate.gate (MG-2605 AC-6)
 
 **Dependency:** MG-2605. **Spec slug:** mg-3791-chord-snap-mcp-compile-candidate. **Scope:** chord_snap for motif/phrase engines; MCP compile_candidate with candidate-write grant and evaluate.gate. **Acceptance:** AC-1: chord_snap for motif/phrase engines (MG-621 scope); MCP compile_candidate with candidate-write grant and evaluate.gate; chord_snap parameter and MCP compile_candidate/evaluate.gate not covered by MG-636 [r8_covered R-IDEA-6293].
+
+#### MG-3792 — Every MGL guide example lints with 0 warnings (MG-2591 AC-1 part 2)
+
+**Dependency:** MG-2591. **Spec slug:** mg-3792-mgl-guide-examples-lint-clean. **Scope:** Every MGL example in the guides lints with 0 warnings under the plan lint. **Acceptance:** AC-1: Every guide example lints with 0 warnings (residual after MG-619); a planted example with a register collision is reported.
+
+#### MG-3793 — Engine compile preconditions in plan lint and planner prompts (MG-2591 AC-1 part 3, AC-3)
+
+**Dependency:** MG-2591. **Spec slug:** mg-3793-mgl-engine-preconditions-lint-prompts. **Scope:** Plan lint checks engine compile preconditions beyond register span; planner prompts state role ranges and engine minimums. **Acceptance:** AC-1: Engine compile preconditions beyond register span are linted before compile (residual after MG-619). | AC-2: Planners are told the role ranges and engine minimums in prompts; not specified or tested in MG-619 or MG-625. [r8_covered R-IDEA-44318].
+
+#### MG-3794 — Finding audition panel docked in the studio (MG-3779 follow-up)
+
+**Dependency:** MG-3779. **Spec slug:** mg-3794-finding-audition-panel-docked. **Scope:** Make the finding audition panel reachable in the studio window; refresh its published song and findings on each revision. **Acceptance:** AC-1: The finding audition panel opens from the studio window by menu and keyboard, and shows the current song's findings. Test gui.critique.finding_audition_docked [fail: the panel is only built in tests and no studio action opens it.] | AC-2: After a new revision the panel refreshes its song and findings, and never auditions a finding from an older revision. Test gui.critique.finding_audition_refreshes_on_revision [fail: a stale finding is auditioned after an edit.].
+
+#### MG-3795 — AI edit change summary lists changes outside the requested part (MG-3781 AC-5)
+
+**Dependency:** MG-3781. **Spec slug:** mg-3795-ai-edit-summary-outside-part. **Scope:** Lead ruling 2026-12-20 (reversible): the change summary is the one shown with an AI edit proposal, before the person accepts it. It lists changes outside the part the person asked to edit. **Acceptance:** AC-1: The change summary lists changes outside the part the person asked to edit. Test backlog.cap_0247.ac05_changes_outside_part_listed [fail: The summary shows only the requested part.].
+
+#### MG-3796 — Bar-count errors in factory chart replies: repair coverage and a clearer rule in a new industrial sheet version
+
+**Dependency:** MG-3596. **Spec slug:** mg-3796-factory-chart-bar-count-errors. **Scope:** Research finding (f200-compare report, research commit e6affed5): 21 of 100 industrial factory replies had chart-text errors against 12 of 200 originals, mostly chart.count.bar_steps and chart.count.bar_fill. First establish whether those replies went through the MG-3596 repair loop. The pinned X3 and X4 sheets stay byte-identical. Measuring the effect on live replies is not part of this id: it needs its own approved plan. **Acceptance:** AC-1: A factory reply with a planted bar_steps or bar_fill error goes through the MG-3596 repair loop and ends clean, or is reported as unrepaired; it is never counted as clean. Test backlog.mg_3796.ac01_factory_bar_count_repair [fail: the reply is stored without a repair turn or a report.] | AC-2: A new version of the industrial sheet states the bar-count rule with one worked example, and every sheet that existed before keeps its exact bytes. Test backlog.mg_3796.ac02_new_sheet_version_old_bytes_kept [fail: an existing sheet's hash changes.].
