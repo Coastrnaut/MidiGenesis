@@ -647,6 +647,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.insert_fill_preview_keep_undo COMMAND mg_studio_tests test_insert_fill)
     set_tests_properties(gui.insert_fill_preview_keep_undo PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2966: the nine additions to the multi-track roll in the roll of the studio window, one slot each (offscreen).
+    add_test(NAME gui.roll_additions COMMAND mg_studio_tests test_roll_additions)
+    set_tests_properties(gui.roll_additions PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2211 (CAP-0570 AC-1): Alt+Left and Alt+Right go back and forward through the piano-roll views.
     add_test(NAME backlog.cap_0570.ac01_back_forward_view_history COMMAND mg_studio_tests test_view_history)
     set_tests_properties(backlog.cap_0570.ac01_back_forward_view_history PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
