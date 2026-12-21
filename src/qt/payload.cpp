@@ -7,6 +7,7 @@
 #include <QSysInfo>
 #include <QUrl>
 
+#include "midigenesis/qt/claude_batch.h"
 #include "midigenesis/qt/credentials.h"
 
 namespace mg::qt {
@@ -63,6 +64,22 @@ PayloadPreview previewClaudePayload(const ClaudeConfig& c, const mg::ai::Structu
     pv.url = url;
     pv.bodySha256 = payloadDigest(pv.body);
     pv.retention = mg::ai::retentionDisclosure(mg::ai::ProviderKind::Claude, true);
+    return pv;
+}
+
+PayloadPreview previewClaudeBatchPayload(const ClaudeConfig& c, const std::vector<mg::ai::BatchItem>& items, const mg::ai::PrivacyPolicy& p) {
+    PayloadPreview pv;
+    pv.url = batchSubmitUrl(c.baseUrl);
+    pv.decision = evaluateEndpoint(pv.url, c.network);
+    describeDestination(pv, pv.url);
+    pv.provider = "claude@" + hostAndPort(c.baseUrl);
+    pv.model = c.model.trimmed();
+    pv.headers = {{"anthropic-version", c.apiVersion.toUtf8()}, {"authorization", "Bearer [REDACTED]"}, {"content-type", "application/json"}};
+    std::vector<mg::ai::BatchItem> clean;
+    for (const auto& i : items) clean.push_back({i.name, mg::ai::sanitizeRequest(i.request, p, &pv.report)});
+    pv.body = buildBatchBody(clean, c);
+    pv.bodySha256 = payloadDigest(pv.body);
+    pv.retention = mg::ai::claudeBatchRetention();
     return pv;
 }
 

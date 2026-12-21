@@ -711,6 +711,8 @@ void MainWindow::build() {
                                      .arg(bytes / (1024 * 1024)));
     });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
+    // MG-3802: the batches of the open song (read from its folder; nothing is contacted).
+    connect(doc_, &StudioDocument::changed, providerStudio_, [this] { providerStudio_->setSongFolder(doc_->workspaceFolder(), doc_->workspaceReadOnly()); });
     updateSaveBadge();
     // MG-348: backup status and the scheduled backup check (only with an attached song workspace).
     backupLabel_ = new QLabel(this);

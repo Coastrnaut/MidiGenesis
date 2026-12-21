@@ -127,5 +127,7 @@ struct RetentionDisclosure {
     std::string checkedOn;  // date the facts were read on the provider's documentation
 };
 RetentionDisclosure retentionDisclosure(ProviderKind kind, bool remote);
+// MG-3801: what Anthropic's documentation says about the content of a Claude batch.
+RetentionDisclosure claudeBatchRetention();
 
 }  // namespace mg::ai
