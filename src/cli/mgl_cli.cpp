@@ -28,6 +28,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/contrast.h"
+#include "midigenesis/mgl/direction_effects.h"
 #include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/coverage.h"
@@ -69,8 +70,9 @@ int usage(const std::string& why = {}) {
                  "      validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song\n"
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
-                 "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2]\n"
-                 "      --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too\n"
+                 "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2|3]\n"
+                 "      --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;\n"
+                 "      --sound-rules 3 lets TENSION change no loudness in a section with an ENERGY (default 2)\n"
                  "      --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure\n"
                  "      --drum-feel (0..100, default 0) moves each drum a little and changes its loudness, by its place in the bar;\n"
                  "      the same seed gives the same feel. Its values are a convention, not measured\n"
@@ -89,6 +91,8 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]\n"
                  "  midigenesis mgl contrast PLAN [--seed N] [--json]\n"
                  "      lists, for each pair of neighbouring sections, what each track plays; a report, never a score\n"
+                 "  midigenesis mgl effects PLAN [--seed N] [--sound-rules 1|2|3] [--json]\n"
+                 "      compiles PLAN without each ENERGY, TENSION, VOICING, CADENCE, PARAM and so on, and says what it changes in the notes\n"
                  "  midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]\n"
                  "      (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
                  "  midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]\n";
@@ -441,6 +445,11 @@ Json sourceMapJson(const mgl::SourceMap& m) {
     return root;
 }
 
+std::optional<int> soundRulesOf(const std::string& text) {
+    if (text == "1" || text == "2" || text == "3") return text[0] - '0';
+    return std::nullopt;
+}
+
 int cmdCompile(const Args& a) {
     if (a.positional.size() != 1) return usage("compile takes exactly one PLAN");
     if (!a.has("out")) return usage("compile needs --out FILE.mid");
@@ -458,9 +467,9 @@ int cmdCompile(const Args& a) {
     o.followChords = a.has("follow-chords");  // MG-1539: lead engines follow the chords (off by default)
     o.songTheme = a.has("song-theme");  // MG-1474: one song-level stream per lead track (off by default)
     if (a.has("sound-rules")) {  // MG-3487
-        const std::string rules = a.get("sound-rules");
-        if (rules != "1" && rules != "2") return usage("--sound-rules must be one of 1|2");
-        o.soundRules = rules == "1" ? 1 : 2;
+        const auto rules = soundRulesOf(a.get("sound-rules"));
+        if (!rules) return usage("--sound-rules must be one of 1|2|3");
+        o.soundRules = *rules;
     }
     if (a.has("drum-feel")) {  // MG-2072
         const auto percent = parseSeed(a.get("drum-feel"));
@@ -681,6 +690,33 @@ int cmdContrast(const Args& a) {
     }
     if (a.has("json")) std::cout << mgl::contrastJson(r).dump(2) << "\n";
     else std::cout << mgl::contrastText(r);
+    return 0;
+}
+
+// MG-3833: what each direction of the plan changes in the notes (report only).
+int cmdEffects(const Args& a) {
+    if (a.positional.size() != 1) return usage("effects takes exactly one PLAN");
+    mgl::CompileOptions o;
+    if (a.has("seed")) {
+        const auto s = parseSeed(a.get("seed"));
+        if (!s) return usage("--seed must be a whole number 0..2^64-1");
+        o.seed = *s;
+    }
+    if (a.has("sound-rules")) {
+        const auto rules = soundRulesOf(a.get("sound-rules"));
+        if (!rules) return usage("--sound-rules must be one of 1|2|3");
+        o.soundRules = *rules;
+    }
+    int ec = 0;
+    const auto doc = loadPlan(a.positional[0], ec);
+    if (!doc) return ec;
+    const auto r = mgl::directionEffects(*doc, o);
+    if (!r.ok) {
+        printDiagnostics(a.positional[0], r.diagnostics);
+        return code(mgl::cliExitCode(r.diagnostics));
+    }
+    if (a.has("json")) std::cout << mgl::directionJson(r).dump(2) << "\n";
+    else std::cout << mgl::directionText(r);
     return 0;
 }
 
@@ -949,6 +985,11 @@ int runMglCommand(int argc, char** argv) {
         Args k = parseArgs(argc, argv, 3, {"seed"}, {"json"});
         if (!k.error.empty()) return usage(k.error);
         return cmdContrast(k);
+    }
+    if (sub == "effects") {  // MG-3833
+        Args e = parseArgs(argc, argv, 3, {"seed", "sound-rules"}, {"json"});
+        if (!e.error.empty()) return usage(e.error);
+        return cmdEffects(e);
     }
     if (sub == "fill") {  // MG-3758
         Args f = parseArgs(argc, argv, 3, {"track", "before", "seed", "bars", "strategy", "out-plan", "out-project"}, {"dry-run"});

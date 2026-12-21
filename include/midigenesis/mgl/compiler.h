@@ -72,6 +72,8 @@ struct CompileOptions {
     bool songTheme = false;
     // MG-3487 sound rules: 2 = an arpeggio step without a chord plays the third of the key's scale; 1 = the notes of the
     // builds before (always the major third). A song in which rule 2 could change a note stores kSoundRulesMetadata = "2".
+    // MG-3833: 3 = rules 2, and TENSION leaves the loudness alone in a section with an ENERGY (never the default); a song in
+    // which that changed a note stores kSoundRulesMetadata = "3".
     int soundRules = 2;
 };
 inline constexpr const char* kSoundRulesMetadata = "mgl.sound_rules";

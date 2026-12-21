@@ -172,7 +172,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
         {  // MG-1539 / MG-760: the compile switches stored with the song (an explicit --engine-mode wins)
             const auto& md = snap->envelope.score.metadata;
             if (auto it = md.find("mgl.follow_chords"); it != md.end()) followChords = it->second == "on";
-            soundRules = md.count(mgl::kSoundRulesMetadata) ? 2 : 1;
+            const auto mark = md.find(mgl::kSoundRulesMetadata);
+            soundRules = mark == md.end() ? 1 : mark->second == "3" ? 3 : 2;  // MG-3833: the rules of its mark
             if (auto it = md.find("mgl.theme_stream"); it != md.end()) songTheme = it->second == "song";
             if (auto it = md.find("mgl.drum_feel"); it != md.end())
                 for (int percent = 1; percent <= 100; ++percent)

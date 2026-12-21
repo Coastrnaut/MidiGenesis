@@ -398,7 +398,7 @@ const std::vector<NonDiagnosticKey>& nonDiagnosticKeys() {
         {"mgl.seed", "composition metadata key written by compile (seed)"},
         {"mgl.follow_chords", "composition metadata key written by compile (chord-following switch, MG-1539; only when on)"},
         {"mgl.theme_stream", "composition metadata key written by compile (song-level theme stream, MG-1474; only when on)"},
-        {"mgl.sound_rules", "composition metadata key written by compile (\"2\" when a rule of sound rules 2 was at work, MG-3487; only then)"},
+        {"mgl.sound_rules", "composition metadata key written by compile (\"2\" when a rule of sound rules 2 was at work, MG-3487, \"3\" when one of sound rules 3 was, MG-3833; only then)"},
         {"mgl.drum_feel", "composition metadata key written by compile (drum feel in percent, MG-2072; only when not 0)"},
         {"mgl.voicing", "composition metadata key written by compile (\"heard\" when a chord follows VOICING, MG-1518; only then)"},
         {"mgl.low_tuned", "composition metadata key written by compile (id of the low tuning that a track names, MG-3538; only then)"},

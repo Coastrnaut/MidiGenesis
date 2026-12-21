@@ -612,6 +612,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     ctx.chords = c.chords;
     ctx.arpMajorThird = options.soundRules < 2;  // MG-3487
     bool newSoundRules = false;                   // MG-3487: a rule of sound rules 2 was at work
+    bool tensionApart = false;                    // MG-3833: a rule of sound rules 3 was at work
     std::vector<Cell> cells;
     std::vector<bool> hasMaterial(doc.tracks.size(), false);
     const std::vector<CadencePoint> cadences = cadencePoints(doc, harm.spans);  // research mismatch item 14
@@ -809,8 +810,17 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                                root.substream(cellKey(cell) + "/variation"));
             // Section TENSION (0.5 neutral) shapes dynamics and the tension-tone share; CADENCE goals shape the cadence chord
             // (research mismatch item 14). A section without TENSION and a plan without CADENCE are unchanged.
-            if (sec.tension)
+            if (sec.tension) {
+                // MG-3833 (sound rules 3): where an ENERGY states the loudness, TENSION leaves the velocities alone.
+                std::vector<int> velocities;
+                if (options.soundRules >= 3 && cell.energyStart)
+                    for (const Note& n : out1.notes) velocities.push_back(n.velocity);
                 applyTension(out1.notes, *sec.tension, at.role, c.chords, c.key, in.low, in.high, root.substream(cellKey(cell) + "/tension"));
+                for (std::size_t i = 0; i < velocities.size(); ++i) {  // applyTension keeps the notes and their order
+                    tensionApart = tensionApart || out1.notes[i].velocity != velocities[i];
+                    out1.notes[i].velocity = velocities[i];
+                }
+            }
             // MG-673 (R6-013): the tension curve in density and register as well (pitched roles; own substream, so the
             // MG-637 step above draws exactly as before).
             if (sec.tension)
@@ -1307,7 +1317,8 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
     // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
-    if (newSoundRules) c.metadata[kSoundRulesMetadata] = "2";  // MG-3487
+    if (tensionApart) c.metadata[kSoundRulesMetadata] = "3";  // MG-3833
+    else if (newSoundRules) c.metadata[kSoundRulesMetadata] = "2";  // MG-3487
     if (options.songTheme) c.metadata["mgl.theme_stream"] = "song";  // MG-1474
     if (voicingHeard) c.metadata[kVoicingMetadataKey] = "heard";  // MG-1518
     else c.metadata.erase(kVoicingMetadataKey);
