@@ -19,6 +19,11 @@ S5aFindingsCheck check(const char* text) {
     return checkS5aFindings(j.value(), kSent);
 }
 
+// One finding citing F1 whose problem text is `problem` (moc reads this file: plain string literals here).
+std::string withProblem(const char* problem) {
+    return std::string("{\"findings\":[{\"facts\":[\"F1\"],\"problem\":\"") + problem + "\",\"change\":\"x\",\"uncertainty\":\"low\"}]}";
+}
+
 std::vector<std::string> reasons(const S5aFindingsCheck& c, int i) { return c.checks.at(static_cast<std::size_t>(i)).reasons; }
 
 }  // namespace
@@ -28,12 +33,13 @@ class TestS5aFindings : public QObject {
 private slots:
     // US2 and SC-001: one finding of each kind; exactly one accepted, four rejected with exactly their reasons.
     void plantedFindings() {
-        const auto c = check(R"({"findings":[
-            {"facts":["F1"],"bar":3,"problem":"the chorus arrives late","change":"move it forward","uncertainty":"medium"},
-            {"facts":["F1"],"problem":"too long","change":"cut a verse","uncertainty":"high"},
-            {"facts":["F99"],"bar":2,"problem":"x","change":"y","confidence":0.4},
-            {"facts":[],"note":"C5","problem":"x","change":"y","uncertainty":"low"},
-            {"facts":["F2"],"problem":"bars 1-8 repeat","change":"vary bar 5"}]})");
+        const auto c = check(
+            R"({"findings":[)"
+            R"({"facts":["F1"],"bar":3,"problem":"the chorus arrives late","change":"move it forward","uncertainty":"medium"},)"
+            R"({"facts":["F1"],"problem":"too long","change":"cut a verse","uncertainty":"high"},)"
+            R"({"facts":["F99"],"bar":2,"problem":"x","change":"y","confidence":0.4},)"
+            R"({"facts":[],"note":"C5","problem":"x","change":"y","uncertainty":"low"},)"
+            R"({"facts":["F2"],"problem":"bars 1-8 repeat","change":"vary bar 5"}]})");
         QVERIFY(c.present);
         QCOMPARE(c.accepted, 1);
         QCOMPARE(int(c.checks.size()), 5);
@@ -66,12 +72,10 @@ private slots:
     // The bar may be in the text ("bar 12", "Bars 3", "bar12"), but bar 0 or a bare word is no place.
     void barInText() {
         for (const char* t : {"bar 12 is empty", "Bars 3-4 clash", "at bar12"}) {
-            const std::string reply = std::string(R"({"findings":[{"facts":["F1"],"problem":")") + t + R"(","change":"x","uncertainty":"low"}]})";
-            QVERIFY2(checkS5aFindings(Json::parse(reply).value(), kSent).accepted == 1, t);
+            QVERIFY2(checkS5aFindings(Json::parse(withProblem(t)).value(), kSent).accepted == 1, t);
         }
         for (const char* t : {"bar 0 is empty", "the bar is empty", "a crowbar 5"}) {
-            const std::string reply = std::string(R"({"findings":[{"facts":["F1"],"problem":")") + t + R"(","change":"x","uncertainty":"low"}]})";
-            QVERIFY2(checkS5aFindings(Json::parse(reply).value(), kSent).accepted == 0, t);
+            QVERIFY2(checkS5aFindings(Json::parse(withProblem(t)).value(), kSent).accepted == 0, t);
         }
     }
 
