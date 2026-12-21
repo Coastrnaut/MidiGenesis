@@ -28,6 +28,14 @@ transform (as its first or as a second reading). A *false positive* is such a fi
 
 ### Session 2026-12-21
 
+Autonomous run: each answer is the recommended, reversible default (owner rule 2026-12-04).
+
+- Q: Do cases count as found when the reharmonised or shortened copy happens to equal the passage and is reported as an exact copy? → A: No, only the kind of the transform counts; such cases are listed separately as "coincident", so the recall is not flattered.
+- Q: Does a finding of another kind in the untouched place count as a false positive? → A: No, only the kind being tested; the findings of every kind are judged in the third story.
+- Q: What does the wrong passage for the second false-positive rate look like? → A: The passage planted for the same transform in the next song (the last song uses the first), so it is real music and the choice is fixed.
+- Q: Does a tempo change move when the section that has it does not move? → A: Every change goes with the section whose bars contain it; a tempo that merely continues into the next section is written again there when the new neighbour has another tempo.
+- Q: Where does the report live? → A: In the repository beside the labels, made by the test program that checks it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - How often is a detector right and wrong (Priority: P1)
@@ -118,6 +126,8 @@ compile it.
 - A tempo or metre statement that repeats the value already in force is kept only while it changes something, so undoing a
   reordering gives back the same music, but not necessarily such a needless statement.
 - Zero cases for a rate: the rate and interval are empty, not 0.
+- A planted copy that equals the passage by chance (the same chord, or notes around it that complete it) and is reported as an
+  exact copy is listed as coincident; it is not counted as found.
 - The untouched song may really contain the passage at the place of the planting. It still counts as a false positive for
   that transform; the report says so.
 
@@ -125,7 +135,7 @@ compile it.
 
 ### Functional Requirements
 
-- **FR-001**: The report MUST give for each detector and transform the planted, found and refused cases, the recall, and a
+- **FR-001**: The report MUST give for each detector and transform the planted, found, coincident and refused cases, the recall, and a
   95% score interval.
 - **FR-002**: The report MUST give two false-positive rates with 95% score intervals for each detector and transform: in
   the untouched song at the place of the planting, and for a passage of another song at that place.
