@@ -115,6 +115,9 @@ MVP = Phases 1-3 (one shared formatter and one counted call per draft). Then US2
 
 ## Phase 8: Convergence
 
-- [ ] T026 Price every P+ attempt at its bound of N requests in the fullsong dry run (`requests`, `processes`, `iteration_bound`, worst cost) per FR-006 (partial)
-- [ ] T027 Compare the issue text the model sees in arms P+ and T for one draft, after the privacy layer both pass through, per SC-002 (partial)
-- [ ] T028 Extend the matched-request case to the first request of every attempt with a script that needs a repair attempt per SC-004 (partial)
+- [X] T026 Price every P+ attempt at its bound of N requests in the fullsong dry run (`requests`, `processes`, `iteration_bound`, worst cost) per FR-006 (partial)
+  Done: a plan_feedback attempt is priced at --tool-turns requests; fullsong.fsd_plan_feedback compares the dry run (6) with the requests really sent (6).
+- [X] T027 Compare the issue text the model sees in arms P+ and T for one draft, after the privacy layer both pass through, per SC-002 (partial)
+  Done: fullsong.fsd_same_call_both_arms; both arms show the model the same text. In both, the privacy layer replaces each issue path with [path].
+- [X] T028 Extend the matched-request case to the first request of every attempt with a script that needs a repair attempt per SC-004 (partial)
+  Done: fullsong.fsd_matched_requests also runs fsd_all_invalid with one repair and compares the first request of both attempts.

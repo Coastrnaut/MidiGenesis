@@ -153,9 +153,10 @@ together equal the 60 points of T002; KPT/JAT ids unchanged.
 - [X] T024 `ctest --show-only=json-v1` to EVD/listing-after.txt; diff with the before listing: only the added names of
   SC-007 (and the changed commands/properties of the six tests)
   Done: listing-after.txt (2026-12-20).
-- [ ] T025 `ctest --preset agent-ninja-release -R "^(governance|docs)\.|^build\.tier" -j 8` plus the touched areas'
+- [X] T025 `ctest --preset agent-ninja-release -R "^(governance|docs)\.|^build\.tier" -j 8` plus the touched areas'
   tests (tests/r6 pipeline/resume, tests/cli, CLI suites, and for the runCommand change tests/core_standalone,
   tests/reliability and the r6 theory/mgl_parity checks) through the test pool; EVD/targeted-tests.txt
+  Done: targeted-tests.txt (171 selected; the 3 failures of run 1 pass in run 2). The full governance/docs run is no longer an agent step (owner decision 96).
 - [X] T026 After two gates, copy the per-test times from the manifests into EVD/timing.md (SC-001, SC-002; measured only)
   Done: timing.md from three 2026-12-20 gates (SC-002 bounds missed and reported with the numbers; SC-001 not measurable after the retirement).
 
