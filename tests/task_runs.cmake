@@ -42,3 +42,15 @@ if(TARGET midigenesis_ws)
     set_tests_properties(backlog.r8_265.ac01_interrupted_info PROPERTIES PASS_REGULAR_EXPRESSION "interrupted_info: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-2975: the coordinator keeps specialists in their windows, refuses unusable proposals, and holds its limits.
+mg_test_program(mg_core_tests coordinator_limits_check core_standalone/coordinator_limits_check.cpp)
+target_link_libraries(coordinator_limits_check PRIVATE mg_core)
+mg_apply_flags(coordinator_limits_check)
+foreach(entry ac01_proposal_windows:windows ac02_invalid_proposals:invalid ac03_limits_and_stop:limits)
+    string(REPLACE ":" ";" entry "${entry}")
+    list(GET entry 0 name)
+    list(GET entry 1 mode)
+    add_test(NAME backlog.mg_2975.${name} COMMAND mg_core_tests coordinator_limits_check ${mode})
+    set_tests_properties(backlog.mg_2975.${name} PROPERTIES PASS_REGULAR_EXPRESSION "coordinator_limits_check: ${mode} OK" TIMEOUT 300)
+endforeach()
