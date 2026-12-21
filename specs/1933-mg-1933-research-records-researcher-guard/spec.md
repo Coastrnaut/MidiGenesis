@@ -41,14 +41,17 @@ Autonomous defaults (reversible lead decisions under owner decision 323; nobody 
 - Q: How is an identifier found only in the technical report shown? → A: As one identifier row with the same kind, id and
   status rules, its manuscript `lines` empty and a new `report_lines` list of its technical-report lines. Rows found
   only in the manuscript are unchanged (no `report_lines` field).
+- Q: Which test runs DRF-017, DRF-030 and DRF-031, now that Phase 2 D3 (2026-12-15) removed the `governance.r6_drift_*`
+  registrations? → A: A new small CTest script test, `evidence.r8_drift_markers`, beside the sources tests. It runs
+  `mg_evidence tables drift` as a subprocess on planted copies under its scratch folder. The retired program
+  tests/r6/paper/drift/drift.cpp is not revived (its 40-position study is historical) and not edited.
 - Q: Are research files edited? → A: Never. Both tests use synthetic or planted copies; the real manuscript is read only.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Matching markers in the manuscript are accepted (Priority: P1) [AC-1]
 
-**Independent Test**: `governance.r6_drift_unmarked` (the program that runs DRF-014..DRF-023) with the new DRF-017 and
-DRF-030.
+**Independent Test**: CTest `evidence.r8_drift_markers` (DRF-017, DRF-018, DRF-030, DRF-031, DRF-032).
 
 **Acceptance Scenarios**:
 
@@ -58,7 +61,9 @@ DRF-030.
    `drift` and the changed number is named (DRF-031).
 3. **Given** the real manuscript as it is, **When** the drift check runs, **Then** with no marker it is clean with the
    no-marker warning, and with markers it is reported (DRF-030); the real manuscript and the tables are unchanged
-   (DRF-018, DRF-007).
+   (DRF-018).
+4. **Given** the copy with one table cell changed inside a marked table, **When** the drift check runs, **Then** the
+   outcome is `drift` (DRF-032).
 
 ### User Story 2 - The technical report's identifiers are checked (Priority: P1) [AC-2]
 
@@ -87,6 +92,8 @@ DRF-030.
 - **FR-002**: DRF-017 MUST assert that a copy of the real manuscript with valid markers is clean with coverage ratio 1
   and no warnings.
 - **FR-003**: DRF-031 MUST assert that the same copy with one marked number changed has outcome `drift`.
+- **FR-004a**: DRF-032 MUST assert that the copy with one cell of a marked table changed has outcome `drift`, and
+  DRF-018 that the real manuscript and every table file have the same bytes after the run.
 - **FR-004**: DRF-030 MUST check the real manuscript as it is: with no marker, clean, coverage 0 and the warning
   `no r6 marker in the manuscript`; with markers, it prints the number found and passes.
 - **FR-005**: The keys check MUST read `technical-report.md` of the paper folder when it exists and MUST apply the
@@ -103,7 +110,7 @@ DRF-030.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: The drift program passes with DRF-017, DRF-030 and DRF-031 and every older assertion.
+- **SC-001**: `evidence.r8_drift_markers` passes with DRF-017, DRF-018, DRF-030, DRF-031 and DRF-032.
 - **SC-002**: 2 of 2 planted technical-report ids get their expected status.
 - **SC-003**: The existing keys and equivalence tests pass unchanged.
 
