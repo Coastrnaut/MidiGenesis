@@ -2278,6 +2278,17 @@
         }
       ]
     },
+    "album stage": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_stage.cpp",
+          "calls": [
+            "album::buildStageRecord("
+          ]
+        }
+      ]
+    },
     "album record": {
       "kind": "cli_only",
       "cli": [
