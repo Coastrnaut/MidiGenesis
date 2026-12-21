@@ -77,6 +77,8 @@ and no field sums or combines them. Timings are never asserted.
 - **FR-005**: Each entry MUST carry `what`, `statistic`, `budget_ms`, `within_budget`; the block MUST carry a rule stating
   the numbers are separate and a budget note stating the budgets are uncalibrated targets; no combined figure.
 - **FR-006**: A failed entry MUST be listed in failed_stages as `edit_latency/<entry>` and set the outcome stage_failed.
+- **FR-008**: A `large_only` boolean parameter (default false) MUST skip the grid cells and engine timings (empty
+  arrays) so the edit latency block can be measured on its own.
 - **FR-007**: The report schema file MUST describe the block (optional field, so earlier reports stay valid); the bench
   stays offline and Qt-free.
 
@@ -90,7 +92,8 @@ and no field sums or combines them. Timings are never asserted.
 
 - **SC-001**: A smoke bench run gives 3 separate entries, each with its own budget, in 100% of runs.
 - **SC-002**: 0 combined figures in the block.
-- **SC-003**: The test asserts structure and recorded fields only, never machine timing, and runs under 60 s.
+- **SC-003**: The test asserts structure and recorded fields only, never machine timing, and runs under 60 s (it runs
+  the bench with a `large_only` parameter that skips the grid cells and engines, 0 warm-ups and 2 iterations).
 
 ## Assumptions
 
