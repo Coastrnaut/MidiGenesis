@@ -8,6 +8,17 @@
 
 **Input**: Ledger MG-3828: "The harmonize command on a song with a key change". Predecessor MG-1469 (the command `midigenesis harmonize`).
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: May a chord of the old key sound past the change when the new key has it too? → A: No. Every chord ends at the change; a shared chord is written again at that bar.
+- Q: How does the first stretch end? → A: As a short song in its own key: its final chord is preferred, never forced.
+- Q: Does the result need a version choice for songs harmonized before? → A: No. The command writes its chords into the file; nothing harmonizes a stored song again. The ledger asks for the change, and songs without a key change keep their output.
+- Q: Does the accompaniment command change too? → A: No, it is out of scope and is reported as follow-up.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The chords follow the key change (Priority: P1)
