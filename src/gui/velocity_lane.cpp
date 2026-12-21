@@ -123,14 +123,32 @@ void VelocityLaneWidget::updateAccessibleText() {
 }
 
 void VelocityLaneWidget::paintEvent(QPaintEvent*) {
-    QPainter p(this);
+    // MG-3081: without a value preview (its words belong to the widget's own font) the lane is drawn into a picture and
+    // copied, with the same pixels: a song of many thousand notes has as many bars.
+    QPainter onWidget(this);
+    // Preview values replace the drawn heights of the notes being edited (outline only: nothing is written yet).
+    const std::vector<NoteVelocity> shown = shownValues();
+    const bool framed = shown.empty() && canUseFrame(onWidget);
+    if (!framed) return paintLane(onWidget, shown, nullptr);
+    PixelTarget pixels(frameOf(frame_, size()));
+    {
+        QPainter onFrame(&frame_);
+        paintLane(onFrame, shown, &pixels);
+    }
+    onWidget.drawImage(0, 0, frame_);
+}
+
+void VelocityLaneWidget::paintLane(QPainter& p, const std::vector<NoteVelocity>& shown, PixelTarget* pixels) {
     const RenderTheme th = roll_ ? roll_->theme() : RenderTheme{};
     p.fillRect(rect(), toQ(th.background));
     p.setPen(toQ(th.gridBeat));
     p.drawLine(0, laneY(64, height()), width(), laneY(64, height()));  // middle reference
     const auto b = bars();
-    // Preview values replace the drawn heights of the notes being edited (outline only: nothing is written yet).
-    const std::vector<NoteVelocity> shown = shownValues();
+    // The ink of the last track's bars, editable or not: the bars come track by track.
+    StableId inkTrack = 0;
+    bool inkEditable = false, inkMade = false;
+    QBrush brush;
+    Ink ink;
     auto previewOf = [&](StableId id) -> int {
         for (const auto& v : shown)
             if (v.noteId == id) return v.velocity;
@@ -140,13 +158,20 @@ void VelocityLaneWidget::paintEvent(QPaintEvent*) {
     for (const auto& bar : b) {
         const int y = laneY(bar.velocity, height());
         const QRect r(int(bar.x) - 1, y, 3, height() - y);
-        QColor c = th.trackColor ? toQ(th.trackColor(bar.trackId)) : toQ(th.text);
-        if (bar.editable) {
-            p.fillRect(r, c);
-        } else {
-            c.setAlpha(110);
-            p.fillRect(r, QBrush(c, Qt::BDiagPattern));
+        const bool marked = bar.selected || (bar.noteId == focus_ && hasFocus());  // drawn over: the bars below come first
+        if (pixels && (marked || inkTrack != bar.trackId || inkEditable != bar.editable)) pixels->drawBars(ink);
+        if (!inkMade || inkTrack != bar.trackId || inkEditable != bar.editable) {
+            QColor c = th.trackColor ? toQ(th.trackColor(bar.trackId)) : toQ(th.text);
+            if (!bar.editable) c.setAlpha(110);
+            brush = QBrush(c, bar.editable ? Qt::SolidPattern : Qt::BDiagPattern);
+            if (pixels) ink = makeInk(brush);
+            inkTrack = bar.trackId;
+            inkEditable = bar.editable;
+            inkMade = true;
         }
+        if (pixels && !marked) pixels->addBar(r);
+        else if (pixels) pixels->fill(r, ink);
+        else p.fillRect(r, brush);
         if (bar.selected) {
             p.setPen(QPen(toQ(th.selection), 2));
             p.drawRect(r.adjusted(-1, 0, 1, -1));
@@ -169,6 +194,7 @@ void VelocityLaneWidget::paintEvent(QPaintEvent*) {
             p.drawRect(QRect(int(bar.x) - 3, 0, 6, height() - 1));
         }
     }
+    if (pixels) pixels->drawBars(ink);
 }
 
 void VelocityLaneWidget::mousePressEvent(QMouseEvent* e) {

@@ -10,6 +10,7 @@
 
 #include "document.h"
 #include "midigenesis/arrange/section_edit.h"
+#include "midigenesis/arrange/section_fill.h"
 #include "midigenesis/arrange/shorten.h"
 
 class QComboBox;
@@ -39,9 +40,22 @@ public:
     bool previewShorten();
     bool acceptShorten();
     bool hasShortenPreview() const { return pendingShorten_.has_value(); }
+    // MG-3834: a drum fill in the bar before the chosen section. The preview changes nothing; Keep applies exactly the
+    // preview as one undo step and Discard drops it. One preview (edit, shorten or fill) exists at a time.
+    void setFillPart(StableId track);  // a drum part of the song; ignored otherwise
+    void setFillVariation(int number);  // 1..9999
+    bool previewFill();
+    bool keepFill();
+    void discardFill();
+    const arrange::SectionFillPreview* fillPreview() const { return pendingFill_ ? &*pendingFill_ : nullptr; }
+
+signals:
+    void fillPreviewChanged();  // a fill preview appeared, was replaced or is gone
 
 private:
     void rebuildSections();
+    void rebuildFillParts();
+    void dropFill();  // forgets the fill preview and says so
     void updateControls();
     void invalidate(const QString& why);
 
@@ -58,6 +72,11 @@ private:
     QComboBox* shortenPeak_ = nullptr;
     QPushButton* shortenPreview_ = nullptr;
     QPushButton* shortenAccept_ = nullptr;
+    QComboBox* fillPart_ = nullptr;  // MG-3834
+    QSpinBox* fillVariation_ = nullptr;
+    QPushButton* fillPreview_ = nullptr;
+    QPushButton* fillKeep_ = nullptr;
+    QPushButton* fillDiscard_ = nullptr;
     QPlainTextEdit* summary_ = nullptr;
     QLabel* status_ = nullptr;
     struct Pending {
@@ -72,6 +91,7 @@ private:
         QString label;
     };
     std::optional<PendingShorten> pendingShorten_;  // MG-3778
+    std::optional<arrange::SectionFillPreview> pendingFill_;  // MG-3834
     bool committing_ = false;
 };
 

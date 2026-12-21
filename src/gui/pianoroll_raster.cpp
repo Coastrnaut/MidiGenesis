@@ -40,7 +40,8 @@ int outlineWidth(Outline o) { return o == Outline::Thick ? 2 : 1; }
 QPoint floorPoint(const QPointF& p) { return QPoint(int(logicalPixel(p.x())), int(logicalPixel(p.y()))); }
 }  // namespace
 
-QPainterRollBackend::QPainterRollBackend(QPainter& painter, RenderBackend* tee) : p_(painter), tee_(tee) {}
+QPainterRollBackend::QPainterRollBackend(QPainter& painter, RenderBackend* tee, PixelTarget* pixels)
+    : p_(painter), tee_(tee), pixels_(pixels) {}
 
 void QPainterRollBackend::begin(int width, int height) {
     if (tee_) tee_->begin(width, height);
@@ -49,6 +50,30 @@ void QPainterRollBackend::begin(int width, int height) {
     p_.setClipRect(QRect(0, 0, width, height));
     clipW_ = width;
     clipH_ = height;
+}
+
+// The strips of an outline that rects() fills, for a rectangle wholly inside the picture. False: the size has no strips.
+// Every rectangle passed to `put` is opaque and in one colour, so their order does not matter.
+template <class Put>
+bool outlineStrips(const RectCmd& c, Outline o, Put put) {
+    const int ow = outlineWidth(o);
+    if (o == Outline::Thin && (c.w == 1 || c.h == 1) && c.w != 2 && c.h != 2) {
+        // The pen rectangle has zero width or height: the raster engine draws the line without its first pixel
+        // (a 1x1 rectangle draws nothing; 1x2 and 2x1 differ again and have no strips).
+        if (c.w == 1 && c.h >= 3) put(c.x, c.y + 1, 1, c.h - 1);
+        else if (c.h == 1 && c.w >= 3) put(c.x + 1, c.y, c.w - 1, 1);
+        return true;
+    }
+    if (c.w < ow + 1 || c.h < ow + 1 || (o != Outline::Thin && (c.w < 3 || c.h < 3))) return false;
+    if (c.w <= 2 * ow || c.h <= 2 * ow) {
+        put(c.x, c.y, c.w, c.h);
+        return true;
+    }
+    put(c.x, c.y, c.w, ow);
+    put(c.x, c.y + c.h - ow, c.w, ow);
+    put(c.x, c.y + ow, ow, c.h - 2 * ow);
+    put(c.x + c.w - ow, c.y + ow, ow, c.h - 2 * ow);
+    return true;
 }
 
 void QPainterRollBackend::rects(DrawLayer layer, const DrawStyle& s, std::span<const RectCmd> cmds) {
@@ -63,34 +88,32 @@ void QPainterRollBackend::rects(DrawLayer layer, const DrawStyle& s, std::span<c
                         p_.paintEngine() && p_.paintEngine()->type() == QPaintEngine::Raster;  // OpenGL: one call per outline is cheaper
     const int dx = strips ? int(dt.dx()) : 0, dy = strips ? int(dt.dy()) : 0;
     const int devW = strips ? p_.device()->width() : 0, devH = strips ? p_.device()->height() : 0;
+    const Ink fillInk = pixels_ && filled ? makeInk(fill) : Ink{};
+    const Ink patternInk = pixels_ && filled && s.pattern != FillPattern::Solid ? makeInk(QBrush(stroke, brushFor(s.pattern))) : Ink{};
+    const Ink strokeInk = pixels_ && strips ? makeInk(stroke) : Ink{};
+    const auto strip = [&](int x, int y, int w, int h) {
+        if (pixels_) pixels_->fill(QRect(x, y, w, h), strokeInk);
+        else p_.fillRect(QRect(x, y, w, h), stroke);
+    };
     for (const auto& c : cmds) {
         const QRect r(c.x, c.y, c.w, c.h);
         if (filled) {
             // Solid fill first (fast raster path, S420); a pattern is overlaid in the stroke colour.
-            p_.fillRect(r, fill);
-            if (s.pattern != FillPattern::Solid) p_.fillRect(r, QBrush(stroke, brushFor(s.pattern)));
+            if (pixels_) pixels_->fill(r, fillInk);
+            else p_.fillRect(r, fill);
+            if (s.pattern != FillPattern::Solid) {
+                if (pixels_) pixels_->fill(r, patternInk);
+                else p_.fillRect(r, QBrush(stroke, brushFor(s.pattern)));
+            }
         }
-        const int ow = outlineWidth(s.outline);
         // MG-551 follow-up: an opaque solid outline of a rectangle that lies wholly inside the clip and the device, on
         // an unscaled painter, is filled as the exact strips the aliased inset drawRect below covers, at a fraction of
         // the cost per note. Degenerate sizes (Thick narrower than 3 px) and clipped rectangles keep the drawRect path,
         // whose rasterization there is irregular. Pixel identity: TestLayeredRollRaster::outlineStripsMatchDrawRect.
         const bool inside = strips && c.x >= 0 && c.y >= 0 && c.x + c.w <= clipW_ && c.y + c.h <= clipH_ && c.x + dx >= 0 &&
                             c.y + dy >= 0 && c.x + dx + c.w <= devW && c.y + dy + c.h <= devH;
-        if (inside && s.outline == Outline::Thin && (c.w == 1 || c.h == 1) && c.w != 2 && c.h != 2) {
-            // The pen rectangle has zero width or height: the raster engine draws the line without its first pixel
-            // (a 1x1 rectangle draws nothing; 1x2 and 2x1 differ again and keep the drawRect path).
-            if (c.w == 1 && c.h >= 3) p_.fillRect(QRect(c.x, c.y + 1, 1, c.h - 1), stroke);
-            else if (c.h == 1 && c.w >= 3) p_.fillRect(QRect(c.x + 1, c.y, c.w - 1, 1), stroke);
-        } else if (inside && c.w >= ow + 1 && c.h >= ow + 1 && (s.outline == Outline::Thin || (c.w >= 3 && c.h >= 3))) {
-            if (c.w <= 2 * ow || c.h <= 2 * ow) {
-                p_.fillRect(r, stroke);
-            } else {
-                p_.fillRect(QRect(c.x, c.y, c.w, ow), stroke);
-                p_.fillRect(QRect(c.x, c.y + c.h - ow, c.w, ow), stroke);
-                p_.fillRect(QRect(c.x, c.y + ow, ow, c.h - 2 * ow), stroke);
-                p_.fillRect(QRect(c.x + c.w - ow, c.y + ow, ow, c.h - 2 * ow), stroke);
-            }
+        if (inside && outlineStrips(c, s.outline, strip)) {
+            // drawn
         } else if (s.outline != Outline::None) {
             const int w = outlineWidth(s.outline);
             QPen pen(stroke, w, s.outline == Outline::Dashed ? Qt::DashLine : Qt::SolidLine);
@@ -147,6 +170,36 @@ void QPainterRollBackend::end() {
 void paintDrawList(QPainter& painter, const DrawList& list, RenderBackend* tee) {
     QPainterRollBackend backend(painter, tee);
     execute(list, backend);
+}
+
+void paintDrawListFramed(QPainter& painter, const DrawList& list, QImage& frame) {
+    // The first command must cover the picture, because the kept picture still holds the last frame.
+    const bool covers = !list.batches.empty() && list.batches[0].kind == CmdKind::Rects && !list.batches[0].rects.empty() &&
+                        list.styles[list.batches[0].style].fill.a == 255 && list.batches[0].rects[0].x <= 0 && list.batches[0].rects[0].y <= 0 &&
+                        list.batches[0].rects[0].x + list.batches[0].rects[0].w >= list.width &&
+                        list.batches[0].rects[0].y + list.batches[0].rects[0].h >= list.height;
+    if (!covers || list.width <= 0 || list.height <= 0 || !canUseFrame(painter)) return paintDrawList(painter, list);
+    const auto draw = [&list](QPainterRollBackend& backend, auto begin, auto end) {
+        backend.begin(list.width, list.height);
+        for (auto b = begin; b != end; ++b) {
+            const DrawStyle& s = list.styles[b->style];
+            if (b->kind == CmdKind::Rects) backend.rects(b->layer, s, b->rects);
+            else if (b->kind == CmdKind::Lines) backend.lines(b->layer, s, b->lines);
+            else backend.texts(b->layer, s, b->texts);
+        }
+        backend.end();
+    };
+    // Text stays on the widget's own painter: its font and smoothing belong to the widget and its screen.
+    const auto text = std::find_if(list.batches.begin(), list.batches.end(), [](const DrawBatch& b) { return b.kind == CmdKind::Texts; });
+    {
+        PixelTarget pixels(frameOf(frame, QSize(list.width, list.height)));
+        QPainter onFrame(&frame);
+        QPainterRollBackend backend(onFrame, nullptr, &pixels);
+        draw(backend, list.batches.begin(), text);
+    }
+    painter.drawImage(0, 0, frame);
+    QPainterRollBackend backend(painter);
+    draw(backend, text, list.batches.end());
 }
 
 LayeredRollWidget::LayeredRollWidget(QWidget* parent) : QWidget(parent) {
@@ -1825,7 +1878,7 @@ void LayeredRollWidget::paintEvent(QPaintEvent*) {
         return;
     }
     QPainter p(this);
-    paintDrawList(p, currentDrawList());
+    paintDrawListFramed(p, currentDrawList(), frame_);
 }
 
 void LayeredRollWidget::resizeEvent(QResizeEvent*) {

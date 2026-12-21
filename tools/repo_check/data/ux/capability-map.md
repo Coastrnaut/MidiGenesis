@@ -377,54 +377,59 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `sectionEditShortenPeak` | control | Studio 2.0 shell, right, Section inspector | Arrange | Professional | View menu > Panels > Section inspector | 2 | MG-3778 peak section kept by the shortening |
 | `sectionEditShortenPreview` | control | Studio 2.0 shell, right, Section inspector | Arrange | Professional | View menu > Panels > Section inspector | 2 | MG-3778 lists the removed bars, sections and roles before anything changes |
 | `sectionEditShortenAccept` | control | Studio 2.0 shell, right, Section inspector | Arrange | Professional | View menu > Panels > Section inspector | 2 | MG-3778 applies exactly the shorten preview as one undo step |
+| `sectionEditFillPart` | control | Studio 2.0 shell, right, Section inspector | Arrange | Professional | View menu > Panels > Section inspector | 2 | MG-3834 drum part that gets the fill |
+| `sectionEditFillVariation` | control | Studio 2.0 shell, right, Section inspector | Arrange | Professional | View menu > Panels > Section inspector | 2 | MG-3834 variation number of the fill |
+| `sectionEditFillPreview` | control | Studio 2.0 shell, right, Section inspector | Arrange | Professional | View menu > Panels > Section inspector | 2 | MG-3834 shows a drum fill in the bar before the section, here and over the piano roll, before anything changes |
+| `sectionEditFillKeep` | control | Studio 2.0 shell, right, Section inspector | Arrange | Professional | View menu > Panels > Section inspector | 2 | MG-3834 applies exactly the previewed fill as one undo step |
+| `sectionEditFillDiscard` | control | Studio 2.0 shell, right, Section inspector | Arrange | Professional | View menu > Panels > Section inspector | 2 | MG-3834 drops the previewed fill; the song is unchanged |
 | `sectionEditSummary` | control | Studio 2.0 shell, right, Section inspector | Arrange | Professional | View menu > Panels > Section inspector | 2 | MG-437 preview summary text |
 | `sectionEditStatus` | control | Studio 2.0 shell, right, Section inspector | Arrange | Professional | View menu > Panels > Section inspector | 2 | MG-437 status |
-| `trackManagerPanel` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 Track manager panel; not docked yet |
-| `trackManagerList` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 tracks in song order; not docked yet |
-| `trackManagerUp` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 move up; not docked yet |
-| `trackManagerDown` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 move down; not docked yet |
-| `trackManagerRemove` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 remove with confirmation; not docked yet |
-| `trackManagerName` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 new name; not docked yet |
-| `trackManagerRename` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 rename; not docked yet |
-| `trackManagerProgram` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 GM instrument number; not docked yet |
-| `trackManagerSetProgram` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 set instrument; not docked yet |
-| `trackManagerGroup` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 group label; not docked yet |
-| `trackManagerSetGroup` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 set group; not docked yet |
-| `trackManagerColor` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 custom colour (view preference); not docked yet |
-| `trackManagerSetColor` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 set colour; not docked yet |
-| `trackManagerResetColor` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 palette colour; not docked yet |
-| `trackManagerAddName` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 new track name; not docked yet |
-| `trackManagerAddRole` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 new track role; not docked yet |
-| `trackManagerAdd` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 add track; not docked yet |
-| `trackManagerStatus` | control | Not yet placed (track manager panel, MG-438) | Arrange | Both | Arrange workspace > Tracks once the studio shell hosts it (MG-392..406) | 2 | MG-438 status; not docked yet |
-| `harmonyLanePanel` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 Harmony lane panel; not docked yet |
-| `harmonyLaneList` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 chords and key changes by bar and beat; not docked yet |
-| `harmonyEditKind` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 harmony change kind; not docked yet |
-| `harmonySymbol` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 chord symbol; not docked yet |
-| `harmonyBar` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 bar; not docked yet |
-| `harmonyBeat` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 beat; not docked yet |
-| `harmonyLength` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 length in beats; not docked yet |
-| `harmonyLock` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 chord lock; not docked yet |
-| `harmonyKeyTonic` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 key tonic; not docked yet |
-| `harmonyKeyScale` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 key scale; not docked yet |
-| `harmonyPreview` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 preview; not docked yet |
-| `harmonyCommit` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 commit as one undo step; not docked yet |
-| `harmonySummary` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 preview summary; not docked yet |
-| `harmonyStatus` | control | Not yet placed (harmony lane panel, MG-439) | Arrange | Both | Arrange workspace > Harmony lane once the studio shell hosts it (MG-392..406) | 2 | MG-439 status; not docked yet |
-| `motifLanePanel` | control | Not yet placed (motif lane panel, MG-440) | Analyze | Both | Analyze workspace > Motif lane once the studio shell hosts it (MG-392..406) | 2 | MG-440 Motif lane panel (read-only); not docked yet |
-| `motifLaneFilter` | control | Not yet placed (motif lane panel, MG-440) | Analyze | Both | Analyze workspace > Motif lane once the studio shell hosts it (MG-392..406) | 2 | MG-440 motif filter; not docked yet |
-| `motifLaneList` | control | Not yet placed (motif lane panel, MG-440) | Analyze | Both | Analyze workspace > Motif lane once the studio shell hosts it (MG-392..406) | 2 | MG-440 motifs and occurrences with relations; not docked yet |
-| `motifLaneDetail` | control | Not yet placed (motif lane panel, MG-440) | Analyze | Both | Analyze workspace > Motif lane once the studio shell hosts it (MG-392..406) | 2 | MG-440 selected item details; not docked yet |
-| `energyCurvePanel` | control | Not yet placed (energy curve panel, MG-441) | Arrange | Both | Arrange workspace > Energy curve once the studio shell hosts it (MG-392..406) | 2 | MG-441 Energy curve panel; not docked yet |
-| `energyCurveChart` | control | Not yet placed (energy curve panel, MG-441) | Arrange | Both | Arrange workspace > Energy curve once the studio shell hosts it (MG-392..406) | 2 | MG-441 intended (dashed) vs measured (solid) chart; not docked yet |
-| `energyCurveNote` | control | Not yet placed (energy curve panel, MG-441) | Arrange | Both | Arrange workspace > Energy curve once the studio shell hosts it (MG-392..406) | 2 | MG-441 measurement caveat; not docked yet |
-| `energyCurveList` | control | Not yet placed (energy curve panel, MG-441) | Arrange | Both | Arrange workspace > Energy curve once the studio shell hosts it (MG-392..406) | 2 | MG-441 sections with intended and measured energy; not docked yet |
-| `energyTargetSection` | control | Not yet placed (energy curve panel, MG-441) | Arrange | Both | Arrange workspace > Energy curve once the studio shell hosts it (MG-392..406) | 2 | MG-441 section to retarget; not docked yet |
-| `energyTargetValue` | control | Not yet placed (energy curve panel, MG-441) | Arrange | Both | Arrange workspace > Energy curve once the studio shell hosts it (MG-392..406) | 2 | MG-441 energy target 0..1; not docked yet |
-| `energySetTarget` | control | Not yet placed (energy curve panel, MG-441) | Arrange | Both | Arrange workspace > Energy curve once the studio shell hosts it (MG-392..406) | 2 | MG-441 set target (no notes change); not docked yet |
-| `energyRequestGeneration` | control | Not yet placed (energy curve panel, MG-441) | Arrange | Both | Arrange workspace > Energy curve once the studio shell hosts it (MG-392..406) | 2 | MG-441 explicit generation request; not docked yet |
-| `energyCurveStatus` | control | Not yet placed (energy curve panel, MG-441) | Arrange | Both | Arrange workspace > Energy curve once the studio shell hosts it (MG-392..406) | 2 | MG-441 status; not docked yet |
-| `energySectionInspection` | control | Not yet placed (energy curve panel, MG-441) | Arrange | Both | Arrange workspace > Energy curve once the studio shell hosts it (MG-392..406) | 2 | MG-1438 selected section: measured energy per bar, bars in the mean and the busiest bar (read-only); not docked yet |
+| `trackManagerPanel` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 Track manager panel |
+| `trackManagerList` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 tracks in song order |
+| `trackManagerUp` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 move up |
+| `trackManagerDown` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 move down |
+| `trackManagerRemove` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 remove with confirmation |
+| `trackManagerName` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 new name |
+| `trackManagerRename` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 rename |
+| `trackManagerProgram` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 GM instrument number |
+| `trackManagerSetProgram` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 set instrument |
+| `trackManagerGroup` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 group label |
+| `trackManagerSetGroup` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 set group |
+| `trackManagerColor` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 custom colour (view preference) |
+| `trackManagerSetColor` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 set colour |
+| `trackManagerResetColor` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 palette colour |
+| `trackManagerAddName` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 new track name |
+| `trackManagerAddRole` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 new track role |
+| `trackManagerAdd` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 add track |
+| `trackManagerStatus` | control | Studio 2.0 shell, left, Track manager | Arrange | Professional | View menu > Panels > Track manager | 2 | MG-438 status |
+| `harmonyLanePanel` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 Harmony lane panel |
+| `harmonyLaneList` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 chords and key changes by bar and beat |
+| `harmonyEditKind` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 harmony change kind |
+| `harmonySymbol` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 chord symbol |
+| `harmonyBar` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 bar |
+| `harmonyBeat` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 beat |
+| `harmonyLength` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 length in beats |
+| `harmonyLock` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 chord lock |
+| `harmonyKeyTonic` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 key tonic |
+| `harmonyKeyScale` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 key scale |
+| `harmonyPreview` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 preview |
+| `harmonyCommit` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 commit as one undo step |
+| `harmonySummary` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 preview summary |
+| `harmonyStatus` | control | Studio 2.0 shell, bottom, Harmony lane | Arrange | Professional | View menu > Panels > Harmony lane | 2 | MG-439 status |
+| `motifLanePanel` | control | Studio 2.0 shell, bottom, Motif lane | Arrange | Professional | View menu > Panels > Motif lane | 2 | MG-440 Motif lane panel (read-only) |
+| `motifLaneFilter` | control | Studio 2.0 shell, bottom, Motif lane | Arrange | Professional | View menu > Panels > Motif lane | 2 | MG-440 motif filter |
+| `motifLaneList` | control | Studio 2.0 shell, bottom, Motif lane | Arrange | Professional | View menu > Panels > Motif lane | 2 | MG-440 motifs and occurrences with relations |
+| `motifLaneDetail` | control | Studio 2.0 shell, bottom, Motif lane | Arrange | Professional | View menu > Panels > Motif lane | 2 | MG-440 selected item details |
+| `energyCurvePanel` | control | Studio 2.0 shell, bottom, Energy curve | Arrange | Professional | View menu > Panels > Energy curve | 2 | MG-441 Energy curve panel |
+| `energyCurveChart` | control | Studio 2.0 shell, bottom, Energy curve | Arrange | Professional | View menu > Panels > Energy curve | 2 | MG-441 intended (dashed) vs measured (solid) chart |
+| `energyCurveNote` | control | Studio 2.0 shell, bottom, Energy curve | Arrange | Professional | View menu > Panels > Energy curve | 2 | MG-441 measurement caveat |
+| `energyCurveList` | control | Studio 2.0 shell, bottom, Energy curve | Arrange | Professional | View menu > Panels > Energy curve | 2 | MG-441 sections with intended and measured energy |
+| `energyTargetSection` | control | Studio 2.0 shell, bottom, Energy curve | Arrange | Professional | View menu > Panels > Energy curve | 2 | MG-441 section to retarget |
+| `energyTargetValue` | control | Studio 2.0 shell, bottom, Energy curve | Arrange | Professional | View menu > Panels > Energy curve | 2 | MG-441 energy target 0..1 |
+| `energySetTarget` | control | Studio 2.0 shell, bottom, Energy curve | Arrange | Professional | View menu > Panels > Energy curve | 2 | MG-441 set target (no notes change) |
+| `energyRequestGeneration` | control | Studio 2.0 shell, bottom, Energy curve | Arrange | Professional | View menu > Panels > Energy curve | 2 | MG-441 explicit generation request |
+| `energyCurveStatus` | control | Studio 2.0 shell, bottom, Energy curve | Arrange | Professional | View menu > Panels > Energy curve | 2 | MG-441 status |
+| `energySectionInspection` | control | Studio 2.0 shell, bottom, Energy curve | Arrange | Professional | View menu > Panels > Energy curve | 2 | MG-1438 selected section: measured energy per bar, bars in the mean and the busiest bar (read-only) |
 | `templatePanel` | control | Not yet placed (arrangement template panel, MG-442) | Arrange | Both | Arrange workspace > Templates once the studio shell hosts it (MG-392..406) | 2 | MG-442 Arrangement templates panel; not docked yet |
 | `templateFilter` | control | Not yet placed (arrangement template panel, MG-442) | Arrange | Both | Arrange workspace > Templates once the studio shell hosts it (MG-392..406) | 2 | MG-442 filter by name, id, alias or family; not docked yet |
 | `templateFamily` | control | Not yet placed (arrangement template panel, MG-442) | Arrange | Both | Arrange workspace > Templates once the studio shell hosts it (MG-392..406) | 2 | MG-442 family filter; not docked yet |

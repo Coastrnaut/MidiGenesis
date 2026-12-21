@@ -3,6 +3,7 @@
 // (include/midigenesis/timeline) through the MG-407 draw-list path (paintDrawList). It never edits the song: it
 // rebuilds its read model from the StudioDocument snapshot on every change and reports user intent through signals.
 // Optional advanced view; the existing studio TimelineWidget and layout are unchanged.
+#include <QImage>
 #include <QWidget>
 #include <memory>
 #include <optional>
@@ -83,6 +84,7 @@ private:
     void updateAccessibility();
 
     StudioDocument* doc_;
+    QImage frame_;  // MG-3081: the last painted picture, reused for its memory
     std::unique_ptr<mg::tl::Timeline> timeline_;
     std::vector<mg::tl::SectionMarker> markers_;
     // MG-1386: the copies that are drawn on the time axis (empty on the beat axis) and the choice between them.

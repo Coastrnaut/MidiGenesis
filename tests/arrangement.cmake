@@ -141,3 +141,11 @@ target_link_libraries(arrange_shorten_check PRIVATE mg_core)
 mg_apply_flags(arrange_shorten_check)
 add_test(NAME backlog.cap_0198.ac05_shorten_preview_lists_removed_bars COMMAND mg_core_tests arrange_shorten_check)
 set_tests_properties(backlog.cap_0198.ac05_shorten_preview_lists_removed_bars PROPERTIES PASS_REGULAR_EXPRESSION "arrange_shorten_check: OK" TIMEOUT 300)
+
+# MG-3834: a drum fill in the bar before a section: the preview changes nothing, only the drum part's notes of that bar
+# differ, commit equals the preview, every refusal leaves the song as it was.
+mg_test_program(mg_core_tests section_fill_check core_standalone/section_fill_check.cpp)
+target_link_libraries(section_fill_check PRIVATE mg_core)
+mg_apply_flags(section_fill_check)
+add_test(NAME core.section_fill COMMAND mg_core_tests section_fill_check)
+set_tests_properties(core.section_fill PROPERTIES PASS_REGULAR_EXPRESSION "section_fill_check: OK" TIMEOUT 300)

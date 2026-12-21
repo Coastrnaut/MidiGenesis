@@ -10,6 +10,7 @@
 // dragging. The dragged note is auditioned at its previewed velocity through a replaceable AuditionOutput (studio: the
 // MG-421 TransportAuditionOutput); release, cancel, focus loss, hide and destruction stop it.
 // Not wired into MainWindow. The lane never changes notes other than through the roll's edit path.
+#include <QImage>
 #include <QStringList>
 #include <QWidget>
 #include <optional>
@@ -21,6 +22,7 @@ namespace mg::gui {
 
 class LayeredRollWidget;
 
+class PixelTarget;
 class VelocityLaneWidget : public QWidget {
     Q_OBJECT
 public:
@@ -54,6 +56,9 @@ protected:
     void hideEvent(QHideEvent* e) override;
 
 private:
+    // Draws the lane on `p`; with `pixels`, the picture `p` is open on, the bars are filled there directly.
+    void paintLane(QPainter& p, const std::vector<mg::roll::NoteVelocity>& shown, PixelTarget* pixels);
+    QImage frame_;  // MG-3081: the last painted picture, reused for its memory
     LayeredRollWidget* roll_ = nullptr;
     std::vector<QMetaObject::Connection> conns_;
     mg::roll::VelocityLaneGesture gesture_;
