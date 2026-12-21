@@ -125,6 +125,7 @@ struct RevisionReply {
     Json roleResult;  // mg.role.result/1 on the parent's music
     std::int64_t requests = 1;
     std::optional<std::int64_t> tokens;  // nullopt = unknown
+    std::string servedModel;             // MG-3798: the model name of the answer; empty = not reported
 };
 // Validates and stores the outcome of one dispatch (exactly one result record). Errors: orch.revision.unknown,
 // orch.revision.dispatch (not the open dispatch), ws.service.read_only, ws.store.*.

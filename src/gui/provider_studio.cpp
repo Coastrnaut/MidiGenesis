@@ -780,8 +780,14 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         return Outcome::Failed;
     }
     const QString reply = QString::fromStdString(r.text).left(40);
-    setLastCheck(tr("Reachable: %1 answered (model '%2', %3 input / %4 output tokens). The reply \"%5\" is shown only as a connectivity check.")
-                     .arg(name, QString::fromStdString(r.model.empty() ? req.model : r.model))
+    // MG-3798: which model answered beside the one asked for; a silent answer is never shown as the asked model.
+    const QString asked = QString::fromStdString(req.model), served = QString::fromStdString(r.model);
+    const bool pinned = m == Mode::Claude && !asked.isEmpty() && models_->providerSettings().claudePinnedModel == asked;
+    QString models = served.isEmpty() ? tr("served model not reported") : tr("served model '%1'").arg(served);
+    models += (pinned ? tr(", pinned model '%1'") : tr(", requested model '%1'")).arg(asked);
+    if (!served.isEmpty() && served != asked) models += tr(": they differ");
+    setLastCheck(tr("Reachable: %1 answered (%2, %3 input / %4 output tokens). The reply \"%5\" is shown only as a connectivity check.")
+                     .arg(name, models)
                      .arg(r.usage.inputTokens)
                      .arg(r.usage.outputTokens)
                      .arg(reply));

@@ -145,6 +145,7 @@ Json auditToJson(const SessionAudit& a) {
                                               {"redaction_altered", Json(t.redactionAltered)}});
         }
         if (!r.requestedModel.empty()) o["requested_model"] = Json(r.requestedModel);
+        if (!r.modelReported) o["model_reported"] = Json(false);  // MG-3798
         o["selection"] = Json(r.selection);
         o["pinned_model"] = Json(r.pinnedModel);
         o["pin_held"] = Json(r.pinHeld);
@@ -223,6 +224,7 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         r.mock = v["mock"].asBool();
         r.model = v["model"].asString();
         if (v["requested_model"].isString()) r.requestedModel = v["requested_model"].asString();
+        r.modelReported = v["model_reported"].asBool(true);  // MG-3798: absent = reported
         if (v["effort_sent"].isString()) r.effortSent = v["effort_sent"].asString();  // MG-2620: absent or null = none
         r.schemaHash = v["schema_hash"].asString();
         r.requestHash = v["request_hash"].asString();
@@ -344,6 +346,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.providerClass = providerClassFor(rec.providerKind, innerCaps.remote, rec.mock, rec.provider);
     stampTelemetry(rec, audit_.localModel);
     rec.model = r.model.empty() ? req.model : r.model;
+    rec.modelReported = !(r.ok && r.model.empty());  // MG-3798: the requested id above is not a served one
     if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
     rec.effortSent = boundedEffort(r.sentEffort);  // MG-2620: the effort this call carried, beside the served model
     rec.selection = selectionReasonName(sel.selection);
@@ -479,6 +482,9 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
         c["provider"] = Json(redactTelemetryValue(r.provider));
         c["class"] = Json(cls);
         c["model"] = Json(redactTelemetryValue(r.model));
+        // MG-3798: the pinned id beside the served one (empty when the run pinned none).
+        c["pinned_model"] = Json(r.pinnedModel.empty() ? std::string() : redactTelemetryValue(r.pinnedModel));
+        if (!r.modelReported) c["model_reported"] = Json(false);
         c["runtime"] = Json(redactTelemetryValue(r.runtime));
         c["weight_format"] = Json(redactTelemetryValue(r.weightFormat));
         c["quantisation"] = Json(redactTelemetryValue(r.quantisation));
@@ -499,7 +505,7 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
         c["tool_count"] = Json(static_cast<std::int64_t>(r.tools.size()));
 
         Json cfg = Json::object();
-        for (const char* k : {"provider", "class", "model", "runtime", "weight_format", "quantisation"}) cfg[k] = c[k];
+        for (const char* k : {"provider", "class", "model", "pinned_model", "runtime", "weight_format", "quantisation"}) cfg[k] = c[k];
         Totals& t = byConfig[cfg.dump()];
         t.configuration = cfg;
         ++t.calls;

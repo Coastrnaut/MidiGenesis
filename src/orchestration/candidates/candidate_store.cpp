@@ -22,7 +22,7 @@ Status checkProvenance(const CandidateProvenance& p) {
     if (p.role.empty() || p.role.size() > 32) return Status::fail("cand.provenance", "a role label has 1..32 bytes");
     if (p.providerProfile.empty() || p.providerProfile.size() > 64)
         return Status::fail("cand.provenance", "a provider profile label has 1..64 bytes");
-    if (p.model.size() > kMaxCandidateModelBytes) return Status::fail("cand.provenance", "a model label has at most 128 bytes");
+    if (p.model.size() > kMaxCandidateModelBytes || p.servedModel.size() > kMaxCandidateModelBytes) return Status::fail("cand.provenance", "a model label has at most 128 bytes");
     return okStatus();
 }
 
@@ -129,12 +129,20 @@ Status checkCommon(ws::WorkspaceService& service, const ws::TaskId& task, const 
 
 }  // namespace
 
+CandidateProvenance withServedModel(CandidateProvenance p, const std::string& served) {
+    std::size_t n = std::min(served.size(), kMaxCandidateModelBytes);
+    while (n > 0 && n < served.size() && (static_cast<unsigned char>(served[n]) & 0xC0) == 0x80) --n;  // whole characters
+    p.servedModel = served == p.model ? std::string() : served.substr(0, n);
+    return p;
+}
+
 Json candidateRecordToJson(const CandidateRecord& r) {
     Json p = Json::object();
     p["role"] = Json(r.provenance.role);
     p["providerProfile"] = Json(r.provenance.providerProfile);
     p["model"] = Json(r.provenance.model);
     p["mock"] = Json(r.provenance.mock);
+    if (!r.provenance.servedModel.empty()) p["servedModel"] = Json(r.provenance.servedModel);  // MG-3798: earlier records keep their bytes
     Json fp = Json::array();
     for (const auto& d : r.evaluation.footprint) fp.push(Json(d));
     Json metrics = Json::object();
@@ -179,7 +187,7 @@ Result<CandidateRecord> candidateRecordFromJson(const Json& j) {
     const auto& p = j["provenance"];
     if (!p.isObject() || !p["role"].isString() || !p["providerProfile"].isString() || !p["model"].isString() || !p["mock"].isBool())
         return bad("provenance");
-    r.provenance = CandidateProvenance{p["role"].asString(), p["providerProfile"].asString(), p["model"].asString(), p["mock"].asBool()};
+    r.provenance = CandidateProvenance{p["role"].asString(), p["providerProfile"].asString(), p["model"].asString(), p["mock"].asBool(), p["servedModel"].asString()};
     for (const char* k : {"baseToken", "candidateBranch", "candidateHash", "resultHash", "patchHash"})
         if (!j[k].isString() || j[k].asString().empty()) return bad(k);
     r.baseToken = j["baseToken"].asString();
