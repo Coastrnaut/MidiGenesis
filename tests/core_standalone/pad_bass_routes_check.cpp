@@ -61,6 +61,13 @@ std::size_t stuck(const Composition& c) {
     return t ? gen::padBassFindings(t->notes, c.timeMap, 0, c.totalBars()).size() : 999;
 }
 
+// Findings of the pad of a song.
+std::size_t stuckPad(const Composition& c) {
+    for (const auto& t : c.tracks)
+        if (t.role == TrackRole::Pad) return gen::padBassFindings(t.notes, c.timeMap, 0, c.totalBars(), true).size();
+    return 0;
+}
+
 bool named(const std::vector<gen::PadBassRepair>& repairs) {
     return !repairs.empty() && std::all_of(repairs.begin(), repairs.end(), [](const gen::PadBassRepair& r) {
         return !r.track.empty() && !r.engine.empty() && !r.reasons.empty() && gen::padBassRepairText(r).find(r.track) != std::string::npos;
@@ -212,10 +219,10 @@ MG_TEST_MAIN_ARGS(pad_bass_routes_check, int argc, char** argv) {
         CHECK(alternatives.ok() && stuck(alternatives.value().versions.front().song) == 0);
     }
 
-    // 6. Pipeline.
+    // 6. Pipeline. A stage checks the roles of its engine, so the stuck line comes from a melody engine sent to the bass.
     {
         const std::string head = R"({"schema":"mg.pipeline","version":1,"seed":5,"startBar":0,"bars":16,)";
-        const std::string body = R"("stages":[{"id":"b","op":"generate","strategy":")" + kStuckBass + R"(","role":"Bass","low":28,"high":55}],"outputs":[{"layer":"b","role":"Bass"}]})";
+        const std::string body = R"("stages":[{"id":"b","op":"generate","strategy":"mandelbrot_escape_melody","low":28,"high":55}],"outputs":[{"layer":"b","role":"bass"}]})";
         auto run = [&](const std::string& key, Composition& song) -> Result<gen::ApplyReport> {
             std::string text = head + key + body;
             const std::string schema = gen::kPipelineSchema;
@@ -235,7 +242,9 @@ MG_TEST_MAIN_ARGS(pad_bass_routes_check, int argc, char** argv) {
         CHECK(!run(R"("guardPadBass":"yes",)", a).ok() && !run(R"("oneNoteRiff":["Bass"],)", a).ok());
     }
 
-    // 7. Recipe. 9. The request made from a plan of a model.
+    // 7. Recipe. No engine that a recipe accepts was found stuck over a recipe's chords, so the switch, the storage and the
+    // manifest are checked here and the repair in the request below (a recipe is composed by the same song engine).
+    // 9. The request made from a plan of a model.
     {
         gen::Recipe recipe;
         for (const auto& r : gen::RecipeCatalog::builtin().recipes())
@@ -245,6 +254,7 @@ MG_TEST_MAIN_ARGS(pad_bass_routes_check, int argc, char** argv) {
         gen::RecipeComposeOptions o;
         o.guardPadBass = true;
         const auto made = gen::composeRecipe(recipe, o);
+        if (!made) std::fprintf(stderr, "%s: %s\n", made.error().code.c_str(), made.error().message.c_str());
         CHECK(made.ok() && gen::padBassGuardOf(made.value().composition).on && stuck(made.value().composition) == 0);
         const Json manifest = gen::recipeComposeManifest(recipe, {}, o, made.value(), {});
         CHECK(manifest["guard_pad_bass"].asBool() && manifest["pad_bass_repairs"].isArray());
@@ -258,6 +268,9 @@ MG_TEST_MAIN_ARGS(pad_bass_routes_check, int argc, char** argv) {
         const auto planned = ai::planFromConstraints(wish, 5);
         CHECK(planned.ok());
         auto request = ai::requestFromPlan(planned.value(), 5);
+        request.strategyOverride[TrackRole::Bass] = kStuckBass;
+        const auto unguarded = gen::composeSong(request);
+        CHECK(unguarded.ok() && stuck(unguarded.value()) > 0);
         request.guardPadBass = true;
         gen::ComposeReport report;
         const auto song = gen::composeSong(request, &report);
@@ -269,7 +282,10 @@ MG_TEST_MAIN_ARGS(pad_bass_routes_check, int argc, char** argv) {
     // 8. Song from a source.
     {
         arrange::SongFromSourceRequest r;
-        r.source = *off.composition;  // one chord
+        std::string eight = plan(kStuckBass);
+        eight.erase(eight.find("SECTION B"), eight.find("HARMONY") - eight.find("SECTION B"));
+        r.source = *mgl::compile(*mgl::loadPlanSource(eight).document, mgl::CompileOptions{}).composition;  // eight bars
+        for (auto& chord : r.source.chords) chord.pitchClasses = {2};  // one chord tone: the pad has one pitch to play
         r.source.tracks.front().role = TrackRole::Lead;
         r.source.tracks.front().name = "Hook";
         r.preset = "synthwave";
@@ -278,11 +294,12 @@ MG_TEST_MAIN_ARGS(pad_bass_routes_check, int argc, char** argv) {
         r.requestedBars = 32;
         arrange::SongFromSourceReport off1, on1;
         const auto plain = arrange::songFromSource(r, &off1);
-        CHECK(plain.ok() && off1.padBassRepairs.empty() && !gen::padBassGuardOf(plain.value()).on);
+        if (!plain) std::fprintf(stderr, "%s: %s\n", plain.error().code.c_str(), plain.error().message.c_str());
+        CHECK(plain.ok() && stuckPad(plain.value()) > 0 && off1.padBassRepairs.empty() && !gen::padBassGuardOf(plain.value()).on);
         r.guardPadBass = true;
         const auto guarded = arrange::songFromSource(r, &on1);
         CHECK(guarded.ok() && gen::padBassGuardOf(guarded.value()).on);
-        CHECK(bassOf(guarded.value()) && stuck(guarded.value()) == 0);
+        CHECK(bassOf(guarded.value()) && stuck(guarded.value()) == 0 && stuckPad(guarded.value()) == 0 && named(on1.padBassRepairs));
         for (const auto& repair : on1.padBassRepairs) CHECK(repair.track != "Hook");
     }
 

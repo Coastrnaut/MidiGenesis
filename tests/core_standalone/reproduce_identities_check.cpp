@@ -247,6 +247,15 @@ int transformTrace() {
     for (const auto& s : fell.trace.steps)
         if (s.fallback) named = s.fallback->requested == "ra_reversible_palindrome" && !s.fallback->used.empty() && !s.fallback->code.empty();
     CHECK(named);
+
+    // Notes changed by the pad and bass guard name the repair.
+    const std::string stuck = "MGL 1\nKEY D_MINOR\nTEMPO 120\nMETER 4/4\nSECTION A 8 BARS\nHARMONY { Dm }\nTRACK BASS { ENGINE clave_son; ROLE bass }\n";
+    mgl::ReplaySettings guard;
+    guard.guard.on = true;
+    const mgl::Replay repaired = mgl::replayPlan(stuck, guard), left = mgl::replayPlan(stuck, mgl::ReplaySettings{});
+    CHECK(repaired.ok() && left.ok() && repaired.trace.steps.size() == 1 && left.trace.steps.size() == 1);
+    CHECK(!repaired.trace.steps.front().repairs.empty() && repaired.trace.steps.front().operation.find("repair") != std::string::npos);
+    CHECK(left.trace.steps.front().repairs.empty() && left.trace.steps.front().operation == "written by the engine");
     return 0;
 }
 

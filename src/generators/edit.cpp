@@ -707,7 +707,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
                                            : "unchanged " + where + ": no note was removed or written") +
                           (entry.leftOutForLocks > 0 ? "; " + std::to_string(entry.leftOutForLocks) + " new notes were left out because of locks" : ""));
         for (auto& repair : repairs) {
-            rep.log.push_back(gen::padBassRepairText(repair));
+            rep.log.back() += "; " + gen::padBassRepairText(repair);  // the report holds one line for each track
             rep.padBassRepairs.push_back(std::move(repair));
         }
         // MG-2232: the bars in which this engine could write, with a locked bar between them left out.
