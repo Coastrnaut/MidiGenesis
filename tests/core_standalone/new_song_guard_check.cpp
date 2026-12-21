@@ -81,8 +81,8 @@ MG_TEST_MAIN(new_song_guard_check) {
     CHECK(again.ok() && stuck(*again.composition) && !gen::padBassGuardOf(*again.composition).on);
 
     // 3. The revision id.
-    const auto sound = compiled(plan("walking_bass"), std::nullopt);
-    const auto soundOn = compiled(plan("walking_bass"), true);
+    const auto sound = compiled(plan("bass_walking"), std::nullopt);
+    const auto soundOn = compiled(plan("bass_walking"), true);
     CHECK(sound && soundOn && !stuck(sound->score) && gen::padBassGuardOf(soundOn->score).on);
     CHECK(mgl::revisionOf(*sound) == mgl::revisionOf(*soundOn));
     CHECK(mgl::revisionOf(*old) != mgl::revisionOf(*guarded));

@@ -79,8 +79,8 @@ QString pressAll(MainWindow& w, const QString& where) {
         QTest::keyClick(target, static_cast<Qt::Key>(letter.unicode()), Qt::AltModifier);
         const bool open = a->menu()->isVisible();
         const QString who = open ? QString() : owners(w, letter);
-        while (QWidget* popup = QApplication::activePopupWidget()) popup->close();
-        w.menuBar()->setActiveAction(nullptr);
+        for (int i = 0; i < 4 && QApplication::activePopupWidget(); ++i) QTest::keyClick(QApplication::activePopupWidget(), Qt::Key_Escape);
+        if (w.menuBar()->activeAction()) QTest::keyClick(w.menuBar(), Qt::Key_Escape);  // leaves the menu bar as a person does
         if (!open) return where + QStringLiteral(": Alt+") + letter + QStringLiteral(" did not open ") + a->text() + QStringLiteral("; also used by: ") + who;
     }
     return {};

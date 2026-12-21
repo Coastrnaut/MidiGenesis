@@ -90,10 +90,10 @@ MG_TEST_MAIN(plan_prompt_version_check) {
     const std::string runPlan = planRuleArms(draft()).dump();
     const auto factoryBefore = batch(root);
     const std::map<std::string, std::string> recorded = {
-        {"repair arm, first request", "@A@"},
-        {"upfront arm, first request", "@B@"},
-        {"repair arm, repair turn", "@C@"},
-        {"factory cell 1", "@D@"},
+        {"repair arm, first request", "bd94c456b4e7f2c3127dd40d6b7183023a5eaac897fb5f900d7b9d2590ac2aa4"},
+        {"upfront arm, first request", "d77f82b75971ff588ce9baf0ffca2b0f4df50fce7f68d9a43dfb0f026db88489"},
+        {"repair arm, repair turn", "8e078297478c54e4c68b013bd13d285aa440ab11b2a1a4a38dd58fd4bbd7229f"},
+        {"factory cell 1", "56d0cce6d0264b6098254e094bed725373607f99f8b58895e0ccb8ee0d56bde2"},
         {"factory cell 2", sha256Hex("The request of a pinned sheet.")},
     };
     for (const auto& [name, request] : arms) {
