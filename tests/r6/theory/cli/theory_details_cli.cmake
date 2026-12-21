@@ -40,7 +40,7 @@ endforeach()
 
 check_error("a style without details" 2 studio.usage.details theory check --input "${SONG}" --style power_chords --json)
 check_error("details of a note list" 2 studio.usage.details theory check --notes "${SONG}" --details --json)
-check_error("an unknown style" 2 studio.usage.details theory check --input "${SONG}" --details --style metal --json)
+check_error("an unknown style" 2 studio.usage.params theory check --input "${SONG}" --details --style metal --json)
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "studio_theory_details: ${_failures} failure(s)")

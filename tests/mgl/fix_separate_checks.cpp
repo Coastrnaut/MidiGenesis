@@ -17,11 +17,11 @@
 #include <vector>
 
 #include "../r6/mgl/fixits/fixit_seeds.h"
-#include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/roundtrip_check.h"
+#include "midigenesis/theory/theory.h"
 
 using namespace mg;
 namespace fs = std::filesystem;
@@ -92,7 +92,7 @@ Faults unchanged(const std::vector<Offered>& all, const std::function<void(std::
 Faults unharmed(const std::string& name, const std::string& plan) {
     auto checked = mgl::checkPlan(plan);
     Faults faults;
-    if (!checked.ok()) faults.push_back(name + ": has an error");
+    if (!checked.ok()) faults.push_back(name + ": has an error: " + (checked.diagnostics.empty() ? "" : mgl::formatDiagnostic(checked.diagnostics.front())));
     for (const auto& d : checked.diagnostics)
         if (!d.fixes.empty()) faults.push_back(name + ": a fix is offered for " + d.code);
     return faults;
@@ -112,6 +112,43 @@ std::vector<CorpusPlan> corpus(const fs::path& dir) {
             out.push_back({entry.path().filename().string(), text.str()});
         }
     std::sort(out.begin(), out.end(), [](const CorpusPlan& a, const CorpusPlan& b) { return a.name < b.name; });
+    return out;
+}
+
+// The round-1 song plan with what it can hold of a document: sections, one chord a bar, tracks with their engine.
+Json olderPlan(const Json& doc) {
+    Json out = Json::object();
+    out["genre"] = "pop";
+    out["tempo"] = doc["tempos"].isArray() ? doc["tempos"].asArray().front()["bpm"].asDouble() : 120.0;
+    Json key = Json::object();
+    key["tonic"] = doc["key"].isObject() ? theory::pitchClassFromName(doc["key"]["tonic"].asString()).value() : 0;
+    key["scale"] = doc["key"].isObject() ? doc["key"]["mode"].asString() : std::string("major");
+    out["key"] = std::move(key);
+    const Json& meters = doc["meters"];
+    out["meter"] = Json::array();
+    out["meter"].push(meters.isArray() ? meters.asArray().front()["numerator"].asInt() : 4);
+    out["meter"].push(meters.isArray() ? meters.asArray().front()["denominator"].asInt() : 4);
+    out["sections"] = Json::array();
+    for (const Json& s : doc["sections"].asArray()) {
+        Json section = Json::object();
+        section["label"] = s["name"].asString();
+        section["bars"] = s["bars"].asInt();
+        if (doc["harmonies"].isArray())
+            for (const Json& h : doc["harmonies"].asArray()) {
+                if (h["name"].asString() != s["harmony"].asString()) continue;
+                std::string words;
+                for (const Json& bar : h["bars"].asArray()) words += (words.empty() ? "" : " ") + bar.asArray().front().asString();
+                section["harmony"] = words;
+            }
+        out["sections"].push(std::move(section));
+    }
+    out["tracks"] = Json::array();
+    for (const Json& t : doc["tracks"].asArray()) {
+        Json track = Json::object();
+        track["role"] = t["role"].isString() ? t["role"].asString() : std::string("lead");
+        if (t["engine"].isString()) track["engine"] = t["engine"].asString();
+        out["tracks"].push(std::move(track));
+    }
     return out;
 }
 
@@ -168,7 +205,7 @@ MG_TEST_MAIN_ARGS(fix_separate_checks, int argc, char** argv) {
             const auto loaded = mgl::loadPlanSource(p.text);
             if (!loaded.document) continue;  // reported above
             add(json, unharmed(p.name, mgl::toJson(*loaded.document).dump(2)));
-            add(older, unharmed(p.name, exporter::requestToJson(mgl::toComposeRequest(*loaded.document).request).dump(2)));
+            add(older, unharmed(p.name, olderPlan(mgl::toJson(*loaded.document)).dump(2)));
         }
         none(text, "no corpus plan is offered a fix, as text (" + std::to_string(plans.size()) + " plans)");
         none(json, "no corpus plan is offered a fix, as JSON");

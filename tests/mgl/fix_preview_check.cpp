@@ -154,7 +154,7 @@ void unsafeFixes() {
     expect(m.ok() && m.value().metreBefore == "bar 1: 4/4" && m.value().metreAfter == "bar 1: 3/4", "both metres are named");
     expect(m.ok() && m.value().changes.size() == 2, "two changes on two lines");
 
-    // Section A of the song is locked. The offered fix keeps it; the planted one changes the tempo in its bars.
+    // Section A of the song is locked. The offered fix keeps it; the planted one plays the pad of its bars with another engine.
     Composition song = songOf(kPlan);
     expect(!song.sections.empty(), "the song has sections");
     if (!song.sections.empty()) song.sections[0].locked = true;
@@ -163,7 +163,7 @@ void unsafeFixes() {
     const auto kept = orch::previewFixOf(broken, *bad, bad->fixes.front(), over);
     expect(kept.ok() && kept.value().safe() && kept.value().lockState == "kept", "the offered fix keeps the locked phrase");
     mgl::Fix tempo = bad->fixes.front();
-    tempo.edits.push_back(edit(broken, "TEMPO 120", "TEMPO 90"));
+    tempo.edits.push_back(edit(broken, "ENGINE pad_voice_led", "ENGINE comp_block"));
     const auto lost = orch::previewFixOf(broken, *bad, tempo, over);
     expect(lost.ok() && refusedWith(lost.value(), "mgl.fix.locked_changed") && lost.value().lockState == "changed", "a planted change of the locked phrase is refused");
     if (lost.ok() && !refusedWith(lost.value(), "mgl.fix.locked_changed")) std::printf("%s", orch::fixPreviewText(lost.value()).c_str());

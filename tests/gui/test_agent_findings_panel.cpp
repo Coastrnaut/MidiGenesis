@@ -91,7 +91,7 @@ private slots:
         QVERIFY(panel.lastTarget() && panel.lastTarget()->fromBar == 6);
 
         table->setCurrentCell(1, 0);
-        QCOMPARE(panel.caveatText(), QString("Source: no measured value was recorded; bars 14-14.\n") + QString::fromStdString(kStatedFindingCaveat));
+        QCOMPARE(panel.caveatText(), QString("Source: no measured value was recorded; bars 14-14 (chorus).\n") + QString::fromStdString(kStatedFindingCaveat));
         const QRect r = table->visualItemRect(table->item(1, 1));
         QTest::mouseClick(table->viewport(), Qt::LeftButton, Qt::NoModifier, r.center());  // the press a real double-click begins with
         QCOMPARE(spy.count(), 0);
