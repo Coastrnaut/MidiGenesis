@@ -907,6 +907,34 @@
       "reason": "MG-1814 bench edit latency driver (backlog.cap_0315.ac01): every failed check calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
     },
     {
+      "id": "perf-input-frame-mg3803",
+      "programs": [
+        "input_frame_check.cmake"
+      ],
+      "reason": "MG-3803 input to frame driver (backlog.cap_0315.ac02): every failed check and every planted report that is accepted calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-perf-bench)."
+    },
+    {
+      "id": "perf-loopback-latency-mg3804",
+      "programs": [
+        "loopback_latency_check.cmake"
+      ],
+      "reason": "MG-3804 loopback latency driver (backlog.cap_0315.ac04): every failed check and every planted report that is accepted calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-perf-bench)."
+    },
+    {
+      "id": "bench-render-latency-mg3805",
+      "programs": [
+        "render_latency_check.cmake"
+      ],
+      "reason": "MG-3805 render tail and preemption driver (backlog.cap_0315.ac06): every failed check and every planted report that is accepted calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-perf-bench)."
+    },
+    {
+      "id": "bench-fixture-latency-mg3805",
+      "programs": [
+        "fixture_latency_check.cmake"
+      ],
+      "reason": "MG-3805 fixture latency driver (backlog.cap_0315.ac07): every failed check and every planted report that is accepted calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-perf-bench)."
+    },
+    {
       "id": "perf-edit-growth-mg2561",
       "programs": [
         "edit_growth_check.cmake"
