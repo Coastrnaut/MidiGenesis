@@ -15,7 +15,7 @@
 **Independent test**: `backlog.r8_360.ac03_approved_reference_provenance`
 
 - [ ] T003 [US1] Write case `provenance` in tests/core_standalone/originality_error_rates_check.cpp: an unapproved reference among approved ones is refused with its name in every mode; approved ones carry `version`, `version_source`, `approval` and `approved_by`; two texts of one name have different content versions
-- [ ] T004 [US1] Add `version` and `approvedBy` to `ScreenSource` in include/midigenesis/analysis/originality_screen.h and write the record in src/analysis/originality_screen.cpp ("1 to 128 characters, one line"; else `screen.reference_record`)
+- [ ] T004 [US1] Add `version` and `approvedBy` to `ScreenSource` in include/midigenesis/analysis/originality_screen.h and write the record in src/analysis/originality_screen.cpp ("1 to 128 bytes, one line"; else `screen.reference_record`)
 - [ ] T005 [US1] Accept optional `version` and `approved_by` in the list of src/cli/studio/studio_screen.cpp; the input of the tool `score.screen` stays unchanged (contract)
 
 ## Phase 4: User Story 2 - false hits and misses apart (P1)

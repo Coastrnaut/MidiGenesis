@@ -1,10 +1,10 @@
 # Data model: MG-3807
 
 - **Entry of `sources`** (added fields):
-  - `version`: the stated version (1 to 128 characters, one line), or `sha256:` and 64 hex digits
+  - `version`: the stated version (1 to 128 bytes, one line), or `sha256:` and 64 hex digits
   - `version_source`: `stated` or `content`
   - `approval`: `own_work` (provenance "original") or `approved` (provenance "approved:...")
-  - `approved_by`: the stated name (1 to 128 characters, one line); otherwise `not named`; for own work without a name
+  - `approved_by`: the stated name (1 to 128 bytes, one line); otherwise `not named`; for own work without a name
     `not needed: own work`
 - **Entry of a reference list**: optional `version` and `approved_by`, with the same limits.
 - **`error_rates`**:

@@ -16,6 +16,7 @@
 #include "midigenesis/analysis/originality_error_rates.h"
 #include "midigenesis/analysis/originality_spans.h"
 #include "midigenesis/analysis/similarity_representations.h"
+#include "midigenesis/core/project.h"
 
 namespace mg::analysis {
 
@@ -202,7 +203,7 @@ VoiceLoc longestIntervalRun(const std::vector<Note>& song, const std::vector<Not
 }
 }  // namespace
 
-// MG-3807: a stated version or approver: one line of at most 128 characters ("" = not stated).
+// MG-3807: a stated version or approver: one line of at most 128 bytes ("" = not stated).
 static bool oneShortLine(const std::string& s) {
     return s.size() <= 128 && std::none_of(s.begin(), s.end(), [](unsigned char c) { return c < 0x20 || c == 0x7f; });
 }
@@ -262,7 +263,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
             return Result<Json>::fail("screen.label", "a source label must have 1 to " + std::to_string(kMaxScreenLabelBytes) + " bytes");
         if (!labels.insert(s.label).second) return Result<Json>::fail("screen.label", "duplicate source label '" + s.label + "'");
         if (!oneShortLine(s.version) || !oneShortLine(s.approvedBy))
-            return Result<Json>::fail("screen.reference_record", "source '" + s.label + "': the version and the approver must be one line of at most 128 characters");
+            return Result<Json>::fail("screen.reference_record", "source '" + s.label + "': the version and the approver must be one line of at most 128 bytes");
     }
 
     // MG-1242: background corpus checks (labels unique within the background) and document frequencies.

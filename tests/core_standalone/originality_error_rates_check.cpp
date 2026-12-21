@@ -334,7 +334,7 @@ int caseProvenance() {
     CHECK(sa["version"].asString() != b.value()["sources"].asArray()[0]["version"].asString());
     CHECK(sa["approved_by"].asString() == "not named");
 
-    // A record must be one line of at most 128 characters.
+    // A record must be one line of at most 128 bytes.
     for (const std::string& bad : {std::string("two\nlines"), std::string(129, 'x')}) {
         auto wrong = approved;
         wrong.version = bad;

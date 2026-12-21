@@ -86,7 +86,7 @@ version ran and how often it erred when measured.
 - No references: the rates are still given; the outcome stays "not screened".
 - A background list (used for weighting only): the same approval rule as before.
 - A detector change without a new measurement: the test of the rates fails.
-- A stated version that is empty, or not one line of at most 128 characters: refused.
+- A stated version that is empty, or not one line of at most 128 bytes: refused.
 
 ## Requirements *(mandatory)*
 

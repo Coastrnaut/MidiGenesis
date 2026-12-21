@@ -51,7 +51,7 @@ struct ScreenSource {
     // MG-1241: the whole reference song when it is known (the studio command keeps it); the all_voice mode screens
     // every voice of it. Without it the all_voice mode builds a song of one track per line above.
     std::optional<Composition> score;
-    // MG-3807: what the person states about the reference, each one line of at most 128 characters. Without a version the
+    // MG-3807: what the person states about the reference, each one line of at most 128 bytes. Without a version the
     // report gives the sha256 of the screened notes; without an approver it says so.
     std::string version = {};
     std::string approvedBy = {};
@@ -85,7 +85,7 @@ std::vector<ScreenLine> screenLinesOf(const Composition& c);
 // value given by the caller, status "caller_set". Outcome "hit" (max overlap >= threshold), "clear", or "not_screened"
 // (no sources). Errors: screen.threshold (not in (0, 1]), screen.sources (more than 64), screen.label (empty, longer
 // than 128 bytes or duplicate), screen.provenance (not original/approved:..., from the engine corpus rule),
-// screen.reference_record (MG-3807: a version or approver that is not one line of at most 128 characters). Every report
+// screen.reference_record (MG-3807: a version or approver that is not one line of at most 128 bytes). Every report
 // names the measured error rates of its mode (originality_error_rates.h).
 Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources,
                                    double threshold = kScreenDefaultThreshold, bool callerThreshold = false);
