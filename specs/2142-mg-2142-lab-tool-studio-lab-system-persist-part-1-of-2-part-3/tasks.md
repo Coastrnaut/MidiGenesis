@@ -19,7 +19,7 @@
 
 - [X] T005 Compile the touched targets, warnings as errors
 - [X] T006 Write tests/resources/generated/catalog/semantic-diversity.md with the catalog program (SC-003)
-- [ ] T007 Run the new test and the catalog checks (SC-002)
+- [X] T007 Run the new test and the catalog checks (SC-002)
 
 ## Dependencies
 

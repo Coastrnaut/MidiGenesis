@@ -28,7 +28,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T005 Build; run the new test, `core.r6_schema_fuzz`, `governance.r6_fuzz_oracle_selftest` and `cli.r6_toolsafety_fuzz`
+- [X] T005 Build; run the new test, `core.r6_schema_fuzz`, `governance.r6_fuzz_oracle_selftest` and `cli.r6_toolsafety_fuzz`
   (FR-005); put the former limit back, see the new test fail, restore, and record it in quickstart.md (SC-002)
 
 ## Dependencies

@@ -44,7 +44,7 @@
 
 - [X] T009 Register target and tests in tests/oracles/CMakeLists.txt, with rows in
   tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T010 Build; run both tests and `governance.oracle_independence`; remove a rule from each implementation and change a character
+- [X] T010 Build; run both tests and `governance.oracle_independence`; remove a rule from each implementation and change a character
   of the text, see the tests fail, restore, and record it in quickstart.md (SC-001, SC-003, SC-004)
 
 ## Dependencies
@@ -57,7 +57,7 @@ One program; the three stories ship together.
 
 ## Phase 6: Convergence
 
-- [ ] T011 Test that two differing answers give no score, in tests/oracles/q1q8/planted.cpp, per FR-005 (partial)
+- [X] T011 Test that two differing answers give no score, in tests/oracles/q1q8/planted.cpp, per FR-005 (partial)
 
 ## Phase 7: Research's ruling on Q3, Q6 and Q8
 
@@ -67,5 +67,5 @@ One program; the three stories ship together.
   marker, note, controller, SysEx and unlisted meta on the conductor; unreadable file with a failing Q1 or Q2; zero-length drum
   note; several open notes (FR-003)
 - [X] T014 Add `backlog.cap_0511.ac01_q1_q8_product_export` in tests/oracles/q1q8/product/ and register it (SC-005)
-- [ ] T015 Build and run the three tests; put the old reading of Q3 and of Q6 back, see the tests fail, restore, and record it in
+- [X] T015 Build and run the three tests; put the old reading of Q3 and of Q6 back, see the tests fail, restore, and record it in
   quickstart.md (SC-001, SC-004, SC-005)

@@ -36,9 +36,9 @@
 
 ## Phase 4: Polish
 
-- [ ] T010 Governance rows for the new tests (dropped-tests table, order sites). The command catalogue and interface
+- [X] T010 Governance rows for the new tests (dropped-tests table, order sites). The command catalogue and interface
   index are generated files that the lead writes once after the merge (cmake/regen_generated.cmake)
-- [ ] T011 Run the tests; put each old behaviour back once, see its test fail, restore, and record it in quickstart.md
+- [X] T011 Run the tests; put each old behaviour back once, see its test fail, restore, and record it in quickstart.md
 
 ## Dependencies
 
