@@ -40,7 +40,7 @@ looks like the reference. In the combined mode the screen reads all tracks toget
 
 **Independent Test**: a synthetic melody split between two tracks is clear in the mode `top`, has no place in the mode
 `all_voice` (whose contour share alone also hits an unrelated song) and is a hit
-in the mode `combined`; an unrelated reference is clear in all three.
+in the mode `combined`; an unrelated reference is clear there.
 
 **Acceptance Scenarios**:
 
