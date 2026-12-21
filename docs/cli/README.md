@@ -35,9 +35,9 @@ rule. `--help` may be given more than once. Only these options are repeatable, a
 - `midigenesis factory parity`: `--catalogue` starts a group, and `--status`, `--profile`, `--overrides`, `--reason-map`
   and `--prints` belong to the group they follow.
 
-## Read-only song measures (MG-1647, MG-1648, MG-1649)
+## Read-only song measures (MG-1647, MG-1648, MG-1649, MG-3831)
 
-Three studio commands describe a song's notes and change nothing (`--project DIR [--branch B]` or `--input SONG.mid`):
+Four studio commands describe a song's notes and change nothing (`--project DIR [--branch B]` or `--input SONG.mid`):
 
 - `studio melody expectancy [--track N]`: the MG-225 expectancy of every melody note (the highest note at each start of
   the lead track, or of track N). Each note lists exactly the inputs the model reads (`pitch_before_previous`,
@@ -46,6 +46,11 @@ Three studio commands describe a song's notes and change nothing (`--project DIR
   not a perceptual measurement.
 - `studio melody motifs [--track N]`: literal repeats (same pitches and timing) of 4 to 8 melody notes in each pitched
   part, tagged or not. A figure played three or more times back to back is listed under `ostinatos` and never as a motif.
+- `studio melody recurrence`: where the recorded themes and the hook come back, read from the notes; a tag is named but
+  never counted. A return in another place of the scale or moved by any number of semitones counts, and so does one at
+  half or double speed. The hook is the one marked with `studio edit hook`, else the theme with "hook" in its name, else
+  the first theme. A song without themes, for example an imported file, is `repeated`, `not_repeated` or (fewer than ten
+  notes in every part) `unknown`. The metrics that feed scores do not change.
 - `studio song dead-sections`: whole bars where no unmuted part sounds, as advisory `song.dead_section` findings in the
   shared findings form. A lead rest while the band plays is not dead.
 
@@ -3200,6 +3205,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio plan apply` | check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not from the current plan) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-apply) |
 | `studio edit apply` | apply the note edit operations of --ops FILE (add, remove, modify, move, quantize, transpose by note id; at most 512) as one version with the piano roll's rules (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-edit-apply) |
 | `studio edit tuning` | set how low the bass and the guitars of the song may play (--tuning drop_d, drop_c_sharp, drop_c or standard) as one version; no note changes (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-edit-tuning) |
+| `studio edit hook` | mark bars of one part as the hook of the song (--track ID --start-bar N --end-bar N, bars from 0, end not included) or remove the mark (--clear) as one version; no note changes (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-edit-hook) |
 | `studio lock list` | locked tracks, sections, notes, chords and region locks of the head or --revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-list) |
 | `studio lock add` | lock a track (--track ID), section (--section LABEL), region (--kind region [--scope section, track, chord, note or range] with --section LABEL or --start-bar A --end-bar B [--tracks IDS], --reason TEXT, as the Region Lock panel), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-add) |
 | `studio lock remove` | unlock a track, section, region lock (--lock ID), notes or chord as one lock_change version; a command line clears a lock only with --allow-lock-override | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-remove) |
@@ -3236,6 +3242,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio song status` | the step a headless song flow reached, its plan and draft head (read-only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-status) |
 | `studio melody expectancy` | the MG-225 expectancy of every melody note with exactly the inputs the model reads (MG-1647) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-melody-expectancy) |
 | `studio melody motifs` | literal repeats of 4 to 8 melody notes per pitched part; ostinatos listed apart (MG-1648) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-melody-motifs) |
+| `studio melody recurrence` | where the themes and the hook come back, read from the notes and not from tags; whether an untagged song repeats a figure (MG-3831) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-melody-recurrence) |
 | `studio song dead-sections` | whole bars where no unmuted part sounds, as advisory song.dead_section findings (MG-1649) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-dead-sections) |
 | `studio validity metamorphic` | metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-validity-metamorphic) |
 | `studio validity levels` | construct planting levels 0..5 of the song with metric values per piece and per song | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-validity-levels) |

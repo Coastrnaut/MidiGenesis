@@ -4053,6 +4053,99 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionMarkHook",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Mark selection as hook",
+   "purpose": "Say which bars are the hook of the song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Edit > Mark selection as hook",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Mark selection as hook"
+   ],
+   "keys": "Alt+E, K",
+   "help": "The selected bars of the selected track become the hook; the recurrence report measures it. One undo step, no note changes.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionRemoveHookMark",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Remove hook mark",
+   "purpose": "Forget which bars are the hook of the song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Edit > Remove hook mark",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Remove hook mark"
+   ],
+   "keys": "Alt+E, E",
+   "help": "The song has no marked hook again. One undo step, no note changes.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionPadBassGuard",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Pad and bass guard",
+   "purpose": "Let new music repair pad and bass lines that hold one pitch too long.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Generate > Pad and bass guard",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "Generate > Pad and bass guard"
+   ],
+   "keys": "Alt+G, P",
+   "help": "Off by default. When on, a song made or changed here keeps the setting and each repaired line is named in a notice.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionCompose",
    "kind": "action",
    "shells": [
