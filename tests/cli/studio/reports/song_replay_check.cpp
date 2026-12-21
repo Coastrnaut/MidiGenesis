@@ -138,7 +138,7 @@ void toolchain() {
     k["extra"] = "1";
     EXPECT(!toolchainFromJson(k, back), "another key is refused");
     k = j;
-    k.asObject().erase("cmake");
+    k.mutObject().erase("cmake");
     EXPECT(!toolchainFromJson(k, back), "a missing key is refused");
     Toolchain none;
     EXPECT(none.missing().size() == 9 && toolchainReport(none)["missing"].size() == 9, "unknown values are listed");
@@ -269,7 +269,7 @@ void twoBuilds() {
         p["base_revision"] = top.revision.id.str();
         p["base_hash"] = top.revision.envelopeHash;
         p["history"]["push"]["value"] = r.id.str();
-        p.asObject().erase("build");
+        p.mutObject().erase("build");
         if (build) p["build"] = ws::recordedBuildJson(old, damaged ? std::string("another") : r.id.str());
         auto tx = song.store->write();
         EXPECT(tx.value()->insertRevision(r).ok(), "the copied version is stored");

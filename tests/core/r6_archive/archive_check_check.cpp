@@ -199,7 +199,7 @@ int takes(const fs::path& work) {
     R6A_CHECK(hasProblem(check(work / "loud.mgarchive", work), "take.notes", base + ".mid", "notes", "part 1, tick 0, key 72"));
     changed = members;
     Json list = Json::parse(changed[base + ".notes.json"]).value();
-    list["tracks"].asArray()[1]["notes"].asArray()[0]["pitch"] = 37;
+    list["tracks"].mutArray()[1]["notes"].mutArray()[0]["pitch"] = 37;
     changed[base + ".notes.json"] = list.dump(1);
     R6A_CHECK(pack(work / "key.mgarchive", m, changed, true));
     R6A_CHECK(hasProblem(check(work / "key.mgarchive", work), "take.notes", base + ".notes.json", "notes", "part 2, tick 0, key 36"));
@@ -298,10 +298,10 @@ int losses(const fs::path& work) {
     const auto changed = [&](const std::string& code, const std::string& kind, const std::string& words, const auto& edit) {
         ArchiveManifest c = m;
         Json* row = nullptr;
-        for (Json& t : c.takes.asArray())
+        for (Json& t : c.takes.mutArray())
             if (t["revision"] == (*take)["revision"]) row = &t;
         if (!row) return false;
-        edit(c, (*row)["files"].asArray()[0]["events"].asArray());
+        edit(c, (*row)["files"].mutArray()[0]["events"].mutArray());
         return pack(work / "bad.mgarchive", c, all, true) && hasProblem(check(work / "bad.mgarchive", work), code, {}, kind, words);
     };
     R6A_CHECK(changed("take.losses", "chords", "counted 1 in the song", [](auto&, auto& events) {

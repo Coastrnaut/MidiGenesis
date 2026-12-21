@@ -12,6 +12,7 @@
 #include <map>
 #include <sstream>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/local_refinement.h"
 #include "midigenesis/generators/performance_edit.h"
