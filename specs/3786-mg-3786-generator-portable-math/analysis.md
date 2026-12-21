@@ -30,3 +30,5 @@ Neither last-digit fault changed a note: notes are rounded, so the table alone d
 - T009: `portable_math_check.cpp` is already a pin file. The note table has no row in the pin manifest: the manifest check of the
   whole repository already reports 118 unrelated problems on this branch, so a row could not be proven there. The table is guarded
   by its own test and by its rule "never changed in place".
+
+Convergence (speckit-converge): 6 requirements, 3 success criteria and 3 stories checked against the code and tests; no open work.
