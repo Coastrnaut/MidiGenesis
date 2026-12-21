@@ -20,7 +20,8 @@ right after writing it. Nobody can yet ask "is this file, on this computer, comp
 that can be kept.
 
 **Words used here**: a *take* is the newest version of one branch, under the branch's name. An *event* is one note, tempo,
-metre, key, chord, section mark, part name, sound choice or controller move. *System* is the operating system and the kind of
+metre, key, chord, section mark, part name, sound choice or controller move; the loss list also counts what the song keeps beside
+them: title, part roles, note numbers, release speeds, articulations, motifs, locks, and muted or solo parts. *System* is the operating system and the kind of
 processor. The *check report* is the answer of the check, as text a program can read.
 
 ## Clarifications
@@ -140,11 +141,13 @@ versions with a kept plan again.
   and the supported version, apart from the refusal of a damaged archive, in the check and in the restore.
 - **FR-005**: When a file in the archive does not match its recorded size or checksum, the refusal MUST name the file.
 - **FR-006**: For every take the check MUST read the MIDI file and the note list, compare both with each other and with the
-  kept version note by note, and name the first difference.
+  kept version note by note, and name the first difference. The only differences allowed are notes of equal pitch in one part that
+  overlap (one ends earlier, or its double starts later), loudness brought into 1 to 127, and the channel of a tuned song.
 - **FR-007**: New archives MUST list for every take file and every kind of event the number in the song, the number in the
   file, and carried, changed or left out with a reason. The check MUST count again and fail when a number does not agree.
 - **FR-008**: The check MUST restore the archive to a temporary copy, compare the music checksum of every version of every
-  branch, make the versions with a kept plan again, and report both separately.
+  branch, make the versions with a kept plan again, and report both separately. An archive passes when all its files match their
+  checksums, every take's files agree with the kept music and with the loss list, and every version came back with the same music.
 - **FR-009**: Archives from MG-676 and before MUST still pass; programs from before this feature MUST still open new
   archives; the bytes of the MIDI file, note list and take index MUST stay as they are.
 - **FR-010**: A second archive kept in the repository, with several takes and versions, MUST be checked by every later
