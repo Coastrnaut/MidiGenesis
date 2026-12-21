@@ -5,6 +5,8 @@
 #include "cli.h"
 #include "files.h"
 
+#include <algorithm>
+#include <cctype>
 #include <iterator>
 #include <system_error>
 
@@ -22,6 +24,27 @@ std::string listOf(const std::vector<std::string>& ids) {
     std::string s = "[";
     for (std::size_t i = 0; i < ids.size(); ++i) s += (i ? ", " : "") + ids[i];
     return s + "]";
+}
+
+std::string lower(std::string s) {
+    for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+
+bool wordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
+
+bool endsWithText(const std::string& s, const std::string& tail) {
+    return s.size() >= tail.size() && s.compare(s.size() - tail.size(), tail.size(), tail) == 0;
+}
+
+// Where a lower-case text holds a lower-case id as a whole word.
+std::vector<std::size_t> wordPlaces(const std::string& text, const std::string& id) {
+    std::vector<std::size_t> out;
+    for (std::size_t p = text.find(id); p != std::string::npos; p = text.find(id, p + 1)) {
+        const std::size_t end = p + id.size();
+        if ((p == 0 || !wordChar(text[p - 1])) && (end == text.size() || !wordChar(text[end]))) out.push_back(p);
+    }
+    return out;
 }
 
 }  // namespace
@@ -114,6 +137,70 @@ void refuseSealedOrPaid(const StatusRecords& records, const std::vector<std::str
     const std::string message = "refused: " + what + " holds sealed entries " + listOf(sealed) + " and paid entries " +
                                 listOf(paid) + "; unsealing is an owner decision";
     throw EvidenceError(kExitRefused, sealed.empty() ? "evidence.refused.paid" : "evidence.refused.sealed", message);
+}
+
+std::vector<std::string> sealedIds(const StatusRecords& records) {
+    std::vector<std::string> out;
+    for (const auto& [id, r] : records)
+        if (r.sealed) out.push_back(id);
+    return out;
+}
+
+void refuseSealed(const std::vector<std::string>& found, const std::string& what) {
+    if (found.empty()) return;
+    throw EvidenceError(kExitRefused, "evidence.refused.sealed",
+                        "refused: " + what + " " + listOf(found) + "; unsealing is an owner decision");
+}
+
+bool holdsId(const std::string& text, const std::string& id) { return !wordPlaces(lower(text), lower(id)).empty(); }
+
+bool pointsToEntryCode(const std::string& text, const std::string& id) {
+    // every slash form becomes one "/": \, \\ (escaped in a string) and //
+    std::string t;
+    for (char c : lower(text)) {
+        if (c == '\\') c = '/';
+        if (c != '/' || t.empty() || t.back() != '/') t.push_back(c);
+    }
+    const std::string word = lower(id);
+    for (const std::size_t p : wordPlaces(t, word)) {
+        const std::string before = t.substr(0, p);
+        const char next = p + word.size() < t.size() ? t[p + word.size()] : '\0';
+        const bool wholeName = next != '-' && next != '_';  // experiments/e43-compare is another folder
+        if (wholeName && (endsWithText(before, "experiments/") || endsWithText(before, "experiments.") ||
+                          endsWithText(before, "import ")))
+            return true;
+        if (next == '.' && endsWithText(before, "entries/")) return true;
+        if (t.compare(p + word.size(), 9, "/analysis") == 0) return true;
+    }
+    return false;
+}
+
+bool preregNamesEntry(const std::string& name, const std::string& preregMd, const std::string& runPy, const std::string& id) {
+    if (holdsId(name, id)) return true;
+    const std::string md = lower(preregMd), word = lower(id);
+    for (std::size_t start = 0; start < md.size();) {
+        const std::size_t nl = std::min(md.find('\n', start), md.size());
+        const std::string line = md.substr(start, nl - start);
+        start = nl + 1;
+        const std::size_t text = line.find_first_not_of("#");
+        if (text != 0 && text != std::string::npos) {  // a heading: the title anywhere, a lower one only at its start
+            const std::string heading = line.substr(line.find_first_not_of(' ', text) == std::string::npos
+                                                        ? line.size() : line.find_first_not_of(' ', text));
+            const auto places = wordPlaces(heading, word);
+            if (!places.empty() && (text == 1 || places.front() == 0)) return true;
+        }
+        const std::size_t field = line.find("**entry");  // "- **Entry**: E43"
+        if (field != std::string::npos && line.find_first_not_of("-* \t") == field + 2 && holdsId(line, word)) return true;
+    }
+    const std::string run = lower(runPy);
+    for (const std::size_t p : wordPlaces(run, word)) {
+        const char prev = p > 0 ? run[p - 1] : '\0';
+        const char next = p + word.size() < run.size() ? run[p + word.size()] : '\0';
+        if ((prev == '"' || prev == '\'') && next == prev) return true;
+        const std::string before = run.substr(0, p);
+        if (endsWithText(before, "--entry=") || endsWithText(before, "--entry ")) return true;
+    }
+    return false;
 }
 
 }  // namespace mgevidence::guard

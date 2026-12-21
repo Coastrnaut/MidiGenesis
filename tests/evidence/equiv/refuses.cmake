@@ -5,7 +5,12 @@
 # unchanged revision and different for a planted behaviour change, and removes its worktrees.
 # `cmake -P` with -DEXE=<mg_evidence> -DWORK=<scratch dir> -DPYTHON=<python>. Refused locations are only named, never
 # created or opened; the stand-in runner appends to MG_EQUIV_MARKER whenever it starts.
+# With -DMODE=sealed (MG-3810, evidence.sealed_equiv_run_refused) the same planted repository gives the sealed cases only:
+# E43 and E63 here are names, the only runner that exists is the stand-in, and no other list is ever named.
 cmake_minimum_required(VERSION 3.25)
+if(NOT DEFINED MODE)
+    set(MODE registered)
+endif()
 foreach(v EXE WORK PYTHON)
     if(NOT DEFINED ${v})
         message(FATAL_ERROR "r7_equiv_refuses_registered: -D${v} is required")
@@ -76,8 +81,59 @@ dump("manifest.json", {"scripts_r6_sha256": hashlib.sha256((root / "scripts/expe
 print("outcome: support")
 ]=])
 file(WRITE "${R}/tests/fixtures/r6/manifest.json" "{\"run_seeds\": [20261203, 20261204]}\n")
+# MG-3810: the sealed guard fails closed without the dated list; E77 is sealed only by this planted copy
+set(LIST "${R}/docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json")
+file(WRITE "${LIST}" "{\"schema\": \"mg.evidence.sealed_entries/1\", \"reason\": \"holdout_sealed\", \"ids\": [\"E77\"]}\n")
+# E90 is recorded as paid: spend is no reason to refuse here (FR-008)
+file(WRITE "${R}/docs/lab/engineering/rounds/round6/results/registry.json"
+     "{\"entries\": [{\"id\": \"E90\", \"status\": \"run\", \"reason\": null, \"provider_spend_usd\": 1.5}]}\n")
 execute_process(COMMAND ${G} -C "${R}" add -A)
 execute_process(COMMAND ${G} -C "${R}" commit -q -m one)
+
+if(MODE STREQUAL "sealed")
+    file(MAKE_DIRECTORY "${WORK}/bin")
+    set(common --old-rev HEAD --bin bin --root repo --python "${PYTHON}" --json --inputs dev)
+    set(cases "e43|E43|--entry:E43" "lower|E43|--entry:e43" "e63|E63|--entry:E63" "listed|E77|--entry:E77"
+              "arg|E43|--entry:E90:--runner-arg:--entry=E43"
+              "argpath|E63|--entry:E90:--runner-arg:scripts/experiments/e63/analysis.py")
+    foreach(c IN LISTS cases)
+        string(REPLACE "|" ";" parts "${c}")
+        list(GET parts 0 name)
+        list(GET parts 1 id)
+        list(GET parts 2 args)
+        string(REPLACE ":" ";" args "${args}")
+        ev(${name} equiv run ${common} --out w-${name} ${args})
+        jget(got "${${name}_OUT}" error code)
+        jget(msg "${${name}_OUT}" error message)
+        string(FIND "${msg}" "[${id}]" at)
+        expect("${name}_RC EQUAL 7 AND got STREQUAL \"evidence.refused.sealed\"" "${name}: exit 7 evidence.refused.sealed (got ${${name}_RC} ${got})")
+        expect("at GREATER -1" "${name}: the message names ${id}")
+        expect("NOT EXISTS \"${WORK}/w-${name}\"" "${name}: no run folder")
+    endforeach()
+    file(RENAME "${LIST}" "${WORK}/list.json")
+    ev(nolist equiv run ${common} --entry E90 --out w-nolist)
+    jget(got "${nolist_OUT}" error code)
+    expect("nolist_RC EQUAL 7 AND got STREQUAL \"evidence.refused.sealed_list\" AND NOT EXISTS \"${WORK}/w-nolist\"" "no list: fails closed (got ${nolist_RC} ${got})")
+    file(RENAME "${WORK}/list.json" "${LIST}")
+    expect("NOT EXISTS \"${MARKER}\"" "neither side started during any refusal")
+    # the control: with the same planted repository an unsealed entry runs on both sides
+    ev(ok equiv run ${common} --entry E90 --out w-ok)
+    jget(v "${ok_OUT}" result comparison verdict)
+    expect("ok_RC EQUAL 0 AND v STREQUAL \"identical\"" "E90 runs (got ${ok_RC} ${v})")
+    set(n_started 0)
+    if(EXISTS "${MARKER}")
+        file(STRINGS "${MARKER}" started)
+        list(LENGTH started n_started)
+    endif()
+    expect("n_started EQUAL 2" "E90 started both sides (got ${n_started})")
+    list(LENGTH failures n_fail)
+    if(n_fail GREATER 0)
+        string(REPLACE ";" "\n  " shown "${failures}")
+        message(FATAL_ERROR "sealed_equiv_run_refused: ${n_fail} of ${n_checks} checks failed:\n  ${shown}")
+    endif()
+    message(STATUS "sealed_equiv_run_refused: OK (${n_checks} checks)")
+    return()
+endif()
 
 # --- refusals: nothing starts, nothing is written --------------------------------------------------------------------
 set(common --entry E90 --old-rev HEAD --bin bin --root repo --python "${PYTHON}" --json)

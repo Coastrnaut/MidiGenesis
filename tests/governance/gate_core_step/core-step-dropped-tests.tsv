@@ -909,6 +909,9 @@ evidence.r8_token_bound_refusals	same test, same sources, runs in test-release	y
 evidence.role_passk	same test, same sources, runs in test-release	yes
 evidence.role_passk_refusals	same test, same sources, runs in test-release	yes
 evidence.run_preflight_selftest	same test, same sources, runs in test-release	yes
+evidence.sealed_equiv_run_refused	same test, same sources, runs in test-release	yes
+evidence.sealed_prereg_entry_refused	same test, same sources, runs in test-release	yes
+evidence.sealed_prereg_script_refused	same test, same sources, runs in test-release	yes
 evidence.status_guard_list	same test, same sources, runs in test-release	yes
 evidence.status_guard_malformed	same test, same sources, runs in test-release	yes
 evidence.status_guard_paid	same test, same sources, runs in test-release	yes

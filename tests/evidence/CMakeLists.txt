@@ -28,6 +28,21 @@ if(Python3_EXECUTABLE)
                      -P "${CMAKE_CURRENT_LIST_DIR}/equiv/refuses.cmake")
     set_tests_properties(evidence.r7_equiv_refuses_registered PROPERTIES LABELS evidence TIMEOUT 600
                          PASS_REGULAR_EXPRESSION "r7_equiv_refuses_registered: OK")
+    # MG-3810: `equiv run` and a prereg run refuse sealed entries before anything starts. Planted roots, stand-in
+    # programs; the exit code of the script is the verdict.
+    add_test(NAME evidence.sealed_equiv_run_refused
+             COMMAND ${CMAKE_COMMAND} -DMODE=sealed "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/sealed_equiv_run_refused"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/equiv/refuses.cmake")
+    foreach(_mg_sp entry script)
+        add_test(NAME evidence.sealed_prereg_${_mg_sp}_refused
+                 COMMAND ${CMAKE_COMMAND} -DMODE=${_mg_sp} "-DEXE=$<TARGET_FILE:mg_evidence>"
+                         "-DPYTHON=${Python3_EXECUTABLE}"
+                         "-DWORK=${CMAKE_BINARY_DIR}/evidence/sealed_prereg_${_mg_sp}_refused"
+                         -P "${CMAKE_CURRENT_LIST_DIR}/sealed_prereg/sealed_prereg.cmake")
+    endforeach()
+    set_tests_properties(evidence.sealed_equiv_run_refused evidence.sealed_prereg_entry_refused
+                         evidence.sealed_prereg_script_refused PROPERTIES LABELS evidence TIMEOUT 300)
 endif()
 
 # MG-908: registry check/write/order/reuse-key, selfcheck and transcript verify against the Python oracle

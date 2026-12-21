@@ -56,4 +56,24 @@ StatusRecords loadGuardInputs(const std::filesystem::path& root, const std::opti
 // Throws EvidenceError (exit 7) when any of `ids` (listed in the given order) is sealed or paid.
 void refuseSealedOrPaid(const StatusRecords& records, const std::vector<std::string>& ids, const std::string& what);
 
+// MG-3810 (specs/3810-mg-3810-sealed-entries-equiv-prereg/data-model.md): `equiv run` and a prereg run refuse sealed
+// ids only. Letter case never matters in the three text rules.
+
+// The ids of `records` that are sealed.
+std::vector<std::string> sealedIds(const StatusRecords& records);
+
+// Throws EvidenceError (exit 7, evidence.refused.sealed) when `found` is not empty: "refused: <what> [ids]; ...".
+void refuseSealed(const std::vector<std::string>& found, const std::string& what);
+
+// The text holds the id as a whole word: no letter or digit directly before or after it.
+bool holdsId(const std::string& text, const std::string& id);
+
+// The text points to the entry's own code: experiments/<id>, experiments.<id>, import <id>, <id>/analysis, entries/<id>.
+bool pointsToEntryCode(const std::string& text, const std::string& id);
+
+// A frozen experiment names the id as its entry: in its name, in the title or a heading of prereg.md, in a field of
+// prereg.md whose label begins with "Entry", or in run.py as a quoted value or after --entry. A mention in prose does not
+// count.
+bool preregNamesEntry(const std::string& name, const std::string& preregMd, const std::string& runPy, const std::string& id);
+
 }  // namespace mgevidence::guard
