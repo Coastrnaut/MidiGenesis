@@ -9,10 +9,15 @@
 ## Phase 2: User Story 1 and 2 (P1)
 
 - [ ] T002 [US1] Write `chooseDiverseArchive` in include/midigenesis/orchestration/candidate_archive.h and src/orchestration/candidate_archive.cpp: threshold "0..1, default 0.8", greedy in order, reasons `similar` / `not_draft` / `content` (FR-001..FR-006)
-- [ ] T003 [US1] Write tests/core_standalone/candidate_archive_check.cpp: six candidates with two near-copy pairs, pairwise check, reasons, threshold 1, determinism, empty list, bad threshold, unknown record, no writes (SC-001)
+- [ ] T003 [US1] Write tests/core_standalone/candidate_archive_check.cpp: six candidates with two near-copy pairs, pairwise check, reasons, threshold 1, determinism, empty list, bad threshold, unknown record, no writes, 100 candidates in under one second (SC-001, SC-004)
 - [ ] T004 [US2] Extend the check: each member opens on its draft branch with the record's hash; a candidate whose branch was moved is left out with `content` (SC-002)
 
 ## Phase 3: Proof
 
 - [ ] T005 Build and run the test, candidate_browser_check, candidate_branch_promotion_check and the diversity tests
 - [ ] T006 Planted fault: the diversity step skipped; record the failing line in evidence/results.md (SC-003)
+
+## Dependencies and order
+
+T001 → T002 → T003 → T004 → T005 → T006. US1 and US2 share one function and one test file, so nothing runs in parallel.
+MVP: T001-T004 (both stories are P1).
