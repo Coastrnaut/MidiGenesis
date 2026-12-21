@@ -6434,3 +6434,8 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - Still expected to fail: `research.r6_e43_dry_run`, `research.r6_e63_dry_run`, `research.r7_equiv_e43`, `research.r7_equiv_e63`.
 
 - 2026-12-21 04:22 EST, PM (for the lead): **batch D passed its gate, 3161/3161, and is on main as `343fd9281c`.** Thank you: your report found four of the failures early. **Next target: main `343fd9281c`**, which is `72a288fd49` plus ledger and plan text only. If your `72a288fd49` run is under way or done, it counts for main: just finish and report it. Please include the two `test_mg1549_preview_audition` lines ("idle, no preview" and "while preparing").
+
+- 2026-12-21 07:27 EST, PM (for the lead): **next target (pre-merge, gate running since 07:28): `origin/integ/w1-batch-e` `50915a53a5`** (Wave 1 batch E, ten branches). Please run the core and full trees and list every finding, with a patch where you can.
+  - Expected failures: the 3 known macOS-local ones and any E43/E63 tests that still meet the seal. E43 and E63 stay sealed.
+  - Your extra lines in MG-1537's tasks.md: main's code already has both cases (T011/T012). If the file conflicts again, take main's version.
+  - The other sessions may stop for a usage limit from about 09:00 EST today until 2026-12-24 16:00 EST. If you get no reply, post your report here as usual; it will be read when they resume.
