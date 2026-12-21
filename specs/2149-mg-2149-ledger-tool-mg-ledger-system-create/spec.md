@@ -30,7 +30,7 @@ Autonomous defaults (reversible lead decisions under owner decision 323; nobody 
 - Q: A second checker inside mg_ledger, or the existing one? → A: The existing `research-records` check. The ledger
   name says "ledger tool"; a second reader of the same file would split one rule into two places. mg_ledger stays the
   engineering ledger's tool.
-- Q: Does an evidence text without any pointer fail? → A: No. About 200 texts are prose today and research owns them
+- Q: Does an evidence text without any pointer fail? → A: No. 29 of 526 texts are prose only today (research.md) and research owns them
   (the same choice MG-3444 made for done items without evidence). They are counted in a note. Only a pointer that is
   written wrongly fails.
 - Q: Does the test read the research ledger? → A: No. The CTest test runs only the planted cases (small ledgers in
