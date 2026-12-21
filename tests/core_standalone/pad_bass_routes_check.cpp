@@ -29,6 +29,7 @@
 #include "midigenesis/generators/scoped_write.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/replay.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/midi/smf.h"
@@ -88,6 +89,17 @@ int scan() {
             const auto found = gen::padBassFindings(made.value(), in.ctx.timeMap, 0, 8, role == TrackRole::Pad);
             if (!found.empty()) std::printf("%s %s %zu\n", roleName(role).c_str(), info.id.c_str(), found.size());
         }
+    // Bass engines that stay stuck in a whole composed song (for the window test).
+    for (const auto& info : reg.list()) {
+        if (std::find(info.roles.begin(), info.roles.end(), TrackRole::Bass) == info.roles.end() || info.sustained) continue;
+        gen::ComposeRequest q;
+        q.preset = "progressive_trance";
+        q.sections = {{"verse", "verse", 8, 0.8}, {"chorus", "chorus", 8, 0.8}};
+        q.strategyOverride[TrackRole::Bass] = info.id;
+        q.seed = 3;
+        const auto song = gen::composeSong(q);
+        if (song.ok() && bassOf(song.value()) && stuck(song.value()) > 0) std::printf("song %s %zu\n", info.id.c_str(), stuck(song.value()));
+    }
     return 0;
 }
 

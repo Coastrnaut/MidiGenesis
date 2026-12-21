@@ -389,6 +389,8 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     // ("mgl.tx.locked_track: adjust_track: ..."); regenerate_phrase then refuses a locked section and keeps locked
     // notes. The input candidate_id is the base candidate to start from; the result's candidate_id is the new one.
     tx.ops = {adjust, regen};
+    if (a["one_note_riff"].asBool(false) && !a["guard_pad_bass"].asBool(false))
+        return fail("mcp.generator.one_note_riff", "one_note_riff needs guard_pad_bass", "/one_note_riff");
     if (a.contains("guard_pad_bass")) {  // MG-1544: stored with the candidate, so candidates made from it keep it
         tx.guardPadBass = a["guard_pad_bass"].asBool();
         if (a["one_note_riff"].asBool(false) && *tx.guardPadBass)
