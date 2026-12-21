@@ -32,6 +32,10 @@ Autonomous run; each answer is a reversible lead default.
   conflicts are reported; promotion's harmonic-interference report (MG-1240) already has its own wording and is unchanged.
 - Q: How is the beat written in the sentence? → A: As in the finding: "beat 1", "beat 2.5" (at most two decimals,
   trailing zeros dropped).
+- Q: The stock song is MGL, so its import carries a plan; what about the merge rule for plans (MG-384: never merged)?
+  → A: The rule is unchanged. The first manual edit of a branch detaches its plan, so merging or promoting such an edit
+  into a target that still has its attached plan is refused with `ws.merge.conflicts` (`plan_not_merged`). The test
+  project therefore has one manual edit on main before the branch, and the candidate starts from main's head.
 - Q: How is the clash planted on the stock song without changing the shipped file? → A: The test edits a copy in the
   workspace (a branch edit that makes one part move in parallel fifths with another); `examples/morning_canon.mgl` is
   read only.

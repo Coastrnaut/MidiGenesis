@@ -238,6 +238,9 @@ void semantic() {
     wording();
     const std::string p = newProject("sem");
     MemoryWorkspaceStore& s = *g_stores[p];
+    // The stock song is written in MGL, so its import carries an attached plan, and the first manual edit detaches it. Plans
+    // are never merged (MG-384, plan_not_merged): main is edited by hand first, so both branches have the same plan state.
+    EXPECT(edit(s, "main", nudge("BASS", 0, 71)), "main edited by hand before branching");
     EXPECT(branchFrom(s, "idea", "main") && edit(s, "idea", addFifths), "plant parallel fifths on idea");
     const std::string before = stateOf(s);
     auto refused = studio({"branch", "merge", "--branch", "main", "--from", "idea", "--base-revision", headOf(s)}, p);
@@ -319,7 +322,7 @@ bool saveCand(WorkspaceStore& s, Setup& out) {
     if (!head.ok()) return false;
     mg::Composition c = head->envelope.score;
     nudge("PAD", 0, 72)(c);
-    auto env = envelopeFromScore(c);
+    auto env = applyManualEdit(head->envelope, std::move(c), "pad velocity");  // keeps main's plan state (never merged)
     if (!env.ok()) return false;
     auto saved = saveCandidate(svc.value(), head.value(), "assistant/c", env.value(), "assistant", "assistant candidate: pad velocity");
     if (!saved.ok()) return false;
@@ -435,13 +438,15 @@ std::vector<Json> readLines(const std::string& path) {
 
 void replay() {
     const std::string ops = writeFile("branch-verbs-ops.json", R"([{"op":"add","track":1,"start":0,"duration":120,"pitch":67,"velocity":64}])");
+    const std::string ideaOps = writeFile("branch-verbs-idea-ops.json", R"([{"op":"add","track":1,"start":240,"duration":120,"pitch":67,"velocity":64}])");
     const std::vector<std::string> lines = {
         R"({"command":"info"})",
+        R"({"command":"edit apply","params":{"branch":"main","ops":")" + ops + R"("},"base_revision":{"$ref":"1.revision"}})",
         R"({"command":"branch create","params":{"name":"idea","from":"main"}})",
-        R"({"command":"edit apply","params":{"branch":"idea","ops":")" + ops + R"("},"base_revision":{"$ref":"2.revision"}})",
-        R"({"command":"branch merge","params":{"branch":"main","from":"idea"},"base_revision":{"$ref":"1.revision"}})",
-        R"({"command":"revision show","params":{"target":{"$ref":"4.revision"}}})",
-        R"({"command":"revision restore","params":{"branch":"main","target":{"$ref":"1.revision"}},"base_revision":{"$ref":"4.revision"}})",
+        R"({"command":"edit apply","params":{"branch":"idea","ops":")" + ideaOps + R"("},"base_revision":{"$ref":"3.revision"}})",
+        R"({"command":"branch merge","params":{"branch":"main","from":"idea"},"base_revision":{"$ref":"2.revision"}})",
+        R"({"command":"revision show","params":{"target":{"$ref":"5.revision"}}})",
+        R"({"command":"revision restore","params":{"branch":"main","target":{"$ref":"1.revision"}},"base_revision":{"$ref":"5.revision"}})",
         R"({"command":"history list","params":{"branch":"main","limit":"10"}})",
         R"({"command":"history search","params":{"branch":"main"}})",
     };
