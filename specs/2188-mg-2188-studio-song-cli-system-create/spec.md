@@ -23,6 +23,16 @@ The run already re-checks the song (MG-758), and the ledger's review marked this
 command line, for a break outside the repaired bars, with "only the repaired span" as the planted fault. This feature is
 that proof.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which checks are "global checks"? → A: All hard checks of the run: brief fields, chord fit per track, located limits
+  (Background, FR-001).
+- Q: Must a repair be refused when it breaks nothing but does not improve the song? → A: It is not kept either, but as "not
+  better", not as a broken check; that rule of MG-758 stays (FR-004).
+- Q: Does the log need a new field? → A: No; the check step after each repair already lists every check (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A repair that harms another place is not kept (Priority: P1)
