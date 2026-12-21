@@ -13,6 +13,29 @@
 Source: ledger MG-3810, with research's ruling of 2026-12-21 (A and C, narrow). Predecessor: MG-2084, which has passed;
 its amendment 001 lists these two paths as known limits. That folder is not edited.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each question was answered with the recommended default, recorded as a reversible agent decision within
+research's narrow ruling.
+
+- Q: When does a prereg name a sealed entry "as its entry"? → A: When the experiment's name (its folder or the title of
+  `prereg.md`) holds the id as a whole word, when a field of `prereg.md` whose label begins with "Entry" holds it, when
+  a heading of `prereg.md` begins with the id, or when `run.py` holds the id as a quoted value of its own or as the
+  value in a quoted `--entry=<id>`. A mention in a sentence or a comment does not count, so a prereg may say that it
+  differs from E43.
+- Q: When does a file "point to" the analysis script? → A: When it holds the entry's own folder below an `experiments`
+  folder or package, the path `<id>/analysis`, or the entry's own module `entries/<id>.`; letter case and the slash
+  form do not matter. The whole folder counts, not only `analysis.py`, because every file in it belongs to the entry.
+- Q: Which ids count? → A: The ids the MG-2084 guard holds sealed for the root in use: E43 and E63 always, those of the
+  dated list, and entries recorded `not_run` with `holdout_sealed`. An id in a later list is covered without a change.
+- Q: Where does the guard stand among the other refusals? → A: For a prereg, right after the path is accepted and before
+  the lock is read, so a sealed prereg is refused as sealed whatever its lock says. For `equiv run`, after the checks of
+  the arguments and before the first folder or process; an argument that breaks an older rule keeps its older code.
+- Q: Do the commands get options for the guard? → A: `equiv run` gets none. `run` already has the two of MG-2084; a
+  prereg uses them in the same way, and they can only add ids.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An equivalence run never starts a sealed entry (Priority: P1)
