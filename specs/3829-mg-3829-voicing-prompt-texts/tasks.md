@@ -25,7 +25,7 @@
 ## Phase 4: Polish
 
 - [x] T008 Put the old sentence back in each new text, record the failing test in quickstart.md, restore the code
-- [ ] T009 List every changed text with old and new hash in quickstart.md and run the prompt, language, command line and MCP tests
+- [x] T009 List every changed text with old and new hash in quickstart.md and run the prompt, language, command line and MCP tests
 
 ## Dependencies
 

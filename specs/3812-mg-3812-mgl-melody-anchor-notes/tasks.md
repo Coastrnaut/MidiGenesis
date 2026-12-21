@@ -44,5 +44,5 @@ Both stories make the acceptance; neither ships alone.
 
 ## Phase 6: Convergence
 
-- [ ] T012 Add to case `kept` of tests/core_standalone/mgl_anchor_notes_check.cpp: anchors that fill the whole section, one longer than a bar, one over a change of metre per spec Edge Cases (partial)
+- [x] T012 Add to case `kept` of tests/core_standalone/mgl_anchor_notes_check.cpp: anchors that fill the whole section, one longer than a bar, one over a change of metre per spec Edge Cases (partial)
 - [x] T013 Correct the edge case "same section name played more than once": a plan names each section once, a second one is refused as before, per spec Edge Cases (contradicts)
