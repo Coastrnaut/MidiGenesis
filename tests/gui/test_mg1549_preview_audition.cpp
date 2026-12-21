@@ -157,8 +157,11 @@ void TestMg1549PreviewAudition::previewNonBlockingAndCancellable() {
         timer.start();
         while (held.elapsed() < 1200) QTest::qWait(20);
         timer.stop();
+        // The gap still open at the end counts too, so a window that stopped answering cannot pass. The number of ticks is
+        // not limited: it depends on the machine (macos-ci: 20 ticks, worst 89.3 ms), the 100 ms limit is the requirement.
+        worst = std::max(worst, static_cast<double>(gap.nsecsElapsed()) / 1e6);
         qInfo("%s: %d turnarounds while preparing, worst %.1f ms", qPrintable(button->objectName()), ticks, worst);
-        QVERIFY2(ticks > 20 && worst < 100.0, qPrintable(QString("ticks %1 worst %2").arg(ticks).arg(worst)));
+        QVERIFY2(ticks > 0 && worst < 100.0, qPrintable(QString("ticks %1 worst %2").arg(ticks).arg(worst)));
         QVERIFY(p.previewRunning());
         // The repeat click with the same request cancels.
         button->click();
