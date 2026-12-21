@@ -79,6 +79,7 @@ Somebody makes a test faster by leaving a case out. The test fails and names wha
 - A child program ends abnormally or cannot start: the case fails as before and is never run again or skipped.
 - A song fails before its cases (import, copy, reference run): that failure is reported, and the tally names the cases that
   did not run.
+- A child program hangs: it is stopped after 600 s and its case fails.
 - The machine is busy: the times grow, the result does not change.
 
 ## Requirements *(mandatory)*
