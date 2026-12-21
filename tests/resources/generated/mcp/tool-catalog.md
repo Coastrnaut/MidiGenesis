@@ -10,9 +10,9 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 101 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 96 | `tools/list` |
-| Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 293 | `engines.search`, `generator.describe` |
+| Tool contracts | 102 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 97 | `tools/list` |
+| Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 299 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
 | Arrangement templates (aliases not counted) | 108 | `arrangement.templates` |
@@ -22,7 +22,7 @@ Counts are reported per kind and never summed.
 - Variants: 5 (same output schema, capabilities and class as another tool, with a strict subset of its inputs; counted as tool
   contracts, excluded from distinct operations, never counted toward the target).
 - Round-2 target: at least 100 callable operations or independently parameterized registered
-  strategies with discoverability. Counted kind: generator_strategies = 293 (distinct ids). Met: yes.
+  strategies with discoverability. Counted kind: generator_strategies = 299 (distinct ids). Met: yes.
 
 ## Variants
 
@@ -101,6 +101,7 @@ Counts are reported per kind and never summed.
 | `melody.apply_motif` | Replace a theme motif as a candidate | candidate_write | candidate.write, score.read | base_revision, motif, project_id, rhythm, session_id, theme | candidate_id, section, track |
 | `melody.constrained` | Generate a constrained melody | read_only | catalog.read | seed | anchors, bars, beam_width, bpm, chord_tones_on_strong_beats, chords, end_pitch_class, high, key, low, max_leap, meter, notes_per_beat, start_bar |
 | `melody.counterpoint` | Write first-species counterpoint | read_only | catalog.read | cantus, seed | bpm, high, key, low, meter, show_rejects, show_rules, start_bar, strict |
+| `melody.harmonize` | Propose chords under a melody | candidate_write | candidate.write, score.read | base_revision, melody, project_id, session_id | candidate_id, grammar, name, split |
 | `melody.motif` | Generate a motif | read_only | catalog.read | seed | bars, bpm, chords, high, key, length, low, meter, start_bar |
 | `melody.phrase` | Develop a phrase pair | read_only | catalog.read | seed | bars_each, bpm, cadence_on_chord, chords, high, key, length, low, meter, start_bar, type |
 | `melody.vary` | Vary a melodic line | read_only | catalog.read | notes, seed | bars, bpm, chords, high, key, low, meter, neighbor, octave, ornament, passing, start_bar, syncopation |

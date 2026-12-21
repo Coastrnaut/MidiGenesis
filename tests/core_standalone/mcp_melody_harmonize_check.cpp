@@ -105,7 +105,8 @@ MG_TEST_MAIN_ARGS(mcp_melody_harmonize_check, int argc, char** argv) {
         const std::string out = (work / ("command" + std::to_string(i) + ".mgproj")).string();
         std::vector<std::string> cli = {"harmonize", in, "--melody", "MEL", "--out", out};
         cli.insert(cli.end(), sets[i].command.begin(), sets[i].command.end());
-        const auto run = platform::runCommand(exe, cli);
+        auto run = platform::runCommand(exe, cli);
+        std::erase(run.out, '\r');  // Windows line ends
         if (run.exitCode != 0) std::fprintf(stderr, "command: %s%s\n", run.out.c_str(), run.err.c_str());
         CHECK(run.exitCode == 0);
         const auto written = loadProject(out);
