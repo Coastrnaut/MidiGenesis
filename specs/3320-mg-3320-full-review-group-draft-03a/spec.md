@@ -85,7 +85,7 @@ mg.studio.harmony_notes/1) or as text.
 
 - **FR-001**: The heard chord of each bar MUST be judged only from the pitched notes sounding in that bar (drums and
   percussion excluded), by the same guess MG-3833 uses; the declared chord map, the plan and the section names MUST NOT be read for it.
-- **FR-002**: Each bar row MUST give: the bar number (from 1), the heard chord (root, quality, symbol) or none, the declared
+- **FR-002**: Each bar row MUST give: the bar number (from 1), the heard chord (symbol, root, pitch classes) or none, the declared
   chord sounding at the bar's first tick or none, and agreement: "agree" (same root and the same set of pitch classes), "differ", or "unknown" (no heard chord or no declared chord).
 - **FR-003**: A non-chord tone is a pitched note whose pitch class is not among the heard chord's tones in the bar where it
   starts. Each MUST be listed with track name, track index, bar, beat (from 1), offset in ticks from that beat, and pitch.
