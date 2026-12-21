@@ -529,6 +529,7 @@ void fullFlushCase(const fs::path& dir) {
     std::cout << "full_flush: planted fsync-only save rejected\n";
 #elif defined(_WIN32)
     expect(real.fullAsked == 0 && real.fullRefused == 0 && real.plain == 0, "Windows: the flush path is not counted");
+    expect(!fullFlushOnFileAndFolder(real) && !fullFlushOnFileAndFolder(planted), "Windows: no full flush is counted");
     std::cout << "full_flush: skipped on Windows (its flush path is unchanged)\n";
 #else
     expect(real.fullAsked == 0 && real.fullRefused == 0, "Linux: no full flush");
