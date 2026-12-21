@@ -1130,7 +1130,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(gui.critique.finding_audition_before_after PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3794: the panel docked in the studio window, and kept on the song the studio shows (one ctest per acceptance slot).
-    foreach(_fa "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision")
+    # MG-3113: Enter on a finding shows its bar in the roll; Alt+Left returns to the earlier view.
+    foreach(_fa "gui.finding_opens_in_roll;opensInRollAndReturns" "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision")
         list(GET _fa 0 _fa_name)
         list(GET _fa 1 _fa_slot)
         add_test(NAME ${_fa_name} COMMAND mg_studio_tests test_finding_audition ${_fa_slot})

@@ -487,6 +487,7 @@ cli.chart_velocity_official	same test, same sources, runs in test-release	yes
 cli.chart_write	same test, same sources, runs in test-release	yes
 cli.compile_base_controllers_commands	same test, same sources, runs in test-release	yes
 cli.compile_base_controllers_function	same test, same sources, runs in test-release	yes
+cli.control_change_same_seed	same test, same sources, runs in test-release	yes
 cli.delivery_audit	same test, same sources, runs in test-release	yes
 cli.density_level_direction	same test, same sources, runs in test-release	yes
 cli.envelope	same test, same sources, runs in test-release	yes
@@ -751,6 +752,7 @@ cli.replace_errors	same test, same sources, runs in test-release	yes
 cli.restyle	same test, same sources, runs in test-release	yes
 cli.score_audit	same test, same sources, runs in test-release	yes
 cli.score_check	same test, same sources, runs in test-release	yes
+cli.seam_table_section_ends	same test, same sources, runs in test-release	yes
 cli.section_selectors	same test, same sources, runs in test-release	yes
 cli.shape_expression	same test, same sources, runs in test-release	yes
 cli.song_from_source	same test, same sources, runs in test-release	yes

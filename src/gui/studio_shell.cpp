@@ -1033,6 +1033,7 @@ void StudioShell::buildShellDocks() {
     findingAb_ = new AbAuditionController(w_->transport(), w_->midiOutput(), this);
     findingAudition_ = new FindingAuditionPanel(findingAb_, w_);
     findingAudition_->followDocument(w_->document());
+    connect(findingAudition_, &FindingAuditionPanel::openRequested, this, &StudioShell::showPlace);  // MG-3113
     d = shellDock(w_, findingAudition_, tr("Finding audition"), "dockFindingAudition", Qt::RightDockWidgetArea);
     if (chords) w_->tabifyDockWidget(chords, d);
     // MG-400: notification history, details and actual job counts, tabbed with the Jobs panel.
@@ -2366,6 +2367,26 @@ void StudioShell::stepView(bool back) {
     viewHistory_.settle(shownPlace());
     scheduleViewSave();
     w_->statusBar()->showMessage(back ? tr("Previous view.") : tr("Next view."));
+}
+
+// MG-3113: the view shown now is recorded first, however short the person rested on it; then the bar is at the left edge.
+void StudioShell::showPlace(int track, Tick tick, int pitch) {
+    if (!roll_ || !rollEditor_ || !viewRest_) return;
+    viewRest_->stop();
+    viewHistory_.visit(shownPlace());
+    (void)showTopTab(shell::TopTab::Studio);
+    if (workspace() != Workspace::Edit) (void)switchTo(Workspace::Edit, CommandSource::Button);
+    const Composition& c = w_->document()->comp();
+    if (track >= 0 && static_cast<std::size_t>(track) < c.tracks.size())
+        (void)rollEditor_->setActiveTrack(c.tracks[static_cast<std::size_t>(track)].id);
+    const int bar = c.timeMap.positionAt(tick).bar;
+    roll::Viewport vp = roll_->unfoldedViewport();
+    vp.scrollX = vp.absX(c.timeMap.barToTick(bar));
+    if (pitch >= 0) vp.scrollY = std::max<std::int64_t>(0, std::int64_t(roll::kMaxPitch - pitch) * vp.rowHeight - vp.height / 2);
+    vp.clampScroll();
+    roll_->manualHorizontalNavigation();  // while playing, the view stays where the person went
+    if (vp.validate().ok()) roll_->restoreUnfoldedViewport(vp);
+    w_->statusBar()->showMessage(tr("Finding at bar %1.").arg(bar + 1));
 }
 
 bool StudioShell::restoreViewSession() {

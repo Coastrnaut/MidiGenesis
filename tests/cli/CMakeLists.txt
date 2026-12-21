@@ -1431,6 +1431,12 @@ add_test(NAME cli.density_level_direction COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARG
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/density_level" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/density_level.cmake")
 set_tests_properties(cli.density_level_direction PROPERTIES PASS_REGULAR_EXPRESSION "density_level_direction: OK 6 strategies")
 
+# MG-3128: with the same seed a small control change changes its own track and no other (independent MIDI reader).
+add_test(NAME cli.control_change_same_seed COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DPLAN=${CMAKE_CURRENT_SOURCE_DIR}/cli/control_change/plan.mgl"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/control_change" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/control_change/control_change.cmake")
+set_tests_properties(cli.control_change_same_seed PROPERTIES TIMEOUT 120)
+
 # MG-1445: the adherence report lists every brief ask as met, not_met or unmeasured; unmeasured asks are never met.
 add_test(NAME cli.adherence.unmeasured_listed COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adherence_unmeasured" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/adherence_unmeasured.cmake")
