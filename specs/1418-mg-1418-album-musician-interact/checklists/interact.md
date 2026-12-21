@@ -39,9 +39,9 @@ feature author on 2026-12-12 (autonomous run); each note says why.
 
 ## Dependencies and Lane Boundaries
 
-- [x] CHK016 - Are the out-of-lane parts (report label, user profile, CLI test, audit rows) each named with their owner? [Dependency, Spec §Dependencies, Plan §Requests]
+- [x] CHK016 - Are the parts wired later (report label, user profile, command tests) each named with their task? [Dependency, Spec §Dependencies, Plan §Requests]
 - [x] CHK017 - Is the AC-3 test name kept as the ledger states it? [Traceability, Spec §Input]
-- [x] CHK018 - Are the "written, not run" status and the deviation from test-first recorded? [Assumption, Spec §Assumptions, Plan §Constitution]
+- [x] CHK018 - Is it stated where the test runs are recorded? [Assumption, Spec §Assumptions, Plan §Constitution]
 
 ## Notes
 

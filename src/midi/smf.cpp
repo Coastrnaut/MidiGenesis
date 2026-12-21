@@ -96,7 +96,7 @@ Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std:
         tick += d.value();
         if (tick > lim.maxTick) return Status::fail("midi.tick_overflow", atOffset(overLimit("absolute tick exceeds limit", tick, lim.maxTick, "ticks"), eventStart));
         if (pos >= end) return Status::fail("midi.truncated", atOffset("event missing after delta time", end));
-        if (++totalEvents > lim.maxEventsTotal) return Status::fail("midi.too_many_events", atOffset("event count exceeds limit: more than " + std::to_string(lim.maxEventsTotal) + " events", eventStart));
+        if (++totalEvents > lim.maxEventsTotal) return Status::fail("midi.too_many_events", atOffset("event count exceeds limit: at least " + std::to_string(totalEvents) + " events, limit " + std::to_string(lim.maxEventsTotal) + " events", eventStart));
         RawEvent e;
         e.tick = tick;
         std::uint8_t s = b[pos];

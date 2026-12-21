@@ -47,7 +47,7 @@
 ## Dependencies and Lane Requests
 
 - [x] CHK019 - Are the parts outside this lane (command wiring, output schema, CLI test, test-audit rows) named with the files and the expected behaviour? [Dependency, Plan §Requests to other lanes]
-- [x] CHK020 - Is the "written, not run" status of the tests stated, so nobody reads the feature as passed? [Assumption, Spec §Assumptions]
+- [x] CHK020 - Is it stated where the test runs are recorded, so nobody reads an unrun test as passed? [Assumption, Spec §Assumptions]
 
 ## Notes
 

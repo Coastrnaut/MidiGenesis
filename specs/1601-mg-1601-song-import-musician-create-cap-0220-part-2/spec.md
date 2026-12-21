@@ -1,6 +1,6 @@
 # Feature Specification: A refused large MIDI file names its size and the limit
 
-**Feature**: MG-1601 | **Created**: 2026-12-12 | **Status**: Draft
+**Feature**: MG-1601 | **Created**: 2026-12-12 | **Status**: Implemented
 **Source**: CAP-0220 part 2, AC-2. Nearest: MG-017 (MIDI import limits), MG-1038 (a refusal names the place in the file).
 
 ## Background
@@ -15,7 +15,7 @@ MIDI file", which is not true for such a file.
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: What does the message say when the true number is not known? → A: "more than" the limit; the reader stops there
+- Q: What does the message say when the true number is not known? → A: "at least" the number counted so far, which is one over the limit, and the limit; the reader stops there (2026-12-21: before, it said only "more than" the limit)
 - Q: Which files does the time hold for? → A: 200,000 notes in 16 tracks, about 2 MB
 - Q: Does the plain reader change too? → A: Only the text of these refusals; codes and limits stay
 
@@ -50,7 +50,7 @@ A musician opens a file with 200,000 notes.
 
 ### Edge Cases
 
-- Events are counted until the limit; a larger file says "more than 4000000", because the rest is not read.
+- Events are counted until the limit; a larger file says "at least 4000001 events, limit 4000000 events", because the rest is not read.
 - A file over 64 MiB is not read at all; its size comes from the file system.
 - Two limits are exceeded: the first one that the reader meets is named.
 

@@ -10,7 +10,7 @@ Artifacts: spec.md, plan.md, tasks.md, data-model.md, contracts/album-links.md, 
 | E2 | Coverage | MEDIUM | spec.md FR-009 | No task checked determinism. | Fixed: T008 calls the measurement twice and compares the JSON bytes. |
 | E3 | Coverage | LOW | spec.md SC-005, FR-005 | No task checked that counts exceed the 8-figure example cap. | Fixed: T008 adds an album with more than 8 shared figures. |
 | F1 | Inconsistency | LOW | spec.md Input, Assumptions | AC-1 says "beside the palette and signature results"; `studio album check` shows palette and order, the signature is in the MG-695 checks. | Already explained in Assumptions; no change. |
-| U1 | Underspecification | LOW | spec.md FR-008; tasks.md T011 | FR-008 is only a request to the CLI lane; this lane cannot deliver it. | Accepted by the lane rule; FR-008 stays open until the CLI lane lands it and is named in the report. |
+| U1 | Underspecification | LOW | spec.md FR-008; tasks.md T011 | FR-008 is only a request to the CLI lane; this lane cannot deliver it. | Closed by T020-T022 (2026-12-21). First accepted by the lane rule; FR-008 stays open until the CLI lane lands it and is named in the report. |
 
 ## Coverage Summary
 
@@ -23,7 +23,7 @@ Artifacts: spec.md, plan.md, tasks.md, data-model.md, contracts/album-links.md, 
 | FR-005 listed figures, cap 8 | yes | T005, T008 | |
 | FR-006 status, not measured | yes | T006, T008 | |
 | FR-007 descriptor, outputs unchanged | yes | T010 | |
-| FR-008 studio album check section | request | T011 | CLI lane |
+| FR-008 studio album check section | yes | T011, T020, T021, T022 | wired |
 | FR-009 deterministic, Qt-free | yes | T008, T012 | |
 | FR-010 refusals | yes | T006 | |
 | SC-001..SC-005 | yes | T008, T010 | run deferred (T013) |
