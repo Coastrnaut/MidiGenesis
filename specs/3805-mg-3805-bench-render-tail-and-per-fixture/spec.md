@@ -23,6 +23,18 @@ one number over all fixtures.]"
 Today the bench has an edit latency for the large project only, export times inside the stages of each grid size, and no
 number for tail or preemption.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Is the tail a time to compute or a length of sound? → A: A length of sound, read from the rendered audio. The time to
+  compute it belongs to the render and would hide it again (FR-001, FR-003).
+- Q: From where is preemption measured? → A: From the claim, for both of its times, because that is when the person clicks
+  (FR-002).
+- Q: Which songs are fixtures? → A: Every size of the chosen grid and the large project, as the bench builds them (FR-005).
+- Q: Do the numbers have targets? → A: No. The acceptance asks for separate numbers; a target would need a quiet reference
+  run first. The existing targets of the large project stay (FR-008, FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The operator sees tail and preemption apart (Priority: P1)
