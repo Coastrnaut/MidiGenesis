@@ -480,6 +480,7 @@ endforeach()
 # MG-1017 (the refactor plan F36): mg_evidence sources check (keys, recount, cache, claims, privacy, equivalence with
 # citations.py, caller dispositions, no network library).
 include("${CMAKE_CURRENT_LIST_DIR}/sources/CMakeLists.txt")
+include("${CMAKE_CURRENT_LIST_DIR}/drift_markers/CMakeLists.txt")  # MG-1933
 # MG-1069: recipe lifecycle decisions (mg_evidence kit recipe-decide | recipe-callers, midigenesis recipes status) on run
 # folders composed by the test from the built-in recipes; every composed file is also checked by mg_oracle_recipe;
 # exit status only.

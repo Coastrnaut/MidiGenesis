@@ -301,6 +301,7 @@ backlog.cap_0512.ac03_warn_when_band_do_not_separate_candi	same test, same sourc
 backlog.cap_0512.ac04_warn_when_hypothesis_factor_not_vari	same test, same sources, runs in test-release	yes
 backlog.cap_0514.ac03_close_pairs_listed_for_review	same test, same sources, runs in test-release	yes
 backlog.cap_0514b.ac01_tool_safety_fuzz_bounded_depth	same test, same sources, runs in test-release	yes
+backlog.cap_0517.ac01_add_checker_research_ledger	same test, same sources, runs in test-release	yes
 backlog.cap_0521.ac01_q9_rule_initial_state_and_injection	same test, same sources, runs in test-release	yes
 backlog.cap_0521.ac02_run_guard_empty_state_no_reference	same test, same sources, runs in test-release	yes
 backlog.cap_0527.ac01_choose_analysis_profile_declared_sty	same test, same sources, runs in test-release	yes
@@ -400,6 +401,8 @@ backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_523.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_526.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_526.ac02	same test, same sources, runs in test-release	yes
 benchmark.comparative_reduced	same test, same sources, runs in test-release	yes
 benchmark.comparative_report	same test, same sources, runs in test-release	yes
 benchmark.round1_baseline	same test, same sources, runs in test-release	yes
@@ -415,6 +418,7 @@ build.oracle_warnings	same test, same sources, runs in test-release	yes
 build.parallel_compile	same test, same sources, runs in test-release	yes
 build.qt_free_core_guard	same test, same sources, runs in test-release	yes
 build.real_run_split	same test, same sources, runs in test-release	yes
+build.repro_dispatch_policy	same test, same sources, runs in test-release	yes
 build.repro_manifest	same test, same sources, runs in test-release	yes
 build.sccache_optin	same test, same sources, runs in test-release	yes
 build.shared_cache	same test, same sources, runs in test-release	yes
@@ -935,6 +939,7 @@ evidence.r8_audit_text	same test, same sources, runs in test-release	yes
 evidence.r8_call_provenance	same test, same sources, runs in test-release	yes
 evidence.r8_crosswalk	same test, same sources, runs in test-release	yes
 evidence.r8_crosswalk_selftest	same test, same sources, runs in test-release	yes
+evidence.r8_drift_markers	same test, same sources, runs in test-release	yes
 evidence.r8_e32_nonfinite	same test, same sources, runs in test-release	yes
 evidence.r8_inv_by_construction	same test, same sources, runs in test-release	yes
 evidence.r8_inv_by_construction_mutant	same test, same sources, runs in test-release	yes
@@ -999,6 +1004,7 @@ evidence.r8_sources_keys	same test, same sources, runs in test-release	yes
 evidence.r8_sources_no_network	same test, same sources, runs in test-release	yes
 evidence.r8_sources_privacy	same test, same sources, runs in test-release	yes
 evidence.r8_sources_recount	same test, same sources, runs in test-release	yes
+evidence.r8_sources_report	same test, same sources, runs in test-release	yes
 evidence.r8_token_bound	same test, same sources, runs in test-release	yes
 evidence.r8_token_bound_refusals	same test, same sources, runs in test-release	yes
 evidence.role_passk	same test, same sources, runs in test-release	yes
