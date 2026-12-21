@@ -9,8 +9,8 @@
 //             commitMerge, stagePromotion + commitPromotion, restoreVersion on a DocumentBridge) on a second copy gives
 //             the same hashes, operation, parent count and decision.
 //   stale     merge, promote and restore with an older --base-revision exit 7 (ws.service.stale) and change nothing.
-//   replay    the named script branch-verbs (info, branch create, edit apply, branch merge, revision show, revision
-//             restore, history list, history search) runs with a transcript and pinned --seed/--clock; every line
+//   replay    the named script branch-verbs (info, edit apply, branch create, edit apply, branch merge, revision show,
+//             part add, branch promote, revision restore, history list, history search) runs with a transcript and pinned --seed/--clock; every line
 //             succeeds; studio replay --dry-run reports every line identical.
 // Usage: r6_studio_branch_stock_check <semantic|hashes|stale|replay> <song.mgl> <work dir>.
 // Prints "r6_studio_branch_stock_check: OK".
@@ -449,7 +449,10 @@ void replay() {
         R"({"command":"edit apply","params":{"branch":"idea","ops":")" + ideaOps + R"("},"base_revision":{"$ref":"3.revision"}})",
         R"({"command":"branch merge","params":{"branch":"main","from":"idea"},"base_revision":{"$ref":"2.revision"}})",
         R"({"command":"revision show","params":{"revision":{"$ref":"5.revision"}}})",
-        R"({"command":"revision restore","params":{"branch":"main","target":{"$ref":"1.revision"}},"base_revision":{"$ref":"5.revision"}})",
+        // part add stores its part as a candidate and leaves main alone; the next line promotes that candidate.
+        R"({"command":"part add","params":{"role":"pad"},"base_revision":{"$ref":"5.revision"}})",
+        R"({"command":"branch promote","params":{"branch":"main","promote":true,"candidate":{"$ref":"7.result.proposal.id"},"hash":{"$ref":"7.result.proposal.candidate_hash"}},"base_revision":{"$ref":"5.revision"}})",
+        R"({"command":"revision restore","params":{"branch":"main","target":{"$ref":"1.revision"}},"base_revision":{"$ref":"8.revision"}})",
         R"({"command":"history list","params":{"branch":"main","limit":"10"}})",
         R"({"command":"history search","params":{"branch":"main"}})",
     };
@@ -468,8 +471,9 @@ void replay() {
         EXPECT(recs[i]["exit"].asInt(-1) == 0, "line " + std::to_string(i) + " succeeded: " + recs[i].dump());
     const std::string q = newProject("replay-copy");
     auto rp = studio({"replay", "--transcript", transcript, "--dry-run", "--seed", "2663", "--clock", "2026-01-01T00:00:00Z"}, q);
-    EXPECT(rp.code == 0 && rp.env["result"]["replay_outcome"].asString() == "identical", "replay identical" + why(rp));
-    EXPECT(rp.env["result"]["identity_rate"].asDouble(0) == 1.0 || !rp.env["result"].contains("identity_rate"), "identity rate 1" + why(rp));
+    EXPECT(rp.code == 0 && rp.env["result"]["outcome"].asString() == "identical", "replay identical" + why(rp));
+    EXPECT(rp.env["result"]["identity_rate"].asDouble(0) == 1.0, "identity rate 1" + why(rp));
+    EXPECT(rp.env["result"]["identical"].asInt(-1) == static_cast<std::int64_t>(lines.size()), "every line identical" + why(rp));
 }
 
 }  // namespace

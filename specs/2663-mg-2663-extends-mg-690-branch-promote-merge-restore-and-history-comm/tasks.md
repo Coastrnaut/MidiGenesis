@@ -49,3 +49,8 @@
 ## Dependencies
 
 T001-T002 → T003-T005 → T006 → T007 → T008 → T009-T010. MVP: Phases 1-2.
+
+## Phase 7: Convergence
+
+- [ ] T011 Add a candidate and its `branch promote` line to the script `branch-verbs` per US4/AC1 (partial)
+- [ ] T012 Check the replay's own `outcome`, `identity_rate` (must be present) and identical line count per FR-006 (partial)

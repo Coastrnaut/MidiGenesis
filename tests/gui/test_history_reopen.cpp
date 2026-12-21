@@ -84,6 +84,8 @@ void TestHistoryReopen::everyVersionAfterReopen() {
     const auto oldest = h.back();
     const auto oldScore = again.workspaceService()->snapshotAt(oldest.revision.toStdString());
     QVERIFY(oldScore.ok());
+    const auto lastScore = again.workspaceService()->snapshotAt(h.front().revision.toStdString());
+    QVERIFY(lastScore.ok());
     QString err;
     QVERIFY2(again.restoreVersion(oldest.revision, &err), qPrintable(err));
     const auto after = again.historyEntries();
@@ -92,9 +94,9 @@ void TestHistoryReopen::everyVersionAfterReopen() {
     for (int i = 0; i < h.size(); ++i) QCOMPARE(after[i + 1].revision, h[i].revision);
     const auto top = again.workspaceService()->snapshotAt(after.front().revision.toStdString());
     QVERIFY(top.ok());
-    QCOMPARE(top->envelope.score.tracks[0].notes.size(), oldScore->envelope.score.tracks[0].notes.size());
-    for (std::size_t i = 0; i < top->envelope.score.tracks[0].notes.size(); ++i)
-        QCOMPARE(top->envelope.score.tracks[0].notes[i].velocity, oldScore->envelope.score.tracks[0].notes[i].velocity);
+    // The oldest version is the workspace's empty start, so the whole songs are compared, not their first part.
+    QVERIFY(toJson(top->envelope.score).dump() == toJson(oldScore->envelope.score).dump());
+    QVERIFY(toJson(lastScore->envelope.score).dump() != toJson(oldScore->envelope.score).dump());  // the restore changed the head
 
     auto& svc = *again.workspaceService();
     const std::string branch = "main";

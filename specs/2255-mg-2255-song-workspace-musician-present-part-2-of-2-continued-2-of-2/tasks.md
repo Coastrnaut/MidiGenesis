@@ -30,3 +30,7 @@ T001 -> T002 -> T003 -> T005 -> T006 -> T007; T004 in parallel with T003.
 ## Implementation strategy
 
 One story (MVP = US1). AC-2..AC-5 are the proposed split, not tasks here.
+
+## Phase 5: Convergence
+
+- [ ] T008 Compare the whole restored song with the oldest version (the empty start has no part to index) per FR-004 (partial)
