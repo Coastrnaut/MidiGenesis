@@ -10,4 +10,15 @@ Expected: the phrase's own key with evidence; ties name all keys; the existing k
 
 ## Results
 
-Filled in during implementation.
+Windows Release build of the feature branch, 2026-12-21. Every fault was planted in the source, built, tested and taken out again.
+
+| Planted fault | Failing test |
+|---|---|
+| One profile value changed (4.38 to 4.48) | `core.key_all_modes` (8 records) |
+| The notes-only mode reads the chord map | `core.key_all_modes` and `core.key_invariance` |
+| One key named for a tie | `core.key_phrase`, `core.song_card_key_tie`, `core.key_all_modes` |
+| A phrase that reads the whole song | `core.key_phrase` (6 checks) |
+
+The record `tests/r6/theory/key/key_all_modes.txt` was written by the program from the shipped estimator and read through once.
+
+TESTS

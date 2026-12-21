@@ -10,4 +10,13 @@ Expected: split parts with their lines, intended parallels apart from findings, 
 
 ## Results
 
-Filled in during implementation.
+Windows Release build of the feature branch, 2026-12-21. Every fault was planted in the source, built, tested and taken out again.
+
+| Planted fault | Failing test |
+|---|---|
+| Triads count as power chords | not caught at first: the test moved from a major to a minor triad. With two major triads `core.voice_details` fails |
+| One moment too many in a pair | `core.voice_details` and `core.voice_no_change` (24 of 24 songs) |
+| Mixolydian has a leading tone | `core.voice_details`: "none applies in mixolydian" |
+| A theory command without a test case | `cli.studio_theory_commands`: "the command 'theory export-notes' has no case here" |
+
+TESTS
