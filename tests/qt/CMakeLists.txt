@@ -48,6 +48,10 @@ if(MIDIGENESIS_BUILD_QT)
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
         endif()
     endforeach()
+    # MG-2623 (R8-350): the serialized next request on each route names no withheld track (real song tools, scripted model).
+    add_test(NAME backlog.r8_350.ac01 COMMAND mg_qt_tests test_tool_result_alias_routes)
+    set_tests_properties(backlog.r8_350.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1425: loop playback that takes a change at the next loop start (preview PCM, logical) and loops a region to an
     # external MIDI output (mock port, mock clock).
     foreach(_mg1425 IN ITEMS "gui.transport.swap_at_next_loop_start|swapAtNextLoopStart" "gui.transport.external_midi_loop|externalMidiLoop")
@@ -420,6 +424,10 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1614: the record's test name for one slot of the variant window test (offscreen, no provider).
     add_test(NAME backlog.cap_0223.ac07_duplicate_take_try_another_seed COMMAND mg_studio_tests test_variant_generation_panel tryAnotherSeed)
     set_tests_properties(backlog.cap_0223.ac07_duplicate_take_try_another_seed PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2574: the declined-consent-to-offline-compose journey (offscreen, planted consent prompt, MOCK counters only).
+    add_test(NAME backlog.r8_301.ac01 COMMAND mg_studio_tests test_declined_consent_offline)
+    set_tests_properties(backlog.r8_301.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2107: the Region Lock panel and `studio lock add|remove --kind region` give the same lock state (offscreen).
     add_test(NAME backlog.cap_0492c.ac01_region_lock_panel_cli_golden COMMAND mg_studio_tests test_region_lock_cli_golden)

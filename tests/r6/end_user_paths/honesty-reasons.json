@@ -850,9 +850,11 @@
       "programs": [
         "composite.cmake",
         "ledger.cmake",
-        "cells.cmake"
+        "cells.cmake",
+        "network_claim.cmake",
+        "double_halt.cmake"
       ],
-      "reason": "MG-1900 composite rank on planted pools, MG-1764 attempt ledger and MG-2092 fresh isolated cell workspaces (evidence.composite_resists_hack, backlog.cap_0488.ac01, backlog.cap_0290.ac01): each check appends to a failure list (a JSON read that fails is itself a CMake error), and a non-empty list ends in message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
+      "reason": "MG-1900 composite rank on planted pools, MG-1764 attempt ledger and MG-2092 fresh isolated cell workspaces (evidence.composite_resists_hack, backlog.cap_0488.ac01, backlog.cap_0290.ac01) and MG-1325 network claim and double halt (backlog.cap_0039.ac01, backlog.cap_0039.ac02): each check appends to a failure list (a JSON read that fails is itself a CMake error), and a non-empty list ends in message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
     },
     {
       "id": "mg-1959-1723-mgl-cli",

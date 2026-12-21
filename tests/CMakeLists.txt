@@ -243,6 +243,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/metric_validity.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/mock_provider_faults.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/registry_report.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/adherence.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/privacy_provider.cmake")  # MG-2299, MG-2574, MG-2620, MG-2623, MG-1325, MG-1330
 include("${CMAKE_CURRENT_SOURCE_DIR}/originality_screen.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/screen_modes_core.cmake")  # MG-1241..1245
 include("${CMAKE_CURRENT_SOURCE_DIR}/campaign_guards.cmake")
