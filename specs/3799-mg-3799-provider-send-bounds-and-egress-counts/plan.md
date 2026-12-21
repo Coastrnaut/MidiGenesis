@@ -58,7 +58,7 @@ include/midigenesis/qt/provider_factory.h, src/qt/provider_factory.cpp   the cha
 src/gui/provider_studio.h, src/gui/provider_studio.cpp                 the report in words
 tests/qt/test_allowlist_no_bypass.cpp                                  backlog.r8_350.ac02
 tests/qt/test_send_report.cpp                                          backlog.r8_350.ac03, ac04 (chain part)
-tests/gui/test_send_report_window.cpp                                  companion of ac04: the window
+tests/gui/test_send_report_window.cpp                                  backlog.r8_350.ac04_window (companion)
 tests/qt/CMakeLists.txt                                                registrations
 docs/guides/privacy-security.md                                        one paragraph
 ```
