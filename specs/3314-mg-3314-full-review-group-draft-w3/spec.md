@@ -98,12 +98,15 @@ The before and after are auditioned with the same instrument, gain and position.
 ### Functional Requirements
 
 - **FR-001**: Per track, count notes added, removed, changed and unchanged, and per field the changed notes for onset,
-  length, pitch, velocity, articulation and lock.
+  length, pitch, velocity, articulation and lock. A note changed in two fields counts once as changed and once in each
+  of the two fields.
 - **FR-002**: Per track, count controller events added, removed and changed, as in Edge Cases.
 - **FR-003**: Given a target (track set, tick range [start, end)), list every note or controller change that is not on a
   target track starting in the range on its before or its after side; a controller is inside when it is on a target
   track at a tick in the range.
-- **FR-004**: Flag as a lock change every change to a locked track, a locked note, or a note under a notes region lock.
+- **FR-004**: Flag as a lock change every change to a note or controller of a track locked on the before side, a note
+  locked on the before side, or a note or controller under a notes region lock of the before side (region locks with
+  the notes kind that cover the track and overlap the note's sounding span or the controller's tick).
 - **FR-005**: Name each new doubling: a note of track X changed or added by the edit that starts at the same tick as a
   note of track Y (X ≠ Y, neither a drum track), pitches equal or a multiple of 12 apart, where that pair (by note
   ids) was not a doubling before.
