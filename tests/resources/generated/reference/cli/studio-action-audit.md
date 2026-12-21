@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 153 | none 105, studio 48 |
+| ia | 154 | none 106, studio 48 |
 | legacy | 124 | legacy 99, planned 5, studio 20 |
 | mcp | 102 | mcp 79, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
@@ -144,6 +144,7 @@ None.
 | dialog:QInputDialog:Generate with extension | dialog | Generate with extension | none | extensions run inside the studio host only |
 | dialog:QInputDialog:Named backup | dialog | Named backup | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QInputDialog:Promote candidate | dialog | Promote candidate (choose) | studio | branch promote |
+| dialog:QInputDialog:Restore backup | dialog | Restore backup (choose the copy) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QInputDialog:Restore version | dialog | Restore version (choose) | studio | revision restore |
 | dialog:QInputDialog:Set velocity | dialog | Set velocity | studio | edit apply |
 | dialog:QInputDialog:Switch branch | dialog | Switch branch (choose) | studio | branch switch |
