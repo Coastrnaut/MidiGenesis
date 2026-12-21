@@ -72,7 +72,7 @@ cancelled, and nothing of it is left on the disk.
 - Cancel chosen when the import has just finished: the import counts as finished and is kept; the message says imported.
 - One long check cannot be interrupted midway: the window says "Cancelling..." and the import stops when that check ends.
 - A very small archive: the progress window may show only briefly.
-- The folder for the new song did not exist before: a cancelled import also removes parent folders that it made.
+- The place for the new song folder does not exist, or the folder exists already: refused as today, before any step.
 
 ## Requirements *(mandatory)*
 
@@ -84,8 +84,8 @@ cancelled, and nothing of it is left on the disk.
   creating the song folder, finishing. Unpacking and reading versions MUST advance within the step.
 - **FR-003**: The studio window MUST keep painting while an import runs; the open song cannot be edited meanwhile.
 - **FR-004**: Cancel (button, Escape or the window's close button) MUST be offered during every step.
-- **FR-005**: A cancelled import MUST leave no new song folder, no temporary folder or file and no parent folder that it
-  made, and MUST not change the archive or the open song.
+- **FR-005**: A cancelled import MUST leave no new song folder and no temporary folder or file, and MUST not change the
+  archive or the open song.
 - **FR-006**: A cancelled import MUST be reported as cancelled with "nothing was created", under its own result code.
 - **FR-007**: Every check of the import, the archive format and the result of an import that is not cancelled MUST stay as
   they are.
