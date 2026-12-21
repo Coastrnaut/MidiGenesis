@@ -13,6 +13,7 @@
 #include <QPushButton>
 #include <QShortcut>
 #include <QTemporaryDir>
+#include <QWindow>
 #include <QtTest>
 #include <functional>
 #include <utility>
@@ -75,8 +76,10 @@ QString pressAll(MainWindow& w, const QString& where) {
     for (QAction* a : w.menuBar()->actions()) {
         const QChar letter = letterOf(a->text());
         if (letter.isNull()) return a->text() + QStringLiteral(" has no letter");
-        QWidget* target = QApplication::focusWidget() ? QApplication::focusWidget() : static_cast<QWidget*>(&w);
-        QTest::keyClick(target, static_cast<Qt::Key>(letter.unicode()), Qt::AltModifier);
+        // The offscreen platform keeps a closed menu as the active window; a desktop gives the window its focus back.
+        w.activateWindow();
+        if (!QTest::qWaitForWindowActive(&w)) return where + QStringLiteral(": the window did not become active");
+        QTest::keyClick(w.windowHandle(), static_cast<Qt::Key>(letter.unicode()), Qt::AltModifier);
         const bool open = a->menu()->isVisible();
         const QString who = open ? QString() : owners(w, letter);
         for (int i = 0; i < 4 && QApplication::activePopupWidget(); ++i) QTest::keyClick(QApplication::activePopupWidget(), Qt::Key_Escape);
