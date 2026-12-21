@@ -659,6 +659,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `candidateBrowserArchive` | control | View > Compare candidates > Candidates (Compare dock) | Compose | Both | View menu > Compare candidates > Candidates tab | 2 | MG-1456 diverse archive of an autonomous run in the archive's own order (read only) |
 | `candidateBrowserAudition` | control | View > Compare candidates > Candidates (Compare dock) | Compose | Both | View menu > Compare candidates > Candidates tab | 2 | MG-1456 audition the selected archive song (Alt+L); reads the version only |
 | `candidateBrowserGenerate` | control | View > Compare candidates > Candidates (Compare dock) | Compose | Both | View menu > Compare candidates > Candidates tab | 2 | MG-1456 empty state: ask the host to generate candidates for the current selection (Alt+G); stores nothing |
+| `candidateBrowserTag` | control | View > Compare candidates > Candidates (Compare dock) | Compose | Both | View menu > Compare candidates > Candidates tab | 2 | MG-2542 filter by tag |
 | `candidateBrowserStatusText` | control | View > Compare candidates > Candidates (Compare dock) | Compose | Both | View menu > Compare candidates > Candidates tab | 2 | MG-497 status |
 | `candidateDiffPanel` | control | View > Compare candidates > Differences (Compare dock) | Compose | Both | View menu > Compare candidates > Differences tab | 2 | MG-498 Before and after note differences panel |
 | `candidateDiffSummary` | control | View > Compare candidates > Differences (Compare dock) | Compose | Both | View menu > Compare candidates > Differences tab | 2 | MG-498 added, removed, changed and unchanged counts |
@@ -1142,6 +1143,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `simpleMoreOptions` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > More options; also Ctrl+G | 1 | Opens Generate > Compose (model planning with consent) |
 | `actionToggleLevel` | action | View > Professional level (Studio 2.0 shell) | Global | Both | Header Professional button, Ctrl+Shift+L or View menu | 1 | MG-395; changes panels only, never the song |
 | `actionResetLayout` | action | View > Reset layout (Studio 2.0 shell) | Global | Both | View menu > Reset layout | 2 | Default panels for the current workspace and level |
+| `actionViewBack` | action | View > Go > Previous view (Studio 2.0 shell) | Edit | Both | Alt+Left or View menu > Go | 1 | MG-2211 earlier piano-roll view: same track, bars and zoom; never the song |
+| `actionViewForward` | action | View > Go > Next view (Studio 2.0 shell) | Edit | Both | Alt+Right or View menu > Go | 1 | MG-2211 later piano-roll view after going back |
+| `menuViewGo` | control | View > Go (Studio 2.0 shell) | Edit | Both | View menu | 1 | MG-2211 submenu of the two view history commands |
 | `actionFoldLeft` | action | View > Panel areas > Fold left panels (Studio 2.0 shell) | Global | Both | Ctrl+F7 or View menu > Panel areas | 1 | MG-402; again brings back the same panels |
 | `actionFoldRight` | action | View > Panel areas > Fold right panels (Studio 2.0 shell) | Global | Both | Ctrl+F8 or View menu > Panel areas | 1 | MG-402 |
 | `actionFoldBottom` | action | View > Panel areas > Fold bottom panels (Studio 2.0 shell) | Global | Both | Ctrl+F9 or View menu > Panel areas | 1 | MG-402 |
@@ -1627,6 +1631,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `aiVerbCancelSend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 cancels a running send; nothing is written |
 | `aiVerbAnswerText` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the Ask answer with links to bars |
 | `aiVerbStatus` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 what happened, with the outcome code |
+| `aiVerbDifference` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3781 what an applied but unverified edit changed |
 | `aiVerbPreview` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 preview of a kept result before Apply |
 | `aiVerbPreviewText` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 changes per lane, boundary state, conflicts and unmet clauses |
 | `aiVerbAcceptConflicts` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 accept boundary conflicts before Apply |

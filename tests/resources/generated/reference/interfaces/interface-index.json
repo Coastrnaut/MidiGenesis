@@ -2,7 +2,7 @@
   "counts": {
     "binding": 1,
     "cli": 124,
-    "ia": 146,
+    "ia": 148,
     "matcher": 3,
     "mcp": 107,
     "mcp-route": 3,
@@ -1913,6 +1913,24 @@
     {
       "kind": "ia",
       "name": "action:actionUndo",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "action:actionViewBack",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "action:actionViewForward",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",

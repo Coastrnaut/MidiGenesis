@@ -45,6 +45,7 @@ const std::vector<std::pair<const char*, const char*>> kCommands = {
     {"actionShowComposerSession", "View > Panels > Composer session"}, {"actionShowProviderStudio", "View > Panels > Provider studio"},
     {"actionShowJobs", "View > Panels > Jobs"}, {"actionShowLibrary", "View > Panels > Library"}, {"actionAbout", "Help > About"},
     {"actionTransportLoop", "Transport > Loop"}, {"actionToggleLevel", "View > Professional level"},
+    {"actionViewBack", "View > Go > Previous view"}, {"actionViewForward", "View > Go > Next view"},
     {"actionWorkspaceCompose", "View > Workspaces > Compose"}, {"actionWorkspaceEdit", "View > Workspaces > Edit"},
     {"actionWorkspaceArrange", "View > Workspaces > Arrange"}, {"actionWorkspaceAnalyze", "View > Workspaces > Analyze"},
     {"actionWorkspaceHistory", "View > Workspaces > History"},

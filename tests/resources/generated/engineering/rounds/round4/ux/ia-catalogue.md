@@ -34,7 +34,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Arrange:  | 15 |
 | In Create:  | 26 |
 | In Edit:  | 12 |
-| In Header:  | 65 |
+| In Header:  | 68 |
 | In Review:  | 41 |
 | In Start:  | 20 |
 | Panels > AI roles | 7 |
@@ -163,7 +163,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Timeline comparison (`panel:TimelineComparePanel`) | Two versions on the timeline, side by side or overlaid. | composer, reviewer | rare | review | no | Review > History, Timeline comparison view (MG-600 hub on the MG-596 Review page) | In Review: history | Review and compare | Ctrl+4, then History, Compare versions | MG-600 | Compare two versions of the song on the timeline, side by side or overlaid. |
 | AI work overlay (`panel:AgentOverlayPanel`) | Track by section grid of stored AI work. | composer, reviewer | sometimes | review | no | Hosted in its own panel on the Arrange page, bottom (professional level) (MG-596) | In Arrange: timeline overlay | AI roles | Ctrl+3, then the overlay switch | MG-595 | Which tasks, proposals and candidates touch each part of the song, with exact note counts. |
 
-## Menus (12)
+## Menus (13)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -178,9 +178,10 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Text size submenu (`menu:View/Text size`) | Text scale 100 to 225 percent or follow Windows. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | Settings > Appearance | - | Alt+V, Z | MG-601 | Make all text larger or smaller, or follow the Windows setting. |
 | View > Undocked views submenu (`menu:View/Undocked views`) | Open the editor or analysis in its own window. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, U | MG-596 | Open a second window on the same song, for a second monitor. |
 | View > Panel areas submenu (`menu:View/Panel areas`) | Fold left, right or bottom panels; focus on editor. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, N | MG-596 | Fold panel areas away to give the editor more room, and bring them back. |
+| View > Go submenu (`menu:View/Go`) | Go back and forward through the views of the piano roll. | composer, producer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, G | MG-596 | Return to a place you looked at before, or go forward again. |
 | Transport > Count-in submenu (`menu:Transport/Count-in`) | Count-in before recording: off, 1 bar or 2 bars, with drums optional. | composer, producer | rare | edit | no | Transport > Count-in | In Header: transport | - | Alt+N, C | MG-596 | Hear a click for one or two bars before the recording starts. |
 
-## Menu commands (73)
+## Menu commands (75)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -245,6 +246,8 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Reset layout (`action:actionResetLayout`) | Restore the default panels of this page and level. | composer, producer | rare | navigate | no | View > Reset layout | Command palette only | - | Alt+V, E | MG-598 | Go back to the standard panel arrangement of this page. |
 | Next panel (`action:actionNextPanel`) | Move keyboard focus to the next panel. | new_user, composer, producer | every session | navigate | no | View > Next panel | In Header: global keys | - | F6 | MG-596 | Move to the next panel with the keyboard. |
 | Previous panel (`action:actionPreviousPanel`) | Move keyboard focus to the previous panel. | new_user, composer, producer | every session | navigate | no | View > Previous panel | In Header: global keys | - | Shift+F6 | MG-596 | Move to the previous panel with the keyboard. |
+| Previous view (`action:actionViewBack`) | Show the earlier view of the piano roll. | composer, producer | sometimes | navigate | no | View > Go > Previous view | In Header: global keys | - | Alt+Left | MG-596 | Go back to the track, bars and zoom you looked at before. |
+| Next view (`action:actionViewForward`) | Show the later view of the piano roll again. | composer, producer | sometimes | navigate | no | View > Go > Next view | In Header: global keys | - | Alt+Right | MG-596 | Go forward again after Previous view. |
 | Fold left panels (`action:actionFoldLeft`) | Fold or restore the left panel area. | composer, producer | sometimes | navigate | no | View > Panel areas > Fold left panels | Command palette only | - | Ctrl+F7 | MG-598 | Fold the left panels away for room, or bring them back. |
 | Fold right panels (`action:actionFoldRight`) | Fold or restore the right panel area. | composer, producer | sometimes | navigate | no | View > Panel areas > Fold right panels | Command palette only | - | Ctrl+F8 | MG-598 | Fold the right panels away for room, or bring them back. |
 | Fold bottom panels (`action:actionFoldBottom`) | Fold or restore the bottom panel area. | composer, producer | sometimes | navigate | no | View > Panel areas > Fold bottom panels | Command palette only | - | Ctrl+F9 | MG-598 | Fold the bottom panels away for room, or bring them back. |
