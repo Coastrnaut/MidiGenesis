@@ -193,7 +193,7 @@ Result<TransitionPreview> transitionPreview(const Composition& a, const Composit
         std::size_t partNotes = 0;
         for (const auto& src : p->song->tracks) {
             if (src.muted) continue;  // the preview plays what the song plays
-            Track t;
+            mg::Track t;
             t.name = p->label + ": " + (src.name.empty() ? roleName(src.role) : src.name);
             t.role = src.role;
             t.channel = src.channel;

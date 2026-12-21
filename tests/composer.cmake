@@ -136,3 +136,11 @@ if(TARGET test_album_loop_panel)
             ENVIRONMENT "${_mg1596_env};MG_WS=$<TARGET_FILE:midigenesis_ws>" TIMEOUT 900)
     endif()
 endif()
+
+# MG-2204: the album cue sheet and the transition preview (lengths through tempo changes, starts and gaps, CSV quoting,
+# note windows and cuts, tempo and controller carry, channel and program rules, planted faults, refusals, same bytes).
+mg_test_program(mg_core_tests album_cues_check "${PROJECT_SOURCE_DIR}/tests/album/checks/album_cues_check.cpp")
+target_link_libraries(album_cues_check PRIVATE mg_core)
+mg_apply_flags(album_cues_check)
+add_test(NAME core.album_cues COMMAND mg_core_tests album_cues_check)
+set_tests_properties(core.album_cues PROPERTIES PASS_REGULAR_EXPRESSION "album_cues_check: OK" TIMEOUT 300)
