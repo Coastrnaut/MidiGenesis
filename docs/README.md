@@ -341,7 +341,8 @@ wrote arp.mid
 `catalog ID` runs the strategy on the catalog fixture (D minor, 128 BPM, eight bars, seed 2026), so its
 `fixture_sha256` equals the hash in [strategies.md](../tests/resources/generated/reference/catalog/strategies.md). `preview` renders it on its own into a MIDI file;
 `generate --strategy ROLE=ID` uses it inside a full song. `min_section_bars` and `min_register_span` are the engine's
-measured limits on that fixture ([engine-limits.md](../tests/resources/generated/reference/catalog/engine-limits.md)); in a whole song a section where the engine
+measured limits on that fixture ([engine-limits.md](../tests/resources/generated/reference/catalog/engine-limits.md)); the lines `limits.catalogue` and
+`limits.song` give them again next to those measured in a section inside a song, each with its input (MG-3789). In a whole song a section where the engine
 fails is written by the role's fallback engine and announced (MG-636).
 
 #### List everything

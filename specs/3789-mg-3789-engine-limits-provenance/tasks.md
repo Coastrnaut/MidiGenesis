@@ -19,7 +19,7 @@
 
 ## Phase 3: Documentation and proof
 
-- [ ] T006 "Engine limits" in `docs/guides/engines.md` and the example of `docs/README.md` (FR-001)
+- [ ] T006 "Engine limits" in `docs/guides/engines.md` and the text after the example in `docs/README.md` (FR-001)
 - [ ] T007 Build and run the tests of `quickstart.md`, the CLI suite and `governance.interface_index`; record results here (SC-004)
 
 ## Dependencies
