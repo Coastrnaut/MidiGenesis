@@ -56,7 +56,8 @@ A maintainer needs to know that the comparison would notice a broken lock.
 - A protected note that starts in the last 4/4 bar and ends inside the first 7/8 bar, and one that sounds over several 7/8 bars.
 - A held note that only touches the locked range with its tail is protected; it starts outside the range.
 - Protected notes of the same pitch and start, but on two tracks, are compared per track.
-- Two equal protected notes on one track count as two.
+- Two notes of the same pitch and start on one track cannot be told apart in a MIDI file (the export rule shortens one of them), so the
+  fixture has none; the Keys hold two different pitches.
 - A new note that would sound in a locked range is left out rather than written over the lock.
 
 ## Requirements *(mandatory)*

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 # MG-3473 driver of CTest core.lock_metre_sustain. The product check edits a song across a 4/4 to 7/8 change and writes the
 # versions as MIDI files. Only the independent reader mg_oracle_smf reads them here. Every line of protected.txt must be in
-# base.mid, regenerated.mid and moved.mid as often as in the table. planted.mid has one held note cut at the change and must
+# base.mid, regenerated.mid and moved.mid. planted.mid has one held note cut at the change and must
 # be rejected with a message that names exactly this note.
 # Inputs: TOOL, SMF, TABLE, WORK. Prints "lock metre oracle: OK" or stops.
 foreach(v TOOL SMF TABLE WORK)

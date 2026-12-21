@@ -81,7 +81,7 @@ Composition fixture(std::vector<Held>& held) {
     add(c, kPad, 7680, 1680, 64, 71);
     add(c, kPad, 9120, 2640, 55, 72);
     held.push_back({kKeys, add(c, kKeys, 7440, 2160, 72, 80)});
-    add(c, kKeys, 7440, 2160, 72, 80);
+    add(c, kKeys, 7440, 2160, 79, 80);
     held.push_back({kBass, add(c, kBass, 6000, 5280, 36, 100)});
     for (auto& t : c.tracks) t.sortEvents();
     c.tracks[kBass].locked = true;
