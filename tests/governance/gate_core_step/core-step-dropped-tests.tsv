@@ -275,6 +275,8 @@ backlog.cap_0504.ac04_exact_retrograde_palindrome	same test, same sources, runs 
 backlog.cap_0505.ac01_guard_evolve_search_against_degenera	same test, same sources, runs in test-release	yes
 backlog.cap_0509b.ac01_rule_labels_and_violation_rates	same test, same sources, runs in test-release	yes
 backlog.cap_0510b.ac01_role_guarded_diverse_shortlist	same test, same sources, runs in test-release	yes
+backlog.cap_0511.ac01_q1_q8_frozen_text	same test, same sources, runs in test-release	yes
+backlog.cap_0511.ac01_q1_q8_planted_songs	same test, same sources, runs in test-release	yes
 backlog.cap_0511b.ac01_empty_song_start_state	same test, same sources, runs in test-release	yes
 backlog.cap_0511c.ac01_fuzz_plans_against_validator_locks	same test, same sources, runs in test-release	yes
 backlog.cap_0511d.ac01_contract_test_refuses_renamed_field	same test, same sources, runs in test-release	yes
