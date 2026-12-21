@@ -15,9 +15,9 @@
 
 **Independent test**: `backlog.r8_447.ac01`
 
-- [ ] T004 [US1] Implement `cmdAutoRevise` in src/cli/studio/studio_auto.cpp: check order flags (2: `studio.usage.arm`, `studio.usage.rounds` "1..8 (default 4)", `studio.usage.seed_base`, `studio.usage.constraint`) -> files (3) -> parse (4: `studio.parse.plan`, `studio.parse.constraint`, `studio.parse.brief`) -> runArm (5: revision.*) -> branch `auto/revise-N` from main (draft) -> one agent-patch commit with reason `auto revise N <arm> record sha256 <hex>` -> result fields of the contract
+- [ ] T004 [US1] Implement `cmdAutoRevise` in src/cli/studio/studio_auto.cpp: check order flags (2: `studio.usage.arm`, `studio.usage.rounds` "1..8 (default 4)", `studio.usage.seed_base`, `studio.usage.constraint`) -> files (3) -> parse (4: `studio.parse.plan`, `studio.parse.constraint` (the core's `revision.constraint_json`), `studio.parse.brief`) -> runArm (5: revision.*) -> branch `auto/revise-N` from main (draft) -> one agent-patch commit with reason `auto revise N <arm> record sha256 <hex>` -> result fields of the contract
 - [ ] T005 [US1] Register the row `auto revise` (exits {0,1,2,3,4,5,7}, params and output schemas, side effect write, two catalog examples) in `addAutoCommands`, src/cli/studio/studio_auto.cpp
-- [ ] T006 [US1] Write tests/r6/autonomy/cli/auto_revise.cmake MODE ac01: both arms on main-01, envelope fields, draft branch names, accepted rounds keep span hash, budget/evaluations equal across arms, main unchanged, rerun on a fresh copy identical, each refusal class leaves no `auto/revise-` branch, Qt-free host exit 7
+- [ ] T006 [US1] Write tests/r6/autonomy/cli/auto_revise.cmake MODE ac01: both arms on main-01, envelope fields, draft branch names, accepted rounds keep span hash, budget/evaluations equal across arms, main unchanged, rerun on a fresh copy identical, each refusal class leaves no `auto/revise-` branch, Qt-free host exit 7, a `--brief` run (tests/fixtures/r6/main/sidecars/main-01.targets.json) whose rounds all carry a recheck object (the arm-level `not_located` refusal is covered by the MG-682 arm test; the CLI passes the record through)
 - [ ] T007 [US1] Register `backlog.r8_447.ac01` in tests/cli/CMakeLists.txt
 
 ## Phase 4: User Story 2 - whole-group matrix (P2)
@@ -30,7 +30,7 @@
 ## Phase 5: Polish
 
 - [ ] T010 Regenerate tests/resources/generated/reference/interfaces/interface-index.json and check 0 defects; add test-honesty and core-step-dropped rows if the checks ask for them
-- [ ] T011 Build `midigenesis_ws midigenesis_studio_core mg_core_tests mg_qt_tests mg_repo_check` and run `^backlog\.r8_447\.`, `^cli\.r6_auto_`, the revision arm tests, the cli/studio catalog tests and `^governance\.(interface_index|r6_test_honesty|r6_auto_dependency_direction)$`
+- [ ] T011 Build `midigenesis_ws midigenesis_studio_core mg_core_tests mg_qt_tests mg_repo_check` and run `^backlog\.r8_447\.`, `^cli\.r6_auto_`, the revision arm tests, the cli/studio catalog tests and `^governance\.(interface_index|r6_test_honesty|r6_auto_dependency_direction)$`; `cli.r6_auto_*` and the MG-682 arm test passing unchanged prove FR-012
 - [ ] T012 Plant the fault (remove the `auto revise` row) and record that ac01 fails; restore
 
 ## Dependencies
