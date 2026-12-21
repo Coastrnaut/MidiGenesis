@@ -11,8 +11,19 @@ Regression: `core.r6_screen`, `core.screen_*`, `mcp.r6_screen`, `cli.r6_studio_s
 
 ## Fail-check
 
-With a rule taken out, its test must fail. The results are recorded here at implementation.
+2026-12-21. One rule was taken out at a time per test, the test was seen to fail, and the source was restored.
+
+| Rule taken out | Test that failed | Its message |
+|---|---|---|
+| the baseline in the exported file | ac02 | the file does not contain `baseline` |
+| the minimum of 8 notes | ac04 | the excerpt of seven notes is a hit |
+| the place in the reference (the song's place shown twice) | ac07, ac04 | the bars of the reference are wrong |
+| reuse within the song kept apart from hits | ac07 | the song is a hit against an unrelated reference |
+| the merged lines of all tracks | ac09 | the copy over two tracks has no span |
 
 ## Checks run
 
-(filled at implementation)
+2026-12-21, Release, Windows: see the list of tests in the hand-back of the group; the four tests pass.
+Speed: a made-up song of 5000 notes on 5 tracks against another one of 5000 notes takes 0.46 s (target: under 5 s).
+Limit seen in that run: two made-up songs of 5000 notes that share nothing on purpose still have 87 passages above the
+minimum, so the outcome is a hit. In long songs a hit has to be read by its places, not by the outcome alone.
