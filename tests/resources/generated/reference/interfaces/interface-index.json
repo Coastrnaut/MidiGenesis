@@ -2,7 +2,7 @@
   "counts": {
     "binding": 1,
     "cli": 124,
-    "ia": 149,
+    "ia": 150,
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
@@ -2084,6 +2084,15 @@
     {
       "kind": "ia",
       "name": "dialog:QDialog",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "dialog:QFileDialog:Add reference file",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",

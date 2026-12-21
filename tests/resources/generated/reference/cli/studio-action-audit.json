@@ -885,6 +885,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:QFileDialog:Add reference file",
+      "kind": "dialog",
+      "name": "Add reference file",
+      "task": "review",
+      "value": "studio commands open a song with --project DIR or --input FILE"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:QFileDialog:Choose a backup folder",
       "kind": "dialog",
       "name": "Choose a backup folder",
@@ -2708,7 +2716,7 @@
         "studio": 17
       },
       "ia": {
-        "none": 103,
+        "none": 104,
         "studio": 46
       },
       "legacy": {
@@ -2723,7 +2731,7 @@
       }
     },
     "experiments": 18,
-    "ia": 149,
+    "ia": 150,
     "legacy": 124,
     "mcp": 102,
     "unmapped": 0,

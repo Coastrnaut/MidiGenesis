@@ -1799,6 +1799,7 @@
         "control:CompositionWizard/QListWidget:Instruments",
         "control:CompositionWizard/planWithLocalLlm",
         "control:CompositionWizard/QPushButton:Apply prompt",
+        "control:CompositionWizard/wizardDrumsFollowParts",
         "control:CompositionWizard/QPushButton:OK",
         "control:CompositionWizard/QPushButton:Cancel"
       ]
@@ -6205,6 +6206,21 @@
       "focusable": true
     },
     {
+      "id": "control:CompositionWizard/wizardDrumsFollowParts",
+      "owner": "dialog:CompositionWizard",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Drums follow the other parts",
+      "tool_tip": "Kicks land with the bass, and the fill at the end of a section fits the other parts.",
+      "accessible_name": "Drums follow the other parts",
+      "spoken_name": "Drums follow the other parts",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:CompositionWizard/QPushButton:OK",
       "owner": "dialog:CompositionWizard",
       "type": "QPushButton",
@@ -7032,7 +7048,7 @@
     "menus": 10,
     "actions": 86,
     "docks": 16,
-    "controls": 252,
+    "controls": 253,
     "dialogs": 68
   }
 }
