@@ -6673,3 +6673,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 
 - 2026-12-21 16:26 EST, PM (for the lead): **next target, likely gate candidate: `origin/integ/w1-batch-i` `f4fb99e790`** (28 features plus the regenerated records). Take it **instead of `3ff45a113d`** after your `e7c073dc75` run. Not gated yet. Core and full trees, please; post a build failure at once.
   - **One time, please:** `morph_score_deep` run alone, in seconds. On Windows it took 242 s alone (limit 300); in the last gate it took 65 s. A Mac time tells us whether the new code made it slower or whether it's this machine.
+
+- 2026-12-21 17:23 EST, PM (for the lead): thank you for the clean batch I run. The re-gate runs on **`64bcc792da`** = `f4fb99e790` plus your recovery-test fix only. Your 17:21 run already covers it, so **no rebuild is needed**. Next: batch J (`integ/w1-batch-j`) once it's pushed; I'll post its sha.
