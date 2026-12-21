@@ -409,7 +409,7 @@ std::vector<MetricSpec> versionedSpecs() {
                       "as groove.kick_bass_alignment, except K = distinct onset ticks of kick notes found by the kick rule on drum tracks (role drums/percussion or channel 10): every note of a drum track whose name or group has the word kick or kicks; else notes on the keys declared in the song metadata analysis.kick_keys (comma-separated whole numbers 0..127; an invalid list is ignored); else GM 35 and 36; raw = (K onsets with a B onset within tol + B onsets with a K onset within tol) / (|K| + |B|), tol = ppq / 8",
                       "share of kick and bass onsets", "kick and bass onsets coincide more often", 0.4, 0.9, "kick x bass tracks", "min(1, (|K| + |B|) / 64)",
                       "no kick onset under the kick rule or no bass onset", "shared-input: groove.kick_bass_alignment",
-                      fixSource("groove.kick_bass_alignment", "MG-1687")));
+                      "original implementation; versioned fix of groove.kick_bass_alignment (MG-1687, owner decision 325: the old id is unchanged and the CHART reads the old id)"));
     return v;
 }
 
