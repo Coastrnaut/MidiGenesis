@@ -10,6 +10,7 @@
 #include <set>
 #include <string>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 #include "studio_core.h"
@@ -17,7 +18,7 @@
 #include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
-#include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/screen_reference.h"
 
 namespace mg::studio {
 
@@ -64,18 +65,16 @@ Result<std::vector<analysis::ScreenSource>> loadEntries(const Json& list, const 
         fs::path file = pathFromUtf8(e["file"].asString());
         if (file.is_relative()) file = base / file;
         const std::string filePath = pathToUtf8(file);
-        const auto fmt = ws::legacyFormatForPath(filePath);
-        if (!fmt) return R::fail("studio.usage.input_format", kind + " '" + s.label + "': the file must be .mgl, .json, .mid, .midi, .mgproj or a song text (.txt)");
-        std::error_code ec;
-        if (!fs::is_regular_file(file, ec))
-            return R::fail("studio.io.reference", kind + " '" + s.label + "': cannot read " + pathToUtf8(file.filename()));
-        auto read = ws::readLegacy(filePath, *fmt, 1);  // an MGL plan is realised with seed 1
-        if (!read.ok()) return R::fail("studio.parse.reference", kind + " '" + s.label + "': [" + read.error().code + "] " + read.error().message);
-        s.identity = Json::object();
-        s.identity["file"] = read->fileName;
-        s.identity["sha256"] = read->sourceSha256;
-        s.lines = analysis::screenLinesOf(read->envelope.score);
-        s.score = read->envelope.score;  // MG-1241: the all_voice mode screens every voice of the reference
+        auto read = ws::readScreenReference(filePath);  // MG-3808: the same reader as the studio's page "Originality"
+        if (!read.ok()) {
+            const std::string message = kind + " '" + s.label + "': " + read.error().message;
+            if (read.error().code == ws::kReferenceFormatError) return R::fail("studio.usage.input_format", message);
+            if (read.error().code == ws::kReferenceReadError) return R::fail("studio.io.reference", message);
+            return R::fail("studio.parse.reference", message);
+        }
+        s.identity = std::move(read->identity);
+        s.lines = std::move(read->lines);
+        s.score = std::move(read->score);
         out.push_back(std::move(s));
     }
     return out;
