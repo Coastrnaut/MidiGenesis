@@ -1166,10 +1166,10 @@
    "frequency": "sometimes",
    "task": "edit",
    "primary": false,
-   "current": "Shown on the Edit page (professional level) (MG-3794)",
+   "current": "Panels tab > Edit (Ctrl+Tab); View > Panels mirror and Ctrl+Alt+F; no page shows it by default (MG-3794)",
    "home": {
-    "type": "contextual",
-    "target": "edit/right"
+    "type": "panels",
+    "target": "edit"
    },
    "panels_group": "edit",
    "routes": [

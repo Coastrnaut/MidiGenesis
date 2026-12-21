@@ -648,19 +648,6 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Shown on the Edit page (professional level); Arrange page (professional level) (MG-596)
 - **Moved by:** MG-596
 
-<a id="ref-dock-dockfindingaudition"></a>
-### Finding audition
-
-- **Id:** `dock:dockFindingAudition` (panel (dock))
-- **What it does:** The findings of the song shown now, each heard before and after its repair at its place.
-- **When you need it:** Sometimes; task: edit; for composer, reviewer
-- **On the Studio tab:** The Edit page (Ctrl+2); region: right
-- **In the Panels tab:** Group Edit
-- **Keys:** Ctrl+Alt+F
-- **Help line:** Choose a finding, such as a note that never ends, and hear its place before and after the repair. The song is not changed.
-- **Today:** Shown on the Edit page (professional level) (MG-3794)
-- **Moved by:** MG-596
-
 <a id="ref-tab-dockcomposer-regions"></a>
 ### Region instructions
 
@@ -1812,6 +1799,19 @@ Every panel has one anchor group in the Panels tab.
 - **Help line:** Browse the composition strategies, preview one on a track and apply it as one change.
 - **Today:** Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror (MG-597)
 - **Moved by:** MG-597
+
+<a id="ref-dock-dockfindingaudition"></a>
+### Finding audition
+
+- **Id:** `dock:dockFindingAudition` (panel (dock))
+- **What it does:** The findings of the song shown now, each heard before and after its repair at its place.
+- **When you need it:** Sometimes; task: edit; for composer, reviewer
+- **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group Edit
+- **In the Panels tab:** Group Edit
+- **Keys:** Ctrl+Alt+F
+- **Help line:** Choose a finding, such as a note that never ends, and hear its place before and after the repair. The song is not changed.
+- **Today:** Panels tab > Edit (Ctrl+Tab); View > Panels mirror and Ctrl+Alt+F; no page shows it by default (MG-3794)
+- **Moved by:** MG-596
 
 <a id="ref-dock-dockroles"></a>
 ### Roles

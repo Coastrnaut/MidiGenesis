@@ -33,12 +33,13 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Command palette only | 15 |
 | In Arrange:  | 15 |
 | In Create:  | 26 |
-| In Edit:  | 13 |
+| In Edit:  | 12 |
 | In Header:  | 68 |
 | In Review:  | 41 |
 | In Start:  | 21 |
 | Panels > AI roles | 7 |
 | Panels > Create and AI composer | 3 |
+| Panels > Edit | 1 |
 | Retire | 2 |
 | Settings > AI | 10 |
 | Settings > Advanced | 5 |
@@ -98,7 +99,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Motif lane (`dock:dockMotifLane`) | Where motifs return, aligned to the timeline. | composer, producer | rare | arrange | no | Shown on the Arrange page (professional level) (MG-596) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | See where melodic ideas come back in the song. |
 | Album (`dock:dockAlbum`) | The album's tracks in order, with create, add track, order, check and export (the studio album commands). | composer, producer | rare | arrange | no | Shown on the Arrange page (professional level) (MG-1414) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | Plan an album, add songs as tracks, order and check it, and export the album bundle. |
 | Context inspector (`dock:dockInspector`) | Properties of the selected track, bars, notes or chord. | composer, producer | sometimes | edit | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Edit: right | Edit | Ctrl+2, then F6 | MG-596 | Shows and edits the properties of what you selected: track, bars, notes or chord. |
-| Finding audition (`dock:dockFindingAudition`) | The findings of the song shown now, each heard before and after its repair at its place. | composer, reviewer | sometimes | edit | no | Shown on the Edit page (professional level) (MG-3794) | In Edit: right | Edit | Ctrl+Alt+F | MG-596 | Choose a finding, such as a note that never ends, and hear its place before and after the repair. The song is not changed. |
+| Finding audition (`dock:dockFindingAudition`) | The findings of the song shown now, each heard before and after its repair at its place. | composer, reviewer | sometimes | edit | no | Panels tab > Edit (Ctrl+Tab); View > Panels mirror and Ctrl+Alt+F; no page shows it by default (MG-3794) | Panels > Edit | Edit | Ctrl+Alt+F | MG-596 | Choose a finding, such as a note that never ends, and hear its place before and after the repair. The song is not changed. |
 | Notifications (`dock:dockNotifications`) | Messages about saves, tasks and providers, newest first. | new_user, composer, reviewer | sometimes | status | no | Shown on the Create page (professional level); Review > History page (professional level) (MG-596) | In Header: notifications | Status and tasks | Click the bell in the header | MG-595 | Messages from the studio: saves, finished tasks, problems. Read them later; nothing is lost. |
 | AI providers (`dock:dockProviders`) | Provider setup and provider studio (MG-399). | new_user, composer, developer | rare | ai_setup | no | No page shows it by default; View > Panels mirror and the AI settings page (MG-596); Panels tab anchor (MG-597) | Settings > AI | AI setup and cost | Click the connection status in the header | MG-601 | Connect Claude or a local model, see consent, budgets and limits. Opening this never contacts a provider. |
 | Roles (`dock:dockRoles`) | The 20 AI role views: catalogue, task cards, progress, queue, findings and more (MG-481). | composer, reviewer, developer | sometimes | review | no | Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597) | Panels > AI roles | AI roles | Ctrl+Tab, then the AI roles group | MG-597 | What each AI role does and did in this song: tasks, findings, hand-offs and results. Nothing here sends a request. |
