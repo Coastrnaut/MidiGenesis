@@ -17,7 +17,7 @@ Note: `[x]` means the reviewer judged the requirement-writing criterion met.
 
 - [x] CHK005 Is the cache option's default stated? [Clarity, Clarifications Q1]
 - [x] CHK006 Is it clear this id does not send on a batch endpoint? [Clarity, Clarifications Q2]
-- [x] CHK007 Is the order of the batch conditions stated? [Clarity, Contract]
+- [ ] CHK007 Is the order of the batch conditions stated? [Clarity, Contract]
 
 ## Consistency
 
@@ -28,4 +28,4 @@ Note: `[x]` means the reviewer judged the requirement-writing criterion met.
 
 - [x] CHK010 Is the local route's handling of the option defined? [Coverage, Spec §US1-4]
 - [x] CHK011 Are empty-prefix and unlimited-limit edges covered? [Edge Case, Spec §Edge Cases]
-- [x] CHK012 Is the split of AC-2..AC-4 recorded with a reason? [Scope, Spec §Input]
+- [ ] CHK012 Is the split of AC-2..AC-4 recorded with a reason? [Scope, Spec §Input]
