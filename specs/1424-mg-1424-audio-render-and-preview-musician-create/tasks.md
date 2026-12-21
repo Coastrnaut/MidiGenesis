@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Write the plans tests/fixtures/mgl/mg1424/edo19.mgl (melody, chords, bass, drums in D major) and the refused plans beside it
+- [ ] T001 [P] Write the plans tests/fixtures/mgl/mg1424/edo19.mgl (melody, chords, bass, drums in D major); the refused plans stand in the test program itself
 
 ## Phase 2: Foundational
 

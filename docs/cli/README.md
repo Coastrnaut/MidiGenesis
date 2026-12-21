@@ -2714,6 +2714,10 @@ whose sounds are chosen in the DAW. `--clips all` also writes every section as a
 sections and bars instead (`--clips "chorus 2,hook=9-12"`, bars from 1). A track whose last pitch bend is not at centre gets a bend back to centre at its end, named on a `midi_bend_centred:` line. When the MIDI file could only be written by changing a note of a locked track or a locked note (two overlapping notes of one key), the export is refused with `production.locked_track` (exit 5) naming the track; nothing is written. A section name that comes twice gets a number from 2 on. An unknown name
 exits 5 and lists the names, an empty item exits 2; `--preview` lists the clips too. `studio export --format production` writes the same folder for a stored version of a song. Articulation maps and controller lanes: [production MIDI export](../guides/professional.md#production-midi-export-mg-295).
 
+`studio export --input SONG --format wav --out DIR` (MG-1725) plays a stored version with the built-in sounds and writes `DIR/song.wav`
+(16 bit, stereo) with its manifest. `--revision ID` names the version; without it the newest one is played. The manifest holds the
+version, the length, the peak level and the SHA-256 of the file. `--exclude-muted` is refused, because muted tracks are silent anyway.
+
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
 for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
 
