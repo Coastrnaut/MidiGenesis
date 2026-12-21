@@ -3891,7 +3891,7 @@
    "routes": [
     "Edit > Restore version..."
    ],
-   "keys": "Alt+E, V",
+   "keys": "Ctrl+Alt+R",
    "help": "Bring back an older version as a new version. Nothing is deleted.",
    "moved_by": "MG-600",
    "covers": [],

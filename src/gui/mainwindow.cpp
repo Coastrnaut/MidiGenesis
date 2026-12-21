@@ -900,8 +900,15 @@ void MainWindow::buildMenus() {
     auto triggerSource = [] {
         return qobject_cast<QMenu*>(QApplication::activePopupWidget()) ? shell::CommandSource::Menu : shell::CommandSource::Shortcut;
     };
-    act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionUndo"), triggerSource()); });
-    act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionRedo"), triggerSource()); });
+    // MG-3815: Undo and Restore version can both bring the version before back; each says what it does to the versions.
+    const auto explain = [](QAction* a, const QString& text) {
+        a->setStatusTip(text);
+        a->setToolTip(text);
+    };
+    explain(act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionUndo"), triggerSource()); }),
+            tr("Step back over the last change; Redo brings it back"));
+    explain(act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionRedo"), triggerSource()); }),
+            tr("Bring back the change that Undo stepped over"));
     // MG-342: explicit retry after a storage failure (enabled only then; no automatic retry loop).
     retrySave_ = act(edit, tr("Retry sa&ve"), "actionRetrySave", QKeySequence(), [this] {
         QString why;
@@ -916,7 +923,8 @@ void MainWindow::buildMenus() {
     act(edit, tr("Switch &branch..."), "actionSwitchBranch", QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_B),
         [this] { (void)switchBranchInteractive(); });
     // MG-386: restore an earlier version as a new version of the active branch (list, preview, confirm).
-    act(edit, tr("Res&tore version..."), "actionRestoreVersion", QKeySequence(), [this] { (void)restoreVersionInteractive(); });
+    explain(act(edit, tr("Res&tore version..."), "actionRestoreVersion", QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_R), [this] { (void)restoreVersionInteractive(); }),
+            tr("Choose any earlier version and copy it forward as a new version; nothing is deleted"));
     // MG-385: merge another branch or a named version into the active branch (prepare, review conflicts, merge).
     act(edit, tr("&Merge from branch..."), "actionMergeFromBranch", QKeySequence(), [this] {
         if (!doc_->attached()) {

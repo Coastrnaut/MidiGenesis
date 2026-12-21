@@ -540,6 +540,11 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0614.ac03_show_archive_import_progress_cancel COMMAND mg_studio_tests test_archive_import_progress progressThenCancelInEveryStep)
     set_tests_properties(backlog.cap_0614.ac03_show_archive_import_progress_cancel PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3815: Undo and Restore version have their own names and keys and both bring the previous version back (offscreen).
+    set_tests_properties(test_history_action_names PROPERTIES TIMEOUT 300)
+    add_test(NAME backlog.cap_0614.ac04_show_history_action_distinctly COMMAND mg_studio_tests test_history_action_names distinctNamesSameVersion)
+    set_tests_properties(backlog.cap_0614.ac04_show_history_action_distinctly PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1397: apply a diagnostic's fix in the studio MGL editor, then Undo (offscreen).
     add_test(NAME gui.mgl_editor.apply_fix_and_undo COMMAND mg_studio_tests test_mgl_editor applyFixAndUndo)
     set_tests_properties(gui.mgl_editor.apply_fix_and_undo PROPERTIES TIMEOUT 300 ENVIRONMENT
