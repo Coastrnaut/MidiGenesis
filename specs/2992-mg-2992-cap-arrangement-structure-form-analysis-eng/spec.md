@@ -70,4 +70,5 @@ as a change that no section names.
 
 - The plan label of a section is the name the song keeps for it, which the plan gave when the song was made from one; songs without a plan have the names the musician typed.
 - The way to find changes is the one the studio already uses for a song file (`studio analyze form-score`) and for the section estimate of an import; this feature adds no new listening model and claims no accuracy on unseen music.
+- What counts as a change: which parts play and how many notes each of them begins in a bar. Two sections with the same parts and the same number of notes but other chords or another melody show no change, so their boundary is "unknown"; the report says so in its note.
 - The 1-bar limit is a fixed choice, so that a pickup or a one-bar fill before the change still counts.
