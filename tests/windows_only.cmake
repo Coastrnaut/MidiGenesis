@@ -15,6 +15,8 @@ mg_windows_only_tests(REASON "Windows process start-failure status (0xC0000142 s
 # tests/performance.cmake, tests/qt_headless.cmake, tests/qt/CMakeLists.txt).
 mg_windows_only_tests(REASON "Windows ZIP package install check (DLL layout, VC++ runtime, .exe launch paths)"
     TESTS governance.r6_install_without_python)
+mg_windows_only_tests(REASON "Windows ZIP package start check (.exe launch plan, clean-PATH launch, 0xC0000135 loader status), Linux and macOS start their packages in linux-ci and the macOS bundle smoke (MG-1734)"
+    TESTS backlog.cap_0270.ac05_packaged_start_smoke)
 mg_windows_only_tests(REASON "Windows connection-table observer of the launched studio before AI acceptance (MG-585)"
     TESTS release.offline_pre_acceptance)
 mg_windows_only_tests(REASON "stress fixture tool built only on Windows (psapi process-memory reads of the notes1m fixture run)"

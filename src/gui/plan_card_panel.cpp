@@ -155,6 +155,21 @@ bool PlanCardPanel::showProposedPlan(const QString& mglText, const QString& sour
     return true;
 }
 
+bool PlanCardPanel::showApprovedPlan(const QString& mglText, const QString& source) {  // MG-3775
+    auto loaded = mgl::loadPlanSource(mglText.toStdString());
+    auto c = loaded.document ? composer::buildPlanCard(*loaded.document, composer::PlanSource::Accepted) : Result<composer::PlanCard>(Error{"composer.plan.format", ""});
+    if (!c.ok()) {
+        card_.reset();
+        showCard();
+        source_->setText(tr("The approved plan could not be shown."));
+        return false;
+    }
+    card_ = std::move(c).take();
+    showCard();
+    source_->setText(tr("Plan from %1, stored in the song: the generation and your approvals follow it.").arg(source));
+    return true;
+}
+
 void PlanCardPanel::setAdvancedVisible(bool visible) {
     if (advanced_->isChecked() != visible) advanced_->setChecked(visible);
     mgl_->setVisible(visible);

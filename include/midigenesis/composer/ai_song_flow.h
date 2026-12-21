@@ -42,6 +42,26 @@ std::string planReviewNote(const std::vector<mgl::SongFlag>& flags, const std::v
 // Errors: ws.store.*, composer.brief.stored.
 Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view branch);
 
+// MG-3775: one row per section of an adopted plan and where it stands in its guided session (read only, nothing sent).
+// The section's tasks are the session's section tasks whose bar range overlaps it (song-wide tasks are left out). State,
+// first match: plan not approved | waiting for your approval (a task waits for the person's decision) | needs attention
+// (failed, cancelled, interrupted or uncertain) | approved (every task succeeded: in a guided session only after the
+// person's approval) | not finished | no section work (no task). `session` null: every section "not finished" unless
+// the plan is not approved.
+inline constexpr const char* kSectionPlanNotApproved = "plan not approved";
+inline constexpr const char* kSectionWaiting = "waiting for your approval";
+inline constexpr const char* kSectionAttention = "needs attention";
+inline constexpr const char* kSectionApproved = "approved";
+inline constexpr const char* kSectionNotFinished = "not finished";
+inline constexpr const char* kSectionNoWork = "no section work";
+struct PlanSectionState {
+    std::string label;
+    int fromBar = 1, toBar = 1;  // 1-based inclusive
+    std::string state;
+    bool operator==(const PlanSectionState&) const = default;
+};
+std::vector<PlanSectionState> planSectionStates(const orch::PlanDraft& plan, const orch::SessionView* session, bool planApproved);
+
 // Errors: composer.flow.mgl (the proposed MGL no longer loads), composer.flow.plan (the edited plan does not validate;
 // message lists the first reason codes).
 Result<std::string> generationPlanText(std::string_view proposedMgl, const orch::PlanDraft& reviewed);

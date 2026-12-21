@@ -5,7 +5,10 @@
 #include <cmath>
 #include <sstream>
 
+#include "midigenesis/mgl/arrangement.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/timeline.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/lead_composer.h"
 
@@ -61,7 +64,68 @@ T inForce(const std::vector<std::pair<int, T>>& map, int bar) {
     return v;
 }
 
+std::string meterText(const std::pair<int, int>& m) { return std::to_string(m.first) + "/" + std::to_string(m.second); }
+
+// MG-3776: each tempo point after the first, against the song tempo (the first), compared as the card prints them.
+std::vector<PlanCardTempoChange> tempoChangesOf(const std::vector<std::pair<int, double>>& tempos) {
+    std::vector<PlanCardTempoChange> out;
+    for (std::size_t i = 1; i < tempos.size(); ++i) {
+        PlanCardTempoChange t;
+        t.bar = tempos[i].first;
+        t.bpm = tempos[i].second;
+        const std::string now = number(t.bpm);
+        if (now == number(tempos[i - 1].second)) t.kind = TempoChangeKind::Unchanged;
+        else if (now == number(tempos.front().second)) t.kind = TempoChangeKind::Reset;
+        else t.kind = TempoChangeKind::Override;
+        out.push_back(t);
+    }
+    return out;
+}
+
+// MG-3776: the cells where generation regroups a theme written in another metre (the compiler's own rule, MG-1400).
+std::vector<PlanCardMetreConflict> metreConflictsOf(const mgl::Document& plan) {
+    std::vector<PlanCardMetreConflict> out;
+    const auto tl = mgl::buildTimeline(plan);
+    if (!tl.ok()) return out;
+    const auto arr = mgl::compileArrangement(plan, *tl.timeline);
+    if (!arr.ok()) return out;
+    const auto meters = meterMap(plan);
+    for (const auto& cell : arr.arrangement->cells) {
+        if (cell.muted || !cell.engine.empty() || cell.theme.empty() || cell.section >= arr.arrangement->sections.size()) continue;
+        const auto& sec = arr.arrangement->sections[cell.section];
+        if (!mgl::themeBars(plan, cell.theme, *tl.timeline, sec.startBar, sec.bars)) continue;
+        const mgl::MeterStmt* m = mgl::themeMeter(plan, cell.theme);
+        if (!m) continue;
+        PlanCardMetreConflict c;
+        c.section = sec.name;
+        c.startBar = sec.startBar;
+        c.bars = sec.bars;
+        c.track = cell.track < arr.arrangement->tracks.size() ? arr.arrangement->tracks[cell.track].name : std::string();
+        c.theme = cell.theme;
+        c.themeMeter = {m->numerator, m->denominator};
+        c.sectionMeter = inForce(meters, sec.startBar);
+        for (int k = 0; k < sec.bars; ++k) {
+            const auto bm = inForce(meters, sec.startBar + k);
+            if (static_cast<long long>(bm.first) * m->denominator != static_cast<long long>(m->numerator) * bm.second) {
+                c.sectionMeter = bm;
+                break;
+            }
+        }
+        out.push_back(std::move(c));
+    }
+    return out;
+}
+
 }  // namespace
+
+std::string_view tempoChangeKindName(TempoChangeKind k) {
+    switch (k) {
+        case TempoChangeKind::Reset: return "reset";
+        case TempoChangeKind::Override: return "override";
+        case TempoChangeKind::Unchanged: return "unchanged";
+    }
+    return "override";
+}
 
 std::string_view planSourceName(PlanSource s) {
     switch (s) {
@@ -107,6 +171,8 @@ Result<PlanCard> buildPlanCard(const mgl::Document& plan, PlanSource source, std
     if (plan.tempos.empty()) c.tempos.clear();
     c.meters = meterMap(plan);
     if (plan.meters.empty()) c.meters.clear();
+    c.tempoChanges = tempoChangesOf(c.tempos);  // MG-3776
+    c.metreConflicts = metreConflictsOf(plan);  // MG-3776
     int start = 1;
     for (const auto& s : plan.sections) {
         PlanCardSection cs;
@@ -160,8 +226,12 @@ Result<PlanCard> buildPlanCard(const mgl::Document& plan, PlanSource source, std
     if (c.key) setting += "Key " + *c.key;
     if (!c.tempos.empty()) {
         setting += (setting.empty() ? "" : ", ") + std::string("tempo ") + number(c.tempos.front().second) + " BPM";
-        for (std::size_t i = 1; i < c.tempos.size(); ++i)
-            setting += " changing to " + number(c.tempos[i].second) + " BPM at bar " + std::to_string(c.tempos[i].first);
+        for (const auto& t : c.tempoChanges) {  // MG-3776: a reset reads differently from an override
+            const std::string at = " BPM at bar " + std::to_string(t.bar);
+            if (t.kind == TempoChangeKind::Reset) setting += " returning to the song tempo of " + number(t.bpm) + at + " (tempo reset)";
+            else if (t.kind == TempoChangeKind::Override) setting += " changing to " + number(t.bpm) + at + " (tempo override)";
+            else setting += " staying at " + number(t.bpm) + at;
+        }
     }
     if (!c.meters.empty()) {
         setting += (setting.empty() ? "" : ", ") + std::string("meter ") + std::to_string(c.meters.front().second.first) + "/" +
@@ -190,6 +260,10 @@ Result<PlanCard> buildPlanCard(const mgl::Document& plan, PlanSource source, std
             L.push_back(line + ".");
         }
     }
+    for (const auto& m : c.metreConflicts)  // MG-3776: named before generation
+        L.push_back("Metre conflict in section " + m.section + " (bars " + std::to_string(m.startBar) + "-" + std::to_string(m.startBar + m.bars - 1) +
+                    "): track " + m.track + " plays theme " + m.theme + ", written in " + meterText(m.themeMeter) + ", in " +
+                    meterText(m.sectionMeter) + " bars; generation will fit each written bar into one bar of the section.");
     for (const auto& t : c.themes) {
         std::string line = "Theme " + t.name + ": " + std::to_string(t.motifLength) + " notes";
         if (t.from) line += ", derived from " + *t.from;

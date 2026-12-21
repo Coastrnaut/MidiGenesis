@@ -165,6 +165,21 @@ Command runCommand() {
         const fs::path root = pathFromUtf8(*runDir);
         std::error_code ec;
         if (!resume && fs::exists(root, ec) && !fs::is_empty(root, ec)) refuse7("run_dir_not_empty", *runDir + " is not empty (use --resume)");
+        // MG-1043 T030: a resume continues only the run of this plan; checked before any operation and any write
+        // (a stopped run's folder holds plan.json, attempts.jsonl, artifacts/ or work/; a run stopped before plan.json was
+        // written, or one whose cell folders are left over, is still a run of its own and resumes, MG-1764)
+        if (resume && fs::exists(root, ec) && !fs::is_empty(root, ec)) {
+            const bool runLayout = fs::exists(root / "plan.json", ec) || fs::exists(root / "attempts.jsonl", ec) ||
+                                   fs::is_directory(root / "artifacts", ec) || fs::is_directory(root / "work", ec);
+            if (!runLayout)
+                refuse7("run_dir_not_empty", *runDir + " is not empty and is not a run folder (no plan.json, attempts.jsonl, artifacts or work)");
+            if (fs::exists(root / "plan.json", ec)) {
+                const std::string had = readInput(pathToUtf8(root / "plan.json"), 64 * kMaxInputBytes).doc["plan_sha256"].asString();
+                if (had != plan["plan_sha256"].asString())
+                    refuse7("plan_tampered", "the run folder was started with plan " + had + ", not " +
+                                                 plan["plan_sha256"].asString() + "; resume it with its own plan");
+            }
+        }
         fs::create_directories(root / "artifacts", ec);
         fs::create_directories(root / "work", ec);
         Journal j{root / "attempts.jsonl"};

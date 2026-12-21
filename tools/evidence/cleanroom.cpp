@@ -14,6 +14,7 @@
 #include "midigenesis/core/platform.h"
 #include "proc.h"
 #include "refusals.h"
+#include "status_guard.h"
 
 #include <algorithm>
 #include <cctype>
@@ -274,6 +275,9 @@ mg::Json cleanroom(const Options& a, fs::path& reportDir) {
             const fs::path run = work / "run";
             std::vector<std::string> cmd = {pathToUtf8(driver), "run-all", "--root", pathToUtf8(src), "--out", pathToUtf8(run)};
             cmd.insert(cmd.end(), bins.begin(), bins.end());
+            // MG-2084: the sealed list is the driving tree's current one, so a revision older than the list still runs
+            // under it (the guard fails closed when it is missing)
+            cmd.insert(cmd.end(), {"--sealed-list", pathToUtf8(a.root / pathFromUtf8(guard::kSealedListFile))});
             ok = !bins.empty() && step(steps, "run_all", cmd, work);
             const fs::path cand = run / "bundle.zip";
             if (ok && !fs::is_regular_file(cand, ec)) {

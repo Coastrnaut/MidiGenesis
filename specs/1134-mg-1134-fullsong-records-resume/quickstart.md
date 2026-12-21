@@ -17,3 +17,14 @@ Prerequisite: a branch containing MG-1127 and this feature, built with the agent
 5. Bound check on those rows (MG-1153): `mg_evidence token-bound --check --in <run>/usage.tsv --prices PRICES.json
    --ended-lanes LANES.tsv --out report.json`.
 6. Summary: `mg_real_run fullsong-summary --cells cells.tsv --out summary.json` lists every planned cell.
+
+## Results (slot-3, feat/g-unblock-1 at main 452e22879c, 2026-12-20)
+
+T014, through the test token (`ctest --preset agent-ninja-release -j 8 --timeout 900`, normal priority, mock and replay
+routes only, `MG_NO_LIVE_CALLS=1`):
+- `^fullsong[.]`: every `fullsong.fsa_*`, `fullsong.fsb_*` and `fullsong.fsc_*` test passed; `fullsong.fsc_qualify_local`
+  reported skipped as step 1 expects (T015, the local Qwen run, is an operator step and stays open).
+- `core.fullsong_records`: passed. `^gen[.]`: 6 of 6 passed. `test_real_validation_*`: 7 of 7 passed.
+- `^cli[.]`: 488 of 488 passed.
+- `^(governance|docs)[.]`: not run by agents since owner decision 96 (cycle-time rule 2); the gate and CI run it.
+  `governance.interface_index`, `governance.r6_test_honesty` and `governance.qt_free_core` were run and passed.

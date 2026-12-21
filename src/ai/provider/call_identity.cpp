@@ -78,6 +78,11 @@ Result<RuntimeField> runtimeFrom(const Json& j, const std::string& name) {
     if (name == "weights_sha256") {
         if (!isHex64Lower(value)) return malformed("runtime.weights_sha256: not 64 lowercase hex");
         if (source != "file" && source != "server") return malformed("runtime.weights_sha256: source must be file or server");
+    } else if (name == "context_length") {  // MG-1693
+        if (source != "settings") return malformed("runtime.context_length: source must be settings");
+        bool digits = value.size() <= 9 && value.front() != '0';
+        for (char c : value) digits = digits && c >= '0' && c <= '9';
+        if (!digits) return malformed("runtime.context_length: not a positive whole number");
     } else if (j.contains("source")) {
         return malformed("runtime." + name + ": only the weights hash has a source");
     }
@@ -100,6 +105,14 @@ RuntimeIdentity cloudRuntime() {
     r.weightsSha256 = RuntimeField::unavailable(kCloudRuntimeReason);
     r.runtimeName = RuntimeField::unavailable(kCloudRuntimeReason);
     r.runtimeVersion = RuntimeField::unavailable(kCloudRuntimeReason);
+    r.contextLength = RuntimeField::unavailable(kCloudRuntimeReason);
+    return r;
+}
+
+RuntimeIdentity localRuntime(int contextTokens) {
+    RuntimeIdentity r;
+    r.contextLength = contextTokens > 0 ? RuntimeField::of(std::to_string(contextTokens), "settings")
+                                        : RuntimeField::unavailable(kContextNotReportedReason);
     return r;
 }
 
@@ -133,13 +146,16 @@ Json callIdentityToJson(const CallIdentityRecord& r) {
     rt["weights_sha256"] = runtimeJson(r.weightsSha256);
     rt["runtime_name"] = runtimeJson(r.runtimeName);
     rt["runtime_version"] = runtimeJson(r.runtimeVersion);
+    rt["context_length"] = runtimeJson(r.contextLength);
     j["runtime"] = rt;
     return j;
 }
 
 Result<CallIdentityRecord> callIdentityFromJson(const Json& j) {
     using R = Result<CallIdentityRecord>;
-    if (!j.isObject() || j["schema"].asString() != kCallIdentitySchema) return R(malformed("schema is not " + std::string(kCallIdentitySchema)));
+    const bool v1 = j.isObject() && j["schema"].asString() == kCallIdentitySchemaV1;  // MG-1693: still read
+    if (!j.isObject() || (!v1 && j["schema"].asString() != kCallIdentitySchema))
+        return R(malformed("schema is not " + std::string(kCallIdentitySchema) + " or " + kCallIdentitySchemaV1));
     CallIdentityRecord r;
     if (!j["call"].isInt() || j["call"].asInt() < 1) return R(malformed("call must be an integer >= 1"));
     r.call = j["call"].asInt();
@@ -168,6 +184,13 @@ Result<CallIdentityRecord> callIdentityFromJson(const Json& j) {
         if (!v.ok()) return R(v.error());
         *f.field = v.value();
     }
+    if (v1) {
+        r.contextLength = RuntimeField::unavailable(kSchema1ContextReason);
+    } else {
+        auto v = runtimeFrom(rt["context_length"], "context_length");
+        if (!v.ok()) return R(v.error());
+        r.contextLength = v.value();
+    }
     return r;
 }
 
@@ -181,6 +204,7 @@ std::vector<std::string> differingIdentityFields(const CallIdentityRecord& a, co
     if (!(a.weightsSha256 == b.weightsSha256)) out.push_back("runtime.weights_sha256");
     if (!(a.runtimeName == b.runtimeName)) out.push_back("runtime.runtime_name");
     if (!(a.runtimeVersion == b.runtimeVersion)) out.push_back("runtime.runtime_version");
+    if (!(a.contextLength == b.contextLength)) out.push_back("runtime.context_length");
     return out;
 }
 
@@ -199,6 +223,7 @@ CallIdentityRecord resolveCallIdentity(std::int64_t call, const ModelProvider& p
     r.weightsSha256 = runtime.weightsSha256;
     r.runtimeName = runtime.runtimeName;
     r.runtimeVersion = runtime.runtimeVersion;
+    r.contextLength = runtime.contextLength;
     return r;
 }
 

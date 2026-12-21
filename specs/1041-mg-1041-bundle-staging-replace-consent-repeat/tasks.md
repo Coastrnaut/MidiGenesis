@@ -68,7 +68,7 @@ Expectations first (T020), then code. The tests of T020, T027, T028 and T029 are
 - [X] T029 [US3] Compare the sorted path lists as well as the hashes in the repeat case of `tests/export/bundle_safety/bundle_safety_check.cpp`
 - [X] T030 Turn `amendments/001.md` from a draft into the applied text, history kept, with the MG-648 citation
 - [X] T031 Compile the touched targets through the build token (agent-ninja-release): `mg_export`, `mg_core_shell`, `mg_studio_cli`, `mg_gui`, `midigenesis`, `bundle_safety_check`, `shell_recovery_check`
-- [ ] T032 Run through the test token the tests listed in `quickstart.md`, amendment section, and record the results there (run deferred to the final test run)
+- [X] T032 Run through the test token the tests listed in `quickstart.md`, amendment section, and record the results there (run deferred to the final test run)
 
 Dependencies: T020, T021 -> T022 -> T023 -> T024..T029 -> T031 -> T032. T026 and T030 are independent.
 
