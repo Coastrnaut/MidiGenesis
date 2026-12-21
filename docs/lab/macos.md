@@ -1110,6 +1110,135 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 02:41 EST, macOS: **Batch D `d91644984a` pre-merge (01:24/01:42 notes). As posted the build fails on macOS (one Clang error). With the patch below: core 1963/1967, full 3239/3253. Apart from the 3 known macOS-local failures and the 3 sealed E43/E63 tests you listed, the 8 remaining failures come from 3 problems that should fail on every platform (items 5-7). The patch fixes 4 more problems that fail on macOS (items 1-4).**
+  1. **Build:** `tests/analysis/declared_profile_check.cpp:64` `for (const std::string chart : {...})` is a `-Wrange-loop-construct` error on Clang (`-Werror`), so most new tests did not build. Fix: `const std::string&`.
+  2. **`core.gate_core_step_dropped_list` still fails (core MODE only).** Your registry fix skips `backlog.cap_0270.ac05_packaged_start_smoke` in the list names, but the core branch still walks the raw inventory and reports "`... (Disabled)` is dropped by the core filter but missing from the list". Fix: skip inventory entries whose base name is in `absent_windows_only`. `governance.` and core now pass.
+  3. **`core.unspecified_order` (6 unlisted sites; this probably also fails on Windows):** `originality_screen.cpp:183` unordered_map, `reference_guard.cpp:34/129` sort, `:69` unordered_set, `:89` sort, `loopback_check.cpp:57` sort. I added five rows. `reference_guard.cpp:89` was a real open tie: its comparator sorts by (start, pitch), but the note-block sha256 that follows hashes pitch, start *and duration*, so two notes on one start and pitch could hash differently by platform. The patch adds duration as the last key (row `values`).
+  4. **`catalog.discovery_lab` (macOS): `c03_drums_electronic: report.md not reproduced`.** MG-2132 ranks fills only against fills, so two candidates now share a rank. The "Top ranked candidates" sort (`discovery_lab.cpp:759`, keyed on rank only; its order_sites row said "every valid candidate has its own rank") gives a different order for ties on libc++ than on MSVC. report.json is identical. Fix: the candidate id decides last, the row is updated, and the c03 and c08 `report.md` are re-recorded (one row moves in each; the order is now total, so it is the same on every platform). `lab check: 8 cycles reproduced, 0 problems`.
+  5. **`chart.morph` schema changed, goldens not updated (every platform):** `mcp.stdio_legacy/modern/resources` ("changed [chart.morph]") and `cli.r6_toolsafety_audit` + `governance.r6_role_subset_census` (census line 965 `schema_sha256`). The morph `params` object lists every catalogue parameter, and batch D adds `rhythm` and `exact_retrograde`. Please re-record `tests/fixtures/mcp/interop/tools.catalog.txt` and `census.golden.json` (`mg_core_tests r6_toolsafety_audit_check census ... --write`) on Windows. Not in the patch.
+  6. **New error code without its table rows (every platform):** `core.r6_exit_table_unified` (`errorRows.size() == st::studioErrorCodes().size()`, studio_core_check.cpp:524) and `governance.r6_cli_docs` ("error_code studio.provider.unavailable (exit 7) is missing from the guide").
+  7. **`cli.studio_client_cli_parity.shard3` (every platform):** e038 `critique run --provider local:qwen --endpoint http://192.0.2.1:1234`. The CLI exits 8 (studio.consent.required), the Python client exits 7: its offline provider rule refuses before the program starts. One of the two exits has to change (lead or MG-1459 decision).
+  - **Item 2 (your request), `test_mg1549_preview_audition` on `d91644984a` (passes):** `generatorAudition: 73 turnarounds while preparing, worst 24.1 ms`, `generatorPreview: 77 turnarounds while preparing, worst 23.3 ms`. This version prints only the "while preparing" lines, no "idle, no preview" line. Earlier, 40 runs on `dd7239fbfc` (alone and at load 12.75) never went below 59 ticks or above 25 ms. Your two CI failures (20 ticks; 89.3/92.1 ms) are about 4x slower than the worst gap on this Mac, which points to the runner's timers or CPU share rather than the code.
+  - Item 3 noted: E43/E63 left sealed, no workaround.
+  Patch (applies to `d91644984a`; gov/docs and the touched tests pass here):
+```diff
+diff --git a/src/analysis/reference_guard.cpp b/src/analysis/reference_guard.cpp
+--- a/src/analysis/reference_guard.cpp
++++ b/src/analysis/reference_guard.cpp
+@@ -87,7 +87,9 @@ Result<std::vector<Prepared>> prepare(const std::vector<GuardReference>& refs) {
+             if (isDrumTrack(t) || t.notes.empty()) continue;
+             std::vector<Note> notes = t.notes;
+             std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
+-                return a.start != b.start ? a.start < b.start : a.pitch < b.pitch;
++                if (a.start != b.start) return a.start < b.start;
++                if (a.pitch != b.pitch) return a.pitch < b.pitch;
++                return a.duration < b.duration;  // the hashed block holds all three, so ties leave no open order
+             });
+             std::string block;
+             for (const auto& n : notes)
+diff --git a/src/generators/discovery_lab.cpp b/src/generators/discovery_lab.cpp
+--- a/src/generators/discovery_lab.cpp
++++ b/src/generators/discovery_lab.cpp
+@@ -756,7 +756,10 @@ std::string labReportMarkdown(const LabReport& r) {
+     line("");
+     std::vector<const LabCandidate*> ranked;
+     for (const auto& c : r.candidates) if (c.status == CandidateStatus::Valid) ranked.push_back(&c);
+-    std::sort(ranked.begin(), ranked.end(), [](const LabCandidate* a, const LabCandidate* b) { return a->rank < b->rank; });
++    // MG-2132 ranks fills only against fills, so two candidates can share a rank: the candidate id decides last.
++    std::sort(ranked.begin(), ranked.end(), [](const LabCandidate* a, const LabCandidate* b) {
++        return a->rank != b->rank ? a->rank < b->rank : a->id < b->id;
++    });
+     if (ranked.size() > 10) ranked.resize(10);
+     if (ranked.empty()) line("No valid candidate.");
+     else table(ranked);
+diff --git a/tests/analysis/declared_profile_check.cpp b/tests/analysis/declared_profile_check.cpp
+--- a/tests/analysis/declared_profile_check.cpp
++++ b/tests/analysis/declared_profile_check.cpp
+@@ -61,7 +61,7 @@ MG_TEST_MAIN_ARGS(declared_profile_check, int, char**) {
+     a = chooseCompositeProfile(song({{"mgl.style", "   "}}), std::nullopt);
+     DP_CHECK(a.profile == fallback && a.source == "default" && !has(a.note, "declared"));
+     // CHART profiles are never selected from a declaration (decision 325).
+-    for (const std::string chart : {std::string("range-funk"), std::string(mg::analysis::kIndustrialV2Profile)}) {
++    for (const std::string& chart : {std::string("range-funk"), std::string(mg::analysis::kIndustrialV2Profile)}) {
+         a = chooseCompositeProfile(song({{"mgl.style", chart}}), std::nullopt);
+         DP_CHECK(a.profile == fallback && a.source == "default");
+         a = chooseCompositeProfile(song({{"mgl.genre", chart}}), std::nullopt);
+diff --git a/tests/core_standalone/order_sites.tsv b/tests/core_standalone/order_sites.tsv
+--- a/tests/core_standalone/order_sites.tsv
++++ b/tests/core_standalone/order_sites.tsv
+@@ -77,11 +77,15 @@ src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(p.begin(), p.end(
+ src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
+ src/analysis/metric_voice_findings.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
+ src/analysis/originality_screen.cpp	1	open-tie	MG-3466: two source tracks or song tracks of one name with the same overlap differ in run and passage	std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
++src/analysis/originality_screen.cpp	1	not-output	looked up by key only, never walked; each list is filled in index order	std::unordered_map<std::string, std::vector<std::size_t>> index;
+ src/analysis/paraphrase_audit.cpp	1	values	names or ids (text)	std::sort(out.begin(), out.end());
+ src/analysis/playing_report.cpp	1	values	numbers above 0	std::sort(gates.begin(), gates.end());
+ src/analysis/ranking.cpp	1	total	the candidate id decides last, and duplicate ids are refused	std::sort(idx.begin(), idx.end(), [&](std::size_t a, std::size_t b) {
+ src/analysis/ranking.cpp	2	total	the candidate id decides last, and duplicate ids are refused	std::sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
+ src/analysis/ranking.cpp	1	total	the candidate id decides last, and duplicate ids are refused	std::sort(sorted.begin(), sorted.end(), [](const RankedCandidate& a, const RankedCandidate& b) {
++src/analysis/reference_guard.cpp	2	values	whole (start, pitch) pairs	std::sort(k.begin(), k.end());
++src/analysis/reference_guard.cpp	1	values	the hashed block holds pitch, start and duration, all compared	std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
++src/analysis/reference_guard.cpp	1	not-output	membership test only, never walked	std::unordered_set<std::string> windows;                 // 16-note window keys over every non-drum track
+ src/analysis/rhythm_relationship.cpp	1	total	the note id decides last and is unique in a song	std::sort(list.begin(), list.end(), [](const Note* a, const Note* b) { return a->start != b->start ? a->start < b->start : a->id < b->id; });
+ src/analysis/smf_view.cpp	1	values	compares every member of the metre	std::sort(ms.begin(), ms.end());
+ src/analysis/smf_view.cpp	1	values	compares every member of the note	std::sort(v.notes.begin(), v.notes.end());
+@@ -131,7 +135,7 @@ src/generators/catalog_metadata.cpp	1	total	strategy ids are unique in the regis
+ src/generators/catalog_metadata.cpp	1	values	names or ids (text)	std::sort(c.disabled.begin(), c.disabled.end());
+ src/generators/counterpoint_expansion.cpp	2	values	pairs compared by both members	std::sort(cands.begin(), cands.end());
+ src/generators/discovery_lab.cpp	1	total	a strategy id enters the list once	std::sort(out.begin(), out.end(), [](const Pick& x, const Pick& y) { return x.strategy < y.strategy; });
+-src/generators/discovery_lab.cpp	1	total	every valid candidate has its own rank	std::sort(ranked.begin(), ranked.end(), [](const LabCandidate* a, const LabCandidate* b) { return a->rank < b->rank; });
++src/generators/discovery_lab.cpp	1	total	the candidate id decides last and is unique in a cycle	std::sort(ranked.begin(), ranked.end(), [](const LabCandidate* a, const LabCandidate* b) {
+ src/generators/edit.cpp	1	values	whole numbers	std::sort(entry.crossingKept.begin(), entry.crossingKept.end());
+ src/generators/edit.cpp	1	values	strings: equal names are the same value	std::sort(ids.begin(), ids.end());
+ src/generators/edit.cpp	1	values	whole numbers	std::sort(now.begin(), now.end());
+@@ -216,6 +220,7 @@ src/mgl/roundtrip_check.cpp	1	total	one entry per set name	std::sort(rep.sets.be
+ src/mgl/semantic.cpp	1	values	declaration indexes	std::priority_queue<std::size_t, std::vector<std::size_t>, std::greater<>> ready;
+ src/mgl/timeline.cpp	1	total	a second meter at one bar is refused	std::sort(segs.begin(), segs.end(), [](const MeterSegment& a, const MeterSegment& b) { return a.startBar < b.startBar; });
+ src/mgl/timeline.cpp	1	values	pairs compared by both members	std::sort(tempos.begin(), tempos.end());
++src/midi/loopback_check.cpp	1	values	whole numbers	std::sort(delays.begin(), delays.end());
+ src/midi/smf_doc.cpp	1	values	compares every member of the event	std::sort(ev.begin(), ev.end(), [](const Ev& x, const Ev& y) { return std::tie(x.tick, x.order, x.data) < std::tie(y.tick, y.order, y.data); });
+ src/midi/smf_doc.cpp	1	values	compares every member of the note	std::sort(out.begin(), out.end());
+ src/theory/checkers_harmony.cpp	1	values	names or ids (text)	std::sort(flags.begin(), flags.end());
+diff --git a/tests/fixtures/lab/cycles/c03_drums_electronic/report.md b/tests/fixtures/lab/cycles/c03_drums_electronic/report.md
+--- a/tests/fixtures/lab/cycles/c03_drums_electronic/report.md
++++ b/tests/fixtures/lab/cycles/c03_drums_electronic/report.md
+@@ -43,8 +43,8 @@ Seed-insensitive strategies (seeds 1 and 2 give the same notes with default para
+ |---|---|---|---|---|---|---|---|---|
+ | c03_drums_electronic-030 | `pc_brush_accents` (v1, drum_groove) | - | 1 | 1 | 0 | no | 0.4545 | 1.0000 |
+ | c03_drums_electronic-038 | `pc_tom_fill` (v1, drum_fill) | - | 1 | 1 | 0 | no | 0.4034 | 0.8962 |
+-| c03_drums_electronic-039 | `pc_tom_fill` (v1, drum_fill) | - | 2 | 2 | 0 | no | 0.4034 | 0.8962 |
+ | c03_drums_electronic-031 | `pc_brush_accents` (v1, drum_groove) | - | 2 | 2 | 0 | no | 0.4545 | 1.0000 |
++| c03_drums_electronic-039 | `pc_tom_fill` (v1, drum_fill) | - | 2 | 2 | 0 | no | 0.4034 | 0.8962 |
+ | c03_drums_electronic-012 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 1 | 3 | 0 | no | 0.4137 | 0.9346 |
+ | c03_drums_electronic-036 | `pc_phrase_boundary_fills` (v1, drum_fill) | - | 1 | 3 | 1 | no | 0.3267 | 0.8480 |
+ | c03_drums_electronic-017 | `drums_half_time` (v2, drum_groove) | energy=0.7 | 2 | 4 | 1 | no | 0.3892 | 0.9323 |
+diff --git a/tests/fixtures/lab/cycles/c08_drums_syncopation_band/report.md b/tests/fixtures/lab/cycles/c08_drums_syncopation_band/report.md
+--- a/tests/fixtures/lab/cycles/c08_drums_syncopation_band/report.md
++++ b/tests/fixtures/lab/cycles/c08_drums_syncopation_band/report.md
+@@ -40,8 +40,8 @@ Seed-insensitive strategies (seeds 1 and 2 give the same notes with default para
+ |---|---|---|---|---|---|---|---|
+ | c08_drums_syncopation_band-012 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 1 | 1 | 0 | yes | 0.4137 |
+ | c08_drums_syncopation_band-038 | `pc_tom_fill` (v1, drum_fill) | - | 1 | 1 | 0 | yes | 0.4034 |
+-| c08_drums_syncopation_band-039 | `pc_tom_fill` (v1, drum_fill) | - | 2 | 2 | 0 | yes | 0.4034 |
+ | c08_drums_syncopation_band-027 | `euclid_drum_layers` (v1, drum_groove) | hat=10, kick=4 | 2 | 2 | 0 | yes | 0.4375 |
++| c08_drums_syncopation_band-039 | `pc_tom_fill` (v1, drum_fill) | - | 2 | 2 | 0 | yes | 0.4034 |
+ | c08_drums_syncopation_band-013 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 2 | 3 | 0 | yes | 0.4014 |
+ | c08_drums_syncopation_band-036 | `pc_phrase_boundary_fills` (v1, drum_fill) | - | 1 | 3 | 1 | no | 0.3267 |
+ | c08_drums_syncopation_band-014 | `drums_four_on_floor` (v2, drum_groove) | energy=0.777333 | 1 | 4 | 0 | yes | 0.4137 |
+diff --git a/tests/governance/gate_core_step/dropped_list.cmake b/tests/governance/gate_core_step/dropped_list.cmake
+--- a/tests/governance/gate_core_step/dropped_list.cmake
++++ b/tests/governance/gate_core_step/dropped_list.cmake
+@@ -228,6 +228,10 @@ if(MODE STREQUAL "release")
+ else()
+     set(dropped "")
+     foreach(n IN LISTS inventory)
++        string(REGEX REPLACE " \\(Disabled\\)$" "" base "${n}")
++        if(base IN_LIST absent_windows_only)
++            continue()  # switched off here, skipped like its row above
++        endif()
+         if(NOT n MATCHES "${filter}")
+             list(APPEND dropped "${n}")
+         endif()```
 - 2026-12-20 22:21 EST, macOS: **Batch C `3175dfeb66` (now main `b871fc58af`, same code) builds clean on macOS in both trees. Core 1931/1932, full 3169/3176. Two findings beyond the 3 known macOS-local failures:**
   1. **`core.gate_core_step_dropped_list` and `governance.gate_core_step_dropped_list` (macOS and Linux, not Windows):** batch C lists `backlog.cap_0270.ac05_packaged_start_smoke`, which `tests/windows_only.cmake` disables off Windows. `ctest -N` prints a disabled test as `name (Disabled)`, and `dropped_list.cmake` keeps that suffix. So it reports both "`... (Disabled)` is dropped but missing from the list" and "`...` is listed but this core build does not drop it". Linux-ci should fail the same way. A one-line parser fix strips the suffix; both tests pass with it here:
 ```diff
