@@ -139,6 +139,7 @@ A record file that cannot be read is named to the person. The other records stil
 
 ### Key Entities
 
+
 - **Batch record**: what is kept about one batch (FR-002).
 - **Batch folder**: the place in the song's folder that holds the records.
 - **Resumed batch**: an open batch that was read from a record instead of being sent in this session.
