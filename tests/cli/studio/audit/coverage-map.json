@@ -285,6 +285,7 @@
     "midigenesis_ws album set": "planned:MG-3783",
     "midigenesis_ws album show": "planned:MG-3783",
     "midigenesis_ws backup": "legacy:legacy_ws",
+    "midigenesis_ws check-archive": "legacy:legacy_ws",
     "midigenesis_ws command": "studio:do",
     "midigenesis_ws compose": "studio:song create",
     "midigenesis_ws create": "legacy:legacy_ws",

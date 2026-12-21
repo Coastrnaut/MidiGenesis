@@ -35,6 +35,7 @@
     "cli midigenesis occurrences join": "MG-3677",
     "cli midigenesis tension-rank": "MG-1439",
     "cli midigenesis_ws album history": "MG-629",
+    "cli midigenesis_ws check-archive": "MG-2645",
     "cli midigenesis_ws library forget": "MG-334",
     "cli midigenesis_ws library list": "MG-334",
     "cli midigenesis_ws library opened": "MG-334",
