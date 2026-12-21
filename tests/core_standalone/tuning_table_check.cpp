@@ -198,7 +198,7 @@ int realised(const std::string& fixture) {
     CHECK(again.ok() && exported(again.value()) == file);
 
     // Keyswitches of a production export sound on each channel of the part.
-    auto production = buildProductionSmf(song, {});
+    auto production = mg::exporter::buildProductionSmf(song, {});
     CHECK(production.ok());
     for (const Heard& n : listen(midi::writeSmf(production->song)))
         if (song.tracks[n.track - 1].channel != kPercussionChannel) CHECK(errorInCents(n) <= 1.0);
@@ -311,7 +311,7 @@ int sameBytes(const std::string& manifest) {
     CHECK(m.ok());
     const auto dir = std::filesystem::path(pathFromUtf8(manifest)).parent_path();
     int compared = 0;
-    for (const Json& e : (*m)["entries"].asArray()) {
+    for (const Json& e : m.value()["entries"].asArray()) {
         const Json& sha = e["expect"]["smf_sha256"];
         if (!sha.isString() || e["revision"].asString() == "9") continue;  // revision 9 has TUNING
         const std::string text = readText(pathToUtf8(dir / pathFromUtf8(e["file"].asString())));
