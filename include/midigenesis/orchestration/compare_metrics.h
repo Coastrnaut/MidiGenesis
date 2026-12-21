@@ -49,6 +49,7 @@ struct ComparedColumn {
     bool base = false;
     std::string candidate;  // record hash ("" for the base column)
     std::string task, role, providerProfile, model;
+    std::string servedModel;  // MG-3798: the model that answered, only when it differs from `model`
     bool mock = false;
     std::string revision;     // version id of the column's music
     std::string versionHash;  // verified envelope hash of that version

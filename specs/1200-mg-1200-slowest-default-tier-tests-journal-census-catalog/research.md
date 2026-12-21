@@ -1,5 +1,8 @@
 # Research: MG-1200
 
+> Scope amendment 2026-12-21 (spec.md, lead decision): the journal family is out of scope, retired by cf1b87619f. Everything
+> here about governance.r6_journal_*, KPT-* and JAT-* is the record of the design built in 43c1f1a30f, not a requirement.
+
 ## R1 Can a planted root be copied and still run?
 
 - **Decision**: the fixture plants the template once and runs the reference on a copy of it; shards copy the same

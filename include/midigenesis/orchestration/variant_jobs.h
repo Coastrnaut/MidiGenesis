@@ -22,6 +22,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/steering.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/task_lifecycle.h"
@@ -64,6 +65,7 @@ struct VariantJobSpec {
     bool mock = false;
     std::int64_t tokensPerVariant = 0;  // worst-case tokens of one provider variant (0..10^9)
     VariantLimits limits;
+    edit::Steering steering;  // MG-2582: native engine only; stored (JSON "steering") only when a choice is made
     bool providerBacked() const { return engine != kNativeVariantEngine; }
     bool operator==(const VariantJobSpec&) const = default;
 };
@@ -170,6 +172,7 @@ struct VariantWork {
     IngestScope scope;   // the task's ingestion scope
     std::vector<std::string> tracks;
     std::string role;
+    edit::Steering steering;  // MG-2582: the job's
     std::int64_t remainingRequests = 0;  // provider-backed only
     std::int64_t remainingTokens = -1;   // -1 = no token limit
 };
@@ -182,6 +185,7 @@ struct VariantProduct {
     // lastSeq), if any. A stored candidate gets that row linked and its MG-455 rationale recorded (traceStoredResult).
     std::optional<std::int64_t> auditSeq;
     std::map<std::string, std::string> engineRecords;  // MG-2232: metadata entries of the regenerated tracks (core/engine_record.h)
+    std::string servedModel;  // MG-3798: the model name of the answer; empty = not reported or offline
 };
 // Pure computation over `work` (no store access); may run on any thread.
 using VariantGenerator = std::function<Result<VariantProduct>(const VariantWork& work)>;

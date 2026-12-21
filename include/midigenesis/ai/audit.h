@@ -45,8 +45,9 @@ inline constexpr const char* kAuditRecordFields[] = {"seq",          "provider",
                                                      "capability_probe", "provider_class", "runtime",     "weight_format",  "quantisation",
                                                      "capability_fingerprint", "effort_sent"};
 // Written only when it applies: the requested (pinned) model id when the provider served a different id (mismatch item 3).
+// MG-3798: model_reported (false) only on an accepted answer that named no model.
 // MG-1155: previous_capability_fingerprint only on a capability.changed refusal (the run's first fingerprint).
-inline constexpr const char* kAuditRecordOptionalFields[] = {"requested_model", "previous_capability_fingerprint"};
+inline constexpr const char* kAuditRecordOptionalFields[] = {"requested_model", "previous_capability_fingerprint", "model_reported"};
 inline constexpr const char* kAuditTranscriptFields[] = {"request", "response_text", "tool_calls", "stop_reason", "usage", "redaction_altered"};
 
 // MG-677 (R6-043): local-model telemetry. Every record carries provider_class (mock | replay | local | cloud | offline)
@@ -95,6 +96,9 @@ struct AuditRecord {
     std::string model;           // the model id the provider served (its answer's model), else the requested id
     std::string requestedModel;  // fix 2026-12-03: the requested (e.g. pinned) id when it differs from `model`; JSON
                                  // "requested_model", written only then (older audits without it read as equal)
+    // MG-3798: false when an accepted answer named no model (`model` then holds the requested id); JSON "model_reported",
+    // written only when false (audits without it read as reported).
+    bool modelReported = true;
     // MG-2620: the effort value this call carried when handed to the transport (at most 16 printable characters);
     // JSON "effort_sent", null when none was sent (and in audits written before it).
     std::string effortSent;

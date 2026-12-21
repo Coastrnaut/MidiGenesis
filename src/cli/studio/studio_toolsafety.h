@@ -139,6 +139,9 @@ inline constexpr const char* kOracleSelfTestFormat = "mg.toolsafety.oracle_selft
 // with the product validators.
 bool oracleValid(const Json& schema, const Json& value);
 // Text level: the oracle's own parse (RFC 8259 with RFC 7493 I-JSON: UTF-8 only, unique member names), then oracleValid.
+// MG-2141: text with more than kOracleMaxDepth lists and objects open at once is refused. Above the 64 levels of the MCP
+// message reader, and the depth of the deepest hand-labelled valid case (text.deep_ok).
+inline constexpr int kOracleMaxDepth = 300;
 bool oracleTextValid(const Json& schema, const std::string& text);
 // Runs the hand-labelled cases of an mg.toolsafety.oracle_selftest v1 document: {total, passed, failures[{id, expected,
 // got}]}; a malformed document is one failure with id "document".

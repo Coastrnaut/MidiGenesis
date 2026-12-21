@@ -19,7 +19,8 @@
 Rule: exactly one DraftCheck per draft; created only for a draft that was received.
 
 ## FsdWindowCounts (new, per window and run/arm)
-`key`, `drafts`, `validationCalls`, `issuesTotal` (sum over drafts). Invariant: `drafts == validationCalls`.
+`key`, `drafts`, `validationCalls`, `issuesTotal` (sum over drafts), `checks` (one DraftRecord {outcome, lines} per draft,
+in order). Invariant: `drafts == validationCalls == checks.size()`.
 Windows filled natively have 0/0 and are listed with `native: true`.
 
 ## FeedbackTurn (P+ only)

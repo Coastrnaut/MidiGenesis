@@ -1,4 +1,7 @@
 #include "mainwindow.h"
+
+#include "import_preview_dialog.h"
+#include "midigenesis/analysis/import_preview.h"
 #include "dock_reach.h"  // MG-1660
 
 #include <QDebug>
@@ -84,6 +87,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "consentdialog.h"
+#include "guided_tour.h"
 #include "history_search_dialog.h"
 #include "storage_dialog.h"
 #include "merge_dialog.h"
@@ -277,12 +281,13 @@ QString MainWindow::spendSafetyKey() const {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     const qt::StudioProviderPrefs p = qt::loadStudioProviderPrefs(*s);
     auto num = [](const std::optional<double>& v) { return v ? QString::number(*v, 'g', 17) : QStringLiteral("-"); };
-    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8|%9")
+    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8|%9|")
         .arg(p.budgetMaxRequests)
         .arg(p.budgetMaxTotalTokens)
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
         .arg(doc_->workerStoreFactory() ? QString::number(quintptr(doc_->workspaceService()), 16) : QStringLiteral("none"))
-        .arg(p.allowUnpricedBillable ? 1 : 0);  // RP-179 C12-R1
+        .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
+        + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok);  // MG-1330
 }
 
 Status MainWindow::loadSongPaused() {  // MG-525: same material and key as Play, without starting playback
@@ -1921,7 +1926,7 @@ Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
         statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
         return Status::fail("import.cancelled", "no file chosen");
     }
-    return importMidiFile(path, options);
+    return importMidiFile(path, options, !importPathProvider_ || importPreviewShown_);
 }
 
 Status MainWindow::askAboutUnsavedSong(const QString& title) {
@@ -1997,7 +2002,7 @@ bool MainWindow::setSongTuning(const std::string& id) {
     return done;
 }
 
-Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options) {
+Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options, bool preview) {
     if (songtext::isSongTextPath(path.toStdString())) return importSongText(path);
     const QString name = QFileInfo(path).fileName();
     auto refuse = [&](const char* code, const QString& why) {
@@ -2046,10 +2051,18 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     if (notes == 0) return refuse("import.empty", tr("has no notes"));
     if (const Status kept = askAboutUnsavedSong(tr("Import MIDI")); !kept.ok()) return kept;
     Composition song = std::move(opened->song);
+    if (preview) {  // MG-2995: the person sees the roles and may name the lead before anything changes
+        ImportPreviewDialog dialog(name, song, this);
+        if (dialog.exec() != QDialog::Accepted) {
+            statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+            return Status::fail("import.cancelled", "the preview was cancelled");
+        }
+        if (const auto lead = dialog.chosenLead()) analysis::applyLead(song, *lead);
+    }
     const int tracks = static_cast<int>(song.tracks.size());
     QStringList remarks;  // MG-3549, MG-3552
     for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
-    doc_->loadSong(song, tr("Import MIDI"));
+    doc_->loadSong(song, tr("Import MIDI"), std::make_shared<const midi::ImportReport>(report));  // MG-3794: for its findings
     doc_->detachPath();  // as for a song text
     QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());
     for (const auto& w : report.warnings)  // MG-2234, MG-1602
@@ -2593,6 +2606,10 @@ void MainWindow::newSongCommand() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
+    // MG-3797: closing the studio while the guided tour is open counts as skipping it, so the next start does not repeat it.
+    const auto endOpenTour = [this] {
+        if (GuidedTourDialog* tour = shell_ ? shell_->guidedTour() : nullptr; tour && tour->isVisible()) tour->close();
+    };
     if (shell_) (void)shell_->saveViewSession();  // MG-404: the song's view, before the workspace closes
     if (doc_->attached()) {  // MG-345: stop dispatch, store edits, interrupt running tasks, record the close
         const auto stopDispatch = [this] {
@@ -2631,6 +2648,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             }
             st = doc_->shutdown(stopDispatch, &summary);
         }
+        endOpenTour();
         saveLayout();
         e->accept();
         return;
@@ -2645,6 +2663,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         }
     }
     doc_->clearJournal();  // clean shutdown; MG-345: only the journal this window wrote
+    endOpenTour();
     saveLayout();
     e->accept();
 }

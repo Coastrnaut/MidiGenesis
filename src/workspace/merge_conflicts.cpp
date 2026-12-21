@@ -2,6 +2,7 @@
 #include "midigenesis/workspace/merge_conflicts.h"
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <set>
 #include <sstream>
@@ -362,6 +363,39 @@ std::vector<SemanticFinding> semanticFindings(const StagedMerge& staged) {
     return out;
 }
 
+std::string semanticFindingText(const SemanticFinding& f) {
+    std::vector<std::string> parts;
+    for (std::size_t i = 0; i < f.tracks.size(); ++i) {
+        const std::string name = i < f.trackNames.size() ? f.trackNames[i] : std::string();
+        parts.push_back(name.empty() ? "track " + std::to_string(f.tracks[i]) : name);
+    }
+    std::string joined;
+    for (std::size_t i = 0; i < parts.size(); ++i) joined += (i == 0 ? "" : (i + 1 == parts.size() ? " and " : ", ")) + parts[i];
+    if (joined.empty()) joined = "the parts";
+    std::string head;
+    if (f.kind == "chord_fit_drop") {
+        const double before = f.evidence["before"].isNumber() ? f.evidence["before"].asDouble() : 0.0;
+        const double after = f.evidence["after"].isNumber() ? f.evidence["after"].asDouble() : 0.0;
+        const long pct = std::lround((before - after) * 100.0);
+        head = "Chord fit of " + joined + " falls by " + std::to_string(pct) + "%";
+    } else {
+        const std::string what = f.kind == "parallel_fifths"      ? "Parallel fifths"
+                                 : f.kind == "parallel_octaves"   ? "Parallel octaves"
+                                 : f.kind == "register_collision" ? "Register collision"
+                                                                  : "Musical clash";
+        head = what + " between " + joined;
+    }
+    // Beat with at most two decimals, trailing zeros dropped.
+    const long hundredths = std::lround(f.beat * 100.0);
+    std::string beat = std::to_string(hundredths / 100);
+    if (const long frac = hundredths % 100; frac != 0) {
+        std::string d = (frac < 10 ? "0" : "") + std::to_string(frac);
+        while (!d.empty() && d.back() == '0') d.pop_back();
+        beat += "." + d;
+    }
+    return head + " at bar " + std::to_string(f.bar) + ", beat " + beat + ".";
+}
+
 Json semanticFindingJson(const SemanticFinding& f) {
     JsonArray ids, names;
     for (auto id : f.tracks) ids.push_back(Json(static_cast<std::uint64_t>(id)));
@@ -374,7 +408,8 @@ Json semanticFindingJson(const SemanticFinding& f) {
                            {"beat", Json(f.beat)},
                            {"tracks", Json(std::move(ids))},
                            {"track_names", Json(std::move(names))},
-                           {"evidence", f.evidence}});
+                           {"evidence", f.evidence},
+                           {"text", Json(semanticFindingText(f))}});
 }
 
 }  // namespace mg::ws

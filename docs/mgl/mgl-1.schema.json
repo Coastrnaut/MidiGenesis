@@ -877,6 +877,26 @@
         "$ref": "#/$defs/track"
       },
       "type": "array"
+    },
+    "tuning": {
+      "additionalProperties": false,
+      "properties": {
+        "cents": {
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "name": {
+          "$ref": "#/$defs/enumWord"
+        }
+      },
+      "required": [
+        "cents",
+        "name"
+      ],
+      "type": "object"
     }
   },
   "required": [
@@ -884,5 +904,5 @@
   ],
   "title": "MGL plan, version 1",
   "type": "object",
-  "x-mgl-schema-revision": 8
+  "x-mgl-schema-revision": 9
 }

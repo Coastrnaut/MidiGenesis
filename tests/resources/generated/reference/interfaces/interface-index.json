@@ -2,13 +2,13 @@
   "counts": {
     "binding": 1,
     "cli": 124,
-    "ia": 148,
+    "ia": 149,
     "matcher": 3,
     "mcp": 107,
     "mcp-route": 3,
-    "schema": 364,
+    "schema": 372,
     "sidecar": 1,
-    "studio": 176,
+    "studio": 181,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -195,11 +195,11 @@
     {
       "kind": "cli",
       "name": "chart-write",
-      "owner": "MG-3487",
+      "owner": "MG-3634",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/3487-mg-3487-arpeggio-minor-fallback",
+      "spec_path": "specs/3634-mg-3634-mgchart-cli-mcp-parity",
       "support": "supported"
     },
     {
@@ -2020,6 +2020,15 @@
     },
     {
       "kind": "ia",
+      "name": "dialog:ImportPreviewDialog",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
       "name": "dialog:KeyboardReferenceDialog",
       "owner": "MG-584",
       "owner_source": "registry",
@@ -3732,6 +3741,24 @@
     },
     {
       "kind": "schema",
+      "name": "mg.ai.batch/1",
+      "owner": "MG-1330",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1330-mg-1330-cache-prefix-batch-opt-in",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.ai.send_report/1",
+      "owner": "MG-3799",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3799-mg-3799-provider-send-bounds-and-egress-counts",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.album.bible/1",
       "owner": "MG-625",
       "owner_source": "source-header",
@@ -3836,6 +3863,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/765-mg-765-album-sequencing-with-relation-objectives-and-ex",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album.stage/1",
+      "owner": "MG-1161",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1161-mg-1161-album-stage-contract",
       "support": "supported"
     },
     {
@@ -6379,6 +6415,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.studio.album_record/1",
+      "owner": "MG-3038",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3038-mg-3038-cap-arrangement-structure-album-record-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.studio.analyze/1",
       "owner": "MG-691",
       "owner_source": "source-header",
@@ -6496,6 +6541,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.studio.phrase_lineage/1",
+      "owner": "MG-3039",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3039-mg-3039-cap-evaluation-metrics-completeness-check-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.studio.plan_fields/1",
       "owner": "MG-927",
       "owner_source": "source-header",
@@ -6506,6 +6560,15 @@
     {
       "kind": "schema",
       "name": "mg.studio.proposal/1",
+      "owner": "MG-688",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/688-mg-688-role-task-and-proposal-commands",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio.proposals_check/1",
       "owner": "MG-688",
       "owner_source": "source-header",
       "registry": "source",
@@ -6537,6 +6600,24 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/696-mg-696-headless-ai-song-flow-command",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio.song_completeness/1",
+      "owner": "MG-3039",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3039-mg-3039-cap-evaluation-metrics-completeness-check-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio.song_sections/1",
+      "owner": "MG-3039",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3039-mg-3039-cap-evaluation-metrics-completeness-check-eng",
       "support": "supported"
     },
     {
@@ -7113,6 +7194,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "album record",
+      "owner": "MG-3038",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3038-mg-3038-cap-arrangement-structure-album-record-eng",
       "support": "supported"
     },
     {
@@ -8089,6 +8179,15 @@
     },
     {
       "kind": "studio",
+      "name": "proposals check",
+      "owner": "MG-3050",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3050-mg-3050-cap-workspace-locks-proposal-staleness-check-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "proposals list",
       "owner": "MG-688",
       "owner_source": "spec",
@@ -8305,6 +8404,15 @@
     },
     {
       "kind": "studio",
+      "name": "song completeness",
+      "owner": "MG-3039",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3039-mg-3039-cap-evaluation-metrics-completeness-check-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "song create",
       "owner": "MG-716",
       "owner_source": "spec",
@@ -8319,6 +8427,24 @@
       "owner_source": "source-header",
       "registry": "parity-map",
       "spec_path": "specs/1647-mg-1647-studio-song-cli-musician-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "song lineage",
+      "owner": "MG-3048",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3048-mg-3048-cap-provenance-audit-revision-provenance-record-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "song sections",
+      "owner": "MG-2992",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2992-mg-2992-cap-arrangement-structure-form-analysis-eng",
       "support": "supported"
     },
     {

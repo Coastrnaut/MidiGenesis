@@ -31,6 +31,5 @@
 
 ## Notes
 
-- The guard-rail section names source files and the catalogue digest on purpose: they are the evidence for the stop,
-  not design.
-- Stopped at specify by the lead's guard rail (catalogue digest and arp outputs move).
+- Reviewed again on 2026-12-20 after the revision: the lead lifted the guard rail (decision 322); US2 and FR-005..FR-009
+  carry his conditions. All items still hold.

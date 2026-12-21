@@ -28,6 +28,7 @@ public:
     static constexpr const char* kExperiments = "docs/lab/round6/experiments-r6.md";
     static constexpr const char* kRules = "docs/lab/engineering/rounds/round6/claim-table-rules.md";
     static constexpr const char* kFrozen = "scripts/experiments/frozen.json";
+    static constexpr const char* kSealedList = "docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json";
 
     // files: repository-relative path -> bytes; a value equal to kCopy copies the file from the repository.
     EntryRoot(Tools tools, const fs::path& tmp, const std::string& eid, const std::map<std::string, std::string>& files,
@@ -67,7 +68,7 @@ public:
               "# Planted experiments file\n\n## Index\n\n| Entry | Title | Weight | Family | Moves | Features | Cost | sha256 |\n"
               "|---|---|---|---|---|---|---|---|\n" + row + "\n\n" + body + "\n");
         copy(kRules);
-        copy("docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json");  // MG-2084: the guard fails closed without it
+        copy(kSealedList);  // MG-2084: the guard fails closed without it
         copy("tests/fixtures/r6/manifest.json");
         for (const auto& de : fs::directory_iterator(tools_.repo / "scripts" / "experiments" / ("e" + nn_))) {
             if (de.is_regular_file() && de.path().extension() == ".py")
@@ -113,6 +114,26 @@ public:
             }
         }
         return r;
+    }
+    // `eid` in this root through the repository's runner, answered as JSON (`--json` passes through to mg_evidence run).
+    Evidence answer(const std::string& eid, double timeout = 300.0) const {
+        Evidence e;
+        e.r = runPy({(tools_.repo / "scripts/experiments/run_experiment.py").string(), eid, "--root", root_.string(), "--dev-bin",
+                     tools_.devBin.string(), "--json"}, timeout);
+        try {
+            if (e.r.out.find_first_not_of(" \t\r\n") != std::string::npos) {
+                e.doc = parseJson(e.r.out);
+                e.parsed = true;
+            }
+        } catch (const JsonError&) {
+        }
+        return e;
+    }
+    // The exact refusal of a sealed entry (MG-2084): exit 7 and evidence.refused.sealed, not just any failure.
+    static bool refusedAsSealed(const Evidence& e) { return e.code() == 7 && e.errorCode() == "evidence.refused.sealed"; }
+    // The sealed list in this root is the repository's committed one, byte for byte.
+    bool holdsCommittedSealedList() const {
+        return readBytes(root_ / kSealedList) == readBytes(tools_.repo / kSealedList);
     }
     // attempts.jsonl lines.
     std::vector<JsonValue> attempts() const {

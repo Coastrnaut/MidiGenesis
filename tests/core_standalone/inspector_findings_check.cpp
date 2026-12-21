@@ -2,7 +2,9 @@
 // an unapplied repair preview (golden findings JSON, song unchanged), an intentionally empty section is not an error,
 // crowded registers are advisory measurements, and the selection filter keeps the overlapping findings, hard first.
 // Qt-free, offline.
-// Usage: inspector_findings_check [hanging|silent|clash|selection|all] [GOLDEN.json] [--print]
+// MG-2177 (case source_track): the import keeps each part's SMF track; note.hanging looks only among the parts of the
+// warning's track and names that source track; the map is saved with the song only when set.
+// Usage: inspector_findings_check [hanging|silent|clash|selection|source_track|all] [GOLDEN.json] [--print]
 #include "mg_test_main.h"
 
 #include <cctype>
@@ -258,6 +260,90 @@ int caseSelection() {
     return 0;
 }
 
+// MG-2177: a format 1 file (PPQ 480): track 1 conductor, track 2 "bass" (channel 1, note 40 from 0 to 1920, its end),
+// track 3 "keys" (channel 2 note-on 60 at 0 without a note-off, end at 1920). With `split`, track 3 also has a channel 3
+// note 60 from 0 to 1920, so two parts of track 3 have a candidate note.
+std::vector<std::uint8_t> chunk(std::vector<std::uint8_t> body) {
+    std::vector<std::uint8_t> b = {'M', 'T', 'r', 'k', 0, 0, static_cast<std::uint8_t>(body.size() >> 8), static_cast<std::uint8_t>(body.size() & 0xFF)};
+    b.insert(b.end(), body.begin(), body.end());
+    return b;
+}
+std::vector<std::uint8_t> threeTracks(bool split) {
+    std::vector<std::uint8_t> b = {'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 1, 0, 3, 0x01, 0xE0};
+    const auto conductor = chunk({0x00, 0xFF, 0x2F, 0x00});
+    const auto bass = chunk({0x00, 0xFF, 0x03, 0x04, 'b', 'a', 's', 's', 0x00, 0x90, 0x28, 0x64, 0x8F, 0x00, 0x80, 0x28, 0x00, 0x00, 0xFF, 0x2F, 0x00});
+    std::vector<std::uint8_t> keys = {0x00, 0xFF, 0x03, 0x04, 'k', 'e', 'y', 's', 0x00, 0x91, 0x3C, 0x64};
+    if (split) {
+        const std::vector<std::uint8_t> more = {0x00, 0x92, 0x3C, 0x64, 0x8F, 0x00, 0x82, 0x3C, 0x00, 0x00, 0xFF, 0x2F, 0x00};
+        keys.insert(keys.end(), more.begin(), more.end());
+    } else {
+        const std::vector<std::uint8_t> end = {0x8F, 0x00, 0xFF, 0x2F, 0x00};
+        keys.insert(keys.end(), end.begin(), end.end());
+    }
+    for (const auto* c : {&conductor, &bass}) b.insert(b.end(), c->begin(), c->end());
+    const auto k = chunk(keys);
+    b.insert(b.end(), k.begin(), k.end());
+    return b;
+}
+
+int caseSourceTrack() {
+    auto smf = midi::readSmf(threeTracks(false));
+    CHECK(smf.ok());
+    midi::ImportReport rep;
+    auto song = midi::smfToComposition(smf.value(), rep);
+    CHECK(song.ok() && rep.danglingNoteOns == 1);
+    const Composition& c = song.value();
+    // The map: every created part and its SMF track (FR-001, FR-002).
+    CHECK(c.tracks.size() == 2 && c.tracks[0].name == "bass" && c.tracks[1].name == "keys");
+    CHECK(c.tracks[0].sourceTrack == 1 && c.tracks[1].sourceTrack == 2);
+    CHECK(rep.sourceTracks.size() == 2);
+    CHECK(rep.sourceTracks[0].part == c.tracks[0].id && rep.sourceTracks[0].smfTrack == 1 && rep.sourceTracks[0].name == "bass");
+    CHECK(rep.sourceTracks[1].part == c.tracks[1].id && rep.sourceTracks[1].smfTrack == 2 && rep.sourceTracks[1].name == "keys");
+    // The finding names source track 3 "keys" and locates the keys note, although the bass note also starts at the
+    // warning's tick and runs to its part's end (the rule across every part found two candidates and placed none).
+    auto h = withCode(shell::inspectorFindings(c, &rep), "note.hanging");
+    CHECK(h.size() == 1 && h[0].status == FindingStatus::Violated);
+    CHECK(h[0].location.track == 1 && h[0].location.trackName == "keys");
+    CHECK(h[0].location.noteIds.size() == 1 && h[0].location.noteIds[0] == c.tracks[1].notes[0].id);
+    CHECK(h[0].extra["source_track"].asInt() == 2 && h[0].extra["source_track_name"].asString() == "keys" && h[0].extra["smf_track"].asInt() == 2);
+    CHECK(h[0].message.find("(source track 3 'keys')") != std::string::npos);
+    CHECK(h[0].extra.contains("repair"));
+    // The same song without the map (as saved before MG-2177): the old search across every part finds two candidates.
+    Composition old = c;
+    for (auto& t : old.tracks) t.sourceTrack = -1;
+    auto ho = withCode(shell::inspectorFindings(old, &rep), "note.hanging");
+    CHECK(ho.size() == 1 && ho[0].location.noteIds.empty() && ho[0].extra["source_track"].asInt() == 2);
+    // A split track: two parts of track 3 each have a candidate; the finding names the source track and no part (FR-006).
+    auto smf2 = midi::readSmf(threeTracks(true));
+    CHECK(smf2.ok());
+    midi::ImportReport rep2;
+    auto song2 = midi::smfToComposition(smf2.value(), rep2);
+    CHECK(song2.ok() && rep2.danglingNoteOns == 1 && song2.value().tracks.size() == 3);
+    auto hs = withCode(shell::inspectorFindings(song2.value(), &rep2), "note.hanging");
+    CHECK(hs.size() == 1 && hs[0].location.noteIds.empty() && hs[0].location.track < 0);
+    CHECK(hs[0].extra["source_track"].asInt() == 2 && hs[0].message.find("(source track 3 'keys')") != std::string::npos);
+    // Persist (US2): save and load keep every part's source track.
+    const Json saved = toJson(c);
+    CHECK(saved.dump().find("\"source_track\"") != std::string::npos);
+    auto back = compositionFromJson(saved);
+    CHECK(back.ok() && back.value().tracks.size() == 2);
+    CHECK(back.value().tracks[0].sourceTrack == 1 && back.value().tracks[1].sourceTrack == 2);
+    CHECK(toJson(back.value()).dump() == saved.dump());
+    // A song made without import keeps its bytes: no source_track key, and it loads unchanged.
+    const Json plain = toJson(old);
+    CHECK(plain.dump().find("source_track") == std::string::npos);
+    auto plainBack = compositionFromJson(plain);
+    CHECK(plainBack.ok() && plainBack.value().tracks[0].sourceTrack == -1 && toJson(plainBack.value()).dump() == plain.dump());
+    // A malformed saved value is refused with schema.range.
+    for (const Json bad : {Json(-1), Json(70000), Json(std::string("2"))}) {
+        Json j = saved;
+        j["tracks"].mutArray()[0]["source_track"] = bad;
+        auto r = compositionFromJson(j);
+        CHECK(!r.ok() && r.error().code == "schema.range");
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(inspector_findings_check, int argc, char** argv) {
@@ -268,7 +354,7 @@ MG_TEST_MAIN_ARGS(inspector_findings_check, int argc, char** argv) {
         else gGolden = a;
     }
     struct Case { const char* name; int (*fn)(); };
-    const Case cases[] = {{"hanging", caseHanging}, {"silent", caseSilent}, {"clash", caseClash}, {"selection", caseSelection}};
+    const Case cases[] = {{"hanging", caseHanging}, {"silent", caseSilent}, {"clash", caseClash}, {"selection", caseSelection}, {"source_track", caseSourceTrack}};
     bool any = false;
     for (const auto& c : cases) {
         if (which != "all" && which != c.name) continue;

@@ -1,10 +1,10 @@
 # Quickstart: check undeclared album links
 
-Run in the owner's final test run (written, not run before it):
+Run:
 
 ```bash
 cmake --build --preset <your-release-build> --target mg_core_tests
-ctest --preset <your-release-test> -R "^core\.album_links_undeclared$"
+ctest --preset <your-release-test> -R "^(core\.album_links_undeclared|cli\.studio\.album_check_undeclared_links)$"
 ```
 
 Expected: `album_undeclared_links_check: OK`. The program checks, on constructed albums:
@@ -21,4 +21,10 @@ Expected: `album_undeclared_links_check: OK`. The program checks, on constructed
 8. refusals: `ws.album.metrics` and `ws.album.bible`;
 9. the same JSON bytes twice, and the MG-695 constraint results byte-identical before and after measuring links.
 
-After the CLI lane wires the command: `studio album check --project <dir> --json` shows `links` beside `palette`.
+`studio album check --project <dir> --json` shows `links` beside `palette`.
+
+## Results (2026-12-21, slot 1, Release build)
+
+- `core.album_links_undeclared` and `cli.studio.album_check_undeclared_links` pass.
+- Fail check: with the undeclared count set to 0, both fail ("a song shared by two tracks gives undeclared links, not
+  zero"). Restored, both pass.

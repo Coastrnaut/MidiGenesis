@@ -364,12 +364,30 @@ void hangingNotes(const Composition& c, const midi::ImportReport* report, std::v
         return;
     }
     std::vector<Finding> found;
+    // MG-2177: with the import's track map, the note is looked for only among the parts of the warning's SMF track, and
+    // the finding names that source track (1-based number and its name); without the map, every part as before.
+    const bool mapped = std::any_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.sourceTrack >= 0; });
     for (const auto& w : report->warnings) {
         if (w.code != "import.dangling_note_on" || w.tick < 0) continue;
+        std::string sourceName;
+        for (const auto& st : report->sourceTracks)
+            if (st.smfTrack == w.track && !st.name.empty()) {
+                sourceName = st.name;
+                break;
+            }
+        const std::string sourceText = w.track >= 0 ? " (source track " + std::to_string(w.track + 1) +
+                                                          (sourceName.empty() ? std::string() : " '" + sourceName + "'") + ")"
+                                                    : std::string();
+        auto nameSource = [&](Finding& f) {
+            if (w.track < 0) return;
+            f.extra["source_track"] = Json(w.track);
+            if (!sourceName.empty()) f.extra["source_track_name"] = Json(sourceName);
+        };
         int ti = -1;
         const Note* hit = nullptr;
         int matches = 0;
         for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+            if (mapped && c.tracks[i].sourceTrack != w.track) continue;
             Tick end = 0;
             for (const auto& n : c.tracks[i].notes) end = std::max(end, n.end());
             for (const auto& n : c.tracks[i].notes)
@@ -382,10 +400,12 @@ void hangingNotes(const Composition& c, const midi::ImportReport* report, std::v
         if (matches != 1) {
             Finding f = inspectorFinding("note.hanging", FindingSeverity::Hard, FindingStatus::Violated,
                                          analysis::locateNotes(c, -1, {}, w.tick, std::max(w.tick, lastNoteEnd(c))), "note-on without note-off",
-                                         "a note-on at tick " + std::to_string(w.tick) + " had no note-off; it was closed at the end of its track");
+                                         "a note-on at tick " + std::to_string(w.tick) + " had no note-off; it was closed at the end of its track" +
+                                             sourceText);
             f.requested = "every note-on closed by a note-off";
             f.evidence = "metadata";
             f.extra["smf_track"] = Json(w.track);
+            nameSource(f);
             found.push_back(std::move(f));
             continue;
         }
@@ -400,9 +420,11 @@ void hangingNotes(const Composition& c, const midi::ImportReport* report, std::v
         }
         Finding f = inspectorFinding("note.hanging", FindingSeverity::Hard, FindingStatus::Violated,
                                      analysis::locateNotes(c, ti, {hit->id}, hit->start, hit->end()), "note-on without note-off",
-                                     "note " + std::to_string(hit->id) + " had no note-off; the import closed it at tick " + std::to_string(hit->end()));
+                                     "note " + std::to_string(hit->id) + " had no note-off; the import closed it at tick " + std::to_string(hit->end()) +
+                                         sourceText);
         f.requested = "every note-on closed by a note-off";
         f.extra["smf_track"] = Json(w.track);
+        nameSource(f);
         const std::string text = "end note " + std::to_string(hit->id) + " at tick " + std::to_string(proposed) +
                                  (rule == "one_beat" ? " (one beat after its start)" : " (the next onset of the same pitch)");
         f.extra["repair"] = Json(JsonObject{{"kind", Json("set_end")},

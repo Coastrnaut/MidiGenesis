@@ -96,8 +96,10 @@ tool server do not write workspace songs.
   the core layer.
 - **Qt-free build.** The `windows-msvc-core` preset builds and tests the core and the CLI with Qt disabled.
 
-The checker matches includes, link edges and construct patterns in source text; it does not prove the absence of
-every possible indirect dependency.
+The checker reads source text. It follows includes through helper files outside the checked layer and links through
+helper targets, conditional links and alias names (CTest `governance.architecture_indirect`); the message names each
+step. An approved include exception stays approved: what its header brings in is printed as a `NOTE` line. Links set
+as target properties are covered by the configure-time checks only.
 
 ## Design records
 

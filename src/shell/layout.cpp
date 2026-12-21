@@ -23,6 +23,7 @@ const std::vector<PanelInfo>& panelCatalog() {
         {"dockEnergyCurve", "Energy curve", PanelArea::Bottom, true},
         {"dockAlbum", "Album", PanelArea::Bottom, true},  // MG-1414
         {"dockInspector", "Inspector", PanelArea::Right, true},  // MG-398
+        {"dockFindingAudition", "Finding audition", PanelArea::Right, true},  // MG-3794
         {"dockProviders", "AI providers", PanelArea::Right, true},  // MG-399 Models + Provider studio
         {"dockComposer", "AI composer", PanelArea::Right, true},    // MG-399 Composer session + workbench
         {"dockNotifications", "Notifications", PanelArea::Bottom, true},  // MG-400
@@ -54,8 +55,8 @@ std::string_view centralPage(Workspace w) {
 
 std::vector<std::string_view> defaultPanels(Workspace w, Level l) {
     // MG-596 page table (resources/ux/ia-catalogue.json homes; specs/596-mg-596-main-window-layout-redesign/data-model.md).
-    // Compose = Create, Analyze = Review (hub sections), History = Review > History. The MGL plan, Generators, Roles and AI
-    // providers are anchored only in the Panels tab (pages.h panelsTabOnlyDock); the docks whose content the Review hub
+    // Compose = Create, Analyze = Review (hub sections), History = Review > History. The MGL plan, Generators, Roles, AI
+    // providers and Finding audition (on the Edit page it squeezed the track docks at 1280x720) are anchored only in the Panels tab (pages.h panelsTabOnlyDock); the docks whose content the Review hub
     // adopts are shown in Review, not by a layout (reviewHubDock); a panel may show on several pages.
     const bool pro = l == Level::Professional;
     switch (w) {

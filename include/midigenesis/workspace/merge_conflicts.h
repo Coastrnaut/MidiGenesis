@@ -71,6 +71,12 @@ struct SemanticFinding {
 
 // Findings of the merged candidate absent from the target, sorted by tick, kind, key. Pure; never fails.
 std::vector<SemanticFinding> semanticFindings(const StagedMerge& staged);
+// MG-2663: one plain sentence naming the musical problem, the parts and the place, for example "Parallel fifths between
+// Bass and Keys at bar 3, beat 1." or "Chord fit of Keys falls by 15% at bar 1, beat 1.". Parts are joined with ", " and
+// " and "; an unnamed part is "track <id>"; the beat has at most two decimals. Contract:
+// specs/2663-mg-2663-extends-mg-690-branch-promote-merge-restore-and-history-comm/contracts/semantic-text.md.
+std::string semanticFindingText(const SemanticFinding& f);
+// Every field of the finding plus "text" (semanticFindingText, MG-2663).
 Json semanticFindingJson(const SemanticFinding& f);
 
 // MG-1240 harmonic interference (contract specs/1240-.../contracts/promotion-interference.md). A bar whose chord

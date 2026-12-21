@@ -71,6 +71,7 @@ QString AbAuditionController::stateWord() const {
 
 Status AbAuditionController::load(const Composition& original, const Composition& candidate, const exporter::PreviewMix& mix, const QString& idA,
                                   const QString& idB, const exporter::SynthBackend* backend) {
+    if (beforeLoad_) beforeLoad_();
     halt();
     pair_ = exporter::prepareAbPair(original, candidate, mix, idA.toStdString(), idB.toStdString());
     backend_ = backend;

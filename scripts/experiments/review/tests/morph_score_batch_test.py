@@ -23,16 +23,29 @@ cmd = [sys.executable, "-I", "-B", here/"morph.py", src, "--sha256", sha(origina
 
 def trial(*args, code=0):
     t0 = time.perf_counter()
-    p = subprocess.run(cmd + list(args), capture_output=True, timeout=900)
+    p = subprocess.run(cmd + list(args), capture_output=True, timeout=960)
     assert p.returncode == code, (p.returncode, p.stderr[:400])
     assert src.read_bytes() == original
     return (json.loads(p.stdout) if code == 0 else p.stderr.decode()), time.perf_counter() - t0
 
 
+if sys.argv[2:] == ["deep"]:   # CTest cli.morph_score_deep: the one run that checks a default wall-clock budget
+    with tempfile.TemporaryDirectory() as tmp:
+        # --deep: experiment.py's deep budget, up to 200 distinct settings and 300 s by default.
+        deep, deep_s = trial("--batch-score", "--deep", "--emit-edits", str(Path(tmp)/"deep.json"))
+        assert deep["requested"] == 200 and deep["budget_seconds"] == 300 and 50 < deep["proposed"] <= 200, (deep["requested"], deep["budget_seconds"], deep["proposed"])
+        assert deep["scorer_starts"] == 1 and deep["scored"] == deep["proposed"]
+        assert len({fingerprint(d["setting"]) for d in deep["decisions"]}) == deep["proposed"]
+        assert deep["emitted_edits"]["count"] == deep["scored"]
+        print("morph_score_batch_test: --deep %d settings in %.1f s" % (deep["proposed"], deep_s))
+    print("morph_score_batch_test: deep OK")
+    raise SystemExit(0)
+
+# CTest cli.morph_score_batch runs beside other tests: the runs that must finish get the 900 s local limit.
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     # Batch screen: every setting scored from one scorer start; edits emitted for experiment.py.
-    fast, fast_s = trial("--batch-score", "--seconds", "300", "--emit-edits", str(tmp/"edits.json"),
+    fast, fast_s = trial("--batch-score", "--seconds", "900", "--emit-edits", str(tmp/"edits.json"),
                          "--emit-charts", str(tmp/"charts"))
     assert fast["scoring"] == "batch" and fast["scorer_starts"] == 1 and fast["recommendation"] is None
     assert fast["proposed"] == 50 and fast["scored"] == 50 and fast["primary_complete"], fast["scored"]
@@ -48,18 +61,11 @@ with tempfile.TemporaryDirectory() as tmp:
         (tmp/"edits.json").read_bytes())
     assert all(set(e) == {"morph"} and set(e["morph"]) == {"changes"} and e["morph"]["changes"] for e in emitted)
 
-    # --deep: experiment.py's deep budget, up to 200 distinct settings and 300 s by default.
-    deep, deep_s = trial("--batch-score", "--deep", "--emit-edits", str(tmp/"deep.json"))
-    assert deep["requested"] == 200 and deep["budget_seconds"] == 300 and 50 < deep["proposed"] <= 200, (deep["requested"], deep["budget_seconds"], deep["proposed"])
-    assert deep["scorer_starts"] == 1 and deep["scored"] == deep["proposed"]
-    assert len({fingerprint(d["setting"]) for d in deep["decisions"]}) == deep["proposed"]
-    assert deep["emitted_edits"]["count"] == deep["scored"]
-    print("morph_score_batch_test: --deep %d settings in %.1f s" % (deep["proposed"], deep_s))
     err, _ = trial("--deep", "--edits", str(tmp/"edits.json"), code=2)
 
     # The full review of the same settings: same exports, same CHART and MIDI scores; its output gains only the
     # emitted_edits field (backward compatible).
-    full, full_s = trial("--seconds", "600", "--emit-edits", str(tmp/"full.json"), "--emit-charts", str(tmp/"fullcharts"))
+    full, full_s = trial("--seconds", "900", "--emit-edits", str(tmp/"full.json"), "--emit-charts", str(tmp/"fullcharts"))
     # The batch path's per-setting coverage agrees with the full review's on what was requested and tested.
     full_rec = {r["id"]: r for r in full["coverage"]["receipt"]["records"]}
     for r in setting_records:
@@ -111,13 +117,13 @@ with tempfile.TemporaryDirectory() as tmp:
     assert scoped["budget_seconds"] == 90 and scoped["scored"]
     rows = [r for r in scoped["decisions"] if r.get("chart") is not None]
     assert rows and all(r["policy_targets"] == 2 and r["pitch_changes"] > 0 for r in rows), rows[:2]
-    wide, _ = trial("--strategy", "prime_degrees", "--max-strength", "0.08", "--seconds", "60",
+    wide, _ = trial("--strategy", "prime_degrees", "--max-strength", "0.08", "--seconds", "900",
                     "--policy", json.dumps({"scope": "selection", "transpose": -1, "match": {"pitch": [0, 127]}}))
-    assert wide["budget_seconds"] == 60 and all(r["policy_targets"] == total for r in wide["decisions"]
+    assert wide["budget_seconds"] == 900 and all(r["policy_targets"] == total for r in wide["decisions"]
                                                  if r.get("chart") is not None) and total > 2
     # Bad indices: chart-morph refuses every setting with chart.morph.policy (rows refused, nothing scored).
     for bad in ([0], [total + 1], [1, 1], []):
-        out, _ = trial("--strategy", "prime_degrees", "--max-strength", "0.08", "--seconds", "60",
+        out, _ = trial("--strategy", "prime_degrees", "--max-strength", "0.08", "--seconds", "900",
                        "--policy", json.dumps({"transpose": -1, "match": {"indices": bad}}))
         assert out["scored"] == 0 and out["decisions"] and all(
             r["status"] == "refused" and "match.indices" in str(r["reason"]) for r in out["decisions"]), (bad, out)

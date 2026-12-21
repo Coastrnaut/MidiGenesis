@@ -670,7 +670,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
         out.usage.reasoningReported = details.contains("reasoning_tokens");   // MG-1293: a breakdown was reported
         out.usage.reported = true;
     }
-    out.model = root["model"].toString(model).toStdString();
+    out.model = root["model"].toString().toStdString();  // MG-3798: empty when the server names none
     if (!out.model.empty()) last_.model = QString::fromStdString(out.model);
     out.requestId = root["id"].toString().toStdString();
     out.providerName = name();
@@ -690,7 +690,7 @@ mg::ai::ProviderResponse OpenAiCompatibleProvider::complete(const std::string& s
     mg::ai::ProviderResponse out;
     out.ok = r.ok;
     out.text = r.text;
-    out.model = r.ok ? r.model : cfg_.model.toStdString();
+    out.model = r.ok && !r.model.empty() ? r.model : cfg_.model.toStdString();
     out.error = r.ok ? std::string() : mg::ai::describeFailure(r.failure);
     return out;
 }

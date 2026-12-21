@@ -14,6 +14,8 @@ struct TransportCounters {
 };
 
 TransportCounters transportCounters();
+// MG-3799: network requests started by the calling thread, so two routes used at the same moment do not mix.
+std::uint64_t networkRequestsOfThisThread();
 
 namespace detail {
 void countTransportAttempt();

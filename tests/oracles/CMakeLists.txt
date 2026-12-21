@@ -29,6 +29,20 @@ mg_add_oracle_target(mg_oracle_visual SOURCES "${MG_FF}/visual_main.cpp" "${MG_F
 mg_add_oracle_target(mg_oracle_bundle SOURCES "${MG_FF}/bundle_main.cpp" "${MG_FF}/smf.cpp" "${MG_FF}/wav.cpp"
     "${MG_FF}/sha256.cpp" "${MG_FF}/pyval.cpp" "${MG_FF_JSON}")
 
+# MG-2134 (CAP-0511): the frozen checks Q1-Q8 of design v6.9 with two implementations of Q3-Q8, and planted songs for every
+# rule. Judged by exit code.
+set(MG_Q1Q8 "${CMAKE_CURRENT_SOURCE_DIR}/oracles/q1q8")
+mg_add_oracle_target(mg_oracle_q1q8 SOURCES "${MG_Q1Q8}/main.cpp" "${MG_Q1Q8}/planted.cpp" "${MG_Q1Q8}/first.cpp"
+    "${MG_Q1Q8}/second.cpp" "${MG_FF}/smf.cpp" "${MG_FF}/sha256.cpp")
+add_test(NAME backlog.cap_0511.ac01_q1_q8_planted_songs COMMAND mg_oracle_q1q8 planted "${CMAKE_CURRENT_BINARY_DIR}/q1q8")
+add_test(NAME backlog.cap_0511.ac01_q1_q8_frozen_text COMMAND mg_oracle_q1q8 frozen "${MG_Q1Q8}")
+set_tests_properties(backlog.cap_0511.ac01_q1_q8_planted_songs backlog.cap_0511.ac01_q1_q8_frozen_text PROPERTIES TIMEOUT 300)
+# Judged by its exit code: the script stops with FATAL_ERROR on any failure.
+add_test(NAME backlog.cap_0511.ac01_q1_q8_product_export COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+    "-DORACLE=$<TARGET_FILE:mg_oracle_q1q8>" "-DSONG=${MG_Q1Q8}/product/song.mgl" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/q1q8_product"
+    -P "${MG_Q1Q8}/product/ProductExport.cmake")
+set_tests_properties(backlog.cap_0511.ac01_q1_q8_product_export PROPERTIES TIMEOUT 400)
+
 mg_add_oracle_target(mg_oracle_planted_link LIST planted EXCLUDE_FROM_ALL SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/planted_oracle.cpp")
 target_link_libraries(mg_oracle_planted_link PRIVATE mg_core)

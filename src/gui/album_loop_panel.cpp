@@ -4,6 +4,7 @@
 #include "midigenesis/composer/autonomous_album.h"
 #include "midigenesis/orchestration/autonomy_log.h"
 #include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/album_record.h"
 
 #include "album_loop_panel.h"
 
@@ -184,6 +185,13 @@ void AlbumLoopPanel::refresh() {
     faults_->addItem(tr("Total: %1").arg(view_["faults"]["total"].asInt()));
 }
 
+// MG-3038: the id under which the branches, the inspector and `studio album record` show the stored album.
+QString AlbumLoopPanel::albumIdText() const {
+    if (!song_) return {};
+    const auto album = ws::albumRecord(*song_);
+    return album.ok() && album.value() ? tr(" Album id: %1.").arg(q(album.value()->albumId)) : QString();
+}
+
 void AlbumLoopPanel::onDone(bool ok, int run, const QString& outcome, const QString& error) {
     timer_->stop();
     if (thread_) {
@@ -196,7 +204,7 @@ void AlbumLoopPanel::onDone(bool ok, int run, const QString& outcome, const QStr
     runButton_->setEnabled(true);
     outcome_ = outcome;
     if (ok)
-        status_->setText(tr("Album run %1 finished: %2. Main is unchanged; the tracks are on draft branches.").arg(run_).arg(outcome));
+        status_->setText(tr("Album run %1 finished: %2. Main is unchanged; the tracks are on draft branches.").arg(run_).arg(outcome) + albumIdText());
     else
         status_->setText(tr("The album run stopped: %1").arg(error));
     emit finished(ok);

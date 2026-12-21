@@ -500,6 +500,13 @@ foreach(_tb check refusals)
     set_tests_properties(${_tb_name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "${_tb_pass}")
 endforeach()
 
+# MG-1330 (CAP-0044, AC-4): the study writer's rows keep the cache-write tokens; a file or row without them is refused.
+add_test(NAME backlog.cap_0044.ac04_study_logs_cache_write_tokens_per_re
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWRITER=$<TARGET_FILE:mg_core_tests>"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/token_bound" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0044_cache_write"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/token_bound/cache_write.cmake")
+set_tests_properties(backlog.cap_0044.ac04_study_logs_cache_write_tokens_per_re PROPERTIES LABELS evidence TIMEOUT 300)
+
 # MG-1274: role-passk on planted records (hand-computed per-role report; input refusals).
 foreach(_rp check refusals)
     if(_rp STREQUAL "check")

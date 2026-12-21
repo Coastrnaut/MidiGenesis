@@ -279,7 +279,7 @@ void checkExport() {
         check(e1.jsonl.find(r.requestHash) == std::string::npos, "no request hash exported");
         if (!r.responseHash.empty()) check(e1.jsonl.find(r.responseHash) == std::string::npos, "no response hash exported");
     }
-    const std::set<std::string> callKeys = {"seq", "provider", "class", "model", "runtime", "weight_format", "quantisation", "stop_reason",
+    const std::set<std::string> callKeys = {"seq", "provider", "class", "model", "pinned_model", "runtime", "weight_format", "quantisation", "stop_reason",
                                             "stop_reason_raw", "failure_code", "failure_kind", "tokens", "usd", "millis", "tool_count"};
     const std::set<std::string> tokenKeys = {"input", "output", "cache_creation", "cache_read", "reasoning", "reported"};
     const std::set<std::string> sumKeys = {"configuration", "calls", "failures", "tokens", "usd", "usd_unknown_calls", "millis_total",

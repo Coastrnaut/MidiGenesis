@@ -75,5 +75,5 @@ labelled "before repair" and "after repair", a switch keeps the position, and th
 ## Assumptions
 
 - The findings with a repair preview today are MG-1055 hanging notes (note.hanging, set_end); other finding codes are listed but refused with repair.unavailable until they gain a repair.
-- The panel is a studio panel over the existing A/B audition controller and panel; it is not docked into the main window by this feature (as the A/B panel itself, MG-500); docking it is a later layout change.
+- The panel is a studio panel over the existing A/B audition controller and panel; it is not docked into the main window by this feature (as the A/B panel itself, MG-500); docking it is done by MG-3794 (View > Panels > Finding audition, Ctrl+Alt+F).
 - No listening claim is made: the tests check positions, loaded material and switches, not sound quality.

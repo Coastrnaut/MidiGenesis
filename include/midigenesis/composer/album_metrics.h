@@ -122,6 +122,23 @@ Result<AlbumMetrics> measureAlbum(const Album& a, const std::vector<TrackReading
                                   const std::vector<const Composition*>& scores);
 Json albumMetricsToJson(const AlbumMetrics& m);
 
+// MG-2599: the album motif rule. The bible holds 2 or 3 motifs, and every song states at least one of them, in any of
+// the searched forms. A song without a version is `not_measured`, never a pass. A hit shows that the interval pattern
+// is there; a very short motif can also match by chance (compare with the chance baseline of the motif map).
+struct MotifRuleTrack {
+    std::string track;
+    std::string outcome;              // pass | fail | not_measured
+    std::vector<std::string> motifs;  // bible motifs the song states, bible order
+};
+struct MotifRule {
+    std::string outcome;       // pass | fail | not_applicable (no motif in the bible) | not_measured
+    std::string motifCount;    // pass (2 or 3 motifs) | fail
+    std::size_t motifs = 0;
+    std::vector<MotifRuleTrack> tracks;  // album order
+};
+MotifRule checkMotifRule(const AlbumMetrics& m);
+Json motifRuleToJson(const MotifRule& r);
+
 struct AlbumMetricSpec {
     std::string id;         // "album.motif_spread.*" stands for one value per bible motif
     std::string kind;       // guard | descriptor

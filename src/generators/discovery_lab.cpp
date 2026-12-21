@@ -91,7 +91,10 @@ std::string candidateStatusName(CandidateStatus s) {
 }
 
 const LabCandidate* LabReport::candidate(const std::string& id) const {
-    for (const auto& c : candidates) if (c.id == id) return &c;
+    for (const auto& c : candidates) {
+        if (c.id == id) return &c;
+        for (const auto& s : c.sameNotes) if (s.id == id) return &c;
+    }
     return nullptr;
 }
 
@@ -101,7 +104,7 @@ Result<LabBrief> parseLabBrief(const Json& doc) {
     if (!doc.isObject() || doc["schema"].asString() != kLabBriefSchema) return R(err("bad_schema", std::string("document schema must be '") + kLabBriefSchema + "'"));
     if (!doc["version"].isInt() || doc["version"].asInt() != kLabVersion) return R(err("bad_version", "unsupported brief version (expected 1)"));
     if (auto st = scanCodeKeys(doc, "brief"); !st) return R(st.error());
-    if (auto st = closedKeys(doc, {"schema", "version", "id", "question", "hypothesis", "author", "seed", "bars", "targets", "space", "budget"}, "brief"); !st) return R(st.error());
+    if (auto st = closedKeys(doc, {"schema", "version", "id", "question", "hypothesis", "author", "seed", "bars", "targets", "space", "budget", "factor"}, "brief"); !st) return R(st.error());
     LabBrief b;
     if (!doc["id"].isString() || !validId(doc["id"].asString())) return R(err("bad_id", "brief id must match [a-z0-9_]{1,32}"));
     b.id = doc["id"].asString();
@@ -124,6 +127,13 @@ Result<LabBrief> parseLabBrief(const Json& doc) {
         auto v = integer(doc["budget"]);
         if (!v || *v < 1 || *v > kLabMaxBudget) return R(err("budget", "'budget' must be 1..256 evaluations"));
         b.budget = static_cast<int>(*v);
+    }
+    if (doc.contains("factor")) {  // MG-2138
+        b.factor = doc["factor"].asString();
+        const bool ok = !b.factor.empty() && b.factor.size() <= 64 && std::all_of(b.factor.begin(), b.factor.end(), [](char ch) {
+            return (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_';
+        });
+        if (!ok) return R(err("bad_brief", "'factor' must be a parameter name (1 to 64 characters: a-z, 0-9, _)"));
     }
     // Targets.
     if (!doc["targets"].isArray() || doc["targets"].asArray().empty()) return R(err("bad_target", "at least one target is required"));
@@ -359,6 +369,7 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
     std::vector<std::vector<Note>> material;  // per candidate (valid ones only are used)
     std::vector<analysis::RankCandidate> rankIn;
     std::vector<std::size_t> rankIndex;  // rankIn position -> candidate index
+    std::size_t enumerated = 0;          // generated combinations, skipped duplicates included (ids and budget)
     for (const auto& pick : picks.value()) {
         const bool sampled = std::any_of(pick.info.params.begin(), pick.info.params.end(), [](const ParamSpec& s) { return !s.optIn; });
         const int samples = sampled ? b.space.samples : 1;  // no (non-opt-in) parameters: defaults only
@@ -368,10 +379,10 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
             const auto params = sampleParams(b, pick.info, k);
             for (std::uint64_t seed : b.space.seeds) {
                 ++rep.combinations;
-                if (rep.evaluated >= static_cast<std::size_t>(b.budget)) continue;
+                if (enumerated >= static_cast<std::size_t>(b.budget)) continue;
                 LabCandidate c;
                 char idbuf[32];  // room for any size_t
-                std::snprintf(idbuf, sizeof idbuf, "%03zu", rep.evaluated);
+                std::snprintf(idbuf, sizeof idbuf, "%03zu", enumerated);
                 c.id = b.id + "-" + idbuf;
                 c.strategy = pick.strategy;
                 c.version = pick.info.version;
@@ -379,7 +390,7 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
                 c.params = params;
                 c.seed = seed;
                 c.sample = k;
-                ++rep.evaluated;
+                ++enumerated;
                 const StrategyInput in = labCandidateInput(pick.info, pick.role, b.bars, params);
                 auto first = reg.run(pick.strategy, in, RandomStream(seed));
                 std::vector<Note> notes;
@@ -408,6 +419,16 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
                     }
                 }
                 if (c.status == CandidateStatus::Valid) {
+                    // MG-2138: the same strategy, role and values with another seed gave the same notes: listed once.
+                    auto same = std::find_if(rep.candidates.begin(), rep.candidates.end(), [&](const LabCandidate& o) {
+                        return o.status == CandidateStatus::Valid && o.strategy == c.strategy && o.role == c.role && o.params == c.params &&
+                               o.seed != c.seed && o.fingerprint == c.fingerprint;
+                    });
+                    if (same != rep.candidates.end()) {
+                        same->sameNotes.push_back({c.id, c.seed});
+                        ++rep.duplicates;
+                        continue;
+                    }
                     ++rep.valid;
                     const auto metrics = analysis::computeSymbolicMetrics(labComposition(notes, pick.role, b.bars));
                     analysis::RankCandidate rc;
@@ -430,13 +451,39 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
             }
         }
     }
-    rep.notEvaluated = rep.combinations - rep.evaluated;
+    rep.evaluated = enumerated - rep.duplicates;
+    rep.notEvaluated = rep.combinations - enumerated;
+    // MG-2138: a band with one score for all candidates has no influence on their order.
+    for (std::size_t t = 0; t < b.targets.size(); ++t) {
+        std::vector<double> scores;
+        for (const auto& c : rep.candidates)
+            if (t < c.objectiveValues.size() && c.objectiveValues[t]) scores.push_back(*c.objectiveValues[t]);
+        if (scores.size() < 2 || std::any_of(scores.begin(), scores.end(), [&](double s) { return s != scores.front(); })) continue;
+        rep.bandWarnings.push_back({b.targets[t].metric, b.targets[t].low, b.targets[t].high, scores.size(), scores.front()});
+    }
+    // MG-2138: the factor must change within one strategy; otherwise the strategy changed with it.
+    if (!b.factor.empty()) {
+        std::map<std::string, std::set<double>> values;
+        for (const auto& c : rep.candidates) {
+            const auto it = c.params.find(b.factor);
+            if (c.status == CandidateStatus::Valid && it != c.params.end()) values[c.strategy].insert(it->second);
+        }
+        const bool known = std::any_of(picks.value().begin(), picks.value().end(), [&](const Pick& pick) {
+            return std::any_of(pick.info.params.begin(), pick.info.params.end(), [&](const ParamSpec& s) { return s.name == b.factor; });
+        });
+        const bool varied = std::any_of(values.begin(), values.end(), [](const auto& v) { return v.second.size() > 1; });
+        if (!varied) rep.factorWarning = LabReport::FactorWarning{b.factor, known ? "unvaried" : "not_a_parameter"};
+    }
+    // Two candidates of one strategy and role share a seed when one of them ran, or stands for, a seed of the other.
+    const auto hasSeed = [](const LabCandidate& c, std::uint64_t seed) {
+        return c.seed == seed || std::any_of(c.sameNotes.begin(), c.sameNotes.end(), [&](const auto& s) { return s.seed == seed; });
+    };
     // MG-1261: a sampled candidate with the same notes as the default candidate (same strategy, role and seed) shows
     // that the sampled values had no effect. A flag only: status, values, rank, shortlist and promotion are unchanged.
     for (auto& c : rep.candidates) {
         if (c.status != CandidateStatus::Valid || c.sample == 0) continue;
         for (const auto& d : rep.candidates)
-            if (d.status == CandidateStatus::Valid && d.sample == 0 && d.strategy == c.strategy && d.role == c.role && d.seed == c.seed) {
+            if (d.status == CandidateStatus::Valid && d.sample == 0 && d.strategy == c.strategy && d.role == c.role && hasSeed(d, c.seed)) {
                 if (d.fingerprint == c.fingerprint) { c.noEffectOf = d.id; ++rep.noEffect; }
                 break;
             }
@@ -610,6 +657,7 @@ Json labReportJson(const LabReport& r) {
     counts["invalid"] = static_cast<std::uint64_t>(r.invalid);
     counts["unstable"] = static_cast<std::uint64_t>(r.unstable);
     counts["noEffect"] = static_cast<std::uint64_t>(r.noEffect);
+    if (r.duplicates > 0) counts["duplicates"] = static_cast<std::uint64_t>(r.duplicates);  // MG-2138
     j["counts"] = counts;
     Json sens = Json::object();
     for (const auto& [id, v] : r.seedSensitivity) sens[id] = v ? Json(*v) : Json(std::string("unknown"));
@@ -621,6 +669,23 @@ Json labReportJson(const LabReport& r) {
         warns.push(o);
     }
     j["scopeWarnings"] = warns;
+    if (!r.bandWarnings.empty()) {  // MG-2138
+        Json bands = Json::array();
+        for (const auto& w : r.bandWarnings) {
+            Json o = Json::object();
+            o["metric"] = w.metric; o["low"] = w.low; o["high"] = w.high;
+            o["candidates"] = static_cast<std::uint64_t>(w.candidates);
+            o["score"] = w.score;
+            bands.push(o);
+        }
+        j["bandWarnings"] = bands;
+    }
+    if (r.factorWarning) {  // MG-2138
+        Json o = Json::object();
+        o["factor"] = r.factorWarning->factor;
+        o["reason"] = r.factorWarning->reason;
+        j["factorWarning"] = o;
+    }
     j["successful"] = r.successful;
     Json sl = Json::array();
     for (const auto& id : r.shortlist) sl.push(Json(id));
@@ -633,6 +698,11 @@ Json labReportJson(const LabReport& r) {
         for (const auto& [k, v] : c.params) p[k] = v;
         o["params"] = p;
         o["seed"] = c.seed;
+        if (!c.sameNotes.empty()) {  // MG-2138
+            Json seeds = Json::array();
+            for (const auto& s : c.sameNotes) seeds.push(Json(s.seed));
+            o["sameNotesSeeds"] = seeds;
+        }
         o["status"] = candidateStatusName(c.status);
         if (!c.reason.empty()) o["reason"] = c.reason;
         o["fingerprint"] = c.fingerprint;
@@ -713,6 +783,18 @@ std::string labReportMarkdown(const LabReport& r) {
              "); the band was measured on whole pieces, not on one " + role + " track.");
         line("");
     }
+    for (const auto& w : r.bandWarnings) {  // MG-2138
+        line("Warning: the band " + f4(w.low) + " .. " + f4(w.high) + " of `" + w.metric + "` does not separate the candidates: all " +
+             std::to_string(w.candidates) + " with a known value get the score " + f4(w.score) + ", so this target has no influence on the order.");
+        line("");
+    }
+    if (r.factorWarning) {  // MG-2138
+        line("Warning: the factor of the hypothesis, `" + r.factorWarning->factor + "`, " +
+             (r.factorWarning->reason == "unvaried" ? "was not varied: every strategy has valid candidates with one value of it only"
+                                                    : "is not a parameter of any strategy in this cycle") +
+             "; this cycle cannot answer the question about it.");
+        line("");
+    }
     line("## Batch");
     line("");
     line("| Strategies | Combinations | Evaluated | Not evaluated (budget) | Valid | Refused | Invalid | Unstable |");
@@ -720,6 +802,17 @@ std::string labReportMarkdown(const LabReport& r) {
     line("| " + std::to_string(r.strategies) + " | " + std::to_string(r.combinations) + " | " + std::to_string(r.evaluated) + " | " + std::to_string(r.notEvaluated) + " | " +
          std::to_string(r.valid) + " | " + std::to_string(r.refused) + " | " + std::to_string(r.invalid) + " | " + std::to_string(r.unstable) + " |");
     line("");
+    if (r.duplicates > 0) {  // MG-2138
+        line("Skipped duplicates: " + std::to_string(r.duplicates) + " (same strategy and values, another seed, the same notes; listed once)");
+        line("");
+        for (const auto& c : r.candidates) {
+            if (c.sameNotes.empty()) continue;
+            std::string seeds;
+            for (const auto& skipped : c.sameNotes) seeds += (seeds.empty() ? "" : ", ") + std::to_string(skipped.seed);
+            line("- " + c.id + " `" + c.strategy + "` seed " + std::to_string(c.seed) + " stands for seed " + seeds);
+        }
+        line("");
+    }
     {
         std::string blind;
         for (const auto& [id, v] : r.seedSensitivity)

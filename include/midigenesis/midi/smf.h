@@ -120,9 +120,16 @@ struct SmfKeyApprox {
     int sharpsFlats = 0;       // the written signature (negative: flats)
     bool modeText = false;     // V3: the exact key is kept in an "mg:key" text event at the same tick
 };
+// MG-1424: notes of a tuned song that found no free channel for their bend; track -1: the song's tuning record cannot be read.
+struct SmfTuningGap {
+    int track = 0;
+    std::string trackName;
+    int notes = 0;
+};
 struct SmfExportReport {
     std::vector<SmfOverlapRewrite> rewrites;  // in track order, then in note order
     std::vector<SmfKeyApprox> keyApprox;      // MG-648: in conductor-track order (song key first, then key changes)
+    std::vector<SmfTuningGap> tuningGaps;     // MG-1424: in track order; describe() names them after the rewrites
     // One line per rewrite, 1-based track number: "track 1 'strings' key 60: note 1 at tick 0 ends at tick 239
     // instead of 480 before note 2 at tick 240" (", which restarts at tick T instead of S" for a moved unison double).
     std::vector<std::string> describe() const;
@@ -159,6 +166,12 @@ inline constexpr int kPlausibleMaxBars = 1024;                 // the MGL sectio
 bool isPlausibilityWarning(const std::string& code);
 // "<code> at track <N> tick <T>: value <V>; <message>" (N 1-based) or "<code> at end tick <T>: ..." without a track.
 std::string describeImportWarning(const ImportWarning& w);
+// MG-2177: one created song part and the SMF track it was read from (0-based index, the file track's name).
+struct ImportSourceTrack {
+    StableId part = 0;
+    int smfTrack = -1;
+    std::string name;
+};
 struct ImportReport {
     std::vector<ImportWarning> warnings;
     int unmatchedNoteOffs = 0;
@@ -167,6 +180,7 @@ struct ImportReport {
     int droppedMeta = 0;
     int releaseVelocities = 0;  // MG-1604: notes whose release velocity (neither 0 nor 64) a song cannot keep; openSong says it
     std::vector<StableId> tracksWithoutProgram;  // MG-3552: tracks for which the file names no program anywhere
+    std::vector<ImportSourceTrack> sourceTracks;  // MG-2177: every created part and its SMF track, in creation order
     bool hasWarning(const std::string& code) const;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report);

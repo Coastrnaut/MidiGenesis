@@ -17,7 +17,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 33,
+   "rank": 31,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -42,7 +42,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 35,
+   "rank": 33,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -68,7 +68,7 @@
    "params": {
     "energy": 0.6998398051632571
    },
-   "rank": 36,
+   "rank": 34,
    "rankClass": "drum_groove",
    "role": "drums",
    "sameAs": "c03_drums_electronic-000",
@@ -95,7 +95,7 @@
    "params": {
     "energy": 0.6998398051632571
    },
-   "rank": 34,
+   "rank": 32,
    "rankClass": "drum_groove",
    "role": "drums",
    "sameAs": "c03_drums_electronic-001",
@@ -121,7 +121,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 18,
+   "rank": 17,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -146,7 +146,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 9,
+   "rank": 8,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -171,7 +171,7 @@
    "params": {
     "energy": 0.5864765166265069
    },
-   "rank": 28,
+   "rank": 26,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -196,7 +196,7 @@
    "params": {
     "energy": 0.5864765166265069
    },
-   "rank": 10,
+   "rank": 9,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -221,7 +221,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 21,
+   "rank": 19,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -246,7 +246,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 13,
+   "rank": 12,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -271,7 +271,7 @@
    "params": {
     "energy": 0.45052052807074616
    },
-   "rank": 23,
+   "rank": 21,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -296,7 +296,7 @@
    "params": {
     "energy": 0.45052052807074616
    },
-   "rank": 22,
+   "rank": 20,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -346,7 +346,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 11,
+   "rank": 10,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -396,7 +396,7 @@
    "params": {
     "energy": 0.17862649739975045
    },
-   "rank": 12,
+   "rank": 11,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -421,7 +421,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 17,
+   "rank": 16,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -471,7 +471,7 @@
    "params": {
     "energy": 0.5751582004421911
    },
-   "rank": 16,
+   "rank": 15,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -521,7 +521,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 24,
+   "rank": 22,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -546,7 +546,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 14,
+   "rank": 13,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -571,7 +571,7 @@
    "params": {
     "energy": 0.6428555947502075
    },
-   "rank": 25,
+   "rank": 23,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -596,7 +596,7 @@
    "params": {
     "energy": 0.6428555947502075
    },
-   "rank": 15,
+   "rank": 14,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -622,36 +622,13 @@
     "hat": 9.0,
     "kick": 4.0
    },
-   "rank": 19,
+   "rank": 18,
    "rankClass": "drum_groove",
    "role": "drums",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "euclid_drum_layers",
-   "values": [
-    0.4166666666666667,
-    0.8648579046593246
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "26c63c05806d937cbf44f4417650d84366bea4f2c6dc238caeb6c79dfa9f618b",
-   "front": 3,
-   "id": "c03_drums_electronic-025",
-   "insideAll": false,
-   "notes": 120,
-   "objectives": [
-    1.0,
-    0.0
-   ],
-   "params": {
-    "hat": 9.0,
-    "kick": 4.0
-   },
-   "rank": 20,
-   "rankClass": "drum_groove",
-   "role": "drums",
-   "seed": 2,
    "status": "valid",
    "strategy": "euclid_drum_layers",
    "values": [
@@ -677,33 +654,10 @@
    "rank": 7,
    "rankClass": "drum_groove",
    "role": "drums",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "euclid_drum_layers",
-   "values": [
-    0.5,
-    0.9518387305144014
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "ed8207ca7e1237c69d43f8ea9da1e9ff0dab9e5b421cbfe03f11f5756e57c662",
-   "front": 1,
-   "id": "c03_drums_electronic-027",
-   "insideAll": false,
-   "notes": 136,
-   "objectives": [
-    0.4968750000000002,
-    0.7553169650583849
-   ],
-   "params": {
-    "hat": 10.0,
-    "kick": 5.0
-   },
-   "rank": 8,
-   "rankClass": "drum_groove",
-   "role": "drums",
-   "seed": 2,
    "status": "valid",
    "strategy": "euclid_drum_layers",
    "values": [
@@ -723,7 +677,7 @@
     0.0
    ],
    "params": {},
-   "rank": 30,
+   "rank": 28,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -746,7 +700,7 @@
     0.0
    ],
    "params": {},
-   "rank": 29,
+   "rank": 27,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -815,7 +769,7 @@
     0.0
    ],
    "params": {},
-   "rank": 32,
+   "rank": 30,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -838,7 +792,7 @@
     0.17082281560233414
    ],
    "params": {},
-   "rank": 26,
+   "rank": 24,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -861,7 +815,7 @@
     0.0
    ],
    "params": {},
-   "rank": 27,
+   "rank": 25,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -884,7 +838,7 @@
     0.0
    ],
    "params": {},
-   "rank": 31,
+   "rank": 29,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -992,14 +946,15 @@
  "context": "catalog fixture context: D minor, 128 BPM, 4/4, i-VI-III-VII; one track of the candidate's role",
  "counts": {
   "combinations": 40,
-  "evaluated": 40,
+  "duplicates": 2,
+  "evaluated": 38,
   "invalid": 0,
   "noEffect": 2,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 13,
   "unstable": 0,
-  "valid": 40
+  "valid": 38
  },
  "deadZones": [
   {

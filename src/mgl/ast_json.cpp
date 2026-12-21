@@ -389,7 +389,7 @@ public:
         Document d;
         const std::string root;
         object(j, root, "document",
-               {"arrange", "channels", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "scale", "sections", "style", "tempos", "themes", "title", "tracks"},
+               {"arrange", "channels", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "scale", "sections", "style", "tempos", "themes", "title", "tracks", "tuning"},
                {"mgl_version"});
         if (auto t = string(j, "title", root)) {
             if (t->empty() || t->size() > kMaxTitleBytes) {
@@ -403,6 +403,17 @@ public:
         d.genre = enumWord(j, "genre", root);
         d.style = enumWord(j, "style", root);  // MG-1959
         d.scale = enumWord(j, "scale", root);  // MG-1404
+        if (const Json* t = field(j, "tuning", root); t && object(*t, "/tuning", "tuning", {"cents", "name"}, {"cents", "name"})) {  // MG-1424
+            TuningStmt tuning;
+            if (auto name = enumWord(*t, "name", "/tuning")) tuning.name = *name;
+            if (const JsonArray* cents = array(*t, "cents", "/tuning", true))
+                for (std::size_t i = 0; i < cents->size(); ++i) {
+                    const Json& v = (*cents)[i];
+                    if (v.isNumber()) tuning.cents.push_back(v.asDouble());
+                    else typeError(at("/tuning/cents", i), "the cents of a degree must be a number", v);
+                }
+            d.tuning = std::move(tuning);
+        }
         d.repeatChannels = oneOf(j, "channels", root, {"repeat"}).has_value();  // MG-3546
         d.arrangeEnergy = oneOf(j, "arrange", root, {"energy"}).has_value();  // MG-3756
         d.ppq = integer(j, "ppq", root);
@@ -783,6 +794,14 @@ Json toJson(const Document& d) {
         o["key"] = Json(std::move(k));
     }
     if (d.scale) o["scale"] = Json(*d.scale);
+    if (d.tuning) {  // MG-1424
+        JsonObject t;
+        t["name"] = Json(d.tuning->name);
+        JsonArray cents;
+        for (const double v : d.tuning->cents) cents.emplace_back(v);
+        t["cents"] = Json(std::move(cents));
+        o["tuning"] = Json(std::move(t));
+    }
     if (!d.tempos.empty()) {
         JsonArray a;
         for (const auto& t : d.tempos) {

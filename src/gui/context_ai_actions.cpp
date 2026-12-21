@@ -139,6 +139,7 @@ QMenu* ContextAiActions::buildMenu(QWidget* editor) {
     const Attached* a = find(editor);
     if (!a) return nullptr;
     auto* menu = new QMenu(tr("AI actions"), dialogParent_ ? dialogParent_.data() : editor);
+    menu->setToolTipsVisible(true);  // MG-2582 AC-3: a menu hides its tooltips unless asked; an unavailable entry says why there too
     menu->setObjectName(QStringLiteral("contextAiMenu"));
     menu->setAccessibleName(tr("AI actions"));
     menu->setAttribute(Qt::WA_DeleteOnClose);

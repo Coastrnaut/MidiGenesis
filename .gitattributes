@@ -1,5 +1,10 @@
 # Evidence must stay byte-exact so recorded SHA-256 hashes verify after checkout
 .autonomy/** -text
+# MG-2003: hashed research design files and evidence JSON: a Windows checkout writes the stored LF bytes, so a file hashes
+# as its record says (CTest governance.hashed_files_lf). Exact rules below this line win; binary files are never converted.
+docs/lab/** text=auto eol=lf
+scripts/experiments/**/*.json text eol=lf
+specs/*/evidence/**/*.json text=auto eol=lf
 # Vendored schemas must stay byte-identical to their published hashes
 tests/fixtures/musicxml/xsd-4.0/*.xsd -text
 # MG-102 MusicXML fixture project (research mismatch item 10): its header pins the SHA-256 of the exact LF body

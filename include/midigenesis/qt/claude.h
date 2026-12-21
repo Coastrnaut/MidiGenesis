@@ -37,6 +37,7 @@ struct ClaudeConfig {
     // timeout, an error event or a broken stream return a failure and discard partial output.
     bool stream = false;
     int streamIdleTimeoutMs = 30000;
+    bool cachePrefix = false;  // MG-1330: the provider chain marks every request's stable prefix for caching
     std::function<void(const std::string& partialText)> onPartialText;  // preview only, never a result
     std::function<bool()> cancelRequested;                             // external cancellation (polled)
     // MG-181: optional reasoning effort sent as output_config.effort (low|medium|high|xhigh|max). Empty = not sent, so

@@ -1,4 +1,4 @@
-// Proposals commands (MG-688, R6-065): studio proposals list|show|accept|reject over the proposal records of
+// Proposals commands (MG-688, R6-065): studio proposals list|show|check|accept|reject over the proposal records of
 // studio_proposal_records.h. `accept` is the only command of the feature that commits a proposal: one proposal per call,
 // --base must be the reviewed main head (stale: ws.service.stale, 7) and the candidate is promoted through the MG-654
 // merge action, which refuses a change to locked material (ws.merge.locked, 7, the lock named) and conflicts
@@ -17,6 +17,7 @@
 #include "midigenesis/core/text.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/stale_edit.h"
+#include "midigenesis/workspace/stale_parts.h"
 #include "midigenesis/workspace/utc_time.h"
 
 namespace mg::studio {
@@ -111,6 +112,38 @@ R cmdProposalsShow(Invocation& inv) {
     auto p = findProposal(inv);
     if (!p.ok()) return p.error();
     return proposalJson(p.value());
+}
+
+// ---------------- check (MG-3050) ----------------
+R cmdProposalsCheck(Invocation& inv) {
+    auto all = loadProposals(inv.service);
+    if (!all.ok()) return all.error();
+    auto head = inv.service.snapshot("main");
+    if (!head.ok()) return head.error();
+    Json list = Json::array();
+    std::int64_t admitted = 0;
+    for (const auto& p : all.value()) {
+        if (p.state != "staged") continue;
+        const auto c = ws::checkProposal(inv.service, p.id, p.candidateHash);
+        admitted += c.admitted();
+        Json j = Json::object();
+        j["proposal"] = p.id;
+        j["role"] = p.role;
+        j["state"] = c.state;
+        j["code"] = c.code;
+        j["detail"] = c.detail;
+        j["proposal_base"] = c.proposalBase.empty() ? p.baseRevision : c.proposalBase;
+        list.push(j);
+    }
+    Json out = Json::object();
+    out["schema"] = "mg.studio.proposals_check/1";
+    out["head"] = head->revision.id.str();
+    out["count"] = Json(static_cast<std::uint64_t>(list.size()));
+    out["admitted"] = Json(admitted);
+    out["stale"] = Json(static_cast<std::int64_t>(list.size()) - admitted);
+    out["proposals"] = list;
+    out["note"] = "Nothing was decided or stored. A proposal that fits can be accepted with: studio proposals accept ID --base REVISION --merge-stale";
+    return out;
 }
 
 // ---------------- accept ----------------
@@ -433,6 +466,21 @@ void addProposalCommands(Registry& r) {
         info(closed(kIdArgs, "\"args\""), item, "read",
              {{{"studio", "proposals", "show", "rev_00000000-0000-0000-0000-000000000000", "--input", "{song}", "--json"}, 2,
                "an unknown proposal id is a usage error (studio.usage.proposal)"}}));
+    add(r, "proposals check",
+        "whether each waiting proposal still fits the current song: current, fits, stale, conflict, locked or unknown; nothing is decided or stored", false,
+        cmdProposalsCheck,
+        info(R"J({"type": "object", "additionalProperties": false, "properties": {}})J",
+             R"J({"type": "object", "required": ["schema", "head", "count", "admitted", "stale", "proposals", "note"], "properties": {
+                "schema": {"type": "string", "enum": ["mg.studio.proposals_check/1"]}, "head": {"type": "string"},
+                "count": {"type": "integer", "minimum": 0}, "admitted": {"type": "integer", "minimum": 0, "description": "current or fits"},
+                "stale": {"type": "integer", "minimum": 0, "description": "all the others"},
+                "proposals": {"type": "array", "items": {"type": "object", "required": ["proposal", "role", "state", "code", "detail", "proposal_base"], "properties": {
+                    "proposal": {"type": "string"}, "role": {"type": "string"},
+                    "state": {"type": "string", "enum": ["current", "fits", "stale", "conflict", "locked", "unknown"]},
+                    "code": {"type": "string", "description": "the refusal that proposals accept --merge-stale would give; empty when it would accept"},
+                    "detail": {"type": "string"}, "proposal_base": {"type": "string"}}}},
+                "note": {"type": "string"}}})J",
+             "read", {{{"studio", "proposals", "check", "--input", "{song}", "--json"}, 0, "a song without role runs has no waiting proposals"}}));
     add(r, "proposals accept",
         "commit ONE staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed)", true,
         cmdProposalsAccept,

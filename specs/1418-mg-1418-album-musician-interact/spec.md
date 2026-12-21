@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: MG-1418 (album, musician: interact; source CAP-0115, source units CX013-0043, CX007-0019, R-IDEA-31117,
 CX016-0261; nearest MG-759, MG-756, MG-785, MG-807, MG-760).
@@ -17,9 +17,8 @@ transitions off also changes non-transition notes].
 AC-3: a musician can supply a user order profile file to `studio album sequence`; the command ranks the album orders
 under it and every adjacent pair in the chosen order meets the profile's seam bands. Test
 `cli.studio.album_sequence_user_profile` [fail: a user profile file is ignored and the frozen catalogue profile is used].
-Lane rules (lead, 2026-12-12 15:15 EST): code only in src/generators, src/arrange, src/composer, src/theory and their
-tests; the rest is written as a request under "Needs from other lanes" in docs/lab/macos.md. Tests are written and
-compiled, never run, and are reported as "written, not run".
+All three criteria are part of this feature (updated 2026-12-21; the first version left the report label and the user
+profile to other lanes; they are wired in tasks T013-T016).
 
 ## Amendment 2026-12-12 (lead 19:43 EST: done means reachable)
 
@@ -60,7 +59,7 @@ A musician builds a song from an 8-bar source with a section plan that asks for 
 section joins. They want to hear the song without those transitions, keeping the plan as it is, and compare. Every
 other note must stay the same, so the comparison is about the transitions only.
 
-**Why this priority**: it is the only acceptance criterion whose code lies wholly in this lane (AC-2).
+**Why this priority**: it is the criterion with the largest effect on a finished song (AC-2).
 
 **Independent Test**: the MG-1066 hand source and section plan (one fill, one pickup) is realised twice, with the
 switch on and off.
@@ -85,7 +84,7 @@ A musician plans an album where one join between two songs is meant to be abrupt
 relation plan as intended, so the relations report can show "intended" beside the measured seam, without anyone
 reading the mark as a statement that the seam is good.
 
-**Why this priority**: AC-1; this lane delivers the plan field, the report is in the analysis and CLI lanes.
+**Why this priority**: AC-1; the plan field comes first, the report label reads it.
 
 **Independent Test**: a relation plan with one pair marked intended is parsed, written and parsed again.
 
@@ -128,9 +127,9 @@ reading the mark as a statement that the seam is good.
   other validation.
 - **FR-006**: The relations report (`studio album relations`) MUST show the mark as a separate `intended` label beside
   each measured seam, read from the plan, and MUST say that it describes the plan, not the connection quality; the
-  MG-756 seam values and `studio lab seam-table` output stay byte-identical (analysis and CLI lanes: requested).
+  MG-756 seam values and `studio lab seam-table` output stay byte-identical.
 - **FR-007**: `studio album sequence` MUST accept a user order profile file, rank the album orders under it and keep
-  only orders whose adjacent pairs meet the profile's seam bands (analysis and CLI lanes: requested).
+  only orders whose adjacent pairs meet the profile's seam bands.
 - **FR-008**: Everything here MUST be deterministic and offline; `mg_core` stays Qt- and network-free.
 
 ### Key Entities
@@ -158,11 +157,10 @@ reading the mark as a statement that the seam is good.
   (`mg.album.relations/1`), the plan the relations report already reads.
 - The mark is a boolean because AC-1 names one meaning ("allowed by the plan"); the report shows it as the label
   "intended".
-- Tests in this lane are written and compiled but not run (owner direction 2026-12-12).
+- The test runs are recorded in quickstart.md.
 
 ## Dependencies
 
 - MG-1066/MG-1067 song from source (`src/arrange/song_from_source.cpp`): the transitions step.
 - MG-759 relation plan (`src/composer/autonomous_album_plan.cpp`): the plan file.
-- Analysis and CLI lanes: the `intended` label in the relations report (FR-006), the user profile for
-  `studio album sequence` and its test `cli.studio.album_sequence_user_profile` (FR-007), test-audit rows.
+- MG-756 seam measurements and `studio lab seam-table`: read and compared, not changed.

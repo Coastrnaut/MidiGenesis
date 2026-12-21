@@ -4,10 +4,14 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
+#include <QShowEvent>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include "ab_audition_panel.h"
+#include "document.h"
 #include "midigenesis/shell/findings_repair.h"
+#include "midigenesis/shell/inspector.h"
 
 namespace mg::gui {
 
@@ -15,7 +19,7 @@ FindingAuditionPanel::FindingAuditionPanel(AbAuditionController* controller, QWi
     setObjectName("findingAuditionPanel");
     setAccessibleName(tr("Finding audition"));
     auto* lay = new QVBoxLayout(this);
-    auto* listLabel = new QLabel(tr("F&indings"), this);
+    auto* listLabel = new QLabel(tr("Fi&ndings"), this);
     list_ = new QListWidget(this);
     list_->setObjectName("findingAuditionList");
     list_->setAccessibleName(tr("Findings of the song"));
@@ -28,6 +32,8 @@ FindingAuditionPanel::FindingAuditionPanel(AbAuditionController* controller, QWi
     result_->setWordWrap(true);
     result_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     abPanel_ = new AbAuditionPanel(ab_, this);
+    abPanel_->listenOnly(QStringLiteral("findingAudition"), tr("Finding audition"), QStringLiteral("panel:dockFindingAudition"), tr("before repair"),
+                         tr("after repair"));
     lay->addWidget(listLabel);
     lay->addWidget(list_);
     lay->addWidget(audition_);
@@ -48,6 +54,57 @@ void FindingAuditionPanel::setSong(const Composition& song, std::vector<analysis
     updateButton();
 }
 
+void FindingAuditionPanel::followDocument(StudioDocument* doc) {
+    doc_ = doc;
+    timer_ = new QTimer(this);
+    timer_->setSingleShot(true);
+    timer_->setInterval(150);
+    connect(timer_, &QTimer::timeout, this, &FindingAuditionPanel::refreshNow);
+    connect(doc_, &StudioDocument::changed, this, &FindingAuditionPanel::songChanged);
+    connect(doc_, &StudioDocument::songLoaded, this, &FindingAuditionPanel::songChanged);  // its import details are known now
+    songChanged();
+}
+
+void FindingAuditionPanel::songChanged() {
+    pending_ = true;
+    if (ab_->loaded() && !ab_->stale() && !pairHash_.empty() && shell::songHash(doc_->comp()) != pairHash_) {
+        ab_->invalidate();  // at once: the older song can't be heard any more
+        result_->setText(tr("The song changed; audition the finding again."));
+    }
+    if (isVisible()) timer_->start();
+}
+
+void FindingAuditionPanel::showEvent(QShowEvent* event) {
+    refreshNow();
+    QWidget::showEvent(event);
+}
+
+void FindingAuditionPanel::refreshNow() {
+    if (!doc_ || !pending_) return;
+    pending_ = false;
+    timer_->stop();
+    const Composition& now = doc_->comp();
+    std::string hash = shell::songHash(now);
+    auto report = doc_->importReport();
+    if (hash == shownHash_ && report == shownReport_) return;  // e.g. a save: the list, the choice and the pair stay
+    std::optional<analysis::Finding> chosen;
+    if (const int row = selectedFinding(); row >= 0) chosen = findings_[static_cast<std::size_t>(row)];
+    const bool outOfDate = ab_->stale();
+    setSong(now, shell::inspectorFindings(now, report.get()));
+    shownHash_ = std::move(hash);
+    shownReport_ = std::move(report);
+    if (outOfDate) result_->setText(tr("The song changed; audition the finding again."));
+    if (!chosen) return;
+    for (std::size_t i = 0; i < findings_.size(); ++i) {
+        const auto& a = findings_[i];
+        if (a.code == chosen->code && a.location.track == chosen->location.track && a.location.noteIds == chosen->location.noteIds &&
+            a.location.startTick == chosen->location.startTick && a.location.endTick == chosen->location.endTick) {
+            selectFinding(static_cast<int>(i));
+            return;
+        }
+    }
+}
+
 void FindingAuditionPanel::selectFinding(int index) { list_->setCurrentRow(index); }
 
 int FindingAuditionPanel::selectedFinding() const {
@@ -60,6 +117,7 @@ void FindingAuditionPanel::updateButton() { audition_->setEnabled(selectedFindin
 QString FindingAuditionPanel::resultText() const { return result_->text(); }
 
 Status FindingAuditionPanel::auditionSelected() {
+    refreshNow();  // MG-3794: never from an older revision
     const int row = selectedFinding();
     if (row < 0) {
         result_->setText(tr("Choose a finding first."));
@@ -74,9 +132,11 @@ Status FindingAuditionPanel::auditionSelected() {
     const QString idB = QString::fromStdString("finding:B:" + shell::songHash(*plan.repaired));
     ab_->setSideLabels(tr("before repair"), tr("after repair"));
     if (auto st = ab_->load(song_, *plan.repaired, {}, idA, idB); !st.ok()) {
+        pairHash_.clear();
         result_->setText(tr("The audition could not be loaded: %1").arg(QString::fromStdString(st.error().message)));
         return st;
     }
+    pairHash_ = shell::songHash(song_);
     QString text = QString::fromStdString(plan.text);
     // The loop first (it seeks to its lead-in), then the start bar: both sides at the first beat of the finding's bar.
     loopFrom_ = loopTo_ = 0;

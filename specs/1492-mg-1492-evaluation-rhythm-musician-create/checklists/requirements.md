@@ -9,5 +9,5 @@
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Edge cases are identified
-- [x] Scope is clearly bounded (window route is a request)
+- [x] Scope is clearly bounded (window route is out of scope, with a proposed feature)
 - [x] Dependencies and assumptions identified

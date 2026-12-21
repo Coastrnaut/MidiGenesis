@@ -12,6 +12,7 @@
 #include <QVBoxLayout>
 
 #include "document.h"
+#include "midigenesis/workspace/stale_parts.h"
 
 namespace mg::gui {
 
@@ -139,6 +140,8 @@ bool MergeDialog::prepare() {
         for (const auto& l : staged_->leftOut) parts << tr("%1 (%2)").arg(q(l.part), q(l.reason));
         status_->setText(status_->text() + tr(" Left out: %1.").arg(parts.join(QStringLiteral(", "))));
     }
+    if (const auto stale = ws::staleParts(*staged_); !stale.empty())  // MG-3050: a warning; the merge stays possible
+        status_->setText(status_->text() + tr(" Look at these parts again: %1.").arg(q(ws::describeStaleParts(stale))));
     return true;
 }
 

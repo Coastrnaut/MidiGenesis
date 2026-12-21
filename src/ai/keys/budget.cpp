@@ -98,6 +98,17 @@ PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTab
     worst.inputTokens = e.inputTokens;
     worst.outputTokens = e.outputTokens;
     e.cost = estimateCost(worst, prices, model);
+    if (req.cachePrefix && e.cost.known) {
+        // MG-1330: how much is written to or read from the cache is only known afterwards, so the whole input counts at
+        // the dearer of the input and the cache-write price. Without both cache prices the cost is unknown, never lower.
+        TokenUsage read, write;
+        read.cacheReadInputTokens = 1;
+        write.cacheCreationInputTokens = e.inputTokens;
+        write.outputTokens = e.outputTokens;
+        const CostEstimate readCost = estimateCost(read, prices, model), writeCost = estimateCost(write, prices, model);
+        if (!readCost.known) e.cost = readCost;
+        else if (!writeCost.known || writeCost.amount > e.cost.amount) e.cost = writeCost;
+    }
     if (e.cost.known) e.cost.reason = "preflight estimate from user prices and token estimates";
     return e;
 }
@@ -484,7 +495,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         worst.outputTokens = req.maxTokens > 0 ? req.maxTokens : 0;
         a.chargedInput = worst.inputTokens;
         a.chargedOutput = worst.outputTokens;
-        a.cost = estimateCost(worst, prices_, model);
+        a.cost = req.cachePrefix ? preflightEstimate(req, prices_, model).cost : estimateCost(worst, prices_, model);  // MG-1330
         a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
     }
     ledger_.record(std::move(a));

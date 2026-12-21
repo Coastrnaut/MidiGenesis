@@ -14,5 +14,5 @@ plans without the mark keep their bytes.
 }
 ```
 
-The relations report (analysis lane, requested) shows it per seam as `"intended": true|false` with the note that the
+The relations report shows it per seam as `"intended": true|false` with the note that the
 mark describes the plan, not the connection quality.

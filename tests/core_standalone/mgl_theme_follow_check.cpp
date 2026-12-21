@@ -35,6 +35,8 @@ const char* kPopTextSha = "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439
 const char* kPopMidiSha = "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e";
 // Version 2 (MG-894): the section ENERGY velocity factor changed this plan's velocities only (version 1 kept above).
 const char* kPopMidiShaMg894 = "84bda9f423d57abe944cd58cdb4f1a5e768630a2f09f68d17d025002a989d63c";
+// Sound rules 2 (MG-2796): the later statements of HOOK no longer clash with the chorus chords.
+const char* kPopMidiShaMg2796 = "27c798b70bfdd99f7e7c9131bfa73bfc9a9a17097756ed143f789c161f318fa4";
 const char* kHookLine = "TRACK HOOK_LINE { ROLE LEAD; THEME HOOK; SECTIONS CHORUS_A, CHORUS_B, CHORUS_C }";
 
 std::string readFile(const fs::path& p) {
@@ -61,10 +63,12 @@ std::optional<Document> parse(const std::string& text) {
     return *r.document;
 }
 
-std::optional<Composition> build(const std::string& text, std::vector<Diagnostic>* ds = nullptr) {
+std::optional<Composition> build(const std::string& text, std::vector<Diagnostic>* ds = nullptr, int soundRules = 2) {
     auto d = parse(text);
     if (!d) return std::nullopt;
-    auto r = compile(*d);
+    CompileOptions o;
+    o.soundRules = soundRules;
+    auto r = compile(*d, o);
     if (ds) *ds = r.diagnostics;
     if (!r.ok())
         for (const auto& x : r.diagnostics) std::fprintf(stderr, "%s\n", formatDiagnostic(x).c_str());
@@ -135,10 +139,11 @@ MG_TEST_MAIN_ARGS(mgl_theme_follow_check, int argc, char** argv) {
     CHECK(!themeFitsLoop(Rational(6, 1), Rational(4, 1)));
 
     // ---- FR-008 / SC-003: the unfollowed pinned song is byte-identical; baseline fit ----
-    const auto before = build(pop);
+    const auto before = build(pop, nullptr, 1);  // sound rules 1: the pins are from before MG-2796
     CHECK(before.has_value());
     CHECK_MSG(midiSha(*before) == kPopMidiShaMg894, midiSha(*before));
     CHECK(midiSha(*before) != kPopMidiSha);  // version 1 (before MG-894)
+    CHECK_MSG(midiSha(*build(pop)) == kPopMidiShaMg2796, midiSha(*build(pop)));
     const Track* hook0 = track(*before, "HOOK_LINE");
     CHECK(hook0 != nullptr);
     const double fit0 = strongBeatFit(*before, *hook0);

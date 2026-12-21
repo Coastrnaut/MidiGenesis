@@ -1081,6 +1081,11 @@
       "why": "Lab promotion record (research lab record copied as a fixture): sha256 values are provenance of the promoted entries, inputs of the lab checks, not an output pin (lead ruling 252: lab pins are input)"
     },
     {
+      "glob": "tests/cli/studio/branch/studio_branch_stock_check.cpp",
+      "class": "determinism",
+      "why": "MG-2663 (core.r6_studio_branch_stock_hashes): envelope and score hash of main after merge, promote and restore on examples/morning_canon.mgl imported with a fixed clock and seeded ids; the same test proves the CLI and the studio path give equal versions"
+    },
+    {
       "glob": "tests/cli/studio/critique/critique_s5a_check.cpp",
       "class": "input",
       "why": "kRequestSha: a planted stand-in (5f repeated) for a sent request body's hash, input of the critique S5a refusal cases, not a pin"
@@ -1737,6 +1742,20 @@
         "e98fffbb29e9584d569bab03fab89d53a46d4d0c86a0071b9ed9286e5f33a053"
       ],
       "why": "MG-895: studio analyze report bytes (baseline and --all) and legacy midigenesis analyze output, taken from the build before MG-895; must stay byte-exact without --composite"
+    },
+    {
+      "path": "tests/cli/studio/branch/studio_branch_stock_check.cpp",
+      "class": "determinism",
+      "count": 6,
+      "values": [
+        "48403d5afad53b97a2129952951cc1eeb48daf648fc15e4f8c16920bbf9e7d9b",
+        "5fd03eacf5babd9149515a3672cbc26ced82f25218248e09fc00b7d81b4948d7",
+        "7565ec958675b3c5a2276a7900bfa7ca9a0e3b7000721d2a4704c3b881266795",
+        "9953009c098d8a25581ac07fbc0e432c1b1b447f69c5729c8161ab1e37a061cd",
+        "c3840ea4b2d6b3e464bd516571c38e18a82160829c920a3cba5acea673fb3336",
+        "dbfc67d061f18746975e2ceeddc431d0dc5495cb6e627c7ee5c5315764f7c7b4"
+      ],
+      "why": "MG-2663 (core.r6_studio_branch_stock_hashes): envelope and score hash of main after merge, promote and restore on examples/morning_canon.mgl imported with a fixed clock and seeded ids; the same test proves the CLI and the studio path give equal versions"
     },
     {
       "path": "tests/cli/studio/critique/critique_s5a_check.cpp",

@@ -24,6 +24,8 @@ struct StudioProviderPrefs {
     QString priceModel;                    // model id the price row applies to ("" = none)
     std::optional<double> inputPerMTok;    // per million tokens; unset = unknown
     std::optional<double> outputPerMTok;
+    std::optional<double> cacheWritePerMTok;  // MG-1330: needed only with prompt caching; unset = unknown, never 0
+    std::optional<double> cacheReadPerMTok;
     QString currency = "USD";              // label only, 1..8 characters A-Z
     int budgetMaxRequests = 0;             // 0 = unlimited, 0..10000
     qint64 budgetMaxTotalTokens = 0;       // 0 = unlimited, 0..1e9

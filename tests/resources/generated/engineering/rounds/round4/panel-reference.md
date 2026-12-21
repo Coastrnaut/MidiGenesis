@@ -23,7 +23,7 @@ Every panel has one anchor group in the Panels tab.
 | Group | Purpose | Panels |
 |---|---|---|
 | Create and AI composer | Brief, plan, run and advanced creation tools. | [MGL plan](#ref-dock-dockmgl), [Generators](#ref-dock-dockgenerators), [AI composer](#ref-dock-dockcomposer), [Composer session](#ref-tab-dockcomposer-session), [Compose with AI steps](#ref-tab-dockcomposer-ai-song), [Brief](#ref-tab-dockcomposer-brief), [Templates](#ref-tab-dockcomposer-templates), [Prompt history](#ref-tab-dockcomposer-history), [Plan card](#ref-tab-dockcomposer-plan-card), [Plan editor](#ref-tab-dockcomposer-plan-editor), [Region instructions](#ref-tab-dockcomposer-regions), [Inline correction](#ref-tab-dockcomposer-correction), [Run policy](#ref-tab-dockcomposer-run-policy), [Run controls](#ref-tab-dockcomposer-run-controls), [Next step](#ref-tab-dockcomposer-next-step), [Offline fallback](#ref-tab-dockcomposer-offline-fallback), [AI verbs](#ref-tab-dockcomposer-ai-verbs), [Kept candidates](#ref-tab-dockcomposer-kept-candidates), [Song factory](#ref-tab-dockcomposer-song-factory) |
-| Edit | Note, chord and track editing panels. | [Tracks](#ref-dock-docktracks), [Chords](#ref-dock-dockchords), [Context inspector](#ref-dock-dockinspector), [Region locks](#ref-panel-regionlockpanel) |
+| Edit | Note, chord and track editing panels. | [Tracks](#ref-dock-docktracks), [Chords](#ref-dock-dockchords), [Context inspector](#ref-dock-dockinspector), [Finding audition](#ref-dock-dockfindingaudition), [Region locks](#ref-panel-regionlockpanel) |
 | Arrange and sound | Sections, tracks, lanes, instruments and mixing. | [Sound (instrument preview)](#ref-dock-instrumentpreviewdock), [Instrument browser](#ref-dock-instrumentbrowserdock), [Track mixer](#ref-dock-trackmixerdock), [Energy curve](#ref-dock-dockenergycurve), [Harmony lane](#ref-dock-dockharmonylane), [Motif lane](#ref-dock-dockmotiflane), [Album](#ref-dock-dockalbum), [Section inspector](#ref-dock-docksectionedit), [Track manager](#ref-dock-docktrackmanager), [Arrangement templates](#ref-panel-arrangementtemplatepanel) |
 | Review and compare | Proposals, candidates, quality and alternatives. | [Quality](#ref-dock-dockquality), [Alternatives (Variations)](#ref-dock-dockvariations), [Evaluation](#ref-dock-dockevaluation), [Compare candidates](#ref-dock-dockcompare), [Composer workbench](#ref-tab-dockcomposer-workbench), [Approvals](#ref-tab-dockcomposer-approvals), [Proposal details](#ref-tab-dockcomposer-proposal), [Variant generation](#ref-tab-dockcomposer-variants), [Candidates](#ref-tab-dockcompare-browser), [Differences](#ref-tab-dockcompare-diff), [Side by side](#ref-tab-dockcompare-side-by-side), [A/B listening](#ref-tab-dockcompare-ab), [Metric comparison](#ref-tab-dockcompare-metrics), [Candidate notes](#ref-tab-dockcompare-notes), [Preferences](#ref-tab-dockcompare-preferences), [Revision requests](#ref-tab-dockcompare-revision), [Ranking](#ref-tab-dockcompare-ranking), [Timeline comparison](#ref-panel-timelinecomparepanel) |
 | AI roles | What each AI role is doing and did. | [Roles](#ref-dock-dockroles), [Role catalogue](#ref-tab-dockroles-catalog), [Task cards](#ref-tab-dockroles-cards), [Progress map](#ref-tab-dockroles-progress), [Filters](#ref-tab-dockroles-filters), [Role settings](#ref-tab-dockroles-settings), [Review coverage](#ref-tab-dockroles-coverage), [Queue](#ref-tab-dockroles-queue), [Findings](#ref-tab-dockroles-findings), [Hand-offs](#ref-tab-dockroles-handoffs), [Conflicts](#ref-tab-dockroles-conflicts), [Results](#ref-tab-dockroles-results), [Stage history](#ref-tab-dockroles-stages), [Album loop](#ref-tab-dockroles-album-loop), [AI work overlay](#ref-panel-agentoverlaypanel) |
@@ -70,6 +70,19 @@ Every panel has one anchor group in the Panels tab.
 - **Keys:** Alt+F, R
 - **Help line:** Pick the backup folder to restore from.
 - **Today:** File > Restore Backup
+- **Moved by:** MG-586
+
+<a id="ref-dialog-importpreviewdialog"></a>
+### Import preview
+
+- **Id:** `dialog:ImportPreviewDialog` (window or dialog)
+- **What it does:** See the role of each part and choose the lead before the import.
+- **When you need it:** Sometimes; task: song; for composer, new user
+- **On the Studio tab:** The start screen; region: open
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+F, P
+- **Help line:** Check what each part is and choose the lead. Nothing changes until you accept.
+- **Today:** File > Import MIDI...
 - **Moved by:** MG-586
 
 <a id="ref-dialog-qfiledialog-import-midi"></a>
@@ -1786,6 +1799,19 @@ Every panel has one anchor group in the Panels tab.
 - **Help line:** Browse the composition strategies, preview one on a track and apply it as one change.
 - **Today:** Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror (MG-597)
 - **Moved by:** MG-597
+
+<a id="ref-dock-dockfindingaudition"></a>
+### Finding audition
+
+- **Id:** `dock:dockFindingAudition` (panel (dock))
+- **What it does:** The findings of the song shown now, each heard before and after its repair at its place.
+- **When you need it:** Sometimes; task: edit; for composer, reviewer
+- **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group Edit
+- **In the Panels tab:** Group Edit
+- **Keys:** Ctrl+Alt+F
+- **Help line:** Choose a finding, such as a note that never ends, and hear its place before and after the repair. The song is not changed.
+- **Today:** Panels tab > Edit (Ctrl+Tab); View > Panels mirror and Ctrl+Alt+F; no page shows it by default (MG-3794)
+- **Moved by:** MG-596
 
 <a id="ref-dock-dockroles"></a>
 ### Roles

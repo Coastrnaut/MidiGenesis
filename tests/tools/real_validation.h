@@ -16,6 +16,7 @@
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/full_song_workflow.h"
 
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
@@ -65,6 +66,13 @@ std::vector<std::string> recordedRequests();
 // MG-3518: the offered tool names of each recorded request (comma separated, offer order; empty without tools), kept
 // apart from recordedRequests so the recorded request strings are unchanged. Tests only.
 std::vector<std::string> recordedToolNames();
+// MG-1144 (tests only): the window_check_draft tool of one window as the T arm offers it (`metric` = --check-draft-metric
+// yes), called once on `draft`: its description, input schema (JSON text) and output (JSON text).
+struct CheckDraftProbe {
+    std::string description, schema, output;
+};
+CheckDraftProbe windowCheckDraftProbe(const mg::Composition& base, const mg::orch::StudyWindow& w, const mg::orch::IngestScope& scope, bool metric,
+                                      const std::string& draft);
 // MG-1080: one request (system, user text, one tool result) through a fresh Claude wire guard over a mock adapter that
 // echoes the given values back (a failure message when failureMessage is not empty, else the reply text) with the given
 // request id and stop reason. Mock runs only (--mock yes, temporary --spend-file, --out); returns the result code

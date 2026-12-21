@@ -3704,9 +3704,10 @@ constexpr int kScoreSectionsBehaviourVersion = 1;
 constexpr int kScoreNotesBehaviourVersion = 1;
 constexpr int kScoreHarmonyBehaviourVersion = 1;
 constexpr int kScoreMotifsBehaviourVersion = 1;
-constexpr int kWindowCheckDraftBehaviourVersion = 1;
+constexpr int kWindowCheckDraftBehaviourVersion = 3;  // MG-1144: issue lines in the shared sorted order; MG-3820: with positions
+// MG-1144 (FR-008): `metric` false = window_check_draft without its metric part (`--check-draft-metric no`).
 std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::shared_ptr<const Composition> base, const orch::StudyWindow& w,
-                                        const orch::IngestScope& scope) {
+                                        const orch::IngestScope& scope, bool metric = true) {
     std::vector<ai::ClientTool> tools;
     tools.push_back({{"score_summary",
                       "Summarize the current song version this window is written against: key, tempo, meter, bars, sections and per "
@@ -3855,28 +3856,31 @@ std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::
                                  return ai::ToolOutcome{!out->isError, out->text.empty() ? out->structured.dump() : out->text};
                              }});
     }
+    const std::string checkText = "Check a draft answer for this window before giving it: runs the same validation the workflow applies to the final "
+                                  "answer (schema, track, tick range, pitch, velocity, duration, scope)";
     tools.push_back({{"window_check_draft",
-                      "Check a draft answer for this window before giving it: runs the same validation the workflow applies to the final "
-                      "answer (schema, track, tick range, pitch, velocity, duration, scope) and, when the draft is accepted, measures one "
-                      "metric family on the song with the draft added, next to the song without it (read only; nothing is stored).",
-                      strictObject({{"draft", typed("string", "the complete mg.role.result/1 JSON document as text")},
-                                    {"family", typed("string", "metric family to measure, e.g. pitch, rhythm, harmony, melody, groove")}}),
+                      metric ? checkText + " and, when the draft is accepted, measures one metric family on the song with the draft added, "
+                                           "next to the song without it (read only; nothing is stored)."
+                             : checkText + " (read only; nothing is stored).",
+                      metric ? strictObject({{"draft", typed("string", "the complete mg.role.result/1 JSON document as text")},
+                                             {"family", typed("string", "metric family to measure, e.g. pitch, rhythm, harmony, melody, groove")}})
+                             : strictObject({{"draft", typed("string", "the complete mg.role.result/1 JSON document as text")}}),
                       true},
-                     [base, scope](const Json& in) {
+                     [base, scope, metric](const Json& in) {
                          auto parsed = Json::parse(in["draft"].asString());
                          Json j = Json::object();
                          if (!parsed.ok()) {
                              j["accepted"] = false;
-                             j["issues"] = Json(JsonArray{Json("ingest.json: the draft is not valid JSON")});
+                             j["issues"] = Json(JsonArray{Json(orch::formatUnparsableDraftLine())});  // MG-1144 D1
                              return toolJson(j);
                          }
                          const orch::IngestResult r = orch::ingestRoleResultJson(*base, scope, parsed.value());
                          j["accepted"] = r.ok();
                          j["outcome"] = std::string(orch::ingestOutcomeName(r.outcome));
                          Json is = Json::array();
-                         for (std::size_t i = 0; i < r.issues.size() && i < 20; ++i)
-                             is.push(Json(r.issues[i].code + " " + r.issues[i].path + ": " + r.issues[i].message));
+                         for (const auto& line : orch::formatIssueLinesWithPositions(*base, parsed.value(), r.issues)) is.push(Json(line));
                          j["issues"] = is;
+                         if (!metric) return toolJson(j);  // MG-1144: accepted, outcome and issues only
                          j["notes_added"] = static_cast<std::int64_t>(r.patch.add.size());
                          if (r.candidate) {
                              const std::string family = in["family"].asString();
@@ -4674,10 +4678,15 @@ struct FullsongOptions {
     bool study = false;  // MG-1133: all four brief options given
     int killSend = 0, killMs = 0;  // MG-1134 FR-008a
     QString pauseFile;             // MG-1134 FR-015
+    std::string issueTextPin;      // MG-1144 FR-004: --issue-text-sha256 (empty = not pinned)
+    bool checkDraftMetric = true;  // MG-1144 FR-008: --check-draft-metric
+    bool fsd = false;              // MG-1144 FR-010: study mode (plan_feedback or a new option given)
 };
 const std::set<std::string>& fullsongMockScripts() {
     static const std::set<std::string> k = {"ok", "local_fail", "gen_f16", "gen_f16_fail_window", "window_ok", "window_repair", "window_tools", "window_loop",
-                                            "window_uncertain", "comparison_planted"};
+                                            "window_uncertain", "comparison_planted",
+                                            "fsd_invalid_then_valid", "fsd_25_issues", "fsd_all_invalid",  // MG-1144
+                                            "fsd_check_tool"};  // MG-3820
     return k;
 }
 std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string& provider) {
@@ -4687,10 +4696,33 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
         std::fprintf(stderr, "usage: %s; nothing was done\n", m.c_str());
         return std::nullopt;
     };
+    // MG-1144 (FR-007, FR-004, FR-008): the three strict FS-D options, checked first (contracts/cli-fullsong-fsd.md).
     o.variantName = a.get("variant", "plan_only").toStdString();
     if (o.variantName == "tool_use") o.variant = orch::WorkflowVariant::ToolUse;
     else if (o.variantName == "offline") o.variant = orch::WorkflowVariant::Offline;
-    else if (o.variantName != "plan_only") return usage("--variant plan_only|tool_use|offline (got '" + o.variantName + "')");
+    else if (o.variantName == "plan_feedback") o.variant = orch::WorkflowVariant::PlanFeedback;
+    else if (o.variantName != "plan_only") {
+        std::fprintf(stderr, "fullsong: --variant must be one of plan_only, plan_feedback, tool_use, offline\n");
+        return std::nullopt;
+    }
+    if (a.v.count("issue-text-sha256")) {
+        o.issueTextPin = a.get("issue-text-sha256").toStdString();
+        bool hex = o.issueTextPin.size() == 64;
+        for (const char c : o.issueTextPin) hex = hex && ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
+        if (!hex) {
+            std::fprintf(stderr, "fullsong: --issue-text-sha256 must be 64 lower-case hex digits\n");
+            return std::nullopt;
+        }
+    }
+    if (a.v.count("check-draft-metric")) {
+        const QString m = a.get("check-draft-metric");
+        if (m != "yes" && m != "no") {
+            std::fprintf(stderr, "fullsong: --check-draft-metric must be yes or no\n");
+            return std::nullopt;
+        }
+        o.checkDraftMetric = m == "yes";
+    }
+    o.fsd = o.variant == orch::WorkflowVariant::PlanFeedback || a.v.count("issue-text-sha256") || a.v.count("check-draft-metric");
     const auto range = [&](const char* name, int def, int lo, int hi, int& into) {
         const auto v = strictRange(a, name, def, lo, hi);
         if (!v) return false;
@@ -4732,7 +4764,9 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
             return usage("--song-cap-usd applies to a Claude run of plan_only or tool_use only");
     }
     // MG-1133 FR-005: the per-attempt request bound of the T arm (GEN or not).
-    if (a.v.count("tool-turns") && o.variant != orch::WorkflowVariant::ToolUse) return usage("--tool-turns N needs --variant tool_use");
+    // MG-1144 FR-006: the same bound N per P+ attempt.
+    if (a.v.count("tool-turns") && o.variant != orch::WorkflowVariant::ToolUse && o.variant != orch::WorkflowVariant::PlanFeedback)
+        return usage("--tool-turns N needs --variant tool_use");
     const auto turns = strictRange(a, "tool-turns", ai::kGenTurnBoundDefault, 1, 32);
     if (!turns) return std::nullopt;
     o.toolTurns = static_cast<int>(*turns);
@@ -4873,6 +4907,51 @@ Json studyBriefRecord(const StudyBrief& b) {
     return j;
 }
 
+// MG-3820: the hash of the issue text in use, beside the hash of the text without positions. Runs whose first hash differs
+// told the model different text and are never pooled.
+Json issueTextRecord() {
+    Json f = Json::object();
+    f["issue_text_sha256"] = orch::issueTextWithPositionsSha256();
+    f["issue_text_without_positions_sha256"] = orch::issueTextFormatSha256();
+    return f;
+}
+
+// MG-1144 (contracts/result-fsd.md): the fsd block of result.json, study mode only. Validator lines, codes, counts,
+// hashes and the quoted constants only (FR-013).
+Json fsdRecord(const FullsongOptions& fo, const orch::FullSongReport* rep) {
+    Json f = issueTextRecord();
+    f["issue_text_pinned"] = fo.issueTextPin.empty() ? Json() : Json(fo.issueTextPin);
+    f["check_draft_metric"] = fo.checkDraftMetric ? "yes" : "no";
+    Json c = Json::object();
+    c["shared_check_sentence"] = kFullsongCheckShared;
+    c["t_only_sentence"] = kFullsongCheckToolsOnly;
+    c["plan_feedback_sentence"] = orch::kPlanFeedbackSentence;
+    f["constants"] = c;
+    Json ws = Json::array();
+    if (rep)
+        for (const auto& w : rep->fsdWindows) {
+            Json j = Json::object();
+            j["key"] = w.key;
+            j["native"] = w.native;
+            j["drafts"] = w.drafts;
+            j["validation_calls"] = w.validationCalls;
+            j["issues_total"] = static_cast<std::int64_t>(w.issuesTotal);
+            Json checks = Json::array();
+            for (const auto& check : w.checks) {
+                Json x = Json::object();
+                x["outcome"] = check.outcome;
+                Json is = Json::array();
+                for (const auto& line : check.lines) is.push(Json(line));
+                x["issues"] = is;
+                checks.push(x);
+            }
+            j["checks"] = checks;
+            ws.push(j);
+        }
+    f["windows"] = ws;
+    return f;
+}
+
 Json formRecord(const Composition& song, std::size_t windows) {
     int bars = 0;
     for (const auto& x : song.sections) bars = std::max(bars, x.startBar + x.bars);
@@ -4923,7 +5002,7 @@ ai::StructuredRequest fullsongFirstRequest(const Composition& reference, const C
         } else {
             tools = orch::critiqueClientTools(orch::CritiqueToolContext{score.get(), nullptr});
             if (o.richTools) {
-                auto more = windowTools(registry, score, w, scope);
+                auto more = windowTools(registry, score, w, scope, o.checkDraftMetric);
                 tools.insert(tools.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
             }
         }
@@ -4991,6 +5070,12 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
             {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))}};
     // MG-3518: a comparison run adds its flag at the end (a run without it keeps the settings it had).
     if (fo.comparison) v.push_back({"comparison", Json("yes")});
+    if (fo.fsd) {  // MG-1144: a study-mode run adds its FS-D options at the end (a run without them keeps its settings)
+        v.push_back({"issue_text_sha256", fo.issueTextPin.empty() ? Json() : Json(fo.issueTextPin)});
+        v.push_back({"check_draft_metric", flag(fo.checkDraftMetric)});
+    }
+    // MG-3820: a run that sends issue text resumes only on a build with the same text
+    if (fo.fsd || fo.richTools) v.push_back({"issue_text_in_use_sha256", Json(orch::issueTextWithPositionsSha256())});
     return v;
 }
 constexpr const char* kCheckpointSchema = "mg.fullsong_checkpoint/1";
@@ -5327,6 +5412,12 @@ int cmdFullSong(const Args& a) {
     const auto parsed = fullsongOptions(a, provider);  // MG-1127: strict, before anything is built or written
     if (!parsed) return 2;
     const FullsongOptions& fo = *parsed;
+    // MG-1144 FR-004: a pinned issue-text format hash that differs from this build's refuses the run before anything else.
+    if (!fo.issueTextPin.empty() && fo.issueTextPin != orch::issueTextWithPositionsSha256()) {
+        std::fprintf(stderr, "fullsong: issue-text format hash mismatch (build %s, pinned %s)\n", orch::issueTextWithPositionsSha256().c_str(),
+                     fo.issueTextPin.c_str());
+        return 7;
+    }
     std::optional<StudyBrief> study;  // MG-1133: before the output folder or anything else is written
     if (fo.study) {
         study = loadStudyBrief(fo);
@@ -5392,7 +5483,9 @@ int cmdFullSong(const Args& a) {
         const bool toolUse = variant == orch::WorkflowVariant::ToolUse;
         // MG-1216: on the CLI backend each request (plan_only) or tool loop (tool_use) is one CLI process of max_turns turns.
         // MG-1133: the API default per T attempt is --tool-turns (iterationBound); --loop-turn-budget or the CLI sets the loop budget.
-        const int processes = (1 + repairs) * (1 + critique);
+        // MG-1144: a plan_feedback attempt sends up to the same bound of single requests (each its own process on the CLI).
+        const bool planFeedback = variant == orch::WorkflowVariant::PlanFeedback;
+        const int processes = (1 + repairs) * (1 + critique) * (planFeedback ? iterationBound : 1);
         const int loopBudget = std::clamp(g_loopBudget.value_or(g_cli && gen ? gen->caps.turnBound : iterationBound), 1, 32);
         const int maxTurns = toolUse ? loopBudget : 1;
         const int requests = processes * (toolUse ? (g_loopBudget || g_cli ? loopBudget : iterationBound) : 1);
@@ -5448,7 +5541,7 @@ int cmdFullSong(const Args& a) {
         j["max_tokens"] = maxTokens;
         j["repairs"] = repairs;
         j["critique"] = critique;
-        j["iteration_bound"] = toolUse ? iterationBound : 1;
+        j["iteration_bound"] = toolUse || planFeedback ? iterationBound : 1;
         j["song_cap_usd"] = fo.songCapMicros ? Json(static_cast<double>(*fo.songCapMicros) / 1e6) : Json();
         if (study) {  // MG-1133 FR-007
             j["brief"] = studyBriefRecord(*study);
@@ -5621,7 +5714,8 @@ int cmdFullSong(const Args& a) {
     o.maxRepairs = fo.repairs;
     o.critiqueRounds = fo.critique;
     if (study) o.request = study->request;  // MG-1133 FR-003: the workflow composes the brief's song
-    if (variant == orch::WorkflowVariant::ToolUse) o.toolLoop.maxIterations = fo.toolTurns;  // MG-1133 FR-005
+    if (variant == orch::WorkflowVariant::ToolUse || variant == orch::WorkflowVariant::PlanFeedback)
+        o.toolLoop.maxIterations = fo.toolTurns;  // MG-1133 FR-005; MG-1144 FR-006: the same N per P+ attempt
     o.maxOutputTokens = cb.maxTokens;
     o.inputTokenEstimate = 4000;
     if (selection == "first-window-per-track") o.providerWindows = [](const orch::StudyWindow& w) { return w.section == 0 && w.index == 0; };
@@ -5632,8 +5726,8 @@ int cmdFullSong(const Args& a) {
         o.providerWindows = [keys](const orch::StudyWindow& w) { return keys->count(w.key) > 0; };
     }
     if (richTools || gen)
-        o.extraWindowTools = [](const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
-            return windowTools(registry, std::make_shared<const Composition>(b.envelope.score), w, scope);
+        o.extraWindowTools = [metric = fo.checkDraftMetric](const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
+            return windowTools(registry, std::make_shared<const Composition>(b.envelope.score), w, scope, metric);
         };
     // MG-1147 (G7): receipts of the GEN route (run folder, per-window call counts in window order).
     struct GenRouteReceipts {
@@ -5842,7 +5936,8 @@ int cmdFullSong(const Args& a) {
     } else if (richTools) {
         Json names = Json::array();
         for (const char* n : {"evaluate_metrics", "evaluate_diagnose", "evaluate_compare"}) names.push(Json(n));
-        for (const auto& t : windowTools(registry, std::make_shared<const Composition>(reference), windows.front(), orch::windowScope(reference, windows.front())))
+        for (const auto& t : windowTools(registry, std::make_shared<const Composition>(reference), windows.front(), orch::windowScope(reference, windows.front()),
+                                         fo.checkDraftMetric))
             names.push(Json(t.definition.name));
         out["offered_tools"] = names;
     }
@@ -5917,6 +6012,8 @@ int cmdFullSong(const Args& a) {
     }
     out["form"] = formRecord(reference, windows.size());
     if (variant == orch::WorkflowVariant::ToolUse) out["tool_turns"] = fo.toolTurns;
+    if (fo.fsd) out["fsd"] = fsdRecord(fo, r.ok() ? &r.value() : nullptr);  // MG-1144 FR-010 (study mode only)
+    else if (fo.richTools) out["issue_text"] = issueTextRecord();  // MG-3820: window_check_draft sends issue text too
     out["final_turn_without_tools"] = false;
     out["mock"] = mock;
     out["song_cap_usd"] = fo.songCapMicros ? Json(static_cast<double>(*fo.songCapMicros) / 1e6) : Json();
@@ -5987,7 +6084,7 @@ public:
         out.isMock = true;
         out.model = r.model;
         out.requestId = "mock-" + std::to_string(s_->calls.load());
-        if (s_->script.rfind("window_", 0) == 0) return windowAnswer(r, std::move(out));  // MG-1127
+        if (s_->script.rfind("window_", 0) == 0 || s_->script.rfind("fsd_", 0) == 0) return windowAnswer(r, std::move(out));  // MG-1127, MG-1144
         if (s_->script == "local_fail" && kind_ != ai::ProviderKind::Claude) {  // MG-1078 T030: the local provider fails
             out.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "scripted local failure (mock)", 500);
             return out;
@@ -6121,7 +6218,32 @@ private:
         if (s_->reference && task.isObject())
             for (const auto& w : orch::studyWindows(*s_->reference))
                 if (w.key == task["task"].asString()) {
-                    out.text = orch::roleResultDocument("scripted mock window", {}, orch::windowPatch(*s_->reference, w)).dump();
+                    orch::NotePatch patch = orch::windowPatch(*s_->reference, w);
+                    // MG-1144: the fsd_* scripts answer the first draft of a window (first attempt, first request) with planted
+                    // issues and later drafts validly; fsd_all_invalid plants them in every draft. fsd_invalid_then_valid
+                    // plants an unknown track before an out-of-range pitch (validator order differs from the sorted order);
+                    // fsd_25_issues plants 25 out-of-range pitches. MG-3820: fsd_check_tool is fsd_invalid_then_valid, but
+                    // where window_check_draft is offered the first draft goes to that tool instead of being the answer.
+                    const bool firstDraft = !task.contains("repair") && r.turns.size() == 1;
+                    if (s_->script.rfind("fsd_", 0) == 0 && (firstDraft || s_->script == "fsd_all_invalid")) {
+                        const Tick at = s_->reference->timeMap.barToTick(w.fromBar - 1);
+                        if (s_->script == "fsd_25_issues") {
+                            for (int i = 0; i < 25; ++i) patch.add.push_back({w.track, 200, at + i, 60, 90});
+                        } else {
+                            patch.add.push_back({"no_such_track", 60, at, 60, 90});
+                            patch.add.push_back({w.track, 200, at, 60, 90});
+                        }
+                    }
+                    out.text = orch::roleResultDocument("scripted mock window", {}, patch).dump();
+                    const bool checkOffered = std::any_of(r.tools.begin(), r.tools.end(), [](const auto& t) { return t.name == "window_check_draft"; });
+                    if (s_->script == "fsd_check_tool" && firstDraft && checkOffered) {
+                        Json input = Json::object();
+                        input["draft"] = out.text;
+                        out.text.clear();
+                        out.toolCalls = {ai::ToolCall{"call-" + std::to_string(s_->calls.load()), "window_check_draft", input}};
+                        out.stopReason = ai::StopReason::ToolUse;
+                        out.stopReasonRaw = "tool_use";
+                    }
                     return out;
                 }
         out.text = R"({"commentary":"scripted mock, not a window request"})";
@@ -9353,9 +9475,10 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
         // MG-1127: no key-file on fullsong (FR-002); song-cap-usd (FR-004). MG-1215..1217: the CLI backend options. MG-3518: comparison.
-        {"fullsong", {"attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "checkpoint", "comparison", "cli-bridge-args", "cli-bridge-program",
+        // MG-1144: check-draft-metric, issue-text-sha256.
+        {"fullsong", {"attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "check-draft-metric", "checkpoint", "comparison", "cli-bridge-args", "cli-bridge-program",
                       "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "critique", "effort",
-                      "guard-families", "guard-families-sha256", "kill-ms", "kill-send", "loop-turn-budget", "max-tokens", "mock-fail-window", "mock-script", "no-think",
+                      "guard-families", "guard-families-sha256", "issue-text-sha256", "kill-ms", "kill-send", "loop-turn-budget", "max-tokens", "mock-fail-window", "mock-script", "no-think",
                       "pause-file", "repairs",
                       "request-bytes", "rich-tools", "seed", "song-cap-usd", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns",
                       "usage-file", "usage-start", "windows", "work", "workers"}},
@@ -9615,6 +9738,21 @@ std::vector<std::string> recordedRequests() {
 std::vector<std::string> recordedToolNames() {
     std::lock_guard<std::mutex> lk(g_recorder.m);
     return g_recorder.toolNames;
+}
+CheckDraftProbe windowCheckDraftProbe(const mg::Composition& base, const mg::orch::StudyWindow& w, const mg::orch::IngestScope& scope, bool metric,
+                                      const std::string& draft) {
+    static const mcp::ToolRegistry registry = mcp::inAppRegistry();
+    CheckDraftProbe p;
+    for (auto& t : windowTools(registry, std::make_shared<const Composition>(base), w, scope, metric))
+        if (t.definition.name == "window_check_draft") {
+            p.description = t.definition.description;
+            p.schema = t.definition.inputSchema.dump();
+            Json in = Json::object();
+            in["draft"] = draft;
+            if (metric) in["family"] = std::string("pitch");
+            p.output = t.handler(in).content;
+        }
+    return p;
 }
 std::string wireSendEcho(const QStringList& options, const std::string& system, const std::string& user, const std::string& toolResult,
                          const WireEcho& echo) {

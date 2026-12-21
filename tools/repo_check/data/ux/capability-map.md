@@ -622,10 +622,6 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `agentFindingsCaveats` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 metric caveats or the stated-finding label of the current finding |
 | `agentFindingsText` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 all findings as text |
 | `agentFindingsStatus` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 status |
-| `findingAuditionPanel` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 Finding audition panel; not docked yet |
-| `findingAuditionList` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 the located findings of the song; not docked yet |
-| `findingAuditionButton` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 loads the song before and after the repair into the A/B audition; never changes the song; not docked yet |
-| `findingAuditionResult` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 what is loaded, or why the repair was refused; not docked yet |
 | `agentHandoffPanel` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 Agent hand-off panel (read only) |
 | `agentHandoffTable` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 tasks with input version, outputs and stale words |
 | `agentHandoffDetail` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 selected task: inputs, hand-offs, outputs, edges and traces |
@@ -789,6 +785,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `contextActionEditKind` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 typed edit kind (revise offline) |
 | `contextActionAmount` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 typed edit amount |
 | `contextActionWords` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 what the person wants, in words |
+| `contextActionDensity` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-2582 steering: sparser, same or denser than the notes there now |
+| `contextActionRegister` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-2582 steering: lower, same or higher register |
+| `contextActionContour` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-2582 steering: same, rising, falling or arch contour |
 | `contextActionRoute` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 offline engine or connected model (unavailable without a provider) |
 | `contextActionPreview` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 read-only preview text: counts, locked tracks, route, engine |
 | `contextActionRefresh` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 preview again |
@@ -888,6 +887,13 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `providerStreaming` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerStudio` | control | Provider studio dock content | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 2 |  |
 | `providerStudioInspectPayload` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-487: off by default |
+| `studioCacheWritePrice` | control | Provider studio dock: cost, cache-write price | Global | Both | Header provider status > Provider studio | 3 | MG-1330: price per million tokens written to the provider cache |
+| `studioCacheReadPrice` | control | Provider studio dock: cost, cache-read price | Global | Both | Header provider status > Provider studio | 3 | MG-1330: price per million tokens read from the provider cache |
+| `studioSendReport` | control | Provider studio dock: outbound content, what was replaced, cut and sent | Global | Both | Header provider status > Provider studio | 3 | For each route; shown before a send |
+| `studioBatchOptIn` | control | Provider studio dock: Offer the batch route | Global | Both | Header provider status > Provider studio | 3 | Off by default; the batch route is never used without it |
+| `studioBatchOffer` | control | Provider studio dock: Show the batch offer | Global | Both | Header provider status > Provider studio | 3 | Shows the offer only; nothing is sent |
+| `studioBatchNote` | control | Provider studio dock: batch route note | Global | Both | Header provider status > Provider studio | 3 | Text only |
+| `providerCachePrompts` | control | Provider panel: prompt caching | Global | Both | View menu > Provider | 3 | MG-1330: the provider may reuse a repeated prompt start |
 | `studioClaudeKeys` | control | Provider studio dock: Claude keys... button | Global | Both | Header provider status > Provider studio > Claude keys... | 2 | Opens the Claude keys panel; sends nothing (MG-872) |
 | `keysPanel` | control | Claude keys panel | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: labels, caps and spend only; key text never shown |
 | `keysTable` | control | Claude keys panel: key list | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: label, active (by text), spent, remaining, cap, state |
@@ -1419,6 +1425,11 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `closeRecoveryCopyButton` | control | Save a recovery copy... button of the failed-save close prompt | Global | Both | Shown in the failed-save close prompt | 0 | RP-178 F2-01: same as Edit > Save Recovery Copy...; the prompt is shown again afterwards |
 | `closeDiscardButton` | control | Close anyway (discard) button of the failed-save close prompt | Global | Both | Shown in the failed-save close prompt | 0 | RP-178 F2-01: the only answer that closes while saving fails |
 | `newSongInWorkspaceBox` | control | Message box of File > New in a song workspace | Global | Both | Shown by File > New (Ctrl+N) when a song workspace is open | 1 | RP-178 F7-03: New song... / Empty this song / Cancel; nothing changes without an answer |
+| `importPreviewDialog` | control | Import preview dialog of File > Import MIDI | Global | Both | Shown by File > Import MIDI after the file is read | 1 | MG-2995: lists the parts and their roles; nothing changes before Import |
+| `importPreviewTable` | control | Import preview dialog | Global | Both | File > Import MIDI (table) | 1 | MG-2995: track, name, notes and role of each part |
+| `importPreviewLead` | control | Import preview dialog | Global | Both | File > Import MIDI > Lead track | 1 | MG-2995: choose the lead part; the shown roles follow |
+| `importPreviewSuggestion` | control | Import preview dialog | Global | Both | File > Import MIDI (hint line) | 1 | MG-2995: suggests a lead when the file marks none |
+| `importPreviewImport` | control | Import button of the import preview dialog | Global | Both | File > Import MIDI > Import | 1 | MG-2995: opens the song with the shown roles |
 | `importUnsavedBox` | control | Message box of File > Import MIDI when the song has unsaved changes | Global | Both | Shown by File > Import MIDI on an unsaved legacy song | 1 | MG-1075: Save / Discard / Cancel; nothing changes without an answer |
 | `newSongUnsavedBox` | control | Message box of File > New when the song has unsaved changes | Global | Both | Shown by File > New on an unsaved song outside a song workspace | 1 | MG-1672: Save / Discard / Cancel; Save default, Escape cancels; nothing changes without an answer |
 | `importDamagedBox` | control | Message box of File > Import MIDI when the file is damaged | Global | Both | Shown by File > Import MIDI on a damaged file with readable notes | 1 | MG-1604: lists the losses; Open what can be read / Cancel (default); nothing changes without an answer |
@@ -1690,6 +1701,12 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `albumPanel` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 2 | MG-1414 the album panel over the studio album commands |
 | `albumTrackList` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 2 | MG-1414 the album's tracks in order with key, tempo and whether each has music |
 | `albumTitle` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 album title for Create |
+| `actionShowFindingAudition` | action | View > Panels > Finding audition (Studio 2.0 shell) | Edit | Both | Ctrl+Alt+F; View menu > Panels | 1 | MG-3794: shows, raises and focuses `dockFindingAudition` |
+| `dockFindingAudition` | dock | Studio 2.0 shell, right (Edit, Professional level) | Edit | Professional | View menu > Panels > Finding audition (Ctrl+Alt+F); level switch | 1 | MG-3794 hosts `findingAuditionPanel` |
+| `findingAuditionPanel` | control | Studio 2.0 shell, Finding audition dock (MG-3794) | Edit | Both | View menu > Panels > Finding audition (Ctrl+Alt+F) | 1 | MG-3779 a finding heard before and after its repair |
+| `findingAuditionList` | control | Studio 2.0 shell, Finding audition dock (MG-3794) | Edit | Both | View menu > Panels > Finding audition (Ctrl+Alt+F) | 1 | MG-3779 the findings of the song shown now |
+| `findingAuditionButton` | control | Studio 2.0 shell, Finding audition dock (MG-3794) | Edit | Both | View menu > Panels > Finding audition (Ctrl+Alt+F) | 1 | MG-3779 loads the song and its repaired copy at the bars of the finding |
+| `findingAuditionResult` | control | Studio 2.0 shell, Finding audition dock (MG-3794) | Edit | Both | View menu > Panels > Finding audition (Ctrl+Alt+F) | 1 | MG-3779 what is loaded, or why nothing was |
 | `albumKeys` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 album keys for Create |
 | `albumTrackMgl` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 MGL plan of the track to add |
 | `albumTrackId` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 id of the track to add |

@@ -15,6 +15,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/workspace/album_record.h"
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/commands.h"
@@ -101,13 +102,23 @@ std::string branchName(WorkspaceService& svc, const BranchId& id) {
     return {};
 }
 
+// MG-3038: the workspace's album, shown beside the branches that are its tracks. A workspace without one shows nothing new.
+std::optional<ws::AlbumRecord> shownAlbum(Invocation& inv) {
+    auto album = ws::albumRecord(inv.service);
+    if (album.ok()) return album.value();
+    inv.warnings.push_back("the album of this workspace could not be read: " + album.error().code);
+    return std::nullopt;
+}
+
 // ---------------- branch list ----------------
 Result<Json> cmdBranchList(Invocation& inv) {
     auto branches = inv.service.branches();
     if (!branches.ok()) return Result<Json>(branches.error());
     Json arr = Json::array();
+    const auto album = shownAlbum(inv);
     for (const auto& b : branches.value()) {
         Json j = branchJson(b);
+        if (album && album->trackOf(b.id.str())) j["album"] = ws::albumOfBranch(*album, b.id.str());
         if (b.head) {
             auto h = inv.service.history(b.id.str(), 1);
             if (!h.ok()) return Result<Json>(h.error());
@@ -329,6 +340,7 @@ Result<Json> cmdRevisionShow(Invocation& inv) {
     for (const auto& t : snap->envelope.score.tracks) notes += t.notes.size();
     out["tracks"] = Json(static_cast<std::uint64_t>(snap->envelope.score.tracks.size()));
     out["notes"] = Json(notes);
+    if (const auto album = shownAlbum(inv); album && album->trackOf(r.branch.str())) out["album"] = ws::albumOfBranch(*album, r.branch.str());
     return out;
 }
 
@@ -481,12 +493,13 @@ const char* kMergeReportOutput = R"({"type": "object", "required": ["operation",
     "conflicts": {"type": "array", "items": {"type": "object", "required": ["kind", "identity", "reason"], "properties": {
         "kind": {"type": "string"}, "identity": {"type": "string"}, "reason": {"type": "string"}}}},
     "renumbered": {"type": "array", "items": {"type": "object", "properties": {"from": {"type": "integer"}, "to": {"type": "integer"}}}},
+    "stale_parts": {"type": "array", "description": "MG-3050, only when there are any: parts that would sound over other chords, another key or metre than in the version their notes come from; a warning", "items": {"type": "object", "required": ["track", "track_name", "from", "kinds", "bars"], "properties": {"track": {"type": "integer"}, "track_name": {"type": "string"}, "from": {"type": "string", "enum": ["song", "draft"]}, "kinds": {"type": "array", "items": {"type": "string"}}, "bars": {"type": "array", "items": {"type": "integer"}}}}},
     "left_out": {"type": "array", "items": {"type": "object", "required": ["part", "reason"], "properties": {"part": {"type": "string"}, "reason": {"type": "string"}}}},
     "semantic": {"type": "array", "items": {"type": "object", "required": ["kind", "rule", "key", "tick", "bar", "beat", "tracks", "track_names", "evidence"],
         "properties": {"kind": {"type": "string", "enum": ["register_collision", "parallel_fifths", "parallel_octaves", "chord_fit_drop"]},
         "rule": {"type": "string"}, "key": {"type": "string"}, "tick": {"type": "integer"}, "bar": {"type": "integer"}, "beat": {"type": "number"},
         "tracks": {"type": "array", "items": {"type": "integer"}}, "track_names": {"type": "array", "items": {"type": "string"}},
-        "evidence": {"type": "object"}}}},
+        "evidence": {"type": "object"}, "text": {"type": "string"}}}},
     "accept_semantic": {"type": "boolean"},
     "answered": {"type": "array", "items": {"type": "string"}},
     "candidate": {"type": "object", "properties": {"revision": {"type": "string"}, "hash": {"type": "string"}, "author": {"type": "string"}}},
@@ -497,7 +510,8 @@ const char* kMergeReportOutput = R"({"type": "object", "required": ["operation",
 const char* kBranchItem = R"({"type": "object", "required": ["id", "name", "kind", "archived"], "properties": {
     "id": {"type": "string"}, "name": {"type": "string"}, "kind": {"type": "string"}, "head": {"type": "string"},
     "forkedFrom": {"type": "string"}, "archived": {"type": "boolean"}, "createdAt": {"type": "string"},
-    "head_sequence": {"type": "integer"}}})";
+    "head_sequence": {"type": "integer"},
+    "album": {"type": "object", "description": "MG-3038: only for a track of the workspace's album: id, title, track, track_title, position"}}})";
 
 bool alwaysWrites(const Json&) { return true; }
 
@@ -596,7 +610,8 @@ void addBranchCommands(Registry& r) {
                 "author": {"type": "string"}, "author_type": {"type": "string"}, "role": {"type": "string"}, "reason": {"type": "string"},
                 "parents": {"type": "array", "items": {"type": "string"}}, "restore_target": {"type": "string"},
                 "provider": {"type": "object"}, "plan_model": {"type": "string"}, "plan_audit_id": {"type": "integer"},
-                "created_at": {"type": "string"}, "tracks": {"type": "integer"}, "notes": {"type": "integer"}}})",
+                "created_at": {"type": "string"}, "tracks": {"type": "integer"}, "notes": {"type": "integer"},
+                "album": {"type": "object", "description": "MG-3038: only for a track of the workspace's album: id, title, track, track_title, position"}}})",
              "read", {{{"studio", "revision", "show", "--input", "{song}", "--json"}, 0, "facts of the head of main"}}));
 
     add(r, "history list", "versions of --branch newest first along first parents (--limit 1..1000, default 50)", false, {0, 1, 2, 3, 4, 5, 7},
