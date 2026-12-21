@@ -7,6 +7,7 @@
 //   3. a bar whose two strong notes no single chord holds is split in two halves; with splitBars off it is not;
 //   4. A minor: the share holds with the minor grammar;
 //   5. the chord track: every note inside the register and a chord tone of its chord, one note per pitch class;
+//      the share of 1 holds when it is read from the chord track's notes, and a fixed I-IV-V loop does not reach it;
 //   6. refusals: bad span, unknown scale, unknown grammar.
 // Lead second read 2026-12-13 01:02:
 //   7. played timing: the melody of 1 with every note 20 ticks late has no strong-beat note at tolerance 0 (share 0,
@@ -15,7 +16,7 @@
 //      bar 3 counts for bar 3 at tolerance 60); merged into one chord per bar over 10 bars, every chord outside bars
 //      3-6 stays, a chord crossing bar 7 keeps its part from bar 7, a protected span (bar 4) keeps its chord, and the
 //      added chords lie in bars 3-6 outside bar 4.
-// Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: harmonize_check.
+// Usage: harmonize_check.
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -38,6 +39,16 @@ std::vector<Note> melodyOf(const std::vector<std::vector<int>>& bars) {
     for (std::size_t b = 0; b < bars.size(); ++b)
         for (std::size_t q = 0; q < bars[b].size(); ++q) v.push_back(Note{0, static_cast<Tick>(b * 1920 + q * 480), 440, bars[b][q], 90});
     return v;
+}
+// Share of the notes on beats 1 and 3 (4/4) that the chord track itself plays at that time, read from its notes.
+double sharePlayed(const std::vector<Note>& melody, const std::vector<Note>& chordTrack) {
+    int strong = 0, held = 0;
+    for (const auto& m : melody) {
+        if (m.start % 960 != 0) continue;
+        ++strong;
+        held += std::any_of(chordTrack.begin(), chordTrack.end(), [&](const Note& c) { return c.start <= m.start && m.start < c.end() && c.pitch % 12 == m.pitch % 12; }) ? 1 : 0;
+    }
+    return strong ? static_cast<double>(held) / strong : 0.0;
 }
 }  // namespace
 
@@ -93,6 +104,14 @@ MG_TEST_MAIN(harmonize_check) {
             }
         CHECK(pcs.size() == c.pitchClasses.size());
     }
+    // 5b. the share read from the chord track's notes; planted failure: a fixed I-IV-V loop under the same melody
+    CHECK(sharePlayed(mel, notes) >= 0.8);
+    const int loopChords[3][3] = {{0, 4, 7}, {5, 9, 0}, {7, 11, 2}};
+    std::vector<Note> fixedLoop;
+    for (int b = 0; b < 8; ++b)
+        for (int pc : loopChords[b % 3]) fixedLoop.push_back(Note{0, static_cast<Tick>(b) * 1920, 1920, 48 + pc, 72});
+    std::printf("strong-beat share %.2f, a fixed I-IV-V loop %.2f\n", sharePlayed(mel, notes), sharePlayed(mel, fixedLoop));
+    CHECK(sharePlayed(mel, fixedLoop) < 0.8);
     // 6. refusals
     CHECK(harmonizeMelody(mel, tm, cMajor, 0, 0).error().code == "harmonize.bad_span");
     CHECK(harmonizeMelody(mel, tm, KeySignature{0, "no-such-scale"}, 0, 8).error().code == "harmonize.bad_key");

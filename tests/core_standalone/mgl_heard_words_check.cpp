@@ -74,6 +74,21 @@ Note noteAt(Tick start, Tick length, int pitch) {
     return n;
 }
 
+// True when every chord of `other` is the chord of `close` with its second voice from the top an octave lower.
+// Voices are listed from the highest down.
+template <class Chords>
+bool secondVoiceDropped(const Chords& close, const Chords& other) {
+    if (close.size() != other.size()) return false;
+    for (const auto& [start, voices] : close) {
+        std::vector<int> expected = voices;
+        if (expected.size() < 3 || !other.count(start)) return false;
+        expected[1] -= 12;
+        std::sort(expected.rbegin(), expected.rend());
+        if (other.at(start) != expected) return false;
+    }
+    return !close.empty();
+}
+
 int voicing() {
     // The shapes, on one seventh chord written as B4 G4 E4 C4 with a doubled C3.
     const std::vector<Note> chord = {noteAt(0, 480, 48), noteAt(0, 480, 60), noteAt(0, 480, 64), noteAt(0, 480, 67), noteAt(0, 480, 71)};
@@ -115,11 +130,9 @@ int voicing() {
     CHECK(closeVoices.size() == dropVoices.size() && closeVoices.size() >= 4);
     for (const auto& [start, voices] : closeVoices) {
         CHECK(voices.size() >= 3 && voices.front() - voices.back() < 12);
-        std::vector<int> expected = voices;
-        expected[1] -= 12;
-        std::sort(expected.rbegin(), expected.rend());
-        CHECK(dropVoices.at(start) == expected);
     }
+    CHECK(secondVoiceDropped(closeVoices, dropVoices));
+    CHECK(!secondVoiceDropped(closeVoices, closeVoices));  // planted failure: VOICING accepted, both songs the same notes
 
     // Locked notes win: the first chord is locked in its close position and stays when the song is made again with DROP2.
     Composition base = *close.composition;

@@ -32,6 +32,8 @@
 - [X] T016 [US3] Write the case announce in tests/core_standalone/mgl_heard_words_check.cpp, register backlog.cap_0172.ac02_voicing_change_announced in tests/mgl/CMakeLists.txt, and extend tests/cli/studio/reproduce/plan_replay_mcp_check.cpp per FR-007 to FR-009
 - [X] T017 Regenerate resources/mgl/diagnostics.json and its digest in resources/MANIFEST.json per FR-007
 - [X] T018 Change the note of the production voicing in src/mgl/grammar_export.cpp and the two grammar files with the language revision of MG-1409 per FR-010
-- [ ] T019 New version of the AI texts, made by the owner of these texts (agent a595af5308bb7e15f) from the list in contracts/ai-texts.md per FR-010
+- [X] T020 Planted failure in the case `voicing` of tests/core_standalone/mgl_heard_words_check.cpp: equal songs do not count as DROP2 per SC-001
+
+T019 (new version of the AI texts) left this feature on 2026-12-21; it is a proposed follow-up in spec.md.
 
 Ticked 2026-12-14: T007, T011, T012, T013, T014, T015, T016, T017, T018 are compiled (build b41 of f1f8c27c2, exit 0), not run. The tasks that run tests stay open.
