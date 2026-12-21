@@ -1,0 +1,5 @@
+cli.a
+core.x
+cli.w (Disabled)
+cli.reproduce
+cli.version

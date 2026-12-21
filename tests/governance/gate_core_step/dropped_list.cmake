@@ -10,6 +10,7 @@ cmake_minimum_required(VERSION 3.25)
 #     preset's exclusions: no governance./docs. names, no tier_extended label) less the filter equals the list exactly.
 #   Both modes take an optional -DWINDOWS_ONLY=<build>/windows_only/registry.tsv (tests/windows_only.cmake): a listed name
 #   that this configuration does not register (registry present 0, only off Windows) is skipped, not a problem.
+#   So is one it registers but switches off (present 1, listed by ctest as "<name> (Disabled)").
 #   cmake -DMODE=selftest -DPLANTED=<dir> -DGATE=<gate.cmake> -P dropped_list.cmake
 #     runs the planted cases of <dir>/README.md (governance.gate_core_step_dropped_list_selftest).
 # Prints `gate_core_step: FAIL <reason>` per problem and `gate_core_step: OK (<n> dropped)` when there is none.
@@ -199,6 +200,12 @@ if(DEFINED WINDOWS_ONLY AND EXISTS "${WINDOWS_ONLY}")
         string(REPLACE "\r" "" row "${row}")
         if(row MATCHES "^([^\t]+)\t[^\t]+\t0$" AND NOT CMAKE_MATCH_1 IN_LIST inventory)
             list(APPEND absent_windows_only "${CMAKE_MATCH_1}")
+        elseif(row MATCHES "^([^\t]+)\t[^\t]+\t1$")
+            # Registered but switched off (off Windows, tests/cmake/MidiGenesisWindowsOnly.cmake): `ctest -N` prints
+            # "<name> (Disabled)". A disabled test that is not in the registry still fails below.
+            if("${CMAKE_MATCH_1} (Disabled)" IN_LIST inventory)
+                list(APPEND absent_windows_only "${CMAKE_MATCH_1}")
+            endif()
         endif()
     endforeach()
 endif()
