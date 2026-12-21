@@ -1,4 +1,5 @@
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/tuning_table.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
