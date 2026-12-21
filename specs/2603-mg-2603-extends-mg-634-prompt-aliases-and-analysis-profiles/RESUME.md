@@ -1,3 +1,3 @@
 # RESUME MG-2603
 
-Done: specify, clarify. Next: clarify..converge. Code: src/ai/ai.cpp (tempo words, lowercase keys), src/cli/main.cpp (announce lines), tests/cli/CMakeLists.txt (cli.prompt_fields.*).
+Done: specify, clarify, plan, checklist. Next: clarify..converge. Code: src/ai/ai.cpp (tempo words, lowercase keys), src/cli/main.cpp (announce lines), tests/cli/CMakeLists.txt (cli.prompt_fields.*).
