@@ -101,6 +101,11 @@ std::string briefTitle(std::string_view text);
 // composer.brief.artist_reference, song.unknown_preset.
 Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed, const std::string& preset = {},
                                              std::string* tempoNote = nullptr);
+// MG-3110: the words of the brief's text that had no effect on the request above, as written, each once, in order. A word is
+// unused when the text reads the same without it (genre, tempo, key, metre, length, instruments, stated title) and it is
+// not known by itself or as part of the matched genre phrase; common words ("the", "song", "key") are never listed. A
+// structured field, or a non-empty `preset`, replaces what the text says, so the words for it are unused.
+std::vector<std::string> unusedBriefWords(const SongBrief& b, const std::string& preset = {});
 // EP-25 (2026-12-03): a tempo or metre written only in the prose. tempoFromText finds the first "<n> BPM", "<n>bpm" or
 // "BPM: <n>" (case-insensitive, whole word, 20..300); MG-886 adds "<n> beats per minute", "<n> beats a minute" and
 // "tempo <n>" ("tempo: <n>", "tempo of <n>"); MG-1408 adds a note value ("dotted quarter = 60" is 90; the forms are in

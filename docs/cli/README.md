@@ -68,7 +68,8 @@ Three read-only studio commands compare their own report with the song before th
   nothing changes within one bar has the boundary "unknown". Changes at which no section starts are listed too.
 - `studio song lineage --track N --bars FROM-TO [--revision ID]`: every version that changed these bars of this track, oldest first, with
   who made it and how, and the references declared for the song. `history` is "closed" when every earlier version could be read, else
-  "open" with the version that could not. `studio export --phrase N:FROM-TO` (MIDI, MusicXML, package) writes the same record beside the
+  "open" with the version that could not. `--notes` adds `note_origins`: for every note the version that last wrote it and, when it was
+  accepted from an assistant's candidate, that candidate and whether the note was changed since (MG-2802). `studio export --phrase N:FROM-TO` (MIDI, MusicXML, package) writes the same record beside the
   song as `song.phrase_lineage.json`.
 
 ## What no longer fits (MG-3050)
@@ -2883,7 +2884,7 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | Command | What it does | Changes the workspace? |
 |---|---|---|
 | `create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
-| `info DIR` | Identity, title, schema, branches and heads, newest version, whether another session is editing | no |
+| `info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on | no |
 | `history DIR [--branch B] [--limit N]` | Versions of a branch, newest first | no |
 | `validate DIR` | Integrity, stored-object hashes, every version decodes | no |
 | `export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
@@ -2891,7 +2892,7 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | `backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups` (or in FOLDER) and prints its name and what it leaves out (stored AI transcripts) | no |
 | `restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive after checking it completely; a NEWDIR that exists or lies inside the folder of a song is refused (exit 7), a damaged source too (exit 5) | creates a new one |
 | `command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you | only for write commands |
-| `compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3] [--time-limit SECONDS]` | Composes a full song offline with critique and revision rounds as draft proposals; `--time-limit` stops before the next part once the seconds are used up, keeps every written part on the draft, lists the remaining parts apart from the limit message, skips the review rounds and exits 9; `--brief` takes a description (or an `mg.composer.brief/1` file), reads genre, tempo, key, metre, length and instruments from it and names the song after it. A jig runs in 6/8, the metre of its genre; with `--preset` only the genre of the brief is replaced; `--tempo` with a stated length changes the number of bars; a brief outside 40 to 200 BPM gives a song at the limit and a line that says so | draft branches only |
+| `compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3] [--time-limit SECONDS] [--progress]` | Composes a full song offline with critique and revision rounds as draft proposals; `--progress` writes a line to the error stream when a stage starts, after each group of parts and when it ends (parts written of parts planned, parts deferred by the time limit, time in the stage) and adds `progress` to the `--json` report; `--time-limit` stops before the next part once the seconds are used up, keeps every written part on the draft, lists the remaining parts apart from the limit message, skips the review rounds and exits 9; `--brief` takes a description (or an `mg.composer.brief/1` file), reads genre, tempo, key, metre, length and instruments from it and names the song after it. A jig runs in 6/8, the metre of its genre; with `--preset` only the genre of the brief is replaced; `--tempo` with a stated length changes the number of bars; a brief outside 40 to 200 BPM gives a song at the limit and a line that says so | draft branches only |
 | `merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name | only with `--apply` |
 | `promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name | only with `--apply` |
 | `import [SOURCE] --into DIR ...` | Imports a `.mgproj`, MIDI file or MGL plan into a new workspace | creates it |
@@ -4026,7 +4027,7 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | Command | What it does | Changes the workspace? |
 |---|---|---|
 | `midigenesis_ws create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
-| `midigenesis_ws info DIR` | Identity, title, schema, branches and heads, newest version, whether another session is editing | no |
+| `midigenesis_ws info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on | no |
 | `midigenesis_ws history DIR [--branch B] [--limit N]` | Versions of a branch, newest first (N 1..1000, default 20) | no |
 | `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
@@ -4035,7 +4036,7 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive | creates a new one |
 | `midigenesis_ws command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you (the person) | only for write commands |
 | `midigenesis_ws reference DIR [--branch B] [--add --reference TEXT --licence TEXT --declared-by NAME --url URL --date YYYY-MM-DD --base TOKEN] [--json]` | Lists the song's reference licence declarations, or records one (who declared, the source address and the date) as one new version by the person; project files, song text, archives and bundles carry them (MG-1637) | one version with `--add`; nothing else changes |
-| `midigenesis_ws compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3] [--time-limit SECONDS]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
+| `midigenesis_ws compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3] [--time-limit SECONDS] [--progress]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
 | `midigenesis_ws merge DIR --from SOURCE --into BRANCH [--track ID \| --bars FROM-TO] [--answers KEY=CHOICE,...] [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name, like the studio's Merge from branch ([below](#merging-and-promoting-from-the-command-line)) | only with `--apply` |
 | `midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name, like the studio's Promote candidate | only with `--apply` |
 | `midigenesis_ws reimport DIR FILE.mid [--branch NAME\|ID]` | Brings a MIDI file that was changed in another program back as the next version of this song, with the author `import` and the file's name and SHA-256; the version before it stays ([details](#from-the-daw-back-into-the-song)) | yes, one new version |
@@ -4203,6 +4204,8 @@ the options above win over it. What to expect:
 - `--tempo` together with a stated length changes the number of bars, so that the song keeps the length.
 - The composer works from 40 to 200 BPM. A brief that asks for more or less gets a song at the limit and a line that says
   so ("the brief asks for 220 BPM, the composer's limit is 200; ..."); `--tempo` outside these limits is refused.
+- Words of the brief that had no effect are named in a note ("note: no effect on this song: bagpipes, dark"; `unused_words`
+  with `--json`). Mood words are among them: the offline composer writes no other notes for them.
 
 Without `--title` the song is named after the brief, else after its preset. `compose`
 needs an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
