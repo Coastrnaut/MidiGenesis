@@ -10,7 +10,7 @@
 
 **Goal**: FR-001..FR-003, FR-006, SC-001. **Independent test**: `backlog.cap_0614.ac04_show_history_action_distinctly`, first part.
 
-- [ ] T002 [US1] Write tests/gui/test_history_action_names.cpp, first part: the five history actions of the Edit menu share no name and no keys, Ctrl+Alt+R belongs to no other command, the three descriptions of contracts/history-actions.md differ, and the keyboard reference has separate rows for Undo and Restore version
+- [ ] T002 [US1] Write tests/gui/test_history_action_names.cpp, first part: the five history actions of the Edit menu share no name and no keys, Ctrl+Alt+R belongs to no other command, the three descriptions of contracts/history-actions.md differ, and the command palette and the keyboard reference have separate rows for Undo and Restore version
 - [ ] T003 [US1] Give Restore version the keys Ctrl+Alt+R, and Undo, Redo and Restore version their descriptions (status bar and tooltip), in src/gui/mainwindow.cpp
 - [ ] T004 [P] [US1] Enter the keys in resources/ux/ia-catalogue.json, tools/repo_check/data/ux/ (capability map, keyboard table, inventory) and docs/guides/professional.md
 
