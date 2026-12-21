@@ -98,7 +98,7 @@ std::optional<PanelRef> panelRefForItem(std::string_view itemId) {
 }
 
 bool panelsTabOnlyDock(std::string_view dock) {
-    static const std::string_view k[] = {"dockMgl", "dockGenerators", "dockRoles", "dockProviders"};
+    static const std::string_view k[] = {"dockMgl", "dockGenerators", "dockRoles", "dockProviders", "dockFindingAudition"};
     return std::find(std::begin(k), std::end(k), dock) != std::end(k);
 }
 

@@ -821,6 +821,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:ImportPreviewDialog",
+      "kind": "dialog",
+      "name": "Import preview",
+      "task": "song",
+      "value": "studio commands open a song with --project DIR or --input FILE"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:KeyboardReferenceDialog",
       "kind": "dialog",
       "name": "Keyboard reference",
@@ -2694,7 +2702,7 @@
         "studio": 17
       },
       "ia": {
-        "none": 102,
+        "none": 103,
         "studio": 46
       },
       "legacy": {
@@ -2709,7 +2717,7 @@
       }
     },
     "experiments": 18,
-    "ia": 148,
+    "ia": 149,
     "legacy": 124,
     "mcp": 101,
     "unmapped": 0,
