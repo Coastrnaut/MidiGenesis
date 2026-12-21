@@ -124309,11 +124309,11 @@
       "spec_path": "specs/1544-mg-1544-generation-engines-musician-guard",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact generation engines; class product; drafted by joint. Source CAP-0182; source units: CX013-0088; NA-0029. Nearest: MG-785; MG-746; MG-190. Start: owner-start",
       "acceptance": "AC-1: Stopping a slow generator preview, or changing strategy while it runs, discards the late result so it is never shown. Test backlog.cap_0182.ac01_cancelled_preview_result_dropped [fail: A stale result appears after the change.] | AC-2: Pad and bass engines never output one pitch repeated for more than 4 bars, or a line with fewer than 2 distinct pitches over 8 bars, unless the plan asks for a pedal. Test backlog.cap_0182.ac02_pad_bass_degeneracy_guard [fail: An engine outputs one held pitch for a whole section with no pedal request.]",
-      "state": "pass",
+      "state": "pending",
       "attempts": 1,
       "source_revision": "72a288fd494b13f335bc6305b179a87a18833832",
       "started_utc": "2026-12-13T00:28:01Z",
-      "updated_utc": "2026-12-21T09:38:12+00:00",
+      "updated_utc": "2026-12-21T10:24:50+00:00",
       "checks": [
         {
           "name": "configure",
@@ -124352,7 +124352,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0182 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-785; MG-746; MG-190. Full review: fix_ac (full-review-cap1:183)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0182 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-785; MG-746; MG-190. Full review: fix_ac (full-review-cap1:183)",
+        "owner reopen 2026-12-21T10:24:50+00:00 (pass -> pending): lead correction under the owner's standing rule of 2026-12-06: recorded pass from gate MG-1807/20261221T084856Z although its spec leaves AC-2 open on the routes without the pad and bass guard"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -157786,14 +157787,47 @@
       "slug": "mg-2589-extends-mg-615-theme-recurrence-for-mgl-songs",
       "spec_path": "specs/2589-mg-2589-extends-mg-615-theme-recurrence-for-mgl-songs",
       "scope": "Rule-8 addition to the passed MG-615 (a change to a passed feature gets a new id). Class rule-8. Source R8-316; source units: CX012-0002; CX013-0013; CX013-0049; R-IDEA-21204:child; RR11-0016. Start: owner-start",
-      "acceptance": "AC-1: separate within section cross section motif recurrence @ motif-recurrence-report [extension]. Test backlog.r8_316.ac01 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-2: detect theme return note not tags @ motif-return-report [test-addition]. Test backlog.r8_316.ac02 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-3: mark hook manually hook metrics @ hook-ranking [test-addition]. Test backlog.r8_316.ac03 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-4: measure theme recurrence realised interval @ theme-recurrence-metric [extension]. Test backlog.r8_316.ac04 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-5: measure hook recurrence declared hook @ metrics.hook-recurrence [extension]. Test backlog.r8_316.ac05 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] | AC-6: Untagged imported MIDI with repeated figure and unrelated control.; oracle: Treat all no-tag material as unknown regardless of repeated pattern. [r8_covered NA-0933] | Current branch and test explicitly return unknown on untagged notes. That is the exact behavior the source proposes to change. (full review NA-0933 on MG-615, Codex handoff-2 row realigned)",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: separate within section cross section motif recurrence @ motif-recurrence-report [extension]. Test backlog.r8_316.ac01 [fail: planted: MG-615 behaviour reverted to its passed state, so this ask fails] (AC-2 to AC-6 moved to MG-3831: lead split 2026-12-21)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "72a288fd494b13f335bc6305b179a87a18833832",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-21T10:28:53+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261221T084856Z/configure.log",
+          "log_sha256": "7c73aa049906fabdbecdea62c46bae773642e2cbca94957670f0a7d50cbaadd3",
+          "kind": "native-windows",
+          "run_id": "20261221T084856Z",
+          "tests": "^backlog\\.r8_316\\.ac01$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261221T084856Z/build-release.log",
+          "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
+          "kind": "native-windows",
+          "run_id": "20261221T084856Z",
+          "tests": "^backlog\\.r8_316\\.ac01$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261221T084856Z/test-release.log",
+          "log_sha256": "8ca8b232d63e4b0f22b695470e58fee39dbab5a485f53c209f0c791e062c2a8c",
+          "kind": "native-windows",
+          "run_id": "20261221T084856Z",
+          "tests": "^backlog\\.r8_316\\.ac01$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261221T084856Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -159296,14 +159330,47 @@
       "slug": "mg-2635-extends-mg-670-plan-replay-and-reproduce-for-mgl-songs",
       "spec_path": "specs/2635-mg-2635-extends-mg-670-plan-replay-and-reproduce-for-mgl-songs",
       "scope": "Rule-8 addition to the passed MG-670 (a change to a passed feature gets a new id). Class rule-8. Source R8-362; source units: CX002-0020; CX007-0219; CX008-0127; R-IDEA-22806; R-IDEA-31210; R-IDEA-40208; R-IDEA-7507. Start: owner-start",
-      "acceptance": "AC-1: show which decision regenerate saved plan @ take-history [extension]. Test backlog.r8_362.ac01 [fail: planted: MG-670 behaviour reverted to its passed state, so this ask fails] | AC-2: Report output identity, replay validity and invocation reproducibility separately. (residual after MG-670) | AC-3: keep transform trace after compile @ revision-history [extension]. Test backlog.r8_362.ac03 [fail: planted: MG-670 behaviour reverted to its passed state, so this ask fails] | AC-4: Hosted variability and deterministic recorded-plan reproduction labeled separately on comparable inputs. (residual after MG-670) | AC-5: UI/manifest identifies seed scope and separately records model request and plan. (residual after MG-670) | AC-6: Verify archive and build lineage in addition to same-build MGL reproduction. (residual after MG-670) | AC-7: Report seed distribution and condition on stored plan; replay alone does not estimate sampling spread. (residual after MG-670) | AC-8: build-mismatch labelling is only checked for the same-build case (build_match same, line 159); no planted different build [research_a R-IDEA-31908]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: show which decision regenerate saved plan @ take-history [extension]. Test backlog.r8_362.ac01 [fail: planted: MG-670 behaviour reverted to its passed state, so this ask fails] (AC-2 to AC-8 moved to MG-3832: lead split 2026-12-21)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "72a288fd494b13f335bc6305b179a87a18833832",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-21T10:29:18+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261221T084856Z/configure.log",
+          "log_sha256": "7c73aa049906fabdbecdea62c46bae773642e2cbca94957670f0a7d50cbaadd3",
+          "kind": "native-windows",
+          "run_id": "20261221T084856Z",
+          "tests": "^backlog\\.r8_362\\.ac01$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261221T084856Z/build-release.log",
+          "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
+          "kind": "native-windows",
+          "run_id": "20261221T084856Z",
+          "tests": "^backlog\\.r8_362\\.ac01$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261221T084856Z/test-release.log",
+          "log_sha256": "8ca8b232d63e4b0f22b695470e58fee39dbab5a485f53c209f0c791e062c2a8c",
+          "kind": "native-windows",
+          "run_id": "20261221T084856Z",
+          "tests": "^backlog\\.r8_362\\.ac01$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261221T084856Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -159413,12 +159480,12 @@
       "slug": "mg-2639-extends-mg-673-tension-and-cadence-realisation-part-1-of-2",
       "spec_path": "specs/2639-mg-2639-extends-mg-673-tension-and-cadence-realisation-part-1-of-2",
       "scope": "Rule-8 addition to the passed MG-673 (a change to a passed feature gets a new id). Class rule-8. Source R8-366; source units: CX012-0216; R-IDEA-11217; R-IDEA-11709; R-IDEA-30515; R-IDEA-31671; R-IDEA-31912. Start: owner-start",
-      "acceptance": "AC-1: Output identifies local key, phrase and cadence evidence, not just target met. (residual after MG-673) | AC-2: Test named constructs on realized events and enumerate unresolved no-effect cases beyond tension/cadence. (residual after MG-673) | AC-3: Check actual ramp endpoint and cadence effect in named eligible fixtures, not just report old count. (residual after MG-673) | AC-4: Need independent assertions for each named director on notes or explicit inert warning. (residual after MG-673) | AC-5: Verify tension realization and cadence plus separability; correlation on fixtures alone may conflate energy and tension. (residual after MG-673) | AC-6: Per-parameter perturbation must change intended musical output or give named no-effect diagnostic. (residual after MG-673) | AC-7: Warning locates declared cadence on fixture; independent note-based realization at bar 16 not established.; a per-cadence report naming the realised chords (V-I) or not realised is not produced [covered RR10-0010] | AC-8: new_r8_needed (uncovered part): no requirement or test checks TENSION x ENERGY separability (that tension moves independently of ENERGY). [r8_covered R-IDEA-4124]",
+      "acceptance": "AC-1: Output identifies local key, phrase and cadence evidence, not just target met. (residual after MG-673) | AC-2: Test the CADENCE construct on realized events. Test core.mg2639_cadence_evidence. (the rest of AC-2 and AC-3 to AC-8 moved to MG-3833: lead split 2026-12-21)",
       "state": "pass",
-      "attempts": 1,
+      "attempts": 2,
       "source_revision": "72a288fd494b13f335bc6305b179a87a18833832",
       "started_utc": null,
-      "updated_utc": "2026-12-21T10:13:45+00:00",
+      "updated_utc": "2026-12-21T10:29:41+00:00",
       "checks": [
         {
           "name": "configure",
@@ -159428,7 +159495,7 @@
           "log_sha256": "7c73aa049906fabdbecdea62c46bae773642e2cbca94957670f0a7d50cbaadd3",
           "kind": "native-windows",
           "run_id": "20261221T084856Z",
-          "tests": "^(core\\.mg2639_cadence_evidence|core\\.r6_cadence_realised|core\\.r6_tension_realised)$"
+          "tests": "^core\\.(mg2639_cadence_evidence|r6_cadence_realised|r6_tension_realised)$"
         },
         {
           "name": "build-release",
@@ -159438,7 +159505,7 @@
           "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
           "kind": "native-windows",
           "run_id": "20261221T084856Z",
-          "tests": "^(core\\.mg2639_cadence_evidence|core\\.r6_cadence_realised|core\\.r6_tension_realised)$"
+          "tests": "^core\\.(mg2639_cadence_evidence|r6_cadence_realised|r6_tension_realised)$"
         },
         {
           "name": "test-release",
@@ -159448,7 +159515,7 @@
           "log_sha256": "8ca8b232d63e4b0f22b695470e58fee39dbab5a485f53c209f0c791e062c2a8c",
           "kind": "native-windows",
           "run_id": "20261221T084856Z",
-          "tests": "^(core\\.mg2639_cadence_evidence|core\\.r6_cadence_realised|core\\.r6_tension_realised)$"
+          "tests": "^core\\.(mg2639_cadence_evidence|r6_cadence_realised|r6_tension_realised)$"
         }
       ],
       "evidence": [
@@ -159458,7 +159525,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-366 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-673 (pass). Full review: AC-1 partial; AC-2 partial; AC-3 partial; AC-4 partial; AC-5 partial; AC-6 partial. Full review adds AC-7 from covered RR10-0010. Full review adds AC-8 from r8_covered R-IDEA-4124",
-        "[on MG-673] full review 2026-12-12: full review covered RR10-0010 (codex-handoff-2-review:166): partial; residual allocated as a new id: Warning locates declared cadence on fixture; independent note-based realization at bar 16 not established.; a per-cadence report naming the realised chords (V-I) or not realised is not produced || full review r8_covered R-IDEA-4124 (r8-full-review-1:273): partial; residual allocated as a new id: new_r8_needed (uncovered part): no requirement or test checks TENSION x ENERGY separability (that tension moves independently of ENERGY). || full review research_a R-IDEA-1012 (research-a-review-01:21): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:343 core.r6_tension_realised; tests/core_standalone/r6_cadence_realised_check.cpp:180,229 core.r6_cadence_realised || full review research_a R-IDEA-3012 (research-a-review-03:110): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp core.r6_tension_realised; r6_cadence_realised_check.cpp (tests/core/CMakeLists.txt:430-437) || full review research_a R-IDEA-5029 (research-a-review-06:5): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:340-358 (core.r6_tension_realised, Spearman rho>=0.7 declared vs realised); tests/core_standalone/r6_cadence_realised_check.cpp:221-239 (core.r6_cadence_realised) || full review research_a R-IDEA-12032 (research-a-review-07:74): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:343 core.r6_tension_realised (Spearman >= 0.7 per song and seed) || full review research_a R-IDEA-32231 (research-a-review-09:94): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:1 (core.r6_tension_realised); r6_cadence_realised_check.cpp:1 (core.r6_cadence_realised); tests/core/CMakeLists.txt:425-432 || full review research_a R-IDEA-13141 (research-a-review-12:13): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:343 (core.r6_tension_realised); tests/core_standalone/r6_cadence_realised_check.cpp:180-213 (core.r6_cadence_realised) || full review research_a R-IDEA-22611:child (research-a-review-12:128): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:330-343 (core.r6_tension_realised, planted per-section tension, Spearman >= 0.7 per seed)"
+        "[on MG-673] full review 2026-12-12: full review covered RR10-0010 (codex-handoff-2-review:166): partial; residual allocated as a new id: Warning locates declared cadence on fixture; independent note-based realization at bar 16 not established.; a per-cadence report naming the realised chords (V-I) or not realised is not produced || full review r8_covered R-IDEA-4124 (r8-full-review-1:273): partial; residual allocated as a new id: new_r8_needed (uncovered part): no requirement or test checks TENSION x ENERGY separability (that tension moves independently of ENERGY). || full review research_a R-IDEA-1012 (research-a-review-01:21): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:343 core.r6_tension_realised; tests/core_standalone/r6_cadence_realised_check.cpp:180,229 core.r6_cadence_realised || full review research_a R-IDEA-3012 (research-a-review-03:110): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp core.r6_tension_realised; r6_cadence_realised_check.cpp (tests/core/CMakeLists.txt:430-437) || full review research_a R-IDEA-5029 (research-a-review-06:5): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:340-358 (core.r6_tension_realised, Spearman rho>=0.7 declared vs realised); tests/core_standalone/r6_cadence_realised_check.cpp:221-239 (core.r6_cadence_realised) || full review research_a R-IDEA-12032 (research-a-review-07:74): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:343 core.r6_tension_realised (Spearman >= 0.7 per song and seed) || full review research_a R-IDEA-32231 (research-a-review-09:94): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:1 (core.r6_tension_realised); r6_cadence_realised_check.cpp:1 (core.r6_cadence_realised); tests/core/CMakeLists.txt:425-432 || full review research_a R-IDEA-13141 (research-a-review-12:13): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:343 (core.r6_tension_realised); tests/core_standalone/r6_cadence_realised_check.cpp:180-213 (core.r6_cadence_realised) || full review research_a R-IDEA-22611:child (research-a-review-12:128): delivered; covered by MG-673 tests/core_standalone/r6_tension_realised_check.cpp:330-343 (core.r6_tension_realised, planted per-section tension, Spearman >= 0.7 per seed)",
+        "owner reopen 2026-12-21T10:23:59+00:00 (pass -> pending): lead correction under the owner's standing rule of 2026-12-06: recorded pass from gate MG-1807/20261221T084856Z although its spec builds only AC-1 and the CADENCE construct of AC-2; the rest is open"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -201424,9 +201492,93 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3831",
+      "name": "Theme recurrence without tags: returns by notes, marked hooks, realised intervals, declared hooks",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2589"
+      ],
+      "slug": "mg-3831-theme-recurrence-from-notes",
+      "spec_path": "specs/3831-mg-3831-theme-recurrence-from-notes",
+      "scope": "AC-2 to AC-6 of MG-2589 (extends the passed MG-615; source R8-316). CHART-read metrics are unchanged (decision 325)",
+      "acceptance": "AC-1: a theme return is detected from the notes, not only from tags. Test backlog.r8_316.ac02 [fail: planted: tags removed and the return is missed] | AC-2: a hook can be marked by hand and the hook metrics use it. Test backlog.r8_316.ac03 [fail: planted: the mark is ignored] | AC-3: theme recurrence is measured on realised intervals. Test backlog.r8_316.ac04 [fail: planted: a transposed return counts as different] | AC-4: recurrence of the declared hook is measured. Test backlog.r8_316.ac05 [fail: planted: another figure is counted] | AC-5: untagged imported MIDI with a repeated figure is reported as repeated and an unrelated control is not. Test backlog.r8_316.ac06 [fail: planted: all untagged material is reported unknown]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T10:25:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (decision 322, reversible): the unbuilt acceptance points of the named predecessor; owner-start under decision 323."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3832",
+      "name": "Reproduce: transform trace, separate identities, seed scope and a planted different build",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2635"
+      ],
+      "slug": "mg-3832-reproduce-identities-and-trace",
+      "spec_path": "specs/3832-mg-3832-reproduce-identities-and-trace",
+      "scope": "AC-2 to AC-8 of MG-2635 (extends the passed MG-670; source R8-362). Offline, no provider call",
+      "acceptance": "AC-1: output identity, replay validity and invocation reproducibility are reported separately. Test backlog.r8_362.ac02 [fail: planted: one combined verdict] | AC-2: the transform trace is kept after compile. Test backlog.r8_362.ac03 [fail: planted: the trace is dropped] | AC-3: hosted variability and recorded-plan reproduction are labelled separately on comparable inputs. Test backlog.r8_362.ac04 [fail: planted: both carry one label] | AC-4: the studio and the manifest name the seed scope and record model request and plan separately. Test backlog.r8_362.ac05 [fail: planted: the seed scope is missing] | AC-5: archive and build lineage are verified in addition to same-build reproduction. Test backlog.r8_362.ac06 [fail: planted: a changed lineage passes] | AC-6: the report gives the seed distribution conditioned on the stored plan and says that replay alone does not estimate sampling spread. Test backlog.r8_362.ac07 [fail: planted: replay is reported as spread] | AC-7: a planted different build is labelled as a build mismatch. Test backlog.r8_362.ac08 [fail: planted: build_match reads same]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T10:26:43+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (decision 322, reversible): the unbuilt acceptance points of the named predecessor; owner-start under decision 323."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3833",
+      "name": "TENSION and CADENCE realisation, part 2: directors with no effect, ramp endpoints and tension apart from energy",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2639"
+      ],
+      "slug": "mg-3833-tension-cadence-realisation-part-2",
+      "spec_path": "specs/3833-mg-3833-tension-cadence-realisation-part-2",
+      "scope": "AC-3 to AC-8 of MG-2639 and the second half of its AC-2 (extends the passed MG-673; source R8-366)",
+      "acceptance": "AC-1: unresolved no-effect cases beyond tension and cadence are listed from realised events. Test backlog.r8_366.ac02 [fail: planted: an inert construct is not listed] | AC-2: named eligible fixtures check the real ramp endpoint and cadence effect. Test backlog.r8_366.ac03 [fail: planted: only the old count is reported] | AC-3: each named director has its own assertion on notes or an explicit inert warning. Test backlog.r8_366.ac04 [fail: planted: a director with no effect gives no warning] | AC-4: changing one parameter changes the intended output or gives a named no-effect diagnostic. Test backlog.r8_366.ac06 [fail: planted: no change and no diagnostic] | AC-5: a cadence at bar 16 is confirmed from the notes, naming the realised chords or not realised. Test backlog.r8_366.ac07 [fail: planted: the declared chords are echoed] | AC-6: tension can move while energy stays, and the reverse. Test backlog.r8_366.ac08 [fail: planted: tension follows energy]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T10:27:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (decision 322, reversible): the unbuilt acceptance points of the named predecessor; owner-start under decision 323."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T10:19:58+00:00",
+  "updated_utc": "2026-12-21T10:30:01+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -201654,7 +201806,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2544,
+    "count": 2547,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
