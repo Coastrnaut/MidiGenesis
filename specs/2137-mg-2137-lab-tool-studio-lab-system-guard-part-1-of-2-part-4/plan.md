@@ -32,7 +32,7 @@ in process with the current product, checks every row, then renames every listed
 ```text
 tests/cli/studio/lab/contracts/lab-outputs.tsv            the contract rows
 tests/cli/studio/lab/check/lab_output_contract_check.cpp  makes the outputs, checks rows, plants renames
-tests/cli/CMakeLists.txt                                  program and CTest entry
+tests/core/CMakeLists.txt                                 program and CTest entry
 ```
 
 **Structure Decision**: the rows are data, so a reader change edits one line. The check stays beside the other lab checks.

@@ -18,7 +18,7 @@
 - [ ] T002 [US1] Read the list, make the four outputs in process and check the rows in
   tests/cli/studio/lab/check/lab_output_contract_check.cpp (FR-002, FR-003, FR-007)
 - [ ] T003 [US1] Plant a rename and another kind of value per field, and one added field, in the same program (FR-004, FR-005)
-- [ ] T004 [US1] Register the program and the test in tests/cli/CMakeLists.txt
+- [ ] T004 [US1] Register the program and the test in tests/core/CMakeLists.txt
 
 ## Phase 3: User Story 2 - The contract stays what the reader reads (P2)
 

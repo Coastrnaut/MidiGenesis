@@ -1,0 +1,32 @@
+# MG-2137: the fields that the recorded analyses read by name from the outputs of the lab commands.
+# output (arm, labels, detect, rank), field path ([] = every element of the list), kind of value, reader.
+# To rename a field: change the command, the reader and the row here in one commit.
+arm	manifest	object	tools/evidence/entries/e63.cpp
+arm	manifest.grammar	string	tools/evidence/entries/e63.cpp
+arm	defaulted	array	tools/evidence/entries/e63.cpp
+labels	occurrences	array	tools/evidence/entries/e04.cpp
+labels	occurrences[].track	integer	tools/evidence/entries/e04.cpp
+labels	occurrences[].start_tick	integer	tools/evidence/entries/e04.cpp
+labels	occurrences[].end_tick	integer	tools/evidence/entries/e04.cpp
+detect	matches	array	tools/evidence/entries/e04.cpp
+detect	matches[].bar	integer	tools/evidence/entries/e04.cpp
+detect	matches[].source	boolean	tools/evidence/entries/e04.cpp
+detect	report	object	tools/evidence/entries/e04.cpp
+detect	report.occurrences	array	tools/evidence/entries/e04.cpp
+detect	report.occurrences[].bar	integer	tools/evidence/entries/e04.cpp
+detect	report.occurrences[].source	boolean	tools/evidence/entries/e04.cpp
+detect	report.occurrences[].track	integer	tools/evidence/entries/e04.cpp
+detect	report.occurrences[].start_tick	integer	tools/evidence/entries/e04.cpp
+detect	report.occurrences[].end_tick	integer	tools/evidence/entries/e04.cpp
+rank	objectives	array	tools/evidence/entries/e09.cpp
+rank	ranking	object	tools/evidence/entries/e09.cpp
+rank	ranking.order	array	tools/evidence/entries/e09.cpp
+rank	ranking.order[].id	string	tools/evidence/entries/e09.cpp
+rank	ranking.order[].score	number	tools/evidence/entries/e09.cpp
+rank	objectives	array	tools/evidence/entries/e11.cpp
+rank	objectives[].metric	string	tools/evidence/entries/e11.cpp
+rank	objectives[].sense	string	tools/evidence/entries/e11.cpp
+rank	ranking	object	tools/evidence/entries/e11.cpp
+rank	ranking.order	array	tools/evidence/entries/e11.cpp
+rank	ranking.order[].id	string	tools/evidence/entries/e11.cpp
+rank	ranking.order[].values	array	tools/evidence/entries/e11.cpp

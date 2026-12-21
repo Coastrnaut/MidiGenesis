@@ -277,6 +277,7 @@ backlog.cap_0509b.ac01_rule_labels_and_violation_rates	same test, same sources, 
 backlog.cap_0510b.ac01_role_guarded_diverse_shortlist	same test, same sources, runs in test-release	yes
 backlog.cap_0511b.ac01_empty_song_start_state	same test, same sources, runs in test-release	yes
 backlog.cap_0511c.ac01_fuzz_plans_against_validator_locks	same test, same sources, runs in test-release	yes
+backlog.cap_0511d.ac01_contract_test_refuses_renamed_field	same test, same sources, runs in test-release	yes
 backlog.cap_0514.ac03_close_pairs_listed_for_review	same test, same sources, runs in test-release	yes
 backlog.cap_0521.ac01_q9_rule_initial_state_and_injection	same test, same sources, runs in test-release	yes
 backlog.cap_0521.ac02_run_guard_empty_state_no_reference	same test, same sources, runs in test-release	yes
