@@ -178,9 +178,15 @@ State inspect(const std::string& dir) {
     if (auto g = svc->verifyGraph(true); !g.ok() || !g.value().ok()) s.problems.push_back("revision graph");
     if (auto h = svc->snapshot("main"); h.ok()) s.mainContent = h->revision.envelopeHash;
     if (auto bs = svc->branches(); bs.ok())
-        for (const auto& b : bs.value())
-            if (auto hist = svc->history(b.id.str(), 10000); hist.ok())
-                for (const auto& r : hist.value()) s.revisions.insert(r.record.id.str());
+        for (const auto& b : bs.value()) {
+            auto hist = svc->history(b.id.str(), kMaxHistoryLimit);
+            if (!hist.ok()) {
+                s.problems.push_back("history: " + hist.error().code);
+                continue;
+            }
+            for (const auto& r : hist.value()) s.revisions.insert(r.record.id.str());
+        }
+    if (s.revisions.empty()) s.problems.push_back("no revisions read");  // else the lost-version check would compare nothing
     return s;
 }
 

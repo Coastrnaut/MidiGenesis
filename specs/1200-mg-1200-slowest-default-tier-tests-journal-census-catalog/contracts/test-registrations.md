@@ -1,5 +1,8 @@
 # Contract: test registrations after MG-1200 (8-shard layout; 4-shard fallback in brackets)
 
+> Scope amendment 2026-12-21 (spec.md, lead decision): the journal family is out of scope, retired by cf1b87619f. Everything
+> here about governance.r6_journal_*, KPT-* and JAT-* is the record of the design built in 43c1f1a30f, not a requirement.
+
 | Test | Command (args after the runner) | Properties |
 |---|---|---|
 | governance.r6_journal_reference (new) | `r6_journal_reference <hb args> --out <fixture dir>` | LABELS governance; FIXTURES_SETUP r6_journal_reference; TIMEOUT 900; pass `r6_journal_reference: OK`; fails on a bad KPT-005 verdict |

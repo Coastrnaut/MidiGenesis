@@ -1,5 +1,8 @@
 # Data model: MG-1200
 
+> Scope amendment 2026-12-21 (spec.md, lead decision): the journal family is out of scope, retired by cf1b87619f. Everything
+> here about governance.r6_journal_*, KPT-* and JAT-* is the record of the design built in 43c1f1a30f, not a requirement.
+
 | Entity | Fields | Rules |
 |---|---|---|
 | Journal fixture output | `<build>/.../journal-reference/`: template/ (planted tree), labels.txt (one label per kill point, reference order), root.txt (reference content root), kpt005.txt (`pass` or `fail: <message>`) | written only when complete (labels and root after the reference passes); shards fail KPT-000 when a file is missing |
