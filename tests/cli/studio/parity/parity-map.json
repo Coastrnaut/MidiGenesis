@@ -1026,6 +1026,17 @@
         }
       ]
     },
+    "auto revise": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_auto.cpp",
+          "calls": [
+            "orch::runArm("
+          ]
+        }
+      ]
+    },
     "auto album-status": {
       "kind": "cli_only",
       "cli": [
