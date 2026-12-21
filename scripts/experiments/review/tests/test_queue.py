@@ -37,6 +37,12 @@ class TestQueue(unittest.TestCase):
             stub=patch.object(module,"capacity",lambda path:None)
             stub.start()
             self.addCleanup(stub.stop)
+        # The lead sets QUIET while a gate runs its tests (gate 1221d failed here): no module may read the real file.
+        for module in (queue,render,evidence):
+            if hasattr(module,"paused"):
+                stub=patch.object(module,"paused",lambda:False)
+                stub.start()
+                self.addCleanup(stub.stop)
 
     def readings(self):
         def side(x):

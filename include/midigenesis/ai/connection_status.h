@@ -19,7 +19,10 @@ namespace mg::ai {
 
 enum class ConnectionState { Offline, Connecting, Connected, Paused, Error };
 // Why the studio is (or fell back to) offline / paused / in error.
-enum class ConnectionCause { None, NotConnected, UserOffline, ConsentMissing, InvalidKey, RateLimited, BudgetStop, Outage, Network, Other };
+// MG-2299: LocalUnavailable / LocalSlow are used only for the local (loopback) provider kind: a network failure there
+// means the local model server is not running or refused the connection, a timeout means it did not answer in time.
+enum class ConnectionCause { None, NotConnected, UserOffline, ConsentMissing, InvalidKey, RateLimited, BudgetStop, Outage, Network, Other,
+                             LocalUnavailable, LocalSlow };
 enum class AnnouncementLevel { Polite, Assertive };
 
 std::string_view connectionStateName(ConnectionState s);  // offline | connecting | connected | paused | error
@@ -37,6 +40,9 @@ struct ConnectionStatus {
     bool offlineFallback = false;  // the studio works offline because of `cause`
     bool retryAvailable = false;   // the Retry button is offered
     std::uint64_t sequence = 0;    // increments on every change
+    // MG-2299: the person cancelled the last request of a connected local provider; the status text names it and every
+    // other transition clears it. Never set for remote providers.
+    bool lastRequestCancelled = false;
 };
 
 struct ConnectionAnnouncement {
@@ -78,7 +84,9 @@ public:
     ConnectionTransition connectRequested(ProviderKind provider, std::string providerLabel, std::string model);
     // A status check or request succeeded for the current provider.
     ConnectionTransition connected(std::string model);
-    // A provider failure for the current provider (request or status check).
+    // A provider failure for the current provider (request or status check). MG-2299: for the local provider kind a
+    // Network failure gives LocalUnavailable, a Timeout LocalSlow, and a Cancelled failure while Connected sets the
+    // lastRequestCancelled mark (one polite announcement; the connection is kept). Remote providers are unchanged.
     ConnectionTransition failed(const ProviderFailure& f);
     // The workspace budget stopped further requests (MG-485 ws.budget.exceeded / MG-176 limit): paused, budget.
     ConnectionTransition budgetStopped();

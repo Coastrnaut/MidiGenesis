@@ -8,9 +8,9 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 146 | none 100, planned 15, studio 31 |
-| legacy | 124 | legacy 99, planned 13, studio 12 |
-| mcp | 101 | mcp 78, planned 7, studio 16 |
+| ia | 148 | none 102, studio 46 |
+| legacy | 124 | legacy 99, planned 5, studio 20 |
+| mcp | 101 | mcp 78, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -96,6 +96,8 @@ None.
 | action:actionTransportLoop | action | Loop | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionTransportToStart | action | Return to start (Studio 2.0 duplicate) | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionUndo | action | Undo | studio | revision restore |
+| action:actionViewBack | action | Previous view | none | visual, layout, theme or navigation action of the window; no musical state to script |
+| action:actionViewForward | action | Next view | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | dialog:CliSendPreviewDialog | dialog | Send to Claude Code (subscription) | none | the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records |
 | dialog:CommandPalette | dialog | Command palette | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | dialog:CompositionWizard | dialog | New composition | studio | song create |

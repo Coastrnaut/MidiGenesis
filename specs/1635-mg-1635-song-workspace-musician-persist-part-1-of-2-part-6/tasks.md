@@ -22,7 +22,7 @@ No setup task: the folders, targets and test drivers exist.
 - [X] T004 Describe the kept copy in `docs/cli/README.md`
 - [X] T005 Add rows to `tests/test-audit.tsv`
 - [X] T006 Compile midigenesis_ws and the test program without warnings
-- [ ] T007 Run `backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy` (left to the final test run)
+- [x] T007 Run `backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy` (left to the final test run) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Phase 5: Corrections after the second reader's review (2026-12-13)
 

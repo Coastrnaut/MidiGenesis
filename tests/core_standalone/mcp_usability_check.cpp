@@ -13,6 +13,7 @@
 #include "mg_test_main.h"
 #include "mg_temp_dir.h"
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
@@ -65,6 +66,9 @@ struct Harness {
         cfg.roots = {root};
         sessions = mcp::WorkspaceSessions::create(cfg).take();
         mcp::ServerOptions o;
+        // The journey must repeat exactly; a search cut off by the 10 s tool deadline on a loaded machine does not.
+        // The deadline itself is tested in tests/unit/test_mcp_fuzz.cpp.
+        o.toolBudget = std::chrono::minutes(5);
         o.workspace = sessions.get();
         (void)o.permissions.grantFromLaunch("candidate.write");
         server.emplace(mcp::builtinRegistry(), std::move(o));

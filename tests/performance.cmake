@@ -63,6 +63,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     set_tests_properties(perf.studio_baseline_smoke PROPERTIES PASS_REGULAR_EXPRESSION "studio_baseline smoke: OK" TIMEOUT 900
         RUN_SERIAL TRUE
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2561 (schema v2): edit_growth memory samples (ac01, a bounded real run plus planted reports) and the withheld claim
+    # on a loaded host (ac02, planted reports). Structure only, no timing.
+    foreach(_mg_2561_ac ac01 ac02)
+        add_test(NAME backlog.r8_288.${_mg_2561_ac}
+                 COMMAND ${CMAKE_COMMAND} -DMODE=${_mg_2561_ac} "-DEXE=$<TARGET_FILE:mg_studio_tests>"
+                         "-DCHECK=$<TARGET_FILE:mg_repo_check>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                         "-DFIX=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/edit_growth_${_mg_2561_ac}"
+                         -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/edit_growth_check.cmake")
+        set_tests_properties(backlog.r8_288.${_mg_2561_ac} PROPERTIES PASS_REGULAR_EXPRESSION "edit_growth_check ${_mg_2561_ac}: OK"
+            TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-544: frame budget under scroll/zoom/overlay (raster and, where a context exists, OpenGL); smoke on song160.
     mg_test_program(mg_studio_tests frame_budget_bench tools/frame_budget_bench.cpp)
     target_link_libraries(frame_budget_bench PRIVATE mg_gui Qt6::Widgets)

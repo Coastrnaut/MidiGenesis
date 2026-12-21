@@ -993,6 +993,12 @@ tool-result	mcp:mgl.registers:out/overlapsBefore/*/bandB	data-only	mcp-results	-
 tool-result	mcp:mgl.registers:out/overlapsBefore/*/hint	data-only	mcp-results	-
 tool-result	mcp:mgl.registers:out/overlapsBefore/*/sections/*	data-only	mcp-results	-
 tool-result	mcp:mgl.registers:out/proposedText	data-only	mcp-results	-
+tool-result	mcp:mgl.registers:out/sectionsAfter/*/pairs/*/a	data-only	mcp-results	-
+tool-result	mcp:mgl.registers:out/sectionsAfter/*/pairs/*/b	data-only	mcp-results	-
+tool-result	mcp:mgl.registers:out/sectionsAfter/*/section	data-only	mcp-results	-
+tool-result	mcp:mgl.registers:out/sectionsBefore/*/pairs/*/a	data-only	mcp-results	-
+tool-result	mcp:mgl.registers:out/sectionsBefore/*/pairs/*/b	data-only	mcp-results	-
+tool-result	mcp:mgl.registers:out/sectionsBefore/*/section	data-only	mcp-results	-
 tool-result	mcp:mgl.registers:out/tracks/*/current	data-only	mcp-results	-
 tool-result	mcp:mgl.registers:out/tracks/*/fixedReason	data-only	mcp-results	-
 tool-result	mcp:mgl.registers:out/tracks/*/lane	data-only	mcp-results	-

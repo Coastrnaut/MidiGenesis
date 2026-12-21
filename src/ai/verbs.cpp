@@ -96,6 +96,89 @@ std::vector<std::string> words(std::string_view s) {
     return out;
 }
 
+namespace {
+
+std::string firstWord(const std::string& label) {
+    std::string w;
+    for (char ch : label) {
+        if (!std::isalpha(static_cast<unsigned char>(ch))) break;
+        w += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    }
+    return w;
+}
+
+// The known word a sentence word means: the word itself or its singular; "" when neither is known.
+std::string knownStem(const std::string& word, const std::set<std::string>& known) {
+    if (known.count(word)) return word;
+    if (word.size() > 1 && word.back() == 's') {
+        const std::string one = word.substr(0, word.size() - 1);
+        if (known.count(one)) return one;
+        if (one.size() > 1 && one.back() == 'e' && known.count(one.substr(0, one.size() - 1))) return one.substr(0, one.size() - 1);  // choruses
+    }
+    return {};
+}
+
+}  // namespace
+
+NamedPart namedPart(std::string_view sentence, const Composition& song) {
+    // Instrument word (singular) -> text looked for in the lane names. "lead" is left out: it is also a verb.
+    static const std::map<std::string, std::string> kInstruments = {
+        {"kick", "kick"},     {"snare", "snare"},   {"hat", "hat"},           {"hi-hat", "hat"},         {"hihat", "hat"},
+        {"cymbal", "cymbal"}, {"tom", "toms"},      {"conga", "conga"},       {"bongo", "bongo"},        {"bass", "bass"},
+        {"sub", "sub"},       {"guitar", "guitar"}, {"synth", "synth"},       {"piano", "piano"},        {"organ", "organ"},
+        {"clav", "clavinet"}, {"clavinet", "clavinet"}, {"arp", "arpeggio"},  {"arpeggio", "arpeggio"},  {"trumpet", "trumpet"},
+        {"sax", "sax"},       {"saxophone", "sax"}, {"trombone", "trombone"}, {"pad", "pad"},            {"string", "string"},
+        {"choir", "choir"}};
+    static const std::map<std::string, std::vector<TrackRole>> kFamilies = {{"drum", {TrackRole::Drums, TrackRole::Percussion}},
+                                                                            {"percussion", {TrackRole::Percussion}},
+                                                                            {"brass", {TrackRole::Brass}},
+                                                                            {"horn", {TrackRole::Brass}}};
+    std::set<std::string> labels, instruments;
+    for (const auto& s : song.sections)
+        if (const auto w = firstWord(s.label); !w.empty()) labels.insert(w);
+    for (const auto& entry : kInstruments) instruments.insert(entry.first);
+    for (const auto& entry : kFamilies) instruments.insert(entry.first);
+    NamedPart part;
+    std::vector<std::string> sectionWords, laneWords;
+    auto note = [](std::vector<std::string>& to, const std::string& w) {
+        if (std::find(to.begin(), to.end(), w) == to.end()) to.push_back(w);
+    };
+    auto join = [](const std::vector<std::string>& xs) {
+        std::string t;
+        for (const auto& x : xs) t += (t.empty() ? "" : ", ") + x;
+        return t;
+    };
+    const auto w = words(sentence);
+    for (std::size_t i = 0; i < w.size(); ++i) {
+        if (const auto label = knownStem(w[i], labels); !label.empty()) {
+            for (std::size_t k = 0; k < song.sections.size(); ++k)
+                if (firstWord(song.sections[k].label) == label) part.sections.insert(k);
+            note(sectionWords, label);
+            continue;
+        }
+        std::string name = knownStem(w[i], instruments);
+        if (name == "bass" && i + 1 < w.size() && knownStem(w[i + 1], instruments) == "drum") {
+            name = "kick";  // "bass drum"
+            ++i;
+        }
+        if (name.empty()) continue;
+        bool found = false;
+        for (std::size_t t = 0; t < song.tracks.size(); ++t) {
+            const Track& tr = song.tracks[t];
+            bool match = false;
+            if (const auto f = kFamilies.find(name); f != kFamilies.end())
+                match = std::find(f->second.begin(), f->second.end(), tr.role) != f->second.end() || (name == "drum" && tr.channel == kPercussionChannel);
+            else match = lowerAscii(tr.name).find(kInstruments.at(name)) != std::string::npos;
+            if (match) part.tracks.insert(t);
+            found = found || match;
+        }
+        if (found) note(laneWords, name);
+    }
+    part.text = join(sectionWords);
+    if (!laneWords.empty()) part.text += (part.text.empty() ? "" : "; ") + join(laneWords);
+    return part;
+}
+
 std::string metaOf(const Composition& c, const char* key) {
     auto it = c.metadata.find(key);
     return it == c.metadata.end() ? std::string() : it->second;
@@ -348,15 +431,6 @@ std::optional<std::string> keyIn(const std::vector<std::string>& w) {
         if (w[i + 2] == "major" || w[i + 2] == "minor") return n + " " + w[i + 2];
     }
     return std::nullopt;
-}
-
-std::string firstWord(const std::string& label) {
-    std::string w;
-    for (char ch : label) {
-        if (!std::isalpha(static_cast<unsigned char>(ch))) break;
-        w += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-    }
-    return w;
 }
 
 std::optional<VerbQuestion> firstQuestion(const VerbInput& in) {

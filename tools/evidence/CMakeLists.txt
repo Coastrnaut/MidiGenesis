@@ -206,7 +206,8 @@ add_library(mg_evidence_lib STATIC
     attempt_ledger.cpp  # MG-2092: attempt-ledger append|list (append-only stage attempt ledger)
     composite_rank.cpp  # MG-1900: composite-rank (ranking that one inflated metric cannot carry)
     history.cpp  # MG-2082: history verify | prov
-    status_guard.cpp)  # MG-2084: run-all / run sealed and paid guard
+    status_guard.cpp  # MG-2084: run-all / run sealed and paid guard
+    backup.cpp)  # MG-1807: backup (copy-only, listed exclusions, owner commits and pushes)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.

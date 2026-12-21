@@ -223,8 +223,8 @@ Outcome runAnnounce(const Args& a) {
     // MG-2092: the stage's attempt ledger is checked before any write (a damaged ledger or an attempt 2 already
     // announced refuses the whole step with nothing written).
     const ledger::Ledger led = ledger::read(runDir);
-    ledger::Event e1{lane, cell.id, 1, "spend_refusal", "api", "refused on the lane's last key", now};
-    ledger::Event e2{lane, cell.id, 2, "announced", "cli", "announced backend switch (MG-1220)", now};
+    ledger::Event e1{lane, cell.id, 1, "spend_refusal", "api", "refused on the lane's last key", now, {}, {}};
+    ledger::Event e2{lane, cell.id, 2, "announced", "cli", "announced backend switch (MG-1220)", now, {}, {}};
     bool hasAttempt1 = false;
     for (const auto& e : led.events)
         if (e.cell == cell.id && e.attempt == 1) hasAttempt1 = true;

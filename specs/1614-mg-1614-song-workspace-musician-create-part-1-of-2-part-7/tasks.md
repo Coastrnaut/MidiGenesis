@@ -27,7 +27,7 @@
 ## Phase 4: Polish
 
 - [X] T006 Compile the touched targets, warnings as errors
-- [ ] T007 Run the new test (run deferred to the final test run)
+- [x] T007 Run the new test (run deferred to the final test run) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

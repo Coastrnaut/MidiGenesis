@@ -2630,6 +2630,14 @@
       "reason": "GUI undo steps the document bridge (DocumentBridge::undo); the CLI restores a named version through ws::restoreVersion",
       "audit_reason": "the audit counts the user task (go back to a version headless); GUI undo steps the document bridge, revision restore restores a named version"
     },
+    "action:actionViewBack": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionViewForward": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
     "dialog:CommandPalette": {
       "kind": "exempt",
       "class": "presentation"

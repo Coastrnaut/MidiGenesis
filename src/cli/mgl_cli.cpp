@@ -335,7 +335,9 @@ int cmdValidate(const Args& a) {
     const mgl::Document* doc = &*check.document;
     const mgl::PreviewReport& r = *check.preview;
     if (a.has("lint")) {  // MG-619: plan lint after validation (also when validation failed, so structural findings still show)
-        const auto lint = mgl::lintPlan(*doc);
+        mgl::LintOptions lo;
+        lo.engineCells = true;  // MG-3793: every refusing engine cell, not only the first
+        const auto lint = mgl::lintPlan(*doc, lo);
         if (a.has("json")) {
             Json out = mgl::lintReportJson(lint);
             out["validation"] = diagnosticsJson(r.diagnostics);
@@ -346,7 +348,8 @@ int cmdValidate(const Args& a) {
             // MG-1723: one line per problem. Identical validation diagnostics once; a validation diagnostic that a paired
             // lint rule repeats on the same line is left to the lint line (it carries the fix). One summary, last.
             static const std::map<std::string, std::string> kPairs = {{"mgl.compile.no_effect", "lint.directive.no_effect"},
-                                                                       {"mgl.compile.theme_loop", "lint.theme.loop_length"}};
+                                                                       {"mgl.compile.theme_loop", "lint.theme.loop_length"},
+                                                                       {"mgl.compile.engine_failed", "lint.engine.precondition"}};  // MG-3793
             std::size_t counts[3] = {0, 0, 0};  // errors, warnings, notes
             auto tally = [&](mgl::Severity sv) {
                 if (sv == mgl::Severity::Error) ++counts[0];

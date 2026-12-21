@@ -31,12 +31,15 @@ inline constexpr std::string_view kOfferChoiceSettingKey = "ai/onlineOffer/choic
 enum class OfferMode { Offered, Accepted, Connected, Offline, Fallback };
 std::string_view offerModeId(OfferMode m);  // offered | accepted | connected | offline | fallback
 
-enum class FallbackReason { Declined, StoredOffline, ConnectionFailed, ProviderRefused, ConsentRevoked, SwitchRefused, NotConfigured };
+// MG-2574: ConsentDeclined - the person answered "Do not allow" at a consent prompt; nothing was sent, the AI choice is
+// kept and the next AI request asks for consent again (unlike Declined, which stores the offline choice).
+enum class FallbackReason { Declined, StoredOffline, ConnectionFailed, ProviderRefused, ConsentRevoked, SwitchRefused, NotConfigured,
+                            ConsentDeclined };
 std::string_view fallbackReasonId(FallbackReason r);  // declined | stored_offline | connection_failed | ...
 inline constexpr FallbackReason kAllFallbackReasons[] = {FallbackReason::Declined,        FallbackReason::StoredOffline,
                                                          FallbackReason::ConnectionFailed, FallbackReason::ProviderRefused,
                                                          FallbackReason::ConsentRevoked,   FallbackReason::SwitchRefused,
-                                                         FallbackReason::NotConfigured};
+                                                         FallbackReason::NotConfigured,   FallbackReason::ConsentDeclined};
 
 struct ProviderTarget {
     std::string name;  // display name, e.g. "claude@api.anthropic.com" (never a key)

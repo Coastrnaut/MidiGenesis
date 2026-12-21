@@ -160,6 +160,14 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     status_->setObjectName("aiVerbStatus");
     status_->setWordWrap(true);
     root->addWidget(status_);
+    difference_ = new QLabel(this);
+    difference_->setObjectName("aiVerbDifference");
+    difference_->setAccessibleDescription(tr("Difference of the last applied AI edit"));
+    difference_->setTextFormat(Qt::PlainText);
+    difference_->setWordWrap(true);
+    difference_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    difference_->setVisible(false);
+    root->addWidget(difference_);
     proofE_ = new ProofEPanel(song, this);
     root->addWidget(proofE_);
     connect(proofE_, &ProofEPanel::songChanged, this, &AiVerbPanel::songChanged);
@@ -202,7 +210,18 @@ void AiVerbPanel::refreshSong() {
         }
     }
     occurrence_->blockSignals(false);
+    showDifference();
 }
+
+// MG-3781: kept until the next applied edit or song; a later version of the song is said, the difference is not redone.
+void AiVerbPanel::showDifference() {
+    QString t = applied_;
+    if (!t.isEmpty() && headToken() != appliedToken_) t += "\n" + tr("The song has changed since this edit.");
+    difference_->setText(t);
+    difference_->setVisible(!t.isEmpty());
+}
+
+QString AiVerbPanel::differenceText() const { return difference_->text(); }
 
 void AiVerbPanel::selectionFromControls() {
     if (filling_) return;
@@ -577,6 +596,9 @@ bool AiVerbPanel::applyResult() {
         version = r.value().revision.str();
         record("applied", {}, version);
     }
+    applied_ = base_ && req.verb != v::Verb::Create ? appliedDifferenceText(*check_, *base_) : QString();
+    appliedToken_ = headToken();
+    showDifference();
     setStatus(tr("Applied as version %1. Undo is in the candidate list.").arg(q(version)));
     check_.reset();
     request_.reset();

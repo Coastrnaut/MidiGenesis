@@ -659,6 +659,18 @@ add_test(NAME backlog.cap_0488.ac01_append_attempt_attempt_ledger
                  "-DWORK=${CMAKE_BINARY_DIR}/evidence/g005_attempt_ledger" -P "${CMAKE_CURRENT_LIST_DIR}/g005/ledger.cmake")
 set_tests_properties(backlog.cap_0488.ac01_append_attempt_attempt_ledger PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "attempt ledger: OK")
+# MG-1325 (CAP-0039): the no-network claim is labelled observed (capture) or declared; a double provider halt is reported
+# and gets no third attempt.
+add_test(NAME backlog.cap_0039.ac01_back_no_network_claim_egress_capture
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0039_network"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/g005/network_claim.cmake")
+set_tests_properties(backlog.cap_0039.ac01_back_no_network_claim_egress_capture PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "network claim: OK")
+add_test(NAME backlog.cap_0039.ac02_rerun_provider_halt_same_cell
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0039_halt"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/g005/double_halt.cmake")
+set_tests_properties(backlog.cap_0039.ac02_rerun_provider_halt_same_cell PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "double halt: OK")
 # MG-1764: fresh private folder and cache per kit cell, and replay refusing another cell's receipt; the test executable
 # mg_evidence_g005 adds the test-only operation cell_peek/1 (never in the shipped catalog).
 add_executable(mg_evidence_g005 "${CMAKE_CURRENT_LIST_DIR}/g005/g005_main.cpp")
@@ -697,3 +709,11 @@ add_test(NAME backlog.cap_0484a.ac01_revision_history_tamper_evident
 add_test(NAME evidence.history_prov COMMAND mg_evidence_history_test prov "${CMAKE_BINARY_DIR}/evidence/history_prov")
 set_tests_properties(backlog.cap_0484a.ac01_revision_history_tamper_evident evidence.history_prov
                      PROPERTIES LABELS evidence TIMEOUT 300)
+
+# MG-1807: copy-only backup into a private checkout, with stand-in keys, tokens, a large file and sealed, key and .git
+# folders left out, listed and never entered.
+add_test(NAME backlog.cap_0310.ac01_backup_copy_only_listed_exclusions
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/mg1807_backup"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/backup/backup.cmake")
+set_tests_properties(backlog.cap_0310.ac01_backup_copy_only_listed_exclusions PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "backup check: OK")

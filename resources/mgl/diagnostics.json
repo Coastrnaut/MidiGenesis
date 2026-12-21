@@ -31,6 +31,15 @@
       "template": "harmony loop: VOICING has no effect (no ENGINE track that plays chords uses the harmony)"
     },
     {
+      "code": "lint.engine.precondition",
+      "hint": "always",
+      "rule": "lint.engine.precondition",
+      "severity": "error",
+      "stage": "lint",
+      "template": "before compile: engine {x} failed for track {x} in section {x} ([{x}] {x}); {x}",
+      "unreachable": "raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it"
+    },
+    {
       "code": "lint.names.duplicate",
       "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0a",
       "example_kind": "plan",

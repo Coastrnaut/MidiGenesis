@@ -253,3 +253,18 @@ set_tests_properties(backlog.cap_0461.ac01_require_pitch_match_shared_motif PROP
 # MG-3724 round 2 (decision 309, research chart2 §22): parent-fixed families and capped hook_development/energy_arc in a check.
 add_test(NAME analysis.chart_credited_families COMMAND mg_core_tests v4_target_check credited)
 set_tests_properties(analysis.chart_credited_families PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check credited: OK" TIMEOUT 300)
+# MG-2159: the declared style (then genre) picks the composite profile without --weights; catalogue profiles only. Qt-free.
+mg_test_program(mg_core_tests declared_profile_check "${CMAKE_CURRENT_LIST_DIR}/declared_profile_check.cpp")
+target_link_libraries(declared_profile_check PRIVATE mg_core)
+mg_apply_flags(declared_profile_check)
+add_test(NAME backlog.cap_0527.ac01_choose_analysis_profile_declared_sty COMMAND mg_core_tests declared_profile_check)
+set_tests_properties(backlog.cap_0527.ac01_choose_analysis_profile_declared_sty PROPERTIES PASS_REGULAR_EXPRESSION "declared_profile_check: OK" TIMEOUT 300)
+# MG-2153: the reference guard (registered Q9 rule 9a and 9b, and the per-run verdict with the overlap alarm) on planted
+# synthetic references. Qt-free.
+mg_test_program(mg_core_tests reference_guard_check "${CMAKE_CURRENT_LIST_DIR}/reference_guard_check.cpp")
+target_link_libraries(reference_guard_check PRIVATE mg_core)
+mg_apply_flags(reference_guard_check)
+add_test(NAME backlog.cap_0521.ac01_q9_rule_initial_state_and_injection COMMAND mg_core_tests reference_guard_check ac01)
+set_tests_properties(backlog.cap_0521.ac01_q9_rule_initial_state_and_injection PROPERTIES PASS_REGULAR_EXPRESSION "reference_guard_check ac01: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0521.ac02_run_guard_empty_state_no_reference COMMAND mg_core_tests reference_guard_check ac02)
+set_tests_properties(backlog.cap_0521.ac02_run_guard_empty_state_no_reference PROPERTIES PASS_REGULAR_EXPRESSION "reference_guard_check ac02: OK" TIMEOUT 300)

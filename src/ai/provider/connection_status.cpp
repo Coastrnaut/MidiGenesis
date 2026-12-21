@@ -37,6 +37,8 @@ std::string_view connectionCauseName(ConnectionCause c) {
         case ConnectionCause::Outage: return "outage";
         case ConnectionCause::Network: return "network";
         case ConnectionCause::Other: return "other";
+        case ConnectionCause::LocalUnavailable: return "local_unavailable";
+        case ConnectionCause::LocalSlow: return "local_slow";
     }
     return "other";
 }
@@ -91,6 +93,8 @@ std::string causeText(ConnectionCause c) {
         case ConnectionCause::ConsentMissing: return "consent needed";
         case ConnectionCause::UserOffline: return "your choice";
         case ConnectionCause::Other: return "provider refused";
+        case ConnectionCause::LocalUnavailable: return "local model unavailable";
+        case ConnectionCause::LocalSlow: return "local model slow";
         case ConnectionCause::None:
         case ConnectionCause::NotConnected: return "";
     }
@@ -110,7 +114,8 @@ std::string connectionStatusText(const ConnectionStatus& s) {
         case ConnectionState::Connecting:
             return "AI: connecting to " + label(s) + (s.model.empty() ? std::string() : ", " + s.model);
         case ConnectionState::Connected:
-            return "AI: connected, " + label(s) + (s.model.empty() ? std::string() : ", " + s.model);
+            return "AI: connected, " + label(s) + (s.model.empty() ? std::string() : ", " + s.model) +
+                   (s.lastRequestCancelled ? std::string(" (last request cancelled)") : std::string());
         case ConnectionState::Paused: return "AI: paused (" + causeText(s.cause) + "), working offline";
         case ConnectionState::Error: return "AI: error (" + causeText(s.cause) + "), working offline";
     }
@@ -121,7 +126,8 @@ ConnectionTransition ConnectionStatusMachine::apply(ConnectionStatus next, std::
     ConnectionTransition t;
     const bool same = next.state == status_.state && next.cause == status_.cause && next.provider == status_.provider &&
                       next.model == status_.model && next.offlineFallback == status_.offlineFallback &&
-                      next.retryAvailable == status_.retryAvailable && next.failureCode == status_.failureCode;
+                      next.retryAvailable == status_.retryAvailable && next.failureCode == status_.failureCode &&
+                      next.lastRequestCancelled == status_.lastRequestCancelled;
     if (same && action == ConnectionAction::None) {
         t.status = status_;
         return t;
@@ -159,6 +165,7 @@ ConnectionTransition ConnectionStatusMachine::connected(std::string model) {
     n.retryAfterMs = -1;
     n.offlineFallback = false;
     n.retryAvailable = false;
+    n.lastRequestCancelled = false;
     const bool wasConnected = status_.state == ConnectionState::Connected;
     std::optional<ConnectionAnnouncement> a;
     if (!wasConnected) a = ConnectionAnnouncement{AnnouncementLevel::Polite, "AI connected: " + label(n) + (n.model.empty() ? "" : ", " + n.model) + "."};
@@ -167,9 +174,21 @@ ConnectionTransition ConnectionStatusMachine::connected(std::string model) {
 
 ConnectionTransition ConnectionStatusMachine::failed(const ProviderFailure& f) {
     if (status_.provider == ProviderKind::Offline) return apply(status_, std::nullopt);
-    const auto c = connectionConsequence(f);
+    const bool local = status_.provider == ProviderKind::LocalCompatible;
+    // MG-2299: a cancelled local request keeps the connection and is named in the status (once).
+    if (local && f.kind == FailureKind::Cancelled) {
+        if (status_.state != ConnectionState::Connected || status_.lastRequestCancelled) return apply(status_, std::nullopt);
+        ConnectionStatus n = status_;
+        n.lastRequestCancelled = true;
+        return apply(n, ConnectionAnnouncement{AnnouncementLevel::Polite,
+                                               "Request to " + label(n) + " cancelled. Nothing was resent; the connection is kept."});
+    }
+    auto c = connectionConsequence(f);
     if (!c) return apply(status_, std::nullopt);  // request-level failure: the connection is unchanged
+    if (local && f.kind == FailureKind::Network) c->cause = ConnectionCause::LocalUnavailable;
+    if (local && f.kind == FailureKind::Timeout) c->cause = ConnectionCause::LocalSlow;
     ConnectionStatus n = status_;
+    n.lastRequestCancelled = false;
     n.state = c->state;
     n.cause = c->cause;
     n.failureCode = f.code;
@@ -184,6 +203,10 @@ ConnectionTransition ConnectionStatusMachine::failed(const ProviderFailure& f) {
         case ConnectionCause::BudgetStop: what = label(n) + " stopped at a budget limit"; break;
         case ConnectionCause::Outage: what = label(n) + " is unavailable at the moment"; break;
         case ConnectionCause::Network: what = label(n) + " could not be reached"; break;
+        case ConnectionCause::LocalUnavailable:
+            what = label(n) + " is unavailable: the local model server is not running or refused the connection";
+            break;
+        case ConnectionCause::LocalSlow: what = label(n) + " is slow: the local model server did not answer in time"; break;
         case ConnectionCause::ConsentMissing: what = label(n) + " needs your consent first"; break;
         default: what = label(n) + " refused the connection"; break;
     }
@@ -198,6 +221,7 @@ ConnectionTransition ConnectionStatusMachine::budgetStopped() {
     ConnectionStatus n = status_;
     n.state = ConnectionState::Paused;
     n.cause = ConnectionCause::BudgetStop;
+    n.lastRequestCancelled = false;
     n.failureCode = "ws.budget.exceeded";
     n.httpStatus = 0;
     n.retryAfterMs = -1;
@@ -213,6 +237,7 @@ ConnectionTransition ConnectionStatusMachine::retryRequested() {
         return apply(status_, std::nullopt);
     ConnectionStatus n = status_;
     n.state = ConnectionState::Connecting;
+    n.lastRequestCancelled = false;
     n.retryAvailable = false;  // one check at a time; the fallback stays until the check succeeds
     return apply(n, ConnectionAnnouncement{AnnouncementLevel::Polite, "Checking " + label(n) + " again."}, ConnectionAction::CheckConnection);
 }

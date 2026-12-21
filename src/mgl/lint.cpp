@@ -13,9 +13,11 @@
 #include "midigenesis/core/random.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/arrangement.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
+#include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
@@ -38,6 +40,7 @@ const char* kSectionLength = "lint.theme.section_length";
 const char* kStrongBeat = "lint.theme.strong_beat_chord";
 const char* kDirective = "lint.directive.no_effect";  // MG-637
 const char* kKeyMismatch = "lint.theme.key_mismatch";  // MG-3760
+const char* kEnginePrecondition = "lint.engine.precondition";  // MG-3793
 
 constexpr int kMaxProbeSpan = 60;
 constexpr std::uint64_t kProbeSeed = 619;
@@ -734,6 +737,36 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
         for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective}) report.rulesRun.emplace_back(r);
     } else {
         for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective}) report.rulesSkipped.emplace_back(r, reason);
+    }
+
+    // MG-3793: every engine cell whose engine refuses its input, found by one compile with the per-section fallback on
+    // (the compile announces each refusing cell instead of stopping at the first). Opt-in; listed only when it reports.
+    if (options.engineCells) {
+        if (const auto preview = previewCompile(doc); preview.ok && preview.estimate.withinLimits) {
+            std::set<std::pair<std::string, std::string>> registerKnown;  // (track, engine) already lint.register.engine_minimum
+            for (const auto& t : doc.tracks)
+                if (t.engine && std::any_of(c.out.begin(), c.out.end(), [&](const LintFinding& x) { return x.rule == kEngineMin && x.track == t.name; }))
+                    registerKnown.insert({t.name, *t.engine});
+            CompileOptions co;
+            co.seed = 1;
+            co.engineFallback = true;
+            co.registry = &reg;
+            const CompileResult cr = compile(doc, co);
+            std::vector<const Diagnostic*> notes;
+            for (const auto& d : cr.diagnostics)
+                if (d.code == "mgl.compile.engine_fallback") notes.push_back(&d);
+            const auto& cells = cr.familyCounts.fallbacks;
+            std::size_t reported = 0;
+            for (std::size_t i = 0; i < cells.size() && i < notes.size(); ++i) {
+                const auto& cell = cells[i];
+                if (registerKnown.count({cell.track, cell.requested})) continue;
+                const Diagnostic& d = *notes[i];
+                c.add(kEnginePrecondition, Severity::Error, d.location, d.path,
+                      "before compile: " + d.message, d.hint, cell.track, cell.section);
+                ++reported;
+            }
+            if (reported) report.rulesRun.emplace_back(kEnginePrecondition);
+        }
     }
 
     auto& f = c.out;

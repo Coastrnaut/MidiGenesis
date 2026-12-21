@@ -12,7 +12,7 @@
 - [X] T004 [US1] Write slot rollKeysListed in tests/gui/test_keyboard_action_map.cpp and update shortcutsDialog's row count; set rollRowsMatchKeyboardDoc in tests/gui/test_shortcut_help.cpp to 15 rows (FR-005)
 - [X] T005 [US1] Register gui.keymap_lists_roll_keys in tests/qt/CMakeLists.txt with a row in tests/test-audit.tsv
 - [X] T006 Compile mg_gui, test_keyboard_action_map and test_shortcut_help, warnings as errors
-- [ ] T007 Run the tests (run deferred to the final test run)
+- [x] T007 Run the tests (run deferred to the final test run) (done: gate of 3175dfeb66, 2026-12-20, full Release suite 3084 of 3084 passed)
 
 ## Dependencies
 

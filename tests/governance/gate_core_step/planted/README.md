@@ -3,7 +3,7 @@
 Each folder holds `list.tsv` (a dropped list) and `inventory.txt` (the build's inventory: the Release suite for
 `release`, the core preset's tests for `core`). `expect` is `OK` or a text the failure output must contain. A case with its own `gate.cmake` uses that
 filter definition instead of the repository's. A case with its own `windows_only.tsv` passes it as the Windows-only
-registry (a listed name with present 0 that the inventory lacks is skipped). Every inventory holds the two explicit keeps (cli.version,
+registry (a listed name with present 0 that the inventory lacks is skipped, and so is one with present 1 listed as `<name> (Disabled)`). Every inventory holds the two explicit keeps (cli.version,
 cli.reproduce) except keep-missing.
 
 | case | mode | expect |
@@ -23,3 +23,5 @@ cli.reproduce) except keep-missing.
 | keep-missing | core | kept test cli.reproduce is not in this build's core inventory |
 | keep-not-in-filter | core | kept test cli.version does not match the gate's core filter |
 | windows-only-absent | release | OK |
+| windows-only-disabled | release | OK |
+| disabled-not-windows-only | release | cli.w is not in this build's Release suite |

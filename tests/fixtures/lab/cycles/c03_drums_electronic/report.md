@@ -43,8 +43,8 @@ Seed-insensitive strategies (seeds 1 and 2 give the same notes with default para
 |---|---|---|---|---|---|---|---|---|
 | c03_drums_electronic-030 | `pc_brush_accents` (v1, drum_groove) | - | 1 | 1 | 0 | no | 0.4545 | 1.0000 |
 | c03_drums_electronic-038 | `pc_tom_fill` (v1, drum_fill) | - | 1 | 1 | 0 | no | 0.4034 | 0.8962 |
-| c03_drums_electronic-039 | `pc_tom_fill` (v1, drum_fill) | - | 2 | 2 | 0 | no | 0.4034 | 0.8962 |
 | c03_drums_electronic-031 | `pc_brush_accents` (v1, drum_groove) | - | 2 | 2 | 0 | no | 0.4545 | 1.0000 |
+| c03_drums_electronic-039 | `pc_tom_fill` (v1, drum_fill) | - | 2 | 2 | 0 | no | 0.4034 | 0.8962 |
 | c03_drums_electronic-012 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 1 | 3 | 0 | no | 0.4137 | 0.9346 |
 | c03_drums_electronic-036 | `pc_phrase_boundary_fills` (v1, drum_fill) | - | 1 | 3 | 1 | no | 0.3267 | 0.8480 |
 | c03_drums_electronic-017 | `drums_half_time` (v2, drum_groove) | energy=0.7 | 2 | 4 | 1 | no | 0.3892 | 0.9323 |
