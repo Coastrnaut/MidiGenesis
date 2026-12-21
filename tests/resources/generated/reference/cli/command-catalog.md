@@ -5263,7 +5263,7 @@ Output schema (`result`):
 
 ## studio export
 
-the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production --out DIR) plus a manifest
+the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production|wav --out DIR) plus a manifest
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
@@ -5274,7 +5274,8 @@ Examples:
 
 - `studio export --input {song} --format mid --out {outdir} --json` -> exit 0: the head as the studio's song MIDI plus song.mid.manifest.json
 - `studio export --project {project} --format archive --out {outdir} --json` -> exit 0: the portable archive of the song workspace (transcripts excluded) plus its manifest
-- `studio export --input {song} --format wav --out {outdir} --json` -> exit 2: an unknown format is refused before anything runs
+- `studio export --input {song} --format wav --out {outdir} --json` -> exit 0: the version played by the built-in sounds as song.wav (16 bit, stereo) plus song.wav.manifest.json
+- `studio export --input {song} --format ogg --out {outdir} --json` -> exit 2: an unknown format is refused before anything runs
 - `studio export --input {song} --format mid --originality-screen --out {outdir} --json` -> exit 2: --originality-screen is for the package bundle only (studio.usage.originality_screen)
 - `studio export --input {song} --format mgproj --ai-provenance --out {outdir} --json` -> exit 2: --ai-provenance is for mid, musicxml and package only (studio.usage.ai_provenance)
 - `studio export --input {song} --format production --no-program-changes --out {outdir} --json` -> exit 0: the song and its stems as MIDI files for a DAW, without sound changes
@@ -5322,14 +5323,15 @@ Parameter schema:
       "type": "boolean"
     },
     "format": {
-      "description": "what to export; production: the MIDI folder for a DAW that midi-export writes",
+      "description": "what to export; production: the MIDI folder for a DAW that midi-export writes; wav: the chosen version played by the built-in sounds",
       "enum": [
         "mid",
         "musicxml",
         "mgproj",
         "archive",
         "package",
-        "production"
+        "production",
+        "wav"
       ],
       "type": "string"
     },
@@ -5478,6 +5480,39 @@ Output schema (`result`):
         "exported"
       ],
       "type": "string"
+    },
+    "render": {
+      "description": "wav only: how the sound file was made",
+      "properties": {
+        "clipped_samples": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "instrument_set": {
+          "type": "string"
+        },
+        "peak_dbfs": {
+          "description": "null when the song is silent",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sample_rate": {
+          "type": "integer"
+        },
+        "seconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "instrument_set",
+        "sample_rate",
+        "seconds",
+        "peak_dbfs",
+        "clipped_samples"
+      ],
+      "type": "object"
     },
     "revision": {
       "properties": {
@@ -11558,6 +11593,46 @@ Output schema (`result`):
         "not_compared"
       ],
       "type": "string"
+    },
+    "plan_saved_by": {
+      "description": "MG-2635 (workspace source): the version that saved the replayed plan",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "carried_forward": {
+          "type": "boolean"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "plan_hash": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision",
+        "sequence",
+        "author",
+        "reason",
+        "operation",
+        "plan_hash",
+        "carried_forward",
+        "complete"
+      ],
+      "type": "object"
     },
     "plan_sha256": {
       "type": "string"
@@ -22870,7 +22945,7 @@ Output schema (`result`):
 
 ```json
 {
-  "description": "Keys outside the schema subset: p_two_sided, p_greater, p_less, p (always present; each a number, or null when not estimable; p_greater and p_less are null for the permutation test).",
+  "description": "Keys outside the schema subset: p_two_sided, p_greater, p_less, p (always present; each a number, or null when not estimable; p_greater and p_less are null for the permutation test), rank_biserial (MG-1919: zero_method other than pratt, and the permutation test; the rank-biserial correlation [W+ - W-] / [W+ + W-] over the non-zero differences with mid-ranks; a number, or null when W+ + W- = 0), rank_biserial_pratt (zero_method pratt; exactly one of the two keys is present).",
   "properties": {
     "alternative": {
       "type": "string"

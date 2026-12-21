@@ -401,11 +401,11 @@ property-based schema fuzzing of every tool on the MCP handler and the in-app to
 
 ### studio export
 
-the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production --out DIR) plus a manifest
+the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production|wav --out DIR) plus a manifest
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `ai_provenance`, `engine_version`, `files`, `format`, `licence`, `manifest`, `notices`, `outcome`, `revision`, `written`
+- Answer fields: `ai_provenance`, `engine_version`, `files`, `format`, `licence`, `manifest`, `notices`, `outcome`, `render`, `revision`, `written`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused
 
 ### studio analyze
@@ -765,7 +765,7 @@ re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) 
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `build`, `build_match`, `engine_family`, `engine_mode`, `expected`, `file`, `mismatches`, `outcome`, `plan_sha256`, `recorded_build`, `revision`, `seed`, `smf_sha256`, `source`, `tracks`
+- Answer fields: `build`, `build_match`, `engine_family`, `engine_mode`, `expected`, `file`, `mismatches`, `outcome`, `plan_saved_by`, `plan_sha256`, `recorded_build`, `revision`, `seed`, `smf_sha256`, `source`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
 ### studio lab arm
