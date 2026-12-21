@@ -20,6 +20,14 @@ needs the Qt studio); AC-4 round-trip loopback latency, jitter and device path (
 AC-6 render tail and render preemption as separate numbers (needs the render path); AC-7 edit and export latency per
 fixture (bench fixtures list). Each is a separate id of under 3 h, or one GUI group for AC-2/3/5.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Does the block appear in the merged (invocation-level) summary? → A: No; it is per invocation only in this feature; merged summaries keep their current fields (FR-001).
+- Q: Is the studio command's catalog output schema extended? → A: Not in this feature (that schema is open, so the field passes); the report schema file `resources/bench/bench-report.schema.json`, which is closed, gains the optional `edit_latency` property (FR-007).
+- Q: Which note does one edit change? → A: Edit i sets the velocity of note (i mod notes) of the first track to 20 + (i mod 100), on one working copy of the project, then writes the SMF bytes (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The operator sees three separate numbers for a large project, each against its budget (Priority: P1)
