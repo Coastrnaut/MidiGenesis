@@ -21,3 +21,7 @@
 - [X] T005 Name the new fields in the create and status output schemas in src/cli/studio/studio_song.cpp; regenerate the generated references
 - [X] T006 Test program tests/cli/studio/song/song_launch_check.cpp and `cli.studio_song_launch` in tests/cli/CMakeLists.txt: three dry runs, the refused plan in create and status, retained work, planted copies rejected
 - [X] T007 Targeted tests (cli.studio_song_launch, cli.r6_studio_song, cli.studio_song.*, governance interface index and honesty) and results recorded
+
+## Phase 6: Convergence
+
+- [ ] T008 Add a `--fallback offline` case to tests/cli/studio/song/song_launch_check.cpp: the plan is refused, the flow continues offline with the fallback announced, and `studio song status` still shows the refused plan per Clarifications Q3 (partial)

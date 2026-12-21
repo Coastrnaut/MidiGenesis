@@ -219,6 +219,20 @@ void refusedPlan() {
     EXPECT(!validRefusal(noLimit), "planted: no repair limit is rejected");
 }
 
+// With --fallback offline the refused plan is still stored; the flow continues with the built-in planner (announced).
+void refusedThenOffline() {
+    Json reply = Json::object();
+    reply["mgl"] = kBadPlan;
+    const std::string script = mockReplies("refused-offline", {reply.dump(), reply.dump()});
+    const std::string dir = project("refused-offline", "01");
+    EXPECT(ws({"consent", "record", "--project", dir, "--scope", "mock", "--i-agree"}).code == 0, "consent");
+    EXPECT(ws({"budget", "set", "--project", dir, "--session", "studio", "--max-requests", "5"}).code == 0, "budget");
+    auto r = ws(create(dir, brief("01"), "plan", {"--provider", "mock:" + script, "--fallback", "offline"}));
+    EXPECT(r.code == 0 && r.result()["fallback"]["used"].asBool(), "the flow continues offline, announced: " + describe(r));
+    auto st = ws({"song", "status", "--project", dir, "--brief", brief("01")});
+    EXPECT(st.code == 0 && validRefusal(st.result()["refused_plan"]), "status still shows the refused plan: " + describe(st));
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(studio_song_launch, int argc, char** argv) {
@@ -235,6 +249,7 @@ MG_TEST_MAIN_ARGS(studio_song_launch, int argc, char** argv) {
     fs::create_directories(g_work, ec);
     dryRuns();
     refusedPlan();
+    refusedThenOffline();
     if (g_failures) {
         std::printf("studio_song_launch: %d failure(s)\n", g_failures);
         return 1;
