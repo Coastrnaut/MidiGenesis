@@ -3,8 +3,14 @@
 // (the article "a", lowercase words), announces the default key when none is stated, and never changes a key the
 // historical Round 1 grammar already read. Written before the implementation (test-first).
 //   prompt_key_check REPO   (REPO = source tree; the embedded phrasings are compared with protocol/prompts/tuning.json)
+// MG-2207 (backlog.cap_0566.ac01_name_unsupported_prompt_words): the compiler names each unsupported word in a notice
+// beside the plan, as it does for an unstated key.
+//   prompt_key_check unsupported           the cases below, and the same cases against the planted fault (the notice
+//                                          dropped), which must fail on every case that has words
+//   prompt_key_check unsupported-planted   only the planted side (exits 1)
 #include "mg_test_main.h"
 
+#include <cctype>
 #include <cstdio>
 #include <fstream>
 #include <optional>
@@ -118,10 +124,110 @@ std::string readFile(const std::string& p) {
     ss << in.rdbuf();
     return ss.str();
 }
+// ---- MG-2207 ----
+std::string lowerText(std::string s) {
+    for (auto& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    return s;
+}
+struct WordCase { const char* prompt; std::vector<std::string> words; };
+const std::vector<WordCase>& wordCases() {
+    static const std::vector<WordCase> cases = {
+        {"fast dark techno with a wobbly 808 bass", {"fast", "wobbly", "808"}},
+        {"dark techno in E minor at 128 bpm with a bass", {}},
+        {"Fast fast FAST jazz", {"Fast"}},                          // repeats in other case: once, as first written
+        {"progressive trance with shimmering pads", {"shimmering"}},  // genre phrase words and "pads" (read as pad) kept
+        {"darkness and guitars at 120 bpm in F# minor", {}},       // substring reads and combined words are supported
+        {"a song for my grandmother", {"grandmother"}},             // common words are never named
+        {"", {}},
+    };
+    return cases;
+}
+
+std::string expectedNotice(const std::vector<std::string>& words) {
+    if (words.empty()) return "";
+    std::string s = "notice: unsupported words ignored: ";
+    for (std::size_t i = 0; i < words.size(); ++i) s += (i ? ", \"" : "\"") + words[i] + "\"";
+    return s;
+}
+
+// The plan of a prompt reduced to what a song is made from.
+std::string planShape(const std::string& prompt) {
+    auto p = ai::planWithFallback(nullptr, prompt, 1, 7);
+    if (!p) return "error";
+    const auto& v = p.value();
+    std::string s = v.genre + "|" + ai::formatBpm(v.tempo) + "|" + ai::describeKey(v.key) + "|" + std::to_string(v.meterNumerator) + "/" +
+                    std::to_string(v.meterDenominator) + "|" + v.mood;
+    for (const auto& sec : v.sections) s += "|" + sec.label + ":" + std::to_string(sec.bars);
+    for (const auto& t : v.tracks) s += "|" + roleName(t.role) + ":" + t.engine + ":" + t.instrument;
+    return s;
+}
+
+// Runs every case with `notice` standing for the report's notice; returns the number of failing cases.
+template <class Notice> int runWordCases(Notice notice, bool quiet) {
+    int bad = 0;
+    for (const auto& c : wordCases()) {
+        const std::string got = notice(std::string(c.prompt)), want = expectedNotice(c.words);
+        if (got != want) {
+            ++bad;
+            if (!quiet) std::printf("FAIL notice for '%s': '%s' want '%s'\n", c.prompt, got.c_str(), want.c_str());
+        }
+    }
+    return bad;
+}
+
+int unsupportedMode(bool plantedOnly) {
+    const auto planted = [](const std::string&) { return std::string(); };  // the fault: words dropped with no notice
+    int withWords = 0;
+    for (const auto& c : wordCases()) withWords += c.words.empty() ? 0 : 1;
+    if (plantedOnly) {
+        const int bad = runWordCases(planted, false);
+        std::printf("prompt_key_check: planted fault caught on %d of %d cases with words\n", bad, withWords);
+        return 1;
+    }
+    // the report beside the plan carries the notice (as keyNote does), and the list function agrees
+    check(runWordCases([](const std::string& p) {
+              ai::FallbackReport rep;
+              (void)ai::planWithFallback(nullptr, p, 1, 7, &rep);
+              return rep.unsupportedNote;
+          }, false) == 0, "FallbackReport.unsupportedNote");
+    check(runWordCases([](const std::string& p) { return ai::unsupportedWordsNotice(p); }, false) == 0, "unsupportedWordsNotice");
+    for (const auto& c : wordCases()) check(ai::unsupportedPromptWords(c.prompt) == c.words, std::string("word list for '") + c.prompt + "'");
+    // the planted fault fails on every case that has words
+    check(runWordCases(planted, true) == withWords, "the planted fault (no notice) is caught on every case with words");
+    // the notice never changes the plan: the plan equals the plan of the prompt with the named words removed
+    for (const auto& c : wordCases()) {
+        std::string without = c.prompt;
+        for (const auto& w : c.words)
+            for (std::size_t at = 0; (at = lowerText(without).find(lowerText(w), at)) != std::string::npos;) without.erase(at, w.size());
+        check(planShape(c.prompt) == planShape(without), std::string("plan unchanged by the named words of '") + c.prompt + "'");
+    }
+    // the key and tempo notes stay as they were
+    {
+        ai::FallbackReport rep;
+        (void)ai::planWithFallback(nullptr, "fast dark techno with a wobbly 808 bass", 1, 7, &rep);
+        check(rep.keyNote.rfind("notice: key not stated; using ", 0) == 0 && rep.tempoNote.rfind("notice: tempo not stated; using ", 0) == 0,
+              "key and tempo notes unchanged: '" + rep.keyNote + "' / '" + rep.tempoNote + "'");
+    }
+    // a prompt over the word limit is not checked word by word
+    {
+        std::string longPrompt;
+        for (std::size_t i = 0; i <= ai::kUnsupportedWordLimit; ++i) longPrompt += "zork ";
+        check(ai::unsupportedPromptWords(longPrompt).empty(), "no list over the word limit");
+        check(ai::unsupportedWordsNotice(longPrompt) == "notice: prompt too long to check for unsupported words", "notice over the word limit");
+        std::string atLimit;
+        for (std::size_t i = 0; i < ai::kUnsupportedWordLimit; ++i) atLimit += "zork ";
+        check(ai::unsupportedPromptWords(atLimit) == std::vector<std::string>{"zork"}, "a prompt at the word limit is checked");
+    }
+    if (failures) { std::printf("prompt_key_check: %d failures\n", failures); return 1; }
+    std::printf("prompt_key_check: OK\n");
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(prompt_key_check, int argc, char** argv) {
     if (argc < 2) { std::printf("usage: prompt_key_check REPO\n"); return 2; }
+    if (std::string(argv[1]) == "unsupported" || std::string(argv[1]) == "unsupported-planted")
+        return unsupportedMode(std::string(argv[1]) == "unsupported-planted");
     // the embedded phrasings are the committed MG-286 tuning prompts, verbatim and complete
     {
         auto j = Json::parse(readFile(std::string(argv[1]) + "/docs/lab/engineering/protocol/prompts/tuning.json"));
