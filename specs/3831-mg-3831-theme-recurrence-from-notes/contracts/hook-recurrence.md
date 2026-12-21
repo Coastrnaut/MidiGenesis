@@ -13,6 +13,6 @@ Commands:
 - `studio melody recurrence [--branch B]`: the report of the song's head. Reads only.
 - `studio edit hook --track ID --start-bar N --end-bar N` (bars from 0, end not included) or `studio edit hook --clear`: writes one new version with the mark set or removed; `--base-revision` and `--dry-run` as for the other edit commands. Refusal: `studio.validation.hook`, nothing written.
 
-Window: Edit > Mark selection as hook (the selected bars of the selected part), Edit > Remove hook mark. The status line names the part, the bars and in how many sections the hook plays.
+Window: Edit > Mark selection as hook (the selected bars of the selected part), Edit > Remove hook mark. The status line names the part, the bars and in how many sections the hook plays. While a mark exists, the text of Remove hook mark names its bars and its part when the menu opens.
 
 The metrics `longform.theme_recurrence`, `song.hook_recurrence`, `song.hook_distinctiveness` and the reports `mg.theme_check/1` and `mg.studio.melody_motifs/1` are unchanged.

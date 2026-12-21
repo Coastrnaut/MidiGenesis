@@ -953,8 +953,18 @@ void MainWindow::buildMenus() {
     };
     act(edit, tr("Mar&k selection as hook"), "actionMarkHook", QKeySequence(), [this, answer] { answer(markSelectionAsHook()); })
         ->setStatusTip(tr("The selected bars of the selected track become the hook of this song; no note changes"));
-    act(edit, tr("R&emove hook mark"), "actionRemoveHookMark", QKeySequence(), [this, answer] { answer(removeHookMark()); })
-        ->setStatusTip(tr("Forget which bars are the hook of this song; no note changes"));
+    auto* unmark = act(edit, tr("R&emove hook mark"), "actionRemoveHookMark", QKeySequence(), [this, answer] { answer(removeHookMark()); });
+    unmark->setStatusTip(tr("Forget which bars are the hook of this song; no note changes"));
+    connect(edit, &QMenu::aboutToShow, unmark, [this, unmark] {  // the menu shows which bars are marked, also in a song opened later
+        QString text = tr("R&emove hook mark");
+        if (const auto mark = analysis::hookMarkOf(doc_->comp())) {
+            QString part = tr("a deleted part");
+            for (const auto& t : doc_->comp().tracks)
+                if (t.id == mark->track) part = QString::fromStdString(t.name).replace("&", "&&");
+            text += tr(" (bars %1 to %2 of %3)").arg(QString::number(mark->startBar + 1), QString::number(mark->endBar), part);
+        }
+        unmark->setText(text);
+    });
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);

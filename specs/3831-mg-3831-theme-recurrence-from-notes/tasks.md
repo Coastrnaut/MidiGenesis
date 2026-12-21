@@ -65,3 +65,7 @@ T004, T007, T012 and T014 are one file, so they are written one after another; T
 ## Implementation strategy
 
 First US1 with T001 to T006, which is useful alone; then the mark, the declared hook and the import outcome.
+
+## Phase 8: Convergence
+
+- [ ] T022 Show the bars and the part of a stored hook mark in the Edit menu of the window in src/gui/mainwindow.cpp, with a check in tests/gui/test_develop_idea_task_path.cpp per FR-005 (partial)

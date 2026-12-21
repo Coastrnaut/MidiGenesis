@@ -25,6 +25,7 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QListWidget>
+#include <QMenu>
 #include <QMessageBox>
 #include <QAccessible>
 #include <QRegularExpression>
@@ -469,6 +470,7 @@ void TestDevelopIdeaTaskPath::songTextOpened() {
     const auto part = std::find_if(doc->comp().tracks.begin(), doc->comp().tracks.end(), [](const Track& t) { return t.role != TrackRole::Drums && t.notes.size() >= 3; });
     QVERIFY(part != doc->comp().tracks.end());
     const StableId hookPart = part->id;
+    const QString hookPartName = QString::fromStdString(part->name);
     w.pianoRoll()->setTrack(hookPart);
     w.timeline()->setSelection(0, doc->comp().endTick());
     const std::string notes = edit::canonicalEventHash(doc->comp());
@@ -478,8 +480,16 @@ void TestDevelopIdeaTaskPath::songTextOpened() {
     QVERIFY(w.statusBar()->currentMessage().contains("hook"));
     QCOMPARE(edit::canonicalEventHash(doc->comp()), notes);
     QVERIFY(analysis::hookRecurrence(doc->comp()).hook.source == analysis::HookSource::Marked);
+    QMenu* editMenu = nullptr;
+    for (auto* menu : w.findChildren<QMenu*>())
+        if (menu->actions().contains(unmark)) editMenu = menu;
+    QVERIFY(editMenu);
+    emit editMenu->aboutToShow();  // the menu names the marked bars
+    QVERIFY2(unmark->text().contains("bars 1 to ") && unmark->text().contains(hookPartName), qPrintable(unmark->text()));
     unmark->trigger();
     QVERIFY(!analysis::hookMarkOf(doc->comp()));
+    emit editMenu->aboutToShow();
+    QVERIFY(!unmark->text().contains("bars"));
     doc->undo();
     QVERIFY(analysis::hookMarkOf(doc->comp()).has_value());
     doc->undo();
