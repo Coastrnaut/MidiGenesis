@@ -13,7 +13,7 @@
 //   after_zoom     a Ctrl+wheel zoom was shown just before, so the press is the first input on the new zoom
 // Inputs: press (a note is pressed; its selection is drawn) and drag (one move of a drag; its preview is drawn). Each drag
 // is dropped with Escape, so the song never changes. Every sample is counted; the spread of the drag delay is in the row.
-// Audio start (play to the first rendered chunk) is a number of its own. No audio device is opened: MG-3804 measures one.
+// Audio start (play to the first rendered chunk) is a number of its own. No audio device is opened.
 // Usage: input_frame_bench --out FILE [--case NAME] [--gestures N] [--moves M] [--handler-delay MS]
 //   --handler-delay: sleeps that long before the roll handles each timed input (shows that time outside painting counts)
 //   exit 0 ok, 1 a check of the measurement failed, 2 usage, 3 FILE exists. A missed target is printed, never an error.

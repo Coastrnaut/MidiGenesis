@@ -13,6 +13,7 @@
 // (help_json, sufficiency); no network, no provider, 0 USD. Paths are never written into reports.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -884,6 +885,7 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
         std::string label;  // invalid-input EXPECT text
         Proc result;
         int runs = 0;  // must be 1 at the end
+        double seconds = 0;  // a reading: where the time goes
     };
     int exRun = 0, exOk = 0, invRun = 0, invOk = 0, ablRun = 0, ablOk = 0, coreRun = 0, coreOk = 0, coreSkipped = 0, counter = 0;
     std::vector<Job> jobs;
@@ -998,10 +1000,15 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
     std::vector<std::size_t> lane0, rest;
     for (std::size_t i = 0; i < jobs.size(); ++i) (jobs[i].lane0 ? lane0 : rest).push_back(i);
     std::atomic<std::size_t> next{0};
+    auto timeJob = [&](Job& j) {
+        const auto t0 = std::chrono::steady_clock::now();
+        runJob(j);
+        j.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    };
     auto worker = [&](bool first) {
         if (first)
-            for (std::size_t i : lane0) runJob(jobs[i]);
-        for (std::size_t k; (k = next++) < rest.size();) runJob(jobs[rest[k]]);
+            for (std::size_t i : lane0) timeJob(jobs[i]);
+        for (std::size_t k; (k = next++) < rest.size();) timeJob(jobs[rest[k]]);
     };
     {
         std::vector<std::thread> pool;
@@ -1064,6 +1071,17 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
     EXPECT(tally.noticesSkippedCase(), "tally: a skipped case would be noticed");
     const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - started).count();
     std::printf("time: %lld s (target in a gate 90 s, a reading)\n", static_cast<long long>(seconds));
+    std::vector<const Job*> slow;
+    double total = 0;
+    for (const Job& j : jobs) {
+        slow.push_back(&j);
+        total += j.seconds;
+    }
+    std::sort(slow.begin(), slow.end(), [](const Job* a, const Job* b) { return a->seconds > b->seconds; });
+    std::printf("child programs: %d, %.0f s together; the slowest:", static_cast<int>(jobs.size()), total);
+    for (std::size_t i = 0; i < slow.size() && i < 8; ++i)
+        std::printf(" %s %.1f s;", slow[i]->entry ? (*slow[i]->entry)["id"].asString().c_str() : slow[i]->args[2].substr(slow[i]->args[2].find_last_of('/') + 1).c_str(), slow[i]->seconds);
+    std::printf("\n");
     return 0;
 }
 

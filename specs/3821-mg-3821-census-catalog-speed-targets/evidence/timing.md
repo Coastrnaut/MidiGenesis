@@ -27,3 +27,6 @@ Neither target was met in any of these gates.
 | run | code | census | _2 | _3 | _4 | catalog |
 |---|---|---|---|---|---|---|
 | 1, 2026-12-21 10:50 EST | before (42f462578f) | 141.1 | 143.1 | 138.1 | 133.2 | 166.3 |
+| 2, 2026-12-21 12:26 EST | after (a3761ced8a) | 18.5 | 17.6 | 41.1 | 48.1 | 102.4 |
+
+Run 2 has the same counts and the same census reports as run 1 (compared line by line; the only new line is the time).
