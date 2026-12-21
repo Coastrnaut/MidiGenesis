@@ -203318,9 +203318,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3836",
+      "name": "Plan prompt version named in the experiment arms and the factory",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3829"
+      ],
+      "slug": "mg-3836-plan-prompt-version-pinned",
+      "spec_path": "specs/3836-mg-3836-plan-prompt-version-pinned",
+      "scope": "The plan-rule experiment arms and the factory and batch path name plan prompt version 2 explicitly instead of taking the shared default, so a later new default cannot change their requests. No request text changes. Includes a written check, from the plans only and with nothing sent, of which X3 and X4 cells use this path and whether their pinned build can be reached by a default on main",
+      "acceptance": "AC-1: with the shared default set to another version in the test, the requests of every plan-rule arm and of a factory batch keep the exact bytes and hashes they had before this change. Test core.plan_prompt_version_pinned [fail: planted: one arm takes the shared default again] | AC-2: the feature's research.md lists the X3 and X4 cells that use this path and says, with the source read, whether a default on main can reach the pinned build. Nothing is sent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T15:44:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead allocation under owner decision 322 (2026-12-21), asked for by the PM. Found while answering the plan prompt version 5 question: src/orchestration/plan_rule_arms.cpp:35 builds with default options. Must pass before any new default."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T15:18:58+00:00",
+  "updated_utc": "2026-12-21T15:46:06+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -203548,7 +203576,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2549,
+    "count": 2550,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
