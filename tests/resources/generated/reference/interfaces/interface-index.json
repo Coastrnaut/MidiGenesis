@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 377,
+    "schema": 379,
     "sidecar": 1,
-    "studio": 186,
+    "studio": 188,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -3823,6 +3823,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.album.cue_sheet/1",
+      "owner": "MG-2204",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.album.duplicates/1",
       "owner": "MG-746",
       "owner_source": "source-header",
@@ -3954,6 +3963,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/625-mg-625-prompt-kit-in-the-product",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album.transition/1",
+      "owner": "MG-2204",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
       "support": "supported"
     },
     {
@@ -7235,6 +7253,15 @@
     },
     {
       "kind": "studio",
+      "name": "album cue-sheet",
+      "owner": "MG-2204",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "album duplicates",
       "owner": "MG-746",
       "owner_source": "spec",
@@ -7339,6 +7366,15 @@
       "owner_source": "map",
       "registry": "parity-map",
       "spec_path": "specs/3823-mg-3823-album-stage-command",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "album transition",
+      "owner": "MG-2204",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
       "support": "supported"
     },
     {
