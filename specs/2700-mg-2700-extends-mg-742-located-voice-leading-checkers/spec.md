@@ -18,6 +18,18 @@ refused as a whole. Power chords move in parallel fifths on purpose, yet every o
 counts the semitone below the tonic even in modes that have no leading tone. This feature adds a details view for these cases. The
 frozen definitions, the existing report and the metric values do not change.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered with documented defaults (all reversible lead decisions; no person was asked).
+
+- Q: Which part of a pair is the higher one? → A: The one with the higher median pitch, as in the metric; parts with equal medians have no order.
+- Q: What does a pair without an order show? → A: Moments and the mean distance between the two parts' nearest notes, no crossings and no share; it is left out of the totals.
+- Q: Is an intended parallel hidden? → A: No, it is moved to its own list with its bar and beat.
+- Q: Does the style change the frozen report? → A: No; the report without details never sees the style.
+- Q: What counts as a power chord? → A: A root with its fifth, octave or both, in any octave, and no other pitch class.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Check a song with polyphonic parts (Priority: P1)
@@ -96,7 +108,7 @@ A song in Mixolydian has a flat seventh, so the semitone below the tonic is not 
   when the part sounds only a root and its fifth or octave at both moments. All other parallels MUST stay findings.
 - **FR-004**: The details MUST show, per pair of pitched parts, the shared moments (note starts of any pitched part at which both sound),
   the crossings, their share, and the mean distance between the higher part's lowest and the lower part's highest note in semitones.
-  Crossings and moments added over all pairs MUST equal the counts of the metric `voice.crossing_rate`.
+  A pair without an order has no crossings and no share. Crossings and moments added over all ordered pairs MUST equal the counts of the metric `voice.crossing_rate`.
 - **FR-005**: The details MUST judge each leading-tone finding of the metric reading by the key at its bar, and MUST report the number
   that applies, the number left out and the modes left out.
 - **FR-006**: A value that cannot be computed MUST be shown as not available, never as 0.
