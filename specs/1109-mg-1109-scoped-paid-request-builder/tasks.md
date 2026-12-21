@@ -74,3 +74,7 @@ MVP: slices a + c1 (the registered templates for P06). Then b1, b2, s, c2.
 T024 closed by the ruling (a5 item 6a): engineering's reading is correct and FR-005 is replaced by the draft's text
 (line 1 equality without `,"scope":""`, repair lines as stated). P06's registration of the system text and its sha256
 (4539a655...229c) is research's, not a task here; `first_request_sha256` stays over the full system text (plan.md).
+
+## Phase 10: Convergence
+
+- [ ] T025 Add the pure pre-send check `checkScopedBeforeSend(request, registeredTemplateSha256, storedS)` to include/midigenesis/evolution/scoped_request.h and src/evolution/scoped_request.cpp: `template_mismatch` when the request's template bytes do not hash to its own `request_template_sha256` or that hash is not the registered digest the caller supplies (the study profile's frozen value, never recomputed by the builder); `request_differs` when an S_nolock request's first-request bytes are not the stored S bytes, or a W request's `first_request_sha256` is not the stored S `scope_stripped_request_sha256` (or no stored S is given); tests in tests/evolution/scoped_request_test.cpp with the committed `.sha256` file as the registered digest, a planted changed pin, planted one-byte and instruction changes, and a guarded spy provider whose send count stays 0 on every refusal per FR-006, SC-003 (missing)
