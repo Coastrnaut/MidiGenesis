@@ -26,7 +26,7 @@
 
 ## Phase 5: Polish
 
-- [X] T007 Audit row for `cli.archive_deep_path` in tests/test-audit.tsv; run `archive` and `^(governance|docs)\.` tests (AUDIT-02507; run 2026-12-21: the archive tests, governance.r6_studio_cli_reference and governance.r6_cli_reference_complete pass; governance.r6_studio_catalog_docs fails on this branch only because the committed catalogue lacks the --plan-prompt text of MG-3793, regenerated with the batch; the full governance and docs suites run in CI, owner decision 96)
+- [X] T007 Audit row for `cli.archive_deep_path` in tests/test-audit.tsv; run `archive` and `^(governance|docs)\.` tests (AUDIT-02507; run 2026-12-21: the archive tests, governance.r6_studio_cli_reference and governance.r6_cli_reference_complete pass; governance.r6_studio_catalog_docs passes too since batch H regenerated the catalogue; the full governance and docs suites run in CI, owner decision 96)
 
 ## Phase 6: Review fix - a refused or failed --overwrite keeps the old archive (FR-007)
 
