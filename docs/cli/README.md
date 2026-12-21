@@ -52,6 +52,34 @@ Three studio commands describe a song's notes and change nothing (`--project DIR
 A track that does not exist or has no pitched notes is refused with exit 2 (`studio.usage.track`); an unknown request
 parameter with exit 2 (`studio.usage.params`).
 
+## Reports that check themselves (MG-3039, MG-2992, MG-3048)
+
+Three read-only studio commands compare their own report with the song before they print it. A report that does not match is not shown
+(`studio.report.false`, exit 5).
+
+- `studio song completeness [--branch B]`: every part and section of the song's plan. Each has notes, rests because the plan says so, or
+  is a gap with its reason (the section, the part or the notes are missing, or the part is muted). A song without a plan says so.
+- `studio song sections [--branch B]`: every section with its label and the bar where the notes really change. A section start at which
+  nothing changes within one bar has the boundary "unknown". Changes at which no section starts are listed too.
+- `studio song lineage --track N --bars FROM-TO [--revision ID]`: every version that changed these bars of this track, oldest first, with
+  who made it and how, and the references declared for the song. `history` is "closed" when every earlier version could be read, else
+  "open" with the version that could not. `studio export --phrase N:FROM-TO` (MIDI, MusicXML, package) writes the same record beside the
+  song as `song.phrase_lineage.json`.
+
+## What no longer fits (MG-3050)
+
+`studio proposals check` says for every waiting proposal whether it still fits the current song: "current", "fits", "stale", "conflict",
+"locked" or "unknown", with the reason. It decides and stores nothing. A proposal that fits can be accepted with
+`studio proposals accept ID --base OLDER --merge-stale`; all the others are refused by it with the shown code. A merge report lists under
+`stale_parts` the parts that would sound over other chords, another key or another metre than in the version their notes come from. This
+is a warning: the merge stays possible.
+
+## The album's one id (MG-3038)
+
+`studio album record` shows the album's id and checks that every branch of an album track, its version view and every album run show it. The
+same id is in `studio branch list`, `studio revision show`, `studio auto album-status`, the studio's inspector and its album loop panel. It
+stays the same when the album is renamed or reordered. A song without an album shows none.
+
 ## Write or revise MG Chart source
 
 To review an existing performance, extract the complete section first.
@@ -3115,6 +3143,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio role run` | run one role task (--task TEXT) on the in-process mock or replay provider (--provider); every change is a staged proposal, main never changes | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-role-run) |
 | `studio proposals list` | the role proposals of the song (staged, accepted, rejected) in staging order; --state filters | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-list) |
 | `studio proposals show` | one proposal record: role, task, base, candidate branch and hash, state and decision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-show) |
+| `studio proposals check` | whether each waiting proposal still fits the current song; nothing is decided or stored (MG-3050) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-check) |
 | `studio proposals accept` | commit one staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-accept) |
 | `studio proposals reject` | record the decision to reject a staged proposal (--reason TEXT); the song is unchanged | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-reject) |
 | `studio part add` | write one new part that follows the chords, sections and tempo of the song, as a proposal (--role pad [--name TEXT] [--engine ID] [--section LABEL ...] [--seed N]); every other part stays as it is (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-part-add) |
@@ -3141,6 +3170,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album add-track` | add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN]) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-add-track) |
 | `studio album order` | propose the album order by its arc template; --apply stores it as a new album revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-order) |
 | `studio album check` | palette and order results of the album (outcome pass/fail; guards, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-check) |
+| `studio album record` | the album's one id, and whether every branch, version view and album run shows it (MG-3038) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-record) |
 | `studio album export` | the album store's export bundle (one .mid and .mgl per track, manifest.json) plus an export manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export) |
 | `studio album lanes` | show the album's DAW lane layout, store one (--set industrial-26 or a layout file) or remove it (--clear) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-lanes) |
 | `studio album export-lanes` | one MIDI file per song on the lanes of the album's layout, every lane in every file, plus a manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export-lanes) |
@@ -3237,6 +3267,9 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio melody expectancy` | the MG-225 expectancy of every melody note with exactly the inputs the model reads (MG-1647) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-melody-expectancy) |
 | `studio melody motifs` | literal repeats of 4 to 8 melody notes per pitched part; ostinatos listed apart (MG-1648) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-melody-motifs) |
 | `studio song dead-sections` | whole bars where no unmuted part sounds, as advisory song.dead_section findings (MG-1649) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-dead-sections) |
+| `studio song completeness` | every planned part and section has notes, a planned rest, or a gap with the reason (MG-3039) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-completeness) |
+| `studio song sections` | each section with its label and the bar where the notes really change, or unknown (MG-2992) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-sections) |
+| `studio song lineage` | where a phrase came from: every version that changed it, who made it, and the declared references (MG-3048) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-song-lineage) |
 | `studio validity metamorphic` | metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-validity-metamorphic) |
 | `studio validity levels` | construct planting levels 0..5 of the song with metric values per piece and per song | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-validity-levels) |
 | `studio validity matrix` | registered metric values of the song head (per piece and per song) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-validity-matrix) |
@@ -3574,6 +3607,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.song.uncertain | 7 |
 | studio.song.exists | 7 |
 | studio.theory.realisation_unknown | 7 |
+| studio.report.false | 5 |
 | orch.auto.provider_refused | 7 |
 | orch.auto.limit | 7 |
 | orch.auto.not_started | 7 |

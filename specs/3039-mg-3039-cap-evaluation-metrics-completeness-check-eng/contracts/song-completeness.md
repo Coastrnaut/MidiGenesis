@@ -13,4 +13,4 @@ Exit 0 for every outcome (it is a report). `reason` is empty unless `state` is `
 
 `Status analysis::verifyCompleteness(report, plan, song)`: `completeness.places` (a line is missing or extra), `completeness.state`,
 `completeness.reason`, `completeness.count`, `completeness.outcome`; the message names the part and the section. The command answers
-`studio.report.false` when its own report fails (it never prints it).
+`studio.report.false` when its own report fails (exit 5; it never prints it).
