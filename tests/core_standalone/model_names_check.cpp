@@ -223,9 +223,9 @@ std::string draft(ws::WorkspaceService& song, orch::VariantJobService& jobs, con
     auto job = jobs.request(s, orch::TaskActor::user());
     if (!job.ok()) return job.error().code;
     auto done = jobs.run(job->id, [&](const orch::VariantWork& w) -> Result<orch::VariantProduct> {
-        NotePatch p;
+        orch::NotePatch p;
         const int bar = w.scope.wholeSong ? 1 : w.scope.fromBar;
-        p.add = {NoteAdd{"Bass", 40 + static_cast<int>(w.seed % 12), (bar - 1) * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
+        p.add = {orch::NoteAdd{"Bass", 40 + static_cast<int>(w.seed % 12), (bar - 1) * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
         orch::VariantProduct out;
         out.roleResult = orch::roleResultDocument("planted", {}, p);
         out.requests = 1;
