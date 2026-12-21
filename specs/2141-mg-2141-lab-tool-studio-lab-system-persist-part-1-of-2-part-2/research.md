@@ -11,7 +11,7 @@
 
 ## Which bound
 
-- **Decision**: 128 levels, lists and objects together; the document itself is level 0.
+- **Decision**: 128 levels: the number of lists and objects that are open at the same time.
 - **Rationale**: above the 64 of the message reader, so no message that the product accepts is refused by the judgement for its
   depth. Equal to the general reader, so both agree there too.
 - **Alternatives considered**: 64. Rejected: the arguments sit inside a message, and a bound below the product's could show

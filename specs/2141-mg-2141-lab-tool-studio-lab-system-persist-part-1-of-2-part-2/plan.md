@@ -30,7 +30,7 @@ program gives it 90,000 levels, checks both sides of the bound and runs the fuzz
 ## Project Structure
 
 ```text
-src/mcp/studio/studio_toolsafety.h           the bound, kOracleMaxDepth
+src/cli/studio/studio_toolsafety.h  the bound, kOracleMaxDepth
 src/mcp/studio/studio_toolsafety_oracle.cpp  the parser uses it
 tests/r6/toolsafety/fuzz/fuzz_check.cpp      mode `depth`
 tests/r6/toolsafety/fuzz/fuzz.cmake          CTest entry
