@@ -19,3 +19,7 @@ Each change was made, the program built and both tests run; then the change was 
 | The four names are not compared | `ac03_capture_names_its_attempt` failed: a capture of another run was recorded as observed |
 | Only the run folder name is left out of the comparison | the same test failed for the same reason |
 | The hash is not looked up in the ledger | `ac04_capture_used_once` failed: a capture that backs cell c4 was recorded for c5 |
+
+## Converge (2026-12-21)
+
+All 7 requirements, 3 success criteria and 9 tasks were checked against the code. No remaining work; tasks.md was left as it was.
