@@ -8,32 +8,34 @@ Ownership: `[x]` means the reviewer found the requirements-quality criterion met
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the song state and the active-track state after Undo both specified? [Completeness, Spec §FR-001, FR-002]
-- [ ] CHK002 Is Redo after the Undo given an expected song and active track? [Completeness, Spec §FR-003]
-- [ ] CHK003 Are all three places that show the active track (layer model, drawing track, edit scope) named? [Completeness, Spec §FR-002, SC-001]
+- [x] CHK001 Are the song state and the active-track state after Undo both specified? [Completeness, Spec §FR-001, FR-002]
+- [x] CHK002 Is Redo after the Undo given an expected song and active track? [Completeness, Spec §FR-003]
+- [x] CHK003 Are all three places that show the active track (layer model, drawing track, edit scope) named? [Completeness, Spec §FR-002, SC-001]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "the next track" defined, including how a hidden track is skipped? [Clarity, Spec §Edge Cases]
-- [ ] CHK005 Is "undone" defined as an exact comparison with the song before the edit? [Clarity, Spec §FR-001]
+- [x] CHK004 Is "the next track" defined, including how a hidden track is skipped? [Clarity, Spec §Edge Cases]
+- [x] CHK005 Is "undone" defined as an exact comparison with the song before the edit? [Clarity, Spec §FR-001]
 
 ## Requirement Consistency
 
-- [ ] CHK006 Do the spec, the contract table and the data-model oracle rule agree on every step's song and active track? [Consistency, Contract]
-- [ ] CHK007 Is it consistent that the active track is view state (no undo step) throughout spec and plan? [Consistency, Spec §Key Entities]
+- [x] CHK006 Do the spec, the contract table and the data-model oracle rule agree on every step's song and active track? [Consistency, Contract]
+- [x] CHK007 Is it consistent that the active track is view state (no undo step) throughout spec and plan? [Consistency, Spec §Key Entities]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Are both planted runs described precisely enough to be built from one real observation? [Measurability, Spec §FR-004, SC-002]
+- [x] CHK008 Are both planted runs described precisely enough to be built from one real observation? [Measurability, Spec §FR-004, SC-002]
 
 ## Keyboard and Accessibility
 
-- [ ] CHK009 Are the keyboard routes for switching, Undo and Redo named, with no new shortcut introduced? [Coverage, Spec §FR-005, Contract]
+- [x] CHK009 Are the keyboard routes for switching, Undo and Redo named, with no new shortcut introduced? [Coverage, Spec §FR-005, Contract]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK010 Is the assumption that the menu Undo calls the same document Undo stated with where it is already covered? [Assumption, Spec §Clarifications]
+- [x] CHK010 Is the assumption that the menu Undo calls the same document Undo stated with where it is already covered? [Assumption, Spec §Clarifications]
 
 ## Notes
+
+- Review 2026-12-21: 10 of 10 met against spec, plan, data model and contract; no spec change needed.
 
 - `/speckit-implement` reads checklist state but does not change markers.
