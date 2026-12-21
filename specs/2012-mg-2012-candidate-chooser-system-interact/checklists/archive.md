@@ -13,3 +13,6 @@
 - [x] CHK005 Is "writes nothing" stated? [Spec §FR-005]
 - [x] CHK006 Are empty lists, missing fingerprints, bad thresholds and unknown records covered? [Spec §Edge Cases]
 - [x] CHK007 Is the planted fault named? [Spec §SC-003]
+- [x] CHK008 Is the size limit of the input list quantified with a time target? [Clarity, Spec §SC-004]
+- [x] CHK009 Is it stated that the same input and threshold give the same archive? [Consistency, Spec §US1/AC3]
+- [x] CHK010 Is the case "a candidate without notes" defined so the test can check it? [Edge Case, Spec §Edge Cases]
