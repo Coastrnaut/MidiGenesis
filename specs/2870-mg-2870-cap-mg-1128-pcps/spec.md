@@ -18,6 +18,19 @@ Terms:
 - **Refused plan**: the model's plan that failed its checks after the one repair turn the planner allows.
 - **Located error**: the first check failure that names a place in the plan text (`line:col`), with its code and message.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Does an offline dry run list the prerequisites? → A: No. Offline sends nothing and needs no consent or budget, so the dry run is
+  unchanged and gives no list; the list appears only when a provider request would be sent or was refused.
+- Q: Which text is the "exact attempted revision"? → A: The plan text the checks refused last (the repair answer), named by the plan
+  attempt id and its sha256 and line count; the text itself stays in the planner's record, never in the result.
+- Q: Is the refused plan stored when `--fallback offline` continues the flow? → A: Yes, the same `refused_plan` is stored and shown, and
+  the announced fallback stays as it is.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A dry run shows every launch prerequisite (Priority: P1)
@@ -67,19 +80,20 @@ When the plan is refused, what the flow already did stays on the draft branch an
 
 - A refusal whose reasons name no place: the located error is the first reason, with `where` empty.
 - A dry run on a flow that already has a plan: no request would be sent; the prerequisites are not listed (unchanged behaviour).
-- Offline provider: nothing to send; the dry run lists `provider` as `offline` and no consent or budget checks.
+- Offline provider: nothing to send; the dry run gives no prerequisite list (unchanged behaviour).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: A dry run that reaches the plan request MUST list the prerequisites `brief`, `provider`, `consent`, `budget` in that order,
-  each with a status `ok`, `refused`, `not_checked` or `offline`, and a detail line; it MUST send nothing and store nothing.
+  each with a status `ok`, `refused` or `not_checked`, and a detail line; it MUST send nothing and store nothing.
 - **FR-002**: A consent or budget refusal (dry run or not) MUST carry the same list in its error result, with the refused one marked and
   the later ones `not_checked`; exit codes stay 8 and 9.
 - **FR-003**: A plan refused after its repair turn MUST report `refused_plan`: `attempt`, `text_sha256`, `lines`, `located` {`code`,
   `where`, `message`}, `reasons` (count), `repair_turns_used`, `repair_limit`.
-- **FR-004**: The refused plan MUST be stored in the flow record of the draft branch, and `studio song status` MUST show it.
+- **FR-004**: The refused plan MUST be stored in the flow record of the draft branch (also when `--fallback offline` continues), and
+  `studio song status` MUST show it.
 - **FR-005**: The refusal result MUST list `retained`: the draft branch, the steps already kept and the draft head revision.
 - **FR-006**: No automatic resend and no silent fallback: the refusal still stops the flow unless `--fallback offline` is given, as before.
 - **FR-007**: Mock and replay providers only; earlier result fields and exit codes stay as they are.
