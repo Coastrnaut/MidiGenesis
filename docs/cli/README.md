@@ -4189,7 +4189,8 @@ The `studio` command family (`midigenesis_ws studio ...`, MG-662) uses the same 
 the song tools from MG-331 (`song.info`, `song.read`, `song.history`, and `song.propose` only with
 `--grant-propose`) and `song.export`. With `--grant-propose` it also offers `song.compose_draft`, the assistant's form
 of `compose`: the same offline workflow and revision rounds, stored as draft candidates by the assistant, returning
-the proposal branch and hash (`provider_calls` is always 0). Without the grant it opens the workspace read-only and takes no lock; with it, it takes the lock
+the proposal branch and hash (`provider_calls` is always 0). `drums_follow_parts: true` makes the drums follow the
+other parts, as `generate --drums-follow-parts` does. Without the grant it opens the workspace read-only and takes no lock; with it, it takes the lock
 (exit 7 when held). There is no tool that approves or changes locks: you approve proposals in the studio. Only when
 you start the host with `--grant-merge BRANCH` does it also open as the writer and offer `song.merge` and
 `song.promote`, the MCP form of `merge` and `promote` (preview by default, `apply` with `base_revision`), which merge

@@ -425,6 +425,11 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0223.ac07_duplicate_take_try_another_seed COMMAND mg_studio_tests test_variant_generation_panel tryAnotherSeed)
     set_tests_properties(backlog.cap_0223.ac07_duplicate_take_try_another_seed PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3830: the composition dialog's drums switch on its three ways to a song (offscreen, mock model adapters).
+    add_test(NAME backlog.cap_0477c.drums_follow_parts_routes_window
+             COMMAND mg_studio_tests test_provider_entrypoints drumsFollowPartsReachesEverySong)
+    set_tests_properties(backlog.cap_0477c.drums_follow_parts_routes_window PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2574: the declined-consent-to-offline-compose journey (offscreen, planted consent prompt, MOCK counters only).
     add_test(NAME backlog.r8_301.ac01 COMMAND mg_studio_tests test_declined_consent_offline)
     set_tests_properties(backlog.r8_301.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

@@ -114,6 +114,11 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     form->addRow(tr("Complexity"), complexity_);
     form->addRow(tr("Creativity"), creativity_);
     form->addRow(tr("Instruments"), instruments_);
+    drumsFollowParts_ = new QCheckBox(tr("Drums follow the other parts"), this);  // MG-3830
+    drumsFollowParts_->setObjectName(QStringLiteral("wizardDrumsFollowParts"));
+    drumsFollowParts_->setAccessibleName(tr("Drums follow the other parts"));
+    drumsFollowParts_->setToolTip(tr("Kicks land with the bass, and the fill at the end of a section fits the other parts."));
+    form->addRow(QString(), drumsFollowParts_);
     form->addRow(QString(), estimate_);
     presetNote_ = new QLabel(this);
     presetNote_->setWordWrap(true);
@@ -188,6 +193,7 @@ gen::ComposeRequest CompositionWizard::request() const {
     gen::ComposeRequest req = plan ? ai::requestFromPlan(plan.value(), static_cast<std::uint64_t>(seed_->value())) : gen::ComposeRequest{};
     req.title = prompt_->toPlainText().left(60).toStdString();
     if (req.title.empty()) req.title = "Untitled";
+    req.drumsFollowParts = drumsFollowParts_->isChecked();
     return req;
 }
 

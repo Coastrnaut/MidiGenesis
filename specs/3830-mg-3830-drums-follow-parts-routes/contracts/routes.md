@@ -4,7 +4,7 @@
 
 - New optional input `drums_follow_parts` (boolean). `false` is the same as leaving it out, also for the song's title.
 - `true` composes the requested song with the rule. With no other song field it is the reference song with the rule, named after its style.
-- Output: same fields. With the rule on, `note` ends with " The drums follow the other parts (drums_follow_parts)."
+- Output: same fields. With the rule on, `note` ends with ". The drums follow the other parts (drums_follow_parts)."
 - Permission, draft branches, zero provider calls: unchanged.
 
 ## Window

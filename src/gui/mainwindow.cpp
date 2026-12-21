@@ -949,15 +949,7 @@ void MainWindow::buildMenus() {
         CompositionWizard w(this);
         configureWizard(w);
         if (w.exec() != QDialog::Accepted) return;
-        if (w.planWithLlm()) {
-            QString title = w.promptText().left(60);
-            if (models_->providerSettings().provider == qt::ProviderChoice::Claude)
-                composeWithProvider(w.promptText(), w.seed(), title.isEmpty() ? QString("Untitled") : title);
-            else
-                composeWithLocalLlm(w.promptText(), w.seed(), title.isEmpty() ? QString("Untitled") : title);
-        } else {
-            composeAsync(w.request());
-        }
+        composeFromWizard(w);
     });
     act(gen, tr("&Regenerate selection"), "actionRegenerate", QKeySequence(Qt::CTRL | Qt::Key_R), [this] {
         auto st = regenerateSelection(static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch()));
@@ -1582,10 +1574,19 @@ void MainWindow::configureWizard(CompositionWizard& w) const {
     w.setLocalLlmAvailable(cfg.has_value(), cfg ? cfg->baseUrl : tr("Disabled: %1.").arg(models_->llmGateReason()));
 }
 
-int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title) {
+int MainWindow::composeFromWizard(const CompositionWizard& w) {
+    if (!w.planWithLlm()) return composeAsync(w.request());
+    QString title = w.promptText().left(60);
+    if (title.isEmpty()) title = QStringLiteral("Untitled");
+    const bool drums = w.drumsFollowPartsCheck()->isChecked();
+    return models_->providerSettings().provider == qt::ProviderChoice::Claude ? composeWithProvider(w.promptText(), w.seed(), title, drums)
+                                                                             : composeWithLocalLlm(w.promptText(), w.seed(), title, drums);
+}
+
+int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title, bool drumsFollowParts) {
     const auto ps = models_->providerSettings();
     const QString why = models_->providerGateReason();
-    if (ps.provider == qt::ProviderChoice::LocalCompatible && why.isEmpty()) return composeWithLocalLlm(prompt, seed, title);
+    if (ps.provider == qt::ProviderChoice::LocalCompatible && why.isEmpty()) return composeWithLocalLlm(prompt, seed, title, drumsFollowParts);
     if (ps.provider != qt::ProviderChoice::Claude || !why.isEmpty()) {  // gate: no job, no network object
         statusBar()->showMessage(tr("Model planning unavailable: %1").arg(why));
         return -1;
@@ -1620,7 +1621,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     qt::ProviderChainOptions pricing;
     applyStudioPricing(pricing);
     auto lines = std::make_shared<std::vector<std::string>>();
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pricing, pool = models_->accountPool(), sink, lines,
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, pool = models_->accountPool(), sink, lines,
                                                                  factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -1642,6 +1643,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         if (!plan) return plan.error();
         ctx.progress->store(40);
         auto req = ai::requestFromPlan(plan.value(), seed);
+        req.drumsFollowParts = drumsFollowParts;  // MG-3830: after planning, so nothing sent changes
         if (!t.empty()) req.title = t;
         if (req.title.empty()) req.title = "Untitled";
         gen::ComposeReport report;
@@ -1677,7 +1679,7 @@ qt::ConsentRequest MainWindow::localConsentRequest(const qt::LlmEndpointConfig& 
     return qt::consentRequestFor(ps);
 }
 
-int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, const QString& title) {
+int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, const QString& title, bool drumsFollowParts) {
     auto cfg = models_->approvedLlm();
     if (!cfg) {  // gate: nothing is constructed and no network object exists
         statusBar()->showMessage(tr("Local LLM planning unavailable: %1").arg(models_->llmGateReason()));
@@ -1696,7 +1698,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     qt::ProviderChainOptions pricing;
     applyStudioPricing(pricing);
     auto lines = std::make_shared<std::vector<std::string>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, pricing, lines, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
@@ -1710,6 +1712,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         if (!plan) return plan.error();
         ctx.progress->store(40);
         auto req = ai::requestFromPlan(plan.value(), seed);
+        req.drumsFollowParts = drumsFollowParts;  // MG-3830: after planning, so nothing sent changes
         if (!t.empty()) req.title = t;
         if (req.title.empty()) req.title = "Untitled";
         gen::ComposeReport report;

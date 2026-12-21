@@ -193,7 +193,8 @@ refusal says `locks.refused` (or the narrower code of the step that found it) wi
 
 `midigenesis_ws_mcp --workspace DIR [--grant-propose]` is bound to one song workspace. It offers `song.info`,
 `song.read`, `song.history` and `song.export`; with `--grant-propose` also `song.propose` and `song.compose_draft`
-(the offline full-song workflow, stored as draft candidates). Without the grant it opens the workspace read-only and
+(the offline full-song workflow, stored as draft candidates; `drums_follow_parts: true` composes the song that
+`generate --drums-follow-parts` composes). Without the grant it opens the workspace read-only and
 takes no lock. No tool approves proposals or changes locks: you approve proposals in the studio. Only when you start
 it with `--grant-merge BRANCH` does it offer `song.merge` and `song.promote`, which merge only into the branch you
 named. See also the [workspace command line](../cli/README.md#midigenesis_ws-commands).
