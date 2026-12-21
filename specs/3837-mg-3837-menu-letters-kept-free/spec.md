@@ -10,6 +10,18 @@
 menu makes the key ambiguous, and then the menu does not open from the keyboard. Known: Harmony, Notes and Shorten to bars in the
 section edit panel use H, N and T, the letters of Help, Transport and Tools." Predecessor: MG-2966.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Are the texts changed one by one, or is there one rule for the window? → A: One rule. There are several hundred texts and any new
+  one could take a menu letter again; the rule reads the letters from the menu bar and covers later texts.
+- Q: Does a control get another letter instead? → A: No. Free letters are few and a second clash would follow; Tab, F6 and the menus reach it.
+- Q: Do dialogs follow the rule? → A: No. A dialog has no menu bar, so its letters are unambiguous there.
+- Q: Which key replaces Alt+G in the candidate browser? → A: Alt+D; it is no menu letter and no other control of that panel uses it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The menus always open from the keyboard (Priority: P1)
@@ -60,8 +72,8 @@ A field whose letter belongs to a menu loses that letter only. The musician stil
   shortcut stay.
 - **FR-004**: Controls in dialogs MUST keep their letters.
 - **FR-005**: The rule MUST hold for texts set after the window was shown, at the latest when a menu letter is pressed.
-- **FR-006**: The candidate browser's shortcut to generate candidates MUST NOT be a menu letter; its text and the lists that
-  name it MUST show the new key.
+- **FR-006**: The candidate browser's shortcut to generate candidates MUST be Alt+D instead of Alt+G; its text and the
+  lists that name it MUST show the new key.
 - **FR-007**: `gui.menu_letters_free` MUST press every menu letter on every page and with every dock shown, and MUST check the Tab
   order and spoken names of the three known fields.
 
