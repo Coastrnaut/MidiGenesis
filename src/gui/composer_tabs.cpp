@@ -4,6 +4,8 @@
 #include <QLabel>
 #include <QVBoxLayout>
 
+#include "midigenesis/orchestration/contextual_actions.h"
+
 namespace mg::gui {
 
 ComposerServices::ComposerServices(ws::WorkspaceService& s)
@@ -12,10 +14,14 @@ ComposerServices::ComposerServices(ws::WorkspaceService& s)
 std::optional<ws::SessionId> ComposerServices::latestOpenSession() {
     auto list = sessions.list();
     if (!list.ok()) return std::nullopt;
-    std::optional<ws::SessionId> out;
-    for (const auto& r : list.value())  // insertion order: the last open one wins
-        if (r.status != ws::SessionStatus::Completed && r.status != ws::SessionStatus::Cancelled) out = r.id;
-    return out;
+    // MG-2582: contextual edits do not take over the Create page; their session is shown only when there is no other.
+    const auto edits = orch::contextActionSessions(song.store());
+    std::optional<ws::SessionId> out, edit;
+    for (const auto& r : list.value()) {  // insertion order: the last open one wins
+        if (r.status == ws::SessionStatus::Completed || r.status == ws::SessionStatus::Cancelled) continue;
+        (edits.ok() && edits.value().count(r.id) ? edit : out) = r.id;
+    }
+    return out ? out : edit;
 }
 
 ComposerServicesProvider::ComposerServicesProvider(WorkspaceSource source, QObject* parent) : QObject(parent), source_(std::move(source)) {}

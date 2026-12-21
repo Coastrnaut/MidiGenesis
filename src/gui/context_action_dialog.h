@@ -58,6 +58,9 @@ private:
     QComboBox* editKind_ = nullptr;
     QSpinBox* amount_ = nullptr;
     QPlainTextEdit* words_ = nullptr;
+    QComboBox* density_ = nullptr;  // MG-2582 steering
+    QComboBox* register_ = nullptr;
+    QComboBox* contour_ = nullptr;
     QComboBox* route_ = nullptr;
     QPlainTextEdit* previewBox_ = nullptr;
     QPushButton* refresh_ = nullptr;

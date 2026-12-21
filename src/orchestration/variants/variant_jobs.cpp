@@ -61,6 +61,7 @@ Json specToJson(const VariantJobSpec& s, const std::string& actor) {
     l["maxTokens"] = s.limits.maxTokens;
     l["maxSeconds"] = s.limits.maxSeconds;
     j["limits"] = l;
+    if (s.steering.any()) j["steering"] = edit::steeringToJson(s.steering);
     j["actor"] = actor;
     return j;
 }
@@ -83,6 +84,11 @@ Result<VariantJobSpec> specFromJson(const Json& j) {
     s.limits.maxRequests = j["limits"]["maxRequests"].asInt(-1);
     s.limits.maxTokens = j["limits"]["maxTokens"].asInt(-1);
     s.limits.maxSeconds = j["limits"]["maxSeconds"].asInt(-1);
+    if (j["steering"].isObject()) {
+        auto steering = edit::steeringFromJson(j["steering"]);
+        if (!steering.ok()) return fail("orch.variant.record", steering.error().message);
+        s.steering = steering.value();
+    }
     if (auto v = validateVariantSpec(s); !v.ok()) return fail("orch.variant.record", "stored job record is invalid: " + v.error().message);
     return s;
 }
@@ -417,6 +423,7 @@ VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options) {
         spec.registerHigh = options.registerHigh;
         spec.listen = options.listen;        // MG-3560
         spec.songMotif = options.songMotif;
+        spec.steering = w.steering;  // MG-2582
         auto rep = edit::regenerateRegion(copy, spec);
         if (!rep.ok()) return rep.error();
         const NotePatch patch = patchBetween(w.base.envelope.score, copy);
@@ -614,6 +621,7 @@ Result<std::optional<VariantWork>> VariantJobService::next(const ws::EventId& jo
     w.scope = ingestScopeOf(t->assignment);
     w.tracks = spec.tracks;
     w.role = t->assignment.role;
+    w.steering = spec.steering;
     w.remainingRequests = spec.providerBacked() ? spec.limits.maxRequests - view.usage.requests : 0;
     w.remainingTokens = spec.limits.maxTokens > 0 ? spec.limits.maxTokens - view.usage.countedTokens : -1;
     return R(std::optional<VariantWork>(std::move(w)));

@@ -106,7 +106,7 @@ A command that is not available says why, also in its tooltip, and creating cand
 
 - **SC-001**: For a 4-bar melody and 5 seeds, denser, sparser, lower, higher, rising, falling and arch reach their goal in 100 percent of the previews, and "denser, same contour" keeps at least 75 percent of the shape (`backlog.r8_309.ac01`).
 - **SC-002**: With no choice, the stored request and the result equal the earlier ones (`backlog.r8_309.ac01`, `core.contextual_actions`).
-- **SC-003**: After 5 contextual actions beside a full-song session there are exactly 2 sessions, one with 5 tasks, and 4 of 4 Create page parts show the full-song session (`backlog.r8_309.ac02`).
+- **SC-003**: After 5 contextual actions beside a full-song session there are exactly 2 sessions, one with 5 tasks, and the session choice shared by the 4 parts of the Create page (run controls, run policy, variants, next step) is the full-song session (`backlog.r8_309.ac02`).
 - **SC-004**: The reason of an unavailable entry and the unchanged song keep their existing proof: `tests/gui/test_context_ai_actions.cpp` (menusToolbarAndCreate) and `tests/core_standalone/contextual_actions_check.cpp`.
 
 ## Assumptions

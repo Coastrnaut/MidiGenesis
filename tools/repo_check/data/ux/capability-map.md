@@ -776,6 +776,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `contextActionEditKind` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 typed edit kind (revise offline) |
 | `contextActionAmount` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 typed edit amount |
 | `contextActionWords` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 what the person wants, in words |
+| `contextActionDensity` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-2582 steering: sparser, same or denser than the notes there now |
+| `contextActionRegister` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-2582 steering: lower, same or higher register |
+| `contextActionContour` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-2582 steering: same, rising, falling or arch contour |
 | `contextActionRoute` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 offline engine or connected model (unavailable without a provider) |
 | `contextActionPreview` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 read-only preview text: counts, locked tracks, route, engine |
 | `contextActionRefresh` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 preview again |

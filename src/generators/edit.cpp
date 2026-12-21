@@ -429,15 +429,6 @@ Status checkInfillControls(const InfillControls& k, int bars) {
     return okStatus();
 }
 
-// Beat start of the bar's meter: 2; half beat: 1; elsewhere 0.
-int positionStrength(const TimeMap& tm, Tick t) {
-    const BarPosition bp = tm.tickToBar(t);
-    const Tick beat = tm.ticksPerBeat(bp.bar);
-    if (beat > 0 && bp.tickInBar % beat == 0) return 2;
-    if (beat > 1 && bp.tickInBar % (beat / 2) == 0) return 1;
-    return 0;
-}
-
 // Range, busyness, density, polyphony on the fresh candidates (spec FR-002..FR-006). Kept notes count toward
 // polyphony only. The order of the remaining candidates is preserved.
 void applyInfillControls(std::vector<Note>& cand, const std::vector<Note>& kept, const InfillControls& k, bool pitched,
@@ -599,10 +590,10 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) { in.low = 27; in.high = 87; }
         auto fresh = reg.run(strategy, in, root.substream("regen:" + std::to_string(id)));
         if (!fresh) return fresh.error();
-        std::vector<Note> kept;
+        std::vector<Note> kept, replaced;
         for (const auto& n : t.notes) {
             bool inScope = n.start >= a && n.start < b;
-            if (inScope && !n.locked && !prot.value().protects(id, n)) { ++rep.notesRemoved; continue; }
+            if (inScope && !n.locked && !prot.value().protects(id, n)) { ++rep.notesRemoved; replaced.push_back(n); continue; }
             kept.push_back(n);
         }
         std::vector<Note> candidates;
@@ -652,7 +643,9 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
             rep.listenLeftOut += fit.leftOut;
             std::stable_sort(candidates.begin(), candidates.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
         }
-        if (spec.contextAware || spec.listen) {  // the same protection after the steps that move notes
+        if (spec.steering.any())  // MG-2582
+            applySteering(candidates, replaced, spec.steering, {&c, pitched, a, b, inst.low, inst.high});
+        if (spec.contextAware || spec.listen || spec.steering.any()) {  // the same protection after the steps that move notes
             std::erase_if(candidates, [&](const Note& n) {
                 Note probe = n;
                 probe.duration = std::min(n.duration, b - n.start);
