@@ -32,6 +32,8 @@ struct SeamTableRealisation {
 // One E17 record: seed, engine_mode, realisation, smf_sha256, assert_ok, notes_sha256, smf_notes_match, identity_same,
 // identity_check, overlap_rewrites, scope, default_scope, sep1, boundaries (rows), metrics, transition_counts (null),
 // track_notes, transition_fallback, density_problems, mg766_differs (null), mg766_reason, summary (seed_values).
+// MG-3083: each row also shows "bar" (first bar of the next section, from 1) and "cadence" (PAC, IAC, HC, PC, DC, or
+// "undefined" when the section ends without a cadence or none can be read; never "none" and never empty).
 Json seamTableRecord(const SeamTableRealisation& r);
 
 }  // namespace mg::analysis

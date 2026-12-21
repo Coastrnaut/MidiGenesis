@@ -150,7 +150,7 @@ In a song workspace every change is a version, and nothing is ever deleted from 
   value. The result is one version with both branches as parents; locks are respected. Two answers that are fine alone
   but would change locked music together are refused; then nothing is changed, and you choose again. Tracks and notes
   that were added in both branches are all kept; a new track that shares its MIDI channel with one moves to a free channel.
-- **Edit > Restore version...** shows what would change, then adds the chosen version again as a new version; undo
+- **Edit > Restore version...** (<kbd>Ctrl+Alt+R</kbd>) shows what would change, then adds the chosen version again as a new version; undo
   returns to the state before the restore.
 - **Edit > Search history...** (<kbd>Ctrl+Alt+H</kbd>) filters versions by author, assistant role, provider, model,
   branch, instrument, section, decision and time. Searching never changes anything.
@@ -975,7 +975,7 @@ Tested by `test_studio_merge`, `core.workspace_selective_merge_standalone` and
 
 #### Restore an older version
 
-**Edit > Restore version...** shows what would change, then adds the chosen version again as a new version; every
+**Edit > Restore version...** (<kbd>Ctrl+Alt+R</kbd>) shows what would change, then adds the chosen version again as a new version; every
 earlier version stays in the history and undo returns to the state before the restore.
 
 Tested by `test_studio_restore` and `core.workspace_revision_restore_standalone`.

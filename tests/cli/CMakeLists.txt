@@ -690,8 +690,8 @@ set_tests_properties(cli.analyze_profile_default PROPERTIES FIXTURES_REQUIRED cl
 # MG-252: describe/run one strategy by id; select strategies per role when composing (one per role group + negatives).
 add_test(NAME cli.catalog_describe COMMAND midigenesis catalog arp_up)
 set_tests_properties(cli.catalog_describe PROPERTIES PASS_REGULAR_EXPRESSION "category=arpeggio.*fixture_sha256=[0-9a-f]+")
-add_test(NAME cli.catalog_describe_limits COMMAND midigenesis catalog af_rondo)  # MG-636
-set_tests_properties(cli.catalog_describe_limits PROPERTIES PASS_REGULAR_EXPRESSION "min_section_bars=[0-9]+.*min_register_span=[0-9]+.*fixture_sha256=")
+add_test(NAME cli.catalog_describe_limits COMMAND midigenesis catalog af_rondo)  # MG-636, MG-3789: both situations
+set_tests_properties(cli.catalog_describe_limits PROPERTIES PASS_REGULAR_EXPRESSION "min_section_bars=[0-9]+.*min_register_span=[0-9]+.*limits.catalogue=min_section_bars:[0-9]+ .*from bar 1, .*limits.song=min_section_bars:[0-9]+ .*C major, .*from bar 9, .*fixture_sha256=")
 add_test(NAME cli.catalog_describe_unknown COMMAND midigenesis catalog no_such_strategy)
 set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
 # MG-3617 (F10, FR-6): the --metadata view equals the committed snapshot.
@@ -1353,6 +1353,18 @@ add_test(NAME backlog.cap_0315.ac01_edit_latency_three_numbers
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/bench/edit_latency_check.cmake")
 set_tests_properties(backlog.cap_0315.ac01_edit_latency_three_numbers PROPERTIES
     PASS_REGULAR_EXPRESSION "edit latency check: OK" TIMEOUT 120 RUN_SERIAL TRUE LABELS "bench")
+# MG-3805: render tail and preemption, and edit and export latency of each fixture, as separate numbers. No time is
+# judged; reports that hide one number in another are planted and must be refused.
+add_test(NAME backlog.cap_0315.ac06_render_tail_and_preemption
+    COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_studio_core>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/bench/render_latency_check.cmake")
+set_tests_properties(backlog.cap_0315.ac06_render_tail_and_preemption PROPERTIES
+    PASS_REGULAR_EXPRESSION "render latency check: OK" TIMEOUT 600 RUN_SERIAL TRUE LABELS "bench")
+add_test(NAME backlog.cap_0315.ac07_edit_export_latency_per_fixture
+    COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_studio_core>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/bench/fixture_latency_check.cmake")
+set_tests_properties(backlog.cap_0315.ac07_edit_export_latency_per_fixture PROPERTIES
+    PASS_REGULAR_EXPRESSION "fixture latency check: OK" TIMEOUT 300 RUN_SERIAL TRUE LABELS "bench")
 # MG-730: `studio metrics card` for every id of the committed registry export, --all, negative cases and the
 # evidence_status of `studio analyze seeds` rows (cmake -P through midigenesis_ws; offline).
 if(TARGET midigenesis_ws)
@@ -1418,6 +1430,12 @@ set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "
 add_test(NAME cli.density_level_direction COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/density_level" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/density_level.cmake")
 set_tests_properties(cli.density_level_direction PROPERTIES PASS_REGULAR_EXPRESSION "density_level_direction: OK 6 strategies")
+
+# MG-3128: with the same seed a small control change changes its own track and no other (independent MIDI reader).
+add_test(NAME cli.control_change_same_seed COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DPLAN=${CMAKE_CURRENT_SOURCE_DIR}/cli/control_change/plan.mgl"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/control_change" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/control_change/control_change.cmake")
+set_tests_properties(cli.control_change_same_seed PROPERTIES TIMEOUT 120)
 
 # MG-1445: the adherence report lists every brief ask as met, not_met or unmeasured; unmeasured asks are never met.
 add_test(NAME cli.adherence.unmeasured_listed COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
@@ -1502,7 +1520,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(r6_studio_script_kill_census)
     # Chore C31 (2026-12-07): not RUN_SERIAL; every project folder, script and report is under the test's own work dir.
     # MG-1200 (FR-009): four shards of six songs, each its own work dir; the old name runs songs 1-6, _2/_3/_4 run 7-12,
-    # 13-18, 19-24 (map: specs/1200-mg-1200-slowest-default-tier-tests-journal-census-catalog/evidence/test-name-map.md).
+    # 13-18, 19-24, three songs side by side (MG-3821, hence PROCESSORS 3) (map: specs/1200-mg-1200-slowest-default-tier-tests-journal-census-catalog/evidence/test-name-map.md).
     foreach(_kc "|1-6" "_2|7-12" "_3|13-18" "_4|19-24")
         string(REPLACE "|" ";" _kc "${_kc}")
         list(GET _kc 0 _kc_sfx)
@@ -1510,7 +1528,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
         add_test(NAME cli.r6_studio_script_kill_census${_kc_sfx} COMMAND mg_qt_tests r6_studio_script_kill_census
                  "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_kill_census${_kc_sfx}" --songs ${_kc_songs})
         set_tests_properties(cli.r6_studio_script_kill_census${_kc_sfx} PROPERTIES
-            PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK" TIMEOUT 1800 ENVIRONMENT "${_mg_script_env}")
+            PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK" TIMEOUT 1800 PROCESSORS 3 ENVIRONMENT "${_mg_script_env}")
         # Ordering only: the new MG-1200 shards have no cost data yet, so ctest would start them last.
         if(NOT _kc_sfx STREQUAL "")
             set_tests_properties(cli.r6_studio_script_kill_census${_kc_sfx} PROPERTIES COST 70)

@@ -64,6 +64,19 @@ struct StorageReport {
 // One snapshot; reads only. Errors: ws.store.*.
 Result<StorageReport> measureStorage(StoreReader& reader);
 
+// MG-3813: what uses the space, for people. One entry per kind of stored content with its musician name, largest first
+// (equal sizes by kind name); the bytes add up to report.totalBytes. Pure.
+struct StorageConsumer {
+    std::string kind;  // stored kind name
+    std::string text;  // "Notes and tracks", ...; "Other content" for a kind this program does not know
+    std::uint64_t bytes = 0;
+    std::size_t count = 0;
+    bool operator==(const StorageConsumer&) const = default;
+};
+std::vector<StorageConsumer> storageConsumers(const StorageReport& report);
+// The versions that added the most (only those that added something), largest first, then newer first. Pure.
+std::vector<VersionGrowth> largestVersions(const StorageReport& report, std::size_t limit);
+
 struct StorageBudget {
     std::uint64_t limitBytes = kDefaultBudgetBytes;
     int warnPercent = kDefaultBudgetWarnPercent;

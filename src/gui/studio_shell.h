@@ -341,6 +341,7 @@ private:
     void noteViewChange();
     void restartViewHistory();
     void stepView(bool back);
+    void showPlace(int track, mg::Tick tick, int pitch);  // MG-3113: a finding's bar in the roll; Alt+Left returns
     void showAllTracks();  // MG-1562
     QString legacyViewKey() const;
     QPointer<TrackManagerPanel> trackManager_;        // MG-403

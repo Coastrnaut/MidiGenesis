@@ -263,7 +263,11 @@ public:
     using RecoveryDecider = std::function<RecoveryChoice(const ws::RecoveryScan&)>;
     void setRecoveryDecider(RecoveryDecider d) { recoveryDecider_ = std::move(d); }
     const ws::RecoveryScan* recoveryScan() const;  // the scan of this attach (null in legacy mode or when not scanned)
-    QString recoverySummary() const;               // one plain sentence: condition, next task, pending proposals
+    QString recoverySummary() const;               // plain sentences: condition, last approved take, next task, pending proposals
+    // MG-3816: the last approved take and what changed since, and one line per changed note. Set before the decider is
+    // asked; empty when no recovery question was due.
+    const QString& recoveryTakeText() const { return recoveryTake_; }
+    const QString& recoveryTakeDetails() const { return recoveryTakeNotes_; }
 
     // ---- MG-342 manual edit autosave (attached mode) ----
     // Completed gestures become pending steps stored after the debounce (default 0 = at once, the MG-327 behaviour;
@@ -315,6 +319,8 @@ public:
     Result<ws::BackupInfo> backupNow(ws::BackupReason reason, const QString& label);
     std::optional<ws::BackupStatus> backupStatus() const;
     QString backupStatusText() const;  // plain sentence, no paths; empty in legacy mode
+    // MG-3813: re-reads the backup folder (number, size, unreadable copies) into backupStatus(); writes nothing.
+    Status refreshBackups();
     QString workspaceFolder() const;   // attached only
     // MG-353: stores pending edits, then writes one verified portable archive of the song to the new file `target`
     // (never over an existing file; transcripts excluded). Errors: doc.ws.no_workspace, ws.archive.*, ws.backup.*.
@@ -378,6 +384,7 @@ private:
     std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number
     std::unique_ptr<WorkspaceLink> ws_;
     RecoveryDecider recoveryDecider_;                 // MG-346
+    QString recoveryTake_, recoveryTakeNotes_;        // MG-3816
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan
     std::shared_ptr<const mg::tl::CarriedSelection> lastCarry_;  // MG-382: selection carried by the last switch
     QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline

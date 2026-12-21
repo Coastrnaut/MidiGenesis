@@ -32,8 +32,8 @@ struct AcceptanceSelection {
     bool sections = false;         // also take section changes starting in the bars
 };
 
-enum class DependencyKind { Conflict, MovedOutside, ChordDependency, Nothing };
-std::string_view dependencyKindName(DependencyKind k);  // conflict | moved_outside | chord_dependency | nothing
+enum class DependencyKind { Conflict, MovedOutside, ChordDependency, Nothing, HeldNote };
+std::string_view dependencyKindName(DependencyKind k);  // conflict | moved_outside | chord_dependency | nothing | held_note
 
 struct DependencyProblem {
     DependencyKind kind = DependencyKind::Conflict;
@@ -41,11 +41,21 @@ struct DependencyProblem {
     std::string reason;    // plain sentence
 };
 
+// MG-2802: a note that the candidate changed and that sounds across the first or last bar line of the selection. A note belongs to the
+// bar in which it starts, so it is taken whole or not at all.
+struct HeldNote {
+    StableId note = 0, track = 0;
+    int fromBar = 1, toBar = 1;  // 1-based, the first and last bar in which it sounds
+    bool taken = false;
+    bool operator==(const HeldNote&) const = default;
+};
+
 struct SelectivePreview {
     std::string target;           // branch name
     ws::StagedPromotion staged;   // merge restricted to the selection (proposed = exact result)
     AcceptanceSelection selection;
     std::vector<DependencyProblem> problems;  // empty = safe
+    std::vector<HeldNote> held;   // MG-2802: by note number
     std::string previewHash;      // envelope content hash of staged.merge.proposed
     ws::VersionDiff diff;         // target head -> proposed
     bool safe() const { return problems.empty(); }

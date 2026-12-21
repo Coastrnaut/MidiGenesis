@@ -1,0 +1,28 @@
+{
+  "schema": "mg.song_spec/1",
+  "title": "Planted evening",
+  "preset": "pop",
+  "mood": ["calm", "warm"],
+  "tempo": 96,
+  "key": "C_MAJOR",
+  "meter": "4/4",
+  "form": [
+    { "name": "INTRO", "type": "INTRO", "bars": 4, "energy": 0.3 },
+    { "name": "VERSE1", "type": "VERSE", "bars": 8, "energy": 0.5, "texture_change": "drums and lead come in" },
+    { "name": "CHORUS1", "type": "CHORUS", "bars": 16, "energy": 0.8, "texture_change": "drums play denser" },
+    { "name": "OUTRO", "type": "OUTRO", "bars": 4, "energy": 0.2, "texture_change": "drums rest" }
+  ],
+  "harmony": [
+    { "section_type": "INTRO", "loop": "C | F | C | G", "bars": 4 },
+    { "section_type": "VERSE", "loop": "C | Am | F | G", "bars": 4 },
+    { "section_type": "CHORUS", "loop": "F | G | C | Am", "bars": 4 },
+    { "section_type": "OUTRO", "loop": "F | G | F | C", "bars": 4 }
+  ],
+  "hook_words": "a rising fourth, then steps down; the peak is in the chorus",
+  "parts": [
+    { "part": "DRUMS", "role": "DRUMS", "engine": "drums_rock" },
+    { "part": "BASS", "role": "BASS", "engine": "bass_octave", "register": "E1..G2" },
+    { "part": "KEYS", "role": "PIANO", "engine": "comp_block", "register": "C3..C5" },
+    { "part": "LEAD", "role": "LEAD", "engine": "contour_arch", "register": "G4..C6" }
+  ]
+}

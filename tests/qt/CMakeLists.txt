@@ -530,6 +530,26 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0614.ac01_show_revision_across_reopen COMMAND mg_studio_tests test_history_reopen everyVersionAfterReopen)
     set_tests_properties(backlog.cap_0614.ac01_show_revision_across_reopen PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3813: what uses the space of a 1,005-edit song, and that a removal is permanent (offscreen).
+    set_tests_properties(test_storage_use PROPERTIES TIMEOUT 300)
+    add_test(NAME backlog.cap_0614.ac02_show_storage_use_large_history COMMAND mg_studio_tests test_storage_use largeHistory)
+    set_tests_properties(backlog.cap_0614.ac02_show_storage_use_large_history PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3814: the archive import shows its steps and a cancel in any of them leaves nothing behind (offscreen).
+    set_tests_properties(test_archive_import_progress PROPERTIES TIMEOUT 300)
+    add_test(NAME backlog.cap_0614.ac03_show_archive_import_progress_cancel COMMAND mg_studio_tests test_archive_import_progress progressThenCancelInEveryStep)
+    set_tests_properties(backlog.cap_0614.ac03_show_archive_import_progress_cancel PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3815: Undo and Restore version have their own names and keys and both bring the previous version back (offscreen).
+    set_tests_properties(test_history_action_names PROPERTIES TIMEOUT 300)
+    add_test(NAME backlog.cap_0614.ac04_show_history_action_distinctly COMMAND mg_studio_tests test_history_action_names distinctNamesSameVersion)
+    set_tests_properties(backlog.cap_0614.ac04_show_history_action_distinctly PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3816: the recovery question names the last approved take and the exact notes changed since (offscreen).
+    set_tests_properties(test_recovery_approved_take PROPERTIES TIMEOUT 300)
+    add_test(NAME backlog.cap_0614.ac05_show_last_approved_take_delta_recove COMMAND mg_studio_tests test_recovery_approved_take questionNamesTakeAndNotes)
+    set_tests_properties(backlog.cap_0614.ac05_show_last_approved_take_delta_recove PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1397: apply a diagnostic's fix in the studio MGL editor, then Undo (offscreen).
     add_test(NAME gui.mgl_editor.apply_fix_and_undo COMMAND mg_studio_tests test_mgl_editor applyFixAndUndo)
     set_tests_properties(gui.mgl_editor.apply_fix_and_undo PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -1130,7 +1150,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(gui.critique.finding_audition_before_after PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3794: the panel docked in the studio window, and kept on the song the studio shows (one ctest per acceptance slot).
-    foreach(_fa "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision")
+    # MG-3113: Enter on a finding shows its bar in the roll; Alt+Left returns to the earlier view.
+    foreach(_fa "gui.finding_opens_in_roll;opensInRollAndReturns" "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision")
         list(GET _fa 0 _fa_name)
         list(GET _fa 1 _fa_slot)
         add_test(NAME ${_fa_name} COMMAND mg_studio_tests test_finding_audition ${_fa_slot})

@@ -47,7 +47,9 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/random.h"
+#include "midigenesis/export/audio.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/streaming.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
@@ -355,6 +357,160 @@ Json editLatencyJson(int warmup, int iterations) {
     return out;
 }
 
+// ---------------- MG-3805: edit and export latency of each fixture ----------------
+
+// A fixture is a song the bench builds: every cell of the grid, then the large project.
+Json fixtureJson(int bars, int tracks, int warmup, int iterations) {
+    const std::string id = std::to_string(bars) + "x" + std::to_string(tracks);
+    Json f = Json::object();
+    f["fixture"] = id;
+    f["bars"] = Json(static_cast<std::int64_t>(bars));
+    f["tracks"] = Json(static_cast<std::int64_t>(tracks));
+    auto song = compileText(syntheticMgl(bars, tracks));
+    f["notes"] = Json(static_cast<std::int64_t>(song.ok() ? noteCount(song.value()) : 0));
+    if (!song.ok()) {
+        f["edit"] = failedTiming(song.error().code);
+        f["export"] = failedTiming(song.error().code);
+        return f;
+    }
+    Composition work = song.value();
+    int next = 0;
+    f["edit"] = timeStage(id + "/fixture_edit", warmup * kEditsPerIteration, iterations * kEditsPerIteration,
+                          [&] { return applyEdit(work, next++); });
+    f["export"] = timeStage(id + "/fixture_export", warmup, iterations, [&] {
+        if (midi::writeSmf(midi::compositionToSmf(song.value())).empty()) return std::string("bench.export.smf");
+        auto x = exporter::toMusicXml(song.value());
+        return x.ok() ? std::string() : x.error().code;
+    });
+    return f;
+}
+
+Json fixtureLatencyJson(const Grid& grid, int warmup, int iterations) {
+    Json out = Json::object();
+    Json rows = Json::array();
+    for (int b : grid.bars)
+        for (int t : grid.tracks) rows.push(fixtureJson(b, t, warmup, iterations));
+    rows.push(fixtureJson(kLargeBars, kLargeTracks, warmup, iterations));
+    out["fixtures"] = std::move(rows);
+    out["edit"] = "one note edit to playable SMF bytes";
+    out["export"] = "the SMF and the MusicXML file of the whole song";
+    out["rule"] = "edit and export are separate numbers of each fixture; there is no number over all fixtures";
+    return out;
+}
+
+// ---------------- MG-3805: what is heard after the last note, and how fast a preview gives way ----------------
+
+constexpr double kAudibleDbfs = -60.0;
+constexpr int kPreemptionsPerIteration = 5;
+
+// The release that is still heard after the last note has ended, read from the rendered samples. No clock is involved, so
+// the number is the same on every run.
+Json renderTailJson(const Composition& c) {
+    Json j = Json::object();
+    j["what"] = "audio still heard after the last note's end, in the offline render of the large project";
+    j["audible_above_dbfs"] = kAudibleDbfs;
+    const audio::RenderOptions opt;
+    Tick end = 0;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes) end = std::max(end, n.end());
+    const std::size_t first = static_cast<std::size_t>(std::llround(c.timeMap.tickToSeconds(end) * opt.sampleRate));
+    auto tail = audio::renderRegion(c, opt, first, audio::kToEnd);
+    j["ok"] = tail.ok() && end > 0;
+    if (!j["ok"].asBool()) {
+        j["error"] = tail.ok() ? std::string("bench.edit.no_notes") : tail.error().code;
+        return j;
+    }
+    const float level = static_cast<float>(std::pow(10.0, kAudibleDbfs / 20.0));
+    const audio::Buffer& b = tail.value();
+    std::size_t heard = 0;
+    for (std::size_t i = 0; i < b.samples.size(); ++i)
+        if (std::abs(b.samples[i]) > level) heard = i / static_cast<std::size_t>(b.channels) + 1;
+    j["audible_ms"] = 1000.0 * static_cast<double>(heard) / b.sampleRate;
+    j["rendered_ms"] = 1000.0 * b.seconds();
+    return j;
+}
+
+Json percentilesJson(std::vector<double> ms, const char* what) {
+    std::sort(ms.begin(), ms.end());
+    Json j = Json::object();
+    j["what"] = what;
+    j["p50_ms"] = nearestRank(ms, 0.50);
+    j["p95_ms"] = nearestRank(ms, 0.95);
+    j["max_ms"] = nearestRank(ms, 1.0);
+    return j;
+}
+
+// A preview of the large project is rendering and playing when another song claims the preview (the studio's streamed
+// path, MG-519). Two times, both from the claim: until the old song is silent and its worker has stopped, and until the
+// first audio of the new song can be read.
+Json renderPreemptionJson(const Composition& oldSong, const Composition& newSong, int iterations) {
+    Json j = Json::object();
+    j["what"] = "another song claims the preview while the large project is rendering";
+    std::vector<double> silent, audible;
+    std::size_t oldFramesAfter = 0;
+    int finishedBefore = 0;
+    std::string err;
+    std::vector<float> block(512 * 2);
+    for (int i = 0; i < iterations * kPreemptionsPerIteration && err.empty(); ++i) {
+        auto a = exporter::makeSongStream(oldSong, audio::RenderOptions{});
+        auto b = exporter::makeSongStream(newSong, audio::RenderOptions{});
+        if (!a.ok() || !b.ok()) {
+            err = a.ok() ? b.error().code : a.error().code;
+            break;
+        }
+        exporter::ChunkStream &playing = *a.value(), &claiming = *b.value();
+        playing.start(0);
+        const auto firstChunk = [](const exporter::StreamStats& s) { return s.firstChunkMs >= 0 || !s.error.empty(); };
+        if (!playing.waitFor(firstChunk, 60000) || playing.read(block.data(), 512).audioFrames != 512) {
+            err = "bench.preempt.no_audio";
+            break;
+        }
+        if (!playing.running()) ++finishedBefore;  // nothing left to interrupt: reported, not hidden
+        const auto t0 = std::chrono::steady_clock::now();
+        playing.cancel();
+        const std::size_t after = playing.read(block.data(), 512).audioFrames;
+        const auto t1 = std::chrono::steady_clock::now();
+        claiming.start(0);
+        if (!claiming.waitFor(firstChunk, 60000) || claiming.read(block.data(), 512).audioFrames != 512) err = "bench.preempt.no_audio";
+        const auto t2 = std::chrono::steady_clock::now();
+        oldFramesAfter += after;
+        silent.push_back(std::chrono::duration<double, std::milli>(t1 - t0).count());
+        audible.push_back(std::chrono::duration<double, std::milli>(t2 - t0).count());
+    }
+    j["ok"] = err.empty();
+    if (!err.empty()) {
+        j["error"] = err;
+        return j;
+    }
+    j["samples"] = Json(static_cast<std::int64_t>(silent.size()));
+    j["render_already_finished"] = Json(static_cast<std::int64_t>(finishedBefore));
+    j["old_frames_after_claim"] = Json(static_cast<std::int64_t>(oldFramesAfter));
+    j["old_silent"] = percentilesJson(silent, "from the claim until the old song gives no more audio and its render has stopped");
+    j["new_audible"] = percentilesJson(audible, "from the claim until the first audio of the new song can be read");
+    return j;
+}
+
+Json renderLatencyJson(int iterations) {
+    Json out = Json::object();
+    auto large = compileText(syntheticMgl(kLargeBars, kLargeTracks));
+    auto small = compileText(syntheticMgl(8, 1));
+    if (!large.ok() || !small.ok()) {
+        const std::string code = large.ok() ? small.error().code : large.error().code;
+        for (const char* k : {"tail", "preemption"}) {
+            out[k] = Json::object();
+            out[k]["ok"] = false;
+            out[k]["error"] = code;
+        }
+    } else {
+        out["tail"] = renderTailJson(large.value());
+        out["preemption"] = renderPreemptionJson(large.value(), small.value(), iterations);
+    }
+    out["rule"] = "the tail is a length of audio and the preemption is a waiting time; they are separate numbers and neither "
+                  "is the time of a whole render";
+    out["device"] = "no audio device is opened; what the device buffers is not included";
+    return out;
+}
+
 Json enginesJson(int warmup, int iterations) {
     Json out = Json::array();
     const auto& reg = gen::GeneratorRegistry::builtin();
@@ -610,10 +766,15 @@ Result<Json> cmdBenchRun(Invocation& inv) {
     load["note"] = "no load figure is recorded (Windows has no load average); the bench never refuses to run on load";
     r["load"] = std::move(load);
 
+    // MG-3805: one part alone, so that a check or an operator need not wait for the others. large_only is part "large".
+    const std::string part = inv.params["part"].isString() ? inv.params["part"].asString() : std::string("all");
     const bool largeOnly = inv.params["large_only"].asBool(false);
+    if (largeOnly && part != "all" && part != "large")
+        return Result<Json>::fail("studio.usage.params", "large_only and part \"" + part + "\" exclude each other");
+    const auto wants = [&](const char* p) { return largeOnly ? std::string(p) == "large" : part == "all" || part == p; };
     Json cells = Json::array();
     Json failed = Json::array();
-    const std::vector<int> cellBars = largeOnly ? std::vector<int>{} : grid.bars;
+    const std::vector<int> cellBars = wants("grid") ? grid.bars : std::vector<int>{};
     for (int b : cellBars)
         for (int t : grid.tracks) {
             Json cell = cellJson(b, t, warmup, iterations);
@@ -623,11 +784,25 @@ Result<Json> cmdBenchRun(Invocation& inv) {
             cells.push(std::move(cell));
         }
     r["cells"] = std::move(cells);
-    r["engines"] = largeOnly ? Json::array() : enginesJson(warmup, iterations);
+    r["engines"] = wants("grid") ? enginesJson(warmup, iterations) : Json::array();
     r["large_only"] = largeOnly;
-    r["edit_latency"] = editLatencyJson(warmup, iterations);
-    for (const char* k : {"completion", "edit", "first_playable"})
-        if (!r["edit_latency"][k]["ok"].asBool()) failed.push(std::string("edit_latency/") + k);
+    r["part"] = largeOnly ? std::string("large") : part;
+    if (wants("large")) {
+        r["edit_latency"] = editLatencyJson(warmup, iterations);
+        for (const char* k : {"completion", "edit", "first_playable"})
+            if (!r["edit_latency"][k]["ok"].asBool()) failed.push(std::string("edit_latency/") + k);
+    }
+    if (wants("fixtures")) {
+        r["fixture_latency"] = fixtureLatencyJson(grid, warmup, iterations);
+        for (const auto& f : r["fixture_latency"]["fixtures"].asArray())
+            for (const char* k : {"edit", "export"})
+                if (!f[k]["ok"].asBool()) failed.push("fixture_latency/" + f["fixture"].asString() + "/" + k);
+    }
+    if (wants("render")) {
+        r["render_latency"] = renderLatencyJson(iterations);
+        for (const char* k : {"tail", "preemption"})
+            if (!r["render_latency"][k]["ok"].asBool()) failed.push(std::string("render_latency/") + k);
+    }
     for (const auto& e : r["engines"].asArray())
         if (!e["ok"].asBool()) failed.push("engine/" + e["id"].asString());
     r["peak_working_set_bytes"] = Json(peakWorkingSet());
@@ -666,7 +841,8 @@ CatalogInfo benchCatalog() {
                   "description": "report files of earlier invocations (same grid, counts and build) for invocation-level medians"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the report (JSON) to this file"},
         "overwrite": {"type": "boolean", "description": "replace an existing output file"},
-        "large_only": {"type": "boolean", "description": "MG-1814: skip the grid cells and engines; time only the large project's edit_latency block"}}})js");
+        "large_only": {"type": "boolean", "description": "MG-1814: skip the grid cells and engines; time only the large project's edit_latency block"},
+        "part": {"type": "string", "enum": ["all", "grid", "large", "fixtures", "render"], "description": "MG-3805: measure one part only: the grid cells and engines, the large project's edit_latency, fixture_latency or render_latency (default all)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "grid", "bars", "tracks", "warmup", "iterations", "seed", "build",
         "host", "comparable", "load", "cells", "engines", "peak_working_set_bytes", "invocation", "invocations", "outcome",
         "failed_stages", "warnings"], "properties": {
@@ -684,6 +860,9 @@ CatalogInfo benchCatalog() {
         "summary": {"type": "object", "description": "invocation-level medians (with merge)"},
         "large_only": {"type": "boolean"},
         "edit_latency": {"type": "object", "description": "MG-1814: project (128 bars x 8 tracks), completion, edit (p50/p90/p95/p99, edits) and first_playable, each with what, statistic, budget_ms and within_budget; rule; budget_note"},
+        "part": {"type": "string", "enum": ["all", "grid", "large", "fixtures", "render"]},
+        "fixture_latency": {"type": "object", "description": "MG-3805: fixtures, one row for each grid cell and the large project, each with its own edit and export timing; rule"},
+        "render_latency": {"type": "object", "description": "MG-3805: tail (audible_ms after the last note's end, rendered_ms) and preemption (old_silent and new_audible, each p50/p95/max from the claim); rule; device"},
         "outcome": {"type": "string", "enum": ["ok", "stage_failed"]},
         "failed_stages": {"type": "array", "items": {"type": "string"}},
         "warnings": {"type": "array", "items": {"type": "string"}},

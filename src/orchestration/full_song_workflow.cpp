@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <iterator>
 #include <utility>
@@ -417,6 +418,57 @@ std::string describeComposeLock(const Composition& head, const Composition& refe
     return key;
 }
 
+// MG-3019: reports one stage after the other to FullSongOptions::onStage; does nothing without it.
+class StageReporter {
+public:
+    StageReporter(const FullSongOptions& o, int count) : options_(o) { now_.count = count; }
+
+    void start(std::string name, std::size_t planned) {
+        if (!options_.onStage) return;
+        const int index = started_ ? now_.index + 1 : 1;
+        const int count = now_.count;
+        now_ = StageProgress{};
+        now_.name = std::move(name);
+        now_.index = index;
+        now_.count = count;
+        now_.planned = planned;
+        started_ = clock();
+        send("running");
+    }
+    // The counts so far; `written` includes parts that had no notes to write.
+    void counts(std::size_t written, std::size_t deferred, std::size_t notAccepted) {
+        if (!options_.onStage) return;
+        now_.written = written;
+        now_.deferred = deferred;
+        now_.notAccepted = notAccepted;
+        send("running");
+    }
+    void end(std::size_t written, std::size_t deferred, std::size_t notAccepted) {
+        if (!options_.onStage) return;
+        now_.written = written;
+        now_.deferred = deferred;
+        now_.notAccepted = notAccepted;
+        send(deferred == 0 ? "done" : (written + notAccepted == 0 ? "deferred" : "partly deferred"));
+    }
+
+private:
+    std::int64_t clock() const {
+        if (options_.clock) return options_.clock();
+        return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    }
+    void send(const char* state) {
+        now_.state = state;
+        now_.seconds = static_cast<double>(clock() - *started_) / 1000.0;
+        options_.onStage(now_);
+    }
+    const FullSongOptions& options_;
+    StageProgress now_;
+    std::optional<std::int64_t> started_;
+};
+
+std::size_t writtenParts(const StageReport& s) { return s.merged + s.analysis; }
+std::size_t notAcceptedParts(const StageReport& s) { return s.conflicts + s.quarantined + s.failed + s.cancelled; }
+
 // MG-3700: compose writes a whole new song, so a song with any locked material is refused before anything is written,
 // naming the first locked item the new song would change (or, when it would change none, the first lock it would drop).
 Status refuseComposeOnLocks(const Composition& head, const LockSummary& locks, const Composition& reference) {
@@ -465,11 +517,14 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     report.title = reference.title;
     report.mock = options.variant != WorkflowVariant::Offline && options.providersAreMocks;
 
+    StageReporter progress(options, options.critiqueRounds > 0 ? 5 : 4);  // MG-3019
+
     // ---- plan: the skeleton draft (never main) ----
     auto mainHead = service.snapshot("main");
     if (!mainHead.ok()) return mainHead.error();
     if (auto locked = refuseComposeOnLocks(mainHead.value().envelope.score, mainHead.value().envelope.locks, reference); !locked.ok())
         return locked.error();
+    progress.start("plan", 1);
     auto skeletonEnv = ws::envelopeFromScore(studySkeleton(reference), mainHead.value().envelope.constraints);
     if (!skeletonEnv.ok()) return skeletonEnv.error();
     auto skeleton = ws::saveCandidate(service, mainHead.value(), "song/plan", skeletonEnv.value(), "lead_composer", "five-minute study: plan skeleton");
@@ -479,6 +534,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     planStage.draftBranch = skeleton.value().branch;
     planStage.draftHash = skeleton.value().hash;
     report.stages.push_back(planStage);
+    progress.end(1, 0, 0);
     auto base = service.snapshot(skeleton.value().branch);
     if (!base.ok()) return base.error();
 
@@ -498,6 +554,10 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     for (const auto& stage : stages) {
         StageReport sr;
         sr.name = stage.name;
+        progress.start(stage.name, static_cast<std::size_t>(std::count_if(windows.begin(), windows.end(), [&stage](const StudyWindow& w) {
+                           return std::any_of(stage.batches.begin(), stage.batches.end(),
+                                              [&w](const auto& kinds) { return std::find(kinds.begin(), kinds.end(), w.kind) != kinds.end(); });
+                       })));
         for (int parity = 0; parity < 2; ++parity)
             for (const auto& kinds : stage.batches) {
                 std::vector<RoleJob> jobs;
@@ -657,6 +717,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 auto br = runParallelBatch(service, ids, plan.value(), base.value(), jobs, budget, po);
                 if (!br.ok()) return br.error();
                 tally(sr, br.value());
+                progress.counts(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr));
                 for (const auto& j : br.value().jobs) {
                     records[j.key].outcome = j.outcome;
                     records[j.key].errorCode = j.errorCode;
@@ -670,6 +731,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         sr.draftBranch = base.value().branch.name;
         sr.draftHash = base.value().revision.envelopeHash;
         report.stages.push_back(sr);
+        progress.end(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr));
     }
 
     // ---- MG-1631: time stop record (the merged windows stay on the drafts; the rest is listed apart) ----
@@ -707,7 +769,12 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     if (report.timeStop) {  // MG-1631: no review after a time stop
         report.critiqueStop = kTimeStopCritique;
         report.critiqueDetail = "the review stage did not run: the time limit was reached";
+        if (options.critiqueRounds > 0) {
+            progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
+            progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
+        }
     } else if (options.critiqueRounds > 0) {
+        progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
         CritiqueLoopConfig cc;
         cc.loop = "study-review";
         cc.task = ids.next<ws::IdKind::Task>().take();
@@ -734,6 +801,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
             }
         }
         report.stages.push_back(rv);
+        progress.end(rv.jobs, 0, 0);
     }
 
     const Composition& c = finalDraft.envelope.score;

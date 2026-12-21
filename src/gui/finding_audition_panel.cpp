@@ -10,6 +10,7 @@
 
 #include "ab_audition_panel.h"
 #include "document.h"
+#include "mac_enter_activates.h"
 #include "midigenesis/shell/findings_repair.h"
 #include "midigenesis/shell/inspector.h"
 
@@ -23,6 +24,11 @@ FindingAuditionPanel::FindingAuditionPanel(AbAuditionController* controller, QWi
     list_ = new QListWidget(this);
     list_->setObjectName("findingAuditionList");
     list_->setAccessibleName(tr("Findings of the song"));
+    list_->setAccessibleDescription(tr("Enter shows the finding in the piano roll; Alt+Left goes back to the view before"));
+    list_->setToolTip(list_->accessibleDescription());
+#ifdef Q_OS_MACOS
+    enterActivates(list_);  // MAC-RUN-011
+#endif
     listLabel->setBuddy(list_);
     audition_ = new QPushButton(tr("Au&dition before and after repair"), this);
     audition_->setObjectName("findingAuditionButton");
@@ -40,6 +46,7 @@ FindingAuditionPanel::FindingAuditionPanel(AbAuditionController* controller, QWi
     lay->addWidget(result_);
     lay->addWidget(abPanel_);
     connect(list_, &QListWidget::currentRowChanged, this, [this](int) { updateButton(); });
+    connect(list_, &QListWidget::itemActivated, this, [this](QListWidgetItem*) { (void)openSelected(); });
     connect(audition_, &QPushButton::clicked, this, [this] { auditionSelected(); });
     setSong({}, {});
 }
@@ -115,6 +122,26 @@ int FindingAuditionPanel::selectedFinding() const {
 void FindingAuditionPanel::updateButton() { audition_->setEnabled(selectedFinding() >= 0); }
 
 QString FindingAuditionPanel::resultText() const { return result_->text(); }
+
+Status FindingAuditionPanel::openSelected() {
+    refreshNow();  // never a place of an older revision
+    const int row = selectedFinding();
+    if (row < 0) {
+        result_->setText(tr("Choose a finding first."));
+        return Status::fail("finding.none", "no finding is selected");
+    }
+    const analysis::FindingLocation& at = findings_[static_cast<std::size_t>(row)].location;
+    if (at.track < 0 && at.endTick <= at.startTick) {
+        result_->setText(tr("This finding has no place in the song."));
+        return Status::fail("finding.no_location", "the finding has no place in the song");
+    }
+    int pitch = -1;
+    if (at.track >= 0 && static_cast<std::size_t>(at.track) < song_.tracks.size() && !at.noteIds.empty())
+        for (const Note& n : song_.tracks[static_cast<std::size_t>(at.track)].notes)
+            if (n.id == at.noteIds.front()) pitch = n.pitch;
+    emit openRequested(at.track, static_cast<qint64>(at.startTick), pitch);
+    return okStatus();
+}
 
 Status FindingAuditionPanel::auditionSelected() {
     refreshNow();  // MG-3794: never from an older revision

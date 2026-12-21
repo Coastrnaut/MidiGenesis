@@ -753,6 +753,11 @@ class api:
         return client.call("album arc", *words, **given(locals()))
 
     @staticmethod
+    def album_bible(client, *words, approval: str = None, max_tokens: int = None, model: str = None, prompt: str = None,
+                    provider: str = None, session: str = None, **host) -> Result:
+        return client.call("album bible", *words, **given(locals()))
+
+    @staticmethod
     def album_check(client, *words, album_revision: str = None, **host) -> Result:
         return client.call("album check", *words, **given(locals()))
 
@@ -789,6 +794,11 @@ class api:
         return client.call("album motif-map", *words, **given(locals()))
 
     @staticmethod
+    def album_opinion(client, *words, approval: str = None, max_tokens: int = None, model: str = None,
+                      prompt: str = None, provider: str = None, session: str = None, **host) -> Result:
+        return client.call("album opinion", *words, **given(locals()))
+
+    @staticmethod
     def album_order(client, *words, album_base: str = None, apply: bool = None, reason: str = None, **host) -> Result:
         return client.call("album order", *words, **given(locals()))
 
@@ -804,6 +814,10 @@ class api:
     def album_sequence(client, *words, album: str = None, order_profile: str = None, profile_file: str = None,
                        **host) -> Result:
         return client.call("album sequence", *words, **given(locals()))
+
+    @staticmethod
+    def album_stage(client, *words, album: str = None, out: str = None, overwrite: bool = None, **host) -> Result:
+        return client.call("album stage", *words, **given(locals()))
 
     @staticmethod
     def analyze(client, *words, all: bool = None, branch: str = None, composite: bool = None, engine_mode: str = None,
@@ -882,7 +896,7 @@ class api:
 
     @staticmethod
     def bench_run(client, *words, grid: str = None, iterations: int = None, large_only: bool = None, merge: list = None,
-                  out: str = None, overwrite: bool = None, warmup: int = None, **host) -> Result:
+                  out: str = None, overwrite: bool = None, part: str = None, warmup: int = None, **host) -> Result:
         return client.call("bench run", *words, **given(locals()))
 
     @staticmethod
@@ -1458,8 +1472,8 @@ class api:
         return client.call("song dead-sections", *words, **given(locals()))
 
     @staticmethod
-    def song_lineage(client, *words, bars: str = None, branch: str = None, revision: str = None, track: str = None,
-                     **host) -> Result:
+    def song_lineage(client, *words, bars: str = None, branch: str = None, notes: bool = None, revision: str = None,
+                     track: str = None, **host) -> Result:
         return client.call("song lineage", *words, **given(locals()))
 
     @staticmethod

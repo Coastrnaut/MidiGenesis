@@ -1,12 +1,15 @@
 #include "document.h"
 
 #include <QDir>
+#include <QDateTime>
 #include <QFileInfo>
+#include <QLocale>
 #include <QTimer>
 #include <algorithm>
 #include <map>
 
 #include "midigenesis/export/package.h"
+#include "midigenesis/orchestration/recovery_take.h"
 #include "midigenesis/timeline/selection_carry.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/revision_restore.h"
@@ -1007,6 +1010,7 @@ QString StudioDocument::recoverySummary() const {
     if (!scan_) return {};
     QString s = tr("Previous session: %1.").arg(qs(std::string(ws::sessionConditionName(scan_->condition))));
     for (const auto& r : scan_->reasons) s += " " + qs(r) + ".";
+    if (!recoveryTake_.isEmpty()) s += " " + recoveryTake_;  // MG-3816
     if (scan_->nextTask) s += tr(" Next task: %1 (%2).").arg(qs(scan_->nextTask->role), qs(std::string(ws::taskStatusName(scan_->nextTask->status))));
     if (!scan_->pendingProposals.empty()) s += tr(" %1 proposal(s) wait for your review.").arg(scan_->pendingProposals.size());
     return s;
@@ -1054,10 +1058,22 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     // MG-346: judge the previous session before this session writes its own start marker. Read-only, no provider.
     if (!proceed(ws::OpenPhase::RecoveryScan)) return cancelled;
     scan_.reset();
+    if (!forceReadOnly) {  // the read-only reopen after the question keeps what the question said
+        recoveryTake_.clear();
+        recoveryTakeNotes_.clear();
+    }
     // MG-551 follow-up: the head the bridge just read and verified is reused (one head read per open, not two).
     if (auto scan = ws::scanRecovery(*link->service, link->bridge->branch(), &link->bridge->head()); scan.ok()) {
         scan_ = std::make_shared<const ws::RecoveryScan>(std::move(scan).take());
         if (!link->bridge->readOnly() && scan_->needsAttention()) {
+            // MG-3816: the music since the last approved take; a failure is said and never blocks the recovery.
+            if (auto take = orch::lastApprovedTake(*link->service, scan_->head); take.ok()) {
+                const QString when = QLocale().toString(QDateTime::fromMSecsSinceEpoch(take->approvedAt.ms), QLocale::ShortFormat);
+                recoveryTake_ = qs(orch::recoveryTakeText(take.value(), when.toStdString()));
+                recoveryTakeNotes_ = qs(orch::recoveryTakeDetails(take.value()));
+            } else {
+                recoveryTake_ = qs(orch::recoveryTakeFailure(take.error().code));
+            }
             const RecoveryChoice choice = recoveryDecider_ ? recoveryDecider_(*scan_) : RecoveryChoice{ws::RecoveryAction::Recover, {}};
             if (choice.action != ws::RecoveryAction::Recover) {
                 if (choice.action == ws::RecoveryAction::Export) {
@@ -1163,6 +1179,11 @@ Result<ws::BackupInfo> StudioDocument::backupNow(ws::BackupReason reason, const 
 std::optional<ws::BackupStatus> StudioDocument::backupStatus() const {
     if (!ws_ || !ws_->backups) return std::nullopt;
     return ws_->backups->status();
+}
+
+Status StudioDocument::refreshBackups() {
+    if (!ws_ || !ws_->backups) return Status::fail("doc.ws.no_workspace", "backups apply to a song workspace");
+    return ws_->backups->refresh(ws::utcNow());
 }
 
 QString StudioDocument::backupStatusText() const {

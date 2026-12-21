@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <istream>
@@ -30,6 +31,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/orchestration/run_trace.h"
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/archive.h"
@@ -41,6 +43,7 @@
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/library_index.h"
 #include "midigenesis/workspace/merge_action.h"
@@ -50,6 +53,7 @@
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "option_table.h"
@@ -87,7 +91,7 @@ using OptionTable = mg::cli::OptionTable;
 
 const OptionTable* optionTableFor(const std::string& sub, const std::string& verb) {
     static const std::map<std::string, OptionTable> commands = {
-        {"info", {{}, {"json"}}},
+        {"info", {{}, {"trace", "json"}}},
         {"history", {{"branch", "limit"}, {"json"}}},
         {"validate", {{}, {"json"}}},
         {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json"}}},
@@ -99,7 +103,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
         {"reference", {{"branch", "base", "reference", "licence", "declared-by", "url", "date", "min-free-mb"}, {"add", "json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
-        {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "time-limit", "min-free-mb"}, {"json"}}},
+        {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "time-limit", "min-free-mb"}, {"json", "progress"}}},
         {"merge", {{"from", "into", "base", "min-free-mb", "track", "bars", "answers"}, {"apply", "json"}}},
         {"promote", {{"candidate", "hash", "into", "base", "min-free-mb"}, {"apply", "json"}}},
     };
@@ -166,7 +170,7 @@ int usage(std::ostream& o) {
          "usage:\n"
          "  midigenesis_ws --version\n"
          "  midigenesis_ws create DIR --title TEXT [--json]\n"
-         "  midigenesis_ws info DIR [--json]\n"
+         "  midigenesis_ws info DIR [--trace] [--json]\n"
          "  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
@@ -187,7 +191,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws reference DIR --add --reference TEXT --licence TEXT --declared-by NAME --url URL --date YYYY-MM-DD\n"
          "                           --base TOKEN [--branch NAME|ID] [--min-free-mb N] [--json]   (one new version by the person)\n"
          "  midigenesis_ws compose DIR [--brief TEXT|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"
-         "                 [--time-limit SECONDS] [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
+         "                 [--time-limit SECONDS] [--progress] [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
          "  midigenesis_ws merge DIR --from SOURCE --into BRANCH [--track ID | --bars FROM-TO] [--answers KEY=CHOICE,...]\n"
          "                       [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
          "  midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
@@ -231,6 +235,31 @@ Json holderJson(const std::optional<LockHolder>& h) {
 }
 
 // ---------------- info ----------------
+// MG-2538: the last session ended without closing the song (its record says so and no process holds the lock) or it left
+// unfinished composer tasks. `drafts`: the active drafts written since the session that ended early started.
+struct EndedEarly {
+    bool interrupted = false;
+    std::string reason;
+    std::vector<std::string> drafts;
+};
+
+Result<EndedEarly> endedEarly(WorkspaceService& svc, const LockProbe& probe) {
+    EndedEarly out;
+    if (probe.held) return out;
+    if (probe.holder && !probe.holder->released) {
+        out.reason = "the previous session ended without closing the workspace";
+        auto written = orch::draftsSince(svc, probe.holder->startedAt);
+        if (!written.ok()) return written.error();
+        out.drafts = std::move(written).take();
+    }
+    if (auto saved = latestDrafts(svc, "main"); saved.ok())
+        if (auto text = saved->get(kSessionDraftKey))
+            if (auto rec = parseSessionRecord(*text); rec.ok())
+                if (const auto a = sessionAttention(rec.value()); a.needed) out.reason += (out.reason.empty() ? "" : "; ") + a.reason;
+    out.interrupted = !out.reason.empty();
+    return out;
+}
+
 int cmdInfo(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     const std::string dir = a.positional[0];
@@ -253,6 +282,14 @@ int cmdInfo(Ctx& c, const Args& a) {
             latest = snap->revision;
             latestBranch = b.name;
         }
+    }
+    auto early = endedEarly(svc.value(), probe.value());
+    if (!early.ok()) return refuse(c, early.error());
+    std::optional<orch::RunTrace> trace;
+    if (a.has("trace")) {
+        auto t = orch::runTrace(*store.value());
+        if (!t.ok()) return refuse(c, t.error());
+        trace = std::move(t).take();
     }
     const WorkspaceRecord& w = svc->info();
     if (c.json) {
@@ -281,6 +318,12 @@ int cmdInfo(Ctx& c, const Args& a) {
         }
         j["inUse"] = probe->held;
         j["holder"] = probe->held ? holderJson(probe->holder) : Json();
+        j["interrupted"] = early->interrupted;
+        j["interrupted_reason"] = early->reason;
+        Json drafts = Json::array();
+        for (const auto& d : early->drafts) drafts.push(Json(d));
+        j["incomplete_branches"] = drafts;
+        if (trace) j["trace"] = orch::runTraceJson(*trace);
         c.out << j.dump(1) << "\n";
         return kExitOk;
     }
@@ -299,6 +342,11 @@ int cmdInfo(Ctx& c, const Args& a) {
               << " is editing; this command only read it\n";
     else
         c.out << "in use    no\n";
+    if (early->interrupted) {
+        c.out << "stopped   " << early->reason << "\n";
+        for (const auto& d : early->drafts) c.out << "  unfinished draft " << d << "\n";
+    }
+    if (trace) c.out << orch::runTraceText(*trace);
     return kExitOk;
 }
 
@@ -1767,6 +1815,44 @@ Result<composer::SongBrief> briefOption(const std::string& value) {
     return composer::parseBrief(text.value());
 }
 
+// MG-3019: one line per stage event, e.g. "[4/5] orchestration: partly deferred, 12 of 60 parts, 48 deferred, 1.4 s".
+std::string progressLine(const orch::StageProgress& p) {
+    char seconds[32];
+    std::snprintf(seconds, sizeof seconds, "%.1f s", p.seconds);
+    std::string line = "[" + std::to_string(p.index) + "/" + std::to_string(p.count) + "] " + p.name + ": " + p.state + ", " +
+                       std::to_string(p.written) + " of " + std::to_string(p.planned) + (p.name == "review" ? " rounds" : " parts");
+    if (p.deferred > 0) line += ", " + std::to_string(p.deferred) + " deferred";
+    if (p.notAccepted > 0) line += ", " + std::to_string(p.notAccepted) + " not accepted";
+    return line + ", " + seconds;
+}
+
+Json progressJson(const std::vector<orch::StageProgress>& stages) {
+    Json out = Json::array();
+    for (const auto& p : stages) {
+        Json j = Json::object();
+        j["stage"] = p.name;
+        j["index"] = p.index;
+        j["of"] = p.count;
+        j["state"] = p.state;
+        j["planned"] = static_cast<std::int64_t>(p.planned);
+        j["written"] = static_cast<std::int64_t>(p.written);
+        j["deferred"] = static_cast<std::int64_t>(p.deferred);
+        j["not_accepted"] = static_cast<std::int64_t>(p.notAccepted);
+        j["seconds"] = p.seconds;
+        out.push(std::move(j));
+    }
+    return out;
+}
+
+// MG-3110: "note: no effect on this song: bagpipes, dark"; at most 12 words, then the number of the others.
+std::string unusedWordsLine(const std::vector<std::string>& words) {
+    constexpr std::size_t kShown = 12;
+    std::string line = "note: no effect on this song: ";
+    for (std::size_t i = 0; i < words.size() && i < kShown; ++i) line += (i ? ", " : "") + words[i];
+    if (words.size() > kShown) line += " and " + std::to_string(words.size() - kShown) + " more";
+    return line;
+}
+
 int cmdCompose(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     orch::FullSongOptions o;
@@ -1784,6 +1870,7 @@ int cmdCompose(Ctx& c, const Args& a) {
     const bool custom = a.has("preset") || a.has("seed") || a.has("tempo") || a.has("key") || a.has("form") || a.has("title") || a.has("brief");
     // MG-1399: a song written from a brief has its own title; only the reference study itself keeps the reference title.
     std::string title = req.title, tempoNote;
+    std::vector<std::string> unusedWords;  // MG-3110: words of the brief without effect on the song
     if (a.has("preset") && !gen::findPreset(a.get("preset")))
         return refuse(c, {"ws.cli.usage", "unknown preset '" + a.get("preset") + "' (see: midigenesis presets)"}, kExitUsage);
     if (a.has("brief")) {
@@ -1796,6 +1883,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         if (!request.ok()) return refuse(c, request.error(), kExitUsage);
         req = std::move(request).take();
         title = req.title;
+        unusedWords = composer::unusedBriefWords(brief.value(), a.has("preset") ? a.get("preset") : std::string());
     } else if (custom) {
         if (auto p = gen::findPreset(a.has("preset") ? a.get("preset") : req.preset); p.ok()) title = p.value().name + " song";
     }
@@ -1851,6 +1939,13 @@ int cmdCompose(Ctx& c, const Args& a) {
     if (!svc.ok()) return refuse(c, svc.error());
     auto mainBefore = svc->snapshot("main");
     if (!mainBefore.ok()) return refuse(c, mainBefore.error());
+    std::vector<orch::StageProgress> progress;  // MG-3019: the last state of each stage
+    if (a.has("progress"))
+        o.onStage = [&c, &progress](const orch::StageProgress& p) {
+            c.err << progressLine(p) << std::endl;  // flushed: the person reads it while the compose runs
+            if (progress.empty() || progress.back().index != p.index) progress.push_back(p);
+            else progress.back() = p;
+        };
     auto r = orch::runFullSongWorkflow(svc.value(), o);
     if (!r.ok()) return refuse(c, r.error(), r.error().code.rfind("orch.fullsong.", 0) == 0 ? kExitValidation : -1);
     auto mainAfter = svc->snapshot("main");
@@ -1871,7 +1966,12 @@ int cmdCompose(Ctx& c, const Args& a) {
         j["main_unchanged"] = mainUnchanged;
         j["provider_calls"] = rep.calls;
         if (!tempoNote.empty()) j["tempo_note"] = tempoNote;
+        if (!unusedWords.empty()) {
+            j["unused_words"] = Json::array();
+            for (const auto& w : unusedWords) j["unused_words"].push(Json(w));
+        }
         j["next"] = "listen with: midigenesis_ws export DIR --branch " + review + " --out FILE.mid; approve the draft in the studio to make it main";
+        if (a.has("progress")) j["progress"] = progressJson(progress);
         if (rep.timeStop) j["time_stop"] = true;  // MG-1631: the record itself is report.time_stop
         c.out << j.dump(1) << "\n";
     } else {
@@ -1892,6 +1992,7 @@ int cmdCompose(Ctx& c, const Args& a) {
             c.out << "; " << rep.roundsRun << " of " << o.critiqueRounds << " rounds ran; " << rep.critiqueDetail;
         c.out << ")\n";
         if (!tempoNote.empty()) c.out << "note: " << tempoNote << "\n";
+        if (!unusedWords.empty()) c.out << unusedWordsLine(unusedWords) << "\n";
         c.out << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
               << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";
