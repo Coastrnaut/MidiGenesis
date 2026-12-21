@@ -151,7 +151,7 @@ void finishedLoop(WorkspaceStore& store, const TaskId& task) {
     const auto tools = resume_routing::loopTools(counts);
     resume_routing::LoopMock mock("mock:trace");
     auto done = runDurableToolLoop(store, task, "bass-1", mock, resume_routing::loopRequest(), tools, resume_routing::loopOptions());
-    check(done.ok() && done->ok && mock.calls == 3, "the tool loop finishes");
+    check(done.ok() && done->result.ok && mock.calls == 3, "the tool loop finishes");
 }
 
 int trace(const fs::path& dir) {
@@ -173,18 +173,18 @@ int trace(const fs::path& dir) {
         auto t = orch::runTrace(store);
         check(t.ok(), "trace");
         if (!t.ok()) return 1;
-        std::printf("%s", orch::runTraceText(*t).c_str());
+        std::printf("%s", orch::runTraceText(t.value()).c_str());
         check(store.read().value()->events(100000)->size() == stored, "asking writes nothing");
         std::vector<Row> table = {{"melody", true, "complete", true, true, 0, false},
                                   {"harmony", true, "none", false, false, 0, true},
                                   {"harmony", true, "complete", false, false, 2, false}};
         table.insert(table.end(), loop.begin(), loop.end());
         table.push_back({"drums", false, "none", false, false, 0, false});
-        const std::string wrong = differences(*t, table, 3, false);
+        const std::string wrong = differences(t.value(), table, 3, false);
         check(wrong.empty(), "the history: " + wrong);
         // planted wrong answers
         auto planted = [&](const char* what, const std::function<void(orch::RunTrace&)>& change) {
-            orch::RunTrace bad = *t;
+            orch::RunTrace bad = t.value();
             change(bad);
             check(!differences(bad, table, 3, false).empty(), std::string("planted and not found: ") + what);
         };
@@ -193,7 +193,7 @@ int trace(const fs::path& dir) {
         planted("duplicate not marked", [](orch::RunTrace& b) { b.steps[2].duplicateOf = 0; });
         planted("other role", [](orch::RunTrace& b) { b.steps[2].role = "melody"; });
         planted("later place to go on", [](orch::RunTrace& b) { b.resumeAt = 6; });
-        const std::string json = orch::runTraceJson(*t).dump();
+        const std::string json = orch::runTraceJson(t.value()).dump();
         check(json.find(resume_routing::kPrompt) == std::string::npos && json.find("Proposal staged") == std::string::npos,
               "no request or answer text in the trace");
     }
@@ -205,9 +205,9 @@ int trace(const fs::path& dir) {
         auto t = orch::runTrace(store);
         std::vector<Row> table = loop;
         for (auto& r : table) r.role = "melody";
-        check(t.ok() && differences(*t, table, 3, false).empty(), "a finished loop without a version is not recovery");
+        check(t.ok() && differences(t.value(), table, 3, false).empty(), "a finished loop without a version is not recovery");
         if (t.ok()) {
-            auto bad = *t;
+            auto bad = t.value();
             bad.recovered = true;
             check(!differences(bad, table, 3, false).empty(), "planted and not found: loop success taken as recovery");
         }
@@ -218,7 +218,7 @@ int trace(const fs::path& dir) {
         check(resume_routing::setup(store, ids).empty(), "setup");
         applyMelody(store, ids.task);
         auto t = orch::runTrace(store);
-        check(t.ok() && differences(*t, {{"melody", true, "complete", true, true, 0, false}}, 0, true).empty(), "an applied answer is recovery");
+        check(t.ok() && differences(t.value(), {{"melody", true, "complete", true, true, 0, false}}, 0, true).empty(), "an applied answer is recovery");
     }
     {  // abandoned: unknown stays, but it is not the place to go on
         MemoryWorkspaceStore store;
