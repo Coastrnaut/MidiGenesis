@@ -18,6 +18,8 @@ that whole section instead of only one bar before and after the scope."
   before; one that starts at or after their end replaces the bar after. The other side stays one bar.
 - Q: What if the section overlaps the regenerated bars? → A: Refused, naming the section and the bars; nothing changes.
 - Q: Without a chosen section? → A: Exactly as before (one bar each side), byte for byte.
+- Q: Can a request name more than one section? → A: No, one section per request; the chord sounding at the scope start or
+  end is still read at that edge.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -60,7 +62,7 @@ just before the regenerated bars.
 
 ### Functional Requirements
 
-- **FR-001**: A region regeneration request MUST accept a chosen context section, by its 1-based position in the song's
+- **FR-001**: A region regeneration request MUST accept one chosen context section, by its 1-based position in the song's
   section list, with the context arm only.
 - **FR-002**: A section that ends at or before the start of the regenerated bars MUST be the context before; one that
   starts at or after their end MUST be the context after; the other side MUST stay one bar.
