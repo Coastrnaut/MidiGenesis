@@ -176,6 +176,23 @@ foreach(_want on off)
     endif()
 endforeach()
 
+# An album run: every track is a new song (studio auto album, offline).
+foreach(_want on off)
+    set(_switch "")
+    if(_want STREQUAL "off")
+        set(_switch --guard-pad-bass false)
+    endif()
+    run("album import" "${WS}" import "${_plan}" --into album_${_want} --seed 5 --json)
+    run("auto album ${_want}" "${WS}" studio auto album --project album_${_want} --album-brief "${ROOT}/tests/r6/autonomy/album/albums/clean-4.json"
+        --provider offline --stop "{\"max_iterations\":2}" --seed 1 --clock 2026-01-01T00:00:00Z ${_switch} --json)
+    string(JSON _track ERROR_VARIABLE _e GET "${_text}" result track_branches 0)
+    run("auto album ${_want} (replay)" "${WS}" studio reproduce --project album_${_want} --branch "${_track}" --json)
+    string(JSON _guard ERROR_VARIABLE _e GET "${_text}" result guard_pad_bass)
+    if((_want STREQUAL "on" AND NOT _guard STREQUAL "ON") OR (_want STREQUAL "off" AND _guard STREQUAL "ON"))
+        fail("auto album ${_want}: track 1 ('${_track}') stores guard '${_guard}'")
+    endif()
+endforeach()
+
 # 3. A plan file and a recording say nothing about the guard: the replay finds both the old and the new recording.
 foreach(_want on off)
     run("reproduce a plan file ${_want}" "${WS}" studio reproduce --mgl "${_plan}" --seed 5 --recorded "${WORK}/mgl_${_want}.mid" --json)
