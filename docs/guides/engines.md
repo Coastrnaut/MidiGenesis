@@ -66,6 +66,14 @@ template declares a duration window between 1 and 20 minutes at its nominal temp
 Templates are generic form conventions; none reproduces the structure of a specific song or recording. More detail:
 [arrangement templates](#arrangement-templates-mg-251).
 
+## Drums that follow the other parts
+
+Off unless you ask for it. The kicks then land with the bass (or on the chord changes where the bass rests), and the
+fill at the end of a section fits the other parts. Ask for it with `midigenesis generate ... --drums-follow-parts`, with
+the box **Drums follow the other parts** in *Generate > Compose...*, or, for an assistant, with
+`drums_follow_parts: true` in the tool `song.compose_draft`. The same request gives the same song on every route; the
+tool's revision rounds may then change notes, as in any song.
+
 ## Determinism, seeds and reproduction
 
 - All randomness comes from xoshiro256** streams seeded through SplitMix64, integer arithmetic that

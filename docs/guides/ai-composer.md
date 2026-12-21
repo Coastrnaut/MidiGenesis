@@ -1430,7 +1430,8 @@ change is a candidate: it waits for your approval and never touches locked mater
 
 Repeat S3 to S5 at most 3 times, keep the best version and stop when no check improves. Offline, without a model,
 `midigenesis_ws compose DIR --rounds 3` composes a song in a workspace and runs up to 3 critique/revision rounds itself,
-each kept round a draft candidate (over MCP `song.compose_draft`); see the
+each kept round a draft candidate (over MCP `song.compose_draft`, where `drums_follow_parts: true` makes the drums
+follow the other parts); see the
 [workspace command line](../cli/README.md#composing-a-song-with-revision-rounds). `evolve.refine` previews a
 bounded refinement and `evolve.refine_keep` keeps its best state as a candidate; `evolve.search` and `evolve.rank`
 use the melody guard bands by default and can require that the gate passes. Every revision is a candidate you

@@ -14,21 +14,21 @@ No task.
 
 **Independent test**: `backlog.cap_0477c.drums_follow_parts_routes_window`
 
-- [ ] T001 [US1] Write the window test in tests/gui/test_provider_entrypoints.cpp, slot `drumsFollowPartsReachesEverySong`: switch off by default with a spoken name and keyboard focus; for the offline, local-model and cloud-model ways (mock adapters) the stored request has the rule on and the song's notes equal the engine's song for that stored request and differ from the same request without the rule; off gives no key; the text sent and the number of requests are the same with and without the rule. Register it in tests/qt/CMakeLists.txt.
-- [ ] T002 [US1] Add the check box "Drums follow the other parts" (`wizardDrumsFollowParts`, off, not remembered) to `CompositionWizard` in src/gui/panels.h and src/gui/panels.cpp and set the field in `request()`.
-- [ ] T003 [US1] Give the two model-planned compose functions in src/gui/mainwindow.h and src/gui/mainwindow.cpp a last parameter `drumsFollowParts = false`, set it on the request made from the plan, and pass the switch from the Compose action.
+- [X] T001 [US1] Write the window test in tests/gui/test_provider_entrypoints.cpp, slot `drumsFollowPartsReachesEverySong`: switch off by default with a spoken name and keyboard focus; for the offline, local-model and cloud-model ways (mock adapters) the stored request has the rule on and the song's notes equal the engine's song for that stored request and differ from the same request without the rule; off gives no key; the text sent and the number of requests are the same with and without the rule. Register it in tests/qt/CMakeLists.txt.
+- [X] T002 [US1] Add the check box "Drums follow the other parts" (`wizardDrumsFollowParts`, off, not remembered) to `CompositionWizard` in src/gui/panels.h and src/gui/panels.cpp and set the field in `request()`.
+- [X] T003 [US1] Give the two model-planned compose functions in src/gui/mainwindow.h and src/gui/mainwindow.cpp a last parameter `drumsFollowParts = false`, set it on the request made from the plan, and pass the switch from the Compose action.
 
 ## Phase 4: User Story 2, the tool (P1)
 
 **Independent test**: `backlog.cap_0477c.drums_follow_parts_routes`
 
-- [ ] T004 [P] [US2] Write tests/core_standalone/drums_follow_parts_tool_check.cpp: tool drafts with and without the field against the engine's song (track, start, pitch); planted route that ignores the switch is caught; false equals absent; a value that is not true or false is refused with no new branch; main untouched; the result note. Register it in tests/revision_route.cmake.
-- [ ] T005 [US2] Add the input `drums_follow_parts` ("true or false; anything else is refused by the input check") to `song.compose_draft` in src/mcp/tools/song_workspace_tools.cpp, set the field and extend the result note.
+- [X] T004 [P] [US2] Write tests/core_standalone/drums_follow_parts_tool_check.cpp: tool drafts with and without the field against the engine's song (track, start, pitch); planted route that ignores the switch is caught; false equals absent; a value that is not true or false is refused with no new branch; main untouched; the result note. Register it in tests/revision_route.cmake.
+- [X] T005 [US2] Add the input `drums_follow_parts` ("true or false; anything else is refused by the input check") to `song.compose_draft` in src/mcp/tools/song_workspace_tools.cpp, set the field and extend the result note.
 
 ## Phase 5: Polish
 
-- [ ] T006 [P] Name both routes in docs/mcp/README.md, docs/cli/README.md, docs/guides/ai-composer.md and docs/guides/engines.md.
-- [ ] T007 Add both test names to tests/governance/gate_core_step/core-step-dropped-tests.tsv where that list needs them.
+- [X] T006 [P] Name both routes in docs/mcp/README.md, docs/cli/README.md, docs/guides/ai-composer.md and docs/guides/engines.md.
+- [X] T007 Add both test names to tests/governance/gate_core_step/core-step-dropped-tests.tsv where that list needs them.
 - [ ] T008 Build, regenerate the schema hash of `song.compose_draft` in tests/cli/studio/toolsafety/census.golden.json and any generated reference that names it, and check the interface index.
 - [ ] T009 Run both feature tests, `core.revision_route_compose`, the MCP, studio and command-line suites, and quickstart.md.
 

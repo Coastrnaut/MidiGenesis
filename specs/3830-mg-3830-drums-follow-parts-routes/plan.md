@@ -56,7 +56,7 @@ tests/revision_route.cmake                its registration
 tests/gui/test_provider_entrypoints.cpp          window route (three ways)
 tests/qt/CMakeLists.txt                   its registration
 tests/cli/studio/toolsafety/census.golden.json            the tool's schema hash
-docs/mcp/README.md, docs/guides/ai-composer.md, docs/guides/engines.md
+docs/mcp/README.md, docs/cli/README.md, docs/guides/ai-composer.md, docs/guides/engines.md
 ```
 
 **Structure Decision**: extend existing files; the only new source file is the tool test.
