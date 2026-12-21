@@ -59,6 +59,18 @@ supported words and read no such notice.
 - `--preset`, `--key` or `--tempo` on the command line do not change which words are named: the notice describes the
   prompt compiler's reading of the prompt only.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Should the notice also be written into the saved project's metadata, as the key line is? → A: No; it is printed
+  and reported only, so saved projects stay byte-identical (lead default, reversible; FR-007).
+- Q: Should the `lab` commands' JSON constraint record gain the word list? → A: No; this feature changes only the
+  offline planning report and `generate --prompt` output, so lab outputs stay byte-identical (lead default; FR-010).
+- Q: Is there a limit on prompt length for the word check? → A: Prompts of up to 2,000 words are checked in full; a
+  longer prompt gets the notice `notice: prompt too long to check for unsupported words` instead of a list, so the
+  check never makes planning slow (lead default; FR-011).
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -84,6 +96,9 @@ supported words and read no such notice.
 - **FR-009**: The acceptance test `backlog.cap_0566.ac01_name_unsupported_prompt_words` MUST check the scenarios above
   on a fixed list of prompts (with unsupported words, without them, repeats, genre phrase words, combined words) and
   MUST fail on the planted fault, where the notice is replaced by an empty one.
+- **FR-010**: The `lab` commands' outputs and every other caller of the prompt compiler MUST stay unchanged.
+- **FR-011**: A prompt of more than 2,000 words MUST NOT be checked word by word; its notice MUST read
+  `notice: prompt too long to check for unsupported words`.
 
 ### Key Entities
 
