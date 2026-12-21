@@ -10,6 +10,18 @@
 the argument parser bounds its nesting depth. Test backlog.cap_0514b.ac01_tool_safety_fuzz_bounded_depth [fail: Unbounded
 recursion in the argument parser overflows the stack.]"
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which parser is meant? → A: The one of the independent judgement inside the fuzz. The product's own reader already stops at
+  64 levels for a message and at 128 for other text.
+- Q: Which depth is the bound? → A: 128 levels. It is above what the product accepts in a message, so it hides no disagreement.
+- Q: How is the Debug build covered? → A: This feature is built and tested on Release only. CI compiles Debug but does not run
+  tests on it, so a Debug run is evidence that somebody still has to make. The bound is the same code on both builds.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The fuzz run finishes on every build (Priority: P1)
@@ -67,17 +79,15 @@ Arguments with a normal depth keep their verdict, so the fuzz still compares the
 
 ### Measurable Outcomes
 
-- **SC-001**: Runs of the fuzz that stop the program: 0, on the Release build of this feature and on the Debug build in CI.
+- **SC-001**: Runs of the fuzz that stop the program: 0 on the Release build of this feature. For a Debug build the feature
+  states what was run and what was not.
 - **SC-002**: With the former limit of 100,000 levels put back, the new test fails.
 - **SC-003**: Recorded fuzz outputs that change: 0.
 
 ## Assumptions
 
-- "The argument parser" is the one of the independent judgement inside the fuzz. The product's own reader already stops at 64
-  levels for a message and 128 for other text; the former limit of the independent one, 100,000, was no limit in practice.
-- 128 is above the 64 levels that the product accepts in a message, so the bound cannot hide a message the product accepts.
-- This feature is built and tested on Release. CI builds Debug and shows whether it compiles; where CI runs the tests on Debug,
-  this test is among them.
+- The former limit of the independent parser, 100,000 levels, was no limit in practice.
+- A default program stack of 1 MB holds 128 levels on every build: that leaves 8 KB per level, and one level needs far less.
 
 ## Dependencies
 
