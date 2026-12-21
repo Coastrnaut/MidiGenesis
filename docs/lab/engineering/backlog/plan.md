@@ -10583,3 +10583,27 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3785 — Package check reports the loader status of an abnormal program end
 
 **Dependency:** MG-1734. **Spec slug:** mg-3785-package-check-loader-status. **Scope:** cmake/check_package.cmake starts each program through cmake -E env, which turns an abnormal end such as 0xC0000135 (DLL not found) into a plain exit 1. Report the real status in the FAIL line. **Acceptance:** AC-1: A planted program that ends with a loader status (for example 0xC0000135) makes the package check's FAIL line name that status, not exit 1; a normal exit code is reported unchanged. Test build.package_check_loader_status [fail: The FAIL line shows exited 1 for a loader error.].
+
+#### MG-3786 — Generator output identical across C math libraries (MG-2121 AC-2)
+
+**Dependency:** MG-2121. **Spec slug:** mg-3786-generator-portable-math. **Scope:** Move generator std::sin/cos/log/pow calls to portable_math; explicit fixture version note for any golden change. **Acceptance:** AC-1: The same plan and seed give identical generated MIDI on every supported C math library, checked against the runtime-pin goldens. Test backlog.cap_0504.ac02_generator_output_identical_across_libm [fail: A generator calls the platform math library directly, so output differs on one runtime.].
+
+#### MG-3787 — Zipf melody rhythm choice (MG-2121 AC-3)
+
+**Dependency:** MG-2121. **Spec slug:** mg-3787-zipf-melody-rhythm-choice. **Scope:** Zipf melody engine rhythm choice. **Acceptance:** AC-1: The Zipf melody engine has a rhythm choice, and two different rhythm choices give different onset-interval histograms. Test backlog.cap_0504.ac03_zipf_melody_rhythm_choice [fail: The rhythm choice is ignored, so both settings give the same rhythm.].
+
+#### MG-3788 — Palindrome engine exact retrograde (MG-2121 AC-4)
+
+**Dependency:** MG-2121. **Spec slug:** mg-3788-palindrome-exact-retrograde. **Scope:** Palindrome engine second half is the exact retrograde. **Acceptance:** AC-1: The palindrome engine makes the second half the exact retrograde of the first half, notes and durations both. Test backlog.cap_0504.ac04_exact_retrograde_palindrome [fail: The second half reverses pitches but not durations.].
+
+#### MG-3789 — Engine catalogue limits provenance and section substitution (MG-2605 AC-2/AC-3)
+
+**Dependency:** MG-2605. **Spec slug:** mg-3789-engine-limits-provenance. **Scope:** Catalogue measured limits and provenance for both contexts; section filled with a named substitution warning. **Acceptance:** AC-1: Catalog publishes measured limits and provenance for both contexts, not just a single canonical input. (residual after MG-636) | AC-2: Song compiles with that section filled and a warning naming the substitution; generic short-section test is narrower. (residual after MG-636).
+
+#### MG-3790 — Register validation before compile and engine plan rules (MG-2605 AC-4/AC-5)
+
+**Dependency:** MG-2605. **Spec slug:** mg-3790-engine-register-plan-rules. **Scope:** Validator explains incompatible register before compile; 7 plan rules and engine limits. Schedule after MG-2591/2639 merge. **Acceptance:** AC-1: Validator rejects or explains the incompatible register before compile; late recovery is distinct. (residual after MG-636) | AC-2: Split into K3 spec + K4 plan; add 7 plan rules and engine limits {source docs/lab/songwriter-guide.md:165}. Test backlog.r8_332.ac05 [fail: planted: MG-636 behaviour reverted to its passed state, so this ask fails].
+
+#### MG-3791 — chord_snap and MCP compile_candidate/evaluate.gate (MG-2605 AC-6)
+
+**Dependency:** MG-2605. **Spec slug:** mg-3791-chord-snap-mcp-compile-candidate. **Scope:** chord_snap for motif/phrase engines; MCP compile_candidate with candidate-write grant and evaluate.gate. **Acceptance:** AC-1: chord_snap for motif/phrase engines (MG-621 scope); MCP compile_candidate with candidate-write grant and evaluate.gate; chord_snap parameter and MCP compile_candidate/evaluate.gate not covered by MG-636 [r8_covered R-IDEA-6293].
