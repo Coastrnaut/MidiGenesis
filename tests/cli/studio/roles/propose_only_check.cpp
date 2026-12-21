@@ -25,7 +25,6 @@
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
-#include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -147,21 +146,26 @@ std::string roleRun(const fs::path& dir, const Song& song) {
 }
 
 std::string chartPatch(const fs::path& dir, const Song& song) {
-    using namespace orch::chartpatch;
     const auto head = song.head();
     const std::string text = ws::chartproj::chartSourceOf(head.envelope.score).value();
-    ChartPatch p;
-    p.baseRevision = head.revision.id.str();
-    p.sourceSha256 = sha256Hex(text);
-    p.block = {"PAT", "lead"};
-    p.oldBlockSha256 = sha256Hex(kLead);
-    p.newBlock = "PAT lead TPT\nM A4 4 C5 4 r 8";
+    Json block = Json::object(), scope = Json::object(), lanes = Json::array(), fields = Json::array(), p = Json::object();
+    block["kind"] = Json("PAT");
+    block["name"] = Json("lead");
     for (const auto& t : head.envelope.score.tracks)
         for (const auto& n : t.notes)
-            if (n.motifId.rfind("chart:lead#", 0) == 0 && p.scope.lanes.empty()) p.scope.lanes = {t.id};
-    p.scope.end = 1'000'000;
-    p.fields = {"pitch"};
-    const Run r = runStudio({"studio", "chart", "patch", "--patch", write(dir / "patch.json", patchJson(p))}, song);
+            if (n.motifId.rfind("chart:lead#", 0) == 0 && lanes.size() == 0) lanes.push(Json(static_cast<std::int64_t>(t.id)));
+    scope["lanes"] = lanes;
+    scope["begin"] = Json(static_cast<std::int64_t>(0));
+    scope["end"] = Json(static_cast<std::int64_t>(1'000'000));
+    fields.push(Json("pitch"));
+    p["base_revision"] = Json(head.revision.id.str());
+    p["source_sha256"] = Json(sha256Hex(text));
+    p["block"] = block;
+    p["old_block_sha256"] = Json(sha256Hex(kLead));
+    p["new_block"] = Json("PAT lead TPT\nM A4 4 C5 4 r 8");
+    p["scope"] = scope;
+    p["fields"] = fields;
+    const Run r = runStudio({"studio", "chart", "patch", "--patch", write(dir / "patch.json", p)}, song);
     return r.code == 0 && r.result["verdict"].asString() == "staged" && !r.result["candidate"].asString().empty() ? "" : r.out;
 }
 
