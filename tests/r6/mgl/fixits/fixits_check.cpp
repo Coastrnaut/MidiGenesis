@@ -104,9 +104,9 @@ MG_TEST_MAIN_ARGS(fixits_check, int argc, char** argv) {
             EXPECT(d->fixes.front().edits.size() == 1 && e.start == text.find("TRACK M0") && e.end == e.start && e.replacement == "CHANNELS REPEAT\n",
                    "MG-2243: one insertion right before the first TRACK line");
             auto fixed = mgl::applyFix(text, d->fixes.front());
-            EXPECT(fixed.ok() && *fixed == "MGL 1\nSECTION A 4 BARS\nCHANNELS REPEAT\n" + tracks, "MG-2243: only the one line is added");
+            EXPECT(fixed.ok() && fixed.value() == "MGL 1\nSECTION A 4 BARS\nCHANNELS REPEAT\n" + tracks, "MG-2243: only the one line is added");
             if (fixed.ok()) {
-                const auto after = mgl::checkPlan(*fixed);
+                const auto after = mgl::checkPlan(fixed.value());
                 EXPECT(mgl::countCode(after.diagnostics, "mgl.arr.too_many_tracks") == 0, "MG-2243: the overflow is gone after the fix");
                 for (const auto& x : after.diagnostics) EXPECT(x.severity != mgl::Severity::Error, "MG-2243: no error after the fix: " + x.code);
             }
