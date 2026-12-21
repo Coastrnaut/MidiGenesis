@@ -22,6 +22,18 @@ feature proves the rest and mends what the proof finds broken.
 - **Trial run**: the proposal is applied to a copy first; the song itself does not change.
 - **Limits**: model calls per role, and model output tokens per session.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: May a role with a tool conversation pass the calls per role? → A: Yes, as MG-611 defines; the limit is checked for
+  sessions without tools (Edge Cases, FR-003).
+- Q: Does a stop break off a call that is under way? → A: No; the call returns, its result is not staged, and nothing
+  further starts (FR-005).
+- Q: What counts as touching a window? → A: Notes added, removed or changed, by track and bar; a change to the whole track
+  is outside (FR-001).
+- Q: Is product code changed? → A: Only if a check finds a gap (Assumptions).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each specialist stays in its window (Priority: P1)
