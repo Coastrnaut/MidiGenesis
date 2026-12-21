@@ -396,6 +396,28 @@ void TestFsdSameCall::textHash() {
     }
     QCOMPARE(run(mock(old, "plan_feedback", "window_ok", key) + QStringList{"--issue-text-sha256", kFrozenIssueTextSha256}), 7);
     QVERIFY(!QFileInfo::exists(old));
+    // FR-008: a checkpoint of a run with other issue text is refused by name; nothing is written or sent.
+    for (const QStringList& kind : {QStringList{"plan_feedback"}, QStringList{"tool_use", "--rich-tools", "yes"}}) {
+        const QString cp = fresh("text-checkpoint.jsonl"), refused = fresh("hash-refused");
+        const auto resumed = [&](const QString& to) { return run(mock(to, kind.first(), "window_ok", key) + kind.mid(1) + QStringList{"--checkpoint", cp}); };
+        QCOMPARE(resumed(fresh("hash-first")), 0);
+        QCOMPARE(resumed(fresh("hash-again")), 0);  // the same text resumes
+        QFile file(cp);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QByteArray other = file.readAll();
+        file.close();
+        const QByteArray setting = QByteArray("\"issue_text_in_use_sha256\":\"");
+        QCOMPARE(other.count(setting + kFrozenPositionsSha256), 1);
+        other.replace(setting + kFrozenPositionsSha256, setting + kFrozenIssueTextSha256);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        QCOMPARE(file.write(other), qint64(other.size()));
+        file.close();
+        QCOMPARE(resumed(refused), 2);
+        QVERIFY(noTransport());
+        QVERIFY(!QFileInfo::exists(refused) && !QFileInfo::exists(refused + "-work"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QVERIFY(file.readAll() == other);
+    }
 }
 
 // FR-010, FR-014: the run record shows each check's outcome and reason, the same in every arm, for wrong notes and for an

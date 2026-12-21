@@ -2750,6 +2750,10 @@
       "kind": "seam",
       "command": "history search"
     },
+    "dialog:ImportPreviewDialog": {
+      "kind": "exempt",
+      "class": "storage"
+    },
     "dialog:KeyboardReferenceDialog": {
       "kind": "exempt",
       "class": "help"

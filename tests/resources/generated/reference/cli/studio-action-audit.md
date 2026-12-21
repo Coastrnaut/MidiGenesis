@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 148 | none 102, studio 46 |
+| ia | 149 | none 103, studio 46 |
 | legacy | 124 | legacy 99, planned 5, studio 20 |
 | mcp | 101 | mcp 78, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
@@ -107,6 +107,7 @@ None.
 | dialog:FactoryAskView | dialog | Make a batch of songs | none | the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records |
 | dialog:GuidedTourDialog | dialog | Guided tour | none | help or about content; the same text is in docs/ |
 | dialog:HistorySearchDialog | dialog | Search history | studio | history search |
+| dialog:ImportPreviewDialog | dialog | Import preview | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:KeyboardReferenceDialog | dialog | Keyboard reference | none | help or about content; the same text is in docs/ |
 | dialog:KeyboardShortcutsDialog | dialog | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
 | dialog:MergeDialog | dialog | Merge from branch | studio | branch merge |

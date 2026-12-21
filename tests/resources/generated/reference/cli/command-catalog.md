@@ -677,6 +677,12 @@ Output schema (`result`):
           "model": {
             "type": "string"
           },
+          "model_reported": {
+            "type": "boolean"
+          },
+          "pinned_model": {
+            "type": "string"
+          },
           "provider": {
             "type": "string"
           },
@@ -711,6 +717,7 @@ Output schema (`result`):
           "provider",
           "class",
           "model",
+          "pinned_model",
           "runtime",
           "weight_format",
           "quantisation",
@@ -11932,6 +11939,13 @@ Output schema (`result`):
     "smf_sha256": {
       "type": "string"
     },
+    "sound_rules": {
+      "description": "MG-3487: 1 when the song was replayed with the sound rules of earlier builds; absent otherwise",
+      "enum": [
+        1
+      ],
+      "type": "integer"
+    },
     "source": {
       "enum": [
         "file",
@@ -12423,7 +12437,7 @@ Output schema (`result`):
 
 ## studio lab rank
 
-experimental research command: rank a pool of candidate songs with an R6-010 ranker (--ranker pareto|composite|chebyshev|sweep): the .mgl files of --pool DIR at one --compile-seed, or one seed per file (repeated --compile-seed), or a plan at each seed (--plan FILE --seeds LIST, or pool.json in DIR); a candidate that does not compile is reported and excluded; ties go to the lowest seed
+experimental research command: rank a pool of candidate songs with an R6-010 ranker (--ranker pareto|composite|chebyshev|sweep): the .mgl files of --pool DIR at one --compile-seed, or one seed per file (repeated --compile-seed), or a plan at each seed (--plan FILE --seeds LIST, or pool.json in DIR); a candidate that does not compile is reported and excluded; ties go to the lowest seed; --resolve FILE checks each rank of a saved answer against the pool instead and marks stale ranks
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -12499,6 +12513,12 @@ Parameter schema:
     },
     "ranker": {
       "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "resolve": {
+      "description": "MG-2138: a saved answer of lab rank; each rank is checked against the pool as it is now (current or stale), nothing is ranked",
+      "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     },
@@ -12658,6 +12678,53 @@ Output schema (`result`):
     "ranking": {
       "type": "object"
     },
+    "resolved": {
+      "items": {
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "reason": {
+            "enum": [
+              "not_in_pool",
+              "does_not_compile",
+              "song_changed",
+              "seed_changed"
+            ],
+            "type": "string"
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "id",
+          "state"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "stale": {
+      "type": "integer"
+    },
     "summary": {
       "items": {
         "type": "string"
@@ -12693,10 +12760,6 @@ Output schema (`result`):
   },
   "required": [
     "ranker",
-    "objectives",
-    "candidates",
-    "ranking",
-    "missing_objectives",
     "pool"
   ],
   "type": "object"

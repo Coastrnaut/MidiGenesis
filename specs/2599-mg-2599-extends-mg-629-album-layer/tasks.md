@@ -23,7 +23,7 @@
 ## Phase 4: Polish
 
 - [X] T006 Energy inputs (FR-007), test `backlog.mg_2599.ac05_energy_inputs`, in tests/core_standalone/album_motif_rule_check.cpp
-- [ ] T007 Run the album tests; report the proposed splits
+- [X] T007 Run the album tests; report the proposed splits
 
 ## Dependencies
 
