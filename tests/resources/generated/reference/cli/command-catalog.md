@@ -11529,6 +11529,46 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "plan_saved_by": {
+      "description": "MG-2635 (workspace source): the version that saved the replayed plan",
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "carried_forward": {
+          "type": "boolean"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "plan_hash": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision",
+        "sequence",
+        "author",
+        "reason",
+        "operation",
+        "plan_hash",
+        "carried_forward",
+        "complete"
+      ],
+      "type": "object"
+    },
     "plan_sha256": {
       "type": "string"
     },
@@ -14273,6 +14313,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "plan_prompt": {
+      "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 4 (default 2; 4 adds the role ranges and engine minimums); needs --provider and a flow without a plan (studio.usage.plan_prompt)",
+      "type": "integer"
+    },
     "provider": {
       "description": "offline (default), mock:<mock script file> or replay:<session audit file>",
       "maxLength": 4100,
@@ -14413,6 +14457,10 @@ Output schema (`result`):
     },
     "plan_output": {
       "type": "object"
+    },
+    "plan_prompt": {
+      "description": "with --plan-prompt: the prompt version of the plan request",
+      "type": "integer"
     },
     "provider": {
       "description": "class, name, is_mock (absent offline)",
