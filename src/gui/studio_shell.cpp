@@ -960,7 +960,24 @@ void StudioShell::buildShellDocks() {
     auto* quality = w_->findChild<QDockWidget*>(QStringLiteral("dockQuality"));
     QDockWidget* d = shellDock(w_, manager, tr("Track manager"), "dockTrackManager", Qt::LeftDockWidgetArea);
     if (tracks) w_->splitDockWidget(tracks, d, Qt::Vertical);
-    d = shellDock(w_, new SectionEditPanel(w_->document(), w_), tr("Section inspector"), "dockSectionEdit", Qt::RightDockWidgetArea);
+    auto* sectionEdit = new SectionEditPanel(w_->document(), w_);
+    // MG-3834: the section activated on a timeline is the inspector's section, and its fill preview is drawn (read only)
+    // over the piano roll.
+    for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
+        if (tl) connect(tl, &ArrangementTimelineView::sectionActivated, sectionEdit, [sectionEdit](int s) { sectionEdit->setSection(s); });
+    connect(sectionEdit, &SectionEditPanel::fillPreviewChanged, this, [this, sectionEdit] {
+        if (!roll_) return;
+        roll_->clearProposalPreview();
+        const arrange::SectionFillPreview* fill = sectionEdit->fillPreview();
+        if (!fill) return;
+        const Composition& song = w_->document()->comp();
+        if (auto diff = roll::diffProposal(song, fill->result); diff.ok()) {
+            QStringList lines;
+            for (const std::string& line : roll::proposalLines(diff.value(), song)) lines << QString::fromStdString(line);
+            (void)roll_->setProposalPreview(diff.value(), lines);
+        }
+    });
+    d = shellDock(w_, sectionEdit, tr("Section inspector"), "dockSectionEdit", Qt::RightDockWidgetArea);
     if (chords) w_->splitDockWidget(chords, d, Qt::Vertical);
     for (QDockWidget* b : {shellDock(w_, new HarmonyLanePanel(w_->document(), w_), tr("Harmony lane"), "dockHarmonyLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new MotifLanePanel(w_->document(), w_), tr("Motif lane"), "dockMotifLane", Qt::BottomDockWidgetArea),
