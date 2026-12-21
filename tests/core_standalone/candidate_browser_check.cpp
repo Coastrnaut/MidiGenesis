@@ -237,6 +237,18 @@ MG_TEST_MAIN(candidate_browser_check) {
         }
         CHECK(tagged.rows.front().text().find("Tags: dark, keep.") != std::string::npos);
         CHECK(events(store) == stored);
+        // Unreadable notes hide no candidate: its task is named in a note, the other task keeps its tags.
+        auto eid = ids.next<ws::IdKind::Event>().take();
+        auto tx = store.write().take();
+        CHECK(tx->appendEvent(ws::EventRecord{eid, kAnnotationEvent, c4.record.task.str(), "{\"schema\":\"damaged\"}", ws::UtcTime{1700000008000}}).ok());
+        CHECK(tx->commit().ok());
+        auto partly = browseCandidates(song, sessions);
+        CHECK(partly.ok() && partly.value().rows.size() == all.rows.size());
+        CHECK((partly.value().facets().tags == std::vector<std::string>{"dark", "keep"}));
+        std::size_t named = 0;
+        for (const auto& n : partly.value().notes) named += n.find(c4.record.task.str()) != std::string::npos && n.find("without tags") != std::string::npos;
+        CHECK(named == 1);
+        for (const auto& row : partly.value().rows) CHECK(row.candidate != free || row.tags.empty());
     }
 
     // ---- Damaged candidate event: fails loudly, never a silently partial list.
