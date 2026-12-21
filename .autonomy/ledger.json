@@ -141090,7 +141090,7 @@
       "slug": "mg-2121-generation-engines-system-create",
       "spec_path": "specs/2121-mg-2121-generation-engines-system-create",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor system; artifact generation engines; class product; drafted by joint. Source CAP-0504; source units: codex-wave-009:86; R-IDEA-31827; R-IDEA-7825:res1; E-IDEA-0028; codex-wave-009:80; R-IDEA-30415; R-IDEA-30843; R-IDEA-31034. Nearest: MG-264; MG-635; MG-1063; MG-207. Start: owner-start",
-      "acceptance": "AC-1: When two routes score equally, the generator picks the route named by the documented tie-break rule, and moving the anchor note changes the phrase. Test backlog.cap_0504.ac01_documented_tie_break_route [fail: The tie is broken by random draw or input order, so the documented route is not chosen.] | AC-2: The same plan and seed give identical generated MIDI on every supported C math library, checked against the runtime-pin goldens. Test backlog.cap_0504.ac02_generator_output_identical_across_libm [fail: A generator calls the platform math library directly, so output differs on one runtime.] | AC-3: The Zipf melody engine has a rhythm choice, and two different rhythm choices give different onset-interval histograms. Test backlog.cap_0504.ac03_zipf_melody_rhythm_choice [fail: The rhythm choice is ignored, so both settings give the same rhythm.] | AC-4: The palindrome engine makes the second half the exact retrograde of the first half, notes and durations both. Test backlog.cap_0504.ac04_exact_retrograde_palindrome [fail: The second half reverses pitches but not durations.]",
+      "acceptance": "AC-1: When two routes score equally, the generator picks the route named by the documented tie-break rule, and moving the anchor note changes the phrase. Test backlog.cap_0504.ac01_documented_tie_break_route [fail: The tie is broken by random draw or input order, so the documented route is not chosen.] (AC-2 moved to MG-3786, AC-3 to MG-3787, AC-4 to MG-3788: lead split 2026-12-20)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -154610,7 +154610,7 @@
       "slug": "mg-2591-extends-mg-619-mgl-plan-lint",
       "spec_path": "specs/2591-mg-2591-extends-mg-619-mgl-plan-lint",
       "scope": "Rule-8 addition to the passed MG-619 (a change to a passed feature gets a new id). Class rule-8. Source R8-318; source units: CX007-0129; P-E-0062; R-IDEA-7414:res1. Start: owner-start",
-      "acceptance": "AC-1: AC1 realised register collisions per section; AC2 every guide example lints with 0 warnings; AC3 engine compile preconditions beyond register span (residual after MG-619) | AC-2: new_r8_needed (uncovered part): feeding the lint report into the repair turn is a non-goal of MG-619 (spec.md:191); it is specified and tested in MG-625 (FR-005, tests/core_standalone/prompt_kit_plan_check.cpp:182-194), so a rebind to MG-625 may suffice. [r8_covered R-IDEA-43812] | AC-3: new_r8_needed (uncovered part): telling planners the role ranges and engine minimums (in prompts) is not specified or tested in MG-619 or MG-625. [r8_covered R-IDEA-44318] | AC-4: Lint purity check demonstrates function behavior; universal caller ordering is separate. [r8_covered NA-0058]",
+      "acceptance": "AC-1: Realised register collisions are reported per section (residual after MG-619). | AC-2: new_r8_needed (uncovered part): feeding the lint report into the repair turn is a non-goal of MG-619 (spec.md:191); it is specified and tested in MG-625 (FR-005, tests/core_standalone/prompt_kit_plan_check.cpp:182-194), so a rebind to MG-625 may suffice. [r8_covered R-IDEA-43812] | AC-4: Lint purity check demonstrates function behavior; universal caller ordering is separate. [r8_covered NA-0058] (guide-example lint moved to MG-3792; engine preconditions and AC-3 prompts to MG-3793: lead split 2026-12-20)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -155020,7 +155020,7 @@
       "slug": "mg-2605-extends-mg-636-engine-robustness-per-section",
       "spec_path": "specs/2605-mg-2605-extends-mg-636-engine-robustness-per-section",
       "scope": "Rule-8 addition to the passed MG-636 (a change to a passed feature gets a new id). Class rule-8. Source R8-332; source units: R-IDEA-30941; R-IDEA-6474:res1; R-IDEA-6475:res1; R-IDEA-7800; NA-0685. Start: owner-start",
-      "acceptance": "AC-1: Record validation and compiler codes separately; a fallback success masks the original engine precondition. (residual after MG-636) | AC-2: Catalog publishes measured limits and provenance for both contexts, not just a single canonical input. (residual after MG-636) | AC-3: Song compiles with that section filled and a warning naming the substitution; generic short-section test is narrower. (residual after MG-636) | AC-4: Validator rejects or explains the incompatible register before compile; late recovery is distinct. (residual after MG-636) | AC-5: Split into K3 spec + K4 plan; add 7 plan rules and engine limits {source docs/lab/songwriter-guide.md:165}. Test backlog.r8_332.ac05 [fail: planted: MG-636 behaviour reverted to its passed state, so this ask fails] | AC-6: chord_snap for motif/phrase engines (MG-621 scope); MCP compile_candidate with candidate-write grant and evaluate.gate; chord_snap parameter and MCP compile_candidate/evaluate.gate not covered by MG-636 [r8_covered R-IDEA-6293]",
+      "acceptance": "AC-1: Record validation and compiler codes separately; a fallback success masks the original engine precondition. (residual after MG-636) (AC-2/AC-3 moved to MG-3789, AC-4/AC-5 to MG-3790, AC-6 to MG-3791: lead split 2026-12-20)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -196368,9 +196368,233 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3786",
+      "name": "Generator output identical across C math libraries (MG-2121 AC-2)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2121"
+      ],
+      "slug": "mg-3786-generator-portable-math",
+      "spec_path": "specs/3786-mg-3786-generator-portable-math",
+      "scope": "Move generator std::sin/cos/log/pow calls to portable_math; explicit fixture version note for any golden change",
+      "acceptance": "AC-1: The same plan and seed give identical generated MIDI on every supported C math library, checked against the runtime-pin goldens. Test backlog.cap_0504.ac02_generator_output_identical_across_libm [fail: A generator calls the platform math library directly, so output differs on one runtime.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T23:19:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the parent was estimated over 3 h by its slot agent. Moved from MG-2121 AC-2."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3787",
+      "name": "Zipf melody rhythm choice (MG-2121 AC-3)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2121"
+      ],
+      "slug": "mg-3787-zipf-melody-rhythm-choice",
+      "spec_path": "specs/3787-mg-3787-zipf-melody-rhythm-choice",
+      "scope": "Zipf melody engine rhythm choice",
+      "acceptance": "AC-1: The Zipf melody engine has a rhythm choice, and two different rhythm choices give different onset-interval histograms. Test backlog.cap_0504.ac03_zipf_melody_rhythm_choice [fail: The rhythm choice is ignored, so both settings give the same rhythm.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T23:20:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the parent was estimated over 3 h by its slot agent. Moved from MG-2121 AC-3."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3788",
+      "name": "Palindrome engine exact retrograde (MG-2121 AC-4)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2121"
+      ],
+      "slug": "mg-3788-palindrome-exact-retrograde",
+      "spec_path": "specs/3788-mg-3788-palindrome-exact-retrograde",
+      "scope": "Palindrome engine second half is the exact retrograde",
+      "acceptance": "AC-1: The palindrome engine makes the second half the exact retrograde of the first half, notes and durations both. Test backlog.cap_0504.ac04_exact_retrograde_palindrome [fail: The second half reverses pitches but not durations.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T23:20:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the parent was estimated over 3 h by its slot agent. Moved from MG-2121 AC-4."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3789",
+      "name": "Engine catalogue limits provenance and section substitution (MG-2605 AC-2/AC-3)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2605"
+      ],
+      "slug": "mg-3789-engine-limits-provenance",
+      "spec_path": "specs/3789-mg-3789-engine-limits-provenance",
+      "scope": "Catalogue measured limits and provenance for both contexts; section filled with a named substitution warning",
+      "acceptance": "AC-1: Catalog publishes measured limits and provenance for both contexts, not just a single canonical input. (residual after MG-636) | AC-2: Song compiles with that section filled and a warning naming the substitution; generic short-section test is narrower. (residual after MG-636)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T23:20:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the parent was estimated over 3 h by its slot agent. Moved from MG-2605 AC-2 and AC-3."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3790",
+      "name": "Register validation before compile and engine plan rules (MG-2605 AC-4/AC-5)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2605"
+      ],
+      "slug": "mg-3790-engine-register-plan-rules",
+      "spec_path": "specs/3790-mg-3790-engine-register-plan-rules",
+      "scope": "Validator explains incompatible register before compile; 7 plan rules and engine limits. Schedule after MG-2591/2639 merge",
+      "acceptance": "AC-1: Validator rejects or explains the incompatible register before compile; late recovery is distinct. (residual after MG-636) | AC-2: Split into K3 spec + K4 plan; add 7 plan rules and engine limits {source docs/lab/songwriter-guide.md:165}. Test backlog.r8_332.ac05 [fail: planted: MG-636 behaviour reverted to its passed state, so this ask fails]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T23:21:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the parent was estimated over 3 h by its slot agent. Moved from MG-2605 AC-4 and AC-5."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3791",
+      "name": "chord_snap and MCP compile_candidate/evaluate.gate (MG-2605 AC-6)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2605"
+      ],
+      "slug": "mg-3791-chord-snap-mcp-compile-candidate",
+      "spec_path": "specs/3791-mg-3791-chord-snap-mcp-compile-candidate",
+      "scope": "chord_snap for motif/phrase engines; MCP compile_candidate with candidate-write grant and evaluate.gate",
+      "acceptance": "AC-1: chord_snap for motif/phrase engines (MG-621 scope); MCP compile_candidate with candidate-write grant and evaluate.gate; chord_snap parameter and MCP compile_candidate/evaluate.gate not covered by MG-636 [r8_covered R-IDEA-6293]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-20T23:21:22+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the parent was estimated over 3 h by its slot agent. Moved from MG-2605 AC-6."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3792",
+      "name": "Every MGL guide example lints with 0 warnings (MG-2591 AC-1 part 2)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2591"
+      ],
+      "slug": "mg-3792-mgl-guide-examples-lint-clean",
+      "spec_path": "specs/3792-mg-3792-mgl-guide-examples-lint-clean",
+      "scope": "Every MGL example in the guides lints with 0 warnings under the plan lint",
+      "acceptance": "AC-1: Every guide example lints with 0 warnings (residual after MG-619); a planted example with a register collision is reported",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T00:19:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the slot agent estimated MG-2591 over 3 h. Moved from MG-2591 AC-1 (AC2 part)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3793",
+      "name": "Engine compile preconditions in plan lint and planner prompts (MG-2591 AC-1 part 3, AC-3)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2591"
+      ],
+      "slug": "mg-3793-mgl-engine-preconditions-lint-prompts",
+      "spec_path": "specs/3793-mg-3793-mgl-engine-preconditions-lint-prompts",
+      "scope": "Plan lint checks engine compile preconditions beyond register span; planner prompts state role ranges and engine minimums",
+      "acceptance": "AC-1: Engine compile preconditions beyond register span are linted before compile (residual after MG-619). | AC-2: Planners are told the role ranges and engine minimums in prompts; not specified or tested in MG-619 or MG-625. [r8_covered R-IDEA-44318]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T00:19:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the slot agent estimated MG-2591 over 3 h. Moved from MG-2591 AC-1 (AC3 part) and AC-3."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T22:23:36+00:00",
+  "updated_utc": "2026-12-21T00:19:38+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -196598,7 +196822,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2499,
+    "count": 2507,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
