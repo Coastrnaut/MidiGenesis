@@ -2,8 +2,8 @@
 
 Bars 1 to 4 are 4/4 (0 to 7680), bars 5 to 9 are 7/8 (7680, 9360, 11040, 12720, 14400, end 16080). Regenerated: bars 3 to 7.
 
-`protected.txt` has one line for each protected note: `note <track> <pitch> <start> <length> <velocity> <lock kind>`. A line that
-stands for one note; no two lines are equal. Lines starting with `#` are comments.
+`protected.txt` has one line for each protected note: `note <track> <pitch> <start> <length> <velocity> <lock kind>`. Each line
+stands for one note, and no two lines are equal. Lines starting with `#` are comments.
 
 | Lock | Protects |
 |---|---|
