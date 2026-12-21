@@ -204852,9 +204852,113 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3846",
+      "name": "Stored song request keeps chord snap, section tension and end tempo",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3846-song-request-keeps-all-fields",
+      "spec_path": "specs/3846-mg-3846-song-request-keeps-all-fields",
+      "scope": "The song request stored with a song drops chord_snap, the section tension and the end tempo, so a replay from the stored request differs from the original. Store them and read them back; old requests without them read as before",
+      "acceptance": "AC-1: a song made with chord snap, section tension and an end tempo replays byte-identically from its stored request; a request saved before this change replays as before; a planted drop of each field is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:47:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3847",
+      "name": "Stop button for a provider batch in the provider window",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3847-provider-batch-stop-button",
+      "spec_path": "specs/3847-mg-3847-provider-batch-stop-button",
+      "scope": "The provider window can start a batch but has no way to stop it. Add a Stop action with a keyboard route and an accessible name; it cancels the queued sends, never resends, and records what was sent and what was cancelled",
+      "acceptance": "AC-1: with a mock provider, Stop during a batch cancels the queued sends, nothing is resent, and the record lists sent and cancelled items; the action has a shortcut and an accessible name; a planted resend is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:48:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3848",
+      "name": "Quality gate accepts a candidate that targets a draft branch",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3848-gate-accepts-draft-branch-candidate",
+      "spec_path": "specs/3848-mg-3848-gate-accepts-draft-branch-candidate",
+      "scope": "evaluate.gate refuses a candidate whose target is a draft branch, so autonomous runs on draft branches cannot gate their own candidates. Accept draft targets, keep main-branch promotion explicit",
+      "acceptance": "AC-1: a candidate targeting a draft branch is gated like one on main; promotion to main still needs the person; a planted silent promotion is refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:49:06+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3849",
+      "name": "Accompaniment of a played part follows key changes",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3849-accompany-played-part-key-changes",
+      "spec_path": "specs/3849-mg-3849-accompany-played-part-key-changes",
+      "scope": "accompanyPlayedPart uses one key for the whole part, so the accompaniment is wrong after a key change. Read the key per section or bar from the song's key map",
+      "acceptance": "AC-1: a played part over a song with a key change gets accompaniment in the right key on both sides of the change; a single-key song is byte-identical to before; a planted single-key reading is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:49:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T23:45:46+00:00",
+  "updated_utc": "2026-12-21T23:50:16+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -205082,7 +205186,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2559,
+    "count": 2563,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

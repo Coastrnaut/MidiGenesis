@@ -10823,3 +10823,19 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3845 — Theme fragment search needs a longer minimum fragment
 
 **Dependency:** MG-3046. **Spec slug:** mg-3845-theme-fragment-minimum-length. **Scope:** The two-note minimum for a theme fragment gives about 15 fragment hits in unrelated music (every distractor). Raise the minimum under a new report version so the MG-680 output stays readable for old reports. **Acceptance:** AC-1: the new report version finds no fragment hits in the six distractors and still finds the planted fragments; the old version's output is unchanged; the change is named in the report.
+
+#### MG-3846 — Stored song request keeps chord snap, section tension and end tempo
+
+**Dependency:** none. **Spec slug:** mg-3846-song-request-keeps-all-fields. **Scope:** The song request stored with a song drops chord_snap, the section tension and the end tempo, so a replay from the stored request differs from the original. Store them and read them back; old requests without them read as before. **Acceptance:** AC-1: a song made with chord snap, section tension and an end tempo replays byte-identically from its stored request; a request saved before this change replays as before; a planted drop of each field is caught.
+
+#### MG-3847 — Stop button for a provider batch in the provider window
+
+**Dependency:** none. **Spec slug:** mg-3847-provider-batch-stop-button. **Scope:** The provider window can start a batch but has no way to stop it. Add a Stop action with a keyboard route and an accessible name; it cancels the queued sends, never resends, and records what was sent and what was cancelled. **Acceptance:** AC-1: with a mock provider, Stop during a batch cancels the queued sends, nothing is resent, and the record lists sent and cancelled items; the action has a shortcut and an accessible name; a planted resend is caught.
+
+#### MG-3848 — Quality gate accepts a candidate that targets a draft branch
+
+**Dependency:** none. **Spec slug:** mg-3848-gate-accepts-draft-branch-candidate. **Scope:** evaluate.gate refuses a candidate whose target is a draft branch, so autonomous runs on draft branches cannot gate their own candidates. Accept draft targets, keep main-branch promotion explicit. **Acceptance:** AC-1: a candidate targeting a draft branch is gated like one on main; promotion to main still needs the person; a planted silent promotion is refused.
+
+#### MG-3849 — Accompaniment of a played part follows key changes
+
+**Dependency:** none. **Spec slug:** mg-3849-accompany-played-part-key-changes. **Scope:** accompanyPlayedPart uses one key for the whole part, so the accompaniment is wrong after a key change. Read the key per section or bar from the song's key map. **Acceptance:** AC-1: a played part over a song with a key change gets accompaniment in the right key on both sides of the change; a single-key song is byte-identical to before; a planted single-key reading is caught.
