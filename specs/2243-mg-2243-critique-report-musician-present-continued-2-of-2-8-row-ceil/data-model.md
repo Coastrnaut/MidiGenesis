@@ -6,7 +6,7 @@
 
 ## NavigationTarget (existing) - new field
 - `wholeSong` (bool): song length L >= 1 bar, notes and missingNotes empty, fromBar == 1, toBar >= L.
-- `text()`: when wholeSong, "<track or all tracks>, whole song" followed by the sections are omitted.
+- `text()`: when wholeSong, "<track or all tracks>, whole song" (sections and bar numbers omitted).
 
 ## Fix (existing, MG-750) - new code
 - `mgl.arr.too_many_tracks`: one text edit, empty range at the start of the first `TRACK` line, replacement "CHANNELS REPEAT\n", rationale "write CHANNELS REPEAT above the tracks so the later melodic tracks share channels (for a file that a DAW plays)".

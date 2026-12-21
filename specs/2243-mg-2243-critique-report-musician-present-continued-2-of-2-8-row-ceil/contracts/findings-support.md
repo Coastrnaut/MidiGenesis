@@ -1,7 +1,7 @@
 # Contract: findings support, whole-song findings, channel overflow fix (MG-2243)
 
 ## Findings view (core)
-- Each `AgentFinding::text()` = "<severity statement>; support: <supportText()> - <role> ..." (the rest as MG-472).
+- Each `AgentFinding::text()` = "<severity statement>, support: <supportText()> - <role> ..." (the rest as MG-472).
 - `NavigationTarget::wholeSong` and its text as in data-model.md.
 
 ## Findings panel (GUI)
