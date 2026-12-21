@@ -30,7 +30,7 @@ Json albumLinksToJson(const AlbumLinks& l);
 
 Keys are serialized sorted (the project `Json` object is an ordered map); counts are integers. `status` is `measured` or `not_applicable`.
 
-## studio album check (requested from the CLI lane)
+## studio album check (tasks T020-T022)
 
 The command adds the `links` section above beside `palette` and `order`. `outcome`, `palette` and `order` are
 unchanged. The output schema lists `links` as an optional object.

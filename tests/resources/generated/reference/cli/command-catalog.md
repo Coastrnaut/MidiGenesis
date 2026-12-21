@@ -6435,6 +6435,58 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "links": {
+      "description": "figures shared by songs, declared in the bible or not; never changes the outcome",
+      "properties": {
+        "declared": {
+          "description": "declared motifs found in two or more songs",
+          "type": "integer"
+        },
+        "figures": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "not_measured": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pairs": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "pairs_complete": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "not_applicable"
+          ],
+          "type": "string"
+        },
+        "undeclared": {
+          "description": "shared figures that the bible does not declare",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "type": "object"
+    },
     "note": {
       "type": "string"
     },

@@ -12,8 +12,8 @@ step (fills into Drums, pickups into the Transitions track) and reports each pla
 equals the plan with every join set to "none".
 AC-1 (this lane's part): `album::PairRelation` gets `bool intended = false`; `parseRelationPlan()` accepts an optional
 boolean `intended` per pair and `relationPlanToJson()` writes it only when true. The relations report label (analysis
-lane) and the user order profile of `studio album sequence` (AC-3, analysis and CLI lanes) are requests.
-Two core tests are written and compiled, not run.
+lane) and the user order profile of `studio album sequence` (AC-3, analysis and CLI lanes) were first written as requests and are part of the
+feature now (tasks T013-T016).
 
 ## Technical Context
 
@@ -25,7 +25,7 @@ Two core tests are written and compiled, not run.
 
 **Testing**: `transitions_toggle_check` (CTest `core.arrangement.transitions_toggle`, registered in
 `tests/song_from_source.cmake`) and `relation_plan_intended_check` (CTest `core.album_relation_plan_intended`,
-registered in `tests/composer.cmake`); written and compiled, not run (owner 2026-12-12)
+registered in `tests/composer.cmake`); plus `cli.song_from_source` and `cli.studio.album_sequence_user_profile`
 
 **Target Platform**: every preset, including the Qt-free core presets
 
@@ -45,7 +45,7 @@ registered in `tests/composer.cmake`); written and compiled, not run (owner 2026
 | II. Local-first, deterministic core | Pass: no provider, network or clock; the switch removes a step, it adds no randomness |
 | III. Modular engines | Pass: an opt-out flag on one engine step; a new optional plan field |
 | IV. MIDI correctness | Pass: the off-song is the existing all-"none" song; validation unchanged |
-| V. Test-first, evidence-backed | Deviation by owner direction: tests written and compiled first, run in the owner's final test run ("written, not run") |
+| V. Test-first, evidence-backed | Pass: core and command tests; the fail check is in quickstart.md |
 | VI. Honest quality claims | Pass: the mark is described as the plan's statement, not a quality verdict |
 | VII. Provenance and license | Pass: no external data |
 
@@ -78,7 +78,7 @@ tests/composer.cmake                                  registers core.album_relat
 
 **Structure Decision**: change the two existing units that own the transitions step and the relation plan; no new unit.
 
-## Requests to other lanes
+## Wiring (first written as requests; done in T013-T016)
 
 - Analysis lane (`src/analysis/album/album_relations.cpp`): put `intended` (from `PairRelation::intended`) beside each
   measured seam in the relations report, with the note "describes the plan, not the connection quality"; seam values

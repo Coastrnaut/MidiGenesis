@@ -33,5 +33,5 @@
 
 - Product-facing names (`studio album check`, the `links` section, the test name `cli.studio.album_check_undeclared_links`)
   and constitution constraints (no provider, network or Qt dependency) are not implementation details.
-- FR-008 and the CLI test are outside this lane; they are recorded as a dependency and requested from the CLI lane.
+- FR-008 and the command test are part of the feature since 2026-12-12 19:43 (tasks T020-T022).
 - Validation: one pass; no item failed.

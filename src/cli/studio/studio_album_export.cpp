@@ -1464,6 +1464,13 @@ void addAlbumExportCommands(Registry& r) {
                           "programs": {"type": "array", "items": {"type": "integer"}},
                           "off_palette": {"type": "array", "items": {"type": "integer"}}}}},
                       "unused_parts": {"type": "array", "items": {"type": "string"}}}},
+                  "links": {"type": "object", "required": ["status", "reason"], "description": "figures shared by songs, declared in the bible or not; never changes the outcome", "properties": {
+                      "status": {"type": "string", "enum": ["measured", "not_applicable"]}, "reason": {"type": "string"},
+                      "declared": {"type": "integer", "description": "declared motifs found in two or more songs"},
+                      "undeclared": {"type": "integer", "description": "shared figures that the bible does not declare"},
+                      "pairs": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
+                      "pairs_complete": {"type": "boolean"}, "figures": {"type": "array", "items": {"type": "object"}},
+                      "not_measured": {"type": "array", "items": {"type": "string"}}}},
                   "note": {"type": "string"}}})js",
                            "read",
                            {{{"studio", "album", "check", "--project", "{project}", "--json"}, 7, "without an album there is nothing to check"}},
