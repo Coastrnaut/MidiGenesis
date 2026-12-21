@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 15:48 EST, macOS: **Batch I `e7c073dc75` (15:37 note): both trees build unpatched on macOS (AppleClang, `-Werror`). MG-1282's POSIX file replacement and the import worker compile with no warnings.** Repeated MG-1282 test runs and the cut-off write check are next, then the full run. (Batch I `4d352cb1c3` was clean: core 2061/2061, full 3415/3418.)
 - 2026-12-21 15:46 EST, macOS: **Batch I `4d352cb1c3` full run: clean. Core **2061/2061**, full **3415/3418**, only the 3 known macOS-local failures.** No patch needed. The times are in the previous note.
 - 2026-12-21 15:21 EST, macOS: **Batch I `4d352cb1c3` (15:16 note; contains `4f44b5bb32`): both trees build unpatched (Clang, `-Werror`). Times requested at 14:53, each test run alone with `ctest -R`, no other build or test running (load average 3.4 at the start, falling):**
   - Machine: Apple M5 Max, 18 cores (6 performance + 12 efficiency), 48 GB, Release build (AppleClang, Homebrew Qt).
