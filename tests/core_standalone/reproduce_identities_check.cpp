@@ -19,7 +19,7 @@
 #include <string>
 #include <vector>
 
-#include "cli/studio/studio_core.h"
+#include "studio_core.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/replay_report.h"
