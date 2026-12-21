@@ -132149,7 +132149,7 @@
       "slug": "mg-1814-performance-bench-operator-measure",
       "spec_path": "specs/1814-mg-1814-performance-bench-operator-measure",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor operator; artifact performance bench; class product; drafted by eng. Source CAP-0315; source units: CX011-0068; CX014-0069; codex-wave-009:443; codex-wave-009:445; codex-wave-009:446; codex-wave-009:32; CX013-0110; codex-wave-009:253. Nearest: MG-100; MG-802; MG-544; MG-294. Start: owner-start",
-      "acceptance": "AC-1: On a large real-size project the bench reports completion time, latency percentiles and time to first playable output as separate numbers, each against a stated budget. Test backlog.cap_0315.ac01_edit_latency_three_numbers [fail: One combined number is reported.] | AC-2: The bench measures input-to-presented-frame latency directly (also during render and after zoom), reports it apart from paint duration and from audio latency, and reports drag delay spread. Test backlog.cap_0315.ac02_input_to_frame_latency [fail: Paint duration is reported as frame latency.] | AC-3: Merged into AC2: no separate acceptance. Test backlog.cap_0315.ac02_input_to_frame_latency [fail: Same as AC2.] | AC-4: The bench reports round-trip loopback latency, jitter and the device path used. Test backlog.cap_0315.ac04_loopback_latency_jitter [fail: Only a mean latency is reported.] | AC-5: Merged into AC2: no separate acceptance. Test backlog.cap_0315.ac02_input_to_frame_latency [fail: Same as AC2.] | AC-6: The bench measures the render tail and render preemption as separate numbers. Test backlog.cap_0315.ac06_render_tail_and_preemption [fail: One render time hides both.] | AC-7: The bench records edit latency and export latency as separate numbers for each fixture. [fail: one number over all fixtures]",
+      "acceptance": "AC-1: On a large real-size project the bench reports completion time, latency percentiles and time to first playable output as separate numbers, each against a stated budget. Test backlog.cap_0315.ac01_edit_latency_three_numbers [fail: One combined number is reported.] (AC-2, AC-3 and AC-5 moved to MG-3803, AC-4 to MG-3804, AC-6 and AC-7 to MG-3805: lead split 2026-12-20)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -156367,7 +156367,7 @@
       "slug": "mg-2633-extends-mg-669-originality-screen-as-a-product-command-part",
       "spec_path": "specs/2633-mg-2633-extends-mg-669-originality-screen-as-a-product-command-part",
       "scope": "Rule-8 addition to the passed MG-669 (a change to a passed feature gets a new id). Class rule-8. Source R8-360; source units: P-E-0172; RR19-0022; R-IDEA-22303:child; R-IDEA-22537:child; R-IDEA-30580; R-IDEA-30932. Start: owner-start",
-      "acceptance": "AC-1: Reference screen locates inner-voice source and tolerance; near-literal whole-piece hit alone does not. (residual after MG-669) | AC-2: compare polyphonic piano roll similarity baseline @ originality_screen.json [extension]. Test backlog.r8_360.ac02 [fail: planted: MG-669 behaviour reverted to its passed state, so this ask fails] | AC-3: Only approved reference participates; screen provenance names reference and version. (residual after MG-669) | AC-4: Check match locator and short-span minimum; global identical-input test too weak. (residual after MG-669) | AC-5: Report false hits, misses, threshold and adjudication protocol with appropriate denominators. (residual after MG-669) | AC-6: Output is reachable and measured error rates accompany versioned detector, not simply hit count. (residual after MG-669) | AC-7: Threshold/hit reports alone do not show both matched spans.; bar ranges of both occurrences are not reported; within-song reuse not screened [covered RR10-0008] | AC-8: child b from lead 108-214 review: r:RP-252 + child b (nearest MG-669 pass; new item); oracle: Alias supplies no falsifiable child behavior; nearby overlap screen cannot qualify unspecified unit as delivered. [covered CX015-0538/b-lead] | AC-9: new_r8_needed (uncovered part): no all-voices (polyphonic, all tracks combined) fingerprint option is specified or tested. [r8_covered R-IDEA-4162] | AC-10: new_r8_needed (uncovered part): the GUI has no way to run the screen with references (spec.md:177 excludes the reference picker), and no requirement says for whom the provenance record is auditable. [r8_covered R-IDEA-41039] | AC-11: GUI export path (src/gui/mainwindow.cpp:1617 sets originalityScreen) has no GUI test; only the core bundle writer is asserted [research_a R-IDEA-1007] | AC-12: GUI export path (src/gui/mainwindow.cpp:1617 originality_screen.json) has no test [research_a R-IDEA-32226]",
+      "acceptance": "AC-1: Reference screen locates inner-voice source and tolerance; near-literal whole-piece hit alone does not. (residual after MG-669) (AC-2, AC-4, AC-7 and AC-9 moved to MG-3806, AC-3, AC-5 and AC-6 to MG-3807, AC-10 to AC-12 to MG-3808, AC-8 had no behaviour of its own: lead split 2026-12-20)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -197439,9 +197439,177 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3803",
+      "name": "Performance bench: input to shown frame measured directly, apart from paint and audio",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1814"
+      ],
+      "slug": "mg-3803-bench-input-to-frame-latency",
+      "spec_path": "specs/3803-mg-3803-bench-input-to-frame-latency",
+      "scope": "The rest of MG-1814 (AC-2, AC-3 and AC-5 there, one criterion)",
+      "acceptance": "AC-1: The bench measures the time from an input event to the shown frame directly, also during a render and after a zoom, reports it apart from paint duration and from audio latency, and reports the spread of drag delay. Test backlog.cap_0315.ac02_input_to_frame_latency [fail: paint duration is reported as frame latency.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T04:44:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-20 (cycle-time rule 7, decision 322) from MG-1814."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3804",
+      "name": "Performance bench: round-trip loopback latency and jitter with the device path",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1814"
+      ],
+      "slug": "mg-3804-bench-loopback-latency-jitter",
+      "spec_path": "specs/3804-mg-3804-bench-loopback-latency-jitter",
+      "scope": "The rest of MG-1814 (AC-4 there). A real measurement needs an audio or MIDI loopback device on the machine; tests use a stand-in, and the report never presents stand-in numbers as a measurement",
+      "acceptance": "AC-1: The bench reports round-trip loopback latency, jitter and the device path used, and says not measured when there is no loopback device. Test backlog.cap_0315.ac04_loopback_latency_jitter [fail: only a mean latency is reported, or a number appears without a device.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T04:45:42+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-20 (cycle-time rule 7, decision 322) from MG-1814."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3805",
+      "name": "Performance bench: render tail, render preemption, and edit and export latency for each fixture",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1814"
+      ],
+      "slug": "mg-3805-bench-render-tail-and-per-fixture",
+      "spec_path": "specs/3805-mg-3805-bench-render-tail-and-per-fixture",
+      "scope": "The rest of MG-1814 (AC-6 and AC-7 there)",
+      "acceptance": "AC-1: The bench measures the render tail and render preemption as separate numbers. Test backlog.cap_0315.ac06_render_tail_and_preemption [fail: one render time hides both.] | AC-2: The bench records edit latency and export latency as separate numbers for each fixture. Test backlog.cap_0315.ac07_edit_export_latency_per_fixture [fail: one number over all fixtures.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T04:46:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-20 (cycle-time rule 7, decision 322) from MG-1814."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3806",
+      "name": "Originality screen: all-voices fingerprint, similarity baseline, short-span minimum and both matched spans",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2633"
+      ],
+      "slug": "mg-3806-originality-screen-all-voices-and-spans",
+      "spec_path": "specs/3806-mg-3806-originality-screen-all-voices-and-spans",
+      "scope": "The rest of MG-2633 (AC-2, AC-4, AC-7 and AC-9 there), on top of MG-669. The top mode result stays unchanged",
+      "acceptance": "AC-1: originality_screen.json reports a polyphonic piano-roll similarity baseline beside the screen result. Test backlog.r8_360.ac02 [fail: the baseline is missing.] | AC-2: A match shorter than the stated minimum span is not a hit, and the match locator names the right bars on inputs that are not identical. Test backlog.r8_360.ac04_locator_and_short_span [fail: only identical inputs are located, or a short span counts as a hit.] | AC-3: A hit reports the bar ranges of both occurrences, and reuse within the song is reported apart from reference hits. Test backlog.r8_360.ac07_both_spans_and_within_song_reuse [fail: only one span is shown.] | AC-4: An all-voices option fingerprints all tracks combined. Test backlog.r8_360.ac09_all_voices_combined_fingerprint [fail: a copy spread over two tracks is missed.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T04:46:33+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-20 (cycle-time rule 7, decision 322) from MG-2633. AC-8 there (child b) names no testable behaviour of its own and is covered by these criteria."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3807",
+      "name": "Originality screen: approved references only, and measured error rates with the detector version",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2633"
+      ],
+      "slug": "mg-3807-originality-screen-approved-references-error-rates",
+      "spec_path": "specs/3807-mg-3807-originality-screen-approved-references-error-rates",
+      "scope": "The rest of MG-2633 (AC-3, AC-5 and AC-6 there), on top of MG-669. Error rates come from planted synthetic pairs only",
+      "acceptance": "AC-1: Only an approved reference takes part, and the screen's provenance names the reference and its version. Test backlog.r8_360.ac03_approved_reference_provenance [fail: an unapproved reference is compared, or the version is missing.] | AC-2: The report gives false hits and misses with their own denominators, the threshold and the adjudication rule. Test backlog.r8_360.ac05_false_hits_and_misses [fail: one count without denominators is reported.] | AC-3: The product output names the detector version and its measured error rates beside the hits. Test backlog.r8_360.ac06_error_rates_with_detector_version [fail: only a hit count is shown.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T04:46:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-20 (cycle-time rule 7, decision 322) from MG-2633."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3808",
+      "name": "Originality screen in the studio: choose references, run the screen, tested export",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2633"
+      ],
+      "slug": "mg-3808-originality-screen-studio-references-and-export",
+      "spec_path": "specs/3808-mg-3808-originality-screen-studio-references-and-export",
+      "scope": "The rest of MG-2633 (AC-10, AC-11 and AC-12 there), on top of MG-669",
+      "acceptance": "AC-1: The studio lets a person choose references and run the screen, and shows who approved each reference in the provenance record. Test backlog.r8_360.ac10_studio_reference_picker [fail: the screen can only be run without references.] | AC-2: The studio's export writes originality_screen.json with the same content as the core bundle writer. Test backlog.r8_360.ac11_studio_export_screen_file [fail: the file is missing or differs.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T04:47:21+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-20 (cycle-time rule 7, decision 322) from MG-2633."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T04:33:07+00:00",
+  "updated_utc": "2026-12-21T04:47:42+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -197669,7 +197837,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2516,
+    "count": 2522,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
