@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 176
+Catalog version: mg.studio.catalog/1 minor 181
 
-Commands: 176. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 181. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -2884,6 +2884,117 @@ Output schema (`result`):
 }
 ```
 
+## studio proposals check
+
+whether each waiting proposal still fits the current song: current, fits, stale, conflict, locked or unknown; nothing is decided or stored
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio proposals check --input {song} --json` -> exit 0: a song without role runs has no waiting proposals
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "admitted": {
+      "description": "current or fits",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "head": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "proposals": {
+      "items": {
+        "properties": {
+          "code": {
+            "description": "the refusal that proposals accept --merge-stale would give; empty when it would accept",
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "proposal": {
+            "type": "string"
+          },
+          "proposal_base": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "current",
+              "fits",
+              "stale",
+              "conflict",
+              "locked",
+              "unknown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal",
+          "role",
+          "state",
+          "code",
+          "detail",
+          "proposal_base"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.proposals_check/1"
+      ],
+      "type": "string"
+    },
+    "stale": {
+      "description": "all the others",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "head",
+    "count",
+    "admitted",
+    "stale",
+    "proposals",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
 ## studio proposals accept
 
 commit ONE staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed)
@@ -5354,6 +5465,10 @@ Parameter schema:
     "overwrite": {
       "description": "replace existing outputs",
       "type": "boolean"
+    },
+    "phrase": {
+      "description": "mid, musicxml and package: TRACK:FROM-TO, the track's number and its bars (else studio.usage.phrase); also writes song.phrase_lineage.json, where that phrase came from",
+      "type": "string"
     },
     "revision": {
       "description": "revision id instead of a branch head",
@@ -8428,6 +8543,10 @@ Output schema (`result`):
     "branches": {
       "items": {
         "properties": {
+          "album": {
+            "description": "MG-3038: only for a track of the workspace's album: id, title, track, track_title, position",
+            "type": "object"
+          },
           "archived": {
             "type": "boolean"
           },
@@ -8529,6 +8648,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "album": {
+      "description": "MG-3038: only for a track of the workspace's album: id, title, track, track_title, position",
+      "type": "object"
+    },
     "archived": {
       "type": "boolean"
     },
@@ -9021,6 +9144,47 @@ Output schema (`result`):
       },
       "type": "array"
     },
+    "stale_parts": {
+      "description": "MG-3050, only when there are any: parts that would sound over other chords, another key or metre than in the version their notes come from; a warning",
+      "items": {
+        "properties": {
+          "bars": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "from": {
+            "enum": [
+              "song",
+              "draft"
+            ],
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "track": {
+            "type": "integer"
+          },
+          "track_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "track",
+          "track_name",
+          "from",
+          "kinds",
+          "bars"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "taken": {
       "items": {
         "type": "string"
@@ -9298,6 +9462,47 @@ Output schema (`result`):
       },
       "type": "array"
     },
+    "stale_parts": {
+      "description": "MG-3050, only when there are any: parts that would sound over other chords, another key or metre than in the version their notes come from; a warning",
+      "items": {
+        "properties": {
+          "bars": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "from": {
+            "enum": [
+              "song",
+              "draft"
+            ],
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "track": {
+            "type": "integer"
+          },
+          "track_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "track",
+          "track_name",
+          "from",
+          "kinds",
+          "bars"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "taken": {
       "items": {
         "type": "string"
@@ -9484,6 +9689,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "album": {
+      "description": "MG-3038: only for a track of the workspace's album: id, title, track, track_title, position",
+      "type": "object"
+    },
     "author": {
       "type": "string"
     },
@@ -13513,6 +13722,383 @@ Output schema (`result`):
     "findings",
     "bars_examined",
     "outcome",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio song completeness
+
+what the plan promised: every planned part and section has notes, a planned rest, or a gap with the reason
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `complete`, `gaps`, `no_plan`
+
+Examples:
+
+- `studio song completeness --input {song} --json` -> exit 0: what the plan promised and whether it is in the song
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "counts": {
+      "type": "object"
+    },
+    "extra_parts": {
+      "description": "parts of the song that the plan does not name",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "complete",
+        "gaps",
+        "no_plan"
+      ],
+      "type": "string"
+    },
+    "places": {
+      "items": {
+        "description": "one per planned part and section: part, role, section, section_index, state (sounding, gap, planned_rest), reason (section_missing, part_missing, part_muted, no_notes), notes",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "plan": {
+      "description": "detached: the song was edited after its plan, which is kept for reference",
+      "enum": [
+        "attached",
+        "detached",
+        "none"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.song_completeness/1"
+      ],
+      "type": "string"
+    },
+    "sections": {
+      "items": {
+        "description": "name, start_bar (1-based, 0 when missing), bars, present",
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "plan",
+    "sections",
+    "places",
+    "counts",
+    "extra_parts",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio song sections
+
+each section with its label and the bar where the notes really change, or unknown
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `all_found`, `some_unknown`, `no_sections`
+
+Examples:
+
+- `studio song sections --input {song} --json` -> exit 0: each section with its label and the bar where the notes change, or unknown
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "changes": {
+      "description": "every bar where the notes change, the first sounding bar included",
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "labels_from": {
+      "enum": [
+        "plan",
+        "song"
+      ],
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "all_found",
+        "some_unknown",
+        "no_sections"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.song_sections/1"
+      ],
+      "type": "string"
+    },
+    "sections": {
+      "items": {
+        "description": "label, planned_bar, bars, boundary (a bar found in the notes, or unknown), offset_bars, reason (no_notes, no_change_near)",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "unnamed_changes": {
+      "description": "changes at which no section starts",
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "labels_from",
+    "sections",
+    "changes",
+    "unnamed_changes",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio song lineage
+
+where a phrase came from (--track N --bars FROM-TO): every version that changed it, who made it, and the declared references
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio song lineage --track 1 --bars none --input {song} --json` -> exit 2: bars that are not FROM-TO are refused (studio.usage.bars)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "bars": {
+      "description": "the phrase: bars FROM-TO, from 1, both included",
+      "maxLength": 32,
+      "minLength": 3,
+      "type": "string"
+    },
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "version id (default: the head of --branch)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "number of the track in the song",
+      "maxLength": 9,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "track",
+    "bars"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "history": {
+      "description": "walked (versions read), status (closed: every one could be read; open), open_at, problem",
+      "type": "object"
+    },
+    "phrase": {
+      "description": "track, track_name, first_bar, last_bar, notes",
+      "type": "object"
+    },
+    "references": {
+      "description": "declared (reference, licence, declared_by, url, date), status (declared, none_declared), note",
+      "type": "object"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.phrase_lineage/1"
+      ],
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "description": "every version that changed the phrase, oldest first: revision, sequence, author, author_type, role, model, operation, reason, created_at, parents, notes_added, notes_removed",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "token": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "revision",
+    "token",
+    "phrase",
+    "steps",
+    "references",
+    "history"
+  ],
+  "type": "object"
+}
+```
+
+## studio album record
+
+the album's one id, and whether every branch, version view and album run shows it
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `consistent`, `different`, `no_album`
+
+Examples:
+
+- `studio album record --input {song} --json` -> exit 0: the album id and the places that show it (no_album for a single song)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album_id": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "consistent",
+        "different",
+        "no_album"
+      ],
+      "type": "string"
+    },
+    "places": {
+      "items": {
+        "description": "kind (branch, version, run), name, album_id as shown there",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "problems": {
+      "description": "each names the place that shows another id or none",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "revision": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.album_record/1"
+      ],
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "places",
+    "problems",
     "note"
   ],
   "type": "object"
@@ -17929,6 +18515,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "album_id": {
+      "description": "MG-3038: the id of the workspace's album, when it has one",
+      "type": "string"
+    },
     "curve": {
       "items": {
         "type": "object"
