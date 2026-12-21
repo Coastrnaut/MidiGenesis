@@ -8,6 +8,7 @@
 // outside the subset before writing a byte. Part of mg_core: no Qt, no network.
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -54,8 +55,11 @@ struct ContainerLimits {
 // offsets), ws.archive.limit.
 Result<std::vector<ContainerEntry>> readContainerDirectory(const std::string& path, const ContainerLimits& limits = {});
 // Copies one stored entry to the new file `target` (refused when it exists), checking CRC-32 and size while copying.
+// `onBytes` (MG-3814, optional) hears the bytes of this entry written so far after each block of at most 1 MiB; an error
+// it returns stops the copy, removes the unfinished file and is returned.
 // Errors: ws.archive.exists, ws.archive.io, ws.archive.crc, ws.archive.method.
-Status extractContainerEntry(const std::string& path, const ContainerEntry& entry, const std::string& target);
+Status extractContainerEntry(const std::string& path, const ContainerEntry& entry, const std::string& target,
+                             const std::function<Status(std::uint64_t)>& onBytes = {});
 // Reads one small stored entry into memory (at most `limit` bytes), checking CRC-32.
 Result<std::string> readContainerEntry(const std::string& path, const ContainerEntry& entry, std::size_t limit);
 

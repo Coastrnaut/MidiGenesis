@@ -14,6 +14,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/backup.h"
+#include "midigenesis/workspace/import_progress.h"
 
 namespace mg::ws {
 
@@ -22,7 +23,9 @@ struct BackupCheck {
     std::size_t versionsChecked = 0;
 };
 // Errors: ws.backup.* (MG-347), ws.restore.schema, ws.restore.content, ws.store.*. Never writes the backup.
-Result<BackupCheck> verifyBackupForRestore(const std::string& backupDirectory, const StoreOpener& open);
+// MG-3814: `observer` (optional, also below) hears the archive import's steps Verify, ReadVersions (per version) and
+// Create; when it answers false the result is kImportCancelled and the usual clean-up has run.
+Result<BackupCheck> verifyBackupForRestore(const std::string& backupDirectory, const StoreOpener& open, const ImportObserver& observer = {});
 
 struct RestoreReport {
     BackupManifest manifest;
@@ -33,6 +36,7 @@ struct RestoreReport {
 // Errors: ws.restore.exists, ws.restore.target, ws.restore.io, the verification errors, ws.store.*.
 Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirectory, const std::string& targetDirectory,
                                                   const std::string& databaseFileName,
-                                                  const StoreOpener& open, std::optional<UtcTime> now = std::nullopt);
+                                                  const StoreOpener& open, std::optional<UtcTime> now = std::nullopt,
+                                                  const ImportObserver& observer = {});
 
 }  // namespace mg::ws

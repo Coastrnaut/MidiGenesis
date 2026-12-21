@@ -535,6 +535,11 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0614.ac02_show_storage_use_large_history COMMAND mg_studio_tests test_storage_use largeHistory)
     set_tests_properties(backlog.cap_0614.ac02_show_storage_use_large_history PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3814: the archive import shows its steps and a cancel in any of them leaves nothing behind (offscreen).
+    set_tests_properties(test_archive_import_progress PROPERTIES TIMEOUT 300)
+    add_test(NAME backlog.cap_0614.ac03_show_archive_import_progress_cancel COMMAND mg_studio_tests test_archive_import_progress progressThenCancelInEveryStep)
+    set_tests_properties(backlog.cap_0614.ac03_show_archive_import_progress_cancel PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1397: apply a diagnostic's fix in the studio MGL editor, then Undo (offscreen).
     add_test(NAME gui.mgl_editor.apply_fix_and_undo COMMAND mg_studio_tests test_mgl_editor applyFixAndUndo)
     set_tests_properties(gui.mgl_editor.apply_fix_and_undo PROPERTIES TIMEOUT 300 ENVIRONMENT

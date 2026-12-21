@@ -90,6 +90,7 @@
 #include "consentdialog.h"
 #include "guided_tour.h"
 #include "history_search_dialog.h"
+#include "archive_import_progress.h"
 #include "storage_dialog.h"
 #include "merge_dialog.h"
 #include "studio_shell.h"
@@ -2281,17 +2282,8 @@ QString MainWindow::exportArchive(const QString& target) {
     return text;
 }
 
-QString MainWindow::importArchive(const QString& archive, const QString& target) {
-    auto r = ws::importArchiveAsNewWorkspace(archive.toUtf8().toStdString(), target.toUtf8().toStdString(), ws::kDatabaseFileName,
-                                             ws::sqliteStoreOpener());
-    if (!r.ok())
-        return tr("The archive was not imported (%1): %2 Nothing was created and the open song is unchanged.")
-            .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
-    return tr("Imported %1 checked versions and %2 assets into a new song workspace folder. Open it as a song workspace to "
-              "continue there; the open song is unchanged.")
-        .arg(static_cast<qulonglong>(r.value().restore.versionsChecked))
-        .arg(static_cast<qulonglong>(r.value().assets));
-}
+// MG-3814: with a progress window and Cancel.
+QString MainWindow::importArchive(const QString& archive, const QString& target) { return importArchiveWithProgress(this, archive, target); }
 
 QString MainWindow::restoreBackup(const QString& backupDir, const QString& target) {
     auto r = ws::restoreBackupAsNewWorkspace(backupDir.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());

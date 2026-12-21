@@ -26,6 +26,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/backup.h"
+#include "midigenesis/workspace/import_progress.h"
 #include "midigenesis/workspace/utc_time.h"
 
 namespace mg::ws {
@@ -130,6 +131,8 @@ struct ArchiveInspection {
 // Validates the container, extracts every entry into the new folder `scratch` (created; must not exist), checks every
 // SHA-256 and size against mgarchive.json and verifies the backup folder with verifyBackupFolder. The caller removes
 // `scratch`. Errors: ws.archive.* , ws.backup.*, ws.store.*.
-Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::string& scratch, const StoreOpener& open);
+// MG-3814: `observer` (optional) hears the Unpack step by bytes and the start of Verify; kImportCancelled when it stops.
+Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::string& scratch, const StoreOpener& open,
+                                         const ImportObserver& observer = {});
 
 }  // namespace mg::ws
