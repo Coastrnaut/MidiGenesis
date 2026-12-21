@@ -521,6 +521,12 @@ mg_apply_flags(melody_guards_check)
 mg_test_stamp_command(core.melody_guards _mg_stamped_cmd mg_core_tests melody_guards_check)
 add_test(NAME core.melody_guards COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check: OK")
+# MG-2122: Qt-free bass guard on the evolve search (core cases, guarded search winners, planted skipped step).
+mg_test_program(mg_core_tests bass_guard_check core_standalone/bass_guard_check.cpp)
+target_link_libraries(bass_guard_check PRIVATE mg_mcp)
+mg_apply_flags(bass_guard_check)
+add_test(NAME backlog.cap_0505.ac01_guard_evolve_search_against_degenera COMMAND mg_core_tests bass_guard_check)
+set_tests_properties(backlog.cap_0505.ac01_guard_evolve_search_against_degenera PROPERTIES PASS_REGULAR_EXPRESSION "bass_guard_check: OK" TIMEOUT 600)
 # MG-635: Qt-free genre presets check (pop, rock, lofi_hiphop, rnb, trap: sources, calibrated bands, weight profiles,
 # gate-passing compose and MGL fixtures; every preset incl. core-only).
 mg_test_program(mg_core_tests genre_presets_check core_standalone/genre_presets_check.cpp)

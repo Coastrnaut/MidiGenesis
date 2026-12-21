@@ -266,4 +266,84 @@ std::vector<Note> chordTrackNotes(const std::vector<ChordEvent>& chords, int low
     return out;
 }
 
+// ---------------- MG-1535 accompaniment for a played part ----------------
+Result<Composition> accompanyPlayedPart(const Composition& played, StableId track, const AccompanyOptions& options, AccompanyReport* report) {
+    using R = Result<Composition>;
+    const Track* part = nullptr;
+    for (const auto& t : played.tracks)
+        if (t.id == track) part = &t;
+    if (!part) return R::fail("accompany.unknown_track", "the played song has no track with id " + std::to_string(track));
+    if (part->role == TrackRole::Drums || part->role == TrackRole::Percussion)
+        return R::fail("accompany.unpitched_part", "track '" + part->name + "' is drums or percussion: there is no harmony to follow");
+    if (part->notes.empty()) return R::fail("accompany.empty_part", "track '" + part->name + "' has no notes to accompany");
+
+    const TimeMap& tm = played.timeMap;
+    const Tick tolerance = options.strongTolerance >= 0 ? options.strongTolerance : Tick(tm.ppq() / 8);
+    std::vector<Note> notes = part->notes;
+    std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+    const auto [firstBar, lastBar] = melodyBarRange(notes, tm, tolerance);
+    KeySignature key = played.key;
+    for (const auto& kc : played.keyChanges)
+        if (kc.bar <= firstBar) key = kc.key;
+
+    HarmonizeOptions ho;
+    ho.grammar = options.grammar;
+    ho.splitBars = options.splitBars;
+    ho.low = options.chordLow;
+    ho.high = options.chordHigh;
+    ho.strongTolerance = tolerance;
+    HarmonizeReport hr;
+    auto chords = harmonizeMelody(notes, tm, key, firstBar, lastBar - firstBar + 1, ho, &hr);
+    if (!chords) return chords.error();
+
+    Composition out;
+    out.title = played.title + " (accompaniment)";
+    out.timeMap = played.timeMap;
+    out.key = played.key;
+    out.keyChanges = played.keyChanges;
+    out.keyDeclared = played.keyDeclared;
+    out.tempoDeclared = played.tempoDeclared;
+    out.nextId = played.nextId;
+    out.tracks.push_back(*part);
+    out.chords = chords.value();
+
+    Track chordTrack;
+    chordTrack.id = out.allocateId();
+    chordTrack.name = "CHORDS";
+    chordTrack.role = TrackRole::Chords;
+    chordTrack.channel = 1;
+    chordTrack.engine = "accompany";
+    for (auto n : chordTrackNotes(out.chords, options.chordLow, options.chordHigh)) {
+        n.id = out.allocateId();
+        chordTrack.notes.push_back(n);
+    }
+    Track bass;
+    bass.id = out.allocateId();
+    bass.name = "BASS";
+    bass.role = TrackRole::Bass;
+    bass.channel = 2;
+    bass.program = 32;
+    bass.engine = "accompany";
+    for (const auto& c : out.chords) {
+        int p = options.bassLow;
+        while (p <= options.bassHigh && theory::pc(p) != theory::pc(c.root)) ++p;
+        if (p > options.bassHigh) continue;
+        Note n{out.allocateId(), c.start, c.duration, p, 80};
+        bass.notes.push_back(n);
+    }
+    out.tracks.push_back(std::move(chordTrack));
+    out.tracks.push_back(std::move(bass));
+
+    if (report) {
+        report->spans = hr.spans;
+        report->strongNotes = hr.strongNotes;
+        report->strongChordTones = hr.strongChordTones;
+        report->strongShare = hr.strongShare;
+        report->firstBarBpm = tm.bpmAt(tm.barToTick(firstBar));
+        report->firstBar = firstBar;
+        report->lastBar = lastBar;
+    }
+    return out;
+}
+
 }  // namespace mg::gen
