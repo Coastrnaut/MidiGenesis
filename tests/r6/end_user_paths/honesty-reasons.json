@@ -974,16 +974,16 @@
     {
       "id": "interrupted-info-mg2538",
       "programs": [
-        "tests/cli/interrupted_info.cmake"
+        "interrupted_info.cmake"
       ],
       "reason": "MG-2538: info after a compose with a closed, an unclosed and a later session; every deviation is counted and ends the script with an error: every failed check is counted, and a count above zero calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-task-runs)."
     },
     {
       "id": "cli-compose-unused-words-mg3110",
       "programs": [
-        "tests/cli/compose_unused_words.cmake"
+        "compose_unused_words.cmake"
       ],
-      "reason": "Runs midigenesis_ws compose with briefs that hold unused words and compares the note and unused_words; a missing or wrong note ends in FATAL_ERROR before the OK line.: every failed check is counted, and a count above zero calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-task-runs)."
+      "reason": "MG-3110 unused words of a brief (cli.compose_unused_words): the first wrong or missing note, count or exit code calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last statement, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-task-runs)."
     }
   ]
 }
