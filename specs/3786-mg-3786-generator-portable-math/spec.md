@@ -77,7 +77,9 @@ A musician makes a song again that was made before this change. On Windows the n
   input gives an undefined result, the same everywhere.
 - A power of a negative number with a broken exponent is undefined, as in the system's library.
 - Remainder, rounding, absolute value and square root are exact by the arithmetic standard and are allowed from the system.
-- Measurements, sound rendering and screen colours do not decide notes and are not covered.
+- Not covered: sound rendering, screen colours, and measurements of finished music. Where a person or a search chooses between finished
+  candidates by a measurement, a difference in the last digit could only matter at an exact tie; that choice is not part of making
+  a plan with a seed.
 
 ## Requirements *(mandatory)*
 
