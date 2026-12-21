@@ -31,3 +31,7 @@ T001 -> T002 -> T003 -> T006 -> T007 -> T008; T004/T005 in parallel with T002/T0
 ## Implementation strategy
 
 MVP = US1 (the only story). Compression, encryption, compact history and the import-limit raise are the proposed split.
+
+## Phase 5: Convergence
+
+- [ ] T009 Put a small entry past 4 GiB in the large check and read it back (the second 2.1 GiB entry starts below 4 GiB) per SC-001 (partial)

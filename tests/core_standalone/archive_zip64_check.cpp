@@ -3,7 +3,7 @@
 // bytes), the ZIP64 records are present, an entry exactly at the threshold takes the large form, the default threshold
 // gives the same bytes as the plain writer with no ZIP64 record, and damaged ZIP64 records (locator pointer, end-record
 // signature, missing extra field, local/central size disagreement) are refused as ws.archive.format. Mode `large`: a real
-// archive over 4 GiB (two 2.1 GiB entries of one source file) is written and read back, the CRC-32 of both entries
+// archive over 4 GiB (two 2.1 GiB entries of one source file and a small one past 4 GiB) is written and read back, the CRC-32 of both entries
 // recomputed from the archive bytes; it prints "skipped" when under 8 GiB is free in the temporary folder.
 #include "mg_test_main.h"
 #include "mg_temp_dir.h"
@@ -163,7 +163,8 @@ int large() {
         CHECK(static_cast<bool>(o));
     }
     const fs::path archive = g_dir / "large.zip";
-    CHECK(writeContainer(u8(archive), {{"manifest.json", "", "{}"}, {"a.bin", u8(source), ""}, {"b.bin", u8(source), ""}}, ContainerWriteOptions{8ull << 30}).ok());
+    CHECK(writeContainer(u8(archive), {{"manifest.json", "", "{}"}, {"a.bin", u8(source), ""}, {"b.bin", u8(source), ""}, {"tail.txt", "", "after 4 GiB"}},
+                         ContainerWriteOptions{8ull << 30}).ok());
     // The product's writer still refuses it, before writing a byte (it could not be imported).
     const auto capped = writeContainer(u8(g_dir / "capped.zip"), {{"a.bin", u8(source), ""}, {"b.bin", u8(source), ""}});
     CHECK(!capped.ok() && capped.error().code == "ws.archive.too_large" && !fs::exists(g_dir / "capped.zip"));
@@ -173,8 +174,12 @@ int large() {
     limits.maxArchiveBytes = 8ull << 30;
     auto dir = readContainerDirectory(u8(archive), limits);
     if (!dir.ok()) std::fprintf(stderr, "%s: %s\n", dir.error().code.c_str(), dir.error().message.c_str());
-    CHECK(dir.ok() && dir->size() == 3);
-    CHECK(dir.value()[2].localHeaderOffset > 0xFFFFFFFFull);
+    CHECK(dir.ok() && dir->size() == 4);
+    // The small last entry starts past 4 GiB: its position needs the ZIP64 record and it reads back from there.
+    const auto& tail = dir.value()[3];
+    CHECK(tail.localHeaderOffset > 0xFFFFFFFFull && tail.localMatchesCentral);
+    const auto tailBytes = readContainerEntry(u8(archive), tail, 1024);
+    CHECK(tailBytes.ok() && tailBytes.value() == "after 4 GiB");
     std::ifstream in(archive, std::ios::binary);
     std::vector<char> buf(1u << 20);
     for (std::size_t i = 1; i < 3; ++i) {
