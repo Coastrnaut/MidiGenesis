@@ -1,31 +1,43 @@
-# Provider Requirements Checklist: Cached stable prompt prefix and opt-in batch route
+# Provider Requirements Checklist: Prompt caching, batch route and uncached-equivalent counters
 
-**Purpose**: Review MG-1330 requirements before tasks and analyze
+**Purpose**: Review the spending, consent, privacy, no-resend and counter requirements before tasks and analyze
 **Created**: 2026-12-20
 **Feature**: [spec.md](../spec.md)
 
-Note: `[x]` means the reviewer judged the requirement-writing criterion met.
+**Note**: `[x]` means the reviewer judged the requirement-writing criterion met, not that code exists. This list replaces
+the first one, which was ticked in bulk against a spec that covered part of AC-1.
 
 ## Completeness
 
-- [x] CHK001 Is exactly what gets the cache mark specified (and what does not)? [Completeness, Spec §FR-002]
-- [x] CHK002 Are all batch refusal codes named with their conditions? [Completeness, Spec §US2]
-- [x] CHK003 Is the cap check's comparison (spent plus estimate against each non-zero limit) defined? [Completeness, Clarifications Q3]
-- [x] CHK004 Is the unknown-cost case defined? [Completeness, Spec §FR-006]
+- [ ] CHK001 Is exactly what gets the cache mark specified, and what does not? [Completeness, Spec §FR-002]
+- [ ] CHK002 Are all batch refusals named with their condition and whether the route was contacted? [Completeness, Contract]
+- [ ] CHK003 Is every amount the offer must state listed? [Completeness, Spec §FR-009]
+- [ ] CHK004 Is what the batch record keeps, and never keeps, specified? [Privacy, Spec §Key Entities, Data model]
+- [ ] CHK005 Is the consent a batch needs tied to a destination and model? [Completeness, Spec §FR-007]
+- [ ] CHK006 Is it specified which requests the window's counter covers? [Completeness, Spec §FR-017]
 
 ## Clarity
 
-- [x] CHK005 Is the cache option's default stated? [Clarity, Clarifications Q1]
-- [x] CHK006 Is it clear this id does not send on a batch endpoint? [Clarity, Clarifications Q2]
-- [ ] CHK007 Is the order of the batch conditions stated? [Clarity, Contract]
+- [ ] CHK007 Is the uncached-equivalent cost defined so that two readers compute the same number? [Clarity, Spec §FR-018]
+- [ ] CHK008 Is "accepted" defined, and separated from the opt-in setting? [Clarity, Spec §Clarifications, §FR-010]
+- [ ] CHK009 Is the unknown-cost case defined for the new batch and for earlier unpriced requests? [Clarity, Spec §FR-008]
+- [ ] CHK010 Is the price used for the batch cost check stated? [Clarity, Spec §FR-007]
 
 ## Consistency
 
-- [x] CHK008 Is byte and hash compatibility of option-off requests stated consistently? [Consistency, Spec §FR-003, §SC-002]
-- [x] CHK009 Are the no-silent-switch and offline-default rules kept? [Consistency, Spec §FR-007]
+- [ ] CHK011 Do the allowance requirement and its scenario agree on what is refused and what is not? [Consistency, Spec §FR-019, §US3-5]
+- [ ] CHK012 Are the no-silent-switch, offline-default and no-resend rules kept throughout? [Consistency, Spec §FR-012, §FR-016]
+- [ ] CHK013 Is caching-off compatibility stated the same way for bytes and fingerprints? [Consistency, Spec §FR-003, §US1-4]
 
 ## Coverage
 
-- [x] CHK010 Is the local route's handling of the option defined? [Coverage, Spec §US1-4]
-- [x] CHK011 Are empty-prefix and unlimited-limit edges covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is the split of AC-2..AC-4 recorded with a reason? [Scope, Spec §Input]
+- [ ] CHK014 Are the states after a submission (refused, unknown, partly finished, cancelled) each given a booking rule? [Coverage, Spec §FR-015]
+- [ ] CHK015 Is work submitted but not yet booked addressed in the limit checks? [Coverage, Gap]
+- [ ] CHK016 Are untrusted replies and personal data in a batch addressed? [Security, Spec §FR-013, §FR-014]
+- [ ] CHK017 Is the provider's retention of batch data addressed? [Privacy, Gap]
+- [ ] CHK018 Are the lower and upper size of a batch specified? [Edge Case, Spec §Edge Cases]
+
+## Measurability and scope
+
+- [ ] CHK019 Does each acceptance criterion map to one named test and a step whose removal makes it fail? [Measurability, Spec §SC-001 to §SC-004]
+- [ ] CHK020 Is what is left out named, with its effect on what the person sees? [Scope, Spec §Assumptions]
