@@ -78,7 +78,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 
 #### MG-1161 — Album stage contract
 
-**Dependency:** MG-1111. **Spec slug:** mg-1161-album-stage-contract. **Scope:** Versioned compact album-stage contract with fixtures (row 31; before the OPP-26 ablation). **Acceptance:** `album.stage_contract`: schema version refusal, fixtures round-trip; planted truncated stage refused.
+**Dependency:** MG-1111. **Spec slug:** mg-1161-album-stage-contract. **Scope:** Versioned compact album-stage contract with fixtures (row 31; before the OPP-26 ablation) Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible): the released command, hook fingerprints, holdout path rule and judged key relation are MG-3823, the 14 planted cases MG-3824. **Acceptance:** `album.stage_contract`: schema version refusal, fixtures round-trip; planted truncated stage refused | one bible, per-song receipts; oracle: missing or duplicated bible.
 
 #### MG-1162 — Reproduction labels
 
@@ -5834,7 +5834,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 
 #### MG-2599 — Extends MG-629 Album layer
 
-**Dependency:** MG-629. **Spec slug:** mg-2599-extends-mg-629-album-layer. **Scope:** Rule-8 addition to the passed MG-629 (a change to a passed feature gets a new id). Class rule-8. Source R8-326; source units: CX008-0140; R-IDEA-31328; R-IDEA-31331; NA-0054. Start: owner-start. **Acceptance:** AC-1: AC1 user metre kept; AC2 owner-approved album-bible call with Qwen second opinion; AC3 ENERGY a TO b changes notes; AC4 2-3 motifs and per-track reuse (residual after MG-629) | AC-2: new_r8_needed (uncovered part): the rule that every track states an album motif is not in the MG-629 arc check (motif recurrence is MG-630, spec.md:233, and is a reported metric, not an arc rule). [r8_covered R-IDEA-30105] | AC-3: cross-track motif recurrence and curve metrics (MG-630 scope); cross-track motif and curve metrics (MG-630); temp-folder export not specified or tested [r8_covered R-IDEA-6299] | AC-4: album metrics command (MG-630 scope) [r8_covered R-IDEA-6337] | AC-5: Current output declares measured inputs including velocity. Exact historical two-input formula needs reconciliation. [r8_covered NA-0062] | AC-6: per-slot brightness, metre, form template, length, album motif and transform are not asserted; bible-to-tracklist prompt only pinned as text [research_a R-IDEA-31330].
+**Dependency:** MG-629. **Spec slug:** mg-2599-extends-mg-629-album-layer. **Scope:** Rule-8 addition to the passed MG-629 (a change to a passed feature gets a new id). Class rule-8. Source R8-326; source units: CX008-0140; R-IDEA-31328; R-IDEA-31331; NA-0054. Start: owner-start Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible): the album-bible call is MG-3825, the slot fields are MG-3826. **Acceptance:** AC-1: AC1 user metre kept; (album-bible call: moved to MG-3825); AC3 ENERGY a TO b changes notes; AC4 2-3 motifs and per-track reuse (residual after MG-629) | AC-2: new_r8_needed (uncovered part): the rule that every track states an album motif is not in the MG-629 arc check (motif recurrence is MG-630, spec.md:233, and is a reported metric, not an arc rule). [r8_covered R-IDEA-30105] | AC-3: cross-track motif recurrence and curve metrics (MG-630 scope); cross-track motif and curve metrics (MG-630); temp-folder export not specified or tested [r8_covered R-IDEA-6299] | AC-4: album metrics command (MG-630 scope) [r8_covered R-IDEA-6337] | AC-5: Current output declares measured inputs including velocity. Exact historical two-input formula needs reconciliation. [r8_covered NA-0062] | AC-6: moved to MG-3826 [research_a R-IDEA-31330].
 
 #### MG-2600 — Extends MG-631 Two-order LLM judge
 
@@ -6294,7 +6294,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 
 #### MG-2714 — Extends MG-760 Boundary-aware melody engine
 
-**Dependency:** MG-760. **Spec slug:** mg-2714-extends-mg-760-boundary-aware-melody-engine. **Scope:** Rule-8 addition to the passed MG-760 (a change to a passed feature gets a new id). Class rule-8. Source R8-441; source units: R-IDEA-32254:res1; R-IDEA-4118; R-IDEA-7412:res1. Start: owner-start. **Acceptance:** AC-1: AC1 boundary-aware as default (opposite in FR-001); AC2 phrase ends to engines and realised-melody seam check; AC3 phrase-end and general position-response check (residual after MG-760) | AC-2: Boundary duration assertion is not pitch membership. [covered RR10-0037] | AC-3: Deterministic mode checks present; direct linkage of no-oracle dependency assertion remains. [covered eng-e1-remainder-receipts:179].
+**Dependency:** MG-760. **Spec slug:** mg-2714-extends-mg-760-boundary-aware-melody-engine. **Scope:** Rule-8 addition to the passed MG-760 (a change to a passed feature gets a new id). Class rule-8. Source R8-441; source units: R-IDEA-32254:res1; R-IDEA-4118; R-IDEA-7412:res1. Start: owner-start Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible): the default flip is MG-3822. **Acceptance:** AC-1: (boundary-aware as default: moved to MG-3822); AC2 phrase ends to engines and realised-melody seam check; AC3 phrase-end and general position-response check (residual after MG-760) | AC-2: Boundary duration assertion is not pitch membership. [covered RR10-0037] | AC-3: Deterministic mode checks present; direct linkage of no-oracle dependency assertion remains. [covered eng-e1-remainder-receipts:179].
 
 #### MG-2715 — Extends MG-761 Stop rules and anytime-quality curve (privacy, provider, consent or spend)
 
@@ -10727,3 +10727,23 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3821 — Reach the speed targets of the kill census and the catalog sufficiency check
 
 **Dependency:** MG-1200. **Spec slug:** mg-3821-census-catalog-speed-targets. **Scope:** The two time targets MG-1200 missed (its SC-002). **Acceptance:** AC-1: in a gate, the longest kill census shard takes at most 70 s (68-120 s after MG-1200) and catalog sufficiency at most 90 s (108 s after MG-1200), with the same cases, assertions and planted failures; if a target can't be reached without dropping checks, the measured floor and the reason are recorded instead. Tests cli.r6_studio_script_kill_census, _2, _3, _4 and cli.r6_studio_catalog_sufficiency [fail: planted: a case is skipped to save time].
+
+#### MG-3822 — Boundary-aware melody as the default mode
+
+**Dependency:** MG-2714. **Spec slug:** mg-3822-boundary-aware-default. **Scope:** The default flip of MG-2714 AC-1. MG-760 FR-001 keeps the current default until this is decided. **Acceptance:** AC-1: with new evidence for it, or by owner decision, plain generate uses the boundary-aware melody mode and ends each section on a closing tone. Test backlog.r8_441.ac01 [fail: planted: the old default is put back].
+
+#### MG-3823 — Album stage command
+
+**Dependency:** MG-1161. **Spec slug:** mg-3823-album-stage-command. **Scope:** The released command for the album-stage record of MG-1161, with the hook fingerprints, the holdout path rule and the judged key relation **Acceptance:** AC-1: a released command writes the album-stage record of an album revision; its help lists every record field in plain words; it records the hook fingerprints and the judged key relation; it refuses paths inside the sealed holdout folder (tested with a planted folder name only). Test backlog.mg_3823.ac01_album_stage_command [fail: planted: a field missing from the help; a holdout path accepted].
+
+#### MG-3824 — Album stage planted cases
+
+**Dependency:** MG-1161. **Spec slug:** mg-3824-album-stage-planted-cases. **Scope:** RP-220's 14 planted cases (a pass and a fail case for each of A1-A6 and H1) as versioned synthetic fixture albums **Acceptance:** AC-1: the 14 cases exist as fixtures with expected labels and sha256 values; a simple checker that applies each declared constraint gives the expected label; a case that cannot be expressed is listed with its reason. Test backlog.mg_3824.ac01_album_stage_planted_cases [fail: planted: one label swapped].
+
+#### MG-3825 — Album bible call
+
+**Dependency:** MG-2599. **Spec slug:** mg-3825-album-bible-call. **Scope:** The album-bible part of MG-2599 AC-1, on mock providers only. **Acceptance:** AC-1: one announced and approved call returns an album bible that the album schema accepts; a second model's opinion is stored beside it and changes nothing; a refused, invalid or cancelled reply leaves the album unchanged; tests use a mock provider. Test backlog.r8_326.ac02 [fail: planted: the second opinion changes the bible; a refused reply changes the album].
+
+#### MG-3826 — Album slot fields
+
+**Dependency:** MG-2599. **Spec slug:** mg-3826-album-slot-fields. **Scope:** MG-2599 AC-6: per-slot brightness, metre, form template, length, album motif and transform **Acceptance:** AC-1: each album slot can state brightness, metre, form template, length, album motif and transform; each stated field is checked on the song and reported as pass, fail or not measured; an album without these fields is stored and read back byte for byte. Test backlog.mg_3826.ac01_album_slot_fields [fail: planted: a stated field that the song misses is reported as pass].
