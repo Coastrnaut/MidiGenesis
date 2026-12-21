@@ -14,6 +14,7 @@
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lexer.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/plan_values.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::mgl {
@@ -42,6 +43,8 @@ const char* completionKindName(CompletionKind k) {
         case CompletionKind::Engine: return "engine";
         case CompletionKind::Instrument: return "instrument";
         case CompletionKind::Role: return "role";
+        case CompletionKind::Bar: return "bar";
+        case CompletionKind::Duration: return "duration";
     }
     return "keyword";
 }
@@ -157,6 +160,19 @@ Names declaredNames(std::string_view text, std::size_t skipFrom, std::size_t ski
     return n;
 }
 
+// MG-1412: the lower-case roles written in the plan, without the word being completed.
+std::set<std::string> declaredRoles(std::string_view text, std::size_t skipFrom, std::size_t skipTo) {
+    std::set<std::string> roles;
+    const auto toks = lexLoose(text);
+    for (std::size_t i = 0; i + 1 < toks.size(); ++i) {
+        const Token& name = toks[i + 1];
+        if (toks[i].kind == TokenKind::Keyword && toks[i].text == "ROLE" && name.loc.line == toks[i].loc.line &&
+            (name.loc.offset < skipFrom || name.loc.offset >= std::max(skipTo, skipFrom + 1)))
+            roles.insert(lower(name.text));
+    }
+    return roles;
+}
+
 // True when `offset` is inside a string or a comment.
 bool insideTrivia(std::string_view text, std::size_t offset) {
     enum class S { Code, Str, Line, Block } s = S::Code;
@@ -225,6 +241,8 @@ CompletionResult completeAt(std::string_view text, std::size_t offset, const gen
     }
     std::size_t from = offset;
     while (from > 0 && isWordChar(text[from - 1])) --from;
+    const auto values = planValuesAt(text, offset);  // MG-1412: a half-typed "1/8." is one word there
+    if (values) from = values->from;
     r.replaceFrom = from;
     r.prefix = std::string(text.substr(from, offset - from));
 
@@ -267,6 +285,7 @@ CompletionResult completeAt(std::string_view text, std::size_t offset, const gen
     } else if ((!prev || prev->kind == TokenKind::LBrace || prev->kind == TokenKind::Semicolon) && depth > 0 && blocks.back() == "PHRASE") {
         ctx = "phrase_item";
     }
+    if (values) ctx = values->bars ? "bar" : "duration";
     r.context = ctx;
     if (ctx == "none") return r;
 
@@ -291,9 +310,19 @@ CompletionResult completeAt(std::string_view text, std::size_t offset, const gen
         else if (ctx == "phrase_item") { addAll(n.themes, CompletionKind::Theme); addAll(n.phrases, CompletionKind::Phrase); }
     }
     const std::string lp = lower(r.prefix);
+    if (values) {
+        cands.clear();
+        addAll(values->items, values->bars ? CompletionKind::Bar : CompletionKind::Duration);
+    }
     for (auto& c : cands)
         if (lower(c.text).rfind(lp, 0) == 0) r.items.push_back(std::move(c));
-    std::stable_sort(r.items.begin(), r.items.end(), [](const CompletionItem& a, const CompletionItem& b) { return a.text < b.text; });
+    if (!values) {
+        const std::set<std::string> used = ctx == "role" ? declaredRoles(text, from, offset) : std::set<std::string>{};
+        std::stable_sort(r.items.begin(), r.items.end(), [&](const CompletionItem& a, const CompletionItem& b) {
+            const bool ua = used.count(lower(a.text)) > 0, ub = used.count(lower(b.text)) > 0;
+            return ua != ub ? ua : a.text < b.text;
+        });
+    }
     r.items.erase(std::unique(r.items.begin(), r.items.end(), [](const CompletionItem& a, const CompletionItem& b) { return a.text == b.text; }), r.items.end());
     if (r.items.size() > kMaxCompletionItems) r.items.resize(kMaxCompletionItems);
     return r;
