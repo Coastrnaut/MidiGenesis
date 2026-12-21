@@ -83,8 +83,8 @@ std::string counterexampleType(const std::string& code) {
     return known ? known->stage : std::string("rule");
 }
 
-Counterexample counterexampleOf(const Diagnostic& d) {
-    Counterexample c;
+PlanCounterexample counterexampleOf(const Diagnostic& d) {
+    PlanCounterexample c;
     c.type = counterexampleType(d.code);
     c.hard = d.severity == Severity::Error;
     c.code = d.code;
@@ -96,13 +96,13 @@ Counterexample counterexampleOf(const Diagnostic& d) {
     return c;
 }
 
-CounterexampleSet counterexampleSet(std::string_view plan, const std::vector<Counterexample>& all) {
-    CounterexampleSet set;
+PlanCounterexamples counterexampleSet(std::string_view plan, const std::vector<PlanCounterexample>& all) {
+    PlanCounterexamples set;
     const std::vector<PlanStatement> statements = planStatements(plan);
     std::vector<const PlanStatement*> broken;
     for (const bool hard : {true, false}) {
         std::size_t listed = 0;
-        for (const Counterexample& given : all) {
+        for (const PlanCounterexample& given : all) {
             if (given.hard != hard) continue;
             const PlanStatement* at = given.line > 0 ? statementAt(statements, given.line) : nullptr;
             if (hard && at) broken.push_back(at);
@@ -111,7 +111,7 @@ CounterexampleSet counterexampleSet(std::string_view plan, const std::vector<Cou
                 continue;
             }
             ++listed;
-            Counterexample c = given;
+            PlanCounterexample c = given;
             if (at) c.statement = at->name;
             if (c.required.empty()) c.required = kRequiredDefault;
             set.list.push_back(std::move(c));
@@ -123,15 +123,15 @@ CounterexampleSet counterexampleSet(std::string_view plan, const std::vector<Cou
     return set;
 }
 
-CounterexampleSet planCounterexamples(std::string_view plan) {
-    std::vector<Counterexample> all;
+PlanCounterexamples planCounterexamples(std::string_view plan) {
+    std::vector<PlanCounterexample> all;
     PlanCheck checked = checkPlan(plan);
     attachFixes(checked.diagnostics, plan);
     for (const Diagnostic& d : checked.diagnostics)
         if (d.severity != Severity::Note) all.push_back(counterexampleOf(d));
     if (checked.document) {
         for (const LintFinding& f : lintPlan(*checked.document).findings) {
-            Counterexample c;
+            PlanCounterexample c;
             c.type = "lint";
             c.hard = false;
             c.code = f.rule;
@@ -146,7 +146,7 @@ CounterexampleSet planCounterexamples(std::string_view plan) {
     return counterexampleSet(plan, all);
 }
 
-std::vector<std::string> changedKeptStatements(const CounterexampleSet& set, std::string_view plan, std::string_view repaired) {
+std::vector<std::string> changedKeptStatements(const PlanCounterexamples& set, std::string_view plan, std::string_view repaired) {
     // Each statement of the reply answers for one statement of the plan, so two equal names are told apart by their number.
     std::vector<PlanStatement> after = planStatements(repaired);
     std::vector<std::string> keep = set.keep;
@@ -163,10 +163,10 @@ std::vector<std::string> changedKeptStatements(const CounterexampleSet& set, std
     return keep;
 }
 
-std::string counterexamplesText(const CounterexampleSet& set) {
+std::string counterexamplesText(const PlanCounterexamples& set) {
     std::string out = "Counterexamples (fix every hard one; a soft one only when it does not break a hard one):";
     std::size_t number = 0;
-    for (const Counterexample& c : set.list) {
+    for (const PlanCounterexample& c : set.list) {
         out += "\n" + std::to_string(++number) + ". " + (c.hard ? "hard" : "soft") + " | " + c.type + " | " + c.code + " | ";
         if (c.line > 0) out += "line " + std::to_string(c.line) + " column " + std::to_string(c.column);
         else out += c.statement.empty() ? "place not known" : "at " + c.statement;
@@ -183,12 +183,12 @@ std::string counterexamplesText(const CounterexampleSet& set) {
     return out;
 }
 
-Json counterexamplesJson(const CounterexampleSet& set) {
+Json counterexamplesJson(const PlanCounterexamples& set) {
     const auto count = [](std::size_t n) { return Json(static_cast<std::uint64_t>(n)); };
     Json j = Json::object();
     j["schema"] = kCounterexamplesSchema;
     Json list = Json::array();
-    for (const Counterexample& c : set.list) {
+    for (const PlanCounterexample& c : set.list) {
         Json o = Json::object();
         o["type"] = c.type;
         o["constraint"] = c.hard ? "hard" : "soft";
