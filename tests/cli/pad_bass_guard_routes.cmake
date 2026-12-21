@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.25)
 # MG-1544 amendment 004, cli.pad_bass_guard_routes: the pad and bass guard on the routes of the command line. An engine that
 # keeps one bass pitch over one chord writes a stuck line. For mgl compile, pipeline and song-from-source: the switch
-# (or the key of the document) stores the setting in the project and names the repair; without it the project does not
-# name the guard and nothing is repaired; a one-note part without the guard is refused.
+# (or the key of the document) stores the setting in the project and names the repair; with the guard switched off the project
+# does not name it and nothing is repaired; a one-note part without the guard is refused. (New songs: pad_bass_guard_new_songs.)
 #   cmake -DEXE=<midigenesis> -DENGINE=<engine id that writes a stuck line> -DWORK=<scratch dir> -P pad_bass_guard_routes.cmake
 foreach(_v EXE ENGINE WORK)
     if(NOT ${_v})
@@ -47,11 +47,11 @@ endmacro()
 # 1. mgl compile, and a later compile over the project that stored the guard.
 set(_plan "${WORK}/stuck.mgl")
 file(WRITE "${_plan}" "MGL 1\nCOMPOSITION \"Guard\"\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION A 8 BARS\nSECTION B 8 BARS\nHARMONY { Dm }\nTRACK Bass { ENGINE ${ENGINE}; ROLE bass; FOLLOW HARMONY }\n")
-run(mgl_plain mgl compile "${_plan}" --seed 5 --out "${WORK}/mgl_plain.mid" --project "${WORK}/mgl_plain.mgproj")
+run(mgl_plain mgl compile "${_plan}" --seed 5 --no-guard-pad-bass --out "${WORK}/mgl_plain.mid" --project "${WORK}/mgl_plain.mgproj")
 expect_plain("1 mgl compile")
 run(mgl_on mgl compile "${_plan}" --seed 5 --guard-pad-bass --out "${WORK}/mgl_on.mid" --project "${WORK}/mgl_on.mgproj")
 expect_guarded("1 mgl compile --guard-pad-bass")
-run(mgl_riff mgl compile "${_plan}" --seed 5 --one-note-riff Bass --out "${WORK}/mgl_riff.mid")
+run(mgl_riff mgl compile "${_plan}" --seed 5 --no-guard-pad-bass --one-note-riff Bass --out "${WORK}/mgl_riff.mid")
 expect_refused("1 mgl compile --one-note-riff without the guard")
 
 # 2. pipeline. A stage checks the roles of its engine, so the stuck line is one of a melody engine sent to the bass.
@@ -77,19 +77,19 @@ foreach(_case pipeline_plain pipeline_switch pipeline_key)
         fail("2 ${_case}: no repair names the engine: ${_text}")
     endif()
 endforeach()
-run(pipeline_riff pipeline "${WORK}/pipeline.json" --one-note-riff Bass)
+run(pipeline_riff pipeline "${WORK}/pipeline.json" --no-guard-pad-bass --one-note-riff Bass)
 expect_refused("2 pipeline --one-note-riff without the guard")
 
 # 3. song-from-source: the engines are the preset's, so only the stored setting is asked for.
 file(WRITE "${WORK}/song.json" "{\"sections\":[{\"label\":\"a\",\"type\":\"verse\",\"bars\":8,\"energy\":0.6,\"roles\":[\"pad\",\"bass\"],\"carries_source\":false,\"transition_in\":\"none\"},{\"label\":\"b\",\"type\":\"chorus\",\"bars\":8,\"energy\":0.8,\"roles\":[\"pad\",\"bass\"],\"carries_source\":true,\"transition_in\":\"none\"}]}")
 file(WRITE "${WORK}/eight.mgl" "MGL 1\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION A 8 BARS\nHARMONY { Dm }\nTRACK Hook { ENGINE contour_arch; ROLE lead }\n")
-run(eight mgl compile "${WORK}/eight.mgl" --seed 5 --out "${WORK}/eight.mid" --project "${WORK}/eight.mgproj")
+run(eight mgl compile "${WORK}/eight.mgl" --seed 5 --no-guard-pad-bass --out "${WORK}/eight.mid" --project "${WORK}/eight.mgproj")
 expect_plain("3 the source")
-run(source_plain song-from-source "${WORK}/eight.mgproj" --plan "${WORK}/song.json" --seed 5 --out "${WORK}/source_plain.mgproj")
+run(source_plain song-from-source "${WORK}/eight.mgproj" --plan "${WORK}/song.json" --seed 5 --no-guard-pad-bass --out "${WORK}/source_plain.mgproj")
 expect_plain("3 song-from-source")
-run(source_on song-from-source "${WORK}/eight.mgproj" --plan "${WORK}/song.json" --seed 5 --guard-pad-bass --out "${WORK}/source_on.mgproj")
+run(source_on song-from-source "${WORK}/eight.mgproj" --plan "${WORK}/song.json" --seed 5 --out "${WORK}/source_on.mgproj")
 if(NOT _rc EQUAL 0 OR NOT _project MATCHES "pad_bass_guard")
-    fail("3 song-from-source --guard-pad-bass: exit ${_rc}, or the guard is not stored: ${_text}")
+    fail("3 song-from-source by default: exit ${_rc}, or the guard is not stored: ${_text}")
 endif()
 
 if(_failures GREATER 0)
