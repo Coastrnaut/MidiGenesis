@@ -62,6 +62,19 @@ ev(attempt-ledger append --run-dir "${R}" --stage S --cell c3 --attempt 1 --stat
 if(rc STREQUAL "0" OR NOT text MATCHES "evidence.attempt_ledger.capture")
     fail("malformed capture: exit ${rc}: ${text}")
 endif()
+# the same counters without the schema id, and a missing file, refuse too
+file(WRITE "${WORK}/noschema.json" "{\"transport_attempts\":0,\"network_objects\":0,\"host_lookups\":0}\n")
+foreach(c IN ITEMS noschema.json missing.json)
+    ev(attempt-ledger append --run-dir "${R}" --stage S --cell c3 --attempt 1 --status ok --network none --egress-capture "${WORK}/${c}" --now "${NOW}")
+    if(NOT rc STREQUAL "7" OR NOT text MATCHES "evidence.attempt_ledger.capture")
+        fail("capture ${c}: exit ${rc}: ${text}")
+    endif()
+endforeach()
+# a capture without the claim is a usage error
+ev(attempt-ledger append --run-dir "${R}" --stage S --cell c3 --attempt 1 --status ok --egress-capture "${WORK}/zero.json" --now "${NOW}")
+if(NOT rc STREQUAL "2")
+    fail("capture without a claim: exit ${rc}: ${text}")
+endif()
 # the operator cannot choose a label
 ev(attempt-ledger append --run-dir "${R}" --stage S --cell c3 --attempt 1 --status ok --network observed_none --now "${NOW}")
 if(NOT rc STREQUAL "2")
@@ -76,7 +89,8 @@ endif()
 # 4: a bare "none" (or an observed claim without a hash) is a damaged ledger.
 set(D "${WORK}/damaged")
 file(MAKE_DIRECTORY "${D}")
-foreach(bad IN ITEMS "\"network\":\"none\"" "\"network\":\"observed_none\"")
+foreach(bad IN ITEMS "\"network\":\"none\"" "\"network\":\"observed_none\"" "\"network\":\"declared_none\",\"capture_sha256\":\"${zsha}\""
+        "\"capture_sha256\":\"${zsha}\"")
     file(WRITE "${D}/attempts-ledger.jsonl"
          "{\"schema\":\"mg.evidence.attempt/1\",\"stage\":\"S\",\"cell\":\"c\",\"attempt\":1,\"status\":\"ok\",\"backend\":\"none\",\"note\":\"\",\"utc\":\"${NOW}\",${bad}}\n")
     ev(attempt-ledger list --run-dir "${D}")

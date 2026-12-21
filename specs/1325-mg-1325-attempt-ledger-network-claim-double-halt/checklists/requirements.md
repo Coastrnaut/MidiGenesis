@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Product-facing names (record field names, test name) are kept on purpose; AC-2..AC-4 are out of scope by a proposed split.
+- Product-facing names (options, record field names, refusal codes, test names) are kept on purpose. Both acceptance criteria are in scope.

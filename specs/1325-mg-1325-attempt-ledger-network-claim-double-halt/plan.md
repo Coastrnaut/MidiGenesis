@@ -11,8 +11,8 @@
 old lines stay byte-identical. The capture (`mg.evidence.egress_capture/1`: whole-number `transport_attempts`,
 `network_objects`, `host_lookups`) is read, checked and hashed; any counter above 0 refuses
 (`evidence.attempt_ledger.egress_observed`), a malformed one refuses (`evidence.attempt_ledger.capture`). The reader
-refuses other network values (damaged). `checkAppend` refuses attempt >= 3 of a cell whose attempts 1 and 2 each have a
-`spend_refusal` (`evidence.attempt_ledger.double_halt`); `list` reports `double_halts` and `double halt: <cell>` lines.
+refuses other network values (damaged). `checkAppend` refuses any attempt above the second halted one of a cell with a
+`spend_refusal` at two different attempts (`evidence.attempt_ledger.double_halt`); `list` reports `double_halts` and `double halt: <cell>` lines.
 Two cmake-script tests on planted ledgers register the backlog test names.
 
 ## Technical Context
@@ -34,7 +34,7 @@ Two cmake-script tests on planted ledgers register the backlog test names.
 
 **Constraints**: append-only; old lines byte-identical; no network
 
-**Scale/Scope**: 2 source files, 2 test scripts, CMake rows, interface index
+**Scale/Scope**: 3 source files, 2 test scripts, CMake rows
 
 ## Constitution Check
 
@@ -44,10 +44,9 @@ Post-design: PASS.
 ## Project Structure
 
 ```text
-tools/evidence/attempt_ledger.h, attempt_ledger.cpp
+tools/evidence/attempt_ledger.h, attempt_ledger.cpp, lane_switch.cpp (event initialisers only)
 tests/evidence/g005/network_claim.cmake, double_halt.cmake
 tests/evidence/CMakeLists.txt
-tests/resources/generated/reference/interfaces/interface-index.json (regenerated)
 ```
 
 **Structure Decision**: extend the existing attempt ledger; the lane switch inherits the rule via `checkAppend`.

@@ -13,6 +13,12 @@ AC-2 (uncached-equivalent booked counter), AC-3 (uncached-equivalent allowance a
 AC-4 (the study logs cache-write tokens per request) are proposed as a split (cycle-time rule 7): each needs its own
 counter design in the budget ledger and the studio window, more than the 3 h budget of this group slot.
 
+**Process record (2026-12-20)**: the first version of spec.md, its clarifications, plan.md, the checklists and tasks.md
+were written directly, not through the Spec Kit skills. The checklists were ticked in bulk, requirements.md from a copy of
+another feature's, and analyze ran after the code was written. The checklists were reviewed item by item later the same
+day. That review found that this spec leaves out what AC-1 asks for: nothing turns caching on and no batch route is
+offered. The feature stays open until that is specified and built.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The stable part of a request is marked for caching (Priority: P1)
