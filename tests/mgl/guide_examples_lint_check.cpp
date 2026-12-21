@@ -190,7 +190,7 @@ MG_TEST_MAIN_ARGS(mgl_guide_examples_lint_check, int argc, char** argv) {
             mgl::TrackStmt pad;
             pad.name = "PLANTED_PAD";
             pad.engine = "pad_voice_led";
-            pad.role = "PAD";
+            pad.role = "pad";  // roles are lowercase in a parsed plan
             pad.registerLow = t.registerLow;
             pad.registerHigh = t.registerHigh;
             pad.sections = t.sections;
