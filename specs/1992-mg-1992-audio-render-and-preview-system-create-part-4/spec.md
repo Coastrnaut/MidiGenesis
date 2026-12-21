@@ -9,6 +9,14 @@
 **Input**: MG-1992 (part 4 of CAP-0421), AC-4: "Tracks sharing a MIDI channel each sound with their own program. Test
 audio.shared_channel_programs [fail: The second track plays the first track's program.]"
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: MG-3544 gave disturbing parts their own channel in the SoundFont render. What is left for this id? → A: The promise itself for both renderers, note by note, in one named test; code changes only where that test finds a gap. The report says which.
+- Q: Is the exported MIDI file part of it? → A: No; only what the product renders as sound.
+- Q: How is the active instrument of a note known in the test? → A: From the instrument last set on the channel where the note starts, recorded by a stand-in synthesizer; for the built-in set, by comparing the mix with the sum of the parts.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every part is heard with its own instrument (Priority: P1)

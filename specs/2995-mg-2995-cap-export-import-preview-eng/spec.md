@@ -10,6 +10,15 @@
 it does not (test must reject)" (source CX012-0037). The acceptance names no test; this spec names
 `midi.import_preview_lead` and `gui.import_preview_lead`.
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Is a lead chosen for the musician at the start? → A: No; the roles stay as read until a part is picked. The rule's suggestion is shown as text.
+- Q: What becomes of parts already read as lead when another is picked? → A: Their role becomes Other, visibly in the list, because the melody measures read the first lead.
+- Q: Does every way to open a MIDI file show the preview? → A: Every way in which a person picks the file in a dialog of the studio. Tests that hand over a path say themselves whether the preview appears.
+- Q: When does the preview come relative to the question about unsaved changes? → A: After it: first whether the present song may go, then the new song's roles.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the roles and pick the melody before the song opens (Priority: P1)

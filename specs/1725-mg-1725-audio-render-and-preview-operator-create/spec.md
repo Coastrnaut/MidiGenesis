@@ -9,6 +9,14 @@
 **Input**: MG-1725 (CAP-0266 AC-1): "render revision audio headless: studio command renders audio of a given revision.
 Test backlog.cap_0266.ac01_render_revision_audio_headless [fail: command always renders the head revision]".
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Is the audio a new command or a format of the export that already picks versions? → A: A format, `studio export --format wav`; version choice, refusals and manifest are then the ones that exist.
+- Q: Can the operator choose a SoundFont here? → A: No; the built-in instrument set only, and the result names it. A SoundFont render needs an approval that belongs to the machine, not to the version.
+- Q: What happens with options of other formats? → A: They are refused as for the other formats that cannot use them; none is ignored.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear an earlier version without the studio window (Priority: P1)
@@ -55,7 +63,8 @@ The operator gets a refusal and no file when the request cannot be met.
 - A version longer than the renderer's time limit is refused with the renderer's own reason and nothing is written.
 - Muted and soloed tracks: the sound follows the version's mute and solo marks, as every render does.
 - Options that belong to other formats (licence, AI mark, song marks, muted-track export and so on) keep their existing
-  refusals; none of them is accepted silently for audio.
+  refusals; none of them is accepted silently for audio, so the
+  operator never believes that a mark is in the WAV.
 
 ## Requirements *(mandatory)*
 
