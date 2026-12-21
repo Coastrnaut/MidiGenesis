@@ -31,7 +31,7 @@
 ## Phase 5: Polish
 
 - [X] T011 Build and run the quickstart regex; run test_studio_backup and the archive and restore core tests (FR-007)
-- [ ] T012 Fail check: with the stop answer ignored in src/workspace/archive_import.cpp the test fails; record it in specs/3814-mg-3814-archive-import-progress-cancel/quickstart.md
+- [X] T012 Fail check: with the stop answer ignored in src/workspace/archive_import.cpp the test fails; record it in specs/3814-mg-3814-archive-import-progress-cancel/quickstart.md
 - [ ] T013 Run `^governance\.(interface_index|r6_test_honesty)$` and the ux checks of `mg_repo_check`; regenerate tests/resources/generated files they name
 
 ## Dependencies
