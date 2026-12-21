@@ -510,7 +510,8 @@ void TestFsdSameCall::repairTurnLocation() {
         }
     }
     QVERIFY(noTransport());
-    // the privacy rule: a track name a person chose is sent under its alias, for the entry's place and for the window's
+    // the privacy rule: the layer every request passes sends a track name a person chose under its alias, in the entry's place
+    // and in the window's
     Composition named;
     named.tracks.resize(1);
     named.tracks[0].name = "Song for Greta";
@@ -520,13 +521,18 @@ void TestFsdSameCall::repairTurnLocation() {
     patch.add = {{"Song for Greta", 200, 0, 480, 90}, {"no_such_track", 60, 0, 480, 90}};
     Json draft = Json::object();
     draft["patch"] = orch::notePatchToJson(patch);
-    const auto lines = orch::formatRepairIssueLines(named, draft, {{"ingest.range", "/patch/add/0/pitch", "m"}, {"ingest.track", "/patch/add/1/track", "m"}},
+    orch::StudyWindow place = *late;
+    place.track = "Song for Greta";
+    const auto told = orch::formatRepairIssueLines(named, draft, {{"ingest.range", "/patch/add/0/pitch", "m"}, {"ingest.track", "/patch/add/1/track", "m"}},
                                                     {0, "Song for Greta", 1, 4});
+    ai::StructuredRequest request;
+    request.turns = {{"user", orch::windowRequestText(place, 1, {"ingest.range", "ingest.track"}, told), {}, {}}};
+    request.songTracks = ai::songTrackAliases(named);
+    const std::string turn = "user: " + ai::sanitizeRequest(request, ai::PrivacyPolicy{}).turns.front().text;
+    QVERIFY2(turn.find("Greta") == std::string::npos, qPrintable(QString::fromStdString(turn)));
+    const auto lines = repairLines(turn);
     QCOMPARE(lines.size(), std::size_t(2));
-    for (const auto& line : lines) {
-        QVERIFY2(line.find("Greta") == std::string::npos, qPrintable(QString::fromStdString(line)));
-        QVERIFY(line.find("track " + ai::SentTrackNames(named).at(0)) != std::string::npos);
-    }
+    for (const auto& line : lines) QVERIFY(line.find("track " + request.songTracks.front().alias) != std::string::npos);
     QCOMPARE(QString::fromStdString(orch::repairIssueTextSha256()), QString(kFrozenRepairTextSha256));
 
     // a wrong value: exit 2, nothing written
