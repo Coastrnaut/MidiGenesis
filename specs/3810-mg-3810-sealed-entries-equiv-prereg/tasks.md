@@ -36,8 +36,8 @@
 ## Phase 6: Polish
 
 - [x] T009 Add the three test rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T010 Build mg_evidence and mg_evidence_poll and the touched test programs; run the three tests, the guard, equiv and prereg tests and the governance checks of the test list
-- [ ] T011 Fail-check each test with its guard call removed and record the results in specs/3810-mg-3810-sealed-entries-equiv-prereg/quickstart.md
+- [x] T010 Build mg_evidence and mg_evidence_poll and the touched test programs; run the three tests, the guard, equiv and prereg tests and the governance checks of the test list
+- [x] T011 Fail-check each test with its guard call removed and record the results in specs/3810-mg-3810-sealed-entries-equiv-prereg/quickstart.md
 
 ## Dependencies and order
 
