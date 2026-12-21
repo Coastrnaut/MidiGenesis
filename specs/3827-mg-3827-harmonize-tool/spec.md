@@ -8,6 +8,17 @@
 
 **Input**: MG-3827, follow-up of MG-1469. AC-1: given a melody and an open session, `melody.harmonize` called with the melody track proposes the same chords and chord track as `midigenesis harmonize`, and changes nothing until the proposal is accepted.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Decided with documented defaults (reversible); no question went to the owner.
+
+- Q: Session songs are written plans. Does the proposal change the plan? → A: No. The chords and the chord track are added to the notes; the plan text stays, and the answer says so. Later changes to the candidate keep the track, but writing the song again from the plan text alone does not bring it.
+- Q: How can the tool and the command never drift apart? → A: Both use one shared rule for the whole step, not only for the choice of chords, and the test compares the tool with the real command.
+- Q: Which locks count? → A: Those of the command, then the check every candidate passes. A locked melody can still be harmonized, because it is not changed.
+- Q: Is a taken track name solved by choosing another name? → A: No. It is refused as in the command, so a second call never adds a second chord track unnoticed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask an assistant for chords under a melody (Priority: P1)
