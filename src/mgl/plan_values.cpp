@@ -235,7 +235,7 @@ private:
     // The length left for a note: from its AT position to the end of the patch region or of the section.
     std::optional<Rational> roomForNote() const {
         const auto here = barsHere();
-        if (!here || !key(at_ - 1, "LENGTH")) return std::nullopt;
+        if (!here || blocks_.empty() || !key(at_ - 1, "LENGTH")) return std::nullopt;
         for (std::size_t i = statement_; i + 2 < at_; ++i) {
             if (!key(i, "AT") || !key(i + 1, "BAR")) continue;
             const int bar = number(i + 2);
@@ -275,7 +275,7 @@ private:
             for (std::size_t i = blocks_.back().open; i < t_.size() && !is(i, TokenKind::RBrace); ++i)
                 if (key(i, "METER") && is(i + 1, TokenKind::Fraction)) limit = fraction(t_[i + 1].text);
         const auto room = roomForNote();
-        std::vector<std::string> out;
+        std::vector<std::pair<Rational, std::string>> out;  // from long to short
         for (const int d : {1, 2, 4, 8, 16, 32}) {
             const struct { const char* suffix; Rational factor; } forms[] = {{".", {3, 2}}, {"", {1}}, {"t", {2, 3}}};
             for (const auto& form : forms) {
@@ -283,10 +283,13 @@ private:
                 if ((length * Rational(4 * ppq_)).den != 1) continue;
                 if (pickup && (*form.suffix == 't' || !(length < limit))) continue;
                 if (room && *room < length) continue;
-                out.push_back("1/" + std::to_string(d) + form.suffix);
+                out.push_back({length, "1/" + std::to_string(d) + form.suffix});
             }
         }
-        return out;
+        std::stable_sort(out.begin(), out.end(), [](const auto& a, const auto& b) { return b.first < a.first; });
+        std::vector<std::string> names;
+        for (auto& [length, name] : out) names.push_back(std::move(name));
+        return names;
     }
 };
 

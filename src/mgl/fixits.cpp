@@ -8,6 +8,8 @@
 
 #include "midigenesis/core/text.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/mgl/lexer.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/semantic.h"
 
 namespace mg::mgl {
@@ -352,6 +354,164 @@ std::optional<Fix> fixChannelConflict(const Diagnostic& d, std::string_view text
     return std::nullopt;
 }
 
+// MG-1412: conflicts of one item with an earlier one. The repair always removes the later item and keeps the first.
+class ItemText {
+public:
+    explicit ItemText(std::string_view text) : text_(text), tokens_(lex(text).tokens) {
+        if (!tokens_.empty() && tokens_.back().kind == TokenKind::EndOfInput) tokens_.pop_back();
+    }
+
+    std::optional<std::size_t> tokenAt(std::size_t offset) const {
+        for (std::size_t i = 0; i < tokens_.size(); ++i)
+            if (tokens_[i].loc.offset == offset) return i;
+        return std::nullopt;
+    }
+    bool is(std::size_t i, const char* word) const {
+        return i < tokens_.size() && (tokens_[i].kind == TokenKind::Keyword || tokens_[i].kind == TokenKind::Identifier) && tokens_[i].text == word;
+    }
+
+    // The '{' of the last `statement` block (TRACK, HARMONY) that starts at or before `offset`.
+    std::optional<std::size_t> blockOf(const char* statement, std::size_t offset) const {
+        std::optional<std::size_t> open;
+        for (std::size_t i = 0; i < tokens_.size() && tokens_[i].loc.offset <= offset; ++i) {
+            if (!is(i, statement)) continue;
+            for (std::size_t j = i + 1; j <= i + 2; ++j)  // the name is optional for HARMONY
+                if (kind(j, TokenKind::LBrace)) open = j;
+        }
+        return open;
+    }
+
+    // The keyword of the n-th (from 0) item `word` directly inside the block opened at token `open`.
+    std::optional<std::size_t> item(std::size_t open, const char* word, std::size_t n) const {
+        int depth = 0;
+        for (std::size_t i = open; i < tokens_.size(); ++i) {
+            if (kind(i, TokenKind::LBrace)) ++depth;
+            if (kind(i, TokenKind::RBrace) && --depth == 0) return std::nullopt;
+            if (depth == 1 && is(i, word) && n-- == 0) return i;
+        }
+        return std::nullopt;
+    }
+
+    // Removes the item that starts at token `first`, with its ';' and with its line when nothing else is on it.
+    Fix removal(std::size_t first, std::string rationale) const {
+        std::size_t last = first;
+        int depth = 0;
+        for (std::size_t i = first + 1; i < tokens_.size(); ++i) {
+            if (depth == 0 && (kind(i, TokenKind::RBrace) || startsItem(i))) break;
+            last = i;
+            if (kind(i, TokenKind::LBrace) || kind(i, TokenKind::LBracket)) ++depth;
+            if (kind(i, TokenKind::RBrace) || kind(i, TokenKind::RBracket)) --depth;
+            if (depth == 0 && kind(i, TokenKind::Semicolon)) break;
+        }
+        std::size_t start = tokens_[first].loc.offset, end = endOf(last);
+        std::size_t before = start, after = end;
+        while (before > 0 && blank(text_[before - 1])) --before;
+        while (after < text_.size() && blank(text_[after])) ++after;
+        const bool lineStarts = before == 0 || text_[before - 1] == '\n';
+        const bool lineEnds = after == text_.size() || text_[after] == '\n';
+        if (lineStarts && lineEnds) {
+            start = before;
+            end = after < text_.size() ? after + 1 : after;
+        } else {
+            end = after;
+        }
+        return textFix(std::move(rationale), start, end, "");
+    }
+
+private:
+    std::string_view text_;
+    std::vector<Token> tokens_;
+
+    static bool blank(char c) { return c == ' ' || c == '\t' || c == '\r'; }
+    bool kind(std::size_t i, TokenKind k) const { return i < tokens_.size() && tokens_[i].kind == k; }
+
+    // ';' is optional between items, so the next item's keyword ends an item too. After AT and KEY_CHANGE the same words
+    // are values (AT BAR 2, KEY_CHANGE FOLLOW).
+    bool startsItem(std::size_t i) const {
+        static const std::set<std::string> words = {
+            "TYPE",   "ENERGY",     "TENSION",  "HARMONY", "VELOCITY", "BAR",      "BARS",       "ENDING", "MOTIF",   "RHYTHM",
+            "DEVELOPMENT", "INTERVALS", "TRANSFORM", "METER", "PICKUP", "ENGINE",  "ROLE",       "FOLLOW", "REGISTER", "THEME",
+            "VARIATION", "PARAM",   "SECTIONS", "CHANNEL", "PROGRAM",  "INSTRUMENT", "DENSITY",  "IN",     "MUTE",    "CC",
+            "ANCHOR", "DRUM_MAP",   "MAX_LEAP", "KEY_CHANGE", "VOICING", "CADENCE", "MODULATE",  "LOCK"};
+        const TokenKind k = tokens_[i].kind;
+        return (k == TokenKind::Keyword || k == TokenKind::Identifier) && words.count(tokens_[i].text) > 0 && !is(i - 1, "AT") && !is(i - 1, "KEY_CHANGE");
+    }
+
+    std::size_t endOf(std::size_t i) const {
+        const Token& t = tokens_[i];
+        const std::size_t limit = i + 1 < tokens_.size() ? tokens_[i + 1].loc.offset : text_.size();
+        switch (t.kind) {
+            case TokenKind::LBrace: case TokenKind::RBrace: case TokenKind::LBracket: case TokenKind::RBracket:
+            case TokenKind::Semicolon: case TokenKind::Comma: case TokenKind::Pipe: case TokenKind::Equals: return t.loc.offset + 1;
+            case TokenKind::DotDot: return t.loc.offset + 2;
+            case TokenKind::String: return std::min(text_.rfind('"', limit - 1) + 1, limit);
+            default: return t.loc.offset + t.text.size();
+        }
+    }
+};
+
+// The number after `/<field>/` of a JSON path ("/tracks/0/overrides/2", "overrides" -> 2).
+std::optional<std::size_t> pathIndex(const std::string& path, const std::string& field) {
+    const auto at = path.find("/" + field + "/");
+    if (at == std::string::npos) return std::nullopt;
+    const std::string rest = path.substr(at + field.size() + 2);
+    if (rest.empty() || !std::isdigit(static_cast<unsigned char>(rest[0]))) return std::nullopt;
+    return static_cast<std::size_t>(std::strtoul(rest.c_str(), nullptr, 10));
+}
+
+// A repair of a conflict is offered only when the plan reads with fewer syntax errors, or with none.
+std::optional<Fix> checked(const Fix& fix, std::string_view text) {
+    const auto errors = [](std::string_view s) {
+        std::size_t n = 0;
+        for (const auto& x : parseText(s).diagnostics) n += x.severity == Severity::Error ? 1 : 0;
+        return n;
+    };
+    const auto repaired = applyFix(text, fix);
+    if (!repaired.ok()) return std::nullopt;
+    const std::size_t after = errors(repaired.value());
+    return after == 0 || after < errors(text) ? std::optional<Fix>(fix) : std::nullopt;
+}
+
+std::optional<Fix> fixDuplicateItem(const Diagnostic& d, std::string_view text) {
+    if (isJsonText(text)) return std::nullopt;
+    const ItemText plan(text);
+    auto at = plan.tokenAt(d.location.offset);
+    if (!at) return std::nullopt;
+    std::string what = d.message.substr(0, d.message.find(' '));  // "KEY may appear only once in a block"
+    if (what == "parameter") {                                    // "parameter 'p' is set twice": the name follows PARAM
+        if (*at == 0 || !plan.is(--*at, "PARAM")) return std::nullopt;
+        what = "PARAM " + quoted(d.message, 0);
+    }
+    return checked(plan.removal(*at, "remove the repeated " + what + " on line " + std::to_string(d.location.line) + " and keep the first one"), text);
+}
+
+std::optional<Fix> fixDuplicateOverride(const Diagnostic& d, std::string_view text) {
+    if (isJsonText(text)) return std::nullopt;
+    const ItemText plan(text);
+    const auto track = plan.blockOf("TRACK", d.location.offset);
+    const auto index = pathIndex(d.path, "overrides");
+    const auto in = track && index ? plan.item(*track, "IN", *index) : std::nullopt;
+    if (!in) return std::nullopt;
+    const auto curve = pathIndex(d.path, "controllers");
+    if (!curve)  // "section 'A' is overridden twice"
+        return checked(plan.removal(*in, "remove the later IN " + quoted(d.message, 0) + " block and keep the first one"), text);
+    const auto cc = plan.item(*in + 2, "CC", *curve);  // IN <section> {
+    if (!cc) return std::nullopt;
+    const std::string number = d.message.substr(0, d.message.find(" is set twice"));  // "controller 11 is set twice in ..."
+    return checked(plan.removal(*cc, "remove the later curve of " + number + " in section " + quoted(d.message, 0) + " and keep the first one"), text);
+}
+
+std::optional<Fix> fixDuplicateModulation(const Diagnostic& d, std::string_view text) {
+    if (isJsonText(text)) return std::nullopt;
+    const ItemText plan(text);
+    const auto harmony = plan.blockOf("HARMONY", d.location.offset);
+    const auto index = pathIndex(d.path, "modulations");
+    const auto at = harmony && index ? plan.item(*harmony, "MODULATE", *index) : std::nullopt;
+    if (!at) return std::nullopt;
+    const std::string bar = d.message.substr(d.message.rfind(' ') + 1);
+    return checked(plan.removal(*at, "remove the later MODULATE at harmony bar " + bar + " and keep the first one"), text);
+}
+
 }  // namespace
 
 const std::vector<std::string>& fixedCodes() {
@@ -360,7 +520,9 @@ const std::vector<std::string>& fixedCodes() {
                                       "mgl.arr.unknown_instrument", "mgl.sem.unknown_reference", "mgl.parse.unclosed_block",
                                       "mgl.sem.param_range",      "mgl.sem.range",              "mgl.arr.channel_conflict",
                                       "mgl.sem.unknown_role",     "mgl.sem.unknown_scale",      "mgl.parse.missing_header",
-                                      "mgl.parse.duplicate_statement", "mgl.parse.bad_enum"};
+                                      "mgl.parse.duplicate_statement", "mgl.parse.bad_enum",
+                                      "mgl.parse.duplicate_item",  "mgl.arr.duplicate_override", "mgl.motif.duplicate_name",  // MG-1412
+                                      "mgl.harm.duplicate_modulation"};
         std::sort(c.begin(), c.end());
         return c;
     }();
@@ -389,7 +551,10 @@ std::optional<Fix> computeFix(const Diagnostic& d, std::string_view text) {
         auto s = nearestName(w, enumWords(d.hint));
         return s ? replaceWord(d, text, w, *s, "allowed value") : std::nullopt;
     }
-    if (c == "mgl.sem.duplicate_name") return fixDuplicateName(d, text);
+    if (c == "mgl.sem.duplicate_name" || c == "mgl.motif.duplicate_name") return fixDuplicateName(d, text);
+    if (c == "mgl.parse.duplicate_item") return fixDuplicateItem(d, text);
+    if (c == "mgl.arr.duplicate_override") return fixDuplicateOverride(d, text);
+    if (c == "mgl.harm.duplicate_modulation") return fixDuplicateModulation(d, text);
     if (c == "mgl.parse.unclosed_block") return fixUnclosed(d, text);
     if (c == "mgl.parse.missing_header") return fixMissingHeader(text);
     if (c == "mgl.parse.duplicate_statement") return fixDuplicateStatement(d, text);

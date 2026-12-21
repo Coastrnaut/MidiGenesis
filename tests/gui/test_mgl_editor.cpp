@@ -92,6 +92,7 @@ private slots:
     void accessibleNamesAndDock();
     void jsonAndCommentOnlyPlans();
     void applyFixAndUndo();  // MG-1397
+    void contextCompletion();  // MG-1412
 };
 
 void TestMglEditor::jsonAndCommentOnlyPlans() {
@@ -454,6 +455,99 @@ void TestMglEditor::applyFixAndUndo() {
         QVERIFY(!p.applyFix(i));
         QCOMPARE(p.planText(), QString::fromUtf8(kPlan));
     }
+}
+
+// MG-1412 (CAP-0112 AC-2): at each marked place the editor offers the plan's own bars, durations, roles and tracks, and
+// every offered value validates there. Planted: a bar after the section's end and a duration longer than the room fail.
+void TestMglEditor::contextCompletion() {
+    // @n marks a place; the plan is valid with any offered value there.
+    const std::string marked =
+        "MGL 1\nPPQ 480\nTEMPO 100\nMETER 4/4\nKEY C_MAJOR\n"
+        "SECTION A 4 BARS { BAR @1 ENERGY 0.5 }\n"
+        "SECTION B 8 BARS { BARS 2..@2 ENERGY 0.4 }\n"
+        "HARMONY main { C | F | G | C ; MODULATE A_MINOR AT BAR @3 }\n"
+        "THEME HOOK { MOTIF C4 D4 E4; RHYTHM 1/4 1/8 @4 }\n"
+        "THEME CALL { PICKUP @5; MOTIF G4 C5; RHYTHM 1/4 1/4 }\n"
+        "TRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY main; REGISTER C2..C3; IN A { ANCHOR C3 AT BAR @6 LENGTH 1/4 } }\n"
+        "TRACK KEYS { ENGINE bass_octave; ROLE @7; FOLLOW HARMONY main; REGISTER C3..C4 }\n"
+        "TEMPO 120 AT BAR @8\n"
+        "PATCH TRACK BASS BARS 2..@9 { NOTE C3 AT BAR 2 BEAT 4 LENGTH @10 }\n";
+    // The plan with `fill` at marker n and a valid default at the others; returns the offset of marker n.
+    const auto place = [&](int n, const std::string& fill, std::string* text) {
+        static const char* defaults[] = {"", "2", "3", "2", "1/8", "1/4", "2", "pad", "2", "3", "1/4"};
+        std::size_t caret = 0;
+        text->clear();
+        for (std::size_t i = 0; i < marked.size(); ++i) {
+            if (marked[i] != '@') {
+                text->push_back(marked[i]);
+                continue;
+            }
+            std::size_t j = i + 1;
+            while (j < marked.size() && std::isdigit(static_cast<unsigned char>(marked[j]))) ++j;
+            const int k = std::stoi(marked.substr(i + 1, j - i - 1));
+            if (k == n) caret = text->size();
+            text->append(k == n ? fill : defaults[k]);
+            i = j - 1;
+        }
+        return caret;
+    };
+    StudioDocument doc;
+    MglEditorPanel p(&doc);
+    const auto offered = [&](int n, std::string* text) {
+        const std::size_t caret = place(n, "", text);
+        p.setPlanText(QString::fromStdString(*text));
+        QTextCursor c = p.textEdit()->textCursor();
+        c.setPosition(static_cast<int>(caret));
+        p.textEdit()->setTextCursor(c);
+        const QStringList items = p.completeAtCursor();
+        p.completer()->popup()->hide();
+        return items;
+    };
+    const auto errorsWith = [&](int n, const QString& value) {
+        std::string t;
+        place(n, value.toStdString(), &t);
+        int errors = 0;
+        for (const auto& d : mgl::checkPlan(t).diagnostics) errors += d.severity == mgl::Severity::Error ? 1 : 0;
+        return errors;
+    };
+    std::string t;
+    QCOMPARE(offered(1, &t), (QStringList{"1", "2", "3", "4"}));  // the bars of section A
+    QCOMPARE(offered(2, &t), (QStringList{"2", "3", "4", "5", "6", "7", "8"}));  // a range in section B ends after its start
+    QCOMPARE(offered(3, &t), (QStringList{"1", "2", "3", "4"}));  // harmony bars
+    const QStringList durations = offered(4, &t);
+    QVERIFY(durations.contains("1/4") && durations.contains("1/8.") && durations.contains("1/16t") && durations.size() == 18);
+    const QStringList pickups = offered(5, &t);
+    QVERIFY(!pickups.contains("1/1") && !pickups.contains("1/8t") && pickups.contains("1/2.") && pickups.contains("1/32"));
+    QCOMPARE(offered(6, &t), (QStringList{"1", "2", "3", "4"}));  // bars of A, counted inside the section
+    const QStringList roles = offered(7, &t);
+    QCOMPARE(roles.first(), QString("bass"));  // the role the plan uses comes first
+    QVERIFY(roles.size() > 5 && roles.contains("pad"));
+    QCOMPARE(offered(8, &t).size(), 11);  // song bars 2..12: bar 1 has TEMPO 100
+    QVERIFY(!offered(8, &t).contains("1"));
+    QCOMPARE(offered(9, &t), (QStringList{"2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"}));
+    QCOMPARE(offered(10, &t), (QStringList{"1/1", "1/2.", "1/2", "1/2t", "1/4.", "1/4", "1/4t", "1/8.", "1/8", "1/8t", "1/16.", "1/16", "1/16t",
+                                           "1/32.", "1/32", "1/32t"}));  // beat 4 of bar 2 up to the end of bar 3
+    int places = 0;
+    for (int n = 1; n <= 10; ++n)
+        for (const QString& v : offered(n, &t)) {
+            QVERIFY2(errorsWith(n, v) == 0, qPrintable(QString("place %1 value %2").arg(n).arg(v)));
+            ++places;
+        }
+    QVERIFY(places > 60);
+    QVERIFY(errorsWith(1, "5") > 0);    // planted: a bar after the end of A is refused, and it is not offered
+    QVERIFY(errorsWith(10, "1/1.") > 0);  // planted: longer than the patch region
+    // a half-typed duration is replaced as a whole; the track names after FOLLOW TRACK are the declared tracks
+    p.setPlanText("MGL 1\nTRACK BASS { ROLE bass }\nTHEME X { MOTIF C4; RHYTHM 1/8 }\nTRACK LEAD { ROLE lead; FOLLOW TRACK  }\n");
+    QTextCursor c = p.textEdit()->textCursor();
+    c.setPosition(static_cast<int>(p.planText().indexOf("RHYTHM 1/8 }\nTRACK") + 10));
+    p.textEdit()->setTextCursor(c);
+    QStringList half = p.completeAtCursor();
+    p.completer()->popup()->hide();
+    QCOMPARE(half, (QStringList{"1/8.", "1/8", "1/8t"}));
+    c.setPosition(static_cast<int>(p.planText().indexOf("TRACK  }") + 6));
+    p.textEdit()->setTextCursor(c);
+    QVERIFY(p.completeAtCursor().contains("BASS"));
+    p.completer()->popup()->hide();
 }
 
 MG_QTEST_MAIN(test_mgl_editor, TestMglEditor)

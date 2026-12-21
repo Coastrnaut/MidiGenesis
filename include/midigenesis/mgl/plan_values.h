@@ -12,7 +12,7 @@ namespace mg::mgl {
 struct PlanValues {
     bool bars = false;               // bar numbers, else durations
     std::size_t from = 0;            // byte offset where the word before the caret starts ("1/8." is one word)
-    std::vector<std::string> items;  // bars ascending; durations from long to short
+    std::vector<std::string> items;  // bars ascending; durations from long to short (1/2. before 1/1t)
 };
 
 // nullopt when neither a bar number nor a duration belongs at `offset`.

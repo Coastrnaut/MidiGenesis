@@ -2094,3 +2094,10 @@ target_link_libraries(infill_controls_check PRIVATE mg_core)
 mg_apply_flags(infill_controls_check)
 add_test(NAME backlog.cap_0162.ac02_infill_honours_controls COMMAND mg_core_tests infill_controls_check)
 set_tests_properties(backlog.cap_0162.ac02_infill_honours_controls PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "infill_controls_check: OK")
+# MG-1412 (CAP-0112 AC-7): a conflict names its token and gives one repair that validates in place; the later place
+# changes, the first stays (seven conflict kinds, seed variants of the four new kinds).
+mg_test_program(mg_core_tests mgl_conflict_repair_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/mgl_conflict_repair_check.cpp")
+target_link_libraries(mgl_conflict_repair_check PRIVATE mg_core)
+mg_apply_flags(mgl_conflict_repair_check)
+add_test(NAME mgl.validate.conflict_repair_validates COMMAND mg_core_tests mgl_conflict_repair_check)
+set_tests_properties(mgl.validate.conflict_repair_validates PROPERTIES PASS_REGULAR_EXPRESSION "mgl_conflict_repair_check: OK" TIMEOUT 300)
