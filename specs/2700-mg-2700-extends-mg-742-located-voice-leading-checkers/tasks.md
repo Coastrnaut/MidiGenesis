@@ -49,4 +49,4 @@ User Stories 1 and 2 make the check useful for real songs; 3 and 4 add rows to t
 
 ## Phase 7: Convergence
 
-- [ ] T012 Name exit 2 `studio.usage.params` for an unknown style in contracts/voice-details.md and docs/cli/README.md, as the command catalogue refuses it before the command runs, per plan: contracts/voice-details.md (contradicts)
+- [x] T012 Name exit 2 `studio.usage.params` for an unknown style in contracts/voice-details.md and docs/cli/README.md, as the command catalogue refuses it before the command runs, per plan: contracts/voice-details.md (contradicts)

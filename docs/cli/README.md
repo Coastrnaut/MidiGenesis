@@ -3146,7 +3146,7 @@ and abstentions, each as count, total, rate and statement ids. A rate without an
 `studio theory check --input SONG --details` adds a view for songs with polyphonic parts: which parts are read as several lines, the findings with those
 lines, one row per pair of parts (shared moments, crossings, mean distance in semitones), and how many leading-tone findings apply in the key at their bar.
 `--style power_chords` lists the parallel fifths and octaves between one part's power chords as intended, apart from the findings.
-Wrong combinations are refused with `studio.usage.details` (exit 2).
+Wrong combinations are refused with `studio.usage.details` (exit 2); an unknown style is refused with `studio.usage.params` (exit 2).
 
 ### The key of a few bars
 
