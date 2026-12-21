@@ -145361,7 +145361,7 @@
       "slug": "mg-2255-song-workspace-musician-present-part-2-of-2-continued-2-of-2",
       "spec_path": "specs/2255-mg-2255-song-workspace-musician-present-part-2-of-2-continued-2-of-2",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact song workspace; class product; drafted by eng. Source CAP-0614; source units: RR06-0003; CX013-0184; CX014-0089; CX014-0154; CX014-0046. Nearest: MG-1076; MG-507; MG-341. Start: owner-start",
-      "acceptance": "AC-1: show revision across reopen: all revisions listed after reopen; restore makes new revision. Test backlog.cap_0614.ac01_show_revision_across_reopen [fail: planted: history-screen where the show revision across reopen step is skipped, so \"all revisions listed after reopen; restore makes new revision\" does not hold] | AC-2: show storage use large history: storage consumers shown; no implied undoable cleanup. Test backlog.cap_0614.ac02_show_storage_use_large_history [fail: planted: history-storage-screen where the show storage use large history step is skipped, so \"storage consumers shown; no implied undoable cleanup\" does not hold] | AC-3: show archive import progress cancel (rule-8 extension of passed MG-547): progress shown; cancel leaves no partial import. Test backlog.cap_0614.ac03_show_archive_import_progress_cancel [fail: planted: portable-archive where the show archive import progress cancel step is skipped, so \"progress shown; cancel leaves no partial import\" does not hold] | AC-4: show history action distinctly (rule-8 extension of passed MG-379): menu and keyboard names differ; previous head restored. Test backlog.cap_0614.ac04_show_history_action_distinctly [fail: planted: revision-history where the show history action distinctly step is skipped, so \"menu and keyboard names differ; previous head restored\" does not hold] | AC-5: show last approved take delta recovery (rule-8 extension of passed MG-498): last approved take and musical delta shown. Test backlog.cap_0614.ac05_show_last_approved_take_delta_recove [fail: planted: recovery-screen where the show last approved take delta recovery step is skipped, so \"last approved take and musical delta shown\" does not hold]",
+      "acceptance": "AC-1: show revision across reopen: all revisions listed after reopen; restore makes new revision. Test backlog.cap_0614.ac01_show_revision_across_reopen [fail: planted: history-screen where the show revision across reopen step is skipped, so \"all revisions listed after reopen; restore makes new revision\" does not hold] (AC-2..AC-5 moved to MG-3813..MG-3816: lead split 2026-12-21)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -197719,9 +197719,121 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3813",
+      "name": "Song workspace: show what uses storage in a large history",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2255"
+      ],
+      "slug": "mg-3813-history-storage-use",
+      "spec_path": "specs/3813-mg-3813-history-storage-use",
+      "scope": "Moved from MG-2255 (CAP-0614)",
+      "acceptance": "AC-1: show storage use large history: storage consumers shown; no implied undoable cleanup. Test backlog.cap_0614.ac02_show_storage_use_large_history [fail: planted: history-storage-screen where the show storage use large history step is skipped, so \"storage consumers shown; no implied undoable cleanup\" does not hold]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T06:41:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-2255; criterion and test name unchanged."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3814",
+      "name": "Song workspace: archive import shows progress and can be cancelled",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2255"
+      ],
+      "slug": "mg-3814-archive-import-progress-cancel",
+      "spec_path": "specs/3814-mg-3814-archive-import-progress-cancel",
+      "scope": "Moved from MG-2255 (CAP-0614)",
+      "acceptance": "AC-1: show archive import progress cancel (rule-8 extension of passed MG-547): progress shown; cancel leaves no partial import. Test backlog.cap_0614.ac03_show_archive_import_progress_cancel [fail: planted: portable-archive where the show archive import progress cancel step is skipped, so \"progress shown; cancel leaves no partial import\" does not hold]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T06:45:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-2255; criterion and test name unchanged."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3815",
+      "name": "Song workspace: undo and history actions have distinct names",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2255"
+      ],
+      "slug": "mg-3815-history-action-names",
+      "spec_path": "specs/3815-mg-3815-history-action-names",
+      "scope": "Moved from MG-2255 (CAP-0614)",
+      "acceptance": "AC-1: show history action distinctly (rule-8 extension of passed MG-379): menu and keyboard names differ; previous head restored. Test backlog.cap_0614.ac04_show_history_action_distinctly [fail: planted: revision-history where the show history action distinctly step is skipped, so \"menu and keyboard names differ; previous head restored\" does not hold]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T06:47:02+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-2255; criterion and test name unchanged."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3816",
+      "name": "Song workspace: recovery shows the last approved take and what changed since",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2255"
+      ],
+      "slug": "mg-3816-recovery-last-approved-take",
+      "spec_path": "specs/3816-mg-3816-recovery-last-approved-take",
+      "scope": "Moved from MG-2255 (CAP-0614)",
+      "acceptance": "AC-1: show last approved take delta recovery (rule-8 extension of passed MG-498): last approved take and musical delta shown. Test backlog.cap_0614.ac05_show_last_approved_take_delta_recove [fail: planted: recovery-screen where the show last approved take delta recovery step is skipped, so \"last approved take and musical delta shown\" does not hold]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T06:48:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-2255; criterion and test name unchanged."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T06:06:58+00:00",
+  "updated_utc": "2026-12-21T06:50:01+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -197949,7 +198061,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2526,
+    "count": 2530,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

@@ -10691,3 +10691,19 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3812 — MGL track sections can state fixed anchor notes for melody generation
 
 **Dependency:** MG-1537. **Spec slug:** mg-3812-mgl-melody-anchor-notes. **Scope:** MG-1537 built melody generation that keeps fixed anchor notes and offers it through the MCP tool melody.constrained. Its spec leaves MGL out. This id adds the anchor notes to an MGL track section; the grammar change is additive and songs without anchors compile to the same notes. **Acceptance:** AC-1: An MGL track section that states anchor notes compiles to a melody that keeps every anchor at its time and pitch, and a song without anchors keeps its hash. An anchor outside the section or the track's range is refused with its line number. Test backlog.cap_0180.mgl_anchor_notes_kept [fail: an anchor is moved, dropped or ignored, a bad anchor is accepted, or a song without anchors changes.].
+
+#### MG-3813 — Song workspace: show what uses storage in a large history
+
+**Dependency:** MG-2255. **Spec slug:** mg-3813-history-storage-use. **Scope:** Moved from MG-2255 (CAP-0614). **Acceptance:** AC-1: show storage use large history: storage consumers shown; no implied undoable cleanup. Test backlog.cap_0614.ac02_show_storage_use_large_history [fail: planted: history-storage-screen where the show storage use large history step is skipped, so "storage consumers shown; no implied undoable cleanup" does not hold].
+
+#### MG-3814 — Song workspace: archive import shows progress and can be cancelled
+
+**Dependency:** MG-2255. **Spec slug:** mg-3814-archive-import-progress-cancel. **Scope:** Moved from MG-2255 (CAP-0614). **Acceptance:** AC-1: show archive import progress cancel (rule-8 extension of passed MG-547): progress shown; cancel leaves no partial import. Test backlog.cap_0614.ac03_show_archive_import_progress_cancel [fail: planted: portable-archive where the show archive import progress cancel step is skipped, so "progress shown; cancel leaves no partial import" does not hold].
+
+#### MG-3815 — Song workspace: undo and history actions have distinct names
+
+**Dependency:** MG-2255. **Spec slug:** mg-3815-history-action-names. **Scope:** Moved from MG-2255 (CAP-0614). **Acceptance:** AC-1: show history action distinctly (rule-8 extension of passed MG-379): menu and keyboard names differ; previous head restored. Test backlog.cap_0614.ac04_show_history_action_distinctly [fail: planted: revision-history where the show history action distinctly step is skipped, so "menu and keyboard names differ; previous head restored" does not hold].
+
+#### MG-3816 — Song workspace: recovery shows the last approved take and what changed since
+
+**Dependency:** MG-2255. **Spec slug:** mg-3816-recovery-last-approved-take. **Scope:** Moved from MG-2255 (CAP-0614). **Acceptance:** AC-1: show last approved take delta recovery (rule-8 extension of passed MG-498): last approved take and musical delta shown. Test backlog.cap_0614.ac05_show_last_approved_take_delta_recove [fail: planted: recovery-screen where the show last approved take delta recovery step is skipped, so "last approved take and musical delta shown" does not hold].
