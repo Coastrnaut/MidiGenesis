@@ -21,6 +21,17 @@ does not say how long the round trip takes in detail or how much that changes fr
 - **Jitter**: how much the round trip changes from note to note.
 - **Stand-in**: known delays in place of a device, used to prove the arithmetic.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: MIDI or sound round trip? → A: MIDI; the program can send and receive it. It records no sound, so the report says that
+  sound devices are not measured (FR-008, Assumptions).
+- Q: Does the bench look for a loopback on its own? → A: No; it opens only the two names the operator gives, because test
+  notes sent to an unknown output could sound on an instrument (FR-006).
+- Q: Does this change the pass-or-fail check of the dialog? → A: No; that check, its words and its limits stay (Background).
+- Q: When is a note lost? → A: When it is not back after 500 ms. It is counted as lost and never sent again (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The operator measures the round trip of a device path (Priority: P1)
