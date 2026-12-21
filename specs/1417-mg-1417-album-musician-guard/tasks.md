@@ -52,7 +52,7 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 
 - [X] T011 Post under "Needs from other lanes" in `docs/lab/macos.md`: the CLI lane wires `links` into `cmdAlbumCheck` (`src/cli/studio/studio_album_export.cpp`), adds `links` as an optional object to its output schema, and adds `cli.studio.album_check_undeclared_links` (tests/cli); the lead adds the test-audit and dispositions rows for `core.album_links_undeclared`
 - [X] T012 Build both macOS trees with warnings as errors (`macos-appleclang`, `macos-appleclang-core`): no errors
-- [ ] T013 Deferred to the owner's final test run: run `core.album_links_undeclared` (and, once the CLI lane lands, `cli.studio.album_check_undeclared_links`); until then the status is "written, not run"
+- [ ] T013 Run `core.album_links_undeclared` and `cli.studio.album_check_undeclared_links` and the fail check, record both in quickstart.md
 
 ## Status (2026-12-12)
 
@@ -82,4 +82,4 @@ MVP is US1 (T001-T009); US2 adds one comparison to the same test. Requests (T011
 
 - [X] T020 `studio album check` reports `links` (album::albumLinksToJson) beside `order` and `palette` in `src/cli/studio/studio_album_export.cpp`; a bible motif that does not resolve gives `links.status` not_applicable with its reason, and the outcome never depends on the links
 - [X] T021 Write the CLI test `cli.studio.album_check_undeclared_links` (mode `links` of `tests/cli/studio/album_export/studio_album_export_check.cpp`, registered in `tests/core/CMakeLists.txt`): the same song on two tracks gives undeclared links naming the pair, equal to the core measurement; written and compiled, not run
-- [ ] T022 Lead (Windows): regenerate the command catalog goldens (`cmake/goldens_update.cmake`) once the `album check` output schema names `links`; the schema text is left unchanged here so no golden moves
+- [X] T022 The `album check` output schema names `links` (`src/cli/studio/studio_album_export.cpp`); command catalog and CLI reference regenerated with `cmake/goldens_update.cmake`, class catalogs

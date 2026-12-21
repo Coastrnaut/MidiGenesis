@@ -2,7 +2,7 @@
 
 **Input**: design documents in `specs/1601-mg-1601-song-import-musician-create-cap-0220-part-2/`
 
-**Tests**: written and compiled, not run; every run is deferred to the final test run.
+**Tests**: requested by the ledger acceptance; the runs are recorded in quickstart.md.
 
 ## Phase 1: User Story 1 (P1)
 
@@ -12,12 +12,13 @@
 
 ## Phase 2: User Story 2 (P2)
 
-- [ ] T004 [US2] Measure the reading of 200,000 notes in the same case (FR-005): the check is written and compiled, the measurement is deferred to the final test run
+- [X] T004 [US2] Measure the reading of 200,000 notes in the same case (FR-005)
 
 ## Phase 3: Checks
 
 - [X] T005 Compile the touched libraries and tests, warnings as errors
-- [ ] T006 Run the tests (run deferred to the final test run)
+- [ ] T006 Run the tests and the fail check, record both in quickstart.md
+- [X] T007 [US1] The events refusal names the number counted and the limit, src/midi/smf.cpp and tests/core_standalone/song_open_check.cpp (FR-001)
 
 ## Dependencies
 
