@@ -20,6 +20,8 @@
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/song_workspace.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 

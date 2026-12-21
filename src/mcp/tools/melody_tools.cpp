@@ -736,7 +736,7 @@ void registerMelodyTools(ToolRegistry& r) {
             "Locked chords, sections and regions keep theirs, the base revision must match, and neither the project nor any file is changed.",
             objectSchema({{"session_id", parse(kSessionIdSchema)}, {"project_id", parse(kProjectIdSchema)}, {"candidate_id", parse(kCandidateIdSchema)},
                           {"base_revision", parse(kRevisionSchema)}, {"melody", laneRefSchema("the melody track")},
-                          {"grammar", parse(R"J({"type":"string","enum":["pop","classical","jazz","trance","ambient","modal"],"description":"style of the chord steps (default pop)"})J")},
+                          {"grammar", enumSchema({"pop", "classical", "jazz", "trance", "ambient", "modal"}, "style of the chord steps (default pop)")},
                           {"split", parse(R"J({"type":"boolean","description":"allow two chords in a bar when one does not fit (default true)"})J")},
                           {"name", stringSchema(1, 64, "name of the new chord track (default Harmony); must be free")}},
                          {"session_id", "project_id", "base_revision", "melody"}),
