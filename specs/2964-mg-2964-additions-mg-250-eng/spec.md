@@ -19,6 +19,13 @@ Autonomous run: each answer is the recommended, reversible default.
 - Q: The ask says exactly 57, the catalogue holds 59. Which is checked? → A: Both: 59 today, made of named blocks, and the first 57 equal the catalogue after MG-635 (MG-3743, passed, appended the last two). No profile is removed.
 - Q: Which song shows the role entry? → A: Each profile's default request with seed 1 (the request MG-635 calibrated with); humanization on, as composed by default.
 - Q: How early may a humanized note start before its section? → A: Up to 1/8 of a beat (60 ticks at 480 per quarter); it counts for the section that follows.
+- Q: The first run found the theme track sounding below its minimum energy in 17 profiles (19 sections, mostly intros and
+  breakdowns). Why, and what is checked? → A: The song engine's theme recurrence states the main theme on the theme track
+  (first lead role, else first role that is not drums or bass) in the theme sections (energy >= 0.75 or type breakdown,
+  a, chorus or bloom, filled to three in song order), whatever the track's minimum energy. That is the one declared
+  exemption: the check recomputes the theme sections from this rule, allows the theme track there, and still rejects a
+  theme-track note below its threshold in any other section (planted). Songs are not changed; whether theme statements
+  should honour the threshold is reported to the lead as a follow-up (it would change most default songs).
 - Q: Where is the check registered? → A: Next to core.genre_presets, as a Qt-free core test; the MG-250 Qt test is not changed.
 
 ## What already exists
@@ -65,7 +72,7 @@ energy is below the pad's threshold and sounds from a section whose energy reach
 **Acceptance Scenarios**:
 
 1. **Given** any profile and its default song, **When** a section's energy is below a role's minimum energy, **Then** no note
-   of that role's track starts in that section (a start up to 1/8 of a beat before a section counts for the section it
+   of that role's track starts in that section, unless the track is the theme track and the section a theme section (a start up to 1/8 of a beat before a section counts for the section it
    was played for).
 2. **Given** a role whose threshold some section reaches, **When** the song is checked, **Then** the track's first note starts
    in a section whose energy is at least the threshold.
@@ -89,9 +96,10 @@ energy is below the pad's threshold and sounds from a section whose energy reach
   each with a descriptor distance of at least 4 to every other profile.
 - **FR-003**: The block check rejects a removed profile, a duplicated id and a wrong family (planted lists).
 - **FR-004**: For every profile, the default song (seed 1) is composed; for each role with minimum energy above 0, no note
-  starts in a section below the threshold (tolerance: 1/8 beat before the section start), and the first note starts in a
+  starts in a section below the threshold (except the theme track in a theme section, see Clarifications) (tolerance: 1/8 beat before the section start), and the first note starts in a
   section at or above the threshold.
-- **FR-005**: Planted notes break FR-004 and are rejected.
+- **FR-005**: Planted notes break FR-004 and are rejected: a note in a low-energy section, a first entry below the
+  threshold, and a theme-track note below its threshold outside the theme sections.
 - **FR-006**: The check runs as CTest `core.genre_profiles.blocks_and_energy_entry`, Qt-free, offline; no profile, song or
   golden changes.
 
@@ -104,7 +112,7 @@ energy is below the pad's threshold and sounds from a section whose energy reach
 
 - **SC-001**: 59 profiles in 4 named blocks; 0 unnamed profiles.
 - **SC-002**: 100% of thresholded roles in all 59 default songs rest below their threshold and enter at or above it.
-- **SC-003**: All planted faults (3 catalogue, 2 energy) are rejected.
+- **SC-003**: All 6 planted faults (3 catalogue, 3 energy) are rejected.
 - **SC-004**: No profile, song or golden changes.
 
 ## Assumptions

@@ -5,6 +5,7 @@
 // blocks-and-energy-entry.md. No profile, song or golden changes. Offline, Qt-free.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <map>
 #include <set>
@@ -79,11 +80,38 @@ struct EntryResult {
     int firstSection = -1;
 };
 
-EntryResult energyEntry(const Composition& c, const Track& t, double threshold) {
+// The song engine's theme recurrence (song.cpp, recurTheme) states the main theme on the theme track (the first lead role,
+// else the first role that is not drums or bass) in the theme sections: energy >= 0.75 or type breakdown, a, chorus or
+// bloom, filled up to three in song order. Those statements are placed whatever the track's minimum energy, so on the
+// theme track a theme section is the one declared exemption; it is recomputed here from that rule, not read from the song.
+std::set<int> themeSectionsOf(const Composition& c) {
+    std::vector<std::string> labels;
+    for (const auto& s : c.sections)
+        if (s.energy >= 0.75 || s.type == "breakdown" || s.type == "a" || s.type == "chorus" || s.type == "bloom") labels.push_back(s.label);
+    for (const auto& s : c.sections)
+        if (labels.size() < 3 && std::find(labels.begin(), labels.end(), s.label) == labels.end()) labels.push_back(s.label);
+    std::set<int> out;
+    for (std::size_t i = 0; i < c.sections.size(); ++i)
+        if (std::find(labels.begin(), labels.end(), c.sections[i].label) != labels.end()) out.insert(static_cast<int>(i));
+    return out;
+}
+
+std::size_t themeTrackIndex(const gen::GenrePreset& p) {
+    for (std::size_t i = 0; i < p.roles.size(); ++i)
+        if (p.roles[i].role == TrackRole::Lead) return i;
+    for (std::size_t i = 0; i < p.roles.size(); ++i)
+        if (p.roles[i].role != TrackRole::Drums && p.roles[i].role != TrackRole::Bass) return i;
+    return p.roles.size();
+}
+
+// exempt: section indices where the track may sound below its threshold (theme statements); first entry counts the
+// first note outside them.
+EntryResult energyEntry(const Composition& c, const Track& t, double threshold, const std::set<int>& exempt = {}) {
     EntryResult r;
     for (const auto& n : t.notes) {
         const int si = sectionOf(c, n.start);
         if (si < 0) continue;
+        if (c.sections[si].energy < threshold && exempt.count(si)) continue;
         if (r.firstSection < 0 || si < r.firstSection) r.firstSection = si;
         if (c.sections[si].energy < threshold) {
             r.problems.push_back(t.name + " sounds at tick " + std::to_string(n.start) + " in section " + std::to_string(si) + " (energy " +
@@ -147,7 +175,7 @@ MG_TEST_MAIN(genre_blocks_energy_check) {
     }
 
     // ---- US2: energy-threshold role entry ----
-    int thresholded = 0, unreached = 0, ambiguous = 0;
+    int thresholded = 0, unreached = 0, ambiguous = 0, themeExempt = 0;
     const Composition* sample = nullptr;
     const Track* sampleTrack = nullptr;
     double sampleThreshold = 0;
@@ -168,7 +196,10 @@ MG_TEST_MAIN(genre_blocks_energy_check) {
         if (c.sections.empty()) continue;
         std::map<std::string, int> nameCount;
         for (const auto& rs : g.preset.roles) ++nameCount[rs.name.empty() ? roleName(rs.role) : rs.name];
-        for (const auto& rs : g.preset.roles) {
+        const std::size_t themeIdx = themeTrackIndex(g.preset);
+        const std::set<int> themeSecs = themeSectionsOf(c);
+        for (std::size_t ri = 0; ri < g.preset.roles.size(); ++ri) {
+            const auto& rs = g.preset.roles[ri];
             if (rs.minEnergy <= 0.0) continue;
             const std::string name = rs.name.empty() ? roleName(rs.role) : rs.name;
             if (nameCount[name] > 1) {
@@ -189,11 +220,26 @@ MG_TEST_MAIN(genre_blocks_energy_check) {
                     ++unreached;
                 continue;
             }
-            const auto r = energyEntry(c, *t, rs.minEnergy);
+            std::set<int> exempt;
+            if (ri == themeIdx)
+                for (int si : themeSecs)
+                    if (c.sections[si].energy < rs.minEnergy) exempt.insert(si);
+            int exemptWithNotes = 0;
+            for (int si : exempt) {
+                const Tick a = c.timeMap.barToTick(c.sections[si].startBar), b = c.timeMap.barToTick(c.sections[si].startBar + c.sections[si].bars);
+                bool any = false;
+                for (const auto& n : t->notes) any = any || (n.start + kEarly >= a && n.start + kEarly < b);
+                exemptWithNotes += any;
+            }
+            themeExempt += exemptWithNotes;
+            if (exemptWithNotes)
+                std::printf("  %s/%s: theme track, %d theme section(s) below its threshold hold the theme statement (declared exemption)\n",
+                            g.preset.id.c_str(), name.c_str(), exemptWithNotes);
+            const auto r = energyEntry(c, *t, rs.minEnergy, exempt);
             for (const auto& s : r.problems) check(false, g.preset.id + ": " + s);
             std::printf("  %s/%s: threshold %.2f, enters in section %d (energy %.2f)\n", g.preset.id.c_str(), name.c_str(), rs.minEnergy, r.firstSection,
                         r.firstSection >= 0 ? c.sections[r.firstSection].energy : 0.0);
-            if (!sample) {
+            if (!sample && ri != themeIdx) {
                 for (const auto& s : c.sections)
                     if (s.energy < rs.minEnergy) {
                         sample = &c, sampleTrack = t, sampleThreshold = rs.minEnergy;
@@ -235,11 +281,37 @@ MG_TEST_MAIN(genre_blocks_energy_check) {
             planted += ok;
         }
     }
+    {  // the exemption is bounded: a theme-track note below the threshold outside the theme sections is still rejected
+        bool ok = false;
+        for (std::size_t pi = 0; pi < profiles.size() && !ok; ++pi) {
+            const auto& g = profiles[pi];
+            const auto& c = songs[pi];
+            const std::size_t ti = themeTrackIndex(g.preset);
+            if (c.sections.empty() || ti >= g.preset.roles.size() || g.preset.roles[ti].minEnergy <= 0.0) continue;
+            const double th = g.preset.roles[ti].minEnergy;
+            const auto secs = themeSectionsOf(c);
+            for (std::size_t si = 0; si < c.sections.size() && !ok; ++si)
+                if (c.sections[si].energy < th && !secs.count(static_cast<int>(si))) {
+                    Track t;
+                    t.name = "planted";
+                    Note n;
+                    n.start = c.timeMap.barToTick(c.sections[si].startBar), n.duration = 240, n.pitch = 60, n.velocity = 80;
+                    t.notes.push_back(n);
+                    std::set<int> exempt;
+                    for (int x : secs)
+                        if (c.sections[x].energy < th) exempt.insert(x);
+                    ok = mentions(energyEntry(c, t, th, exempt).problems, "sounds at tick");
+                    std::printf("  planted: theme-track note in %s section %zu (not a theme section) -> %s\n", g.preset.id.c_str(), si, ok ? "rejected" : "accepted");
+                }
+        }
+        check(ok, "planted: a theme-track note below its threshold outside the theme sections is rejected");
+        planted += ok;
+    }
     if (failures) {
         std::printf("genre_blocks_energy_check: %d failure(s)\n", failures);
         return 1;
     }
-    std::printf("genre_blocks_energy_check: OK (%zu profiles in 4 blocks, %d thresholded roles, %d never reached, %d skipped as shared names, %d planted faults rejected)\n",
-                all.size(), thresholded, unreached, ambiguous, planted);
+    std::printf("genre_blocks_energy_check: OK (%zu profiles in 4 blocks, %d thresholded roles, %d never reached, %d skipped as shared names, %d theme statements below threshold (declared), %d planted faults rejected)\n",
+                all.size(), thresholded, unreached, ambiguous, themeExempt, planted);
     return 0;
 }

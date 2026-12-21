@@ -14,4 +14,10 @@
   section counts for the last section.
 
 ## Implementation notes
-(Filled after the first run.)
+First run: 28 failures, all on the theme track (lead, or guitar in breakbeat) of 17 profiles: the theme recurrence
+(song.cpp, recurTheme over the theme sections) places the theme in intros and breakdowns below the track's minimum energy.
+Decision R4: a declared, bounded exemption recomputed from the song engine's theme-section rule; songs unchanged.
+Final run: 59 profiles in 4 blocks; 70 thresholded roles, 0 never reached, 0 shared names; 19 theme statements below
+threshold (declared); MG-635 minimum descriptor distances pop 5, rock 5, lofi_hiphop 7, rnb 7, trap 6; 6 planted faults
+rejected. Follow-up for the lead: should theme statements honour the threshold (would change most default songs, a new
+id)?
