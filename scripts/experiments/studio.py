@@ -1033,8 +1033,9 @@ class api:
         return client.call("critique list", *words, **given(locals()))
 
     @staticmethod
-    def critique_run(client, *words, branch: str = None, critic: str = None, provider: str = None, revision: str = None,
-                     role: str = None, **host) -> Result:
+    def critique_run(client, *words, branch: str = None, critic: str = None, endpoint: str = None, model: str = None,
+                     provider: str = None, revision: str = None, role: str = None, timeout_s: int = None,
+                     **host) -> Result:
         return client.call("critique run", *words, **given(locals()))
 
     @staticmethod

@@ -42,5 +42,9 @@ private:
 
 // The preview text of a check (shared by the widget and tests).
 QString verbPreviewText(const ai::verbs::VerbCheck& check);
+// MG-3781: what an applied edit changed, kept after Apply while a clause of the request is not met or not checked: the
+// section and bars, the counts per lane and the open clauses. Empty for a verified edit and for a new song. `base` is
+// the song before the edit.
+QString appliedDifferenceText(const ai::verbs::VerbCheck& check, const Composition& base);
 
 }  // namespace mg::gui

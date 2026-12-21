@@ -155,6 +155,10 @@ struct VerbCheck {
     std::vector<std::string> unmet;        // checkable clauses not met
     std::vector<std::string> notChecked;   // clauses the studio cannot check
     std::vector<std::string> affectedRanges;  // global_change: "<occurrence> <lane> bars a-b"
+    // MG-3795, global_change: the part the sentence names ("chorus; bass", "" when it names none) and the affected ranges
+    // outside it. It informs the person; the reply is neither refused nor altered.
+    std::string requestedPart;
+    std::vector<std::string> outsidePart;
     std::vector<std::string> removedListed;   // section_edit: event ids the reply says it removed
     std::vector<std::string> removedEvents;   // section_edit: event ids of the base notes the reply removed
     bool canApply() const { return result.has_value() && diagnostics.empty(); }

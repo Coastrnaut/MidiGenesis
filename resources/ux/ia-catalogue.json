@@ -3126,6 +3126,34 @@
    "reachable_today": true
   },
   {
+   "id": "menu:View/Go",
+   "kind": "menu",
+   "shells": [
+    "studio2"
+   ],
+   "name": "View > Go submenu",
+   "purpose": "Go back and forward through the views of the piano roll.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Menu bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+V, G",
+   "help": "Return to a place you looked at before, or go forward again.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionNew",
    "kind": "action",
    "shells": [
@@ -5058,6 +5086,66 @@
    ],
    "keys": "Shift+F6",
    "help": "Move to the previous panel with the keyboard.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionViewBack",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Previous view",
+   "purpose": "Show the earlier view of the piano roll.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Go > Previous view",
+   "home": {
+    "type": "contextual",
+    "target": "header/global keys"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Go > Previous view"
+   ],
+   "keys": "Alt+Left",
+   "help": "Go back to the track, bars and zoom you looked at before.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionViewForward",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Next view",
+   "purpose": "Show the later view of the piano roll again.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Go > Next view",
+   "home": {
+    "type": "contextual",
+    "target": "header/global keys"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Go > Next view"
+   ],
+   "keys": "Alt+Right",
+   "help": "Go forward again after Previous view.",
    "moved_by": "MG-596",
    "covers": [],
    "reachable_today": true
