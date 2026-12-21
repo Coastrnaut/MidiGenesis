@@ -110,10 +110,11 @@ last, makes each planned version again from its kept inputs, and names the first
   kit of the build that saved it, beside the four values of MG-645. Older versions MUST read "unknown".
 - **FR-002**: A read-only command MUST walk the versions of a branch from the first to its head (through first parents), replay
   each version that has an attached plan with the settings stored in it, and compare the music byte by byte.
-- **FR-003**: Each version MUST have one of the states `reproduced`, `differs`, `failed`, `not_replayable`; the last with a
-  reason (`initial`, `edited`, `no_plan`), and the hash of its kept music.
+- **FR-003**: Each version MUST have one state and the hash of its kept music: `reproduced` (the replay is equal byte by
+  byte), `differs` (it is not), `failed` (the kept plan gives no music any more, with the first message), or
+  `not_replayable` with a reason: `initial` (the empty first version), `edited` (changed after its plan) or `no_plan`.
 - **FR-004**: The first version that is `differs` or `failed` MUST be named with its number, and for `differs` the first
-  differing part and the first differing event (tick and content on both sides).
+  differing part and the first differing event (tick and content on both sides). When one side has ended, its event is null.
 - **FR-005**: For each version the command MUST show author, kind of author, operation, model (or null) and build.
 - **FR-006**: The command MUST list the distinct builds with all values, the names of missing values, and the names of the
   values that differ from the running build.
@@ -154,4 +155,6 @@ last, makes each planned version again from its kept inputs, and names the first
 - A program from before this feature reports the added build data of a version as unknown content in its history check, as
   after earlier additions of this kind; reading music with older programs is not promised.
 - The comparison of replay and stored music uses the export form that `studio reproduce` uses.
+- The build of an audit record is not protected by the audit chain: the chain covers a fixed set of fields. A person who can
+  change the song's files could change it unnoticed.
 - Storage layout versions do not change; other work may be adding one at the same time.

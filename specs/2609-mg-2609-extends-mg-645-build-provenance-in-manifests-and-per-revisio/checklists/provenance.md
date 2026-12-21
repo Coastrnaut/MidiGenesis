@@ -10,35 +10,37 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is every recorded value of a build listed by name? [Completeness, Spec §FR-001, §Key Entities]
-- [ ] CHK002 - Are versions and audit records from before the feature covered? [Completeness, Spec §FR-001, §FR-011]
-- [ ] CHK003 - Is each state of a version, and each reason for not replaying, defined? [Completeness, Spec §FR-003]
-- [ ] CHK004 - Is it stated which settings of a song's making are exported, and what stands for one not recorded? [Completeness, Spec §FR-009]
+- [x] CHK001 - Is every recorded value of a build listed by name? [Completeness, Spec §FR-001, §Key Entities]
+- [x] CHK002 - Are versions and audit records from before the feature covered? [Completeness, Spec §FR-001, §FR-011]
+- [x] CHK003 - Is each state of a version, and each reason for not replaying, defined? [Completeness, Spec §FR-003]
+- [x] CHK004 - Is it stated which settings of a song's making are exported, and what stands for one not recorded? [Completeness, Spec §FR-009]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "first difference" exact down to part and event, also when one side ends early? [Clarity, Spec §FR-004]
-- [ ] CHK006 - Is "missing" told apart from "not used"? [Clarity, Spec §US2-2]
-- [ ] CHK007 - Is the form of the music that is compared defined? [Clarity, Spec §Assumptions]
+- [x] CHK005 - Is "first difference" exact down to part and event, also when one side ends early? [Clarity, Spec §FR-004]
+- [x] CHK006 - Is "missing" told apart from "not used"? [Clarity, Spec §US2-2]
+- [x] CHK007 - Is the form of the music that is compared defined? [Clarity, Spec §Assumptions]
 
 ## Consistency
 
-- [ ] CHK008 - Do the unchanged version output and the added toolchain agree? [Consistency, Spec §FR-008]
-- [ ] CHK009 - Do the storage assumptions agree with existing songs reading as before? [Consistency, Spec §SC-005, §Assumptions]
-- [ ] CHK010 - Is one word used for the set of recorded versions throughout? [Consistency, Spec §Key Entities]
+- [x] CHK008 - Do the unchanged version output and the added toolchain agree? [Consistency, Spec §FR-008]
+- [x] CHK009 - Do the storage assumptions agree with existing songs reading as before? [Consistency, Spec §SC-005, §Assumptions]
+- [x] CHK010 - Is one word used for the set of recorded versions throughout? [Consistency, Spec §Key Entities]
 
 ## Coverage, privacy and limits
 
-- [ ] CHK011 - Are damaged records, plans that no longer compile and long histories addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 - Are an export folder without a list and a list with a changed file both addressed? [Coverage, Spec §FR-010]
-- [ ] CHK013 - Is it stated what a replay does not establish? [Assumption, Spec §FR-007]
-- [ ] CHK014 - Is the content that may never be recorded named? [Security, Spec §FR-012]
-- [ ] CHK015 - Is the limit of the audit build's protection stated? [Gap, Security, Spec §FR-011]
+- [x] CHK011 - Are damaged records, plans that no longer compile and long histories addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 - Are an export folder without a list and a list with a changed file both addressed? [Coverage, Spec §FR-010]
+- [x] CHK013 - Is it stated what a replay does not establish? [Assumption, Spec §FR-007]
+- [x] CHK014 - Is the content that may never be recorded named? [Security, Spec §FR-012]
+- [x] CHK015 - Is the limit of the audit build's protection stated? [Gap, Security, Spec §FR-011]
 
 ## Measurability
 
-- [ ] CHK016 - Can each success criterion be counted in planted cases? [Measurability, Spec §SC-001 to §SC-005]
+- [x] CHK016 - Can each success criterion be counted in planted cases? [Measurability, Spec §SC-001 to §SC-005]
 
 ## Notes
 
 - `/speckit-implement` reads these marks and does not change them.
+- Reviewed 2026-12-21 item by item against the spec. Three failed and were fixed in the spec first: CHK003 (states had names
+  only), CHK005 (a side that ends early) and CHK015 (the limit was only in the contract). The others hold as written.
