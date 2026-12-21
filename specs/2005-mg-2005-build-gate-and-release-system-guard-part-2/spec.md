@@ -11,6 +11,16 @@ Ledger AC-2: the architecture checker detects a forbidden dependency reached thr
 not only one written directly in the source text. Test `governance.architecture_indirect` [fail: a forbidden include
 reached through a helper header passes].
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04), open to the lead's review.
+
+- Q: What happens to headers that come in through an approved include exception? → A: They are followed and printed as notes; the check does not fail for them (FR-005).
+- Q: Is the indirect rule part of the existing check or a separate one? → A: Part of it: `governance.architecture` judges the present repository with it too; `governance.architecture_indirect` runs the planted cases and then the repository (FR-001, FR-007).
+- Q: How many findings does one forbidden include in a helper give when many files use the helper? → A: One per rule, with the shortest chain; the first file in path order wins among equals (FR-002, FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A helper header cannot hide a forbidden include (Priority: P1)
@@ -90,13 +100,14 @@ it. The maintainer must be able to see what the exception really lets in.
   outside that layer and MUST fail when a header forbidden for the layer is reached.
 - **FR-002**: Each indirect finding MUST name the rule, the first file of the layer and its line, the forbidden header,
   and each intermediate file in order, the last with its line. One forbidden include in one intermediate file gives one
-  finding per rule.
+  finding per rule: the shortest chain, and the first file in path order among chains of the same length.
 - **FR-003**: The link rules MUST follow targets through conditional link expressions and through alias names.
 - **FR-004**: The existing direct findings, their text, the allow-lists and the rule file MUST NOT change.
 - **FR-005**: What an approved include exception brings in MUST be printed as notes with the same detail as a finding;
   notes MUST NOT change the result, and a note MUST NOT appear for a header also reached without the exception (that is a finding).
 - **FR-006**: The check MUST end on include cycles and MUST give the same output for the same tree.
-- **FR-007**: The product gate MUST run `governance.architecture_indirect`.
+- **FR-007**: The product gate MUST run `governance.architecture_indirect`, which runs the planted indirect cases and then
+  the check of the present repository.
 
 ### Key Entities
 
