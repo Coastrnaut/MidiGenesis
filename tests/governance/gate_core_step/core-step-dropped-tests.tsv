@@ -413,6 +413,7 @@ build.oracle_warnings	same test, same sources, runs in test-release	yes
 build.parallel_compile	same test, same sources, runs in test-release	yes
 build.qt_free_core_guard	same test, same sources, runs in test-release	yes
 build.real_run_split	same test, same sources, runs in test-release	yes
+build.repro_dispatch_policy	same test, same sources, runs in test-release	yes
 build.repro_manifest	same test, same sources, runs in test-release	yes
 build.sccache_optin	same test, same sources, runs in test-release	yes
 build.shared_cache	same test, same sources, runs in test-release	yes
