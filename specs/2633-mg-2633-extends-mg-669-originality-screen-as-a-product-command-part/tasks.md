@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `kScreenMaxVoiceLocations = 64` to include/midigenesis/analysis/originality_screen.h
+- [X] T001 Add `kScreenMaxVoiceLocations = 64` to include/midigenesis/analysis/originality_screen.h
 
 ## Phase 2: Foundational
 
@@ -14,15 +14,15 @@
 
 **Independent Test**: `ctest -R "^backlog\.r8_360\.ac01$"`.
 
-- [ ] T002 [US1] Voice-line run locator in src/analysis/originality_screen.cpp (anonymous namespace): 6-note interval windows of each reference voice line indexed, song lines extended to the longest exact run; longest per voice pair, earliest song position on ties
-- [ ] T003 [US1] In the all_voice branch of originalityScreenJson (src/analysis/originality_screen.cpp): `voice_locations` {tolerance, entries (ordered by source, notes desc, song track, song voice, reference track, reference voice; at most 64), dropped}; each representation entry gets `located` and, when false, `located_reason`
-- [ ] T004 [US1] New case `inner_voice_locate` in tests/core_standalone/screen_modes_check.cpp: planted pad middle voice located (PAD top2 or the line's label, REF top1, bars), unrelated reference not located, top report has no voice_locations, rerun identical
-- [ ] T005 [US1] Register `backlog.r8_360.ac01` in tests/screen_modes_core.cmake
+- [X] T002 [US1] Voice-line run locator in src/analysis/originality_screen.cpp (anonymous namespace): 6-note interval windows of each reference voice line indexed, song lines extended to the longest exact run; longest per voice pair, earliest song position on ties
+- [X] T003 [US1] In the all_voice branch of originalityScreenJson (src/analysis/originality_screen.cpp): `voice_locations` {tolerance, entries (ordered by source, notes desc, song track, song voice, reference track, reference voice; at most 64), dropped}; each representation entry gets `located` and, when false, `located_reason`
+- [X] T004 [US1] New case `inner_voice_locate` in tests/core_standalone/screen_modes_check.cpp: planted pad middle voice located (PAD top2 or the line's label, REF top1, bars), unrelated reference not located, top report has no voice_locations, rerun identical
+- [X] T005 [US1] Register `backlog.r8_360.ac01` in tests/screen_modes_core.cmake
 
 ## Phase 4: Polish
 
-- [ ] T006 Dropped-list row for backlog.r8_360.ac01 in tests/governance/gate_core_step/core-step-dropped-tests.tsv (outside the core filter)
-- [ ] T007 Build mg_core_tests; run backlog.r8_360.ac01 and core.screen_ (regression of MG-1241..1245)
+- [X] T006 Dropped-list row for backlog.r8_360.ac01 in tests/governance/gate_core_step/core-step-dropped-tests.tsv (outside the core filter)
+- [X] T007 Build mg_core_tests; run backlog.r8_360.ac01 and core.screen_ (regression of MG-1241..1245)
 
 ## Dependencies
 

@@ -35,7 +35,7 @@
 
 - [X] T012 Register `backlog.r8_288.ac01` and `backlog.r8_288.ac02` in tests/performance.cmake (offscreen, TIMEOUT 300) and pass `--growth-edits 20 --growth-step 5` in tests/perf/studio_baseline_smoke.cmake
 - [X] T013 Add the dropped-list rows for the new tests if the core filter drops them (tests/governance/gate_core_step/core-step-dropped-tests.tsv), only when they are registered in the core build (not needed: both tests are registered inside the Qt block of tests/performance.cmake, so the core build never has them)
-- [ ] T014 Build mg_studio_tests and mg_repo_check; run `^backlog\.r8_288\.` and `^perf\.studio_baseline_(smoke|checker|record)$`
+- [X] T014 Build mg_studio_tests and mg_repo_check; run `^backlog\.r8_288\.` and `^perf\.studio_baseline_(smoke|checker|record)$`
 
 ## Dependencies
 
