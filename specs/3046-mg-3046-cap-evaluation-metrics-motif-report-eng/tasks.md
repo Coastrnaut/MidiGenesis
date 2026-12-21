@@ -12,7 +12,7 @@
 
 ## Phase 3: User Story 1 - Returns among look-alikes (P1)
 
-- [ ] T003 [US1] Write the oracle ("exactly one matching hit required" per expected return; "no hit may start in [start, end)" per distractor) and run it on the report of the planted song in tests/core_standalone/theme_search_distractors_check.cpp
+- [ ] T003 [US1] Add `analysis::themeReturns` (whole-theme hits, source excluded) in include/midigenesis/analysis/theme_search.h and src/analysis/theme_search.cpp, and write the oracle over it ("exactly one matching hit required" per expected return; "no hit may start in [start, end)" per distractor) and run it on the report of the planted song in tests/core_standalone/theme_search_distractors_check.cpp
 - [ ] T004 [US1] Require a byte-identical report JSON on a second run in tests/core_standalone/theme_search_distractors_check.cpp
 
 ## Phase 4: User Story 2 - Planted failures rejected (P1)

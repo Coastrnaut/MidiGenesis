@@ -5,13 +5,14 @@
 ## Summary
 
 Add CTest `core.theme_search.returns_and_distractors`: a Qt-free check builds one planted song (theme, three real returns,
-six distractors), runs the unchanged theme search, and applies an oracle that lists missing returns and hits inside
-distractor spans; it must pass on the song and fail on three planted runs. No product code changes.
+six distractors), runs the unchanged theme search, and applies an oracle over the report's returns (new
+`analysis::themeReturns`: whole-theme hits, source excluded) that lists missing returns and returns inside distractor
+spans; it must pass on the song and fail on three planted runs. The detector, the hits and the report JSON are unchanged.
 
 ## Technical Context
 
 **Language/Version**: C++20, CMake
-**Primary Dependencies**: mg_core (`analysis::searchTheme`, `analysis::themeSearchReportJson`)
+**Primary Dependencies**: mg_core (`analysis::searchTheme`, `analysis::themeSearchReportJson`, new `analysis::themeReturns`)
 **Storage**: none (the song is built in the check)
 **Testing**: CTest in tests/generators/CMakeLists.txt beside core.theme_search.transforms_and_roles
 **Target Platform**: Windows x64 of record; Linux and macOS CI
@@ -30,6 +31,7 @@ distractor spans; it must pass on the song and fail on three planted runs. No pr
 ```text
 tests/core_standalone/theme_search_distractors_check.cpp   # theme_search_distractors_check
 tests/generators/CMakeLists.txt                            # registration
+include/midigenesis/analysis/theme_search.h, src/analysis/theme_search.cpp  # themeReturns (addition)
 ```
 
 ## Complexity Tracking

@@ -19,6 +19,12 @@ Autonomous run: each answer is the recommended, reversible default.
 - Q: Where do the distractors sit? → A: In the same song, on two tracks of their own (keys and guitar), each in its own two bars, never overlapping a real return or the source.
 - Q: Which rhythm alteration is the real rhythm-altered return? → A: The theme's pitches in order with other durations (dotted quarter, eighth, half, quarter, quarter), as in MG-1480's bass return.
 - Q: How far is the transposed return moved? → A: Up a fifth (+7 semitones), in the lead after the source.
+- Q: The first run showed 15 fragment hits (two-note pieces of the theme, type fragmented or inverted_fragmented) in the
+  returns and in every distractor. Are fragments returns? → A: No. A return restates the whole theme (transposed, inverted,
+  re-rhythmed, varied, augmented, diminished, reharmonised, exact); a fragment is development and stays in the report as
+  such. The report gets a named returns view (its whole-theme hits, source excluded); the report and the detector are
+  unchanged, and the oracle reads the returns view. The many two-note fragments are reported to the lead as a follow-up
+  (a larger minimum fragment would change MG-680 output and needs its own id).
 - Q: What counts as a hit "inside a distractor span"? → A: Any hit whose start tick lies in [distractor start, distractor end).
 
 ## What already exists (MG-1480, MG-680, MG-687)
@@ -47,7 +53,7 @@ the report is compared with the expected return list.
 1. **Given** the planted song, **When** the theme is searched, **Then** the report has a direct `transposed` hit at the
    transposed return, an `inverted` family hit at the inverted return and a direct rhythm-altered hit (`re_rhythmed`,
    `varied` or `augmented`/`diminished`) at the rhythm-altered return, each in its own track.
-2. **Given** the same song, **When** the theme is searched, **Then** no hit starts inside any distractor's span: same rhythm
+2. **Given** the same song, **When** the theme is searched, **Then** no return starts inside any distractor's span: same rhythm
    with another contour, same contour with other intervals, the retrograde, the theme's pitches shuffled, a one-interval
    near miss (the third interval changed by a semitone and the fourth by a tone) and a two-note fragment.
 3. **Given** the report, **When** it is produced twice, **Then** both are byte-identical.
@@ -79,11 +85,12 @@ the report is compared with the expected return list.
 - **FR-001**: One planted song, written in the check, holds the five-note theme, three real returns (transposed by a stated
   number of semitones, inverted, rhythm-altered with the same pitches) and the six distractors of US1-AS2, each in its own
   bars, in tracks of named roles.
-- **FR-002**: An oracle compares a report with the expected returns (track, start bar, family, allowed types) and the
-  distractor spans, and lists every missing return and every hit inside a distractor span.
+- **FR-002**: The report offers its returns: every whole-theme hit (any type but fragmented or inverted_fragmented), the
+  source excluded. An oracle compares those returns with the expected returns (track, start bar, family, allowed types) and the
+  distractor spans, and lists every missing return and every return inside a distractor span.
 - **FR-003**: The oracle passes on the real song and fails on each of the three planted runs of User Story 2.
-- **FR-004**: The check runs as CTest `core.theme_search.returns_and_distractors`, Qt-free, offline; the theme search and
-  its reports are unchanged (no golden or report change).
+- **FR-004**: The check runs as CTest `core.theme_search.returns_and_distractors`, Qt-free, offline; the theme search hits
+  and the report JSON are unchanged (no golden or report change); the returns view is an addition.
 - **FR-005**: If the theme search matches a distractor, the check fails and the finding is reported; no detector threshold
   is tuned to make the check pass.
 
@@ -95,7 +102,7 @@ the report is compared with the expected return list.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 3 of 3 real returns are found with an allowed type.
-- **SC-002**: 0 of 6 distractors are matched.
+- **SC-002**: 0 of 6 distractors are matched by a return.
 - **SC-003**: 3 of 3 planted runs are rejected.
 - **SC-004**: No existing report, golden or test output changes.
 

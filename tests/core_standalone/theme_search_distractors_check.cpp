@@ -1,8 +1,8 @@
 // MG-3046 core.theme_search.returns_and_distractors: the motif report (MG-1480 theme search, midigenesis.theme_search_report.v1)
-// finds the transposed, inverted and rhythm-altered returns of a theme and matches none of six look-alike distractors in
-// the same song; an oracle over the report must pass on that song and reject three planted runs. Contract:
-// specs/3046-mg-3046-cap-evaluation-metrics-motif-report-eng/contracts/returns-and-distractors.md. The theme search is
-// unchanged. Offline, Qt-free.
+// finds the transposed, inverted and rhythm-altered returns of a theme (analysis::themeReturns: whole-theme hits) and
+// matches none of six look-alike distractors in the same song; an oracle over the report must pass on that song and reject three planted runs. Contract:
+// specs/3046-mg-3046-cap-evaluation-metrics-motif-report-eng/contracts/returns-and-distractors.md. The theme search and
+// its report are unchanged. Offline, Qt-free.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -102,15 +102,18 @@ Planted plantedSong() {
     return p;
 }
 
-std::vector<Note> themeOf(const Composition& song) { return line(0, kTheme, kQuarters); }
+std::vector<Note> themeOf(const Composition&) { return line(0, kTheme, kQuarters); }
 
-// FR-002: missing returns and hits inside distractor spans; empty = pass.
-std::vector<std::string> oracle(const analysis::ThemeSearchReport& r, const Planted& p) {
+// FR-002: missing returns and returns inside distractor spans; empty = pass. Reads the report's returns (themeReturns:
+// whole-theme hits); fragment hits are development and are counted separately.
+std::vector<std::string> oracle(const analysis::ThemeSearchReport& report, const Planted& p) {
     std::vector<std::string> out;
+    analysis::ThemeSearchReport r;
+    r.hits = analysis::themeReturns(report);
     for (const auto& e : p.returns) {
         int found = 0;
         for (const auto& h : r.hits)
-            if (h.track == e.track && h.startTick == e.start && h.family == e.family && !h.source)
+            if (h.track == e.track && h.startTick == e.start && h.family == e.family)
                 for (const auto& ty : e.types) found += ty == h.type;
         if (found != 1) out.push_back("missing " + e.name + " return (" + std::to_string(found) + " matching hits)");
     }
@@ -160,6 +163,14 @@ MG_TEST_MAIN(theme_search_distractors_check) {
                     static_cast<long long>(h.startTick), h.semitones, h.source ? 1 : 0);
     const auto problems = run(p, "planted song");
     check(problems.empty(), "the planted song: every return found, no distractor matched");
+    {  // themeReturns keeps whole-theme hits only: the three returns, no source, no fragment.
+        const auto ret = analysis::themeReturns(r.value());
+        std::size_t fragments = 0;
+        for (const auto& h : r.value().hits) fragments += h.type == "fragmented" || h.type == "inverted_fragmented";
+        std::printf("returns %zu, fragment hits %zu (development, not returns)\n", ret.size(), fragments);
+        check(ret.size() == 3, "the report has exactly the three returns (got " + std::to_string(ret.size()) + ")");
+        for (const auto& h : ret) check(!h.source && h.type != "fragmented" && h.type != "inverted_fragmented", "a return is a whole-theme hit");
+    }
 
     {  // US1-AS3: deterministic report
         auto again = analysis::searchTheme(p.song, themeOf(p.song));

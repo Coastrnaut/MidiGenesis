@@ -15,8 +15,13 @@
   pattern a return keeps.
 
 ## R3 Oracle
-- Decision: a function over the report: for each expected return, a hit in its track starting at its tick with its
+- Decision: a function over the report's returns (themeReturns): for each expected return, a hit in its track starting at its tick with its
   family and an allowed type; for each distractor, no hit starting in its span. Planted runs reuse the same function.
 
 ## Implementation notes
-(Filled after the first run.)
+First run: 19 hits. The three returns are found as direct/transposed (+7), inverted/inverted and direct/re_rhythmed
+(-24). The other 15 hits are fragments of two notes (fragmented, inverted_fragmented) in the returns' tails and in all
+six distractors - the MG-680 minimum fragment is two notes, so almost any line holds one. With the returns view
+(themeReturns) the oracle finds exactly the 3 returns and no distractor; all 3 planted runs are rejected with exactly
+the expected problem. Follow-up for the lead: a minimum fragment size of three notes in the report (changes MG-680
+output, so a new id and, if a CHART metric reads it, a _v2 metric).

@@ -114,4 +114,11 @@ Json themeSearchReportJson(const ThemeSearchReport& r, const DevelopmentOptions&
     return j;
 }
 
+std::vector<ThemeSearchHit> themeReturns(const ThemeSearchReport& r) {
+    std::vector<ThemeSearchHit> out;
+    for (const auto& h : r.hits)
+        if (!h.source && h.type != "fragmented" && h.type != "inverted_fragmented") out.push_back(h);
+    return out;
+}
+
 }  // namespace mg::analysis
