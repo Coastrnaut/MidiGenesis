@@ -55,6 +55,7 @@ public:
         b.layer = layer;
         b.kind = kind;
         b.style = si;
+        if (kind == CmdKind::Rects) b.rects.reserve(expected_);
         dl_.batches.push_back(std::move(b));
         memo_ = Memo{layer, kind, s, firstOfLayer_, dl_.batches.size(), dl_.batches.size() - 1};
         return dl_.batches.back();
@@ -67,10 +68,19 @@ public:
         const std::int64_t x0 = std::max<std::int64_t>(r.x, -kClipGuardPx), y0 = std::max<std::int64_t>(r.y, -kClipGuardPx);
         const std::int64_t x1 = std::min<std::int64_t>(r.x + r.w, w + kClipGuardPx);
         const std::int64_t y1 = std::min<std::int64_t>(r.y + r.h, h + kClipGuardPx);
-        batch(layer, CmdKind::Rects, s).rects.push_back(
-            {std::int32_t(x0), std::int32_t(y0), std::int32_t(x1 - x0), std::int32_t(y1 - y0), noteId});
+        last_ = {std::int32_t(x0), std::int32_t(y0), std::int32_t(x1 - x0), std::int32_t(y1 - y0), noteId};
+        batch(layer, CmdKind::Rects, s).rects.push_back(last_);
         return true;
     }
+    const RectCmd& last() const { return last_; }  // the rectangle that rect() added last
+
+    // MG-3081: adds rectangles that rect() clipped before, in order.
+    void rects(DrawLayer layer, const DrawStyle& s, std::span<const RectCmd> r) {
+        auto& to = batch(layer, CmdKind::Rects, s).rects;
+        to.insert(to.end(), r.begin(), r.end());
+    }
+    // MG-3081: room for this many rectangles in each new batch of rectangles.
+    void expect(std::size_t rectsPerBatch) { expected_ = rectsPerBatch; }
 
     // MG-411: start a new merge run (per track in the note layers) so stacking follows layer order even when two
     // tracks share a style.
@@ -94,6 +104,8 @@ private:
     };
     DrawList& dl_;
     std::size_t firstOfLayer_ = 0;
+    std::size_t expected_ = 0;
+    RectCmd last_{};
     std::optional<Memo> memo_;
 };
 
@@ -169,8 +181,10 @@ DrawList buildDrawListAfter(const DrawList& background, const Scene& scene, cons
     std::sort(sel.begin(), sel.end());
     std::vector<std::pair<PixelRect, StableId>> selRects;
     struct Label { Rgba ink; TextCmd cmd; };
-    struct Edge { StableId track; DrawStyle style; PixelRect r; StableId noteId; };
-    std::vector<Edge> edges;
+    // The ghost outlines, drawn after all ghost fills: runs of notes of one track and style, over the notes' rectangles.
+    struct EdgeRun { StableId track; DrawStyle style; std::size_t first, count; };
+    std::vector<EdgeRun> edges;
+    std::vector<RectCmd> edgeRects;
     std::vector<Label> labels;
     const TickRange ticks = vp.visibleTicks();
     std::vector<std::uint32_t> idx;
@@ -180,7 +194,8 @@ DrawList buildDrawListAfter(const DrawList& background, const Scene& scene, cons
         b.barrier();
         idx.clear();
         t->query(ticks, pitches, idx);
-        if (!active && edges.size() + idx.size() > edges.capacity()) edges.reserve(2 * (edges.size() + idx.size()));  // MG-3081
+        b.expect(idx.size());
+        if (!active && edgeRects.size() + idx.size() > edgeRects.capacity()) edgeRects.reserve(2 * (edgeRects.size() + idx.size()));
         const Rgba base = theme.trackColor ? theme.trackColor(lv.trackId) : theme.text;
         DrawStyle st{base, base, FillPattern::Solid, active ? Outline::None : Outline::Thin};
         if (!active) st.fill.a = effectiveGhostAlpha(theme);
@@ -195,7 +210,12 @@ DrawList buildDrawListAfter(const DrawList& background, const Scene& scene, cons
                 edge.stroke.a = 255;
                 s.outline = Outline::None;
                 if (!b.rect(layer, s, r, n.noteId)) continue;
-                if (edge.outline != Outline::None) edges.push_back({lv.trackId, edge, r, n.noteId});
+                if (edge.outline != Outline::None) {
+                    if (edges.empty() || edges.back().track != lv.trackId || !(edges.back().style == edge))
+                        edges.push_back({lv.trackId, edge, edgeRects.size(), 0});
+                    edgeRects.push_back(b.last());
+                    ++edges.back().count;
+                }
             } else if (!b.rect(layer, s, r, n.noteId)) {
                 continue;
             }
@@ -218,9 +238,11 @@ DrawList buildDrawListAfter(const DrawList& background, const Scene& scene, cons
     for (const auto& e : edges) {
         if (e.track != edgeTrack) b.barrier();
         edgeTrack = e.track;
-        b.rect(DrawLayer::GhostEdge, e.style, e.r, e.noteId);
+        b.expect(e.count);
+        b.rects(DrawLayer::GhostEdge, e.style, std::span<const RectCmd>(edgeRects).subspan(e.first, e.count));
     }
     if (const LayerView* a = order.active ? order.find(order.active) : nullptr) drawLayer(*a, true);
+    b.expect(0);
     const DrawStyle selStyle{{0, 0, 0, 0}, theme.selection, FillPattern::Solid, Outline::Thick};
     for (const auto& [r, id] : selRects) b.rect(DrawLayer::Selection, selStyle, r, id);
     for (auto& l : labels) b.text(DrawLayer::Label, {l.ink, l.ink, FillPattern::Solid, Outline::None}, std::move(l.cmd));

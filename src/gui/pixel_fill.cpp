@@ -9,18 +9,6 @@
 
 namespace mg::gui {
 
-namespace {
-// `ink` over `under`: each channel is ink + under * (255 - alpha of ink) / 255, rounded as Qt's software engine does.
-inline QRgb over(QRgb ink, QRgb under) {
-    const quint32 left = 255u - qAlpha(ink);
-    quint32 rb = (under & 0xff00ffu) * left;
-    rb = ((rb + ((rb >> 8) & 0xff00ffu) + 0x800080u) >> 8) & 0xff00ffu;
-    quint32 ag = ((under >> 8) & 0xff00ffu) * left;
-    ag = (ag + ((ag >> 8) & 0xff00ffu) + 0x800080u) & 0xff00ff00u;
-    return ink + (rb | ag);
-}
-}  // namespace
-
 Ink makeInk(const QBrush& brush) {
     QImage cell(8, 8, QImage::Format_ARGB32_Premultiplied);
     cell.fill(Qt::transparent);
@@ -38,25 +26,6 @@ Ink makeInk(const QBrush& brush) {
 PixelTarget::PixelTarget(QImage& image)
     : bits_(reinterpret_cast<QRgb*>(image.bits())), stride_(image.bytesPerLine() / qsizetype(sizeof(QRgb))), bounds_(image.rect()) {
     Q_ASSERT(image.format() == QImage::Format_RGB32);
-}
-
-void PixelTarget::fill(QRect r, const Ink& ink) {
-    r &= bounds_;
-    if (r.isEmpty()) return;
-    const int x0 = r.left(), x1 = r.right() + 1;
-    for (int y = r.top(); y <= r.bottom(); ++y) {
-        QRgb* line = bits_ + y * stride_;
-        if (ink.uniform) {
-            const QRgb c = ink.cell[0];
-            if (qAlpha(c) == 255) std::fill(line + x0, line + x1, c);
-            else
-                for (int x = x0; x < x1; ++x) line[x] = over(c, line[x]);
-        } else {
-            const QRgb* row = &ink.cell[std::size_t((y & 7) * 8)];
-            for (int x = x0; x < x1; ++x)
-                if (const QRgb c = row[x & 7]) line[x] = over(c, line[x]);
-        }
-    }
 }
 
 void PixelTarget::addBar(const QRect& r) {
