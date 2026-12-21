@@ -19,15 +19,15 @@ code restored all four pass.
 ## Changed lab reports
 
 Reports in tests/fixtures/lab/cycles, written again with `mg_core_tests lab_tool run <brief.json>`. They are records of lab
-runs, not music, MIDI or profile goldens. Every kept row has its former values except rank, front and objectives.
+runs, not music, MIDI or profile goldens. Every kept row has its former values except the rank.
 
 | Cycle | Rows before | Rows now | Other change |
 |---|---|---|---|
 | c01 | 63 | 63 | band warning |
 | c02 | 26 | 21 | band warning |
 | c03 | 40 | 38 | - |
-| c04 | 48 | 30 | shortlist without duplicates |
+| c04 | 48 | 30 | shortlist names -038 in place of -039 (the same notes) |
 | c05 | 60 | 40 | band warning |
 | c06 | 63 | 63 | none, file unchanged |
 | c07 | 26 | 21 | - |
-| c08 | 40 | 38 | shortlist without duplicates |
+| c08 | 40 | 38 | shortlist names -026 in place of -027 (the same notes) |
