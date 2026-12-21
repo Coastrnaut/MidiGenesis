@@ -1502,7 +1502,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(r6_studio_script_kill_census)
     # Chore C31 (2026-12-07): not RUN_SERIAL; every project folder, script and report is under the test's own work dir.
     # MG-1200 (FR-009): four shards of six songs, each its own work dir; the old name runs songs 1-6, _2/_3/_4 run 7-12,
-    # 13-18, 19-24 (map: specs/1200-mg-1200-slowest-default-tier-tests-journal-census-catalog/evidence/test-name-map.md).
+    # 13-18, 19-24, three songs side by side (MG-3821, hence PROCESSORS 3) (map: specs/1200-mg-1200-slowest-default-tier-tests-journal-census-catalog/evidence/test-name-map.md).
     foreach(_kc "|1-6" "_2|7-12" "_3|13-18" "_4|19-24")
         string(REPLACE "|" ";" _kc "${_kc}")
         list(GET _kc 0 _kc_sfx)
@@ -1510,7 +1510,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
         add_test(NAME cli.r6_studio_script_kill_census${_kc_sfx} COMMAND mg_qt_tests r6_studio_script_kill_census
                  "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_kill_census${_kc_sfx}" --songs ${_kc_songs})
         set_tests_properties(cli.r6_studio_script_kill_census${_kc_sfx} PROPERTIES
-            PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK" TIMEOUT 1800 ENVIRONMENT "${_mg_script_env}")
+            PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK" TIMEOUT 1800 PROCESSORS 3 ENVIRONMENT "${_mg_script_env}")
         # Ordering only: the new MG-1200 shards have no cost data yet, so ctest would start them last.
         if(NOT _kc_sfx STREQUAL "")
             set_tests_properties(cli.r6_studio_script_kill_census${_kc_sfx} PROPERTIES COST 70)
