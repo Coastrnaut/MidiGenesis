@@ -48,7 +48,7 @@ std::string resigned(const std::string& text, Edit edit) {
 }
 }  // namespace
 
-MG_TEST_MAIN(album_stage_check) {
+MG_TEST_MAIN_ARGS(album_stage_check, int argc, char** argv) {
     ST_CHECK(argc > 2);
     const std::string dir = argv[1];
     auto json = Json::parse(readFile(dir + "/album.json"));

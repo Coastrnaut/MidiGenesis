@@ -146,7 +146,7 @@ int checkArcAfterCompile(const Songs& s) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(album_motif_rule_check, int argc, char** argv) {
     Songs s;
     if (argc != 3 || !load(argv[2], s)) {
         std::fprintf(stderr, "usage: album_motif_rule_check motifs|arc <tests/fixtures/album>\n");
