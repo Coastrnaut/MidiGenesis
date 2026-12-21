@@ -11,6 +11,16 @@ FluidSynth backend, SHA-256 per-user approval, single-threaded reproducible rend
 evidence report with identical re-render hash; oracle: mock load + re-render SHA equality against a differing render. The
 ledger name also lists: oscillator fallback with a reason; an approval without a licence is refused.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: documented, reversible defaults, not owner approvals.
+
+- Q: Over which bytes is a render fingerprint taken? → A: The interleaved 32-bit float samples in little-endian byte order, written out value by value (the same bytes on every supported platform); the sample rate, channels and frame count are recorded beside it, not hashed into it.
+- Q: Does the report compare the two renders sample by sample when the fingerprints differ? → A: No; it records both fingerprints and frame counts and says "the second render differs from the first" (FR-003). Locating the first differing sample is a later id if wanted.
+- Q: Which planted differing render is used? → A: A test backend that returns the same buffer with one sample changed on its second call, and the stand-in FluidSynth table without a fresh start per synthesizer (its oscillator phase carries over from the first render).
+
 ## Background
 
 MG-098 decided on an optional, user-installed FluidSynth backend; MG-294, MG-514, MG-1347 and MG-3522 built it. Most of
