@@ -4,27 +4,27 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `core.prompt_voicing_text` in tests/core/CMakeLists.txt and tests/resources (core-step list row)
+- [x] T001 Register `core.prompt_voicing_text` in tests/core/CMakeLists.txt and tests/resources (core-step list row)
 
 ## Phase 2: User Story 1 - The AI may use VOICING (P1)
 
 **Goal**: corrected texts and versions 5 to 7. **Independent test**: `core.prompt_voicing_text`, part "corrected".
 
-- [ ] T002 [US1] Write tests/core_standalone/prompt_voicing_text_check.cpp: the newest version of every registered text and the composed versions 5, 6, 7 hold no sentence of the contract's list; the reference names VOICING with its five values; each new text equals its older one but for the VOICING words; a planted old sentence is found; the longest composed text (version 6) stays within 13,600 bytes (FR-006)
-- [ ] T003 [US1] Add the five new texts and their composition to src/orchestration/prompt_kit.cpp and versions 5, 6, 7 to include/midigenesis/orchestration/llm_song_plan.h
-- [ ] T004 [US1] Correct the sentence in src/mgl/examples.cpp and the two hashes with their history in include/midigenesis/mgl/examples.h; regenerate tests/resources/generated/reference/mgl/model-reference.md
-- [ ] T005 [US1] Range 1 to 7 of `--plan-prompt` in src/cli/studio/studio_song.cpp, docs/cli/README.md and the generated CLI reference
+- [x] T002 [US1] Write tests/core_standalone/prompt_voicing_text_check.cpp: the newest version of every registered text and the composed versions 5, 6, 7 hold no sentence of the contract's list; the reference names VOICING with its five values; each new text equals its older one but for the VOICING words; a planted old sentence is found; the longest composed text (version 6) stays within 13,600 bytes (FR-006)
+- [x] T003 [US1] Add the five new texts and their composition to src/orchestration/prompt_kit.cpp and versions 5, 6, 7 to include/midigenesis/orchestration/llm_song_plan.h
+- [x] T004 [US1] Correct the sentence in src/mgl/examples.cpp and the two hashes with their history in include/midigenesis/mgl/examples.h; regenerate tests/resources/generated/reference/mgl/model-reference.md
+- [x] T005 [US1] Range 1 to 7 of `--plan-prompt` in src/cli/studio/studio_song.cpp, docs/cli/README.md and the generated CLI reference
 
 ## Phase 3: User Story 2 - Old requests stay explainable (P1)
 
 **Goal**: older texts unchanged, default 2. **Independent test**: `core.prompt_voicing_text`, part "unchanged".
 
-- [ ] T006 [US2] In tests/core_standalone/prompt_voicing_text_check.cpp compare every text registered before with its recorded hash, and the default version with 2
-- [ ] T007 [US2] Add the new pins to tests/core_standalone/prompt_kit_check.cpp and songwriter_guide_check.cpp (old pins untouched) and the new range to tests/cli/studio/song/plan_prompt_check.cpp
+- [x] T006 [US2] In tests/core_standalone/prompt_voicing_text_check.cpp compare every text registered before with its recorded hash, and the default version with 2
+- [x] T007 [US2] Add the new pins to tests/core_standalone/prompt_kit_check.cpp and songwriter_guide_check.cpp (old pins untouched) and the new range to tests/cli/studio/song/plan_prompt_check.cpp
 
 ## Phase 4: Polish
 
-- [ ] T008 Put the old sentence back in each new text, record the failing test in quickstart.md, restore the code
+- [x] T008 Put the old sentence back in each new text, record the failing test in quickstart.md, restore the code
 - [ ] T009 List every changed text with old and new hash in quickstart.md and run the prompt, language, command line and MCP tests
 
 ## Dependencies

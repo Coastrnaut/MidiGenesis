@@ -135,6 +135,18 @@ int kept(const std::string& fixture) {
     const auto line = partOf(*quiet.composition, "LEAD", 0, 2 * kBar);
     CHECK(keeps(line, {{0, 480, 72}, {kBar + 1440, 480, 81}}) && oneLine(line, 0, 2 * kBar, 55, 103, 3));
     CHECK(line.front().velocity == 111 && line.back().velocity == 96);
+    // Anchors that fill the section, the first longer than a bar: the melody is the anchors.
+    const auto full = play("MGL 1\nSECTION A 2 BARS\nHARMONY main { C | F }\nTRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6;\n"
+                           "  IN A { ANCHOR G4 AT BAR 1 LENGTH 5/4; ANCHOR A4 AT BAR 2 BEAT 2 LENGTH 3/4 } }\n");
+    CHECK(full.ok());
+    const auto whole = partOf(*full.composition, "LEAD", 0, 2 * kBar);
+    CHECK(whole.size() == 2 && keeps(whole, {{0, 2400, 67}, {2400, 1440, 69}}));
+    // An anchor over the change from 4/4 to 3/4 (bars start at 0, 1920 and 3360).
+    const auto metre = play("MGL 1\nMETER 4/4\nMETER 3/4 AT BAR 2\nSECTION A 3 BARS\nHARMONY main { C | F }\nTRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6;\n"
+                            "  IN A { ANCHOR F#5 AT BAR 1 BEAT 4 LENGTH 1/2; ANCHOR G4 AT BAR 3 LENGTH 1/4 } }\n");
+    CHECK(metre.ok());
+    const auto across = partOf(*metre.composition, "LEAD", 0, 4800);
+    CHECK(keeps(across, {{1440, 960, 78}, {3360, 480, 67}}) && oneLine(across, 0, 4800, 60, 84, 7));
     // Text and JSON carry the same anchors.
     const auto parsed = mgl::parseText(plan);
     const auto json = mgl::fromJson(mgl::toJson(*parsed.document));

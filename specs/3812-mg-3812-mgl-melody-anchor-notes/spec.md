@@ -74,7 +74,7 @@ An anchor that cannot be kept is refused. The message names the line of the anch
 - An anchor longer than a bar, or over a change of metre: kept exactly.
 - An anchor whose start or length is no whole number of ticks: refused with its line.
 - A plan in the JSON form has no lines: the refusal names the place in the document.
-- The same section name played more than once: each time keeps the anchors.
+- A second section with the same name is refused as before, so the anchors of a block belong to one place in the song.
 - A locked track or locked notes of an earlier song win, as for every other material; a PATCH for these bars is applied afterwards, as for
   every other material.
 
