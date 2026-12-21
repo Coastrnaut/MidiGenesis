@@ -91,6 +91,7 @@
 #include "semantic_icons.h"
 #include "midigenesis/shell/integration.h"
 #include "midigenesis/shell/theme.h"
+#include "midigenesis/analysis/hook_recurrence.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/opened_song.h"
 #include <QActionGroup>
@@ -944,6 +945,14 @@ void MainWindow::buildMenus() {
         const QString picked = QInputDialog::getItem(this, tr("Tuning"), tr("Tuning of bass and guitars in this song:"), titles, now, false, &ok);
         if (ok) (void)setSongTuning(ids[static_cast<std::size_t>(titles.indexOf(picked))]);
     })->setStatusTip(tr("Choose how low the bass and the guitars of this song may play; no note changes"));
+    // MG-3831: only the person knows where the hook is; without a mark the first recorded theme is taken.
+    auto answer = [this](const Status& st) {
+        if (!st.ok()) statusBar()->showMessage(tr("The hook mark is unchanged: %1").arg(QString::fromStdString(st.error().message)));
+    };
+    act(edit, tr("Mar&k selection as hook"), "actionMarkHook", QKeySequence(), [this, answer] { answer(markSelectionAsHook()); })
+        ->setStatusTip(tr("The selected bars of the selected track become the hook of this song; no note changes"));
+    act(edit, tr("R&emove hook mark"), "actionRemoveHookMark", QKeySequence(), [this, answer] { answer(removeHookMark()); })
+        ->setStatusTip(tr("Forget which bars are the hook of this song; no note changes"));
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
@@ -2040,6 +2049,41 @@ bool MainWindow::setSongTuning(const std::string& id) {
     statusBar()->showMessage(done ? tr("The song now has the tuning: %1.").arg(tuning ? QString::fromStdString(tuning->title) : tr("Standard"))
                                   : tr("The tuning is unchanged: %1").arg(why));
     return done;
+}
+
+Status MainWindow::markSelectionAsHook() {
+    const Tick from = timeline_->selectionStart(), to = timeline_->selectionEnd();
+    if (to <= from) return Status::fail("ui.no_selection", "select a bar range in the timeline first");
+    const StableId track = roll_->track();
+    if (!track) return Status::fail("ui.no_track", "select a track first");
+    const TimeMap& time = doc_->comp().timeMap;
+    const int first = time.tickToBar(from).bar, last = time.tickToBar(to - 1).bar;
+    Status marked = okStatus();
+    QString why;
+    const bool done = doc_->apply(tr("Mark hook"), [&](Composition& song) { return marked = analysis::markHook(song, track, first, last + 1); }, &why);
+    if (!marked.ok()) return marked;
+    if (!done) return Status::fail("ui.unchanged", why.toStdString());
+    const auto hook = analysis::hookRecurrence(doc_->comp()).hook;
+    statusBar()->showMessage(tr("The hook is now bars %1 to %2 of %3. It plays %4 times, in %5 of %6 sections.")
+                                 .arg(first + 1)
+                                 .arg(last + 1)
+                                 .arg(QString::fromStdString(doc_->comp().findTrack(track)->name))
+                                 .arg(hook.places.size())
+                                 .arg(hook.sectionsWithHook)
+                                 .arg(doc_->comp().sections.size()));
+    return okStatus();
+}
+
+Status MainWindow::removeHookMark() {
+    if (!doc_->comp().metadata.contains(analysis::kHookMarkMetadata)) return Status::fail("hook.no_mark", "this song has no hook mark");
+    QString why;
+    const auto clear = [](Composition& song) {
+        analysis::clearHookMark(song);
+        return okStatus();
+    };
+    if (!doc_->apply(tr("Remove hook mark"), clear, &why)) return Status::fail("ui.unchanged", why.toStdString());
+    statusBar()->showMessage(tr("The hook mark is removed."));
+    return okStatus();
 }
 
 Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options) {

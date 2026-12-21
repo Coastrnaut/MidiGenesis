@@ -229,7 +229,7 @@ int declaredHookOnly() {
 
 Result<Composition> throughMidi(const Composition& c) {
     const auto bytes = midi::writeSmf(midi::compositionToSmf(c));
-    auto file = midi::parseSmf(bytes);
+    auto file = midi::readSmf(bytes);
     if (!file.ok()) return Result<Composition>(file.error());
     midi::ImportReport report;
     return midi::smfToComposition(file.value(), report);
