@@ -266,6 +266,7 @@ void addAlbumLinksCommand(Registry& r);  // MG-1234: album links (studio_album_l
 void addAlbumDuplicatesCommand(Registry& r);  // MG-746: album duplicates (studio_album_duplicates.cpp)
 void addAlbumSequenceCommand(Registry& r);  // MG-765: album sequence (studio_album_sequence.cpp)
 void addAlbumCueCommands(Registry& r);  // MG-2204: album cue-sheet, album transition (studio_album_cues.cpp)
+const char* exportManifestSchema();  // MG-2204: the album export manifest schema id (studio_album_export.cpp)
 void addKeysCommands(Registry& r);  // MG-872: keys list|add|remove|caps (studio_keys.cpp)
 void addRoleCommands(Registry& r);  // MG-688: role list|show|run (src/mcp/studio/studio_roles.cpp)
 void addProposalCommands(Registry& r);  // MG-688: proposals list|show|accept|reject (studio_proposals.cpp)

@@ -4,7 +4,7 @@
 // The cue sheet lists every song of the album in album order with its start time, length (latest note end) and the gap
 // after it; the transition preview is the end of song N, the gap and the start of song N+1 as one MIDI file (and with
 // --wav as the built-in sounds). Both read the song versions `studio album export` writes, change nothing in the
-// workspace and write an export manifest (mg.studio.export_manifest/1: no time, no path). Offline: no provider, no
+// workspace and write an export manifest (the schema of `album export`: no time, no path). Offline: no provider, no
 // network, no process launch. Contract: specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi/
 // contracts/studio-album-cues.md. Qt-free.
 #include <algorithm>
@@ -30,8 +30,6 @@ namespace mg::studio {
 namespace fs = std::filesystem;
 
 namespace {
-
-inline constexpr const char* kManifestSchema = "mg.studio.export_manifest/1";
 
 Json schemaOf(const char* text) {
     auto j = Json::parse(text);
@@ -98,7 +96,7 @@ Result<Json> writeAll(Invocation& inv, const fs::path& dir, const std::vector<Ou
         e["sha256"] = sha256Hex(f.bytes);
         list.push(e);
     }
-    manifest["schema"] = kManifestSchema;
+    manifest["schema"] = exportManifestSchema();
     manifest["engine_version"] = std::string(ws::kEngineVersion);
     manifest["files"] = list;
     manifest["reproducible"] = true;
