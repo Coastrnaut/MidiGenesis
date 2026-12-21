@@ -1110,6 +1110,91 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 08:30 EST, macOS: **Batch E `50915a53a5` pre-merge (07:27 note). As posted the build fails on macOS (one Clang error again). With the patch below: core 2014/2017, full 3337/3345; gov/docs/build 313/314. Remaining failures besides the 3 known macOS-local ones: `core.shell_levels` and `docs.panel_reference`, which should fail on every platform (items 6-7). E43/E63 pass now (seal respected).** Findings:
+  1. **Build:** `tests/core_standalone/inspector_findings_check.cpp:338` `for (const Json bad : {...})` is `-Wrange-loop-construct` under `-Werror`. Fix: `const Json&`. Without it most new tests don't build (122 failures in the first run).
+  2. **`core.unspecified_order` (2 unlisted sorts, every platform):** `src/analysis/section_boundaries.cpp:96` (std::tie over all three Pair members: `values`) and `src/midi/tuning_table.cpp:193` (ints: `values`). Rows in the patch.
+  3. **`cli.r8_install_tree_offline` (every platform):** batch E adds 6 lines to `tools/daw/reaper_import_check.lua`, and its pinned sha256 is not updated. The new LF hash `f43b4ae9...a6cd630` goes into `tests/r8/install/install_tree.cmake` and the matching `tests/fixtures/pins-manifest.json` entry (count 4 to 5). In the patch.
+  4. **`build.ci_signal_policy` (every platform):** "R5 macos-ci:core timeout-minutes '80' differs from the recorded 50". Batch E raised the workflow timeout; the patch records 80 in `tests/cmake/ci_signal_policy_test.cmake` with the reason.
+  5. E43/E63 dry runs and the equivalence test pass on this sha.
+  6. **`core.shell_levels` (every platform, not patched):** "missing in simpleItems: dialog:ImportPreviewDialog". MG-2995 adds the dialog to `resources/ux/ia-catalogue.json` as a Simple-level item, but `simpleItems()` in `src/shell/levels.cpp` does not list it. The level is a product decision, so I left it to you.
+  7. **`docs.panel_reference` (every platform, not patched):** `tests/resources/generated/engineering/rounds/round4/panel-reference.md` is stale at line 75 after the catalogue change (`mg_repo_check panel-reference --write`). I didn't regenerate it here, because the generated text should come from the gate platform.
+  Patch (applies to `50915a53a5`):
+```diff
+diff --git a/tests/cmake/ci_signal_policy_test.cmake b/tests/cmake/ci_signal_policy_test.cmake
+--- a/tests/cmake/ci_signal_policy_test.cmake
++++ b/tests/cmake/ci_signal_policy_test.cmake
+@@ -24,7 +24,7 @@ endfunction()
+ # Recorded test job timeouts (FR-008): a change needs a reasoned edit here in the same commit.
+ set(_timeout_windows-ci_test 60)
+ set(_timeout_linux-ci_test 60)
+-set(_timeout_macos-ci_core 50)  # MAC-CI-009: a cold core build (about 27 min) plus the tests (8.5-10.8 min)
++set(_timeout_macos-ci_core 80)  # MAC-CI-009 and batch E: an uncached core build (about 30 min) plus the tests (over 18 min); 50 cut a run off
+ set(_timeout_macos-ci_qt 180)  # MAC-CI-010: a cold build (67 min in run 48872493092) plus about 61 min of tests and the package step
+ # Jobs that must stay blocking and that are test jobs (FR-004), and the only allowed non-blocking job (FR-003).
+ set(_nonblocking_allowed "macos-ci:compile")
+diff --git a/tests/core_standalone/inspector_findings_check.cpp b/tests/core_standalone/inspector_findings_check.cpp
+--- a/tests/core_standalone/inspector_findings_check.cpp
++++ b/tests/core_standalone/inspector_findings_check.cpp
+@@ -335,7 +335,7 @@ int caseSourceTrack() {
+     auto plainBack = compositionFromJson(plain);
+     CHECK(plainBack.ok() && plainBack.value().tracks[0].sourceTrack == -1 && toJson(plainBack.value()).dump() == plain.dump());
+     // A malformed saved value is refused with schema.range.
+-    for (const Json bad : {Json(-1), Json(70000), Json(std::string("2"))}) {
++    for (const Json& bad : {Json(-1), Json(70000), Json(std::string("2"))}) {
+         Json j = saved;
+         j["tracks"].mutArray()[0]["source_track"] = bad;
+         auto r = compositionFromJson(j);
+diff --git a/tests/core_standalone/order_sites.tsv b/tests/core_standalone/order_sites.tsv
+--- a/tests/core_standalone/order_sites.tsv
++++ b/tests/core_standalone/order_sites.tsv
+@@ -87,6 +87,7 @@ src/analysis/reference_guard.cpp	2	values	whole (start, pitch) pairs	std::sort(k
+ src/analysis/reference_guard.cpp	1	values	the hashed block holds pitch, start and duration, all compared	std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
+ src/analysis/reference_guard.cpp	1	not-output	membership test only, never walked	std::unordered_set<std::string> windows;                 // 16-note window keys over every non-drum track
+ src/analysis/rhythm_relationship.cpp	1	total	the note id decides last and is unique in a song	std::sort(list.begin(), list.end(), [](const Note* a, const Note* b) { return a->start != b->start ? a->start < b->start : a->id < b->id; });
++src/analysis/section_boundaries.cpp	1	values	compares every member of the pair	std::sort(pairs.begin(), pairs.end(), [](const Pair& a, const Pair& b) { return std::tie(a.distance, a.section, a.bar) < std::tie(b.distance, b.section, b.bar); });
+ src/analysis/smf_view.cpp	1	values	compares every member of the metre	std::sort(ms.begin(), ms.end());
+ src/analysis/smf_view.cpp	1	values	compares every member of the note	std::sort(v.notes.begin(), v.notes.end());
+ src/analysis/stats/experiment_stats_association.cpp	2	values	names or ids (text)	std::sort(merged.begin(), merged.end());
+@@ -223,6 +224,7 @@ src/mgl/timeline.cpp	1	values	pairs compared by both members	std::sort(tempos.be
+ src/midi/loopback_check.cpp	1	values	whole numbers	std::sort(delays.begin(), delays.end());
+ src/midi/smf_doc.cpp	1	values	compares every member of the event	std::sort(ev.begin(), ev.end(), [](const Ev& x, const Ev& y) { return std::tie(x.tick, x.order, x.data) < std::tie(y.tick, y.order, y.data); });
+ src/midi/smf_doc.cpp	1	values	compares every member of the note	std::sort(out.begin(), out.end());
++src/midi/tuning_table.cpp	1	values	whole numbers	std::sort(channels.begin(), channels.end());
+ src/theory/checkers_harmony.cpp	1	values	names or ids (text)	std::sort(flags.begin(), flags.end());
+ src/theory/checkers_harmony.cpp	1	values	pairs compared by both members	std::sort(iv.begin(), iv.end());
+ src/theory/checkers_harmony.cpp	1	values	pairs compared by both members	std::sort(l.tied.begin(), l.tied.end());
+diff --git a/tests/fixtures/pins-manifest.json b/tests/fixtures/pins-manifest.json
+--- a/tests/fixtures/pins-manifest.json
++++ b/tests/fixtures/pins-manifest.json
+@@ -17341,12 +17341,13 @@
+     {
+       "path": "tests/r8/install/install_tree.cmake",
+       "class": "determinism",
+-      "count": 4,
++      "count": 5,
+       "values": [
+         "2b7681c5fe9d525ab8c4fdaab2f6f8e3d197ae1042db650b11ac04a4d6799b88",
+         "2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb",
+         "2f8d76376028d718cf857a4fef80533aad0f9404d1d5e0417e1a051c33b75679",
+-        "b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a"
++        "b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a",
++        "f43b4ae9854260f9f693c869b40ec497f5bfb6670c9f16b24bcecc03fa6cd630"
+       ],
+       "why": "MG-1020 DAW host scripts moved to tools/daw: SHA-256 (CRLF folded to LF) of the two scripts taken before the move; the moved and installed scripts must keep these bytes, a value never changes in place. MG-1088 appends the digest of reaper_import_check.lua with report schema 2 (a deliberate content change on shared file S10); the move digest stays; MG-3608 (F27) appends the digest of its own change"
+     },
+diff --git a/tests/r8/install/install_tree.cmake b/tests/r8/install/install_tree.cmake
+--- a/tests/r8/install/install_tree.cmake
++++ b/tests/r8/install/install_tree.cmake
+@@ -29,7 +29,8 @@ set(scripts_ok 0)
+ # a later value is appended (never replacing one) only by a feature that changes the script's content on purpose:
+ # MG-1088 (Round 8 F22-1, shared file S10) adds report schema 2 to reaper_import_check.lua.
+ # MG-3608 (F27 kit) changes reaper_import_check.lua (template config, empty-import refusal, script loops).
+-foreach(spec "tools/daw/reaper_import_check.lua=b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a|2b7681c5fe9d525ab8c4fdaab2f6f8e3d197ae1042db650b11ac04a4d6799b88|2f8d76376028d718cf857a4fef80533aad0f9404d1d5e0417e1a051c33b75679"
++# Batch E (Wave 1) adds six lines to reaper_import_check.lua.
++foreach(spec "tools/daw/reaper_import_check.lua=b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a|2b7681c5fe9d525ab8c4fdaab2f6f8e3d197ae1042db650b11ac04a4d6799b88|2f8d76376028d718cf857a4fef80533aad0f9404d1d5e0417e1a051c33b75679|f43b4ae9854260f9f693c869b40ec497f5bfb6670c9f16b24bcecc03fa6cd630"
+              "tools/daw/ableton/MidiGenesisCheck/__init__.py=2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb")
+     string(FIND "${spec}" "=" eq)
+     string(SUBSTRING "${spec}" 0 ${eq} rel)```
 - 2026-12-21 04:47 EST, macOS: **Main `343fd9281c` (04:22 note): my `72a288fd49` run counts. Core 1967/1967, full 3247/3253, only the 3 known macOS-local failures and the 3 sealed E43/E63 tests.** `test_mg1549_preview_audition` on that build (4/4 pass):
   - `idle, no preview: 37 turnarounds, worst gap 22.9 ms, longest work 0.0 ms`
   - `generatorAudition while preparing: 78 turnarounds, worst gap 24.0 ms, longest work 0.0 ms`
