@@ -86,8 +86,9 @@ whole-song MIDI files and as audition MIDI files cut to the shared window, plus 
 
 ### Edge Cases
 
-- Section before the seam locked: the preview is refused (`seam.locked`); a locked track is left unchanged in every take
-  and listed as locked in the report.
+- Section before the seam locked, or a section region lock over the window: the preview is refused (`seam.locked`).
+  A locked track, a track under a notes region lock that reaches into the window, and a locked note are left unchanged
+  in every take; such tracks are listed as locked in the report.
 - A track with no note in the bar before the seam: unchanged in the tension take; the texture take may still add drum
   fill notes to an empty drum bar.
 - A song with fewer than two sections: refused (`seam.no_seam`).
