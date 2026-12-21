@@ -42,7 +42,7 @@ tests/core_standalone/fullsong_records_check.cpp. Builds only through the build 
 ## Phase 6: Polish
 
 - [x] T013 [P] Pins and honesty: add pin rules for any sha256 literal in `t`/`fx` (`tests/fixtures/pins-manifest.json`, regenerate with goldens_update CLASS=pins) and an honesty reason for `mg_qt_tests fsc_records` if `governance.r6_test_honesty` asks
-- [ ] T014 Run the targeted tests through the test pool: `^fullsong[.]`, `^core[.]fullsong_records$`, `^gen[.]`, `test_real_validation`, `^cli[.]`, `^(governance|docs)[.]`; record results in quickstart.md (run deferred to the final test run)
+- [X] T014 Run the targeted tests through the test pool: `^fullsong[.]`, `^core[.]fullsong_records$`, `^gen[.]`, `test_real_validation`, `^cli[.]`, `^(governance|docs)[.]`; record results in quickstart.md (run deferred to the final test run)
 - [ ] T015 Operator step (not an agent step): run `fullsong.fsc_qualify_local` once by hand with `MG1134_LOCAL_QUALIFY=1` when LM Studio is free; keep the log as local evidence; until then the local result is reported as skipped
 
 ## Phase 7: Foundation of the record files (blocks US5-US9)

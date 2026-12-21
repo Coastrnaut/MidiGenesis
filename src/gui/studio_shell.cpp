@@ -1167,6 +1167,9 @@ void StudioShell::consolidateDocks() {
                     openInPlanEditor(d, tr("the AI plan"));
                     selectTab("plan_card");
                 });
+        // MG-3775: on (re)open at generate or approve, the plan card shows the approved plan instead of staying empty.
+        connect(flow, &AiSongFlow::adoptedPlanReady, this,
+                [planCard](const QString& mglText, const QString& source) { (void)planCard->showApprovedPlan(mglText, source); });
         connect(flow, &AiSongFlow::stepChanged, this, [selectTab](composer::AiFlowStep s) {
             if (s == composer::AiFlowStep::Brief) selectTab("brief");
             else if (s == composer::AiFlowStep::Approve) selectTab("session");

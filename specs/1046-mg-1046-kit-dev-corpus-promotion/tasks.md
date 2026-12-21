@@ -64,4 +64,5 @@ MVP: US1 + US2 (AC01, AC02). Then US3 (AC04), US4 (AC05).
 ## Phase 8: Research rulings 2026-12-10 section 21 (a5 item 6b; branch round8/r8-rulings-a5a7)
 
 - [X] T020 FR-004 counting units: `tools/evidence/kit/promote/regress.cpp` reports per diagnostic its `unit` (`note`, `onset`, `artifact`) and per run an `arms` list (`arm`, `count`, `attempts`, `attempts_affected`, `briefs`), never pooled; the exit-5 detector reads every arm
-- [ ] T021 Update the regress mode of `tests/evidence/kit/promote.cmake` (per arm 72 over 24 attempts, all affected; units named; planted unreadable artifact is 1 finding in 1 attempt) and run `evidence.r8_kit_prom_*` and `^(governance|docs)\.` through the test token (the test code is on main since 650d32cdc, read against FR-004 2026-12-12; only the run is open: run deferred to the final test run)
+- [X] T021 Update the regress mode of `tests/evidence/kit/promote.cmake` (per arm 72 over 24 attempts, all affected; units named; planted unreadable artifact is 1 finding in 1 attempt) and run `evidence.r8_kit_prom_*` and `^(governance|docs)\.` through the test token (the test code is on main since 650d32cdc, read against FR-004 2026-12-12; only the run is open: run deferred to the final test run)
+- T021 run (2026-12-20, slot-7, through the test token): `evidence.r8_kit_prom_*` 5/5 pass (corpus, determinism, regress, record, drift).

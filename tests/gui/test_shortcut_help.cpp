@@ -94,7 +94,7 @@ void TestShortcutHelp::rollRowsMatchKeyboardDoc() {
     for (const auto& r : fixedKeyRows())
         if (r.section == QStringLiteral("Piano roll")) rows.append({r.command, r.keys});
     QCOMPARE(rows, doc);
-    QCOMPARE(rows.size(), 24);
+    QCOMPARE(rows.size(), 28);
 }
 
 void TestShortcutHelp::searchFilters() {

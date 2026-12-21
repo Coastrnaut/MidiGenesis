@@ -172,20 +172,39 @@ std::string ResolvedStrategy::text() const {
 
 bool isEngineSentinel(const std::string& engine) { return engine == "import" || engine == "pipeline"; }
 
+namespace {
+std::string roleDefaultStrategy(TrackRole r) { return r == TrackRole::Drums ? "drums_rock" : r == TrackRole::Bass ? "bass_root_fifth" : "contour_arch"; }
+
+// MG-1059 amendment 001 (RR22-0002): a strategy refusal offers choices: the role default, then at most five enabled
+// strategies of the registry that declare the track's role, in id order. Message text only; the codes are unchanged.
+std::string strategyChoices(const Track& t, const gen::GeneratorRegistry& reg) {
+    const std::string def = roleDefaultStrategy(t.role);
+    std::vector<std::string> ids;
+    for (const auto& info : reg.list())
+        if (info.id != def && std::find(info.roles.begin(), info.roles.end(), t.role) != info.roles.end()) ids.push_back(info.id);
+    std::sort(ids.begin(), ids.end());
+    std::string out = "; choices for " + roleName(t.role) + ": " + def + " (role default)";
+    for (std::size_t i = 0; i < ids.size() && i < 5; ++i) out += ", " + ids[i];
+    return out;
+}
+}  // namespace
+
 Result<ResolvedStrategy> resolveStoredStrategy(const Track& t, const std::string& explicitStrategy,
                                                const gen::GeneratorRegistry& reg) {
     using R = Result<ResolvedStrategy>;
     if (!explicitStrategy.empty()) {
-        if (!reg.contains(explicitStrategy)) return R::fail("regen.unknown_strategy", "unknown strategy '" + explicitStrategy + "'");
+        if (!reg.contains(explicitStrategy))
+            return R::fail("regen.unknown_strategy", "unknown strategy '" + explicitStrategy + "'" + strategyChoices(t, reg));
         return ResolvedStrategy{explicitStrategy, StrategyOrigin::Explicit};
     }
     if (!t.engine.empty() && !isEngineSentinel(t.engine)) {
         if (!reg.contains(t.engine))
             return R::fail("regen.unknown_stored_strategy", "track '" + t.name + "' records engine '" + t.engine +
-                                                                "', which this build does not know; choose a strategy explicitly");
+                                                                "', which this build does not know; choose a strategy explicitly" +
+                                                                strategyChoices(t, reg));
         return ResolvedStrategy{t.engine, StrategyOrigin::Recorded};
     }
-    std::string role = t.role == TrackRole::Drums ? "drums_rock" : t.role == TrackRole::Bass ? "bass_root_fifth" : "contour_arch";
+    std::string role = roleDefaultStrategy(t.role);
     // MG-1059 FR-009a: the role-default table (Drums -> drums_rock, Bass -> bass_root_fifth, every other role ->
     // contour_arch) is named in the spec; an engine sentinel is reported as the track origin.
     return ResolvedStrategy{role, StrategyOrigin::RoleDefault, t.engine};
@@ -575,6 +594,10 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         StableId id = tracks[k];
         Track& t = *next.findTrack(id);
         RegenTrackReport entry{id, t.name};
+        // Amendment 001 (CX014-0085): notes that start before the scope and still sound inside it are kept unchanged; list them.
+        for (const auto& n : t.notes)
+            if (n.start < a && n.end() > a) entry.crossingKept.push_back(n.id);
+        std::sort(entry.crossingKept.begin(), entry.crossingKept.end());
         const int removedBefore = rep.notesRemoved, addedBefore = rep.notesAdded, leftOutBefore = rep.leftOutProtected;
         const std::string& strategy = rep.strategies[k].second.id;
         const auto& inst = theory::roleRangeInSong(c, t.role, t.program);  // MG-3538: low parts stay low

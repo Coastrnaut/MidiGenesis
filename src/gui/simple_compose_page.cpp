@@ -220,6 +220,16 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
         if (auto* a = w_->findChild<QAction*>(QStringLiteral("actionCompose"))) a->trigger();
     });
     connect(w_->jobs(), &JobManager::jobFinished, this, [this](int id, const QString& st) { jobFinished(id, st); });
+    // MG-1684: a song emptied after it was created takes back Listen, Open in Edit and Export MIDI (they need notes).
+    connect(w_->document(), &StudioDocument::changed, this, [this] {
+        bool anyNotes = false;
+        for (const auto& t : w_->document()->comp().tracks)
+            if (!t.notes.empty()) {
+                anyNotes = true;
+                break;
+            }
+        if (!anyNotes) flow_.songEmptied();
+    });
     connect(w_->document(), &StudioDocument::changed, this, [this] { refresh(); });
     connect(w_->document(), &StudioDocument::saveStateChanged, this, [this] { refresh(); });  // MG-397: committed state
     FocusNavigator::normalizeTabKeys(this);

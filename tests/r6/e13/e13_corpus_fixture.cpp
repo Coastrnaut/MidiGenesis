@@ -185,6 +185,7 @@ Root::Root(const Tools& tools, const fs::path& tmp, const std::map<std::string, 
     r6t::writeFile(root_ / kExperiments, head + row + "\n\n" + body + "\n");
     const auto copy = [&](const std::string& rel) { r6t::writeFile(root_ / r6t::u8path(rel), r6t::readFile(tools_.repo / r6t::u8path(rel))); };
     copy("docs/lab/engineering/rounds/round6/claim-table-rules.md");
+    copy("docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json");  // MG-2084: the guard fails closed without it
     copy("tests/fixtures/r6/manifest.json");
     for (const auto& rel : r6t::filesUnder(tools_.repo / "scripts/experiments/e13")) {
         if (rel.size() > 3 && rel.compare(rel.size() - 3, 3, ".py") == 0 && rel.find('/') == std::string::npos) {

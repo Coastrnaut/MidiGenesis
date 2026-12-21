@@ -468,6 +468,25 @@ std::optional<gen::ComposeRequest> StudioDocument::composeRequest() const {
     return exporter::requestFromJson(j.value());
 }
 
+bool StudioDocument::undoScoped(const roll::UndoScope& scope, QString* message) {
+    if (ws_)
+        return fail(QStringLiteral("doc.ws.scoped_undo_unsupported"),
+                    tr("Undo in a track or passage is not available for a shared workspace song yet; use Undo."), message);
+    for (std::size_t k = history_.cursor(); k >= 1; --k) {
+        const Composition* before = history_.stateAt(k - 1);
+        const Composition* after = history_.stateAt(k);
+        if (!before || !after || !roll::touchesScope(*before, *after, scope)) continue;
+        auto r = roll::scopedUndo(*before, *after, comp_, scope, history_.labelAt(k));
+        if (!r) return fail(qs(r.error().code), qs(r.error().message), message);
+        const QString label = QString::fromStdString(r.value().label);
+        const Composition song = r.value().song;
+        if (!apply(label, [&](Composition& c) { c = song; return okStatus(); }, message)) return false;
+        if (message) *message = label;
+        return true;
+    }
+    return fail(QStringLiteral("pianoroll.undo_nothing_in_scope"), tr("No earlier change touched that track or passage."), message);
+}
+
 void StudioDocument::undo() {
     if (ws_) {
         if (!flushPending(nullptr)) return;

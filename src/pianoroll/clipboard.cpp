@@ -117,6 +117,45 @@ Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, i
     return e;
 }
 
+std::string_view pasteModeName(PasteMode mode) {
+    switch (mode) {
+        case PasteMode::Merge: return "merge";
+        case PasteMode::Replace: return "replace";
+        case PasteMode::Insert: return "insert";
+    }
+    return "merge";
+}
+
+PasteMode nextPasteMode(PasteMode mode) {
+    switch (mode) {
+        case PasteMode::Merge: return PasteMode::Replace;
+        case PasteMode::Replace: return PasteMode::Insert;
+        case PasteMode::Insert: return PasteMode::Merge;
+    }
+    return PasteMode::Merge;
+}
+
+Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, int bar, const TrackMapping& mapping,
+                           const EditScope& scope, PasteMode mode) {
+    auto merged = pasteEdit(song, clip, bar, mapping, scope);
+    if (!merged.ok() || mode == PasteMode::Merge) return merged;
+    NoteEdit e = std::move(merged).take();
+    const Tick begin = song.timeMap.barToTick(bar);
+    const Tick end = song.timeMap.barToTick(bar + (clip.lastBar - clip.firstBar + 1));
+    std::set<StableId> targets;
+    for (const auto& c : e.creations) targets.insert(c.trackId);
+    e.kind = mode == PasteMode::Replace ? EditKind::PasteReplace : EditKind::PasteInsert;
+    if (mode == PasteMode::Insert) e.deltaTick = end - begin;
+    for (const auto& tr : song.tracks) {
+        if (!targets.count(tr.id)) continue;
+        for (const auto& n : tr.notes) {
+            const bool take = mode == PasteMode::Replace ? (n.start >= begin && n.start < end) : n.start >= begin;
+            if (take) e.targets.push_back({n.id, tr.id});
+        }
+    }
+    return e;
+}
+
 Result<NoteEdit> duplicateEdit(const Composition& song, const std::vector<NoteTarget>& selection, const EditScope& scope) {
     auto clip = copyNotes(song, selection);
     if (!clip.ok()) return clip.error();

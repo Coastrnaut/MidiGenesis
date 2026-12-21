@@ -128,6 +128,8 @@ public:
     GestureResult selectIds(const Scene& scene, const std::vector<StableId>& ids, SelectMode mode,
                             IdSelection* report = nullptr);
     StableId cursor() const { return cursor_; }
+    // MG-1565: puts the note cursor on `noteId` when it is shown and in the scope (selection unchanged); None otherwise.
+    GestureResult focusNote(const Scene& scene, StableId noteId);
 
     // MG-1560: the time range, set by Alt and dragging over empty space. extendTimeRange moves its end by `steps` grid
     // positions (one beat each without snapping), also where no note is, and selects the notes that start in it. Without a

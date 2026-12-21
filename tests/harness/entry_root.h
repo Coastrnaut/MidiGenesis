@@ -67,6 +67,7 @@ public:
               "# Planted experiments file\n\n## Index\n\n| Entry | Title | Weight | Family | Moves | Features | Cost | sha256 |\n"
               "|---|---|---|---|---|---|---|---|\n" + row + "\n\n" + body + "\n");
         copy(kRules);
+        copy("docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json");  // MG-2084: the guard fails closed without it
         copy("tests/fixtures/r6/manifest.json");
         for (const auto& de : fs::directory_iterator(tools_.repo / "scripts" / "experiments" / ("e" + nn_))) {
             if (de.is_regular_file() && de.path().extension() == ".py")
