@@ -111,45 +111,41 @@ int filled() {
         const auto info = reg.info(id);
         CHECK_MSG(info.ok(), id);
         const auto in = gen::limitProbeInput(info.value(), gen::LimitSituation::Song);
-        const auto alone = gen::measureEngineLimits(reg, info.value()), song = gen::measureEngineLimits(reg, info.value(), gen::LimitSituation::Song);
-        const auto compile = [&](int introBars, int low, int high) {
-            const std::string text = "MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION INTRO " + std::to_string(introBars) + " BARS\nSECTION VERSE 8 BARS\nHARMONY { I | V | vi | IV }\nTRACK PART { ENGINE " +
+        const auto song = gen::measureEngineLimits(reg, info.value(), gen::LimitSituation::Song);
+        // the section under test starts at bar 9, where the limit inside a song is measured
+        const auto compile = [&](int breakBars, int low, int high) {
+            const std::string text = "MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION VERSE 8 BARS\nSECTION BREAK " + std::to_string(breakBars) + " BARS\nHARMONY { I | V | vi | IV }\nTRACK PART { ENGINE " +
                                      id + "; ROLE " + roleName(in.role) + "; REGISTER " + pitchText(low) + ".." + pitchText(high) + " }\n";
             const auto parsed = mgl::parseText(text);
             return parsed.ok() ? mgl::compile(*parsed.document) : mgl::CompileResult{};
         };
-        const int bars = std::min(alone.minBars, song.minBars) - 1;
+        const int bars = song.minBars - 1;
         if (bars >= 1) {
             ++shortSections;
             const auto r = compile(bars, in.low, in.high);
             CHECK_MSG(r.ok(), id);
-            const std::string intro = cellProblem(r, id, {"INTRO", 0, bars}, in.low, in.high, true), verse = cellProblem(r, id, {"VERSE", bars, 8}, in.low, in.high, false);
-            CHECK_MSG(intro.empty() && verse.empty(), id + ": " + intro + verse);
+            const std::string pause = cellProblem(r, id, {"BREAK", 8, bars}, in.low, in.high, true), verse = cellProblem(r, id, {"VERSE", 0, 8}, in.low, in.high, false);
+            CHECK_MSG(pause.empty() && verse.empty(), id + ": " + pause + verse);
             sample = r;
             sampleEngine = id;
         }
-        const int span = std::min(alone.minSpan, song.minSpan) - 1;
+        const int span = song.minSpan - 1;
         if (span >= 12) {
             ++narrowRegisters;
             const int low = (in.low + in.high) / 2 - span / 2;
             const auto r = compile(8, low, low + span);
             CHECK_MSG(r.ok(), id);
-            const std::string intro = cellProblem(r, id, {"INTRO", 0, 8}, low, low + span, false), verse = cellProblem(r, id, {"VERSE", 8, 8}, low, low + span, false);
-            CHECK_MSG(intro.empty() && verse.empty(), id + ": " + intro + verse);
+            const std::string pause = cellProblem(r, id, {"BREAK", 8, 8}, low, low + span, true), verse = cellProblem(r, id, {"VERSE", 0, 8}, low, low + span, false);
+            CHECK_MSG(pause.empty() && verse.empty(), id + ": " + pause + verse);
         }
     }
     CHECK(shortSections >= 5 && narrowRegisters >= 1 && sample);
 
     // planted: announced, but the section is empty
     mgl::CompileResult hollow = *sample;
-    const Tick introEnd = [&] {
-        for (const auto& s : hollow.composition->sections)
-            if (s.startBar > 0) return hollow.composition->timeMap.barToTick(s.startBar);
-        return Tick{0};
-    }();
-    CHECK(introEnd > 0);
-    std::erase_if(hollow.composition->tracks[0].notes, [&](const Note& n) { return n.start < introEnd; });
-    CHECK(contains(cellProblem(hollow, sampleEngine, {"INTRO", 0, 1}, 0, 127, true), "no notes in INTRO"));
+    const Tick breakStart = hollow.composition->timeMap.barToTick(8);
+    std::erase_if(hollow.composition->tracks[0].notes, [&](const Note& n) { return n.start >= breakStart; });
+    CHECK(contains(cellProblem(hollow, sampleEngine, {"BREAK", 8, 1}, 0, 127, true), "no notes in BREAK"));
     std::printf("%d short sections and %d narrow registers filled\n", shortSections, narrowRegisters);
     return 0;
 }
