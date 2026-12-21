@@ -38,6 +38,9 @@ Autonomous defaults (reversible lead decisions under owner decision 323; nobody 
   a person runs it.
 - Q: Which status texts count as free text? → A: Anything that is not exactly one of the four words: other letter case,
   surrounding spaces, a word with a remark (`done (partial)`, `done; see notes`), or a sentence.
+- Q: Is a web address (`https://doi.org/...`) a pointer, and is it "absolute"? → A: It is counted as a path pointer and is
+  not a failure: "absolute" means a single drive letter and a colon (`C:`) or a leading `/`, which a web address never
+  has (FR-004).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -92,7 +95,7 @@ A researcher writes a status such as `done (partial)` or `Done`. The check fails
   pointer when it is a path (it holds a `/` or ends in a file extension of 1 to 5 letters or digits, holds at least one
   lower-case letter, optionally followed by `:<line>`, `:<line>-<line>` or `#<anchor>`) or a commit id (7 to 40
   lower-case hex digits with at least one letter and one digit).
-- **FR-004**: A pointer MUST fail when it starts with `/` or a drive letter and colon (`absolute`), holds a backslash
+- **FR-004**: A pointer MUST fail when it starts with `/` or with one letter and a colon (`absolute`; a web address is not), holds a backslash
   (`written with a backslash`), has a `..` segment (`outside the repository`) or names line 0 (`line 0`).
 - **FR-005**: The check MUST print one evidence line before its result:
   `research ledger evidence: <n> entries, <p> with a pointer (<f> paths, <c> commits), <t> text only`.
