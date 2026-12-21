@@ -1883,6 +1883,20 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET mg_repo_c
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-2720 (extends MG-767) backlog.r8_447.ac01: `studio auto revise`, the product entry point of the MG-682 bounded
+# revision loop; backlog.r8_447.ac02: the whole studio auto command/exit matrix never moves main or records a promote.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mg2720_mode ac01 ac02)
+        add_test(NAME backlog.r8_447.${_mg2720_mode}
+            COMMAND ${CMAKE_COMMAND} "-DMODE=${_mg2720_mode}" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                    "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                    "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli" "-DROOT=${PROJECT_SOURCE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_447_${_mg2720_mode}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli/auto_revise.cmake")
+        set_tests_properties(backlog.r8_447.${_mg2720_mode} PROPERTIES PASS_REGULAR_EXPRESSION "auto_revise_${_mg2720_mode}: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 # MG-1256 / MG-1257: `studio auto run --novelty-guard on|off` (archive rows with novelty, absent = result unchanged, bad
 # value exit 2) and `studio auto curve` points with regressions_refused, on the MG-758 mock scripts.
 if(TARGET midigenesis_ws)
