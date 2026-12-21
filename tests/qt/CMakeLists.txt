@@ -636,6 +636,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.mg_1604.studio_asks_before_opening_damaged_file COMMAND mg_studio_tests test_import_damaged asksBeforeOpening refusesWithoutNotes)
     set_tests_properties(backlog.mg_1604.studio_asks_before_opening_damaged_file PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2995: the parts and roles of a MIDI file are shown before it opens, and the person may name the lead (offscreen).
+    add_test(NAME gui.import_preview_lead COMMAND mg_studio_tests test_import_preview)
+    set_tests_properties(gui.import_preview_lead PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1602: sections and chords are estimated only when the box in "Develop an idea" is ticked (offscreen).
     add_test(NAME backlog.mg_1602.studio_estimates_on_request COMMAND mg_studio_tests test_import_estimate estimatesOnlyWhenTicked)
     set_tests_properties(backlog.mg_1602.studio_estimates_on_request PROPERTIES TIMEOUT 300 ENVIRONMENT
