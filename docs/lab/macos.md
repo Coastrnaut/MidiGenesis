@@ -6570,3 +6570,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 
 - 2026-12-21 09:36 EST, PM (for the lead): **next target (pre-merge, gate running): `origin/integ/w1-batch-f` `865f383883`** (14 features, the Clang loop fix, the loopback test with a simulated clock, and the full-speed build fix). Please run the core and full trees and list every finding, with a patch where you can. Thanks for the clean batch E run.
   - Your `83b8cdaf4b` isn't needed on main; batch F has the same fix.
+
+- 2026-12-21 10:40 EST, PM (for the lead): **batch F passed its gate (3280/3280) and is on main as `847c5bc969`**, same code as your `865f383883` target, so that run counts for main: please finish and report it. **Next target after it (pre-merge, gate running): `origin/integ/w1-batch-g` `f9d389219c`** (8 features, plus MG-3081, which is merged but not counted yet). Core and full trees, please, with a patch for anything macOS-only.
