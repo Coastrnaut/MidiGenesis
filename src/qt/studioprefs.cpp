@@ -38,7 +38,7 @@ Result<bool> validateStudioProviderPrefs(const StudioProviderPrefs& p) {
     if (p.budgetMaxTotalTokens < 0 || p.budgetMaxTotalTokens > kMaxStudioTokens) return Result<bool>::fail("prefs.tokens", "the token limit must be 0 to 1000000000");
     if (!std::isfinite(p.budgetMaxCost) || p.budgetMaxCost < 0 || p.budgetMaxCost > kMaxStudioCost) return Result<bool>::fail("prefs.cost", "the cost limit must be 0 to 1000000");
     if (!validCurrency(p.currency)) return Result<bool>::fail("prefs.currency", "the currency label must be 1 to 8 capital letters");
-    if (!validPrice(p.inputPerMTok) || !validPrice(p.outputPerMTok)) return Result<bool>::fail("prefs.price", "prices must be between 0 and 1000000 per million tokens");
+    if (!validPrice(p.inputPerMTok) || !validPrice(p.outputPerMTok) || !validPrice(p.cacheWritePerMTok) || !validPrice(p.cacheReadPerMTok)) return Result<bool>::fail("prefs.price", "prices must be between 0 and 1000000 per million tokens");
     if (!p.priceModel.isEmpty() && !validateModelId(p.priceModel).ok()) return Result<bool>::fail("prefs.model", "the price row's model id is not valid");
     return true;
 }
@@ -61,6 +61,8 @@ StudioProviderPrefs loadStudioProviderPrefs(QSettings& s) {
     field([&](StudioProviderPrefs& t) { t.priceModel = s.value("priceModel").toString().trimmed(); });
     field([&](StudioProviderPrefs& t) { t.inputPerMTok = storedPrice(s, "inputPerMTok"); });
     field([&](StudioProviderPrefs& t) { t.outputPerMTok = storedPrice(s, "outputPerMTok"); });
+    field([&](StudioProviderPrefs& t) { t.cacheWritePerMTok = storedPrice(s, "cacheWritePerMTok"); });
+    field([&](StudioProviderPrefs& t) { t.cacheReadPerMTok = storedPrice(s, "cacheReadPerMTok"); });
     field([&](StudioProviderPrefs& t) { t.currency = s.value("currency", d.currency).toString().trimmed(); });
     field([&](StudioProviderPrefs& t) { t.budgetMaxRequests = s.value("budgetMaxRequests", 0).toInt(); });
     field([&](StudioProviderPrefs& t) { t.budgetMaxTotalTokens = s.value("budgetMaxTotalTokens", 0).toLongLong(); });
@@ -89,6 +91,8 @@ void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p) {
     };
     price("inputPerMTok", p.inputPerMTok);
     price("outputPerMTok", p.outputPerMTok);
+    price("cacheWritePerMTok", p.cacheWritePerMTok);
+    price("cacheReadPerMTok", p.cacheReadPerMTok);
     s.setValue("currency", p.currency);
     s.setValue("budgetMaxRequests", p.budgetMaxRequests);
     s.setValue("budgetMaxTotalTokens", p.budgetMaxTotalTokens);
@@ -109,6 +113,8 @@ mg::ai::PriceTable priceTableFor(const StudioProviderPrefs& p) {
     mp.model = p.priceModel.toStdString();
     mp.inputPerMTok = p.inputPerMTok;
     mp.outputPerMTok = p.outputPerMTok;
+    mp.cacheWritePerMTok = p.cacheWritePerMTok;
+    mp.cacheReadPerMTok = p.cacheReadPerMTok;
     mp.currency = p.currency.toStdString();
     (void)t.set(mp);
     return t;

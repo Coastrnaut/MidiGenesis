@@ -36,10 +36,14 @@ inline constexpr std::size_t kMaxCandidateEventsScanned = 100000;
 struct CandidateProvenance {
     std::string role;                        // 1..32
     std::string providerProfile = "offline";  // 1..64, "offline" or an opaque profile id (never a credential)
-    std::string model;                       // label, <= 128 bytes
+    std::string model;                       // label, <= 128 bytes: the model that was asked for
     bool mock = false;
+    std::string servedModel;                 // MG-3798: the model that answered, only when it differs from `model`
     bool operator==(const CandidateProvenance&) const = default;
 };
+
+// MG-3798: `p` with the model name of the answer: kept only when it is known and differs; cut to the label length.
+CandidateProvenance withServedModel(CandidateProvenance p, const std::string& served);
 
 struct CandidateEvaluation {
     std::size_t added = 0, removed = 0, modified = 0;

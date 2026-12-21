@@ -63,6 +63,8 @@ sent with the setting on and off.
 6. **Given** caching on and a local model, **When** a request is sent to it, **Then** nothing about caching is sent.
 7. **Given** caching on, a cost limit and prices, **When** the worst-case cost is checked before a send, **Then** it uses
    the dearer of the input and cache-write price; without a cache-write or a cache-read price the cost counts as unknown.
+8. **Given** the provider window, **When** the person enters the two cache prices, **Then** they are kept with the other
+   prices and used in the check and in the booked cost; left blank they are unknown, never 0.
 
 ---
 
@@ -96,6 +98,11 @@ offer, accepted by the person, can be sent, once.
     result belongs to the request of its name, and the failed and the missing request are reported as such.
 11. **Given** a result with a name that was not sent, or the same name twice, **Then** the results are refused
     (`batch.results_mismatch`) and nothing from them is used.
+12. **Given** the provider window, **When** the person looks at the batch part, **Then** there is an opt-in control, off by
+    default and kept across restarts, and a text that batch sending is not available in this version yet.
+13. **Given** the opt-in, **When** the person asks for the batch offer in the window, **Then** the window names the first
+    condition that is not met, or states the amounts of the offer, says again that sending is not available, and sends
+    nothing. No question for consent is asked by it.
 
 ---
 
@@ -160,7 +167,7 @@ the short and the long cache lifetime. A usage file where a request lost them is
 - **FR-003**: With caching off, a request's bytes and recorded fingerprint MUST be unchanged from before this feature.
 - **FR-004**: With caching on, the recorded fingerprint MUST differ and the payload preview MUST equal the sent bytes.
 - **FR-005**: With caching on, the worst-case cost before a send MUST use the dearer of the input and cache-write price,
-  and MUST be unknown when the cache-write or cache-read price is missing.
+  and MUST be unknown when the cache-write or cache-read price is missing. The person MUST be able to enter both prices.
 - **FR-006**: The batch opt-in MUST be a separate setting, off by default. Turning caching on never turns it on.
 - **FR-007**: A batch offer MUST be made only with opt-in, consent recorded for the batch's destination and model, and a passed check of every limit for all its
   requests together, at full prices without a batch discount; each missing condition refuses with its own code.
@@ -176,6 +183,8 @@ the short and the long cache lifetime. A usage file where a request lost them is
 - **FR-014**: Results MUST be matched by name; unknown or repeated names refuse the whole result set. A
   reply passes the same untrusted-reply check as a normal one before it is used.
 - **FR-015**: Each request of a batch MUST be booked: reported usage as reported, no reported usage, or an unknown submission outcome, at the worst case. A batch the provider refused is booked at 0.
+- **FR-022**: The provider window MUST offer the batch route: the opt-in control, the check of its conditions with the
+  amounts of the offer, and a plain statement that sending is not available while no live route exists. It sends nothing.
 - **FR-021**: A submitted batch whose requests are not booked yet MUST count at its worst case in every later limit and
   allowance check.
 - **FR-016**: No refusal in this feature chooses another route or provider.
@@ -200,9 +209,9 @@ the short and the long cache lifetime. A usage file where a request lost them is
 
 ### Measurable Outcomes
 
-- **SC-001**: `backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout` passes: the 11 scenarios of US2; it fails when
-  the opt-in or the cap check is skipped. The companion test `backlog.cap_0044.ac01_cache_setting` passes: the 7
-  scenarios of US1.
+- **SC-001**: `backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout` passes: scenarios 1 to 11 of US2; it fails when
+  the opt-in or the cap check is skipped. The companion test `backlog.cap_0044.ac01_cache_setting` passes: the 8
+  scenarios of US1, and `backlog.cap_0044.ac01_batch_offer_control` passes: scenarios 12 and 13 of US2.
 - **SC-002**: `backlog.cap_0044.ac02_an_uncached_equivalent_booked_counte` passes: US3 scenarios 1 to 3, and it fails when
   the window skips the counter.
 - **SC-003**: `backlog.cap_0044.ac03_uncached_equivalent_allowance_is_a_d` passes: US3 scenarios 4 to 6, and it fails when
@@ -213,9 +222,9 @@ the short and the long cache lifetime. A usage file where a request lost them is
 ## Assumptions
 
 - No provider is contacted: tests use planted inputs, mock routes and replay routes.
-- The batch sender works against a route it is given. The live route to the provider, continuing a batch after a restart
-  and a studio task that builds a batch are not in this feature (proposed split), so no batch can leave the program yet
-  and no batch control is shown in the studio. The opt-in is stored and read, and its control comes with the live route.
+- The batch sender works against a route it is given. The live route to the provider and continuing a batch after a restart
+  are not in this feature (split agreed by the lead, 2026-12-20), so no batch can leave the program yet. The studio
+  control stays in this feature and says so. The offer it shows is made for the window's own status-check request.
 - How long the provider keeps batch data is not stated in the offer yet; the live route must state it before it can be
   used, as part of the proposed split.
 - The short cache lifetime (5 minutes) is used; the long one is only counted when the provider reports it.

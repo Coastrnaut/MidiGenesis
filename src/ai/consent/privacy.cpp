@@ -393,7 +393,9 @@ StructuredResponse PrivacyFilteredProvider::send(const StructuredRequest& req) {
                                                       "the request contains raw media or file content (" + *kind +
                                                           "); only symbolic music is shared; nothing was sent"));
     const std::vector<TrackAlias> aliases = policy_.shareTrackNames ? std::vector<TrackAlias>{} : effectiveTrackAliases(req.songTracks);
-    StructuredResponse resp = inner_.send(sanitizeRequest(req, policy_, &last_));
+    const StructuredRequest clean = sanitizeRequest(req, policy_, &last_);
+    ++prepared_;
+    StructuredResponse resp = inner_.send(clean);
     if (!aliases.empty()) {  // the model only saw aliases: tools and callers get the song's own names back
         resp.text = replaceInContent(resp.text, aliases, true, nullptr);
         for (auto& c : resp.toolCalls) c.input = replaceTrackNamesInJson(c.input, aliases, true);

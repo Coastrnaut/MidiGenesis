@@ -84,6 +84,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "consentdialog.h"
+#include "guided_tour.h"
 #include "history_search_dialog.h"
 #include "storage_dialog.h"
 #include "merge_dialog.h"
@@ -277,12 +278,13 @@ QString MainWindow::spendSafetyKey() const {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     const qt::StudioProviderPrefs p = qt::loadStudioProviderPrefs(*s);
     auto num = [](const std::optional<double>& v) { return v ? QString::number(*v, 'g', 17) : QStringLiteral("-"); };
-    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8|%9")
+    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8|%9|")
         .arg(p.budgetMaxRequests)
         .arg(p.budgetMaxTotalTokens)
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
         .arg(doc_->workerStoreFactory() ? QString::number(quintptr(doc_->workspaceService()), 16) : QStringLiteral("none"))
-        .arg(p.allowUnpricedBillable ? 1 : 0);  // RP-179 C12-R1
+        .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
+        + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok);  // MG-1330
 }
 
 Status MainWindow::loadSongPaused() {  // MG-525: same material and key as Play, without starting playback
@@ -2593,6 +2595,10 @@ void MainWindow::newSongCommand() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
+    // MG-3797: closing the studio while the guided tour is open counts as skipping it, so the next start does not repeat it.
+    const auto endOpenTour = [this] {
+        if (GuidedTourDialog* tour = shell_ ? shell_->guidedTour() : nullptr; tour && tour->isVisible()) tour->close();
+    };
     if (shell_) (void)shell_->saveViewSession();  // MG-404: the song's view, before the workspace closes
     if (doc_->attached()) {  // MG-345: stop dispatch, store edits, interrupt running tasks, record the close
         const auto stopDispatch = [this] {
@@ -2631,6 +2637,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             }
             st = doc_->shutdown(stopDispatch, &summary);
         }
+        endOpenTour();
         saveLayout();
         e->accept();
         return;
@@ -2645,6 +2652,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         }
     }
     doc_->clearJournal();  // clean shutdown; MG-345: only the journal this window wrote
+    endOpenTour();
     saveLayout();
     e->accept();
 }

@@ -52,6 +52,20 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_350.ac01 COMMAND mg_qt_tests test_tool_result_alias_routes)
     set_tests_properties(backlog.r8_350.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3799 (R8-350): no way around the allowlist; the input limit; three figures per route (stand-ins only).
+    foreach(_mg3799 IN ITEMS "ac02_allowlist_no_bypass|test_allowlist_no_bypass"
+                             "ac03_cumulative_input_bound|test_send_report|inputLimitHoldsBeforeEachRequest|cutRequestsAreCountedPerModel"
+                             "ac04_separate_counts_per_route|test_send_report|figuresStayApart|claudeCodeIsNotCounted|bindCheckPerRoute|repeatAfterRateLimit|twoRoutesAtOnce")
+        string(REPLACE "|" ";" _mg3799 "${_mg3799}")
+        list(POP_FRONT _mg3799 _name)
+        add_test(NAME backlog.r8_350.${_name} COMMAND mg_qt_tests ${_mg3799})
+        set_tests_properties(backlog.r8_350.${_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-1330 (CAP-0044, US1): the caching setting from the stored value to the bytes of the request.
+    add_test(NAME backlog.cap_0044.ac01_cache_setting COMMAND mg_qt_tests test_cache_prefix_body)
+    set_tests_properties(backlog.cap_0044.ac01_cache_setting PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1425: loop playback that takes a change at the next loop start (preview PCM, logical) and loops a region to an
     # external MIDI output (mock port, mock clock).
     foreach(_mg1425 IN ITEMS "gui.transport.swap_at_next_loop_start|swapAtNextLoopStart" "gui.transport.external_midi_loop|externalMidiLoop")
@@ -453,6 +467,30 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_301.ac01 COMMAND mg_studio_tests test_declined_consent_offline)
     set_tests_properties(backlog.r8_301.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3797 (R8-301): a restart after a declined offer, and no contact from level, tour, help or project file.
+    add_test(NAME backlog.r8_301.ac02_reopen_no_key_prompt_no_tour COMMAND mg_studio_tests test_declined_offer_reopen reopen tourIsNotRepeated)
+    add_test(NAME backlog.r8_301.ac03_no_request_on_any_route COMMAND mg_studio_tests test_declined_offer_reopen ordinaryActions)
+    set_tests_properties(backlog.r8_301.ac02_reopen_no_key_prompt_no_tour backlog.r8_301.ac03_no_request_on_any_route PROPERTIES
+        RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3798 (R8-347): the provider window names the served and the pinned model (offscreen, loopback stand-in).
+    add_test(NAME backlog.r8_347.ac02_studio_names_served_and_pinned COMMAND mg_studio_tests test_served_model_text)
+    set_tests_properties(backlog.r8_347.ac02_studio_names_served_and_pinned PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3799 (R8-350): the send report in the provider window (offscreen, loopback stand-in).
+    add_test(NAME backlog.r8_350.ac04_window COMMAND mg_studio_tests test_send_report_window)
+    set_tests_properties(backlog.r8_350.ac04_window PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1330 (CAP-0044): the uncached-equivalent counter, its allowance and the batch part of the provider window.
+    foreach(_mg1330 IN ITEMS "ac02_an_uncached_equivalent_booked_counte|counter" "ac03_uncached_equivalent_allowance_is_a_d|allowance"
+                             "ac01_batch_offer_control|batchOfferControl")
+        string(REPLACE "|" ";" _mg1330 "${_mg1330}")
+        list(GET _mg1330 0 _name)
+        list(GET _mg1330 1 _slot)
+        add_test(NAME backlog.cap_0044.${_name} COMMAND mg_studio_tests test_uncached_counter ${_slot})
+        set_tests_properties(backlog.cap_0044.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2107: the Region Lock panel and `studio lock add|remove --kind region` give the same lock state (offscreen).
     add_test(NAME backlog.cap_0492c.ac01_region_lock_panel_cli_golden COMMAND mg_studio_tests test_region_lock_cli_golden)
     set_tests_properties(backlog.cap_0492c.ac01_region_lock_panel_cli_golden PROPERTIES TIMEOUT 300 ENVIRONMENT

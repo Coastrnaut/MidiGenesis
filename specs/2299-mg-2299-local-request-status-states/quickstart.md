@@ -10,5 +10,10 @@ ignored) and rerun `backlog.r8_026.ac01`: it fails naming the collapsed states. 
 ## Fail check (SC-002), run 2026-12-20
 
 - Old behaviour put back in the slot only: local "not reachable" for network and timeout, cancel ignored.
-- `backlog.r8_026.ac01` then failed: exit 1, local_request_status_check.cpp line 38 (state and cause of an unavailable local model). The test stops at its first failed check, so the timeout and cancel parts were not shown to fail one by one.
-- Change removed, rebuilt: `backlog.r8_026.ac01` passed. Nothing of the old behaviour was committed.
+- First run: the test stopped at its first failed check, so only "unavailable" was shown to fail.
+- The test now goes on after a failed check and names the state. The old behaviour was then put back for one state at a
+  time. Each run ended with exit 1, and every FAIL line named only that state:
+  - unavailable: 4 lines (cause, stable id, status text, announcement).
+  - slow: 5 lines (cause, stable id, status text, announcement, and the change from unavailable to slow).
+  - cancelled: 7 lines (no change reported, no mark, status text, no announcement, mark not cleared, text without a model).
+- Source restored from the commit after each run. Nothing of the old behaviour was committed.

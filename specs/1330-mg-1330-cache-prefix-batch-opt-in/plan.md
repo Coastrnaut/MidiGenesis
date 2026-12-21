@@ -36,7 +36,7 @@ value (MG-1153, `mg_evidence token-bound`). AC-4 needs a test of both on planted
 
 **Constraints**: no provider contact; caching off keeps request bytes and fingerprints; no silent route change
 
-**Scale/Scope**: 4 new source files, about 8 edited, 4 named tests and 1 companion
+**Scale/Scope**: 4 new source files, about 10 edited, 4 named tests and 2 companions
 
 ## Constitution Check
 
@@ -75,7 +75,8 @@ src/ai/keys/budget.cpp, src/workspace/provider_budget.cpp                       
 include/midigenesis/qt/providersettings.h, src/qt/providersettings.cpp                 the two switches
 include/midigenesis/qt/claude.h, src/qt/provider_factory.cpp                           flag set by the chain
 src/gui/panels.h, panels.cpp                                                          caching checkbox
-src/gui/provider_studio.h, provider_studio.cpp                                         counter text
+src/gui/provider_studio.h, provider_studio.cpp                                         counter, cache prices, batch part
+include/midigenesis/qt/studioprefs.h, src/qt/studioprefs.cpp                           cache prices
 tests/core_standalone/batch_route_check.cpp, uncached_equivalent_check.cpp, study_cache_write_check.cpp
 tests/qt/test_cache_prefix_body.cpp, tests/gui/test_uncached_counter.cpp
 tests/evidence/token_bound/cache_write.cmake

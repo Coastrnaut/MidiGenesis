@@ -306,6 +306,8 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     close["id"] = id;
     close["outcome"] = out.outcome;
     close["code"] = out.failureCode;
+    close["model_served"] = r.model;  // MG-3798: empty when the provider named none
+    close["model_pinned"] = o_.model;
     close["usage_reported"] = r.usage.reported;
     close["input_tokens"] = Json(r.usage.inputTokens);
     close["output_tokens"] = Json(r.usage.outputTokens);

@@ -732,7 +732,9 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             requests = reply.value().requests;
             tokensKnown = reply.value().tokens.has_value();
             tokens = reply.value().tokens.value_or(0);
-            for (const auto& rr : reply.value().roleResults) {
+            for (std::size_t i = 0; i < reply.value().roleResults.size(); ++i) {
+                const Json& rr = reply.value().roleResults[i];
+                const std::string served = i < reply.value().servedModels.size() ? reply.value().servedModels[i] : std::string();
                 IngestResult r = ingestRoleResultJson(base, scope, rr);
                 if (r.outcome == IngestOutcome::Accepted && !instruction.notes.empty())
                     r = checkInstructionPatch(base, instruction, r.patch);
@@ -742,8 +744,8 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                 }
                 CandidateStoreOptions o;
                 o.requireTaskRow = true;
-                auto c = storeIngestedCandidate(*song_, *ids_, tid, CandidateProvenance{p.role, req.providerProfile, req.model, req.mock}, snap.value(), r,
-                                                now(), o);
+                auto c = storeIngestedCandidate(*song_, *ids_, tid, withServedModel({p.role, req.providerProfile, req.model, req.mock}, served), snap.value(),
+                                                r, now(), o);
                 if (!c.ok()) return c.error();
                 keep(c.value().recordHash);
             }

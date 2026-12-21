@@ -768,6 +768,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             rec["code"] = Json(code);
             rec["provider"] = Json(resp.providerName);
             rec["model_served"] = Json(resp.model);
+            rec["model_pinned"] = Json(arm.model);  // MG-3798
             rec["stop_reason"] = Json(stopReasonName(resp.stopReason));
             rec["usage"] = Json(JsonObject{{"reported", Json(resp.usage.reported)}, {"input_tokens", Json(resp.usage.inputTokens)},
                                            {"output_tokens", Json(resp.usage.outputTokens)}});

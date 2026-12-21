@@ -158,6 +158,7 @@ struct ContextProviderReply {
     std::vector<Json> roleResults;  // one mg.role.result/1 per alternative, on the base version
     std::int64_t requests = 1;
     std::optional<std::int64_t> tokens;  // nullopt = unknown
+    std::vector<std::string> servedModels;  // MG-3798: the model name of each answer, as roleResults; may be shorter
 };
 // The host's provider path (provider factory chain and the MG-590 fallback). Empty = no provider available.
 using ContextProviderSeam = std::function<Result<ContextProviderReply>(const ContextProviderCall&)>;

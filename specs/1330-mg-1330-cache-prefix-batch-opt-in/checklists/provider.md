@@ -50,3 +50,5 @@ Each item was read against the spec, plan, data model and contract on 2026-12-20
 - Not met at first, then fixed: CHK005 (FR-007 now ties consent to destination and model), CHK006 (FR-017 now names the
   requests covered), CHK009 (FR-008 now covers earlier unpriced requests), CHK015 (new FR-021), CHK017 (named in
   Assumptions as a condition of the live route).
+- Read again after FR-022 and the cache prices were added: CHK002, CHK019 and CHK020 still hold (the control's text and
+  its companion test are named, and Assumptions says what is left out).

@@ -31,6 +31,7 @@ StructuredResponse ok() {
     StructuredResponse s;
     s.ok = true;
     s.text = "ok";
+    s.model = "check-model";
     s.usage.inputTokens = 1000;
     s.usage.outputTokens = 2000;
     s.usage.reported = true;
