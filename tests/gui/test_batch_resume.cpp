@@ -344,6 +344,26 @@ private slots:
         QCOMPARE(server.connections, connections);
     }
 
+    // The same with a route that would take a batch: the window above starts offline, which alone could hide a send.
+    void savedOnlyIsNeverSubmitted() {
+        test::batch::MockRoute route;
+        ai::BudgetLedger ledger;
+        std::vector<ai::BatchRecord> saved;
+        ai::BatchSender sender(route, [](const std::string&) { return test::batch::ready(); }, test::batch::prices(), ai::PrivacyPolicy{},
+                               [&saved](const ai::BatchRecord& r) {
+                                   saved.push_back(r);
+                                   return okStatus();
+                               },
+                               ledger);
+        const auto record = plantedRecord(ai::BatchState::Saved, 'e');
+        QVERIFY(sender.resume(record) == ai::BatchState::Uncertain);
+        QCOMPARE(route.submissions, 0);
+        QVERIFY(saved.size() == 1 && saved[0].state == ai::BatchState::Uncertain);
+        QCOMPARE(ledger.totals().requestsSent, 1);
+        QCOMPARE(ledger.totals().knownCost, 0.00072);
+        QVERIFY(sender.openBatches().empty());
+    }
+
     // US3, and the store's own refusals (FR-009).
     void damagedRecordIsNamed() {
         QTemporaryDir dir;
