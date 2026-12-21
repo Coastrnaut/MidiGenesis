@@ -16,14 +16,19 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <map>
+#include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include "../../core_standalone/full_song_mocks.h"
 #include "../../tools/real_validation.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
 #include "midigenesis/orchestration/result_ingestion.h"
+#include "midigenesis/workspace/store.h"
 
 using namespace mg;
 
@@ -100,6 +105,34 @@ Windows windowsOfReference() {
     w.twoKeys = QString::fromStdString("keys:" + w.first.key + "," + second);
     return w;
 }
+
+// The issue lines of every draft check of one in-process workflow run (MG-375 scripted mocks, workers 1), per window in
+// draft order; `validator` is the FullSongOptions::draftValidator test seam (empty = the shared check).
+using DraftLines = std::map<std::string, std::vector<std::vector<std::string>>>;
+DraftLines draftLinesOf(orch::WorkflowVariant variant, const Composition& reference, const std::vector<orch::StudyWindow>& windows,
+                        decltype(orch::FullSongOptions::draftValidator) validator = {}) {
+    ws::MemoryWorkspaceStore store;
+    std::optional<ws::WorkspaceService> svc;
+    svc.emplace(ws::WorkspaceService::create(store, "study").take());
+    orch::FullSongOptions o;
+    o.variant = variant;
+    o.critiqueRounds = 0;
+    o.workers = 1;
+    o.providers = [&reference, &windows, variant]() -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<full_song_mocks::WindowMock>(reference, windows, variant == orch::WorkflowVariant::ToolUse);
+    };
+    o.draftValidator = std::move(validator);
+    DraftLines out;
+    std::mutex m;
+    o.onDraftChecked = [&](const orch::StudyWindow& w, const orch::DraftCheck& c) {
+        std::lock_guard<std::mutex> lk(m);
+        out[w.key].push_back(c.lines);
+    };
+    if (!orch::runFullSongWorkflow(*svc, o).ok()) out.clear();  // an empty map fails the caller's !p.empty() check
+    return out;
+}
+// The arm whose per-draft issue text differs from arm P's ("" = none).
+std::string differingArm(const DraftLines& p, const DraftLines& other, const std::string& arm) { return p == other ? std::string() : arm; }
 
 }  // namespace
 
@@ -360,15 +393,23 @@ void TestFsdSameCall::negatives() {
     std::string sentence = orch::kPlanFeedbackSentence;
     sentence.replace(sentence.find("Fix"), 3, "Mend");
     QVERIFY(sentence != kFrozenFeedbackSentence);
-    // an arm-specific validator: a T-only rule gives other lines for the same draft than the shared check, so the
-    // byte-equality of sameCall() fails naming the arm
-    const Composition skeleton = orch::studySkeleton(w_.reference);
-    const orch::IngestScope scope = orch::windowScope(w_.reference, w_.first);
-    const std::string draft = R"({"not":"a role result"})";
-    const auto shared = orch::checkWindowDraft(skeleton, scope, draft);
-    auto armT = shared;
-    armT.lines.push_back("ingest.t_only /draft: an extra rule of arm T");
-    QVERIFY2(armT.lines != shared.lines, "arm T");
+    // an arm-specific validator (the draftValidator seam, set for arm T only): the per-draft issue text of the same
+    // scripted drafts differs from arm P's and the comparison names arm T; with the shared check it names no arm
+    const DraftLines p = draftLinesOf(orch::WorkflowVariant::PlanOnly, w_.reference, w_.all);
+    const DraftLines t = draftLinesOf(orch::WorkflowVariant::ToolUse, w_.reference, w_.all);
+    QVERIFY(!p.empty());
+    bool someIssue = false;
+    for (const auto& [k, drafts] : p)
+        for (const auto& lines : drafts) someIssue = someIssue || !lines.empty();
+    QVERIFY(someIssue);  // the scripts plant first-attempt errors, so there is issue text to compare
+    QCOMPARE(QString::fromStdString(differingArm(p, t, "tool_use")), QString());
+    const DraftLines planted = draftLinesOf(orch::WorkflowVariant::ToolUse, w_.reference, w_.all,
+                                            [](const Composition& base, const orch::IngestScope& scope, const std::string& text) {
+                                                auto c = orch::checkWindowDraft(base, scope, text);
+                                                if (!c.accepted) c.lines.push_back("ingest.t_only /draft: an extra rule of arm T");
+                                                return c;
+                                            });
+    QCOMPARE(QString::fromStdString(differingArm(p, planted, "tool_use")), QString("tool_use"));
 }
 
 // FR-011 (SC-006): without the new options there is no fsd block and the run's records are as before.
