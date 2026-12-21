@@ -9,6 +9,17 @@
 **Input**: MG-3824, split from MG-1161 (album stage contract). "RP-220's 14 planted cases (a pass and a fail case for each of A1-A6
 and H1) as versioned synthetic fixture albums."
 
+## Clarifications
+
+### Session 2026-12-21 (autonomous, reversible defaults)
+
+- Q: One full copy of all songs per case, or shared songs? → A: Shared songs. A case names its album and its songs, and every file has
+  its sha256 in the index. MG-1161's text asked for one folder per case; the same content is in fewer files, and a reader sees at once
+  what a fail case changes.
+- Q: When may a file of the set change? → A: Only together with its sha256 and a new index version. The check holds the sha256 of the
+  index for each version, so a changed index under an old version is refused too.
+- Q: Is the checker part of the program? → A: No. It is the test's own simple checker; RP-220's study brings its own.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Check a measure before it is used (Priority: P1)
@@ -57,7 +68,8 @@ The set is evidence. A file that was changed, a case that was dropped or a case 
 
 - **FR-001**: The set MUST hold the 14 cases of RP-220 section 3 under their names, each with its measure, the planted property in
   words, the album, the songs, the known label and, for a fail case, the known place.
-- **FR-002**: Every file of the set MUST have its sha256 in the set's index. The index MUST have a version.
+- **FR-002**: Every file of the set MUST have its sha256 in the set's index. The index MUST have a version, and an index whose
+  content changed under the same version MUST be refused.
 - **FR-003**: The check MUST refuse a changed file, a missing or doubled case, a wrong label and a case listed as not expressible
   without a reason, and name what is wrong.
 - **FR-004**: The judgement MUST use the album-stage record alone, by the rules of the table below.
