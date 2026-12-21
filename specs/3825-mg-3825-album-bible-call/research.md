@@ -2,9 +2,10 @@
 
 ## R1 How is approval bound to the text?
 
-- **Decision**: the code is a SHA-256 over the kind of call, the receiver (class, name and hash of its file) and the hash of the
-  request (text, model label, reply limit).
-- **Rationale**: any difference changes the code, so an approval cannot be used for something else. Nothing has to be stored.
+- **Decision**: the code is a SHA-256 over the kind of call, the receiver (class, name and hash of its file) the hash of the
+  request (text, model label, reply limit), the token of the album revision and the number of stored opinions.
+- **Rationale**: any difference changes the code, so an approval cannot be used for something else. A stored
+  bible or opinion changes it too, so a code is used up without a list of used codes.
 - **Alternatives considered**: a stored one-time ticket. It adds state, and the budget already limits how many calls are made.
 
 ## R2 Which pipeline makes the call?

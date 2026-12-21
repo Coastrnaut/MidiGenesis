@@ -21,7 +21,7 @@ Documented defaults (autonomous run; each can be changed later).
 - Q: What does the reply have to be? → A: One object with the single field `bible`, whose content is the bible as the album stores it. Any other field makes the reply invalid.
 - Q: What does an opinion have to be? → A: One object with the single field `opinion`, a text of 1 to 8000 characters. Any other field, a bible included, makes the reply invalid, and then nothing is stored.
 - Q: What does the text to be sent contain? → A: The album's title, concept and present bible and the person's own request. No notes, no file names and no song names.
-- Q: How often can one approval be used? → A: For one stored result. After a new bible is stored, the text to be sent differs and the code no longer fits. After a failed call the person may approve the same announcement again; the program never does it alone.
+- Q: How often can one approval be used? → A: For one stored result: storing a bible or an opinion uses it up. After a failed call the person may approve the same announcement again; the program never does it alone.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -80,7 +80,8 @@ The musician asks another model what it thinks of the bible. The opinion is stor
 ### Edge Cases
 
 - No album: refused before anything is announced.
-- The album changes between the announcement and the approval: the text to be sent differs, so the code no longer fits.
+- The album changes between the announcement and the approval: the code no longer fits.
+- The album changes while the call runs: the reply is not stored, and this is said.
 - The reply is the bible the album already has: nothing is stored, and this is said.
 - The new bible lacks a motif that a song slot states: the album rule refuses it, the album stays.
 - No receiver is chosen: the opinions stored so far are shown; nothing is sent.
@@ -92,7 +93,8 @@ The musician asks another model what it thinks of the bible. The opinion is stor
 
 - **FR-001**: Before any call the program MUST show the complete text to be sent, the receiver, the reply limit and the approval code,
   and MUST send and store nothing.
-- **FR-002**: A call MUST be made only with the approval code of exactly this text, receiver and limit.
+- **FR-002**: A call MUST be made only with the approval code of exactly this text, receiver and limit for the album as it is now.
+  Storing a bible or an opinion MUST use the code up.
 - **FR-003**: An approved request MUST make at most one call. It MUST NOT be repeated, sent to another receiver or replaced by another
   way without a new request.
 - **FR-004**: The usual consent and budget rules of the program's model calls MUST hold for both calls.
@@ -123,5 +125,6 @@ The musician asks another model what it thinks of the bible. The opinion is stor
 ## Assumptions
 
 - A call to a real model needs the owner's approval and is a later step; nothing here enables it.
+- The person chooses who gives the opinion. The program records the receiver and does not demand that it differs from the bible's.
 - The album exists already (`studio album create`); this feature does not create one.
 - Depends on MG-2599 and on the program's existing consent, budget, stand-in and replay parts.
