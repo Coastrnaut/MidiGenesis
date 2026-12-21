@@ -6,32 +6,32 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the group CMake include tests/privacy_provider.cmake (header comment, Qt-free checks of the privacy and provider group) and include it from tests/CMakeLists.txt
+- [x] T001 Create the group CMake include tests/privacy_provider.cmake (header comment, Qt-free checks of the privacy and provider group) and include it from tests/CMakeLists.txt
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `ConnectionCause::LocalUnavailable` ("local_unavailable", text "local model unavailable") and `ConnectionCause::LocalSlow` ("local_slow", text "local model slow") and the `ConnectionStatus::lastRequestCancelled` flag (bool, default false) in include/midigenesis/ai/connection_status.h, with names in connectionCauseName in src/ai/provider/connection_status.cpp
+- [x] T002 Add `ConnectionCause::LocalUnavailable` ("local_unavailable", text "local model unavailable") and `ConnectionCause::LocalSlow` ("local_slow", text "local model slow") and the `ConnectionStatus::lastRequestCancelled` flag (bool, default false) in include/midigenesis/ai/connection_status.h, with names in connectionCauseName in src/ai/provider/connection_status.cpp
 
 ## Phase 3: User Story 1 - the musician can tell why the local model did not answer (P1)
 
 **Goal**: three distinct local states in status text and announcements. **Independent test**: `backlog.r8_026.ac01` and `test_local_request_status`.
 
-- [ ] T003 [US1] In src/ai/provider/connection_status.cpp `ConnectionStatusMachine::failed`: for provider kind LocalCompatible map Network -> Error/LocalUnavailable and Timeout -> Error/LocalSlow, with assertive announcements naming "unavailable" / "slow" ("did not answer in time") plus "nothing was resent and no other provider was used"
-- [ ] T004 [US1] In src/ai/provider/connection_status.cpp: a Cancelled failure for a LocalCompatible provider in state Connected sets lastRequestCancelled and makes one polite announcement naming "cancelled" and "nothing was resent"; a second identical cancel adds none; in any other state it is ignored
-- [ ] T005 [US1] In src/ai/provider/connection_status.cpp `connectionStatusText`: append " (last request cancelled)" while Connected with the mark; every other transition (connectRequested, connected, failed non-cancel, budgetStopped, retryRequested, wentOffline) clears the mark; `apply`'s sameness test includes the mark
-- [ ] T006 [P] [US1] Write tests/core_standalone/local_request_status_check.cpp (prints "local_request_status_check: OK"): the three texts and ids, pairwise distinct; announcements name their state and carry no failure message text; invariants resendsRequest/switchesProvider false; edge cases (repeat, change of state, cancel while not connected, offline choice, success clears mark); register `backlog.r8_026.ac01` in tests/privacy_provider.cmake
-- [ ] T007 [P] [US1] Write tests/gui/test_local_request_status.cpp (offscreen QtTest): a ConnectionStatusIndicator with a local provider shows the three state texts and posts the matching alerts; Retry is offered for unavailable and slow, not for the cancel mark
+- [x] T003 [US1] In src/ai/provider/connection_status.cpp `ConnectionStatusMachine::failed`: for provider kind LocalCompatible map Network -> Error/LocalUnavailable and Timeout -> Error/LocalSlow, with assertive announcements naming "unavailable" / "slow" ("did not answer in time") plus "nothing was resent and no other provider was used"
+- [x] T004 [US1] In src/ai/provider/connection_status.cpp: a Cancelled failure for a LocalCompatible provider in state Connected sets lastRequestCancelled and makes one polite announcement naming "cancelled" and "nothing was resent"; a second identical cancel adds none; in any other state it is ignored
+- [x] T005 [US1] In src/ai/provider/connection_status.cpp `connectionStatusText`: append " (last request cancelled)" while Connected with the mark; every other transition (connectRequested, connected, failed non-cancel, budgetStopped, retryRequested, wentOffline) clears the mark; `apply`'s sameness test includes the mark
+- [x] T006 [P] [US1] Write tests/core_standalone/local_request_status_check.cpp (prints "local_request_status_check: OK"): the three texts and ids, pairwise distinct; announcements name their state and carry no failure message text; invariants resendsRequest/switchesProvider false; edge cases (repeat, change of state, cancel while not connected, offline choice, success clears mark); register `backlog.r8_026.ac01` in tests/privacy_provider.cmake
+- [x] T007 [P] [US1] Write tests/gui/test_local_request_status.cpp (offscreen QtTest): a ConnectionStatusIndicator with a local provider shows the three state texts and posts the matching alerts; Retry is offered for unavailable and slow, not for the cancel mark
 
 ## Phase 4: User Story 2 - other providers keep their status (P2)
 
 **Goal**: remote texts unchanged. **Independent test**: remote cases in local_request_status_check plus existing `core.connection_status` and `test_connection_status_indicator`.
 
-- [ ] T008 [US2] Add the remote cases to tests/core_standalone/local_request_status_check.cpp: Claude Network/Timeout -> "AI: error (not reachable), working offline"; Claude Cancelled leaves the status unchanged
+- [x] T008 [US2] Add the remote cases to tests/core_standalone/local_request_status_check.cpp: Claude Network/Timeout -> "AI: error (not reachable), working offline"; Claude Cancelled leaves the status unchanged
 
 ## Phase 5: Polish
 
-- [ ] T009 Add a row for `backlog.r8_026.ac01` to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops it (check the filter), and any interface-index or honesty entries the governance checks require
-- [ ] T010 Build the targets (mg_core_tests, mg_studio_tests) through the token and run `^(backlog\.r8_026\.ac01|test_local_request_status|core\.connection_status|test_connection_status_indicator)$`; commit
+- [x] T009 Add a row for `backlog.r8_026.ac01` to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops it (check the filter), and any interface-index or honesty entries the governance checks require
+- [x] T010 Build the targets (mg_core_tests, mg_studio_tests) through the token and run `^(backlog\.r8_026\.ac01|test_local_request_status|core\.connection_status|test_connection_status_indicator)$`; commit
 
 ## Dependencies
 
