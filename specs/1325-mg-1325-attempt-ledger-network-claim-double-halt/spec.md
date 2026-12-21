@@ -18,7 +18,7 @@ third attempt); test `backlog.cap_0039.ac02_rerun_provider_halt_same_cell`. The 
 ### Session 2026-12-20
 
 - Q: How does the operator make the no-network claim on the command line? → A: `--network none`, with an optional `--egress-capture FILE`; the tool, never the operator, writes the label (`observed_none` or `declared_none`) (FR-001).
-- Q: Is the double-halt refusal also applied to attempt 2 after a single halt, or only to attempt 3 and higher? → A: Only to attempt 3 and higher; attempt 2 after one halt is the one allowed rerun (FR-005).
+- Q: Is the double-halt refusal also applied to attempt 2 after a single halt, or only to attempt 3 and higher? → A: Only after the second halt: with halts at 1 and 2 that is attempt 3 and higher; the attempt after one halt is the one allowed rerun (FR-005).
 - Q: Does the capture file's content go into the ledger? → A: No; only its SHA-256 (64 lowercase hex), so a reader can match the line to the kept capture (FR-001).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -68,6 +68,7 @@ kept. If attempt 2 halts too, the ledger reports the cell as a double halt and r
 
 ### Edge Cases
 
+- Halts at attempts 1 and 3 (number 2 skipped) are a double halt too: attempt 4 is refused.
 - A rate limit (429) is not a halt (it never switches keys); only `spend_refusal` counts.
 - A capture file that is not a JSON object with the three whole-number counters is refused as unusable
   (`evidence.attempt_ledger.capture`).
@@ -83,8 +84,8 @@ kept. If attempt 2 halts too, the ledger reports the cell as a double halt and r
 - **FR-003**: The reader MUST refuse a line whose network value is anything other than `observed_none` or
   `declared_none`, or an `observed_none` without a 64-character capture hash.
 - **FR-004**: Lines without the claim MUST keep the existing byte format.
-- **FR-005**: For a cell whose attempts 1 and 2 both have a `spend_refusal` event, any event of attempt 3 or higher MUST
-  be refused.
+- **FR-005**: For a cell with a `spend_refusal` event at two different attempts (normally 1 and 2), any event of an
+  attempt higher than the second halted one MUST be refused, so skipping an attempt number never buys another rerun.
 - **FR-006**: The list MUST report every double-halted cell.
 - **FR-007**: Attempt 1's lines are never changed by a rerun (append-only, unchanged).
 

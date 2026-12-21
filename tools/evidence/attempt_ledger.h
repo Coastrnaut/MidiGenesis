@@ -23,7 +23,7 @@ struct Event {
 };
 
 inline constexpr const char* kCaptureSchema = "mg.evidence.egress_capture/1";
-// MG-1325: a cell whose attempts 1 and 2 both have a spend_refusal event (a provider halt twice).
+// MG-1325: cells with a spend_refusal event at two different attempts (a provider halt twice), in ledger order.
 std::vector<std::string> doubleHalts(const std::vector<Event>& events);
 
 struct Ledger {
@@ -37,7 +37,7 @@ Ledger read(const fs::path& runDir);
 // Throws 2 `evidence.usage.argument` for a field outside its bounds.
 void validate(const Event& e);
 // Throws 7 `evidence.attempt_ledger.duplicate` (same cell, attempt and status), `.order` (attempt below the cell's
-// highest written attempt) or `.double_halt` (MG-1325: attempt 3 or higher of a cell halted at attempts 1 and 2).
+// highest written attempt) or `.double_halt` (MG-1325: an attempt above the second halted one of a cell).
 void checkAppend(const std::vector<Event>& events, const Event& e);
 std::string line(const Event& e);  // compact JSON, keys in schema order, LF
 // Writes the old bytes followed by the new lines (atomic replace); throws 3 when the file cannot be written.

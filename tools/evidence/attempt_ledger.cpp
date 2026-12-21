@@ -11,6 +11,7 @@
 #include "midigenesis/core/json.h"
 
 #include <algorithm>
+#include <iterator>
 #include <set>
 
 namespace mgevidence::ledger {
@@ -100,28 +101,28 @@ Ledger read(const fs::path& runDir) {
     return l;
 }
 
+namespace {
+// The second lowest attempt of `cell` with a spend refusal, or 0 when it halted at most once.
+long long secondHalt(const std::vector<Event>& events, const std::string& cell) {
+    std::set<long long> halted;
+    for (const auto& x : events)
+        if (x.cell == cell && x.status == "spend_refusal") halted.insert(x.attempt);
+    return halted.size() < 2 ? 0 : *std::next(halted.begin());
+}
+}  // namespace
+
 std::vector<std::string> doubleHalts(const std::vector<Event>& events) {
     std::vector<std::string> out;
-    for (const auto& x : events) {
-        if (x.attempt != 1 || x.status != "spend_refusal") continue;
-        if (std::find(out.begin(), out.end(), x.cell) != out.end()) continue;
-        for (const auto& y : events)
-            if (y.cell == x.cell && y.attempt == 2 && y.status == "spend_refusal") {
-                out.push_back(x.cell);
-                break;
-            }
-    }
+    for (const auto& x : events)
+        if (std::find(out.begin(), out.end(), x.cell) == out.end() && secondHalt(events, x.cell) != 0) out.push_back(x.cell);
     return out;
 }
 
 void checkAppend(const std::vector<Event>& events, const Event& e) {
-    if (e.attempt >= 3) {
-        const auto halted = doubleHalts(events);
-        if (std::find(halted.begin(), halted.end(), e.cell) != halted.end())
-            throw EvidenceError(kExitRefused, "evidence.attempt_ledger.double_halt",
-                                "cell " + e.cell + " halted on a spend refusal at attempt 1 and at its rerun (attempt 2); "
-                                "no further attempt is made: report the double halt");
-    }
+    if (const long long second = secondHalt(events, e.cell); second != 0 && e.attempt > second)
+        throw EvidenceError(kExitRefused, "evidence.attempt_ledger.double_halt",
+                            "cell " + e.cell + " halted on a spend refusal twice (the second at attempt " + std::to_string(second) +
+                                "); no further attempt is made: report the double halt");
     long long highest = 0;
     for (const auto& x : events) {
         if (x.cell != e.cell) continue;

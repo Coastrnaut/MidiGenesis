@@ -29,8 +29,7 @@ must never change requests that did not ask.
 **Acceptance Scenarios**:
 
 1. **Given** a request with a system prompt and two tools and the cache option on, **When** the Claude body is built,
-   **Then** the system prompt is one text block marked `cache_control: {"type":"ephemeral"}` and the last tool (only)
-   carries the same mark.
+   **Then** the system prompt and the last tool (only) carry the provider's short-lived cache mark.
 2. **Given** the same request with the option off, **When** the body is built, **Then** it is byte-identical to the body
    before this feature (system as a plain string, no cache marks).
 3. **Given** the option on, **When** the request hash is computed, **Then** it differs from the option-off hash (the
@@ -70,8 +69,7 @@ switches route silently.
 
 ### Session 2026-12-20
 
-- Q: Is the cache option opt-in per request or always on for the Claude route? → A: Opt-in per request
-  (`cachePrefix`), default off, so every existing request and fixture keeps its bytes and hashes.
+- Q: Is the cache option opt-in per request or always on for the Claude route? → A: Opt-in per request, default off, so every existing request and fixture keeps its bytes and hashes.
 - Q: Does this id send requests on a batch endpoint? → A: No. It adds the batch route decision (opt-in, consent, cap
   check) that any batch sender must pass; the batch sender itself is not in this id.
 - Q: What does the cap check compare? → A: Spent totals plus the request's preflight estimate (1 request, estimated

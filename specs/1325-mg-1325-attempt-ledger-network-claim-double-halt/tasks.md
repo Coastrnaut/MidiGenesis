@@ -18,7 +18,7 @@
 
 ## Phase 4: User Story 2 - a provider halt gets exactly one rerun (P1)
 
-- [ ] T006 [US2] In `checkAppend` refuse attempt >= 3 of a cell with spend_refusal at attempts 1 and 2 (7 evidence.attempt_ledger.double_halt); `list` adds JSON `double_halts` and `double halt: <cell>` text lines
+- [ ] T006 [US2] In `checkAppend` refuse any attempt above the second halted one of a cell with spend_refusal at two different attempts (7 evidence.attempt_ledger.double_halt); `list` adds JSON `double_halts` and `double halt: <cell>` text lines
 - [ ] T007 [US2] Write tests/evidence/g005/double_halt.cmake: the 4 scenarios of US2
 
 ## Phase 5: Polish
