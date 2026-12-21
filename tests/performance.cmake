@@ -120,6 +120,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     set_tests_properties(backlog.cap_0315.ac02_input_to_frame_latency PROPERTIES PASS_REGULAR_EXPRESSION "input frame check: OK"
         TIMEOUT 900 RUN_SERIAL TRUE
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3804: round-trip loopback latency, jitter and device path; without a device the report says not measured.
+    mg_test_program(mg_studio_tests loopback_latency_bench tools/loopback_latency_bench.cpp)
+    target_link_libraries(loopback_latency_bench PRIVATE mg_gui)
+    mg_apply_flags(loopback_latency_bench)
+    add_test(NAME backlog.cap_0315.ac04_loopback_latency_jitter
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_studio_tests>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/loopback_latency_$<CONFIG>"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/loopback_latency_check.cmake")
+    set_tests_properties(backlog.cap_0315.ac04_loopback_latency_jitter PROPERTIES PASS_REGULAR_EXPRESSION "loopback latency check: OK"
+        TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-546: workspace database scale (Qt Core + Qt Sql through mg_workspace_qt); smoke with 60/120 versions.
     mg_test_program(mg_qt_tests workspace_scale_bench tools/workspace_scale_bench.cpp)
     target_link_libraries(workspace_scale_bench PRIVATE mg_workspace_qt mg_core Qt6::Sql)
