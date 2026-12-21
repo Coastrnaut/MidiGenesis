@@ -1911,6 +1911,7 @@ int cmdHarmonize(const Args& a) {
               << " protected_spans=" << r.protectedSpans << "\nprogression:";
     for (const auto& roman : rep.romans) std::cout << " " << roman;
     std::cout << "\n";
+    if (r.keysDiffer) std::cout << "keys: " << gen::keyStretchText(r.keys) << "\n";
     if (rep.strongNotes == 0) std::cout << "note: no melody note falls on a strong beat (within " << r.strongTolerance << " ticks), so no share was measured\n";
     for (const auto index : r.oldPlayers) std::cout << "note: track '" << comp.tracks[index].name << "' still plays the chords from before in these bars\n";
     return 0;

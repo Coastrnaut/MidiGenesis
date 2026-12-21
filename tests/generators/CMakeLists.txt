@@ -462,6 +462,12 @@ target_link_libraries(harmonize_check PRIVATE mg_core)
 mg_apply_flags(harmonize_check)
 add_test(NAME core.harmony.harmonize_melody COMMAND mg_core_tests harmonize_check)
 set_tests_properties(core.harmony.harmonize_melody PROPERTIES PASS_REGULAR_EXPRESSION "harmonize_check: OK" TIMEOUT 300)
+# MG-3828: a melody whose key changes gets chords of the key that holds in each bar.
+mg_test_program(mg_core_tests harmonize_key_change_check core_standalone/harmonize_key_change_check.cpp)
+target_link_libraries(harmonize_key_change_check PRIVATE mg_core)
+mg_apply_flags(harmonize_key_change_check)
+add_test(NAME core.harmony.harmonize_key_change COMMAND mg_core_tests harmonize_key_change_check)
+set_tests_properties(core.harmony.harmonize_key_change PROPERTIES PASS_REGULAR_EXPRESSION "harmonize_key_change_check: OK" TIMEOUT 300)
 # MG-1535: an accompaniment for a played part follows its tempo map and harmony.
 mg_test_program(mg_core_tests accompany_check core_standalone/accompany_check.cpp)
 target_link_libraries(accompany_check PRIVATE mg_core)
