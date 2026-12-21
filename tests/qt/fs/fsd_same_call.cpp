@@ -560,7 +560,7 @@ void TestFsdSameCall::repairTurnLocation() {
     const Json yesCell = dryRun("yes"), noCell = dryRun("no");
     QVERIFY(yesCell.isObject() && noCell.isObject());
     QVERIFY(yesCell["requests"].asInt() == noCell["requests"].asInt());
-    QVERIFY2(yesCell.dump() != noCell.dump(), qPrintable(QString::fromStdString(yesCell.dump())));
+    QVERIFY2(yesCell["first_input_tokens"].asInt() > noCell["first_input_tokens"].asInt(), qPrintable(QString::fromStdString(yesCell.dump())));
 }
 
 // MG-3818: a repaired answer is compared with the rejected one, entry by entry that no issue named.
