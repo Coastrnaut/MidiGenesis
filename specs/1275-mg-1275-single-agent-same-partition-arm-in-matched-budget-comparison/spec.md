@@ -20,6 +20,19 @@ Terms:
 - **Budget limits**: steps, provider calls per session, provider calls per role (per part), output tokens per session and tool turns per
   role (per part).
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Which tool list does each part get? → A: The role's own in-app tool list (the per-role table the role sessions use), in table order;
+  the single agent switches to the part's list when it works that part.
+- Q: Are the limits compared as totals or per part? → A: Both as given: the session totals (steps, calls, output tokens) and the per-part
+  limits (calls per role, tool turns per role) must each be equal.
+- Q: Which ranges are valid limits? → A: The session ranges: steps 1-32, calls per session 0-32, calls per role 0-4, output tokens 0-65536,
+  tool turns 2-8.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Plan both arms under one budget (Priority: P1)
