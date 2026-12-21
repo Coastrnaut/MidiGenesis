@@ -29,9 +29,9 @@
 
 ## Phase 5: Command and proof
 
-- [ ] T008 `mgl effects` with text and JSON in `src/cli/mgl_cli.cpp`; tests `cli.mgl_effects_*` in `tests/mgl/CMakeLists.txt` (FR-009)
-- [ ] T009 Documentation in `docs/mgl/README.md`; interface index, honesty list and dropped-test list
-- [ ] T010 Build; run the seven tests, the MGL, CLI, tension, cadence, replay and corpus tests; record results here
+- [x] T008 `mgl effects` with text and JSON in `src/cli/mgl_cli.cpp`; tests `cli.mgl_effects_*` in `tests/mgl/CMakeLists.txt` (FR-009)
+- [x] T009 Documentation in `docs/mgl/README.md`; interface index, honesty list and dropped-test list
+- [x] T010 Build; run the seven tests, the MGL, CLI, tension, cadence, replay and corpus tests; record results here
 
 ## Dependencies
 
@@ -40,3 +40,5 @@ T001 before T004. T002 before T003, T004 and T008. T006 before T007. T009 and T0
 ## Implementation strategy
 
 User Story 1 is the smallest useful part. User Story 2 adds measured values to the same report. User Story 3 stands alone.
+
+Results 2026-12-21 on the merged branch: backlog.r8_366.ac02 to ac08, cli.mgl_effects_text/json/rules, core.r6_tension_realised, core.r6_cadence_realised, core.mg2639_cadence_evidence passed; replay and corpus tests passed (330 of 330 before the merge); full suites as in MG-3828.

@@ -20,7 +20,7 @@
 ## Phase 3: Documentation and proof
 
 - [x] T006 "Engine limits" in `docs/guides/engines.md` and the text after the example in `docs/README.md` (FR-001)
-- [ ] T007 Build and run the tests of `quickstart.md`, the CLI suite and `governance.interface_index`; record results here (SC-004)
+- [x] T007 Build and run the tests of `quickstart.md`, the CLI suite and `governance.interface_index`; record results here (SC-004)
 
 ## Dependencies
 
@@ -29,3 +29,5 @@ T002 before T001 can build, T003 and T004. T005 needs only T002's file. T006 aft
 ## Implementation strategy
 
 User Story 1 is the smallest useful part. User Story 2 is proof for behaviour that MG-636 delivered; code changes there only if the proof fails.
+
+Results 2026-12-21 on the merged branch: core.engine_limits_contexts (299 engines, 37 differ inside a song), core.engine_substitution_filled (9 short sections, 4 narrow registers), core.engine_robustness, catalog.engine_limits, cli.catalog_describe_limits passed; first-situation limits of all 299 engines unchanged on the renewed page.

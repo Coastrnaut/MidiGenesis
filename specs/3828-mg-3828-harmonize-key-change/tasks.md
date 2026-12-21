@@ -18,7 +18,7 @@
 
 ## Phase 3: Proof
 
-- [ ] T005 Build and run the four tests of `quickstart.md`, the CLI and MCP suites and `governance.interface_index`; record results here
+- [x] T005 Build and run the four tests of `quickstart.md`, the CLI and MCP suites and `governance.interface_index`; record results here
 
 ## Dependencies
 
@@ -27,3 +27,5 @@ T001 before T002. T002 before T003 and T004. T005 last, with a build token. No t
 ## Implementation strategy
 
 User Story 1 is the smallest useful part; User Story 2 guards it in the same program.
+
+Results 2026-12-21 on the merged branch: core.harmony.harmonize_melody, core.harmony.harmonize_key_change, cli.harmonize and mcp.melody_harmonize passed; CLI, MCP, AI, MGL, studio and core suites 1503 of 1504 passed (the one failure, core.prompt_voicing_text, fixed and rerun: passed).

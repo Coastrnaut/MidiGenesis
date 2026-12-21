@@ -17,7 +17,7 @@
 
 ## Phase 3: Proof
 
-- [ ] T004 Build and run the tests of `quickstart.md` and the MCP suite; the tool list and schemas are unchanged (`governance.interface_index`); record results here (FR-006)
+- [x] T004 Build and run the tests of `quickstart.md` and the MCP suite; the tool list and schemas are unchanged (`governance.interface_index`); record results here (FR-006)
 
 ## Dependencies
 
@@ -26,3 +26,5 @@ T001, T002, T003 in one file and in this order. T004 last, with a build token. N
 ## Implementation strategy
 
 The journey first. Product code changes only if a step fails; each such change is then named here.
+
+Results 2026-12-21 on the merged branch: mcp.chord_snap_candidate_gate (29 engines, strong-beat chord tones 0.956 on, 0.586 off), core.mcp_authoring_standalone, core.chord_aware_engines and the MCP suite passed; tool list and schemas unchanged (interface index 0 defects).
