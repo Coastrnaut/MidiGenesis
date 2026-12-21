@@ -26,4 +26,6 @@
 | an uncertain batch | says how many, that it is not known whether the provider took them, and that they are not sent again |
 | a damaged record | names the files; no offer is made while there is one |
 
+When the results of a batch cannot be read, the text names `batches/<key>.json`.
+
 The control for results is enabled only with an open batch.
