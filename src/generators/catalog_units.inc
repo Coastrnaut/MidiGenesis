@@ -76,14 +76,15 @@ const std::map<std::string, std::string>& unitOverrides() {
 const std::map<std::string, std::string>& controlEffectsByParam() {
     static const std::map<std::string, std::string> effects{
         // MG-3788: the exact retrograde replaces the second half by mirrored first-half notes, so its attacks, lengths,
-        // pitches and accents all change.
-        {"ra_reversible_palindrome.exact_retrograde", "duration onset pitch velocity"},
+        // pitches and accents all change; on an odd bar count the middle bar is mirrored too, so the count can change.
+        {"ra_reversible_palindrome.exact_retrograde", "count duration onset pitch velocity"},
         // Music P9: variant picks which grouping comes first, so the generated figure moves its attacks (onset,
         // duration), its chord tones (pitch) and its accents (velocity). Existing-part edits stay duration velocity.
         {"rg_hemiola.variant", "duration onset pitch velocity"},
         // MG-3787: the rhythm choice moves every attack after the first (onset, duration); the same degree sequence then
-        // falls at other times, so the pitch and accent heard at a given time change too.
-        {"zipf_melody.rhythm", "duration onset pitch velocity"},
+        // falls at other times, so the pitch and accent heard at a given time change too, and
+        // longer values fill the span with fewer notes (count).
+        {"zipf_melody.rhythm", "count duration onset pitch velocity"},
     };
     return effects;
 }
