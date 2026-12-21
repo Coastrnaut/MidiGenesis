@@ -65,7 +65,7 @@ A musician moves Creativity down for a song that restates its material, or up fo
 - **FR-004**: Creativity at 30 or less MUST turn on the restating of earlier material in later sections of the same kind and
   of the theme; at 70 or more it MUST turn the lead's chord snap off.
 - **FR-005**: The model-planned path MUST stay as it is.
-- **FR-006**: The wizard MUST say next to the sliders what they change.
+- **FR-006**: Each slider MUST say what it changes in its tool tip and accessible description.
 
 ### Key Entities
 
