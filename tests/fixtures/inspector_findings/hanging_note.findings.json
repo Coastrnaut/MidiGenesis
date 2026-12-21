@@ -26,7 +26,7 @@
     "track": 0,
     "track_name": "Lead"
    },
-   "message": "note 2 had no note-off; the import closed it at tick 3840",
+   "message": "note 2 had no note-off; the import closed it at tick 3840 (source track 1 'Lead')",
    "repair": {
     "end_tick": 1440,
     "from_end": 3840,
@@ -38,6 +38,8 @@
    "requested": "every note-on closed by a note-off",
    "severity": "hard",
    "smf_track": 0,
+   "source_track": 0,
+   "source_track_name": "Lead",
    "status": "violated"
   }
  ],

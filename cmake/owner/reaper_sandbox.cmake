@@ -25,11 +25,15 @@
 #   config/        the copy of TEMPLATE_CONFIG, passed as -cfgfile (with -newinst); the template itself is only read
 #   out/           the host reports (reaper_import.cmake with CFGFILE; each job carries the input sha256, which the
 #                  import script copies into its report) plus the runner's own files
-#   receipt.json   mg.daw.sandbox-receipt/1: host {version, exe_sha256}, script_sha256, inputs [{name, sha256}],
+#   receipt.json   mg.daw.sandbox-receipt/2: host {version, exe_sha256}, script_sha256, inputs [{name, sha256}],
 #                  outputs [{name, sha256, role}] (role host only for a report written inside REAPER that records
 #                  reaper_version and an input's sha256; every other file is writer), config {import_mechanism, midiimport, template
 #                  [{name, sha256}] (the template's files as copied), skipped [names] (licence/credential files not
-#                  copied)}, lua_started (start heartbeat), time_est, status ok|timeout|error.
+#                  copied), template_added [names]; each template file also with sha256_after, its hash after the run
+#                  ("" when it is gone)}, user_profile {checked, changed [names]} (the user's own REAPER folder, compared by
+#                  name, size and time before and after; no file there is opened), instance {run, settings sandbox|other|unknown}
+#                  (what the script inside REAPER said about itself), songs [{input, status loaded|load_timeout|no_report}],
+#                  lua_started (start heartbeat), time_est, status ok|timeout|error.
 # No project is saved, nothing is written outside the run folder and no network connection is made. Check the receipt
 # with `mg_repo_check daw-sandbox-receipt <SANDBOX_ROOT>`. Exit 0 only for status ok.
 cmake_minimum_required(VERSION 3.25)
@@ -100,7 +104,12 @@ if(EXISTS "${run}")
     return()
 endif()
 file(MAKE_DIRECTORY "${run}/inputs" "${run}/config" "${run}/out/reports")
+get_filename_component(run_name "${run}" NAME)
+file(TO_CMAKE_PATH "$ENV{APPDATA}" profile)
+string(APPEND profile "/REAPER")
+owner_folder_stamp("${profile}" profile_before)
 owner_reaper_config_from_template("${TEMPLATE_CONFIG}" "${run}/config" "${mi}" "${run}/out" tpl_files tpl_skipped)
+file(GLOB_RECURSE template_before LIST_DIRECTORIES false RELATIVE "${TEMPLATE_CONFIG}" "${TEMPLATE_CONFIG}/*")
 
 set(jobs "")
 set(inputs_json "")
@@ -119,7 +128,7 @@ endforeach()
 file(WRITE "${run}/out/jobs.tsv" "${jobs}")
 
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DREAPER=${REAPER}" "-DJOBS=${run}/out/jobs.tsv" "-DOUT_DIR=${run}/out"
-                        "-DCFGFILE=${run}/config/reaper.ini" "-DTIMEOUT=${run_timeout}" "-DIMPORT_METHOD=${IMPORT_METHOD}"
+                        "-DCFGFILE=${run}/config/reaper.ini" "-DTIMEOUT=${run_timeout}" "-DRUN_ID=${run_name}" "-DIMPORT_METHOD=${IMPORT_METHOD}"
                         -P "${CMAKE_CURRENT_LIST_DIR}/reaper_import.cmake"
                 RESULT_VARIABLE import_rc OUTPUT_VARIABLE import_out ERROR_VARIABLE import_err)
 if(import_rc EQUAL 0)
@@ -137,6 +146,64 @@ else()
         set(status "error")
     endif()
 endif()
+
+# What must be as it was: the template (by content) and the user's own profile (by name, size and time).
+string(JSON last LENGTH "${tpl_files}")
+math(EXPR last "${last} - 1")
+foreach(i RANGE 0 ${last})
+    string(JSON rel GET "${tpl_files}" ${i} name)
+    set(sha "")
+    if(EXISTS "${TEMPLATE_CONFIG}/${rel}")
+        file(SHA256 "${TEMPLATE_CONFIG}/${rel}" sha)
+    endif()
+    string(JSON tpl_files SET "${tpl_files}" ${i} sha256_after "\"${sha}\"")
+endforeach()
+string(REGEX REPLACE "[ \t]*\n[ \t]*" " " tpl_files "${tpl_files}")
+file(GLOB_RECURSE template_after LIST_DIRECTORIES false RELATIVE "${TEMPLATE_CONFIG}" "${TEMPLATE_CONFIG}/*")
+set(added_json "")
+foreach(name IN LISTS template_after)
+    if(NOT name IN_LIST template_before)
+        owner_json_string(jn "${name}")
+        list(APPEND added_json "${jn}")
+    endif()
+endforeach()
+list(JOIN added_json ", " added_json)
+owner_folder_stamp("${profile}" profile_after)
+owner_stamp_changes("${profile_before}" "${profile_after}" touched_json)
+set(profile_checked "false")
+if(NOT "$ENV{APPDATA}" STREQUAL "")
+    set(profile_checked "true")
+endif()
+
+# How each song went, and which REAPER said so.
+set(songs_json "")
+set(settings "unknown")
+foreach(m IN LISTS mids)
+    get_filename_component(name "${m}" NAME)
+    get_filename_component(stem "${m}" NAME_WE)
+    set(song "no_report")
+    if(EXISTS "${run}/out/reports/${stem}.json")
+        file(READ "${run}/out/reports/${stem}.json" rep)
+        set(song "loaded")
+        string(JSON late ERROR_VARIABLE e GET "${rep}" load_timeout)
+        if(NOT e AND late)
+            set(song "load_timeout")
+        endif()
+        string(JSON said ERROR_VARIABLE e GET "${rep}" instance settings)
+        string(JSON said_run ERROR_VARIABLE e2 GET "${rep}" instance run)
+        if(e OR e2)
+            set(said "unknown")
+        elseif(NOT said_run STREQUAL run_name)
+            set(said "other")
+        endif()
+        if(settings STREQUAL "unknown" OR NOT said STREQUAL "sandbox")
+            set(settings "${said}")
+        endif()
+    endif()
+    owner_json_string(jn "inputs/${name}")
+    list(APPEND songs_json "{\"input\": ${jn}, \"status\": \"${song}\"}")
+endforeach()
+list(JOIN songs_json ", " songs_json)
 
 # Outputs and roles.
 set(version "")
@@ -172,9 +239,11 @@ endif()
 file(SHA256 "${OWNER_REPO_ROOT}/tools/daw/reaper_import_check.lua" script_sha)
 owner_json_string(vj "${version}")
 file(WRITE "${run}/receipt.json"
-     "{\"schema\": \"mg.daw.sandbox-receipt/1\", \"host\": {\"version\": ${vj}, \"exe_sha256\": \"${exe_sha}\"}, "
+     "{\"schema\": \"mg.daw.sandbox-receipt/2\", \"host\": {\"version\": ${vj}, \"exe_sha256\": \"${exe_sha}\"}, "
      "\"script_sha256\": \"${script_sha}\", \"inputs\": [${inputs_json}], \"outputs\": [${outputs_json}], "
-     "\"config\": {\"import_mechanism\": \"${IMPORT_METHOD}\", \"midiimport\": \"${mi}\", \"template\": ${tpl_files}, \"skipped\": ${tpl_skipped}}, \"lua_started\": ${lua_started}, \"time_est\": \"${time_est}\", \"status\": \"${status}\"}\n")
+     "\"config\": {\"import_mechanism\": \"${IMPORT_METHOD}\", \"midiimport\": \"${mi}\", \"template\": ${tpl_files}, \"skipped\": ${tpl_skipped}, \"template_added\": [${added_json}]}, "
+     "\"user_profile\": {\"checked\": ${profile_checked}, \"changed\": [${touched_json}]}, "
+     "\"instance\": {\"run\": \"${run_name}\", \"settings\": \"${settings}\"}, \"songs\": [${songs_json}], \"lua_started\": ${lua_started}, \"time_est\": \"${time_est}\", \"status\": \"${status}\"}\n")
     owner_redact(shown "${run}")
     owner_say("reaper_sandbox: midiimport=${mi}: ${status} (script started: ${lua_started}); receipt ${shown}/receipt.json")
     set(status "${status}" PARENT_SCOPE)

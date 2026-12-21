@@ -792,3 +792,13 @@ add_test(NAME governance.frozen_files_selftest COMMAND ${CMAKE_COMMAND} "-DROOT=
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/frozen_files_selftest" -P "${PROJECT_SOURCE_DIR}/cmake/frozen_paths.cmake")
 # Both pass on the script's exit code (a FATAL_ERROR on any defect).
 set_tests_properties(governance.frozen_files governance.frozen_files_selftest PROPERTIES LABELS governance TIMEOUT 120)
+# MG-2003: hashed research design files and evidence JSON keep their stored bytes in a Windows checkout (.gitattributes);
+# the script makes such a checkout in the build folder and proves itself on a planted repository without the pin.
+if(GIT_EXECUTABLE AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
+    add_test(NAME governance.hashed_files_lf COMMAND ${CMAKE_COMMAND} "-DGIT=${GIT_EXECUTABLE}"
+        "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/hashed_files_lf"
+        -P "${PROJECT_SOURCE_DIR}/tests/governance/hashed_files_lf.cmake")
+    set_tests_properties(governance.hashed_files_lf PROPERTIES LABELS governance TIMEOUT 300)
+else()
+    message(STATUS "governance.hashed_files_lf is not registered: it needs git and a git checkout")
+endif()

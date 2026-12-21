@@ -118,6 +118,7 @@ inline Outcome compute(const std::string& bytes, const std::string& form, std::u
     }
     mgl::CompileOptions opts;
     opts.seed = seed;
+    opts.soundRules = 1;  // the recorded files are from the rules before MG-3487 and MG-2796
     auto c = mgl::compile(*doc, opts);
     if (!c.ok()) {
         o.outcome = "refused";

@@ -1,14 +1,21 @@
-// MG-977 (Round 7 HD) research.r6_e63_dry_run: the bounded dry run of the real E63 entry that test_e63.py ran after its
-// simulated cases (bounded_dry_run, old lines 211-247; assertion map specs/977-.../evidence/test_e63.assertion-map.md,
-// rows E63D-*). A planted root (tests/harness/entry_root.h) holds the real E63 entry, its recorded frozen hash (E63 is
-// recorded before the MG-708 margin rule and never re-judged), the prompt sets, sidecars and preregistration it reads and
-// the planted test overrides (two prompts per set, one seed, 200 resamples, no E57 check); its holdout folder is a
-// synthetic stand-in (briefs brief-01 and brief-02 with their sidecars, the old test's marker text) unsealed in the
-// MG-776 layout as tests/r6/holdout/standin.py plant_unsealed does it: a git repository with the rendered sealed.sha256,
-// an evidence-build record naming the first commit, the copied files and an unseal record committed after it. The
-// repository's runner runs it in dry mode with the slot's binaries (T4). Registered only where midigenesis_ws exists
-// (the Qt-free core build has no studio CLI). Never the real holdout, never of record.
-//   mg_core_tests r6_e63_dry_run --repo DIR --python EXE --dev-bin DIR --git EXE --work DIR [--mutate e63_dry_run-inv-1]
+// research.r6_e63_dry_run: the runner refuses the sealed entry E63, even with an unsealed stand-in holdout.
+// NO TEST RUNS E43 OR E63 END TO END ANY MORE. Both entries are sealed in mg_evidence itself (MG-2084 amendment 001), so
+// this test expects the refusal and no outcome (research ruling, 2026-12-21). If the owner ever unseals an entry, the
+// full bounded dry runs of both entries must be restored and must pass before any registered run. They are in Git at
+// 33cdfd01a0: tests/r6/e43/test_e43_dry_run.cpp, tests/r6/e63/test_e63_dry_run.cpp and the S part of
+// tests/r6/e63/test_e63_entry.py.
+//
+// A planted root (tests/harness/entry_root.h) holds the real E63 entry, its recorded frozen hash (E63 is recorded before
+// the MG-708 margin rule and never re-judged), the committed sealed list, the prompt sets, sidecars and preregistration it
+// reads and the planted test overrides (two prompts per set, one seed, 200 resamples, no E57 check). Its holdout folder is
+// a synthetic stand-in (briefs brief-01 and brief-02 with their sidecars) unsealed in the MG-776 layout: a git repository
+// with the rendered sealed.sha256, an evidence-build record naming the first commit, the copied files and an unseal record
+// committed after it. The checks: the root is frozen and the four bounds apply; the repository's runner answers exit 7,
+// evidence.refused.sealed, and writes no output folder; an entry that is not sealed passes the guard in the same root.
+// Registered only where midigenesis_ws exists (the Qt-free core build has no studio CLI). Never the real holdout.
+//   mg_core_tests r6_e63_dry_run --repo DIR --python EXE --dev-bin DIR --git EXE --work DIR [--mutate NAME]
+// Both mutations must make the test fail: e63_dry_run-inv-1 plants MAX_PROMPTS 3 instead of 2 (E63D-01), and
+// e63_dry_run-inv-2 runs an entry that is not sealed where the refusal is expected (E63D-S2).
 #include "entry_root.h"
 #include "files.h"
 #include "mg_test_main.h"
@@ -86,16 +93,6 @@ std::map<std::string, std::string> standinBriefs(int n) {
     return files;
 }
 
-std::string tail(const std::string& s, std::size_t n) { return s.substr(s.size() > n ? s.size() - n : 0); }
-
-std::string readOr(const fs::path& p) {
-    try {
-        return mgh::readBytes(p);
-    } catch (const std::exception&) {
-        return "(missing " + p.filename().string() + ")";
-    }
-}
-
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_e63_dry_run, int argc, char** argv) {
@@ -106,9 +103,8 @@ MG_TEST_MAIN_ARGS(r6_e63_dry_run, int argc, char** argv) {
         std::fprintf(stderr, "usage: r6_e63_dry_run --repo DIR --python EXE --dev-bin DIR --git EXE --work DIR\n");
         return 2;
     }
-    // Mutation run: `--mutate e63_dry_run-inv-1` bounds the run to three prompts per set (the old test's mutated
-    // MAX_PROMPTS bound) with three stand-in briefs, so the 2 + 2 unit count fails as the old side does.
     const bool mutate = option(argc, argv, "--mutate") == "e63_dry_run-inv-1";
+    const bool letThrough = option(argc, argv, "--mutate") == "e63_dry_run-inv-2";
     mgh::Report c("r6_e63_dry_run");
     try {
         // Old line 216: the old test bounded the planted analysis copy by four line edits (MAX_PROMPTS, SEEDS,
@@ -126,45 +122,24 @@ MG_TEST_MAIN_ARGS(r6_e63_dry_run, int argc, char** argv) {
                        true);
         const Evidence dsc = runEvidence(exe(t.devBin, "mg_evidence"), {"entry", "describe", "--entry", "E63", "--test-overrides",
                                                                     (root.root() / "scripts/experiments/e63/test-overrides.json").string()});
-        c.check(root.frozen() && dsc.code() == 0 && same(at(dsc.doc, "result.constants.MAX_PROMPTS.value"), mutate ? "3" : "2") &&
+        c.check(root.frozen() && dsc.code() == 0 && same(at(dsc.doc, "result.constants.MAX_PROMPTS.value"), "2") &&
                     same(at(dsc.doc, "result.constants.SEEDS.value"), "[20261203]") &&
                     same(at(dsc.doc, "result.constants.RESAMPLES.value"), "200") &&
                     same(at(dsc.doc, "result.constants.E57_CHECK.value"), "false"),
                 "E63D-01", "bounded dry run: the planted root is frozen and the four bounds apply: " + root.freezeMessage() + " " +
                                dsc.brief());
-        plantUnsealed(gitExe, root.root(), standinBriefs(mutate ? 3 : 2));
-        std::optional<JsonValue> res;
-        const mgh::RunResult r = root.run(res);
-        const std::string outcome = res ? str(res->find("outcome")) : "(none)";
-        const bool ok = res && (outcome == "support" || outcome == "null" || outcome == "contrary");
-        c.check(ok, "E63D-02", "bounded dry run: an outcome on the stand-in holdout: " + outcome + " " +
-                                   (res ? str(res->find("reason")) : "") + " " + tail(r.out, 400) + " " + tail(r.err, 600));
-        std::printf("dry run (not of record): outcome %s\n", outcome.c_str());
-        if (ok) {
-            const JsonValue* grammar = at(*res, "primary.grammar");
-            c.check(same(at(*res, "primary.n_units"), "4") && same(at(*res, "primary.n_tuning"), "2") && grammar &&
-                        grammar->items.size() == 1 && str(&grammar->items[0]) == "current" &&
-                        same(at(*res, "secondary.sources.sealed.n"), "2"),
-                    "E63D-03", "bounded dry run: 2 committed + 2 stand-in briefs vs 2 tuning prompts, current grammar: " +
-                                   str(at(*res, "primary")) + " " + str(at(*res, "secondary.sources")));
-            std::string own;
-            for (const char* n : {"result.json", "prompts.json", "derangement.json"}) own += readOr(root.out() / n);
-            const std::string everything = own + readOr(root.out() / "attempts.jsonl");
-            std::string tmpFwd = work.string(), tmpBack = work.string(), tmpEsc;
-            for (char& ch : tmpFwd) ch = ch == '\\' ? '/' : ch;
-            for (char& ch : tmpBack) ch = ch == '/' ? '\\' : ch;
-            for (const char ch : tmpBack) tmpEsc += ch == '\\' ? std::string("\\\\") : std::string(1, ch);
-            c.check(own.find("(missing") == std::string::npos && own.find(kMarker) == std::string::npos &&
-                        everything.find(tmpFwd) == std::string::npos && everything.find(tmpBack) == std::string::npos &&
-                        everything.find(tmpEsc) == std::string::npos,
-                    "E63D-04", "FR-008 briefs by id only in the analysis' files; no absolute path in the evidence");
-            JsonValue man;
-            try {
-                man = mgh::parseJson(mgh::readBytes(root.out() / "manifest.json"));
-            } catch (const std::exception&) {
-            }
-            c.check(str(man.find("mode")) == "dry", "E63D-05", "never of record: mode " + str(man.find("mode")));
-        }
+        plantUnsealed(gitExe, root.root(), standinBriefs(2));
+        // Neither the unsealed stand-in nor the runner lets the entry through: the exact refusal, and nothing written.
+        const Evidence r = root.answer(letThrough ? "E01" : "E63");
+        c.check(root.holdsCommittedSealedList(), "E63D-S1", "the planted root holds the committed sealed list");
+        c.check(EntryRoot::refusedAsSealed(r), "E63D-S2", "refused with exit 7 and evidence.refused.sealed: " + r.brief());
+        c.check(!fs::exists(root.out()) && !fs::exists(root.root() / "out"), "E63D-S3",
+                "nothing written: no E-63 output folder and no out folder");
+        // Control: E01 is not sealed. In the same root it passes the guard and stops at the next step (this root holds no
+        // E01 entry), so the refusal above comes from the seal and the check above fails for an entry that gets through.
+        const Evidence allowed = root.answer("E01");
+        c.check(!EntryRoot::refusedAsSealed(allowed) && allowed.code() == 2 && allowed.errorCode() == "evidence.usage.entry",
+                "E63D-S4", "an entry that is not sealed passes the guard in the same root: " + allowed.brief());
     } catch (const std::exception& ex) {
         c.check(false, "E63D-EXC", std::string("exception: ") + ex.what());
     }

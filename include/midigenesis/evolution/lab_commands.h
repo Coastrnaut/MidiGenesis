@@ -91,6 +91,12 @@ struct RankPresentation {
 Result<Json> rank(const std::vector<std::pair<std::string, Composition>>& candidates, const std::string& ranker, const std::string& objectives,
                   const RankPresentation& presentation);
 
+// MG-2138: checks the ranks of a saved rank answer (`saved`: the envelope or its result) against the pool as it is now
+// (`members` and `excluded` as in the rank answer). One row per rank: {rank, id, state}, for a current rank also file,
+// seed and sha256, for a stale one the reason: not_in_pool, does_not_compile, song_changed or seed_changed. Error
+// lab.rank_result: not a rank answer, another ranker, a candidate or a rank twice, or a rank without a pool entry.
+Result<Json> resolveRanks(const Json& saved, const std::string& ranker, const Json& members, const Json& excluded);
+
 // ---- critic ablation, critique loop, QD ----
 // Seeds seed, seed+1, ... (count 1..64); budget 1..100000. Errors: lab.usage.*, critic.*.
 Result<Json> criticAblation(const Composition& song, std::uint64_t seed, int budget, int seeds);

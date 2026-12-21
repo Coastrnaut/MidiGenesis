@@ -1,11 +1,14 @@
 // architecture (CTest governance.architecture, governance.architecture_negative): MG-143 architecture checker. Port of
 // scripts/arch_check.py (MG-848) with the same rules, messages and counts; the negative cases are those of the
 // former tests/scripts/test_arch_check.py.
-//   mg_repo_check architecture [--root DIR] [--self-test] [--plant DIR]
+//   mg_repo_check architecture [--root DIR] [--self-test] [--plant DIR] [--indirect]
 // Checks actual `#include` directives (comments and string literals ignored) and `target_link_libraries` edges in
 // every CMakeLists.txt against docs/architecture/dependency-rules.json, with link rules applied transitively over
 // project targets, plus MG-482 construct rules (forbidden constructions such as provider adapters outside the factory,
 // matched on stripped code lines outside the allowed files), and validates the ADRs the rules cite.
+// MG-2005: include rules also follow helper files outside the layer (`ARCH <rule> <file>:<line> <include> through
+// <helper>[ -> <helper>]:<line>`); what an approved include brings in is printed as `NOTE`, never hidden and never a
+// failure. `--indirect` (CTest governance.architecture_indirect) runs the planted indirect cases, then the repository.
 // Exit 0 clean, 1 violations (`ARCH <rule> <location> <dependency>` / `ADR <file> <problem>`), 2 IO/rules error.
 #include <deque>
 #include <iostream>
@@ -80,8 +83,37 @@ bool isRepoSkipped(const std::string& rel) {
 
 using Edges = std::map<std::string, std::vector<std::string>>;
 
-Edges linkEdges(const Context& ctx) {
+// The items named by one link token: the token, or what a generator expression yields under any condition
+// (`$<LINK_ONLY:a>`, `$<$<PLATFORM_ID:Windows>:a>`): the text after the last single colon, without the closing brackets.
+std::vector<std::string> linkItems(const std::string& token) {
+    if (token.rfind("$<", 0) != 0) return {token};
+    std::size_t from = 2;
+    for (std::size_t i = 2; i < token.size(); ++i) {
+        if (token[i] != ':') continue;
+        if (i + 1 < token.size() && token[i + 1] == ':') {
+            ++i;  // "::" belongs to a target name
+            continue;
+        }
+        from = i + 1;
+    }
+    std::vector<std::string> out;
+    std::string item;
+    for (std::size_t i = from; i <= token.size(); ++i) {
+        const char ch = i < token.size() ? token[i] : ';';
+        if (ch == ';' || ch == ',' || ch == '>') {
+            if (!item.empty()) out.push_back(item);
+            item.clear();
+        } else {
+            item += ch;
+        }
+    }
+    return out;
+}
+
+// aliases: `add_library(<name> ALIAS <target>)`, a second name of the target.
+Edges linkEdges(const Context& ctx, std::map<std::string, std::string>& aliases) {
     Edges edges;
+    static const std::regex aliasRe(R"(add_library\s*\(\s*([^\s)]+)\s+ALIAS\s+([^\s)]+)\s*\))");
     static const std::regex comment("#[^\\n]*");
     static const std::regex tll(R"(target_link_libraries\s*\(([^)]*)\))");
     std::vector<std::string> rels;
@@ -99,15 +131,18 @@ Edges linkEdges(const Context& ctx) {
             auto& deps = edges[toks[0]];
             for (std::size_t i = 1; i < toks.size(); ++i) {
                 const auto& t = toks[i];
-                if (t == "PUBLIC" || t == "PRIVATE" || t == "INTERFACE" || t.rfind("$<", 0) == 0) continue;
-                deps.push_back(t);
+                if (t == "PUBLIC" || t == "PRIVATE" || t == "INTERFACE") continue;
+                for (auto& item : linkItems(t)) deps.push_back(std::move(item));
             }
         }
+        for (std::sregex_iterator it(text.begin(), text.end(), aliasRe), end; it != end; ++it)
+            aliases[(*it)[1].str()] = (*it)[2].str();
     }
     return edges;
 }
 
-std::vector<std::string> closure(const Edges& edges, const std::string& start) {
+std::vector<std::string> closure(const Edges& edges, const std::map<std::string, std::string>& aliases,
+                                 const std::string& start) {
     std::set<std::string> seen;
     std::deque<std::string> stack;
     std::vector<std::string> order;
@@ -117,10 +152,141 @@ std::vector<std::string> closure(const Edges& edges, const std::string& start) {
         stack.pop_front();
         if (!seen.insert(d).second) continue;
         order.push_back(d);
+        if (const auto a = aliases.find(d); a != aliases.end()) stack.push_back(a->second);
         if (const auto it = edges.find(d); it != edges.end()) stack.insert(stack.end(), it->second.begin(), it->second.end());
     }
     return order;
 }
+
+// ---- MG-2005: includes reached through files outside the layer ----
+
+struct Include {
+    std::size_t line = 0;  // from 1
+    std::string name;
+    std::vector<std::string> files;  // the repository files it can mean; empty for system and library headers
+};
+
+class IncludeGraph {
+public:
+    using LinesOf = std::function<const std::vector<std::string>&(const fs::path&)>;
+    IncludeGraph(const fs::path& root, LinesOf linesOf) : root_(root), linesOf_(std::move(linesOf)) {
+        for (const char* base : {"include", "src"})
+            for (const auto& f : gov::rglobFiles(root / base)) {
+                const std::string rel = relPosix(root, f);
+                byName_[rel.substr(rel.rfind('/') + 1)].push_back(rel);
+            }
+    }
+
+    const std::vector<Include>& of(const std::string& rel) {
+        if (const auto it = cache_.find(rel); it != cache_.end()) return it->second;
+        std::vector<Include> out;
+        const auto& lines = linesOf_(root_ / pathFromUtf8(rel));
+        for (std::size_t n = 0; n < lines.size(); ++n) {
+            std::smatch m;
+            if (!std::regex_search(lines[n], m, includeRe())) continue;
+            const bool quoted = m[0].str().find('"') != std::string::npos;
+            out.push_back({n + 1, m[1].str(), resolve(rel, m[1].str(), quoted)});
+        }
+        return cache_.emplace(rel, std::move(out)).first->second;
+    }
+
+private:
+    // As the compiler looks: the folder of the including file, include/, src/. A few targets add folders of their own;
+    // then every file whose path ends in the name counts, so none is missed.
+    std::vector<std::string> resolve(const std::string& from, const std::string& name, bool quoted) const {
+        const auto slash = from.rfind('/');
+        std::vector<std::string> bases;
+        if (quoted) bases.push_back(slash == std::string::npos ? "" : from.substr(0, slash + 1));
+        bases.insert(bases.end(), {"include/", "src/"});
+        for (const auto& base : bases) {
+            const std::string rel = utf8(pathFromUtf8(base + name).lexically_normal());
+            std::error_code ec;
+            if (rel.rfind("..", 0) != 0 && fs::is_regular_file(root_ / pathFromUtf8(rel), ec)) return {rel};
+        }
+        std::vector<std::string> out;
+        if (!quoted && name.find('/') == std::string::npos) return out;
+        const std::string tail = "/" + utf8(pathFromUtf8(name).lexically_normal());
+        if (const auto it = byName_.find(tail.substr(tail.rfind('/') + 1)); it != byName_.end())
+            for (const auto& rel : it->second)
+                if (rel.size() > tail.size() && rel.compare(rel.size() - tail.size(), tail.size(), tail) == 0) out.push_back(rel);
+        return out;
+    }
+
+    fs::path root_;
+    LinesOf linesOf_;
+    std::map<std::string, std::vector<std::string>> byName_;
+    std::map<std::string, std::vector<Include>> cache_;
+};
+
+// One rule: a breadth-first walk from the layer's files (in their listed order), so each helper is reached by its
+// shortest chain. Files of the layer are only starting points: their own includes are judged directly.
+class IndirectWalk {
+public:
+    IndirectWalk(IncludeGraph& graph, std::string id, const std::vector<std::regex>& forbid, const std::set<std::string>& layer)
+        : graph_(graph), id_(std::move(id)), forbid_(forbid), layer_(layer) {}
+
+    // allowed: per file the approved headers. Appends findings to problems and approved-include chains to notes.
+    void run(const std::vector<std::string>& starts, const std::map<std::string, std::set<std::string>>& allowed,
+             std::vector<std::string>& problems, std::vector<std::string>& notes) {
+        std::vector<Node> plain, approved;
+        for (const auto& f : starts) {
+            const auto a = allowed.find(f);
+            for (const auto& inc : graph_.of(f)) {
+                const bool ok = a != allowed.end() && a->second.count(inc.name);
+                if (!ok && forbidden(inc.name)) continue;  // reported directly
+                for (const auto& to : inc.files)
+                    (ok ? approved : plain).push_back({to, -1, f + ":" + std::to_string(inc.line), ok ? inc.name : ""});
+            }
+        }
+        std::set<std::string> reported;
+        walk(std::move(plain), false, reported, problems);
+        walk(std::move(approved), true, reported, notes);
+    }
+
+private:
+    struct Node {
+        std::string file;
+        int parent = -1;
+        std::string entry, approvedBy;
+    };
+
+    bool forbidden(const std::string& inc) const {
+        return std::any_of(forbid_.begin(), forbid_.end(), [&](const std::regex& p) { return std::regex_search(inc, p); });
+    }
+
+    void walk(std::vector<Node> queue, bool note, std::set<std::string>& reported, std::vector<std::string>& out) {
+        std::set<std::string> seen;
+        std::vector<Node> nodes;  // visited, for the chain
+        std::size_t next = 0;
+        while (next < queue.size()) {
+            const Node node = queue[next++];
+            if (layer_.count(node.file) || !seen.insert(node.file).second) continue;
+            nodes.push_back(node);
+            const int self = static_cast<int>(nodes.size()) - 1;
+            for (const auto& inc : graph_.of(node.file)) {
+                const bool bad = forbidden(inc.name);
+                if (bad && reported.insert(node.file + ":" + std::to_string(inc.line)).second)
+                    out.push_back((note ? "NOTE " : "ARCH ") + id_ + " " + node.entry + " " + inc.name + " through " +
+                                  chain(nodes, self) + ":" + std::to_string(inc.line) +
+                                  (note ? " (approved include " + node.approvedBy + ")" : ""));
+                if (bad && !note) continue;  // the finding names it; what it includes adds nothing
+                for (const auto& to : inc.files) queue.push_back({to, self, node.entry, node.approvedBy});
+            }
+        }
+    }
+
+    static std::string chain(const std::vector<Node>& nodes, int at) {
+        std::string out = nodes[static_cast<std::size_t>(at)].file;
+        for (int i = nodes[static_cast<std::size_t>(at)].parent; i >= 0; i = nodes[static_cast<std::size_t>(i)].parent)
+            out = nodes[static_cast<std::size_t>(i)].file + " -> " + out;
+        return out;
+    }
+
+    IncludeGraph& graph_;
+    std::string id_;
+    const std::vector<std::regex>& forbid_;
+    const std::set<std::string>& layer_;
+};
 
 std::vector<std::regex> compile(const std::vector<Value>& pats) {
     std::vector<std::regex> out;
@@ -183,7 +349,7 @@ int runCheck(const Context& ctx) {
         std::cout << "cannot read rules: " << err << "\n";
         return kExitError;
     }
-    std::vector<std::string> problems;
+    std::vector<std::string> problems, notes;
     std::size_t files = 0;
     std::map<std::string, std::vector<std::string>> stripped;
     std::map<std::string, std::vector<fs::path>> dirFiles;
@@ -201,9 +367,12 @@ int runCheck(const Context& ctx) {
     };
     try {
         const Value& layers = (*rules)["layers"];
+        IncludeGraph graph(root, linesOf);
         for (const auto& rule : list(*rules, "include_rules")) {
             const auto pats = compile(list(rule, "forbid"));
             const std::string id = str(rule.find("id"));
+            std::vector<std::string> starts;
+            std::map<std::string, std::set<std::string>> allowedOf;
             for (const auto& base : list(layers[py::str(rule["layer"])], "paths")) {
                 const fs::path d = root / pathFromUtf8(py::str(base));
                 std::error_code ec;
@@ -217,6 +386,8 @@ int runCheck(const Context& ctx) {
                     std::set<std::string> allowed;
                     if (allowMap)
                         for (const auto& a : list(*allowMap, relPosix(root, f))) allowed.insert(py::str(a));
+                    starts.push_back(relPosix(root, f));
+                    if (!allowed.empty()) allowedOf[starts.back()] = allowed;
                     for (std::size_t n = 0; n < lines.size(); ++n) {
                         std::smatch m;
                         if (!std::regex_search(lines[n], m, includeRe())) continue;
@@ -227,8 +398,11 @@ int runCheck(const Context& ctx) {
                     }
                 }
             }
+            const std::set<std::string> layerFiles(starts.begin(), starts.end());
+            IndirectWalk(graph, id, pats, layerFiles).run(starts, allowedOf, problems, notes);
         }
-        const Edges edges = linkEdges(ctx);
+        std::map<std::string, std::string> aliases;
+        const Edges edges = linkEdges(ctx, aliases);
         for (const auto& rule : list(*rules, "link_rules")) {
             const auto pats = compile(list(rule, "forbid"));
             const Value* tr = rule.find("transitive");
@@ -236,7 +410,7 @@ int runCheck(const Context& ctx) {
                 const std::string tgt = py::str(t);
                 const auto it = edges.find(tgt);
                 if (it == edges.end()) continue;  // target not defined (yet)
-                const auto deps = tr && tr->truthy() ? closure(edges, tgt) : it->second;
+                const auto deps = tr && tr->truthy() ? closure(edges, aliases, tgt) : it->second;
                 for (const auto& dep : deps)
                     if (std::any_of(pats.begin(), pats.end(), [&](const std::regex& p) { return std::regex_search(dep, p); }))
                         problems.push_back("ARCH " + str(rule.find("id")) + " target:" + tgt + " " + dep);
@@ -274,6 +448,7 @@ int runCheck(const Context& ctx) {
         }
         const std::size_t nadrs = checkAdrs(root, *rules, problems);
         for (const auto& p : problems) std::cout << p << "\n";
+        for (const auto& note : notes) std::cout << note << "\n";
         const std::size_t nrules =
             list(*rules, "include_rules").size() + list(*rules, "link_rules").size() + list(*rules, "construct_rules").size();
         if (!problems.empty()) {
@@ -474,12 +649,86 @@ std::vector<gov::Plant> plants() {
     return p;
 }
 
-int run(const Context& ctx) {
-    if (const auto dir = gov::plantDir(ctx)) return gov::writePlants(plants(), *dir, ctx.root, "architecture");
-    return runCheck(ctx);
+// MG-2005: dependencies reached through a helper file or target. Helpers lie in src/common, outside every layer.
+std::vector<gov::Plant> indirectPlants() {
+    using P = std::vector<std::string>;
+    std::vector<gov::Plant> p;
+    p.push_back(plant("indirect_include_through_helper", 1,
+                      P{"ARCH core-no-qt src/core/a.cpp:2 QString through src/common/helper.h:3"},
+                      writes({{"src/core/a.cpp", "#include <vector>\n#include \"common/helper.h\"\n"},
+                              {"src/common/helper.h", "#pragma once\n// text\n#include <QString>\n"}})));
+    p.push_back(plant("indirect_include_through_two_helpers", 1,
+                      P{"ARCH core-no-network src/core/a.cpp:1 winsock2.h through src/common/one.h -> src/common/two.h:1"},
+                      writes({{"src/core/a.cpp", "#include \"../common/one.h\"\n"},
+                              {"src/common/one.h", "#include \"two.h\"\n"},
+                              {"src/common/two.h", "#include <winsock2.h>\n"}})));
+    p.push_back(plant("indirect_include_found_by_path_end", 1, P{"QWidget through src/common/deep/own.h:1"},
+                      writes({{"src/core/a.cpp", "#include \"own.h\"\n"}, {"src/common/deep/own.h", "#include <QWidget>\n"}})));
+    p.push_back(plant("indirect_include_reported_once", 1,
+                      P{"src/core/a.cpp:1 QString through src/common/helper.h:1", "\n1 architecture problem(s)"},
+                      writes({{"src/core/a.cpp", "#include \"common/helper.h\"\n"},
+                              {"src/core/b.cpp", "#include \"common/helper.h\"\n"},
+                              {"src/common/helper.h", "#include <QString>\n"}})));
+    p.push_back(plant("indirect_clean_helpers_and_cycle_pass", 0, P{"architecture clean"},
+                      writes({{"src/core/a.cpp", "#include \"common/one.h\"\n"},
+                              {"src/common/one.h", "#include \"two.h\"\n#include <string>\n"},
+                              {"src/common/two.h", "#include \"one.h\"\n"}})));
+    p.push_back(plant("indirect_comment_in_helper_ignored", 0, P{"architecture clean"},
+                      writes({{"src/core/a.cpp", "// #include \"common/bad.h\"\n#include \"common/helper.h\"\n"},
+                              {"src/common/helper.h", "/* #include <QString> */\n"},
+                              {"src/common/bad.h", "#include <QString>\n"}})));
+    p.push_back(plant("approved_include_prints_notes", 0,
+                      P{"NOTE wscli-no-gui-network src/cli_ws/studio_host.cpp:1 midigenesis/qt/llm.h through "
+                        "include/midigenesis/qt/provider_factory.h:1 (approved include midigenesis/qt/provider_factory.h)",
+                        "architecture clean"},
+                      writes({{"src/cli_ws/studio_host.cpp", "#include \"midigenesis/qt/provider_factory.h\"\n"},
+                              {"include/midigenesis/qt/provider_factory.h", "#include \"midigenesis/qt/llm.h\"\n"}})));
+    p.push_back(plant("approved_include_through_helper_elsewhere", 1,
+                      P{"ARCH wscli-no-gui-network src/cli_ws/h.cpp:1 midigenesis/qt/provider_factory.h through "
+                        "src/common/host.h:1"},
+                      writes({{"src/cli_ws/h.cpp", "#include \"common/host.h\"\n"},
+                              {"src/common/host.h", "#include \"midigenesis/qt/provider_factory.h\"\n"}})));
+    const std::string base = kBaseSrc;
+    p.push_back(plant("indirect_link_through_helper_target", 1, P{"ARCH core-links-no-qt target:mg_core Qt6::Core"},
+                      writes({{"src/CMakeLists.txt", base + "target_link_libraries(mg_core PUBLIC mg_helper)\n"
+                                                            "target_link_libraries(mg_helper PUBLIC Qt6::Core)\n"}})));
+    p.push_back(plant("indirect_link_through_conditions", 1,
+                      P{"ARCH core-links-no-qt target:mg_core Qt6::Core", "ARCH core-links-no-qt target:mg_core Qt6::Gui"},
+                      writes({{"src/CMakeLists.txt",
+                               base + "target_link_libraries(mg_core PRIVATE $<LINK_ONLY:mg_helper> $<$<CONFIG:Debug>:Qt6::Gui>)\n"
+                                      "target_link_libraries(mg_helper PUBLIC Qt6::Core)\n"}})));
+    p.push_back(plant("indirect_link_through_alias", 1, P{"ARCH core-links-no-qt target:mg_core Qt6::Core"},
+                      writes({{"src/CMakeLists.txt", base + "add_library(Mg::Helper ALIAS mg_helper)\n"
+                                                            "target_link_libraries(mg_core PUBLIC Mg::Helper)\n"
+                                                            "target_link_libraries(mg_helper PUBLIC Qt6::Core)\n"}})));
+    p.push_back(plant("indirect_clean_links_pass", 0, P{"architecture clean"},
+                      writes({{"src/CMakeLists.txt",
+                               base + "add_library(Mg::Helper ALIAS mg_helper)\n"
+                                      "target_link_libraries(mg_core PRIVATE Mg::Helper $<$<PLATFORM_ID:Linux>:dl>)\n"}})));
+    return p;
 }
 
-void selfTest(Cases& c, const Context& ctx) { gov::runPlants(c, plants(), ctx.root, &run); }
+std::vector<gov::Plant> allPlants() {
+    auto p = plants();
+    for (auto& x : indirectPlants()) p.push_back(std::move(x));
+    return p;
+}
+
+int run(const Context& ctx) {
+    if (const auto dir = gov::plantDir(ctx)) return gov::writePlants(allPlants(), *dir, ctx.root, "architecture");
+    if (!gov::hasArg(ctx, "--indirect")) return runCheck(ctx);
+    Cases cases("architecture-indirect");
+    gov::runPlants(cases, indirectPlants(), ctx.root, &run);
+    const int tree = runCheck(ctx);
+    if (cases.failed()) {
+        std::cout << "architecture indirect: " << cases.failed() << " of " << cases.total() << " planted cases failed\n";
+        return kExitDefects;
+    }
+    if (tree == kExitOk) std::cout << "architecture indirect: OK (" << cases.total() << " planted cases)\n";
+    return tree;
+}
+
+void selfTest(Cases& c, const Context& ctx) { gov::runPlants(c, allPlants(), ctx.root, &run); }
 
 }  // namespace
 

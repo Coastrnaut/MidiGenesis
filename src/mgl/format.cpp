@@ -41,6 +41,11 @@ public:
         if (d.pickup) line("PICKUP " + d.pickup->toString());
         if (d.key) line("KEY " + d.key->tonic + "_" + upper(d.key->mode));
         if (d.scale) line("SCALE " + upper(*d.scale));
+        if (d.tuning) {  // MG-1424
+            std::string s = "TUNING " + upper(d.tuning->name);
+            for (std::size_t i = 0; i < d.tuning->cents.size(); ++i) s += " " + number(d.tuning->cents[i], "/tuning/cents/" + std::to_string(i));
+            line(s);
+        }
         for (std::size_t i = 0; i < d.tempos.size(); ++i) {
             const TempoStmt& t = d.tempos[i];
             std::string s = "TEMPO " + number(t.bpm, "/tempos/" + std::to_string(i) + "/bpm");

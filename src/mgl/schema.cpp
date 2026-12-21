@@ -131,6 +131,7 @@ Json buildSchema() {
         {"pickup", refObj("duration")},
         {"key", refObj("key")},
         {"scale", refObj("enumWord")},
+        {"tuning", closed({{"name", refObj("enumWord")}, {"cents", arrayOf(number, true)}}, {"cents", "name"})},  // MG-1424
         {"tempos", arrayOf(refObj("tempo"), false)},
         {"meters", arrayOf(refObj("meter"), false)},
         {"sections", arrayOf(refObj("section"), false)},

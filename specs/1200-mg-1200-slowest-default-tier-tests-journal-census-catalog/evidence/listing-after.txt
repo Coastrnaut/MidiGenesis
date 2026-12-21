@@ -1,0 +1,12 @@
+MG-1200 listing after (T024): `ctest -C Release -N` of the slot build on main 0a833f87ce, the names this feature added or
+changed (3200 tests registered in all):
+  core.platform_run_command_threads            (added, FR-018)
+  cli.r6_studio_script_kill_census             (now --songs 1-6)
+  cli.r6_studio_script_kill_census_2           (added, --songs 7-12)
+  cli.r6_studio_script_kill_census_3           (added, --songs 13-18)
+  cli.r6_studio_script_kill_census_4           (added, --songs 19-24)
+  cli.r6_studio_catalog_sufficiency            (same name, pooled run)
+  test_review_hub                              (RESOURCE_LOCK qt-offscreen, MG-1204's settle fix; FR-020)
+  cli.r6_studio_client_cli_parity, cli.r6_operator_authored_replay (+ .shard2..4, MG-1204's split; FR-019)
+No governance.r6_journal_* name is registered: the journal family was retired by cf1b87619f (phase 2 D3), so the
+fixture and `_5`..`_8` of SC-007 are absent with the rest of the family. No other name changed through this feature.

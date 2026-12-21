@@ -33,4 +33,4 @@
 
 - Product-facing names (`studio album relations`, `studio album sequence`, test names, `ws.album.relations.schema`,
   the plan schema id) are not implementation details (CLAUDE.md rule for requirements.md).
-- FR-006 and FR-007 are met in other lanes; their acceptance is the requested CLI test and the report label.
+- FR-006 and FR-007 are part of the feature since 2026-12-12 19:43 (tasks T013-T016).

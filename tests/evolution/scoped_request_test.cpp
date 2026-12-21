@@ -7,7 +7,8 @@
 // MG-1465, MG-1478, MG-1519 and the shorter model reference rules of the gate f52ec5600 fix); v3 = T_S.v3.golden ...
 // (the model reference states MGL schema revision 7 and its SHA-256, MG-3756/3759/3760); v4 = T_S.v4.golden ... (merged
 // schema revision 7 text with the MG-3763 GENRE rule); v5 = T_S.v5.golden ... (MG-1959: schema revision 8, STYLE in the
-// statement order and the STYLE rule line of the model reference, trimmed in integ/batch-1220d).
+// statement order and the STYLE rule line of the model reference, trimmed in integ/batch-1220d); v6 = T_S.v6.golden ...
+// (MG-1424: schema revision 9, TUNING in the statement order).
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/comparative_benchmark.h"
 #include "midigenesis/evolution/scoped_request.h"
@@ -98,7 +99,7 @@ MG_TEST_MAIN_ARGS(scoped_request_test, int argc, char** argv) {
     const std::string root = argv[1];
     const bool write = argc > 2 && std::string(argv[2]) == "--write";
     const std::string gdir = root + "/tests/fixtures/scoped/";
-    const std::string kGoldenVersion = ".v5";  // "" was v1, ".v2" v2, ".v3" schema revision 7 (MG-3756..3760) before the MG-3763 GENRE rule, ".v4" the merged revision 7 text, ".v5" schema revision 8 (MG-1959 STYLE)
+    const std::string kGoldenVersion = ".v6";  // "" was v1, ".v2" v2, ".v3" schema revision 7 (MG-3756..3760) before the MG-3763 GENRE rule, ".v4" the merged revision 7 text, ".v5" schema revision 8 (MG-1959 STYLE)
     auto b1 = loadDev(root, "b1"), b2 = loadDev(root, "b2");
     check(b1.has_value() && b2.has_value(), "the two dev briefs load, compile and give a scope payload");
     if (!b1 || !b2) return 1;

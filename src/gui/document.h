@@ -34,6 +34,10 @@
 
 class QTimer;
 
+namespace mg::midi {
+struct ImportReport;
+}
+
 namespace mg::tl {
 class SharedSelection;
 struct CarriedSelection;
@@ -64,7 +68,10 @@ public:
     // Applies a mutation as one undoable step; returns false (and leaves the document unchanged) on failure.
     bool apply(const QString& label, const std::function<Status(Composition&)>& op, QString* error = nullptr);
     void setComposition(const Composition& c, const QString& label);
-    void loadSong(const Composition& c, const QString& label);  // MG-1562: the same, and the song is another one
+    // MG-1562: the same, and the song is another one. MG-3794: `report` = the details of its MIDI import, kept with the
+    // song for this session (undo back to the song finds them again); they are not saved with the project.
+    void loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report = {});
+    std::shared_ptr<const midi::ImportReport> importReport() const;  // of the song shown now; null when it has none
     bool canUndo() const;
     bool canRedo() const;
     void undo();
@@ -188,7 +195,9 @@ public:
         QString text;      // "Version <sequence>: <reason> (<named versions>)"; at most 80 characters of the reason
         qulonglong number = 0;  // <sequence>
     };
-    QList<HistoryEntry> historyEntries(int limit = 200) const;  // active branch, newest first
+    // Active branch, newest first. MG-2255: limit 0 (the default) lists every version, paged 1,000 at a time; n >= 1
+    // lists the newest min(n, 1000).
+    QList<HistoryEntry> historyEntries(int limit = 0) const;
 
     // ---- MG-388 candidate promotion ----
     struct CandidateEntry {
@@ -358,6 +367,7 @@ private:
     // MG-1562: which song each version seen in this session belongs to, by a number made from its tracks and notes.
     std::map<std::uint64_t, int> songOf_;
     int song_ = 0, songs_ = 0;  // the song shown; how many there were
+    std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number
     std::unique_ptr<WorkspaceLink> ws_;
     RecoveryDecider recoveryDecider_;                 // MG-346
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan

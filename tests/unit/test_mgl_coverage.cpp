@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/coverage.h"
 #include "midigenesis/mgl/format.h"
@@ -48,6 +49,8 @@ mgl::CompileResult compileText(const std::string& text, std::uint64_t seed = 1, 
     o.base = base;
     return mgl::compile(*p.document, o);
 }
+
+auto exportOf(const Composition& c) { return midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3)); }
 
 std::string scoreOf(const Composition& c) {
     Json j = toJson(c);
@@ -113,6 +116,7 @@ std::map<std::string, Case> cases() {
     m["track.key_change"] = {P("KEY C_MAJOR\n" + S2 + "HARMONY { C | D; MODULATE D_MAJOR AT BAR 2 }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M; KEY_CHANGE KEEP }\n"),
                              P("KEY C_MAJOR\n" + S2 + "HARMONY { C | D; MODULATE D_MAJOR AT BAR 2 }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M }\n")};  // MG-3760
     m["document.channels"] = {P("CHANNELS REPEAT\n" + S1 + leads(16)), P(S1 + leads(15))};  // 16 without CHANNELS is refused
+    m["document.tuning"] = {P("TUNING JUST 0 204 386 498 702 884 1088\n" + S1 + kEngineTrack), P(S1 + kEngineTrack), P("TUNING JUST 0 204\n" + S1), "mgl.sem.tuning_length", "/tuning"};  // MG-1424
     m["document.genre"] = {P("GENRE POP\n" + S1 + kEngineTrack), P(S1 + kEngineTrack)};  // MG-3763: the open BASS track takes the preset's instrument
     m["document.style"] = {P("STYLE LOFI\n" + S1 + kEngineTrack), P(S1 + kEngineTrack), "", "", "/style"};  // MG-1959: recorded (mgl.style), the score is unchanged
     m["document.key"] ={P("KEY D_MINOR\n" + S1), P("KEY C_MAJOR\n" + S1)};
@@ -311,7 +315,7 @@ void TestMglCoverage::catalogInvariants() {
 
 void TestMglCoverage::catalogCoversSchema() {
     // every property the MG-163 schema describes is a segment of some catalog identity, except the documented parts of compound
-    // constructs (KEY tonic/mode, METER denominator, LOCK/PATCH range end)
+    // constructs (KEY tonic/mode, METER denominator, LOCK/PATCH range end, TUNING cents)
     std::set<std::string> segments;
     for (const auto& e : mgl::constructCatalog()) {
         std::string p = e.json.substr(0, e.json.find('='));
@@ -323,7 +327,7 @@ void TestMglCoverage::catalogCoversSchema() {
             s = slash + 1;
         }
     }
-    const std::set<std::string> compoundParts = {"tonic", "mode", "denominator", "to"};
+    const std::set<std::string> compoundParts = {"tonic", "mode", "denominator", "to", "cents"};
     std::set<std::string> props;
     std::function<void(const Json&)> walk = [&](const Json& j) {
         if (j.isObject()) {
@@ -352,7 +356,9 @@ void TestMglCoverage::everyConstructHasAPassingConformanceCase() {
         QVERIFY2(f.ok() && mgl::sameAst(*mgl::parseText(*f.text).document, *parsed.document), e.id.c_str());
         if (e.kind != mgl::ConstructKind::Notation)
             QVERIFY2(hasIdentity(mgl::toJson(*parsed.document), e.json), (e.id + " identity " + e.json + " not in its plan").c_str());
-        const bool differs = scoreOf(*with.composition) != scoreOf(*alt.composition);
+        // TUNING (MG-1424) moves no note of the score: it is heard in the exported MIDI, so its files are compared instead.
+        const bool differs = e.id == "document.tuning" ? exportOf(*with.composition) != exportOf(*alt.composition)
+                                                       : scoreOf(*with.composition) != scoreOf(*alt.composition);
         bool unrealized = false;
         for (const auto& d : with.diagnostics)  // MG-637: or the no-effect warning (DEVELOPMENT NONE)
             unrealized = unrealized || ((d.code == "mgl.compile.unrealized" || (d.code == "mgl.compile.no_effect" && d.severity == mgl::Severity::Warning)) &&

@@ -314,7 +314,7 @@
     }
    },
    "sustained": false,
-   "version": 1
+   "version": 2
   },
   {
    "category": "arpeggio",
@@ -356,7 +356,7 @@
     }
    },
    "sustained": false,
-   "version": 1
+   "version": 2
   },
   {
    "category": "arpeggio",
@@ -398,7 +398,7 @@
     }
    },
    "sustained": false,
-   "version": 1
+   "version": 2
   },
   {
    "category": "arpeggio",
@@ -440,7 +440,7 @@
     }
    },
    "sustained": false,
-   "version": 1
+   "version": 2
   },
   {
    "category": "arpeggio",
@@ -482,7 +482,7 @@
     }
    },
    "sustained": false,
-   "version": 1
+   "version": 2
   },
   {
    "category": "arpeggio",
@@ -524,7 +524,7 @@
     }
    },
    "sustained": false,
-   "version": 1
+   "version": 2
   },
   {
    "category": "arpeggio",
@@ -566,7 +566,7 @@
     }
    },
    "sustained": false,
-   "version": 1
+   "version": 2
   },
   {
    "category": "arpeggio",
@@ -608,7 +608,7 @@
     }
    },
    "sustained": false,
-   "version": 1
+   "version": 2
   },
   {
    "category": "accompaniment",

@@ -72,21 +72,21 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Bass line in arpeggiated style aligned to chord roots with bounded leaps. |  |  |  |  |  |  |
 | 33 | `bass_octave` | Bass: octave | 1 | bass | bass | - | Common bass idioms (walking, pedal, root-fifth); original implementation | `ad5f0d72b232` |
 |  |  | Bass line in octave style aligned to chord roots with bounded leaps. |  |  |  |  |  |  |
-| 34 | `arp_up` | Arpeggio: up | 1 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `ff48477712bc` |
+| 34 | `arp_up` | Arpeggio: up | 2 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `ff48477712bc` |
 |  |  | Sixteenth-note chord arpeggio using the up ordering with gate control. |  |  |  |  |  |  |
-| 35 | `arp_down` | Arpeggio: down | 1 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `43c032d50b96` |
+| 35 | `arp_down` | Arpeggio: down | 2 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `43c032d50b96` |
 |  |  | Sixteenth-note chord arpeggio using the down ordering with gate control. |  |  |  |  |  |  |
-| 36 | `arp_updown` | Arpeggio: updown | 1 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `02ff394b058f` |
+| 36 | `arp_updown` | Arpeggio: updown | 2 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `02ff394b058f` |
 |  |  | Sixteenth-note chord arpeggio using the updown ordering with gate control. |  |  |  |  |  |  |
-| 37 | `arp_downup` | Arpeggio: downup | 1 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `279bcf6a4f17` |
+| 37 | `arp_downup` | Arpeggio: downup | 2 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `279bcf6a4f17` |
 |  |  | Sixteenth-note chord arpeggio using the downup ordering with gate control. |  |  |  |  |  |  |
-| 38 | `arp_converge` | Arpeggio: converge | 1 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `fd853d11f16c` |
+| 38 | `arp_converge` | Arpeggio: converge | 2 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `fd853d11f16c` |
 |  |  | Sixteenth-note chord arpeggio using the converge ordering with gate control. |  |  |  |  |  |  |
-| 39 | `arp_diverge` | Arpeggio: diverge | 1 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `6c48e0d973c1` |
+| 39 | `arp_diverge` | Arpeggio: diverge | 2 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `6c48e0d973c1` |
 |  |  | Sixteenth-note chord arpeggio using the diverge ordering with gate control. |  |  |  |  |  |  |
-| 40 | `arp_random` | Arpeggio: random | 1 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `b12bda9116eb` |
+| 40 | `arp_random` | Arpeggio: random | 2 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `b12bda9116eb` |
 |  |  | Sixteenth-note chord arpeggio using the random ordering with gate control. |  |  |  |  |  |  |
-| 41 | `arp_evolving` | Arpeggio: evolving | 1 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `4fcaeab6d3a8` |
+| 41 | `arp_evolving` | Arpeggio: evolving | 2 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `4fcaeab6d3a8` |
 |  |  | Sixteenth-note chord arpeggio using the evolving ordering with gate control. |  |  |  |  |  |  |
 | 42 | `drums_four_on_floor` | Drums: four_on_floor | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `2e79c0ec33b2` |
 |  |  | General MIDI drum pattern in four_on_floor style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
@@ -475,7 +475,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 | 234 | `ra_excitable_ring` | Excitable ring | 1 | automata | lead | - | Greenberg and Hastings (1978) excitable medium; original implementation | `64da5e3bbea6` |
 |  |  | Greenberg-Hastings excitable medium on a ring of scale pitches: waves spread both ways from a pacemaker note. |  |  |  |  |  |  |
 | 235 | `ra_reversible_palindrome` | Reversible palindrome | 1 | automata | lead | exact_retrograde [0.00..1.00] | Fredkin second-order reversible automata (Toffoli and Margolus 1990); original implementation | `eda065e59e56` |
-|  |  | Second-order reversible elementary automaton: bar rhythms run forward, then the rule is run backward into an exact retrograde. |  |  |  |  |  |  |
+|  |  | Second-order reversible elementary automaton: bar rhythms run forward, then the rule is run backward, so the same bars return in reverse order. |  |  |  |  |  |  |
 | 236 | `ra_cyclic_waves` | Cyclic waves | 1 | automata | lead | - | cyclic cellular automaton (Bramson and Griffeath 1989; Fisch, Gravner and Griffeath 1991); original implementation | `941ef54ab042` |
 |  |  | Cyclic cellular automaton across the bar: the first bar states every cell, later bars sound only the cells that advance. |  |  |  |  |  |  |
 | 237 | `ra_coupled_cells` | Coupled cells | 1 | automata | lead | - | pulse-coupled oscillators (after Mirollo and Strogatz 1990); original implementation | `4a8e90e3e861` |

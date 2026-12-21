@@ -21,3 +21,8 @@ No new finding. A1 stays accepted: the Studio's words are read in the code, not 
 SC-002 are unverified (T004). Critical issues: 0.
 
 Converge, 2026-12-13: FR-001 to FR-005 and SC-001, SC-002 read against the reader, its callers and the test: no gap in the code; the measurement (T004) and the test run (T006) are open.
+
+## Third analysis 2026-12-21
+
+The events refusal said only "more than" the limit, while the acceptance asks for the actual value and the limit: closed by
+T007 ("at least <count> events, limit <limit> events"). T004 is measured: 0.44 s, FR-005 and SC-002 are met. Critical issues: 0.

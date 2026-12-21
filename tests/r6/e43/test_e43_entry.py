@@ -6,9 +6,16 @@ holdout, level-set mismatch, a crashed song, the fallback, a registered run with
 and the new step list on the same simulated studio (entry_sim.SimCtx: the runner's Context, calls recorded as MG-909
 records them); result, run files, exclusions, checks and call log must be equal. Then planted failure paths on a
 recorded run (the five MG-909 refusals, a missing required key), describe census, overrides and the source check.
-S/D: a bounded dry run with the slot's binaries on a planted root (development genre songs as the M songs and as the
-synthetic stand-in holdout), old = oracle text with the old test's bounds, new = test overrides; compared with
-`mg_evidence equiv compare --class S` and byte for byte. Never registered, never the holdout.
+S: the repository's runner with the slot's binaries on two planted roots (development genre songs as the M songs and as
+the synthetic stand-in holdout), old (oracle text with the old test's bounds) and new (test overrides): E43 is sealed in
+mg_evidence itself (MG-2084 amendment 001), so both sides must be refused with exit 7, evidence.refused.sealed, and
+nothing written, while an entry that is not sealed passes the guard in the same root.
+No longer covered: no test runs E43 or E63 end to end any more. Gone with that run are the old-versus-new comparison on
+the real binaries (`mg_evidence equiv compare --class S`, songs.json, metrics.json and levels-manifest-h.json byte for
+byte, equal call logs), the checks that its files hold no holdout content and no absolute path, that a dry run writes no
+raw.json, and that one seed gives level_set_mismatch. If the owner ever unseals these entries, the full dry runs and
+that comparison (in Git at 33cdfd01a0) must be restored and must pass before any registered run. Never registered, never
+the holdout.
 """
 import importlib.util
 import json
@@ -236,38 +243,34 @@ def planted_files(analysis_text=None, overrides=None):
     return files
 
 
-def s_equivalence(c, dev_bin, work):
+def refused_as_sealed(r) -> bool:
+    """The exact refusal of a sealed entry (MG-2084): exit 7 and evidence.refused.sealed, not just any failure."""
+    env = json.loads(r.stdout) if r.stdout.strip().startswith("{") else {}
+    return r.returncode == 7 and (env.get("error") or {}).get("code") == "evidence.refused.sealed"
+
+
+def s_refused(c, dev_bin):
     old = (Path(os.environ["MG_R7_ORACLE"]) / E43).read_text(encoding="utf-8")
     for a, b in BOUNDS.items():
         c.expect(old.count(a) == 1, f"S: the oracle has the line {a!r}")
         old = old.replace(a, b)
     standin = {f"songs/song-{i:02d}.mgl": (EP.REPO / f"tests/fixtures/mgl/genres/{DEV[i + 1]}.mgl").read_bytes() for i in (1, 2)}
-    marker = max(standin["songs/song-01.mgl"].decode("utf-8").splitlines(), key=len)
-    runs = {}
+    sealed_list = "docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json"
     for side, files in (("old", planted_files(old)), ("new", planted_files(overrides=OVERRIDES))):
         with EP.EntryRoot("E43", files) as p:
             SI.plant_unsealed(p.root, standin)
-            r, res = p.run(dev_bin=dev_bin)
-            c.expect(res is not None and res.get("outcome") in ("support", "null", "contrary"),
-                     f"S {side}: an outcome {res and res.get('outcome')} {res and res.get('reason')} {r.stderr[-600:]}")
-            shutil.copytree(p.out, work / side)
-            texts = "".join((p.out / n).read_text(encoding="utf-8") for n in ("result.json", "songs.json", "metrics.json",
-                                                                              "attempts.jsonl") if (p.out / n).is_file())
-            c.expect(marker not in texts and str(p.tmp) not in texts, f"S {side}: no holdout content, no absolute path")
-            runs[side] = res or {}
-    old_dir, new_dir = work / "old", work / "new"
-    code, env = tool(dev_bin, "equiv", "compare", old_dir, new_dir, "--class", "S", "--exclude", "overrides",
-                     "--exclude", "scripts_r6_sha256", "--out", work / "comparison.json")
-    res = (env or {}).get("result") or {}
-    c.expect(code == 0 and res.get("verdict") == "identical", f"S: equiv compare identical: {code} {json.dumps(res)[:1500]}")
-    for name in ("songs.json", "metrics.json", "levels-manifest-h.json"):
-        c.expect((old_dir / name).read_bytes() == (new_dir / name).read_bytes(), f"S: {name} byte-identical")
-    diff = RX.call_log_difference(RX.read_listing(old_dir / RX.RECORDED_INDEX), RX.read_listing(new_dir / RX.RECORDED_INDEX))
-    c.expect(diff is None, f"S: the call logs are equal: {diff}")
-    c.expect(runs["new"].get("overrides") == OVERRIDES and "overrides" not in runs["old"], "S: overrides in the new result only")
-    c.expect(runs["new"]["secondary"]["strata"]["M"]["status"] == "not_estimable: level_set_mismatch",
-             "S: one seed cannot reproduce the frozen three-seed M set")
-    c.expect(not (new_dir / "raw.json").exists(), "S: the dry run writes no raw.json")
+            c.expect((p.root / sealed_list).read_bytes() == (EP.REPO / sealed_list).read_bytes(),
+                     f"S {side}: the planted root holds the committed sealed list")
+            r, res = p.run("--json", dev_bin=dev_bin)
+            c.expect(refused_as_sealed(r), f"S {side}: refused with exit 7 and evidence.refused.sealed: exit "
+                                           f"{r.returncode} {r.stdout[-600:]} {r.stderr[-600:]}")
+            c.expect(res is None and not p.out.exists() and not (p.root / "out").exists(),
+                     f"S {side}: nothing written: no E-43 output folder and no out folder")
+            p.eid = "E01"  # control: an entry that is not sealed passes the guard and stops at the next step
+            r, _ = p.run("--json", dev_bin=dev_bin)
+            c.expect(not refused_as_sealed(r) and r.returncode == 2 and
+                     json.loads(r.stdout)["error"]["code"] == "evidence.usage.entry",
+                     f"S {side}: E01 is not refused in the same root: exit {r.returncode} {r.stdout[-600:]}")
 
 
 def real_keys(c):
@@ -295,12 +298,12 @@ def main(argv=None) -> int:
         return c.done()
     with tempfile.TemporaryDirectory(prefix="r7-e43-") as tmp:
         work = Path(tmp)
-        for sub in ("p", "f", "d", "s"):
+        for sub in ("p", "f", "d"):
             (work / sub).mkdir()
         describe_cases(c, a.dev_bin, work / "d")
         run = p_cases(c, a.dev_bin, work / "p")
         failure_cases(c, a.dev_bin, run, work / "f")
-        s_equivalence(c, a.dev_bin, work / "s")
+        s_refused(c, a.dev_bin)
     return c.done()
 
 

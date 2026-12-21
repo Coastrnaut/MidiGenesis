@@ -1,4 +1,5 @@
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/tuning_table.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
@@ -96,7 +97,7 @@ Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std:
         tick += d.value();
         if (tick > lim.maxTick) return Status::fail("midi.tick_overflow", atOffset(overLimit("absolute tick exceeds limit", tick, lim.maxTick, "ticks"), eventStart));
         if (pos >= end) return Status::fail("midi.truncated", atOffset("event missing after delta time", end));
-        if (++totalEvents > lim.maxEventsTotal) return Status::fail("midi.too_many_events", atOffset("event count exceeds limit: more than " + std::to_string(lim.maxEventsTotal) + " events", eventStart));
+        if (++totalEvents > lim.maxEventsTotal) return Status::fail("midi.too_many_events", atOffset("event count exceeds limit: at least " + std::to_string(totalEvents) + " events, limit " + std::to_string(lim.maxEventsTotal) + " events", eventStart));
         RawEvent e;
         e.tick = tick;
         std::uint8_t s = b[pos];
@@ -472,6 +473,11 @@ std::vector<std::string> SmfExportReport::describe() const {
             s += " at tick " + std::to_string(r.laterStart);
         out.push_back(std::move(s));
     }
+    for (const auto& g : tuningGaps) {  // MG-1424
+        out.push_back(g.track < 0 ? "the song's tuning cannot be read, so the file has the ordinary tuning"
+                                  : "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
+                                        " notes could not be tuned, because the file's 15 melodic channels are used");
+    }
     return out;
 }
 
@@ -644,6 +650,7 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         tr.events.push_back(meta(std::max(trackEnd, end), 0x2F, {}));
         f.tracks.push_back(std::move(tr));
     }
+    applyTuning(f, c, report);  // MG-1424: nothing without a tuning
     return f;
 }
 
@@ -956,6 +963,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             tr.engine = "import";
             tr.sourcePort = std::max(port, 0);  // MG-3591: the route the track came from, replayed at export (MG-3582)
             tr.sourceChannel = ch;
+            tr.sourceTrack = static_cast<int>(ti);  // MG-2177
+            rep.sourceTracks.push_back({tr.id, static_cast<int>(ti), name});
             tr.sortEvents();
             c.tracks.push_back(std::move(tr));
         }
@@ -982,6 +991,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             lane.id = c.allocateId();
             lane.name = name;
             lane.engine = "import";
+            lane.sourceTrack = static_cast<int>(ti);  // MG-2177
+            rep.sourceTracks.push_back({lane.id, static_cast<int>(ti), name});
             if (byChannel.empty()) rep.tracksWithoutProgram.push_back(lane.id);  // MG-3552: the file names no program for it
             c.tracks.push_back(std::move(lane));
         }

@@ -68,14 +68,14 @@ public:
             skipSemis();
             if (atEnd()) break;
             const Token& tok = cur();
-            // MG-1396, MG-3546, MG-1404: GENRE, CHANNELS and SCALE are not reserved words
-            const bool plainWord = tok.kind == TokenKind::Identifier && (tok.text == "GENRE" || tok.text == "STYLE" || tok.text == "CHANNELS" || tok.text == "SCALE" || tok.text == "ARRANGE");
+            // MG-1396, MG-3546, MG-1404, MG-1424: these are not reserved words
+            const bool plainWord = tok.kind == TokenKind::Identifier && (tok.text == "GENRE" || tok.text == "STYLE" || tok.text == "CHANNELS" || tok.text == "SCALE" || tok.text == "ARRANGE" || tok.text == "TUNING");
             if (plainWord || (tok.kind == TokenKind::Keyword && contains(kStatementKeywords, tok.text))) {
                 const int line = tok.loc.line;
                 if (!statement(doc)) syncStatement(line);
                 continue;
             }
-            std::string hint = "statements start with MGL, COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, TEMPO, KEY, SCALE, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
+            std::string hint = "statements start with MGL, COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, TEMPO, KEY, SCALE, TUNING, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
             if ((tok.kind == TokenKind::Identifier) && contains(kStatementKeywords, upper(tok.text)))
                 hint = "keywords are uppercase: write " + upper(tok.text);
             sink_.error("mgl.parse.unexpected_token", "unexpected " + describe(tok) + " at the start of a statement", {}, tok.loc, hint);
@@ -324,6 +324,22 @@ private:
             auto v = word("a scale such as BLUES or MAJOR_PENTATONIC");
             if (!v) return false;
             if (!dup) doc.scale = *v;
+            return true;
+        }
+        if (k == "TUNING") {  // MG-1424
+            const bool dup = duplicateStatement(kw);
+            if (!dup) mark("/tuning", cur().loc);
+            auto name = word("a name for the tuning such as EDO19");
+            if (!name) return false;
+            TuningStmt t;
+            t.name = *name;
+            do {
+                if (!dup) mark("/tuning/cents/" + std::to_string(t.cents.size()), cur().loc);
+                const auto cents = number("the cents of each scale degree above the tonic, such as 0 189.474 378.947");
+                if (!cents) return false;
+                t.cents.push_back(*cents);
+            } while (isKind(TokenKind::Integer) || isKind(TokenKind::Decimal));
+            if (!dup) doc.tuning = std::move(t);
             return true;
         }
         if (k == "CHANNELS") {  // MG-3546

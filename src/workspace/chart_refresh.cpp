@@ -85,7 +85,8 @@ std::string firstMismatch(const Composition& base, const Composition& cur) {
         if (a.role != b.role) return at + ": role " + roleName(a.role) + " became " + roleName(b.role);
         if (a.channel != b.channel) return at + ": channel " + str(a.channel) + " became " + str(b.channel);
         if (a.program != b.program) return at + ": program " + str(a.program) + " became " + str(b.program);
-        if (a.sourcePort != b.sourcePort || a.sourceChannel != b.sourceChannel) return at + ": source route changed";
+        if (a.sourcePort != b.sourcePort || a.sourceChannel != b.sourceChannel || a.sourceTrack != b.sourceTrack)  // MG-2177
+            return at + ": source route changed";
     }
     return {};
 }

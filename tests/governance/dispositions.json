@@ -80,6 +80,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.architecture_indirect",
+      "invariant": "MG-2005 include and link rules followed through helper headers and wrapped link items (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.architecture_indirect",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.architecture_negative",
       "invariant": "MG-143 include/link/construct rules and ADRs (dependency-rules.json) (planted self-test cases of the check)",
       "consumers": [
@@ -450,6 +461,17 @@
         "ci"
       ],
       "mutation_group": "governance.handoff_negative",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.hashed_files_lf",
+      "invariant": "MG-2003 a Windows checkout gives the hashed research design files and evidence JSON the bytes of their blobs",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.hashed_files_lf",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },

@@ -1,0 +1,14 @@
+// MG-2134: a plain song for the product export test. Original material written for this test.
+MGL 1
+COMPOSITION "Plain Export"
+KEY D_DORIAN
+TEMPO 120
+METER 4/4
+SECTION VERSE 16 BARS { TYPE VERSE; ENERGY 0.5; HARMONY verse }
+SECTION CHORUS 16 BARS { TYPE CHORUS; ENERGY 0.8; HARMONY chorus }
+HARMONY verse { i | IV | i | IV }
+HARMONY chorus { i | VII | IV | i }
+TRACK LEAD { ENGINE motif_repetition; ROLE LEAD; REGISTER C4..C6; CHANNEL 1 }
+TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3; CHANNEL 2; PROGRAM 33 }
+TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..C5; CHANNEL 3; PROGRAM 89 }
+TRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }

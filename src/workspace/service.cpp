@@ -992,6 +992,27 @@ Result<std::vector<RevisionSummary>> WorkspaceService::history(std::string_view 
     return out;
 }
 
+Result<std::vector<RevisionSummary>> WorkspaceService::historyFrom(std::string_view branch, std::string_view from, std::size_t limit) {
+    using R = Result<std::vector<RevisionSummary>>;
+    if (limit < 1 || limit > kMaxHistoryLimit) return R::fail("ws.service.limit", "history limit must be 1..1000");
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto b = findBranch(*rd.value(), branch);
+    if (!b.ok()) return b.error();
+    std::vector<RevisionSummary> out;
+    bool found = false;
+    std::optional<RevisionId> cur = b->head;
+    while (cur && out.size() < limit) {
+        auto r = findRevision(*rd.value(), *cur);
+        if (!r.ok()) return r.error();
+        if (!found && r->id.str() == from) found = true;
+        if (found) out.push_back({r.value(), tokenOf(r.value())});
+        cur = r->parents.empty() ? std::nullopt : std::optional<RevisionId>(r->parents.front());
+    }
+    if (!found) return R::fail("ws.service.revision", "version is not on the branch's line of versions");
+    return out;
+}
+
 Result<CheckpointRecord> WorkspaceService::checkpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft,
                                                       const Actor& caller, std::optional<SessionId> session) {
     using R = Result<CheckpointRecord>;

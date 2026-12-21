@@ -60,7 +60,11 @@ public:
     const RoleToolPolicy& policy() const { return *policy_; }
     // The session-binding tools of the role (song tools bound to the snapshot; registry tools via the resolver).
     // `answerSchema` is the role's answer shape for the draft check.
+    // MG-2588: the first call fixes the list for the whole step, before the model has read anything.
     std::vector<ai::ClientTool> clientTools(const std::optional<Json>& answerSchema);
+    // MG-2588: true when `req` carries no tools or exactly the fixed list (names, descriptions, input shapes, strict).
+    // The role's budget guard refuses any other request before sending: orch.role.tools_changed.
+    bool offersFixedTools(const ai::StructuredRequest& req) const;
     ai::ToolLoopResult run(ai::ModelProvider& provider, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
                            const ai::ToolLoopOptions& opts);
     bool cancelled() const;
@@ -87,6 +91,7 @@ private:
     std::shared_ptr<const RoleToolPolicy> policy_;
     mutable std::mutex mutex_;
     std::vector<Staged> proposals_;
+    std::optional<std::vector<ai::ToolDefinition>> fixedTools_;  // MG-2588
     std::size_t stagedTotal_ = 0;
     std::size_t peakToolsOffered_ = 0;
     int replayedTurns_ = 0;

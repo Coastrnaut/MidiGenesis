@@ -12,7 +12,9 @@
       "previous_midi_sha256": "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e",
       "pin_change": "MG-616 corpus repair: lead range: LEAD REGISTER D4..D5 (contour_arch spanned MIDI 36..96); lint: KEYS REGISTER C3..C5, PAD REGISTER G4..G6 (KEYS and PAD shared one sustained band)",
       "midi_sha256_v2": "84eb70a5127d4a59e9acb10ecccdf271701e3c6493e7de1d2706ebc3398068bd",
-      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed",
+      "midi_sha256_rules2": "c5a35b095561060203a7f1551e67f463cd15a76070592179f481a8b95edf1d6b",
+      "pin_change_rules2": "MG-2796 theme repeats: a theme whose length does not fit its harmony loop is fitted to the chords on strong beats from the second statement on; only pitches changed; midi_sha256 (or its version 2) stays exact under sound rules 1"
     },
     {
       "file": "songs/rock_iron_road.mgl",
@@ -48,7 +50,9 @@
       "previous_midi_sha256": "f71dde64b6d5ea442fb0f2c6d8d88643579c0e1da1a801c1bd129f16f0d0d207",
       "pin_change": "MG-616 corpus repair: gate: BASS REGISTER D1..D3 -> E1..E3 (MIDI 26 below synth_bass 28); lint: KEYS REGISTER C3..C5",
       "midi_sha256_v2": "0bcfc35e56bb5778601a77f4115c0b0e0ec0d63f49f4505c2f5d5b2bbc2d60b8",
-      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed",
+      "midi_sha256_rules2": "2f3edf71ba80ec429ff4dbb237301d4b84be6cd4c36063ccc749169dbdc68349",
+      "pin_change_rules2": "MG-2796 theme repeats: a theme whose length does not fit its harmony loop is fitted to the chords on strong beats from the second statement on; only pitches changed; midi_sha256 (or its version 2) stays exact under sound rules 1"
     },
     {
       "file": "songs/jazz_late_set.mgl",
@@ -84,7 +88,9 @@
       "previous_midi_sha256": "7c76b119016d963278857e8e44d2a9589d38185e85ec2792da0090b60643eb9d",
       "pin_change": "MG-616 corpus repair: lead range: WHISTLE REGISTER D5..D6 (contour_ascending spanned 37..95); lint: GUITAR REGISTER D3..D5",
       "midi_sha256_v2": "1a37830609f648b37e429abe6290587867fb8b718a2faf073d3cb73354a9bd6e",
-      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed",
+      "midi_sha256_rules2": "3ca91225e34748a0d2ccc65ec0f6f1d828a8dd70a87afc850c36e5f3158f29b2",
+      "pin_change_rules2": "MG-2796 theme repeats: a theme whose length does not fit its harmony loop is fitted to the chords on strong beats from the second statement on; only pitches changed; midi_sha256 (or its version 2) stays exact under sound rules 1"
     },
     {
       "file": "songs/cinematic_northern_gate.mgl",
@@ -96,7 +102,9 @@
       "previous_midi_sha256": "7f0968813ac03d271470cbfe589dcab5e79ada236f612bd74d1ea30197022c47",
       "pin_change": "MG-616 corpus repair: gate: LOW REGISTER C1..C3 -> E1..C3 (bass_pedal on MIDI 24); lint: STRINGS REGISTER C4..C6, OSTINATO REGISTER C2..C4, COUNTER REGISTER G3..G5",
       "midi_sha256_v2": "dc51ce4d755150ee6601382b0522d350e73e58a7e8908154f20ace5f8f86da05",
-      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed",
+      "midi_sha256_rules2": "ffb16b52fcdfe21e4f44b1ef31234b7744836753551f25edaf392e8c197bc880",
+      "pin_change_rules2": "MG-2796 theme repeats: a theme whose length does not fit its harmony loop is fitted to the chords on strong beats from the second statement on; only pitches changed; midi_sha256 (or its version 2) stays exact under sound rules 1"
     },
     {
       "file": "songs/latin_salt_harbor.mgl",

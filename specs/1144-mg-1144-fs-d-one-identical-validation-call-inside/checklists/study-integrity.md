@@ -58,8 +58,16 @@
 - [x] CHK028 - Is ownership of the tool subset and `metrics_catalog` removal assigned to other features, so FS-D's boundary is clear? [Assumption, Spec §Assumptions]
 - [x] CHK029 - Is the rule that a later format change needs a new MG id stated? [Assumption, Spec §Assumptions]
 
+## Check record and split (2026-12-21)
+
+- [x] CHK030 - Is it stated which parts of ledger criterion 2 this feature does not cover, and which id owns each? [Completeness, Spec §Clarifications 2026-12-21]
+- [x] CHK031 - Is the record of each check defined, including a draft that is not JSON? [Completeness, Spec §FR-014, contracts/result-fsd.md]
+- [x] CHK032 - Do the text format and its hash stay as first frozen, with every later change a new id? [Consistency, Spec §Assumptions, contracts/issue-text.md]
+
 ## Notes
 
+- Re-reviewed 2026-12-21 after FR-014 (check record) and the split: CHK004, CHK005, CHK015 and CHK025 were read again against the
+  changed text and hold; the location items of the same day were removed with the location, which MG-3820 owns.
 - Product-facing names (CLI options, `result.json` fields, test names, exit codes) and constitution constraints are not implementation details.
 - Review 2026-12-10 (agent, against spec/plan/contracts): 22 items met as written; 7 met after spec fixes in this
   step: CHK003/CHK016 (FR-009 now names the constants' sources and quotes the P+ sentence), CHK017 (SC-to-test line),

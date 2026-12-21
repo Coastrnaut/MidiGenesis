@@ -79,7 +79,7 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
   groove, bass, accompaniment, arpeggio, mathematical, stochastic, automata, spectral, form, orchestration,
   expression, transitions) and <!--count:presets-->59 genre profiles. See the [engines guide](guides/engines.md).
 - **MGL.** A plan language with validator, formatter, compiler, decompiler, patches and previews
-  ([MGL reference](mgl/README.md)); MGL 1 has <!--count:mgl-constructs-->154 constructs.
+  ([MGL reference](mgl/README.md)); MGL 1 has <!--count:mgl-constructs-->155 constructs.
 - **Evaluation.** <!--count:metrics-->118 explained metrics with calibration, multiobjective ranking and an evaluation
   view ([metrics](guides/engines.md#reference-metrics)); evolution, mutation and crossover catalogs and resumable campaigns.
 - **Language models (optional).** Claude over the official API, or a local OpenAI-compatible server such as

@@ -145,6 +145,10 @@ void TestImportDamaged::estimateIsAFileType() {
             types = dialog->nameFilters();
             if (estimate && types.size() == 2) dialog->selectNameFilter(types[1]);
             dialog->selectFile(path);
+            QTimer::singleShot(0, &w, [&w] {  // MG-2995: then the parts are shown
+                QTRY_VERIFY(w.findChild<QPushButton*>("importPreviewImport") != nullptr);
+                w.findChild<QPushButton*>("importPreviewImport")->click();
+            });
             QMetaObject::invokeMethod(dialog, "accept");
         });
         const Status st = w.importMidiFileCommand();

@@ -17,6 +17,7 @@
 #include "document.h"
 #include "midigenesis/orchestration/autonomy_log.h"
 #include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/album_record.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -101,6 +102,9 @@ void TestAlbumLoopPanel::panelMatchesStoredRunAndCli() {
         panelRun = panel.albumRun();
         QVERIFY(panelRun >= 1);
         QVERIFY(!panel.outcome().isEmpty());
+        const auto album = ws::albumRecord(*song);  // MG-3038: the panel names the id the other places show
+        QVERIFY(album.ok() && album.value().has_value());
+        QVERIFY2(panel.statusText().contains(QStringLiteral("Album id: ") + QString::fromStdString(album.value()->albumId)), qPrintable(panel.statusText()));
         QCOMPARE(QString::fromStdString(panelView["outcome"].asString()), panel.outcome());
         QVERIFY(panelView["curve"].asArray().size() >= 1);
         QCOMPARE(panel.curveList()->count(), static_cast<int>(panelView["curve"].asArray().size()));

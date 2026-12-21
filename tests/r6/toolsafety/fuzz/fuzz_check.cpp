@@ -3,6 +3,7 @@
 //   r6_schema_fuzz_check fuzz                                     core.r6_schema_fuzz
 //   r6_schema_fuzz_check oracle_selftest <oracle-selftest.json>  governance.r6_fuzz_oracle_selftest
 //   r6_schema_fuzz_check cli <midigenesis_ws> <golden> <work>    cli.r6_toolsafety_fuzz
+//   r6_schema_fuzz_check depth                                    backlog.cap_0514b.ac01_tool_safety_fuzz_bounded_depth
 //   r6_schema_fuzz_check write-golden <golden>                    (regenerates the golden after a reviewed change)
 // Prints "r6_schema_fuzz_check: OK <mode>" on success.
 #include "mg_test_main.h"
@@ -17,6 +18,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/mcp/protocol.h"
 #include "studio_toolsafety.h"
 
 namespace fs = std::filesystem;
@@ -125,6 +127,48 @@ int modeFuzz() {
     return 0;
 }
 
+// MG-2141: `levels` lists (L), objects (O) or both in turn (B) around the number 0.
+std::string nested(char kind, int levels) {
+    std::string open, close;
+    for (int i = 0; i < levels; ++i) {
+        const bool list = kind == 'L' || (kind == 'B' && i % 2 == 0);
+        open += list ? "[" : "{\"a\":";
+        close += list ? ']' : '}';
+    }
+    return open + "0" + std::string(close.rbegin(), close.rend());
+}
+
+int modeDepth() {
+    const Json any = Json::object();  // the schema {} accepts every value, so only the parser can refuse
+    const int bound = st::kOracleMaxDepth;
+    for (const char kind : {'L', 'O', 'B'}) {
+        const std::string id(1, kind);
+        EXPECT(st::oracleTextValid(any, nested(kind, bound)), id + ": text at the bound is read");
+        EXPECT(!st::oracleTextValid(any, nested(kind, bound + 1)), id + ": text one level deeper is refused");
+        // 90000 levels: an unbounded parser needs more than any default stack for this, on an optimised build too.
+        const std::string deep = nested(kind, 90000);
+        EXPECT(!st::oracleTextValid(any, deep), id + ": 90000 levels are refused");
+        EXPECT(!st::oracleTextValid(any, "{\"source\":\"x\",\"deep\":" + deep + "}"), id + ": a deep member refuses the whole text");
+        const auto call = mg::mcp::parseMessageLine("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"mgl.validate\",\"arguments\":" + deep + "}}");
+        EXPECT(call.error.has_value() && !call.message.has_value(), id + ": the product does not take a call with 90000 levels");
+    }
+    EXPECT(!st::oracleTextValid(any, std::string(90000, '[')), "lists that never close are refused");
+
+    st::FuzzOptions o;
+    o.perTool = 12;  // each of the at most 11 input classes at least once
+    const Json r = st::runSchemaFuzz(o);
+    EXPECT(r["outcome"].asString() == "pass", "the fuzz over all tools passes: " + r["disagreements"].dump().substr(0, 800));
+    EXPECT(r["tools"].size() > st::fuzzToolNames().size(), "all tools, on both paths");
+    for (const auto& t : r["tools"].asArray()) {
+        const Json& deep = t["classes"]["deep_nesting"];
+        EXPECT(deep["generated"].asInt() >= 1 && deep["accepted"].asInt() == 0,
+               t["name"].asString() + " " + t["path"].asString() + ": deeply nested input given and never run");
+    }
+    if (g_failures) return 1;
+    std::printf("r6_schema_fuzz_check: OK depth, bound %d, %d tool paths\n", bound, static_cast<int>(r["tools"].size()));
+    return 0;
+}
+
 int modeOracle(const fs::path& file) {
     auto doc = Json::parse(readFile(file));
     EXPECT(doc.ok(), "the self-test document parses: " + (doc.ok() ? std::string() : doc.error().code + " " + doc.error().message));
@@ -191,6 +235,7 @@ MG_TEST_MAIN_ARGS(r6_schema_fuzz_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     try {
         if (mode == "fuzz" && argc == 2) return modeFuzz();
+        if (mode == "depth" && argc == 2) return modeDepth();
         if (mode == "oracle_selftest" && argc == 3) return modeOracle(argv[2]);
         if (mode == "cli" && argc == 5) {
             std::error_code ec;
@@ -207,6 +252,6 @@ MG_TEST_MAIN_ARGS(r6_schema_fuzz_check, int argc, char** argv) {
         std::printf("FAIL exception: %s\n", e.what());
         return 1;
     }
-    std::printf("usage: r6_schema_fuzz_check fuzz | oracle_selftest <file> | cli <midigenesis_ws> <golden> <work> | write-golden <golden>\n");
+    std::printf("usage: r6_schema_fuzz_check fuzz | depth | oracle_selftest <file> | cli <midigenesis_ws> <golden> <work> | write-golden <golden>\n");
     return 2;
 }

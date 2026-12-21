@@ -139,6 +139,24 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
 // The same rules as an MG-173 semantic validator ("<code> <path>", never model text); for requestStructured repairs.
 ai::SemanticValidator roleResultValidator(Composition base, IngestScope scope);
 
+// MG-1144 (FS-D, D1): the issue text of the fullsong window check. Each line is `<code> <path>: <message>`; the lines are
+// stably sorted by code, then path, then message (byte order) and cut to the first kIssueLineLimit. A draft that is not
+// JSON has the single line formatUnparsableDraftLine(). issueTextFormatSha256() is the lower-case SHA-256 of the lines of a
+// fixed built-in canonical issue set joined with '\n' (its expected value is frozen in fullsong.fsd_formatter).
+inline constexpr std::size_t kIssueLineLimit = 20;
+std::vector<std::string> formatIngestIssueLines(const std::vector<IngestIssue>& issues);
+// MG-3820: the same lines (sorted and cut first) with the position in the checked draft at the end, for example
+// " (counted from 0: added note 1, section 0; track Piano; counted from 1: bar 3, beat 2)". This is the one formatter of the
+// route, the P+ feedback turn and window_check_draft. The privacy layer replaces the JSON path of a line with [path], so
+// without the position the model cannot tell which note is wrong.
+std::vector<std::string> formatIssueLinesWithPositions(const Composition& song, const Json& draft, const std::vector<IngestIssue>& issues);
+// The text inside the parentheses; "" when the issue is not about one entry of the draft. Read from the draft only: a part
+// the draft does not give is left out, never guessed, and a track name the song does not have is not repeated.
+std::string issuePosition(const Composition& song, const Json& draft, const IngestIssue& issue);
+std::string issueTextWithPositionsSha256();  // as issueTextFormatSha256(), for the lines with positions
+std::string formatUnparsableDraftLine();
+std::string issueTextFormatSha256();
+
 // Exact note patch from `base` to `candidate` by stable id (additions in candidate track then note order).
 NotePatch patchBetween(const Composition& base, const Composition& candidate);
 

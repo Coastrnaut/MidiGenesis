@@ -338,6 +338,8 @@ Status validateContextRequest(const ContextActionRequest& r) {
     }
     if (r.seed > kMaxContextSeed) return Status::fail("ctx.seed", "the seed must be at most 2^53-1");
     if (r.text.size() > kMaxContextTextBytes) return Status::fail("ctx.text", "the words are limited to 2000 bytes");
+    if (r.action == ContextActionKind::Revise && r.steering.any())
+        return Status::fail("ctx.steering", "density, register and contour steer a regeneration; revise uses its typed edit or words");
     if (r.model.size() > kMaxCandidateModelBytes) return Status::fail("ctx.profile", "the model label is limited to 128 bytes");
     if (r.route == ContextRoute::Offline) {
         if (r.providerProfile != kOfflineProfile) return Status::fail("ctx.profile", "the offline route names no provider profile");
@@ -373,6 +375,7 @@ Json contextRequestToJson(const ContextActionRequest& r) {
         e["amount"] = Json(r.edit->amount);
         j["edit"] = e;
     }
+    if (r.steering.any()) j["steering"] = edit::steeringToJson(r.steering);  // MG-2582: absent = the record as before
     j["route"] = Json(contextRouteName(r.route));
     j["providerProfile"] = Json(r.providerProfile);
     j["model"] = Json(r.model);
@@ -448,6 +451,7 @@ std::string ContextActionPreview::text() const {
     t += "Song version: " + base.str() + " on " + branch + "\n";
     t += "Route: " + routeText + "\n";
     t += "Engine: " + engine + "\n";
+    if (request.steering.any()) t += "Asked for: " + request.steering.text() + ", compared with the notes there now\n";
     if (!target.lockedTracks.empty()) t += "Locked and left alone: " + joinNames(target.lockedTracks) + "\n";
     if (request.action != ContextActionKind::Revise && request.target == ContextTargetKind::Selection && request.route == ContextRoute::Offline)
         t += "Regeneration replaces every unlocked note starting in " + barsText(target.fromBar, target.toBar) + " of the target tracks.\n";
@@ -463,6 +467,7 @@ std::string ContextActionPreview::text() const {
             t += "refused (" + a.code + ")";
         if (!a.skipped.empty()) t += "; " + std::to_string(a.skipped.size()) + " locked notes skipped";
         t += "\n";
+        for (const auto& s : a.steered) t += "  " + s.text + "\n";
     }
     if (request.route == ContextRoute::Provider) {
         t += "Sent only after you press Create: " + std::to_string(payload.size()) + " bytes, fingerprint " + payloadHash.substr(0, 12) + "\n";
@@ -553,12 +558,19 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
                 w.scope = scopeFor(p.target, p.role);
                 w.tracks = p.target.tracks;
                 w.role = p.role;
+                w.steering = req.steering;
                 auto product = generator(w);
                 if (!product.ok()) {
                     a.outcome = "refused";
                     a.code = product.error().code;
                 } else {
-                    classify(base, ingestRoleResultJson(base, w.scope, product.value().roleResult), a);
+                    const IngestResult result = ingestRoleResultJson(base, w.scope, product.value().roleResult);
+                    classify(base, result, a);
+                    if (req.steering.any() && a.outcome == "change") {
+                        const auto [from, to] = contextRangeTicks(base, p.target);
+                        for (const auto& name : p.target.tracks)
+                            a.steered.push_back(edit::measureSteering(base, *result.candidate, trackByName(base, name)->id, from, to, req.steering));
+                    }
                 }
                 p.alternatives.push_back(std::move(a));
             }
@@ -573,6 +585,11 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
         j["count"] = Json(req.count);
         j["seed"] = Json(static_cast<std::int64_t>(req.seed));
         j["region"] = ip.value().payload;
+        if (req.steering.any()) {
+            Json steering = edit::steeringToJson(req.steering);
+            steering["asked"] = Json(req.steering.text() + ", compared with the notes in the region now");
+            j["steering"] = steering;
+        }
         p.payload = j.dump();
         p.payloadHash = sha256Hex(p.payload);
         p.scopeText = ip.value().scopeText;
@@ -601,8 +618,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     auto saved = saveRegionInstruction(*song_, *ids_, branch, instruction, actor, now());
     if (!saved.ok()) return saved.error();
 
-    // 2. One guided session with one task over the target; creating after the preview is the person's plan approval.
-    TaskGraph graph;
+    // 2. One task over the target in the selection-edits session; creating after the preview is the person's plan approval.
     PlannedTask task;
     task.key = "context." + std::string(contextActionName(req.action));
     task.kind = kindFor(base, req, p.target);
@@ -611,17 +627,10 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                       : TaskRegion::section(std::string(contextTargetName(req.target)) + " " + barsText(p.target.fromBar, p.target.toBar),
                                             p.target.fromBar, p.target.toBar);
     task.role = p.role;
-    if (auto s = graph.addTask(task); !s.ok()) return s.error();
-    DurableSessionConfig cfg;
-    cfg.mode = ws::SessionMode::Guided;
-    cfg.branch = std::string(branch);
-    cfg.brief = contextActionLabel(req.action, req.target) + " from the " + std::string(contextSurfaceName(req.context.surface)) + ": " +
-                p.target.label + (req.text.empty() ? std::string() : "\n" + req.text);
-    cfg.seed = req.seed;
-    auto session = sessions_->create(cfg, graph, actor);
-    if (!session.ok()) return session.error();
-    const ws::SessionId sid = session.value().record.id;
-    const ws::TaskId tid = session.value().tasks.front().record.id;
+    auto added = addEdit(branch, std::move(task), req.seed, actor);
+    if (!added.ok()) return added.error();
+    const ws::SessionId sid = added.value().first;
+    const ws::TaskId tid = added.value().second;
 
     ContextActionView view;
     Json rec = Json::object();
@@ -673,6 +682,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         spec.count = req.count;
         spec.baseSeed = req.seed;
         spec.tracks = p.target.tracks;
+        spec.steering = req.steering;
         auto job = jobs.request(spec, actor);
         if (!job.ok()) return job.error();
         auto ran = jobs.run(job.value().id, nativeVariantGenerator(), actor);
@@ -767,6 +777,52 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     res["tokens"] = tokensKnown ? Json(tokens) : Json(nullptr);
     if (auto s = append(kContextResultEvent, res); !s.ok()) return s.error();
     return load(actionId);
+}
+
+Result<std::set<ws::SessionId>> contextActionSessions(ws::WorkspaceStore& store) {
+    auto rd = store.read();
+    if (!rd.ok()) return rd.error();
+    auto evs = rd.value()->events(kMaxCandidateEventsScanned);
+    if (!evs.ok()) return evs.error();
+    std::set<ws::SessionId> out;
+    for (const auto& e : evs.value()) {
+        if (e.kind != kContextActionEvent) continue;
+        auto j = Json::parse(e.payload);
+        if (!j.ok()) return fail("ctx.record", "a contextual action record is unreadable");
+        if (auto id = ws::SessionId::parse(j.value()["session"].asString()); id.ok()) out.insert(id.value());
+    }
+    return out;
+}
+
+Result<std::pair<ws::SessionId, ws::TaskId>> ContextActionService::addEdit(std::string_view branch, PlannedTask task, std::uint64_t seed,
+                                                                          const TaskActor& actor) {
+    auto edits = contextActionSessions(song_->store());
+    if (!edits.ok()) return edits.error();
+    auto all = sessions_->list();
+    if (!all.ok()) return all.error();
+    auto snap = song_->snapshot(branch);
+    if (!snap.ok()) return snap.error();
+    for (auto rec = all.value().rbegin(); rec != all.value().rend(); ++rec) {  // the newest first
+        if (rec->status != ws::SessionStatus::Active || rec->mode != ws::SessionMode::Guided) continue;
+        if (rec->branch != snap.value().branch.id || !edits.value().count(rec->id)) continue;
+        auto view = sessions_->load(rec->id);
+        if (!view.ok()) return view.error();
+        if (view.value().brief != kSelectionEditsBrief || view.value().tasks.size() >= kMaxSelectionEdits) continue;
+        task.key += "." + std::to_string(view.value().tasks.size() + 1);
+        auto added = sessions_->addTask(rec->id, task, seed, actor);
+        if (!added.ok()) return added.error();
+        return std::pair{rec->id, added.value()};
+    }
+    TaskGraph graph;
+    if (auto s = graph.addTask(std::move(task)); !s.ok()) return s.error();
+    DurableSessionConfig cfg;
+    cfg.mode = ws::SessionMode::Guided;
+    cfg.branch = std::string(branch);
+    cfg.brief = kSelectionEditsBrief;
+    cfg.seed = seed;
+    auto session = sessions_->create(cfg, graph, actor);
+    if (!session.ok()) return session.error();
+    return std::pair{session.value().record.id, session.value().tasks.front().record.id};
 }
 
 Result<std::vector<ContextActionView>> ContextActionService::list() {

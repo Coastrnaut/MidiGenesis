@@ -1,5 +1,5 @@
 // MG-691 (R6-069): album, export, analyze and metrics commands on workspace revisions (studio family mg.studio.cli/1).
-//   studio export --format mid|musicxml|mgproj|archive|package|production [--revision ID | --branch B] --out DIR
+//   studio export --format mid|musicxml|mgproj|archive|package|production|wav [--revision ID | --branch B] --out DIR
 //   studio analyze [--all] [--seeds LIST] [--mgl FILE]      studio metrics [--seeds LIST] [--mgl FILE]
 //   studio album create|add-track|order|check|export|lanes|export-lanes        (persistent project only)
 // Every export calls the mg_core function the studio calls for the same revision (byte-identical outputs) and writes an
@@ -32,6 +32,7 @@
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/audio.h"
 #include "midigenesis/export/lane_export.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
@@ -43,6 +44,7 @@
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/merge_action.h"
 
 namespace mg::studio {
 
@@ -59,6 +61,7 @@ inline constexpr const char* kAnalyzeSchema = "mg.studio.analyze/1";
 inline constexpr const char* kMetricsSchema = "mg.studio.metrics/1";
 inline constexpr const char* kSmfRoundtripSchema = "mg.studio.smf_roundtrip_metrics/1";  // MG-1871
 inline constexpr const char* kSongStem = "song";
+inline constexpr const char* kPhraseLineageName = "song.phrase_lineage.json";  // MG-3048
 constexpr std::size_t kMaxSeeds = 100;
 constexpr std::size_t kMaxAlbumFileBytes = 64u * 1024u;
 constexpr std::size_t kMaxReadBackBytes = 1024u * 1024u * 1024u;
@@ -196,14 +199,14 @@ Result<Json> writeManifest(Invocation& inv, const ManifestPlace& place, const st
 
 // ---------------- studio export ----------------
 const std::vector<std::string>& exportFormats() {
-    static const std::vector<std::string> f = {"archive", "mgproj", "mid", "musicxml", "package", "production"};
+    static const std::vector<std::string> f = {"archive", "mgproj", "mid", "musicxml", "package", "production", "wav"};
     return f;
 }
 
 Result<Json> cmdExport(Invocation& inv) {
     const std::string format = str(inv.params, "format");
     if (std::find(exportFormats().begin(), exportFormats().end(), format) == exportFormats().end())
-        return Result<Json>::fail("studio.usage.format", "give --format mid, musicxml, mgproj, archive, package or production");
+        return Result<Json>::fail("studio.usage.format", "give --format mid, musicxml, mgproj, archive, package, production or wav");
     // MG-893: the studio window's bundle option (BundleOptions.originalityScreen); it only means something for the bundle.
     const bool originalityScreen = inv.params["originality_screen"].isBool() && inv.params["originality_screen"].asBool();
     if (originalityScreen && format != "package")
@@ -221,7 +224,7 @@ Result<Json> cmdExport(Invocation& inv) {
     if (format != "production" && (given("no_program_changes") || !articulations.empty() || clipsGiven))
         return Result<Json>::fail("studio.usage.production_option", "--articulations, --no-program-changes and --clips are valid only with --format production");
     const bool excludeMuted = given("exclude_muted"), songMarks = given("song_marks"), exportReport = given("export_report");
-    if (excludeMuted && (format == "mgproj" || format == "archive"))  // MG-1529
+    if (excludeMuted && (format == "mgproj" || format == "archive" || format == "wav"))  // MG-1529
         return Result<Json>::fail("studio.usage.exclude_muted", "--exclude-muted is valid only with --format mid, musicxml, package or production");
     if (songMarks && format != "mid" && format != "package")  // MG-1532
         return Result<Json>::fail("studio.usage.song_marks", "--song-marks is valid only with --format mid or package");
@@ -234,10 +237,30 @@ Result<Json> cmdExport(Invocation& inv) {
         return Result<Json>::fail("studio.usage.licence", "--licence is valid only with --format mid, musicxml or package");
     if (licenceGiven && (licence.empty() || licence.size() > exporter::kMaxLicenceBytes))
         return Result<Json>::fail("studio.usage.licence", "--licence must be 1 to 256 bytes of text");
+    // MG-3048: --phrase TRACK:FROM-TO also writes where that phrase came from.
+    const std::string phrase = str(inv.params, "phrase");
+    const auto colon = phrase.find(':');
+    std::optional<std::pair<int, int>> phraseBars;
+    if (inv.params["phrase"].isString()) {
+        if (format != "mid" && format != "musicxml" && format != "package")
+            return Result<Json>::fail("studio.usage.phrase", "--phrase is valid only with --format mid, musicxml or package");
+        const std::string track = phrase.substr(0, colon);
+        const auto bars = ws::parseMergeBars(colon == std::string::npos ? std::string() : phrase.substr(colon + 1));
+        if (!bars.ok() || track.empty() || track.size() > 9 || track.find_first_not_of("0123456789") != std::string::npos)
+            return Result<Json>::fail("studio.usage.phrase", "--phrase is TRACK:FROM-TO, the track's number and its bars, such as 3:5-8");
+        phraseBars = bars.value();
+    }
     auto dir = outFolder(inv);
     if (!dir.ok()) return Result<Json>(dir.error());
     auto snap = addressed(inv);
     if (!snap.ok()) return Result<Json>(snap.error());
+    std::string phraseText;  // the record, made and checked before anything is written
+    if (phraseBars) {
+        const auto record = phraseRecord(inv, snap.value(), static_cast<StableId>(std::stoull(phrase.substr(0, colon))), phraseBars->first, phraseBars->second);
+        if (!record.ok()) return record;
+        phraseText = record.value().dump(1) + "\n";
+        if (auto s = checkTargets(inv, dir.value(), {kPhraseLineageName}); !s.ok()) return Result<Json>(s.error());
+    }
     const Composition& whole = snap->envelope.score;
     std::optional<Composition> audible;  // MG-1529: the song without its muted tracks
     if (excludeMuted && (format == "mid" || format == "musicxml")) {
@@ -261,8 +284,9 @@ Result<Json> cmdExport(Invocation& inv) {
             if (d.kind == "muted_track") bundleNotes.push("track " + std::to_string(d.track + 1) + " \"" + d.trackName + "\": " + d.detail);
     };
     bool written = !inv.dryRun;
+    Json render;  // MG-1725: how the sound file was made; wav only
 
-    if (format == "mid" || format == "musicxml" || format == "mgproj") {
+    if (format == "mid" || format == "musicxml" || format == "mgproj" || format == "wav") {
         std::string bytes;
         std::string ext;
         exporter::ExportDropReport report;  // MG-1532: written with --export-report only
@@ -286,6 +310,20 @@ Result<Json> cmdExport(Invocation& inv) {
             for (auto& d : mx->drops) d.target = "song.musicxml";
             report = exporter::makeExportDropReport(&mx.value(), {});
             ext = ".musicxml";
+        } else if (format == "wav") {  // MG-1725: the built-in sound of this version, not of the newest one
+            auto sound = audio::render(score);
+            if (!sound.ok()) return Result<Json>::fail("studio.export.wav", "[" + sound.error().code + "] " + sound.error().message);
+            const auto wav = audio::encodeWav16(sound.value());
+            bytes.assign(wav.begin(), wav.end());
+            const auto level = audio::describe(sound.value());
+            const bool silent = std::all_of(sound->samples.begin(), sound->samples.end(), [](float x) { return x == 0.0f; });
+            render = Json::object();
+            render["instrument_set"] = level.instrumentSet;
+            render["sample_rate"] = sound->sampleRate;
+            render["seconds"] = sound->seconds();
+            if (!silent) render["peak_dbfs"] = level.peakDbfs;
+            render["clipped_samples"] = static_cast<std::uint64_t>(level.clippedSamples);
+            ext = ".wav";
         } else {
             bytes = projectText(score);  // the studio's project save
             ext = ".mgproj";
@@ -410,11 +448,18 @@ Result<Json> cmdExport(Invocation& inv) {
         }
     }
 
+    if (!phraseText.empty()) {  // MG-3048
+        auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(kPhraseLineageName)), phraseText, "json");
+        if (!w.ok()) return manifestNotSaved(place, "export", w.error().code, w.error().message);
+        files.push_back(fileEntry(kPhraseLineageName, static_cast<std::uint64_t>(phraseText.size()), w.value()["sha256"].asString()));
+    }
+
     Json manifest = Json::object();
     manifest["format"] = format;
     manifest["revision"] = revisionJson(snap.value());
     manifest["files"] = sortedFiles(files);
     manifest["reproducible"] = format != "archive";
+    if (format == "wav") manifest["render"] = render;
     if (aiRequested) {  // MG-1225: listed only when the setting was given, so default outputs are unchanged
         Json a = Json::object();
         a["requested"] = true;
@@ -436,6 +481,7 @@ Result<Json> cmdExport(Invocation& inv) {
     j["written"] = written;
     if (aiRequested) j["ai_provenance"] = manifest["ai_provenance"];
     if (licenceGiven) j["licence"] = licence;  // MG-2120
+    if (format == "wav") j["render"] = render;
     if (format == "mid" || format == "production") {  // MG-2120: what a MIDI file cannot carry
         Json n = Json::array();
         for (const auto& x : exporter::exportNotices()) {
@@ -1226,7 +1272,7 @@ CatalogInfo exportCatalog() {
     CatalogInfo c;
     c.params = schemaOf(fill(R"js({"type": "object", "additionalProperties": false, "required": ["format", "out"], "properties": {
         @ADDR@,
-        "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package", "production"], "description": "what to export; production: the MIDI folder for a DAW that midi-export writes"},
+        "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package", "production", "wav"], "description": "what to export; production: the MIDI folder for a DAW that midi-export writes; wav: the chosen version played by the built-in sounds"},
         "chord_symbols": {"type": "boolean", "description": "musicxml and package: write the song's chords above the first part that is not drums (off by default)"},
         "articulations": {"type": "string", "enum": ["none", "keyswitch-basic", "cc-basic"], "description": "production only: the articulation map (default none)"},
         "exclude_muted": {"type": "boolean", "description": "mid, musicxml, package and production: leave muted tracks out (off by default)"},
@@ -1238,7 +1284,8 @@ CatalogInfo exportCatalog() {
         "overwrite": {"type": "boolean", "description": "replace existing outputs"},
         "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)"},
         "ai_provenance": {"type": "boolean", "description": "mid, musicxml and package: add the opt-in AI provenance mark when a version of the song was model-written (off by default)"},
-        "licence": {"type": "string", "description": "mid, musicxml and package: your licence text (1 to 256 bytes, else studio.usage.licence), written as the copyright of every MIDI file and the rights of the score; the AI mark names it too"}}})js",
+        "licence": {"type": "string", "description": "mid, musicxml and package: your licence text (1 to 256 bytes, else studio.usage.licence), written as the copyright of every MIDI file and the rights of the score; the AI mark names it too"},
+        "phrase": {"type": "string", "description": "mid, musicxml and package: TRACK:FROM-TO, the track's number and its bars (else studio.usage.phrase); also writes song.phrase_lineage.json, where that phrase came from"}}})js",
                              {{"@ADDR@", kAddressProps}})
                             .c_str());
     c.output = schemaOf(fill(R"js({"type": "object", "required": ["outcome", "format", "revision", "files", "manifest", "engine_version", "written"],
@@ -1251,6 +1298,9 @@ CatalogInfo exportCatalog() {
             "requested": {"type": "boolean"}, "marked": {"type": "boolean"},
             "text": {"type": "string", "description": "the mark text (present only when a mark was written)"},
             "reason": {"type": "string", "enum": ["no_model_written_version"], "description": "why no mark was written (present only when none was)"}}},
+        "render": {"type": "object", "description": "wav only: how the sound file was made", "required": ["instrument_set", "sample_rate", "seconds", "clipped_samples"],
+            "properties": {"instrument_set": {"type": "string"}, "sample_rate": {"type": "integer"}, "seconds": {"type": "number"},
+            "peak_dbfs": {"type": "number", "description": "left out when the song is silent"}, "clipped_samples": {"type": "integer", "minimum": 0}}},
         "licence": {"type": "string", "description": "the licence written (present only with --licence)"},
         "notices": {"type": "array", "description": "mid and production: what a MIDI file cannot carry", "items": {"type": "object", "required": ["code", "text"],
             "properties": {"code": {"type": "string", "enum": ["midi_no_timbre", "polymeter"]}, "text": {"type": "string"}}}}}})js",
@@ -1262,7 +1312,9 @@ CatalogInfo exportCatalog() {
                    "the head as the studio's song MIDI plus song.mid.manifest.json"},
                   {{"studio", "export", "--project", "{project}", "--format", "archive", "--out", "{outdir}", "--json"}, 0,
                    "the portable archive of the song workspace (transcripts excluded) plus its manifest"},
-                  {{"studio", "export", "--input", "{song}", "--format", "wav", "--out", "{outdir}", "--json"}, 2,
+                  {{"studio", "export", "--input", "{song}", "--format", "wav", "--out", "{outdir}", "--json"}, 0,
+                   "the version played by the built-in sounds as song.wav (16 bit, stereo) plus song.wav.manifest.json"},
+                  {{"studio", "export", "--input", "{song}", "--format", "ogg", "--out", "{outdir}", "--json"}, 2,
                    "an unknown format is refused before anything runs"},
                   {{"studio", "export", "--input", "{song}", "--format", "mid", "--originality-screen", "--out", "{outdir}", "--json"}, 2,
                    "--originality-screen is for the package bundle only (studio.usage.originality_screen)"},
@@ -1387,7 +1439,7 @@ CommandRow row(std::string name, std::string summary, std::function<bool(const J
 }  // namespace
 
 void addAlbumExportCommands(Registry& r) {
-    r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production --out DIR) plus a manifest",
+    r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production|wav --out DIR) plus a manifest",
               nullptr, false, {0, 1, 2, 3, 4, 5, 6, 7}, cmdExport, exportCatalog()));
     r.add(row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality",
               nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog()));
@@ -1464,6 +1516,13 @@ void addAlbumExportCommands(Registry& r) {
                           "programs": {"type": "array", "items": {"type": "integer"}},
                           "off_palette": {"type": "array", "items": {"type": "integer"}}}}},
                       "unused_parts": {"type": "array", "items": {"type": "string"}}}},
+                  "links": {"type": "object", "required": ["status", "reason"], "description": "figures shared by songs, declared in the bible or not; never changes the outcome", "properties": {
+                      "status": {"type": "string", "enum": ["measured", "not_applicable"]}, "reason": {"type": "string"},
+                      "declared": {"type": "integer", "description": "declared motifs found in two or more songs"},
+                      "undeclared": {"type": "integer", "description": "shared figures that the bible does not declare"},
+                      "pairs": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
+                      "pairs_complete": {"type": "boolean"}, "figures": {"type": "array", "items": {"type": "object"}},
+                      "not_measured": {"type": "array", "items": {"type": "string"}}}},
                   "note": {"type": "string"}}})js",
                            "read",
                            {{{"studio", "album", "check", "--project", "{project}", "--json"}, 7, "without an album there is nothing to check"}},

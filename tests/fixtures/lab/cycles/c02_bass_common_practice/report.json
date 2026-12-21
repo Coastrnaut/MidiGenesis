@@ -1,5 +1,14 @@
 {
  "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+ "bandWarnings": [
+  {
+   "candidates": 21,
+   "high": 0.895,
+   "low": 0.855,
+   "metric": "harmony.chord_tone_ratio",
+   "score": 0.0
+  }
+ ],
  "bars": 8,
  "brief": "c02_bass_common_practice",
  "budget": 52,
@@ -15,39 +24,16 @@
     0.0
    ],
    "params": {},
-   "rank": 19,
+   "rank": 17,
    "raw": [
     4.7936507936507935,
     null
    ],
    "role": "bass",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "bass_arpeggiated",
-   "values": [
-    0.3994708994708995,
-    1.0
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "5e4f06396bec35a96861251f238c603c2e5696654ddc9c67a845abcf2cfcb368",
-   "front": 6,
-   "id": "c02_bass_common_practice-001",
-   "insideAll": false,
-   "notes": 64,
-   "objectives": [
-    0.3031302179105112,
-    0.0
-   ],
-   "params": {},
-   "rank": 20,
-   "raw": [
-    4.7936507936507935,
-    null
-   ],
-   "role": "bass",
-   "seed": 2,
    "status": "valid",
    "strategy": "bass_arpeggiated",
    "values": [
@@ -67,39 +53,16 @@
     0.0
    ],
    "params": {},
-   "rank": 21,
+   "rank": 18,
    "raw": [
     10.698412698412698,
     null
    ],
    "role": "bass",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "bass_octave",
-   "values": [
-    0.8915343915343915,
-    1.0
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "ad5f0d72b232f50d282bd6e70481d3714b7ac53a032e6ee3e64c047215a436be",
-   "front": 7,
-   "id": "c02_bass_common_practice-003",
-   "insideAll": false,
-   "notes": 64,
-   "objectives": [
-    0.0,
-    0.0
-   ],
-   "params": {},
-   "rank": 23,
-   "raw": [
-    10.698412698412698,
-    null
-   ],
-   "role": "bass",
-   "seed": 2,
    "status": "valid",
    "strategy": "bass_octave",
    "values": [
@@ -119,7 +82,7 @@
     0.0
    ],
    "params": {},
-   "rank": 24,
+   "rank": 20,
    "raw": [
     0.0,
     null
@@ -145,7 +108,7 @@
     0.0
    ],
    "params": {},
-   "rank": 25,
+   "rank": 21,
    "raw": [
     0.0,
     null
@@ -177,33 +140,10 @@
     null
    ],
    "role": "bass",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "bass_root_fifth",
-   "values": [
-    0.31666666666666665,
-    1.0
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "07954042aef308a5fbf078218c5c8dbdeabe83599c69c18975a42b2c80f98963",
-   "front": 0,
-   "id": "c02_bass_common_practice-007",
-   "insideAll": false,
-   "notes": 16,
-   "objectives": [
-    1.0,
-    0.0
-   ],
-   "params": {},
-   "rank": 3,
-   "raw": [
-    3.8,
-    null
-   ],
-   "role": "bass",
-   "seed": 2,
    "status": "valid",
    "strategy": "bass_root_fifth",
    "values": [
@@ -223,39 +163,16 @@
     0.0
    ],
    "params": {},
-   "rank": 11,
+   "rank": 10,
    "raw": [
     4.148936170212766,
     null
    ],
    "role": "bass",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "bass_syncopated",
-   "values": [
-    0.3457446808510638,
-    1.0
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "c36521cb5d71158ca14760a619912e97342a2899392c14d08e0624d5e1d2b22f",
-   "front": 2,
-   "id": "c02_bass_common_practice-009",
-   "insideAll": false,
-   "notes": 48,
-   "objectives": [
-    0.7967532651500133,
-    0.0
-   ],
-   "params": {},
-   "rank": 12,
-   "raw": [
-    4.148936170212766,
-    null
-   ],
-   "role": "bass",
-   "seed": 2,
    "status": "valid",
    "strategy": "bass_syncopated",
    "values": [
@@ -275,7 +192,7 @@
     0.0
    ],
    "params": {},
-   "rank": 4,
+   "rank": 3,
    "raw": [
     3.4516129032258065,
     null
@@ -301,7 +218,7 @@
     0.0
    ],
    "params": {},
-   "rank": 5,
+   "rank": 4,
    "raw": [
     3.4516129032258065,
     null
@@ -327,7 +244,7 @@
     0.0
    ],
    "params": {},
-   "rank": 6,
+   "rank": 5,
    "raw": [
     2.6666666666666665,
     null
@@ -353,7 +270,7 @@
     0.0
    ],
    "params": {},
-   "rank": 10,
+   "rank": 9,
    "raw": [
     2.347826086956522,
     null
@@ -379,7 +296,7 @@
     0.0
    ],
    "params": {},
-   "rank": 7,
+   "rank": 6,
    "raw": [
     3.6451612903225805,
     null
@@ -405,7 +322,7 @@
     0.0
    ],
    "params": {},
-   "rank": 15,
+   "rank": 13,
    "raw": [
     4.354838709677419,
     null
@@ -431,7 +348,7 @@
     0.0
    ],
    "params": {},
-   "rank": 8,
+   "rank": 7,
    "raw": [
     3.806451612903226,
     null
@@ -457,7 +374,7 @@
     0.0
    ],
    "params": {},
-   "rank": 16,
+   "rank": 14,
    "raw": [
     4.354838709677419,
     null
@@ -483,7 +400,7 @@
     0.0
    ],
    "params": {},
-   "rank": 13,
+   "rank": 11,
    "raw": [
     4.2,
     null
@@ -509,7 +426,7 @@
     0.0
    ],
    "params": {},
-   "rank": 14,
+   "rank": 12,
    "raw": [
     4.2,
     null
@@ -535,7 +452,7 @@
     0.0
    ],
    "params": {},
-   "rank": 17,
+   "rank": 15,
    "raw": [
     1.8709677419354838,
     null
@@ -561,7 +478,7 @@
     0.0
    ],
    "params": {},
-   "rank": 18,
+   "rank": 16,
    "raw": [
     1.8709677419354838,
     null
@@ -587,7 +504,7 @@
     0.0
    ],
    "params": {},
-   "rank": 9,
+   "rank": 8,
    "raw": [
     3.2222222222222223,
     null
@@ -639,39 +556,16 @@
     0.0
    ],
    "params": {},
-   "rank": 26,
+   "rank": 19,
    "raw": [
     7.913043478260869,
     null
    ],
    "role": "bass",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "tresillo_bass",
-   "values": [
-    0.6594202898550724,
-    1.0
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "a6941637c349c8c0e8a89c9acf50ebba5d8a86350c1b6dce960e8b4665992fa2",
-   "front": 7,
-   "id": "c02_bass_common_practice-025",
-   "insideAll": false,
-   "notes": 24,
-   "objectives": [
-    0.0,
-    0.0
-   ],
-   "params": {},
-   "rank": 22,
-   "raw": [
-    7.913043478260869,
-    null
-   ],
-   "role": "bass",
-   "seed": 2,
    "status": "valid",
    "strategy": "tresillo_bass",
    "values": [
@@ -684,14 +578,15 @@
  "context": "catalog fixture context: D minor, 128 BPM, 4/4, i-VI-III-VII; one track of the candidate's role",
  "counts": {
   "combinations": 26,
-  "evaluated": 26,
+  "duplicates": 5,
+  "evaluated": 21,
   "invalid": 0,
   "noEffect": 0,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 13,
   "unstable": 0,
-  "valid": 26
+  "valid": 21
  },
  "disclaimer": "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.",
  "hypothesis": "Root-oriented bass idioms stay inside both bands; walking or syncopated idioms move more and may leave the interval band.",

@@ -69,7 +69,8 @@ int usage(const std::string& why = {}) {
                  "      validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song\n"
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
-                 "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme]\n"
+                 "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2]\n"
+                 "      --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too\n"
                  "      --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure\n"
                  "      --drum-feel (0..100, default 0) moves each drum a little and changes its loudness, by its place in the bar;\n"
                  "      the same seed gives the same feel. Its values are a convention, not measured\n"
@@ -456,6 +457,11 @@ int cmdCompile(const Args& a) {
     }
     o.followChords = a.has("follow-chords");  // MG-1539: lead engines follow the chords (off by default)
     o.songTheme = a.has("song-theme");  // MG-1474: one song-level stream per lead track (off by default)
+    if (a.has("sound-rules")) {  // MG-3487
+        const std::string rules = a.get("sound-rules");
+        if (rules != "1" && rules != "2") return usage("--sound-rules must be one of 1|2");
+        o.soundRules = rules == "1" ? 1 : 2;
+    }
     if (a.has("drum-feel")) {  // MG-2072
         const auto percent = parseSeed(a.get("drum-feel"));
         if (!percent || *percent > 100) return usage("--drum-feel must be a whole percentage, 0..100");
@@ -954,7 +960,7 @@ int runMglCommand(int argc, char** argv) {
         if (!t.error.empty()) return usage(t.error);
         return cmdScaffold(t);
     }
-    const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel"};
+    const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel", "sound-rules"};
     const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);

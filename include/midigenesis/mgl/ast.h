@@ -267,6 +267,12 @@ struct PatchStmt {
     SourceLocation loc;
 };
 
+// MG-1424: TUNING NAME cents...: the cents of each degree of the scale in use (or of each semitone) above the tonic.
+struct TuningStmt {
+    std::string name;  // lower case
+    std::vector<double> cents;
+};
+
 struct Document {
     int version = kMglVersion;
     std::optional<std::string> title;
@@ -278,6 +284,7 @@ struct Document {
     std::optional<Duration> pickup;
     std::optional<KeySpec> key;
     std::optional<std::string> scale;  // MG-1404: the notes the engines use; chord numerals and key changes keep to the key
+    std::optional<TuningStmt> tuning;  // MG-1424: only the exported MIDI follows it
     std::vector<TempoStmt> tempos;
     std::vector<MeterStmt> meters;
     std::vector<SectionStmt> sections;

@@ -9,6 +9,7 @@
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/stale_parts.h"
 
 namespace mg::ws {
 
@@ -57,6 +58,7 @@ Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, b
         for (const auto& f : semanticFindings(s)) sem.push_back(semanticFindingJson(f));
         j["semantic"] = Json(std::move(sem));
         j["accept_semantic"] = Json(acceptSemantic);
+        if (const auto stale = staleParts(s); !stale.empty()) j["stale_parts"] = stalePartsJson(stale);  // MG-3050: a warning, never a refusal
     }
     if (promotion) {
         Json cand = Json::object();
