@@ -63,6 +63,11 @@ int contexts() {
     return 0;
 }
 
+// A pitch as a plan writes it: 60 is C4.
+std::string pitchText(int midi) {
+    static const char* const names[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    return std::string(names[midi % 12]) + std::to_string(midi / 12 - 1);
+}
 struct Cell {
     std::string section;
     int fromBar = 0, bars = 0;
@@ -109,7 +114,7 @@ int filled() {
         const auto alone = gen::measureEngineLimits(reg, info.value()), song = gen::measureEngineLimits(reg, info.value(), gen::LimitSituation::Song);
         const auto compile = [&](int introBars, int low, int high) {
             const std::string text = "MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION INTRO " + std::to_string(introBars) + " BARS\nSECTION VERSE 8 BARS\nHARMONY { I | V | vi | IV }\nTRACK PART { ENGINE " +
-                                     id + "; ROLE " + roleName(in.role) + "; REGISTER " + std::to_string(low) + ".." + std::to_string(high) + " }\n";
+                                     id + "; ROLE " + roleName(in.role) + "; REGISTER " + pitchText(low) + ".." + pitchText(high) + " }\n";
             const auto parsed = mgl::parseText(text);
             return parsed.ok() ? mgl::compile(*parsed.document) : mgl::CompileResult{};
         };
