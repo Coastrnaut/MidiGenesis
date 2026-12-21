@@ -379,6 +379,7 @@ private:
     mg::roll::PlayheadView playhead_;       // MG-428
     mg::roll::FollowController follow_;     // MG-428
     QString playbackStatus_;
+    void followPlayhead();
     bool followScrolling_ = false;
     void requestSeek(mg::Tick tick);
     mg::roll::LanePresentation lanes_;      // MG-426: last published presentation

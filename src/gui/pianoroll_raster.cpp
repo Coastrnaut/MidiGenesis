@@ -336,15 +336,18 @@ void LayeredRollWidget::setLayerModel(const TrackLayerModel& model) {
 
 // MG-428 playhead -------------------------------------------------------------------------------------------------------
 
+void LayeredRollWidget::followPlayhead() {
+    Viewport v = vp_;
+    if (!follow_.onUpdate(v, playhead_, gesture_.pressed())) return;
+    followScrolling_ = true;  // view state only
+    setViewport(v);
+    followScrolling_ = false;
+}
+
 void LayeredRollWidget::setPlayhead(const PlayheadView& p) {
     const bool changed = !(p == playhead_);
     playhead_ = p;
-    Viewport v = vp_;
-    if (follow_.onUpdate(v, playhead_, gesture_.pressed())) {  // view state only
-        followScrolling_ = true;
-        setViewport(v);
-        followScrolling_ = false;
-    }
+    followPlayhead();
     if (changed) updateAccessibleText();
 }
 
@@ -1412,8 +1415,7 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         // Shift+L clear (not with Ctrl: the window uses those keys for Loop and Professional level).
         if (!ctrl && !shift && k == Qt::Key_F) {
             follow_.pressF();
-            Viewport v = vp_;
-            if (follow_.onUpdate(v, playhead_, gesture_.pressed())) setViewport(v);
+            followPlayhead();
             statusText_ = QString::fromStdString(follow_.text());
             updateAccessibleText();
             return;
