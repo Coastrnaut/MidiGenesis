@@ -10,35 +10,37 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the ways to bypass the list of hosts named one by one, not only redirects? [Completeness, Spec §US1]
-- [ ] CHK002 Is every route that reaches a server listed, and is it stated which are left out? [Completeness, Spec §Assumptions]
-- [ ] CHK003 Is it stated whether the key check and the local model list are part of the report? [Gap]
-- [ ] CHK004 Is it stated what the window shows when nothing was sent? [Completeness, Spec §US3]
+- [x] CHK001 Are the ways to bypass the list of hosts named one by one, not only redirects? [Completeness, Spec §US1]
+- [x] CHK002 Is every route that reaches a server listed, and is it stated which are left out? [Completeness, Spec §Assumptions]
+- [x] CHK003 Is it stated whether the key check and the local model list are part of the report? [Gap]
+- [x] CHK004 Is it stated what the window shows when nothing was sent? [Completeness, Spec §US3]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "prepared request" defined, and is it clear that it may be refused later? [Clarity, Spec §Words]
-- [ ] CHK006 Is it clear which text can be "cut", and that answers are not meant? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is it clear which input counts as "already used" before and after an answer? [Clarity, Spec §Assumptions]
-- [ ] CHK008 Is it clear what the bind check does not say? [Clarity, Spec §Words]
+- [x] CHK005 Is "prepared request" defined, and is it clear that it may be refused later? [Clarity, Spec §Words]
+- [x] CHK006 Is it clear which text can be "cut", and that answers are not meant? [Clarity, Spec §Clarifications]
+- [x] CHK007 Is it clear which input counts as "already used" before and after an answer? [Clarity, Spec §Assumptions]
+- [x] CHK008 Is it clear what the bind check does not say? [Clarity, Spec §Words]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do the spec, data model and contract agree that figures of different models are never added up? [Consistency, Spec §FR-004]
-- [ ] CHK010 Do the spec and contract agree on "not counted" for the Claude Code route? [Consistency, Spec §FR-006]
+- [x] CHK009 Do the spec, data model and contract agree that figures of different models are never added up? [Consistency, Spec §FR-004]
+- [x] CHK010 Do the spec and contract agree on "not counted" for the Claude Code route? [Consistency, Spec §FR-006]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Is it defined how a request that is repeated after a rate limit counts? [Edge Case, Gap]
-- [ ] CHK012 Are two routes at the same moment covered? [Coverage, Spec §Edge Cases]
-- [ ] CHK013 Is a request larger than the whole limit covered? [Coverage, Spec §US2]
+- [x] CHK011 Is it defined how a request that is repeated after a rate limit counts? [Edge Case, Gap]
+- [x] CHK012 Are two routes at the same moment covered? [Coverage, Spec §Edge Cases]
+- [x] CHK013 Is a request larger than the whole limit covered? [Coverage, Spec §US2]
 
 ## Acceptance Criteria and Privacy
 
-- [ ] CHK014 Can each success criterion be read off a count? [Measurability, Spec §SC-001 to SC-004]
-- [ ] CHK015 Is it stated what the report must never contain? [Completeness, Spec §FR-009]
-- [ ] CHK016 Is it stated that consent, limits and the offline default do not change? [Completeness, Spec §FR-010]
+- [x] CHK014 Can each success criterion be read off a count? [Measurability, Spec §SC-001 to SC-004]
+- [x] CHK015 Is it stated what the report must never contain? [Completeness, Spec §FR-009]
+- [x] CHK016 Is it stated that consent, limits and the offline default do not change? [Completeness, Spec §FR-010]
 
 ## Notes
 
+- Review 2026-12-21: CHK003, CHK009 and CHK011 failed first (key check, a shared name for further models, repeats); spec and
+  data model were changed, then all items were met.
 - `/speckit-implement` reads these markers and does not change them.

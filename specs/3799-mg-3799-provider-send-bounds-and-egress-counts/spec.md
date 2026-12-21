@@ -111,6 +111,7 @@ found, and how many network requests were really started. A figure that cannot b
 - A request refused before the privacy step is not a prepared request and changes only the count of network requests,
   by 0.
 - A local route that used one server on this computer and one elsewhere shows the worse finding.
+- A request repeated after a rate limit is one prepared request; each repeat that starts counts as a network request.
 - The report is kept in memory only and is empty after a restart.
 
 ## Requirements *(mandatory)*
@@ -154,4 +155,6 @@ found, and how many network requests were really started. A figure that cannot b
   output together; it holds before each request in the same way.
 - Cut answers of a model are a different subject; this feature counts cut input.
 - Batch sending has no live route yet (MG-3801) and is not listed.
+- The key check and the local model list carry no song text. They are bound by User Story 1 but are not part of the report,
+  which counts requests to a model.
 - Checks use stand-ins on this computer. No provider is contacted.
