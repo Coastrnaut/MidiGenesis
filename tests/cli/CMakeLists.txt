@@ -1558,6 +1558,12 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(r6_studio_song_cli)
     add_test(NAME cli.r6_studio_song COMMAND mg_qt_tests r6_studio_song_cli "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
     set_tests_properties(cli.r6_studio_song PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_cli: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
+    # MG-2870 cli.studio_song_launch: dry-run launch prerequisites, a refused plan re-opened at its located error, retained work.
+    mg_test_program(mg_qt_tests studio_song_launch cli/studio/song/song_launch_check.cpp)
+    target_link_libraries(studio_song_launch PRIVATE mg_core mg_ws_cli Qt6::Core)
+    mg_apply_flags(studio_song_launch)
+    add_test(NAME cli.studio_song_launch COMMAND mg_qt_tests studio_song_launch "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/studio_song_launch")
+    set_tests_properties(cli.studio_song_launch PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_launch: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
     mg_test_program(mg_qt_tests r6_studio_script_kill_census cli/studio/script/kill_census.cpp)
     target_link_libraries(r6_studio_script_kill_census PRIVATE mg_core mg_ws_cli Qt6::Core)
     mg_apply_flags(r6_studio_script_kill_census)
@@ -1857,6 +1863,17 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_album_links.cmake")
     set_tests_properties(cli.studio_album_links PROPERTIES PASS_REGULAR_EXPRESSION "studio_album_links: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-2204: `studio album cue-sheet` and `studio album transition` (cue rows and gaps, CSV, transition window and files,
+# byte-identical reruns, refusals, the album unchanged); midigenesis_ws only, like the other album commands.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME backlog.cap_0563.ac01_album_cue_sheet_and_transition_preview
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DALBUM=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/fixtures/album-empty-bible.json"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_cues"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_cues/album_cues.cmake")
+    set_tests_properties(backlog.cap_0563.ac01_album_cue_sheet_and_transition_preview PROPERTIES PASS_REGULAR_EXPRESSION "album_cues: OK"
+        TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-746: `studio album duplicates` (flagged copy pair, clear with masked motif uses, too_few_songs, refusals,
 # byte-identical rerun, source check of the guard files); midigenesis_ws only.

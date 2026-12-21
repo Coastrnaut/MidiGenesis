@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 186
+Catalog version: mg.studio.catalog/1 minor 188
 
-Commands: 186. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 188. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -16675,8 +16675,19 @@ Output schema (`result`):
       "description": "with --plan-prompt: the prompt version of the plan request",
       "type": "integer"
     },
+    "prerequisites": {
+      "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "provider": {
       "description": "class, name, is_mock (absent offline)",
+      "type": "object"
+    },
+    "refused_plan": {
+      "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit",
       "type": "object"
     },
     "resumed": {
@@ -16799,6 +16810,10 @@ Output schema (`result`):
       "type": "string"
     },
     "plan": {
+      "type": "object"
+    },
+    "refused_plan": {
+      "description": "when the flow's plan was refused after its repair turn: attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit",
       "type": "object"
     },
     "revision": {
@@ -19354,6 +19369,246 @@ Output schema (`result`):
     "album",
     "sequence",
     "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album cue-sheet
+
+the album's cue sheet: every song in album order with start time, length (latest note end) and the gap after it, as album.cues.json and album.cues.csv plus a manifest (--out DIR [--gap S | --gaps LIST])
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 6 (export) 7 (refused)
+- Outcomes (`result.outcome`): `exported`
+
+Examples:
+
+- `studio album cue-sheet --project {project} --out {outdir} --json` -> exit 7: without an album there is no cue sheet
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "gap": {
+      "description": "seconds of silence after every song but the last, 0 to 600 (default 2)",
+      "maxLength": 12,
+      "minLength": 1,
+      "type": "string"
+    },
+    "gaps": {
+      "description": "one gap per transition, comma-separated seconds (not with gap)",
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "existing output folder outside the project",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "cue_sheet": {
+      "description": "mg.album.cue_sheet/1: rows (position, id, title, song_revision, start, start_seconds, length_seconds, gap_seconds), gap_rule, total",
+      "type": "object"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "required": [
+          "name",
+          "bytes",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "manifest": {
+      "required": [
+        "name",
+        "bytes",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "exported"
+      ],
+      "type": "string"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "cue_sheet",
+    "files",
+    "manifest",
+    "engine_version",
+    "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio album transition
+
+preview the transition from song N to song N+1: its last seconds, the gap and the next song's first seconds as one MIDI file (--wav: also the built-in sounds) plus a report and a manifest (--from N --out DIR [--tail S] [--head S] [--gap S])
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 6 (export) 7 (refused)
+- Outcomes (`result.outcome`): `exported`
+
+Examples:
+
+- `studio album transition --project {project} --from 1 --out {outdir} --json` -> exit 7: without an album there is no transition
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "from": {
+      "description": "album position of the first song (1 to tracks - 1)",
+      "maxLength": 3,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "gap": {
+      "description": "seconds of silence between them, 0 to 600 (default 2)",
+      "maxLength": 12,
+      "minLength": 1,
+      "type": "string"
+    },
+    "head": {
+      "description": "seconds taken from the start of song N+1, above 0 and at most 600 (default 15)",
+      "maxLength": 12,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "existing output folder outside the project",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    },
+    "tail": {
+      "description": "seconds taken from the end of song N, above 0 and at most 600 (default 15)",
+      "maxLength": 12,
+      "minLength": 1,
+      "type": "string"
+    },
+    "wav": {
+      "description": "also render the preview with the built-in sounds as a WAV file",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "from",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "required": [
+          "name",
+          "bytes",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "manifest": {
+      "required": [
+        "name",
+        "bytes",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "exported"
+      ],
+      "type": "string"
+    },
+    "transition": {
+      "description": "mg.album.transition/1: from and to (position, id, title, song_revision, window_seconds, start_bpm, notes), gap_seconds, second_part_starts_at, channels",
+      "type": "object"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "transition",
+    "files",
+    "manifest",
+    "engine_version",
+    "written"
   ],
   "type": "object"
 }
