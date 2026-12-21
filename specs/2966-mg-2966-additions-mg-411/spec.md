@@ -37,6 +37,10 @@ window, where the shell chooses the tracks, the layers, the theme and the compan
 - Q: What does "gesture undo steps" mean? → A: one completed gesture is one undo step, one undo gives the exact song back,
   and an abandoned gesture adds none.
 - Q: One test or nine? → A: nine separate checks, one per named behaviour, so a failure names the behaviour.
+- Q: Which other tracks can a gesture touch in the window? → A: none; the window starts in focus mode, so a gesture edits the
+  active track only and context notes are never selected.
+- Q: How is the missing behaviour proven to be noticed? → A: each behaviour is switched off in the program in a throwaway
+  build and its own check must fail; the change is never committed.
 
 ## User Scenarios & Testing *(mandatory)*
 
