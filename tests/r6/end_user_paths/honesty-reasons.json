@@ -963,6 +963,13 @@
         "whole_song_recheck.cmake"
       ],
       "reason": "MG-2188 whole-song re-check driver (backlog.cap_0550.ac01): every failed check and every accepted planted log is counted, and a count above zero calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-task-runs)."
+    },
+    {
+      "id": "compose-progress-mg3019",
+      "programs": [
+        "compose_progress.cmake"
+      ],
+      "reason": "MG-3019 compose progress driver (cli.compose_progress): every failed check is counted, and a count above zero calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-task-runs)."
     }
   ]
 }

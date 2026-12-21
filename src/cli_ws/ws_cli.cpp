@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <istream>
@@ -99,7 +100,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
         {"reference", {{"branch", "base", "reference", "licence", "declared-by", "url", "date", "min-free-mb"}, {"add", "json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
-        {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "time-limit", "min-free-mb"}, {"json"}}},
+        {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "time-limit", "min-free-mb"}, {"json", "progress"}}},
         {"merge", {{"from", "into", "base", "min-free-mb", "track", "bars", "answers"}, {"apply", "json"}}},
         {"promote", {{"candidate", "hash", "into", "base", "min-free-mb"}, {"apply", "json"}}},
     };
@@ -187,7 +188,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws reference DIR --add --reference TEXT --licence TEXT --declared-by NAME --url URL --date YYYY-MM-DD\n"
          "                           --base TOKEN [--branch NAME|ID] [--min-free-mb N] [--json]   (one new version by the person)\n"
          "  midigenesis_ws compose DIR [--brief TEXT|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"
-         "                 [--time-limit SECONDS] [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
+         "                 [--time-limit SECONDS] [--progress] [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
          "  midigenesis_ws merge DIR --from SOURCE --into BRANCH [--track ID | --bars FROM-TO] [--answers KEY=CHOICE,...]\n"
          "                       [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
          "  midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
@@ -1767,6 +1768,35 @@ Result<composer::SongBrief> briefOption(const std::string& value) {
     return composer::parseBrief(text.value());
 }
 
+// MG-3019: one line per stage event, e.g. "[4/5] orchestration: partly deferred, 12 of 60 parts, 48 deferred, 1.4 s".
+std::string progressLine(const orch::StageProgress& p) {
+    char seconds[32];
+    std::snprintf(seconds, sizeof seconds, "%.1f s", p.seconds);
+    std::string line = "[" + std::to_string(p.index) + "/" + std::to_string(p.count) + "] " + p.name + ": " + p.state + ", " +
+                       std::to_string(p.written) + " of " + std::to_string(p.planned) + (p.name == "review" ? " rounds" : " parts");
+    if (p.deferred > 0) line += ", " + std::to_string(p.deferred) + " deferred";
+    if (p.notAccepted > 0) line += ", " + std::to_string(p.notAccepted) + " not accepted";
+    return line + ", " + seconds;
+}
+
+Json progressJson(const std::vector<orch::StageProgress>& stages) {
+    Json out = Json::array();
+    for (const auto& p : stages) {
+        Json j = Json::object();
+        j["stage"] = p.name;
+        j["index"] = p.index;
+        j["of"] = p.count;
+        j["state"] = p.state;
+        j["planned"] = static_cast<std::int64_t>(p.planned);
+        j["written"] = static_cast<std::int64_t>(p.written);
+        j["deferred"] = static_cast<std::int64_t>(p.deferred);
+        j["not_accepted"] = static_cast<std::int64_t>(p.notAccepted);
+        j["seconds"] = p.seconds;
+        out.push(std::move(j));
+    }
+    return out;
+}
+
 int cmdCompose(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     orch::FullSongOptions o;
@@ -1851,6 +1881,13 @@ int cmdCompose(Ctx& c, const Args& a) {
     if (!svc.ok()) return refuse(c, svc.error());
     auto mainBefore = svc->snapshot("main");
     if (!mainBefore.ok()) return refuse(c, mainBefore.error());
+    std::vector<orch::StageProgress> progress;  // MG-3019: the last state of each stage
+    if (a.has("progress"))
+        o.onStage = [&c, &progress](const orch::StageProgress& p) {
+            c.err << progressLine(p) << std::endl;  // flushed: the person reads it while the compose runs
+            if (progress.empty() || progress.back().index != p.index) progress.push_back(p);
+            else progress.back() = p;
+        };
     auto r = orch::runFullSongWorkflow(svc.value(), o);
     if (!r.ok()) return refuse(c, r.error(), r.error().code.rfind("orch.fullsong.", 0) == 0 ? kExitValidation : -1);
     auto mainAfter = svc->snapshot("main");
@@ -1872,6 +1909,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         j["provider_calls"] = rep.calls;
         if (!tempoNote.empty()) j["tempo_note"] = tempoNote;
         j["next"] = "listen with: midigenesis_ws export DIR --branch " + review + " --out FILE.mid; approve the draft in the studio to make it main";
+        if (a.has("progress")) j["progress"] = progressJson(progress);
         if (rep.timeStop) j["time_stop"] = true;  // MG-1631: the record itself is report.time_stop
         c.out << j.dump(1) << "\n";
     } else {
