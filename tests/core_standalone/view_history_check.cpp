@@ -9,7 +9,7 @@
 
 using namespace mg::shell;
 
-int main() {
+MG_TEST_MAIN(view_history_check) {
     auto place = [](int k) { return ViewPlace{static_cast<mg::StableId>(k + 1), 1, 4 + k, 8, 100 * k, 10 * k}; };
     ViewHistory h;
     CHECK(!h.back(place(0)) && !h.forward());
