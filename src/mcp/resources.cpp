@@ -243,8 +243,8 @@ std::string escapeUserData(const std::string& text) {
 const std::vector<StaticResource>& staticResources() {
     static const std::vector<StaticResource> v{
         {kGuideUri, "mgl-guide", "MGL guide (MGL 1)",
-         std::string("Rules and canonical examples of the MGL plan language, version 1 (reference SHA-256 ") + mgl::kModelReferenceSha256 + ").",
-         "text/markdown", mgl::modelReference()},
+         std::string("Rules and canonical examples of the MGL plan language, version 1 (reference SHA-256 ") + mgl::kModelReferenceLintCleanSha256 + ").",
+         "text/markdown", mgl::modelReferenceLintClean()},
         {kSchemaUri, "mgl-schema", "MGL JSON schema (revision " + std::to_string(mgl::kMglSchemaRevision) + ")",
          std::string("JSON Schema of MGL version 1 JSON plans, ") + mgl::kMglSchemaId + " revision " + std::to_string(mgl::kMglSchemaRevision) + " (SHA-256 " + mgl::kMglSchemaSha256 + ").",
          "application/schema+json", mgl::mglSchemaText()},

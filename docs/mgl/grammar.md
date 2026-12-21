@@ -4,7 +4,7 @@ This page is the complete reference for the text form of MGL 1: every reserved k
 item form a plan can use, each with an example that validates. The JSON form is defined by
 [mgl-1.schema.json](mgl-1.schema.json); the machine-readable grammar is `docs/mgl/grammar/mgl-1.ebnf`
 ([mgl-1.ebnf](grammar/mgl-1.ebnf), JSON form [mgl-1.grammar.json](grammar/mgl-1.grammar.json)), printed by
-`midigenesis mgl grammar`. The rules and worked examples given to models are in
+`midigenesis mgl grammar`. The rules and worked examples for people, MCP clients and models are in
 [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md); how each construct is realized (compiled, validated or
 recorded only) is in [coverage-matrix.md](../../tests/resources/generated/reference/mgl/coverage-matrix.md).
 
@@ -444,8 +444,8 @@ After parsing, the document is re-validated against the schema and the semantic 
 
 This page is the complete reference for the text form of MGL 1: every reserved keyword of the lexer
 (`src/mgl/lexer.cpp`) and every statement and item form the parser accepts (`src/mgl/parser.cpp`). It is written
-for people who write plans by hand and for developers who change the language. The rules and worked examples given
-to models are in [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md); how each construct is realized (compiled, validated or
+for people who write plans by hand and for developers who change the language. The rules and worked examples for
+people, MCP clients and models are in [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md); how each construct is realized (compiled, validated or
 recorded only) is in [coverage-matrix.md](../../tests/resources/generated/reference/mgl/coverage-matrix.md); the JSON form is defined by
 [mgl-1.schema.json](mgl-1.schema.json).
 

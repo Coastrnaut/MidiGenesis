@@ -20,9 +20,12 @@
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
+#include "example_report.h"
 
 using namespace mg;
 namespace fs = std::filesystem;
+using example_report::examine;
+using example_report::mglBlocks;
 
 namespace {
 
@@ -31,25 +34,6 @@ std::string readFile(const fs::path& p) {
     std::ostringstream s;
     s << in.rdbuf();
     return s.str();
-}
-
-// Complete plans in fenced blocks: a fence line exactly "```mgl" or "```text", text starting with "MGL 1".
-std::vector<std::string> mglBlocks(const std::string& md) {
-    std::vector<std::string> out;
-    std::string cur, line;
-    bool in = false, keep = false;
-    std::istringstream s(md);
-    while (std::getline(s, line)) {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        if (!in && line.rfind("```", 0) == 0) { in = true; keep = line == "```mgl" || line == "```text"; cur.clear(); continue; }
-        if (in && line == "```") {
-            in = false;
-            if (keep && cur.rfind("MGL 1", 0) == 0) out.push_back(cur);
-            continue;
-        }
-        if (in) cur += line + "\n";
-    }
-    return out;
 }
 
 struct Example {
@@ -71,39 +55,6 @@ const std::vector<std::string> kFrozenReferenceFindings = {
     "meter_and_tempo 13 lint.register.missing",
     "pickup_melody 10 lint.register.missing",
 };
-
-struct Report {
-    bool parsed = false;
-    mgl::Document doc;
-    std::vector<std::string> keys;   // "<line> <code>" of every error and warning
-    std::vector<std::string> lines;  // the same, readable
-    std::size_t skipped = 0;
-};
-
-Report examine(const std::string& text) {
-    Report r;
-    const auto check = mgl::checkPlan(text);
-    for (const auto& d : check.diagnostics) {
-        if (d.severity == mgl::Severity::Note) continue;
-        const std::string key = std::to_string(d.location.line) + " " + d.code;
-        if (std::find(r.keys.begin(), r.keys.end(), key) != r.keys.end()) continue;
-        r.keys.push_back(key);
-        r.lines.push_back(mgl::formatDiagnostic(d));
-    }
-    if (!check.document) return r;
-    r.parsed = true;
-    r.doc = *check.document;
-    mgl::LintOptions options;
-    options.engineCells = true;  // as `mgl validate --lint`
-    const auto lint = mgl::lintPlan(r.doc, options);
-    for (const auto& f : lint.findings) {
-        r.keys.push_back(std::to_string(f.location.line) + " " + f.rule);
-        r.lines.push_back(mgl::formatLintFinding(f));
-    }
-    r.skipped = lint.rulesSkipped.size();
-    for (const auto& [rule, why] : lint.rulesSkipped) r.lines.push_back("skipped " + rule + ": " + why);
-    return r;
-}
 
 // Guide files: README.md and docs/**.md without docs/lab (research notes), sorted.
 std::vector<fs::path> guideFiles(const fs::path& root) {

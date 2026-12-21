@@ -61,7 +61,7 @@ is in the [CLI reference](../cli/README.md).
 | [grammar.md](grammar.md) | Complete text grammar: every keyword (see the [keyword index](grammar.md#keyword-index)) and statement form, each with a validated example |
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 (`midigenesis mgl schema`) |
 | [grammar/](grammar/mgl-1.ebnf) | Machine-readable grammar: [mgl-1.ebnf](grammar/mgl-1.ebnf), [mgl-1.grammar.json](grammar/mgl-1.grammar.json) and [mgl-1.grammar.schema.json](grammar/mgl-1.grammar.schema.json) (`midigenesis mgl grammar`) |
-| [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md) | Rules and eight worked examples: the quick reference given to models (`midigenesis mgl examples`) |
+| [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md) | Rules and eight worked examples, each clean under `midigenesis mgl validate --lint`: the quick reference for people, MCP clients and models (`midigenesis mgl examples`) |
 | [coverage-matrix.md](../../tests/resources/generated/reference/mgl/coverage-matrix.md) | Every construct with its realization: compiled, validated or recorded (`midigenesis mgl coverage`) |
 | [chart.md](chart.md) | MGChart, the song factory's chart format (not MGL): every directive of both dialects and CHART 1 to 3, with syntax, units, precedence and refusal codes |
 
@@ -104,15 +104,18 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | Page | Contents | Produced by |
 |---|---|---|
 | [grammar.md](grammar.md) | Complete text grammar: every keyword (including `BPM`, `CLEAR`, `LOCK`, `TENSION`) and statement form with a validated example | written by hand, checked by `docs.mgl_grammar_complete` |
-| [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md) | Rules and eight worked examples (the quick reference given to models) | `midigenesis mgl examples` |
+| [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md) | Rules and eight worked examples (the quick reference for people, MCP clients and models) | `midigenesis mgl examples` |
 | [coverage-matrix.md](../../tests/resources/generated/reference/mgl/coverage-matrix.md) | Every construct with its realization (compiled, validated or recorded) | `midigenesis mgl coverage` |
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The last three pages are generated; the documentation checker regenerates them with the built tool and fails when a
 committed copy is stale. MGL 1 has <!--count:mgl-constructs-->159 constructs (aliases not counted).
 
-model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
-not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each.
+model-reference.md is the short quick reference. It is regenerated from the product, so it is not edited by hand; it states
+the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each. The MCP guide
+`midigenesis://guide/mgl/v1` and plan prompt versions 4 and 7 carry the same text. Plan prompt versions 1 to 3, 5 and 6
+keep an older text with the same rules, whose examples have known lint warnings, so that old requests can be rebuilt byte
+for byte.
 [grammar.md](grammar.md#keyword-index) lists every keyword with its full grammar.
 
 ### Commands

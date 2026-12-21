@@ -971,7 +971,7 @@ int runMglCommand(int argc, char** argv) {
     if (sub == "revision") return cmdRevision(a);
     if (sub == "patch") return cmdPatch(a);
     if (sub == "schema") return cmdGenerated(a, "schema", mgl::mglSchemaText());
-    if (sub == "examples") return cmdGenerated(a, "examples", mgl::modelReference());
+    if (sub == "examples") return cmdGenerated(a, "examples", mgl::modelReferenceLintClean());  // MG-3809
     if (sub == "coverage") return cmdGenerated(a, "coverage", mgl::coverageMatrix());
     if (sub == "fuzz") return cmdFuzz(a);
     if (sub == "registers") return cmdRegisters(a);

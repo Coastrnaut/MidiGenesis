@@ -273,6 +273,13 @@ target_link_libraries(mgl_guide_examples_lint_check PRIVATE mg_core)
 mg_apply_flags(mgl_guide_examples_lint_check)
 add_test(NAME core.mgl_guide_examples_lint COMMAND mg_core_tests mgl_guide_examples_lint_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.mgl_guide_examples_lint PROPERTIES PASS_REGULAR_EXPRESSION "mgl_guide_examples_lint_check: OK" TIMEOUT 300)
+# MG-3809: mgl.served_guide_examples_lint_clean. The text `midigenesis mgl examples` writes, the MCP guide resource and the guide in the
+# MCP prompt learn_mgl are one text whose examples have no plan-check or lint warning; old plan prompts keep the older one. Qt-free.
+mg_test_program(mg_core_tests served_guide_examples_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/served_guide_examples_check.cpp")
+target_link_libraries(served_guide_examples_check PRIVATE mg_mcp)
+mg_apply_flags(served_guide_examples_check)
+add_test(NAME mgl.served_guide_examples_lint_clean COMMAND mg_core_tests served_guide_examples_check "${MG_MGL_OUT}/model-reference.md")
+set_tests_properties(mgl.served_guide_examples_lint_clean PROPERTIES FIXTURES_REQUIRED mgl_schema_export TIMEOUT 300)
 # MG-2591 AC-4: core.mgl_lint_purity. The plan lint is a pure function: canonical text unchanged, equal reports twice and in
 # forward and reverse call order, over every parsing lint and register-planner fixture. Qt-free (mg_core only).
 mg_test_program(mg_core_tests mgl_lint_purity_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/lint_purity_check.cpp")
