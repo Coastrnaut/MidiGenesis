@@ -11,6 +11,8 @@
  "history": {"walked": 5, "status": "closed|open", "open_at": "", "problem": ""}}
 ```
 
+A version that cannot be read is an open end: the walk stops there, and no step is claimed for a version whose parent cannot be read.
+
 Usage errors (exit 2): `studio.usage.track`, `studio.usage.bars` (not FROM-TO, or after the song's end), `ws.service.revision`.
 
 `studio export --phrase TRACK:FROM-TO` with `--format mid|musicxml|package`: one more file `song.phrase_lineage.json` beside the song, the same record, listed in

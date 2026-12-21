@@ -201,6 +201,11 @@ void sections() {
     for (Track& t : silent.tracks) t.muted = true;
     r = Song(silent).studio({"song", "sections"});
     EXPECT(boundaries(r.result()) == "Intro=unknown(no_notes) Verse=unknown(no_notes) Chorus=unknown(no_notes) ", "a silent song: " + boundaries(r.result()));
+    // One bar after the place is too little to compare: the chorus stops after its first bar.
+    Composition brief = threeSections();
+    for (Track& t : brief.tracks) std::erase_if(t.notes, [&](const Note& n) { return n.start >= brief.timeMap.barToTick(9); });
+    r = Song(brief).studio({"song", "sections"});
+    EXPECT(boundaries(r.result()).find("Chorus=unknown") != std::string::npos, "too short to compare: " + boundaries(r.result()));
     Composition none = threeSections();
     none.sections.clear();
     r = Song(none).studio({"song", "sections"});

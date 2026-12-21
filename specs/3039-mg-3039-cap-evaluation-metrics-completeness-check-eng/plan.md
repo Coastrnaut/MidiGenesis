@@ -31,7 +31,7 @@ library and CLI | **Performance Goals**: at most one pass over the notes per pla
 ```text
 include/midigenesis/analysis/plan_completeness.h, src/analysis/plan_completeness.cpp   # report, verification, JSON
 src/cli/studio/studio_song_reports.cpp                                                 # studio song completeness
-tests/cli/studio/reports/song_reports_check.cpp, tests/cli/studio/reports/reports.cmake  # backlog.mg_3039.*
+tests/cli/studio/reports/song_plan_reports_check.cpp, tests/cli/studio/reports/reports.cmake  # backlog.mg_3039.*
 ```
 
 **Structure Decision**: a new file beside the other analysis measures; the command goes into one new file for the three song reports

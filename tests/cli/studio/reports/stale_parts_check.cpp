@@ -60,6 +60,7 @@ std::string propose(Song& song, const std::string& name, const std::function<voi
 
 void proposals(bool accept) {
     Song song(bandSong());
+    EXPECT(song.studio({"proposals", "check"}).result()["count"].asInt() == 0, "nothing waits yet");
     const std::string reviewed = song.head().revision.id.str();
     std::map<std::string, std::string> id;
     id["fits"] = propose(song, "fits", [](Composition& c) { noteAt(c, 1, 1).pitch += 2; });

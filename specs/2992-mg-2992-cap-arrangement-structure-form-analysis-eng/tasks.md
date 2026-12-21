@@ -20,7 +20,7 @@
 **Independent Test**: backlog.mg_2992.ac01_label_and_boundary
 
 - [ ] T003 [US1] Add `studio song sections` (schema `mg.studio.song_sections/1`) in src/cli/studio/studio_song_reports.cpp with its catalogue entry (FR-001, FR-002, FR-006, FR-008, FR-009)
-- [ ] T004 [US1] Write the test in tests/cli/studio/reports/song_reports_check.cpp: found, found one bar beside, unknown, no notes, too short, a change without a section, no sections, nothing written
+- [ ] T004 [US1] Write the test in tests/cli/studio/reports/song_plan_reports_check.cpp: found, found one bar beside, unknown, no notes, too short, a change without a section, no sections, nothing written
 
 ## Phase 4: User Story 2 - Trust the report
 
@@ -28,7 +28,7 @@
 **Independent Test**: backlog.mg_2992.ac01_false_report_refused
 
 - [ ] T005 [US2] Add `verifySectionBoundaries` in src/analysis/section_boundaries.cpp and refuse a false report with `studio.report.false` (FR-007)
-- [ ] T006 [US2] Write the test with every planted fault in tests/cli/studio/reports/song_reports_check.cpp
+- [ ] T006 [US2] Write the test with every planted fault in tests/cli/studio/reports/song_plan_reports_check.cpp
 
 ## Phase 5: Polish
 

@@ -145,7 +145,8 @@ Result<PhraseLineage> phraseLineage(WorkspaceService& service, const Snapshot& s
         bool changed = !v.parents.empty() || !sounds.empty();
         for (std::size_t i = 0; i < v.parents.size(); ++i) {
             const Version& p = reader.at(v.parents[i]);
-            if (p.readable && soundsOf(findPart(p, id, name)) == sounds) changed = false;
+            // After a version that cannot be read nobody knows whether the phrase changed: no step is claimed.
+            if (!p.readable || soundsOf(findPart(p, id, name)) == sounds) changed = false;
             if (known.insert(v.parents[i]).second) next.push_back({v.parents[i], id, name});
         }
         if (!changed) continue;

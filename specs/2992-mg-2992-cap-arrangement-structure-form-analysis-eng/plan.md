@@ -30,7 +30,7 @@ the change finder | **Scale/Scope**: one core file, one command
 ```text
 include/midigenesis/analysis/section_boundaries.h, src/analysis/section_boundaries.cpp   # changes, sections, verification, JSON
 src/cli/studio/studio_song_reports.cpp                                                   # studio song sections
-tests/cli/studio/reports/song_reports_check.cpp, tests/cli/studio/reports/reports.cmake    # backlog.mg_2992.*
+tests/cli/studio/reports/song_plan_reports_check.cpp, tests/cli/studio/reports/reports.cmake    # backlog.mg_2992.*
 ```
 
 **Structure Decision**: a new analysis file; `formSegment`, the form score and the import estimate are used, not changed.

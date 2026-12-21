@@ -20,7 +20,7 @@
 **Independent Test**: backlog.mg_3039.ac01_every_planned_place
 
 - [ ] T003 [US1] Add `studio song completeness` (schema `mg.studio.song_completeness/1`) in src/cli/studio/studio_song_reports.cpp with its catalogue entry (FR-006..FR-009)
-- [ ] T004 [US1] Write the test in tests/cli/studio/reports/song_reports_check.cpp: a song with all states, no plan, a plan kept for reference, nothing written
+- [ ] T004 [US1] Write the test in tests/cli/studio/reports/song_plan_reports_check.cpp: a song with all states, no plan, a plan kept for reference, nothing written
 
 ## Phase 4: User Story 2 - Trust the report
 
@@ -28,7 +28,7 @@
 **Independent Test**: backlog.mg_3039.ac01_false_report_refused
 
 - [ ] T005 [US2] Add `verifyCompleteness` in src/analysis/plan_completeness.cpp and refuse a false report with `studio.report.false` (FR-005)
-- [ ] T006 [US2] Write the test with every planted fault in tests/cli/studio/reports/song_reports_check.cpp
+- [ ] T006 [US2] Write the test with every planted fault in tests/cli/studio/reports/song_plan_reports_check.cpp
 
 ## Phase 5: Polish
 

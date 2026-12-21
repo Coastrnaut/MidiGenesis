@@ -161,14 +161,15 @@ void history() {
     Song song(twoParts());
     const std::string first = song.head().revision.id.str();
     const std::string changed = song.edit("bar 5", [](Composition& c) { raise(c, 0, 5); });
-    const auto step = [&](const char* command, std::vector<std::string> args) {
-        args.insert(args.begin(), command);
-        const Answer r = song.studio(args);
-        EXPECT(r.code == 0, std::string(command) + ": " + r.text());
+    const auto step = [&](ws::ChangeKind kind, const std::string& target) {
+        auto svc = song.service();
+        const auto done = svc.restore("main", svc.snapshot("main").value().token.str(), target, kind, "step", ws::Actor::user());
+        EXPECT(done.ok(), "the step is stored" + (done.ok() ? std::string() : ": " + done.error().message));
         return song.head().revision.id.str();
     };
-    const std::string undone = step("undo", {});
-    const std::string redone = step("redo", {});
+    const std::string undone = step(ws::ChangeKind::Undo, first);
+    const std::string redone = step(ws::ChangeKind::Redo, changed);
+    const std::string restored = step(ws::ChangeKind::Restore, first);
     // Both sides add a track with the same number: the merge gives the draft's track a new one.
     {
         auto svc = song.service();
@@ -183,7 +184,7 @@ void history() {
     const auto bass = ws::phraseLineage(svc, song.head(), song.notes().tracks[0].id, 5, 6).value();
     Ids ids;
     for (const auto& s : bass.steps) ids.push_back(s.revision);
-    EXPECT(ids == Ids({first, changed, undone, redone}), "undone and redone versions stay in the history: " + ws::phraseLineageJson(bass).dump());
+    EXPECT(ids == Ids({first, changed, undone, redone, restored}), "undone, redone and restored versions stay in the history: " + ws::phraseLineageJson(bass).dump());
     EXPECT(bass.closed && bass.walked == static_cast<int>(versions), "every version that leads here was read: " + std::to_string(bass.walked) + " of " + std::to_string(versions));
     const Composition now = song.notes();
     const auto pad = std::find_if(now.tracks.begin(), now.tracks.end(), [](const Track& t) { return t.name == "Pad"; });
@@ -193,6 +194,17 @@ void history() {
         EXPECT(steps(r.result()) == Ids({drafted}), "a renumbered track leads back to the draft: " + r.text());
     }
     EXPECT(song.versions() == versions && song.events() == events, "asking changes no version");
+
+    // A version whose notes cannot be read any more: the record is open there and does not claim more than it saw.
+    Song broken(twoParts());
+    const std::string lost = broken.edit("bar 5", [](Composition& c) { raise(c, 0, 5); });
+    const std::string lostNotes = broken.head().revision.scoreHash;
+    broken.edit("the lead", [](Composition& c) { raise(c, 1, 5); });
+    EXPECT(broken.store->corruptBlobForTest(lostNotes, "damaged"), "the version is damaged");
+    const Answer r = broken.studio({"song", "lineage", "--track", std::to_string(broken.notes().tracks[0].id), "--bars", "5-6"});
+    EXPECT(r.code == 0 && r.result()["history"]["status"].asString() == "open" && r.result()["history"]["open_at"].asString() == lost &&
+               !r.result()["history"]["problem"].asString().empty() && r.result()["history"]["walked"].asInt() == 1 && r.result()["steps"].size() == 0,
+           "an unreadable version is an open end: " + r.text());
 }
 
 void lineageFalse() {

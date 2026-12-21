@@ -20,7 +20,7 @@
 **Independent Test**: backlog.mg_3048.ac01_phrase_lineage
 
 - [ ] T003 [US1] Add `studio song lineage --track --bars [--revision]` (schema `mg.studio.phrase_lineage/1`) in src/cli/studio/studio_song_reports.cpp (FR-001..FR-003)
-- [ ] T004 [US1] Write the test in tests/cli/studio/reports/song_reports_check.cpp: edits, a merge, references, none declared, an empty phrase, a wrong request
+- [ ] T004 [US1] Write the test in tests/cli/studio/reports/song_lineage_check.cpp: edits, a merge, references, none declared, an empty phrase, a wrong request
 
 ## Phase 4: User Story 2 - Pass the record on and keep the history
 
@@ -28,8 +28,8 @@
 **Independent Test**: backlog.mg_3048.ac01_lineage_in_export, backlog.mg_3048.ac02_history_closed
 
 - [ ] T005 [US2] Add `--phrase TRACK:FROM-TO` to `studio export` in src/cli/studio/studio_album_export.cpp: `song.phrase_lineage.json` beside mid, musicxml and package, listed in the manifest (FR-004, FR-008)
-- [ ] T006 [US2] Write the export test in tests/cli/studio/reports/song_reports_check.cpp: same bytes twice, exports without the option unchanged, other formats refused
-- [ ] T007 [US2] Write the history test in tests/cli/studio/reports/song_reports_check.cpp: undo, redo, restore, a renumbered track, an unreadable version named as an open end
+- [ ] T006 [US2] Write the export test in tests/cli/studio/reports/song_lineage_check.cpp: same bytes twice, exports without the option unchanged, other formats refused
+- [ ] T007 [US2] Write the history test in tests/cli/studio/reports/song_lineage_check.cpp: undo, redo, restore, a renumbered track, an unreadable version named as an open end
 
 ## Phase 5: User Story 3 - Trust the record
 
@@ -37,7 +37,7 @@
 **Independent Test**: backlog.mg_3048.ac02_false_lineage_refused
 
 - [ ] T008 [US3] Add `verifyPhraseLineage` in src/workspace/phrase_lineage.cpp and refuse a false record with `studio.report.false`; the export writes nothing (FR-006)
-- [ ] T009 [US3] Write the test with every planted fault in tests/cli/studio/reports/song_reports_check.cpp
+- [ ] T009 [US3] Write the test with every planted fault in tests/cli/studio/reports/song_lineage_check.cpp
 
 ## Phase 6: Polish
 

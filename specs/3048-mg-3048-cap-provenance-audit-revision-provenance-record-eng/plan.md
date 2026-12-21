@@ -33,7 +33,7 @@ Linux and macOS build | **Project Type**: library and CLI | **Performance Goals*
 include/midigenesis/workspace/phrase_lineage.h, src/workspace/phrase_lineage.cpp   # record, verification, JSON
 src/cli/studio/studio_song_reports.cpp                                             # studio song lineage
 src/cli/studio/studio_album_export.cpp                                             # studio export --phrase
-tests/cli/studio/reports/song_reports_check.cpp, tests/cli/studio/reports/reports.cmake  # backlog.mg_3048.*
+tests/cli/studio/reports/song_lineage_check.cpp, tests/cli/studio/reports/reports.cmake  # backlog.mg_3048.*
 ```
 
 **Structure Decision**: the record is a workspace read model, so it lives beside revision_provenance and history_index.
