@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: A plan can name a tuning table and the exported MIDI plays it
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/g-audio-export` | **Date**: 2026-12-20 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1424-mg-1424-audio-render-and-preview-musician-create/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new plan line `TUNING <NAME> <cents>...` is read, checked and written like `STYLE` (MG-1959) and `DRUM_MAP` (MG-1404).
+Compiling turns the table into the shift of each of the 12 pitch classes and stores it with the song. The one function
+that writes a score as MIDI applies it: every note goes to a channel that already has its bend, or to a free one that gets
+the bend first. A song without the record takes none of this path.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20, MSVC, CMake presets
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none new
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: song metadata `mgl.tuning` (see [data-model.md](data-model.md)); no new file format
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `mgl.tuning_table.realised`, `mgl.tuning_table.refused`, `mgl.tuning_table.no_table_same_bytes`, and
+the existing language, corpus and export suites
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: every platform of the core
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library and command line
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one pass over the notes; songs without a tuning pay one lookup
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: pitch error at most 1 cent; 15 melodic channels; unchanged bytes without `TUNING`; the composed plan prompt
+has 8 bytes left under its limit, so the model reference gets no new sentence, only the new revision and hash
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one statement; grammar revision 7, schema revision 9; one new core file pair
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I Native toolchains: C++20, CMake; no platform code. Pass.
+- II Local, offline, deterministic core: the channel choice depends on the notes only; no clock, no random. Pass.
+- III Modular engines: the language stores a record, the MIDI writer reads it; neither includes the other. Pass.
+- Preserved fixtures: additive revision, approved by the lead on 2026-12-20; old corpus entries stay. Pass.
+- After the design: unchanged, pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1424-mg-1424-audio-render-and-preview-musician-create/
+  spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md  contracts/tuning.md  checklists/
+include/midigenesis/midi/tuning_table.h, src/midi/tuning_table.cpp   table to shifts, record text, channel choice, retune
+src/midi/smf.cpp, include/midigenesis/midi/smf.h                     one call in the writer; report lines
+src/export/production_midi.cpp                                       keyswitches on every channel of a tuned part
+src/mgl/{ast_json,compiler,coverage,diagnostic_registry,examples,format,grammar_export,grammar_fuzz,parser,schema,semantic}.cpp
+include/midigenesis/mgl/{ast,grammar_export,schema,examples}.h
+docs/mgl/, resources/mgl/diagnostics.json, resources/MANIFEST.json, tests/resources/generated/reference/mgl/,
+tests/r6/mgl/versions*/                                              the language records, made by their generators
+tests/core_standalone/tuning_table_check.cpp, tests/fixtures/mgl/mg1424/, tests/mgl/CMakeLists.txt
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the retuning lives with the MIDI writer because every exporter passes through it.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
