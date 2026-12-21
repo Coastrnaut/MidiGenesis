@@ -23,7 +23,9 @@ Regression: `core.r6_screen`, `core.screen_*`, `mcp.r6_screen`, `cli.r6_studio_s
 
 ## Checks run
 
-2026-12-21, Release, Windows: see the list of tests in the hand-back of the group; the four tests pass.
+2026-12-21, Release, Windows: 111 of 113 tests of the touched areas pass, the four tests among them.
+The other two, `governance.r6_studio_action_audit` and `governance.r6_cli_parity`, report stale generated views, which are
+written again after the merge.
 Speed: a made-up song of 5000 notes on 5 tracks against another one of 5000 notes takes 0.46 s (target: under 5 s).
 Limit seen in that run: two made-up songs of 5000 notes that share nothing on purpose still have 87 passages above the
 minimum, so the outcome is a hit. In long songs a hit has to be read by its places, not by the outcome alone.

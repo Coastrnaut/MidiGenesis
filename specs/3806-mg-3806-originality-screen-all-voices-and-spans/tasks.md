@@ -43,7 +43,7 @@
 ## Phase 7: Polish
 
 - [X] T013 Register the four tests in tests/screen_modes_core.cmake and add their rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T014 Build mg_core_tests and midigenesis_studio_core; run the four tests and the regression list of quickstart.md; measure one 5000-note song against a reference of the same size (under 5 s, plan.md)
+- [X] T014 Build mg_core_tests and midigenesis_studio_core; run the four tests and the regression list of quickstart.md; measure one 5000-note song against a reference of the same size (under 5 s, plan.md)
 - [X] T015 Take each rule out once, see its test fail and record it in specs/3806-mg-3806-originality-screen-all-voices-and-spans/quickstart.md
 
 ## Dependencies

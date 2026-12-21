@@ -24,7 +24,7 @@
 ## Phase 4: Polish
 
 - [X] T007 Register the two tests in tests/qt/CMakeLists.txt with the offscreen platform, and add the rows that the interface checks ask for
-- [ ] T008 Build mg_studio_tests and run the two tests, the evaluation, accessibility and inventory tests and the screen tests of the command
+- [X] T008 Build mg_studio_tests and run the two tests, the evaluation, accessibility and inventory tests and the screen tests of the command
 - [X] T009 Take each rule out once, see its test fail and record it in specs/3808-mg-3808-originality-screen-studio-references-and-export/quickstart.md
 
 ## Dependencies

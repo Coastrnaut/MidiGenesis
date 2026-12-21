@@ -35,7 +35,7 @@
 ## Phase 6: Polish
 
 - [X] T010 Update tests/fixtures/r6_screen/golden_screen.json with the added fields only and add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T011 Build mg_core_tests and midigenesis_studio_core; run the three tests and the regression list of quickstart.md
+- [X] T011 Build mg_core_tests and midigenesis_studio_core; run the three tests and the regression list of quickstart.md
 - [X] T012 Take each rule out once, see its test fail and record it in specs/3807-mg-3807-originality-screen-approved-references-error-rates/quickstart.md
 
 ## Dependencies
