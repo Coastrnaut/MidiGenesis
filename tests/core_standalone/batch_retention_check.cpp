@@ -24,7 +24,7 @@ BatchSender senderFor(MockRoute& route, BudgetLedger& ledger) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(batch_retention_check) {
     const std::vector<BatchItem> items{item("a", "x")};
     {  // US4 scenario 1, with the statement the Claude route gives.
         MockRoute route;
