@@ -7,6 +7,7 @@
 //   melody.*_v2 (eight)  every lead track scored alone, interval-weighted mean
 //   harmony.chromaticism_weighted  non-scale pitch classes weighted by how long they sound (MG-2063 AC-5)
 //   rhythm.accent_alignment_v2  strong positions from the bar's beat grouping (MG-2074)
+//   groove.kick_bass_alignment_v2  kicks from the declared kit: kick-named drum tracks, analysis.kick_keys, else GM 35/36 (MG-1687)
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -19,6 +20,7 @@
 #include "metric_families.h"
 #include "metric_research.h"
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/rhythm_relationship.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/theory/theory.h"
 
@@ -307,6 +309,40 @@ MetricValue accentByGrouping(const Composition& c, const MetricSpec& spec) {
     return detail::knownValue(spec, r, r, detail::confidenceFor(all.size(), 64), "strong minus weak velocity " + num(d) + " (grouping " + groupings + ")");
 }
 
+// MG-1687: groove.kick_bass_alignment (metric_groove.cpp) with the kick set from the kick rule; the rest is the v1 formula.
+MetricValue kickBassByRule(const Composition& c, const MetricSpec& spec) {
+    const KickRule rule = kickRuleOf(c);
+    const Tick tol = Tick(c.timeMap.ppq()) / 8;
+    std::set<Tick> k, b;
+    bool named = false;
+    for (const auto& t : c.tracks) {
+        const bool drum = t.role == TrackRole::Drums || t.role == TrackRole::Percussion || t.channel == kPercussionChannel;
+        const bool kickNamed = drum && isKickNamedTrack(t);
+        for (const auto& n : t.notes) {
+            if (n.duration <= 0) continue;
+            if (drum && isKickNote(t, n, rule)) {
+                k.insert(n.start);
+                named = named || kickNamed;
+            }
+            if (t.role == TrackRole::Bass) b.insert(n.start);
+        }
+    }
+    const std::string how = std::string("kicks: ") + (named ? "kick-named tracks + " : "") + kickRuleText(rule);
+    auto near = [tol](const std::set<Tick>& set, Tick x) {
+        auto it = set.lower_bound(x - tol);
+        return it != set.end() && *it <= x + tol;
+    };
+    if (k.empty()) return detail::unknownValue(spec, "no kick onset on a drum track (" + how + ")");
+    if (b.empty()) return detail::unknownValue(spec, "no Bass-role track onset");
+    std::size_t mk = 0, mb = 0;
+    for (Tick x : k) mk += near(b, x);
+    for (Tick x : b) mb += near(k, x);
+    const double r = double(mk + mb) / double(k.size() + b.size());
+    return detail::knownValue(spec, r, r, detail::confidenceFor(k.size() + b.size(), 64),
+                              std::to_string(mk) + " of " + std::to_string(k.size()) + " kicks and " + std::to_string(mb) + " of " +
+                                  std::to_string(b.size()) + " bass onsets coincide within " + std::to_string(tol) + " ticks (" + how + ")");
+}
+
 }  // namespace
 
 namespace detail {
@@ -369,6 +405,11 @@ std::vector<MetricSpec> versionedSpecs() {
                       "velocity balance (0.5 = none)", "notes on group starts are played louder than other notes", 0.5, 0.8, "song (all tracks)", "min(1, notes / 64)",
                       "fewer than four onsets, or onsets only on or only off group starts", "shared-input: rhythm.accent_alignment",
                       fixSource("rhythm.accent_alignment", "MG-2074")));
+    v.push_back(vSpec("groove.kick_bass_alignment_v2", 2, M::Rhythm, K::Descriptor,
+                      "as groove.kick_bass_alignment, except K = distinct onset ticks of kick notes found by the kick rule on drum tracks (role drums/percussion or channel 10): every note of a drum track whose name or group has the word kick or kicks; else notes on the keys declared in the song metadata analysis.kick_keys (comma-separated whole numbers 0..127; an invalid list is ignored); else GM 35 and 36; raw = (K onsets with a B onset within tol + B onsets with a K onset within tol) / (|K| + |B|), tol = ppq / 8",
+                      "share of kick and bass onsets", "kick and bass onsets coincide more often", 0.4, 0.9, "kick x bass tracks", "min(1, (|K| + |B|) / 64)",
+                      "no kick onset under the kick rule or no bass onset", "shared-input: groove.kick_bass_alignment",
+                      fixSource("groove.kick_bass_alignment", "MG-1687")));
     return v;
 }
 
@@ -382,6 +423,7 @@ std::vector<MetricValue> computeVersionedMetrics(const Composition& c) {
     allLeads(c, specs, 3, out);
     out.push_back(chromaticismWeighted(c, specs[11]));
     out.push_back(accentByGrouping(c, specs[12]));
+    out.push_back(kickBassByRule(c, specs[13]));
     return out;
 }
 
