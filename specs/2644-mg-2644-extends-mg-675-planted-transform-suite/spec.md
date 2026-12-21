@@ -19,6 +19,11 @@ nobody states how often a detector is wrong. Section reorder (MG-707) puts the s
 Tempo and metre changes are written at bar numbers of the whole song, so today they stay at the old bar while the section
 that had them moves away.
 
+**Words used here**: *recall* is the share of planted copies that a detector finds. A copy is *found* when the detector
+reports, in the planted part, a finding that starts inside the labelled place and is of the kind that belongs to the
+transform (as its first or as a second reading). A *false positive* is such a finding where nothing was planted. A finding
+*holds* when the notes at its place, read without the detector, really stand in the reported relation to the passage.
+
 ## Clarifications
 
 ### Session 2026-12-21
@@ -47,6 +52,8 @@ planted cases.
    false-positive rate is 1, and a detector that never finds anything has recall 0.
 5. **Given** a transform that was refused for a song, **When** the report is made, **Then** that case is listed as refused
    and is not counted in any rate.
+6. **Given** the report kept in the repository, **When** it is made again without a network, **Then** it is the same text,
+   and it lists what it does not show.
 
 ### User Story 2 - The label names exactly the changed events (Priority: P1)
 
