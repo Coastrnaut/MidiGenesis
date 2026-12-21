@@ -411,6 +411,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0492c.ac01_region_lock_panel_cli_golden COMMAND mg_studio_tests test_region_lock_cli_golden)
     set_tests_properties(backlog.cap_0492c.ac01_region_lock_panel_cli_golden PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2255 AC-1: every version of a 1,005-version branch is listed after reopening, and a restore appends one (offscreen).
+    add_test(NAME backlog.cap_0614.ac01_show_revision_across_reopen COMMAND mg_studio_tests test_history_reopen everyVersionAfterReopen)
+    set_tests_properties(backlog.cap_0614.ac01_show_revision_across_reopen PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1397: apply a diagnostic's fix in the studio MGL editor, then Undo (offscreen).
     add_test(NAME gui.mgl_editor.apply_fix_and_undo COMMAND mg_studio_tests test_mgl_editor applyFixAndUndo)
     set_tests_properties(gui.mgl_editor.apply_fix_and_undo PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

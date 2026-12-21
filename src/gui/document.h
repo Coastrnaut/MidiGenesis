@@ -182,7 +182,9 @@ public:
         QString text;      // "Version <sequence>: <reason> (<named versions>)"; at most 80 characters of the reason
         qulonglong number = 0;  // <sequence>
     };
-    QList<HistoryEntry> historyEntries(int limit = 200) const;  // active branch, newest first
+    // Active branch, newest first. MG-2255: limit 0 (the default) lists every version, paged 1,000 at a time; n >= 1
+    // lists the newest min(n, 1000).
+    QList<HistoryEntry> historyEntries(int limit = 0) const;
 
     // ---- MG-388 candidate promotion ----
     struct CandidateEntry {
