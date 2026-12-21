@@ -1,113 +1,69 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Full-song record separates generator output from explicit tool selections
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/g-fullsong-repair` | **Date**: 2026-12-21 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3819-mg-3819-fullsong-record-tool-selections/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The window loop wraps the tools of a window so that each call's input and result is read for notes, in call order. When an answer
+is accepted, a pure function puts each of its notes in one group by its first appearance. The harness writes the groups into the
+study block of `result.json`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20, CMake
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (Qt-free) for reading notes and the loop; the full-song harness (Qt Core) for the record
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `result.json`, block `fsd`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest through `mg_qt_tests fsd_same_call` with a scripted model and the real generator tool
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS development
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application plus CLI and test harness
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one pass over each tool result; at most 32 turns of 8 calls a window attempt
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: mg_core links no Qt; tool lists, tool results and requests are unchanged; no model call
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one note reader, one grouping function, one record field, one test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- **I Native toolchains**: C++ and CMake only. PASS.
+- **II Local-first, deterministic core**: pure functions in the Qt-free core; origins depend on call order only. PASS.
+- **III Safe optional integrations**: the study's tool sets are unchanged; only a scripted test offers a generator. PASS.
+- **IV MIDI correctness**: notes are only read. PASS.
+- **V Proportionate, honest verification**: the ledger criterion has its planted fault; nothing is ticked before it ran. PASS.
+- **VI No unsupported claims**: the record says when not all calls were seen. PASS.
+- **VII Privacy**: note numbers and tool names only. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3819-mg-3819-fullsong-record-tool-selections/
+|-- spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md
+|-- contracts/note-origins.md
+|-- checklists/requirements.md, checklists/origins.md
+`-- evidence/planted.md   (written when the planted fault has run)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/orchestration/window_answers.h       the seen notes and the grouping
+src/orchestration/window_answers.cpp                     reading notes from a call, grouping an answer
+include/midigenesis/orchestration/full_song_workflow.h   the window record holds the origins
+src/orchestration/full_song_workflow.cpp                 wraps the tools; groups the accepted answer
+tests/tools/real_validation.cpp                          the study block; mock script fsd_generator_and_tool with the generator tool
+tests/qt/fs/fsd_same_call.cpp                            recordToolSelections
+tests/qt/CMakeLists.txt                                  the test name
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+**Structure Decision**: the file MG-3818 adds for window answers holds both functions.
