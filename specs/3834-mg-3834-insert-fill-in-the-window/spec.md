@@ -91,6 +91,8 @@ stored song before and after the preview; then keep, undo, preview again and dis
 
 - A single locked note in the fill bar is kept as it is; the fill is written around it and the preview says how many
   notes of the bar were kept because they are locked.
+- A lock covers only a part of the fill bar: refused like a lock over the whole bar, because a fill with a hole is not the
+  fill that was asked for.
 - A drum note that starts before the fill bar and sounds into it is kept unchanged.
 - The engine writes the same notes the bar already has: refused, there is nothing to keep.
 - The musician moves to another section while a preview is shown: the preview is dropped.
@@ -103,7 +105,7 @@ stored song before and after the preview; then keep, undo, preview again and dis
 ### Functional Requirements
 
 - **FR-001**: The section inspector MUST offer a drum fill before its selected section: a choice of drum part, a
-  variation number, and the commands Preview fill, Keep fill and Discard fill.
+  variation number (1 to 9999, 1 at first), and the commands Preview fill, Keep fill and Discard fill.
 - **FR-002**: The fill MUST occupy exactly the one bar before the section, and MUST be written by the existing drum fill
   engine (`tr_drum_fill`) with the variation number as its seed; the same song, section, part and number give the same
   fill.
