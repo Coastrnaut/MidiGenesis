@@ -10,8 +10,8 @@
 
 **Independent test**: `backlog.cap_0514b.ac01_tool_safety_fuzz_bounded_depth`
 
-- [X] T001 [US1] Add `kOracleMaxDepth = 128` beside the declarations of the independent judgement in studio_toolsafety.h and
-  refuse the 129th open list or object in src/mcp/studio/studio_toolsafety_oracle.cpp (FR-001)
+- [X] T001 [US1] Add `kOracleMaxDepth = 300` beside the declarations of the independent judgement in studio_toolsafety.h and
+  refuse the 301st open list or object in src/mcp/studio/studio_toolsafety_oracle.cpp (FR-001)
 - [X] T002 [US1] Add mode `depth` to tests/r6/toolsafety/fuzz/fuzz_check.cpp: 90,000 lists, objects and unclosed lists refused by
   the judgement and by the message reader, and the fuzz over all tools (FR-001, FR-003, FR-004)
 - [X] T003 [US1] Register the test in tests/r6/toolsafety/fuzz/fuzz.cmake and add its row in
@@ -19,7 +19,7 @@
 
 ## Phase 2: User Story 2 - Ordinary nesting is still read (P2)
 
-**Goal**: 128 levels are read, 129 are refused.
+**Goal**: 300 levels are read, 301 are refused.
 
 **Independent test**: the same mode.
 

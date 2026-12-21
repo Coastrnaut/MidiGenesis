@@ -5,8 +5,8 @@
 
 ## Fail-check
 
-Release build, 2026-12-21. With 100,000 back as the bound the new test ended with a segmentation fault (stack overflow). With 128
-restored it passes.
+Release build, 2026-12-21. With 100,000 back as the bound the new test ended with a segmentation fault (stack overflow). With the
+bound restored it passes. The first bound, 128, failed `governance.r6_fuzz_oracle_selftest` on its case text.deep_ok (300 levels).
 
 ## Debug
 

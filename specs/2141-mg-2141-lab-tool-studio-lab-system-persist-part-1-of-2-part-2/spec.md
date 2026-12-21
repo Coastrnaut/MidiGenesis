@@ -18,7 +18,8 @@ Answered with documented, reversible defaults (no owner question needed).
 
 - Q: Which parser is meant? → A: The one of the independent judgement inside the fuzz. The product's own reader already stops at
   64 levels for a message and at 128 for other text.
-- Q: Which depth is the bound? → A: 128 levels. It is above what the product accepts in a message, so it hides no disagreement.
+- Q: Which depth is the bound? → A: 300 levels. It is above what the product accepts in a message, and a case labelled by hand
+  under MG-698 (text.deep_ok, 300 nested lists) is valid. The label stays; the bound follows it.
 - Q: How is the Debug build covered? → A: This feature is built and tested on Release only. CI compiles Debug but does not run
   tests on it, so the lead makes one Debug build of this branch and runs the four tests of quickstart.md on it. The acceptance names
   Debug because a Debug build uses far more stack per call; a Release run alone does not meet it.
@@ -54,8 +55,8 @@ Arguments with a normal depth keep their verdict, so the fuzz still compares the
 
 **Acceptance Scenarios**:
 
-1. **Given** text with exactly 128 nested levels, **When** the parser reads it, **Then** it is accepted.
-2. **Given** text with 129 nested levels, **When** the parser reads it, **Then** it is refused.
+1. **Given** text with exactly 300 nested levels, **When** the parser reads it, **Then** it is accepted.
+2. **Given** text with 301 nested levels, **When** the parser reads it, **Then** it is refused.
 3. **Given** the recorded fuzz summary, **When** the fuzz runs again, **Then** the summary is byte-identical.
 
 ### Edge Cases
@@ -68,9 +69,9 @@ Arguments with a normal depth keep their verdict, so the fuzz still compares the
 
 ### Functional Requirements
 
-- **FR-001**: The argument parser of the tool-safety check MUST refuse text with more than 128 nested levels of lists and objects,
+- **FR-001**: The argument parser of the tool-safety check MUST refuse text with more than 300 nested levels of lists and objects,
   counted together, without reading further levels.
-- **FR-002**: Text with up to 128 nested levels MUST be read as before.
+- **FR-002**: Text with up to 300 nested levels MUST be read as before.
 - **FR-003**: The fuzz over all tools MUST end with outcome `pass` and MUST give every tool at least one deeply nested input that
   does not run the tool.
 - **FR-004**: A tool call whose arguments hold 90,000 nested levels MUST NOT run the tool and MUST NOT stop the program.
@@ -88,7 +89,8 @@ Arguments with a normal depth keep their verdict, so the fuzz still compares the
 ## Assumptions
 
 - The former limit of the independent parser, 100,000 levels, was no limit in practice.
-- A default program stack of 1 MB holds 128 levels on every build: that leaves 8 KB per level, and one level needs far less.
+- A default program stack of 1 MB holds 300 levels on every build: that leaves 3.4 KB per level. The Debug run
+  confirms it.
 
 ## Dependencies
 

@@ -4,7 +4,7 @@
 
 ## Summary
 
-The independent parser of the fuzz gets a named bound of 128 levels instead of 100,000. One new mode of the existing fuzz check
+The independent parser of the fuzz gets a named bound of 300 levels instead of 100,000. One new mode of the existing fuzz check
 program gives it 90,000 levels, checks both sides of the bound and runs the fuzz over all tools.
 
 ## Technical Context

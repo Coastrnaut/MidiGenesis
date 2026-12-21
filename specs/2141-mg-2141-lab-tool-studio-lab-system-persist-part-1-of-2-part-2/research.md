@@ -11,10 +11,10 @@
 
 ## Which bound
 
-- **Decision**: 128 levels: the number of lists and objects that are open at the same time.
+- **Decision**: 300 levels: the number of lists and objects that are open at the same time.
 - **Rationale**: above the 64 of the message reader, so no message that the product accepts is refused by the judgement for its
-  depth. Equal to the general reader, so both agree there too.
-- **Alternatives considered**: 64. Rejected: the arguments sit inside a message, and a bound below the product's could show
+  depth. A case labelled by hand under MG-698 (`text.deep_ok`) says that 300 nested lists are valid; its label is not changed.
+- **Alternatives considered**: 128, as in the general reader. Rejected: it refused that case. 64. Rejected: the arguments sit inside a message, and a bound below the product's could show
   false disagreements.
 
 ## Showing the failure on Release
