@@ -18,6 +18,19 @@ changes only the song. Nothing in the tree proves the pair together: after a tra
 edit made on the earlier track and must not move the active track back. This feature adds that proof (a named test
 with a planted negative); code changes only if the test finds the behaviour broken.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run (group-agent rules): documented reversible defaults, no owner questions.
+
+- Q: Which note edit does the test make? → A: A pointer drag of one note of the active track (one undo step), the same
+  edit the MG-413 focus tests use; a keyboard nudge would be an equal edit and is not needed twice.
+- Q: Should Undo of a song edit ever move the active track to the track it changed? → A: No; the active track is view
+  state and only the person's own switch moves it. The planted run "active track went back" is the failure.
+- Q: Which Undo is tested, the menu action or the document's Undo? → A: The document's Undo, which the Edit menu's
+  Undo and Ctrl+Z call; the menu itself is covered by its own existing tests.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Undo reverses the edit, not the track switch (Priority: P1)
