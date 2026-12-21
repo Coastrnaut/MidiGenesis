@@ -188,6 +188,10 @@ const std::vector<std::pair<std::string, TrackRole>>& instrumentWords();
 std::vector<TrackPlan> partsForInstruments(const gen::GenrePreset& preset, const std::vector<TrackRole>& instruments);
 Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed);  // algorithmic, deterministic
 gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed);
+// MG-2791: the composition wizard's Complexity and Creativity (0..1, clamped; 0.5 = no change). Complexity moves every
+// section energy by (complexity - 0.5) x 0.6 within 0..1; creativity <= 0.3 turns on shareLabelMaterial and reuseTheme,
+// creativity >= 0.7 sets the lead's chord_snap to 0 where the request sets it. At 0.5 / 0.5 the request is unchanged.
+void applyWizardDials(gen::ComposeRequest& r, double complexity, double creativity);
 struct PhraseRequest { int track; int section; int startBar; int bars; TrackRole role; std::string instruction; };
 std::vector<PhraseRequest> phraseRequests(const SongPlan& p);
 

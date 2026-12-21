@@ -81,10 +81,14 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     complexity_->setAccessibleName(tr("Complexity"));
     complexity_->setRange(0, 100);
     complexity_->setValue(50);
+    complexity_->setToolTip(tr("How busy the sections are: higher brings in more parts and denser figures. 50 changes nothing."));
+    complexity_->setAccessibleDescription(complexity_->toolTip());  // MG-2791
     creativity_ = new QSlider(Qt::Horizontal, this);
     creativity_->setAccessibleName(tr("Creativity"));
     creativity_->setRange(0, 100);
     creativity_->setValue(50);
+    creativity_->setToolTip(tr("30 or less: later sections of the same kind restate earlier material. 70 or more: the lead may leave the chord tones."));
+    creativity_->setAccessibleDescription(creativity_->toolTip());  // MG-2791
     instruments_ = new QListWidget(this);
     instruments_->setAccessibleName(tr("Instruments"));
     for (int r = 0; r <= static_cast<int>(TrackRole::Brass); ++r) {
@@ -194,6 +198,7 @@ gen::ComposeRequest CompositionWizard::request() const {
     req.title = prompt_->toPlainText().left(60).toStdString();
     if (req.title.empty()) req.title = "Untitled";
     req.drumsFollowParts = drumsFollowParts_->isChecked();
+    ai::applyWizardDials(req, complexity_->value() / 100.0, creativity_->value() / 100.0);  // MG-2791
     return req;
 }
 

@@ -730,6 +730,21 @@ gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed) {
     return r;
 }
 
+void applyWizardDials(gen::ComposeRequest& r, double complexity, double creativity) {
+    complexity = std::clamp(complexity, 0.0, 1.0);
+    creativity = std::clamp(creativity, 0.0, 1.0);
+    if (complexity != 0.5)
+        for (auto& s : r.sections) s.energy = std::clamp(s.energy + (complexity - 0.5) * 0.6, 0.0, 1.0);
+    if (creativity <= 0.3) {
+        r.shareLabelMaterial = true;
+        r.reuseTheme = true;
+    }
+    if (creativity >= 0.7) {
+        const auto lead = r.roleParams.find(TrackRole::Lead);
+        if (lead != r.roleParams.end() && lead->second.count("chord_snap")) lead->second["chord_snap"] = 0.0;
+    }
+}
+
 std::vector<PhraseRequest> phraseRequests(const SongPlan& p) {
     std::vector<PhraseRequest> out;
     for (std::size_t ti = 0; ti < p.tracks.size(); ++ti) {
