@@ -48,7 +48,10 @@ inline constexpr std::size_t kMaxEditTargets = 100'000;
 // ResizeStart (MG-421): adds `deltaTick` to each target's start and subtracts it from its length (end fixed).
 // VelocityValues (MG-423): sets each target's velocity to an explicit value (velocities[i] pairs with targets[i]).
 // ArticulationSet (MG-424): sets `articulation` on every target (only articulation changes).
-enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity, Timing, Create, ResizeStart, VelocityValues, ArticulationSet };
+// PasteReplace (MG-3777): removes `targets` (may be empty) and adds `creations`, as one edit.
+// PasteInsert (MG-3777): moves `targets` (may be empty) later by `deltaTick` (> 0) and adds `creations`, as one edit.
+enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity, Timing, Create, ResizeStart, VelocityValues, ArticulationSet,
+                                     PasteReplace, PasteInsert };
 
 struct NoteTarget {
     StableId noteId = 0;
@@ -105,6 +108,9 @@ struct NoteEdit {
 // pianoroll.edit_velocity_mismatch / pianoroll.velocity_out_of_range (MG-423 VelocityValues: pairing, 1..127).
 // Create: pianoroll.edit_empty, pianoroll.edit_too_large, pianoroll.scope_changed, pianoroll.track_missing,
 // pianoroll.out_of_scope, pianoroll.track_locked, pianoroll.create_out_of_range.
+// PasteReplace / PasteInsert (MG-3777): the Create checks for `creations` (edit_empty when there are none), then for each
+// target the Delete / Move checks (scope, note_missing, note_track_mismatch, track_locked, note_locked, edit_out_of_range);
+// PasteInsert with deltaTick <= 0 is pianoroll.edit_out_of_range.
 Status validateEdit(const Composition& song, const NoteEdit& edit, const EditScope& scope);
 Status applyEdit(Composition& song, const NoteEdit& edit, const EditScope& scope);
 

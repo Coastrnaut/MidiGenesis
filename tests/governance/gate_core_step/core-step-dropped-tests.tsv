@@ -3,6 +3,7 @@ adherence.requested_vs_estimated_key	same test, same sources, runs in test-relea
 ai.album_bible_arm	same test, same sources, runs in test-release	yes
 ai.brief_form_check	same test, same sources, runs in test-release	yes
 ai.call_identity	same test, same sources, runs in test-release	yes
+ai.call_identity_context_length	same test, same sources, runs in test-release	yes
 ai.capability_fingerprint	same test, same sources, runs in test-release	yes
 ai.content_scope	same test, same sources, runs in test-release	yes
 ai.grammar_decoding	same test, same sources, runs in test-release	yes
@@ -185,11 +186,14 @@ backlog.cap_0186.ac01_techno_hihat_no_collision	same test, same sources, runs in
 backlog.cap_0192.ac06_time_and_edit_locks	same test, same sources, runs in test-release	yes
 backlog.cap_0193.ac04_velocity_ramp_time_vs_note_order	same test, same sources, runs in test-release	yes
 backlog.cap_0193.ac06_new_note_reuses_last_length	same test, same sources, runs in test-release	yes
+backlog.cap_0198.ac03_paste_modes_and_undo	same test, same sources, runs in test-release	yes
+backlog.cap_0198.ac05_shorten_preview_lists_removed_bars	same test, same sources, runs in test-release	yes
 backlog.cap_0199.ac04_zoom_history_back_to_fit	same test, same sources, runs in test-release	yes
 backlog.cap_0199.ac06_trackpad_zoom_anchor	same test, same sources, runs in test-release	yes
 backlog.cap_0199.ac07_transform_preview_reasons	same test, same sources, runs in test-release	yes
 backlog.cap_0200.ac01_note_authorship_shown	same test, same sources, runs in test-release	yes
 backlog.cap_0204.ac01_record_with_count_in	same test, same sources, runs in test-release	yes
+backlog.cap_0204.ac04_scoped_undo_keeps_independent_changes	same test, same sources, runs in test-release	yes
 backlog.cap_0208.ac01_partial_accept_of_clashing_proposal	same test, same sources, runs in test-release	yes
 backlog.cap_0208.ac03_regenerate_scope_same_from_menu_and_toolbar	same test, same sources, runs in test-release	yes
 backlog.cap_0208.ac04_brief_plan_conflict_choice_recorded	same test, same sources, runs in test-release	yes
@@ -227,7 +231,9 @@ backlog.cap_0259.ac03_offline_lane_song	same test, same sources, runs in test-re
 backlog.cap_0264.ac01_lint_summary_counts_match	same test, same sources, runs in test-release	yes
 backlog.cap_0264.ac02_decompile_whole_tempo	same test, same sources, runs in test-release	yes
 backlog.cap_0270.ac04_same_midi_hashes_three_platforms	same test, same sources, runs in test-release	yes
+backlog.cap_0270.ac05_packaged_start_smoke	same test, same sources, runs in test-release	yes
 backlog.cap_0271.ac02_licence_register_primary_sources	same test, same sources, runs in test-release	yes
+backlog.cap_0272.ac02_job_limit_in_presets	same test, same sources, runs in test-release	yes
 backlog.cap_0272.ac03_run_from_freeze_record	same test, same sources, runs in test-release	yes
 backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study	same test, same sources, runs in test-release	yes
 backlog.cap_0392.ac01_locality_count	same test, same sources, runs in test-release	yes
@@ -246,6 +252,7 @@ backlog.cap_0477a.ac03_lofi_late_beat2_snare	same test, same sources, runs in te
 backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords	same test, same sources, runs in test-release	yes
 backlog.cap_0477c.ac02_drum_fill_at_section_edges	same test, same sources, runs in test-release	yes
 backlog.cap_0477d.ac01_accent_metric_real_bar_grouping	same test, same sources, runs in test-release	yes
+backlog.cap_0484a.ac01_revision_history_tamper_evident	same test, same sources, runs in test-release	yes
 backlog.cap_0488.ac01_append_attempt_attempt_ledger	same test, same sources, runs in test-release	yes
 backlog.cap_0490b.ac01_refuse_test_dll_in_package	same test, same sources, runs in test-release	yes
 backlog.cap_0497.ac01_export_locked_track_unchanged_refuse	same test, same sources, runs in test-release	yes
@@ -725,6 +732,7 @@ evidence.giga_select	same test, same sources, runs in test-release	yes
 evidence.groove_reference	same test, same sources, runs in test-release	yes
 evidence.harmonise_families	same test, same sources, runs in test-release	yes
 evidence.harmonise_one_family_refused	same test, same sources, runs in test-release	yes
+evidence.history_prov	same test, same sources, runs in test-release	yes
 evidence.kit_records_bundle_parts	same test, same sources, runs in test-release	yes
 evidence.kit_records_sealed_names	same test, same sources, runs in test-release	yes
 evidence.kit_records_sha256sums	same test, same sources, runs in test-release	yes
@@ -867,6 +875,11 @@ evidence.r8_token_bound_refusals	same test, same sources, runs in test-release	y
 evidence.role_passk	same test, same sources, runs in test-release	yes
 evidence.role_passk_refusals	same test, same sources, runs in test-release	yes
 evidence.run_preflight_selftest	same test, same sources, runs in test-release	yes
+evidence.status_guard_list	same test, same sources, runs in test-release	yes
+evidence.status_guard_malformed	same test, same sources, runs in test-release	yes
+evidence.status_guard_paid	same test, same sources, runs in test-release	yes
+evidence.status_guard_sealed	same test, same sources, runs in test-release	yes
+evidence.status_guard_single	same test, same sources, runs in test-release	yes
 evolution.scoped_request	same test, same sources, runs in test-release	yes
 export.bundle_safety	same test, same sources, runs in test-release	yes
 export.musicxml_xsd	same test, same sources, runs in test-release	yes

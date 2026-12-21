@@ -125,6 +125,21 @@ int caseRecord() {
     CHECK(out[1]->location.endTick == 4 * 1920 + 960 + 480 && out[0]->requested == "28..48");
     CHECK(withCode(fs, "register.outside_default").empty());
     CHECK(hardLocated(fs, u));
+    // Amendment 001 (CX013-0021): one advisory summary for the ranged track: actual low 40, high 52, 1 of 3 notes
+    // (480 of 1440 ticks) inside 28..48, located over the track's notes [3840, 9120).
+    auto sum = withCode(fs, "register.range_summary");
+    CHECK(sum.size() == 1 && sum[0]->severity == FindingSeverity::Advisory && sum[0]->status == FindingStatus::Violated);
+    CHECK(sum[0]->requested == "28..48" && sum[0]->actual == "40..52" && sum[0]->extra["low"].asInt() == 40 && sum[0]->extra["high"].asInt() == 52);
+    CHECK(sum[0]->extra["notes"].asInt() == 3 && sum[0]->extra["notes_in_range"].asInt() == 1 && sum[0]->extra["ticks"].asInt() == 1440);
+    CHECK(sum[0]->extra["ticks_in_range"].asInt() == 480 && std::abs(sum[0]->extra["time_in_range"].asDouble() - 0.333333) < 1e-9);
+    CHECK(sum[0]->location.track == 0 && sum[0]->location.startTick == 3840 && sum[0]->location.endTick == 9120 && sum[0]->location.noteIds.empty());
+    // All notes inside: met, time in range 1.0; the planted out-of-range note above is what makes it violated.
+    Composition in = song();
+    const auto ib = addTrack(in, TrackRole::Bass, 1, "Bass");
+    addNote(in, ib, 40, 0, 480);
+    addNote(in, ib, 45, 480, 960);
+    auto si = withCode(run(rangeBrief, in), "register.range_summary");
+    CHECK(si.size() == 1 && si[0]->status == FindingStatus::Met && si[0]->actual == "40..45" && si[0]->extra["time_in_range"].asDouble() == 1.0);
 
     // US1.2: no explicit range: only advisory default-register findings (Bass E1..E3; 60 is outside, 52 inside).
     Composition d = song();
@@ -301,11 +316,11 @@ int caseRegisterRole() {
     CHECK(miss.size() == 1 && miss[0]->requested == "bass" && miss[0]->location.track == -1 && miss[0]->severity == FindingSeverity::Hard);
     auto rr = withCode(fs, "register.out_of_range");
     CHECK(rr.size() == 1 && rr[0]->location.track == 1 && rr[0]->actual == "72 (C5)");
-    // Order inside the check: song-wide (track -1) first, then by track.
+    // Order inside the check: song-wide (track -1) first, then by track; a track's range summary (amendment 001) first.
     std::vector<std::string> codes;
     for (const auto& f : fs)
         if (f.code.rfind("role.", 0) == 0 || f.code.rfind("register.", 0) == 0) codes.push_back(f.code);
-    CHECK(codes == (std::vector<std::string>{"role.missing", "role.channel", "register.out_of_range"}));
+    CHECK(codes == (std::vector<std::string>{"role.missing", "role.channel", "register.range_summary", "register.out_of_range"}));
     // Without a percussion requirement the channel is not checked; on channel 10 never.
     CHECK(withCode(run(R"({"required_roles":["lead"]})", c), "role.channel").empty());
     c.tracks[dr].channel = kPercussionChannel;
@@ -392,6 +407,16 @@ int caseAmbiguousChromatic() {
     CHECK(cp[0]->location.noteIds == std::vector<StableId>{passing});
     auto ok = withCode(fp, "pitch.out_of_key");
     CHECK(ok.size() == 1 && ok[0]->location.noteIds[0] == other && ok[0]->severity == FindingSeverity::Advisory && !ok[0]->extra["passing"].asBool());
+    // Amendment 001 (CX012-0221): the out-of-key note is listed with its location and its duration (the span is the
+    // note's [start, start + duration)).
+    {
+        const Note* on = nullptr;
+        for (const auto& t : c.tracks)
+            for (const auto& n : t.notes)
+                if (n.id == other) on = &n;
+        CHECK(on && ok[0]->location.startTick == on->start && ok[0]->location.endTick - ok[0]->location.startTick == on->duration);
+        CHECK(!ok[0]->location.position.empty() && locationText(ok[0]->location).find("[" + std::to_string(on->start) + "," + std::to_string(on->end()) + ")") != std::string::npos);
+    }
     // none: both out of key, advisory; free: both counted.
     auto fn = run(R"({"key":"C major"})", c);
     CHECK(withCode(fn, "pitch.out_of_key").size() == 2 && withCode(fn, "pitch.chromatic_passing").empty());
@@ -471,13 +496,16 @@ int caseJson() {
     }
     std::vector<std::string> codes;
     for (const auto& f : arr) codes.push_back(f["code"].asString());
-    const std::vector<std::string> want{"key.mismatch", "tempo.mismatch", "metre.mismatch", "register.out_of_range", "form.extra_bars", "pitch.excluded_class"};
+    const std::vector<std::string> want{"key.mismatch",          "tempo.mismatch",  "metre.mismatch",      "register.range_summary",
+                                        "register.out_of_range", "form.extra_bars", "pitch.excluded_class"};
     if (codes != want) {
         for (const auto& s : codes) std::fprintf(stderr, "code %s\n", s.c_str());
         return 1;
     }
     CHECK(arr[1]["location"]["text"].asString() == "song:5.1.0 [7680,13440)");
-    CHECK(arr[3]["location"]["text"].asString() == "T0:1.1.0 [0,1920)" && arr[3]["location"]["note_ids"].size() == 1);
+    CHECK(arr[3]["location"]["text"].asString() == "T0:1.1.0 [0,1920)" && arr[3]["location"]["note_ids"].size() == 0);
+    CHECK(arr[3]["low"].asInt() == 60 && arr[3]["high"].asInt() == 60 && arr[3]["time_in_range"].asDouble() == 0.0);
+    CHECK(arr[4]["location"]["text"].asString() == "T0:1.1.0 [0,1920)" && arr[4]["location"]["note_ids"].size() == 1);
     CHECK(!a.contains("score"));  // FR-001: no aggregate score
     return 0;
 }

@@ -30,6 +30,7 @@
 
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/pianoroll/scoped_undo.h"
 
 class QTimer;
 
@@ -68,6 +69,11 @@ public:
     bool canRedo() const;
     void undo();
     void redo();
+    // MG-1576: undo the latest change (at or before the undo point) that touched `scope`, inside the scope only, keeping
+    // every later change; the result is one new undo step. Refusals: pianoroll.undo_* (conflicts list the notes),
+    // pianoroll.{track,note}_locked, doc.ws.scoped_undo_unsupported while attached to a workspace. `message` gets the
+    // step label or the refusal text.
+    bool undoScoped(const roll::UndoScope& scope, QString* message = nullptr);
     bool dirty() const;
     QString path() const { return path_; }
     // Forgets the file path so the next Save asks for a location (New, or material opened from a bundle).

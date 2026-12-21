@@ -30,3 +30,12 @@ ctest --preset agent-ninja-release -R "toolloop|role_tools|real_validation|fulls
 
 All pass unchanged. Contracts: [contracts/gen-readonly-context.md](contracts/gen-readonly-context.md); entities:
 [data-model.md](data-model.md).
+
+## Results (slot-3, feat/g-unblock-1 at main 452e22879c, 2026-12-20)
+
+- T026: configure of `windows-msvc-ninja` printed "Qt-free guard: mg_core link closure (1 items) reaches no Qt and no
+  network library"; `governance.qt_free_core` passed (test token, `-j 8`, normal priority).
+- Feature tests: `gen.readonly_context` and `gen.no_hidden_constraint` passed, with every other `^gen\.` test
+  (census_digests, mock_f16_complete, replay_no_cache, serialized_caps).
+- Regression: the `fullsong.` tests, `test_real_validation_*`, `core.role_tools`, `test_mcp_role_tools` and
+  `test_composer_role_tools` passed; `fullsong.fsc_qualify_local` reported skipped (local Qwen step, not run by agents).

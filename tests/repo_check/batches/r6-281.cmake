@@ -35,3 +35,15 @@ add_test(NAME governance.r6_install_without_python
         -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/drivers/r6-281-install-without-python.cmake")
 set_tests_properties(governance.r6_install_without_python PROPERTIES PASS_REGULAR_EXPRESSION "install without python: OK"
     TIMEOUT 300)
+# MG-1734 (CAP-0270 AC-5): the packaged CLI --version and studio window start from the zip, with no Qt build tools
+# reachable and a loader error reported, proved on a planted package with the stand-in (the real start is the gate's
+# zip-check step and the Linux and macOS CI package smokes).
+add_test(NAME backlog.cap_0270.ac05_packaged_start_smoke
+    COMMAND ${CMAKE_COMMAND}
+        "-DMG_ROOT=${PROJECT_SOURCE_DIR}"
+        "-DMG_TOOL=$<TARGET_FILE:mg_repo_check>"
+        "-DMG_STANDIN=$<TARGET_FILE:mg_package_standin>"
+        "-DMG_WORK=${CMAKE_BINARY_DIR}/repo_check/backlog.cap_0270.ac05_packaged_start_smoke"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/drivers/cap0270-packaged-start-smoke.cmake")
+set_tests_properties(backlog.cap_0270.ac05_packaged_start_smoke PROPERTIES PASS_REGULAR_EXPRESSION "packaged start smoke: OK"
+    TIMEOUT 300)

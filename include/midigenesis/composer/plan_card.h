@@ -50,6 +50,27 @@ struct PlanCardTrack {
     std::optional<std::string> instrument, role, engine, theme;
 };
 
+// MG-3776: a tempo point after the first. The song tempo is the first tempo; tempos are equal when they print the same.
+enum class TempoChangeKind { Reset, Override, Unchanged };
+std::string_view tempoChangeKindName(TempoChangeKind k);  // reset | override | unchanged
+struct PlanCardTempoChange {
+    int bar = 1;
+    double bpm = 120.0;
+    TempoChangeKind kind = TempoChangeKind::Override;
+};
+
+// MG-3776: a track plays a theme written in its own METER in a section where generation regroups it (MG-1400,
+// mgl::themeBars): each written bar becomes one bar of the section.
+struct PlanCardMetreConflict {
+    std::string section;
+    int startBar = 1;
+    int bars = 0;
+    std::string track;
+    std::string theme;
+    std::pair<int, int> themeMeter;    // (numerator, denominator)
+    std::pair<int, int> sectionMeter;  // the first bar of the section with another length
+};
+
 struct PlanCard {
     PlanSource source = PlanSource::Accepted;
     std::string detachReason;
@@ -60,6 +81,8 @@ struct PlanCard {
     std::vector<PlanCardSection> sections;
     std::vector<PlanCardTheme> themes;
     std::vector<PlanCardTrack> tracks;
+    std::vector<PlanCardTempoChange> tempoChanges;      // MG-3776: in plan order
+    std::vector<PlanCardMetreConflict> metreConflicts;  // MG-3776: track order, then section order; none for an invalid plan
     int totalBars = 0;
     std::optional<double> estimatedSeconds;  // nullopt without sections
     std::vector<std::string> lines;          // plain-language summary, one sentence per line

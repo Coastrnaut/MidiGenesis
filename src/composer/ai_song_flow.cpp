@@ -182,4 +182,40 @@ Result<std::string> generationPlanText(std::string_view proposedMgl, const orch:
     return *text.text;
 }
 
+// MG-3775: see the header.
+std::vector<PlanSectionState> planSectionStates(const orch::PlanDraft& plan, const orch::SessionView* session, bool planApproved) {
+    std::vector<PlanSectionState> out;
+    for (const auto& r : orch::previewPlan(plan).ranges) {
+        PlanSectionState row{r.label, r.fromBar, r.toBar, {}};
+        if (!planApproved) {
+            row.state = kSectionPlanNotApproved;
+            out.push_back(std::move(row));
+            continue;
+        }
+        bool any = false, waiting = false, attention = false, allDone = true;
+        if (session)
+            for (const auto& t : session->tasks) {
+                if (t.region.song || t.region.toBar < r.fromBar || t.region.fromBar > r.toBar) continue;
+                any = true;
+                switch (t.state) {
+                    case orch::TaskState::WaitingApproval: waiting = true; break;
+                    case orch::TaskState::Failed:
+                    case orch::TaskState::Cancelled:
+                    case orch::TaskState::Interrupted:
+                    case orch::TaskState::Uncertain: attention = true; break;
+                    default: break;
+                }
+                if (t.state != orch::TaskState::Succeeded) allDone = false;
+            }
+        if (!session) row.state = kSectionNotFinished;
+        else if (!any) row.state = kSectionNoWork;
+        else if (waiting) row.state = kSectionWaiting;
+        else if (attention) row.state = kSectionAttention;
+        else if (allDone) row.state = kSectionApproved;
+        else row.state = kSectionNotFinished;
+        out.push_back(std::move(row));
+    }
+    return out;
+}
+
 }  // namespace mg::composer

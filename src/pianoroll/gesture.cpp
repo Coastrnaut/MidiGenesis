@@ -434,6 +434,14 @@ GestureResult RollGesture::toggleCursor(const Scene& scene) {
     return changed(true);
 }
 
+GestureResult RollGesture::focusNote(const Scene& scene, StableId noteId) {
+    const NoteItem* n = scene.findNote(noteId);
+    if (!n || !scope_.contains(n->trackId) || !pitchShown(rows_, n->pitch)) return {};
+    const bool moved = cursor_ != noteId;
+    cursor_ = noteId;
+    return changed(moved);
+}
+
 GestureResult RollGesture::extendCursorTo(const Scene& scene, bool first) {
     cancel();
     const std::vector<NoteTarget> order = scopeOrder(scene, scope_, rows_);
