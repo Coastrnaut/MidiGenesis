@@ -93,5 +93,5 @@ US1 and US2 first: they answer the question of the feature. US3 and US4 add the 
 
 ## Phase 8: Convergence
 
-- [ ] T019 Test the states `failed` (with the first message), `edited` and `no_plan` in
+- [X] T019 Test the states `failed` (with the first message), `edited` and `no_plan` in
   `tests/cli/studio/reports/song_replay_check.cpp` per FR-003 (partial)

@@ -30,3 +30,5 @@ Requirements 12, tasks 18, coverage 100%, constitution conflicts 0, unmapped tas
 
 `first_difference` compares the notes that a version keeps with those of its kept plan. A version saved before this feature has no
 build data; the report says so and does not guess.
+
+Convergence (speckit-converge): one gap found, T019 (the states failed, edited and no_plan had no test); done, `ac01_history_replayed` covers them.
