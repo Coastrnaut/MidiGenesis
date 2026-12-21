@@ -32,7 +32,7 @@
 ## Phase 6: Polish
 
 - [X] T007 Prove the planted fault (the repair turn takes the shared default again) and restore `src/orchestration/plan_rule_arms.cpp`
-- [ ] T008 Run the prompt, arm and factory tests and the governance checks for the new test in `tests/test-audit.tsv`
+- [X] T008 Run the prompt, arm and factory tests and the governance checks for the new test in `tests/test-audit.tsv`
 
 ## Dependencies
 

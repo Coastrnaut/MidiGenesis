@@ -27,7 +27,7 @@
 ## Phase 5: Polish
 
 - [X] T007 Prove both planted faults and restore `src/gui/focus_traversal.cpp` and `src/gui/section_edit_panel.cpp`
-- [ ] T008 Run the keyboard, accessibility and panel suites and the governance checks for the new test in `tests/test-audit.tsv`
+- [X] T008 Run the keyboard, accessibility and panel suites and the governance checks for the new test in `tests/test-audit.tsv`
 
 ## Dependencies
 
