@@ -21,8 +21,12 @@ None (existing writer, existing test program).
 
 ## Phase 4: Polish
 
-- [ ] T006 Build `fullsong_records_check` and run `^core\.fullsong_records$` through the tokens (quickstart.md); record the result in RESUME.md until the id closes
+- [X] T006 Build `fullsong_records_check` and run `^core\.fullsong_records$` through the tokens (quickstart.md); record the result in RESUME.md until the id closes
 
 ## Dependencies
 
 T001 → T002 → T003..T005 (same file, in order) → T006. MVP = all of US1.
+
+## Phase 5: Convergence
+
+- [ ] T007 Set `q.usageReported = u.reported` where real_validation's full-song recorder fills each RequestRecord (tests/tools/real_validation.cpp), so a request whose provider reported usage keeps its counts per FR-001 (partial)
