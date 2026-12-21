@@ -19,6 +19,7 @@ struct NewPartRequest {
     std::string engine;                 // empty: the first engine the app uses for the role
     std::vector<std::string> sections;  // labels; empty: the whole song
     std::uint64_t seed = 1;
+    std::optional<bool> guardPadBass;   // MG-1544: the pad and bass guard (unset = the song's stored setting); each repair is a remark
 };
 struct NewPart {
     Composition song;  // the song with one track more

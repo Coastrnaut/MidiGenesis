@@ -13,6 +13,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
 
@@ -59,6 +60,11 @@ struct TxOp {
 struct Transaction {
     std::string baseRevision;
     std::vector<TxOp> ops;  // 1..256
+    // MG-1544 ("guard_pad_bass": bool, "one_note_riff": [role, ...] of the patch JSON): switches the song's pad and bass
+    // guard before the operations and stores it with the score, so regenerate_phrase and every later candidate keep it.
+    // Unset (and absent in the JSON): the score's stored setting.
+    std::optional<bool> guardPadBass;
+    std::vector<TrackRole> oneNoteRiff;
 };
 
 struct TxLoadResult {
@@ -89,6 +95,7 @@ struct TxReceipt {
     std::string beforeRevision, afterRevision;
     ScoreDiff diff;
     std::optional<Project> undo;  // snapshot of the project before the transaction
+    std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: what the guard repaired in the regenerated bars
 };
 
 // All-or-nothing: on any error `p` is unchanged.
