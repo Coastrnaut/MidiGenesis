@@ -52,7 +52,7 @@ chords at bar 16 are really heard.
 
 **Acceptance Scenarios**:
 
-1. **Given** a section with an energy ramp, **When** the report is made, **Then** it gives the energy at the first and at the last note onset as measured from loudness, and the energy that the plan asks for at these two onsets; they agree within 0.05.
+1. **Given** a section with an energy ramp, **When** the report is made, **Then** it gives the energy at the first and at the last note onset as measured from loudness, and the energy that the plan asks for at these two onsets; they agree within 0.05 when no later direction changes the loudness.
 2. **Given** a cadence at bar 16, **When** the report is made, **Then** it names the two chords that sound there, read from the notes of all pitched tracks, or says "not realised".
 3. **Given** a song whose notes at bar 16 were changed to another chord, **When** the cadence is read, **Then** the report does not repeat the chords of the plan.
 
@@ -81,6 +81,7 @@ A musician wants a quiet, tense bridge: TENSION goes up, the loudness that ENERG
 - A song without pitched notes at the cadence: not realised.
 - Notes that form no known chord: the notes are listed by name and the cadence is not confirmed.
 - A ramp in a section without notes: no measured ends; the direction has no effect.
+- A ramp whose loudness is changed again by VELOCITY, bar levels or ENDING: the measured ends are given as they are and may differ from the plan.
 - Drums do not count for the chords of a cadence.
 - A section without ENERGY: sound rules 3 change nothing there.
 
@@ -92,6 +93,21 @@ A musician wants a quiet, tense bridge: TENSION goes up, the loudness that ENERG
 - **FR-002**: The effect of a direction MUST be measured by comparing the notes and controllers of the song with those of the same plan without that one direction, same seed.
 - **FR-003**: A direction whose removal changes nothing MUST be reported as a warning with the existing code for directions without effect and MUST name the direction and the reason if one is known.
 - **FR-004**: For each kind of direction the report MUST know what it is meant to change and MUST say whether that changed.
+  | Direction | Meant to change |
+  |---|---|
+  | ENERGY, its ramp end, VELOCITY, its ramp end | loudness |
+  | bar levels | loudness, starts or lengths |
+  | TENSION | starts, pitches or loudness |
+  | ENDING | starts, lengths or loudness |
+  | DENSITY | starts or lengths |
+  | VARIATION | pitches or loudness |
+  | CC | controllers |
+  | FOLLOW, VOICING | pitches |
+  | CADENCE | pitches or lengths |
+  | DEVELOPMENT | starts, pitches or lengths |
+  | ARRANGE ENERGY | starts |
+  | PARAM | anything |
+
 - **FR-005**: For a ramp the report MUST give measured and planned energy at the first and last onset.
 - **FR-006**: For each cadence point the report MUST name the chords read from the notes, state whether each is the chord of the plan (same root, and one of the two holds all notes of the other), and say "not realised" when the arrival chord is not heard.
 - **FR-007**: With sound rules 3, TENSION MUST leave the loudness alone in a section that has an ENERGY. Everything else MUST be as under rules 2, and rules 2 MUST stay the default.
@@ -110,7 +126,7 @@ A musician wants a quiet, tense bridge: TENSION goes up, the loudness that ENERG
 - **SC-001**: On the test plans every kind of direction is found once acting and once inert, 100% told apart correctly.
 - **SC-002**: Measured ramp ends differ from the planned energy by at most 0.05 on the test plans.
 - **SC-003**: On the test plans all four cadence types at bar 16 are confirmed from the notes, and a song with changed chords there is not.
-- **SC-004**: In the four combinations of ENERGY and TENSION, loudness differs by less than 2% when only TENSION changes (rules 3), and no start or pitch differs when only ENERGY changes.
+- **SC-004**: In the four combinations of ENERGY and TENSION, the mean velocity of the section's notes differs by less than 2% when only TENSION changes (rules 3), and no start or pitch differs when only ENERGY changes.
 - **SC-005**: 0 changed files among the existing recorded songs.
 
 ## Assumptions
