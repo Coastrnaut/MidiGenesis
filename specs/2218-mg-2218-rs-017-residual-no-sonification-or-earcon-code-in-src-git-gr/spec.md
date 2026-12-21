@@ -6,6 +6,15 @@
 **Input**: MG-2218 (CAP-0577): "For keyboard and screen-reader users, the piano roll can play short sound cues (earcons) that tell
 apart moving onto a note, a rest and a locked region, and the cues can be turned off."
 
+## Clarifications
+
+### Session 2026-12-21 (documented defaults, no question to the owner)
+
+- Q: The note cursor only stops on notes. How can a musician move onto a rest? → A: A listening position steps through time, one grid
+  step or beat at a time, and stops on rests and locked places too.
+- Q: Are the cues on or off at first? → A: Off. Nobody hears a new sound without asking for it.
+- Q: What if a cue would sound together with the music? → A: It is left out; the text still appears.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear where I am (Priority: P1)
