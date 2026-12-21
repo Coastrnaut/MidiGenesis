@@ -21,7 +21,7 @@
 
 **Independent test**: the same batch planned under two defaults has the same texts and plan hash.
 
-- [ ] T005 [US2] Plan a test batch (create sheet and a pinned request) under every default in `tests/core_standalone/plan_prompt_version_check.cpp`
+- [ ] T005 [US2] Plan a test batch (create sheet and a pinned request) under every default in `tests/core_standalone/plan_prompt_version_check.cpp`; check there too that the default is 2 and that options without a version follow it (FR-004)
 
 ## Phase 5: User Story 3 - the X3 and X4 record (P2)
 
