@@ -6,6 +6,7 @@
 #include <QImage>
 #include <QRect>
 #include <array>
+#include <vector>
 
 class QPainter;
 
@@ -24,7 +25,14 @@ public:
     explicit PixelTarget(QImage& image);
     void fill(QRect r, const Ink& ink);  // clipped to the picture
 
+    // Bars that all stand on the bottom edge and have one ink, in any number: the pixels are those of filling them one after
+    // the other. addBar collects a bar (its bottom is ignored); drawBars fills what was collected.
+    void addBar(const QRect& r);
+    void drawBars(const Ink& ink);
+
 private:
+    std::vector<int> tops_;  // for each pixel, how many collected bars have their top there
+    bool collected_ = false;
     QRgb* bits_;
     qsizetype stride_;
     QRect bounds_;

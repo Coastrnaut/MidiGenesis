@@ -158,6 +158,8 @@ void VelocityLaneWidget::paintLane(QPainter& p, const std::vector<NoteVelocity>&
     for (const auto& bar : b) {
         const int y = laneY(bar.velocity, height());
         const QRect r(int(bar.x) - 1, y, 3, height() - y);
+        const bool marked = bar.selected || (bar.noteId == focus_ && hasFocus());  // drawn over: the bars below come first
+        if (pixels && (marked || inkTrack != bar.trackId || inkEditable != bar.editable)) pixels->drawBars(ink);
         if (!inkMade || inkTrack != bar.trackId || inkEditable != bar.editable) {
             QColor c = th.trackColor ? toQ(th.trackColor(bar.trackId)) : toQ(th.text);
             if (!bar.editable) c.setAlpha(110);
@@ -167,7 +169,8 @@ void VelocityLaneWidget::paintLane(QPainter& p, const std::vector<NoteVelocity>&
             inkEditable = bar.editable;
             inkMade = true;
         }
-        if (pixels) pixels->fill(r, ink);
+        if (pixels && !marked) pixels->addBar(r);
+        else if (pixels) pixels->fill(r, ink);
         else p.fillRect(r, brush);
         if (bar.selected) {
             p.setPen(QPen(toQ(th.selection), 2));
@@ -191,6 +194,7 @@ void VelocityLaneWidget::paintLane(QPainter& p, const std::vector<NoteVelocity>&
             p.drawRect(QRect(int(bar.x) - 3, 0, 6, height() - 1));
         }
     }
+    if (pixels) pixels->drawBars(ink);
 }
 
 void VelocityLaneWidget::mousePressEvent(QMouseEvent* e) {

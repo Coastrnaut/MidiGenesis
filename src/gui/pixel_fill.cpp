@@ -44,13 +44,6 @@ void PixelTarget::fill(QRect r, const Ink& ink) {
     r &= bounds_;
     if (r.isEmpty()) return;
     const int x0 = r.left(), x1 = r.right() + 1;
-    if (!ink.uniform && r.width() <= 8) {  // a narrow bar of a pattern: go straight to the few pixels that have ink
-        for (int x = x0; x < x1; ++x)
-            for (int k = 0; k < 8; ++k)
-                if (const QRgb c = ink.cell[std::size_t(k * 8 + (x & 7))])
-                    for (int y = r.top() + ((k - r.top()) & 7); y <= r.bottom(); y += 8) bits_[y * stride_ + x] = over(c, bits_[y * stride_ + x]);
-        return;
-    }
     for (int y = r.top(); y <= r.bottom(); ++y) {
         QRgb* line = bits_ + y * stride_;
         if (ink.uniform) {
@@ -62,6 +55,42 @@ void PixelTarget::fill(QRect r, const Ink& ink) {
             const QRgb* row = &ink.cell[std::size_t((y & 7) * 8)];
             for (int x = x0; x < x1; ++x)
                 if (const QRgb c = row[x & 7]) line[x] = over(c, line[x]);
+        }
+    }
+}
+
+void PixelTarget::addBar(const QRect& r) {
+    const QRect in = r & bounds_;
+    if (in.isEmpty()) return;
+    if (tops_.empty()) tops_.resize(std::size_t(bounds_.width()) * std::size_t(bounds_.height()), 0);
+    int* row = tops_.data() + std::size_t(in.top()) * std::size_t(bounds_.width());
+    for (int x = in.left(); x <= in.right(); ++x) ++row[x];
+    collected_ = true;
+}
+
+void PixelTarget::drawBars(const Ink& ink) {
+    if (!collected_) return;
+    collected_ = false;
+    const int w = bounds_.width();
+    std::vector<int> layers(std::size_t(w), 0);  // for each column, how many bars cover the row being drawn
+    for (int y = 0; y < bounds_.height(); ++y) {
+        int* tops = tops_.data() + std::size_t(y) * std::size_t(w);
+        QRgb* line = bits_ + y * stride_;
+        const QRgb* cell = &ink.cell[std::size_t((y & 7) * 8)];
+        for (int x = 0; x < w; ++x) {
+            const int n = layers[std::size_t(x)] += tops[x];
+            tops[x] = 0;
+            const QRgb c = cell[x & 7];
+            if (n == 0 || c == 0) continue;
+            if (qAlpha(c) == 255) {
+                line[x] = c;
+                continue;
+            }
+            for (int i = 0; i < n; ++i) {
+                const QRgb next = over(c, line[x]);
+                if (next == line[x]) break;  // more layers change nothing
+                line[x] = next;
+            }
         }
     }
 }

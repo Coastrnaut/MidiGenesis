@@ -203,7 +203,18 @@ void TestVelocityLane::keys() {
 // MG-3081: the lane's picture (bars filled directly) is the one QPainter draws: editable, context and selected bars.
 void TestVelocityLane::pictureMatchesPainter() {
     Rig r;
-    QTest::mouseClick(&r.lane, Qt::LeftButton, {}, r.bar(r.n0, 80));  // selects one note
+    Composition many = r.doc.comp();
+    for (Track& t : many.tracks)
+        for (int i = 0; i < 400; ++i) {  // many bars on the same few columns, in both tracks
+            t.notes.push_back(mtf::fxNote(many, (i * 37 % 160) * 8, 60, 50 + i % 24));
+            t.notes.back().velocity = 1 + i * 53 % 127;
+        }
+    for (Track& t : many.tracks) t.sortEvents();
+    r.doc.setComposition(many, QStringLiteral("many"));
+    (void)r.editor->setActiveTrack(r.A);
+    r.view.setViewport(mtf::multiTrackView());
+    QVERIFY(r.lane.bars().size() > 500);
+    QTest::mouseClick(&r.lane, Qt::LeftButton, {}, r.bar(r.n0, 80));  // selects a note
     QPicture recorded;  // not the software engine, so the lane draws with QPainter alone
     r.lane.render(&recorded, QPoint(), QRegion(), QWidget::RenderFlags());
     QImage want(r.lane.size(), QImage::Format_RGB32), got(r.lane.size(), QImage::Format_RGB32);

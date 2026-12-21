@@ -128,6 +128,7 @@ private slots:
         QCOMPARE(undoDepth(doc), base);
 
         // Keep: exactly the preview, as one undo step; only the drum part's bar 4 differs.
+        panel->setSection(1);  // counting the steps went back to before the song was loaded
         QTest::mouseClick(c.preview, Qt::LeftButton);
         QVERIFY(panel->fillPreview());
         const std::string shown = json(panel->fillPreview()->result);
