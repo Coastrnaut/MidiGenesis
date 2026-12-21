@@ -28,3 +28,6 @@ The song holds, for each anchor, a note of the track with that start, length and
 | no line joins the anchors within the leap limit (compile only) | `mgl.compile.engine_failed` | the first anchor |
 
 A position in the text form carries line and column; both forms carry the JSON pointer `/tracks/i/overrides/k/anchors/n`.
+
+Every refusal but the last is given by validation and by compilation; the last needs the harmony of the song, so only compilation gives it.
+Nothing is generated after a refusal.
