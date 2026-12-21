@@ -230,7 +230,7 @@ void TestReviewHub::reachabilityByKeyboard() {
     PointerCounter pointer;
     qApp->installEventFilter(&pointer);
     const QStringList items = reviewItems();
-    QCOMPARE(items.size(), 46);
+    QCOMPARE(items.size(), 47);
     int reached = 0, maxSteps = 0;
     for (const QString& item : items) {
         auto r = rv::routeFor(item.toStdString());

@@ -77,7 +77,7 @@ int catalogue() {
         const std::string head = target.substr(0, target.find('/'));
         if (head == "review") review.insert(item["id"].asString());
     }
-    CHECK(review.size() == 46);
+    CHECK(review.size() == 47);
     int one = 0, two = 0;
     for (const auto& id : review) {
         auto r = routeFor(id);
