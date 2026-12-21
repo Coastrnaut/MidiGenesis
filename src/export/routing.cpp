@@ -10,7 +10,7 @@ namespace mg::exporter {
 
 namespace {
 
-Status invalid(const std::string& why) { return Status::fail("export.routing.invalid", "routing file refused: " + why); }
+Error invalid(const std::string& why) { return Error{"export.routing.invalid", "routing file refused: " + why}; }
 
 bool drumRole(TrackRole r) { return r == TrackRole::Drums || r == TrackRole::Percussion; }
 

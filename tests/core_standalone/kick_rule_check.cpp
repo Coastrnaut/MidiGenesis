@@ -71,7 +71,7 @@ void checks() {
     Composition k24 = kit(24);
     k24.metadata["analysis.kick_keys"] = "24";
     const auto a1 = metric(k24, v1), a2 = metric(k24, v2);
-    CHECK(a1.unknown && a1.explanation == "no kick (GM 35/36) onset on a drum track");
+    CHECK(a1.unknown && a1.explanation == "unknown: no kick (GM 35/36) onset on a drum track");
     CHECK(same(a2, twin2));
     CHECK(a2.explanation.find("kicks: declared keys 24") != std::string::npos);
     // Declared keys replace the fallback: declaring 24 on the key-36 twin finds no kick.
