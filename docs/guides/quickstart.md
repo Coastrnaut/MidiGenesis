@@ -7,7 +7,8 @@ agree. Part 2 makes a song on the command line.
 Start `midigenesis_studio.exe` (installed copy, or the build-tree copy with Qt on `PATH`, see the
 [build guide](build.md)). Anytime: **Help > Keyboard reference** (<kbd>F1</kbd>) lists every key,
 **Tools > Command palette...** (<kbd>Ctrl+K</kbd>) finds any command or panel by name, and **Help > Guided tour...**
-shows an optional seven-step tour of the same path (it only explains and changes nothing). Every panel starts with a
+shows an optional seven-step tour of the same path (it only explains and changes nothing). The start screen offers it once: refusing it,
+or closing the studio while it is open, counts as skipped. Every panel starts with a
 help line saying what it is for.
 
 What the AI does: it drafts MIDI (plans, parts, changes) that you review and approve. It can be wrong, and nothing
@@ -283,7 +284,8 @@ exists, but its native capture run has not been made yet (it shows windows and w
 Start `midigenesis_studio.exe` (installed copy, or the build-tree copy with Qt on `PATH`, see the
 [build guide](build.md)). Anytime: **Help > Keyboard reference** (<kbd>F1</kbd>) lists every key,
 **Tools > Command palette...** (<kbd>Ctrl+K</kbd>) finds any command or panel by name, and **Help > Guided tour...**
-shows an optional seven-step tour of the same path (it only explains and changes nothing). Every panel starts with a
+shows an optional seven-step tour of the same path (it only explains and changes nothing). The start screen offers it once: refusing it,
+or closing the studio while it is open, counts as skipped. Every panel starts with a
 help line saying what it is for; the [panel reference](../../tests/resources/generated/engineering/rounds/round4/panel-reference.md) describes every panel and where
 it lives.
 

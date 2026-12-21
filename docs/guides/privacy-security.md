@@ -67,6 +67,13 @@ constraints. With a role's tools, also the tool definitions and results.
 title, track names and project metadata (unless you share them), tracks and regions you mark private, and the rest of
 the song unless you turn on wider context, which adds summaries, never notes.
 
+**What was sent so far:** the provider window has a part "Requests since the program started". For each route used
+(Claude API, local server, Claude Code) it shows three separate figures: how many texts were replaced before sending,
+whether the address used is on this computer only, and how many network requests this program started. It also says for
+how many of the requests to each model text was cut to fit. The Claude Code program makes its own connections, so its
+network requests are shown as "not counted". The report holds counts, route names and model names only, is kept in memory
+and is empty after a restart. It covers requests of the studio, not of the command line tools.
+
 | Where | What is kept | Who controls it |
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions, budget and audit rows; transcript text only if switched on, encrypted | You |
@@ -133,6 +140,10 @@ Every exchange through a project adds one row: provider, model, profile id, mock
 request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool arguments,
 keys, e-mail addresses or paths. MidiGenesis never edits or deletes audit rows.
 
+A provider can answer with another model than the one asked for. The provider window, audit tables, song run records and
+AI drafts therefore keep both names, the served model and the pinned (or requested) one, and say when they differ. When an
+answer names no model, that is said too; the requested name is never shown as the served one.
+
 ## Recorded fields
 
 The session audit and the developer wire log store hashes, identities, counts, timings and outcomes by default. Prompt
@@ -142,7 +153,7 @@ fields written, checked against the code.
 | List | Fields | Stored |
 |---|---|---|
 | `kAuditRecordFields` | `seq`, `provider`, `provider_kind`, `mock`, `model`, `schema_hash`, `request_hash`, `response_hash`, `tools`, `stop_reason`, `stop_reason_raw`, `latency_ms`, `failure_code`, `failure_kind`, `failure_status`, `request_id`, `usage`, `selection`, `pinned_model`, `pin_held`, `capability_probe`, `provider_class`, `runtime`, `weight_format`, `quantisation`, `capability_fingerprint`, `effort_sent` | Every session audit record, by default. Hashes are SHA-256 fingerprints; `tools` holds tool names only; `request_id` is secret-redacted; `latency_ms` is the measured time of the provider call and is left out for older (format 1) audits, where it is unknown. `selection` says why the run's model was chosen (`pinned`, `newest`, `best_available` or `none`), `pinned_model` is the pinned id, `pin_held` is false only when a pinned run requested or was served another model (such a request is refused before it is sent), and `capability_probe` is always `not_probed`: MidiGenesis sends no probe request. `provider_class` is `mock`, `replay`, `local`, `cloud` or `offline`; `runtime`, `weight_format` and `quantisation` are the local-model configuration the run declared (redacted, at most 64 characters) on `local` records, `unknown` when a local run declared none and `not_applicable` for every other class; they are never probed. `capability_fingerprint` is `mg.capfp/1:` and the SHA-256 of the provider's and model's capability facts the request was checked against (`none` for the offline provider, `unknown` in older audits); a request asking for a setting those facts mark unsupported or unknown is refused before it is sent (`capability.unsupported`, `capability.unknown`). `effort_sent` is the effort setting the call carried when it was handed to the network (Claude `low` to `max`; a local model `off`, `low`, `medium` or `high`), at most 16 characters, and `null` when none was sent; read it beside the served `model`. `studio audit export` writes a content-free JSON-lines copy (counts, codes and identities only; see [the studio command line](../cli/README.md)). |
-| `kAuditRecordOptionalFields` | `requested_model`, `previous_capability_fingerprint` | Session audit record, only when they apply: `requested_model` when the provider served a different model id than the one requested or pinned (the requested id, kept beside the served `model`); `previous_capability_fingerprint` on a `capability.changed` refusal, the run's first provider-and-model fingerprint (then `capability_fingerprint` holds the changed one, also without the tool schemas). |
+| `kAuditRecordOptionalFields` | `requested_model`, `previous_capability_fingerprint`, `model_reported` | Session audit record, only when they apply: `requested_model` when the provider served a different model id than the one requested or pinned (the requested id, kept beside the served `model`); `previous_capability_fingerprint` on a `capability.changed` refusal, the run's first provider-and-model fingerprint (then `capability_fingerprint` holds the changed one, also without the tool schemas); `model_reported` is written only as false, when an accepted answer named no model (then `model` is the model that was asked for). |
 | `kAuditTranscriptFields` | `request`, `response_text`, `tool_calls`, `stop_reason`, `usage`, `redaction_altered` | Only with transcripts switched on, inside a `transcript` object of the record: the redacted request and answer text, tool calls with their arguments, and whether redaction changed the answer. |
 | `kWireDispatchFields` | `event`, `id`, `target`, `provider`, `model`, `max_tokens`, `input_upper_estimate`, `tools_offered`, `turns`, `system_chars`, `worst_usd`, `utc` | Developer wire log of the real-provider validation tool, one line before each call. Counts only, no text. |
 | `kWireDispatchOptionalFields` | `budget_profile_sha256`, `role` | Wire log dispatch line, only when they apply: with a budget profile (`--budget-profile`) the SHA-256 of the profile file, so a reader can tell which limits the request ran under (the owner quote of a share opening never appears); `role` is the role label of the request (`plan` for an AI song's plan calls), a local label that is never sent. |
