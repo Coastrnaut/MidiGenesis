@@ -190,11 +190,43 @@ int exportStep() {
     return 0;
 }
 
+// MG-1684: an emptied song takes back the actions that need notes; other states are unchanged.
+int emptied() {
+    FirstSongFlow f;
+    f.setBrief(true, false);
+    CHECK(f.start(1).ok());
+    f.finished(1, "done");
+    f.playbackUnavailable("no output device");
+    f.songEmptied();
+    CHECK(f.state() == FlowState::Ready && f.next().id == "create" && !f.exportAvailable() && !f.playbackIsUnavailable());
+    FirstSongFlow g;  // listened, then the brief cleared: back to Empty
+    g.setBrief(true, false);
+    CHECK(g.start(2).ok());
+    g.finished(2, "done");
+    g.listened();
+    g.setBrief(false, false);
+    g.songEmptied();
+    CHECK(g.state() == FlowState::Empty && g.next().id == "describe");
+    FirstSongFlow c;  // creating: the job's result decides
+    c.setBrief(true, false);
+    CHECK(c.start(3).ok());
+    c.songEmptied();
+    CHECK(c.state() == FlowState::Creating);
+    c.finished(3, "failed", "engine error");
+    c.songEmptied();
+    CHECK(c.state() == FlowState::Failed && c.next().id == "retry");
+    FirstSongFlow e;
+    e.songEmptied();
+    CHECK(e.state() == FlowState::Empty);
+    return 0;
+}
+
 MG_TEST_MAIN(shell_simple_check) {
     if (brief()) return 1;
     if (flowTable()) return 1;
     if (journey()) return 1;
     if (exportStep()) return 1;
+    if (emptied()) return 1;
     std::printf("shell_simple_check: OK\n");
     return 0;
 }

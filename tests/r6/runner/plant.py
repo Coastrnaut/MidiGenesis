@@ -68,6 +68,8 @@ class Planted:
         if rules:
             shutil.copyfile(REPO / "docs/lab/engineering/rounds/round6/claim-table-rules.md",
                             self._mk(r / "docs/lab/engineering/rounds/round6/claim-table-rules.md"))
+        # MG-2084: the guard of run and run-all fails closed without the dated sealed list
+        shutil.copyfile(REPO / "docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json", self._mk(r / "docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json"))
         if validated:
             write(r / "scripts/experiments/validated_methods.json", VALIDATED)
         for a in FIX.glob("analyses/e*.py"):

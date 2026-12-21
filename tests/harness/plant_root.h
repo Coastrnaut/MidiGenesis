@@ -184,6 +184,8 @@ public:
             copy(env.repo / "docs/lab/engineering/rounds/round6/claim-table-rules.md",
                  root / "docs/lab/engineering/rounds/round6/claim-table-rules.md");
         }
+        // MG-2084: the guard of run and run-all fails closed without the dated sealed list
+        copy(env.repo / "docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json", root / "docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json");
         if (o.validated) mgh::writeBytes(root / "scripts/experiments/validated_methods.json", kValidated);
         for (const auto& e : fs::directory_iterator(fix / "analyses")) {
             const std::string name = e.path().filename().string();

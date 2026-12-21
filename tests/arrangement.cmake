@@ -126,3 +126,11 @@ target_link_libraries(accessible_arrangement_check PRIVATE mg_core)
 mg_apply_flags(accessible_arrangement_check)
 add_test(NAME core.accessible_arrangement COMMAND mg_core_tests accessible_arrangement_check)
 set_tests_properties(core.accessible_arrangement PROPERTIES PASS_REGULAR_EXPRESSION "accessible_arrangement_check: OK" TIMEOUT 300)
+
+# MG-3778 (CAP-0198 AC-5): shorten preview lists the removed bars, sections and losing tracks with roles before anything
+# changes, keeps the chosen peak, and commits as one undo step only on the unchanged song.
+mg_test_program(mg_core_tests arrange_shorten_check core_standalone/arrange_shorten_check.cpp)
+target_link_libraries(arrange_shorten_check PRIVATE mg_core)
+mg_apply_flags(arrange_shorten_check)
+add_test(NAME backlog.cap_0198.ac05_shorten_preview_lists_removed_bars COMMAND mg_core_tests arrange_shorten_check)
+set_tests_properties(backlog.cap_0198.ac05_shorten_preview_lists_removed_bars PROPERTIES PASS_REGULAR_EXPRESSION "arrange_shorten_check: OK" TIMEOUT 300)

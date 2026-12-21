@@ -191,15 +191,16 @@ attempt and artifact counts equal the old runner's.
 
 - A plan for zero briefs, an arm count above 16 or a brief count above 10,000 is refused (`evidence.kit.range`).
 - Two arms with the same operation and parameters are allowed (a replicate design) but get distinct attempt ids.
-- A master seed outside 0..2^64-1 or given as a non-integer is refused.
+- A master seed outside 0..2^63-1 or given as a non-integer is refused (amendments/002.md: the plan stores it as a
+  JSON integer).
 - An operation version missing from the registry at run time (plan made by a newer tool) is refused before any
   attempt (`evidence.kit.operation_unknown`).
 - A resume with a plan whose sha256 differs from the run folder's recorded plan is refused (`plan_tampered`).
 - The run folder must be new or a resumable run of the same plan; any other existing content is refused.
 - A child that writes outside its given output folder is detected by a folder listing after the attempt and the
   attempt is `failed` with `output_escape`.
-- Cancel by the operator (Ctrl+C) is treated like a kill at the current point: the attempt is recorded
-  `cancelled` on the next start, never `ok`.
+- Cancel by the operator (Ctrl+C) is treated like a kill at the current point: the attempt is recorded `failed`
+  (`evidence.kit.interrupted`) on the next start, never `ok` (amendments/002.md).
 
 ## Requirements *(mandatory)*
 
