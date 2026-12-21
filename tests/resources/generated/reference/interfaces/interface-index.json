@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 372,
+    "schema": 373,
     "sidecar": 1,
     "studio": 181,
     "trace": 2
@@ -3760,7 +3760,7 @@
     },
     {
       "kind": "schema",
-      "name": "mg.ai.batch/1",
+      "name": "mg.ai.batch/2",
       "owner": "MG-1330",
       "owner_source": "source-header",
       "registry": "source",
@@ -6313,6 +6313,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/917-mg-917-studio-smf-dump-and-diff",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.song_spec/1",
+      "owner": "MG-3790",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3790-mg-3790-engine-register-plan-rules",
       "support": "supported"
     },
     {
