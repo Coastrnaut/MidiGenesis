@@ -60,9 +60,13 @@ public:
     void setLocalLlmAvailable(bool available, const QString& note);
     QCheckBox* llmCheck() const { return llm_; }
     bool planWithLlm() const;
+    // MG-3830: "Drums follow the other parts" (off each time the dialog opens). request() sets the rule from it; the
+    // model-planned ways build their own request, so MainWindow::composeFromWizard passes it on.
+    QCheckBox* drumsFollowPartsCheck() const { return drumsFollowParts_; }
 
 private:
     QCheckBox* llm_;
+    QCheckBox* drumsFollowParts_;
     QPlainTextEdit* prompt_;
     QComboBox *genre_, *key_, *scale_;
     QSpinBox *tempo_, *duration_, *seed_;

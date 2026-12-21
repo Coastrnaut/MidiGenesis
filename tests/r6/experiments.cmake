@@ -33,6 +33,22 @@ foreach(_mg_r6x IN ITEMS plan order not_run reuse)
 endforeach()
 endif()
 
+# MG-3811: a full run-all leaves out sealed and paid entries and every report says so (planted entries only).
+if(TARGET mg_evidence)
+    mg_test_program(mg_core_tests run_all_skips "${PROJECT_SOURCE_DIR}/tests/evidence/run_all_skips/run_all_skips.cpp")
+    target_link_libraries(run_all_skips PRIVATE mg_test_harness hb_test_support)
+    mg_apply_flags(run_all_skips)
+    foreach(_mg_r6x IN ITEMS "skips_sealed sealed" "skips_paid paid" "named_sealed_refused named"
+                             "dependent_of_skipped_not_run dependent" "skipped_counts_reported counts")
+        separate_arguments(_mg_r6x)
+        list(GET _mg_r6x 0 _mg_skip_name)
+        list(GET _mg_r6x 1 _mg_skip_mode)
+        add_test(NAME evidence.run_all_${_mg_skip_name} COMMAND mg_core_tests run_all_skips ${_mg_skip_mode} ${_mg_hb_args})
+        set_tests_properties(evidence.run_all_${_mg_skip_name} PROPERTIES LABELS evidence TIMEOUT 900
+                             PASS_REGULAR_EXPRESSION "run_all_skips_${_mg_skip_mode}: OK")
+    endforeach()
+endif()
+
 # MG-776: holdout unseal (scripts/experiments/corpus.py holdout unseal) and verification (studio corpus
 # holdout-verify). The tests build a synthetic stand-in set in a scratch folder under the build tree; they never open
 # the real sealed set. MG-974 (the platform plan HC): converted from Python to C++ (T3 exact rows); the unseal stays the retained

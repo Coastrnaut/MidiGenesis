@@ -1,5 +1,5 @@
 {
- "denominator": 293,
+ "denominator": 299,
  "edge_contexts": [
   "c_major",
   "meter_2_4",
@@ -4804,6 +4804,74 @@
      "narrow_register": "refused: idiom.infeasible",
      "no_chords": "pass",
      "one_bar": "pass",
+     "power_chords": "pass",
+     "single_pc_chords": "pass",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "other",
+   "enabled": true,
+   "gaps": [],
+   "id": "ii_brass_chorale",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: idiom.infeasible",
+     "no_chords": "pass",
+     "one_bar": "pass",
+     "power_chords": "pass",
+     "single_pc_chords": "pass",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "other",
+   "enabled": true,
+   "gaps": [],
+   "id": "ii_brass_section_hits",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: idiom.infeasible",
+     "no_chords": "pass",
+     "one_bar": "pass",
      "power_chords": "refused: idiom.infeasible",
      "single_pc_chords": "refused: idiom.infeasible",
      "wide_register": "pass"
@@ -4874,6 +4942,40 @@
      "narrow_register": "refused: idiom.infeasible",
      "no_chords": "pass",
      "one_bar": "pass",
+     "power_chords": "refused: idiom.infeasible",
+     "single_pc_chords": "refused: idiom.infeasible",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "other",
+   "enabled": true,
+   "gaps": [],
+   "id": "ii_picked_guitar",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: idiom.infeasible",
+     "no_chords": "pass",
+     "one_bar": "pass",
      "power_chords": "pass",
      "single_pc_chords": "pass",
      "wide_register": "pass"
@@ -4909,6 +5011,40 @@
      "narrow_register": "refused: idiom.infeasible",
      "no_chords": "pass",
      "one_bar": "pass",
+     "power_chords": "refused: idiom.infeasible",
+     "single_pc_chords": "refused: idiom.infeasible",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "other",
+   "enabled": true,
+   "gaps": [],
+   "id": "ii_strummed_guitar",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: idiom.infeasible",
+     "no_chords": "pass",
+     "one_bar": "pass",
      "power_chords": "pass",
      "single_pc_chords": "pass",
      "wide_register": "pass"
@@ -4931,6 +5067,74 @@
     "catalog.f09_matrix",
     "catalog.f08_params",
     "catalog.f06_profiles"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: idiom.infeasible",
+     "no_chords": "pass",
+     "one_bar": "pass",
+     "power_chords": "pass",
+     "single_pc_chords": "pass",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "other",
+   "enabled": true,
+   "gaps": [],
+   "id": "ii_wind_runs",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: idiom.infeasible",
+     "no_chords": "pass",
+     "one_bar": "pass",
+     "power_chords": "pass",
+     "single_pc_chords": "pass",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "other",
+   "enabled": true,
+   "gaps": [],
+   "id": "ii_wind_thirds",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params"
    ]
   },
   {

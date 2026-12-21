@@ -99,6 +99,9 @@ struct ComposeRequest {
     // MG-2073 drums follow the bass (opt-in; false = the exact existing route): after every track is built, each
     // section's kicks are moved to the bass onsets on the eighth-note grid (kicksFollowBass); reported per section.
     bool drumsFollowBass = false;
+    // MG-2073 drums follow the parts (opt-in; false = the exact existing route; includes drumsFollowBass): kicks follow
+    // the bass, or the chord changes where the bass rests, and the closing fill fits the other parts (drumsFollowParts).
+    bool drumsFollowParts = false;
     // MG-1645 (opt-in; false = the exact existing route): in 6/8, 9/8 and 12/8 the pattern engines count dotted beats
     // (Context::compoundBeats). `generate --beats dotted` switches it on; the song keeps it (kBeatsMetadata).
     bool compoundBeats = false;
@@ -177,6 +180,22 @@ std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, 
 // kicks added plus removed.
 std::vector<Note> kicksFollowBass(std::vector<Note> drums, const std::vector<Note>& bass, const TimeMap& tm, int startBar, int bars,
                                   int* changed = nullptr);
+// MG-2073: what the drums of one section change to follow the parts written before them.
+struct DrumFollowCounts {
+    int kicks = 0;       // kicks added or removed
+    int fillHits = 0;    // fill hits added or removed
+    int fillOnsets = 0;  // onsets of the other parts under the fill, all met by a hit afterwards (0 = no fill or no onset)
+    int metBefore = 0;   // of those, met by the fill as it was
+};
+// The drums of bars [startBar, startBar + bars) follow the parts that exist. Bars without a drum note stay silent.
+// Kicks: in a bar with bass onsets on the eighth-note grid as kicksFollowBass; in a bar without, every chord that starts
+// on that grid gets a kick and the other kicks stay. Fill (only when `closing`, a section followed by another): the toms
+// and snares of the last bar from its first tom on. A hit off the eighth-note grid under which no part starts a note is
+// removed, every sixteenth-note position where a part starts a note gets a hit, and hits together with a part are 8
+// louder. `parts` = the notes of every part that is not drums or percussion. Locked notes are kept as they are.
+std::vector<Note> drumsFollowParts(std::vector<Note> drums, const std::vector<Note>& bass, const std::vector<Note>& parts,
+                                   const std::vector<ChordEvent>& chords, const TimeMap& tm, int startBar, int bars, bool closing,
+                                   DrumFollowCounts* counts = nullptr);
 // Notes per bar for a track inside a section (used by tests and analysis).
 double sectionDensity(const Composition& c, const Track& t, const Section& s);
 

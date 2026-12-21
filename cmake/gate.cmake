@@ -444,7 +444,7 @@ function(_gate_prune_temp)
     message(STATUS "[gate] temp prune: removed ${removed} mg* entries older than 24 h from ${dir} (${kept} in use, left)")
 endfunction()
 
-# Test steps run ctest through mg_job_run (tools/job_run, lead 2026-12-06): the runner sets an error mode without modal
+# Test steps, and build steps since 2026-12-21, run through mg_job_run (tools/job_run, lead 2026-12-06): the runner sets an error mode without modal
 # boxes as its first statement and ctest plus every test inherit it, so a test that fails to start under load
 # (0xC0000142) ends with its status instead of an "Application Error" dialog; the runner also ends leftovers (chore
 # C6). The gate takes no build token: the runner runs from a copy job-run-gate.exe in the token folder (or in place
@@ -1282,11 +1282,12 @@ macro(_gate_do_step _step)
         _gate_step_command("${_step}" "${GATE_EXEC_REPO}" _gate_disp _gate_argv)
         set(_gate_log "${GATE_RUN_DIR}/${_step}.log")
         message("[run ] ${_gate_disp}")
-        if("${_step}" MATCHES "${_GATE_TEST_STEPS_RX}")
+        # Build steps too (2026-12-21): the runner also keeps Windows from slowing the compilers while the screen is idle.
+        if("${_step}" MATCHES "${_GATE_TEST_STEPS_RX}" OR "${_step}" MATCHES "^(core-)?build(-debug|-release)?$")
             _gate_job_runner(_gate_runner)
             if(NOT _gate_runner STREQUAL "")
                 list(PREPEND _gate_argv "${_gate_runner}")
-                message("[run ] (through ${_gate_runner}: no modal error boxes, no leftovers)")
+                message("[run ] (through ${_gate_runner}: no modal error boxes, no leftovers, full speed)")
             endif()
         endif()
         _gate_now(_gate_s0 _gate_u0 _gate_iso)

@@ -189,6 +189,7 @@ backlog.cap_0183.ac03_show_declared_effect_control	same test, same sources, runs
 backlog.cap_0183.ac04_show_hard_soft_rule_engine	same test, same sources, runs in test-release	yes
 backlog.cap_0183.ac05_show_lead_engine_chord_responsivenes	same test, same sources, runs in test-release	yes
 backlog.cap_0183.ac06_show_named_bars_changed_engine_param	same test, same sources, runs in test-release	yes
+backlog.cap_0184.ac01_family_specific_strategies	same test, same sources, runs in test-release	yes
 backlog.cap_0185.ac03_transition_window_setting_used	same test, same sources, runs in test-release	yes
 backlog.cap_0186.ac01_techno_hihat_no_collision	same test, same sources, runs in test-release	yes
 backlog.cap_0192.ac06_time_and_edit_locks	same test, same sources, runs in test-release	yes
@@ -262,6 +263,7 @@ backlog.cap_0477a.ac02_lofi_swing_ratio	same test, same sources, runs in test-re
 backlog.cap_0477a.ac03_lofi_late_beat2_snare	same test, same sources, runs in test-release	yes
 backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords	same test, same sources, runs in test-release	yes
 backlog.cap_0477c.ac02_drum_fill_at_section_edges	same test, same sources, runs in test-release	yes
+backlog.cap_0477c.drums_follow_parts_routes	same test, same sources, runs in test-release	yes
 backlog.cap_0477d.ac01_accent_metric_real_bar_grouping	same test, same sources, runs in test-release	yes
 backlog.cap_0484a.ac01_revision_history_tamper_evident	same test, same sources, runs in test-release	yes
 backlog.cap_0488.ac01_append_attempt_attempt_ledger	same test, same sources, runs in test-release	yes
@@ -344,6 +346,13 @@ backlog.r8_347.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac03_every_output_carries_both	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac04_two_models_per_draft_provenance	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac02	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac03_approved_reference_provenance	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac04_locator_and_short_span	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac05_false_hits_and_misses	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac06_error_rates_with_detector_version	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac07_both_spans_and_within_song_reuse	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac09_all_voices_combined_fingerprint	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
@@ -507,6 +516,7 @@ cli.generate_strategy_drums_drums_four_on_floor	same test, same sources, runs in
 cli.generate_strategy_guitar_ii_guitar_voicing	same test, same sources, runs in test-release	yes
 cli.generate_strategy_lead_contour_arch	same test, same sources, runs in test-release	yes
 cli.generate_strategy_malformed	same test, same sources, runs in test-release	yes
+cli.generate_strategy_own	same test, same sources, runs in test-release	yes
 cli.generate_strategy_pad_pad_voice_led	same test, same sources, runs in test-release	yes
 cli.generate_strategy_piano_cpx_florid	same test, same sources, runs in test-release	yes
 cli.generate_strategy_piano_ii_piano_hands	same test, same sources, runs in test-release	yes
@@ -939,7 +949,15 @@ evidence.r8_token_bound	same test, same sources, runs in test-release	yes
 evidence.r8_token_bound_refusals	same test, same sources, runs in test-release	yes
 evidence.role_passk	same test, same sources, runs in test-release	yes
 evidence.role_passk_refusals	same test, same sources, runs in test-release	yes
+evidence.run_all_dependent_of_skipped_not_run	same test, same sources, runs in test-release	yes
+evidence.run_all_named_sealed_refused	same test, same sources, runs in test-release	yes
+evidence.run_all_skipped_counts_reported	same test, same sources, runs in test-release	yes
+evidence.run_all_skips_paid	same test, same sources, runs in test-release	yes
+evidence.run_all_skips_sealed	same test, same sources, runs in test-release	yes
 evidence.run_preflight_selftest	same test, same sources, runs in test-release	yes
+evidence.sealed_equiv_run_refused	same test, same sources, runs in test-release	yes
+evidence.sealed_prereg_entry_refused	same test, same sources, runs in test-release	yes
+evidence.sealed_prereg_script_refused	same test, same sources, runs in test-release	yes
 evidence.status_guard_list	same test, same sources, runs in test-release	yes
 evidence.status_guard_malformed	same test, same sources, runs in test-release	yes
 evidence.status_guard_paid	same test, same sources, runs in test-release	yes
@@ -975,6 +993,7 @@ mcp.end_to_end	same test, same sources, runs in test-release	yes
 mcp.export_musicxml_xsd	same test, same sources, runs in test-release	yes
 mcp.lane_id_fields	same test, same sources, runs in test-release	yes
 mcp.literature_metrics	same test, same sources, runs in test-release	yes
+mcp.melody_harmonize	same test, same sources, runs in test-release	yes
 mcp.print_config	same test, same sources, runs in test-release	yes
 mcp.print_config_bad_host	same test, same sources, runs in test-release	yes
 mcp.print_config_refused	same test, same sources, runs in test-release	yes

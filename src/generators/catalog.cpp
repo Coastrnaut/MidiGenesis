@@ -34,6 +34,7 @@
 #include "midigenesis/generators/narrative_energy.h"
 #include "midigenesis/generators/orchestration_textures.h"
 #include "midigenesis/generators/instrument_idioms.h"
+#include "midigenesis/generators/family_strategies.h"
 #include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/transition_generation.h"
 #include "midigenesis/generators/sequence_recurrence.h"
@@ -989,6 +990,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     ex::registerExpressionStrategies(r);               // MG-248
     tr::registerTransitionStrategies(r);               // MG-249
     seqrec::registerSequenceRecurrenceStrategies(r);   // MG-3643
+    fam::registerFamilyStrategies(r);                  // MG-1546
     applySeedPolicies(r);                              // MG-253 (metadata only; outputs unchanged)
     // MG-1544 (lead 2026-12-12 21:23): engines that hold pitches on purpose; the pad and bass guard leaves them alone.
     // ambient_texture holds tonic and fifth for 8 bars; drone_fifths re-articulates a tonic-fifth drone every 4 bars;

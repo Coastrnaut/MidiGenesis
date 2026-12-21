@@ -10,6 +10,12 @@
 // never shown to the person. user32 and advapi32 are loaded at run time, so the runner's static imports stay kernel32
 // only. A runner already on such a station (a nested mg_job_run) reuses it. When the station or desktop cannot be made,
 // or MG_JOB_RUN_DESKTOP=0, the tree runs on the current desktop as before and one line on stderr gives the reason.
+//
+// Full speed (2026-12-21): while nobody used the screen, Windows ran builds and tests almost only on the slow cores. A
+// process can ask not to be slowed (SetProcessInformation, ProcessPowerThrottling), but its children do not inherit that.
+// The job therefore reports each new process on a completion port and the runner asks for each one. The compilers of the
+// shared sccache server are started outside the job, so one keeper process does the same for that server. No system
+// setting changes. MG_JOB_RUN_FULL_SPEED=0 turns both off.
 #include "midigenesis/core/platform.h"
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -99,6 +105,147 @@ void startSharedServer() {
     CloseHandle(pi.hThread);
     if (WaitForSingleObject(pi.hProcess, 30000) == WAIT_TIMEOUT)
         std::fprintf(stderr, "mg_job_run: sccache --start-server did not finish in 30 s; continuing\n");
+    CloseHandle(pi.hProcess);
+}
+
+// Full speed (see the header): asks Windows for no power throttling of one process. Best effort: a process that has
+// already ended is skipped.
+void setFullSpeed(DWORD pid) {
+    HANDLE p = OpenProcess(PROCESS_SET_INFORMATION, FALSE, pid);
+    if (!p) return;
+    PROCESS_POWER_THROTTLING_STATE state{};
+    state.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+    state.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED;  // StateMask stays 0: this process is never slowed
+    SetProcessInformation(p, ProcessPowerThrottling, &state, sizeof state);
+    CloseHandle(p);
+}
+
+bool fullSpeedWanted() {
+    wchar_t value[8];
+    return !(GetEnvironmentVariableW(L"MG_JOB_RUN_FULL_SPEED", value, 8) == 1 && value[0] == L'0');
+}
+
+// The system reports every process that joins the job (also through nested jobs) on the returned port. nullptr: failed.
+HANDLE watchJob(HANDLE job) {
+    HANDLE port = CreateIoCompletionPort(INVALID_HANDLE_VALUE, nullptr, 0, 1);
+    if (!port) return nullptr;
+    JOBOBJECT_ASSOCIATE_COMPLETION_PORT link{};
+    link.CompletionKey = job;
+    link.CompletionPort = port;
+    if (SetInformationJobObject(job, JobObjectAssociateCompletionPortInformation, &link, sizeof link)) return port;
+    const DWORD error = GetLastError();
+    CloseHandle(port);
+    SetLastError(error);
+    return nullptr;
+}
+
+constexpr DWORD kStopWatching = 0xFFFFFFFFu;  // posted by the runner; no job message has this number
+
+DWORD WINAPI fullSpeedLoop(LPVOID port) {
+    for (;;) {
+        DWORD message = 0;
+        ULONG_PTR key = 0;
+        LPOVERLAPPED detail = nullptr;
+        if (!GetQueuedCompletionStatus(port, &message, &key, &detail, INFINITE) || message == kStopWatching) return 0;
+        if (message == JOB_OBJECT_MSG_NEW_PROCESS) setFullSpeed(static_cast<DWORD>(reinterpret_cast<ULONG_PTR>(detail)));
+    }
+}
+
+// The process that listens on 127.0.0.1:<port> (0: none). iphlpapi is loaded at run time, as user32 is.
+DWORD listenerOf(unsigned port) {
+    struct Row {  // MIB_TCPROW_OWNER_PID
+        DWORD state, localAddress, localPort, remoteAddress, remotePort, pid;
+    };
+    using TableFn = DWORD(WINAPI*)(PVOID, PDWORD, BOOL, ULONG, int, ULONG);
+    HMODULE lib = LoadLibraryW(L"iphlpapi.dll");
+    if (!lib) return 0;
+    const auto table = reinterpret_cast<TableFn>(reinterpret_cast<void*>(GetProcAddress(lib, "GetExtendedTcpTable")));
+    DWORD pid = 0;
+    std::vector<DWORD> buf(4096);
+    for (int tries = 0; table && tries < 4; ++tries) {
+        DWORD bytes = static_cast<DWORD>(buf.size() * sizeof(DWORD));
+        const DWORD rc = table(buf.data(), &bytes, FALSE, 2 /* AF_INET */, 3 /* TCP_TABLE_OWNER_PID_LISTENER */, 0);
+        if (rc == ERROR_INSUFFICIENT_BUFFER) {
+            buf.resize(bytes / sizeof(DWORD) + 1024);
+            continue;
+        }
+        if (rc != NO_ERROR) break;
+        const Row* rows = reinterpret_cast<const Row*>(buf.data() + 1);  // buf[0] is the row count
+        for (DWORD i = 0; i < buf[0] && pid == 0; ++i) {
+            const unsigned local = ((rows[i].localPort & 0xFFu) << 8) | ((rows[i].localPort >> 8) & 0xFFu);  // network order
+            if (local == port) pid = rows[i].pid;
+        }
+        break;
+    }
+    FreeLibrary(lib);
+    return pid;
+}
+
+std::wstring keeperName(DWORD server) { return L"Local\\MgJobRunFullSpeed-" + std::to_wstring(server); }
+
+// The keeper (`mg_job_run --keep-server-fast <pid>`, started by keepServerFast): the shared sccache server runs outside
+// every runner's job, so the compilers it starts are not seen there. The keeper puts the running server into a job of
+// its own, with no limit on it (ending the keeper never ends the server), and ends when the server ends.
+int keepServer(DWORD server) {
+    HANDLE once = CreateMutexW(nullptr, FALSE, keeperName(server).c_str());
+    if (!once) return fail("CreateMutex");
+    if (GetLastError() == ERROR_ALREADY_EXISTS) return 0;
+    HANDLE process = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, server);
+    if (!process) return fail("OpenProcess (sccache server)");
+    if (imageName(process) != L"sccache.exe") return 0;  // the number belongs to another program by now
+    HANDLE job = CreateJobObjectW(nullptr, nullptr);
+    HANDLE port = job ? watchJob(job) : nullptr;
+    if (!port) return fail("watching the sccache server's job");
+    if (!AssignProcessToJobObject(job, process)) return fail("AssignProcessToJobObject (sccache server)");
+    HANDLE loop = CreateThread(nullptr, 0, fullSpeedLoop, port, 0, nullptr);
+    if (!loop) return fail("CreateThread");
+    WaitForSingleObject(process, INFINITE);
+    return 0;
+}
+
+// Starts the keeper of the shared sccache server unless it already runs. It runs from a copy beside this program
+// (job-run-server.exe), so a later update of this program never finds it in use, and in that folder, so it never holds a
+// worktree. An older copy that is still running is kept until its server ends.
+void keepServerFast() {
+    wchar_t value[16];
+    if (GetEnvironmentVariableW(L"MG_JOB_RUN_SCCACHE", value, 16) == 1 && value[0] == L'0') return;
+    if (GetEnvironmentVariableW(L"SCCACHE_DIR", nullptr, 0) == 0) return;
+    unsigned long port = 4226;  // sccache's default
+    const DWORD n = GetEnvironmentVariableW(L"SCCACHE_SERVER_PORT", value, 16);
+    if (n > 0 && n < 16) port = std::wcstoul(value, nullptr, 10);
+    const DWORD server = port > 0 && port <= 65535 ? listenerOf(static_cast<unsigned>(port)) : 0;
+    if (server == 0) return;
+    if (HANDLE running = OpenMutexW(SYNCHRONIZE, FALSE, keeperName(server).c_str())) {
+        CloseHandle(running);
+        return;
+    }
+    wchar_t self[MAX_PATH * 2];
+    const DWORD chars = static_cast<DWORD>(sizeof self / sizeof self[0]);
+    const DWORD length = GetModuleFileNameW(nullptr, self, chars);
+    if (length == 0 || length >= chars) return;
+    std::wstring folder(self, length);
+    folder.erase(folder.find_last_of(L"\\/"));
+    const std::wstring copy = folder + L"\\job-run-server.exe";
+    if (!CopyFileW(self, copy.c_str(), FALSE) && GetFileAttributesW(copy.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        std::fprintf(stderr, "mg_job_run: could not copy the server keeper (Windows error %lu); compilers may run slowed\n", GetLastError());
+        return;
+    }
+    std::wstring line = L"\"" + copy + L"\" --keep-server-fast " + std::to_wstring(server);
+    STARTUPINFOW si{};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi{};
+    BOOL ok = CreateProcessW(nullptr, line.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB, nullptr,
+                             folder.c_str(), &si, &pi);
+    if (!ok && GetLastError() == ERROR_ACCESS_DENIED)  // a job above that does not allow breakaway
+        ok = CreateProcessW(nullptr, line.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, folder.c_str(), &si, &pi);
+    if (!ok) {
+        std::fprintf(stderr, "mg_job_run: could not start the server keeper (Windows error %lu); compilers may run slowed\n", GetLastError());
+        return;
+    }
+    CloseHandle(pi.hThread);
+    DWORD code = 0;  // a keeper that works is still running after this wait
+    if (WaitForSingleObject(pi.hProcess, 500) == WAIT_OBJECT_0 && GetExitCodeProcess(pi.hProcess, &code) && code != 0)
+        std::fprintf(stderr, "mg_job_run: the server keeper ended at once (exit %lu); compilers may run slowed\n", code);
     CloseHandle(pi.hProcess);
 }
 
@@ -295,7 +442,11 @@ int runOwnedTree(int, char**) {
         std::fprintf(stderr, "usage: mg_job_run <command> [args...]\n");
         return 2;
     }
+    const std::wstring keep = L"--keep-server-fast ";
+    if (command.rfind(keep, 0) == 0) return keepServer(std::wcstoul(command.c_str() + keep.size(), nullptr, 10));
     startSharedServer();  // before the job exists, so the server never starts inside it (chore C23)
+    const bool fullSpeed = fullSpeedWanted();
+    if (fullSpeed) keepServerFast();
     g_job = CreateJobObjectW(nullptr, nullptr);
     if (!g_job) return fail("CreateJobObject");
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
@@ -303,6 +454,10 @@ int runOwnedTree(int, char**) {
     if (!SetInformationJobObject(g_job, JobObjectExtendedLimitInformation, &limits, sizeof limits))
         return fail("SetInformationJobObject");
     SetConsoleCtrlHandler(onControl, TRUE);
+    HANDLE port = fullSpeed ? watchJob(g_job) : nullptr;  // before the command joins the job, so it is reported too
+    HANDLE loop = port ? CreateThread(nullptr, 0, fullSpeedLoop, port, 0, nullptr) : nullptr;
+    if (fullSpeed && !loop)
+        std::fprintf(stderr, "mg_job_run: could not watch the job (Windows error %lu); the command may run slowed\n", GetLastError());
 
     PrivateDesktop desk;  // chore C26: closed when the runner returns (attached leftovers keep it alive)
     std::wstring deskPath = desk.prepare();
@@ -329,6 +484,11 @@ int runOwnedTree(int, char**) {
     GetExitCodeProcess(pi.hProcess, &code);
     CloseHandle(pi.hProcess);
     endLeftovers(g_job);
+    if (loop) {
+        PostQueuedCompletionStatus(port, kStopWatching, 0, nullptr);
+        WaitForSingleObject(loop, 5000);
+        CloseHandle(loop);
+    }
     // Only the shared compiler servers can remain: let them outlive the runner (see the header).
     limits.BasicLimitInformation.LimitFlags = 0;
     SetInformationJobObject(g_job, JobObjectExtendedLimitInformation, &limits, sizeof limits);

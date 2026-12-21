@@ -80,16 +80,17 @@ std::string equivarianceMismatch(const std::vector<Note>& base, const std::vecto
     return {};
 }
 
-// MG-884: declared transposition exemptions. A fixed table reviewed like code: exactly these seven engines, whose
+// MG-884: declared transposition exemptions. A fixed table reviewed like code: exactly these nine engines (seven, and two
+// of MG-1546), whose
 // output depends on absolute pitch by design. The exact verdict stays `fails`; the suite checks the stated bound on
 // every applied shifted case and fails on an unexplained failure, a stale exemption or a bound violation.
-// Kinds (tightest first): velocity, pitch_class, grid_range, voicing (specs/884-.../data-model.md).
-enum class BoundKind { Velocity, PitchClass, GridRange, Voicing };
+// Kinds (tightest first): velocity, pitch_class, grid_range, voicing (specs/884-.../data-model.md), strokes (MG-1546).
+enum class BoundKind { Velocity, PitchClass, GridRange, Voicing, Strokes };
 struct Exemption {
     const char* engine;
     const char* reason;
     BoundKind kind;
-    int low, high;    // velocity range (velocity) or fixed MIDI range (grid_range without moved range, voicing)
+    int low, high;    // velocity range (velocity) or fixed MIDI range (grid_range without moved range, voicing, strokes)
     bool movedRange;  // grid_range: the moved requested range [low + k, high + k]
     int octaves;      // pitch_class: largest allowed octave offset
 };
@@ -102,10 +103,18 @@ constexpr Exemption kExemptions[] = {
      "fingerable voicings on standard tuning inside the fixed guitar range [40, 76] (instrument_idioms.cpp "
      "instrumentRange, guitarVoicings); the chord shape and its note count change with the key",
      BoundKind::Voicing, 40, 76, false, 0},
+    {"ii_picked_guitar",
+     "one held fingerable shape on standard tuning inside the fixed guitar range [40, 76] (family_strategies.cpp "
+     "heldShapes); the shape changes with the key",
+     BoundKind::Voicing, 40, 76, false, 0},
     {"ii_string_divisi",
      "divisi lines stay in the fixed string range [55, 103] (instrument_idioms.cpp instrumentRange), not in the "
      "requested range",
      BoundKind::GridRange, 55, 103, false, 0},
+    {"ii_strummed_guitar",
+     "one held fingerable shape on standard tuning inside the fixed guitar range [40, 76] (family_strategies.cpp "
+     "heldShapes); the shape and its number of strings change with the key, and the strings sound one after another",
+     BoundKind::Strokes, 40, 76, false, 0},
     {"riser_build",
      "the riser transition uses its own fixed register and ignores the requested range (catalog.cpp generateTransition "
      "riser), so a shift can fold a note by an octave",
@@ -123,7 +132,7 @@ constexpr Exemption kExemptions[] = {
      "transposition does not preserve",
      BoundKind::GridRange, 0, 0, true, 0},
 };
-constexpr std::size_t kExemptionCount = 7;
+constexpr std::size_t kExemptionCount = 9;
 
 const Exemption* exemptionFor(const std::string& id) {
     for (const auto& e : kExemptions)
@@ -145,6 +154,9 @@ std::string boundText(const Exemption& e) {
         case BoundKind::Voicing:
             return "voicing: same onsets; each note has a base duration and velocity of its onset; pitch a chord tone of "
                    "the moved chord at its onset and in " + range;
+        case BoundKind::Strokes:
+            return "strokes: the same strokes (half beats on which strings start); each note starts at most five strings after "
+                   "its stroke and has its velocity and an end of it; pitch a chord tone of the moved chord and in " + range;
     }
     return {};
 }
@@ -156,6 +168,32 @@ std::string boundViolation(const Exemption& e, const std::vector<Note>& base, co
     auto at = [&](std::size_t i, const char* what) {
         return tag + "note " + std::to_string(i) + " " + noteText(moved[i]) + " " + what;
     };
+    const auto chordTone = [&](const Note& m) {
+        const ChordEvent* c = movedCtx.chordAt(m.start);
+        bool tone = false;
+        if (c)
+            for (int pc : c->pitchClasses) tone = tone || ((m.pitch % 12) == ((pc % 12) + 12) % 12);
+        return tone;
+    };
+    if (e.kind == BoundKind::Strokes) {
+        const Tick half = 240, apart = 10;  // half a beat of the 4/4 fixture; from string to string 1/48 of a beat (kStrumParts)
+        std::map<Tick, std::set<std::pair<Tick, int>>> strokes;  // half beat -> base (note end, velocity)
+        for (const auto& b : base) strokes[b.start / half].insert({b.end(), b.velocity});
+        std::set<Tick> played;
+        for (std::size_t i = 0; i < moved.size(); ++i) {
+            const Note& m = moved[i];
+            const auto it = strokes.find(m.start / half);
+            if (it == strokes.end()) return at(i, "in a stroke the base does not have");
+            played.insert(it->first);
+            if (m.start % half > 5 * apart || m.start % apart != 0) return at(i, "not on a string of the stroke");
+            if (!it->second.count({m.end(), m.velocity})) return at(i, "end or velocity not of the base stroke");
+            if (m.pitch < e.low || m.pitch > e.high) return at(i, "pitch outside the range");
+            if (!chordTone(m)) return at(i, "not a chord tone of the moved chord");
+        }
+        for (const auto& [t, unused] : strokes)
+            if (!played.count(t)) return tag + "base stroke " + std::to_string(t * half) + " missing from the moved run";
+        return {};
+    }
     if (e.kind != BoundKind::Voicing) {
         if (base.size() != moved.size())
             return tag + "note count expected " + std::to_string(base.size()) + " got " + std::to_string(moved.size());
@@ -189,11 +227,7 @@ std::string boundViolation(const Exemption& e, const std::vector<Note>& base, co
         seen.insert(m.start);
         if (!it->second.count({m.duration, m.velocity})) return at(i, "duration or velocity not of the base onset");
         if (m.pitch < e.low || m.pitch > e.high) return at(i, "pitch outside the range");
-        const ChordEvent* c = movedCtx.chordAt(m.start);
-        bool tone = false;
-        if (c)
-            for (int pc : c->pitchClasses) tone = tone || ((m.pitch % 12) == ((pc % 12) + 12) % 12);
-        if (!tone) return at(i, "not a chord tone of the moved chord");
+        if (!chordTone(m)) return at(i, "not a chord tone of the moved chord");
     }
     for (const auto& [t, unused] : onsets)
         if (!seen.count(t)) return tag + "base onset " + std::to_string(t) + " missing from the moved run";
@@ -278,6 +312,25 @@ void plantedSelfTests(const mttest::Table& t, const std::set<std::string>& catal
           "planted: a missing onset is refused by voicing");
     check(!boundViolation(voicing, base, {note(0, 480, 79, 80), note(480, 480, 60, 80)}, 2, ctx, 0, 127).empty(),
           "planted: a pitch outside the fixed range is refused by voicing");
+    // A down stroke of three strings and an up stroke of two over the C major chord.
+    const Exemption strum{"planted", "", BoundKind::Strokes, 40, 76, false, 0};
+    const std::vector<Note> strums{note(0, 240, 48, 92), note(10, 230, 55, 92), note(20, 220, 64, 92), note(240, 240, 64, 70),
+                                   note(250, 230, 60, 70)};
+    const auto strumFault = [&](std::vector<Note> m) { return boundViolation(strum, strums, m, 2, ctx, 0, 127); };
+    const std::vector<Note> two{note(0, 240, 52, 92), note(10, 230, 60, 92), note(240, 240, 67, 70)};
+    check(strumFault(two).empty(), "planted: the same strokes over fewer strings are accepted by strokes");
+    const auto with = [&](std::size_t i, Note x) {
+        auto m = two;
+        m[i] = x;
+        return m;
+    };
+    check(!strumFault({two[0], two[1]}).empty(), "planted: a missing stroke is refused by strokes");
+    check(!strumFault(with(2, note(480, 240, 67, 70))).empty(), "planted: a stroke the base does not have is refused by strokes");
+    check(!strumFault(with(1, note(15, 225, 60, 92))).empty(), "planted: a note between the strings is refused by strokes");
+    check(!strumFault(with(1, note(10, 230, 60, 70))).empty(), "planted: the velocity of another stroke is refused by strokes");
+    check(!strumFault(with(1, note(10, 400, 60, 92))).empty(), "planted: another note end is refused by strokes");
+    check(!strumFault(with(1, note(10, 230, 62, 92))).empty(), "planted: a non chord tone is refused by strokes");
+    check(!strumFault(with(1, note(10, 230, 79, 92))).empty(), "planted: a pitch outside the range is refused by strokes");
     // Audit refusals on copies of the real table.
     check(auditTransposition(t, catalog, kExemptionCount).empty(), "the real table passes the audit");
     {

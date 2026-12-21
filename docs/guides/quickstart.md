@@ -252,7 +252,7 @@ av ...short feed_frames=... section_cues=2 beat_cues=... fps=30
 ```console mg-verify host=windows,linux,macos
 $ midigenesis catalog
 ...
-293 strategies
+299 strategies
 $ midigenesis presets
 ...
 59 presets
@@ -619,7 +619,7 @@ av ...short feed_frames=... section_cues=2 beat_cues=... fps=30
 ```console mg-verify host=windows,linux,macos
 $ midigenesis catalog
 ...
-293 strategies
+299 strategies
 $ midigenesis presets
 ...
 59 presets

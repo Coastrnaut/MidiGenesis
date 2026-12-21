@@ -97,8 +97,8 @@ void sealed(const fs::path& work) {
     check(r.message.find("[E01]") != std::string::npos, "the refusal names E01: " + r.message);
     check(absent(work / "out-only"), "nothing written for --only E02");
     r = runAll(root, rec, work / "out-all", "");
-    check(r.exit == 7 && r.code == "evidence.refused.sealed", "all entries refused as sealed (got " + r.code + ")");
-    check(absent(work / "out-all"), "nothing written for all entries");
+    // MG-3811 replaces the refusal of the full set: such a run skips the sealed entry (tests evidence.run_all_*)
+    check(r.code.rfind("evidence.refused.", 0) != 0, "a run of all entries is not refused (got " + r.code + ")");
     r = runAll(root, rec, work / "out-e03", "E03");
     check(r.code.rfind("evidence.refused.", 0) != 0, "--only E03 (closure without E01) is not refused (got " + r.code + ")");
     const fs::path other = records(work, "other", R"({"id": "E01", "status": "not_run", "reason": "cost_class"},)"
@@ -107,7 +107,7 @@ void sealed(const fs::path& work) {
     check(r.code.rfind("evidence.refused.", 0) != 0, "not_run with another reason is not sealed (got " + r.code + ")");
     // the --resume path is guarded as well
     std::vector<std::string> w = {"run-all", "--root", pathToUtf8(root), "--registry", pathToUtf8(root / "registry.json"),
-                                  "--dev-bin", pathToUtf8(root), "--resume", pathToUtf8(work / "resume"),
+                                  "--dev-bin", pathToUtf8(root), "--resume", pathToUtf8(work / "resume"), "--only", "E02",
                                   "--status-records", pathToUtf8(rec)};
     r = cli(w);
     check(r.exit == 7 && r.code == "evidence.refused.sealed", "--resume refused as sealed (got " + r.code + ")");

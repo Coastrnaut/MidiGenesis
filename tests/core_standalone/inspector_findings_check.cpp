@@ -335,7 +335,7 @@ int caseSourceTrack() {
     auto plainBack = compositionFromJson(plain);
     CHECK(plainBack.ok() && plainBack.value().tracks[0].sourceTrack == -1 && toJson(plainBack.value()).dump() == plain.dump());
     // A malformed saved value is refused with schema.range.
-    for (const Json bad : {Json(-1), Json(70000), Json(std::string("2"))}) {
+    for (const Json& bad : {Json(-1), Json(70000), Json(std::string("2"))}) {
         Json j = saved;
         j["tracks"].mutArray()[0]["source_track"] = bad;
         auto r = compositionFromJson(j);

@@ -15,6 +15,7 @@
 #include <tuple>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/generators/family_strategies.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/semantic.h"
 #include "specialist_util.h"
@@ -769,7 +770,7 @@ FormResult proposeForm(const Snapshot& snapshot, const FormRequest& request, con
         }
     } else {
         for (const auto& s : registry.list())
-            if (compatible(s)) strategies.push_back(s.id);
+            if (compatible(s) && !gen::fam::pickedOnlyByName(s.id)) strategies.push_back(s.id);  // MG-1546: old seeds, old picks
         if (strategies.empty()) return fail("orch.form.bad_request", "no registered strategy suits the role of track '" + tr->name + "' for a " + request.device);
         const std::size_t rot = static_cast<std::size_t>(ctx.seed % strategies.size());
         std::rotate(strategies.begin(), strategies.begin() + static_cast<std::ptrdiff_t>(rot), strategies.end());

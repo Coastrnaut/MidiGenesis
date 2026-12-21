@@ -1,12 +1,15 @@
 # Feature Specification: the voicing of a song plan is heard
 
-**Feature**: MG-1518 | **Created**: 2026-12-13 | **Status**: Draft
+**Feature**: MG-1518 | **Created**: 2026-12-13 | **Updated**: 2026-12-21 | **Status**: Implemented; test runs wait for a build
 **Source**: CAP-0172 AC-2 (same ask as part of MG-1401). Nearest: MG-152 (the word VOICING), MG-637 (what a plan word changes).
 
 ## Background
 
 A song plan can name how the chords are spread: `HARMONY main { C | Am; VOICING DROP2 }`. Until now this word was stored and changed no note;
 the check of the plan said so.
+
+Everything of this feature existed before 2026-12-21. Added then: a planted failure in the test (two songs with the same chords must
+not count as a heard DROP2). The word already parses; the grammar version does not change.
 
 ## Clarifications
 
@@ -88,8 +91,8 @@ A musician has a song with VOICING from an earlier version. Making it again give
 - **FR-008**: Making one region of a chord track again in a song without the mark, with a VOICING for these bars, MUST say that the rest of the
   song keeps its old chords. The note MUST be seen in the comparison of the proposal before it is accepted.
 - **FR-009**: A replay of a stored song without the mark, whose plan has a heard voicing, MUST NOT report the same build; it MUST name the reason.
-- **FR-010**: The check of a plan written by the AI MUST NOT ask to leave VOICING out. The texts the AI reads change in a new version of them
-  (task T019); the registered versions stay as they are.
+- **FR-010**: The check of a plan written by the AI MUST NOT ask to leave VOICING out. The registered versions of the texts the AI reads
+  stay as they are; a new version of them is a proposed follow-up (see Assumptions).
 
 ### Key Entities
 
@@ -104,4 +107,6 @@ A musician has a song with VOICING from an earlier version. Making it again give
 ## Assumptions
 
 - A saved plan with VOICING gives other notes when it is made again. That is the purpose of the request; saved songs keep their notes.
-- The texts for the AI are changed together for all new words of this group, in a new version made by the owner of these texts.
+- The texts for the AI are changed together for all new words of this group, in a new version. Proposed follow-up: "Given the texts the AI
+  reads before it writes a plan, when they are built in their new version, then none of them says that VOICING changes nothing, and every
+  registered older version keeps its hash." The places are listed in contracts/ai-texts.md.

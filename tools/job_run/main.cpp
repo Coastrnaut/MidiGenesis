@@ -43,6 +43,11 @@
 // (MG_JOB_RUN_DESKTOP_HEAP_KB, default 8192 KB); a nested runner reuses it. If it cannot be made (or
 // MG_JOB_RUN_DESKTOP=0) one stderr line gives the reason and the tree runs on the current desktop as before.
 //
+// Full speed (2026-12-21): each process of the tree, and each compiler of the shared sccache server, is asked to run
+// unthrottled, because Windows otherwise keeps background work on the slow cores while nobody uses the screen. The
+// server's part is one hidden keeper (job-run-server.exe, a copy of this program) that ends with the server.
+// MG_JOB_RUN_FULL_SPEED=0 turns this off. Details: src/platform/tree_runner_windows.cpp.
+//
 // Elsewhere the command replaces the runner (execvp): the same exit code and the same process, no tree guarantee.
 //
 // The command line is passed to the child exactly as the runner received it (Windows: the raw text after the runner's

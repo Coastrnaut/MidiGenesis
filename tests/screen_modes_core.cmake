@@ -10,3 +10,12 @@ endforeach()
 # MG-2633 AC-1: the all_voice screen locates the planted inner voice and states the tolerance (Qt-free).
 add_test(NAME backlog.r8_360.ac01 COMMAND mg_core_tests screen_modes_check inner_voice_locate)
 set_tests_properties(backlog.r8_360.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "screen_modes_check inner_voice_locate: OK" TIMEOUT 300)
+# MG-3806: the combined mode (minimum span, both places, reuse apart, a copy over two tracks) and the exported baseline.
+function(mg_screen_mode_test name case)
+    add_test(NAME ${name} COMMAND mg_core_tests screen_modes_check ${case})
+    set_tests_properties(${name} PROPERTIES PASS_REGULAR_EXPRESSION "screen_modes_check ${case}: OK" TIMEOUT 300)
+endfunction()
+mg_screen_mode_test(backlog.r8_360.ac02 baseline)
+mg_screen_mode_test(backlog.r8_360.ac04_locator_and_short_span spans)
+mg_screen_mode_test(backlog.r8_360.ac07_both_spans_and_within_song_reuse both_spans)
+mg_screen_mode_test(backlog.r8_360.ac09_all_voices_combined_fingerprint combined)

@@ -173,7 +173,12 @@ void TestMidiLoopbackCheck::partialLoopbackCounts() {
         if (i == 3 || i == 4) return false;  // dropped
         if (i == 5) { held = packed; return false; }
         if (i == 6) { r.in->inject(packed, r.now); r.in->inject(held, r.now); return false; }
-        if (i == 10) { r.in->inject(packed, r.now); r.now += 30; return false; }  // handled 30 ms after it was sent
+        if (i == 10) {  // handled 30 ms after it was sent
+            QCoreApplication::sendPostedEvents();  // on a busy machine note 9 may still wait here; it must not become late too
+            r.in->inject(packed, r.now);
+            r.now += 30;
+            return false;
+        }
         return true;
     };
     auto c = makeCheck(r);

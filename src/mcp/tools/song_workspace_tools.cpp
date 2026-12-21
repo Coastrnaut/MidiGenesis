@@ -210,7 +210,8 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     o.workers = 1;
     o.critiqueRounds = static_cast<int>(a["critique_rounds"].asInt(1));
     gen::ComposeRequest req = orch::referenceStudyRequest();
-    const bool custom = a.contains("preset") || a.contains("seed") || a.contains("tempo") || a.contains("key") || a.contains("form") || a.contains("title");
+    const bool custom = a.contains("preset") || a.contains("seed") || a.contains("tempo") || a.contains("key") || a.contains("form") || a.contains("title") ||
+                        a["drums_follow_parts"].asBool(false);
     if (a.contains("preset")) {
         req.preset = a["preset"].asString();
         const auto preset = gen::findPreset(req.preset);
@@ -242,6 +243,7 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     }
     if (a.contains("form")) req.form = a["form"].asString();
     if (a.contains("title")) req.title = a["title"].asString();
+    req.drumsFollowParts = a["drums_follow_parts"].asBool(false);  // MG-3830, as `generate --drums-follow-parts`
     if (custom) o.request = req;
     auto r = orch::runFullSongWorkflow(svc, o);
     if (!r.ok()) return fail(r.error());
@@ -263,8 +265,10 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     out["bars"] = Json(rep.bars);
     out["notes"] = Json(static_cast<std::int64_t>(rep.notes));
     out["provider_calls"] = Json(rep.calls);
-    out["note"] = Json("composed offline by the built-in engines and revised by the critique rounds; stored as draft candidates only. "
-                       "The person approves the proposal in the studio; main was not changed");
+    std::string note = "composed offline by the built-in engines and revised by the critique rounds; stored as draft candidates only. "
+                       "The person approves the proposal in the studio; main was not changed";
+    if (req.drumsFollowParts) note += ". The drums follow the other parts (drums_follow_parts).";
+    out["note"] = Json(std::move(note));
     return ok(std::move(out));
 }
 
@@ -384,6 +388,8 @@ void registerSongWorkspaceTools(ToolRegistry& r) {
                           {"key", stringSchema(1, 24, "key as NOTE[:scale], e.g. D:minor", "^[A-Ga-g][#b]?(:[a-z_]{1,20})?$")},
                           {"form", stringSchema(1, 400, "form template id or label:bars,... (default: the preset's form)", "^[A-Za-z0-9_:,]{1,400}$")},
                           {"title", stringSchema(1, 128, "song title")},
+                          {"drums_follow_parts",
+                           parse(R"J({"type":"boolean","description":"true: kicks land with the bass and each closing fill fits the other parts, as generate --drums-follow-parts (default false)"})J")},
                           {"critique_rounds", intSchema(0, 3, "critique/revision rounds (default 1)")}},
                          {}),
             parse(R"J({"type":"object","required":["title","proposal_branch","proposal_hash","composed_branch","critique_stop","stages","tracks","bars","notes","provider_calls","note"],"properties":{

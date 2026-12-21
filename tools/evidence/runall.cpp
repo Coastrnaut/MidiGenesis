@@ -8,6 +8,7 @@
 #include "bundle.h"
 #include "canonjson.h"
 #include "cli.h"
+#include "coverage.h"
 #include "experiments.h"
 #include "journal.h"
 #include "proc.h"
@@ -102,8 +103,12 @@ std::string utcNow() {
 
 }  // namespace
 
-// evidence.py plan()
-mg::Json plan(const fs::path& root, const mg::Json& reg, const std::optional<std::string>& only, bool rerunAll) {
+// MG-3811: the entries a run of the full set leaves out, from the sealed/paid guard (empty with --only)
+using Skips = std::map<std::string, guard::Skip>;
+
+// evidence.py plan(); an entry in `skips` is decided first, so it is never looked up for reuse
+mg::Json plan(const fs::path& root, const mg::Json& reg, const std::optional<std::string>& only, bool rerunAll,
+              const Skips& skips = {}) {
     const auto idx = experimentsIndex(root);
     std::map<std::string, mg::Json> byId;
     for (const auto& e : reg["entries"].asArray()) byId[e["id"].asString()] = e;
@@ -140,7 +145,10 @@ mg::Json plan(const fs::path& root, const mg::Json& reg, const std::optional<std
         const bool same = (reg256.isNull() && computed.isNull()) ||
                           (reg256.isString() && computed.isString() && reg256.asString() == computed.asString());
         const mg::Json cost = get(e, "cost");
-        if (!same) {
+        if (const auto skip = skips.find(eid); skip != skips.end()) {
+            row["decision"] = mg::Json("not_run");
+            row["reason"] = mg::Json(skip->second.reason);
+        } else if (!same) {
             row["decision"] = mg::Json("entry_hash_mismatch");
             row["reason"] = mg::Json("registry " + pyStr(reg256) + " != entry " + pyStr(computed));
         } else if (!(cost.isString() && cost.asString() == "offline")) {
@@ -190,6 +198,7 @@ struct RunAllOptions {
     std::optional<std::string> only, clock, probeCmd, python, runner;
     double entryTimeout = 7200;  // evidence.py run_entry's subprocess timeout; --test-entry-timeout (test only)
     std::vector<std::string> testRunner;  // test only: a JSON list started instead of mg_evidence (condition 10 case)
+    Skips skips;  // MG-3811
     int jobs = 1;
     bool rerunAll = false, noVerify = false;
 };
@@ -310,12 +319,18 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
         std::fflush(stderr);
         if (r) throw EvidenceError(kExitRefused, "evidence.refused." + r->code, "refused: " + r->reason);
     }
-    const mg::Json p = plan(a.root, reg, a.only, a.rerunAll);
+    const mg::Json p = plan(a.root, reg, a.only, a.rerunAll, a.skips);
     fs::path out;
     if (a.resume) {
         out = fs::absolute(*a.resume).lexically_normal();
         if (!fs::is_regular_file(out / "journal.jsonl", ec))
             throw EvidenceError(kExitIo, "evidence.io.journal", pathToUtf8(out.filename()) + " has no journal.jsonl");
+        // MG-3811: the folder would carry an older record of an entry this run leaves out into the bundle
+        for (const auto& [id, skip] : a.skips)
+            if (fs::exists(out / folderName(id), ec))
+                throw EvidenceError(kExitRefused, "evidence.refused.skipped_record",
+                                    "refused: the run folder holds a record of " + id + ", which a full run skips now (" +
+                                        skip.reason + "); start a new run folder");
     } else {
         // MG-769 amendment 001: HEAD read only from the root's own repository ("nogit" otherwise)
         const ProcResult h = notOwnGitTree(a.root) ? ProcResult{} : runGit(a.root, {"rev-parse", "--short=10", "HEAD"});
@@ -372,6 +387,11 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
     base["experiments_sha256"] = expSha ? mg::Json(*expSha) : mg::Json();
     const auto fmSha = fs::is_regular_file(fm, ec) ? fileSha256Lf(fm) : std::nullopt;
     base["fixture_manifest_sha256"] = fmSha ? mg::Json(*fmSha) : mg::Json();
+    if (!a.skips.empty()) {  // MG-3811: a resumed run plans again when the skipped entries changed
+        mg::Json skipped = mg::Json::object();
+        for (const auto& [id, skip] : a.skips) skipped[id] = mg::Json(skip.reason);
+        base["skipped"] = skipped;
+    }
     std::string inp = stageInputs("plan", base, mg::Json::array());
     mg::Json planOut = mg::Json::object();
     planOut["plan.json"] = mg::Json(sha256(planBytes));
@@ -441,7 +461,12 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
             const std::string dec = r["decision"].asString();
             mg::Json s = mg::Json::object();
             s["id"] = mg::Json(eid);
-            if (!preOk) {
+            if (const auto skip = a.skips.find(eid); skip != a.skips.end()) {
+                s["status"] = mg::Json("not_run");
+                s["reason"] = mg::Json(skip->second.reason);
+                s["skipped"] = mg::Json(true);
+                if (!skip->second.dependencies.empty()) s["skipped_dependencies"] = strArray(skip->second.dependencies);
+            } else if (!preOk) {
                 s["status"] = mg::Json("not_run");
                 s["reason"] = mg::Json("preflight failed (selfcheck.json)");
             } else if (dec == "entry_hash_mismatch" || dec == "not_run") {
@@ -511,6 +536,18 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
             if (failure(d.asString())) return true;
         return false;
     };
+    // MG-3811: every row left out on purpose: skipped, not run for its cost class, or blocked only by such rows
+    std::set<std::string> leftOut;
+    for (const auto& eid : order) {  // dependencies come first
+        const mg::Json& s = status[eid];
+        const std::string st = s["status"].asString();
+        bool on = a.skips.count(eid) > 0 || (preOk && st == "not_run");
+        if (st == "blocked_by") {
+            on = true;
+            for (const auto& d : s["blocked_by"].asArray()) on = on && leftOut.count(d.asString()) > 0;
+        }
+        if (on) leftOut.insert(eid);
+    }
     mg::Json upstream = mg::Json::array();
     upstream.push(produced["plan"]);
     for (const auto& k : order)
@@ -567,6 +604,7 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
             counts[k] = mg::Json(n);
         }
         summary["counts"] = counts;
+        if (!a.skips.empty()) summary["coverage"] = coverage::of(entries, leftOut);  // MG-3811
         summary["entries"] = entries;
         if (!atomicWrite(out / "selfcheck.json", dumps(doc, Form::Pretty)) ||
             !atomicWrite(out / "summary.json", dumps(summary, Form::Pretty)))
@@ -686,8 +724,9 @@ Command runAllCommand() {
             a.only = upperId(*o);
         }
         if (!args.flag("dry-run") && (a.binRoot || a.devBin)) {
-            // MG-2084: refuse a closure holding a sealed or paid entry before anything is written or started (new runs
-            // and --resume alike), reading only the status records; no option overrides it. Without --dev-bin or
+            // MG-2084: refuse the closure of a named entry that holds a sealed or paid one before anything is written or
+            // started (new runs and --resume alike), reading only the status records; no option overrides it. MG-3811:
+            // a run of the full set leaves such entries and what depends on them out and says so. Without --dev-bin or
             // --bin-root nothing can start, so the usage error below (exit 2) comes first, as before the guard.
             std::optional<fs::path> named;
             if (auto v = args.value("status-records")) named = fs::absolute(pathFromUtf8(*v)).lexically_normal();
@@ -696,8 +735,8 @@ Command runAllCommand() {
             const guard::StatusRecords records = guard::loadGuardInputs(a.root, named, sealedList);
             std::map<std::string, mg::Json> byId;
             for (const auto& e : reg["entries"].asArray()) byId[e["id"].asString()] = e;
-            std::set<std::string> keep;
             if (a.only) {
+                std::set<std::string> keep;
                 std::vector<std::string> todo = {*a.only};
                 while (!todo.empty()) {
                     const std::string e = todo.back();
@@ -705,11 +744,15 @@ Command runAllCommand() {
                     if (keep.insert(e).second)
                         for (const auto& d : depsOf(byId[e])) todo.push_back(d);
                 }
+                std::vector<std::string> closure;
+                for (const auto& e : registryOrder(reg))
+                    if (keep.count(e)) closure.push_back(e);
+                guard::refuseSealedOrPaid(records, closure, "the run-all closure");
+            } else {
+                std::vector<std::pair<std::string, std::vector<std::string>>> order;
+                for (const auto& e : registryOrder(reg)) order.emplace_back(e, depsOf(byId[e]));
+                a.skips = guard::skipsOfFullSet(records, order);
             }
-            std::vector<std::string> closure;
-            for (const auto& e : registryOrder(reg))
-                if (!a.only || keep.count(e)) closure.push_back(e);
-            guard::refuseSealedOrPaid(records, closure, "the run-all closure");
         }
         const mg::Json result = checkRegistry(a.root, reg);
         Outcome out;

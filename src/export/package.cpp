@@ -770,6 +770,7 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.guardPadBass) j["guardPadBass"] = true;
     if (r.boundaryMelody) j["boundaryMelody"] = true;  // MG-1530
     if (r.drumsFollowBass) j["drumsFollowBass"] = true;  // MG-2073: written only when on
+    if (r.drumsFollowParts) j["drumsFollowParts"] = true;
     if (r.compoundBeats) j["compoundBeats"] = true;      // MG-1645: written only when on
     if (!r.lyrics.empty()) j["lyrics"] = r.lyrics;        // MG-1613: written only when set
     if (r.coordinatedKickBass) j["kickBass"] = true;      // MG-3496: written only when on
@@ -801,6 +802,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
     r.boundaryMelody = j["boundaryMelody"].asBool(false);    // MG-1530
     r.drumsFollowBass = j["drumsFollowBass"].asBool(false);  // MG-2073
+    r.drumsFollowParts = j["drumsFollowParts"].asBool(false);
     r.compoundBeats = j["compoundBeats"].asBool(false);      // MG-1645
     r.lyrics = j["lyrics"].asString();                       // MG-1613 (absent: no lyric)
     r.coordinatedKickBass = j["kickBass"].asBool(false);      // MG-3496
@@ -1266,7 +1268,9 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     }
     // MG-669 (R6-008): opt-in near-literal screen report (the GUI export sets it).
     if (opt.originalityScreen) {
-        auto screen = analysis::originalityScreenJson(c, opt.screenSources);
+        analysis::ScreenOptions screenOptions;
+        screenOptions.baseline = true;  // MG-3806
+        auto screen = analysis::originalityScreenJson(c, opt.screenSources, analysis::kScreenDefaultThreshold, false, screenOptions);
         if (!screen) { cleanup(); return failed(screen.error()); }
         MG_TRY(writeText("originality_screen.json", screen.value().dump(1) + "\n"));
     }

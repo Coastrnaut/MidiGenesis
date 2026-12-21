@@ -335,6 +335,12 @@ schema	mcp:melody.constrained:in/key/scale	data-only	mcp-args	-
 schema	mcp:melody.constrained:in/key/tonic	data-only	mcp-args	-
 schema	mcp:melody.counterpoint:in/key/scale	data-only	mcp-args	-
 schema	mcp:melody.counterpoint:in/key/tonic	data-only	mcp-args	-
+schema	mcp:melody.harmonize:in/base_revision	data-only	mcp-args	-
+schema	mcp:melody.harmonize:in/candidate_id	data-only	mcp-args	-
+schema	mcp:melody.harmonize:in/melody	data-only	mcp-args	-
+schema	mcp:melody.harmonize:in/name	data-only	mcp-args	-
+schema	mcp:melody.harmonize:in/project_id	data-only	mcp-args	-
+schema	mcp:melody.harmonize:in/session_id	data-only	mcp-args	-
 schema	mcp:melody.motif:in/chords/*	data-only	mcp-args	-
 schema	mcp:melody.motif:in/key/scale	data-only	mcp-args	-
 schema	mcp:melody.motif:in/key/tonic	data-only	mcp-args	-
@@ -899,6 +905,14 @@ tool-result	mcp:melody.counterpoint:out/rejected/*/rule	data-only	mcp-results	-
 tool-result	mcp:melody.counterpoint:out/rules/hard/*/rule	data-only	mcp-results	-
 tool-result	mcp:melody.counterpoint:out/rules/soft/*/rule	data-only	mcp-results	-
 tool-result	mcp:melody.counterpoint:out/violations/*/rule	data-only	mcp-results	-
+tool-result	mcp:melody.harmonize:out/base_revision	data-only	mcp-results	-
+tool-result	mcp:melody.harmonize:out/candidate_id	data-only	mcp-results	-
+tool-result	mcp:melody.harmonize:out/note	data-only	mcp-results	-
+tool-result	mcp:melody.harmonize:out/old_players/*	data-only	mcp-results	-
+tool-result	mcp:melody.harmonize:out/progression/*	data-only	mcp-results	-
+tool-result	mcp:melody.harmonize:out/project_id	data-only	mcp-results	-
+tool-result	mcp:melody.harmonize:out/revision	data-only	mcp-results	-
+tool-result	mcp:melody.harmonize:out/track	data-only	mcp-results	-
 tool-result	mcp:melody.motif:out/motif/pitch_names/*	data-only	mcp-results	-
 tool-result	mcp:melody.motif:out/motif/rhythm/*	data-only	mcp-results	-
 tool-result	mcp:melody.motif:out/provenance/tool	data-only	mcp-results	-
