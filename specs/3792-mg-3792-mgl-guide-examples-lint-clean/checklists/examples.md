@@ -35,6 +35,11 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion sat
 - [x] CHK013 - Are failure reports required to name document and block? [Clarity, Spec §FR-002]
 - [x] CHK014 - Is the boundary to lab notes (not guides) stated? [Scope, Spec §Assumptions]
 
+## Appended 2026-12-20 (second checklist run)
+
+- [x] CHK015 - Is a time bound for the whole check stated? [Non-Functional, Spec §SC-004]
+- [x] CHK016 - Is the relation to MG-1258's guide-example check (same extraction, different property) documented? [Dependency, Spec §Context]
+
 ## Notes
 
 - Reviewed against spec.md and plan.md on 2026-12-20; every item met, no spec change needed.
