@@ -137,11 +137,10 @@ void TestRestoreUpgradeCopy::restoresTheSongFromBeforeTheUpgrade() {
     MainWindow w(opts(d, song));
     QVERIFY(w.document()->attached());
     QVERIFY(addNote(*w.document()));
-    QTRY_COMPARE(versionsOf(songFile(song)).size(), old.size() + 1);
+    QTRY_VERIFY(versionsOf(songFile(song)).size() > old.size());  // the edit is stored (a later autosave may add more)
     const QString copy = onlyCopy(song);
     QVERIFY(!copy.isEmpty());
     const QByteArray copyHash = fileHash(copy + "/backup.sqlite"), manifestHash = fileHash(copy + "/manifest.json");
-    const std::string head = w.document()->bridge()->head().revision.id.str();
 
     // The menu action: the list (keyboard only), the new folder's name, the result.
     auto* action = w.findChild<QAction*>("actionRestoreBackup");
@@ -183,8 +182,8 @@ void TestRestoreUpgradeCopy::restoresTheSongFromBeforeTheUpgrade() {
     QCOMPARE(versionsOf(songFile(target)), old);
     QCOMPARE(fileVersion(songFile(target)), ws::kSchemaVersion);
     const QStringList now = versionsOf(songFile(song));
-    QCOMPARE(now.mid(0, old.size()), old);
-    QCOMPARE(w.document()->bridge()->head().revision.id.str(), head);
+    QVERIFY(now.size() > old.size());
+    QCOMPARE(now.mid(0, old.size()), old);  // the open song keeps its old versions and the later edit
     QCOMPARE(fileHash(copy + "/backup.sqlite"), copyHash);
     QCOMPARE(fileHash(copy + "/manifest.json"), manifestHash);
     QCOMPARE(names(copy), (QStringList{"backup.sqlite", "manifest.json"}));

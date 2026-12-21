@@ -2409,6 +2409,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QInputDialog:Restore backup",
+      "kind": "source-scan",
+      "class": "QInputDialog",
+      "title": "Restore backup",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::chooseUpgradeCopy"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QInputDialog:Restore version",
       "kind": "source-scan",
       "class": "QInputDialog",
@@ -7097,6 +7111,7 @@
       "dialog:QInputDialog:Add a drum row",
       "dialog:QInputDialog:Generate with extension",
       "dialog:QInputDialog:Promote candidate",
+      "dialog:QInputDialog:Restore backup",
       "dialog:QInputDialog:Restore version",
       "dialog:QInputDialog:Set velocity",
       "dialog:QInputDialog:Switch branch",
@@ -7128,6 +7143,6 @@
     "actions": 89,
     "docks": 16,
     "controls": 255,
-    "dialogs": 68
+    "dialogs": 69
   }
 }

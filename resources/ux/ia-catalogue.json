@@ -6820,6 +6820,34 @@
    "reachable_today": true
   },
   {
+   "id": "dialog:QInputDialog:Restore backup",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Restore backup (choose the copy)",
+   "purpose": "Pick a copy made before a file upgrade, or choose a backup folder (MG-1394).",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Restore Backup as New Workspace...",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, R",
+   "help": "Shown only when the song has copies from before a file upgrade; the first row chooses a backup folder.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "dialog:QInputDialog:Restore version",
    "kind": "dialog",
    "shells": [
