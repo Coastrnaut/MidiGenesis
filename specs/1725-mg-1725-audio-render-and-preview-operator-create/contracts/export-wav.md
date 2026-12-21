@@ -21,4 +21,4 @@ Writes `song.wav` (16 bit, stereo, 44,100 Hz) and `song.wav.manifest.json`.
 {"instrument_set": "midigenesis-osc-v1", "sample_rate": 44100, "seconds": 12.5, "peak_dbfs": -3.1, "clipped_samples": 0}
 ```
 
-A silent song has `peak_dbfs` null. The other formats' results and manifests do not have `render`.
+A silent song has no `peak_dbfs`. The other formats' results and manifests do not have `render`.

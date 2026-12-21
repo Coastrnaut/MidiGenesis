@@ -299,7 +299,7 @@ Result<Json> cmdExport(Invocation& inv) {
             render["instrument_set"] = level.instrumentSet;
             render["sample_rate"] = sound->sampleRate;
             render["seconds"] = sound->seconds();
-            render["peak_dbfs"] = silent ? Json(nullptr) : Json(level.peakDbfs);
+            if (!silent) render["peak_dbfs"] = level.peakDbfs;
             render["clipped_samples"] = static_cast<std::uint64_t>(level.clippedSamples);
             ext = ".wav";
         } else {
@@ -1269,9 +1269,9 @@ CatalogInfo exportCatalog() {
             "requested": {"type": "boolean"}, "marked": {"type": "boolean"},
             "text": {"type": "string", "description": "the mark text (present only when a mark was written)"},
             "reason": {"type": "string", "enum": ["no_model_written_version"], "description": "why no mark was written (present only when none was)"}}},
-        "render": {"type": "object", "description": "wav only: how the sound file was made", "required": ["instrument_set", "sample_rate", "seconds", "peak_dbfs", "clipped_samples"],
+        "render": {"type": "object", "description": "wav only: how the sound file was made", "required": ["instrument_set", "sample_rate", "seconds", "clipped_samples"],
             "properties": {"instrument_set": {"type": "string"}, "sample_rate": {"type": "integer"}, "seconds": {"type": "number"},
-            "peak_dbfs": {"type": ["number", "null"], "description": "null when the song is silent"}, "clipped_samples": {"type": "integer", "minimum": 0}}},
+            "peak_dbfs": {"type": "number", "description": "left out when the song is silent"}, "clipped_samples": {"type": "integer", "minimum": 0}}},
         "licence": {"type": "string", "description": "the licence written (present only with --licence)"},
         "notices": {"type": "array", "description": "mid and production: what a MIDI file cannot carry", "items": {"type": "object", "required": ["code", "text"],
             "properties": {"code": {"type": "string", "enum": ["midi_no_timbre", "polymeter"]}, "text": {"type": "string"}}}}}})js",
