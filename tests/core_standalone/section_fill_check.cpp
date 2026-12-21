@@ -76,10 +76,10 @@ int fillOnlyThatBar() {
     // The same request gives the same fill; commit is exactly the preview; another song is refused.
     CHECK(json(previewSectionFill(base, r)->result) == json(p->result));
     Composition c = base;
-    CHECK(commitSectionFill(c, *p).ok());
+    CHECK(commitSectionFill(c, p.value()).ok());
     CHECK(json(c) == json(p->result));
     const std::string kept = json(c);
-    const Status stale = commitSectionFill(c, *p);
+    const Status stale = commitSectionFill(c, p.value());
     CHECK(!stale.ok() && stale.error().code == "fill.stale_preview" && json(c) == kept);
     // The same fill again changes nothing: refused.
     CHECK(codeOf(c, r) == "fill.unchanged");
