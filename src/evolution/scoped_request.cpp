@@ -113,4 +113,19 @@ Result<ScopedRequest> buildScopedRequest(const ScopedBrief& b, ScopedMode mode) 
     return r;
 }
 
+Status checkScopedBeforeSend(const ScopedRequest& r, std::string_view registeredTemplateSha256, const ScopedRequest* storedS) {
+    if (sha256Hex(r.templateBytes) != r.requestTemplateSha256)
+        return Status::fail("template_mismatch", "the request's template bytes do not match its request_template_sha256");
+    if (registeredTemplateSha256.empty() || r.requestTemplateSha256 != registeredTemplateSha256)
+        return Status::fail("template_mismatch", "request_template_sha256 " + r.requestTemplateSha256 + " is not the registered template " +
+                                                     std::string(registeredTemplateSha256));
+    if (r.mode == ScopedMode::S) return okStatus();
+    if (!storedS || storedS->mode != ScopedMode::S) return Status::fail("request_differs", "no stored S request of this brief to pair with");
+    if (r.mode == ScopedMode::S_nolock && (r.firstRequestBytes != storedS->firstRequestBytes || sha256Hex(r.firstRequestBytes) != storedS->firstRequestSha256))
+        return Status::fail("request_differs", "the S_nolock first request is not the stored S bytes");
+    if (r.mode == ScopedMode::W && (sha256Hex(r.firstRequestBytes) != r.firstRequestSha256 || r.firstRequestSha256 != storedS->scopeStrippedRequestSha256))
+        return Status::fail("request_differs", "the W first request is not the stored S request without its scope");
+    return okStatus();
+}
+
 }  // namespace mg::bench
