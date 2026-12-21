@@ -74,11 +74,13 @@ two key changes in one bar. The message names what is in conflict and offers one
 - **FR-001**: After `BAR`, `BARS` and `BARS a..`, completion MUST offer the bar numbers that exist there: in a section block and in a
   track's block for one section the bars of that section; in a patch its own bars; in a harmony block its bars; elsewhere the bars of
   the song.
-- **FR-002**: Bar numbers MUST be in number order. The end of a range MUST NOT be before its start.
+- **FR-002**: Bar numbers MUST be in number order. The end of a range MUST NOT be before its start. A bar that already has the
+  same kind of item in that block (a level in a section, a MODULATE in a harmony, a TEMPO or a METER) MUST NOT be offered, and
+  the end of a range MUST stop before the next such bar.
 - **FR-003**: Where a duration belongs (`REST`, `RHYTHM`, `PICKUP`, `LENGTH`), completion MUST offer durations that are whole ticks at
   the plan's resolution; for a pickup only those shorter than the first bar and not a tuplet.
-- **FR-004**: At a role, the roles that other tracks of the plan have MUST come first, then all others. At a track reference the
-  declared tracks MUST be offered.
+- **FR-004**: At a role, the roles that other tracks of the plan have MUST come first, then all others, each group in
+  alphabetical order. At a track reference the declared tracks MUST be offered. Durations MUST be offered from long to short.
 - **FR-005**: Every offered bar number and duration MUST be accepted by validation at that place.
 - **FR-006**: The conflicts "item twice in a block", "one section changed twice in a track", "phrase named like a theme" and "two key
   changes in one bar" MUST have a repair, as the three known conflicts have.
@@ -105,4 +107,4 @@ two key changes in one bar. The message names what is in conflict and offers one
 
 - The older parts AC-1, AC-4, AC-6 and AC-8 of this backlog entry belong to MG-3775 and MG-3776.
 - The editor window needs no new control: Ctrl+Space and the Complete button show the new values, Fix applies the new repairs.
-- Offline; no provider is contacted.
+- Offline; no provider is contacted. Completion and validation never change the plan; only Fix or choosing a value does.
