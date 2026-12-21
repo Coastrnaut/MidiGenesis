@@ -2315,7 +2315,8 @@
           ]
         }
       ],
-      "reason": "the CLI adds a key to the key ring (vault plus ledger); the GUI provider panel saves one API key"
+      "reason": "the CLI adds a key to the key ring (vault plus ledger); the GUI provider panel saves one API key",
+      "audit_reason": "MG-1860: the audit counts `studio provider select`, which does this action's user task (choosing the AI provider); the parity map records the key entry the action opens, which reaches different code"
     },
     "action:actionExportArchive": {
       "kind": "exempt",
@@ -2332,7 +2333,8 @@
           ]
         }
       ],
-      "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart"
+      "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart",
+      "audit_reason": "MG-1860: the audit counts the headless `studio export` command, which does the same user task (writing the song as files); the studio's export window reaches its own export code, so the parity map keeps it divergent"
     },
     "action:actionExportBundle": {
       "kind": "seam",
@@ -2353,7 +2355,8 @@
           ]
         }
       ],
-      "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format"
+      "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format",
+      "audit_reason": "MG-1860: the audit counts the headless `studio export` command, which does the same user task (writing the song as files); the studio's export window reaches its own export code, so the parity map keeps it divergent"
     },
     "action:actionExtensions": {
       "kind": "exempt",
@@ -2652,8 +2655,7 @@
     },
     "dialog:ConsentDialog": {
       "kind": "seam",
-      "command": "consent record",
-      "audit_reason": "the audit counts the remote-provider consent of R6-063 (cloud and local hosts), which the CLI cannot record (studio.provider.unavailable_in_cli); the CLI records mock and replay song grants through the same store and entry points"
+      "command": "consent record"
     },
     "dialog:ExportAssistantDialog": {
       "kind": "divergent",
@@ -2666,7 +2668,8 @@
           ]
         }
       ],
-      "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart"
+      "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart",
+      "audit_reason": "MG-1860: the audit counts the headless `studio export` command, which does the same user task (writing the song as files); the studio's export window reaches its own export code, so the parity map keeps it divergent"
     },
     "dialog:ExtensionsDialog": {
       "kind": "exempt",
@@ -2711,7 +2714,8 @@
           ]
         }
       ],
-      "reason": "the CLI sends one request through the workspace budget ledger (reserve, send, settle); the GUI sends through the planner and role dispatch paths; the only shared point is the provider interface"
+      "reason": "the CLI sends one request through the workspace budget ledger (reserve, send, settle); the GUI sends through the planner and role dispatch paths; the only shared point is the provider interface",
+      "audit_reason": "MG-1860: the audit counts `studio provider send`, which shows and sends the same outbound request headless; the studio's inspector window reaches its own send code, so the parity map keeps it divergent"
     },
     "dialog:ProviderHandoffDialog": {
       "kind": "divergent",
@@ -2724,7 +2728,8 @@
           ]
         }
       ],
-      "reason": "the handoff dialog moves a task to another provider through orch::applyHandoff; the CLI never switches providers and sends one request"
+      "reason": "the handoff dialog moves a task to another provider through orch::applyHandoff; the CLI never switches providers and sends one request",
+      "audit_reason": "MG-1860: the audit counts `studio provider select`, which does this window's user task (choosing the provider to hand off to); the parity map records the send code the window reaches"
     },
     "dialog:QDialog": {
       "kind": "seam",
@@ -2749,7 +2754,8 @@
           ]
         }
       ],
-      "reason": "the evaluation panel writes its own JSON/CSV table; the CLI analyze command reports the registry metrics"
+      "reason": "the evaluation panel writes its own JSON/CSV table; the CLI analyze command reports the registry metrics",
+      "audit_reason": "MG-1860: the audit counts `studio analyze`, which writes the same evaluation headless; the studio's save window reaches its own export code, so the parity map keeps it divergent"
     },
     "dialog:QFileDialog:Export MIDI file": {
       "kind": "seam",
@@ -2766,7 +2772,8 @@
           ]
         }
       ],
-      "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart"
+      "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart",
+      "audit_reason": "MG-1860: the audit counts the headless `studio export` command, which does the same user task (writing the song as files); the studio's export window reaches its own export code, so the parity map keeps it divergent"
     },
     "dialog:QFileDialog:Export portable archive": {
       "kind": "exempt",
@@ -2783,7 +2790,8 @@
           ]
         }
       ],
-      "reason": "the generator browser exports a generator preview, not the song"
+      "reason": "the generator browser exports a generator preview, not the song",
+      "audit_reason": "MG-1860: the audit counts the headless `studio export` command, which does the same user task (writing the song as files); the studio's export window reaches its own export code, so the parity map keeps it divergent"
     },
     "dialog:QFileDialog:Export production MIDI into": {
       "kind": "divergent",
@@ -2796,7 +2804,8 @@
           ]
         }
       ],
-      "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format"
+      "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format",
+      "audit_reason": "MG-1860: the audit counts the headless `studio export` command, which does the same user task (writing the song as files); the studio's export window reaches its own export code, so the parity map keeps it divergent"
     },
     "dialog:QFileDialog:Export production bundle into": {
       "kind": "seam",
@@ -2804,7 +2813,8 @@
     },
     "dialog:QFileDialog:Export song": {
       "kind": "exempt",
-      "class": "storage"
+      "class": "storage",
+      "audit_reason": "MG-1860: the audit counts `studio export`, which writes the song as files headless; the parity map files this save window under storage, because headless commands write to an --out folder instead of asking for one"
     },
     "dialog:QFileDialog:FluidSynth library": {
       "kind": "exempt",
@@ -2833,7 +2843,8 @@
           ]
         }
       ],
-      "reason": "the CLI adds a key to the key ring (vault plus ledger); the GUI provider panel saves one API key"
+      "reason": "the CLI adds a key to the key ring (vault plus ledger); the GUI provider panel saves one API key",
+      "audit_reason": "MG-1860: the audit counts `studio keys import`, which loads a key file headless; the parity map records `keys add`, the entry point the studio's window reaches"
     },
     "dialog:QFileDialog:New song workspace folder": {
       "kind": "exempt",
@@ -2923,8 +2934,7 @@
     },
     "dialog:QMessageBox:Consent needed": {
       "kind": "seam",
-      "command": "consent record",
-      "audit_reason": "the audit counts the remote-provider consent of R6-063 (cloud and local hosts), which the CLI cannot record (studio.provider.unavailable_in_cli); the CLI records mock and replay song grants through the same store and entry points"
+      "command": "consent record"
     },
     "dialog:QMessageBox:Delete composition": {
       "kind": "exempt",
@@ -2999,7 +3009,8 @@
           ]
         }
       ],
-      "reason": "the GUI resends a revision request after the person confirms (orch::beginRevisionDispatch); the CLI never resends"
+      "reason": "the GUI resends a revision request after the person confirms (orch::beginRevisionDispatch); the CLI never resends",
+      "audit_reason": "MG-1860: the audit counts `studio provider send`, which sends a request again only on an explicit call; the studio's message box reaches its own send code, so the parity map keeps it divergent"
     },
     "dialog:QMessageBox:Start a new composer session": {
       "kind": "exempt",

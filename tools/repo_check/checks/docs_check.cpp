@@ -3,8 +3,8 @@
 //
 // Driven by the built product tools, so it can be rerun after every merge:
 //   mg_repo_check docs-check --midigenesis EXE [--mcp EXE] [--metric-tool EXE [--program NAME]] [--ws EXE] [--root DIR]
-//                            [--only examples,counts,generated,models,links] [--self-test]
-//                            [--work DIR --round N]
+//                            [--only examples,counts,generated,models,links,hosts] [--self-test]
+//                            [--host windows|linux|macos] [--scope commands] [--work DIR --round N]
 // Sections
 //   examples   every fenced block tagged `mg-verify` is run command by command in a fresh scratch directory
 //              (a copy of examples/ available as `examples/`); `$ ` lines are
@@ -17,6 +17,13 @@
 //   models     removed neural-model names (term list tools/repo_check/data/removed-model-terms.txt) only on lines
 //              that state removal.
 //   links      relative links and anchors resolve (external links are never fetched).
+//   hosts      MG-1856: in README.md and the quickstart, engines, ai-composer and professional guides, every fenced block
+//              with a product-tool command line is a run example (`mg-verify` with `host=` naming windows, linux or
+//              macos; HOST otherwise) or a usage synopsis (`mg-usage`, no `$ ` lines; USAGE otherwise); any other such
+//              block is UNVERIFIED. A run example naming --endpoint, --key-file, an http(s) address or a --provider other
+//              than offline, mock... or replay... is NETWORK and is not run (every page).
+// --host NAME skips run examples whose host list leaves NAME out (counted as blocks for other hosts); --scope commands
+// limits every section to the five pages above (test docs.documented_commands_run).
 // The former `samples` section retired with docs/samples (owner decision 97, phase 2 wave 1): the sample MIDI files
 // left the documentation; examples/ keeps the product's example inputs, and generation determinism stays covered by
 // the golden and determinism tests.
@@ -48,7 +55,12 @@ namespace {
 using std::string;
 using std::vector;
 
-const vector<string> kSections = {"examples", "counts", "generated", "models", "links"};
+const vector<string> kSections = {"examples", "counts", "generated", "models", "links", "hosts"};
+// MG-1856: the pages whose product-tool commands must carry a host tag, and the hosts and tools.
+const vector<string> kCommandPages = {"README.md", "docs/guides/quickstart.md", "docs/guides/engines.md",
+                                      "docs/guides/ai-composer.md", "docs/guides/professional.md"};
+const vector<string> kHosts = {"windows", "linux", "macos"};
+const vector<string> kProductTools = {"midigenesis", "midigenesis_ws", "midigenesis_mcp"};
 const vector<string> kCountKinds = {"strategies", "presets", "metrics", "mgl-constructs", "mcp-tools"};
 // RP-186 (owner 2026-12-05): docs/cli and docs/architecture hold public pages now.
 const vector<string> kDocDirs = {"docs/guides",  "docs/mgl",     "docs/mcp",     "docs/cli",
@@ -134,7 +146,78 @@ vector<std::pair<int, string>> linesWithoutFences(const string& text) {
 struct VBlock {
     int line = 0;
     vector<std::pair<int, string>> lines;
+    vector<string> info;  // the fence's info words (language, mg-verify, mg-usage, host=...)
 };
+
+// Every fenced block with its info words (MG-1856 hosts section).
+vector<VBlock> fencedBlocks(const string& text) {
+    vector<VBlock> out;
+    std::optional<VBlock> cur;
+    std::optional<string> open;
+    int n = 0;
+    for (const auto& line : docjobs::splitNl(text)) {
+        ++n;
+        const auto m = fence(line);
+        if (!open) {
+            if (m) {
+                open = string(m->mark.size(), m->mark[0]);
+                cur = VBlock{n, {}, py::split(m->rest)};
+            }
+            continue;
+        }
+        if (m && startsWith(m->mark, *open) && py::strip(m->rest).empty()) {
+            out.push_back(*cur);
+            open.reset();
+            cur.reset();
+            continue;
+        }
+        cur->lines.emplace_back(n, line);
+    }
+    return out;
+}
+
+bool hasWord(const vector<string>& words, const string& w) { return std::find(words.begin(), words.end(), w) != words.end(); }
+
+// The host names of `host=a,b`; nullopt when the block has no host word.
+std::optional<vector<string>> hostList(const vector<string>& info) {
+    for (const auto& w : info)
+        if (startsWith(w, "host=")) {
+            vector<string> hosts;
+            std::size_t start = 5;
+            for (std::size_t i = 5; i <= w.size(); ++i)
+                if (i == w.size() || w[i] == ',') {
+                    hosts.push_back(w.substr(start, i - start));
+                    start = i + 1;
+                }
+            return hosts;
+        }
+    return std::nullopt;
+}
+
+// A product-tool command line: its first word (after an optional `$ `) is a product console tool.
+bool isProductLine(const string& line, bool* prompted = nullptr) {
+    string s = lstrip(line);
+    const bool dollar = startsWith(s, "$ ");
+    if (dollar) s = s.substr(2);
+    const auto w = py::split(s);
+    const bool product = !w.empty() && hasWord(kProductTools, w[0]);
+    if (prompted) *prompted = dollar;
+    return product;
+}
+
+// A word of a command that reaches the network (MG-1856 NETWORK); empty when the command stays offline.
+string networkWord(const vector<string>& argv) {
+    for (std::size_t i = 1; i < argv.size(); ++i) {
+        const string& a = argv[i];
+        if (a == "--endpoint" || startsWith(a, "--endpoint=") || a == "--key-file" || startsWith(a, "--key-file=")) return a;
+        if (a.find("http://") != string::npos || a.find("https://") != string::npos) return a;
+        if (a == "--provider" || startsWith(a, "--provider=")) {
+            const string v = a == "--provider" ? (i + 1 < argv.size() ? argv[i + 1] : string()) : a.substr(11);
+            if (v != "offline" && !startsWith(v, "mock") && !startsWith(v, "replay")) return a + " " + v;
+        }
+    }
+    return {};
+}
 
 vector<VBlock> verifyBlocks(const string& text) {
     vector<VBlock> out;
@@ -148,7 +231,7 @@ vector<VBlock> verifyBlocks(const string& text) {
             if (m) {
                 open = string(m->mark.size(), m->mark[0]);
                 const auto info = py::split(m->rest);
-                if (std::find(info.begin(), info.end(), "mg-verify") != info.end()) cur = VBlock{n, {}};
+                if (std::find(info.begin(), info.end(), "mg-verify") != info.end()) cur = VBlock{n, {}, info};
                 else cur.reset();
             }
             continue;
@@ -347,7 +430,9 @@ public:
           termsFallback_(std::move(termsFallback)) {}
 
     vector<string> defects;
-    std::map<string, int> stats = {{"blocks", 0}, {"commands", 0}, {"counts", 0}, {"generated", 0}, {"links", 0}};
+    std::map<string, int> stats = {{"blocks", 0}, {"commands", 0}, {"counts", 0}, {"generated", 0}, {"links", 0}, {"other_hosts", 0}};
+    std::optional<string> host;  // MG-1856 --host: run examples for other hosts are skipped
+    bool scopeCommands = false;  // MG-1856 --scope commands: only kCommandPages
 
     void run(const string& section) {
         if (section == "examples") checkExamples();
@@ -355,9 +440,14 @@ public:
         else if (section == "generated") checkGenerated();
         else if (section == "models") checkModels();
         else if (section == "links") checkLinks();
+        else if (section == "hosts") checkHosts();
     }
 
     string summary() const {
+        if (scopeCommands)
+            return "documented commands: " + std::to_string(stats.at("blocks")) + " blocks/" + std::to_string(stats.at("commands")) +
+                   " commands run on " + host.value_or("every host") + ", " + std::to_string(stats.at("other_hosts")) +
+                   " blocks for other hosts; " + std::to_string(defects.size()) + " defects";
         return "docs check: " + std::to_string(stats.at("blocks")) + " blocks/" + std::to_string(stats.at("commands")) +
                " commands verified, " + std::to_string(stats.at("counts")) + " count markers, " +
                std::to_string(stats.at("generated")) + " generated pages, " + std::to_string(stats.at("links")) + " links; " + std::to_string(defects.size()) + " defects";
@@ -372,13 +462,13 @@ private:
         if (!docs_) {
             vector<fs::path> files;
             std::error_code ec;
-            for (const auto& d : kDocDirs) {
+            for (const auto& d : scopeCommands ? vector<string>{} : kDocDirs) {
                 const fs::path base = root_ / pathFromUtf8(d);
                 if (!fs::is_directory(base, ec)) continue;
                 for (fs::recursive_directory_iterator it(base, ec), end; !ec && it != end; it.increment(ec))
                     if (it->is_regular_file(ec) && lower(pySuffix(utf8(it->path().filename()))) == ".md") files.push_back(it->path());
             }
-            for (const auto& f : kDocFiles)
+            for (const auto& f : scopeCommands ? kCommandPages : kDocFiles)
                 if (fs::is_regular_file(root_ / pathFromUtf8(f), ec)) files.push_back(root_ / pathFromUtf8(f));
             for (auto& f : files) f = f.lexically_normal();
             std::sort(files.begin(), files.end(), pathLess);
@@ -402,12 +492,27 @@ private:
             const string r = rel(doc);
             for (const auto& block : verifyBlocks(read(doc))) {
                 ++blockNo;
+                if (const auto hosts = hostList(block.info); host && hosts && !hasWord(*hosts, *host)) {
+                    ++stats["other_hosts"];
+                    continue;
+                }
                 ++stats["blocks"];
                 const auto steps = parseSteps(block);
                 if (steps.empty()) {
                     defect("DRIFT", r, block.line, "mg-verify block has no `$ ` command");
                     continue;
                 }
+                bool online = false;
+                for (const auto& st : steps) {
+                    try {
+                        if (const string w = networkWord(docjobs::shlexSplit(st.cmd)); !w.empty()) {
+                            defect("NETWORK", r, st.line, "a documented command must run offline (" + w + "): " + head(st.cmd, 60));
+                            online = true;
+                        }
+                    } catch (const std::exception&) {
+                    }
+                }
+                if (online) continue;  // never run a command that would reach the network
                 const string bid = ns_ + "ex" + std::to_string(blockNo);
                 fs::path scratch;
                 if (jobs_.enabled()) {
@@ -485,6 +590,41 @@ private:
             ++i;
         }
         return ok;
+    }
+
+    // ---------- hosts (MG-1856)
+    void checkHosts() {
+        for (const auto& doc : docs()) {
+            const string r = rel(doc);
+            if (!hasWord(kCommandPages, r)) continue;
+            for (const auto& block : fencedBlocks(read(doc))) {
+                int productLine = 0, promptLine = 0;
+                for (const auto& [n, line] : block.lines) {
+                    bool prompted = false;
+                    if (isProductLine(line, &prompted) && !productLine) productLine = n;
+                    if (startsWith(lstrip(line), "$ ") && !promptLine) promptLine = n;
+                    (void)prompted;
+                }
+                const bool verify = hasWord(block.info, "mg-verify"), usage = hasWord(block.info, "mg-usage");
+                if (usage) {
+                    if (promptLine) defect("USAGE", r, promptLine, "a usage synopsis (mg-usage) holds no `$ ` command; make it a run example");
+                    continue;
+                }
+                if (verify) {
+                    const auto hosts = hostList(block.info);
+                    if (!hosts) {
+                        defect("HOST", r, block.line, "run example has no host tag (host=windows,linux,macos or a subset)");
+                        continue;
+                    }
+                    for (const auto& h : *hosts)
+                        if (!hasWord(kHosts, h)) defect("HOST", r, block.line, "unknown host '" + h + "' (windows, linux or macos)");
+                    continue;
+                }
+                if (productLine)
+                    defect("UNVERIFIED", r, productLine,
+                           "product-tool command outside a run example (mg-verify host=...) or usage synopsis (mg-usage)");
+            }
+        }
     }
 
     // ---------- counts
@@ -764,7 +904,7 @@ private:
 
 struct Options {
     Tools tools;
-    std::optional<string> program, only, root;
+    std::optional<string> program, only, root, host, scope;
     docjobs::Jobs jobs;
     string usageError;
 };
@@ -785,6 +925,8 @@ Options parse(const Context& ctx) {
         else if (a == "--ws") value(o.tools.ws);
         else if (a == "--program") value(o.program);
         else if (a == "--only") value(o.only);
+        else if (a == "--host") value(o.host);
+        else if (a == "--scope") value(o.scope);
         else o.usageError = "unrecognized arguments: " + a;
     }
     return o;
@@ -847,7 +989,17 @@ int run(const Context& ctx) {
         std::cout << "docs check: unknown section(s) " << docjobs::join(bad, ", ") << "; known: " << docjobs::join(kSections, ", ") << "\n";
         return kExitError;
     }
+    if (o.host && !hasWord(kHosts, *o.host)) {
+        std::cout << "docs check: --host must be windows, linux or macos\n";
+        return kExitError;
+    }
+    if (o.scope && *o.scope != "commands") {
+        std::cout << "docs check: --scope must be commands\n";
+        return kExitError;
+    }
     Checker c(ctx.root, o.tools, o.program, o.jobs, "", termsFallback(ctx));
+    c.host = o.host;
+    c.scopeCommands = o.scope.has_value();
     for (const auto& s : only) c.run(s);
     if (o.jobs.missingDriver()) return needDriver();
     if (o.jobs.pending()) return o.jobs.flush();
@@ -863,7 +1015,7 @@ int run(const Context& ctx) {
 
 const char* const kCleanReadme =
     "# Clean\n\nSee [guide](docs/guides/g.md#second-heading) and [top](#clean) and [web](https://example.invalid/x).\n\n"
-    "```console mg-verify\n"
+    "```console mg-verify host=windows,linux,macos\n"
     "$ midigenesis generate --preset ambient --form a:4 --seed 5 --out a.mid\n"
     "wrote a.mid bars=4 ...\n"
     "$ midigenesis validate a.mid\n"
@@ -959,6 +1111,13 @@ void selfTest(Cases& c, const Context& ctx) {
         {"MODEL", "models", [term](const fs::path& r) { appendFile(r, "docs/guides/g.md", "Use the " + term + " engine for melodies.\n"); }},
         {"LINK", "links", [](const fs::path& r) { appendFile(r, "docs/guides/g.md", "[gone](nowhere.md)\n"); }},
         {"ANCHOR", "links", [](const fs::path& r) { editFile(r, "README.md", "#second-heading", "#third-heading"); }},
+        // MG-1856
+        {"HOST", "hosts", [](const fs::path& r) { editFile(r, "README.md", " host=windows,linux,macos", ""); }},
+        {"UNVERIFIED", "hosts", [](const fs::path& r) { appendFile(r, "README.md", "\n```text\nmidigenesis presets\n```\n"); }},
+        {"USAGE", "hosts", [](const fs::path& r) { appendFile(r, "README.md", "\n```text mg-usage\n$ midigenesis presets\n```\n"); }},
+        {"NETWORK", "examples", [](const fs::path& r) {
+             editFile(r, "README.md", "$ midigenesis validate a.mid\n", "$ midigenesis validate a.mid --endpoint http://127.0.0.1:1234\n");
+         }},
     };
     const fs::path fallback = ctx.root;
     auto evaluate = [&](const fs::path& root, const string& onlyList, const string& ns) {
@@ -973,7 +1132,7 @@ void selfTest(Cases& c, const Context& ctx) {
     };
     vector<string> failures;
     int detected = 0;
-    const Checker cleanRun = evaluate(clean, "examples,counts,generated,models,links", "clean-");
+    const Checker cleanRun = evaluate(clean, "examples,counts,generated,models,links,hosts", "clean-");
     vector<std::pair<const SelfCase*, Checker>> runs;
     for (std::size_t i = 0; i < cases.size(); ++i) {
         const fs::path root = self / ("case" + std::to_string(i));

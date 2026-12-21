@@ -753,6 +753,13 @@
       "reason": "MG-2112 backlog.cap_0497 ac01 (MODE=locked) and ac03 (MODE=bend) driver on midigenesis midi-export. Every check (exit codes, the refusal code and message, no file written, the bend back to centre read back through the product import) is a ps_check of tests/cmake/production_song.cmake, which stops at once with message(FATAL_ERROR) on the first failure, and an unknown MODE is a FATAL_ERROR too; the OK line is the script's last line, printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "mg-1860-studio-action-audit-relabel",
+      "programs": [
+        "cap_0342_ac01.cmake"
+      ],
+      "reason": "MG-1860 backlog.cap_0342.ac01 driver on mg_repo_check studio-action-audit. It checks the real audit's exit code and summary and the committed audit's rows, then the planted scratch copy's exit code and both defect lines; every failed check stops at once with message(FATAL_ERROR), and the OK line is the script's last line, printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "batch-1220-export-album-drivers",
       "programs": [
         "export_studio_production.cmake",

@@ -33,12 +33,31 @@ set(_mg_docs_ws_args)
 if(TARGET midigenesis_ws)
     set(_mg_docs_ws_args --ws $<TARGET_FILE:midigenesis_ws>)
 endif()
+# MG-1856: the host the documented commands run on (run examples name theirs with host=windows,linux,macos).
+if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
+    set(_mg_docs_host windows)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    set(_mg_docs_host macos)
+else()
+    set(_mg_docs_host linux)
+endif()
 _mg_r6_277_jobs_test(NAME docs.check CHECK docs-check TIMEOUT 900
     ARGS --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> --metric-tool $<TARGET_FILE:mg_core_tests>
-         --program metric_tool ${_mg_docs_ws_args}
+         --program metric_tool ${_mg_docs_ws_args} --host ${_mg_docs_host}
     PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*[^0-9] 0 defects")
 # MG-572: midigenesis_ws (mg_workspace_qt) needs the Qt runtime and its SQL driver plugin, as workspace.ws_cli_process.
 set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+# MG-1856 (AC-2): every product-tool command of README.md and the quickstart, engines, ai-composer and professional guides
+# is a run example tagged with its hosts (or a usage synopsis) and runs offline on this host with its documented exit code.
+_mg_r6_277_jobs_test(NAME docs.documented_commands_run CHECK docs-check TIMEOUT 900
+    ARGS --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> ${_mg_docs_ws_args}
+         --host ${_mg_docs_host} --scope commands --only hosts,examples
+    PASS_REGULAR_EXPRESSION "documented commands: [1-9][0-9]* blocks/[0-9]+ commands run on [a-z]+, [0-9]+ blocks for other hosts. 0 defects")
+set_tests_properties(docs.documented_commands_run PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+# MG-3784: the build guide's cmake, ctest and cpack commands name existing presets (of the right kind), targets, scripts
+# and options, and every such block carries a host tag. Read only; the commands are never run.
+mg_add_repo_check(NAME docs.build_guide_commands_exist CHECK build-guide-commands
+    PASS_REGULAR_EXPRESSION "build guide commands: [1-9][0-9]* blocks, [0-9]+ commands, [0-9]+ names checked. 0 defects")
 _mg_r6_277_jobs_test(NAME docs.check_negative CHECK docs-check TIMEOUT 900
     ARGS --midigenesis $<TARGET_FILE:midigenesis> --self-test
     PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")
