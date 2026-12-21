@@ -27,7 +27,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T012 Build, run quickstart.md, the contextual, session, variant and regeneration tests and the governance checks
+- [X] T012 Build, run quickstart.md, the contextual, session, variant and regeneration tests and the governance checks
 
 ## Dependencies
 

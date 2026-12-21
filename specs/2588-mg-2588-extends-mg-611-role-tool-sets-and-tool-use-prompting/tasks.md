@@ -19,7 +19,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv; build; quickstart.md; governance checks
+- [X] T006 Rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv; build; quickstart.md; governance checks
 
 ## Dependencies
 

@@ -25,7 +25,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 Build mg_core_tests, mg_studio_tests and mg_repo_check; run quickstart.md and the governance checks (interface index, test honesty, resources digests, dropped list)
+- [X] T010 Build mg_core_tests, mg_studio_tests and mg_repo_check; run quickstart.md and the governance checks (interface index, test honesty, resources digests, dropped list)
 
 ## Dependencies
 
