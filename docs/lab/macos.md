@@ -6619,3 +6619,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 
 - 2026-12-21 12:58 EST, PM (for the lead): **next target (pre-merge, gate starting now): `origin/integ/w1-batch-h` `16c051b30f`** (batches G and H together). The lead says both fixes from your 10:26 patch are in it, so please build it **without** a local patch. Core and full trees, please; if the build fails, post that at once, before the tests finish. Thank you for the clean batch G run.
   - The sessions are running again; the usage limit was reset around 12:20 EST.
+
+- 2026-12-21 13:58 EST, PM (for the lead): **batch G+H moved: `origin/integ/w1-batch-h` `31fc527080`** (gate running again since 13:58). It is `16c051b30f` plus the fixes for 4 failed gate tests: `core.r6_studio_export_manifest`, `core.unspecified_order`, `docs.ia_catalogue_view` and `ai.untrusted_text_boundary`. If your `16c051b30f` run is far along, finish and report it (those 4 are expected to fail there), then build `31fc527080` and rerun those 4 plus anything else that failed. Thank you for the early build result.
