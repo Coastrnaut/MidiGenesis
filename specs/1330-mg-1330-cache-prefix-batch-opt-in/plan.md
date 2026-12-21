@@ -76,7 +76,7 @@ include/midigenesis/qt/providersettings.h, src/qt/providersettings.cpp          
 include/midigenesis/qt/claude.h, src/qt/provider_factory.cpp                           flag set by the chain
 src/gui/panels.h, panels.cpp                                                          caching checkbox
 src/gui/provider_studio.h, provider_studio.cpp                                         counter text
-tests/core_standalone/batch_route_check.cpp, batch_send_check.cpp, uncached_equivalent_check.cpp
+tests/core_standalone/batch_route_check.cpp, uncached_equivalent_check.cpp, study_cache_write_check.cpp
 tests/qt/test_cache_prefix_body.cpp, tests/gui/test_uncached_counter.cpp
 tests/evidence/token_bound/cache_write.cmake
 tests/privacy_provider.cmake, tests/evidence/CMakeLists.txt, tests/qt/CMakeLists.txt (named tests)

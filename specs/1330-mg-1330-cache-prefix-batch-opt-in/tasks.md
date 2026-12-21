@@ -41,14 +41,14 @@ T001 to T003 were built before this list was written (spec.md, Process record). 
 **Goal**: the person sees and limits the uncached-equivalent. **Independent test**: the AC-2 and AC-3 tests.
 
 - [ ] T013 [US3] Counter and allowance in the cost text of src/gui/provider_studio.cpp and src/gui/provider_studio.h, worded as in the contract (FR-017, FR-019)
-- [ ] T014 [US3] Scenarios 1 to 4 of US3 in tests/gui/test_uncached_counter.cpp against a loopback stand-in; register `backlog.cap_0044.ac02_an_uncached_equivalent_booked_counte` in tests/qt/CMakeLists.txt
-- [ ] T015 [US3] Scenarios 5 and 6 of US3 in tests/core_standalone/uncached_equivalent_check.cpp, with the counter's own arithmetic; register `backlog.cap_0044.ac03_uncached_equivalent_allowance_is_a_d` in tests/privacy_provider.cmake
+- [ ] T014 [US3] Scenarios 1 to 6 of US3 in tests/gui/test_uncached_counter.cpp against a loopback stand-in and a mock batch route; register `backlog.cap_0044.ac02_an_uncached_equivalent_booked_counte` (1 to 3) and `backlog.cap_0044.ac03_uncached_equivalent_allowance_is_a_d` (4 to 6) in tests/qt/CMakeLists.txt
+- [ ] T015 [US3] The counter's arithmetic and the cached worst case (FR-005, FR-018) in tests/core_standalone/uncached_equivalent_check.cpp; register `core.uncached_equivalent` in tests/privacy_provider.cmake
 
 ## Phase 6: User Story 4 - Study rows (P2)
 
 **Goal**: no study row loses its cache-write tokens. **Independent test**: the AC-4 test.
 
-- [ ] T016 [P] [US4] The 3 scenarios of US4 in tests/core_standalone/study_cache_write_check.cpp (writer) and tests/evidence/token_bound/cache_write.cmake (reader); register `backlog.cap_0044.ac04_study_logs_cache_write_tokens_per_re` in tests/evidence/CMakeLists.txt (FR-020)
+- [ ] T016 [P] [US4] The 3 scenarios of US4 in tests/core_standalone/study_cache_write_check.cpp (writes planted rows) and tests/evidence/token_bound/cache_write.cmake (runs it, then the reader); register `backlog.cap_0044.ac04_study_logs_cache_write_tokens_per_re` in tests/evidence/CMakeLists.txt (FR-020)
 
 ## Phase 7: Polish
 
