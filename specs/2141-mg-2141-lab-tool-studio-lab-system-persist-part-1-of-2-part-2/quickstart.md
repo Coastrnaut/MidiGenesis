@@ -10,5 +10,6 @@ restored it passes.
 
 ## Debug
 
-Not run by this feature. CI compiles Debug and runs no test on it. To see it: `cmake --preset windows-msvc-ninja`, build
-`mg_core_tests` with the Debug build preset and run the same test names.
+The acceptance needs it, and the lead runs it: this feature runs Release only and CI runs no test on Debug. Steps:
+`cmake --preset windows-msvc-ninja`, build
+`mg_core_tests` and `midigenesis_ws` with the Debug build preset and run the same test names.

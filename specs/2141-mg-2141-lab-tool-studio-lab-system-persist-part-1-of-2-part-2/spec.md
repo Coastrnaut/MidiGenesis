@@ -20,7 +20,8 @@ Answered with documented, reversible defaults (no owner question needed).
   64 levels for a message and at 128 for other text.
 - Q: Which depth is the bound? → A: 128 levels. It is above what the product accepts in a message, so it hides no disagreement.
 - Q: How is the Debug build covered? → A: This feature is built and tested on Release only. CI compiles Debug but does not run
-  tests on it, so a Debug run is evidence that somebody still has to make. The bound is the same code on both builds.
+  tests on it, so the lead makes one Debug build of this branch and runs the four tests of quickstart.md on it. The acceptance names
+  Debug because a Debug build uses far more stack per call; a Release run alone does not meet it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -79,8 +80,8 @@ Arguments with a normal depth keep their verdict, so the fuzz still compares the
 
 ### Measurable Outcomes
 
-- **SC-001**: Runs of the fuzz that stop the program: 0 on the Release build of this feature. For a Debug build the feature
-  states what was run and what was not.
+- **SC-001**: Runs of the fuzz that stop the program: 0 on the Release build (run by this feature) and
+  0 on the Debug build (run by the lead).
 - **SC-002**: With the former limit of 100,000 levels put back, the new test fails.
 - **SC-003**: Recorded fuzz outputs that change: 0.
 
