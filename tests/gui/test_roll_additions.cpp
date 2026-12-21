@@ -8,6 +8,7 @@
 #include <set>
 
 #include "document.h"
+#include "editors.h"
 #include "mainwindow.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/pianoroll/drums.h"
@@ -141,8 +142,7 @@ struct Rig {
                 for (const auto& r : b.rects)
                     if (r.noteId == id) {
                         const auto& st = dl.styles[b.style];
-                        s += std::to_string(int(b.layer)) + ":" + std::to_string(int(st.pattern)) + "/" + std::to_string(int(st.outline)) + "/" +
-                             std::to_string(st.outlineWidth) + " ";
+                        s += std::to_string(int(st.pattern)) + "/" + std::to_string(int(st.outline)) + " ";
                     }
         return s;
     }
