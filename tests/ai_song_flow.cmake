@@ -61,6 +61,12 @@ target_link_libraries(role_run_report_check PRIVATE mg_core)
 mg_apply_flags(role_run_report_check)
 add_test(NAME core.role_run_report COMMAND mg_core_tests role_run_report_check)
 set_tests_properties(core.role_run_report PROPERTIES PASS_REGULAR_EXPRESSION "role_run_report_check: OK" TIMEOUT 300)
+# MG-1275: the matched-budget comparison plans a single-agent arm on the same partition, tools and limits (offline, synthetic).
+mg_test_program(mg_core_tests matched_budget_arms_check core_standalone/matched_budget_arms_check.cpp)
+target_link_libraries(matched_budget_arms_check PRIVATE mg_core)
+mg_apply_flags(matched_budget_arms_check)
+add_test(NAME core.matched_budget_arms COMMAND mg_core_tests matched_budget_arms_check)
+set_tests_properties(core.matched_budget_arms PROPERTIES PASS_REGULAR_EXPRESSION "matched_budget_arms_check: OK")
 # MG-1589: every one of the 20 role profiles can be chosen in the AI song flow and acts when chosen (offline, Qt-free).
 mg_test_program(mg_core_tests all_roles_song_flow_check core_standalone/all_roles_song_flow_check.cpp)
 target_link_libraries(all_roles_song_flow_check PRIVATE mg_core)
