@@ -9,6 +9,20 @@
 **Input**: MG-3823, split from MG-1161 (album stage contract). "The released command for the album-stage record of MG-1161, with
 the hook fingerprints, the holdout path rule and the judged key relation."
 
+## Clarifications
+
+### Session 2026-12-21 (reversible defaults, no question asked)
+
+- Q: Do the new fields go into the passed record version or a new one? → A: Into a new one, `mg.album.stage/2`, as MG-1161 FR-011
+  demands. The reader accepts both versions.
+- Q: Which keys decide a declared key relation? → A: The keys stated by the songs, which the record lists. So the result can be
+  checked from the record alone. `studio album relations` judges the key estimated from the notes; it stays as it is.
+- Q: Which figures are hooks? → A: Those of the hook links between songs (MG-1879): six notes, stated at least twice, no album
+  motif, the four most frequent.
+- Q: Which help shows the fields? → A: `studio album stage --help`, as text, and the same texts in the command catalogue.
+- Q: What does the holdout rule cover? → A: The project, the song file and the output file, by name. The folder is never opened to
+  find out.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Write the record of an album with the released program (Priority: P1)
