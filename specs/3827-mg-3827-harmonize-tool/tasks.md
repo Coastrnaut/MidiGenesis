@@ -24,7 +24,7 @@
 - [x] T005 Text and count (101 to 102) in `docs/mcp/README.md` and `README.md`
 - [x] T006 Hand-kept lists: `tests/ai/boundary/free-text-fields.tsv`, `tests/governance/gate_core_step/core-step-dropped-tests.tsv`, lists of tools in tests
 - [x] T007 Build; regenerate `tests/resources/generated/mcp/tool-catalog.md`, `tests/fixtures/mcp/interop/tools.catalog.txt`, `tests/cli/studio/toolsafety/census.golden.json` and the interface index, and list every changed value Done 2026-12-21: `melody.harmonize` added to each; tool contracts 101 to 102; no older value changed.
-- [ ] T008 Run `mcp.melody_harmonize`, `cli.harmonize` and the CLI, MCP and studio suites; record results
+- [x] T008 Run `mcp.melody_harmonize`, `cli.harmonize` and the CLI, MCP and studio suites; record results Done 2026-12-21: both pass; the CLI, MCP, studio, catalogue, engine and replay tests pass (629 tests, one skipped: mcp.export_musicxml_xsd).
 
 ## Dependencies
 

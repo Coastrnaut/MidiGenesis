@@ -36,7 +36,7 @@
 - [x] T012 [P] Second contrast pick of the three roles in tests/r6/engine_family/engine_family_check.cpp and docs/lab/engineering/rounds/round6/contracts/engine-families.md
 - [x] T013 [P] Count 293 to 299 in README.md, docs/README.md, docs/guides/engines.md, docs/guides/quickstart.md, tests/cli/CMakeLists.txt; both tests in tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [x] T014 Build, write the catalog snapshots again as in quickstart.md, and check that every older fingerprint in tests/catalog/fixtures.json is unchanged (FR-004, SC-003) Done 2026-12-21: the 293 older fingerprints are unchanged, 6 were added.
-- [ ] T015 Run both feature tests and the catalog, engine-family, CLI and MCP tests (SC-001, SC-002)
+- [x] T015 Run both feature tests and the catalog, engine-family, CLI and MCP tests (SC-001, SC-002) Done 2026-12-21: both feature tests pass; the CLI, MCP, studio, catalogue, engine and replay tests pass (629 tests, one skipped: mcp.export_musicxml_xsd; core.r6_mt_engines failed first, see T020).
 
 ## Phase 6: Old picks stay (lead, 2026-12-21)
 
@@ -47,7 +47,7 @@
 
 ## Phase 7: Found by the first test run
 
-- [ ] T020 `core.r6_mt_engines`: the two guitar strategies do not move exactly with a transposed key. Declare them in tests/r6/metamorphic/engines/engines_check.cpp like `ii_guitar_voicing`, each with a bound that is checked on every shifted case and planted refusals for the new bound (FR-004)
+- [x] T020 `core.r6_mt_engines`: the two guitar strategies do not move exactly with a transposed key. Declare them in tests/r6/metamorphic/engines/engines_check.cpp like `ii_guitar_voicing`, each with a bound that is checked on every shifted case and planted refusals for the new bound (FR-004) Done 2026-12-21: both bounds hold on every shifted case; the check passes.
 
 ## Order
 

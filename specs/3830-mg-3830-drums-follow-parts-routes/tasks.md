@@ -30,7 +30,7 @@ No task.
 - [X] T006 [P] Name both routes in docs/mcp/README.md, docs/cli/README.md, docs/guides/ai-composer.md and docs/guides/engines.md.
 - [X] T007 Add both test names to tests/governance/gate_core_step/core-step-dropped-tests.tsv where that list needs them.
 - [x] T008 Build, regenerate the schema hash of `song.compose_draft` in tests/cli/studio/toolsafety/census.golden.json and any generated reference that names it, and check the interface index. Done 2026-12-21: schema hash 6b45b14e... to 35c68b5c...; interface index 0 defects.
-- [ ] T009 Run both feature tests, `core.revision_route_compose`, the MCP, studio and command-line suites, and quickstart.md.
+- [x] T009 Run both feature tests, `core.revision_route_compose`, the MCP, studio and command-line suites, and quickstart.md. Done 2026-12-21: all three pass; the CLI, MCP, studio, catalogue, engine and replay tests pass (629 tests, one skipped: mcp.export_musicxml_xsd).
 
 ## Dependencies
 
