@@ -148,8 +148,9 @@ std::vector<int> ruleRoute(const StrategyInput& in, const std::vector<search::Me
         const Tick t = t0 + i * beat;
         std::vector<int> allowed;
         for (const auto& a : anchors) if (a.start == t) allowed = {a.pitch};
+        const bool anchored = !allowed.empty();
         const ChordEvent* chord = in.ctx.chordAt(t);
-        for (int p = in.low; allowed.size() != 1 && p <= in.high; ++p) {
+        for (int p = in.low; !anchored && p <= in.high; ++p) {
             const bool tone = chord && std::find(chord->pitchClasses.begin(), chord->pitchClasses.end(), p % 12) != chord->pitchClasses.end();
             if (theory::inScale(p, in.ctx.key.tonic, scale) && (i % 2 != 0 || tone)) allowed.push_back(p);
         }
