@@ -144,7 +144,7 @@ MG_TEST_MAIN(album_cues_check) {
                      "3,t3,Song 3,0:00:22.000,22.000,6.000,0.000\n");
         const Json j = cueSheetJson(s.value());
         CHECK(j["schema"].asString() == kCueSheetSchema);
-        CHECK(j["rows"][1]["start"].asString() == "0:00:10.000" && j["rows"][2]["start_seconds"].asDouble() == 22.0);
+        CHECK(j["rows"].asArray()[1]["start"].asString() == "0:00:10.000" && j["rows"].asArray()[2]["start_seconds"].asDouble() == 22.0);
         CHECK(j.dump() == cueSheetJson(cueSheet(three, scores, revs, {}).value()).dump());
     }
     {
@@ -215,7 +215,7 @@ MG_TEST_MAIN(album_cues_check) {
     CHECK(notesInsideWindows(p.value()));
     const Json rep = transitionJson(p.value(), opt.gapMs);
     CHECK(rep["schema"].asString() == kTransitionSchema && rep["second_part_starts_at"].asDouble() == 5.0);
-    CHECK(rep["from"]["window_seconds"][0].asDouble() == 5.0 && rep["to"]["notes"].asInt() == 4);
+    CHECK(rep["from"]["window_seconds"].asArray()[0].asDouble() == 5.0 && rep["to"]["notes"].asInt() == 4);
     {
         const auto bytes = midi::writeSmf(midi::compositionToSmf(p->song));
         auto back = midi::readSmf(bytes);
