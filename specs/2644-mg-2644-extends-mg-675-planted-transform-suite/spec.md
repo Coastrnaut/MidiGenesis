@@ -141,9 +141,11 @@ compile it.
   the untouched song at the place of the planting, and for a passage of another song at that place.
 - **FR-003**: Because the four sizes in one song are not independent, the report MUST also give each rate per song (songs
   in which every planted case was found; songs with at least one false positive), with its own interval.
-- **FR-004**: A check that does not use the suite's own checks MUST compare each label with the events before and after, for
+- **FR-004**: A check that does not use the suite's own checks MUST compare each label with the events (notes, chords, tempos and
+  section lengths) before and after, for
   all seven transforms and all five fault classes, and name each event that is missing, extra, wrong or named twice.
-- **FR-005**: The report MUST list for each detector the found and planted cases by voice (top, middle, lowest).
+- **FR-005**: The report MUST list for each detector the found and planted cases by voice: top, middle or lowest among the
+  notes that sound in the same part at the same moments, or "only" when the planted copy is alone in its part.
 - **FR-006**: The report MUST list for each kind of finding how many hold under a rule that reads only notes and chords,
   with a rate and a 95% interval, separately for two halves of the songs.
 - **FR-007**: The report MUST say what it does not show: other songs, other passages, music by people, and the musical
