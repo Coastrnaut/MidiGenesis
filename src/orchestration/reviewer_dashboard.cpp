@@ -2,6 +2,8 @@
 #include "midigenesis/orchestration/reviewer_dashboard.h"
 
 #include <algorithm>
+#include <cmath>
+#include <optional>
 #include <cstdio>
 #include <map>
 #include <set>
@@ -75,6 +77,58 @@ std::string ResolvedFinding::text() const {
            ": cited by kept critique round " + round + "; no longer flagged at this version";
 }
 
+std::string NotResolvedFinding::text() const {
+    return citation.metric + " (" + citation.kind + ") at " + barsText(citation.bar, citation.bars) + (citation.track.empty() ? "" : ", track " + citation.track) +
+           ": cited by kept critique round " + round + "; no longer flagged at this version, not counted as resolved: " + reason;
+}
+
+RoundResolution roundResolution(const Composition* before, const Composition* after, const CritiqueCitation& c, double deviationBefore,
+                                double deviationAfter) {
+    RoundResolution r;
+    if (!before || !after) {
+        r.reason = kNoRoundVersion;
+        return r;
+    }
+    const int first = std::max(1, c.bar), last = first + std::max(1, c.bars) - 1;
+    const bool trackSlice = c.kind == "track";
+    struct Held {
+        const Note* note;
+        const std::string* track;
+    };
+    auto index = [](const Composition& comp) {
+        std::map<StableId, Held> m;
+        for (const auto& t : comp.tracks)
+            for (const auto& n : t.notes) m.emplace(n.id, Held{&n, &t.name});
+        return m;
+    };
+    const auto a = index(*before), b = index(*after);
+    auto inBars = [&](const Composition& comp, const Held& h) {
+        if (trackSlice && *h.track != c.track) return false;
+        const int bar = comp.timeMap.tickToBar(h.note->start).bar + 1;
+        return bar >= first && bar <= last;
+    };
+    for (const auto& [id, h] : a) {
+        auto it = b.find(id);
+        if (it == b.end()) {
+            if (inBars(*before, h)) ++r.notesInBars;
+        } else if (!(*h.note == *it->second.note) || *h.track != *it->second.track) {
+            if (inBars(*before, h) || inBars(*after, it->second)) ++r.notesInBars;
+        }
+    }
+    for (const auto& [id, h] : b)
+        if (!a.count(id) && inBars(*after, h)) ++r.notesInBars;
+    if (r.notesInBars == 0) {
+        r.reason = "the round changed no note in " + barsText(first, last - first + 1) + (trackSlice && !c.track.empty() ? " of track " + c.track : "");
+        return r;
+    }
+    if (!(std::abs(deviationAfter) < std::abs(deviationBefore))) {
+        r.reason = "the deviation did not move toward the typical value (" + num(deviationBefore) + " to " + num(deviationAfter) + ")";
+        return r;
+    }
+    r.resolved = true;
+    return r;
+}
+
 std::string CoverageRow::text() const {
     std::string s = section + " (" + barsText(fromBar, toBar - fromBar + 1) + "): " + std::string(coverageStatusWords(status));
     if (!tasks.empty()) s += " - " + std::to_string(tasks.size()) + " task(s)";
@@ -94,7 +148,8 @@ std::vector<std::string> ReviewerDashboard::findingIdsInSection(std::string_view
 
 std::string ReviewerDashboard::countsText() const {
     return std::to_string(unresolvedCount()) + " unresolved measured finding(s); " + std::to_string(resolvedCount()) +
-           " earlier finding(s) no longer flagged; " + std::to_string(notMeasuredCount()) + " metric(s) not measured; " +
+           " earlier finding(s) no longer flagged and resolved; " + std::to_string(notResolvedCount()) +
+           " no longer flagged but not counted as resolved; " + std::to_string(notMeasuredCount()) + " metric(s) not measured; " +
            std::to_string(sectionsWith(CoverageStatus::ReviewedCurrent)) + " of " + std::to_string(coverage.size()) +
            " section(s) reviewed at this version";
 }
@@ -109,6 +164,10 @@ std::string ReviewerDashboard::text() const {
     if (!resolved.empty()) {
         s += "No longer flagged:\n";
         for (const auto& r : resolved) s += "- " + r.text() + "\n";
+    }
+    if (!notResolved.empty()) {
+        s += "No longer flagged, not counted as resolved:\n";
+        for (const auto& r : notResolved) s += "- " + r.text() + "\n";
     }
     if (!notMeasured.empty()) {
         s += "Not measured:\n";
@@ -165,7 +224,10 @@ Result<ReviewerDashboard> buildReviewerDashboard(ws::WorkspaceService& song, Ses
     for (auto& s : secs) d.coverage.push_back(CoverageRow{s.label, s.from, s.to, CoverageStatus::None, {}});
     auto list = sessions.list();
     if (!list.ok()) return list.error();
-    std::set<std::string> resolvedKeys;
+    std::set<std::string> decided;                       // citation keys resolved by a kept round
+    std::map<std::string, NotResolvedFinding> pending;   // citation keys no round resolved (yet), first round's reason
+    std::vector<std::string> pendingOrder;
+    std::map<std::string, std::string> lastKept;          // "<task>/<loop>" -> the last kept round's version
     for (const auto& rec : list.value()) {
         if (rec.branch != head.branch.id) continue;
         auto v = sessions.load(rec.id);
@@ -196,9 +258,36 @@ Result<ReviewerDashboard> buildReviewerDashboard(ws::WorkspaceService& song, Ses
                                 measured = true;
                                 d.findings[i].targetedBy.push_back(ref);
                             }
+                        // MG-3333: the version the round started from is the previous kept round's of this task and loop,
+                        // else the first parent of the round's own version.
+                        const std::string loopKey = t.record.id.str() + "/" + round.loop;
+                        std::optional<std::string> beforeRev;
+                        if (auto p = lastKept.find(loopKey); p != lastKept.end()) beforeRev = p->second;
+                        if (round.candidateRevision) lastKept[loopKey] = *round.candidateRevision;
+                        else lastKept.erase(loopKey);
                         const std::string key = round.citation.metric + "|" + round.citation.kind + "|" + round.citation.track + "|" +
                                                 std::to_string(round.citation.bar);
-                        if (!measured && resolvedKeys.insert(key).second) d.resolved.push_back(ResolvedFinding{round.citation, ref});
+                        if (measured || decided.count(key)) continue;
+                        RoundResolution res;
+                        if (!round.candidateRevision) {
+                            res.reason = kNoRoundVersion;
+                        } else {
+                            auto after = song.snapshotAt(*round.candidateRevision);
+                            if (after.ok() && !beforeRev && !after.value().revision.parents.empty())
+                                beforeRev = after.value().revision.parents.front().str();
+                            auto before = after.ok() && beforeRev ? song.snapshotAt(*beforeRev) : Result<ws::Snapshot>::fail("orch.critique.record", "no parent");
+                            if (!after.ok() || !before.ok()) res.reason = kRoundVersionUnreadable;
+                            else res = roundResolution(&before.value().envelope.score, &after.value().envelope.score, round.citation, round.deviationBefore,
+                                                       round.deviationAfter);
+                        }
+                        if (res.resolved) {
+                            decided.insert(key);
+                            d.resolved.push_back(ResolvedFinding{round.citation, ref});
+                            pending.erase(key);
+                        } else if (!pending.count(key)) {
+                            pending.emplace(key, NotResolvedFinding{round.citation, ref, res.reason});
+                            pendingOrder.push_back(key);
+                        }
                     }
             }
             if (t.kind != TaskKind::Review) continue;
@@ -221,6 +310,8 @@ Result<ReviewerDashboard> buildReviewerDashboard(ws::WorkspaceService& song, Ses
             }
         }
     }
+    for (const auto& k : pendingOrder)
+        if (auto it = pending.find(k); it != pending.end()) d.notResolved.push_back(it->second);
     return d;
 }
 
