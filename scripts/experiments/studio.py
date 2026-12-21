@@ -1057,6 +1057,11 @@ class api:
         return client.call("edit apply", *words, **given(locals()))
 
     @staticmethod
+    def edit_hook(client, *words, branch: str = None, clear: bool = None, end_bar: str = None, start_bar: str = None,
+                  track: str = None, **host) -> Result:
+        return client.call("edit hook", *words, **given(locals()))
+
+    @staticmethod
     def edit_tuning(client, *words, branch: str = None, tuning: str = None, **host) -> Result:
         return client.call("edit tuning", *words, **given(locals()))
 
@@ -1171,8 +1176,8 @@ class api:
     @staticmethod
     def lab_rank(client, *words, branch: str = None, compile_seed: str = None, compile_seeds: list = None,
                  objectives: str = None, plan: str = None, pool: str = None, previous_profile: str = None,
-                 previous_weights: str = None, ranker: str = None, seeds: str = None, weight_profile: str = None,
-                 **host) -> Result:
+                 previous_weights: str = None, ranker: str = None, resolve: str = None, seeds: str = None,
+                 weight_profile: str = None, **host) -> Result:
         return client.call("lab rank", *words, **given(locals()))
 
     @staticmethod
@@ -1218,6 +1223,10 @@ class api:
     @staticmethod
     def melody_motifs(client, *words, branch: str = None, track: str = None, **host) -> Result:
         return client.call("melody motifs", *words, **given(locals()))
+
+    @staticmethod
+    def melody_recurrence(client, *words, branch: str = None, **host) -> Result:
+        return client.call("melody recurrence", *words, **given(locals()))
 
     @staticmethod
     def metrics(client, *words, branch: str = None, composite: bool = None, mgl: str = None, revision: str = None,
@@ -1276,8 +1285,8 @@ class api:
         return client.call("part alternatives", *words, **given(locals()))
 
     @staticmethod
-    def plan_apply(client, *words, branch: str = None, mgl: str = None, plan_audit_id: str = None, replace: bool = None,
-                   **host) -> Result:
+    def plan_apply(client, *words, branch: str = None, guard_pad_bass: bool = None, mgl: str = None,
+                   plan_audit_id: str = None, replace: bool = None, **host) -> Result:
         return client.call("plan apply", *words, **given(locals()))
 
     @staticmethod
@@ -1367,9 +1376,9 @@ class api:
         return client.call("replay", *words, **given(locals()))
 
     @staticmethod
-    def reproduce(client, *words, branch: str = None, engine_family: str = None, engine_mode: str = None,
-                  expect_sha256: str = None, mgl: str = None, recorded: str = None, revision: str = None,
-                  **host) -> Result:
+    def reproduce(client, *words, archive: str = None, branch: str = None, engine_family: str = None,
+                  engine_mode: str = None, expect_sha256: str = None, mgl: str = None, other_plan: list = None,
+                  recorded: str = None, revision: str = None, seeds: str = None, **host) -> Result:
         return client.call("reproduce", *words, **given(locals()))
 
     @staticmethod
@@ -1426,10 +1435,10 @@ class api:
     @staticmethod
     def song_create(client, *words, abandon_uncertain: bool = None, accept_plan_value: list = None,
                     approve: bool = None, attempts: int = None, branch: str = None, brief: str = None,
-                    fallback: str = None, lane: str = None, layers: int = None, model: str = None, out: str = None,
-                    out_dir: str = None, overwrite: bool = None, plan_out: str = None, plan_prompt: int = None,
-                    provider: str = None, resume: bool = None, session: str = None, tuning: str = None,
-                    until: str = None, **host) -> Result:
+                    fallback: str = None, guard_pad_bass: bool = None, lane: str = None, layers: int = None,
+                    model: str = None, out: str = None, out_dir: str = None, overwrite: bool = None,
+                    plan_out: str = None, plan_prompt: int = None, provider: str = None, resume: bool = None,
+                    session: str = None, tuning: str = None, until: str = None, **host) -> Result:
         return client.call("song create", *words, **given(locals()))
 
     @staticmethod
