@@ -21,3 +21,7 @@
 
 T001 → T002 → T003 → T004 → T005 → T006. US1 and US2 share one function and one test file, so nothing runs in parallel.
 MVP: T001-T004 (both stories are P1).
+
+## Phase 4: Convergence
+
+- [ ] T007 Cover the no-fingerprint edge case in tests/core_standalone/candidate_archive_check.cpp: on a song without notes, two candidates of three notes each are kept once (the second left out as similar) per Spec Edge Cases (partial)
